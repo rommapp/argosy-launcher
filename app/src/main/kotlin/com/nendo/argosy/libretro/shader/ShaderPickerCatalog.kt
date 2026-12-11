@@ -5,17 +5,14 @@ import com.nendo.argosy.ui.screens.settings.ShaderPickerAction
 import com.nendo.argosy.ui.screens.settings.ShaderPickerRow
 import com.nendo.argosy.ui.screens.settings.ShaderRemoteStatus
 
-/**
- * Orders the shader picker. The top level lists local shaders grouped by category, then one row
- * per libretro library category, then one row per user source followed by the add and import
- * actions; opening a category lists its presets.
- */
 object ShaderPickerCatalog {
 
     private val PRIORITY_FOLDERS = listOf("crt", "handheld")
     private const val LIBRARY_SECTION = "library"
     private const val SOURCES_SECTION = "sources"
     private const val SUBFOLDER_SECTION = "subfolder:"
+    private const val BUILT_IN_SECTION = "built_in"
+    private const val BUILT_IN_KEY_PREFIX = "builtin:"
 
     /**
      * The libretro source's categories, one per top-level folder, crt and handheld first.
@@ -77,24 +74,46 @@ object ShaderPickerCatalog {
         libraryCategories: List<LibraryCategory>,
         sourceCategories: List<LibraryCategory>,
         actions: List<ShaderPickerAction>
-    ): List<ShaderPickerRow> {
-        val grouped = local.groupBy { it.category }
-        val shaders = ShaderRegistry.Category.entries.flatMap { category ->
-            grouped[category].orEmpty().map { ShaderPickerRow.Shader(it) }
-        }
-        return shaders +
+    ): List<ShaderPickerRow> =
+        builtInCategories(local).map { ShaderPickerRow.Category(it) } +
             libraryCategories.map { ShaderPickerRow.Category(it) } +
             sourceCategories.map { ShaderPickerRow.Category(it) } +
             actions.map { ShaderPickerRow.Action(it) }
-    }
 
     /**
-     * The section a row belongs to: its local category at the top level, the libretro library
-     * block, the user sources block (sources and actions), and its subfolder inside an open
-     * library category.
+     * One category per group of the shaders that ship with the app, in [ShaderRegistry.Category]
+     * order, leaving out empty groups.
+     */
+    fun builtInCategories(local: List<ShaderRegistry.ShaderEntry>): List<LibraryCategory> {
+        val grouped = local.groupBy { it.category }
+        return ShaderRegistry.Category.entries.mapNotNull { category ->
+            val entries = grouped[category].orEmpty()
+            if (entries.isEmpty()) return@mapNotNull null
+            LibraryCategory(
+                key = BUILT_IN_KEY_PREFIX + category.name,
+                presetCount = entries.size,
+                installedCount = 0,
+                builtIn = category
+            )
+        }
+    }
+
+    fun builtInCategoryOf(key: String?): ShaderRegistry.Category? =
+        key?.takeIf { it.startsWith(BUILT_IN_KEY_PREFIX) }
+            ?.removePrefix(BUILT_IN_KEY_PREFIX)
+            ?.let { name -> ShaderRegistry.Category.entries.firstOrNull { it.name == name } }
+
+    /**
+     * The section a row belongs to: the built-in groups, the libretro library block, the user
+     * sources block (sources and actions), its local category inside an open built-in group, and
+     * its subfolder inside an open library category.
      */
     fun sectionOf(row: ShaderPickerRow): String = when (row) {
-        is ShaderPickerRow.Category -> if (row.category.isUserSource) SOURCES_SECTION else LIBRARY_SECTION
+        is ShaderPickerRow.Category -> when {
+            row.category.builtIn != null -> BUILT_IN_SECTION
+            row.category.isUserSource -> SOURCES_SECTION
+            else -> LIBRARY_SECTION
+        }
         is ShaderPickerRow.Action -> SOURCES_SECTION
         is ShaderPickerRow.Shader -> if (row.entry.libraryCategory != null) {
             "$SUBFOLDER_SECTION${row.entry.description.orEmpty()}"
@@ -106,6 +125,8 @@ object ShaderPickerCatalog {
     fun isSourcesSection(row: ShaderPickerRow): Boolean = sectionOf(row) == SOURCES_SECTION
 
     fun isLibrarySection(row: ShaderPickerRow): Boolean = sectionOf(row) == LIBRARY_SECTION
+
+    fun isBuiltInSection(row: ShaderPickerRow): Boolean = sectionOf(row) == BUILT_IN_SECTION
 
     /**
      * Indices in [rows] where a new section starts.

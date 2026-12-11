@@ -3848,6 +3848,7 @@
     <string name="settings_shader_source_remove_message">As predefinições baixadas dele continuam instaladas.</string>
     <string name="settings_shader_source_remove_confirm">Remover</string>
     <string name="settings_shader_picker_library_header">Biblioteca de shaders</string>
+    <string name="settings_shader_picker_built_in_header">Integrados</string>
     <plurals name="settings_shader_picker_library_presets">
         <item quantity="one">%d predefinição</item>
         <item quantity="many">%d predefinições</item>

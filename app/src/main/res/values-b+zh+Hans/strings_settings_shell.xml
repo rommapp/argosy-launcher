@@ -34,6 +34,7 @@
     <string name="settings_shell_shaderstack_hint_reset">Reset</string>
     <string name="settings_shell_shaderstack_preview_desc">着色器预览</string>
     <string name="settings_shell_shaderstack_no_preview">无预览</string>
+    <string name="settings_shell_shaderstack_preview_failed">此着色器编译失败，无法预览</string>
     <string name="settings_shell_shaderstack_empty">着色器链中没有着色器</string>
     <string name="settings_shell_shaderstack_no_params">没有可调整的参数</string>
 

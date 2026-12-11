@@ -8,6 +8,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.nendo.argosy.R
+import com.nendo.argosy.data.preferences.MenuWrapMode
+import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
 import com.nendo.argosy.ui.components.TextEntryRow
 import com.nendo.argosy.ui.input.InputHandler
@@ -51,7 +53,8 @@ class ShaderChainManager(
     private val previewInputProvider: suspend () -> Bitmap?,
     private val sourceStore: ShaderSourceStore,
     private val canImportFiles: Boolean,
-    private val onChainChanged: ((ShaderChainConfig) -> Unit)? = null
+    private val onChainChanged: ((ShaderChainConfig) -> Unit)? = null,
+    private val wrapMode: () -> MenuWrapMode = { MenuWrapMode.HARD_STOP }
 ) {
     companion object {
         private const val TAG = "ShaderChainManager"
@@ -78,6 +81,9 @@ class ShaderChainManager(
         private set
 
     var previewBitmap by mutableStateOf<ImageBitmap?>(null)
+        private set
+
+    var previewState by mutableStateOf(ShaderPreviewState.RENDERING)
         private set
 
     private var previewJob: Job? = null
@@ -287,8 +293,12 @@ class ShaderChainManager(
 
     fun moveShaderParamFocus(delta: Int): Boolean {
         if (shaderStack.selectedShaderParams.isEmpty()) return false
-        val newIndex = (shaderStack.paramFocusIndex + delta)
-            .coerceIn(0, shaderStack.maxParamFocusIndex)
+        val newIndex = InputDispatcher.computeWrappedIndex(
+            shaderStack.paramFocusIndex,
+            delta,
+            shaderStack.maxParamFocusIndex,
+            wrapMode()
+        )
         if (newIndex == shaderStack.paramFocusIndex) return false
         shaderStack = shaderStack.copy(paramFocusIndex = newIndex)
         return true
@@ -410,11 +420,15 @@ class ShaderChainManager(
     fun pickerRows(): List<ShaderPickerRow> {
         val remote = shaderStack.remotePresets
         val category = shaderStack.shaderPickerCategory
+        val remoteIds = remote.mapTo(HashSet()) { it.id }
+        val local = shaderRegistry.getShadersForPicker().filter { it.id !in remoteIds }
+        val builtIn = ShaderPickerCatalog.builtInCategoryOf(category)
+        if (builtIn != null) {
+            return local.filter { it.category == builtIn }.map { ShaderPickerRow.Shader(it) }
+        }
         if (category != null) {
             return ShaderPickerCatalog.categoryPresets(remote, category).map { ShaderPickerRow.Shader(it) }
         }
-        val remoteIds = remote.mapTo(HashSet()) { it.id }
-        val local = shaderRegistry.getShadersForPicker().filter { it.id !in remoteIds }
         val installed = pickerInstalledIds()
         return ShaderPickerCatalog.topLevelRows(
             local = local,
@@ -442,8 +456,12 @@ class ShaderChainManager(
     fun moveShaderPickerFocus(delta: Int) {
         val maxIndex = (pickerRows().size - 1)
             .coerceAtLeast(0)
-        val newIndex = (shaderStack.shaderPickerFocusIndex + delta)
-            .coerceIn(0, maxIndex)
+        val newIndex = InputDispatcher.computeWrappedIndex(
+            shaderStack.shaderPickerFocusIndex,
+            delta,
+            maxIndex,
+            wrapMode()
+        )
         setShaderPickerFocusIndex(newIndex)
     }
 
@@ -494,19 +512,26 @@ class ShaderChainManager(
         }
     }
 
+    private suspend fun publishPreview(bitmap: ImageBitmap?, state: ShaderPreviewState) {
+        withContext(Dispatchers.Main) {
+            previewBitmap = bitmap
+            previewState = state
+        }
+    }
+
     fun renderPreview() {
         previewJob?.cancel()
         val chain = previewChainConfig()
+        previewState = ShaderPreviewState.RENDERING
         previewJob = scope.launch(Dispatchers.Default) {
             val sourceBitmap = previewInputProvider()
             if (sourceBitmap == null) {
-                withContext(Dispatchers.Main) { previewBitmap = null }
+                publishPreview(null, ShaderPreviewState.NO_SOURCE)
                 return@launch
             }
 
             if (chain.entries.isEmpty()) {
-                val imageBitmap = sourceBitmap.asImageBitmap()
-                withContext(Dispatchers.Main) { previewBitmap = imageBitmap }
+                publishPreview(sourceBitmap.asImageBitmap(), ShaderPreviewState.READY)
                 return@launch
             }
 
@@ -531,16 +556,20 @@ class ShaderChainManager(
                 rendered
             } else {
                 Log.w(TAG, "Preview: no pass of the chain could be loaded or compiled")
-                sourceBitmap
+                null
             }
 
-            val imageBitmap = result?.asImageBitmap()
-            withContext(Dispatchers.Main) { previewBitmap = imageBitmap }
+            if (result == null) {
+                publishPreview(null, ShaderPreviewState.FAILED)
+            } else {
+                publishPreview(result.asImageBitmap(), ShaderPreviewState.READY)
+            }
         }
     }
 
     fun debouncedRenderPreview() {
         previewJob?.cancel()
+        previewState = ShaderPreviewState.RENDERING
         previewJob = scope.launch {
             delay(150)
             renderPreview()

@@ -2534,6 +2534,7 @@
     <string name="settings_shader_source_remove_message">Les préréglages téléchargés depuis ce dépôt restent installés.</string>
     <string name="settings_shader_source_remove_confirm">Retirer</string>
     <string name="settings_shader_picker_library_header">Bibliothèque de shaders</string>
+    <string name="settings_shader_picker_built_in_header">Intégrés</string>
     <plurals name="settings_shader_picker_library_presets">
         <item quantity="one">%d préréglage</item>
         <item quantity="many">%d préréglages</item>

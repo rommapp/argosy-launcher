@@ -7,14 +7,16 @@ import com.nendo.argosy.ui.components.TextEntryFocus
 /**
  * One library category as the picker lists it. [key] is the upstream name shown untranslated: a
  * libretro top-level folder, or owner/repo for a user source. [sourceKey] is set only for a user
- * source's row, whose [status] is its own tree's load state.
+ * source's row, whose [status] is its own tree's load state. [builtIn] is set only for a group of
+ * the shaders that ship with the app, whose label comes from the category, not the key.
  */
 data class LibraryCategory(
     val key: String,
     val presetCount: Int,
     val installedCount: Int,
     val sourceKey: String? = null,
-    val status: ShaderRemoteStatus = ShaderRemoteStatus.READY
+    val status: ShaderRemoteStatus = ShaderRemoteStatus.READY,
+    val builtIn: ShaderRegistry.Category? = null
 ) {
     val isUserSource: Boolean get() = sourceKey != null
 }

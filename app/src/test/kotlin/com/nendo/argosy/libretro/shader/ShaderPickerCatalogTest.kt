@@ -123,7 +123,7 @@ class ShaderPickerCatalogTest {
     }
 
     @Test
-    fun `the top level lists local categories, the library, then user sources and the actions`() {
+    fun `the top level lists built-in groups, the library, then user sources and the actions`() {
         val local = listOf(
             entry("custom:mine", ShaderRegistry.Category.OTHER),
             entry("crt-pi", ShaderRegistry.Category.CRT),
@@ -142,13 +142,17 @@ class ShaderPickerCatalogTest {
 
         assertEquals(
             listOf(
-                "shader_crt-pi", "shader_crt-geom", "shader_lcd3x", "shader_custom:mine",
+                "library_builtin:CRT", "library_builtin:HANDHELD", "library_builtin:OTHER",
                 "library_crt", "library_ntsc", "library_alpha/pack",
                 "action_ADD_GITHUB_SOURCE", "action_IMPORT_FILE"
             ),
             rows.map { it.key }
         )
-        assertEquals(listOf(0, 2, 3, 4, 6), ShaderPickerCatalog.sectionStarts(rows))
+        assertEquals(listOf(0, 3, 5), ShaderPickerCatalog.sectionStarts(rows))
+        val crt = (rows.first() as ShaderPickerRow.Category).category
+        assertEquals(2, crt.presetCount)
+        assertEquals(ShaderRegistry.Category.CRT, ShaderPickerCatalog.builtInCategoryOf(crt.key))
+        assertNull(ShaderPickerCatalog.builtInCategoryOf("crt"))
     }
 
     @Test

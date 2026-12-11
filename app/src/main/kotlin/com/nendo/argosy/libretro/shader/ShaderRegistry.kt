@@ -413,14 +413,17 @@ class ShaderRegistry(private val context: Context) {
      * scale, filter and framebuffer settings, with parameter values passed as uniforms and lookup
      * textures decoded. An entry that fails to load is left out. Reads files; call off the main thread.
      */
-    fun resolveChain(chain: ShaderChainConfig): ShaderConfig {
-        if (chain.entries.isEmpty()) return ShaderConfig.Default
+    fun resolveChain(chain: ShaderChainConfig): ShaderConfig = resolveChainOwned(chain).first
+
+    private fun resolveChainOwned(chain: ShaderChainConfig): Pair<ShaderConfig, List<Int>> {
+        if (chain.entries.isEmpty()) return ShaderConfig.Default to emptyList()
 
         val passes = mutableListOf<ShaderConfig.Custom.ShaderPass>()
+        val owners = mutableListOf<Int>()
         val textures = mutableListOf<ShaderConfig.Custom.ShaderTexture>()
         var feedbackPass = -1
 
-        for (chainEntry in chain.entries) {
+        for ((entryIndex, chainEntry) in chain.entries.withIndex()) {
             val entry = findById(chainEntry.shaderId) ?: continue
             try {
                 val loaded = loadShader(entry)
@@ -441,18 +444,19 @@ class ShaderRegistry(private val context: Context) {
                         parameters = values
                     )
                 }
+                repeat(loaded.passes.size) { owners += entryIndex }
                 textures += decoded
             } catch (e: Exception) {
                 Log.e(TAG, "resolveChain: failed for ${entry.id}: ${e.message}")
             }
         }
 
-        if (passes.isEmpty()) return ShaderConfig.Default
+        if (passes.isEmpty()) return ShaderConfig.Default to emptyList()
         return ShaderConfig.Custom(
             passes = passes,
             textures = textures,
             feedbackPass = feedbackPass
-        )
+        ) to owners
     }
 
     private val slangCompiler: SlangChainCompiler by lazy {
@@ -472,14 +476,26 @@ class ShaderRegistry(private val context: Context) {
 
     /**
      * [resolveChain] with every slang pass compiled, from the on-disk cache where it has the pass.
-     * Null when a slang pass does not compile, or with [cachedOnly] when one is not cached. Callers
-     * asking for a pass already compiling share that compile. Compiling takes seconds for long
-     * chains; call on an I/O dispatcher.
+     * A shader with a pass that does not compile drops out and the rest of the chain is kept;
+     * [ShaderConfig.Default] once none is left. Null with [cachedOnly] when a pass is not cached.
+     * Callers asking for a pass already compiling share that compile. Compiling takes seconds for
+     * long chains; call on an I/O dispatcher.
      */
     suspend fun resolveCompiledChain(chain: ShaderChainConfig, cachedOnly: Boolean = false): ShaderConfig? {
-        val config = resolveChain(chain)
-        if (config !is ShaderConfig.Custom || config.passes.none { it.slang }) return config
-        return slangCompiler.compile(config, cachedOnly)
+        var remaining = chain
+        while (true) {
+            val (config, owners) = resolveChainOwned(remaining)
+            if (config !is ShaderConfig.Custom || config.passes.none { it.slang }) return config
+            when (val outcome = slangCompiler.compileReporting(config, cachedOnly)) {
+                is SlangCompileOutcome.Compiled -> return outcome.config
+                SlangCompileOutcome.NotCached -> return null
+                is SlangCompileOutcome.Failed -> {
+                    val dropped = owners.getOrNull(outcome.passIndex) ?: return ShaderConfig.Default
+                    Log.w(TAG, "resolveCompiledChain: dropping ${remaining.entries[dropped].shaderId}, it did not compile")
+                    remaining = remaining.copy(entries = remaining.entries.filterIndexed { index, _ -> index != dropped })
+                }
+            }
+        }
     }
 
     /**

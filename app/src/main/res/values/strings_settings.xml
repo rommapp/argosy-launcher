@@ -4797,6 +4797,7 @@
     <string name="settings_shader_source_remove_confirm">Remove</string>
     <!-- Header above the categories of the online shader library (RetroArch glsl-shaders folders). -->
     <string name="settings_shader_picker_library_header">Shader library</string>
+    <string name="settings_shader_picker_built_in_header">Built-in</string>
     <!-- Secondary line of a shader library category: how many presets it holds. -->
     <plurals name="settings_shader_picker_library_presets">
         <item quantity="one">%d preset</item>

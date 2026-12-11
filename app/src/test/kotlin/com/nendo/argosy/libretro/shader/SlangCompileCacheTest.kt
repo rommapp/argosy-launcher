@@ -163,6 +163,20 @@ class SlangCompileCacheTest {
     }
 
     @Test
+    fun `the reporting compile names the first pass that did not compile`() = runBlocking<Unit> {
+        val good = ShaderConfig.Custom.ShaderPass(vertex = "gv", fragment = "gf", slang = true)
+        val bad = ShaderConfig.Custom.ShaderPass(vertex = "bv", fragment = "bf", slang = true)
+        val config = ShaderConfig.Custom(listOf(good, bad, good))
+        val compiler = SlangChainCompiler(cache(File(tempFolder.root, "r")) { if (it.vertex == "bv") null else byteArrayOf(2) }) { 300 }
+
+        assertEquals(SlangCompileOutcome.Failed(1), compiler.compileReporting(config))
+        assertEquals(
+            SlangCompileOutcome.NotCached,
+            SlangChainCompiler(cache(File(tempFolder.root, "n")) { byteArrayOf(1) }) { 300 }.compileReporting(config, cachedOnly = true)
+        )
+    }
+
+    @Test
     fun `two concurrent compiles of the same chain compile each pass once`() = runBlocking<Unit> {
         val directory = File(tempFolder.root, "compiled")
         val passes = (0 until 3).map { index ->

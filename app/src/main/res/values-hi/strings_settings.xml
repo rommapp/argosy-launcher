@@ -2472,6 +2472,7 @@
     <string name="settings_shader_source_remove_message">इससे डाउनलोड किए प्रीसेट इंस्टॉल रहेंगे।</string>
     <string name="settings_shader_source_remove_confirm">हटाएँ</string>
     <string name="settings_shader_picker_library_header">शेडर लाइब्रेरी</string>
+    <string name="settings_shader_picker_built_in_header">बिल्ट-इन</string>
     <plurals name="settings_shader_picker_library_presets">
         <item quantity="one">%d प्रीसेट</item>
         <item quantity="other">%d प्रीसेट</item>

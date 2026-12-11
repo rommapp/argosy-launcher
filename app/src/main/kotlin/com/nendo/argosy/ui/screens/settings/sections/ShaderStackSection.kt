@@ -1,7 +1,5 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -32,6 +30,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextAlign
+import com.nendo.argosy.libretro.shader.ShaderPreviewState
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,7 +68,6 @@ import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.primitives.Overlay
-import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.primitives.OverlayTier
 import com.nendo.argosy.ui.primitives.StepperControl
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
@@ -149,6 +153,8 @@ fun ShaderStackSection(
                     ) {
                         ShaderPreviewPanel(
                             previewBitmap = manager.previewBitmap,
+                            previewState = manager.previewState,
+                            downloading = stack.downloadingShaderId != null,
                             modifier = Modifier.weight(tokens.previewWidthRatio).fillMaxHeight()
                         )
                         Box(
@@ -168,28 +174,29 @@ fun ShaderStackSection(
                 } else {
                     ShaderPreviewPanel(
                         previewBitmap = manager.previewBitmap,
+                        previewState = manager.previewState,
+                        downloading = stack.downloadingShaderId != null,
                         modifier = Modifier.fillMaxSize()
                     )
-                    androidx.compose.animation.AnimatedVisibility(
-                        visible = columnFocused,
-                        enter = fadeIn(),
-                        exit = fadeOut(),
-                        modifier = Modifier.align(Alignment.CenterEnd)
-                    ) {
-                        OverlayPanel(
-                            modifier = Modifier
-                                .width(tokens.drawerWidthDp.dp)
-                                .fillMaxHeight()
-                        ) {
-                            Box(modifier = Modifier.fillMaxSize().padding(tokens.panePaddingDp.dp)) {
-                                ShaderColumn(manager = manager, stack = stack)
-                            }
-                        }
-                    }
                 }
             }
             ShaderChainHints(manager = manager, stack = stack)
             NavBarClearanceSpacer()
+        }
+
+        if (!wide) {
+            Overlay(
+                onDismiss = { manager.back() },
+                visible = columnFocused,
+                tier = OverlayTier.Drawer,
+                maxWidth = tokens.drawerWidthDp.dp,
+                fillHeight = true,
+                dim = false
+            ) {
+                Box(modifier = Modifier.fillMaxSize().padding(tokens.panePaddingDp.dp)) {
+                    ShaderColumn(manager = manager, stack = stack)
+                }
+            }
         }
 
         ShaderTabOptionsMenu(manager = manager, stack = stack)
@@ -652,38 +659,57 @@ private fun formatParamValue(value: Float, step: Float): String {
 @Composable
 private fun ShaderPreviewPanel(
     previewBitmap: ImageBitmap?,
+    previewState: ShaderPreviewState,
+    downloading: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusContainer)
+    val working = downloading || previewState == ShaderPreviewState.RENDERING
+    var showBusy by remember { mutableStateOf(false) }
+    LaunchedEffect(working) {
+        if (working) {
+            delay(ComponentDefaults.ShaderChain.previewBusyDelayMs.toLong())
+            showBusy = true
+        } else {
+            showBusy = false
+        }
+    }
+    val shown = previewBitmap?.takeIf { it.height > 0 && previewState != ShaderPreviewState.FAILED }
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        if (previewBitmap != null && previewBitmap.height > 0) {
+        if (shown != null) {
             Image(
-                bitmap = previewBitmap,
+                bitmap = shown,
                 contentDescription = stringResource(R.string.settings_shell_shaderstack_preview_desc),
                 modifier = Modifier
-                    .aspectRatio(
-                        previewBitmap.width.toFloat() / previewBitmap.height,
-                        matchHeightConstraintsFirst = true
-                    )
-                    .clip(shape),
+                    .aspectRatio(shown.width.toFloat() / shown.height, matchHeightConstraintsFirst = true)
+                    .clip(shape)
+                    .alpha(if (showBusy) ComponentDefaults.ShaderChain.previewBusyAlpha else 1f),
                 contentScale = ContentScale.Fit
             )
         } else {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        LocalArgosyTheme.current.textPrimary.copy(alpha = ComponentDefaults.ShaderChain.paneFillAlpha),
-                        shape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.settings_shell_shaderstack_no_preview),
-                    style = LocalArgosyType.current.body,
-                    color = LocalArgosyTheme.current.textSecondary
-                )
-            }
+                    .background(theme.textPrimary.copy(alpha = ComponentDefaults.ShaderChain.paneFillAlpha), shape)
+            )
+        }
+        when {
+            showBusy -> BusyIndicator(modifier = Modifier.size(Dimens.iconLg))
+            shown != null -> Unit
+            previewState == ShaderPreviewState.FAILED -> Text(
+                text = stringResource(R.string.settings_shell_shaderstack_preview_failed),
+                style = LocalArgosyType.current.body,
+                color = theme.statusCritical,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(Dimens.spacingLg)
+            )
+            previewState == ShaderPreviewState.NO_SOURCE -> Text(
+                text = stringResource(R.string.settings_shell_shaderstack_no_preview),
+                style = LocalArgosyType.current.body,
+                color = theme.textSecondary
+            )
+            else -> BusyIndicator(modifier = Modifier.size(Dimens.iconLg))
         }
     }
 }

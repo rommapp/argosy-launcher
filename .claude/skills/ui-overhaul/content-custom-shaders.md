@@ -70,3 +70,31 @@ values, the catalogue behind Add Shader, the Options menu on a tab and the 4:3 d
 - DECIDED: The preview does not move or resize when the drawer opens. The owner's words:
   "we can leave the preview scaled to fit the whole time". It stays centred and fitted to
   the space under the tabs, and the open drawer covers about a third of it.
+- DECIDED (owner on Nova, 2026-12-11: "it matches but I hate it because it fundamentally
+  changes how drawers look in this case"): the 4:3 values and catalogue open in the
+  standard end-edge drawer, full height with the inner-edge shadow, not a panel inset in
+  the preview box. It does not dim, so the preview stays readable. Supersedes the inset
+  panel drawn in `ShaderTabsNarrow`.
+
+## Catalogue
+
+- DECIDED (owner, 2026-12-11: "I wanted the shader list to have levels... so you'd pick a
+  category, then a shader to apply"): the top level lists categories only. The built-in
+  shaders are grouped under a Built-in header (CRT, Handheld, Scaling and the rest), then
+  the library and the user sources. A opens a category, B returns to the categories.
+- DECIDED (owner, 2026-12-11: "the shader list should support our hard-stop menu loop
+  rules"): the catalogue and the values follow the menu wrap setting. Up from the first
+  value still returns to the tab strip, and the tab strip still stops at its ends.
+
+## Preview and failures
+
+- DECIDED (owner, 2026-12-11: "show an infinite loader while the shader compiles. only if
+  it fails should we show that no preview message... and it should probably state the
+  shader had an error"): a spinner shows while a shader downloads or compiles, after a
+  short delay so value tweaks do not flash it. A chain with nothing that compiles says so
+  in the error colour. "No preview" means there is no frame to shade.
+- DECIDED (owner, 2026-12-11: "if a specific shader fails, I don't want it to break the
+  entire shader chain, just drop out"): a shader with a pass that does not compile drops
+  out and the rest of the chain runs, in the game and in both previews.
+- Owed: the dropped shader's tab is not marked, and the tab strip has no Options hint
+  for Move and Remove.

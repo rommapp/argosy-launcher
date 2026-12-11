@@ -2306,6 +2306,7 @@
     <string name="settings_shader_source_remove_message">從此來源下載的預設會保留安裝。</string>
     <string name="settings_shader_source_remove_confirm">移除</string>
     <string name="settings_shader_picker_library_header">著色器庫</string>
+    <string name="settings_shader_picker_built_in_header">內建</string>
     <plurals name="settings_shader_picker_library_presets">
         <item quantity="other">%d 個預設</item>
     </plurals>

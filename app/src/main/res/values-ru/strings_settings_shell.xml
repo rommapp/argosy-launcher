@@ -41,6 +41,7 @@
     <string name="settings_shell_shaderstack_hint_reset">Reset</string>
     <string name="settings_shell_shaderstack_preview_desc">Предпросмотр шейдера</string>
     <string name="settings_shell_shaderstack_no_preview">Нет предпросмотра</string>
+    <string name="settings_shell_shaderstack_preview_failed">Шейдер не удалось скомпилировать, предпросмотр недоступен</string>
     <string name="settings_shell_shaderstack_empty">В цепочке нет шейдеров</string>
     <string name="settings_shell_shaderstack_no_params">Нет настраиваемых параметров</string>
 

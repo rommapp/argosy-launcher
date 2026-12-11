@@ -136,7 +136,7 @@ private fun CatalogueRow(
             onClick = onClick
         ) {
             RowText(
-                label = row.category.key,
+                label = row.category.builtIn?.let { stringResource(it.labelRes) } ?: row.category.key,
                 supporting = categorySubtitle(row.category),
                 supportingStyle = LocalArgosyType.current.caption,
                 focused = focused,
@@ -273,13 +273,20 @@ private fun buildCatalogueItems(
         header(R.string.settings_shader_picker_library_header, null, "header_library")
         remoteStatusLabel(status.libraryStatus)?.let { add(CatalogueItem.Status(it, "status_library")) }
     }
-    if (openCategory != null) header(null, openCategory, "header_open_category")
+    val openBuiltIn = ShaderPickerCatalog.builtInCategoryOf(openCategory)
+    when {
+        openBuiltIn != null -> header(openBuiltIn.labelRes, null, "header_open_category")
+        openCategory != null -> header(null, openCategory, "header_open_category")
+    }
     var previousSection: String? = null
     var libraryStarted = false
     rows.forEachIndexed { index, row ->
         val section = ShaderPickerCatalog.sectionOf(row)
         if (section != previousSection) {
             when {
+                ShaderPickerCatalog.isBuiltInSection(row) ->
+                    header(R.string.settings_shader_picker_built_in_header, null, "header_built_in")
+                openBuiltIn != null -> Unit
                 ShaderPickerCatalog.isLibrarySection(row) -> {
                     libraryHeader()
                     libraryStarted = true

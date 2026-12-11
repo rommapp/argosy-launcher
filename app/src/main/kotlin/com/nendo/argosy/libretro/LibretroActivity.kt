@@ -3414,7 +3414,8 @@ open class LibretroActivity : ComponentActivity() {
                 write = { json -> preferencesRepository.setShaderSourcesJson(json) }
             ),
             canImportFiles = false,
-            onChainChanged = { config -> applyShaderChain(config) }
+            onChainChanged = { config -> applyShaderChain(config) },
+            wrapMode = { menuWrapMode }
         )
 
         val settings = kotlinx.coroutines.runBlocking {

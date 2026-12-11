@@ -64,6 +64,7 @@
     <!-- Accessibility description for the live shader preview image. Noun phrase. -->
     <string name="settings_shell_shaderstack_preview_desc">Shader preview</string>
     <string name="settings_shell_shaderstack_no_preview">No preview</string>
+    <string name="settings_shell_shaderstack_preview_failed">This shader failed to compile, so it can\'t be previewed</string>
     <string name="settings_shell_shaderstack_empty">No shaders in chain</string>
     <string name="settings_shell_shaderstack_no_params">No adjustable parameters</string>
 

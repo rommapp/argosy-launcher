@@ -41,6 +41,7 @@
     <string name="settings_shell_shaderstack_hint_reset">Reset</string>
     <string name="settings_shell_shaderstack_preview_desc">Aperçu du shader</string>
     <string name="settings_shell_shaderstack_no_preview">Aucun aperçu</string>
+    <string name="settings_shell_shaderstack_preview_failed">Ce shader n\'a pas pu être compilé, aucun aperçu possible</string>
     <string name="settings_shell_shaderstack_empty">Aucun shader dans la chaîne</string>
     <string name="settings_shell_shaderstack_no_params">Aucun paramètre réglable</string>
 

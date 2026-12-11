@@ -2593,6 +2593,7 @@
     <string name="settings_shader_source_remove_message">Скачанные из него пресеты останутся установленными.</string>
     <string name="settings_shader_source_remove_confirm">Удалить</string>
     <string name="settings_shader_picker_library_header">Библиотека шейдеров</string>
+    <string name="settings_shader_picker_built_in_header">Встроенные</string>
     <plurals name="settings_shader_picker_library_presets">
         <item quantity="one">%d пресет</item>
         <item quantity="few">%d пресета</item>

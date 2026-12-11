@@ -2482,6 +2482,7 @@
     <string name="settings_shader_source_remove_message">Von dort heruntergeladene Presets bleiben installiert.</string>
     <string name="settings_shader_source_remove_confirm">Entfernen</string>
     <string name="settings_shader_picker_library_header">Shader-Bibliothek</string>
+    <string name="settings_shader_picker_built_in_header">Integriert</string>
     <plurals name="settings_shader_picker_library_presets">
         <item quantity="one">%d Preset</item>
         <item quantity="other">%d Presets</item>

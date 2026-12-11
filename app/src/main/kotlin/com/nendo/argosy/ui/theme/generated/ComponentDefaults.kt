@@ -1589,6 +1589,8 @@ object ComponentDefaults {
         const val panePaddingDp = 8
         const val paneFillAlpha = 0.05f
         const val paneRestAlpha = 0.8f
+        const val previewBusyDelayMs = 250
+        const val previewBusyAlpha = 0.4f
         const val rowHeightDp = 44
         const val groupHeaderHeightDp = 26
         const val groupHeaderGapDp = 8

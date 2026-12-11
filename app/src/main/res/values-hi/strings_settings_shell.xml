@@ -34,6 +34,7 @@
     <string name="settings_shell_shaderstack_hint_reset">Reset</string>
     <string name="settings_shell_shaderstack_preview_desc">शेडर प्रीव्यू</string>
     <string name="settings_shell_shaderstack_no_preview">कोई प्रीव्यू नहीं</string>
+    <string name="settings_shell_shaderstack_preview_failed">यह शेडर कंपाइल नहीं हुआ, इसलिए प्रीव्यू नहीं दिख सकता</string>
     <string name="settings_shell_shaderstack_empty">चेन में कोई शेडर नहीं</string>
     <string name="settings_shell_shaderstack_no_params">कोई समायोज्य पैरामीटर नहीं</string>
 

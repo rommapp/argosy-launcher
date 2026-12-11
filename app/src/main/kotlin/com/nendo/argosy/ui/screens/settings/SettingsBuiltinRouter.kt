@@ -1330,6 +1330,7 @@ internal fun routeInitShaderChainManager(vm: SettingsViewModel): ShaderChainMana
             write = { json -> vm.libretroSettingsRepo.setShaderSourcesJson(json) }
         ),
         canImportFiles = true,
-        onChainChanged = { config -> routePersistShaderChain(vm, config) }
+        onChainChanged = { config -> routePersistShaderChain(vm, config) },
+        wrapMode = { vm._uiState.value.controls.menuWrapMode }
     )
 }

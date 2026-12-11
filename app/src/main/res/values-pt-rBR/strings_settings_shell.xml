@@ -25,6 +25,7 @@
     <string name="settings_shell_shaderstack_hint_reset">Reset</string>
     <string name="settings_shell_shaderstack_preview_desc">Prévia de shader</string>
     <string name="settings_shell_shaderstack_no_preview">Nenhuma prévia</string>
+    <string name="settings_shell_shaderstack_preview_failed">Este shader não compilou, então não há prévia</string>
     <string name="settings_shell_shaderstack_empty">Nenhum shader na cadeia</string>
     <string name="settings_shell_shaderstack_no_params">Nenhum parâmetro ajustável</string>
     <string name="settings_shell_coreoptions_no_platforms">Nenhuma plataforma com suporte embutido para emulador</string>

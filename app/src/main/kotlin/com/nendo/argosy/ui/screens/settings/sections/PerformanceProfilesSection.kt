@@ -43,6 +43,7 @@ import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.screens.settings.PerformanceProfileAction
 import com.nendo.argosy.ui.screens.settings.PerformanceProfileEditorState
 import com.nendo.argosy.ui.screens.settings.PerformanceProfileRow
+import com.nendo.argosy.ui.screens.settings.PerformancePlatformRow
 import com.nendo.argosy.ui.screens.settings.PerformanceProfilesState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -56,6 +57,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 private const val PROFILES_SECTION = "profiles"
+private const val PLATFORMS_SECTION = "platforms"
 
 internal sealed class PerformanceProfilesItem(
     val key: String,
@@ -64,15 +66,24 @@ internal sealed class PerformanceProfilesItem(
 ) {
     data object Tuning : PerformanceProfilesItem("tuning")
     data object DefaultProfile : PerformanceProfilesItem("defaultProfile")
+    data object PlatformsHeader : PerformanceProfilesItem("platformsHeader", PLATFORMS_SECTION, isFocusable = false)
+    data class Platform(val row: PerformancePlatformRow) : PerformanceProfilesItem("platform-${row.slug}", PLATFORMS_SECTION)
     data object ProfilesHeader : PerformanceProfilesItem("profilesHeader", PROFILES_SECTION, isFocusable = false)
     data class Profile(val row: PerformanceProfileRow) : PerformanceProfilesItem("profile-${row.id}", PROFILES_SECTION)
     data object Empty : PerformanceProfilesItem("empty", PROFILES_SECTION, isFocusable = false)
     data object NewProfile : PerformanceProfilesItem("newProfile", PROFILES_SECTION)
 
     companion object {
-        fun buildItems(profiles: List<PerformanceProfileRow>): List<PerformanceProfilesItem> = buildList {
+        fun buildItems(
+            profiles: List<PerformanceProfileRow>,
+            platforms: List<PerformancePlatformRow>
+        ): List<PerformanceProfilesItem> = buildList {
             add(Tuning)
             add(DefaultProfile)
+            if (platforms.isNotEmpty()) {
+                add(PlatformsHeader)
+                platforms.forEach { add(Platform(it)) }
+            }
             add(ProfilesHeader)
             if (profiles.isEmpty()) add(Empty) else profiles.forEach { add(Profile(it)) }
             add(NewProfile)
@@ -86,9 +97,12 @@ internal data class PerformanceProfilesLayoutState(val tuningEnabled: Boolean) {
     }
 }
 
-internal fun createPerformanceProfilesLayout(profiles: List<PerformanceProfileRow>) =
+internal fun createPerformanceProfilesLayout(
+    profiles: List<PerformanceProfileRow>,
+    platforms: List<PerformancePlatformRow>
+) =
     SettingsLayout<PerformanceProfilesItem, PerformanceProfilesLayoutState>(
-        allItems = PerformanceProfilesItem.buildItems(profiles),
+        allItems = PerformanceProfilesItem.buildItems(profiles, platforms),
         isFocusable = { it.isFocusable },
         visibleWhen = { item, state -> item == PerformanceProfilesItem.Tuning || state.tuningEnabled },
         sectionOf = { it.section }
@@ -100,7 +114,7 @@ internal data class PerformanceProfilesLayoutInfo(
 )
 
 internal fun createPerformanceProfilesLayoutInfo(state: PerformanceProfilesState) = PerformanceProfilesLayoutInfo(
-    createPerformanceProfilesLayout(state.profiles),
+    createPerformanceProfilesLayout(state.profiles, state.platforms),
     PerformanceProfilesLayoutState.from(state)
 )
 
@@ -142,7 +156,9 @@ internal fun performanceEditorItemAtFocusIndex(index: Int, editor: PerformancePr
 @Composable
 fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val state = uiState.performanceProfiles
-    val layout = remember(state.profiles) { createPerformanceProfilesLayout(state.profiles) }
+    val layout = remember(state.profiles, state.platforms) {
+        createPerformanceProfilesLayout(state.profiles, state.platforms)
+    }
     val layoutState = PerformanceProfilesLayoutState.from(state)
     val visibleItems = remember(layout, layoutState) { layout.visibleItems(layoutState) }
 
@@ -156,7 +172,7 @@ fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsView
         focusToListIndex = { layout.focusToListIndex(it, layoutState) },
         itemKey = { it.key },
         isNavItem = { false },
-        isHeader = { it == PerformanceProfilesItem.ProfilesHeader },
+        isHeader = { it == PerformanceProfilesItem.ProfilesHeader || it == PerformanceProfilesItem.PlatformsHeader },
         onSectionTap = {},
         modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -185,6 +201,23 @@ fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsView
                     options = choiceLabels,
                     onSelect = { viewModel.selectPerformanceDefault(it) },
                     selectedIndex = choices.indexOf(state.defaultProfileId),
+                    pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
+                )
+            }
+
+            PerformanceProfilesItem.PlatformsHeader ->
+                GroupHeader(stringResource(R.string.settings_perf_profiles_platforms_header))
+
+            is PerformanceProfilesItem.Platform -> {
+                val choices = state.tierChoices
+                val assigned = state.platformProfileIds[item.row.slug]
+                CyclePreference(
+                    title = item.row.name,
+                    value = platformProfileLabel(assigned, state),
+                    isFocused = isFocused(item),
+                    options = choices.map { platformProfileLabel(it, state) },
+                    onSelect = { viewModel.selectPlatformPerformanceProfile(item.row.slug, it) },
+                    selectedIndex = choices.indexOf(assigned).coerceAtLeast(0),
                     pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
                 )
             }

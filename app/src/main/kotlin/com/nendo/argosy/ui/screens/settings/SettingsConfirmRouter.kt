@@ -332,6 +332,10 @@ private fun routePerformanceProfilesConfirm(vm: SettingsViewModel, state: Settin
             vm.requestEnumPicker(PerformanceProfilesItem.DefaultProfile.key)
             InputResult.handled(SoundType.OPEN_MODAL)
         }
+        is PerformanceProfilesItem.Platform -> {
+            vm.requestEnumPicker(item.key)
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
         is PerformanceProfilesItem.Profile -> if (item.row.usable) {
             vm.openPerformanceProfileEditor(item.row.id)
             InputResult.HANDLED
@@ -343,7 +347,8 @@ private fun routePerformanceProfilesConfirm(vm: SettingsViewModel, state: Settin
             vm.createPerformanceProfile()
             InputResult.HANDLED
         }
-        PerformanceProfilesItem.ProfilesHeader, PerformanceProfilesItem.Empty, null -> InputResult.HANDLED
+        PerformanceProfilesItem.ProfilesHeader, PerformanceProfilesItem.PlatformsHeader,
+        PerformanceProfilesItem.Empty, null -> InputResult.HANDLED
     }
 }
 

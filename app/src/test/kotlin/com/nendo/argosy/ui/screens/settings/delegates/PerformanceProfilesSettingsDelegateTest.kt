@@ -64,7 +64,10 @@ class PerformanceProfilesSettingsDelegateTest {
         repository,
         preferences,
         session,
-        device
+        device,
+        mockk<com.nendo.argosy.data.repository.PlatformRepository> {
+            every { observePlatformsWithGames() } returns kotlinx.coroutines.flow.flowOf(emptyList())
+        }
     )
 
     private suspend fun TestScope.drain() {

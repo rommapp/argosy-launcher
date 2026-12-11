@@ -44,6 +44,7 @@
     <string name="settings_perf_profiles_default_none">无</string>
     <string name="settings_perf_profiles_default_stock">原厂</string>
     <string name="settings_perf_profiles_header">配置</string>
+    <string name="settings_perf_profiles_platforms_header">平台</string>
     <string name="settings_perf_profiles_summary">%1$s GHz &#183; GPU %2$d MHz</string>
     <string name="settings_perf_profiles_made_on">创建于 %1$s</string>
     <string name="settings_perf_profiles_empty">在编辑器或快捷面板中调整一个上限并保存，即可创建自己的配置。</string>

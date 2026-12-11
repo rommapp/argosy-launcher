@@ -1085,7 +1085,7 @@ fun PlatformDetailSection(
 }
 
 @Composable
-private fun platformProfileLabel(id: String?, profiles: PerformanceProfilesState): String = when (id) {
+internal fun platformProfileLabel(id: String?, profiles: PerformanceProfilesState): String = when (id) {
     null -> stringResource(
         R.string.settings_platform_performance_profile_inherit,
         profiles.defaultProfileId?.let { platformProfileLabel(it, profiles) }

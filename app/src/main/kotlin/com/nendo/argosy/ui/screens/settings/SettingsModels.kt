@@ -601,12 +601,15 @@ enum class PerformanceProfileAction(@StringRes val labelRes: Int) {
     DELETE(R.string.settings_perf_profiles_action_delete)
 }
 
+data class PerformancePlatformRow(val slug: String, val name: String)
+
 data class PerformanceProfilesState(
     val available: Boolean = false,
     val tuningEnabled: Boolean = false,
     val profiles: List<PerformanceProfileRow> = emptyList(),
     val defaultProfileId: String? = null,
     val platformProfileIds: Map<String, String> = emptyMap(),
+    val platforms: List<PerformancePlatformRow> = emptyList(),
     val optionsFor: String? = null,
     val optionsFocusIndex: Int = 0,
     val renameFor: String? = null,

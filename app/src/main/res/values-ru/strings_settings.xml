@@ -43,6 +43,7 @@
     <string name="settings_perf_profiles_default_none">Нет</string>
     <string name="settings_perf_profiles_default_stock">Заводской</string>
     <string name="settings_perf_profiles_header">Профили</string>
+    <string name="settings_perf_profiles_platforms_header">Платформы</string>
     <string name="settings_perf_profiles_summary">%1$s ГГц &#183; GPU %2$d МГц</string>
     <string name="settings_perf_profiles_made_on">Создан на %1$s</string>
     <string name="settings_perf_profiles_empty">Измените ограничение в редакторе или в быстрой панели и сохраните, чтобы создать свой профиль.</string>

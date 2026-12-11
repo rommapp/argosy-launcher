@@ -54,6 +54,7 @@
     <string name="settings_perf_profiles_default_none">Ninguno</string>
     <string name="settings_perf_profiles_default_stock">De fábrica</string>
     <string name="settings_perf_profiles_header">Perfiles</string>
+    <string name="settings_perf_profiles_platforms_header">Plataformas</string>
     <string name="settings_perf_profiles_summary">%1$s GHz &#183; GPU %2$d MHz</string>
     <string name="settings_perf_profiles_made_on">Creado en %1$s</string>
     <string name="settings_perf_profiles_empty">Mueve un límite en el editor o en el panel rápido y guarda para crear tu propio perfil.</string>

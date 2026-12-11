@@ -39,10 +39,14 @@ internal class PerformanceProfilesSectionInput(
 
     private fun adjustList(state: SettingsUiState, direction: Int): InputResult {
         val performance = state.performanceProfiles
-        return when (performanceProfilesItemAtFocusIndex(state.focusedIndex, performance)) {
+        return when (val item = performanceProfilesItemAtFocusIndex(state.focusedIndex, performance)) {
             PerformanceProfilesItem.Tuning -> InputResult.UNHANDLED
             PerformanceProfilesItem.DefaultProfile -> {
                 viewModel.cyclePerformanceDefault(direction)
+                InputResult.HANDLED
+            }
+            is PerformanceProfilesItem.Platform -> {
+                viewModel.cyclePlatformPerformanceProfile(item.row.slug, direction)
                 InputResult.HANDLED
             }
             else -> InputResult.UNHANDLED

@@ -44,6 +44,7 @@
     <string name="settings_perf_profiles_default_none">कोई नहीं</string>
     <string name="settings_perf_profiles_default_stock">स्टॉक</string>
     <string name="settings_perf_profiles_header">प्रोफ़ाइल</string>
+    <string name="settings_perf_profiles_platforms_header">प्लेटफ़ॉर्म</string>
     <string name="settings_perf_profiles_summary">%1$s GHz &#183; GPU %2$d MHz</string>
     <string name="settings_perf_profiles_made_on">%1$s पर बनाई गई</string>
     <string name="settings_perf_profiles_empty">अपनी प्रोफ़ाइल बनाने के लिए एडिटर या क्विक पैनल में कोई सीमा बदलें और सहेजें।</string>

@@ -6,6 +6,9 @@ import com.nendo.argosy.data.model.PerformanceProfile
 import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.data.preferences.PerformancePreferencesRepository
 import com.nendo.argosy.data.repository.PerformanceProfileRepository
+import com.nendo.argosy.data.repository.PlatformRepository
+import com.nendo.argosy.data.platform.LocalPlatformIds
+import com.nendo.argosy.ui.screens.settings.PerformancePlatformRow
 import com.nendo.argosy.hardware.ClockLimits
 import com.nendo.argosy.hardware.DeviceTuning
 import com.nendo.argosy.hardware.PerformanceProfileSession
@@ -41,7 +44,8 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
     private val repository: PerformanceProfileRepository,
     private val preferences: PerformancePreferencesRepository,
     private val session: PerformanceProfileSession,
-    private val device: DeviceTuning
+    private val device: DeviceTuning,
+    private val platformRepository: PlatformRepository
 ) {
     private val _state = MutableStateFlow(PerformanceProfilesState())
     val state: StateFlow<PerformanceProfilesState> = _state.asStateFlow()
@@ -63,6 +67,15 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
             launch {
                 repository.observeAssignment(ProfileTier.DEFAULT, PerformanceProfileRepository.DEFAULT_SCOPE_KEY)
                     .collect { id -> _state.update { it.copy(defaultProfileId = id) } }
+            }
+            launch {
+                platformRepository.observePlatformsWithGames()
+                    .map { platforms ->
+                        platforms.filter { it.id != LocalPlatformIds.ANDROID }
+                            .map { PerformancePlatformRow(it.slug, it.name) }
+                    }
+                    .flowOn(Dispatchers.IO)
+                    .collect { rows -> _state.update { it.copy(platforms = rows) } }
             }
             launch {
                 repository.observeTier(ProfileTier.PLATFORM)

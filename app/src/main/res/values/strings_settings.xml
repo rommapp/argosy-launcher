@@ -180,6 +180,7 @@
     <string name="settings_perf_profiles_default_stock">Stock</string>
     <!-- Heading over the list of saved profiles. Shown in capitals. -->
     <string name="settings_perf_profiles_header">Profiles</string>
+    <string name="settings_perf_profiles_platforms_header">Platforms</string>
     <!-- Limits on a profile row: %1$s is one clock per CPU group joined by the separator below,
          %2$d is the GPU limit in MHz. -->
     <string name="settings_perf_profiles_summary">%1$s GHz &#183; GPU %2$d MHz</string>

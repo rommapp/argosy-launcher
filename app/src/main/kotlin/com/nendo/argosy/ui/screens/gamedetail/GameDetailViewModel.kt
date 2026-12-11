@@ -1895,6 +1895,14 @@ class GameDetailViewModel @Inject constructor(
         viewModelScope.launch { perGameSettingsDelegate.applyGpuDriverEntry(currentGameId, entry) }
     }
 
+    fun openPerGameProfilePicker() = perGameSettingsDelegate.openProfilePicker()
+
+    fun dismissPerGameProfilePicker() = perGameSettingsDelegate.dismissProfilePicker()
+
+    fun selectPerGameProfile(index: Int) {
+        viewModelScope.launch { perGameSettingsDelegate.selectProfile(currentGameId, index) }
+    }
+
     fun openPerGameMemcardPicker() = perGameSettingsDelegate.openMemcardPicker()
 
     fun dismissPerGameMemcardPicker() = perGameSettingsDelegate.dismissMemcardPicker()
@@ -1929,6 +1937,7 @@ class GameDetailViewModel @Inject constructor(
             PerGameSettingsRow.EXTENSION -> cyclePerGameExtension(1)
             PerGameSettingsRow.BACKEND -> cyclePerGameBackend(1)
             PerGameSettingsRow.GPU_DRIVER -> openPerGameGpuDriverPicker()
+            PerGameSettingsRow.PERFORMANCE_PROFILE -> openPerGameProfilePicker()
             PerGameSettingsRow.PLATFORM_SETTINGS -> {
                 dismissPerGameSettings()
                 _uiState.value.game?.platformId?.let(onNavigateToPlatformSettings)

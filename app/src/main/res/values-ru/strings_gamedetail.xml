@@ -565,6 +565,16 @@
     <string name="gamedetail_per_game_gpu_driver_install_failed">Не удалось установить %1$s</string>
     <string name="gamedetail_per_game_gpu_driver_label">Драйвер GPU</string>
     <string name="gamedetail_per_game_gpu_driver_inherit">Наследовано (%1$s)</string>
+    <string name="gamedetail_per_game_profile_label">Профиль производительности</string>
+    <string name="gamedetail_per_game_profile_inherit">Наследовано (%1$s)</string>
+    <string name="gamedetail_per_game_profile_picker_inherit">Наследовать</string>
+    <string name="gamedetail_per_game_profile_stock">Заводской</string>
+    <string name="gamedetail_per_game_profile_unavailable">Недоступен на этом устройстве</string>
+    <string name="gamedetail_per_game_profile_no_change">Без изменений</string>
+    <string name="gamedetail_per_game_profile_from_core">%1$s, от ядра: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_emulator">%1$s, от эмулятора: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_platform">%1$s, от платформы: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_default">%1$s, по умолчанию</string>
     <string name="gamedetail_per_game_gpu_driver_system">Системный драйвер</string>
     <string name="gamedetail_per_game_gpu_driver_missing">Драйвер не найден (используется системный)</string>
     <string name="gamedetail_per_game_gpu_driver_reason_core">Не поддерживается в %1$s</string>

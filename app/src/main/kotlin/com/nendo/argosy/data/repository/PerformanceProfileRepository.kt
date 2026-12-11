@@ -64,12 +64,27 @@ class PerformanceProfileRepository internal constructor(
         }
     }
 
+    suspend fun getAssignment(tier: ProfileTier, scopeKey: String): String? =
+        dao.getAssignment(tier.token, scopeKey)?.profileId
+
     /**
      * The most specific assignment for [scope] whose profile still exists and passes [usable]. An
      * assignment to a deleted or unusable profile falls through to the next tier.
      */
-    suspend fun resolve(scope: ProfileScope, usable: (PerformanceProfile) -> Boolean): ResolvedProfile? {
-        for ((tier, key) in scopeKeys(scope)) {
+    suspend fun resolve(scope: ProfileScope, usable: (PerformanceProfile) -> Boolean): ResolvedProfile? =
+        resolveFrom(scopeKeys(scope), usable)
+
+    /**
+     * What [scope]'s game would run without its own assignment: [resolve] from the tier below Game.
+     */
+    suspend fun resolveBelowGame(scope: ProfileScope, usable: (PerformanceProfile) -> Boolean): ResolvedProfile? =
+        resolveFrom(scopeKeys(scope).filterNot { it.first == ProfileTier.GAME }, usable)
+
+    private suspend fun resolveFrom(
+        keys: List<Pair<ProfileTier, String>>,
+        usable: (PerformanceProfile) -> Boolean
+    ): ResolvedProfile? {
+        for ((tier, key) in keys) {
             val assignment = dao.getAssignment(tier.token, key) ?: continue
             if (assignment.profileId == PerformanceProfile.STOCK_ID) {
                 return ResolvedProfile(tier, assignment.profileId, null)

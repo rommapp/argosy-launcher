@@ -37,6 +37,12 @@ import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.data.repository.PerformanceProfileRepository
+import com.nendo.argosy.data.preferences.PerformancePreferencesRepository
+import com.nendo.argosy.data.model.PerformanceProfile
+import com.nendo.argosy.data.model.ProfileScope
+import com.nendo.argosy.data.model.ProfileTier
+import com.nendo.argosy.hardware.DeviceTuning
 import com.nendo.argosy.data.sync.platform.MemcardInfo
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.domain.usecase.game.ConfigureEmulatorUseCase
@@ -55,7 +61,18 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 
-enum class PerGameSettingsRow { EMULATOR, CORE, SAVE_PATH, SAVE_BASE_PATH, MEMCARD, DISPLAY_TARGET, EXTENSION, BACKEND, GPU_DRIVER, PLATFORM_SETTINGS }
+enum class PerGameSettingsRow {
+    EMULATOR, CORE, SAVE_PATH, SAVE_BASE_PATH, MEMCARD, DISPLAY_TARGET, EXTENSION, BACKEND, GPU_DRIVER,
+    PERFORMANCE_PROFILE, PLATFORM_SETTINGS
+}
+
+data class PerGameProfileChoice(val id: String, val name: String)
+
+/**
+ * What a game without its own profile would run: [profileName] null is Stock, a null [tier] means
+ * nothing below the game assigns one. [scopeName] names the core, emulator or platform.
+ */
+data class PerGameInheritedProfile(val profileName: String?, val tier: ProfileTier?, val scopeName: String?)
 
 data class PerGameSettingsState(
     val visible: Boolean = false,
@@ -96,7 +113,12 @@ data class PerGameSettingsState(
     val showGpuDriverPicker: Boolean = false,
     val backendOptions: List<GraphicsBackendOptionUi> = emptyList(),
     val gameBackend: String? = null,
-    val inheritedBackend: String? = null
+    val inheritedBackend: String? = null,
+    val showProfileRow: Boolean = false,
+    val gameProfileId: String? = null,
+    val profileChoices: List<PerGameProfileChoice> = emptyList(),
+    val inheritedProfile: PerGameInheritedProfile = PerGameInheritedProfile(null, null, null),
+    val showProfilePicker: Boolean = false
 ) {
     val rows: List<PerGameSettingsRow>
         get() = buildList {
@@ -109,8 +131,12 @@ data class PerGameSettingsState(
             if (extensionOptions.isNotEmpty()) add(PerGameSettingsRow.EXTENSION)
             if (backendOptions.isNotEmpty()) add(PerGameSettingsRow.BACKEND)
             if (showGpuDriverRow) add(PerGameSettingsRow.GPU_DRIVER)
+            if (showProfileRow) add(PerGameSettingsRow.PERFORMANCE_PROFILE)
             add(PerGameSettingsRow.PLATFORM_SETTINGS)
         }
+
+    val profilePicker: List<String?>
+        get() = listOf(null, PerformanceProfile.STOCK_ID) + profileChoices.map { it.id }
 
     val gpuDriverCycle: List<String?>
         get() = listOf(null, GpuDriverToken.SYSTEM) + gpuDrivers.map { GpuDriverToken.custom(it.id) }
@@ -157,7 +183,10 @@ class PerGameSettingsDelegate @Inject constructor(
     private val resolveGameEmulatorContext:
         com.nendo.argosy.domain.usecase.emulator.ResolveGameEmulatorContextUseCase,
     private val displayAffinityHelper: DisplayAffinityHelper,
-    private val soundManager: SoundFeedbackManager
+    private val soundManager: SoundFeedbackManager,
+    private val profileRepository: PerformanceProfileRepository,
+    private val performancePreferences: PerformancePreferencesRepository,
+    private val tuningDevice: DeviceTuning
 ) {
     private val _state = MutableStateFlow(PerGameSettingsState())
     val state: StateFlow<PerGameSettingsState> = _state.asStateFlow()
@@ -339,6 +368,50 @@ class PerGameSettingsDelegate @Inject constructor(
         refresh(gameId)
     }
 
+    fun openProfilePicker() {
+        if (!_state.value.showProfileRow) return
+        _state.update { it.copy(showProfilePicker = true) }
+    }
+
+    fun dismissProfilePicker() {
+        _state.update { it.copy(showProfilePicker = false) }
+    }
+
+    suspend fun selectProfile(gameId: Long, index: Int) {
+        val picker = _state.value.profilePicker
+        if (index !in picker.indices) return
+        _state.update { it.copy(showProfilePicker = false) }
+        profileRepository.assign(ProfileTier.GAME, gameId.toString(), picker[index])
+        refresh(gameId)
+    }
+
+    private data class ProfileRow(
+        val gameProfileId: String?,
+        val choices: List<PerGameProfileChoice>,
+        val inherited: PerGameInheritedProfile
+    )
+
+    private suspend fun buildProfileRow(
+        gameId: Long,
+        scope: ProfileScope,
+        scopeNames: Map<ProfileTier, String?>
+    ): ProfileRow? {
+        if (!tuningDevice.canTune || !performancePreferences.performanceTuning.first()) return null
+        val choices = profileRepository.profiles.first()
+            .filter(tuningDevice::usable)
+            .map { PerGameProfileChoice(it.id, it.name) }
+        val inherited = profileRepository.resolveBelowGame(scope, tuningDevice::usable)
+        return ProfileRow(
+            gameProfileId = profileRepository.getAssignment(ProfileTier.GAME, gameId.toString()),
+            choices = choices,
+            inherited = PerGameInheritedProfile(
+                profileName = inherited?.profile?.name,
+                tier = inherited?.tier,
+                scopeName = inherited?.tier?.let(scopeNames::get)
+            )
+        )
+    }
+
     suspend fun cycleBackend(gameId: Long, direction: Int) {
         val state = _state.value
         if (state.backendOptions.isEmpty()) return
@@ -457,7 +530,23 @@ class PerGameSettingsDelegate @Inject constructor(
             null
         }
 
+        val profileCore = selectedCoreId.takeIf { isCoreSelectable }
+        val profileEmulator = emulatorDef?.takeIf { profileCore == null }
+        val profileRow = buildProfileRow(
+            gameId = gameId,
+            scope = ProfileScope(gameId, game.platformSlug, profileCore, profileEmulator?.id),
+            scopeNames = mapOf(
+                ProfileTier.CORE to profileCore?.let(LibretroCoreRegistry::displayNameFor),
+                ProfileTier.EMULATOR to profileEmulator?.displayName,
+                ProfileTier.PLATFORM to PlatformDefinitions.getBySlug(game.platformSlug)?.name
+            )
+        )
+
         return PerGameSettingsState(
+            showProfileRow = profileRow != null,
+            gameProfileId = profileRow?.gameProfileId,
+            profileChoices = profileRow?.choices.orEmpty(),
+            inheritedProfile = profileRow?.inherited ?: PerGameInheritedProfile(null, null, null),
             showGpuDriverRow = graphics != null,
             gpuDriver = graphics?.gameDriver,
             inheritedGpuDriver = graphics?.inheritedDriver ?: GpuDriverToken.SYSTEM,

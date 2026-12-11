@@ -612,6 +612,16 @@
     <string name="gamedetail_per_game_footer_select">Selecionar</string>
     <!-- Value beside that row when the game follows the platform's choice. %1$s is that choice. -->
     <string name="gamedetail_per_game_gpu_driver_inherit">Herdar (%1$s)</string>
+    <string name="gamedetail_per_game_profile_label">Perfil de desempenho</string>
+    <string name="gamedetail_per_game_profile_inherit">Herdar (%1$s)</string>
+    <string name="gamedetail_per_game_profile_picker_inherit">Herdar</string>
+    <string name="gamedetail_per_game_profile_stock">Original</string>
+    <string name="gamedetail_per_game_profile_unavailable">Indisponível neste aparelho</string>
+    <string name="gamedetail_per_game_profile_no_change">Sem alteração</string>
+    <string name="gamedetail_per_game_profile_from_core">%1$s, do núcleo: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_emulator">%1$s, do emulador: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_platform">%1$s, da plataforma: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_default">%1$s, o padrão</string>
     <!-- Entry in the GPU Driver list. %1$s is a downloaded driver package file name, never
          translated. Verb. -->
     <string name="gamedetail_per_game_gpu_driver_install">Instalar %1$s</string>

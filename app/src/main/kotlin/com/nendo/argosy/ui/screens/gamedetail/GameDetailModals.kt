@@ -103,6 +103,9 @@ internal fun GameDetailModals(
             onOpenGpuDriverPicker = viewModel::openPerGameGpuDriverPicker,
             onSelectGpuDriverEntry = viewModel::selectPerGameGpuDriverEntry,
             onDismissGpuDriverPicker = viewModel::dismissPerGameGpuDriverPicker,
+            onOpenProfilePicker = viewModel::openPerGameProfilePicker,
+            onSelectProfile = viewModel::selectPerGameProfile,
+            onDismissProfilePicker = viewModel::dismissPerGameProfilePicker,
             onPlatformSettings = {
                 viewModel.dismissPerGameSettings()
                 onNavigateToPlatformSettings(game.platformId)

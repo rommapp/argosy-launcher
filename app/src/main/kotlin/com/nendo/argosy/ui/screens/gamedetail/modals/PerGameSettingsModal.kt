@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.emulator.GpuDriverToken
+import com.nendo.argosy.data.model.PerformanceProfile
+import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.ui.common.GpuDriverBlock
 import com.nendo.argosy.ui.common.GpuDriverPickerEntry
 import com.nendo.argosy.ui.common.GraphicsBackendOptionUi
@@ -51,6 +53,9 @@ fun PerGameSettingsModal(
     onOpenGpuDriverPicker: () -> Unit,
     onSelectGpuDriverEntry: (Int) -> Unit,
     onDismissGpuDriverPicker: () -> Unit,
+    onOpenProfilePicker: () -> Unit,
+    onSelectProfile: (Int) -> Unit,
+    onDismissProfilePicker: () -> Unit,
     onPlatformSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -90,7 +95,7 @@ fun PerGameSettingsModal(
                 else -> {}
             }
             val aHint = when (focusedRow) {
-                PerGameSettingsRow.EMULATOR, PerGameSettingsRow.CORE -> selectHint
+                PerGameSettingsRow.EMULATOR, PerGameSettingsRow.CORE, PerGameSettingsRow.PERFORMANCE_PROFILE -> selectHint
                 PerGameSettingsRow.SAVE_PATH -> changeSavePathHint
                 PerGameSettingsRow.SAVE_BASE_PATH -> openSaveLocationHint
                 PerGameSettingsRow.MEMCARD -> changeMemcardHint
@@ -213,6 +218,14 @@ fun PerGameSettingsModal(
                     onClick = onOpenGpuDriverPicker
                 )
 
+                PerGameSettingsRow.PERFORMANCE_PROFILE -> ValueConfigItem(
+                    label = stringResource(R.string.gamedetail_per_game_profile_label),
+                    value = profileValueLabel(state.gameProfileId, state),
+                    isOverride = state.gameProfileId != null,
+                    isFocused = isFocused(row),
+                    onClick = onOpenProfilePicker
+                )
+
                 PerGameSettingsRow.PLATFORM_SETTINGS -> {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = Dimens.spacingSm),
@@ -244,6 +257,44 @@ fun PerGameSettingsModal(
         onDismiss = onDismissGpuDriverPicker,
         visible = state.showGpuDriverPicker
     )
+
+    val profilePicker = state.profilePicker
+    EnumPickerModal(
+        title = stringResource(R.string.gamedetail_per_game_profile_label),
+        options = profilePicker.map { id ->
+            if (id == null) stringResource(R.string.gamedetail_per_game_profile_picker_inherit)
+            else profileName(id, state)
+        },
+        selectedIndex = profilePicker.indexOf(state.gameProfileId).coerceAtLeast(0),
+        onSelect = onSelectProfile,
+        onDismiss = onDismissProfilePicker,
+        visible = state.showProfilePicker
+    )
+}
+
+@Composable
+private fun profileName(id: String, state: PerGameSettingsState): String =
+    if (id == PerformanceProfile.STOCK_ID) {
+        stringResource(R.string.gamedetail_per_game_profile_stock)
+    } else {
+        state.profileChoices.firstOrNull { it.id == id }?.name
+            ?: stringResource(R.string.gamedetail_per_game_profile_unavailable)
+    }
+
+@Composable
+private fun profileValueLabel(id: String?, state: PerGameSettingsState): String {
+    if (id != null) return profileName(id, state)
+    val inherited = state.inheritedProfile
+    val name = inherited.profileName ?: stringResource(R.string.gamedetail_per_game_profile_stock)
+    val scope = inherited.scopeName.orEmpty()
+    val source = when (inherited.tier) {
+        ProfileTier.CORE -> stringResource(R.string.gamedetail_per_game_profile_from_core, name, scope)
+        ProfileTier.EMULATOR -> stringResource(R.string.gamedetail_per_game_profile_from_emulator, name, scope)
+        ProfileTier.PLATFORM -> stringResource(R.string.gamedetail_per_game_profile_from_platform, name, scope)
+        ProfileTier.DEFAULT -> stringResource(R.string.gamedetail_per_game_profile_from_default, name)
+        ProfileTier.GAME, null -> stringResource(R.string.gamedetail_per_game_profile_no_change)
+    }
+    return stringResource(R.string.gamedetail_per_game_profile_inherit, source)
 }
 
 @Composable

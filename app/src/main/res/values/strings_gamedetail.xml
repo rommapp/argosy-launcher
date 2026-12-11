@@ -1052,6 +1052,16 @@
     <string name="gamedetail_per_game_gpu_driver_label">GPU Driver</string>
     <!-- Value beside that row when the game follows the platform's choice. %1$s is that choice. -->
     <string name="gamedetail_per_game_gpu_driver_inherit">Inherit (%1$s)</string>
+    <string name="gamedetail_per_game_profile_label">Performance Profile</string>
+    <string name="gamedetail_per_game_profile_inherit">Inherit (%1$s)</string>
+    <string name="gamedetail_per_game_profile_picker_inherit">Inherit</string>
+    <string name="gamedetail_per_game_profile_stock">Stock</string>
+    <string name="gamedetail_per_game_profile_unavailable">Not usable on this device</string>
+    <string name="gamedetail_per_game_profile_no_change">No change</string>
+    <string name="gamedetail_per_game_profile_from_core">%1$s, from Core: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_emulator">%1$s, from Emulator: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_platform">%1$s, from Platform: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_default">%1$s, the default</string>
     <!-- Value: the driver that ships with the device. -->
     <string name="gamedetail_per_game_gpu_driver_system">System Driver</string>
     <!-- Value when the chosen custom driver is no longer installed, so the device's own driver

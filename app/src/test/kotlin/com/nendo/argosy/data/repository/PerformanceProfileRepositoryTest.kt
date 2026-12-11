@@ -52,6 +52,19 @@ class PerformanceProfileRepositoryTest {
     }
 
     @Test
+    fun `below game resolves what the game would inherit without its own assignment`() = runTest {
+        saveAll("game", "platform")
+        repository.assign(ProfileTier.PLATFORM, "psx", "platform")
+        repository.assign(ProfileTier.GAME, "7", "game")
+
+        val below = repository.resolveBelowGame(scope) { true }
+
+        assertEquals(ProfileTier.PLATFORM to "platform", below!!.tier to below.profileId)
+        assertEquals("game", repository.getAssignment(ProfileTier.GAME, "7"))
+        assertEquals(ProfileTier.GAME, repository.resolve(scope) { true }!!.tier)
+    }
+
+    @Test
     fun `a standalone emulator resolves through the emulator tier`() = runTest {
         saveAll("emu")
         repository.assign(ProfileTier.EMULATOR, "duckstation", "emu")

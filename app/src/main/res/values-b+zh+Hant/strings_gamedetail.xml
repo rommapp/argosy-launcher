@@ -522,6 +522,16 @@
     <string name="gamedetail_per_game_gpu_driver_install_failed">無法安裝 %1$s</string>
     <string name="gamedetail_per_game_gpu_driver_label">GPU 驅動程式</string>
     <string name="gamedetail_per_game_gpu_driver_inherit">繼承（%1$s）</string>
+    <string name="gamedetail_per_game_profile_label">效能設定檔</string>
+    <string name="gamedetail_per_game_profile_inherit">繼承（%1$s）</string>
+    <string name="gamedetail_per_game_profile_picker_inherit">繼承</string>
+    <string name="gamedetail_per_game_profile_stock">原廠</string>
+    <string name="gamedetail_per_game_profile_unavailable">此裝置無法使用</string>
+    <string name="gamedetail_per_game_profile_no_change">不變更</string>
+    <string name="gamedetail_per_game_profile_from_core">%1$s，來自核心：%2$s</string>
+    <string name="gamedetail_per_game_profile_from_emulator">%1$s，來自模擬器：%2$s</string>
+    <string name="gamedetail_per_game_profile_from_platform">%1$s，來自平台：%2$s</string>
+    <string name="gamedetail_per_game_profile_from_default">%1$s，預設</string>
     <string name="gamedetail_per_game_gpu_driver_system">系統驅動程式</string>
     <string name="gamedetail_per_game_gpu_driver_missing">找不到驅動程式（正在使用系統驅動程式）</string>
     <string name="gamedetail_per_game_gpu_driver_reason_core">%1$s 不支援</string>

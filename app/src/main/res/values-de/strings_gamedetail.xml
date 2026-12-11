@@ -583,6 +583,16 @@
     <string name="gamedetail_per_game_gpu_driver_install_failed">%1$s konnte nicht installiert werden</string>
     <string name="gamedetail_per_game_gpu_driver_label">GPU-Treiber</string>
     <string name="gamedetail_per_game_gpu_driver_inherit">Geerbt (%1$s)</string>
+    <string name="gamedetail_per_game_profile_label">Leistungsprofil</string>
+    <string name="gamedetail_per_game_profile_inherit">Geerbt (%1$s)</string>
+    <string name="gamedetail_per_game_profile_picker_inherit">Erben</string>
+    <string name="gamedetail_per_game_profile_stock">Werkseinstellung</string>
+    <string name="gamedetail_per_game_profile_unavailable">Auf diesem Gerät nicht nutzbar</string>
+    <string name="gamedetail_per_game_profile_no_change">Keine Änderung</string>
+    <string name="gamedetail_per_game_profile_from_core">%1$s, vom Core: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_emulator">%1$s, vom Emulator: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_platform">%1$s, von der Plattform: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_default">%1$s, der Standard</string>
     <string name="gamedetail_per_game_gpu_driver_system">Systemtreiber</string>
     <string name="gamedetail_per_game_gpu_driver_missing">Treiber fehlt (Systemtreiber aktiv)</string>
     <string name="gamedetail_per_game_gpu_driver_reason_core">Von %1$s nicht unterstützt</string>

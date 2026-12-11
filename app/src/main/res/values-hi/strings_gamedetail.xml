@@ -582,6 +582,16 @@
     <string name="gamedetail_per_game_gpu_driver_install_failed">%1$s इंस्टॉल नहीं हो सका</string>
     <string name="gamedetail_per_game_gpu_driver_label">GPU ड्राइवर</string>
     <string name="gamedetail_per_game_gpu_driver_inherit">इनहेरिट (%1$s)</string>
+    <string name="gamedetail_per_game_profile_label">परफ़ॉर्मेंस प्रोफ़ाइल</string>
+    <string name="gamedetail_per_game_profile_inherit">इनहेरिट (%1$s)</string>
+    <string name="gamedetail_per_game_profile_picker_inherit">इनहेरिट</string>
+    <string name="gamedetail_per_game_profile_stock">स्टॉक</string>
+    <string name="gamedetail_per_game_profile_unavailable">इस डिवाइस पर उपलब्ध नहीं</string>
+    <string name="gamedetail_per_game_profile_no_change">कोई बदलाव नहीं</string>
+    <string name="gamedetail_per_game_profile_from_core">%1$s, कोर से: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_emulator">%1$s, एमुलेटर से: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_platform">%1$s, प्लेटफ़ॉर्म से: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_default">%1$s, डिफ़ॉल्ट</string>
     <string name="gamedetail_per_game_gpu_driver_system">सिस्टम ड्राइवर</string>
     <string name="gamedetail_per_game_gpu_driver_missing">ड्राइवर नहीं मिला (सिस्टम ड्राइवर चालू)</string>
     <string name="gamedetail_per_game_gpu_driver_reason_core">%1$s में समर्थित नहीं</string>

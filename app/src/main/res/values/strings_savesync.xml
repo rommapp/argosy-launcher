@@ -246,7 +246,7 @@
     </plurals>
 
     <!-- Title of the screen listing every game's saves and their sync state. "Save" is a noun. -->
-    <string name="savesync_screen_title">Saves</string>
+    <string name="savesync_screen_title">Save Sync</string>
     <!-- Header button: asks the server for saves this device has not seen yet. Verb phrase.
          "RomM" is the server software's name; leave it untranslated. -->
     <string name="savesync_action_scan">Scan RomM</string>
@@ -265,10 +265,11 @@
     <!-- Group label over the games list when some saves do not match the server yet. -->
     <string name="savesync_group_games">Games</string>
     <string name="savesync_group_counted" translatable="false">%1$s &#183; %2$d</string>
-    <!-- Line under a game with one save not yet sent to the server. "Upload" is a verb. -->
-    <string name="savesync_row_waiting_one">Waiting to upload</string>
+    <!-- Line under a game with one save not yet sent to the server. States the fact; it does not
+         promise an upload is scheduled. "Uploaded" is a past participle. -->
+    <string name="savesync_row_waiting_one">Not uploaded yet</string>
     <!-- The same line for several saves. %1$d is how many, always more than one. -->
-    <string name="savesync_row_waiting_many">%1$d saves waiting to upload</string>
+    <string name="savesync_row_waiting_many">%1$d saves not uploaded yet</string>
     <!-- Line under a game whose save changed on two devices. "Sync" is a noun. -->
     <string name="savesync_row_conflict">Saved on two devices since the last sync</string>
     <!-- Line under a game with no save. "Saves" is a plural noun. -->
@@ -308,8 +309,9 @@
     <string name="savesync_devices_modal_title">Devices</string>
     <!-- How many save files one device holds, in that list. "Saves" is a plural noun. -->
     <string name="savesync_device_saves">Saves: %1$d</string>
-    <!-- Group label over games with a save not yet sent to the server. "Upload" is a verb. -->
-    <string name="savesync_group_waiting">Waiting to Upload</string>
+    <!-- Group label over games with a save not yet sent to the server. "Uploaded" is a past
+         participle. -->
+    <string name="savesync_group_waiting">Not Uploaded</string>
     <!-- Trailing fact on a synced game last saved on another device: the handheld in use holds
          that save too. "It" is the save. -->
     <string name="savesync_row_this_device_has_it">This device has it</string>
@@ -318,8 +320,8 @@
     <string name="savesync_pane_fact_this_device">this device</string>
     <!-- Fact under one save in that detail: it matches the server. Adjective, lowercase. -->
     <string name="savesync_pane_fact_synced">synced</string>
-    <!-- Fact under one save in that detail: not yet sent to the server. "Upload" is a verb. -->
-    <string name="savesync_pane_fact_waiting">waiting to upload</string>
+    <!-- Fact under one save in that detail: not yet sent to the server. Lowercase. -->
+    <string name="savesync_pane_fact_waiting">not uploaded yet</string>
     <!-- Fact under one save in that detail: the server holds a newer one. Lowercase. -->
     <string name="savesync_pane_fact_server_newer">newer on the server</string>
     <!-- Fact under the side of a disagreeing save that the highlighted choice keeps. Past

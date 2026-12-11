@@ -112,7 +112,7 @@
         <item quantity="many">%d versiones de partida guardadas</item>
         <item quantity="other">%d versiones de partida guardadas</item>
     </plurals>
-    <string name="savesync_screen_title">Saves</string>
+    <string name="savesync_screen_title">Save Sync</string>
     <string name="savesync_action_scan">Scan RomM</string>
     <string name="savesync_verdict_conflict_one">1 conflict</string>
     <string name="savesync_verdict_conflicts_many">%1$d conflicts</string>
@@ -121,8 +121,8 @@
     <string name="savesync_group_in_progress">In Progress</string>
     <string name="savesync_group_synced">Synced</string>
     <string name="savesync_group_games">Games</string>
-    <string name="savesync_row_waiting_one">Waiting to upload</string>
-    <string name="savesync_row_waiting_many">%1$d saves waiting to upload</string>
+    <string name="savesync_row_waiting_one">Not uploaded yet</string>
+    <string name="savesync_row_waiting_many">%1$d saves not uploaded yet</string>
     <string name="savesync_row_conflict">Saved on two devices since the last sync</string>
     <string name="savesync_row_none">No saves</string>
     <string name="savesync_row_server_newer">Newer save on the server</string>
@@ -142,11 +142,11 @@
     <string name="savesync_devices_more">%1$d more</string>
     <string name="savesync_devices_modal_title">Devices</string>
     <string name="savesync_device_saves">Saves: %1$d</string>
-    <string name="savesync_group_waiting">Waiting to Upload</string>
+    <string name="savesync_group_waiting">Not Uploaded</string>
     <string name="savesync_row_this_device_has_it">This device has it</string>
     <string name="savesync_pane_fact_this_device">this device</string>
     <string name="savesync_pane_fact_synced">synced</string>
-    <string name="savesync_pane_fact_waiting">waiting to upload</string>
+    <string name="savesync_pane_fact_waiting">not uploaded yet</string>
     <string name="savesync_pane_fact_server_newer">newer on the server</string>
     <string name="savesync_pane_fact_kept">kept</string>
 </resources>

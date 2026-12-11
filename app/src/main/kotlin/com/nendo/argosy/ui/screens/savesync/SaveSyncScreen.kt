@@ -311,25 +311,44 @@ private fun SaveSyncHeader(
     val idle = forceCheck == ForceSaveCheckUiState.Idle
     val hasResult = forceCheck is ForceSaveCheckUiState.Complete || forceCheck is ForceSaveCheckUiState.Failed
     val syncedGames = state.gameRows.count { summarizeGameSaves(it.slots).state == GameSaveState.SYNCED }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
-        IconActionButton(
-            icon = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = stringResource(R.string.savesync_footer_back),
-            onClick = onBack
-        )
-        Column(modifier = Modifier.weight(1f)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+        ) {
+            IconActionButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.savesync_footer_back),
+                onClick = onBack
+            )
             Text(
                 text = stringResource(R.string.savesync_screen_title),
                 style = type.screenTitle,
                 color = theme.textPrimary,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
+            if (state.scanRow != null) {
+                ActionButton(
+                    label = stringResource(R.string.savesync_action_scan),
+                    onClick = onScan,
+                    focused = scanFocused,
+                    enabled = !running,
+                    glyph = InputButton.Y,
+                    icon = Icons.Default.CloudSync,
+                    raised = true
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+        ) {
             Row(
+                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
             ) {
@@ -354,22 +373,11 @@ private fun SaveSyncHeader(
                     )
                 }
             }
-        }
-        DevicesPill(
-            state = state,
-            focused = devicesFocused,
-            onOpen = onOpenDevices,
-            modifier = Modifier.weight(1f, fill = false)
-        )
-        if (state.scanRow != null) {
-            ActionButton(
-                label = stringResource(R.string.savesync_action_scan),
-                onClick = onScan,
-                focused = scanFocused,
-                enabled = !running,
-                glyph = InputButton.Y,
-                icon = Icons.Default.CloudSync,
-                raised = true
+            DevicesPill(
+                state = state,
+                focused = devicesFocused,
+                onOpen = onOpenDevices,
+                modifier = Modifier.weight(1f, fill = false)
             )
         }
     }

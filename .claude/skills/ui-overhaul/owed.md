@@ -33,6 +33,19 @@ next week." Not to be built until the owner opens phase 2. What was seen:
 Faults seen in screenshots of the built screens. Each is confirmed on the device, not
 inferred.
 
+- Nova, 2026-12-11, save zone, not changed: Save Sync listed Tony Hawk's Pro Skater 2 as
+  not uploaded. Its save_sync rows are the rom-named channel (SYNCED) and a literal
+  "autosave" channel created 2026-12-07 at PENDING_UPLOAD, never synced, no error, with
+  pending_sync_queue empty. A new local channel row starts at PENDING_UPLOAD
+  (SaveCacheManager.kt:1599, SaveSyncEntityManager.kt:142) and nothing queued this one. For
+  a built-in core the "autosave" coordinate and the rom-named channel may be the same
+  RomM channel, which would make the row a stale duplicate. Needs the owner's go-ahead and
+  live proof (GET /api/saves) before any change. The screen's wording now says "Not
+  uploaded yet" instead of promising an upload.
+- Friends peek Now card: the cover comes from the friend's presence cover_thumb and is
+  often missing (Pokémon UNITE, Vampire Survivors). A fallback to the viewer's library
+  cover by IGDB id is not built.
+
 - Odin 3, 2026-12-11: the drawer opened with Select about seven seconds after a cold
   launch draws but does not take input. Down and Back drive Home behind it; Select
   closes it. Opened again once the app has settled, it takes input. Cause not found.

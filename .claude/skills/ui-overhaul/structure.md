@@ -73,6 +73,11 @@ its file.
   draws it for the grid in both directions and for the list, and the Home Draft draws it
   for the carousel's cover row. The drafts do not yet show it on the other drawn screens,
   such as the R3 panel, the drawer and the list modal.
+- DECIDED (2026-12-11): Every page draws the theme backdrop behind it. The owner's words:
+  "collections doesn't have the backdrop, same for social". The app draws it once behind
+  the pages listed in `ui/navigation/SharedBackdrop.kt`. Home, Settings and the music
+  screens draw their own, and Game Details shows the game's art. A new page joins that
+  list unless it has a reason to paint its own.
 
 ## Columns
 

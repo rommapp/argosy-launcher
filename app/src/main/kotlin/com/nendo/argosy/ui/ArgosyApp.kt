@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nendo.argosy.ui.components.BackgroundSyncConflictDialog
+import com.nendo.argosy.ui.components.ScreenBackdropLayer
 import com.nendo.argosy.ui.components.SyncOverlay
 import com.nendo.argosy.ui.components.FloatingNavBar
 import com.nendo.argosy.ui.components.FooterHints
@@ -1301,26 +1302,32 @@ fun ArgosyApp(
                             glass = overlayGlass,
                             modifier = Modifier.fillMaxSize().blur(contentBlur)
                         ) {
-                            NavGraph(
-                                navController = navController,
-                                startDestination = startDestination,
-                                onDrawerToggle = { if (isDrawerOpen) closeDrawer() else openDrawer() },
-                                argosyViewModel = viewModel,
-                                videoPreviewBlocked = presentationShowsHints || isDrawerOpen ||
-                                    isQuickSettingsOpen || quickMenuState.isVisible || appPromptShowing ||
-                                    monthlyRecapShowing,
-                                onPlayMedia = { itemId, startOver ->
-                                    dsm?.playMediaItem(itemId, startOver)
-                                        ?: PlayerActivity.start(
-                                            context = context,
-                                            args = PlayerArgs(
-                                                itemId = itemId,
-                                                startPositionMs = if (startOver) 0L else -1L
+                            Box(modifier = Modifier.fillMaxSize().frostedBackdropSource(frostedBackdrop)) {
+                                if (com.nendo.argosy.ui.navigation.drawsSharedBackdrop(currentRoute)) {
+                                    ScreenBackdropLayer(
+                                        com.nendo.argosy.ui.theme.backdrop.BackdropRole.CONTENT
+                                    )
+                                }
+                                NavGraph(
+                                    navController = navController,
+                                    startDestination = startDestination,
+                                    onDrawerToggle = { if (isDrawerOpen) closeDrawer() else openDrawer() },
+                                    argosyViewModel = viewModel,
+                                    videoPreviewBlocked = presentationShowsHints || isDrawerOpen ||
+                                        isQuickSettingsOpen || quickMenuState.isVisible || appPromptShowing ||
+                                        monthlyRecapShowing,
+                                    onPlayMedia = { itemId, startOver ->
+                                        dsm?.playMediaItem(itemId, startOver)
+                                            ?: PlayerActivity.start(
+                                                context = context,
+                                                args = PlayerArgs(
+                                                    itemId = itemId,
+                                                    startPositionMs = if (startOver) 0L else -1L
+                                                )
                                             )
-                                        )
-                                },
-                                modifier = Modifier.frostedBackdropSource(frostedBackdrop)
-                            )
+                                    }
+                                )
+                            }
                         }
                     }
 

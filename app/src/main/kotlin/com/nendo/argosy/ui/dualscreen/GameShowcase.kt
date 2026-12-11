@@ -710,7 +710,11 @@ private fun ShowcaseSubtitle(subtitle: String, platformSlug: String?) {
         }
         Text(
             text = subtitle,
-            style = LocalArgosyType.current.body,
+            style = if (LocalUiScale.current.aspectRatioClass.isWide) {
+                LocalArgosyType.current.row
+            } else {
+                LocalArgosyType.current.body
+            },
             color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -915,10 +919,12 @@ private fun showcaseRailItems(
 @Composable
 private fun ShowcaseRailRow(
     items: List<RailItem>,
-    textStyle: androidx.compose.ui.text.TextStyle = LocalArgosyType.current.row,
     textColor: Color = LocalArgosyTheme.current.textPrimary
 ) {
     val theme = LocalArgosyTheme.current
+    val wide = LocalUiScale.current.aspectRatioClass.isWide
+    val textStyle = if (wide) LocalArgosyType.current.sectionTitle else LocalArgosyType.current.row
+    val iconSize = if (wide) Dimens.iconMd else Dimens.iconSm
     DividedFlow(
         count = items.size,
         lineSpacing = Dimens.spacingXs,
@@ -927,7 +933,7 @@ private fun ShowcaseRailRow(
                 modifier = Modifier
                     .padding(horizontal = Dimens.spacingMd)
                     .width(Dimens.borderThin)
-                    .height(Dimens.iconSm)
+                    .height(iconSize)
                     .background(theme.textPrimary.copy(alpha = DIVIDER_ALPHA))
             )
         }
@@ -939,7 +945,7 @@ private fun ShowcaseRailRow(
                     imageVector = icon,
                     contentDescription = null,
                     tint = item.tint ?: textColor,
-                    modifier = Modifier.padding(end = Dimens.spacingXs).size(Dimens.iconSm)
+                    modifier = Modifier.padding(end = Dimens.spacingXs).size(iconSize)
                 )
             }
             Text(

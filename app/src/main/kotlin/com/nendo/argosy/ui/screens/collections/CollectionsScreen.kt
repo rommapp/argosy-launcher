@@ -79,6 +79,7 @@ import com.nendo.argosy.ui.screens.collections.dialogs.DeleteCollectionDialog
 import com.nendo.argosy.ui.screens.collections.dialogs.EditCollectionDialog
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.components.pageCardFill
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
@@ -417,7 +418,7 @@ private fun CollectionShelves(
     ) {
         itemsIndexed(shelves, key = { _, shelf -> shelf.key }) { index, shelf ->
             val open = index == openIndex
-            Box(modifier = Modifier.fillMaxWidth()) {
+            Box(modifier = Modifier.fillMaxWidth().padding(end = inset)) {
                 if (open) {
                     OpenShelf(
                         shelf = shelf,
@@ -432,8 +433,7 @@ private fun CollectionShelves(
                     ClosedShelf(
                         shelf = shelf,
                         onClick = { actions.onShelfClick(index) },
-                        onLongClick = { actions.onShelfLongClick(index) },
-                        modifier = Modifier.padding(end = inset)
+                        onLongClick = { actions.onShelfLongClick(index) }
                     )
                 }
             }
@@ -457,13 +457,13 @@ private fun ClosedShelf(shelf: ShelfUi, onClick: () -> Unit, onLongClick: () -> 
     val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusContainer)
     val covers = remember(shelf.covers) { shelf.covers.take(tokens.maxCovers) }
-    val scrim = theme.surfaceBase
+    val scrim = theme.surfaceRaised.copy(alpha = tokens.labelScrimAlpha)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(tokens.closedHeightDp.dp)
             .clip(shape)
-            .background(theme.surfaceRaised)
+            .background(pageCardFill())
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
     ) {
         Row(
@@ -530,10 +530,10 @@ private fun OpenShelf(
     val tokens = ComponentDefaults.CollectionShelf
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    val shape = RoundedCornerShape(topStart = Dimens.radiusContainer, bottomStart = Dimens.radiusContainer)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val coverRatio = LocalBoxArtStyle.current.aspectRatio
     val haloRoom = Dimens.spacingSm
-    val restFill = theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
+    val restFill = pageCardFill()
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
     LaunchedEffect(coverFocusIndex, shelf.key) {
@@ -550,10 +550,7 @@ private fun OpenShelf(
         verticalArrangement = Arrangement.spacedBy(tokens.openHeadingGapDp.dp - haloRoom)
     ) {
         Row(
-            modifier = Modifier.padding(
-                start = tokens.paddingStartDp.dp,
-                end = ComponentDefaults.GamesView.headerInsetStartDp.dp
-            ),
+            modifier = Modifier.padding(horizontal = tokens.paddingStartDp.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(tokens.openFactGapDp.dp)
         ) {
@@ -584,10 +581,10 @@ private fun OpenShelf(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .scrollEdgeFade(listState, orientation = Orientation.Horizontal, end = false),
+                .scrollEdgeFade(listState, orientation = Orientation.Horizontal),
             contentPadding = PaddingValues(
                 start = tokens.paddingStartDp.dp,
-                end = ComponentDefaults.GamesView.headerInsetStartDp.dp,
+                end = tokens.paddingStartDp.dp,
                 top = haloRoom,
                 bottom = haloRoom
             ),

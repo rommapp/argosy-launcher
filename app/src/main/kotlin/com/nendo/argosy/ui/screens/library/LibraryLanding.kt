@@ -49,6 +49,7 @@ import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.GridFocusedScroll
+import com.nendo.argosy.ui.components.pageCardFill
 import com.nendo.argosy.ui.components.PlatformIconAssets
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.primitives.FocusIndicators
@@ -169,7 +170,7 @@ private fun LandingCell(
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusContainer)
-    val rest = theme.surfaceRaised.copy(alpha = tokens.cellFillAlpha)
+    val rest = pageCardFill()
     val fill = if (isFocused) {
         theme.accent.copy(alpha = ComponentDefaults.Overlay.focusFillAlpha).compositeOver(rest)
     } else {

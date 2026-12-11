@@ -46,6 +46,7 @@ import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.SocialConnectionState
 import com.nendo.argosy.ui.components.FooterHintItem
+import com.nendo.argosy.ui.components.pageCardFill
 import com.nendo.argosy.ui.components.FooterHintsWithState
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.friends.SocialAvatar
@@ -361,7 +362,7 @@ private fun SocialTabStrip(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .background(if (isSelected) theme.surfaceRaised else androidx.compose.ui.graphics.Color.Transparent, shape)
+                    .background(if (isSelected) pageCardFill() else androidx.compose.ui.graphics.Color.Transparent, shape)
                     .argosyFocusIndicators(focused = focused && isSelected, indicators = FocusIndicators.TabRow, shape = shape)
                     .clip(shape)
                     .clickableNoFocus { onTabSelected(tab) },
@@ -562,7 +563,7 @@ private fun RailChoiceRow(label: String, chosen: Boolean, focused: Boolean, onCl
         modifier = Modifier
             .fillMaxWidth()
             .height(ComponentDefaults.Social.railRowHeightDp.dp)
-            .background(if (chosen) theme.surfaceRaised else androidx.compose.ui.graphics.Color.Transparent, shape)
+            .background(if (chosen) pageCardFill() else androidx.compose.ui.graphics.Color.Transparent, shape)
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
             .clip(shape)
             .clickableNoFocus(onClick = onClick)

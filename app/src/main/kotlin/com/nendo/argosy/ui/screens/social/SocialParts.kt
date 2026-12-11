@@ -60,8 +60,7 @@ import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.surfaceMaterial
-import com.nendo.argosy.ui.theme.SurfaceRole
+import com.nendo.argosy.ui.components.pageCardFill
 import com.nendo.argosy.ui.components.friends.SocialAvatar
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.primitives.FocusIndicators
@@ -172,7 +171,7 @@ internal fun SocialPanel(
     val shape = RoundedCornerShape(Dimens.radiusContainer)
     Box(
         modifier = modifier
-            .surfaceMaterial(SurfaceRole.ROW, shape)
+            .background(pageCardFill(), shape)
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
             .clip(shape)
             .then(if (onClick != null) Modifier.clickableNoFocus(onClick = onClick) else Modifier),

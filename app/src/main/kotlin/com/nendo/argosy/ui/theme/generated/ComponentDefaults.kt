@@ -1499,7 +1499,6 @@ object ComponentDefaults {
         const val cellMinWidthDp = 228
         const val cellHeightDp = 172
         const val cellGapDp = 15
-        const val cellFillAlpha = 0.5f
         const val textInsetStartDp = 14
         const val textInsetTopDp = 13
         const val textGapDp = 10
@@ -1534,6 +1533,10 @@ object ComponentDefaults {
         const val currentCategoryFillAlpha = 0.1f
     }
 
+    object PageCard {
+        const val fillAlpha = 0.5f
+    }
+
     object CollectionShelf {
         const val closedHeightDp = 84
         const val closedCoverWidthDp = 96
@@ -1541,6 +1544,7 @@ object ComponentDefaults {
         const val closedCoverAlpha = 0.62f
         const val labelWidthDp = 440
         const val labelScrimSolidRatio = 0.45f
+        const val labelScrimAlpha = 0.7f
         const val labelGapDp = 5
         const val paddingStartDp = 20
         const val openPaddingTopDp = 14

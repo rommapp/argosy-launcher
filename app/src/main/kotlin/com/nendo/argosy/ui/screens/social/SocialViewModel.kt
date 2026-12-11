@@ -16,6 +16,7 @@ import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.social.CommunityFollow
 import com.nendo.argosy.data.social.FeedEventDto
+import com.nendo.argosy.data.social.SocialRepository.FriendCode
 import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.MostPlayedGame
 import com.nendo.argosy.data.social.NetplaySession
@@ -48,7 +49,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val TAG = "SocialViewModel"
-private const val PROFILE_ACTION_COUNT = 2
+private const val PROFILE_ACTION_COUNT = 3
 private const val LOAD_MORE_MARGIN = 3
 
 enum class SocialTab { FEED, FRIENDS, NOTIFICATIONS, PROFILE }
@@ -104,6 +105,7 @@ data class SocialUiState(
     val avatarDoodle: String? = null,
     val avatarUseDoodle: Boolean = false,
     val showAvatarModal: Boolean = false,
+    val showFriendCodeModal: Boolean = false,
     val avatarModalFocusIndex: Int = 0
 ) {
     val activeAvatarDoodle: String?
@@ -795,6 +797,21 @@ class SocialViewModel @Inject constructor(
         _uiState.update { it.copy(showAvatarModal = true, avatarModalFocusIndex = 0) }
     }
 
+    val friendCode: StateFlow<FriendCode?> = socialRepository.friendCode
+
+    fun showFriendCode() {
+        _uiState.update { it.copy(showFriendCodeModal = true) }
+        if (socialRepository.friendCode.value == null) socialRepository.requestFriendCode()
+    }
+
+    fun hideFriendCode() {
+        _uiState.update { it.copy(showFriendCodeModal = false) }
+    }
+
+    fun regenerateFriendCode() {
+        socialRepository.regenerateFriendCode()
+    }
+
     fun hideAvatarModal() {
         _uiState.update { it.copy(showAvatarModal = false) }
     }
@@ -849,7 +866,7 @@ class SocialViewModel @Inject constructor(
         private fun isCommunityMode(): Boolean = _uiState.value.feedMode == FeedMode.COMMUNITY
         private fun anyModalShowing(): Boolean = with(feedOptionsDelegate.state.value) {
             showOptionsModal || showReportReasonModal
-        } || _uiState.value.showCommunitySearch || _uiState.value.showAvatarModal
+        } || _uiState.value.showCommunitySearch || _uiState.value.showAvatarModal || _uiState.value.showFriendCodeModal
 
         private fun handled(moved: Boolean): InputResult = if (moved) InputResult.HANDLED else InputResult.UNHANDLED
 
@@ -1063,7 +1080,11 @@ class SocialViewModel @Inject constructor(
                 state.profileFocus, PROFILE_ACTION_COUNT, stops, state.userProfile?.mostPlayed?.size ?: 0
             )
             if (focus.onActions) {
-                if (focus.actionIndex == 0) showAvatarModal() else onNavigateToSocialSettings()
+                when (focus.actionIndex) {
+                    0 -> showAvatarModal()
+                    1 -> showFriendCode()
+                    else -> onNavigateToSocialSettings()
+                }
                 return
             }
             when (val stop = stops.getOrNull(focus.stopIndex)) {

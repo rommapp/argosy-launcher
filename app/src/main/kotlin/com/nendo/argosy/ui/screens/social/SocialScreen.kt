@@ -238,6 +238,7 @@ fun SocialScreen(
                             sideWidth = sideWidth,
                             hasPane = hasPane,
                             onEditAvatar = viewModel::showAvatarModal,
+                            onFriendCode = viewModel::showFriendCode,
                             onSettings = onNavigateToSocialSettings,
                             onFocus = viewModel::setProfileFocus,
                             onOpenGame = { viewModel.openMostPlayed(it, onNavigateToGameDetail) },
@@ -275,6 +276,16 @@ fun SocialScreen(
                 }
             },
             onDismiss = { viewModel.hideAvatarModal() }
+        )
+    }
+
+    if (uiState.showFriendCodeModal) {
+        val friendCode by viewModel.friendCode.collectAsState()
+        com.nendo.argosy.ui.components.friends.FriendCodeModal(
+            code = friendCode?.code,
+            url = friendCode?.url,
+            onRegenerate = viewModel::regenerateFriendCode,
+            onDismiss = viewModel::hideFriendCode
         )
     }
 

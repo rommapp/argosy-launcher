@@ -59,6 +59,7 @@
     <string name="social_profile_member_since">Member since %1$s</string>
     <string name="social_profile_loading">Loading profile</string>
     <string name="social_profile_edit_avatar">Edit Avatar</string>
+    <string name="social_profile_friend_code">My Friend Code</string>
     <string name="social_profile_settings">Settings</string>
     <string name="social_userprofile_add_friend">Add Friend</string>
     <string name="social_post_screen_title">Post</string>

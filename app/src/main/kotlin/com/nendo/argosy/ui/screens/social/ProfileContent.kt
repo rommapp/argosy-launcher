@@ -246,17 +246,18 @@ private fun ProfileIdentity(
             }
         }
         if (actions.isNotEmpty()) {
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth().padding(top = Dimens.spacingMd),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+                verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
             ) {
                 actions.forEachIndexed { index, action ->
                     ActionButton(
                         label = action.label,
                         icon = action.icon,
                         focused = focusedAction == index,
+                        raised = true,
                         onClick = action.onClick,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }

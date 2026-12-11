@@ -197,16 +197,14 @@ fun profileNavigate(
     val current = normalizeProfileFocus(focus, actionCount, stops, shelfCount)
     if (current.onActions) {
         return when (direction) {
-            NavDirection.UP -> ProfileNavResult(current, exit = NavDirection.UP)
-            NavDirection.DOWN -> ProfileNavResult(current)
-            NavDirection.LEFT ->
+            NavDirection.UP ->
                 if (current.actionIndex > 0) ProfileNavResult(current.copy(actionIndex = current.actionIndex - 1))
-                else ProfileNavResult(current, exit = NavDirection.LEFT)
-            NavDirection.RIGHT -> when {
-                current.actionIndex < actionCount - 1 -> ProfileNavResult(current.copy(actionIndex = current.actionIndex + 1))
-                stops.isNotEmpty() -> ProfileNavResult(current.copy(onActions = false))
-                else -> ProfileNavResult(current)
-            }
+                else ProfileNavResult(current, exit = NavDirection.UP)
+            NavDirection.DOWN ->
+                ProfileNavResult(current.copy(actionIndex = (current.actionIndex + 1).coerceAtMost(actionCount - 1)))
+            NavDirection.LEFT -> ProfileNavResult(current, exit = NavDirection.LEFT)
+            NavDirection.RIGHT ->
+                if (stops.isNotEmpty()) ProfileNavResult(current.copy(onActions = false)) else ProfileNavResult(current)
         }
     }
     if (stops.isEmpty()) return ProfileNavResult(current, exit = direction.takeIf { it == NavDirection.UP || it == NavDirection.LEFT })
@@ -218,7 +216,7 @@ fun profileNavigate(
         NavDirection.DOWN -> ProfileNavResult(current.copy(stopIndex = (current.stopIndex + 1).coerceAtMost(stops.lastIndex)))
         NavDirection.LEFT -> when {
             onShelf && current.shelfIndex > 0 -> ProfileNavResult(current.copy(shelfIndex = current.shelfIndex - 1))
-            actionCount > 0 -> ProfileNavResult(current.copy(onActions = true, actionIndex = actionCount - 1))
+            actionCount > 0 -> ProfileNavResult(current.copy(onActions = true, actionIndex = 0))
             else -> ProfileNavResult(current, exit = NavDirection.LEFT)
         }
         NavDirection.RIGHT ->

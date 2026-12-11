@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.social
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -15,6 +16,7 @@ fun ProfileTabContent(
     sideWidth: Dp,
     hasPane: Boolean,
     onEditAvatar: () -> Unit,
+    onFriendCode: () -> Unit,
     onSettings: () -> Unit,
     onFocus: (ProfileFocus) -> Unit,
     onOpenGame: (MostPlayedGame) -> Unit,
@@ -37,6 +39,7 @@ fun ProfileTabContent(
         focused = uiState.focusZone == SocialFocusZone.CONTENT,
         actions = listOf(
             ProfileAction(stringResource(R.string.social_profile_edit_avatar), Icons.Default.Brush, onEditAvatar),
+            ProfileAction(stringResource(R.string.social_profile_friend_code), Icons.Default.QrCode2, onFriendCode),
             ProfileAction(stringResource(R.string.social_profile_settings), Icons.Default.Settings, onSettings)
         ),
         sideWidth = sideWidth,

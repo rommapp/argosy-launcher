@@ -144,13 +144,17 @@ class SocialNavModelsTest {
         assertEquals(1, right.shelfIndex)
         val back = profileNavigate(right, NavDirection.LEFT, 2, stops, 3).focus
         assertEquals(0, back.shelfIndex)
-        val actions = profileNavigate(back, NavDirection.LEFT, 2, stops, 3).focus
+        val actions = profileNavigate(back, NavDirection.LEFT, 3, stops, 3).focus
         assertTrue(actions.onActions)
-        assertEquals(1, actions.actionIndex)
-        val first = profileNavigate(actions, NavDirection.LEFT, 2, stops, 3)
-        assertEquals(0, first.focus.actionIndex)
-        assertEquals(NavDirection.LEFT, profileNavigate(first.focus, NavDirection.LEFT, 2, stops, 3).exit)
-        assertFalse(profileNavigate(actions, NavDirection.RIGHT, 2, stops, 3).focus.onActions)
+        assertEquals(0, actions.actionIndex)
+        val second = profileNavigate(actions, NavDirection.DOWN, 3, stops, 3).focus
+        assertEquals(1, second.actionIndex)
+        val last = profileNavigate(profileNavigate(second, NavDirection.DOWN, 3, stops, 3).focus, NavDirection.DOWN, 3, stops, 3).focus
+        assertEquals(2, last.actionIndex)
+        assertEquals(0, profileNavigate(second, NavDirection.UP, 3, stops, 3).focus.actionIndex)
+        assertEquals(NavDirection.UP, profileNavigate(actions, NavDirection.UP, 3, stops, 3).exit)
+        assertEquals(NavDirection.LEFT, profileNavigate(second, NavDirection.LEFT, 3, stops, 3).exit)
+        assertFalse(profileNavigate(second, NavDirection.RIGHT, 3, stops, 3).focus.onActions)
     }
 
     @Test

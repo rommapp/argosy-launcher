@@ -122,21 +122,6 @@ internal val SHOULDER_OWNING_SECTIONS = setOf(SettingsSection.NETWORK_BLUETOOTH)
 
 internal val FULL_SCREEN_SECTIONS = setOf(SettingsSection.SHADER_STACK, SettingsSection.FRAME_PICKER)
 
-internal val UNCAPPED_COLUMN_SECTIONS = setOf(
-    SettingsSection.BOX_ART,
-    SettingsSection.STORAGE,
-    SettingsSection.STORAGE_GAMES,
-    SettingsSection.STORAGE_MEDIA,
-    SettingsSection.STORAGE_PLATFORM_GAMES,
-    SettingsSection.STORAGE_CACHES,
-    SettingsSection.PLAY_TIME,
-    SettingsSection.PLAY_TIME_PLATFORMS,
-    SettingsSection.PLAY_TIME_DEVICES,
-    SettingsSection.PLAY_TIME_GAMES,
-    SettingsSection.SCREENS,
-    SettingsSection.CORE_MANAGEMENT
-)
-
 internal const val NO_ROW_FOCUS = -1
 
 internal fun SettingsUiState.withRailFocusHidingRowFocus(): SettingsUiState =

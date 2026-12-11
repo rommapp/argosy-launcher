@@ -862,13 +862,14 @@ object ComponentDefaults {
     object CoverGlow {
         const val orbCount = 5
         val orbRadiusRatios = listOf(0.9f, 0.78f, 0.66f, 0.58f, 0.5f, 0.72f)
+        const val orbReferenceAspectRatio = 1.7778f
         val orbAnchorXRatios = listOf(0.18f, 0.82f, 0.5f, 0.28f, 0.74f, 0.6f)
         val orbAnchorYRatios = listOf(0.22f, 0.3f, 0.78f, 0.68f, 0.82f, 0.5f)
         val orbPathYFrequencies = listOf(1f, 2f, 1f, 1f, 2f, 1f)
         val orbPeriodsSeconds = listOf(46f, 58f, 52f, 70f, 40f, 64f)
         const val orbitXRatio = 0.18f
         const val orbitYRatio = 0.14f
-        const val orbAlphaDark = 0.8f
+        const val orbAlphaDark = 0.6f
         const val orbAlphaLight = 0.65f
         const val orbMidStopRatio = 0.45f
         const val orbMidAlphaRatio = 0.55f
@@ -889,7 +890,7 @@ object ComponentDefaults {
         const val baseLightnessLight = 0.94f
         const val baseSaturationRatio = 0.5f
         const val fallbackSaturationRatio = 0.3f
-        const val strengthFloorRatio = 0.7f
+        const val strengthFloorRatio = 0.15f
         const val contentIntensityRatio = 0.9f
         const val wallpaperIntensityRatio = 1f
         const val colorFadeMs = 2500
@@ -1617,7 +1618,6 @@ object ComponentDefaults {
         const val searchIconDp = 17
         const val searchBottomDp = 5
         const val columnGapDp = 24
-        const val columnWidthDp = 550
         const val columnEndDp = 27
         const val crumbBottomDp = 8
         const val crumbGapDp = 9

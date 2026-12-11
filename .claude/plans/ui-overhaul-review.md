@@ -68,8 +68,11 @@ ruling in the skill with the owner's words and the date.
 
 ## 1. Check the fixes from today that no one has seen
 
-- [ ] Modal over Home shows the frame and shadow (Options on a game, Nova and Odin 3)
-- [ ] Nav drawer and quick panel each show the frame, alone and one over the other
+- [x] Modal over Home shows the frame and shadow (Options on a game, Nova and Odin 3).
+      Owner 2026-12-11: "they both look great".
+- [x] Nav drawer and quick panel each show the frame, alone and one over the other.
+      They replace each other on Home; the stacked case is a modal over either.
+      Owner 2026-12-11 on Nova: "looks good".
 - [ ] An enum list opened in Settings dims to every screen edge, no lighter strips
 - [ ] A tap on a modal's buttons works in the app (Close and the primary button)
 - [ ] A tap on a modal's buttons inside a game. Known gap: the game process has no tap

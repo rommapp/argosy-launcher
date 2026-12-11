@@ -127,6 +127,21 @@ class CoverGlowPaletteTest {
         assertEquals(count, starts.distinct().size)
     }
 
+    @Test
+    fun orbRadiusIsTheShortSideAtSixteenByNine() {
+        assertEquals(1080f, coverGlowOrbRadiusBase(Size(1920f, 1080f)), 1f)
+    }
+
+    @Test
+    fun orbsCoverTheSameShareOfAFourByThreeScreen() {
+        fun share(size: Size): Float {
+            val radius = coverGlowOrbRadiusBase(size)
+            return radius * radius / (size.width * size.height)
+        }
+        assertEquals(share(Size(1920f, 1080f)), share(Size(1280f, 960f)), 0.001f)
+        assertTrue(coverGlowOrbRadiusBase(Size(1280f, 960f)) < 960f)
+    }
+
     private val skyBlue = Color(0xFF5C94FC)
     private val marioYellow = Color(0xFFFCC010)
     private val marioRed = Color(0xFFE03020)

@@ -123,9 +123,12 @@ Section numbers below are mapped to files in `SKILL.md`.
 - DECIDED: The menu and control language is preserved and refined, not replaced.
 - DECIDED: A row keeps the label on the left and the setting on the right. Enumerated
   options may spread across the row.
-- PROPOSED: Row width is capped so the label and its value stay close on wide screens. The
-  row column keeps one position and width on every settings screen, whether or not a
-  section rail is present.
+- DECIDED (2026-12-11, on Odin 3): The row column fills the width beside the rail on every
+  settings screen. The owner's words: "16:9 doesn't have the settings cover the full width.
+  the agent just left that orphaned space empty ... we either need to center the 2 columns
+  or spread the right column". Spreading was chosen so the rail stays under the title at
+  the left edge. Rejected: the 550 cap that kept label and value close, which left a third
+  of a 16:9 screen empty once the context pane was dropped.
 - DROPPED: The context pane beside the settings rows, which would have explained the
   focused setting and previewed visual ones. Box Art is the one exception.
 - PROPOSED: The quick panel is the specimen for the control set. Its known disagreements

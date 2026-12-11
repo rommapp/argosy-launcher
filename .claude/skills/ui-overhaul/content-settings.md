@@ -35,8 +35,8 @@ Storage section has its own file, content-storage.md.
 - DECIDED: The section rail shows no LB/RB guide. See the shoulder and trigger rule in
   section 7. The earlier plan to put the quick panel's paging mark (`PagingHint`,
   `QuickSettingsPanel.kt:271`) across from the rail's title is dropped.
-- PROPOSED: Standard layout is the section rail on the left and one capped column of rows
-  on the right, label left and value right. Group headers are sans labels in capitals with
+- PROPOSED: Standard layout is the section rail on the left and one column of rows filling
+  the width to its right (`containers-settings.md`, Rows), label left and value right. Group headers are sans labels in capitals with
   a rule (section 6).
 
 ## Row set

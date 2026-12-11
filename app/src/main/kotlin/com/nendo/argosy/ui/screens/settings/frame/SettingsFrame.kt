@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -37,7 +36,6 @@ import com.nendo.argosy.ui.screens.settings.FULL_SCREEN_SECTIONS
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.UNCAPPED_COLUMN_SECTIONS
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.screens.settings.components.SettingsTouchFocus
 import com.nendo.argosy.ui.screens.settings.settingsSectionTitle
@@ -136,12 +134,9 @@ internal fun SettingsFrame(
                     Spacer(modifier = Modifier.width(columnInset(frame.columnGapDp.dp)))
                 }
                 if (layout.columnVisible) {
-                    val uncapped = section in UNCAPPED_COLUMN_SECTIONS
-                    val cap = if (uncapped) Dp.Unspecified else frame.columnWidthDp.dp + Dimens.spacingMd * 2
                     Column(
                         modifier = Modifier
-                            .weight(1f, fill = uncapped)
-                            .widthIn(max = cap)
+                            .weight(1f)
                             .fillMaxHeight()
                     ) {
                         if (layout.crumbVisible || contextSwitcherVisible(uiState)) {

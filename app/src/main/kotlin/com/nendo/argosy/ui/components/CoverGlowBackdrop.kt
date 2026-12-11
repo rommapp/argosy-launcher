@@ -26,6 +26,7 @@ import com.nendo.argosy.ui.theme.reducedMotion
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 private val Defaults = ComponentDefaults.CoverGlow
 
@@ -65,10 +66,10 @@ fun Modifier.coverGlow(palette: CoverGlowPalette, intensity: Float = 1f): Modifi
     val orbScale = intensity.coerceIn(0f, 1f)
     return drawWithCache {
         val current = fadedPalette()
-        val shortSide = size.minDimension
+        val radiusBase = coverGlowOrbRadiusBase(size)
         val orbs = current.orbs.mapIndexed { index, orbColor ->
             val color = orbColor.copy(alpha = orbColor.alpha * orbScale)
-            val radius = shortSide * Defaults.orbRadiusRatios.coverGlowCyclic(index)
+            val radius = radiusBase * Defaults.orbRadiusRatios.coverGlowCyclic(index)
             GlowOrb(
                 radius = radius,
                 brush = Brush.radialGradient(
@@ -134,6 +135,9 @@ internal fun coverGlowOrbCenter(index: Int, count: Int, elapsedMs: Long, size: S
         Defaults.orbitYRatio * sin(yFrequency * angle + QUARTER_TURN / yFrequency)
     return Offset(size.width * x, size.height * y)
 }
+
+internal fun coverGlowOrbRadiusBase(size: Size): Float =
+    sqrt(size.width * size.height / Defaults.orbReferenceAspectRatio)
 
 private class GlowOrb(val radius: Float, val brush: Brush)
 

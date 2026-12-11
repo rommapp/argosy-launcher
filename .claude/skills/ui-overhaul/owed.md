@@ -14,6 +14,20 @@ that way. Each screen below must be compared against its boards and corrected.
   games and Caches & System were compared and corrected.
 - In-game menu and settings: `InGameMenuWide`, `InGameSettingsWide`.
 
+## Phase 2, held by the owner
+
+Owner on Thor, 2026-12-11, of the dual-screen Home (showcase and grid): "I still just
+feel like this screen lock polish", then "We'll keep it for now and consider a phase 2
+next week." Not to be built until the owner opens phase 2. What was seen:
+
+- Showcase: title and facts sit on the raw backdrop with no fade behind them; the text
+  block floats mid-screen; the backdrop is at full brightness. Proposed and not ruled:
+  Carousel Home's treatment (bottom fade, cover bottom-left, text beside it).
+- Showcase on the narrow screen: facts sit under the cover, apart from the title.
+- Grid screen: covers cut hard at top and bottom with no edge fade; platform tabs are
+  large accent blocks; the dock has no frame.
+- "Hold to Swap Screens" names no button.
+
 ## Seen on a device (Nova, 4:3, 2026-12-11)
 
 Faults seen in screenshots of the built screens. Each is confirmed on the device, not

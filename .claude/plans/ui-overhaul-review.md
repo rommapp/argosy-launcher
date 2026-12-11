@@ -105,7 +105,8 @@ ruling in the skill with the owner's words and the date.
       reads "Busiest week · Nov 7 · 52m". No pane buttons (owner ruling).
 - [x] L3 lists: rows take the resting fill (seen on Nova 2026-12-11); no status pill on
       the tab row, by ruling
-- [ ] Collections: a focused cover in an open shelf shows the Box Art frame
+- [x] Collections: a focused cover in an open shelf shows the Box Art frame. Seen on Nova
+      2026-12-11; the lift and glow were clipped and now are not (1bbae9fcd).
 - [ ] Saves: "Waiting to Upload" is an invented group name; owner to confirm or rename
 - [ ] Drawer opened within about seven seconds of a cold launch draws but takes no
       input (seen on Odin 3 and Nova). Cause not found. Also seen reversed on Odin 3

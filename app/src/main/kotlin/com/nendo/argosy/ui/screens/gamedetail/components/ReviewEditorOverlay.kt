@@ -1,6 +1,6 @@
 package com.nendo.argosy.ui.screens.gamedetail.components
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,10 +10,12 @@ import androidx.compose.ui.Modifier
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.OwnFrostedBackdrop
+import com.nendo.argosy.ui.components.ScreenBackdropLayer
 import com.nendo.argosy.ui.screens.gamedetail.GameDetailViewModel
 import com.nendo.argosy.ui.screens.gamedetail.ReviewEditorState
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.backdrop.BackdropRole
 
 /**
  * Single-screen host for the review editor. It sits above the reader so the two stack the way
@@ -26,12 +28,17 @@ fun ReviewEditorOverlay(
     viewModel: GameDetailViewModel,
     modifier: Modifier = Modifier
 ) {
-    val theme = LocalArgosyTheme.current
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(theme.surfaceBase)
-    ) {
+    OwnFrostedBackdrop {
+        Box(modifier = modifier.fillMaxSize()) {
+            ScreenBackdropLayer(BackdropRole.CONTENT)
+            ReviewEditorColumn(state = state, viewModel = viewModel)
+        }
+    }
+}
+
+@Composable
+private fun ReviewEditorColumn(state: ReviewEditorState, viewModel: GameDetailViewModel) {
+    Column(modifier = Modifier.fillMaxSize()) {
         ReviewEditorContent(
             state = state,
             onSectionFocus = viewModel::focusReviewEditorSection,

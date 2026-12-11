@@ -3,31 +3,23 @@ package com.nendo.argosy.ui.screens.settings.components
 import android.view.KeyEvent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -39,12 +31,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.repository.InputPresets
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
@@ -58,11 +47,17 @@ import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
+import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.ProgressBarStyle
+import com.nendo.argosy.ui.primitives.RowIcon
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.rowPaddingHorizontal
+import com.nendo.argosy.ui.primitives.rowValueColor
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -389,9 +384,10 @@ private fun MenuListContent(
     FocusedScroll(listState = listState, focusedIndex = focusedRowPosition)
 
     Modal(
+        centered = true,
         title = stringResource(R.string.settings_hotkeys_title),
         subtitle = subtitle,
-        baseWidth = 520.dp,
+        baseWidth = Dimens.modalWidthLg,
         onDismiss = onDismiss,
         footerHints = listOf(
             InputButton.A to stringResource(R.string.settings_hotkeys_hint_record),
@@ -475,41 +471,22 @@ private fun ScopeToggleRow(
     isFocused: Boolean,
     onToggle: () -> Unit
 ) {
-    val theme = LocalArgosyTheme.current
-    val backgroundColor = if (isFocused) theme.accent.copy(alpha = 0.15f) else Color.Transparent
-    val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    val contentColor = if (isFocused) theme.focusLabel else MaterialTheme.colorScheme.onSurface
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSmall))
-            .background(backgroundColor)
-            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusSmall))
-            .clickableNoFocus(onClick = onToggle)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column {
-            Text(
-                text = stringResource(R.string.settings_hotkeys_scope_only_for, platformLabel),
-                style = MaterialTheme.typography.bodyMedium,
-                color = contentColor
-            )
-            Text(
-                text = if (enabled) {
-                    stringResource(R.string.settings_hotkeys_scope_overrides)
-                } else {
-                    stringResource(R.string.settings_hotkeys_scope_using_shared)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+    ArgosyRow(focused = isFocused, onClick = onToggle) {
+        RowText(
+            label = stringResource(R.string.settings_hotkeys_scope_only_for, platformLabel),
+            supporting = if (enabled) {
+                stringResource(R.string.settings_hotkeys_scope_overrides)
+            } else {
+                stringResource(R.string.settings_hotkeys_scope_using_shared)
+            },
+            supportingStyle = LocalArgosyType.current.caption,
+            focused = isFocused,
+            modifier = Modifier.weight(1f)
+        )
         ArgosyToggle(
             checked = enabled,
-            onToggle = { onToggle() }
+            onToggle = { onToggle() },
+            focused = isFocused
         )
     }
 }
@@ -518,9 +495,9 @@ private fun ScopeToggleRow(
 private fun PlaceholderRow(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
-        modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
+        style = LocalArgosyType.current.body,
+        color = LocalArgosyTheme.current.textDisabled,
+        modifier = Modifier.padding(horizontal = rowPaddingHorizontal, vertical = Dimens.spacingSm)
     )
 }
 
@@ -537,43 +514,20 @@ private fun HotkeyRow(
     onSecondaryClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val warningColor = LocalArgosyTheme.current.statusWarning
+    val type = LocalArgosyType.current
     val showWarning = shadowedByConsoleButton && !isConflicting
-    val backgroundColor = when {
-        isFocused && isConflicting -> MaterialTheme.colorScheme.errorContainer
-        isFocused && showWarning -> warningColor.copy(alpha = 0.15f)
-        isFocused -> theme.accent.copy(alpha = 0.15f)
-        else -> Color.Transparent
+    val valueColor = when {
+        isConflicting && !isFocused -> theme.statusCritical
+        else -> rowValueColor(isFocused)
     }
-    val borderColor = when {
-        isConflicting -> MaterialTheme.colorScheme.error
-        showWarning -> warningColor
-        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    }
-    val contentColor = when {
-        isFocused && isConflicting -> MaterialTheme.colorScheme.onErrorContainer
-        isFocused -> theme.focusLabel
-        isConflicting -> MaterialTheme.colorScheme.error
-        showWarning -> warningColor
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val secondaryAlpha = if (isFocused) 1.0f else 0.7f
+    val bound = combo.isNotEmpty() && !inherited
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSmall))
-            .background(backgroundColor)
-            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusSmall))
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyMedium,
-            color = contentColor
+    ArgosyRow(focused = isFocused, critical = isConflicting, onClick = onClick) {
+        RowText(
+            label = title,
+            focused = isFocused,
+            critical = isConflicting,
+            modifier = Modifier.weight(1f)
         )
         Row(
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
@@ -583,32 +537,32 @@ private fun HotkeyRow(
                 Icon(
                     painter = painterResource(R.drawable.ic_controller),
                     contentDescription = stringResource(R.string.settings_hotkeys_icon_console_desc),
-                    modifier = Modifier.size(14.dp),
-                    tint = warningColor
+                    modifier = Modifier.size(Dimens.iconXs),
+                    tint = theme.statusWarning
                 )
             }
             if (holdMs > 0L) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
                     modifier = Modifier.clickableNoFocus(onClick = onSecondaryClick)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Timer,
-                        contentDescription = stringResource(R.string.settings_hotkeys_icon_hold_delay_desc),
-                        modifier = Modifier.size(14.dp),
-                        tint = contentColor.copy(alpha = secondaryAlpha)
+                    RowIcon(
+                        icon = Icons.Default.Timer,
+                        focused = isFocused,
+                        size = Dimens.iconXs,
+                        contentDescription = stringResource(R.string.settings_hotkeys_icon_hold_delay_desc)
                     )
-                    Spacer(modifier = Modifier.width(Dimens.spacingXs))
                     Text(
                         text = stringResource(R.string.settings_hotkeys_hold_delay_seconds, holdMs / 1000),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = contentColor.copy(alpha = secondaryAlpha)
+                        style = type.caption,
+                        color = valueColor
                     )
                 }
                 Text(
                     text = "·",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = contentColor.copy(alpha = secondaryAlpha * 0.6f)
+                    style = type.caption,
+                    color = theme.textFaint
                 )
             }
             Text(
@@ -620,20 +574,11 @@ private fun HotkeyRow(
                     inherited -> stringResource(R.string.settings_hotkeys_combo_inherited)
                     else -> HotkeyManager.formatCombo(combo)
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = if (combo.isNotEmpty() && !inherited) {
-                    contentColor.copy(alpha = secondaryAlpha)
-                } else {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-                }
+                style = type.body,
+                color = if (bound) valueColor else theme.textFaint
             )
             if (isFocused) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = contentColor.copy(alpha = 0.5f)
-                )
+                RowIcon(icon = Icons.Default.Edit, focused = true, size = Dimens.iconXs)
             }
         }
     }
@@ -685,10 +630,13 @@ internal fun RecordingContent(
         }
     }
 
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Modal(
+        centered = true,
         title = stringResource(R.string.settings_hotkeys_recording_title),
         subtitle = title,
-        baseWidth = 350.dp,
+        baseWidth = Dimens.modalWidth,
         onDismiss = onCancel,
         footerHints = listOf(InputButton.B to stringResource(R.string.settings_hotkeys_hint_cancel)),
         onHintClick = { button -> if (button == InputButton.B) onCancel() }
@@ -711,14 +659,14 @@ internal fun RecordingContent(
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
-                            modifier = Modifier.size(40.dp),
-                            tint = LocalArgosyTheme.current.accentInk
+                            modifier = Modifier.size(Dimens.iconXl),
+                            tint = theme.accentInk
                         )
                     } else {
                         Text(
                             text = if (heldKeys.isEmpty()) "..." else "${heldKeys.size}",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = type.screenTitle,
+                            color = theme.textPrimary
                         )
                     }
                     ArgosyProgressBar(
@@ -743,14 +691,14 @@ internal fun RecordingContent(
                         } else {
                             stringResource(R.string.settings_hotkeys_recording_holding)
                         },
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface
+                        style = type.body,
+                        color = theme.textPrimary
                     )
                     if (heldKeys.isNotEmpty() && !isComplete) {
                         Text(
                             text = HotkeyManager.formatCombo(heldKeys.toList()),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = LocalArgosyTheme.current.accentInk
+                            style = type.row,
+                            color = theme.accentInk
                         )
                     }
                 }

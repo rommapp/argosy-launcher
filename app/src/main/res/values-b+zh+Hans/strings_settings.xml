@@ -2504,7 +2504,7 @@
 
     <!-- ===== Path config item ===== -->
 
-    <string name="settings_path_config_coming_soon">(即将推出)</string>
+    <string name="settings_path_config_coming_soon">即将推出</string>
     <string name="settings_path_config_reset_button">重置</string>
     <string name="settings_path_config_change_button">更改</string>
     <string name="settings_path_config_auto_label">(自动)</string>
@@ -2534,9 +2534,9 @@
 
     <!-- ===== Save path option item ===== -->
 
-    <string name="settings_save_path_option_custom_badge">(自定义)</string>
-    <string name="settings_save_path_option_detected_badge">(已检测)</string>
-    <string name="settings_save_path_option_coming_soon">(即将推出)</string>
+    <string name="settings_save_path_option_custom_badge">自定义</string>
+    <string name="settings_save_path_option_detected_badge">已检测</string>
+    <string name="settings_save_path_option_coming_soon">即将推出</string>
     <string name="settings_save_path_option_reset_button">重置</string>
     <string name="settings_save_path_option_change_button">更改</string>
     <string name="settings_save_path_option_not_configured">未配置</string>

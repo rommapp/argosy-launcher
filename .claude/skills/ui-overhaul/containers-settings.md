@@ -120,6 +120,12 @@ Section numbers below are mapped to files in `SKILL.md`.
 
 ### Rows
 
+- DECIDED (owner on Nova, 2026-12-11: "steam seems to mix dark and light backings", "go
+  ahead, sweep settings and lets unify it"): every card and row on a settings page takes the
+  one settings backing, `rowRestFill()`, the same soft fill the rows rest on. Group headers
+  are `GroupHeader`, never accent text. Modals opened from settings use the centred `Modal`
+  with menu rows and a title-case title. No page draws solid Material surface cards. The
+  darker `pageCardFill()` belongs to the library, collections and social pages, not settings.
 - DECIDED: The menu and control language is preserved and refined, not replaced.
 - DECIDED: A row keeps the label on the left and the setting on the right. Enumerated
   options may spread across the row.

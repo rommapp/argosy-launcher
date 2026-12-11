@@ -784,7 +784,7 @@
 
     <string name="settings_drivers_gpu_label">GPU</string>
     <string name="settings_drivers_gpu_unknown">Desconocida</string>
-    <string name="settings_drivers_recommended_label">RECOMENDADO</string>
+    <string name="settings_drivers_recommended_label">Recomendado</string>
     <string name="settings_drivers_section_downloaded">DESCARGADOS</string>
     <string name="settings_drivers_source_no_releases">Sin versiones</string>
     <plurals name="settings_drivers_source_releases">
@@ -2442,7 +2442,7 @@
 
     <!-- ===== Emulator picker popup (Settings > components > EmulatorPickerPopup) ===== -->
 
-    <string name="settings_emulator_picker_title">SELECCIONAR EMULADOR</string>
+    <string name="settings_emulator_picker_title">Seleccionar emulador</string>
     <string name="settings_emulator_picker_auto_name">Auto</string>
     <string name="settings_emulator_picker_auto_subtitle">Usar el emulador recomendado</string>
     <string name="settings_emulator_picker_installed_downloading_progress">Descargando %1$d%%</string>
@@ -2465,7 +2465,7 @@
 
     <!-- ===== Variant picker modal (Settings > components > VariantPickerModal) ===== -->
 
-    <string name="settings_variant_picker_title">SELECCIONAR VERSIÓN</string>
+    <string name="settings_variant_picker_title">Seleccionar versión</string>
     <string name="settings_variant_picker_hint_navigate">Navegar</string>
     <string name="settings_variant_picker_hint_select">Seleccionar</string>
     <string name="settings_variant_picker_hint_cancel">Cancelar</string>
@@ -2482,12 +2482,12 @@
 
     <!-- ===== Region picker popup (Settings > components > RegionPickerPopup) ===== -->
 
-    <string name="settings_region_picker_title">SELECCIONAR REGIONES</string>
+    <string name="settings_region_picker_title">Seleccionar regiones</string>
     <string name="settings_region_picker_subtitle_toggle">Activa las regiones a incluir o excluir durante la sincronización</string>
     <string name="settings_region_picker_hint_navigate">Navegar</string>
     <string name="settings_region_picker_hint_toggle">Alternar</string>
     <string name="settings_region_picker_hint_close">Cerrar</string>
-    <string name="settings_region_priority_title">PRIORIDAD DE REGIÓN</string>
+    <string name="settings_region_priority_title">Prioridad de región</string>
     <string name="settings_region_priority_subtitle">Cuando un juego tiene copias de varias regiones, se muestra la región más alta de esta lista</string>
     <string name="settings_region_priority_hint_reorder">Reordenar</string>
     <string name="settings_region_priority_hint_close">Cerrar</string>
@@ -2496,7 +2496,7 @@
 
     <!-- ===== Driver version picker modal (Settings > components > DriverVersionPickerModal) ===== -->
 
-    <string name="settings_driver_picker_title">SELECCIONAR VERSIÓN</string>
+    <string name="settings_driver_picker_title">Seleccionar versión</string>
     <string name="settings_driver_picker_empty">No hay versiones disponibles</string>
     <string name="settings_driver_picker_hint_hide">Ocultar</string>
     <string name="settings_driver_picker_hint_close">Cerrar</string>
@@ -2647,7 +2647,7 @@
     <!-- ===== Path config item (shared row inside PlatformSettingsModal and the per-game
          settings modal) ===== -->
 
-    <string name="settings_path_config_coming_soon">(próximamente)</string>
+    <string name="settings_path_config_coming_soon">Próximamente</string>
     <string name="settings_path_config_reset_button">Restablecer</string>
     <string name="settings_path_config_change_button">Cambiar</string>
     <string name="settings_path_config_auto_label">(auto)</string>
@@ -2677,9 +2677,9 @@
 
     <!-- ===== Save path option item (shared row inside SavePathModal) ===== -->
 
-    <string name="settings_save_path_option_custom_badge">(personalizada)</string>
-    <string name="settings_save_path_option_detected_badge">(detectada)</string>
-    <string name="settings_save_path_option_coming_soon">(próximamente)</string>
+    <string name="settings_save_path_option_custom_badge">Personalizada</string>
+    <string name="settings_save_path_option_detected_badge">Detectada</string>
+    <string name="settings_save_path_option_coming_soon">Próximamente</string>
     <string name="settings_save_path_option_reset_button">Restablecer</string>
     <string name="settings_save_path_option_change_button">Cambiar</string>
     <string name="settings_save_path_option_not_configured">No configurada</string>

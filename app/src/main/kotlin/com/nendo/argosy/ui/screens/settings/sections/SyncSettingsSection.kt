@@ -16,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import com.nendo.argosy.R
 import com.nendo.argosy.data.cache.ImageCacheProgress
 import com.nendo.argosy.data.model.VariantCategory
@@ -40,6 +40,7 @@ import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.ImageCachePreference
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.SYNC_REGION_MODE_PICKER_KEY
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -51,8 +52,9 @@ import com.nendo.argosy.ui.screens.settings.components.SyncFiltersModal
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
-
-// --- Item definitions ---
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 internal sealed class SyncSettingsItem(val key: String, val section: String) {
     val isFocusable: Boolean get() = this is SearchableSetting
@@ -237,7 +239,11 @@ fun SyncSettingsSection(
                         } else {
                             stringResource(R.string.settings_sync_upload_screenshots_subtitle_unsupported)
                         }
-                        Box(modifier = Modifier.alpha(if (supported) 1f else 0.45f)) {
+                        Box(
+                            modifier = Modifier.alpha(
+                                if (supported) 1f else ComponentDefaults.RowFrame.disabledContentAlpha
+                            )
+                        ) {
                             SwitchPreference(
                                 title = stringResource(item.labelRes),
                                 subtitle = subtitle,
@@ -405,14 +411,12 @@ private fun buildFiltersSubtitle(
 
 @Composable
 private fun ImageCacheProgressItem(progress: ImageCacheProgress) {
-    val disabledAlpha = 0.45f
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                RoundedCornerShape(Dimens.radiusControl)
-            )
+            .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
             .padding(Dimens.spacingMd)
     ) {
         Row(
@@ -422,18 +426,16 @@ private fun ImageCacheProgressItem(progress: ImageCacheProgress) {
         ) {
             Text(
                 text = stringResource(R.string.settings_sync_image_cache_progress_title),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = disabledAlpha)
+                style = type.body.copy(fontWeight = FontWeight.Bold),
+                color = theme.textFaint
             )
             Text(
                 text = stringResource(
                     R.string.settings_sync_image_cache_progress_percent,
                     progress.progressPercent
                 ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = disabledAlpha)
+                style = type.body,
+                color = theme.textFaint
             )
         }
         Spacer(modifier = Modifier.height(Dimens.spacingXs))
@@ -443,13 +445,13 @@ private fun ImageCacheProgressItem(progress: ImageCacheProgress) {
         ) {
             Text(
                 text = progress.currentGameTitle.take(30) + if (progress.currentGameTitle.length > 30) "..." else "",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = disabledAlpha * 0.7f)
+                style = type.caption,
+                color = theme.textDisabled
             )
             Text(
                 text = progress.currentType,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = disabledAlpha * 0.7f)
+                style = type.caption,
+                color = theme.textDisabled
             )
         }
     }

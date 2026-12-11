@@ -2569,7 +2569,7 @@
     <!-- ===== Path config item (shared row inside PlatformSettingsModal and the per-game
          settings modal) ===== -->
 
-    <string name="settings_path_config_coming_soon">(जल्द आ रहा है)</string>
+    <string name="settings_path_config_coming_soon">जल्द आ रहा है</string>
     <string name="settings_path_config_reset_button">रीसेट करें</string>
     <string name="settings_path_config_change_button">बदलें</string>
     <string name="settings_path_config_auto_label">(ऑटो)</string>
@@ -2599,9 +2599,9 @@
 
     <!-- ===== Save path option item (shared row inside SavePathModal) ===== -->
 
-    <string name="settings_save_path_option_custom_badge">(कस्टम)</string>
-    <string name="settings_save_path_option_detected_badge">(पहचाना गया)</string>
-    <string name="settings_save_path_option_coming_soon">(जल्द आ रहा है)</string>
+    <string name="settings_save_path_option_custom_badge">कस्टम</string>
+    <string name="settings_save_path_option_detected_badge">पहचाना गया</string>
+    <string name="settings_save_path_option_coming_soon">जल्द आ रहा है</string>
     <string name="settings_save_path_option_reset_button">रीसेट करें</string>
     <string name="settings_save_path_option_change_button">बदलें</string>
     <string name="settings_save_path_option_not_configured">कॉन्फ़िगर नहीं है</string>

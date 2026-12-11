@@ -48,6 +48,13 @@ val rowPaddingHorizontal: Dp get() = ComponentDefaults.RowFrame.paddingHorizonta
 val rowPaddingVertical: Dp get() = ComponentDefaults.RowFrame.paddingVerticalDp.dp
 
 /**
+ * The soft resting fill of a settings row, shared by the cards that sit among those rows so a
+ * page has one backing.
+ */
+@Composable
+fun rowRestFill(): Color = LocalArgosyTheme.current.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
+
+/**
  * The frame every row shares. [restFill] is the soft resting fill of a settings row; a menu row
  * is bare at rest. [radius] is the control radius, or the nested radius close inside a pane.
  * A disabled row takes no touch, and a host never passes one as [focused].
@@ -66,7 +73,7 @@ fun rowFrameModifier(
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(radius)
     val rest = if (restFill) {
-        Modifier.background(theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha), shape)
+        Modifier.background(rowRestFill(), shape)
     } else {
         Modifier
     }

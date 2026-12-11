@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -66,6 +65,7 @@ import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val PLAYER_DOT_COUNT = 4
@@ -100,17 +100,19 @@ fun ControllerOrderModal(
         onDispose { gamepadInputHandler?.setRawKeyEventListener(null) }
     }
 
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(theme.surfaceBase)
             .clickableNoFocus {},
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = stringResource(R.string.settings_controller_order_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = LocalArgosyTheme.current.textSecondary,
+            style = type.sectionTitle,
+            color = theme.textSecondary,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(Dimens.spacingLg)
@@ -119,7 +121,7 @@ fun ControllerOrderModal(
         GlyphSentence(
             template = stringResource(R.string.settings_controller_order_prompt, GLYPH_1, GLYPH_2, GLYPH_3),
             glyphs = listOf(InputButton.LB, InputButton.RB, InputButton.A),
-            style = MaterialTheme.typography.titleLarge
+            style = type.screenTitle
         )
         Spacer(modifier = Modifier.height(Dimens.spacingXl))
         Row(
@@ -145,7 +147,7 @@ fun ControllerOrderModal(
         GlyphSentence(
             template = stringResource(R.string.settings_controller_order_ready, GLYPH_1),
             glyphs = listOf(InputButton.A),
-            style = MaterialTheme.typography.titleMedium,
+            style = type.row,
             modifier = Modifier.clickableNoFocus { onDismiss() }
         )
         Spacer(modifier = Modifier.weight(1f))
@@ -180,20 +182,21 @@ private fun SeatCard(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusContainer)
-    val ink = MaterialTheme.colorScheme.onSurface
+    val ink = theme.textPrimary
     val base = modifier.clip(shape)
     val card = if (holder != null) {
-        base.background(MaterialTheme.colorScheme.surfaceVariant).clickableNoFocus(onClick = onRelease)
+        base.background(theme.surfaceRaised).clickableNoFocus(onClick = onRelease)
     } else {
-        base.border(Dimens.borderThin, MaterialTheme.colorScheme.outlineVariant, shape)
+        base.border(Dimens.borderThin, theme.hairlineHigh, shape)
     }
     Box(modifier = card.padding(Dimens.spacingMd), contentAlignment = Alignment.Center) {
         if (holder == null) {
             Text(
                 text = (port + 1).toString(),
-                style = MaterialTheme.typography.displayMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = type.hero,
+                color = theme.textSecondary
             )
             return@Box
         }
@@ -216,7 +219,7 @@ private fun SeatCard(
             )
             Text(
                 text = name,
-                style = MaterialTheme.typography.bodyMedium,
+                style = type.body,
                 color = ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -230,7 +233,7 @@ private fun SeatCard(
 @Composable
 private fun PlayerDots(port: Int) {
     val accent = LocalArgosyTheme.current.accent
-    val unlit = MaterialTheme.colorScheme.outlineVariant
+    val unlit = LocalArgosyTheme.current.hairlineHigh
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
         repeat(PLAYER_DOT_COUNT) { index ->
             Box(
@@ -285,7 +288,7 @@ private fun GlyphSentence(
     style: TextStyle,
     modifier: Modifier = Modifier
 ) {
-    val color = MaterialTheme.colorScheme.onSurface
+    val color = LocalArgosyTheme.current.textPrimary
     val text = buildAnnotatedString {
         var rest = template
         while (rest.isNotEmpty()) {

@@ -19,11 +19,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CloudDownload
+import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.BusyIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.RowChosenMark
+import com.nendo.argosy.ui.primitives.RowIcon
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.rowIconTint
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -34,8 +37,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.libretro.frame.FrameRegistry
 import com.nendo.argosy.ui.components.FocusedScroll
@@ -44,8 +45,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.screens.settings.components.settingsRowTap
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.util.clickableNoFocus
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 @Composable
 fun FrameSection(
@@ -95,10 +95,9 @@ fun FrameSection(
                 .weight(0.4f)
                 .fillMaxHeight()
         ) {
-            Text(
-                text = stringResource(R.string.settings_shell_frame_select_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
+            GroupHeader(
+                title = stringResource(R.string.settings_shell_frame_select_title),
+                inset = false
             )
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
 
@@ -219,56 +218,33 @@ private fun FrameListItem(
     onRemove: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    val focusAccent = LocalArgosyTheme.current.accent
-    val backgroundColor = if (isFocused) focusAccent.copy(alpha = 0.15f) else Color.Transparent
-    val contentColor = when {
-        isFocused -> LocalArgosyTheme.current.focusLabel
-        isSelected -> LocalArgosyTheme.current.accentInk
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSmall))
-            .background(backgroundColor)
-            .then(
-                if (onRemove != null) {
-                    Modifier.clickableNoFocus(
-                        onClick = { if (isInstalled) onClick() else onDownload() },
-                        onLongClick = onRemove
-                    )
-                } else {
-                    Modifier.clickableNoFocus { if (isInstalled) onClick() else onDownload() }
-                }
-            )
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+    ArgosyRow(
+        focused = isFocused,
+        modifier = modifier,
+        onClick = { if (isInstalled) onClick() else onDownload() },
+        onLongClick = onRemove
     ) {
-        Text(
-            text = displayName,
-            style = MaterialTheme.typography.bodyLarge,
-            color = contentColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        RowText(
+            label = displayName,
+            focused = isFocused,
+            chosen = isSelected,
+            labelMaxLines = 1,
             modifier = Modifier.weight(1f)
         )
 
         when {
             isDownloading -> BusyIndicator(
-                modifier = Modifier.size(20.dp),
-                tint = contentColor
+                modifier = Modifier.size(Dimens.iconSm),
+                tint = rowIconTint(isFocused)
             )
-            isSelected -> Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = stringResource(R.string.settings_shell_frame_selected_desc),
-                tint = contentColor
+            isSelected -> RowChosenMark(
+                contentDescription = stringResource(R.string.settings_shell_frame_selected_desc)
             )
-            !isInstalled -> Icon(
-                imageVector = Icons.Default.CloudDownload,
-                contentDescription = stringResource(R.string.settings_shell_frame_download_desc),
-                tint = contentColor.copy(alpha = 0.6f)
+            !isInstalled -> RowIcon(
+                icon = Icons.Default.CloudDownload,
+                focused = isFocused,
+                size = Dimens.iconSm,
+                contentDescription = stringResource(R.string.settings_shell_frame_download_desc)
             )
         }
     }
@@ -283,7 +259,7 @@ private fun FramePreview(
         Text(
             text = stringResource(R.string.settings_shell_frame_no_selection),
             color = Color.White.copy(alpha = 0.5f),
-            style = MaterialTheme.typography.bodyMedium
+            style = LocalArgosyType.current.body
         )
         return
     }
@@ -305,7 +281,7 @@ private fun FramePreview(
         Text(
             text = stringResource(R.string.settings_shell_frame_unavailable),
             color = Color.White.copy(alpha = 0.5f),
-            style = MaterialTheme.typography.bodyMedium
+            style = LocalArgosyType.current.body
         )
     }
 }

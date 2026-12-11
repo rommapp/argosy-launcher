@@ -1,44 +1,22 @@
 package com.nendo.argosy.ui.screens.settings.components
 
-import androidx.compose.foundation.background
-import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.FocusedScroll
-import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.input.SoundPreset
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.components.surfaceMaterial
-import com.nendo.argosy.ui.theme.SurfaceRole
 
 @Composable
 fun SoundPickerPopup(
@@ -50,7 +28,6 @@ fun SoundPickerPopup(
     onDismiss: () -> Unit
 ) {
     val listState = rememberLazyListState()
-    val displayName = stringResource(soundType.labelRes)
 
     FocusedScroll(
         listState = listState,
@@ -58,92 +35,36 @@ fun SoundPickerPopup(
     )
 
     ModalPresenceEffect()
-    Overlay(onDismiss = onDismiss) {
-        Column(
-            modifier = Modifier
-                .width(Dimens.modalWidthLg)
-                .padding(Dimens.spacingLg),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-        ) {
-            Text(
-                text = displayName.uppercase(),
-                style = MaterialTheme.typography.labelLarge,
-                color = LocalArgosyTheme.current.accentInk
-            )
-
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(vertical = Dimens.spacingXs),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-            ) {
-                itemsIndexed(presets, key = { _, preset -> preset.name }) { index, preset ->
-                    val isFocused = focusIndex == index
-                    val isSelected = preset == currentPreset
-                    SoundPickerItem(
-                        name = preset.displayName,
-                        isFocused = isFocused,
-                        isSelected = isSelected,
-                        onClick = { onConfirm(index) }
-                    )
-                }
+    Modal(
+        centered = true,
+        title = stringResource(soundType.labelRes),
+        baseWidth = Dimens.modalWidthLg,
+        onDismiss = onDismiss,
+        footerHints = listOf(
+            InputButton.A to stringResource(R.string.settings_sound_picker_hint_select),
+            InputButton.B to stringResource(R.string.settings_sound_picker_hint_close)
+        ),
+        onHintClick = { button ->
+            when (button) {
+                InputButton.A -> onConfirm(focusIndex)
+                InputButton.B -> onDismiss()
+                else -> Unit
             }
-
-            FooterHints(
-                hints = listOf(
-                    InputButton.A to stringResource(R.string.settings_sound_picker_hint_select),
-                    InputButton.B to stringResource(R.string.settings_sound_picker_hint_close)
-                ),
-                onHintClick = { button ->
-                    when (button) {
-                        InputButton.A -> onConfirm(focusIndex)
-                        InputButton.B -> onDismiss()
-                        else -> Unit
-                    }
-                }
-            )
         }
-    }
-}
-
-@Composable
-private fun SoundPickerItem(
-    name: String,
-    isFocused: Boolean,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    val focusContent = LocalArgosyTheme.current.focusLabel
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(
-                if (isFocused) LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            )
-            .clickableNoFocus(onClick = onClick)
-            .padding(Dimens.spacingMd),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = name,
-            style = MaterialTheme.typography.titleMedium,
-            color = when {
-                isFocused -> focusContent
-                isSelected -> LocalArgosyTheme.current.accentInk
-                else -> MaterialTheme.colorScheme.onSurface
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+        ) {
+            itemsIndexed(presets, key = { _, preset -> preset.name }) { index, preset ->
+                OptionItem(
+                    label = preset.displayName,
+                    isFocused = focusIndex == index,
+                    isSelected = preset == currentPreset,
+                    onClick = { onConfirm(index) }
+                )
             }
-        )
-        if (isSelected) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = null,
-                tint = if (isFocused) focusContent
-                       else LocalArgosyTheme.current.accentInk,
-                modifier = Modifier.size(Dimens.iconSm)
-            )
         }
     }
 }

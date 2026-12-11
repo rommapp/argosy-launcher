@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,28 +14,30 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.TextFields
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.FontSlot
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.SliderPreference
+import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 internal data class ThemeFontsLayoutState(
     val displayCustom: Boolean,
@@ -225,6 +226,8 @@ fun ThemeFontsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
 @Composable
 private fun FontGuidelines() {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
         listOf(
             stringResource(R.string.settings_fonts_guideline_formats),
@@ -234,8 +237,8 @@ private fun FontGuidelines() {
         ).forEach { line ->
             Text(
                 text = line,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = type.caption,
+                color = theme.textSecondary
             )
         }
     }
@@ -243,24 +246,26 @@ private fun FontGuidelines() {
 
 @Composable
 private fun FontPreviewPanel() {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .background(rowRestFill())
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         Text(
             text = stringResource(R.string.settings_fonts_preview_heading),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = type.sectionTitle,
+            color = theme.textPrimary
         )
         Text(
             text = stringResource(R.string.settings_fonts_preview_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = type.body,
+            color = theme.textSecondary
         )
         FontPreviewFocusedRow()
     }
@@ -268,29 +273,27 @@ private fun FontPreviewPanel() {
 
 @Composable
 private fun FontPreviewFocusedRow() {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    val accent = LocalArgosyTheme.current.accent
-    val surface = MaterialTheme.colorScheme.surface
-    val contentColor = LocalArgosyTheme.current.focusLabel
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(Dimens.menuRowHeight)
-            .clip(shape)
-            .background(accent.copy(alpha = 0.15f).compositeOver(surface))
+            .argosyFocusIndicators(focused = true, indicators = FocusIndicators.ListRow, shape = shape)
             .padding(horizontal = Dimens.spacingMd),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = stringResource(R.string.settings_fonts_preview_row),
-            style = MaterialTheme.typography.titleMedium,
-            color = contentColor
+            style = type.row,
+            color = theme.focusLabel
         )
         Text(
             text = stringResource(R.string.settings_fonts_preview_specimen),
-            style = MaterialTheme.typography.bodyMedium,
-            color = contentColor.copy(alpha = 0.65f)
+            style = type.body,
+            color = theme.textSecondary
         )
     }
 }

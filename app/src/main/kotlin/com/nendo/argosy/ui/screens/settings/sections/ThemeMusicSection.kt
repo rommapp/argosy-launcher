@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.LibraryMusic
@@ -31,8 +29,8 @@ import com.nendo.argosy.ui.screens.settings.delegates.VolumeLevels
 import com.nendo.argosy.ui.screens.settings.delegates.levelIndexIn
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 internal data class ThemeMusicLayoutState(
     val bgmEnabled: Boolean,
@@ -165,11 +163,10 @@ fun ThemeMusicSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
-            is ThemeMusicItem.Header -> Text(
-                text = stringResource(item.titleRes).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = LocalArgosyTheme.current.accentInk,
-                modifier = Modifier.padding(vertical = Dimens.spacingXs)
+            is ThemeMusicItem.Header -> GroupHeader(
+                title = stringResource(item.titleRes),
+                modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                inset = false
             )
 
             is ThemeMusicItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))

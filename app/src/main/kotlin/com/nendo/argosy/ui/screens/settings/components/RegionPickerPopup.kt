@@ -1,32 +1,16 @@
 package com.nendo.argosy.ui.screens.settings.components
 
-import androidx.compose.foundation.background
-import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -40,11 +24,13 @@ import com.nendo.argosy.ui.components.dragReorderContainer
 import com.nendo.argosy.ui.components.dragReorderItem
 import com.nendo.argosy.ui.components.liftedReorderHints
 import com.nendo.argosy.ui.components.rememberDragReorderState
-import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.RowChosenMark
+import com.nendo.argosy.ui.primitives.RowIcon
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.RowValue
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.components.materialColor
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.SurfaceRole
 
 @Composable
 fun RegionPickerPopup(
@@ -64,14 +50,26 @@ fun RegionPickerPopup(
     RegionPopupFrame(
         title = stringResource(R.string.settings_region_picker_title),
         subtitle = stringResource(R.string.settings_region_picker_subtitle_toggle),
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
+        footerHints = listOf(
+            InputButton.DPAD to stringResource(R.string.settings_region_picker_hint_navigate),
+            InputButton.A to stringResource(R.string.settings_region_picker_hint_toggle),
+            InputButton.B to stringResource(R.string.settings_region_picker_hint_close)
+        ),
+        onHintClick = { button ->
+            when (button) {
+                InputButton.A -> regions.getOrNull(focusIndex)?.let(onToggle) ?: Unit
+                InputButton.B -> onDismiss()
+                else -> Unit
+            }
+        }
     ) {
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .heightIn(max = Dimens.headerHeightLg + Dimens.headerHeightLg + Dimens.iconSm)
                 .scrollEdgeFade(listState, length =Dimens.spacingLg),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
         ) {
             itemsIndexed(regions, key = { _, region -> region }) { index, region ->
                 RegionPickerItem(
@@ -85,21 +83,6 @@ fun RegionPickerPopup(
             }
         }
     }
-
-    FooterHints(
-        hints = listOf(
-            InputButton.DPAD to stringResource(R.string.settings_region_picker_hint_navigate),
-            InputButton.A to stringResource(R.string.settings_region_picker_hint_toggle),
-            InputButton.B to stringResource(R.string.settings_region_picker_hint_close)
-        ),
-        onHintClick = { button ->
-            when (button) {
-                InputButton.A -> regions.getOrNull(focusIndex)?.let(onToggle) ?: Unit
-                InputButton.B -> onDismiss()
-                else -> Unit
-            }
-        }
-    )
 }
 
 @Composable
@@ -144,7 +127,7 @@ fun RegionPriorityPopup(
                 .heightIn(max = Dimens.headerHeightLg + Dimens.headerHeightLg + Dimens.iconSm)
                 .scrollEdgeFade(listState, length =Dimens.spacingLg)
                 .dragReorderContainer(dragState),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
         ) {
             itemsIndexed(order, key = { _, region -> region }) { index, region ->
                 RegionPickerItem(
@@ -197,32 +180,20 @@ internal fun RegionPopupFrame(
     title: String,
     subtitle: String,
     onDismiss: () -> Unit,
+    footerHints: List<Pair<InputButton, String>>? = null,
+    onHintClick: ((InputButton) -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    Overlay(onDismiss = onDismiss, maxWidth = Dimens.modalWidthLg) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.spacingLg),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLarge,
-                color = LocalArgosyTheme.current.accentInk
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.spacingSm))
-
-            content()
-
-            Spacer(modifier = Modifier.height(Dimens.spacingSm))
-        }
+    Modal(
+        centered = true,
+        title = title,
+        subtitle = subtitle,
+        baseWidth = Dimens.modalWidthLg,
+        onDismiss = onDismiss,
+        footerHints = footerHints,
+        onHintClick = onHintClick
+    ) {
+        content()
     }
 }
 
@@ -237,54 +208,25 @@ internal fun RegionPickerItem(
     trailingLabel: String? = null,
     onClick: () -> Unit
 ) {
-    val theme = LocalArgosyTheme.current
     val emphasized = isFocused || isHeld
-    val emphasisColor = theme.focusLabel
-    val focusFill = materialColor(SurfaceRole.FOCUS)
-    val restingFill = materialColor(SurfaceRole.PANEL, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(if (emphasized) focusFill else restingFill)
-            .then(
-                if (isHeld) {
-                    Modifier.border(
-                        width = Dimens.borderThin,
-                        color = theme.accent,
-                        shape = RoundedCornerShape(Dimens.radiusControl)
-                    )
-                } else {
-                    Modifier
-                }
-            )
-            .clickableNoFocus(onClick = onClick)
-            .padding(Dimens.spacingMd),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+    ArgosyRow(
+        focused = emphasized,
+        modifier = modifier,
+        onClick = onClick
     ) {
-        Text(
-            text = name,
-            style = MaterialTheme.typography.titleMedium,
-            color = if (emphasized) emphasisColor else MaterialTheme.colorScheme.onSurface
+        RowText(
+            label = name,
+            focused = emphasized,
+            chosen = isSelected && rank == null && trailingLabel == null,
+            modifier = Modifier.weight(1f)
         )
         when {
-            trailingLabel != null -> Text(
-                text = trailingLabel,
-                style = MaterialTheme.typography.labelMedium,
-                color = if (emphasized) emphasisColor else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            rank != null -> Text(
-                text = "${rank + 1}",
-                style = MaterialTheme.typography.labelLarge,
-                color = if (emphasized) emphasisColor else theme.accentInk
-            )
-            isSelected -> Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = null,
-                tint = if (isFocused) emphasisColor else LocalArgosyTheme.current.accentInk,
-                modifier = Modifier.size(Dimens.iconSm)
-            )
+            trailingLabel != null -> RowValue(text = trailingLabel, focused = emphasized)
+            rank != null -> RowValue(text = "${rank + 1}", focused = emphasized, chosen = true)
+            isSelected -> RowChosenMark()
+        }
+        if (isHeld) {
+            RowIcon(icon = Icons.Default.DragHandle, focused = true, size = Dimens.iconSm)
         }
     }
 }

@@ -774,7 +774,7 @@
 
     <string name="settings_drivers_gpu_label">GPU</string>
     <string name="settings_drivers_gpu_unknown">Inconnu</string>
-    <string name="settings_drivers_recommended_label">RECOMMANDÉ</string>
+    <string name="settings_drivers_recommended_label">Recommandé</string>
     <string name="settings_drivers_section_downloaded">TÉLÉCHARGÉS</string>
     <string name="settings_drivers_source_no_releases">Aucune version</string>
     <plurals name="settings_drivers_source_releases">
@@ -2432,7 +2432,7 @@
 
     <!-- ===== Fenetre de selection d'emulateur ===== -->
 
-    <string name="settings_emulator_picker_title">SÉLECTIONNER UN ÉMULATEUR</string>
+    <string name="settings_emulator_picker_title">Sélectionner un émulateur</string>
     <string name="settings_emulator_picker_auto_name">Auto</string>
     <string name="settings_emulator_picker_auto_subtitle">Utiliser l\'émulateur recommandé</string>
     <string name="settings_emulator_picker_installed_downloading_progress">Téléchargement %1$d %%</string>
@@ -2455,7 +2455,7 @@
 
     <!-- ===== Fenetre de selection de variante ===== -->
 
-    <string name="settings_variant_picker_title">SÉLECTIONNER UNE VERSION</string>
+    <string name="settings_variant_picker_title">Sélectionner une version</string>
     <string name="settings_variant_picker_hint_navigate">Naviguer</string>
     <string name="settings_variant_picker_hint_select">Sélectionner</string>
     <string name="settings_variant_picker_hint_cancel">Annuler</string>
@@ -2472,12 +2472,12 @@
 
     <!-- ===== Fenetre de selection de region ===== -->
 
-    <string name="settings_region_picker_title">SÉLECTIONNER LES RÉGIONS</string>
+    <string name="settings_region_picker_title">Sélectionner les régions</string>
     <string name="settings_region_picker_subtitle_toggle">Basculez les régions à inclure/exclure lors de la synchro</string>
     <string name="settings_region_picker_hint_navigate">Naviguer</string>
     <string name="settings_region_picker_hint_toggle">Basculer</string>
     <string name="settings_region_picker_hint_close">Fermer</string>
-    <string name="settings_region_priority_title">PRIORITÉ DES RÉGIONS</string>
+    <string name="settings_region_priority_title">Priorité des régions</string>
     <string name="settings_region_priority_subtitle">Quand un jeu existe dans plusieurs régions, la région la plus haute de cette liste est affichée</string>
     <string name="settings_region_priority_hint_reorder">Réorganiser</string>
     <string name="settings_region_priority_hint_close">Fermer</string>
@@ -2486,7 +2486,7 @@
 
     <!-- ===== Fenetre de selection de pilote ===== -->
 
-    <string name="settings_driver_picker_title">SÉLECTIONNER UNE VERSION</string>
+    <string name="settings_driver_picker_title">Sélectionner une version</string>
     <string name="settings_driver_picker_empty">Aucune version disponible</string>
     <string name="settings_driver_picker_hint_hide">Masquer</string>
     <string name="settings_driver_picker_hint_close">Fermer</string>
@@ -2636,7 +2636,7 @@
 
     <!-- ===== Ligne de configuration de chemin ===== -->
 
-    <string name="settings_path_config_coming_soon">(bientôt disponible)</string>
+    <string name="settings_path_config_coming_soon">Bientôt disponible</string>
     <string name="settings_path_config_reset_button">Réinitialiser</string>
     <string name="settings_path_config_change_button">Modifier</string>
     <string name="settings_path_config_auto_label">(auto)</string>
@@ -2666,9 +2666,9 @@
 
     <!-- ===== Ligne d'option de chemin de sauvegarde ===== -->
 
-    <string name="settings_save_path_option_custom_badge">(personnalisé)</string>
-    <string name="settings_save_path_option_detected_badge">(détecté)</string>
-    <string name="settings_save_path_option_coming_soon">(bientôt disponible)</string>
+    <string name="settings_save_path_option_custom_badge">Personnalisé</string>
+    <string name="settings_save_path_option_detected_badge">Détecté</string>
+    <string name="settings_save_path_option_coming_soon">Bientôt disponible</string>
     <string name="settings_save_path_option_reset_button">Réinitialiser</string>
     <string name="settings_save_path_option_change_button">Modifier</string>
     <string name="settings_save_path_option_not_configured">Non configuré</string>

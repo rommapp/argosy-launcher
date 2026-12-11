@@ -8,8 +8,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -44,7 +41,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.ActiveController
 import com.nendo.argosy.ui.input.AxisDirectionTracker
@@ -64,8 +60,13 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.icons.InputIcons
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.OptionItem
+import com.nendo.argosy.ui.primitives.rowLabelColor
+import com.nendo.argosy.ui.primitives.rowValueColor
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import kotlin.math.abs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -470,7 +471,7 @@ private fun ControllerListContent(
     Modal(
         title = stringResource(R.string.settings_input_mapping_title),
         subtitle = stringResource(R.string.settings_input_mapping_subtitle),
-        baseWidth = 450.dp,
+        baseWidth = Dimens.modalWidthLg,
         onDismiss = onDismiss,
         footerHints = listOf(
             InputButton.A to stringResource(R.string.settings_input_mapping_controller_select_hint),
@@ -492,78 +493,30 @@ private fun ControllerListContent(
                     Icon(
                         imageVector = Icons.Default.Gamepad,
                         contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        modifier = Modifier.size(Dimens.iconXl),
+                        tint = LocalArgosyTheme.current.textFaint
                     )
                     Text(
                         text = stringResource(R.string.settings_input_mapping_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        style = LocalArgosyType.current.body,
+                        color = LocalArgosyTheme.current.textSecondary,
                         textAlign = TextAlign.Center
                     )
                 }
             }
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                 controllers.forEachIndexed { index, controller ->
-                    ControllerRow(
-                        controller = controller,
+                    OptionItem(
+                        label = controller.name,
+                        subtext = controller.detectedLayout?.name
+                            ?: stringResource(R.string.settings_input_mapping_unknown_layout),
+                        icon = Icons.Default.Gamepad,
                         isFocused = index == focusedIndex,
                         onClick = { onSelectController(index) }
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ControllerRow(
-    controller: ControllerInfo,
-    isFocused: Boolean,
-    onClick: () -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val backgroundColor = if (isFocused) {
-        theme.accent.copy(alpha = 0.15f)
-    } else {
-        Color.Transparent
-    }
-    val borderColor = MaterialTheme.colorScheme.outlineVariant
-    val contentColor = if (isFocused) {
-        theme.focusLabel
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(backgroundColor)
-            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusControl))
-            .clickableNoFocus(onClick = onClick)
-            .padding(Dimens.spacingMd),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.Default.Gamepad,
-            contentDescription = null,
-            tint = contentColor.copy(alpha = 0.7f),
-            modifier = Modifier.size(24.dp)
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = controller.name,
-                style = MaterialTheme.typography.bodyMedium,
-                color = contentColor
-            )
-            Text(
-                text = controller.detectedLayout?.name ?: stringResource(R.string.settings_input_mapping_unknown_layout),
-                style = MaterialTheme.typography.bodySmall,
-                color = contentColor.copy(alpha = 0.6f)
-            )
         }
     }
 }
@@ -591,14 +544,17 @@ private fun PlatformMappingContent(
         InputButton.B to stringResource(R.string.settings_input_mapping_platform_back_hint)
     )
 
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Modal(
+        centered = true,
         title = controller.name,
         fillHeight = true,
         titleContent = {
             Text(
                 text = controller.name,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                style = type.screenTitle,
+                color = theme.textPrimary
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -608,26 +564,26 @@ private fun PlatformMappingContent(
                     Icon(
                         painter = InputIcons.BumperLeft,
                         contentDescription = stringResource(R.string.settings_input_mapping_prev_platform_desc),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = theme.textSecondary,
                         modifier = Modifier.size(Dimens.iconSm)
                     )
                 }
                 Text(
                     text = stringResource(R.string.settings_input_mapping_platform_label, platform.displayName),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = type.body,
+                    color = theme.textSecondary
                 )
                 if (!platformLocked) {
                     Icon(
                         painter = InputIcons.BumperRight,
                         contentDescription = stringResource(R.string.settings_input_mapping_next_platform_desc),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = theme.textSecondary,
                         modifier = Modifier.size(Dimens.iconSm)
                     )
                 }
             }
         },
-        baseWidth = 450.dp,
+        baseWidth = Dimens.modalWidthLg,
         onDismiss = { onHintEvent(GamepadEvent.Back) },
         footerHints = footerHints,
         onHintClick = { button -> button.toGamepadEvent()?.let(onHintEvent) }
@@ -666,41 +622,22 @@ private fun ButtonMappingRow(
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val emphasis = if (isOverridden) 1f else INHERITED_EMPHASIS
-    val backgroundColor = if (isFocused) {
-        theme.accent.copy(alpha = 0.15f)
-    } else {
-        Color.Transparent
-    }
-    val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    val contentColor = if (isFocused) {
-        theme.focusLabel
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
+    val contentColor = rowLabelColor(isFocused)
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSmall))
-            .background(backgroundColor)
-            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusSmall))
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    ArgosyRow(focused = isFocused, onClick = onClick) {
         Text(
             text = retroButtonName,
-            style = MaterialTheme.typography.bodyMedium,
+            style = type.row,
             color = contentColor.copy(alpha = emphasis),
             modifier = Modifier.weight(0.35f)
         )
         if (boundSources.isEmpty()) {
             Text(
                 text = stringResource(R.string.settings_input_mapping_not_bound),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error.copy(alpha = 0.7f * emphasis),
+                style = type.body,
+                color = theme.statusCritical.copy(alpha = emphasis),
                 modifier = Modifier.weight(0.65f),
                 textAlign = TextAlign.End
             )
@@ -713,7 +650,7 @@ private fun ButtonMappingRow(
                 boundSources.forEach { source ->
                     InputSourceChip(
                         source = source,
-                        contentColor = contentColor,
+                        contentColor = rowValueColor(isFocused),
                         emphasis = emphasis
                     )
                 }
@@ -732,13 +669,13 @@ private fun InputSourceChip(
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(Dimens.radiusSmall))
-            .background(contentColor.copy(alpha = 0.1f * emphasis))
-            .padding(horizontal = Dimens.spacingSm, vertical = 2.dp)
+            .background(LocalArgosyTheme.current.surfaceSunken.copy(alpha = emphasis))
+            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.borderMedium)
     ) {
         Text(
             text = displayName,
-            style = MaterialTheme.typography.labelSmall,
-            color = contentColor.copy(alpha = 0.8f * emphasis)
+            style = LocalArgosyType.current.caption,
+            color = contentColor.copy(alpha = emphasis)
         )
     }
 }
@@ -749,11 +686,13 @@ private fun RecordingOverlay(
     cancelProgress: Float,
     onDismiss: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
     val isCancelling = cancelProgress > 0f
     Modal(
+        centered = true,
         title = stringResource(R.string.settings_input_mapping_recording_title),
         subtitle = stringResource(R.string.settings_input_mapping_recording_subtitle, targetButton),
-        baseWidth = 350.dp,
+        baseWidth = Dimens.modalWidth,
         onDismiss = onDismiss,
         footerHints = listOf(InputButton.B to stringResource(R.string.settings_input_mapping_recording_back_hint)),
         onHintClick = { button -> if (button == InputButton.B) onDismiss() }
@@ -771,9 +710,8 @@ private fun RecordingOverlay(
                 Icon(
                     imageVector = Icons.Default.Gamepad,
                     contentDescription = null,
-                    modifier = Modifier.size(64.dp),
-                    tint = if (isCancelling) MaterialTheme.colorScheme.error
-                        else LocalArgosyTheme.current.accentInk
+                    modifier = Modifier.size(Dimens.iconXl),
+                    tint = if (isCancelling) theme.statusCritical else theme.accentInk
                 )
                 Text(
                     text = if (isCancelling) {
@@ -781,14 +719,14 @@ private fun RecordingOverlay(
                     } else {
                         stringResource(R.string.settings_input_mapping_recording_waiting)
                     },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = LocalArgosyType.current.body,
+                    color = theme.textPrimary
                 )
                 if (isCancelling) {
                     ArgosyProgressBar(
                         progress = cancelProgress,
                         modifier = Modifier.fillMaxWidth(0.6f),
-                        tint = MaterialTheme.colorScheme.error
+                        tint = theme.statusCritical
                     )
                 }
             }

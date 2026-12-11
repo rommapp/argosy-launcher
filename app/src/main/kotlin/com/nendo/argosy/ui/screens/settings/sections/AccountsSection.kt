@@ -1,7 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +24,6 @@ import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -39,7 +37,11 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.QrCodeWithOverlay
+import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.settings.AccountRowAction
 import com.nendo.argosy.ui.screens.settings.AccountUi
 import com.nendo.argosy.ui.screens.settings.AccountsState
@@ -51,6 +53,7 @@ import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SettingsRowTapArea
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 internal sealed class AccountsItem(val key: String) {
     class Header(key: String, val titleRes: Int) : AccountsItem(key)
@@ -193,42 +196,32 @@ private fun AccountRow(
     onSelectAction: (AccountRowAction) -> Unit
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val actions = state.actionsFor(account)
     val selected = if (isFocused) state.selectedActionFor(account) else null
     val removable = state.canRemove(account)
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    val background = if (isFocused) {
-        theme.accent.copy(alpha = FOCUS_WASH_ALPHA)
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .background(rowRestFill(), shape)
+            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
             .clip(shape)
-            .background(background)
-            .border(width = Dimens.borderThin, color = theme.hairlineLow, shape = shape)
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = account.username,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (isFocused) theme.accentInk else MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = account.serverLabel,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            RowText(
+                label = account.username,
+                supporting = account.serverLabel,
+                focused = isFocused,
+                modifier = Modifier.weight(1f)
+            )
             if (account.isActive) {
                 Text(
                     text = stringResource(R.string.settings_accounts_active_badge),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = type.caption,
                     color = theme.accentInk
                 )
             }
@@ -268,8 +261,8 @@ private fun AccountRow(
                 } else {
                     stringResource(R.string.settings_accounts_remove_blocked_active)
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = type.caption,
+                color = theme.textSecondary
             )
         }
     }
@@ -278,30 +271,27 @@ private fun AccountRow(
 @Composable
 private fun NeedsSyncCard(title: String, titles: List<String>) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = SURFACE_WASH_ALPHA))
+            .background(rowRestFill())
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelSmall,
-            color = theme.accentInk
-        )
+        GroupHeader(title = title, inset = false)
         Text(
             text = stringResource(R.string.settings_accounts_needs_sync_message),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = type.caption,
+            color = theme.textSecondary
         )
         titles.forEach { gameTitle ->
             Text(
                 text = gameTitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                style = type.body,
+                color = theme.textPrimary
             )
         }
     }
@@ -309,12 +299,14 @@ private fun NeedsSyncCard(title: String, titles: List<String>) {
 
 @Composable
 private fun NoAccountsCard() {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = SURFACE_WASH_ALPHA))
+            .background(rowRestFill())
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -322,18 +314,18 @@ private fun NoAccountsCard() {
         Icon(
             imageVector = Icons.Default.CloudOff,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = theme.textSecondary,
             modifier = Modifier.size(Dimens.iconLg)
         )
         Text(
             text = stringResource(R.string.settings_accounts_empty_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = type.sectionTitle,
+            color = theme.textPrimary
         )
         Text(
             text = stringResource(R.string.settings_accounts_empty_message),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = type.caption,
+            color = theme.textSecondary,
             textAlign = TextAlign.Center
         )
     }
@@ -351,14 +343,16 @@ private fun AccountsLoadingCard() {
         BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
         Text(
             text = stringResource(R.string.settings_accounts_loading),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = LocalArgosyType.current.body,
+            color = LocalArgosyTheme.current.textPrimary
         )
     }
 }
 
 @Composable
 private fun AccountSwitchProgressPane(state: AccountsState) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -372,20 +366,20 @@ private fun AccountSwitchProgressPane(state: AccountsState) {
             } else {
                 stringResource(R.string.settings_accounts_switch_title)
             },
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = type.sectionTitle,
+            color = theme.textPrimary
         )
         Text(
             text = state.switchProgressLabel
                 ?: stringResource(R.string.settings_accounts_switch_working),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = type.body,
+            color = theme.textSecondary
         )
         BusyIndicator(modifier = Modifier.size(Dimens.iconXl))
         Text(
             text = stringResource(R.string.settings_accounts_switch_message),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = type.caption,
+            color = theme.textSecondary,
             textAlign = TextAlign.Center
         )
     }
@@ -394,6 +388,8 @@ private fun AccountSwitchProgressPane(state: AccountsState) {
 @Composable
 private fun AccountPairingPane(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val pairing = uiState.accounts.pairing
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -403,13 +399,13 @@ private fun AccountPairingPane(uiState: SettingsUiState, viewModel: SettingsView
     ) {
         Text(
             text = stringResource(R.string.settings_accounts_pairing_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = type.sectionTitle,
+            color = theme.textPrimary
         )
         Text(
             text = stringResource(R.string.settings_accounts_pairing_message),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = type.caption,
+            color = theme.textSecondary,
             textAlign = TextAlign.Center
         )
 
@@ -431,24 +427,24 @@ private fun AccountPairingPane(uiState: SettingsUiState, viewModel: SettingsView
         pairing.userCode?.let { code ->
             Text(
                 text = code,
-                style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Monospace),
-                color = MaterialTheme.colorScheme.onSurface
+                style = type.sectionTitle.copy(fontFamily = FontFamily.Monospace),
+                color = theme.textPrimary
             )
         }
 
         pairing.verificationUrl?.let { url ->
             Text(
                 text = url,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = type.caption,
+                color = theme.textSecondary
             )
         }
 
         pairing.error?.let { message ->
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                style = type.caption,
+                color = theme.statusCritical,
                 textAlign = TextAlign.Center
             )
         }
@@ -474,6 +470,3 @@ private fun AccountPairingPane(uiState: SettingsUiState, viewModel: SettingsView
         )
     }
 }
-
-private const val FOCUS_WASH_ALPHA = 0.15f
-private const val SURFACE_WASH_ALPHA = 0.5f

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,7 +39,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.zxing.BarcodeFormat
@@ -50,8 +47,11 @@ import com.google.zxing.qrcode.QRCodeWriter
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
+import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.RowText
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
@@ -64,6 +64,7 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 private const val SOCIAL_LINK_HOST = "argosy.dev"
 
@@ -385,26 +386,28 @@ private fun NotLinkedContent(
     isFocused: Boolean,
     onStartAuth: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .background(rowRestFill())
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = stringResource(R.string.settings_social_not_linked_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = type.sectionTitle,
+            color = theme.textPrimary
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
         Text(
             text = stringResource(R.string.settings_social_not_linked_message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = type.body,
+            color = theme.textSecondary,
             textAlign = TextAlign.Center
         )
 
@@ -434,8 +437,8 @@ private fun ConnectingContent() {
 
         Text(
             text = stringResource(R.string.settings_social_connecting),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
+            style = LocalArgosyType.current.body,
+            color = LocalArgosyTheme.current.textPrimary
         )
     }
 }
@@ -447,11 +450,13 @@ private fun AwaitingAuthContent(
     isFocused: Boolean,
     onCancel: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .background(rowRestFill())
             .padding(Dimens.spacingLg),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -474,8 +479,8 @@ private fun AwaitingAuthContent(
         ) {
             Text(
                 text = stringResource(R.string.settings_social_qr_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = type.sectionTitle,
+                color = theme.textPrimary,
                 textAlign = TextAlign.Center
             )
 
@@ -490,15 +495,15 @@ private fun AwaitingAuthContent(
                         }
                         append(stringResource(R.string.settings_social_qr_visit_suffix))
                     },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = type.body,
+                    color = theme.textSecondary,
                     textAlign = TextAlign.Center
                 )
 
                 Text(
                     text = loginCode,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = LocalArgosyTheme.current.accentInk,
+                    style = type.screenTitle,
+                    color = theme.accentInk,
                     letterSpacing = 2.sp
                 )
             }
@@ -521,26 +526,28 @@ private fun ErrorContent(
     isFocused: Boolean,
     onRetry: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f))
+            .background(rowRestFill())
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = stringResource(R.string.settings_social_error_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.error
+            style = type.sectionTitle,
+            color = theme.statusCritical
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
 
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = type.body,
+            color = theme.textPrimary,
             textAlign = TextAlign.Center
         )
 
@@ -622,25 +629,10 @@ private fun AccountInfoCard(
     avatarDoodle: String?,
     isFocused: Boolean
 ) {
-    val backgroundColor = if (isFocused) {
-        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-            .compositeOver(MaterialTheme.colorScheme.surface)
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-    val contentColor = if (isFocused) {
-        LocalArgosyTheme.current.focusLabel
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(backgroundColor)
-            .padding(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
+    ArgosyRow(
+        focused = isFocused,
+        restFill = true,
+        minHeight = Dimens.settingsItemMinHeight
     ) {
         com.nendo.argosy.ui.components.friends.SocialAvatar(
             displayName = displayName ?: username,
@@ -648,22 +640,11 @@ private fun AccountInfoCard(
             size = Dimens.avatarMd,
             avatarDoodle = avatarDoodle
         )
-
-        Spacer(modifier = Modifier.width(Dimens.spacingMd))
-
-        Column {
-            Text(
-                text = stringResource(R.string.settings_social_account_handle, username),
-                style = MaterialTheme.typography.titleMedium,
-                color = contentColor
-            )
-            displayName?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = contentColor.copy(alpha = 0.7f)
-                )
-            }
-        }
+        RowText(
+            label = stringResource(R.string.settings_social_account_handle, username),
+            supporting = displayName,
+            focused = isFocused,
+            modifier = Modifier.weight(1f)
+        )
     }
 }

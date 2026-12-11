@@ -1,33 +1,29 @@
 package com.nendo.argosy.ui.screens.settings.components
 
-import androidx.compose.foundation.background
-import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.SwitchPreference
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.SettingsBackupRestore
 import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.RowBadge
+import com.nendo.argosy.ui.primitives.RowText
 import com.nendo.argosy.ui.screens.settings.SavePathModalInfo
 import com.nendo.argosy.ui.screens.settings.sections.formatStoragePath
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 @Composable
 fun SavePathModal(
@@ -40,17 +36,12 @@ fun SavePathModal(
     onToggleBesideRom: () -> Unit = {}
 ) {
     Modal(
+        centered = true,
         title = stringResource(R.string.settings_save_path_modal_title, info.platformName, info.emulatorName),
+        subtitle = stringResource(R.string.settings_save_path_modal_intro),
         baseWidth = Dimens.modalWidthXl,
         onDismiss = onDismiss
     ) {
-        Text(
-            text = stringResource(R.string.settings_save_path_modal_intro),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = Dimens.radiusContainer)
-        )
-
         SavePathOptionItem(
             label = stringResource(R.string.settings_save_path_modal_save_path_label),
             path = info.savePath?.let { formatStoragePath(it) },
@@ -122,112 +113,80 @@ private fun SavePathOptionItem(
     noteIsWarning: Boolean = false,
     badge: String? = if (isCustom) stringResource(R.string.settings_save_path_option_custom_badge) else null
 ) {
-    val focusContent = LocalArgosyTheme.current.focusLabel
-    val contentColor = when {
-        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        isFocused -> focusContent
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val secondaryColor = when {
-        !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-        isFocused -> focusContent.copy(alpha = 0.7f)
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val backgroundColor = if (isFocused && enabled) {
-        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-    } else {
-        Color.Transparent
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val focused = isFocused && enabled
+    val changeFocused = focused && buttonFocusIndex == 0
+    val resetFocused = focused && buttonFocusIndex == 1
+    val trailingTag = when {
+        !enabled -> stringResource(R.string.settings_save_path_option_coming_soon)
+        else -> badge
     }
 
-    val changeFocused = isFocused && buttonFocusIndex == 0
-    val resetFocused = isFocused && buttonFocusIndex == 1
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(backgroundColor, RoundedCornerShape(Dimens.radiusControl))
-            .then(
-                if (enabled) {
-                    Modifier.clickableNoFocus(onClick = onClick)
-                } else Modifier
-            )
-            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm)
+    ArgosyRow(
+        focused = focused,
+        enabled = enabled,
+        onClick = if (enabled) onClick else null,
+        below = {
+            when {
+                path != null -> Text(
+                    text = path,
+                    style = type.caption,
+                    color = when {
+                        isCustom && focused -> theme.focusLabel
+                        isCustom -> theme.accentInk
+                        else -> theme.textSecondary
+                    },
+                    modifier = Modifier.padding(top = Dimens.spacingXs)
+                )
+                enabled -> Text(
+                    text = stringResource(R.string.settings_save_path_option_not_configured),
+                    style = type.caption,
+                    color = theme.textFaint,
+                    modifier = Modifier.padding(top = Dimens.spacingXs)
+                )
+            }
+            if (note != null) {
+                Text(
+                    text = note,
+                    style = type.caption,
+                    color = if (noteIsWarning) theme.statusCritical else theme.textSecondary,
+                    modifier = Modifier.padding(top = Dimens.spacingXs)
+                )
+            }
+        }
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        RowText(
+            label = label,
+            focused = focused,
+            modifier = Modifier.weight(1f),
+            labelTrailing = if (trailingTag != null) {
+                { RowBadge(text = trailingTag) }
+            } else {
+                null
+            }
+        )
+        if (enabled) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = contentColor
-                )
-                if (badge != null) {
-                    Text(
-                        text = badge,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (isFocused) focusContent else LocalArgosyTheme.current.accentInk
-                    )
-                }
-                if (!enabled) {
-                    Text(
-                        text = stringResource(R.string.settings_save_path_option_coming_soon),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = secondaryColor
-                    )
-                }
-            }
-            if (enabled) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (onReset != null) {
-                        ActionButton(
-                            label = stringResource(R.string.settings_save_path_option_reset_button),
-                            onClick = onReset,
-                            icon = Icons.Default.SettingsBackupRestore,
-                            focused = resetFocused
-                        )
-                    }
+                if (onReset != null) {
                     ActionButton(
-                        label = stringResource(R.string.settings_save_path_option_change_button),
-                        onClick = onClick,
-                        icon = Icons.Default.FolderOpen,
-                        focused = changeFocused,
-                        primary = true
+                        label = stringResource(R.string.settings_save_path_option_reset_button),
+                        onClick = onReset,
+                        icon = Icons.Default.SettingsBackupRestore,
+                        focused = resetFocused
                     )
                 }
+                ActionButton(
+                    label = stringResource(R.string.settings_save_path_option_change_button),
+                    onClick = onClick,
+                    icon = Icons.Default.FolderOpen,
+                    focused = changeFocused,
+                    primary = true
+                )
             }
-        }
-        if (path != null) {
-            Text(
-                text = path,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (isCustom && isFocused) focusContent else if (isCustom) LocalArgosyTheme.current.accentInk else secondaryColor,
-                modifier = Modifier.padding(top = Dimens.spacingXs)
-            )
-        } else if (enabled) {
-            Text(
-                text = stringResource(R.string.settings_save_path_option_not_configured),
-                style = MaterialTheme.typography.bodySmall,
-                color = secondaryColor.copy(alpha = 0.6f),
-                modifier = Modifier.padding(top = Dimens.spacingXs)
-            )
-        }
-        if (note != null) {
-            Text(
-                text = note,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (noteIsWarning) MaterialTheme.colorScheme.error else secondaryColor,
-                modifier = Modifier.padding(top = Dimens.spacingXs)
-            )
         }
     }
 }

@@ -38,7 +38,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -71,7 +70,9 @@ import com.nendo.argosy.data.steam.SteamConnectionState
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.DualActionPreference
 import com.nendo.argosy.ui.components.InfoPreference
+import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.components.keyboard.KeyboardFieldType
@@ -93,6 +94,7 @@ import com.nendo.argosy.ui.screens.settings.components.SteamLauncherPreference
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 private const val GN_PACKAGE = "app.gamenative"
 
@@ -303,24 +305,12 @@ fun SteamSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 )
 
                 SteamItem.GnStatus -> {
-                    val (icon, subtitle, color) = if (steam.gnStoragePath != null) {
-                        Triple(
-                            Icons.Default.CheckCircle,
-                            stringResource(R.string.settings_steam_gn_status_configured),
-                            MaterialTheme.colorScheme.primary
-                        )
+                    val (icon, subtitle) = if (steam.gnStoragePath != null) {
+                        Icons.Default.CheckCircle to stringResource(R.string.settings_steam_gn_status_configured)
                     } else if (steam.gnInstalled) {
-                        Triple(
-                            Icons.Default.Warning,
-                            stringResource(R.string.settings_steam_gn_status_unconfigured),
-                            MaterialTheme.colorScheme.error
-                        )
+                        Icons.Default.Warning to stringResource(R.string.settings_steam_gn_status_unconfigured)
                     } else {
-                        Triple(
-                            Icons.Default.Warning,
-                            stringResource(R.string.settings_steam_gn_status_missing),
-                            MaterialTheme.colorScheme.error
-                        )
+                        Icons.Default.Warning to stringResource(R.string.settings_steam_gn_status_missing)
                     }
                     InfoPreference(
                         title = stringResource(R.string.settings_steam_gn_status_title),
@@ -480,7 +470,7 @@ fun SteamSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     subtitle = stringResource(R.string.settings_steam_disconnect_subtitle),
                     isFocused = isFocused(item),
                     onClick = { viewModel.disconnectSteam() },
-                    iconTint = MaterialTheme.colorScheme.error
+                    iconTint = LocalArgosyTheme.current.statusCritical
                 )
 
                 SteamItem.ResetLibrary -> ActionPreference(
@@ -489,7 +479,7 @@ fun SteamSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     subtitle = stringResource(R.string.settings_steam_reset_library_subtitle),
                     isFocused = isFocused(item),
                     onClick = { viewModel.resetSteamLibrary() },
-                    iconTint = MaterialTheme.colorScheme.error
+                    iconTint = LocalArgosyTheme.current.statusCritical
                 )
             }
     }
@@ -553,26 +543,28 @@ private fun GnNotInstalledContent(
     isFocused: Boolean,
     onInstall: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .background(rowRestFill())
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = stringResource(R.string.settings_steam_gn_required_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = type.sectionTitle,
+            color = theme.textPrimary
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
         Text(
             text = stringResource(R.string.settings_steam_gn_required_message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = type.body,
+            color = theme.textSecondary,
             textAlign = TextAlign.Center
         )
 
@@ -593,26 +585,28 @@ private fun NotConnectedContent(
     isFocused: Boolean,
     onConnect: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .background(rowRestFill())
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = stringResource(R.string.settings_steam_login_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = type.sectionTitle,
+            color = theme.textPrimary
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
         Text(
             text = stringResource(R.string.settings_steam_login_message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = type.body,
+            color = theme.textSecondary,
             textAlign = TextAlign.Center
         )
 
@@ -644,8 +638,8 @@ private fun ConnectingContent(
 
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
+            style = LocalArgosyType.current.body,
+            color = LocalArgosyTheme.current.textPrimary
         )
     }
 }
@@ -656,11 +650,13 @@ private fun QrAuthContent(
     isFocused: Boolean,
     onCancel: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .background(rowRestFill())
             .padding(Dimens.spacingLg),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -681,8 +677,8 @@ private fun QrAuthContent(
         ) {
             Text(
                 text = stringResource(R.string.settings_steam_qr_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = type.sectionTitle,
+                color = theme.textPrimary,
                 textAlign = TextAlign.Center
             )
 
@@ -690,8 +686,8 @@ private fun QrAuthContent(
 
             Text(
                 text = stringResource(R.string.settings_steam_qr_message),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = type.body,
+                color = theme.textSecondary,
                 textAlign = TextAlign.Center
             )
 
@@ -713,26 +709,28 @@ private fun ErrorContent(
     isFocused: Boolean,
     onRetry: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f))
+            .background(rowRestFill())
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = stringResource(R.string.settings_steam_error_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.error
+            style = type.sectionTitle,
+            color = theme.statusCritical
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
 
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = type.body,
+            color = theme.textPrimary,
             textAlign = TextAlign.Center
         )
 
@@ -895,9 +893,13 @@ internal fun AddSteamGameDialog(uiState: SettingsUiState, viewModel: SettingsVie
     }
     ModalInputEffect(active = true, handler = inputHandler)
 
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Modal(
+        centered = true,
         title = stringResource(R.string.settings_steam_add_game_title),
-        onDismiss = { if (!isAddingGame) viewModel.dismissAddSteamGameDialog() }
+        onDismiss = { if (!isAddingGame) viewModel.dismissAddSteamGameDialog() },
+        footerHints = listOf(InputButton.B to stringResource(R.string.settings_steam_add_game_cancel))
     ) {
         val description = if (selectedLauncherName != null) {
             stringResource(R.string.settings_steam_add_game_message_launcher, selectedLauncherName)
@@ -906,8 +908,8 @@ internal fun AddSteamGameDialog(uiState: SettingsUiState, viewModel: SettingsVie
         }
         Text(
             text = description,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = type.body,
+            color = theme.textSecondary
         )
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
         ControllerKeyboardTapTarget(
@@ -935,8 +937,8 @@ internal fun AddSteamGameDialog(uiState: SettingsUiState, viewModel: SettingsVie
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
             Text(
                 text = uiState.steam.addGameError,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error
+                style = type.caption,
+                color = theme.statusCritical
             )
         }
         Spacer(modifier = Modifier.height(Dimens.spacingLg))

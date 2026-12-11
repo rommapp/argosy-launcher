@@ -1,7 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +20,10 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Sync
 import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.rowLabelColor
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -30,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.FocusedScroll
+import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.screens.settings.CoreChipState
 import com.nendo.argosy.ui.screens.settings.CoreManagementState
 import com.nendo.argosy.ui.screens.settings.CoreUpdateBuilds
@@ -49,6 +50,7 @@ import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.util.clickableNoFocus
 import java.time.ZoneId
@@ -142,8 +144,8 @@ fun CoreManagementSection(
         ) {
             Text(
                 text = stringResource(R.string.settings_shell_coremanagement_no_platforms),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = LocalArgosyType.current.body,
+                color = LocalArgosyTheme.current.textSecondary
             )
         }
         return
@@ -170,8 +172,8 @@ fun CoreManagementSection(
                 CoreManagementItem.Header -> {
                     Text(
                         text = stringResource(R.string.settings_shell_coremanagement_header),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = LocalArgosyType.current.caption,
+                        color = LocalArgosyTheme.current.textSecondary,
                         modifier = Modifier.padding(bottom = Dimens.spacingSm)
                     )
                 }
@@ -205,28 +207,23 @@ private fun PlatformCoreRowItem(
     downloadingCoreId: String?,
     onCoreClick: (Int) -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.accent
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(
-                if (isPlatformFocused) {
-                    focusAccent.copy(alpha = 0.15f)
-                } else {
-                    Color.Transparent
-                }
+            .background(rowRestFill(), shape)
+            .argosyFocusIndicators(
+                focused = isPlatformFocused,
+                indicators = FocusIndicators.ListRow,
+                shape = shape
             )
+            .clip(shape)
             .padding(Dimens.spacingSm)
     ) {
         Text(
             text = platform.platformName,
-            style = MaterialTheme.typography.titleSmall,
-            color = if (isPlatformFocused) {
-                LocalArgosyTheme.current.focusLabel
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
+            style = LocalArgosyType.current.row,
+            color = rowLabelColor(isPlatformFocused),
             modifier = Modifier.padding(bottom = Dimens.spacingXs)
         )
 
@@ -274,8 +271,8 @@ private fun CoreUpdateBuildsLine(coreName: String, builds: CoreUpdateBuilds) {
             installed,
             available
         ),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = LocalArgosyType.current.caption,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(top = Dimens.spacingXs)
     )
 }
@@ -346,34 +343,27 @@ private fun CoreChip(
     onClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val semanticColors = LocalArgosyTheme.current
-    val focusedContent = theme.focusLabel
     val statusColor = when {
-        core.isActive -> semanticColors.statusGood
-        core.isInstalled -> semanticColors.statusInfo
-        isOnline -> LocalArgosyTheme.current.statusCritical
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        core.isActive -> theme.statusGood
+        core.isInstalled -> theme.statusInfo
+        isOnline -> theme.statusCritical
+        else -> theme.textSecondary
     }
 
     val textColor = when {
-        isFocused -> focusedContent
+        isFocused -> theme.focusLabel
         isPlatformFocused -> statusColor.copy(alpha = 0.8f)
         else -> statusColor.copy(alpha = 0.6f)
     }
 
     val chipShape = RoundedCornerShape(Dimens.radiusPill)
-    val background = if (isFocused) {
-        theme.accent.copy(alpha = 0.15f).compositeOver(theme.surfaceOverlay)
-    } else {
-        theme.surfaceOverlay
-    }
 
     Box(
         modifier = Modifier
             .height(Dimens.iconLg - Dimens.spacingXs)
+            .background(rowRestFill(), chipShape)
+            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.Pill, shape = chipShape)
             .clip(chipShape)
-            .background(background)
-            .border(Dimens.borderThin, if (isFocused) focusedContent else Color.Transparent, chipShape)
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingSm),
         contentAlignment = Alignment.Center
@@ -398,12 +388,12 @@ private fun CoreChipContent(
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
         when {
             isDownloading -> {
                 BusyIndicator(
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(Dimens.iconXs),
                     tint = textColor
                 )
             }
@@ -412,7 +402,7 @@ private fun CoreChipContent(
                     imageVector = Icons.Default.Check,
                     contentDescription = stringResource(R.string.settings_shell_coremanagement_active_desc),
                     tint = statusColor,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(Dimens.iconXs)
                 )
             }
             !core.isInstalled -> {
@@ -420,13 +410,13 @@ private fun CoreChipContent(
                     imageVector = Icons.Default.Download,
                     contentDescription = stringResource(R.string.settings_shell_coremanagement_download_required_desc),
                     tint = textColor.copy(alpha = 0.7f),
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(Dimens.iconXs)
                 )
             }
         }
         Text(
             text = core.displayName,
-            style = MaterialTheme.typography.labelSmall,
+            style = LocalArgosyType.current.caption,
             color = textColor
         )
         if (core.netplaySupported) {
@@ -459,7 +449,7 @@ internal fun CoreTag(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelSmall,
+            style = LocalArgosyType.current.caption,
             color = color,
             fontSize = 9.sp
         )

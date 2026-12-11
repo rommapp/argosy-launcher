@@ -3,39 +3,33 @@ package com.nendo.argosy.ui.screens.settings.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.platform.LaunchableApp
 import com.nendo.argosy.ui.coil.AppIconData
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.screens.settings.AppPickerModalState
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.util.clickableNoFocus
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 @Composable
 fun AppPickerModal(
@@ -65,6 +59,8 @@ fun AppPickerModal(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
 
@@ -75,17 +71,12 @@ fun AppPickerModal(
     }
 
     Modal(
+        centered = true,
         title = title,
+        subtitle = intro,
         baseWidth = Dimens.modalWidthXl,
         onDismiss = onDismiss
     ) {
-        Text(
-            text = intro,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = Dimens.spacingMd)
-        )
-
         if (apps.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -95,8 +86,8 @@ fun AppPickerModal(
             ) {
                 Text(
                     text = stringResource(R.string.settings_app_picker_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = type.body,
+                    color = theme.textSecondary
                 )
             }
         } else {
@@ -104,16 +95,19 @@ fun AppPickerModal(
                 state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 420.dp),
+                    .weight(1f, fill = false),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
             ) {
                 items(
                     count = apps.size,
                     key = { idx -> apps[idx].packageName }
                 ) { index ->
-                    AppRow(
-                        app = apps[index],
+                    val app = apps[index]
+                    OptionItem(
+                        label = app.displayName,
+                        subtext = app.packageName,
                         isFocused = index == focusIndex,
+                        leading = { AppIcon(app = app, modifier = Modifier.size(Dimens.iconLg)) },
                         onClick = {
                             onItemTap(index)
                             onConfirm()
@@ -121,47 +115,6 @@ fun AppPickerModal(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun AppRow(
-    app: LaunchableApp,
-    isFocused: Boolean,
-    onClick: () -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val background = if (isFocused) theme.accent.copy(alpha = 0.15f) else Color.Transparent
-    val labelColor = if (isFocused) theme.focusLabel else MaterialTheme.colorScheme.onSurface
-    val subtitleColor = if (isFocused) {
-        theme.focusLabel.copy(alpha = 0.7f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(background, RoundedCornerShape(Dimens.radiusControl))
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
-        AppIcon(app = app, modifier = Modifier.size(40.dp))
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = app.displayName,
-                style = MaterialTheme.typography.bodyMedium,
-                color = labelColor
-            )
-            Text(
-                text = app.packageName,
-                style = MaterialTheme.typography.labelSmall,
-                color = subtitleColor
-            )
         }
     }
 }
@@ -177,7 +130,7 @@ private fun AppIcon(app: LaunchableApp, modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(Dimens.radiusSmall))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(LocalArgosyTheme.current.surfaceSunken)
             )
         }
     )

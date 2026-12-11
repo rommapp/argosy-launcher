@@ -1361,7 +1361,7 @@
     <!-- Shown in place of that name when the chip could not be identified. Adjective. -->
     <string name="settings_drivers_gpu_unknown">Desconhecida</string>
     <!-- Label above the driver Argosy suggests. Adjective. Rendered in caps in English. -->
-    <string name="settings_drivers_recommended_label">RECOMENDADO</string>
+    <string name="settings_drivers_recommended_label">Recomendado</string>
     <!-- Heading over the list of driver files already on the device. Adjective. Rendered in caps
           in English. -->
     <string name="settings_drivers_section_downloaded">BAIXADOS</string>
@@ -3766,7 +3766,7 @@
     <string name="settings_jellyfin_signin_submit_subtitle">Use esta conta para sua biblioteca de mídia</string>
     <string name="settings_jellyfin_signin_cancel_title">Cancelar</string>
     <string name="settings_jellyfin_signin_cancel_subtitle">Voltar às configurações do Jellyfin</string>
-    <string name="settings_emulator_picker_title">SELECIONAR EMULADOR</string>
+    <string name="settings_emulator_picker_title">Selecionar emulador</string>
     <string name="settings_emulator_picker_auto_name">Automático</string>
     <string name="settings_emulator_picker_auto_subtitle">Usar emulador recomendado</string>
     <string name="settings_emulator_picker_installed_downloading_progress">Baixando %1$d%%</string>
@@ -3786,7 +3786,7 @@
     <string name="settings_emulator_picker_hint_select">Selecionar</string>
     <string name="settings_emulator_picker_hint_close">Fechar</string>
     <string name="settings_emulator_picker_update_available_desc">Atualização disponível</string>
-    <string name="settings_variant_picker_title">SELECIONAR VERSÃO</string>
+    <string name="settings_variant_picker_title">Selecionar versão</string>
     <string name="settings_variant_picker_hint_navigate">Navegar</string>
     <string name="settings_variant_picker_hint_select">Selecionar</string>
     <string name="settings_variant_picker_hint_cancel">Cancelar</string>
@@ -3797,18 +3797,18 @@
     <string name="settings_emulator_update_installing">Instalando...</string>
     <string name="settings_emulator_update_installed">Atualização instalada com sucesso</string>
     <string name="settings_emulator_update_failed">Falha na atualização: %1$s</string>
-    <string name="settings_region_picker_title">SELEÇÃO DE REGIÕES</string>
+    <string name="settings_region_picker_title">Seleção de regiões</string>
     <string name="settings_region_picker_subtitle_toggle">Ativar/desativar regiões para incluir/excluir durante a sincronização</string>
     <string name="settings_region_picker_hint_navigate">Navegar</string>
     <string name="settings_region_picker_hint_toggle">Alternar</string>
     <string name="settings_region_picker_hint_close">Fechar</string>
-    <string name="settings_region_priority_title">PRIORIDADE DE REGIÃO</string>
+    <string name="settings_region_priority_title">Prioridade de região</string>
     <string name="settings_region_priority_subtitle">Quando um jogo possui cópias de várias regiões, a região mais alta nesta lista é a que será exibida</string>
     <string name="settings_region_priority_hint_reorder">Reordenar</string>
     <string name="settings_region_priority_hint_close">Fechar</string>
     <string name="settings_region_priority_hint_move">Mover</string>
     <string name="settings_region_priority_hint_cancel">Cancelar</string>
-    <string name="settings_driver_picker_title">SELECIONAR VERSÃO</string>
+    <string name="settings_driver_picker_title">Selecionar versão</string>
     <string name="settings_driver_picker_empty">Nenhuma versão disponível</string>
     <string name="settings_driver_picker_hint_hide">Ocultar</string>
     <string name="settings_driver_picker_hint_close">Fechar</string>
@@ -3914,7 +3914,7 @@
     <string name="settings_platform_modal_state_path_label">Caminho de states</string>
     <string name="settings_platform_modal_resync_label">Ressincronizar plataforma</string>
     <string name="settings_platform_modal_purge_label">Excluir todos os dados</string>
-    <string name="settings_path_config_coming_soon">(em breve)</string>
+    <string name="settings_path_config_coming_soon">Em breve</string>
     <string name="settings_path_config_reset_button">Resetar</string>
     <string name="settings_path_config_change_button">Alterar</string>
     <string name="settings_path_config_auto_label">(auto)</string>
@@ -3935,9 +3935,9 @@
     <string name="settings_save_path_modal_beside_rom_subtitle_builtin">Armazene os saves na pasta de cada jogo.</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_external">Procure os saves na pasta de cada jogo. Configure o emulador para salvar ao lado da ROM também.</string>
     <string name="settings_save_path_modal_state_path_label">Caminho de states</string>
-    <string name="settings_save_path_option_custom_badge">(personalizado)</string>
-    <string name="settings_save_path_option_detected_badge">(detectado)</string>
-    <string name="settings_save_path_option_coming_soon">(em breve)</string>
+    <string name="settings_save_path_option_custom_badge">Personalizado</string>
+    <string name="settings_save_path_option_detected_badge">Detectado</string>
+    <string name="settings_save_path_option_coming_soon">Em breve</string>
     <string name="settings_save_path_option_reset_button">Redefinir</string>
     <string name="settings_save_path_option_change_button">Alterar</string>
     <string name="settings_save_path_option_not_configured">Não configurado</string>

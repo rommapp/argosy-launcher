@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Login
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,6 +38,7 @@ import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.components.SegmentedPreference
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.screens.settings.JellyfinState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -50,6 +50,7 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.util.formatClockDateTime
 import com.nendo.argosy.ui.screens.settings.components.ClientCertificatePreference
 import com.nendo.argosy.data.remote.ssl.ClientCertTarget
@@ -286,30 +287,29 @@ fun JellyfinSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
  */
 @Composable
 private fun QuickConnectCodePanel(code: String) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                LocalArgosyTheme.current.accent.copy(alpha = 0.15f),
-                RoundedCornerShape(Dimens.radiusControl)
-            )
+            .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
         Text(
             text = stringResource(R.string.settings_jellyfin_quick_connect_label),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = type.body,
+            color = theme.textSecondary
         )
         Text(
             text = code,
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = type.screenTitle,
+            color = theme.accentInk
         )
         Text(
             text = stringResource(R.string.settings_jellyfin_quick_connect_message),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = type.caption,
+            color = theme.textSecondary
         )
     }
 }
@@ -318,8 +318,8 @@ private fun QuickConnectCodePanel(code: String) {
 private fun SignInErrorPanel(message: String) {
     Text(
         text = message,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.error,
+        style = LocalArgosyType.current.caption,
+        color = LocalArgosyTheme.current.statusCritical,
         modifier = Modifier.padding(horizontal = Dimens.spacingMd)
     )
 }
@@ -410,7 +410,7 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
                     isFocused = isFocused(item),
                     isEnabled = jellyfin.isSignedIn && !jellyfin.isSyncingLibrary,
                     iconTint = if (jellyfin.librarySyncError != null && !jellyfin.isSyncingLibrary) {
-                        MaterialTheme.colorScheme.error
+                        LocalArgosyTheme.current.statusCritical
                     } else {
                         null
                     },

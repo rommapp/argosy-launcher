@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,18 +37,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.remote.ra.RAHardcorePolicy
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.components.keyboard.KeyboardFieldType
@@ -65,6 +63,7 @@ import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 private const val RA_LOGIN_USERNAME_FIELD = 0
 private const val RA_LOGIN_PASSWORD_FIELD = 1
@@ -187,6 +186,8 @@ private fun RALoggedInContent(
     val logoutIndex = raFocusIndexOf(RAItem.Logout, layoutState)
     val webApiKeyIndex = raFocusIndexOf(RAItem.WebApiKey, layoutState)
     val playModeIndex = raFocusIndexOf(RAItem.PlayMode, layoutState)
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     LazyColumn(
         state = listState,
         modifier = Modifier
@@ -198,10 +199,7 @@ private fun RALoggedInContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        RoundedCornerShape(Dimens.radiusControl)
-                    )
+                    .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
                     .padding(Dimens.spacingMd),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -209,26 +207,26 @@ private fun RALoggedInContent(
                     imageVector = Icons.Default.EmojiEvents,
                     contentDescription = null,
                     tint = ColorTokens.Domain.ratingStar,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(Dimens.iconLg)
                 )
                 Spacer(modifier = Modifier.width(Dimens.spacingMd))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.settings_ra_logged_in_label),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = type.caption,
+                        color = theme.textSecondary
                     )
                     Text(
                         text = raState.username ?: stringResource(R.string.settings_ra_username_unknown),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = type.sectionTitle,
                         color = ColorTokens.Domain.ratingStar
                     )
                 }
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
                     contentDescription = stringResource(R.string.settings_ra_connected_icon_description),
-                    tint = Color(0xFF4CAF50),
-                    modifier = Modifier.size(24.dp)
+                    tint = theme.statusGood,
+                    modifier = Modifier.size(Dimens.iconMd)
                 )
             }
         }
@@ -242,10 +240,7 @@ private fun RALoggedInContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            LocalArgosyTheme.current.statusWarning.copy(alpha = 0.15f),
-                            RoundedCornerShape(Dimens.radiusControl)
-                        )
+                        .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
                         .padding(Dimens.spacingMd),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -255,8 +250,8 @@ private fun RALoggedInContent(
                             raState.pendingAchievementsCount,
                             raState.pendingAchievementsCount
                         ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        style = type.body,
+                        color = theme.textPrimary
                     )
                 }
             }
@@ -377,10 +372,7 @@ private fun RALoggedOutContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                        RoundedCornerShape(Dimens.radiusControl)
-                    )
+                    .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
                     .padding(Dimens.spacingMd),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -388,18 +380,19 @@ private fun RALoggedOutContent(
                     imageVector = Icons.Default.EmojiEvents,
                     contentDescription = null,
                     tint = ColorTokens.Domain.ratingStar.copy(alpha = 0.6f),
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(Dimens.iconLg)
                 )
                 Spacer(modifier = Modifier.width(Dimens.spacingMd))
                 Column {
                     Text(
                         text = stringResource(R.string.settings_ra_intro_title),
-                        style = MaterialTheme.typography.titleMedium
+                        style = LocalArgosyType.current.sectionTitle,
+                        color = LocalArgosyTheme.current.textPrimary
                     )
                     Text(
                         text = stringResource(R.string.settings_ra_intro_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = LocalArgosyType.current.caption,
+                        color = LocalArgosyTheme.current.textSecondary
                     )
                 }
             }
@@ -527,10 +520,7 @@ private fun RALoginForm(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    ColorTokens.Domain.ratingStar.copy(alpha = 0.1f),
-                    RoundedCornerShape(Dimens.radiusControl)
-                )
+                .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
                 .padding(Dimens.spacingMd),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -538,12 +528,12 @@ private fun RALoginForm(
                 imageVector = Icons.Default.EmojiEvents,
                 contentDescription = null,
                 tint = ColorTokens.Domain.ratingStar,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(Dimens.iconMd)
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
             Text(
                 text = stringResource(R.string.settings_ra_login_form_title),
-                style = MaterialTheme.typography.titleMedium,
+                style = LocalArgosyType.current.sectionTitle,
                 color = ColorTokens.Domain.ratingStar
             )
         }
@@ -588,8 +578,8 @@ private fun RALoginForm(
         if (raState.loginError != null) {
             Text(
                 text = raState.loginError,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
+                color = LocalArgosyTheme.current.statusCritical,
+                style = LocalArgosyType.current.caption,
                 modifier = Modifier.padding(start = Dimens.spacingSm)
             )
         }

@@ -2,13 +2,11 @@ package com.nendo.argosy.ui.screens.settings.components
 
 import android.view.KeyEvent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -32,6 +30,7 @@ import com.nendo.argosy.ui.input.LocalGamepadInputHandler
 import com.nendo.argosy.ui.input.UiShortcutKeys
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 @Composable
 fun ShortcutCaptureModal(
@@ -68,6 +67,7 @@ fun ShortcutCaptureModal(
     }
 
     Modal(
+        centered = true,
         title = stringResource(R.string.settings_navigation_shortcut_capture_title),
         subtitle = actionTitle,
         baseWidth = Dimens.modalWidth,
@@ -84,19 +84,19 @@ fun ShortcutCaptureModal(
 @Composable
 private fun ShortcutListeningRow(rejectedKey: Int?) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(Dimens.borderThin, theme.accent, RoundedCornerShape(Dimens.radiusControl))
+            .background(theme.surfaceSunken)
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         Text(
             text = stringResource(R.string.settings_navigation_shortcut_capture_prompt),
-            style = MaterialTheme.typography.titleMedium,
+            style = type.row,
             color = theme.accentInk
         )
         Text(
@@ -108,12 +108,8 @@ private fun ShortcutListeningRow(rejectedKey: Int?) {
             } else {
                 stringResource(R.string.settings_navigation_shortcut_capture_subtitle)
             },
-            style = MaterialTheme.typography.bodySmall,
-            color = if (rejectedKey != null) {
-                MaterialTheme.colorScheme.error
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
+            style = type.body,
+            color = if (rejectedKey != null) theme.statusCritical else theme.textSecondary,
             textAlign = TextAlign.Center
         )
     }

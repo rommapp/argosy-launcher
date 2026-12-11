@@ -5,15 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,18 +20,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import kotlinx.coroutines.launch
 
 private data class LicenseEntry(
@@ -70,6 +65,7 @@ private val licenses = listOf(
 @Composable
 fun LicensesDialog(onDismiss: () -> Unit) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     val scrollStepPx = with(LocalDensity.current) { (Dimens.menuRowHeight * 3).toPx() }
@@ -119,67 +115,35 @@ fun LicensesDialog(onDismiss: () -> Unit) {
 
     ModalInputEffect(active = true, handler = inputHandler)
 
-    Overlay(
-        visible = true,
+    Modal(
+        centered = true,
+        title = stringResource(R.string.settings_licenses_dialog_title),
+        baseWidth = Dimens.modalWidthLg,
         onDismiss = onDismiss,
-        maxWidth = Dimens.modalWidthLg
+        footerHints = listOf(InputButton.B to stringResource(R.string.settings_licenses_dialog_close_button)),
+        onHintClick = { if (it == InputButton.B) onDismiss() }
     ) {
         Column(
             modifier = Modifier
+                .weight(1f, fill = false)
                 .fillMaxWidth()
-                .fillMaxHeight(0.7f)
+                .verticalScroll(scrollState),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
-            Text(
-                text = stringResource(R.string.settings_licenses_dialog_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = theme.textPrimary,
-                modifier = Modifier.padding(Dimens.spacingLg)
+            licenses.forEach { entry ->
+                LicenseItem(entry)
+            }
+
+            Spacer(Modifier.height(Dimens.spacingMd))
+            GroupHeader(
+                title = stringResource(R.string.settings_licenses_dialog_cores_heading),
+                inset = false
             )
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(horizontal = Dimens.spacingLg)
-                    .verticalScroll(scrollState),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-            ) {
-                licenses.forEach { entry ->
-                    LicenseItem(entry)
-                }
-
-                Spacer(Modifier.height(Dimens.spacingMd))
-                Text(
-                    text = stringResource(R.string.settings_licenses_dialog_cores_heading),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = theme.textPrimary,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.height(Dimens.spacingXs))
-                Text(
-                    text = stringResource(R.string.settings_licenses_dialog_cores_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textSecondary
-                )
-                Spacer(Modifier.height(Dimens.spacingSm))
-            }
-
-            HorizontalDivider(color = theme.hairlineLow)
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
-                horizontalArrangement = Arrangement.End
-            ) {
-                ActionButton(
-                    label = stringResource(R.string.settings_licenses_dialog_close_button),
-                    onClick = onDismiss,
-                    icon = Icons.Default.Close,
-                    primary = true,
-                    focused = true
-                )
-            }
+            Text(
+                text = stringResource(R.string.settings_licenses_dialog_cores_body),
+                style = type.caption,
+                color = theme.textSecondary
+            )
         }
     }
 }
@@ -187,6 +151,7 @@ fun LicensesDialog(onDismiss: () -> Unit) {
 @Composable
 private fun LicenseItem(entry: LicenseEntry) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -195,21 +160,20 @@ private fun LicenseItem(entry: LicenseEntry) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = entry.name,
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textPrimary,
-                fontWeight = FontWeight.Medium
+                style = type.row,
+                color = theme.textPrimary
             )
             Text(
                 text = entry.url,
-                style = MaterialTheme.typography.bodySmall,
+                style = type.caption,
                 color = theme.textSecondary
             )
         }
         Spacer(Modifier.width(Dimens.spacingMd))
         Text(
             text = entry.license,
-            style = MaterialTheme.typography.labelSmall,
-            color = theme.accentInk
+            style = type.caption,
+            color = theme.textSecondary
         )
     }
 }

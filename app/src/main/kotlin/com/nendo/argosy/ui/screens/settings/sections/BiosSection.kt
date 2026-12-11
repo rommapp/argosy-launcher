@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -34,7 +31,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,13 +38,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
+import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.ListSection
-import com.nendo.argosy.ui.components.Scrim
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.SectionFocusedScroll
+import com.nendo.argosy.ui.primitives.rowRestFill
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -69,16 +65,22 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
-import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.RowIcon
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.rowLabelColor
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.screens.settings.components.settingsRowItems
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import kotlinx.coroutines.launch
 
 internal sealed class BiosItem(val key: String, val section: String) {
@@ -257,15 +259,10 @@ fun BiosSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     onClick = { viewModel.findLocalBios() }
                 )
 
-                BiosItem.PlatformsHeader -> {
-                    Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                    Text(
-                        text = stringResource(R.string.settings_bios_section_platforms),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = LocalArgosyTheme.current.accentInk,
-                        modifier = Modifier.padding(start = Dimens.spacingSm)
-                    )
-                }
+                BiosItem.PlatformsHeader -> GroupHeader(
+                    title = stringResource(R.string.settings_bios_section_platforms),
+                    modifier = Modifier.padding(top = Dimens.spacingMd)
+                )
 
                 BiosItem.EmptyNotice -> {
                     Box(
@@ -280,8 +277,8 @@ fun BiosSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                             } else {
                                 stringResource(R.string.settings_bios_empty_notice)
                             },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = LocalArgosyType.current.body,
+                            color = LocalArgosyTheme.current.textSecondary
                         )
                     }
                 }
@@ -333,8 +330,8 @@ fun BiosSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                         } else {
                             stringResource(R.string.settings_bios_footer_note)
                         },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        style = LocalArgosyType.current.caption,
+                        color = LocalArgosyTheme.current.textFaint,
                         modifier = Modifier.padding(horizontal = Dimens.spacingSm)
                     )
                 }
@@ -375,6 +372,7 @@ internal fun DistributeResultModal(
     onDismiss: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val scrollStepPx = with(LocalDensity.current) { (Dimens.menuRowHeight * 3).toPx() }
@@ -424,110 +422,84 @@ internal fun DistributeResultModal(
 
     ModalInputEffect(active = true, handler = inputHandler)
 
-    Overlay(
-        visible = true,
+    val totalFiles = results.sumOf { emulator ->
+        emulator.platformResults.sumOf { it.filesCopied }
+    }
+    val cardFill = rowRestFill()
+
+    Modal(
+        centered = true,
+        title = stringResource(R.string.settings_bios_distribute_result_title),
+        subtitle = stringResource(
+            R.string.settings_bios_distribute_result_message,
+            totalFiles,
+            results.count { emulator -> emulator.platformResults.any { it.filesCopied > 0 } }
+        ),
+        baseWidth = Dimens.modalWidth,
         onDismiss = onDismiss,
-        maxWidth = Dimens.modalWidth
+        footerHints = listOf(
+            InputButton.A to stringResource(R.string.settings_bios_distribute_result_dismiss)
+        ),
+        onHintClick = { onDismiss() }
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.spacingMd)
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
-            Text(
-                text = stringResource(R.string.settings_bios_distribute_result_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = theme.textPrimary
-            )
+            items(results.size, key = { results[it].emulatorName }) { index ->
+                val emulator = results[index]
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(cardFill, RoundedCornerShape(Dimens.radiusControl))
+                        .padding(Dimens.spacingSm)
+                ) {
+                    Text(
+                        text = emulator.emulatorName,
+                        style = type.row,
+                        color = theme.textPrimary
+                    )
 
-            Spacer(modifier = Modifier.height(Dimens.spacingSm))
-
-            val totalFiles = results.sumOf { emulator ->
-                emulator.platformResults.sumOf { it.filesCopied }
-            }
-            Text(
-                text = stringResource(
-                    R.string.settings_bios_distribute_result_message,
-                    totalFiles,
-                    results.count { emulator -> emulator.platformResults.any { it.filesCopied > 0 } }
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textSecondary
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.spacingMd))
-
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.heightIn(max = Dimens.headerHeightLg + Dimens.headerHeightLg + Dimens.iconSm),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-            ) {
-                items(results.size, key = { results[it].emulatorName }) { index ->
-                    val emulator = results[index]
-                    Column(
-                        modifier = Modifier
+                    emulator.platformResults.forEach { platform ->
+                        val failureRes = platform.failureRes
+                        val rowModifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(Dimens.radiusControl))
-                            .background(theme.surfaceOverlay)
-                            .padding(Dimens.spacingSm)
-                    ) {
-                        Text(
-                            text = emulator.emulatorName,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = theme.textPrimary
-                        )
-
-                        emulator.platformResults.forEach { platform ->
-                            val failureRes = platform.failureRes
-                            val rowModifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = Dimens.spacingMd, top = Dimens.spacingXs)
-                            if (failureRes != null) {
-                                Column(modifier = rowModifier) {
-                                    Text(
-                                        text = platform.platformName,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = theme.textSecondary
-                                    )
-                                    Text(
-                                        text = stringResource(failureRes),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = if (platform.isNextStep) theme.textFaint else MaterialTheme.colorScheme.error
-                                    )
-                                }
-                            } else {
-                                Row(modifier = rowModifier, horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(
-                                        text = platform.platformName,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = theme.textSecondary
-                                    )
-                                    Text(
-                                        text = pluralStringResource(
-                                            R.plurals.settings_bios_distribute_result_files,
-                                            platform.filesCopied,
-                                            platform.filesCopied
-                                        ),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = theme.textFaint
-                                    )
-                                }
+                            .padding(start = Dimens.spacingMd, top = Dimens.spacingXs)
+                        if (failureRes != null) {
+                            Column(modifier = rowModifier) {
+                                Text(
+                                    text = platform.platformName,
+                                    style = type.body,
+                                    color = theme.textSecondary
+                                )
+                                Text(
+                                    text = stringResource(failureRes),
+                                    style = type.body,
+                                    color = if (platform.isNextStep) theme.textFaint else theme.statusCritical
+                                )
+                            }
+                        } else {
+                            Row(modifier = rowModifier, horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(
+                                    text = platform.platformName,
+                                    style = type.body,
+                                    color = theme.textSecondary
+                                )
+                                Text(
+                                    text = pluralStringResource(
+                                        R.plurals.settings_bios_distribute_result_files,
+                                        platform.filesCopied,
+                                        platform.filesCopied
+                                    ),
+                                    style = type.fact,
+                                    color = theme.textFaint
+                                )
                             }
                         }
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(Dimens.spacingMd))
-
-            ActionButton(
-                label = stringResource(R.string.settings_bios_distribute_result_dismiss),
-                icon = Icons.Default.Close,
-                onClick = onDismiss,
-                primary = true,
-                focused = true,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
     }
 }
@@ -538,6 +510,7 @@ internal fun BiosDownloadFailureModal(
     onDismiss: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val scrollStepPx = with(LocalDensity.current) { (Dimens.menuRowHeight * 3).toPx() }
@@ -587,75 +560,49 @@ internal fun BiosDownloadFailureModal(
 
     ModalInputEffect(active = true, handler = inputHandler)
 
-    Overlay(
-        visible = true,
+    val cardFill = rowRestFill()
+
+    Modal(
+        centered = true,
+        title = stringResource(R.string.settings_bios_download_failed_title),
+        subtitle = pluralStringResource(
+            R.plurals.settings_bios_download_failed_message,
+            failures.size,
+            failures.size
+        ),
+        baseWidth = Dimens.modalWidth,
         onDismiss = onDismiss,
-        maxWidth = Dimens.modalWidth
+        footerHints = listOf(
+            InputButton.A to stringResource(R.string.settings_bios_download_failed_dismiss)
+        ),
+        onHintClick = { onDismiss() }
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.spacingMd)
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
-            Text(
-                text = stringResource(R.string.settings_bios_download_failed_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = theme.textPrimary
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.spacingSm))
-
-            Text(
-                text = pluralStringResource(
-                    R.plurals.settings_bios_download_failed_message,
-                    failures.size,
-                    failures.size
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textSecondary
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.spacingMd))
-
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.heightIn(max = Dimens.headerHeightLg + Dimens.headerHeightLg + Dimens.iconSm),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-            ) {
-                items(failures.size, key = { failures[it].fileName }) { index ->
-                    val failure = failures[index]
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(Dimens.radiusControl))
-                            .background(theme.surfaceOverlay)
-                            .padding(Dimens.spacingSm),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = failure.fileName,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = theme.textPrimary
-                        )
-                        Text(
-                            text = failure.platformName,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = theme.textFaint
-                        )
-                    }
+            items(failures.size, key = { failures[it].fileName }) { index ->
+                val failure = failures[index]
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(cardFill, RoundedCornerShape(Dimens.radiusControl))
+                        .padding(Dimens.spacingSm),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = failure.fileName,
+                        style = type.body,
+                        color = theme.textPrimary
+                    )
+                    Text(
+                        text = failure.platformName,
+                        style = type.fact,
+                        color = theme.textFaint
+                    )
                 }
             }
-
-            Spacer(modifier = Modifier.height(Dimens.spacingMd))
-
-            ActionButton(
-                label = stringResource(R.string.settings_bios_download_failed_dismiss),
-                icon = Icons.Default.Close,
-                onClick = onDismiss,
-                primary = true,
-                focused = true,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
     }
 }
@@ -671,54 +618,37 @@ private fun GpuDriverPromptModal(
     onInstallFromFile: () -> Unit,
     onSkip: () -> Unit
 ) {
-    ModalPresenceEffect()
-    val isDarkTheme = LocalArgosyTheme.current.isDark
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
 
-    Scrim(
-        color = overlayColor,
-        modifier = Modifier
-            .fillMaxSize()
-            .clickableNoFocus(enabled = !isInstalling) { onSkip() },
-        contentAlignment = Alignment.Center
+    Modal(
+        centered = true,
+        title = stringResource(R.string.settings_bios_gpu_prompt_title),
+        baseWidth = Dimens.modalWidth,
+        onDismiss = if (isInstalling) null else onSkip
     ) {
-        Column(
-            modifier = Modifier
-                .width(Dimens.modalWidth)
-                .clip(RoundedCornerShape(Dimens.radiusContainer))
-                .background(MaterialTheme.colorScheme.surface)
-                .clickableNoFocus(enabled = false) {}
-                .padding(Dimens.spacingMd)
-        ) {
-            Text(
-                text = stringResource(R.string.settings_bios_gpu_prompt_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Spacer(modifier = Modifier.height(Dimens.spacingSm))
-
+        Column(modifier = Modifier.fillMaxWidth()) {
             if (gpuName != null) {
                 Text(
                     text = stringResource(R.string.settings_bios_gpu_prompt_detected, gpuName),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = type.body,
+                    color = theme.textSecondary
                 )
                 Spacer(modifier = Modifier.height(Dimens.spacingXs))
             }
 
             Text(
                 text = stringResource(R.string.settings_bios_gpu_prompt_message),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = type.body,
+                color = theme.textSecondary
             )
 
             if (driverName != null) {
                 Spacer(modifier = Modifier.height(Dimens.spacingSm))
                 Text(
                     text = stringResource(R.string.settings_bios_gpu_prompt_recommended, driverName),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = type.body,
+                    color = theme.textPrimary
                 )
             }
 
@@ -727,8 +657,8 @@ private fun GpuDriverPromptModal(
             if (isInstalling) {
                 Text(
                     text = stringResource(R.string.settings_bios_gpu_prompt_installing),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = type.fact,
+                    color = theme.textSecondary
                 )
                 Spacer(modifier = Modifier.height(Dimens.spacingXs))
                 ArgosyProgressBar(progress = installProgress)
@@ -760,6 +690,7 @@ private fun GpuDriverPromptModal(
                         icon = Icons.AutoMirrored.Filled.ArrowForward,
                         onClick = onSkip,
                         focused = focusIndex == 2,
+                        glyph = InputButton.B,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -785,16 +716,10 @@ private fun BiosSummaryCard(
     onDownloadAll: () -> Unit,
     onDistributeAll: () -> Unit
 ) {
-    val backgroundColor = if (isFocused) {
-        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-    }
-    val contentColor = if (isFocused) {
-        LocalArgosyTheme.current.focusLabel
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    val contentColor = rowLabelColor(isFocused)
 
     val missingFiles = totalFiles - downloadedFiles
     val isComplete = totalFiles > 0 && missingFiles == 0
@@ -802,8 +727,9 @@ private fun BiosSummaryCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(backgroundColor)
+            .background(rowRestFill(), shape)
+            .argosyFocusIndicators(isFocused, FocusIndicators.ListRow, shape = shape)
+            .clip(shape)
             .padding(Dimens.spacingMd)
     ) {
         Row(
@@ -812,17 +738,12 @@ private fun BiosSummaryCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Memory,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(Dimens.iconMd)
-                )
+                RowIcon(icon = Icons.Default.Memory, focused = isFocused)
                 Spacer(modifier = Modifier.width(Dimens.spacingSm))
                 Column {
                     Text(
                         text = stringResource(R.string.settings_bios_summary_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = type.row,
                         color = contentColor
                     )
                     Text(
@@ -836,8 +757,8 @@ private fun BiosSummaryCard(
                                 totalFiles
                             )
                         },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = contentColor.copy(alpha = 0.7f)
+                        style = type.body,
+                        color = theme.textSecondary
                     )
                 }
             }
@@ -845,7 +766,7 @@ private fun BiosSummaryCard(
             Icon(
                 imageVector = if (isComplete) Icons.Default.CheckCircle else Icons.Default.Warning,
                 contentDescription = null,
-                tint = if (isComplete) LocalArgosyTheme.current.accentInk else MaterialTheme.colorScheme.error,
+                tint = if (isComplete) theme.statusGood else theme.statusCritical,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         }
@@ -857,8 +778,8 @@ private fun BiosSummaryCard(
                     R.string.settings_bios_summary_downloading,
                     downloadingFileName ?: "..."
                 ),
-                style = MaterialTheme.typography.bodySmall,
-                color = contentColor.copy(alpha = 0.7f)
+                style = type.body,
+                color = theme.textSecondary
             )
             Spacer(modifier = Modifier.height(Dimens.spacingXs))
             ArgosyProgressBar(progress = downloadProgress)
@@ -878,8 +799,8 @@ private fun BiosSummaryCard(
                         } else {
                             ""
                         },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = contentColor.copy(alpha = 0.5f)
+                        style = type.fact,
+                        color = theme.textFaint
                     )
                     if (downloadingFileCount > 1) {
                         Text(
@@ -888,8 +809,8 @@ private fun BiosSummaryCard(
                                 downloadingFileIndex,
                                 downloadingFileCount
                             ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = contentColor.copy(alpha = 0.5f)
+                            style = type.fact,
+                            color = theme.textFaint
                         )
                     }
                 }
@@ -908,8 +829,8 @@ private fun BiosSummaryCard(
                 )
                 Text(
                     text = stringResource(R.string.settings_bios_summary_distributing),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = contentColor.copy(alpha = 0.7f)
+                    style = type.body,
+                    color = theme.textSecondary
                 )
             }
         }
@@ -958,85 +879,38 @@ private fun BiosPlatformItem(
     onClick: () -> Unit,
     onDownload: () -> Unit
 ) {
-    val expandSubFocused = isFocused && subFocusIndex == 0
     val downloadSubFocused = isFocused && subFocusIndex == 1
 
-    val backgroundColor = if (isFocused) {
-        LocalArgosyTheme.current.accent.copy(alpha = 0.15f)
-            .compositeOver(MaterialTheme.colorScheme.surface)
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-    val contentColor = if (isFocused) {
-        LocalArgosyTheme.current.focusLabel
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = Dimens.settingsItemMinHeight)
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(backgroundColor)
-            .clickableNoFocus { onClick() }
-            .padding(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
+    ArgosyRow(
+        focused = isFocused,
+        restFill = true,
+        minHeight = Dimens.settingsItemMinHeight,
+        onClick = onClick
     ) {
-        Icon(
-            imageVector = if (group.isComplete) Icons.Default.CheckCircle else Icons.Default.Memory,
-            contentDescription = null,
-            tint = if (group.isComplete) LocalArgosyTheme.current.accentInk else contentColor,
-            modifier = Modifier.size(Dimens.iconMd)
+        RowIcon(
+            icon = if (group.isComplete) Icons.Default.CheckCircle else Icons.Default.Memory,
+            focused = isFocused,
+            tint = if (group.isComplete) LocalArgosyTheme.current.statusGood else null
         )
-        Spacer(modifier = Modifier.width(Dimens.spacingMd))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = group.platformName,
-                style = MaterialTheme.typography.titleMedium,
-                color = contentColor
-            )
-            Text(
-                text = group.statusText,
-                style = MaterialTheme.typography.bodySmall,
-                color = contentColor.copy(alpha = 0.7f)
-            )
-        }
-
-        val downloadBgColor = if (downloadSubFocused) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-        }
-        val downloadTextColor = if (downloadSubFocused) {
-            MaterialTheme.colorScheme.onPrimary
-        } else {
-            LocalArgosyTheme.current.accentInk
-        }
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.radiusSmall))
-                .background(downloadBgColor)
-                .clickableNoFocus { onDownload() }
-                .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
-        ) {
-            Text(
-                text = if (group.isComplete) {
-                    stringResource(R.string.settings_bios_platform_redownload)
-                } else {
-                    stringResource(R.string.settings_bios_platform_download)
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = downloadTextColor
-            )
-        }
-        Spacer(modifier = Modifier.width(Dimens.spacingSm))
-
+        RowText(
+            label = group.platformName,
+            supporting = group.statusText,
+            focused = isFocused,
+            modifier = Modifier.weight(1f)
+        )
+        ActionButton(
+            label = if (group.isComplete) {
+                stringResource(R.string.settings_bios_platform_redownload)
+            } else {
+                stringResource(R.string.settings_bios_platform_download)
+            },
+            onClick = onDownload,
+            focused = downloadSubFocused
+        )
         Icon(
             imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
             contentDescription = null,
-            tint = contentColor.copy(alpha = 0.5f),
+            tint = LocalArgosyTheme.current.textFaint,
             modifier = Modifier.size(Dimens.iconSm)
         )
     }

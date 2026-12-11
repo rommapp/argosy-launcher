@@ -2382,7 +2382,7 @@
     <string name="settings_platform_modal_resync_label">重新同步平台</string>
     <string name="settings_platform_modal_purge_label">清除所有資料</string>
 
-    <string name="settings_path_config_coming_soon">（即將推出）</string>
+    <string name="settings_path_config_coming_soon">即將推出</string>
     <string name="settings_path_config_reset_button">重設</string>
     <string name="settings_path_config_change_button">變更</string>
     <string name="settings_path_config_auto_label">（自動）</string>
@@ -2406,9 +2406,9 @@
     <string name="settings_save_path_modal_beside_rom_subtitle_external">在各遊戲的資料夾中尋找存檔。請將您的模擬器也設定為將存檔存放在ROM旁。</string>
     <string name="settings_save_path_modal_state_path_label">即時存檔路徑</string>
 
-    <string name="settings_save_path_option_custom_badge">（自訂）</string>
-    <string name="settings_save_path_option_detected_badge">（已偵測）</string>
-    <string name="settings_save_path_option_coming_soon">（即將推出）</string>
+    <string name="settings_save_path_option_custom_badge">自訂</string>
+    <string name="settings_save_path_option_detected_badge">已偵測</string>
+    <string name="settings_save_path_option_coming_soon">即將推出</string>
     <string name="settings_save_path_option_reset_button">重設</string>
     <string name="settings_save_path_option_change_button">變更</string>
     <string name="settings_save_path_option_not_configured">尚未設定</string>

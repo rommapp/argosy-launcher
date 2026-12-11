@@ -789,7 +789,7 @@
 
     <string name="settings_drivers_gpu_label">GPU</string>
     <string name="settings_drivers_gpu_unknown">Неизвестно</string>
-    <string name="settings_drivers_recommended_label">РЕКОМЕНДОВАНО</string>
+    <string name="settings_drivers_recommended_label">Рекомендовано</string>
     <string name="settings_drivers_section_downloaded">СКАЧАНО</string>
     <string name="settings_drivers_source_no_releases">Нет релизов</string>
     <plurals name="settings_drivers_source_releases">
@@ -2490,7 +2490,7 @@
 
     <!-- ===== Emulator picker popup (Settings > components > EmulatorPickerPopup) ===== -->
 
-    <string name="settings_emulator_picker_title">ВЫБОР ЭМУЛЯТОРА</string>
+    <string name="settings_emulator_picker_title">Выбор эмулятора</string>
     <string name="settings_emulator_picker_auto_name">Авто</string>
     <string name="settings_emulator_picker_auto_subtitle">Использовать рекомендованный эмулятор</string>
     <string name="settings_emulator_picker_installed_downloading_progress">Загрузка %1$d%%</string>
@@ -2513,7 +2513,7 @@
 
     <!-- ===== Variant picker modal (Settings > components > VariantPickerModal) ===== -->
 
-    <string name="settings_variant_picker_title">ВЫБОР ВЕРСИИ</string>
+    <string name="settings_variant_picker_title">Выбор версии</string>
     <string name="settings_variant_picker_hint_navigate">Навигация</string>
     <string name="settings_variant_picker_hint_select">Выбрать</string>
     <string name="settings_variant_picker_hint_cancel">Отмена</string>
@@ -2530,12 +2530,12 @@
 
     <!-- ===== Region picker popup (Settings > components > RegionPickerPopup) ===== -->
 
-    <string name="settings_region_picker_title">ВЫБОР РЕГИОНОВ</string>
+    <string name="settings_region_picker_title">Выбор регионов</string>
     <string name="settings_region_picker_subtitle_toggle">Отметьте регионы для включения/исключения при синхронизации</string>
     <string name="settings_region_picker_hint_navigate">Навигация</string>
     <string name="settings_region_picker_hint_toggle">Переключить</string>
     <string name="settings_region_picker_hint_close">Закрыть</string>
-    <string name="settings_region_priority_title">ПРИОРИТЕТ РЕГИОНОВ</string>
+    <string name="settings_region_priority_title">Приоритет регионов</string>
     <string name="settings_region_priority_subtitle">Если у игры есть копии из нескольких регионов, показывается регион, стоящий выше в этом списке</string>
     <string name="settings_region_priority_hint_reorder">Изменить порядок</string>
     <string name="settings_region_priority_hint_close">Закрыть</string>
@@ -2544,7 +2544,7 @@
 
     <!-- ===== Driver version picker modal (Settings > components > DriverVersionPickerModal) ===== -->
 
-    <string name="settings_driver_picker_title">ВЫБОР ВЕРСИИ</string>
+    <string name="settings_driver_picker_title">Выбор версии</string>
     <string name="settings_driver_picker_empty">Нет доступных релизов</string>
     <string name="settings_driver_picker_hint_hide">Скрыть</string>
     <string name="settings_driver_picker_hint_close">Закрыть</string>
@@ -2701,7 +2701,7 @@
 
     <!-- ===== Path config item ===== -->
 
-    <string name="settings_path_config_coming_soon">(скоро)</string>
+    <string name="settings_path_config_coming_soon">Скоро</string>
     <string name="settings_path_config_reset_button">Сбросить</string>
     <string name="settings_path_config_change_button">Изменить</string>
     <string name="settings_path_config_auto_label">(авто)</string>
@@ -2731,9 +2731,9 @@
 
     <!-- ===== Save path option item ===== -->
 
-    <string name="settings_save_path_option_custom_badge">(свой)</string>
-    <string name="settings_save_path_option_detected_badge">(обнаружен)</string>
-    <string name="settings_save_path_option_coming_soon">(скоро)</string>
+    <string name="settings_save_path_option_custom_badge">Свой</string>
+    <string name="settings_save_path_option_detected_badge">Обнаружен</string>
+    <string name="settings_save_path_option_coming_soon">Скоро</string>
     <string name="settings_save_path_option_reset_button">Сбросить</string>
     <string name="settings_save_path_option_change_button">Изменить</string>
     <string name="settings_save_path_option_not_configured">Не настроено</string>

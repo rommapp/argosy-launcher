@@ -1511,7 +1511,7 @@
     <!-- Shown in place of that name when the chip could not be identified. Adjective. -->
     <string name="settings_drivers_gpu_unknown">Unknown</string>
     <!-- Label above the driver Argosy suggests. Adjective. Rendered in caps in English. -->
-    <string name="settings_drivers_recommended_label">RECOMMENDED</string>
+    <string name="settings_drivers_recommended_label">Recommended</string>
     <!-- Heading over the list of driver files already on the device. Adjective. Rendered in caps
          in English. -->
     <string name="settings_drivers_section_downloaded">DOWNLOADED</string>
@@ -4236,7 +4236,7 @@
          of dismissing. -->
     <string name="settings_input_mapping_recording_back_hint">Hold to Cancel</string>
     <!-- Modal title while waiting to capture a controller input. Imperative. -->
-    <string name="settings_input_mapping_recording_title">Press a button</string>
+    <string name="settings_input_mapping_recording_title">Press a Button</string>
     <!-- Modal subtitle while waiting to capture a controller input. %1$s is the console button
          being bound. -->
     <string name="settings_input_mapping_recording_subtitle">Recording input for %1$s</string>
@@ -4578,7 +4578,7 @@
 
     <!-- Modal heading. Rendered in caps in English; use whatever casing suits a heading in your
          language. -->
-    <string name="settings_emulator_picker_title">SELECT EMULATOR</string>
+    <string name="settings_emulator_picker_title">Select Emulator</string>
     <!-- Row name for letting Argosy choose the emulator automatically. -->
     <string name="settings_emulator_picker_auto_name">Auto</string>
     <!-- Row subtitle for the Auto row. -->
@@ -4633,7 +4633,7 @@
 
     <!-- Modal heading picking which emulator build/APK variant to install. Rendered in caps in
          English; use whatever casing suits a heading in your language. -->
-    <string name="settings_variant_picker_title">SELECT VERSION</string>
+    <string name="settings_variant_picker_title">Select Version</string>
     <!-- Footer hint. D-pad moves the row focus. -->
     <string name="settings_variant_picker_hint_navigate">Navigate</string>
     <!-- Footer hint. A confirms the focused variant. -->
@@ -4663,7 +4663,7 @@
 
     <!-- Modal heading. Rendered in caps in English; use whatever casing suits a heading in your
          language. -->
-    <string name="settings_region_picker_title">SELECT REGIONS</string>
+    <string name="settings_region_picker_title">Select Regions</string>
     <!-- Modal subtitle. The picked regions are included or excluded per the Region Mode row. -->
     <string name="settings_region_picker_subtitle_toggle">Toggle regions to include/exclude during sync</string>
     <!-- Footer hint. D-pad moves the row focus. -->
@@ -4679,7 +4679,7 @@
 
     <!-- Modal heading. Rendered in caps in English; use whatever casing suits a heading in your
          language. -->
-    <string name="settings_region_priority_title">REGION PRIORITY</string>
+    <string name="settings_region_priority_title">Region Priority</string>
     <!-- Modal subtitle explaining what the order decides. -->
     <string name="settings_region_priority_subtitle">When a game has copies from several regions, the highest region in this list is the one shown</string>
     <!-- Footer hint. Pick up the focused region so it can be moved. Verb. -->
@@ -4696,7 +4696,7 @@
 
     <!-- Modal heading picking which driver release to download. Rendered in caps in English;
          use whatever casing suits a heading in your language. -->
-    <string name="settings_driver_picker_title">SELECT VERSION</string>
+    <string name="settings_driver_picker_title">Select Version</string>
     <!-- Shown when the driver repository has no releases to list. -->
     <string name="settings_driver_picker_empty">No releases available</string>
     <!-- Footer hint. B hides the download progress panel without cancelling. -->
@@ -4960,7 +4960,7 @@
          settings modal) ===== -->
 
     <!-- Shown next to a path row's label when the feature is not implemented yet. -->
-    <string name="settings_path_config_coming_soon">(coming soon)</string>
+    <string name="settings_path_config_coming_soon">Coming Soon</string>
     <!-- Button label. Verb: clear a custom path override. -->
     <string name="settings_path_config_reset_button">Reset</string>
     <!-- Button label. Verb: pick a different path. -->
@@ -5018,12 +5018,12 @@
     <!-- ===== Save path option item (shared row inside SavePathModal) ===== -->
 
     <!-- Badge marking a path the user has overridden from the default. -->
-    <string name="settings_save_path_option_custom_badge">(custom)</string>
+    <string name="settings_save_path_option_custom_badge">Custom</string>
     <!-- Badge marking a path Argosy settled on itself at a session start rather than the user
          choosing it. -->
-    <string name="settings_save_path_option_detected_badge">(detected)</string>
+    <string name="settings_save_path_option_detected_badge">Detected</string>
     <!-- Shown next to a path row's label when the feature is not implemented yet. -->
-    <string name="settings_save_path_option_coming_soon">(coming soon)</string>
+    <string name="settings_save_path_option_coming_soon">Coming Soon</string>
     <!-- Button label. Verb: clear a custom path override. -->
     <string name="settings_save_path_option_reset_button">Reset</string>
     <!-- Button label. Verb: pick a different path. -->

@@ -106,6 +106,8 @@ internal fun parseGradient(colors: String?): List<Color> =
 @Composable
 internal fun playTimeText(minutes: Int): String = formatPlayTime(LocalContext.current, minutes)
 
+internal const val MINUTES_PER_HOUR = 60
+
 @Composable
 internal fun GameCover(
     thumb: String?,

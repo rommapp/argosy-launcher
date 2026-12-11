@@ -3,6 +3,9 @@ package com.nendo.argosy.ui.screens.social
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import com.nendo.argosy.ui.quickmenu.components.StatBlock
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -108,6 +111,7 @@ private fun stateColor(state: FriendState): Color = when (state) {
 @Composable
 fun FriendsTabContent(
     rows: List<FriendRow>,
+    peekInfo: FriendPeekInfo?,
     focusedIndex: Int,
     listFocused: Boolean,
     peekFocused: Boolean,
@@ -179,6 +183,7 @@ fun FriendsTabContent(
         if ((hasPane || peekOnly) && focusedRow != null) {
             FriendPeek(
                 row = focusedRow,
+                info = peekInfo,
                 focusedStop = focusedStop,
                 joinable = joinable,
                 modifier = Modifier.weight(1f),
@@ -322,6 +327,7 @@ private fun RequestRow(
 @Composable
 private fun FriendPeek(
     row: FriendRow,
+    info: FriendPeekInfo?,
     focusedStop: FriendPeekStop?,
     joinable: Boolean,
     modifier: Modifier,
@@ -362,12 +368,28 @@ private fun FriendPeek(
                     )
                 }
             }
+            val peek = info?.takeIf { it.friendId == friend.id }
+            if (row.kind == FriendRowKind.FRIEND && peek?.playHours != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXl)) {
+                    StatBlock(
+                        value = playTimeText((peek.playHours * MINUTES_PER_HOUR).roundToInt()),
+                        label = stringResource(R.string.social_statsgrid_total_play_time)
+                    )
+                    peek.gameCount?.let {
+                        StatBlock(value = it.toString(), label = stringResource(R.string.social_statsgrid_games_played))
+                    }
+                    peek.friendCount?.let {
+                        StatBlock(value = it.toString(), label = stringResource(R.string.social_statsgrid_friends))
+                    }
+                }
+            }
             if (row.kind == FriendRowKind.FRIEND) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
                     ActionButton(
                         label = stringResource(R.string.social_peek_view_profile),
                         icon = Icons.Default.Person,
                         focused = focusedStop == FriendPeekStop.VIEW_PROFILE,
+                        raised = true,
                         onClick = { onStop(FriendPeekStop.VIEW_PROFILE) }
                     )
                     ActionButton(
@@ -376,6 +398,7 @@ private fun FriendPeek(
                         ),
                         icon = if (friend.isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
                         focused = focusedStop == FriendPeekStop.FAVORITE,
+                        raised = true,
                         onClick = { onStop(FriendPeekStop.FAVORITE) }
                     )
                 }
@@ -426,6 +449,32 @@ private fun FriendPeek(
                             onJoin = { onStop(FriendPeekStop.GAME) },
                             onJoinableChanged = onJoinableChanged
                         )
+                    }
+                }
+            }
+            val weekGames = peek?.weekGames.orEmpty()
+            if (weekGames.isNotEmpty()) {
+                SocialHeader(title = stringResource(R.string.social_peek_header_this_week))
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+                    weekGames.forEach { game ->
+                        Column(
+                            modifier = Modifier.width(IntrinsicSize.Min),
+                            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+                        ) {
+                            GameCover(
+                                thumb = null,
+                                path = game.coverPath,
+                                modifier = Modifier.height(SocialTokens.peekWeekCoverHeightDp.dp),
+                                contentDescription = game.title
+                            )
+                            Text(
+                                text = game.title,
+                                style = type.fact,
+                                color = theme.textSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }

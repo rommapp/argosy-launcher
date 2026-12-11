@@ -57,7 +57,6 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private const val MINUTES_PER_HOUR = 60
 private const val GRAPH_LABEL_COUNT = 4
 
 data class ProfileAction(val label: String, val icon: ImageVector, val onClick: () -> Unit)

@@ -104,7 +104,17 @@ class SocialRepository @Inject constructor(
     val friends: StateFlow<List<Friend>> = _friends.asStateFlow()
 
     private val _recentPlaysByFriend = MutableStateFlow<Map<String, List<ActiveGameRow>>>(emptyMap())
+    val recentPlaysByFriend: StateFlow<Map<String, List<ActiveGameRow>>> = _recentPlaysByFriend.asStateFlow()
     private var recentPlaysFetchedAtMillis = 0L
+
+    private val _peekProfiles = MutableStateFlow<Map<String, UserProfileData>>(emptyMap())
+
+    /**
+     * Profiles fetched for the Friends peek, keyed by user id. Kept apart from [userProfile] so a
+     * peek never replaces the profile the Profile tab shows.
+     */
+    val peekProfiles: StateFlow<Map<String, UserProfileData>> = _peekProfiles.asStateFlow()
+    private val pendingPeekProfiles: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /**
      * Friends tied to each game, keyed by the game's IGDB id: playing it now, or played it inside
@@ -550,6 +560,9 @@ class SocialRepository @Inject constructor(
                         Log.d(TAG, "HiddenGames: ${message.igdbGameIds.size} from server, pending=$pending")
                     }
                     is ArgosSocialService.IncomingMessage.UserProfileReceived -> {
+                        val profileUserId = message.profile.user.id
+                        _peekProfiles.update { it + (profileUserId to message.profile) }
+                        if (pendingPeekProfiles.remove(profileUserId)) return@collect
                         _userProfile.value = message.profile
                         _isLoadingProfile.value = false
                         Log.d(TAG, "UserProfile: ${message.profile.user.username}, hours=${message.profile.totalPlayHours}")
@@ -729,6 +742,8 @@ class SocialRepository @Inject constructor(
         _notificationsCursor = null
         _userProfile.value = null
         _isLoadingProfile.value = false
+        _peekProfiles.value = emptyMap()
+        pendingPeekProfiles.clear()
         _usersCache.clear()
     }
 
@@ -776,6 +791,11 @@ class SocialRepository @Inject constructor(
         val sent = socialService.requestUserProfile(userId)
         if (!sent) _isLoadingProfile.update { false }
         return sent
+    }
+
+    fun requestPeekProfile(userId: String) {
+        if (!socialService.isConnected() || userId in _peekProfiles.value || !pendingPeekProfiles.add(userId)) return
+        if (!socialService.requestUserProfile(userId)) pendingPeekProfiles.remove(userId)
     }
 
     fun sendFriendRequest(userId: String): Boolean =

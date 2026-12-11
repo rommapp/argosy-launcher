@@ -203,6 +203,7 @@ fun SocialScreen(
                         )
                         SocialTab.FRIENDS -> FriendsTabContent(
                             rows = uiState.friendRows,
+                            peekInfo = uiState.friendPeek,
                             focusedIndex = uiState.focusedFriendIndex,
                             listFocused = uiState.focusZone == SocialFocusZone.CONTENT,
                             peekFocused = uiState.focusZone == SocialFocusZone.PEEK,

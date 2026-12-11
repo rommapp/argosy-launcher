@@ -30,6 +30,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.doodle.GamePickerItem
 import com.nendo.argosy.ui.screens.doodle.toGamePickerItems
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -39,8 +40,11 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -98,6 +102,7 @@ data class SocialUiState(
     val communitySearchFocusIndex: Int = 0,
     val communitySearchFieldFocused: Boolean = true,
     val joinableFriendIds: Set<String> = emptySet(),
+    val friendPeek: FriendPeekInfo? = null,
     val avatarDoodle: String? = null,
     val avatarUseDoodle: Boolean = false,
     val showAvatarModal: Boolean = false,
@@ -264,6 +269,44 @@ class SocialViewModel @Inject constructor(
     val uiState: StateFlow<SocialUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            combine(
+                _uiState.map { state ->
+                    state.focusedFriendEntry?.takeIf { it.kind == FriendRowKind.FRIEND }?.friend?.id
+                }.distinctUntilChanged(),
+                socialRepository.peekProfiles,
+                socialRepository.recentPlaysByFriend
+            ) { friendId, profiles, plays -> Triple(friendId, profiles, plays) }
+                .collectLatest { (friendId, profiles, plays) ->
+                    if (friendId == null) {
+                        _uiState.update { it.copy(friendPeek = null) }
+                        return@collectLatest
+                    }
+                    socialRepository.requestPeekProfile(friendId)
+                    val profile = profiles[friendId]
+                    val tokens = ComponentDefaults.Social
+                    val weekIds = recentWeekIgdbIds(
+                        plays[friendId].orEmpty(),
+                        System.currentTimeMillis(),
+                        days = tokens.peekWeekDays,
+                        max = tokens.peekWeekGamesMax
+                    )
+                    val local = gameRepository.getByIgdbIds(weekIds.map { it.toLong() })
+                        .toGamePickerItems(gameRepository)
+                        .associateBy { it.igdbId }
+                    _uiState.update {
+                        it.copy(
+                            friendPeek = FriendPeekInfo(
+                                friendId = friendId,
+                                playHours = profile?.totalPlayHours,
+                                gameCount = profile?.gameCount,
+                                friendCount = profile?.friendCount,
+                                weekGames = weekIds.mapNotNull { id -> local[id] }
+                            )
+                        )
+                    }
+                }
+        }
         viewModelScope.launch {
             combine(
                 socialRepository.connectionState,

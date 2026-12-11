@@ -48,6 +48,7 @@
     <string name="social_peek_add_favorite">Add to Favorites</string>
     <string name="social_peek_remove_favorite">Remove from Favorites</string>
     <string name="social_peek_header_now">Now</string>
+    <string name="social_peek_header_this_week">This Week</string>
     <string name="social_alerts_unread_count">%1$d Unread</string>
     <string name="social_alerts_read_all">Mark All Read</string>
     <string name="social_profile_history_empty">No play history yet.</string>

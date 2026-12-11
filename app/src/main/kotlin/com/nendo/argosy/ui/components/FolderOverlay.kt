@@ -72,9 +72,7 @@ fun FolderOverlay(
     ModalInputEffect(active = true, handler = inputHandler)
     val removeLabel = stringResource(R.string.ui_folder_overlay_hint_remove)
     val gridState = rememberLazyGridState()
-    LaunchedEffect(focusIndex, members.size) {
-        if (focusIndex in members.indices) gridState.animateScrollToItem(focusIndex)
-    }
+    GridFocusedScroll(gridState = gridState, focusedIndex = if (focusIndex in members.indices) focusIndex else -1)
     val folderBackdrop = if (backdropPath != null) rememberFrostedBackdrop() else null
     Box(modifier = Modifier.fillMaxSize()) {
         if (backdropPath != null && folderBackdrop != null) {

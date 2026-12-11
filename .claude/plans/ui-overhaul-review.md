@@ -112,6 +112,11 @@ ruling in the skill with the owner's words and the date.
       2026-12-11; the lift and glow were clipped and now are not (1bbae9fcd).
 - [x] Saves: "Waiting to Upload" is an invented group name; owner to confirm or rename.
       Owner 2026-12-11: "waiting to upload doesn't even make sense"; now "Not Uploaded".
+- [x] Library platform grid centres the focused row (d06ec3e9f, seen on Nova 2026-12-11).
+- [ ] Centred focus moved onto the shared helpers in the file browser (both panes), the
+      folder overlay grid and the Home app bar's display picker. Not seen on a device.
+      Still scroll-into-view, horizontal: floating nav bar, Home app bar row, the full-screen
+      picker's tab strip, the recap reveal row. The centring helpers measure height only.
 - [ ] Drawer opened within about seven seconds of a cold launch draws but takes no
       input (seen on Odin 3 and Nova). Cause not found. Also seen reversed on Odin 3
       2026-12-11: right after a relaunch the drawer took Select and ten Downs without

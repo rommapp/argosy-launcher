@@ -76,6 +76,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.common.rememberStorageAccessRequest
 import androidx.compose.runtime.CompositionLocalProvider
+import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
@@ -334,33 +335,10 @@ private fun VolumePane(
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
-
-    val scrollAhead = 2
-
-    LaunchedEffect(focusedIndex, isFocused, volumes.size) {
-        if (!isFocused || volumes.isEmpty() || focusedIndex !in volumes.indices) return@LaunchedEffect
-
-        val visibleItems = listState.layoutInfo.visibleItemsInfo
-        if (visibleItems.isEmpty()) {
-            listState.animateScrollToItem(focusedIndex)
-            return@LaunchedEffect
-        }
-
-        val firstVisible = visibleItems.first().index
-        val lastVisible = visibleItems.last().index
-        val visibleCount = lastVisible - firstVisible
-
-        when {
-            focusedIndex <= firstVisible + scrollAhead -> {
-                val newFirst = (focusedIndex - scrollAhead).coerceAtLeast(0)
-                listState.animateScrollToItem(newFirst)
-            }
-            focusedIndex >= lastVisible - scrollAhead -> {
-                val newFirst = (focusedIndex - visibleCount + scrollAhead).coerceAtLeast(0)
-                listState.animateScrollToItem(newFirst)
-            }
-        }
-    }
+    FocusedScroll(
+        listState = listState,
+        focusedIndex = if (isFocused && focusedIndex in volumes.indices) focusedIndex else -1
+    )
 
     val borderColor = if (isFocused) {
         MaterialTheme.colorScheme.primary
@@ -489,33 +467,11 @@ private fun FilePane(
 ) {
     val listState = rememberLazyListState()
 
-    val scrollAhead = 3
     val focusedEntryIndex = focusedIndex - actions.size
-
-    LaunchedEffect(focusedEntryIndex, isFocused, entries.size) {
-        if (!isFocused || entries.isEmpty() || focusedEntryIndex !in entries.indices) return@LaunchedEffect
-
-        val visibleItems = listState.layoutInfo.visibleItemsInfo
-        if (visibleItems.isEmpty()) {
-            listState.animateScrollToItem(focusedEntryIndex)
-            return@LaunchedEffect
-        }
-
-        val firstVisible = visibleItems.first().index
-        val lastVisible = visibleItems.last().index
-        val visibleCount = lastVisible - firstVisible
-
-        when {
-            focusedEntryIndex <= firstVisible + scrollAhead -> {
-                val newFirst = (focusedEntryIndex - scrollAhead).coerceAtLeast(0)
-                listState.animateScrollToItem(newFirst)
-            }
-            focusedEntryIndex >= lastVisible - scrollAhead -> {
-                val newFirst = (focusedEntryIndex - visibleCount + scrollAhead).coerceAtLeast(0)
-                listState.animateScrollToItem(newFirst)
-            }
-        }
-    }
+    FocusedScroll(
+        listState = listState,
+        focusedIndex = if (isFocused && focusedEntryIndex in entries.indices) focusedEntryIndex else -1
+    )
 
     val borderColor = if (isFocused) {
         MaterialTheme.colorScheme.primary

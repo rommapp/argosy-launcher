@@ -378,9 +378,10 @@ private fun DockToolsPopup(
         with(density) { DockPopupPositionProvider(padding.roundToPx()) }
     }
     val pickerState = rememberLazyListState()
-    LaunchedEffect(pickerOpen, pickerIndex, displays.size) {
-        if (pickerOpen && pickerIndex in displays.indices) pickerState.animateScrollToItem(pickerIndex)
-    }
+    FocusedScroll(
+        listState = pickerState,
+        focusedIndex = if (pickerOpen && pickerIndex in displays.indices) pickerIndex else -1
+    )
     val pickerMaxHeight = (LocalConfiguration.current.screenHeightDp.dp - height * 2 - padding * 2)
         .coerceAtLeast(slot)
     val pickerHeight = (slot * displays.size + gap * (displays.size - 1).coerceAtLeast(0) + padding * 2)

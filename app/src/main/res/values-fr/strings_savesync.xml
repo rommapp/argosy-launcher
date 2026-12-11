@@ -149,4 +149,5 @@
     <string name="savesync_pane_fact_waiting">not uploaded yet</string>
     <string name="savesync_pane_fact_server_newer">newer on the server</string>
     <string name="savesync_pane_fact_kept">kept</string>
+    <string name="savesync_pane_fact_this_device_only">only on this device</string>
 </resources>

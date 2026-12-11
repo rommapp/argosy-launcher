@@ -27,6 +27,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.Save
+import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.nendo.argosy.ui.theme.ArgosyThemeTokens
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.PhoneAndroid
@@ -111,6 +116,11 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
 import com.nendo.argosy.util.formatRelativeTimeVerbose
 import com.nendo.argosy.util.formatSaveTimestamp
+import com.nendo.argosy.util.formatSaveSize
+import com.nendo.argosy.ui.primitives.ChoiceChip
+import com.nendo.argosy.domain.model.UnifiedSaveEntry
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import java.time.Instant
 
 private const val THIS_DEVICE_KEY = "this"
@@ -147,7 +157,7 @@ fun SaveSyncScreen(
     val uiState by viewModel.uiState.collectAsState()
     val focusedKey = uiState.focusedRow?.key
     val forceCheck by viewModel.forceCheckStatus.collectAsState()
-    val detailFocus by viewModel.detailFocus.collectAsState()
+    val saveDetail by viewModel.saveDetail.collectAsState()
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
     val focusedListIndex = uiState.focusedListIndex
@@ -271,10 +281,11 @@ fun SaveSyncScreen(
                     SaveDetailPane(
                         row = uiState.focusedRow,
                         attentionAction = uiState.attentionAction,
-                        focusedEntry = detailFocus,
+                        detail = saveDetail,
+                        onSelectPlaythrough = viewModel::selectPlaythrough,
                         modifier = Modifier.weight(PANE_WEIGHT)
                     )
-                } else if (detailFocus != null) {
+                } else if (saveDetail.focusedEntry != null) {
                     Overlay(
                         onDismiss = viewModel::closeDetail,
                         tier = OverlayTier.Drawer,
@@ -284,7 +295,8 @@ fun SaveSyncScreen(
                         SaveDetailPane(
                             row = uiState.focusedRow,
                             attentionAction = uiState.attentionAction,
-                            focusedEntry = detailFocus,
+                            detail = saveDetail,
+                            onSelectPlaythrough = viewModel::selectPlaythrough,
                             framed = false,
                             modifier = Modifier.padding(Dimens.spacingLg)
                         )
@@ -870,7 +882,47 @@ private fun playthroughName(channelName: String?, channelDisplay: String): Strin
         channelDisplay
     }
 
-private class PaneEntry(val title: String, val facts: List<String>, val current: Boolean)
+private enum class PaneStatus(val icon: ImageVector, @StringRes val label: Int) {
+    SYNCED(Icons.Default.CloudDone, R.string.savesync_pane_fact_synced),
+    LOCAL_ONLY(Icons.Default.Save, R.string.savesync_pane_fact_this_device_only);
+
+    fun tint(theme: ArgosyThemeTokens): Color = when (this) {
+        SYNCED -> theme.statusGood
+        LOCAL_ONLY -> theme.textPrimary
+    }
+}
+
+private class PaneEntry(
+    val title: String,
+    val facts: List<String>,
+    val current: Boolean,
+    val status: PaneStatus? = null
+)
+
+@Composable
+private fun historyEntry(entry: UnifiedSaveEntry, current: Boolean): PaneEntry = PaneEntry(
+    title = formatSaveTimestamp(LocalContext.current, entry.timestamp.toEpochMilli()),
+    facts = listOf(formatSaveSize(entry.size)),
+    current = current,
+    status = if (entry.source == UnifiedSaveEntry.Source.LOCAL) PaneStatus.LOCAL_ONLY else PaneStatus.SYNCED
+)
+
+@Composable
+private fun PlaythroughTabs(slots: List<SaveSlotEntry>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+    ) {
+        slots.forEachIndexed { index, slot ->
+            ChoiceChip(
+                label = playthroughName(slot.channelName, slot.channelDisplay),
+                selected = index == selected,
+                focused = false,
+                onClick = { onSelect(index) }
+            )
+        }
+    }
+}
 
 @Composable
 private fun paneEntry(
@@ -933,7 +985,8 @@ private fun conflictEntries(row: AttentionRow, action: AttentionAction): List<Pa
 private fun SaveDetailPane(
     row: SaveSyncRow?,
     attentionAction: AttentionAction,
-    focusedEntry: Int?,
+    detail: SaveDetailUi,
+    onSelectPlaythrough: (Int) -> Unit,
     modifier: Modifier = Modifier,
     framed: Boolean = true
 ) {
@@ -951,8 +1004,13 @@ private fun SaveDetailPane(
     }
     val (title, platformSlug) = heading
     val platform = remember(platformSlug) { PlatformDefinitions.getBySlug(platformSlug)?.name }
+    val playthrough = (row as? GameSaveRow)?.slots?.getOrNull(detail.playthroughIndex)
     val entries = when (row) {
-        is GameSaveRow -> row.slots.mapIndexed { index, slot -> slotEntry(slot, current = index == 0) }
+        is GameSaveRow -> when {
+            playthrough == null -> emptyList()
+            detail.history.isEmpty() -> listOf(slotEntry(playthrough, current = true))
+            else -> detail.history.mapIndexed { index, entry -> historyEntry(entry, current = index == 0) }
+        }
         is AttentionRow -> conflictEntries(row, attentionAction)
         else -> emptyList()
     }
@@ -966,9 +1024,25 @@ private fun SaveDetailPane(
             if (platform != null) RowFact(platform)
             GameTitle(title = title, titleStyle = type.sectionTitle, titleColor = theme.textPrimary, maxLines = 2)
         }
-        Column {
-            entries.forEachIndexed { index, entry ->
-                PaneNode(index = index, count = entries.size, entry = entry, focused = row is GameSaveRow && focusedEntry == index)
+        if (row is GameSaveRow && row.slots.size > 1) {
+            PlaythroughTabs(slots = row.slots, selected = detail.playthroughIndex, onSelect = onSelectPlaythrough)
+        }
+        val historyState = rememberLazyListState()
+        LaunchedEffect(row?.key, detail.playthroughIndex) { historyState.scrollToItem(0) }
+        LaunchedEffect(detail.focusedEntry) {
+            detail.focusedEntry?.let { focused ->
+                val visible = historyState.layoutInfo.visibleItemsInfo
+                val shown = visible.any { it.index == focused && it.offset >= 0 &&
+                    it.offset + it.size <= historyState.layoutInfo.viewportEndOffset }
+                if (!shown) historyState.animateScrollToItem((focused - 1).coerceAtLeast(0))
+            }
+        }
+        LazyColumn(
+            state = historyState,
+            modifier = Modifier.weight(1f, fill = false).scrollEdgeFade(historyState)
+        ) {
+            itemsIndexed(entries) { index, entry ->
+                PaneNode(index = index, count = entries.size, entry = entry, focused = row is GameSaveRow && detail.focusedEntry == index)
             }
         }
         if (row is InProgressRow) RowLine(row.statusLabel)
@@ -1008,6 +1082,14 @@ private fun PaneNode(index: Int, count: Int, entry: PaneEntry, focused: Boolean)
                     overflow = TextOverflow.Ellipsis
                 )
             }
+        }
+        entry.status?.let { status ->
+            Icon(
+                imageVector = status.icon,
+                contentDescription = stringResource(status.label),
+                tint = status.tint(theme),
+                modifier = Modifier.size(Dimens.iconSm)
+            )
         }
     }
 }

@@ -51,6 +51,11 @@ Library".
   Game Details. At 16:9 the detail is the pane, and Left or B returns to the list. At 4:3
   it is an end-edge drawer, never a modal and never a full-screen takeover, and B closes it.
   The timeline segments connect from node to node through the focused highlight.
+- DECIDED (owner on Nova, 2026-12-11: "It's supposed to focus on a single save channel and
+  let them tab through them", "instead of 10 lines of "synced", we should use the icon"):
+  the detail shows one playthrough's own save history, never every playthrough chained
+  on one rail. Tabs above the timeline name the playthroughs, and the section buttons switch
+  them. Each save's sync state is its status icon at the row's end, not a word.
 - PROPOSED: Device ids, app and server versions, raw platform slugs and raw save names do
   not appear on that screen.
 - PROPOSED: Many devices. A player may have six or more. A device group shows this device

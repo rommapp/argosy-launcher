@@ -363,7 +363,7 @@ class SaveSyncViewModelTest {
     }
 
     @Test
-    fun `tapping a game row focuses it and tapping it again opens the game`() = runTest(testDispatcher) {
+    fun `tapping a game row focuses it, again opens its saves, and again opens the game`() = runTest(testDispatcher) {
         every { saveSyncRepository.observeSaveRows(any()) } returns flowOf(
             listOf(
                 SaveSyncEntity(id = 1L, gameId = 5L, rommId = 5L, emulatorId = "e", channelName = null, syncStatus = SaveSyncEntity.STATUS_SYNCED),
@@ -375,6 +375,7 @@ class SaveSyncViewModelTest {
         val vm = build()
         backgroundScope.launch { vm.uiState.collect {} }
         advanceUntilIdle()
+        backgroundScope.launch { vm.saveDetail.collect {} }
         val target = vm.uiState.value.gameRows.first { it.gameId == 6L }
         var navTarget: Long? = null
 
@@ -384,11 +385,16 @@ class SaveSyncViewModelTest {
         assertEquals(target.key, vm.uiState.value.focusedRow?.key)
 
         vm.tapGameRow(target) { navTarget = it }
+        advanceUntilIdle()
+        assertEquals(null, navTarget)
+        assertEquals(0, vm.saveDetail.value.focusedEntry)
+
+        vm.tapGameRow(target) { navTarget = it }
         assertEquals(6L, navTarget)
     }
 
     @Test
-    fun `confirm on focused synced game row navigates to game`() = runTest(testDispatcher) {
+    fun `confirm on a game row opens its saves and confirm there navigates to game`() = runTest(testDispatcher) {
         every { saveSyncRepository.observeSaveRows(any()) } returns flowOf(
             listOf(
                 SaveSyncEntity(
@@ -407,7 +413,10 @@ class SaveSyncViewModelTest {
         val handler = vm.createInputHandler(onBack = {}, onNavigateToGame = { navTarget = it })
         handler.onConfirm()
         advanceUntilIdle()
+        assertEquals(null, navTarget)
 
+        handler.onConfirm()
+        advanceUntilIdle()
         assertEquals(5L, navTarget)
     }
 
@@ -463,7 +472,9 @@ class SaveSyncViewModelTest {
         saveAccessNotices = com.nendo.argosy.data.sync.SaveAccessNotices(),
         gameActivityRepository = mockk(relaxed = true),
         syncCoordinator = mockk(relaxed = true),
-        gameRepository = gameRepository
+        gameRepository = gameRepository,
+        getUnifiedSaves = mockk(relaxed = true),
+        quickNavigation = mockk(relaxed = true)
     )
 
     private fun makeGame(id: Long, title: String): GameEntity = GameEntity(

@@ -1,6 +1,9 @@
 package com.nendo.argosy.ui.screens.savesync
 
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
+import com.nendo.argosy.data.repository.SaveSyncApiClient
+import com.nendo.argosy.domain.model.SaveSlotClassifier
+import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.data.sync.SyncDirection
 import com.nendo.argosy.domain.model.DeviceKind
 import java.time.Instant
@@ -266,6 +269,34 @@ data class SaveSlotEntry(
                 localUpdatedAt ?: serverUpdatedAt
             else -> listOfNotNull(serverUpdatedAt, localUpdatedAt).maxOrNull()
         }
+}
+
+/**
+ * The focused game's detail: which of its playthroughs is shown, that playthrough's saves newest
+ * first, and the focused save, null while focus is on the list.
+ */
+data class SaveDetailUi(
+    val gameId: Long? = null,
+    val playthroughIndex: Int = 0,
+    val history: List<UnifiedSaveEntry> = emptyList(),
+    val focusedEntry: Int? = null
+)
+
+internal fun playthroughHistory(entries: List<UnifiedSaveEntry>, slot: SaveSlotEntry): List<UnifiedSaveEntry> {
+    val key = SaveSlotClassifier.slotKeyOf(
+        channelName = slot.channelName ?: SaveSyncApiClient.AUTOSAVE_SLOT_NAME,
+        isLatest = false,
+        isArchival = false
+    )
+    return entries
+        .filter { entry ->
+            !entry.isArchival && SaveSlotClassifier.slotKeyOf(
+                channelName = entry.channelName,
+                isLatest = entry.isLatest,
+                isArchival = entry.isArchival
+            )?.equals(key, ignoreCase = true) == true
+        }
+        .sortedByDescending { it.timestamp }
 }
 
 /**

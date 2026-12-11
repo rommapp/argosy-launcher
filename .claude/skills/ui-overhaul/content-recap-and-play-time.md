@@ -56,6 +56,12 @@ Delete Records action.
   weekly hour waves, the platform and device bars, and the cover tiles sized by time with
   the mosaic of covers in Others. The tabs change where the figures sit, not what they
   draw.
+- DECIDED (2026-12-11): A played calendar day is shaded by its time against the busiest
+  day, blended from the empty cell toward its platform colour between 40 and 70 percent
+  (`calendarShadeLow`, `calendarShadeHigh`). The owner's words: "I liked the shading...
+  solid colors feels too intense... if you are concerned about them turning invisible,
+  just limit the range from 40%-70% or something". Rejected: every played day at full
+  colour.
 - PROPOSED: Five tabs in this order: Calendar, Hours, Platforms, Devices, Games. LB and RB
   change the tab. The summary numbers sit above the tabs and stay put, and Quick Facts
   folds into them. A on a tab's figure opens that tab's full list where one exists.

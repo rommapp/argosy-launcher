@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -86,6 +87,21 @@ fun calendarCellSide(width: Float, height: Float, columns: Int, gap: Float, min:
     return minOf(byWidth, byHeight).coerceIn(min, max)
 }
 
+fun calendarShades(activeMs: List<Long>): List<Float> {
+    val tokens = ComponentDefaults.PlayTimeChart
+    val levels = tokens.calendarLevels
+    val busiest = activeMs.maxOrNull() ?: 0L
+    val span = tokens.calendarShadeHigh - tokens.calendarShadeLow
+    return activeMs.map { ms ->
+        val level = ChartPalette.levelOf(ms, busiest, levels)
+        when {
+            level <= 0 -> 0f
+            levels <= 1 -> tokens.calendarShadeHigh
+            else -> tokens.calendarShadeLow + span * (level - 1) / (levels - 1)
+        }
+    }
+}
+
 @Composable
 fun PlayCalendar(
     days: List<PlayDay>,
@@ -105,10 +121,11 @@ fun PlayCalendar(
     val emptyFill = theme.surfaceRaised
     val shape = RoundedCornerShape(minOf(Dimens.radiusSmall, cellSize / CELL_RADIUS_DIVISOR))
     val grid = remember(days) { buildCalendarGrid(days) }
+    val shades = remember(days) { calendarShades(days.map { it.activeMs }) }
     fun cellColor(index: Int): Color {
-        val played = (days.getOrNull(index)?.activeMs ?: 0L) > 0L
-        if (!played) return emptyFill
-        return ChartPalette.slotColor(seriesColors, daySlots.getOrNull(index), othersColor)
+        val shade = shades.getOrNull(index) ?: 0f
+        if (shade <= 0f) return emptyFill
+        return lerp(emptyFill, ChartPalette.slotColor(seriesColors, daySlots.getOrNull(index), othersColor), shade)
     }
     val locale = Locale.getDefault()
     val weekdayLabels = remember(locale) {

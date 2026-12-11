@@ -96,8 +96,10 @@ ruling in the skill with the owner's words and the date.
       Return in both.
 - [x] Quick panel header: the title fits; signal bars and clock are dropped to make
       room. Owner 2026-12-11: fine without a clock, the panel is temporary.
-- [ ] Play Time calendar: played days at full colour. The shading by time played is
-      gone; owner has not said whether to bring it back.
+- [x] Play Time calendar: shading by time played is back, held between 40 and 70
+      percent (owner 2026-12-11). Seen on Nova.
+- [ ] Settings opened from the drawer reopens the last section (Paired Accounts, reached
+      from the drawer's Account row) while the rail marks Theme as current.
 - [ ] L3 Most Played: row time equals the pane's Total; weekly bars at board height
 - [ ] Collections: a focused cover in an open shelf shows the Box Art frame
 - [ ] Saves: "Waiting to Upload" is an invented group name; owner to confirm or rename

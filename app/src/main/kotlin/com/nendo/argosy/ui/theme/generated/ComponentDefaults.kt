@@ -238,6 +238,8 @@ object ComponentDefaults {
         const val calendarLevels = 4
         const val calendarEmptyAlpha = 0.35f
         const val calendarRampFloor = 0.35f
+        const val calendarShadeLow = 0.4f
+        const val calendarShadeHigh = 0.7f
         const val calendarDetailRows = 6
         const val calendarDetailCover = 28
         const val calendarWeeks = 26

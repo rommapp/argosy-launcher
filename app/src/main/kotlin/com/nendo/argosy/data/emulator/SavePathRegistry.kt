@@ -1080,9 +1080,9 @@ object SavePathRegistry {
         val current = overlay
         return current?.packageToConfigId?.get(packageName)
             ?: packageToConfigId[packageName]?.takeUnless { current != null && it in current.overriddenIds }
+            ?: current?.packagePatterns?.firstOrNull { (regex, _) -> regex.matches(packageName) }?.second
             ?: packagePrefixToConfigId.entries.firstOrNull { packageName.startsWith(it.key) }?.value
                 ?.takeUnless { current != null && it in current.overriddenIds }
-            ?: current?.packagePatterns?.firstOrNull { (regex, _) -> regex.matches(packageName) }?.second
     }
 
     /**

@@ -552,12 +552,17 @@ class EmulatorDefinitionLoaderTest {
         """.trimIndent()
         val def = EmulatorDefinitionLoader.parseFile("gconly.json", json).emulators.single()
         val configs = def.toSaveMappings().associate { it.configKey to it.config }
-        SavePathRegistry.setUserOverlay(configs, mapOf(def.packageName to def.id))
+        SavePathRegistry.setUserOverlay(
+            configs,
+            mapOf(def.packageName to def.id),
+            overriddenIds = setOf(def.id)
+        )
 
         assertNotNull(SavePathRegistry.getConfigForPlatform(def.id, "gc"))
         assertNull(SavePathRegistry.getConfigForPlatform(def.id, "wii"))
         assertTrue(SavePathRegistry.canSyncWithSettings(def.id, saveSyncEnabled = true, platformSlug = "gc"))
         assertFalse(SavePathRegistry.canSyncWithSettings(def.id, saveSyncEnabled = true, platformSlug = "wii"))
+        assertFalse(configs.getValue("${def.id}_wii").isUsable)
     }
 
     @Test
@@ -569,15 +574,37 @@ class EmulatorDefinitionLoaderTest {
               "displayName": "Dolphin MyFork",
               "platforms": ["gc", "wii"],
               "packageName": "org.dolphinemu.myfork",
-              "packagePatterns": ["org.dolphinemu.myfork.*"]
+              "packagePatterns": ["org.dolphinemu.myfork.*"],
+              "saves": {
+                "handler": "gc_gci",
+                "defaultPaths": ["/custom/myfork/GC"]
+              }
             }
         """.trimIndent()
         val def = EmulatorDefinitionLoader.parseFile("myfork.json", json).emulators.single()
         val family = def.toEmulatorFamilyOrNull()!!
+        val configs = def.toSaveMappings().associate { it.configKey to it.config }
         EmulatorRegistry.setUserOverlay(listOf(def.toEmulatorDef()), listOf(family))
+        SavePathRegistry.setUserOverlay(
+            configs = configs,
+            packageToConfigId = mapOf(def.packageName to def.id),
+            packagePatterns = def.packagePatterns.map { it to def.id },
+            overriddenIds = setOf(def.id)
+        )
 
         assertEquals("custom-dolphin-myfork", EmulatorRegistry.findFamilyForPackage("org.dolphinemu.myfork.nightly")?.baseId)
         assertEquals("dolphin", EmulatorRegistry.findFamilyForPackage("org.dolphinemu.mmjr")?.baseId)
+        assertEquals(def.id, SavePathRegistry.resolveConfigIdForPackage("org.dolphinemu.myfork.nightly"))
+        assertEquals("dolphin_mmjr", SavePathRegistry.resolveConfigIdForPackage("org.dolphinemu.mmjr"))
+        assertEquals("dolphin", SavePathRegistry.resolveConfigIdForPackage("org.dolphinemu.dolphinemu.beta"))
+        assertEquals(
+            listOf("/custom/myfork/GC"),
+            SavePathRegistry.getConfigForPlatformByPackage("org.dolphinemu.myfork.nightly", "gc")?.defaultPaths
+        )
+        assertEquals(
+            "dolphin",
+            SavePathRegistry.getConfigForPlatformByPackage("org.dolphinemu.dolphinemu.beta", "gc")?.emulatorId
+        )
     }
 
     @Test

@@ -73,6 +73,8 @@ import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.primitives.OverlayTier
 import com.nendo.argosy.ui.components.pageCardFill
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
@@ -116,7 +118,7 @@ private const val LIST_WEIGHT = 0.6f
 private const val PANE_WEIGHT = 0.4f
 private val PANE_MIN_WIDTH = DimensionTokens.Layout.saveOverviewPaneMinWidth.dp
 private val COVER_WIDTH = DimensionTokens.Layout.saveOverviewCoverWidth.dp
-private val SAVE_DETAIL_MODAL_WIDTH = Dimens.modalWidthLg
+private val SAVE_DETAIL_DRAWER_WIDTH = DimensionTokens.Layout.saveOverviewDetailDrawerWidth.dp
 
 @Composable
 fun SaveSyncScreen(
@@ -272,12 +274,18 @@ fun SaveSyncScreen(
                         modifier = Modifier.weight(PANE_WEIGHT)
                     )
                 } else if (detailFocus != null) {
-                    Modal(onDismiss = viewModel::closeDetail, baseWidth = SAVE_DETAIL_MODAL_WIDTH) {
+                    Overlay(
+                        onDismiss = viewModel::closeDetail,
+                        tier = OverlayTier.Drawer,
+                        maxWidth = SAVE_DETAIL_DRAWER_WIDTH,
+                        fillHeight = true
+                    ) {
                         SaveDetailPane(
                             row = uiState.focusedRow,
                             attentionAction = uiState.attentionAction,
                             focusedEntry = detailFocus,
-                            framed = false
+                            framed = false,
+                            modifier = Modifier.padding(Dimens.spacingLg)
                         )
                     }
                 }

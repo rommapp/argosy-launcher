@@ -60,6 +60,8 @@ import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.surfaceMaterial
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.components.friends.SocialAvatar
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.primitives.FocusIndicators
@@ -154,9 +156,10 @@ internal fun ArtSide(
     val brush = if (colors.size >= 2) {
         Brush.linearGradient(colors.map { it.copy(alpha = alpha) })
     } else {
-        Brush.linearGradient(listOf(theme.surfaceSunken, theme.surfaceSunken))
+        val sunken = theme.surfaceSunken.copy(alpha = alpha)
+        Brush.linearGradient(listOf(sunken, sunken))
     }
-    Box(modifier = modifier.background(theme.surfaceRaised).background(brush), contentAlignment = Alignment.Center, content = content)
+    Box(modifier = modifier.background(brush), contentAlignment = Alignment.Center, content = content)
 }
 
 @Composable
@@ -166,11 +169,10 @@ internal fun SocialPanel(
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusContainer)
     Box(
         modifier = modifier
-            .background(theme.surfaceRaised, shape)
+            .surfaceMaterial(SurfaceRole.ROW, shape)
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
             .clip(shape)
             .then(if (onClick != null) Modifier.clickableNoFocus(onClick = onClick) else Modifier),

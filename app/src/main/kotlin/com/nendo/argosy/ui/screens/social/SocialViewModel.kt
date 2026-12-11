@@ -165,7 +165,12 @@ data class SocialUiState(
 
     val peekRows: List<List<FriendPeekStop>>
         get() = focusedFriendEntry?.let { row ->
-            friendPeekRows(row.kind, hasGame = row.group == FriendGroup.IN_GAME && row.friend.currentGame != null)
+            val profile = friendPeek?.takeIf { it.user.id == row.friend.id }
+            friendPeekRows(
+                row.kind,
+                hasGame = row.group == FriendGroup.IN_GAME && row.friend.currentGame != null,
+                hasHistory = profile != null && (profile.mostPlayed.isNotEmpty() || profile.dailyPlaytime.any { it.hours > 0 })
+            )
         }.orEmpty()
 
     val ownPosts: List<FeedEventDto>
@@ -655,7 +660,7 @@ class SocialViewModel @Inject constructor(
                 cancelRequest(friend.id)
                 setZone(SocialFocusZone.CONTENT)
             }
-            FriendPeekStop.VIEW_PROFILE -> onViewProfile(friend.id)
+            FriendPeekStop.VIEW_PROFILE, FriendPeekStop.HISTORY -> onViewProfile(friend.id)
             FriendPeekStop.FAVORITE -> toggleFavoriteFriend(friend.id)
             FriendPeekStop.GAME -> {
                 val session = friend.currentGame?.netplaySession

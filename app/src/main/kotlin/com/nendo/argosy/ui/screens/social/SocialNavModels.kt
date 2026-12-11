@@ -109,20 +109,22 @@ fun friendRowItemIndex(rows: List<FriendRow>, focusIndex: Int): Int {
     return clamped + headers
 }
 
-enum class FriendPeekStop { DECLINE, ACCEPT, CANCEL_REQUEST, FAVORITE, VIEW_PROFILE, GAME }
+enum class FriendPeekStop { DECLINE, ACCEPT, CANCEL_REQUEST, FAVORITE, VIEW_PROFILE, GAME, HISTORY }
 
 /**
  * The peek's focus stops as rows, top to bottom. Stops in one row sit side by side with the
- * positive action last.
+ * positive action last. [hasHistory] adds the play graph and Most Played as the last stop.
  */
-fun friendPeekRows(kind: FriendRowKind, hasGame: Boolean): List<List<FriendPeekStop>> = when (kind) {
-    FriendRowKind.RECEIVED -> listOf(listOf(FriendPeekStop.ACCEPT, FriendPeekStop.DECLINE))
-    FriendRowKind.SENT -> listOf(listOf(FriendPeekStop.CANCEL_REQUEST))
-    FriendRowKind.FRIEND -> buildList {
-        add(listOf(FriendPeekStop.VIEW_PROFILE, FriendPeekStop.FAVORITE))
-        if (hasGame) add(listOf(FriendPeekStop.GAME))
+fun friendPeekRows(kind: FriendRowKind, hasGame: Boolean, hasHistory: Boolean = false): List<List<FriendPeekStop>> =
+    when (kind) {
+        FriendRowKind.RECEIVED -> listOf(listOf(FriendPeekStop.ACCEPT, FriendPeekStop.DECLINE))
+        FriendRowKind.SENT -> listOf(listOf(FriendPeekStop.CANCEL_REQUEST))
+        FriendRowKind.FRIEND -> buildList {
+            add(listOf(FriendPeekStop.VIEW_PROFILE, FriendPeekStop.FAVORITE))
+            if (hasGame) add(listOf(FriendPeekStop.GAME))
+            if (hasHistory) add(listOf(FriendPeekStop.HISTORY))
+        }
     }
-}
 
 data class PeekFocus(val row: Int = 0, val column: Int = 0)
 

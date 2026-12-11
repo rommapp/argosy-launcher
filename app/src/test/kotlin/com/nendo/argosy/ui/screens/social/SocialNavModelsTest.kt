@@ -126,6 +126,17 @@ class SocialNavModelsTest {
     }
 
     @Test
+    fun `the play history is the last peek stop, below the game when there is one`() {
+        val playing = friendPeekRows(FriendRowKind.FRIEND, hasGame = true, hasHistory = true)
+        val toGame = peekNavigate(PeekFocus(), NavDirection.DOWN, playing).focus
+        assertEquals(FriendPeekStop.GAME, peekStopAt(toGame, playing))
+        assertEquals(FriendPeekStop.HISTORY, peekStopAt(peekNavigate(toGame, NavDirection.DOWN, playing).focus, playing))
+
+        val idle = friendPeekRows(FriendRowKind.FRIEND, hasGame = false, hasHistory = true)
+        assertEquals(FriendPeekStop.HISTORY, peekStopAt(peekNavigate(PeekFocus(), NavDirection.DOWN, idle).focus, idle))
+    }
+
+    @Test
     fun `a request row offers accept first and a sent request only cancel`() {
         assertEquals(
             listOf(listOf(FriendPeekStop.ACCEPT, FriendPeekStop.DECLINE)),

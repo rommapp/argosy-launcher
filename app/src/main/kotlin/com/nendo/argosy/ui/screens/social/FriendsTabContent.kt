@@ -30,11 +30,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -340,9 +345,22 @@ private fun FriendPeek(
     val type = LocalArgosyType.current
     val friend = row.friend
     val state = friendState(friend)
+    val scroll = rememberScrollState()
+    var gameTopPx by remember { mutableIntStateOf(0) }
+    LaunchedEffect(focusedStop, friend.id) {
+        when (focusedStop) {
+            FriendPeekStop.GAME -> scroll.animateScrollTo(gameTopPx)
+            FriendPeekStop.HISTORY -> scroll.animateScrollTo(scroll.maxValue)
+            else -> scroll.animateScrollTo(0)
+        }
+    }
     SocialPanel(modifier = modifier.fillMaxHeight()) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(SocialTokens.peekPaddingDp.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .scrollEdgeFade(scroll)
+                .verticalScroll(scroll)
+                .padding(SocialTokens.peekPaddingDp.dp),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
@@ -427,6 +445,7 @@ private fun FriendPeek(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .onPlaced { gameTopPx = it.positionInParent().y.roundToInt() }
                         .height(SocialTokens.peekGameHeightDp.dp)
                         .background(theme.surfaceSunken, shape)
                         .argosyFocusIndicators(
@@ -470,36 +489,49 @@ private fun FriendPeek(
                 }
             }
             val daily = peek?.dailyPlaytime.orEmpty()
-            if (daily.any { it.hours > 0 }) {
-                PlaytimeGraph(daily = daily, focused = false, height = SocialTokens.peekGraphHeightDp.dp)
-            }
             val mostPlayed = peek?.mostPlayed.orEmpty().take(SocialTokens.peekMostPlayedMax)
-            if (mostPlayed.isNotEmpty()) {
-                SocialHeader(title = stringResource(R.string.social_peek_header_most_played))
-                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
-                    mostPlayed.forEach { game ->
-                        Column(
-                            modifier = Modifier.width(IntrinsicSize.Min),
-                            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-                        ) {
-                            GameCover(
-                                thumb = game.coverThumb,
-                                modifier = Modifier.height(SocialTokens.peekShelfCoverHeightDp.dp),
-                                contentDescription = game.title
-                            )
-                            Text(
-                                text = game.title,
-                                style = type.body.copy(fontWeight = FontWeight.Bold),
-                                color = theme.textPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = playTimeText((game.totalHours * MINUTES_PER_HOUR).roundToInt()),
-                                style = type.fact,
-                                color = theme.textSecondary,
-                                maxLines = 1
-                            )
+            val historyShape = RoundedCornerShape(Dimens.radiusControl)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .argosyFocusIndicators(
+                        focused = focusedStop == FriendPeekStop.HISTORY,
+                        indicators = FocusIndicators.ListRow,
+                        shape = historyShape
+                    )
+                    .clip(historyShape),
+                verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+            ) {
+                if (daily.any { it.hours > 0 }) {
+                    PlaytimeGraph(daily = daily, focused = false, height = SocialTokens.peekGraphHeightDp.dp)
+                }
+                if (mostPlayed.isNotEmpty()) {
+                    SocialHeader(title = stringResource(R.string.social_peek_header_most_played))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+                        mostPlayed.forEach { game ->
+                            Column(
+                                modifier = Modifier.width(IntrinsicSize.Min),
+                                verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+                            ) {
+                                GameCover(
+                                    thumb = game.coverThumb,
+                                    modifier = Modifier.height(SocialTokens.peekShelfCoverHeightDp.dp),
+                                    contentDescription = game.title
+                                )
+                                Text(
+                                    text = game.title,
+                                    style = type.body.copy(fontWeight = FontWeight.Bold),
+                                    color = theme.textPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = playTimeText((game.totalHours * MINUTES_PER_HOUR).roundToInt()),
+                                    style = type.fact,
+                                    color = theme.textSecondary,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }

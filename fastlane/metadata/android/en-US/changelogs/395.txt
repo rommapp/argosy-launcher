@@ -1,0 +1,9 @@
+- Redesigned interface across the whole app
+- A plays the game, or downloads it first
+- Hold A opens the game's details
+- Select opens Options: Details, Favorite, Add to Collection and more
+- Y favorites the game on its details page
+- Swap A and hold A in Settings > Navigation > Confirm on a Game
+- Assign performance profiles per game and per platform
+- Option to keep the navigation bar on screen
+- Fix empty save files counted as real saves

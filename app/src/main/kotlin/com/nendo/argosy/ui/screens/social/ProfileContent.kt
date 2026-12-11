@@ -345,7 +345,11 @@ private fun MostPlayedShelf(
 }
 
 @Composable
-private fun PlaytimeGraph(daily: List<DailyPlaytime>, focused: Boolean) {
+internal fun PlaytimeGraph(
+    daily: List<DailyPlaytime>,
+    focused: Boolean,
+    height: androidx.compose.ui.unit.Dp = SocialTokens.graphHeightDp.dp
+) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
@@ -366,7 +370,7 @@ private fun PlaytimeGraph(daily: List<DailyPlaytime>, focused: Boolean) {
             title = stringResource(R.string.social_profile_header_last_30_days),
             count = stringResource(R.string.social_profile_graph_peak, playTimeText((maxHours * MINUTES_PER_HOUR).roundToInt()))
         )
-        Canvas(modifier = Modifier.fillMaxWidth().height(SocialTokens.graphHeightDp.dp)) {
+        Canvas(modifier = Modifier.fillMaxWidth().height(height)) {
             if (daily.size < 2) return@Canvas
             val stepX = size.width / (daily.size - 1)
             val line = Path().apply {

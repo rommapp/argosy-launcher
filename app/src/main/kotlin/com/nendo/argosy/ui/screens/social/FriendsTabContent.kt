@@ -469,6 +469,10 @@ private fun FriendPeek(
                     }
                 }
             }
+            val daily = peek?.dailyPlaytime.orEmpty()
+            if (daily.any { it.hours > 0 }) {
+                PlaytimeGraph(daily = daily, focused = false, height = SocialTokens.peekGraphHeightDp.dp)
+            }
             val mostPlayed = peek?.mostPlayed.orEmpty().take(SocialTokens.peekMostPlayedMax)
             if (mostPlayed.isNotEmpty()) {
                 SocialHeader(title = stringResource(R.string.social_peek_header_most_played))

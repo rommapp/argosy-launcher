@@ -1675,7 +1675,8 @@ object ComponentDefaults {
         const val peekGameHeightDp = 152
         const val peekCoverHeightDp = 128
         const val peekMostPlayedMax = 4
-        const val peekShelfCoverHeightDp = 110
+        const val peekGraphHeightDp = 48
+        const val peekShelfCoverHeightDp = 80
         const val alertRowHeightDp = 60
         const val alertAvatarDp = 36
         const val profileAvatarDp = 88

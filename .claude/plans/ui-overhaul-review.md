@@ -83,9 +83,13 @@ ruling in the skill with the owner's words and the date.
 - [ ] Delete Download in a game's Options deletes on one press with no confirmation, on
       Home (`HomeGameOptions.kt:135`) and in the Library (`LibraryViewModel.kt:1559`).
       Red is the only warning.
-- [ ] A tap on a modal's buttons inside a game. Known gap: the game process has no tap
-      sender, so a modal whose caller did not wire taps ignores them. Fix: provide
-      `LocalHintTapDispatch` in `LibretroActivity` through its own input path.
+- [ ] A tap on a modal's buttons inside a game. `LibretroActivity` now provides
+      `LocalHintTapDispatch` through `gamepadInputBridge` (9efbc8c68). Checked on Nova:
+      "Return to Argosy?" Return tap, Cheats Version tap. Not yet seen: the state
+      manager's load and delete confirms (the test game had no states).
+- [ ] Modal tap audit (static, 2026-12-11) fixed in 9efbc8c68: Hotkeys X and Y, input
+      mapping X and Y, Cheats X/Y hints that named the wrong button. Device check owed
+      for Hotkeys and input mapping. All other modals read as wired.
 - [x] Every built-in game still launches (the crash of 2026-12-11 hit all of them).
       2026-12-11 on Nova: NES (SMB3, slot 1) and SNES (Super Mario World, slot 2) launched
       side by side, no crash log. The in-game "Return to Argosy?" modal answers a tap on

@@ -60,6 +60,11 @@ volume, the AYN device findings, and the dual-screen-only views that stay as shi
 
 ## Showcase
 
+- DECIDED (owner on Thor, 2026-12-11: "The facts are just small is my complaint for the
+  larger screen", then of the result "it's fine at this size"): on a wide presentation
+  screen the showcase's fact rows use the 22 step with the medium icon, and the platform
+  line the 17 step. On a narrow one they stay at 17 and 15.
+
 - DECIDED: The showcase drops the Journal layout and keeps the Cinematic one (cover
   beside the title and stat rows). Logo Only stays. The Layout row under Settings,
   Interface, Presentation keeps two choices, Cinematic and Logo Only. Shipped also offers

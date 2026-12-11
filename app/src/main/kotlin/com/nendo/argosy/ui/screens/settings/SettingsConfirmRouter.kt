@@ -1238,10 +1238,10 @@ private fun routeNavigationConfirm(vm: SettingsViewModel, state: SettingsUiState
             vm.setQuickNavigation(enabled)
             return InputResult.toggled(enabled)
         }
-        NavigationItem.NavBarAutoHide -> {
-            val autoHide = !state.controls.navBarAutoHide
-            vm.setNavBarAutoHide(autoHide)
-            return InputResult.toggled(autoHide)
+        NavigationItem.NavBarKeep -> {
+            val keep = state.controls.navBarAutoHide
+            vm.setNavBarAutoHide(!keep)
+            return InputResult.toggled(keep)
         }
         NavigationItem.NavBarPages -> {
             vm.showNavRingModal()

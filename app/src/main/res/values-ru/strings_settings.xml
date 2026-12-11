@@ -197,8 +197,8 @@
     <string name="settings_navigation_nav_bar_pages_subtitle">Выберите и упорядочите страницы, между которыми переключают панель навигации и плечевые кнопки</string>
     <string name="settings_navigation_quick_navigation_title">Быстрая навигация</string>
     <string name="settings_navigation_quick_navigation_subtitle">Плечевые кнопки переключают страницы через панель навигации. Если выключено, они переключают платформы и вкладки, а курки переходят по буквам</string>
-    <string name="settings_navigation_nav_bar_auto_hide_title">Автоскрытие панели навигации</string>
-    <string name="settings_navigation_nav_bar_auto_hide_subtitle">Панель навигации скрывается через несколько секунд, уступая место подсказкам кнопок. Если выключено, она остаётся на экране</string>
+    <string name="settings_navigation_nav_bar_keep_title">Не скрывать панель навигации</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">Панель навигации остаётся внизу каждой своей страницы. Если выключено, она скрывается через несколько секунд после смены страницы</string>
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <string name="settings_nav_ring_modal_title">Страницы панели навигации</string>
     <string name="settings_nav_ring_modal_subtitle">Включайте и отключайте страницы и задавайте их порядок</string>

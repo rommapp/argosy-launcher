@@ -206,8 +206,8 @@
     <string name="settings_navigation_nav_bar_pages_subtitle">Elige y ordena las páginas que recorren la barra de navegación y los botones superiores</string>
     <string name="settings_navigation_quick_navigation_title">Navegación rápida</string>
     <string name="settings_navigation_quick_navigation_subtitle">Los botones superiores cambian de página con la barra de navegación. Si se desactiva, cambian de plataforma y de pestaña, y los gatillos saltan entre letras</string>
-    <string name="settings_navigation_nav_bar_auto_hide_title">Ocultar automáticamente la barra de navegación</string>
-    <string name="settings_navigation_nav_bar_auto_hide_subtitle">Oculta la barra de navegación tras unos segundos para que las indicaciones de botones ocupen su lugar. Si se desactiva, permanece en pantalla</string>
+    <string name="settings_navigation_nav_bar_keep_title">Mantener la barra de navegación en pantalla</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">La barra de navegación permanece en la parte inferior de cada página que atiende. Si se desactiva, se oculta unos segundos después de cambiar de página</string>
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <string name="settings_nav_ring_modal_title">Páginas de la barra de navegación</string>
     <string name="settings_nav_ring_modal_subtitle">Activa o desactiva páginas y define su orden</string>

@@ -540,10 +540,10 @@
     <string name="settings_navigation_quick_navigation_title">Quick Navigation</string>
     <!-- Switch subtitle explaining what the shoulder buttons and triggers do in each state. -->
     <string name="settings_navigation_quick_navigation_subtitle">Shoulder buttons move between pages with the nav bar. When off, they switch platforms and tabs, and the triggers jump between letters</string>
-    <!-- Switch title. On, the floating nav bar slides away a few seconds after it appears; off, it stays on screen. "Hide" is a verb. -->
-    <string name="settings_navigation_nav_bar_auto_hide_title">Auto-Hide Nav Bar</string>
-    <!-- Switch subtitle. "Button hints" are the strip along the bottom edge showing which controller button does what. -->
-    <string name="settings_navigation_nav_bar_auto_hide_subtitle">Slide the nav bar away after a few seconds so button hints take its place. When off, it stays on screen</string>
+    <!-- Switch title. On, the floating nav bar stays on screen; off, it slides away a few seconds after it appears. "Keep" is a verb. -->
+    <string name="settings_navigation_nav_bar_keep_title">Keep Nav Bar on Screen</string>
+    <!-- Switch subtitle for the row above. -->
+    <string name="settings_navigation_nav_bar_keep_subtitle">The nav bar stays at the bottom of every page it serves. When off, it slides away a few seconds after you change pages</string>
     <!-- Value of that row: pages turned on, then total pages. %1$d and %2$d are whole numbers, shown as "7 / 11". -->
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <!-- Title of the dialog listing every page with an on/off state and an order. Noun phrase. -->

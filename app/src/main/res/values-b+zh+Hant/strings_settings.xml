@@ -181,8 +181,8 @@
     <string name="settings_navigation_nav_bar_pages_subtitle">選擇並排列導覽列與肩鍵切換的頁面</string>
     <string name="settings_navigation_quick_navigation_title">快速導覽</string>
     <string name="settings_navigation_quick_navigation_subtitle">肩鍵透過導覽列切換頁面。關閉時，肩鍵切換平台與分頁，扳機鍵在字母間跳轉</string>
-    <string name="settings_navigation_nav_bar_auto_hide_title">自動隱藏導覽列</string>
-    <string name="settings_navigation_nav_bar_auto_hide_subtitle">導覽列在數秒後隱藏，由按鍵提示取代其位置。關閉時，導覽列始終顯示</string>
+    <string name="settings_navigation_nav_bar_keep_title">保持顯示導覽列</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">導覽列固定顯示在其所屬每個頁面的底部。關閉時，切換頁面數秒後導覽列會隱藏</string>
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <string name="settings_nav_ring_modal_title">導覽列頁面</string>
     <string name="settings_nav_ring_modal_subtitle">開啟或關閉頁面並設定順序</string>

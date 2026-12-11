@@ -118,10 +118,10 @@ internal sealed class NavigationItem(
 
     data object QuickNavigation :
         Row("quickNavigation", "navbar", R.string.settings_navigation_quick_navigation_title)
-    data object NavBarAutoHide : Row(
+    data object NavBarKeep : Row(
         key = "navBarAutoHide",
         section = "navbar",
-        labelRes = R.string.settings_navigation_nav_bar_auto_hide_title,
+        labelRes = R.string.settings_navigation_nav_bar_keep_title,
         visibleWhen = { it.quickNavigation }
     )
     data object NavBarPages : Row(
@@ -196,7 +196,7 @@ internal sealed class NavigationItem(
                 MenusSpacer, MenusHeader,
                 GameConfirm, MenuWrap, SelectLCombo, SelectRCombo, SelectSwap,
                 NavBarSpacer, NavBarHeader,
-                QuickNavigation, NavBarAutoHide, NavBarPages,
+                QuickNavigation, NavBarKeep, NavBarPages,
                 ShortcutsSpacer, ShortcutsHeader,
                 OpenNavigationShortcut, OpenQuickPanelShortcut,
                 SystemSpacer, SystemHeader,
@@ -355,12 +355,12 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 onToggle = { viewModel.setQuickNavigation(it) }
             )
 
-            is NavigationItem.NavBarAutoHide -> SwitchPreference(
+            is NavigationItem.NavBarKeep -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_navigation_nav_bar_auto_hide_subtitle),
-                isEnabled = controls.navBarAutoHide,
+                subtitle = stringResource(R.string.settings_navigation_nav_bar_keep_subtitle),
+                isEnabled = !controls.navBarAutoHide,
                 isFocused = isFocused(item),
-                onToggle = { viewModel.setNavBarAutoHide(it) }
+                onToggle = { keep -> viewModel.setNavBarAutoHide(!keep) }
             )
 
             is NavigationItem.HapticFeedback -> SwitchPreference(

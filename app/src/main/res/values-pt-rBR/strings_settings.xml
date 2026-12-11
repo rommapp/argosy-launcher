@@ -459,10 +459,8 @@
     <string name="settings_navigation_quick_navigation_title">Navegação Rápida</string>
     <!-- Switch subtitle explaining what the shoulder buttons and triggers do in each state. -->
     <string name="settings_navigation_quick_navigation_subtitle">Botões dos ombros movem entre páginas com a barra de navegação. Desligado, alternam plataformas e abas, e os gatilhos pulam entre letras</string>
-    <!-- Switch title. On, the floating nav bar slides away a few seconds after it appears; off, it stays on screen. "Hide" is a verb. -->
-    <string name="settings_navigation_nav_bar_auto_hide_title">Ocultar Barra de Navegação Automaticamente</string>
-    <!-- Switch subtitle. "Button hints" are the strip along the bottom edge showing which controller button does what. -->
-    <string name="settings_navigation_nav_bar_auto_hide_subtitle">Esconder a barra de navegação após alguns segundos para que as dicas de botões ocupem o lugar. Desligado, permanece na tela</string>
+    <string name="settings_navigation_nav_bar_keep_title">Manter Barra de Navegação na Tela</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">A barra de navegação fica na parte de baixo de cada página que ela atende. Desligado, ela some alguns segundos depois de trocar de página</string>
     <!-- Value of that row: pages turned on, then total pages. %1$d and %2$d are whole numbers, shown as "7 / 11". -->
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <!-- Title of the dialog listing every page with an on/off state and an order. Noun phrase. -->

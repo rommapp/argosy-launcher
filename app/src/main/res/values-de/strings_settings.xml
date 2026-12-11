@@ -204,8 +204,8 @@
     <string name="settings_navigation_nav_bar_pages_subtitle">Wähle die Seiten, durch die Navigationsleiste und Schultertasten wechseln, und lege ihre Reihenfolge fest</string>
     <string name="settings_navigation_quick_navigation_title">Schnellnavigation</string>
     <string name="settings_navigation_quick_navigation_subtitle">Schultertasten wechseln die Seite über die Navigationsleiste. Wenn aus, wechseln sie Plattformen und Tabs, und die Trigger springen zwischen Buchstaben</string>
-    <string name="settings_navigation_nav_bar_auto_hide_title">Navigationsleiste automatisch ausblenden</string>
-    <string name="settings_navigation_nav_bar_auto_hide_subtitle">Blendet die Navigationsleiste nach einigen Sekunden aus, damit die Tastenhinweise ihren Platz einnehmen. Wenn aus, bleibt sie sichtbar</string>
+    <string name="settings_navigation_nav_bar_keep_title">Navigationsleiste eingeblendet lassen</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">Die Navigationsleiste bleibt unten auf jeder Seite, die sie bedient. Wenn aus, wird sie einige Sekunden nach dem Seitenwechsel ausgeblendet</string>
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <string name="settings_nav_ring_modal_title">Seiten der Navigationsleiste</string>
     <string name="settings_nav_ring_modal_subtitle">Seiten ein- oder ausschalten und ihre Reihenfolge festlegen</string>

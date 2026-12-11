@@ -194,8 +194,8 @@
     <string name="settings_navigation_nav_bar_pages_subtitle">चुनें और क्रम तय करें कि नेविगेशन बार और शोल्डर बटन किन पेजों के बीच बदलें</string>
     <string name="settings_navigation_quick_navigation_title">क्विक नेविगेशन</string>
     <string name="settings_navigation_quick_navigation_subtitle">शोल्डर बटन नेविगेशन बार से पेज बदलते हैं। बंद होने पर वे प्लेटफ़ॉर्म और टैब बदलते हैं, और ट्रिगर अक्षरों के बीच जाते हैं</string>
-    <string name="settings_navigation_nav_bar_auto_hide_title">नेविगेशन बार अपने-आप छिपाएँ</string>
-    <string name="settings_navigation_nav_bar_auto_hide_subtitle">कुछ सेकंड बाद नेविगेशन बार छिप जाता है ताकि बटन संकेत उसकी जगह दिखें। बंद होने पर यह स्क्रीन पर बना रहता है</string>
+    <string name="settings_navigation_nav_bar_keep_title">नेविगेशन बार स्क्रीन पर रखें</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">नेविगेशन बार अपने हर पेज के नीचे बना रहता है। बंद होने पर पेज बदलने के कुछ सेकंड बाद यह छिप जाता है</string>
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <string name="settings_nav_ring_modal_title">नेविगेशन बार पेज</string>
     <string name="settings_nav_ring_modal_subtitle">पेज चालू या बंद करें और उनका क्रम तय करें</string>

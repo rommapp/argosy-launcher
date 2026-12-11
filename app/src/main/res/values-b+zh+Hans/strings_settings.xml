@@ -192,8 +192,8 @@
     <string name="settings_navigation_nav_bar_pages_subtitle">选择并排列导航栏和肩键切换的页面</string>
     <string name="settings_navigation_quick_navigation_title">快速导航</string>
     <string name="settings_navigation_quick_navigation_subtitle">肩键通过导航栏切换页面。关闭时，肩键切换平台和标签页，扳机键在字母之间跳转</string>
-    <string name="settings_navigation_nav_bar_auto_hide_title">自动隐藏导航栏</string>
-    <string name="settings_navigation_nav_bar_auto_hide_subtitle">导航栏在几秒后隐藏，由按键提示取代其位置。关闭时，导航栏始终显示</string>
+    <string name="settings_navigation_nav_bar_keep_title">保持显示导航栏</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">导航栏固定显示在其所属每个页面的底部。关闭时，切换页面几秒后导航栏会隐藏</string>
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <string name="settings_nav_ring_modal_title">导航栏页面</string>
     <string name="settings_nav_ring_modal_subtitle">开启或关闭页面并设置顺序</string>

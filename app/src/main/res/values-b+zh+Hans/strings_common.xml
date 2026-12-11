@@ -299,6 +299,7 @@
     <string name="ui_qr_code_description">%1$s的二维码</string>
 
     <string name="ui_custom_tile_menu_header">磁贴</string>
+    <string name="ui_custom_tile_menu_close">关闭</string>
 
     <string name="ui_add_to_collection_title">添加到合集</string>
     <string name="ui_add_to_collection_close">关闭</string>

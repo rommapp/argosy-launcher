@@ -328,7 +328,8 @@
 
     <string name="ui_qr_code_description">Código QR de %1$s</string>
 
-    <string name="ui_custom_tile_menu_header">MOSAICO</string>
+    <string name="ui_custom_tile_menu_header">Mosaico</string>
+    <string name="ui_custom_tile_menu_close">Cerrar</string>
 
     <string name="ui_add_to_collection_title">Agregar a la colección</string>
     <string name="ui_add_to_collection_close">Cerrar</string>

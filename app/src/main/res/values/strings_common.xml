@@ -650,7 +650,8 @@
 
     <!-- Heading of the menu that opens over a tile on the curated home grid. Noun, singular,
          rendered in caps in English. -->
-    <string name="ui_custom_tile_menu_header">TILE</string>
+    <string name="ui_custom_tile_menu_header">Tile</string>
+    <string name="ui_custom_tile_menu_close">Close</string>
 
     <!-- Heading of the modal that puts a game into one of the user's collections. Rendered in
          caps in English. -->

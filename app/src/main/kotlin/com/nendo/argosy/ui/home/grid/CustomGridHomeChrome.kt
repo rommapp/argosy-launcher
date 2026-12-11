@@ -144,16 +144,23 @@ fun CustomGridTileMenu(
             CustomTileMenuAction.EDIT_HOME -> stringResource(R.string.home_tile_menu_edit_home)
         }
     }
+    val focusedTile = grid.focusedTile
+    val focusedContent = focusedTile?.let { uiState.tileContentFor(it, context) }
+    val focusedFeature = focusedTile?.target as? HomeTileTargetRef.Feature
+    val tileKindName = when {
+        focusedFeature?.kind == FeatureTileKind.RA_SUMMARY -> stringResource(R.string.home_grid_tile_feature_ra_label)
+        else -> focusedContent?.subtitle?.takeIf { it.isNotBlank() }
+    }
     CustomTileMenuModal(
-        header = if (grid.menuListsHidden) {
-            stringResource(R.string.ui_custom_grid_hidden_tiles_title)
-        } else {
-            stringResource(R.string.ui_custom_tile_menu_header)
+        header = when {
+            grid.menuListsHidden -> stringResource(R.string.ui_custom_grid_hidden_tiles_title)
+            tileKindName != null -> tileKindName
+            else -> stringResource(R.string.ui_custom_tile_menu_header)
         },
         title = if (grid.menuListsHidden) {
             pluralStringResource(R.plurals.ui_custom_grid_hidden_count, grid.hiddenTiles.size, grid.hiddenTiles.size)
         } else {
-            grid.focusedTile?.let { uiState.tileContentFor(it, context)?.label }.orEmpty()
+            focusedContent?.label?.takeIf { it != tileKindName }.orEmpty()
         },
         entries = if (grid.menuListsHidden) {
             grid.hiddenTiles.map { uiState.tileContentFor(it, context)?.label ?: hiddenFallback }

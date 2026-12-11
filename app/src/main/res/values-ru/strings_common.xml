@@ -337,7 +337,8 @@
 
     <string name="ui_qr_code_description">QR-код для %1$s</string>
 
-    <string name="ui_custom_tile_menu_header">ПЛИТКА</string>
+    <string name="ui_custom_tile_menu_header">Плитка</string>
+    <string name="ui_custom_tile_menu_close">Закрыть</string>
 
     <string name="ui_add_to_collection_title">Добавить в коллекцию</string>
     <string name="ui_add_to_collection_close">Закрыть</string>

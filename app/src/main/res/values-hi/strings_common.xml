@@ -316,6 +316,7 @@
     <string name="ui_qr_code_description">%1$s के लिए QR कोड</string>
 
     <string name="ui_custom_tile_menu_header">टाइल</string>
+    <string name="ui_custom_tile_menu_close">बंद करें</string>
 
     <string name="ui_add_to_collection_title">कलेक्शन में जोड़ें</string>
     <string name="ui_add_to_collection_close">बंद करें</string>

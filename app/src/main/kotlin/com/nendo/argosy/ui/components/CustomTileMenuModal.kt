@@ -2,28 +2,18 @@ package com.nendo.argosy.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.focusLabelFor
-import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
  * What can be done to the item under the cursor. The caller supplies only the entries that would
@@ -43,26 +33,21 @@ fun CustomTileMenuModal(
     header: String = stringResource(R.string.ui_custom_tile_menu_header)
 ) {
     val theme = LocalArgosyTheme.current
-    val dangerFocusLabel = theme.focusLabelFor(
-        theme.statusCritical,
-        theme.accent.copy(alpha = ComponentDefaults.SurfaceMaterial.focusMaxAlpha).compositeOver(theme.surfaceOverlay)
-    )
     val listState = rememberLazyListState()
     FocusedScroll(listState = listState, focusedIndex = focusIndex)
     Modal(
+        centered = true,
         title = header,
-        subtitle = title,
-        onDismiss = onDismiss
+        subtitle = title?.takeIf { it.isNotBlank() },
+        onDismiss = onDismiss,
+        footerHints = listOf(InputButton.B to stringResource(R.string.ui_custom_tile_menu_close))
     ) {
         LazyColumn(
             state = listState,
-            verticalArrangement = Arrangement.spacedBy(Dimens.listGap),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
             modifier = Modifier.weight(1f, fill = false)
         ) {
             itemsIndexed(entries, key = { index, _ -> index }) { index, label ->
-                val shape = RoundedCornerShape(Dimens.radiusControl)
-                val isFocused = index == focusIndex
-                val isDangerous = dangerFromIndex != null && index >= dangerFromIndex
                 Column {
                     if (index == dangerFromIndex && index > 0) {
                         HorizontalDivider(
@@ -70,24 +55,11 @@ fun CustomTileMenuModal(
                             color = theme.hairlineLow
                         )
                     }
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = when {
-                            isDangerous && isFocused -> dangerFocusLabel
-                            isDangerous -> theme.statusCritical
-                            else -> theme.textPrimary
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(shape)
-                            .argosyFocusIndicators(
-                                focused = isFocused,
-                                indicators = FocusIndicators.ListRow,
-                                shape = shape
-                            )
-                            .clickableNoFocus { onSelect(index) }
-                            .padding(Dimens.spacingSm)
+                    OptionItem(
+                        label = label,
+                        isFocused = index == focusIndex,
+                        isDangerous = dangerFromIndex != null && index >= dangerFromIndex,
+                        onClick = { onSelect(index) }
                     )
                 }
             }

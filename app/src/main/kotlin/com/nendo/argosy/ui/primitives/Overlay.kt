@@ -222,6 +222,7 @@ fun OverlayPanel(
         modifier = modifier.overlayLiftShadow(lift, shape, shadow),
         shape = shape,
         lifted = lift == OverlayLift.Modal,
+        framed = lift != OverlayLift.None,
         content = content,
     )
 }
@@ -231,6 +232,7 @@ private fun OverlayPanelSurface(
     modifier: Modifier,
     shape: Shape,
     lifted: Boolean,
+    framed: Boolean,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val context = LocalOverlayPanelContext.current
@@ -240,6 +242,7 @@ private fun OverlayPanelSurface(
             .overlayPanel(
                 shape = shape,
                 lifted = lifted,
+                framed = framed,
                 shade = context.shade.takeOrElse { LocalBackdropShade.current },
             ),
     ) {
@@ -394,6 +397,7 @@ fun Overlay(
                     .clickableNoFocus(enabled = visible) {},
                 shape = shape,
                 lifted = placement == OverlayPlacement.Modal,
+                framed = placement != OverlayPlacement.Takeover,
                 content = content,
             )
         }

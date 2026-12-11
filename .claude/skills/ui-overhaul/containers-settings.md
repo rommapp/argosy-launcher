@@ -63,8 +63,12 @@ Section numbers below are mapped to files in `SKILL.md`.
   `shadowOffsetYDp` 12, black at `shadowDarkAlpha` 0.6 or `shadowLightAlpha` 0.2) and a
   hairline outline in the theme's high hairline role. The figures are first values and
   want a device.
-- PROPOSED: A drawer takes the shadow on its inner edge only and no outline. A takeover
-  takes neither. A panel that is not an overlay's container (a recap card, the in-game
+- DECIDED (owner on Nova, 2026-12-11, of the glass panel with its hairline frame on a
+  drawer and a modal: "I like it though... the frame is good", "why can't we just have
+  this as the base", "it overlays well"): the framed glass panel is the base look of every
+  modal and drawer, alone or stacked. A drawer takes the shadow on its inner edge. A
+  takeover takes neither frame nor shadow.
+- PROPOSED: A panel that is not an overlay's container (a recap card, the in-game
   frame chips) takes neither.
 - PROPOSED: The shadow is drawn outside the panel's clip and above the recorded screen,
   so it is never part of a glass sample.
@@ -79,12 +83,12 @@ Section numbers below are mapped to files in `SKILL.md`.
 - PROPOSED: Every overlay has a depth among the overlays shown in its window, 1 for the
   lowest, kept from the moment it opens. Drawers and takeovers count. Depth is separate
   from modal presence, which only gates the app-wide shortcuts.
-- PROPOSED: At depth 2 and up the panel is opaque, in the theme's raised surface, with
-  the hairline outline, and its content paints in the solid material. Glass is for the
-  lowest overlay only. In the dark theme the raised surface is lighter than the glass
-  panel under it. In the light theme it is the step darker, since the light dim whitens
-  what is beneath. A panel at depth 3 has the same fill as one at depth 2 and is set
-  apart by its outline, shadow and dim.
+- DECIDED (owner on Nova, 2026-12-11: the opaque stacked panel was "a little _too_
+  solid" and, at 84 percent, "still very strong"): a stacked modal is the same framed
+  glass as any other. Its sample is the screen without the overlay under it, so the lower
+  panel does not show through. It is set apart by its frame, shadow and dim. The opaque
+  raised surface is only the fallback where the device cannot blur or the player chose
+  the solid material.
 - PROPOSED: Its dim (`dimStackedAlpha` 0.35) covers the whole window, the overlay
   beneath included, edge to edge, so the lower panel drops back. Its shadow is the
   stronger step (`shadowDarkStackedAlpha` 0.75, `shadowLightStackedAlpha` 0.3).

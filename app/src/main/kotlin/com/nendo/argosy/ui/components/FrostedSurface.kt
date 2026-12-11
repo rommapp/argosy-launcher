@@ -63,6 +63,7 @@ import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.forOverlay
+import com.nendo.argosy.ui.theme.LOWEST_OVERLAY_DEPTH
 import com.nendo.argosy.ui.theme.overlayPanelEdge
 import com.nendo.argosy.ui.theme.overlayPanelPaint
 import com.nendo.argosy.ui.theme.surfaceDim
@@ -305,7 +306,8 @@ fun overlayPanelColor(): Color = if (LocalArgosyTheme.current.isDark) {
 
 /**
  * Paints this element as an overlay panel of [shape] with the paint of [overlayPanelPaint] for
- * [depth]. [lifted] outlines a panel that sits on the dim, a modal. [shade] is the dimming drawn
+ * [depth]. Only a [lifted] panel, a modal, is painted as stacked; a [framed] one, a modal or a
+ * drawer, takes the hairline outline. [shade] is the dimming drawn
  * over the glass sample; for a panel inside an overlay it leaves out that overlay's own dim.
  */
 @Composable
@@ -313,16 +315,18 @@ fun Modifier.overlayPanel(
     shape: Shape,
     depth: Int = LocalOverlayDepth.current,
     lifted: Boolean = false,
+    framed: Boolean = lifted,
     shade: Color = LocalBackdropShade.current
 ): Modifier {
     val glass = LocalOverlayGlass.current
     val theme = LocalArgosyTheme.current
+    val paintDepth = if (lifted) depth else LOWEST_OVERLAY_DEPTH
     val paint = overlayPanelPaint(
         base = overlayPanelColor(),
         stackedBase = theme.surfaceRaised,
-        edge = overlayPanelEdge(theme.hairlineHigh, depth, lifted),
+        edge = overlayPanelEdge(theme.hairlineHigh, paintDepth, framed),
         canBlur = overlayCanBlur(Build.VERSION.SDK_INT, hasScreenSample = glass != null),
-        depth = depth,
+        depth = paintDepth,
         solid = LocalSurfaceMaterials.current.solidChosen
     )
     if (glass != null && paint.samplesBackdrop) SamplesOverlayGlass(glass)

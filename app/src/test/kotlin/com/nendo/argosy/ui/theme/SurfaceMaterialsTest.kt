@@ -94,18 +94,18 @@ class SurfaceMaterialsTest {
     }
 
     @Test
-    fun `a stacked overlay panel is the unsampled raised surface, opaque only when solid`() {
+    fun `a stacked overlay panel is glass where it can blur and the opaque raised surface where it cannot`() {
         listOf(true, false).forEach { isDark ->
             val raised = argosyThemeTokens(isDark).surfaceRaised
             stackedDepths.forEach { depth ->
-                listOf(true, false).forEach { canBlur ->
-                    listOf(true, false).forEach { solid ->
+                assertTrue(panelPaint(isDark, canBlur = true, depth = depth, solid = false).samplesBackdrop)
+                listOf(true to true, false to true, false to false).forEach { (canBlur, solid) ->
+                    run {
                         val stacked = panelPaint(isDark, canBlur, depth, solid)
-                        val alpha = if (solid) 1f else ComponentDefaults.Overlay.panelStackedFillAlpha
 
                         assertFalse(stacked.samplesBackdrop)
-                        assertColorClose(raised.copy(alpha = alpha), stacked.fill)
-                        assertColorClose(raised.copy(alpha = alpha), stacked.unsampledFill)
+                        assertColorClose(raised.copy(alpha = 1f), stacked.fill)
+                        assertColorClose(raised.copy(alpha = 1f), stacked.unsampledFill)
                     }
                 }
             }
@@ -116,11 +116,11 @@ class SurfaceMaterialsTest {
     fun `a stacked panel differs from the panel under it in both themes`() {
         listOf(true, false).forEach { isDark ->
             val under = panelPaint(isDark, solid = true).fill
-            val over = panelPaint(isDark, depth = lowest + 1).fill
+            val over = panelPaint(isDark, depth = lowest + 1, solid = true).fill
 
             assertTrue("isDark=$isDark", contrastRatio(under, over) > STACKED_STEP_MIN_CONTRAST)
         }
-        assertTrue(panelPaint(isDark = true, depth = lowest + 1).fill.luminance() >
+        assertTrue(panelPaint(isDark = true, depth = lowest + 1, solid = true).fill.luminance() >
             panelPaint(isDark = true, solid = true).fill.luminance())
     }
 

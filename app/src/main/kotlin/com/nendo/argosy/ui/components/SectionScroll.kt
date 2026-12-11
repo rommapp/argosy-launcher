@@ -376,19 +376,6 @@ private suspend fun LazyListState.keepFocusedVisible(
 private fun LazyGridState.focusedItem(index: Int): LazyGridItemInfo? =
     layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
 
-/**
- * Keeps the focused cell of a grid inside the band the user can actually see.
- *
- * [topInset] and [bottomInset] describe the chrome drawn OVER the grid - a header, a footer - which
- * a lazy grid knows nothing about: its own content padding only holds the ends of the list clear,
- * and scrolling to an item parks that item against the container edge, underneath whatever overlaps
- * it. The correction is measured from the laid-out item rather than requested as a scroll offset, so
- * it lands the same way whether the grid is at the top of the list, the bottom, or anywhere between,
- * and it moves the grid no further than it takes to clear the chrome.
- *
- * The caller is expected to reserve the same insets as content padding; the ends of the list scroll
- * under the chrome otherwise.
- */
 @Composable
 fun GridFocusedScroll(
     gridState: LazyGridState,
@@ -423,14 +410,8 @@ fun GridFocusedScroll(
 
         val safeTop = layoutInfo.viewportStartOffset + topInsetPx
         val safeBottom = layoutInfo.viewportEndOffset - bottomInsetPx
-        val itemTop = item.offset.y
-        val itemBottom = itemTop + item.size.height
-
-        val delta = when {
-            itemTop < safeTop -> itemTop - safeTop
-            itemBottom > safeBottom -> minOf(itemBottom - safeBottom, itemTop - safeTop)
-            else -> 0
-        }
+        val itemCenter = item.offset.y + item.size.height / 2
+        val delta = itemCenter - (safeTop + safeBottom) / 2
         if (delta == 0) return@LaunchedEffect
 
         if (instant) {

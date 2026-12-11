@@ -1,43 +1,13 @@
 package com.nendo.argosy.ui.screens.social
 
-import com.nendo.argosy.data.social.ActiveGameRow
 import com.nendo.argosy.data.social.FeedEventDto
 import com.nendo.argosy.data.social.FeedEventType
 import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.PresenceStatus
 import com.nendo.argosy.ui.components.friends.shownExternalNetplay
-import com.nendo.argosy.ui.screens.doodle.GamePickerItem
 
 enum class SocialFocusZone { STRIP, HEADER, RAIL, CONTENT, PEEK }
 
-/**
- * What the Friends peek shows about the focused friend beyond the friend row: the profile's
- * totals once fetched, and the games from their library-matched week.
- */
-data class FriendPeekInfo(
-    val friendId: String,
-    val playHours: Double? = null,
-    val gameCount: Int? = null,
-    val friendCount: Int? = null,
-    val weekGames: List<GamePickerItem> = emptyList()
-)
-
-/**
- * The IGDB ids [plays] played inside the last [days] before [nowMillis], newest first, at most
- * [max] of them.
- */
-fun recentWeekIgdbIds(plays: List<ActiveGameRow>, nowMillis: Long, days: Int, max: Int): List<Int> {
-    val since = nowMillis - java.util.concurrent.TimeUnit.DAYS.toMillis(days.toLong())
-    return plays
-        .mapNotNull { play ->
-            val at = play.lastPlayed?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() }
-            at?.takeIf { it >= since }?.let { play.igdbId to it }
-        }
-        .sortedByDescending { it.second }
-        .map { it.first }
-        .distinct()
-        .take(max)
-}
 
 enum class NavDirection { UP, DOWN, LEFT, RIGHT }
 

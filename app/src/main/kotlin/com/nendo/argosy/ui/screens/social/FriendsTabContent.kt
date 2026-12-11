@@ -48,6 +48,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.netplay.NetplayPreflightResult
 import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.NetplaySession
+import com.nendo.argosy.data.social.UserProfileData
 import com.nendo.argosy.ui.components.friends.SocialAvatar
 import com.nendo.argosy.ui.components.friends.emulatorName
 import com.nendo.argosy.ui.components.friends.presenceOnlineColor
@@ -111,7 +112,7 @@ private fun stateColor(state: FriendState): Color = when (state) {
 @Composable
 fun FriendsTabContent(
     rows: List<FriendRow>,
-    peekInfo: FriendPeekInfo?,
+    peekInfo: UserProfileData?,
     focusedIndex: Int,
     listFocused: Boolean,
     peekFocused: Boolean,
@@ -327,7 +328,7 @@ private fun RequestRow(
 @Composable
 private fun FriendPeek(
     row: FriendRow,
-    info: FriendPeekInfo?,
+    info: UserProfileData?,
     focusedStop: FriendPeekStop?,
     joinable: Boolean,
     modifier: Modifier,
@@ -368,18 +369,34 @@ private fun FriendPeek(
                     )
                 }
             }
-            val peek = info?.takeIf { it.friendId == friend.id }
-            if (row.kind == FriendRowKind.FRIEND && peek?.playHours != null) {
+            val peek = info?.takeIf { it.user.id == friend.id && row.kind == FriendRowKind.FRIEND }
+            if (peek != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXl)) {
                     StatBlock(
-                        value = playTimeText((peek.playHours * MINUTES_PER_HOUR).roundToInt()),
+                        value = playTimeText((peek.totalPlayHours * MINUTES_PER_HOUR).roundToInt()),
                         label = stringResource(R.string.social_statsgrid_total_play_time)
                     )
-                    peek.gameCount?.let {
-                        StatBlock(value = it.toString(), label = stringResource(R.string.social_statsgrid_games_played))
-                    }
-                    peek.friendCount?.let {
-                        StatBlock(value = it.toString(), label = stringResource(R.string.social_statsgrid_friends))
+                    StatBlock(value = peek.gameCount.toString(), label = stringResource(R.string.social_statsgrid_games_played))
+                    StatBlock(value = peek.friendCount.toString(), label = stringResource(R.string.social_statsgrid_friends))
+                }
+                listOf(
+                    R.string.social_statsgrid_top_genre to peek.topGenre,
+                    R.string.social_statsgrid_top_platform to peek.topPlatform,
+                    R.string.social_statsgrid_fav_decade to peek.favoriteDecade
+                ).forEach { (labelRes, value) ->
+                    if (value != null) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                            Text(text = stringResource(labelRes), style = type.body, color = theme.textFaint, maxLines = 1)
+                            Text(
+                                text = value,
+                                style = type.fact,
+                                color = theme.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
             }
@@ -452,27 +469,32 @@ private fun FriendPeek(
                     }
                 }
             }
-            val weekGames = peek?.weekGames.orEmpty()
-            if (weekGames.isNotEmpty()) {
-                SocialHeader(title = stringResource(R.string.social_peek_header_this_week))
+            val mostPlayed = peek?.mostPlayed.orEmpty().take(SocialTokens.peekMostPlayedMax)
+            if (mostPlayed.isNotEmpty()) {
+                SocialHeader(title = stringResource(R.string.social_peek_header_most_played))
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
-                    weekGames.forEach { game ->
+                    mostPlayed.forEach { game ->
                         Column(
                             modifier = Modifier.width(IntrinsicSize.Min),
                             verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
                         ) {
                             GameCover(
-                                thumb = null,
-                                path = game.coverPath,
-                                modifier = Modifier.height(SocialTokens.peekWeekCoverHeightDp.dp),
+                                thumb = game.coverThumb,
+                                modifier = Modifier.height(SocialTokens.peekShelfCoverHeightDp.dp),
                                 contentDescription = game.title
                             )
                             Text(
                                 text = game.title,
-                                style = type.fact,
-                                color = theme.textSecondary,
+                                style = type.body.copy(fontWeight = FontWeight.Bold),
+                                color = theme.textPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = playTimeText((game.totalHours * MINUTES_PER_HOUR).roundToInt()),
+                                style = type.fact,
+                                color = theme.textSecondary,
+                                maxLines = 1
                             )
                         }
                     }

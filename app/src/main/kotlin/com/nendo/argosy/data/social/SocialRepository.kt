@@ -104,7 +104,6 @@ class SocialRepository @Inject constructor(
     val friends: StateFlow<List<Friend>> = _friends.asStateFlow()
 
     private val _recentPlaysByFriend = MutableStateFlow<Map<String, List<ActiveGameRow>>>(emptyMap())
-    val recentPlaysByFriend: StateFlow<Map<String, List<ActiveGameRow>>> = _recentPlaysByFriend.asStateFlow()
     private var recentPlaysFetchedAtMillis = 0L
 
     private val _peekProfiles = MutableStateFlow<Map<String, UserProfileData>>(emptyMap())

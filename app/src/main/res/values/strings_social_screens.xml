@@ -56,7 +56,7 @@
     <string name="social_peek_remove_favorite">Remove from Favorites</string>
     <!-- Group header over the game a friend is in right now. -->
     <string name="social_peek_header_now">Now</string>
-    <string name="social_peek_header_this_week">This Week</string>
+    <string name="social_peek_header_most_played">Most Played</string>
 
     <!-- Alerts. -->
     <string name="social_alerts_unread_count">%1$d Unread</string>

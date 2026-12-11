@@ -820,7 +820,12 @@ class SaveCacheManager @Inject constructor(
                     preserveRoots -> saveArchiver.unzipToFolder(cacheFile, targetFile).also { placed ->
                         if (placed) folderHandler?.ensureContainerPrepared(targetFile)
                     }
-                    folderHandler != null -> folderHandler.placeArchive(cacheFile, targetFile, game?.saveId ?: game?.titleId)
+                    folderHandler != null -> folderHandler.placeArchive(
+                        cacheFile,
+                        targetFile,
+                        game?.saveId ?: game?.titleId,
+                        game?.let { SavePathRegistry.getConfigForPlatform(targetEmulatorId, it.platformSlug) }
+                    )
                     else -> saveArchiver.unzipSingleFolder(cacheFile, targetFile)
                 }
                 Log.d(TAG, "[RESTORE] unzip returned=$ok | post-restore listing of $targetPath: ${restoreListing(targetPath)}")

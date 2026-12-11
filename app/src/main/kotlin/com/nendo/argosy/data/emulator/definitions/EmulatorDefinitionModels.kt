@@ -11,7 +11,6 @@ import com.nendo.argosy.data.emulator.RomBindingFormat
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.StatePathConfig
 import com.nendo.argosy.data.emulator.StateSlotPattern
-import com.nendo.argosy.data.platform.PlatformDefinitions
 
 enum class CustomLaunchType(val token: String) {
     FILE_URI("file_uri"),
@@ -41,106 +40,32 @@ enum class CustomUriType(val token: String) {
 
 enum class CustomSaveHandler(
     val token: String,
-    val sigilLayout: String? = null,
-    val defaultTemplatePaths: List<String> = emptyList()
+    val sigilLayout: String? = null
 ) {
     NONE("none"),
-    SRAM_FILE(
-        "sram_file",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/saves")
-    ),
-    WIIU_MLC(
-        "wiiu_mlc",
-        sigilLayout = "cemu",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/mlc01/usr/save/00050000")
-    ),
-    GC_GCI(
-        "gc_gci",
-        sigilLayout = "dolphin_standalone",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/GC")
-    ),
-    WII_NAND(
-        "wii_nand",
-        sigilLayout = "dolphin_standalone",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/Wii/title/00010000")
-    ),
-    SWITCH_YUZU(
-        "switch_yuzu",
-        sigilLayout = "yuzu",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/nand/user/save")
-    ),
-    SWITCH_RYUJINX(
-        "switch_ryujinx",
-        sigilLayout = "ryujinx",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/bis/user/save")
-    ),
-    SWITCH_PEANUTS(
-        "switch_peanuts",
-        sigilLayout = "peanuts",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/saves")
-    ),
-    N3DS_SDMC(
-        "3ds_sdmc",
-        sigilLayout = "citra",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/sdmc/Nintendo 3DS")
-    ),
-    PS2_MEMCARD(
-        "ps2_memcard",
-        sigilLayout = "pcsx2_standalone",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/memcards")
-    ),
-    PSP_SAVEDATA(
-        "psp_savedata",
-        sigilLayout = "ppsspp_standalone",
-        defaultTemplatePaths = listOf(
-            "{extStorage}/PSP/SAVEDATA",
-            "{extStorage}/Android/data/{package}/files/PSP/SAVEDATA"
-        )
-    ),
-    PS3_SAVEDATA(
-        "ps3_savedata",
-        sigilLayout = "aps3e",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/config/dev_hdd0/home/00000001/savedata")
-    ),
-    VITA_FOLDER(
-        "vita_folder",
-        sigilLayout = "vita3k",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/vita/ux0/user/00/savedata")
-    ),
-    XBOX360_CONTENT(
-        "xbox360_content",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/content")
-    ),
-    N64_GAMEDATA(
-        "n64_gamedata",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/GameData")
-    ),
-    DREAMCAST_VMU(
-        "dreamcast_vmu",
-        sigilLayout = "flycast_standalone",
-        defaultTemplatePaths = listOf("{extStorage}/Android/data/{package}/files/data")
-    );
+    SRAM_FILE("sram_file"),
+    WIIU_MLC("wiiu_mlc", sigilLayout = "cemu"),
+    GC_GCI("gc_gci", sigilLayout = "dolphin_standalone"),
+    WII_NAND("wii_nand", sigilLayout = "dolphin_standalone"),
+    SWITCH_YUZU("switch_yuzu", sigilLayout = "yuzu"),
+    SWITCH_RYUJINX("switch_ryujinx", sigilLayout = "ryujinx"),
+    SWITCH_PEANUTS("switch_peanuts", sigilLayout = "peanuts"),
+    N3DS_SDMC("3ds_sdmc", sigilLayout = "azahar"),
+    PS2_MEMCARD("ps2_memcard", sigilLayout = "pcsx2_standalone"),
+    PSP_SAVEDATA("psp_savedata", sigilLayout = "ppsspp_standalone"),
+    PS3_SAVEDATA("ps3_savedata", sigilLayout = "armsx3"),
+    VITA_FOLDER("vita_folder", sigilLayout = "vita3k"),
+    XBOX360_CONTENT("xbox360_content"),
+    XBOX_UDATA("xbox_udata"),
+    N64_GAMEDATA("n64_gamedata"),
+    DREAMCAST_VMU("dreamcast_vmu", sigilLayout = "flycast_standalone");
 
     companion object {
         fun fromToken(token: String): CustomSaveHandler? =
             entries.firstOrNull { it.token.equals(token, ignoreCase = true) }
 
         fun defaultForPlatform(platformSlug: String): CustomSaveHandler =
-            when (PlatformDefinitions.getCanonicalSlug(platformSlug)) {
-                "wiiu" -> WIIU_MLC
-                "gc" -> GC_GCI
-                "wii" -> WII_NAND
-                "switch", "switch2" -> SWITCH_YUZU
-                "3ds" -> N3DS_SDMC
-                "ps2" -> PS2_MEMCARD
-                "psp" -> PSP_SAVEDATA
-                "ps3" -> PS3_SAVEDATA
-                "vita" -> VITA_FOLDER
-                "xbox360" -> XBOX360_CONTENT
-                "n64" -> N64_GAMEDATA
-                "dreamcast" -> DREAMCAST_VMU
-                else -> SRAM_FILE
-            }
+            EmulatorTemplateGenerator.defaultSaveSpec(platformSlug).handler
     }
 }
 
@@ -308,6 +233,14 @@ data class SaveSpecDefinition(
                 saveExtensions = listOf("*"),
                 usesFolderBasedSaves = true,
                 usesPackageTemplate = usesPackageTemplate
+            )
+            CustomSaveHandler.XBOX_UDATA -> SavePathConfig(
+                emulatorId = configId,
+                defaultPaths = normalizedPaths,
+                saveExtensions = listOf("*"),
+                usesFolderBasedSaves = true,
+                usesPackageTemplate = usesPackageTemplate,
+                requiresRoot = true
             )
         }
     }

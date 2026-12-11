@@ -20,7 +20,21 @@ class EmulatorTemplateGeneratorTest {
             "3ds" to CustomSaveHandler.N3DS_SDMC,
             "ps2" to CustomSaveHandler.PS2_MEMCARD,
             "psp" to CustomSaveHandler.PSP_SAVEDATA,
-            "gba" to CustomSaveHandler.SRAM_FILE
+            "gba" to CustomSaveHandler.SRAM_FILE,
+            "genesis" to CustomSaveHandler.SRAM_FILE,
+            "n64" to CustomSaveHandler.N64_GAMEDATA,
+            "vita" to CustomSaveHandler.VITA_FOLDER,
+            "ps3" to CustomSaveHandler.PS3_SAVEDATA,
+            "arcade" to CustomSaveHandler.DREAMCAST_VMU,
+            "xbox" to CustomSaveHandler.XBOX_UDATA,
+            "xbox360" to CustomSaveHandler.XBOX360_CONTENT,
+            "psx" to CustomSaveHandler.NONE,
+            "switch2" to CustomSaveHandler.NONE,
+            "dreamcast" to CustomSaveHandler.NONE,
+            "saturn" to CustomSaveHandler.NONE,
+            "fbneo" to CustomSaveHandler.NONE,
+            "mame" to CustomSaveHandler.NONE,
+            "nes" to CustomSaveHandler.SRAM_FILE
         )
 
         cases.forEach { (platform, expectedHandler) ->
@@ -32,14 +46,168 @@ class EmulatorTemplateGeneratorTest {
             val parsed = EmulatorDefinitionLoader.parseFile(generated.fileName, generated.json)
             assertTrue("Errors for $platform: ${parsed.errors}", parsed.errors.isEmpty())
             val def = parsed.emulators.single()
+            val spec = EmulatorTemplateGenerator.defaultSaveSpec(platform)
             assertEquals(expectedHandler, def.saves.handler)
-            assertEquals(expectedHandler.defaultTemplatePaths, def.saves.defaultPaths)
-            assertTrue(def.toSaveMappings().single().config.usesPackageTemplate)
+            assertEquals(spec.defaultPaths, def.saves.defaultPaths)
+            assertEquals(spec.extensions, def.saves.extensions)
+            if (spec.defaultPaths.any { "{package}" in it }) {
+                assertTrue(def.toSaveMappings().single().config.usesPackageTemplate)
+            }
             assertEquals(setOf(platform), def.platforms)
             assertEquals(Intent.ACTION_VIEW, def.launch.action)
             assertNull(def.launch.activity)
             assertEquals(LaunchConfig.FileUri, def.toEmulatorDef().launchConfig)
         }
+    }
+
+    @Test
+    fun `default paths are the recommended external emulator paths with its package rewritten`() {
+        val gc = EmulatorTemplateGenerator.defaultSaveSpec("gc")
+        assertEquals(
+            listOf(
+                "{extStorage}/Android/data/{package}/files/GC",
+                "{extStorage}/dolphin-emu/GC"
+            ),
+            gc.defaultPaths
+        )
+
+        val psp = EmulatorTemplateGenerator.defaultSaveSpec("psp")
+        assertEquals(
+            listOf(
+                "{anyStorage}/PSP/SAVEDATA",
+                "{extStorage}/Android/data/{package}/files/PSP/SAVEDATA"
+            ),
+            psp.defaultPaths
+        )
+
+        val vita = EmulatorTemplateGenerator.defaultSaveSpec("vita")
+        assertEquals(
+            listOf("{extStorage}/Android/data/{package}/files/VITA/ux0/user/00/savedata"),
+            vita.defaultPaths
+        )
+
+        val xbox = EmulatorTemplateGenerator.defaultSaveSpec("xbox")
+        assertEquals(CustomSaveHandler.XBOX_UDATA, xbox.handler)
+        assertEquals(
+            listOf("/data/data/{package}/files/native/hdd/Partition1/UDATA"),
+            xbox.defaultPaths
+        )
+        val xboxProfile = EmulatorTemplateGenerator.generate("xbox", "com.example.hakufork", "HakuFork")
+        val xboxConfig = EmulatorDefinitionLoader.parseFile(xboxProfile.fileName, xboxProfile.json)
+            .emulators.single().toSaveMappings().single().config
+        assertTrue(xboxConfig.requiresRoot)
+        assertTrue(xboxConfig.usesFolderBasedSaves)
+
+        val xbox360 = EmulatorTemplateGenerator.defaultSaveSpec("xbox360")
+        assertEquals(
+            listOf("{extStorage}/Android/data/{package}/files/compose/content"),
+            xbox360.defaultPaths
+        )
+
+        val n3ds = EmulatorTemplateGenerator.defaultSaveSpec("3ds")
+        assertEquals(
+            listOf(
+                "{anyStorage}/Azahar/sdmc/Nintendo 3DS",
+                "{extStorage}/Android/data/{package}/files/sdmc/Nintendo 3DS"
+            ),
+            n3ds.defaultPaths
+        )
+        assertEquals("azahar", n3ds.handler.sigilLayout)
+
+        val ps3 = EmulatorTemplateGenerator.defaultSaveSpec("ps3")
+        assertEquals("armsx3", ps3.handler.sigilLayout)
+
+        val nds = EmulatorTemplateGenerator.defaultSaveSpec("nds")
+        assertEquals(
+            listOf(
+                "{extStorage}/DraStic/backup",
+                "{extStorage}/Android/data/{package}/files/backup"
+            ),
+            nds.defaultPaths
+        )
+        assertEquals(listOf("dsv", "sav"), nds.extensions)
+
+        val wii = EmulatorTemplateGenerator.defaultSaveSpec("wii")
+        assertEquals(
+            listOf(
+                "{extStorage}/Android/data/{package}/files/Wii/title/00010000",
+                "{extStorage}/dolphin-emu/Wii/title/00010000"
+            ),
+            wii.defaultPaths
+        )
+
+        val wiiu = EmulatorTemplateGenerator.defaultSaveSpec("wiiu")
+        assertEquals(
+            listOf("{extStorage}/Android/data/{package}/files/mlc01/usr/save/00050000"),
+            wiiu.defaultPaths
+        )
+
+        val switchSpec = EmulatorTemplateGenerator.defaultSaveSpec("switch")
+        assertEquals(
+            listOf("{extStorage}/Android/data/{package}/files/nand/user/save"),
+            switchSpec.defaultPaths
+        )
+        assertEquals("yuzu", switchSpec.handler.sigilLayout)
+
+        val ps2 = EmulatorTemplateGenerator.defaultSaveSpec("ps2")
+        assertEquals(
+            listOf("{extStorage}/Android/data/{package}/files/memcards"),
+            ps2.defaultPaths
+        )
+
+        assertEquals(
+            listOf("{extStorage}/Android/data/{package}/files/config/dev_hdd0/home/00000001/savedata"),
+            ps3.defaultPaths
+        )
+
+        val n64 = EmulatorTemplateGenerator.defaultSaveSpec("n64")
+        assertEquals(
+            listOf("{extStorage}/Android/data/{package}/files/GameData"),
+            n64.defaultPaths
+        )
+        assertEquals(listOf("sra", "eep", "fla", "mpk"), n64.extensions)
+
+        val gba = EmulatorTemplateGenerator.defaultSaveSpec("gba")
+        assertEquals(
+            listOf(
+                "{extStorage}/PizzaBoyGBA/saves",
+                "{extStorage}/Android/data/{package}/files/saves"
+            ),
+            gba.defaultPaths
+        )
+        assertEquals(listOf("sav"), gba.extensions)
+
+        val gb = EmulatorTemplateGenerator.defaultSaveSpec("gb")
+        assertEquals(
+            listOf(
+                "{extStorage}/PizzaBoy/saves",
+                "{extStorage}/Android/data/{package}/files/saves"
+            ),
+            gb.defaultPaths
+        )
+
+        val genesis = EmulatorTemplateGenerator.defaultSaveSpec("genesis")
+        assertEquals(
+            listOf("{extStorage}/Android/data/{package}/files"),
+            genesis.defaultPaths
+        )
+        assertEquals(listOf("srm", "sav"), genesis.extensions)
+
+        val arcade = EmulatorTemplateGenerator.defaultSaveSpec("arcade")
+        assertEquals(
+            listOf(
+                "{extStorage}/Android/data/{package}/files/data",
+                "{extStorage}/Flycast/data"
+            ),
+            arcade.defaultPaths
+        )
+
+        val naomi = EmulatorTemplateGenerator.defaultSaveSpec("naomi")
+        assertEquals(CustomSaveHandler.DREAMCAST_VMU, naomi.handler)
+        assertEquals(arcade.defaultPaths, naomi.defaultPaths)
+        val atomiswave = EmulatorTemplateGenerator.defaultSaveSpec("atomiswave")
+        assertEquals(naomi.handler, atomiswave.handler)
+        assertEquals(naomi.defaultPaths, atomiswave.defaultPaths)
     }
 
     @Test

@@ -56,13 +56,18 @@ class XboxSaveHandler(
         super.prepareForUpload(localPath, context)
     }
 
-    override fun unpackArchive(tempFile: File, targetFolder: File, saveId: String?): Boolean {
-        if (!super.unpackArchive(tempFile, targetFolder, saveId)) return false
+    override fun unpackArchive(
+        tempFile: File,
+        targetFolder: File,
+        saveId: String?,
+        config: SavePathConfig?
+    ): Boolean {
+        if (!super.unpackArchive(tempFile, targetFolder, saveId, config)) return false
         val id = saveId ?: run {
             Logger.error(TAG, "unpackArchive: no save id, cannot place the save in hakuX")
             return false
         }
-        return writeBack(targetFolder, id)
+        return writeBack(targetFolder, id, config)
     }
 
     private fun stage(udataPath: String, saveId: String, destination: File): Boolean {
@@ -91,9 +96,9 @@ class XboxSaveHandler(
         }
     }
 
-    private fun writeBack(staged: File, saveId: String): Boolean {
-        val config = SavePathRegistry.getConfigForPlatform(EMULATOR_ID, PLATFORM_SLUG)
-        val udataPath = config?.let { resolveBasePath(it, null) } ?: run {
+    private fun writeBack(staged: File, saveId: String, config: SavePathConfig?): Boolean {
+        val resolved = config ?: SavePathRegistry.getConfigForPlatform(EMULATOR_ID, PLATFORM_SLUG)
+        val udataPath = resolved?.let { resolveBasePath(it, null) } ?: run {
             Logger.error(TAG, "writeBack: no hakuX save path configured")
             return false
         }

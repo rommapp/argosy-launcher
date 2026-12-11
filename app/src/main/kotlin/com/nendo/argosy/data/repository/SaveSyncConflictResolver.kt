@@ -109,7 +109,12 @@ class SaveSyncConflictResolver @Inject constructor(
                     } else if (resolution.isFolderBased) {
                         val folderHandler = game?.platformSlug?.let { saveHandlerRegistry.getFolderHandler(it) }
                         val unzipSuccess = if (folderHandler != null && game != null) {
-                            folderHandler.placeArchive(tempFile, targetFile, game.saveId ?: game.titleId)
+                            folderHandler.placeArchive(
+                                tempFile,
+                                targetFile,
+                                game.saveId ?: game.titleId,
+                                SavePathRegistry.getConfigForPlatform(resolution.emulatorId, game.platformSlug)
+                            )
                         } else {
                             saveArchiver.unzipSingleFolder(tempFile, targetFile)
                         }

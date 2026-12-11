@@ -18,7 +18,7 @@ Argosy writes `<id>.json` under `Argosy/emulators/`, selects the emulator for th
 
 ## Precedence & File Layout
 
-- Individual files (one emulator per file) or bundle files (`{ "schemaVersion": 1, "emulators": [...] }`) are both supported.
+- Individual files (one emulator per file) or bundle files (`{ "schemaVersion": 1, "emulators": [ ... ] }`, optional `families`) are both supported.
 - Bundle files load first (in filename order), followed by standalone files (in filename order), so an individual file always overrides a bundle entry with the same `id`.
 - A user profile matching a built-in emulator's `id` overrides that built-in definition; delete the file to revert.
 - A profile with a different `id` targeting a built-in emulator's `packageName` is rejected with a warning in **Storage & Sync**.
@@ -30,19 +30,21 @@ Argosy writes `<id>.json` under `Argosy/emulators/`, selects the emulator for th
 | `schemaVersion` | Yes | Must be `1`. |
 | `id` | Yes | `^[a-z0-9][a-z0-9_-]{1,49}$`, must not start with `adhoc_`. |
 | `displayName` | Yes | Label shown in emulator pickers (1-64 chars). |
-| `platforms` | Yes | Non-empty array of canonical platform slugs (e.g. `["wiiu"]`, `["gc", "wii"]`). |
+| `platforms` | Yes | Non-empty array of canonical platform slugs (e.g. `["wiiu"]`, `["gc", "wii"]`). A singular `platform` string is accepted in place of the array. |
 | `packageName` | Yes | Android `applicationId`. |
 | `packagePatterns` | No | Wildcard patterns (e.g. `["org.fractal.emu.*"]`) matching forks/nightlies. |
 | `drawsBothScreens` | No | Boolean for dual-screen emulators (default `false`). |
 | `downloadUrl` | No | Optional URL shown in Downloadable when the APK is not installed. |
-| `launch` | No | `action` (default `ACTION_VIEW`), `activity`, `uriType` (`file_provider` \| `document_uri` \| `file_path`), `mimeType`, `extraRomKey`, `extraRomAsString`, `launchMethod` (`intent` \| `shell`), `extras` (string/bool map), or `type: "custom_scheme"` with `scheme`/`authority`/`pathPrefix`. |
-| `saves` | No | `handler`, optional `defaultRelativePath` / `defaultPaths` (supports `{extStorage}`, `{anyStorage}`, `{package}`), `extensions` (for `sram_file`), `savesBesideRom`. |
+| `releaseSource` | No | Update check. `type` is `github` (`repo`), `gitea` (`baseUrl`, `repo`), `gitlab` (`baseUrl`, `projectPath`), or `release_feed` (`latestUrl`). |
+| `launch` | No | `type` (`file_uri`, `custom` (default), `custom_scheme`, `retroarch`, `vita3k`, `peanuts`, `scummvm`), `action` (default `ACTION_VIEW`), `activity`, `uriType` (`file_provider` \| `document_uri` \| `file_path`), `mimeType`, `extraRomKey`, `extraRomAsString`, `launchMethod` (`intent` \| `shell`), `extras` (string/bool map). `custom_scheme` requires `scheme` and `authority`, and accepts `pathPrefix`. |
+| `saves` | No | `handler`, optional `defaultRelativePath` / `defaultPaths` (supports `{extStorage}`, `{anyStorage}`, `{package}`), `extensions` (for `sram_file` and `n64_gamedata`), `savesBesideRom`. |
 | `platformSaves` | No | Optional map of `platformSlug -> saves` for multi-platform emulators. |
 | `states` | No | Optional flat-directory save-state config: `handler` (`none`, `retroarch_state`, `drastic_dss`, `melonds_mln`, `pizzaboy_state`, `ppsspp_ppst`, `duckstation_sav`, `azahar_cst`, `custom`), plus `pattern` (`suffix_number` \| `name_and_slot` \| `serial_and_slot`), `extension`, `separator`, `autoSlotSuffix`, `maxSlots`, optional `defaultRelativePath`/`defaultPaths` (supports `{extStorage}`, `{package}`). |
+| `families` | No | Bundle files only. Each entry needs `baseId`, `displayNamePrefix`, `packagePatterns`, and `platforms` (or `platform`). Optional: `drawsBothScreens`, `downloadUrl`, `launch`. |
 
 ### `saves.handler` Values
 
-`none`, `sram_file`, `wiiu_mlc`, `gc_gci`, `wii_nand`, `switch_yuzu`, `switch_ryujinx`, `switch_peanuts`, `3ds_sdmc`, `ps2_memcard`, `psp_savedata`, `ps3_savedata`, `vita_folder`, `xbox360_content`, `n64_gamedata`, `dreamcast_vmu`.
+`none`, `sram_file`, `wiiu_mlc`, `gc_gci`, `wii_nand`, `switch_yuzu`, `switch_ryujinx`, `switch_peanuts`, `3ds_sdmc`, `ps2_memcard`, `psp_savedata`, `ps3_savedata`, `vita_folder`, `xbox360_content`, `xbox_udata`, `n64_gamedata`, `dreamcast_vmu`.
 
 ## Examples
 

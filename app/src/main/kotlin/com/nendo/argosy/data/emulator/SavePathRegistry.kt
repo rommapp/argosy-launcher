@@ -22,6 +22,8 @@ data class SavePathConfig(
     private val supported: Boolean = true,
     val requiresRoot: Boolean = false
 ) {
+    internal val savesSupported: Boolean get() = supported
+
     val isUsable: Boolean
         get() = supported && (!requiresRoot || RootShell.isAvailable)
 }
@@ -1127,10 +1129,16 @@ object SavePathRegistry {
     private fun familyFallbackConfig(emulatorId: String, current: UserOverlay?): SavePathConfig? =
         familyBaseIdFor(emulatorId)?.let { lookupConfig(it, current) }
 
-    fun getConfigForPlatform(emulatorId: String, platformSlug: String): SavePathConfig? {
+    fun getConfigForPlatform(emulatorId: String, platformSlug: String): SavePathConfig? =
+        lookupForPlatform(emulatorId, platformSlug)?.takeIf { it.isUsable }
+
+    internal fun getConfigForPlatformIncludingUnsupported(emulatorId: String, platformSlug: String): SavePathConfig? =
+        lookupForPlatform(emulatorId, platformSlug)
+
+    private fun lookupForPlatform(emulatorId: String, platformSlug: String): SavePathConfig? {
         val current = overlay
         val canonicalSlug = PlatformDefinitions.getCanonicalSlug(platformSlug)
-        val config = if (current != null && isIdOverridden(emulatorId, current)) {
+        return if (current != null && isIdOverridden(emulatorId, current)) {
             current.configs["${emulatorId}_$canonicalSlug"]
                 ?: current.configs["${emulatorId}_$platformSlug"]
                 ?: current.configs[emulatorId]
@@ -1149,7 +1157,6 @@ object SavePathRegistry {
                         ?: lookupConfig(base, current)
                 }
         }
-        return config?.takeIf { it.isUsable }
     }
 
     fun getConfigForPlatformByPackage(packageName: String, platformSlug: String): SavePathConfig? {

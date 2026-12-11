@@ -684,9 +684,14 @@ private class N3dsFolderHandler(
      * the extdata beside it. A target that is not a component of any unit is unpacked as the
      * plain folder it was resolved to.
      */
-    override fun unpackArchive(tempFile: File, targetFolder: File, saveId: String?): Boolean {
+    override fun unpackArchive(
+        tempFile: File,
+        targetFolder: File,
+        saveId: String?,
+        config: SavePathConfig?
+    ): Boolean {
         val unit = saveId?.let { unitAt(targetFolder.path, titleKeyFor(it)) }
-            ?: return super.unpackArchive(tempFile, targetFolder, saveId)
+            ?: return super.unpackArchive(tempFile, targetFolder, saveId, config)
 
         val destinations = buildMap {
             put(TITLE_DATA_ROOT, unit.titleData)
@@ -849,7 +854,12 @@ private class Ps2FolderHandler(
      * the card itself; doing it to a game-folder-rooted archive would empty the folder's
      * contents loose into the card, which is not a save layout any emulator reads.
      */
-    override fun unpackArchive(tempFile: File, targetFolder: File, saveId: String?): Boolean {
+    override fun unpackArchive(
+        tempFile: File,
+        targetFolder: File,
+        saveId: String?,
+        config: SavePathConfig?
+    ): Boolean {
         val roots = saveArchiver.peekRootEntryNames(tempFile)
         val rootIsGameFolder = saveId != null && roots.isNotEmpty() &&
             roots.all { folderMatches(it, saveId) }

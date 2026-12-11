@@ -608,19 +608,31 @@ class EmulatorDefinitionLoaderTest {
     }
 
     @Test
-    fun `addPlatformToJson extends existing profile platforms and adds platformSaves when handler differs`() {
+    fun `addPlatformToJson extends existing profile platforms and adds platformSaves when the save spec differs`() {
         val gbaTemplate = EmulatorTemplateGenerator.generate("gba", "org.example.multi", "MultiEmu")
         val withSnes = EmulatorTemplateGenerator.addPlatformToJson(gbaTemplate.json, gbaTemplate.id, "snes")
         assertNotNull(withSnes)
         val parsedSnes = EmulatorDefinitionLoader.parseFile("multi.json", withSnes!!).emulators.single()
+        val snesSpec = EmulatorTemplateGenerator.defaultSaveSpec("snes")
         assertEquals(setOf("gba", "snes"), parsedSnes.platforms)
-        assertTrue(parsedSnes.platformSaves.isEmpty())
+        assertEquals(snesSpec.handler, parsedSnes.platformSaves["snes"]?.handler)
+        assertEquals(snesSpec.defaultPaths, parsedSnes.platformSaves["snes"]?.defaultPaths)
+        assertEquals(snesSpec.extensions, parsedSnes.platformSaves["snes"]?.extensions)
 
         val withWii = EmulatorTemplateGenerator.addPlatformToJson(withSnes, gbaTemplate.id, "wii")
         assertNotNull(withWii)
         val parsedWii = EmulatorDefinitionLoader.parseFile("multi.json", withWii!!).emulators.single()
+        val wiiSpec = EmulatorTemplateGenerator.defaultSaveSpec("wii")
         assertEquals(setOf("gba", "snes", "wii"), parsedWii.platforms)
-        assertEquals(CustomSaveHandler.WII_NAND, parsedWii.platformSaves["wii"]?.handler)
+        assertEquals(wiiSpec.handler, parsedWii.platformSaves["wii"]?.handler)
+        assertEquals(wiiSpec.defaultPaths, parsedWii.platformSaves["wii"]?.defaultPaths)
+
+        val nesTemplate = EmulatorTemplateGenerator.generate("nes", "org.example.cart", "CartEmu")
+        val nesWithSnes = EmulatorTemplateGenerator.addPlatformToJson(nesTemplate.json, nesTemplate.id, "snes")
+        assertNotNull(nesWithSnes)
+        val parsedCart = EmulatorDefinitionLoader.parseFile("cart.json", nesWithSnes!!).emulators.single()
+        assertEquals(setOf("nes", "snes"), parsedCart.platforms)
+        assertTrue(parsedCart.platformSaves.isEmpty())
 
         val bundleJson = """
             {

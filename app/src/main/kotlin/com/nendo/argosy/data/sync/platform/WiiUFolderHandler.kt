@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.SaveArchiver
 import java.io.File
@@ -36,9 +37,14 @@ internal class WiiUFolderHandler(
         }
     }
 
-    override fun unpackArchive(tempFile: File, targetFolder: File, saveId: String?): Boolean {
+    override fun unpackArchive(
+        tempFile: File,
+        targetFolder: File,
+        saveId: String?,
+        config: SavePathConfig?
+    ): Boolean {
         val roots = saveArchiver.peekRootEntryNames(tempFile)
-        if (!isUserFolderArchive(roots)) return super.unpackArchive(tempFile, targetFolder, saveId)
+        if (!isUserFolderArchive(roots)) return super.unpackArchive(tempFile, targetFolder, saveId, config)
         val userFolder = File(targetFolder, USER_DIR)
         return saveArchiver.unzipRootsTo(tempFile, roots.associateWith { File(userFolder, it) })
     }

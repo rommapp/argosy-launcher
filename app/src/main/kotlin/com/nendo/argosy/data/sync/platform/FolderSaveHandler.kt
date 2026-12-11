@@ -88,7 +88,7 @@ open class FolderSaveHandler(
 
         val archiveRoot = saveArchiver.peekRootFolderName(tempFile)
         val success = try {
-            unpackArchive(tempFile, targetFolder, saveId)
+            unpackArchive(tempFile, targetFolder, saveId, context.config)
         } catch (e: com.nendo.argosy.data.sync.CorruptZipException) {
             Logger.error(tag, "extractDownload: Server zip is corrupt | target=$targetPath, archiveRoot=$archiveRoot, tempFile=${tempFile.name}, ${e.message}")
             return@withContext ExtractResult(false, null, "Corrupt server zip: ${e.message}", corruptZip = true)
@@ -114,16 +114,25 @@ open class FolderSaveHandler(
      * Places the archive into the resolved target. The default strips a single common root,
      * because the archive is the save folder itself and the target is that same folder.
      */
-    protected open fun unpackArchive(tempFile: File, targetFolder: File, saveId: String?): Boolean =
-        saveArchiver.unzipSingleFolder(tempFile, targetFolder)
+    protected open fun unpackArchive(
+        tempFile: File,
+        targetFolder: File,
+        saveId: String?,
+        config: SavePathConfig? = null
+    ): Boolean = saveArchiver.unzipSingleFolder(tempFile, targetFolder)
 
     /**
      * Places an archive already matched to this save into [targetFolder]. Callers that unpack
      * outside [extractDownload] (a cache restore, a hardcore downgrade) go through here so a
      * layout whose archive spans more than one directory lands the same way everywhere.
      */
-    fun placeArchive(archive: File, targetFolder: File, saveId: String?): Boolean =
-        unpackArchive(archive, targetFolder, saveId).also { placed ->
+    fun placeArchive(
+        archive: File,
+        targetFolder: File,
+        saveId: String?,
+        config: SavePathConfig? = null
+    ): Boolean =
+        unpackArchive(archive, targetFolder, saveId, config).also { placed ->
             if (placed) ensureContainerPrepared(targetFolder)
         }
 

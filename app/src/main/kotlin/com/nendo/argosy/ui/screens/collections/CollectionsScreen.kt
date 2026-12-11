@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -532,7 +533,8 @@ private fun OpenShelf(
     val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusContainer)
     val coverRatio = LocalBoxArtStyle.current.aspectRatio
-    val haloRoom = tokens.openCoverHeightDp.dp * ((ComponentDefaults.Focus.scaleFocused - 1f) / 2f) + Dimens.spacingXs
+    val glowReach = with(LocalDensity.current) { LocalBoxArtStyle.current.outerEffectThicknessPx.toDp() }
+    val haloRoom = tokens.openCoverHeightDp.dp * ((ComponentDefaults.Focus.scaleFocused - 1f) / 2f) + glowReach
     val restFill = pageCardFill()
     val listState = rememberLazyListState()
     val reduced = reducedMotion()

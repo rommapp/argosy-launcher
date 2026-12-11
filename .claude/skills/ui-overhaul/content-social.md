@@ -67,6 +67,17 @@ and the doodle editor.
   dimmer fill while focus is in the peek.
 - Carried: Netplay is two-player, so a hosting row shows no player count. The app has
   no Remove Friend action and no one-week play window for a friend today.
+- DECIDED (2026-12-11): The peek reads the friend's profile (fetched into its own cache,
+  never the Profile tab's slot): play time, games and friends as stat blocks, top genre,
+  top platform and favourite decade, raised View Profile and Favorite buttons, the 30-day
+  play graph at a small height, and Most Played covers with hours. The owner's words: "fix
+  the whole friend profile preview section", "corvo has a full-ass list of stats we should
+  see", "I'd hope to see the play data in a smaller graph here too". The weekly active
+  games reply is not used; it came back empty or stale.
+- DECIDED (2026-12-11): The own profile's actions are Edit Avatar, My Friend Code (the
+  QR modal) and Settings, stacked full width; Up and Down move between them. The owner's
+  words: "add a button for viewing my QR friend code and stack them since the buttons are
+  getting clipped text".
 
 ## Post page
 

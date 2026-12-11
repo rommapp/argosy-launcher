@@ -61,22 +61,16 @@ class EmulatorTemplateGeneratorTest {
     }
 
     @Test
-    fun `default paths are the recommended external emulator paths with its package rewritten`() {
+    fun `default paths keep only the recommended emulator folders tied to the selected package`() {
         val gc = EmulatorTemplateGenerator.defaultSaveSpec("gc")
         assertEquals(
-            listOf(
-                "{extStorage}/Android/data/{package}/files/GC",
-                "{extStorage}/dolphin-emu/GC"
-            ),
+            listOf("{extStorage}/Android/data/{package}/files/GC"),
             gc.defaultPaths
         )
 
         val psp = EmulatorTemplateGenerator.defaultSaveSpec("psp")
         assertEquals(
-            listOf(
-                "{anyStorage}/PSP/SAVEDATA",
-                "{extStorage}/Android/data/{package}/files/PSP/SAVEDATA"
-            ),
+            listOf("{extStorage}/Android/data/{package}/files/PSP/SAVEDATA"),
             psp.defaultPaths
         )
 
@@ -106,10 +100,7 @@ class EmulatorTemplateGeneratorTest {
 
         val n3ds = EmulatorTemplateGenerator.defaultSaveSpec("3ds")
         assertEquals(
-            listOf(
-                "{anyStorage}/Azahar/sdmc/Nintendo 3DS",
-                "{extStorage}/Android/data/{package}/files/sdmc/Nintendo 3DS"
-            ),
+            listOf("{extStorage}/Android/data/{package}/files/sdmc/Nintendo 3DS"),
             n3ds.defaultPaths
         )
         assertEquals("azahar", n3ds.handler.sigilLayout)
@@ -119,20 +110,14 @@ class EmulatorTemplateGeneratorTest {
 
         val nds = EmulatorTemplateGenerator.defaultSaveSpec("nds")
         assertEquals(
-            listOf(
-                "{extStorage}/DraStic/backup",
-                "{extStorage}/Android/data/{package}/files/backup"
-            ),
+            listOf("{extStorage}/Android/data/{package}/files/backup"),
             nds.defaultPaths
         )
         assertEquals(listOf("dsv", "sav"), nds.extensions)
 
         val wii = EmulatorTemplateGenerator.defaultSaveSpec("wii")
         assertEquals(
-            listOf(
-                "{extStorage}/Android/data/{package}/files/Wii/title/00010000",
-                "{extStorage}/dolphin-emu/Wii/title/00010000"
-            ),
+            listOf("{extStorage}/Android/data/{package}/files/Wii/title/00010000"),
             wii.defaultPaths
         )
 
@@ -169,20 +154,14 @@ class EmulatorTemplateGeneratorTest {
 
         val gba = EmulatorTemplateGenerator.defaultSaveSpec("gba")
         assertEquals(
-            listOf(
-                "{extStorage}/PizzaBoyGBA/saves",
-                "{extStorage}/Android/data/{package}/files/saves"
-            ),
+            listOf("{extStorage}/Android/data/{package}/files/saves"),
             gba.defaultPaths
         )
         assertEquals(listOf("sav"), gba.extensions)
 
         val gb = EmulatorTemplateGenerator.defaultSaveSpec("gb")
         assertEquals(
-            listOf(
-                "{extStorage}/PizzaBoy/saves",
-                "{extStorage}/Android/data/{package}/files/saves"
-            ),
+            listOf("{extStorage}/Android/data/{package}/files/saves"),
             gb.defaultPaths
         )
 
@@ -195,10 +174,7 @@ class EmulatorTemplateGeneratorTest {
 
         val arcade = EmulatorTemplateGenerator.defaultSaveSpec("arcade")
         assertEquals(
-            listOf(
-                "{extStorage}/Android/data/{package}/files/data",
-                "{extStorage}/Flycast/data"
-            ),
+            listOf("{extStorage}/Android/data/{package}/files/data"),
             arcade.defaultPaths
         )
 

@@ -41,10 +41,13 @@ internal class WiiUFolderHandler(
         tempFile: File,
         targetFolder: File,
         saveId: String?,
-        config: SavePathConfig?
+        config: SavePathConfig?,
+        emulatorPackage: String?
     ): Boolean {
         val roots = saveArchiver.peekRootEntryNames(tempFile)
-        if (!isUserFolderArchive(roots)) return super.unpackArchive(tempFile, targetFolder, saveId, config)
+        if (!isUserFolderArchive(roots)) {
+            return super.unpackArchive(tempFile, targetFolder, saveId, config, emulatorPackage)
+        }
         val userFolder = File(targetFolder, USER_DIR)
         return saveArchiver.unzipRootsTo(tempFile, roots.associateWith { File(userFolder, it) })
     }

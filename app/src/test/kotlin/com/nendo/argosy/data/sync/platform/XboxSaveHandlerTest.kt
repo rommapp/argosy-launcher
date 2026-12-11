@@ -1,12 +1,14 @@
 package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.fixtures.realFsFal
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class XboxSaveHandlerTest {
@@ -28,6 +30,24 @@ class XboxSaveHandlerTest {
 
         assertEquals(UDATA, resolved)
         assertEquals(UDATA, handler.resolveBasePath(config, null))
+    }
+
+    @Test
+    fun `a package template expands to the selected fork`() {
+        val custom = SavePathConfig(
+            emulatorId = "custom-xbox-fork",
+            defaultPaths = listOf("/data/data/{package}/files/native/hdd/Partition1/UDATA"),
+            saveExtensions = listOf("*"),
+            usesFolderBasedSaves = true,
+            usesPackageTemplate = true,
+            requiresRoot = true
+        )
+
+        assertEquals(
+            "/data/data/com.example.fork/files/native/hdd/Partition1/UDATA",
+            handler.udataPath(custom, "com.example.fork")
+        )
+        assertNull(handler.resolveBasePath(custom, "/storage/emulated/0/somewhere"))
     }
 
     private companion object {

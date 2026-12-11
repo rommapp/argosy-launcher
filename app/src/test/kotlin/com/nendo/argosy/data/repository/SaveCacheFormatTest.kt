@@ -76,6 +76,7 @@ class SaveCacheFormatTest {
             saveUnitResolver = mockk(relaxed = true),
             gciSaveHandler = GciSaveHandler(context, fal, archiver),
             sigilSaveHandler = sigil,
+            emulatorResolver = mockk(relaxed = true),
         )
     }
 

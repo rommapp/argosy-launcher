@@ -688,10 +688,11 @@ private class N3dsFolderHandler(
         tempFile: File,
         targetFolder: File,
         saveId: String?,
-        config: SavePathConfig?
+        config: SavePathConfig?,
+        emulatorPackage: String?
     ): Boolean {
         val unit = saveId?.let { unitAt(targetFolder.path, titleKeyFor(it)) }
-            ?: return super.unpackArchive(tempFile, targetFolder, saveId, config)
+            ?: return super.unpackArchive(tempFile, targetFolder, saveId, config, emulatorPackage)
 
         val destinations = buildMap {
             put(TITLE_DATA_ROOT, unit.titleData)
@@ -858,7 +859,8 @@ private class Ps2FolderHandler(
         tempFile: File,
         targetFolder: File,
         saveId: String?,
-        config: SavePathConfig?
+        config: SavePathConfig?,
+        emulatorPackage: String?
     ): Boolean {
         val roots = saveArchiver.peekRootEntryNames(tempFile)
         val rootIsGameFolder = saveId != null && roots.isNotEmpty() &&

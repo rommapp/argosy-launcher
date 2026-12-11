@@ -88,7 +88,7 @@ open class FolderSaveHandler(
 
         val archiveRoot = saveArchiver.peekRootFolderName(tempFile)
         val success = try {
-            unpackArchive(tempFile, targetFolder, saveId, context.config)
+            unpackArchive(tempFile, targetFolder, saveId, context.config, context.emulatorPackage)
         } catch (e: com.nendo.argosy.data.sync.CorruptZipException) {
             Logger.error(tag, "extractDownload: Server zip is corrupt | target=$targetPath, archiveRoot=$archiveRoot, tempFile=${tempFile.name}, ${e.message}")
             return@withContext ExtractResult(false, null, "Corrupt server zip: ${e.message}", corruptZip = true)
@@ -118,7 +118,8 @@ open class FolderSaveHandler(
         tempFile: File,
         targetFolder: File,
         saveId: String?,
-        config: SavePathConfig? = null
+        config: SavePathConfig? = null,
+        emulatorPackage: String? = null
     ): Boolean = saveArchiver.unzipSingleFolder(tempFile, targetFolder)
 
     /**
@@ -130,9 +131,10 @@ open class FolderSaveHandler(
         archive: File,
         targetFolder: File,
         saveId: String?,
-        config: SavePathConfig? = null
+        config: SavePathConfig? = null,
+        emulatorPackage: String? = null
     ): Boolean =
-        unpackArchive(archive, targetFolder, saveId, config).also { placed ->
+        unpackArchive(archive, targetFolder, saveId, config, emulatorPackage).also { placed ->
             if (placed) ensureContainerPrepared(targetFolder)
         }
 

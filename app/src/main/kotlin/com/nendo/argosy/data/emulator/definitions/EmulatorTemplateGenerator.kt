@@ -226,9 +226,7 @@ object EmulatorTemplateGenerator {
                 "{package}" in path -> path
                 ownData in path -> path.replace(packageName, "{package}")
                 ownPrivate in path -> path.replace(packageName, "{package}")
-                "/Android/data/" in path -> null
-                path.startsWith("/data/data/") -> null
-                else -> path
+                else -> null
             }
         }.distinct()
     }

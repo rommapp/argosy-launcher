@@ -75,7 +75,14 @@ ruling in the skill with the owner's words and the date.
       Owner 2026-12-11 on Nova: "looks good".
 - [x] An enum list opened in Settings dims to every screen edge, no lighter strips.
       Language picker on Nova, corners checked at full resolution 2026-12-11.
-- [ ] A tap on a modal's buttons works in the app (Close and the primary button)
+- [ ] A tap on a modal's buttons works in the app (Close and the primary button).
+      Close checked 2026-12-11 on Nova (friend code modal over the quick panel). Primary
+      not yet: the friend code modal's primary regenerates the code.
+- [ ] Add to Collection (Options on a game) draws the old modal: capitals title, outline
+      focus instead of fill, no Close button.
+- [ ] Delete Download in a game's Options deletes on one press with no confirmation, on
+      Home (`HomeGameOptions.kt:135`) and in the Library (`LibraryViewModel.kt:1559`).
+      Red is the only warning.
 - [ ] A tap on a modal's buttons inside a game. Known gap: the game process has no tap
       sender, so a modal whose caller did not wire taps ignores them. Fix: provide
       `LocalHintTapDispatch` in `LibretroActivity` through its own input path.

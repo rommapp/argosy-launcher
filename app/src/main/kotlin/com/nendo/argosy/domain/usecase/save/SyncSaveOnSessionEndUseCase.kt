@@ -58,7 +58,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
 
         val emulatorId = resolveSessionEmulatorId(game, emulatorPackage) ?: return false
 
-        return SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)
+        return SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled, game.platformSlug)
     }
 
     private suspend fun resolveSessionEmulatorId(game: GameEntity, emulatorPackage: String): String? =

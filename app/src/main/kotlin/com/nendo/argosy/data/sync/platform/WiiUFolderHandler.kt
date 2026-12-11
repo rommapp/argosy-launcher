@@ -9,7 +9,14 @@ internal class WiiUFolderHandler(
     context: Context,
     fal: FileAccessLayer,
     saveArchiver: SaveArchiver
-) : CategorySplitFolderHandler(context, fal, saveArchiver, platformSlug = "wiiu", categoryDir = Regex("0005[0-9a-fA-F]{4}")) {
+) : CategorySplitFolderHandler(
+    context,
+    fal,
+    saveArchiver,
+    platformSlug = "wiiu",
+    categoryDir = Regex("0005[0-9a-fA-F]{4}"),
+    categoryParents = listOf("", "usr/save", "mlc01/usr/save")
+) {
 
     companion object {
         private const val USER_DIR = "user"

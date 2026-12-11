@@ -13,6 +13,7 @@ import com.nendo.argosy.data.remote.jellyfin.JellyfinConnectionState
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.core.input.DetectedLayout
+import com.nendo.argosy.ui.common.toDisplayText
 import com.nendo.argosy.ui.screens.settings.delegates.StorageSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.sections.mainSettingsFocusCarriedOver
 import com.nendo.argosy.ui.screens.settings.sections.steamMaxFocusIndex
@@ -464,8 +465,11 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             val isUserConfigured = defaultConfig != null
 
             val recommended = EmulatorRegistry.getRecommendedEmulators()[canonicalSlug] ?: emptyList()
-            val downloadable = recommended
-                .mapNotNull { EmulatorRegistry.getById(it) }
+            val downloadable = (
+                recommended.mapNotNull { EmulatorRegistry.getById(it) } +
+                    EmulatorRegistry.getCustomForPlatform(canonicalSlug)
+                )
+                .distinctBy { it.id }
                 .filter { it.packageName !in installedPackages && it.downloadUrl != null }
 
             val rawSelectedEmulatorDef = defaultConfig?.packageName?.let { vm.emulatorDetector.getByPackage(it) }
@@ -795,6 +799,12 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
         val externalGamesStayOpen = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             vm.keepAlivePolicy.isSupported
         }
+        val customWarnings = vm.customEmulatorRepository.errors.value.map { err ->
+            CustomEmulatorWarningUi(
+                text = err.toDisplayText(),
+                platformSlugs = err.platformSlugs
+            )
+        }
         vm.emulatorDelegate.updateState(EmulatorState(
             platforms = filteredPlatformConfigs,
             installedEmulators = installedEmulators,
@@ -812,7 +822,8 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             hudShowFps = builtinSettings.hudShowFps,
             hudShowLastSave = builtinSettings.hudShowLastSave,
             emulatorUpdateVersions = currentEmulatorState.emulatorUpdateVersions,
-            coreUpdatesAvailable = currentEmulatorState.coreUpdatesAvailable
+            coreUpdatesAvailable = currentEmulatorState.coreUpdatesAvailable,
+            customEmulatorWarnings = customWarnings
         ))
         vm.emulatorDelegate.reopenPickerAfterReload(currentEmulatorState, filteredPlatformConfigs)
         vm.emulatorDelegate.updateCoreCounts()

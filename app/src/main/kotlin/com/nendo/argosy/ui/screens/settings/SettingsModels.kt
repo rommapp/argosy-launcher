@@ -742,7 +742,8 @@ data class EmulatorState(
     val showMemcardPicker: Boolean = false,
     val memcardPickerInfo: MemcardPickerInfo? = null,
     val memcardPickerFocusIndex: Int = 0,
-    val platformReorder: com.nendo.argosy.ui.components.ListReorder<PlatformEmulatorConfig>? = null
+    val platformReorder: com.nendo.argosy.ui.components.ListReorder<PlatformEmulatorConfig>? = null,
+    val customEmulatorWarnings: List<CustomEmulatorWarningUi> = emptyList()
 ) {
     val assignedUpdatesAvailable: Int
         get() = platforms.count { config ->
@@ -773,12 +774,18 @@ data class EmulatorUpdateModal(
     val state: UpdateModalState = UpdateModalState.Fetching
 )
 
+data class CustomEmulatorWarningUi(
+    val text: com.nendo.argosy.ui.common.DisplayText,
+    val platformSlugs: Set<String> = emptySet()
+)
+
 data class AppPickerModalState(
     val platformId: Long,
     val platformName: String,
     val platformSlug: String,
     val apps: List<com.nendo.argosy.data.platform.LaunchableApp> = emptyList(),
-    val focusIndex: Int = 0
+    val focusIndex: Int = 0,
+    val createCustomProfile: Boolean = false
 )
 
 data class LaunchArgsModalState(

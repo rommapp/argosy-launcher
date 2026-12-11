@@ -29,6 +29,8 @@ import coil.compose.SubcomposeAsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.platform.LaunchableApp
 import com.nendo.argosy.ui.coil.AppIconData
+import com.nendo.argosy.ui.components.ArgosyCheckState
+import com.nendo.argosy.ui.components.ArgosyCheckbox
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -40,6 +42,7 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 @Composable
 fun AppPickerModal(
     state: AppPickerModalState,
+    onToggleCreateProfile: () -> Unit = {},
     onItemTap: (Int) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
@@ -49,6 +52,9 @@ fun AppPickerModal(
         intro = stringResource(R.string.settings_app_picker_intro),
         apps = state.apps,
         focusIndex = state.focusIndex,
+        showCreateProfileToggle = true,
+        createCustomProfile = state.createCustomProfile,
+        onToggleCreateProfile = onToggleCreateProfile,
         onItemTap = onItemTap,
         onConfirm = onConfirm,
         onDismiss = onDismiss
@@ -61,16 +67,21 @@ fun AppPickerModal(
     intro: String,
     apps: List<LaunchableApp>,
     focusIndex: Int,
+    showCreateProfileToggle: Boolean = false,
+    createCustomProfile: Boolean = false,
+    onToggleCreateProfile: () -> Unit = {},
     onItemTap: (Int) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
+    val appFocusOffset = if (showCreateProfileToggle) 1 else 0
 
-    LaunchedEffect(focusIndex) {
-        if (apps.isNotEmpty()) {
-            listState.animateScrollToItemCentered(focusIndex.coerceIn(0, apps.size - 1), reduced)
+    LaunchedEffect(focusIndex, appFocusOffset) {
+        val listIndex = focusIndex - appFocusOffset
+        if (apps.isNotEmpty() && listIndex >= 0) {
+            listState.animateScrollToItemCentered(listIndex.coerceIn(0, apps.size - 1), reduced)
         }
     }
 
@@ -85,6 +96,14 @@ fun AppPickerModal(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = Dimens.spacingMd)
         )
+
+        if (showCreateProfileToggle) {
+            CreateProfileToggleRow(
+                checked = createCustomProfile,
+                isFocused = focusIndex == 0,
+                onToggle = onToggleCreateProfile
+            )
+        }
 
         if (apps.isEmpty()) {
             Box(
@@ -111,16 +130,61 @@ fun AppPickerModal(
                     count = apps.size,
                     key = { idx -> apps[idx].packageName }
                 ) { index ->
+                    val rowFocusIndex = index + appFocusOffset
                     AppRow(
                         app = apps[index],
-                        isFocused = index == focusIndex,
+                        isFocused = rowFocusIndex == focusIndex,
                         onClick = {
-                            onItemTap(index)
+                            onItemTap(rowFocusIndex)
                             onConfirm()
                         }
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CreateProfileToggleRow(
+    checked: Boolean,
+    isFocused: Boolean,
+    onToggle: () -> Unit
+) {
+    val theme = LocalArgosyTheme.current
+    val background = if (isFocused) theme.focusAccent.copy(alpha = 0.15f) else Color.Transparent
+    val labelColor = if (isFocused) theme.focusLabel else MaterialTheme.colorScheme.onSurface
+    val subtitleColor = if (isFocused) {
+        theme.focusLabel.copy(alpha = 0.7f)
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = Dimens.spacingSm)
+            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .background(background, RoundedCornerShape(Dimens.radiusMd))
+            .clickableNoFocus(onClick = onToggle)
+            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+    ) {
+        ArgosyCheckbox(
+            state = if (checked) ArgosyCheckState.CHECKED else ArgosyCheckState.UNCHECKED
+        )
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(R.string.settings_app_picker_create_profile_title),
+                style = MaterialTheme.typography.bodyMedium,
+                color = labelColor
+            )
+            Text(
+                text = stringResource(R.string.settings_app_picker_create_profile_subtitle),
+                style = MaterialTheme.typography.labelSmall,
+                color = subtitleColor
+            )
         }
     }
 }

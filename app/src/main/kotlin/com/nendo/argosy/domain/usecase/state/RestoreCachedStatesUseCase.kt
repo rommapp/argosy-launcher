@@ -113,7 +113,7 @@ class RestoreCachedStatesUseCase @Inject constructor(
             }
             userStateOverride != null -> listOf(userStateOverride)
             emulatorId == EmulatorRegistry.BUILTIN_ID -> listOf(libretroStatePathResolver.liveStateBaseDir(gameId).absolutePath)
-            else -> StatePathRegistry.resolvePath(config, game.platformSlug)
+            else -> StatePathRegistry.resolvePath(config, game.platformSlug, emulatorPackage, emulatorId)
         }
 
         val stateDir = statePaths.map { File(it) }.firstOrNull { it.exists() && it.isDirectory }

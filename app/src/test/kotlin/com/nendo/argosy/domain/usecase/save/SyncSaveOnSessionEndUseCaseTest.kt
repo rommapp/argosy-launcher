@@ -205,8 +205,8 @@ class SyncSaveOnSessionEndUseCaseTest {
     fun `canSync answers for the emulator that actually ran`() = runTest {
         mockkObject(SavePathRegistry)
         try {
-            every { SavePathRegistry.canSyncWithSettings("retroarch", true) } returns true
-            every { SavePathRegistry.canSyncWithSettings("duckstation", true) } returns false
+            every { SavePathRegistry.canSyncWithSettings("retroarch", true, any()) } returns true
+            every { SavePathRegistry.canSyncWithSettings("duckstation", true, any()) } returns false
 
             assertTrue(useCase.canSync(GAME_ID, retroarch.packageName))
         } finally {

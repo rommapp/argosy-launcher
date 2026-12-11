@@ -1542,7 +1542,12 @@ class GameLauncher @Inject constructor(
 
         if (emulator.launchAction == Intent.ACTION_VIEW) {
             val bindsPath = config.defaultDataBinding == RomBindingFormat.ABSOLUTE_PATH
-            val uri = if (bindsPath) Uri.parse(romFile.absolutePath) else fileUri ?: getFileUri(romFile)
+            val bindsDocUri = config.defaultDataBinding == RomBindingFormat.DOCUMENT_URI
+            val uri = when {
+                bindsPath -> Uri.parse(romFile.absolutePath)
+                bindsDocUri -> documentUri ?: getDocumentUri(romFile) ?: fileUri ?: getFileUri(romFile)
+                else -> fileUri ?: getFileUri(romFile)
+            }
             val mimeType = config.mimeTypeOverride ?: getMimeType(romFile)
             val grantUris = if (bindsPath) mutableListOf() else mutableListOf(uri)
             if (documentUri != null && documentUri !in grantUris) {

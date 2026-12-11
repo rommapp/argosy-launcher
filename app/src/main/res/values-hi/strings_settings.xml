@@ -2492,6 +2492,36 @@
     <string name="settings_app_picker_title">ऐप चुनें - %1$s</string>
     <string name="settings_app_picker_intro">इस प्लेटफ़ॉर्म के लिए Argosy को कोई ज्ञात एमुलेटर इंस्टॉल्ड नहीं मिला। गेम लॉन्च करने के लिए कोई भी ऐप चुनें; बाद में Launch Args से इसे कस्टमाइज़ कर सकते हैं।</string>
     <string name="settings_app_picker_empty">लॉन्च करने योग्य कोई ऐप नहीं मिला।</string>
+    <string name="settings_emulator_picker_custom_label">कस्टम</string>
+    <string name="settings_app_picker_create_profile_title">कस्टम एमुलेटर प्रोफ़ाइल के रूप में सहेजें</string>
+    <string name="settings_app_picker_create_profile_subtitle">सेव पाथ और सिंक अनलॉक करने के लिए Argosy/emulators/ में JSON प्रोफ़ाइल बनाता है</string>
+    <string name="settings_app_picker_profile_created_title">कस्टम एमुलेटर प्रोफ़ाइल बनाई गई</string>
+    <string name="settings_app_picker_profile_exists_title">कस्टम एमुलेटर प्रोफ़ाइल लोड की गई</string>
+    <string name="settings_app_picker_profile_error_title">कस्टम प्रोफ़ाइल नहीं बनाई जा सकी</string>
+    <string name="settings_app_picker_profile_err_create_dir">फ़ोल्डर नहीं बनाया जा सका: %1$s</string>
+    <string name="settings_app_picker_profile_err_write_file">फ़ाइल नहीं लिखी जा सकी: %1$s</string>
+    <string name="settings_app_picker_profile_err_builtin_conflict">%1$s पहले से ही एक बिल्ट-इन एमुलेटर है</string>
+    <string name="settings_app_picker_profile_err_validation">प्रोफ़ाइल सत्यापन विफल: %1$s</string>
+    <string name="settings_custom_emulator_err_unreadable_dir">%1$s: फ़ोल्डर नहीं पढ़ा जा सका</string>
+    <string name="settings_custom_emulator_err_unreadable_file">%1$s: फ़ाइल नहीं पढ़ी जा सकी</string>
+    <string name="settings_custom_emulator_err_invalid_json">%1$s: अमान्य JSON सिंटैक्स</string>
+    <string name="settings_custom_emulator_err_schema_version">%1$s: असमर्थित schemaVersion (अपेक्षित %2$s)</string>
+    <string name="settings_custom_emulator_err_structure">%1$s: अमान्य JSON प्रविष्टि (%2$s)</string>
+    <string name="settings_custom_emulator_err_invalid_id">%1$s: अमान्य या अनुपस्थित id</string>
+    <string name="settings_custom_emulator_err_display_name">%1$s: displayName अनुपस्थित है</string>
+    <string name="settings_custom_emulator_err_platforms">%1$s: platforms अनुपस्थित है</string>
+    <string name="settings_custom_emulator_err_unknown_platform">%1$s: अज्ञात प्लेटफ़ॉर्म (%2$s)</string>
+    <string name="settings_custom_emulator_err_package_name">%1$s: अमान्य या अनुपस्थित packageName</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: पैकेज %2$s बिल्ट-इन एमुलेटर का है; ओवरराइड करने के लिए उसकी id मिलाएँ</string>
+    <string name="settings_custom_emulator_err_launch">%1$s: अमान्य लॉन्च सेटिंग (%2$s)</string>
+    <string name="settings_custom_emulator_err_saves">%1$s: अमान्य सेव सेटिंग (%2$s)</string>
+    <string name="settings_custom_emulator_err_states">%1$s: अमान्य स्टेट सेटिंग (%2$s)</string>
+    <string name="settings_custom_emulator_err_release_source">%1$s: अमान्य releaseSource (%2$s)</string>
+    <string name="settings_platform_custom_emulator_warning_title">कस्टम एमुलेटर कॉन्फ़िग त्रुटि</string>
+    <plurals name="settings_platform_custom_emulator_warning_count">
+        <item quantity="one">%1$d समस्या</item>
+        <item quantity="other">%1$d समस्याएँ</item>
+    </plurals>
 
     <!-- ===== Controller order modal (Settings > components > ControllerOrderModal) ===== -->
 

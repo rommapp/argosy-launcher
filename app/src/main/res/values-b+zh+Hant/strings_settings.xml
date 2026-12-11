@@ -2320,6 +2320,35 @@
     <string name="settings_app_picker_title">選擇應用程式 - %1$s</string>
     <string name="settings_app_picker_intro">Argosy未偵測到此平台已安裝任何已知的模擬器。請選擇要用來啟動遊戲的應用程式，之後可透過啟動參數調整Argosy呼叫它的方式。</string>
     <string name="settings_app_picker_empty">找不到可啟動的應用程式。</string>
+    <string name="settings_emulator_picker_custom_label">自訂</string>
+    <string name="settings_app_picker_create_profile_title">儲存為自訂模擬器設定檔</string>
+    <string name="settings_app_picker_create_profile_subtitle">在 Argosy/emulators/ 中建立 JSON 設定檔以啟用存檔路徑與同步</string>
+    <string name="settings_app_picker_profile_created_title">已建立自訂模擬器設定檔</string>
+    <string name="settings_app_picker_profile_exists_title">已載入自訂模擬器設定檔</string>
+    <string name="settings_app_picker_profile_error_title">無法建立自訂設定檔</string>
+    <string name="settings_app_picker_profile_err_create_dir">無法建立資料夾：%1$s</string>
+    <string name="settings_app_picker_profile_err_write_file">無法寫入檔案：%1$s</string>
+    <string name="settings_app_picker_profile_err_builtin_conflict">%1$s 已是內建模擬器</string>
+    <string name="settings_app_picker_profile_err_validation">設定檔驗證失敗：%1$s</string>
+    <string name="settings_custom_emulator_err_unreadable_dir">%1$s：無法讀取資料夾</string>
+    <string name="settings_custom_emulator_err_unreadable_file">%1$s：無法讀取檔案</string>
+    <string name="settings_custom_emulator_err_invalid_json">%1$s：JSON 語法無效</string>
+    <string name="settings_custom_emulator_err_schema_version">%1$s：不支援的 schemaVersion（預期為 %2$s）</string>
+    <string name="settings_custom_emulator_err_structure">%1$s：JSON 結構無效（%2$s）</string>
+    <string name="settings_custom_emulator_err_invalid_id">%1$s：id 遺失或無效</string>
+    <string name="settings_custom_emulator_err_display_name">%1$s：缺少 displayName</string>
+    <string name="settings_custom_emulator_err_platforms">%1$s：缺少 platforms</string>
+    <string name="settings_custom_emulator_err_unknown_platform">%1$s：未知平台（%2$s）</string>
+    <string name="settings_custom_emulator_err_package_name">%1$s：packageName 遺失或無效</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s：套件 %2$s 屬於內建模擬器；請使用相同 id 以覆寫</string>
+    <string name="settings_custom_emulator_err_launch">%1$s：啟動設定無效（%2$s）</string>
+    <string name="settings_custom_emulator_err_saves">%1$s：存檔設定無效（%2$s）</string>
+    <string name="settings_custom_emulator_err_states">%1$s：即時存檔設定無效（%2$s）</string>
+    <string name="settings_custom_emulator_err_release_source">%1$s：releaseSource 無效（%2$s）</string>
+    <string name="settings_platform_custom_emulator_warning_title">自訂模擬器設定錯誤</string>
+    <plurals name="settings_platform_custom_emulator_warning_count">
+        <item quantity="other">%1$d 個問題</item>
+    </plurals>
 
     <string name="settings_controller_order_title">控制器順序</string>
     <string name="settings_controller_order_prompt">在要使用的控制器上按 %1$s + %2$s 或 %3$s</string>

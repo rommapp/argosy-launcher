@@ -2,6 +2,7 @@ package com.nendo.argosy.data.platform
 
 import android.content.Context
 import android.content.Intent
+import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -44,5 +45,44 @@ class InstalledAppResolver @Inject constructor(
             context.packageManager.getApplicationInfo(packageName, 0)
             true
         }.getOrDefault(false)
+    }
+
+    /**
+     * Single ACTION_VIEW activity declared by [packageName], or null when absent or ambiguous.
+     */
+    fun resolveUniqueViewActivity(packageName: String, platformSlug: String? = null): String? {
+        val generic = queryViewActivities(
+            packageName,
+            Intent(Intent.ACTION_VIEW).setPackage(packageName).setType("application/octet-stream")
+        )
+        if (generic.isNotEmpty()) return generic.singleOrNull()
+
+        val canonical = platformSlug?.let(PlatformDefinitions::getCanonicalSlug)
+        val extensions = canonical?.let { PlatformDefinitions.getBySlug(it)?.extensions }.orEmpty()
+        val matched = linkedSetOf<String>()
+        for (ext in extensions) {
+            val probeUri = android.net.Uri.parse("content://argosy.probe/game.$ext")
+            val intent = Intent(Intent.ACTION_VIEW)
+                .setPackage(packageName)
+                .setDataAndType(probeUri, "application/octet-stream")
+            matched += queryViewActivities(packageName, intent)
+            if (matched.size > 1) return null
+        }
+        return matched.singleOrNull()
+    }
+
+    private fun queryViewActivities(packageName: String, intent: Intent): List<String> =
+        runCatching {
+            context.packageManager
+                .queryIntentActivities(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+                .filter { it.activityInfo.packageName == packageName }
+                .map { it.activityInfo.name }
+                .distinct()
+        }.onFailure {
+            Logger.warn(TAG, "Failed querying ACTION_VIEW activities for $packageName", it)
+        }.getOrDefault(emptyList())
+
+    companion object {
+        private const val TAG = "InstalledAppResolver"
     }
 }

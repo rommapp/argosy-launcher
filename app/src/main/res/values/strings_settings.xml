@@ -4592,6 +4592,9 @@
     <!-- Subtitle prefix on an installed emulator row with no pending update. The installed
          version, if known, is appended after a dash by code, not part of this string. -->
     <string name="settings_emulator_picker_installed_label">Installed</string>
+    <!-- Subtitle prefix on an installed emulator loaded from a user JSON definition. The installed
+         version, if known, is appended after a dash by code, not part of this string. -->
+    <string name="settings_emulator_picker_custom_label">Custom</string>
     <!-- Subtitle on the built-in emulator row. %1$s is the libretro core it runs for this
          platform (an upstream name, never translated), %2$s the date and time that core build was
          published. "build" is a noun: the compiled release of the core. -->
@@ -4825,6 +4828,61 @@
     <string name="settings_app_picker_intro">Argosy has no known emulator installed for this platform. Pick any app to launch games with; you can tune how Argosy calls it via Launch Args afterwards.</string>
     <!-- Shown when the device has no other app capable of being launched. -->
     <string name="settings_app_picker_empty">No launchable apps found.</string>
+    <!-- Checkbox label in the app picker modal. "Save" is a verb: write a JSON profile file for the chosen app. -->
+    <string name="settings_app_picker_create_profile_title">Save as custom emulator profile</string>
+    <!-- Subtitle under the custom profile checkbox explaining the JSON location and unlocked save features. -->
+    <string name="settings_app_picker_create_profile_subtitle">Writes a JSON profile in Argosy/emulators/ to unlock Save Path &amp; Sync</string>
+    <!-- Toast title shown after creating a new custom emulator JSON template. -->
+    <string name="settings_app_picker_profile_created_title">Custom emulator profile created</string>
+    <!-- Toast title shown when an existing custom emulator JSON file for the chosen app was loaded. -->
+    <string name="settings_app_picker_profile_exists_title">Custom emulator profile loaded</string>
+    <!-- Toast title shown when creating a custom emulator JSON template failed. -->
+    <string name="settings_app_picker_profile_error_title">Could not create custom profile</string>
+    <!-- Toast subtitle shown when the Argosy/emulators folder could not be created. %1$s is the folder path. -->
+    <string name="settings_app_picker_profile_err_create_dir">Could not create folder: %1$s</string>
+    <!-- Toast subtitle shown when writing a custom emulator JSON file failed. %1$s is the file path. -->
+    <string name="settings_app_picker_profile_err_write_file">Could not write file: %1$s</string>
+    <!-- Toast subtitle shown when selecting an app that already belongs to a built-in emulator. %1$s is the Android package name. -->
+    <string name="settings_app_picker_profile_err_builtin_conflict">%1$s is already a built-in emulator</string>
+    <!-- Toast subtitle shown when a newly written or existing custom emulator JSON failed validation. %1$s is the file name. -->
+    <string name="settings_app_picker_profile_err_validation">Profile failed validation: %1$s</string>
+    <!-- Title of the non-crashing warning row in Platform Detail > Storage & Sync when a user emulator JSON fails validation. -->
+    <string name="settings_platform_custom_emulator_warning_title">Custom emulator config error</string>
+    <!-- Count value shown beside the custom emulator config warning row. %1$d is the number of invalid entries or files. -->
+    <plurals name="settings_platform_custom_emulator_warning_count">
+        <item quantity="one">%1$d issue</item>
+        <item quantity="other">%1$d issues</item>
+    </plurals>
+    <!-- Validation error when the custom emulator folder cannot be read. %1$s is the folder path. -->
+    <string name="settings_custom_emulator_err_unreadable_dir">%1$s: cannot read folder</string>
+    <!-- Validation error when a custom emulator JSON file cannot be read. %1$s is the file name. -->
+    <string name="settings_custom_emulator_err_unreadable_file">%1$s: cannot read file</string>
+    <!-- Validation error when a custom emulator file has broken JSON syntax. %1$s is the file name. -->
+    <string name="settings_custom_emulator_err_invalid_json">%1$s: invalid JSON syntax</string>
+    <!-- Validation error when a custom emulator file has a missing or unsupported schemaVersion. %1$s is the file name, %2$s is the expected version number. -->
+    <string name="settings_custom_emulator_err_schema_version">%1$s: unsupported schemaVersion (expected %2$s)</string>
+    <!-- Validation error when a JSON array or object entry has the wrong shape. %1$s is the file name, %2$s is the JSON field path. -->
+    <string name="settings_custom_emulator_err_structure">%1$s: invalid JSON entry (%2$s)</string>
+    <!-- Validation error when the emulator id field is missing or malformed. %1$s is the file name. -->
+    <string name="settings_custom_emulator_err_invalid_id">%1$s: invalid or missing id</string>
+    <!-- Validation error when displayName is missing or too long. %1$s is the file name. -->
+    <string name="settings_custom_emulator_err_display_name">%1$s: invalid or missing displayName</string>
+    <!-- Validation error when the platforms array is missing or empty. %1$s is the file name. -->
+    <string name="settings_custom_emulator_err_platforms">%1$s: missing platforms</string>
+    <!-- Validation error when a platform slug is not recognized. %1$s is the file name, %2$s is the unrecognized platform slug. -->
+    <string name="settings_custom_emulator_err_unknown_platform">%1$s: unknown platform (%2$s)</string>
+    <!-- Validation error when packageName is missing or malformed. %1$s is the file name. -->
+    <string name="settings_custom_emulator_err_package_name">%1$s: invalid or missing packageName</string>
+    <!-- Validation error when a custom emulator targets a built-in emulator package under a different id. %1$s is the file name, %2$s is the Android package name. -->
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: package %2$s belongs to a built-in emulator; match its id to override</string>
+    <!-- Validation error in the launch section of a custom emulator JSON. %1$s is the file name, %2$s is the invalid JSON field. -->
+    <string name="settings_custom_emulator_err_launch">%1$s: invalid launch setting (%2$s)</string>
+    <!-- Validation error in the saves section of a custom emulator JSON. "Save" is a noun: game save data. %1$s is the file name, %2$s is the invalid JSON field. -->
+    <string name="settings_custom_emulator_err_saves">%1$s: invalid save setting (%2$s)</string>
+    <!-- Validation error in the states section of a custom emulator JSON. "State" is a noun: emulator save-state snapshot. %1$s is the file name, %2$s is the invalid JSON field. -->
+    <string name="settings_custom_emulator_err_states">%1$s: invalid state setting (%2$s)</string>
+    <!-- Validation error in the releaseSource section of a custom emulator JSON. %1$s is the file name, %2$s is the invalid JSON field. -->
+    <string name="settings_custom_emulator_err_release_source">%1$s: invalid releaseSource (%2$s)</string>
 
     <!-- ===== Controller order modal (Settings > components > ControllerOrderModal) ===== -->
 

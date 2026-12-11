@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.sync
 
 import com.nendo.argosy.data.emulator.CoreVersionExtractor
+import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.StateNameKey
 import com.nendo.argosy.data.emulator.StatePathRegistry
@@ -456,6 +457,10 @@ class AccountSwitchStateService @Inject constructor(
         val romPath = game.localPath ?: return null
         val config = StatePathRegistry.getConfig(cache.emulatorId) ?: return null
         val serials = stateSerialResolver.serialsFor(game.id, cache.emulatorId)
+        val selectedPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
+        val emulatorPackage = selectedPackage
+            ?.takeIf { emulatorResolver.resolveEmulatorId(it) == cache.emulatorId }
+            ?: EmulatorRegistry.getPackageForId(cache.emulatorId)
         return stateCacheManager.buildStateTargetPath(
             config = config,
             platformId = game.platformSlug,
@@ -466,7 +471,8 @@ class AccountSwitchStateService @Inject constructor(
             emulatorId = cache.emulatorId,
             coreName = cache.coreId,
             romPath = romPath,
-            gameId = game.id
+            gameId = game.id,
+            emulatorPackage = emulatorPackage
         )
     }
 

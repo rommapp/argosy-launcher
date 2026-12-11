@@ -159,9 +159,10 @@ class SaveChannelStatesDelegate @Inject constructor(
                 )
                 return@launch
             }
-            val emulatorId = emulatorResolver.getEmulatorIdForGame(currentGameId, game.platformId, game.platformSlug)
-                ?: state.emulatorId
-                ?: return@launch
+            val resolvedPackage = emulatorResolver.getEmulatorPackageForGame(currentGameId, game.platformId, game.platformSlug)
+            val resolvedId = resolvedPackage?.let { emulatorResolver.resolveEmulatorId(it) }
+            val emulatorId = resolvedId ?: state.emulatorId ?: return@launch
+            val emulatorPackage = resolvedPackage?.takeIf { resolvedId == emulatorId }
 
             val result = restoreStateUseCase(
                 cacheId = cacheId,
@@ -170,7 +171,8 @@ class SaveChannelStatesDelegate @Inject constructor(
                 romPath = romPath,
                 currentCoreId = state.currentCoreId,
                 currentCoreVersion = state.currentCoreVersion,
-                forceRestore = forceRestore
+                forceRestore = forceRestore,
+                emulatorPackage = emulatorPackage
             )
 
             when (result) {

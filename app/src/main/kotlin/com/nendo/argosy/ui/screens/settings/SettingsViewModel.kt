@@ -117,6 +117,7 @@ class SettingsViewModel @Inject constructor(
     internal val iconPackRepository: com.nendo.argosy.data.iconpack.IconPackRepository,
     internal val emulatorConfigRepo: EmulatorConfigRepository,
     internal val emulatorDetector: EmulatorDetector,
+    internal val customEmulatorRepository: com.nendo.argosy.data.emulator.definitions.CustomEmulatorRepository,
     internal val builtinCoreResolver: BuiltinCoreResolver,
     internal val romMRepository: RomMRepository,
     internal val notificationManager: NotificationManager,
@@ -519,7 +520,7 @@ class SettingsViewModel @Inject constructor(
             } else {
                 config.effectiveEmulatorPackage?.let { pkg ->
                     val emulatorId = config.effectiveEmulatorId ?: return@let null
-                    savePathValidator.packageDataAccess(emulatorId, pkg)
+                    savePathValidator.packageDataAccess(emulatorId, pkg, platformSlug)
                 }
             }
 
@@ -826,6 +827,7 @@ class SettingsViewModel @Inject constructor(
     fun openAppPickerModal(platformId: Long) = routeOpenAppPickerModal(this, platformId)
     fun closeAppPickerModal() = routeCloseAppPickerModal(this)
     fun moveAppPickerFocus(delta: Int) = routeMoveAppPickerFocus(this, delta)
+    fun toggleAppPickerCreateProfile() = routeToggleAppPickerCreateProfile(this)
     fun confirmAppPickerSelection() = routeConfirmAppPickerSelection(this)
     fun setBuiltinRumbleEnabled(enabled: Boolean) = routeSetBuiltinRumbleEnabled(this, enabled)
     fun setBuiltinMotionEnabled(enabled: Boolean) = routeSetBuiltinMotionEnabled(this, enabled)

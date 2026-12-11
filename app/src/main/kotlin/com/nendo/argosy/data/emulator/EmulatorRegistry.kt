@@ -1323,13 +1323,89 @@ object EmulatorRegistry {
     private val emulatorMap = emulators.associateBy { it.id }
     private val packageMap = emulators.associateBy { it.packageName }
 
-    fun getAll(): List<EmulatorDef> = emulators
+    private data class UserOverlay(
+        val allEmulators: List<EmulatorDef>,
+        val emulatorMap: Map<String, EmulatorDef>,
+        val packageMap: Map<String, EmulatorDef>,
+        val userDefinedIds: Set<String>,
+        val userEmulators: List<EmulatorDef>,
+        val allFamilies: List<EmulatorFamily>
+    )
 
-    fun getById(id: String): EmulatorDef? = emulatorMap[id]
+    @Volatile
+    private var overlay: UserOverlay? = null
 
-    fun getByPackage(packageName: String): EmulatorDef? = packageMap[packageName]
+    @Volatile
+    private var detectedVariantPackages: Map<String, String> = emptyMap()
 
-    fun isKnownPackage(packageName: String): Boolean = packageMap.containsKey(packageName)
+    fun setDetectedVariantPackages(packages: Map<String, String>) {
+        detectedVariantPackages = packages
+    }
+
+    fun getPackageForId(id: String): String? =
+        getById(id)?.packageName ?: detectedVariantPackages[id]
+
+    fun isBuiltinId(id: String): Boolean = emulatorMap.containsKey(id)
+
+    fun isBuiltinPackage(packageName: String): Boolean = packageMap.containsKey(packageName)
+
+    fun isCustom(id: String): Boolean {
+        val current = overlay ?: return false
+        if (id in current.userDefinedIds) return true
+        if (isBuiltinId(id)) return false
+        return familyBaseIdFor(id) in current.userDefinedIds
+    }
+
+    fun setUserOverlay(
+        customEmulators: List<EmulatorDef>,
+        customFamilies: List<EmulatorFamily> = emptyList()
+    ) {
+        if (customEmulators.isEmpty() && customFamilies.isEmpty()) {
+            overlay = null
+            return
+        }
+        val byId = customEmulators.associateBy { it.id }
+        val mergedList = emulators.map { byId[it.id] ?: it } +
+            customEmulators.filterNot { emulatorMap.containsKey(it.id) }
+        val mergedIdMap = mergedList.associateBy { it.id }
+        val mergedPackageMap = buildMap<String, EmulatorDef> {
+            for (def in mergedList) {
+                if (def.id !in byId) {
+                    put(def.packageName, def)
+                }
+            }
+            for (def in mergedList) {
+                if (def.id in byId) {
+                    put(def.packageName, def)
+                }
+            }
+        }
+        val familyByBase = customFamilies.associateBy { it.baseId }
+        val mergedFamilies = customFamilies +
+            emulatorFamilies.filterNot { it.baseId in familyByBase }
+        overlay = UserOverlay(
+            allEmulators = mergedList,
+            emulatorMap = mergedIdMap,
+            packageMap = mergedPackageMap,
+            userDefinedIds = byId.keys,
+            userEmulators = customEmulators,
+            allFamilies = mergedFamilies
+        )
+    }
+
+    fun clearUserOverlay() {
+        overlay = null
+    }
+
+    fun getAll(): List<EmulatorDef> = overlay?.allEmulators ?: emulators
+
+    fun getById(id: String): EmulatorDef? = (overlay?.emulatorMap ?: emulatorMap)[id]
+
+    fun getByPackage(packageName: String): EmulatorDef? =
+        (overlay?.packageMap ?: packageMap)[packageName]
+
+    fun isKnownPackage(packageName: String): Boolean =
+        (overlay?.packageMap ?: packageMap).containsKey(packageName)
 
     fun isAdHoc(def: EmulatorDef): Boolean = def.id.startsWith(ADHOC_ID_PREFIX)
 
@@ -1353,13 +1429,18 @@ object EmulatorRegistry {
     )
 
     fun getAlternatives(packageName: String): List<EmulatorDef> =
-        emulators.filter { it.packageName == packageName }
+        getAll().filter { it.packageName == packageName }
 
-    fun getUpdateCheckable(): List<EmulatorDef> = emulators.filter { it.releaseSource != null }
+    fun getUpdateCheckable(): List<EmulatorDef> = getAll().filter { it.releaseSource != null }
 
     fun getForPlatform(platformId: String): List<EmulatorDef> {
         val canonical = PlatformDefinitions.getCanonicalSlug(platformId)
-        return emulators.filter { canonical in it.supportedPlatforms }
+        return getAll().filter { canonical in it.supportedPlatforms }
+    }
+
+    fun getCustomForPlatform(platformId: String): List<EmulatorDef> {
+        val canonical = PlatformDefinitions.getCanonicalSlug(platformId)
+        return overlay?.userEmulators?.filter { canonical in it.supportedPlatforms }.orEmpty()
     }
 
     fun getRecommendedEmulators(): Map<String, List<String>> = recommendedEmulators
@@ -2280,7 +2361,7 @@ object EmulatorRegistry {
         )
     )
 
-    fun getEmulatorFamilies(): List<EmulatorFamily> = emulatorFamilies
+    fun getEmulatorFamilies(): List<EmulatorFamily> = overlay?.allFamilies ?: emulatorFamilies
 
     private val platformExtensionOptions: Map<String, List<ExtensionOption>> = emptyMap()
 
@@ -2297,9 +2378,7 @@ object EmulatorRegistry {
     private val genericPackageSegments = setOf("android", "app", "apk", "release", "main")
 
     private fun matchesPattern(packageName: String, pattern: String): Boolean {
-        val regex = pattern
-            .replace(".", "\\.")
-            .replace("*", ".*")
+        val regex = pattern.split("*").joinToString(".*") { Regex.escape(it) }
         return packageName.matches(Regex(regex))
     }
 
@@ -2308,7 +2387,7 @@ object EmulatorRegistry {
     }
 
     fun findFamilyForPackage(packageName: String): EmulatorFamily? {
-        return emulatorFamilies.find { matchesFamily(packageName, it) }
+        return getEmulatorFamilies().find { matchesFamily(packageName, it) }
     }
 
     /**
@@ -2318,7 +2397,7 @@ object EmulatorRegistry {
      * own, so the split has to come from the family list rather than from the shape of the string.
      */
     fun familyBaseIdFor(emulatorId: String): String =
-        emulatorFamilies
+        getEmulatorFamilies()
             .map { it.baseId }
             .filter { emulatorId == it || emulatorId.startsWith(it + "_") }
             .maxByOrNull { it.length }

@@ -68,8 +68,8 @@ class SessionEndCoordinatorTest {
         Dispatchers.setMain(StandardTestDispatcher())
         mockkObject(SavePathRegistry)
         mockkObject(EmulatorRegistry)
-        every { SavePathRegistry.canSyncWithSettings(emulatorId, true) } returns true
-        every { SavePathRegistry.canSyncWithSettings(emulatorId, false) } returns false
+        every { SavePathRegistry.canSyncWithSettings(emulatorId, true, any()) } returns true
+        every { SavePathRegistry.canSyncWithSettings(emulatorId, false, any()) } returns false
         every { playSessionTracker.activeSession } returns activeSession
         every { playSessionTracker.getSessionDuration() } returns Duration.ofMinutes(10)
         every { playSessionTracker.sawSaveActivity() } returns false

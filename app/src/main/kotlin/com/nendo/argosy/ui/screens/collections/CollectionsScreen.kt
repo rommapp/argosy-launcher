@@ -532,7 +532,7 @@ private fun OpenShelf(
     val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusContainer)
     val coverRatio = LocalBoxArtStyle.current.aspectRatio
-    val haloRoom = Dimens.spacingSm
+    val haloRoom = tokens.openCoverHeightDp.dp * ((ComponentDefaults.Focus.scaleFocused - 1f) / 2f) + Dimens.spacingXs
     val restFill = pageCardFill()
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
@@ -546,8 +546,8 @@ private fun OpenShelf(
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
             .clip(shape)
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
-            .padding(top = tokens.openPaddingTopDp.dp, bottom = tokens.openPaddingBottomDp.dp - haloRoom),
-        verticalArrangement = Arrangement.spacedBy(tokens.openHeadingGapDp.dp - haloRoom)
+            .padding(top = tokens.openPaddingTopDp.dp, bottom = (tokens.openPaddingBottomDp.dp - haloRoom).coerceAtLeast(0.dp)),
+        verticalArrangement = Arrangement.spacedBy((tokens.openHeadingGapDp.dp - haloRoom).coerceAtLeast(0.dp))
     ) {
         Row(
             modifier = Modifier.padding(horizontal = tokens.paddingStartDp.dp),

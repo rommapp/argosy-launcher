@@ -73,7 +73,8 @@ ruling in the skill with the owner's words and the date.
 - [x] Nav drawer and quick panel each show the frame, alone and one over the other.
       They replace each other on Home; the stacked case is a modal over either.
       Owner 2026-12-11 on Nova: "looks good".
-- [ ] An enum list opened in Settings dims to every screen edge, no lighter strips
+- [x] An enum list opened in Settings dims to every screen edge, no lighter strips.
+      Language picker on Nova, corners checked at full resolution 2026-12-11.
 - [ ] A tap on a modal's buttons works in the app (Close and the primary button)
 - [ ] A tap on a modal's buttons inside a game. Known gap: the game process has no tap
       sender, so a modal whose caller did not wire taps ignores them. Fix: provide
@@ -87,7 +88,9 @@ ruling in the skill with the owner's words and the date.
 - [ ] Collections: a focused cover in an open shelf shows the Box Art frame
 - [ ] Saves: "Waiting to Upload" is an invented group name; owner to confirm or rename
 - [ ] Drawer opened within about seven seconds of a cold launch draws but takes no
-      input (seen on Odin 3 and Nova). Cause not found.
+      input (seen on Odin 3 and Nova). Cause not found. Also seen reversed on Odin 3
+      2026-12-11: right after a relaunch the drawer took Select and ten Downs without
+      drawing, and a later Select opened Settings.
 
 ## 2. Built this cycle, never seen on a device
 

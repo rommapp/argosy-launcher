@@ -180,7 +180,14 @@ class FocusAccessibilityService : AccessibilityService() {
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         val systemHome = HomeKeys.isSystemHome(event)
-        if (systemHome && RetroidDuo.matches()) return takesHomeOnDuo(event)
+        if (systemHome && RetroidDuo.matches()) {
+            return takesHomeOnDuo(event).also { taken ->
+                Logger.info(TAG, "duo home ${KeyEvent.keyCodeToString(event.keyCode)} action=${event.action} repeat=${event.repeatCount} taken=$taken")
+            }
+        }
+        if (event.keyCode == KeyEvent.KEYCODE_HOME || event.keyCode == KeyEvent.KEYCODE_MOVE_HOME) {
+            Logger.info(TAG, "home key ${KeyEvent.keyCodeToString(event.keyCode)} systemHome=$systemHome device=${event.device?.name}")
+        }
         return when {
             systemHome && closesResumeOverlay(event) -> true
             systemHome && routesHomeToGame(event) -> true

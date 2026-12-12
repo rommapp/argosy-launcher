@@ -1,0 +1,9 @@
+- Choose what A, X, Y and Select do to games
+- Set different game buttons for Home, Library and Collections
+- Choose between Argosy's file picker and the system one
+- Add to Collection from Search
+- Game Details shows 3D boxes or uncropped covers
+- Fix Android apps list flickering while it scrolls
+- Fix Search ignoring the controller when opened from the quick menu
+- Fix Search showing the wrong download status
+- Fix downloads from Search sometimes not starting

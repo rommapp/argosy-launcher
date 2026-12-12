@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.setup
 
 import android.app.Application
+import androidx.lifecycle.ViewModelStore
 import com.nendo.argosy.DualScreenManager
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
@@ -120,8 +121,12 @@ class SetupViewModelTest {
     private val connection = MutableStateFlow<ConnectionState>(ConnectionState.Connected("4.0.0"))
 
     @After
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        viewModels.clear()
+        Dispatchers.resetMain()
+    }
 
+    private val viewModels = ViewModelStore()
     private val handoff = SetupHandoff()
 
     private fun viewModel(initialFacts: SetupFacts): SetupViewModel {
@@ -145,7 +150,7 @@ class SetupViewModelTest {
                 .also { it.ioDispatcher = dispatcher },
             metadataService = metadataService,
             handoff = handoff
-        )
+        ).also { viewModels.put(it.toString(), it) }
     }
 
     @Test

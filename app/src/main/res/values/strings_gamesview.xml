@@ -8,7 +8,7 @@
     -->
 
     <!-- The dot that separates facts on one line, with a space either side. -->
-    <string name="gamesview_fact_separator" translatable="false"> · </string>
+    <string name="gamesview_fact_separator" translatable="false">" · "</string>
 
     <!-- Screen reader text for the arrow at the start of the games view header. Leaves the set. -->
     <string name="gamesview_header_back">Back</string>

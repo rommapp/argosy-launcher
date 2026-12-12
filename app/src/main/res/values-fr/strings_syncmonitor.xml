@@ -33,8 +33,16 @@
     <string name="syncmonitor_footer_back">Retour</string>
     <string name="syncmonitor_verdict_syncing">Syncing %1$s</string>
     <string name="syncmonitor_action_sync_everything">Sync Everything</string>
-    <string name="syncmonitor_row_games">%1$d games</string>
-    <string name="syncmonitor_row_games_new">%1$d games, %2$d new</string>
+    <plurals name="syncmonitor_row_games">
+        <item quantity="one">%1$d jeu</item>
+        <item quantity="many">%1$d jeux</item>
+        <item quantity="other">%1$d jeux</item>
+    </plurals>
+    <plurals name="syncmonitor_row_games_new">
+        <item quantity="one">%1$d jeu, dont %2$d nouveau</item>
+        <item quantity="many">%1$d jeux, dont %2$d nouveaux</item>
+        <item quantity="other">%1$d jeux, dont %2$d nouveaux</item>
+    </plurals>
     <string name="syncmonitor_state_waiting">Waiting</string>
     <string name="syncmonitor_state_syncing_of">%1$d of %2$d</string>
     <string name="syncmonitor_group_synced">Synced</string>

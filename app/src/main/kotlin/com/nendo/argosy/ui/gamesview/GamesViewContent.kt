@@ -380,7 +380,7 @@ private fun GamesViewTile(
     val neutral = isCursor && state.showFocus && !gamesFocused
     val coverShape = RoundedCornerShape(LocalBoxArtStyle.current.cornerRadiusDp)
     val titlesUnder = state.settings.showTitles || state.tileCaptions
-    val topTitleShown = !state.showsPane && !state.tileCaptions
+    val topTitleShown = state.paneAllowed && !state.showsPane && !state.tileCaptions
     Column(modifier = modifier.fillMaxWidth()) {
         GameCard(
             game = remember(game) { game.toCardUi() },

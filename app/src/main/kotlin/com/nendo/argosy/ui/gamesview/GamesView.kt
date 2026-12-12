@@ -153,7 +153,7 @@ fun GamesView(
         }
 
         val headerTitleRoom = maxWidth * tokens.topTitleInsetStartRatio - tokens.headerInsetStartDp.dp
-        val showsTopTitle = header != null && !paneShown && !state.settings.isList &&
+        val showsTopTitle = header != null && state.paneAllowed && !paneShown && !state.settings.isList &&
             focusedGame != null && state.items.isNotEmpty() &&
             headerTitleRoom >= tokens.topTitleHeaderMinWidthDp.dp
         if (showsTopTitle && focusedGame != null) {

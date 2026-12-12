@@ -45,7 +45,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -57,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.TileRect
+import com.nendo.argosy.ui.common.groupedPluralResource
+import com.nendo.argosy.ui.common.groupedStringResource
 import com.nendo.argosy.ui.common.rememberCoverAspectRatio
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
@@ -262,8 +263,8 @@ private val LibraryStackKind.badgeIcon: ImageVector
 private fun rememberStackGapLineWidthPx(count: Int): Float {
     val type = LocalArgosyType.current
     val measurer = rememberTextMeasurer()
-    val countLine = pluralStringResource(R.plurals.home_grid_stack_count, count, count)
-    val lastPlaceLine = stringResource(R.string.home_grid_stack_position, count, count)
+    val countLine = groupedPluralResource(R.plurals.home_grid_stack_count, count, count)
+    val lastPlaceLine = groupedStringResource(R.string.home_grid_stack_position, count, count)
     return remember(measurer, type, countLine, lastPlaceLine) {
         maxOf(
             measurer.measure(countLine, type.caption, softWrap = false, maxLines = 1).size.width,
@@ -404,7 +405,7 @@ private fun AllGamesCard(kind: LibraryStackKind, count: Int, isFocused: Boolean,
             modifier = Modifier.size(Dimens.iconMd)
         )
         Text(
-            text = pluralStringResource(label, count, count),
+            text = groupedPluralResource(label, count, count),
             style = LocalArgosyType.current.caption,
             color = theme.textSecondary,
             textAlign = TextAlign.Center,
@@ -449,7 +450,7 @@ private fun StackRowLabel(
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            text = pluralStringResource(R.plurals.home_grid_stack_count, count, count),
+            text = groupedPluralResource(R.plurals.home_grid_stack_count, count, count),
             style = type.caption,
             color = theme.textSecondary,
             textAlign = align,
@@ -457,7 +458,7 @@ private fun StackRowLabel(
         )
         if (position != null) {
             Text(
-                text = stringResource(R.string.home_grid_stack_position, position, count),
+                text = groupedStringResource(R.string.home_grid_stack_position, position, count),
                 style = type.fact,
                 color = theme.textSecondary,
                 textAlign = align,
@@ -493,7 +494,7 @@ private fun StackGameLabel(
         ) {
             if (position != null) {
                 Text(
-                    text = stringResource(R.string.home_grid_stack_position, position, count),
+                    text = groupedStringResource(R.string.home_grid_stack_position, position, count),
                     style = type.fact,
                     color = theme.textSecondary,
                     maxLines = 1

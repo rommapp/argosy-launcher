@@ -41,7 +41,12 @@ fun groupedStringResource(@StringRes id: Int, vararg formatArgs: Any): String {
  */
 @Composable
 @ReadOnlyComposable
-fun groupedCount(value: Int): String = String.format(localResources().primaryLocale(), "%,d", value)
+fun groupedCount(value: Int): String = localResources().groupedCount(value)
+
+/**
+ * [value] with the locale's digit grouping, outside composition.
+ */
+fun Resources.groupedCount(value: Int): String = String.format(primaryLocale(), "%,d", value)
 
 @Composable
 @ReadOnlyComposable

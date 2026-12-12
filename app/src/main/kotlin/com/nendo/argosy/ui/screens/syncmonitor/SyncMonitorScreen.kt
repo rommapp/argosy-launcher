@@ -61,6 +61,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.remote.romm.PlatformSyncState
+import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.common.groupedStringResource
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
@@ -635,9 +636,9 @@ private fun PlatformRow(
 
 @Composable
 private fun rowLine(row: SyncMonitorRow): String = when (syncMonitorRowLine(row)) {
-    SyncMonitorRowLine.GAMES -> groupedStringResource(R.string.syncmonitor_row_games, row.games)
+    SyncMonitorRowLine.GAMES -> groupedPluralResource(R.plurals.syncmonitor_row_games, row.games, row.games)
     SyncMonitorRowLine.GAMES_WITH_NEW ->
-        groupedStringResource(R.string.syncmonitor_row_games_new, row.games, row.added)
+        groupedPluralResource(R.plurals.syncmonitor_row_games_new, row.games, row.games, row.added)
     SyncMonitorRowLine.WAITING -> stringResource(R.string.syncmonitor_state_waiting)
     SyncMonitorRowLine.PROGRESS -> stringResource(R.string.syncmonitor_row_progress, row.gamesDone, row.gamesTotal)
     SyncMonitorRowLine.STARTING -> stringResource(R.string.syncmonitor_progress_starting)

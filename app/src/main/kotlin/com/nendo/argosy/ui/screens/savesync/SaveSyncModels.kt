@@ -182,7 +182,9 @@ internal fun summarizeGameSaves(slots: List<SaveSlotEntry>, conflicts: Int = 0):
         waiting = waiting,
         newestAt = slots.mapNotNull { it.savedAt }.maxOrNull(),
         playthroughs = slots.size + conflicts,
-        lastDeviceName = latest?.lastSyncDeviceName?.takeIf { it.isNotBlank() && !thisDevice },
+        lastDeviceName = latest?.lastSyncDeviceName
+            ?.takeIf { it.isNotBlank() && !thisDevice }
+            ?.let(DeviceKind::withoutRepeatedManufacturer),
         lastWriteThisDevice = thisDevice,
         heldOnThisDevice = slots.isNotEmpty() && slots.all { it.localUpdatedAt != null }
     )

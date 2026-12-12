@@ -79,7 +79,6 @@ fun HomeUiState.columnsBandContent(): ColumnsBandContent? {
 internal fun HomeColumnsSurface(
     uiState: HomeUiState,
     showFocus: Boolean,
-    showsGameText: Boolean,
     takeover: HomeTakeoverProgress,
     onSlotCount: (Int) -> Unit,
     onFocusedWindow: (Rect) -> Unit,
@@ -129,7 +128,7 @@ internal fun HomeColumnsSurface(
                 modifier = Modifier.matchParentSize()
             )
         }
-        val bandShown = showsGameText && uiState.columnsConfig.showInfoBand
+        val bandShown = uiState.columnsConfig.showInfoBand
         val bandHeight = if (maxWidth <= maxHeight) Tokens.bandStackedHeightDp.dp else Tokens.bandHeightDp.dp
         ColumnsStrip(
             state = state,
@@ -146,7 +145,13 @@ internal fun HomeColumnsSurface(
                 0.dp
             }
         )
-        ColumnsScrim(shown = { 1f - takeover.push }, modifier = Modifier.matchParentSize(), labelSpot = true)
+        ColumnsScrim(
+            shown = { 1f - takeover.push },
+            modifier = Modifier.matchParentSize(),
+            labelSpot = true,
+            bottomInset = bottomInset,
+            playSpot = bandShown && maxWidth > maxHeight
+        )
         ColumnsCurrentLabel(
             state = state,
             showFocus = showFocus,
@@ -157,7 +162,7 @@ internal fun HomeColumnsSurface(
 
         val content = uiState.columnsBandContent() ?: return@BoxWithConstraints
         val edge = Tokens.edgeDp.dp
-        if (showsGameText && uiState.columnsConfig.showInfoBand) {
+        if (bandShown) {
             val stacked = maxWidth <= maxHeight
             val travel = Tokens.launchBandTravelDp.dp
             ColumnsBand(

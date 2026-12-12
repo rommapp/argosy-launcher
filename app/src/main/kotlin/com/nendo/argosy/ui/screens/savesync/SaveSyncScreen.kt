@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.pluralStringResource
@@ -679,17 +680,14 @@ private fun EmptyState(isConnected: Boolean) {
 @Composable
 private fun RowTitle(title: String, platformSlug: String, focused: Boolean) {
     val platform = remember(platformSlug) { PlatformDefinitions.getBySlug(platformSlug)?.shortName }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
         GameTitle(
             title = title,
             titleStyle = LocalArgosyType.current.row,
             titleColor = rowLabelColor(focused),
-            modifier = Modifier.weight(1f, fill = false)
+            modifier = Modifier.weight(1f, fill = false).alignBy(LastBaseline)
         )
-        if (platform != null) RowFact(platform)
+        if (platform != null) RowFact(platform, modifier = Modifier.alignBy(LastBaseline))
     }
 }
 
@@ -720,12 +718,13 @@ private fun RowLine(text: String) {
 }
 
 @Composable
-private fun RowFact(text: String) {
+private fun RowFact(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = LocalArgosyType.current.fact,
         color = LocalArgosyTheme.current.textSecondary,
-        maxLines = 1
+        maxLines = 1,
+        modifier = modifier
     )
 }
 

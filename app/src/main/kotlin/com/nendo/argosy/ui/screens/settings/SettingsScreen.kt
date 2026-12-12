@@ -1654,14 +1654,16 @@ private fun AccountModals(uiState: SettingsUiState, viewModel: SettingsViewModel
     val removalAccount = accounts.removalAccount
     val removalFallbackName = stringResource(R.string.settings_shell_accounts_remove_fallback_name)
     val removalPendingSuffixTemplate = stringResource(R.string.settings_shell_accounts_removal_pending_suffix)
-    val removalMessage = buildString {
-        append(stringResource(R.string.settings_shell_accounts_removal_message_base))
-        accounts.removalPendingSummary?.let { append(removalPendingSuffixTemplate.format(it)) }
+    val removalMessage = listOfNotNull(
+        stringResource(R.string.settings_shell_accounts_removal_message_base),
+        accounts.removalPendingSummary?.let { removalPendingSuffixTemplate.format(it) },
         if (accounts.removalIsLastAccount) {
-            append(stringResource(R.string.settings_shell_accounts_removal_last_account_suffix))
-        }
-        append(stringResource(R.string.settings_shell_accounts_removal_revoke_suffix))
-    }
+            stringResource(R.string.settings_shell_accounts_removal_last_account_suffix)
+        } else {
+            null
+        },
+        stringResource(R.string.settings_shell_accounts_removal_revoke_suffix)
+    ).joinToString(" ")
     ArgosyConfirmModalHost(
         visible = accounts.removalAccountId != null && !accounts.isRemoving,
         title = stringResource(R.string.settings_shell_accounts_remove_title, removalAccount?.username ?: removalFallbackName),

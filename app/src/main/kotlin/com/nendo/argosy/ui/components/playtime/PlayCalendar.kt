@@ -40,6 +40,7 @@ import java.util.Locale
 
 private const val DAYS_IN_WEEK = 7
 private const val LABELLED_ROW_STEP = 2
+private const val MIN_MONTH_LABEL_WEEKS = 2
 private const val MARK_FRACTION = 0.4f
 private const val CELL_RADIUS_DIVISOR = 4
 
@@ -74,8 +75,13 @@ fun buildCalendarGrid(days: List<PlayDay>): CalendarGrid {
             }
         }
     }
-    return CalendarGrid(weeks = weeks, rows = rows, monthStarts = monthStarts)
+    return CalendarGrid(weeks = weeks, rows = rows, monthStarts = withoutCrowdedMonths(monthStarts))
 }
+
+private fun withoutCrowdedMonths(monthStarts: Map<Int, YearMonth>): Map<Int, YearMonth> =
+    monthStarts.filterKeys { week ->
+        (week + 1 until week + MIN_MONTH_LABEL_WEEKS).none { it in monthStarts }
+    }
 
 /**
  * The side of a square calendar cell that fits [columns] across [width] and a week down

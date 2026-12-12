@@ -65,9 +65,15 @@
     <!-- Header button: syncs every enabled platform. Verb phrase, title case. -->
     <string name="syncmonitor_action_sync_everything">Sync Everything</string>
     <!-- Row line for a platform at rest: how many games the library holds for it. -->
-    <string name="syncmonitor_row_games">%1$d games</string>
+    <plurals name="syncmonitor_row_games">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
     <!-- Row line for a platform that gained games in this sync. %2$d is how many arrived. -->
-    <string name="syncmonitor_row_games_new">%2$d new · %1$d games</string>
+    <plurals name="syncmonitor_row_games_new">
+        <item quantity="one">%2$d new · %1$d game</item>
+        <item quantity="other">%2$d new · %1$d games</item>
+    </plurals>
     <!-- Row status: queued behind another platform in a running sync. Adjective. -->
     <string name="syncmonitor_state_waiting">Waiting</string>
     <!-- Row status while running: games processed of the total this platform reports. -->

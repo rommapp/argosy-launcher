@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.GridFocusedScroll
 import com.nendo.argosy.ui.components.pageCardFill
@@ -213,7 +214,7 @@ private fun LandingCell(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = pluralStringResource(cell.itemCountRes, cell.itemCount, cell.itemCount),
+                    text = groupedPluralResource(cell.itemCountRes, cell.itemCount, cell.itemCount),
                     style = type.fact,
                     color = theme.textSecondary,
                     maxLines = 1,

@@ -58,4 +58,11 @@ class CalendarGridTest {
         assertEquals(7, grid.weeks)
         assertEquals(mapOf(0 to YearMonth.of(2026, 9), 4 to YearMonth.of(2026, 10)), grid.monthStarts)
     }
+
+    @Test
+    fun `a month with a single leading week gives its label up to the next month`() {
+        val grid = buildCalendarGrid(daysBetween(LocalDate.of(2026, 9, 21), LocalDate.of(2026, 10, 25)))
+
+        assertEquals(mapOf(1 to YearMonth.of(2026, 10)), grid.monthStarts)
+    }
 }

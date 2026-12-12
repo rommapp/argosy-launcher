@@ -9,12 +9,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.domain.model.HomeLayoutKind
+import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.materialColor
 import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
@@ -139,9 +139,9 @@ internal fun HomeSettingsPanelHost(uiState: HomeUiState, controller: HomeGamesCo
 private fun headerFacts(set: HomeGamesSet): String {
     val shown = set.items.size
     val count = if (shown < set.total) {
-        pluralStringResource(R.plurals.home_games_header_count_of, set.total, shown, set.total)
+        groupedPluralResource(R.plurals.home_games_header_count_of, set.total, shown, set.total)
     } else {
-        pluralStringResource(R.plurals.home_games_header_count, shown, shown)
+        groupedPluralResource(R.plurals.home_games_header_count, shown, shown)
     }
     return listOf(count, stringResource(SortOption.LOCAL_AND_RECENT.labelRes))
         .joinToString(stringResource(R.string.gamesview_fact_separator))

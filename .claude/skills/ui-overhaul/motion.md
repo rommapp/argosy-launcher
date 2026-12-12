@@ -77,6 +77,8 @@ checking on a device.
   dark part sits low. The owner said "it can extend to where it is at the topmost point,
   but the solid black stays solid too far up". It is solid only at the very bottom edge,
   about 64 percent dark at 11 percent up, then a long soft tail (Feel Lab version 7).
+- PROPOSED: Where a dock or bar lifts the info band, the bottom gradient lifts by the same
+  amount. A soft dark spot sits behind the play data, so it reads over white art.
 - DECIDED: Columns keeps its text low and left, though the carousel and the Games grid
   put game data on the right.
 - DECIDED: The Columns play animation. The art is laid out at full-screen size and never

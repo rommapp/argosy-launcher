@@ -11,6 +11,7 @@ import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeMediaColumnKind
 import com.nendo.argosy.domain.usecase.home.ALMOST_THERE_MAX_REMAINING_SEC
 import com.nendo.argosy.domain.usecase.home.GATHERING_DUST_DAYS
+import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.friends.friendsActivityLine
 import com.nendo.argosy.ui.screens.home.HomeColumnUi
@@ -35,7 +36,7 @@ internal fun columnName(column: HomeColumnUi): String = when (val label = column
 internal fun columnReason(column: HomeColumnUi): String = when (val label = column.label) {
     is HomeColumnLabel.Theme -> themeReason(label.theme, column.count)
     is HomeColumnLabel.Platform ->
-        pluralStringResource(R.plurals.home_columns_platform_count, column.count, column.count)
+        groupedPluralResource(R.plurals.home_columns_platform_count, column.count, column.count)
     is HomeColumnLabel.Media -> when (label.mediaKind) {
         HomeMediaColumnKind.CONTINUE_WATCHING ->
             pluralStringResource(R.plurals.home_columns_reason_continue_watching, column.count, column.count)
@@ -66,9 +67,9 @@ private fun themeReason(theme: HomeColumnTheme, count: Int): String = when (them
         val days = GATHERING_DUST_DAYS.toInt()
         pluralStringResource(R.plurals.home_columns_reason_gathering_dust, days, days)
     }
-    HomeColumnTheme.FAVORITES -> pluralStringResource(R.plurals.home_columns_reason_favorites, count, count)
+    HomeColumnTheme.FAVORITES -> groupedPluralResource(R.plurals.home_columns_reason_favorites, count, count)
     HomeColumnTheme.PINNED_COLLECTION ->
-        pluralStringResource(R.plurals.home_columns_reason_collection, count, count)
+        groupedPluralResource(R.plurals.home_columns_reason_collection, count, count)
     HomeColumnTheme.MOST_PLAYED_GENRE -> stringResource(R.string.home_columns_reason_genre)
 }
 

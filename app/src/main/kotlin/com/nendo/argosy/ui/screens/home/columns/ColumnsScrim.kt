@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.screens.home.carousel.scrimRamp
@@ -20,7 +21,13 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 private val Tokens = ComponentDefaults.HomeColumns
 
 @Composable
-internal fun ColumnsScrim(shown: () -> Float, modifier: Modifier = Modifier, labelSpot: Boolean = false) {
+internal fun ColumnsScrim(
+    shown: () -> Float,
+    modifier: Modifier = Modifier,
+    labelSpot: Boolean = false,
+    bottomInset: Dp = 0.dp,
+    playSpot: Boolean = false
+) {
     val base = LocalArgosyTheme.current.surfaceBase
     Box(
         modifier = modifier
@@ -35,10 +42,13 @@ internal fun ColumnsScrim(shown: () -> Float, modifier: Modifier = Modifier, lab
                 )
                 drawRect(
                     Brush.verticalGradient(
-                        *scrimRamp(Tokens.scrimBottomStops, Tokens.scrimBottomAlphas, base, fromEnd = true)
+                        *scrimRamp(Tokens.scrimBottomStops, Tokens.scrimBottomAlphas, base, fromEnd = true),
+                        startY = -bottomInset.toPx(),
+                        endY = size.height - bottomInset.toPx()
                     )
                 )
                 if (labelSpot) drawLabelSpot(base, textOnLeft)
+                if (playSpot) drawPlaySpot(base, textOnLeft, bottomInset)
             }
     )
 }
@@ -49,13 +59,36 @@ private fun DrawScope.drawLabelSpot(base: Color, textOnLeft: Boolean) {
         x = if (textOnLeft) centerX else size.width - centerX,
         y = (CarouselTokens.sectionTopDp + Tokens.sectionStripHeightDp / 2f).dp.toPx()
     )
-    val radiusX = Tokens.scrimLabelRadiusXDp.dp.toPx()
-    val radiusY = Tokens.scrimLabelRadiusYDp.dp.toPx()
-    val brush = Brush.radialGradient(
-        *scrimRamp(Tokens.scrimLabelStops, Tokens.scrimLabelAlphas, base, fromEnd = false),
+    drawSpot(
+        ramp = scrimRamp(Tokens.scrimLabelStops, Tokens.scrimLabelAlphas, base, fromEnd = false),
         center = center,
-        radius = radiusY
+        radiusX = Tokens.scrimLabelRadiusXDp.dp.toPx(),
+        radiusY = Tokens.scrimLabelRadiusYDp.dp.toPx()
     )
+}
+
+private fun DrawScope.drawPlaySpot(base: Color, textOnLeft: Boolean, bottomInset: Dp) {
+    val playWidth = size.width * Tokens.playWidthRatio
+    val inset = (Tokens.edgeDp + Tokens.bandPadHDp).dp.toPx() + playWidth / 2f
+    val center = Offset(
+        x = if (textOnLeft) size.width - inset else inset,
+        y = size.height - (bottomInset + (Tokens.bandBottomDp + Tokens.bandHeightDp / 2f).dp).toPx()
+    )
+    drawSpot(
+        ramp = scrimRamp(Tokens.scrimLabelStops, Tokens.scrimPlayAlphas, base, fromEnd = false),
+        center = center,
+        radiusX = playWidth * Tokens.scrimPlayRadiusXRatio,
+        radiusY = Tokens.scrimPlayRadiusYDp.dp.toPx()
+    )
+}
+
+private fun DrawScope.drawSpot(
+    ramp: Array<Pair<Float, Color>>,
+    center: Offset,
+    radiusX: Float,
+    radiusY: Float
+) {
+    val brush = Brush.radialGradient(*ramp, center = center, radius = radiusY)
     scale(scaleX = radiusX / radiusY, scaleY = 1f, pivot = center) {
         drawRect(
             brush = brush,

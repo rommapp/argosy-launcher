@@ -61,8 +61,16 @@
     <string name="syncmonitor_footer_back">Voltar</string>
     <string name="syncmonitor_verdict_syncing">Syncing %1$s</string>
     <string name="syncmonitor_action_sync_everything">Sync Everything</string>
-    <string name="syncmonitor_row_games">%1$d games</string>
-    <string name="syncmonitor_row_games_new">%1$d games, %2$d new</string>
+    <plurals name="syncmonitor_row_games">
+        <item quantity="one">%1$d jogo</item>
+        <item quantity="many">%1$d jogos</item>
+        <item quantity="other">%1$d jogos</item>
+    </plurals>
+    <plurals name="syncmonitor_row_games_new">
+        <item quantity="one">%1$d jogo, %2$d novo</item>
+        <item quantity="many">%1$d jogos, %2$d novos</item>
+        <item quantity="other">%1$d jogos, %2$d novos</item>
+    </plurals>
     <string name="syncmonitor_state_waiting">Waiting</string>
     <string name="syncmonitor_state_syncing_of">%1$d of %2$d</string>
     <string name="syncmonitor_group_synced">Synced</string>

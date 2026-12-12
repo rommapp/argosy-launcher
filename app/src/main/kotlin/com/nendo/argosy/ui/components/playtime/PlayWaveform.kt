@@ -33,14 +33,11 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 private const val HOURS = 24
 private const val DAYS = 7
 private const val HALF_HOUR = 0.5f
-private const val PEAK_LABEL_FLIP_HOUR = 12
 
 data class WaveformGeometry(
     val rowPaths: List<Path>,
     val rowHeightPx: Float,
-    val rowGapPx: Float,
-    val peakRow: Int?,
-    val peakHour: Int?
+    val rowGapPx: Float
 ) {
     fun rowTop(row: Int): Float = row * (rowHeightPx + rowGapPx)
     fun hourCenterX(hour: Int, widthPx: Float): Float = (hour + HALF_HOUR) / HOURS * widthPx
@@ -64,7 +61,6 @@ fun buildWaveformGeometry(
         List(HOURS) { hour -> source?.getOrElse(hour) { 0L } ?: 0L }
     }
     val max = rows.maxOf { it.max() }
-    val peak = waveformPeak(rows)
     val halfRow = rowHeightPx / 2f
     val sampleCount = HOURS * samplesPerHour.coerceAtLeast(1) + 1
     val xs = FloatArray(HOURS + 2) { k -> k - HALF_HOUR }
@@ -90,7 +86,7 @@ fun buildWaveformGeometry(
         path.close()
         path
     }
-    return WaveformGeometry(paths, rowHeightPx, rowGapPx, peak?.first, peak?.second)
+    return WaveformGeometry(paths, rowHeightPx, rowGapPx)
 }
 
 @Composable
@@ -98,7 +94,6 @@ fun PlayWaveform(
     weekHourMs: List<List<Long>>,
     weekdayLabels: List<String>,
     hourLabels: List<String>,
-    peakLabel: String?,
     selectedWeekday: Int?,
     selectedHour: Int?,
     onCellTap: (weekday: Int, hour: Int) -> Unit,
@@ -177,33 +172,6 @@ fun PlayWaveform(
                             end = Offset(x, top + rowHeightPx),
                             strokeWidth = markerWidth.toPx()
                         )
-                    }
-                }
-                val peakRow = geometry.peakRow
-                val peakHour = geometry.peakHour
-                if (peakLabel != null && peakRow != null && peakHour != null) {
-                    val peakX = with(density) { geometry.hourCenterX(peakHour, widthPx).toDp() }
-                    val peakY = with(density) { geometry.rowTop(peakRow).toDp() }
-                    val flip = peakHour >= PEAK_LABEL_FLIP_HOUR
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(plotHeight)
-                            .padding(
-                                top = peakY,
-                                start = if (flip) 0.dp else peakX + Dimens.spacingXs,
-                                end = if (flip) maxWidth - peakX + Dimens.spacingXs else 0.dp
-                            ),
-                        contentAlignment = if (flip) Alignment.TopEnd else Alignment.TopStart
-                    ) {
-                        Box(modifier = Modifier.height(rowHeight), contentAlignment = Alignment.Center) {
-                            Text(
-                                text = peakLabel,
-                                style = type.caption,
-                                color = theme.textPrimary,
-                                maxLines = 1
-                            )
-                        }
                     }
                 }
             }

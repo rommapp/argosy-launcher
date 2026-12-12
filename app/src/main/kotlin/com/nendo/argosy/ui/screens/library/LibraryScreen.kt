@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -34,6 +33,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.SourceFilter
 import com.nendo.argosy.data.remote.romm.ServerState
+import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.AddToCollectionModal
 import com.nendo.argosy.ui.components.CollectionItem
@@ -328,7 +328,7 @@ private fun LibraryGamesHost(
 ) {
     val items = remember(uiState.gridItems) { uiState.gridItems.toGamesViewItems() }
     val setName = uiState.currentPlatform?.displayName ?: stringResource(R.string.library_set_all_games)
-    val countText = pluralStringResource(R.plurals.library_header_game_count, uiState.games.size, uiState.games.size)
+    val countText = groupedPluralResource(R.plurals.library_header_game_count, uiState.games.size, uiState.games.size)
     val facts = listOf(countText, stringResource(uiState.activeFilters.sort.option.labelRes))
         .joinToString(stringResource(R.string.gamesview_fact_separator))
     val focusedId = uiState.focusedGame?.id

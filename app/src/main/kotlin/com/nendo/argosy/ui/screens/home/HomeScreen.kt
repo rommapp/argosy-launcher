@@ -858,7 +858,6 @@ fun HomeScreen(
                         isColumns -> com.nendo.argosy.ui.screens.home.columns.HomeColumnsSurface(
                             uiState = uiState,
                             showFocus = !uiState.appBarFocused,
-                            showsGameText = !presentationShowsHints,
                             takeover = columnsTakeover,
                             onSlotCount = viewModel::setColumnSlotCount,
                             onFocusedWindow = { focusedColumnBounds = it },

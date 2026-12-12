@@ -54,9 +54,11 @@ volume, the AYN device findings, and the dual-screen-only views that stay as shi
 - DECIDED: On dual-screen the carousel's control screen keeps the focused game's name as
   a single line, and nothing else of the game's data. It is drawn under the cover row
   beside the position count.
-- DECIDED: The same rule covers the Library and the Columns layout on dual-screen. The
-  Library's read-only pane leaves the control screen, and Columns keeps the focused
-  game's name as one line in place of its low-left game text. Neither is drawn yet.
+- DECIDED: The same rule covers the Library on dual-screen. Its read-only pane leaves the
+  control screen. The drafts do not draw it.
+- DECIDED (2026-12-13, "let's make the info more visible for DS mode"): Columns keeps its
+  info band on the control screen. The Info Band setting alone decides it, on one screen or
+  two. Switched off, the focused game's name stays as one line.
 
 ## Showcase
 

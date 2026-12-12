@@ -41,8 +41,8 @@ object ComponentDefaults {
     object Presentation {
         const val edgeAlpha = 0.4f
         const val edgeClearRatio = 0.5f
-        const val titleCenterAlpha = 0.5f
-        const val titleMidAlpha = 0.32f
+        const val titleCenterAlpha = 0.74f
+        const val titleMidAlpha = 0.56f
         const val titleMidRatio = 0.6f
         const val titleOverscanRatio = 0.2f
     }
@@ -746,6 +746,9 @@ object ComponentDefaults {
         val scrimBottomAlphas = listOf(1f, 0.9f, 0.64f, 0.36f, 0.13f, 0f)
         val scrimLabelStops = listOf(0f, 0.35f, 0.6f, 0.82f, 1f)
         val scrimLabelAlphas = listOf(0.85f, 0.72f, 0.42f, 0.14f, 0f)
+        val scrimPlayAlphas = listOf(0.72f, 0.66f, 0.42f, 0.14f, 0f)
+        const val scrimPlayRadiusXRatio = 0.95f
+        const val scrimPlayRadiusYDp = 150
         const val scrimLabelCenterXDp = 90
         const val scrimLabelRadiusXDp = 300
         const val scrimLabelRadiusYDp = 120

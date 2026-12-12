@@ -403,7 +403,6 @@ internal fun PlayTimeWaveformCard(
                 weekHourMs = state.weekHourMs,
                 weekdayLabels = shortNames,
                 hourLabels = hourLabels,
-                peakLabel = null,
                 selectedWeekday = weekday.takeIf { peak != null && isEngaged },
                 selectedHour = hour.takeIf { peak != null && isEngaged },
                 onCellTap = onCellTap,

@@ -81,6 +81,11 @@ class GameSaveSummaryTest {
     }
 
     @Test
+    fun `a device whose model repeats its maker is named once`() {
+        assertEquals("AYN Thor", summarizeGameSaves(listOf(slot(1, device = "AYN AYN Thor"))).lastDeviceName)
+    }
+
+    @Test
     fun `a write from this device names no other device`() {
         val summary = summarizeGameSaves(listOf(slot(1, device = "Nova", thisDevice = true)))
         assertEquals(null, summary.lastDeviceName)

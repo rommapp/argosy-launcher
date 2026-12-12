@@ -12,6 +12,7 @@ import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.MediaRepository
 import com.nendo.argosy.data.social.FriendActivity
 import com.nendo.argosy.ui.common.PresentationShowcaseSource
+import com.nendo.argosy.ui.common.groupedCount
 import com.nendo.argosy.ui.dualscreen.CompanionFact
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
@@ -133,15 +134,15 @@ internal class LibraryPresentationPublisher(
                 MediaCellKind.MOVIES -> R.string.library_showcase_fact_movies
                 MediaCellKind.SHOWS, null -> R.string.library_showcase_fact_shows
             }
-            add(fact(countLabel, (stats?.itemCount ?: cell.itemCount).toString()))
+            add(fact(countLabel, stats?.itemCount ?: cell.itemCount))
             stats ?: return@buildList
             if (stats.downloadedCount > 0) {
-                add(fact(R.string.library_showcase_fact_downloaded, stats.downloadedCount.toString()))
+                add(fact(R.string.library_showcase_fact_downloaded, stats.downloadedCount))
             }
-            add(fact(R.string.library_showcase_fact_watched, stats.watchedCount.toString()))
+            add(fact(R.string.library_showcase_fact_watched, stats.watchedCount))
         }
     )
 
-    private fun fact(@StringRes label: Int, value: String) =
-        CompanionFact(context.getString(label), value)
+    private fun fact(@StringRes label: Int, count: Int) =
+        CompanionFact(context.getString(label), context.resources.groupedCount(count))
 }

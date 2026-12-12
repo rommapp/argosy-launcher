@@ -472,9 +472,11 @@ private fun AwaitingAuthContent(
                 Text(
                     text = buildAnnotatedString {
                         append(stringResource(R.string.settings_social_qr_visit_prefix))
+                        append(" ")
                         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
                             append(SOCIAL_LINK_HOST)
                         }
+                        append(" ")
                         append(stringResource(R.string.settings_social_qr_visit_suffix))
                     },
                     style = type.body,

@@ -199,9 +199,10 @@ private fun EnumPreferenceRow(
     pickerRequestToken: Int = 0,
     onPickerVisibilityChange: ((Boolean) -> Unit)? = null,
     onReset: (() -> Unit)? = null,
-    valueFooter: (@Composable () -> Unit)? = null
+    valueFooter: (@Composable () -> Unit)? = null,
+    formOverride: EnumForm? = null
 ) {
-    val form = remember(options, host) { enumForm(options, host) }
+    val form = formOverride ?: remember(options, host) { enumForm(options, host) }
     val picker = rememberEnumPickerVisible(pickerRequestToken, canOpen = form == EnumForm.List)
     FocusedEnumPickerRequest(isFocused = isFocused, canOpen = form == EnumForm.List) { picker.value = true }
     val labelBlock: @Composable RowScope.(Modifier) -> Unit = { modifier ->
@@ -275,12 +276,6 @@ private fun EnumPreferenceRow(
     }
 }
 
-/**
- * An enum row. Given [options] and [onSelect], a set that fits the width budget of [host] is a
- * sliding pill, and a wider set is the value with a down chevron that opens the full list. A
- * bump of [pickerRequestToken] opens that list from the gamepad; the pill ignores it. A row with
- * no [options] shows the value alone, and a tap runs [onClick].
- */
 @Composable
 fun CyclePreference(
     title: String,
@@ -296,7 +291,8 @@ fun CyclePreference(
     pickerRequestToken: Int = 0,
     onPickerVisibilityChange: ((Boolean) -> Unit)? = null,
     selectedIndex: Int? = null,
-    host: EnumHost = EnumHost.Wide
+    host: EnumHost = EnumHost.Wide,
+    formOverride: EnumForm? = null
 ) {
     val reset = onReset.takeIf { showResetButton }
     if (options != null && onSelect != null) {
@@ -312,7 +308,8 @@ fun CyclePreference(
             pickerRequestToken = pickerRequestToken,
             onPickerVisibilityChange = onPickerVisibilityChange,
             onReset = reset,
-            valueFooter = valueFooter
+            valueFooter = valueFooter,
+            formOverride = formOverride
         )
         return
     }

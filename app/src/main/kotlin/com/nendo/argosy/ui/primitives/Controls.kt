@@ -223,7 +223,7 @@ private fun segmentedTrackWidth(segment: Float, count: Int): Dp {
 }
 
 /**
- * The sliding pill: a track of equal segments, one per option of an enum whose options fit the
+ * The sliding pill: a track of segments, one per option of an enum whose options fit the
  * width budget of [enumForm]. [focused] marks the owning row: the selected segment is dark with
  * an accent label at rest and solid accent while the row holds focus. Selection moves on Left,
  * Right and tap; Confirm never touches it. [trackRole] paints the track in the current surface
@@ -259,11 +259,18 @@ fun SegmentedControl(
             )
             .padding(ComponentDefaults.Segmented.trackPaddingDp.dp),
     ) {
-        val segmentWidth = (maxWidth - gap * (count - 1)) / count
+        val widths = segmentWidths(options, maxWidth - gap * (count - 1), labelInset = Dimens.spacingXs * 2)
+        val selectedSlot = selectedIndex.coerceIn(0, count - 1)
+        val offsets = widths.runningFold(0.dp) { left, width -> left + width + gap }
         val indicatorX by animateDpAsState(
-            targetValue = (segmentWidth + gap) * selectedIndex.coerceIn(0, count - 1),
+            targetValue = offsets.getOrElse(selectedSlot) { 0.dp },
             animationSpec = if (reduced) snap() else tween(Motion.durationMicro, easing = Motion.argosyEase),
             label = "segmented-indicator",
+        )
+        val indicatorWidth by animateDpAsState(
+            targetValue = widths.getOrElse(selectedSlot) { 0.dp },
+            animationSpec = if (reduced) snap() else tween(Motion.durationMicro, easing = Motion.argosyEase),
+            label = "segmented-indicator-width",
         )
         val indicatorColor by animateColorAsState(
             targetValue = selectedFill,
@@ -274,7 +281,7 @@ fun SegmentedControl(
             Box(
                 modifier = Modifier
                     .offset(x = indicatorX)
-                    .width(segmentWidth)
+                    .width(indicatorWidth)
                     .fillMaxHeight()
                     .clip(pill)
                     .background(indicatorColor),
@@ -295,7 +302,7 @@ fun SegmentedControl(
                 )
                 Box(
                     modifier = Modifier
-                        .width(segmentWidth)
+                        .width(widths[index])
                         .fillMaxHeight()
                         .clip(pill)
                         .background(segmentFill)
@@ -314,6 +321,27 @@ fun SegmentedControl(
             }
         }
     }
+}
+
+@Composable
+private fun segmentWidths(options: List<String>, available: Dp, labelInset: Dp): List<Dp> {
+    val measurer = rememberTextMeasurer()
+    val style = LocalArgosyType.current.body
+    val density = LocalDensity.current
+    val natural = remember(options, style, density, labelInset) {
+        with(density) { options.map { measurer.measure(it, style).size.width.toDp() + labelInset } }
+    }
+    return segmentWidthsFor(natural, available)
+}
+
+fun segmentWidthsFor(natural: List<Dp>, available: Dp): List<Dp> {
+    if (natural.isEmpty()) return emptyList()
+    val equal = available / natural.size
+    if (natural.all { it <= equal }) return natural.map { equal }
+    val total = natural.fold(0.dp) { sum, width -> sum + width }
+    if (total >= available) return natural.map { available * (it / total) }
+    val spare = (available - total) / natural.size
+    return natural.map { it + spare }
 }
 
 /**

@@ -545,7 +545,8 @@ fun PlatformDetailSection(
                         options = labels,
                         selectedIndex = choices.indexOf(profiles.platformProfileIds[config.platform.slug]).coerceAtLeast(0),
                         onSelect = { viewModel.selectPlatformPerformanceProfile(config.platform.slug, it) },
-                        pickerRequestToken = pickerToken(item)
+                        pickerRequestToken = pickerToken(item),
+                        formOverride = com.nendo.argosy.ui.primitives.EnumForm.List
                     )
                 }
                 is PlatformDetailItem.LegacyMode -> SwitchPreference(

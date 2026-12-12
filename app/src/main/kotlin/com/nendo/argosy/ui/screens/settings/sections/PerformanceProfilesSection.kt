@@ -47,6 +47,7 @@ import com.nendo.argosy.ui.screens.settings.PerformancePlatformRow
 import com.nendo.argosy.ui.screens.settings.PerformanceProfilesState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
+import com.nendo.argosy.ui.primitives.EnumForm
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
@@ -201,7 +202,8 @@ fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsView
                     options = choiceLabels,
                     onSelect = { viewModel.selectPerformanceDefault(it) },
                     selectedIndex = choices.indexOf(state.defaultProfileId),
-                    pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
+                    pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0,
+                    formOverride = EnumForm.List
                 )
             }
 
@@ -218,7 +220,8 @@ fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsView
                     options = choices.map { platformProfileLabel(it, state) },
                     onSelect = { viewModel.selectPlatformPerformanceProfile(item.row.slug, it) },
                     selectedIndex = choices.indexOf(assigned).coerceAtLeast(0),
-                    pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
+                    pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0,
+                    formOverride = EnumForm.List
                 )
             }
 

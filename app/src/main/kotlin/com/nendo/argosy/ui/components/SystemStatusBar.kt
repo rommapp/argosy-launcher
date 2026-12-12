@@ -266,7 +266,7 @@ fun SystemStatusBar(
             vertical = if (scrim) Dimens.spacingSm else ComponentDefaults.OverlayLegibility.scrimPaddingVertDp.dp
         )
     val openNowPlaying = LocalOpenNowPlaying.current
-    val stacked = allowWrap && shown.network
+    val stacked = allowWrap && (shown.network || shown.battery)
     val smallFontSize = ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp *
         ComponentDefaults.FrostedSurface.statusBatteryFontSizeRatio
     val content: @Composable (Modifier) -> Unit = { segmentModifier ->

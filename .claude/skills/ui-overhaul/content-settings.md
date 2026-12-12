@@ -63,6 +63,10 @@ Storage section has its own file, content-storage.md.
   value is to be judged on a device.
 - DECIDED: In any host, a pill wider than half the row drops under its label and spans
   the row. Every other row keeps its shape.
+- DECIDED (2026-12-12): An enum whose options are names the player types (performance
+  profiles) is always the value-and-chevron form. Its labels have no length bound, and a
+  pill gives every option an equal segment, so a long name cuts off inside its half
+  (`formOverride` on `CyclePreference`).
 - DECIDED: The slider with its own on/off keeps today's behaviour
   (`QuickSwitchedSliderRow`). A leading chip is the switch, tinted while on. The value
   reads "Off" while off, and the track shortens and dims.

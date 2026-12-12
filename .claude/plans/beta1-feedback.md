@@ -44,7 +44,7 @@ Doesn't follow UI Scale: Thor's top presentation screen (Showcase) renders the s
 
 Not yet checked at 1.4: the in-game menu, Friends peek, game search, Edit Home, Play Time, Storage.
 
-## 2. Text over cover art
+## 2. Text over cover art (fixed in 040812e3c, beta 2)
 
 Reports: Corrrvo (Columns titles), soul_dialect (Columns text), Diego (carousel platform name doesn't stand out), kergoth (Home info line: "PS3 / 2012"). Owner note: accent text on the grey blurred shadow is still hard to read over covers.
 
@@ -52,7 +52,7 @@ Reports: Corrrvo (Columns titles), soul_dialect (Columns text), Diego (carousel 
 - The same recipe is in `MediaShowsColumns.kt:142`. Check the carousel platform label and the Home info line for their own copies before fixing just one.
 - Fix direction: one shared "text on art" treatment used by every site. A tight dark halo plus a wider scrim, or a lightened accent variant just for over-art text. Check it against light, dark and saturated covers. Carousel: the focused platform name needs a weight or size step above its neighbours.
 
-## 3. "New" badge too small
+## 3. "New" badge too small (fixed in 040812e3c, beta 2)
 
 Reports: Diego (too small even at Large), little buster (couldn't find how to turn it off; it's under Settings > Interface > Home Screen).
 - `ui/components/NewBadge.kt`. It should size with the type scale from item 1 and get a minimum height.

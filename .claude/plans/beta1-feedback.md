@@ -80,7 +80,8 @@ Report: kergoth ("every time I use the dpad to move, it flickers the android app
 
 - Built. Owner: a setting to choose between Argosy's file browser and the system picker.
 - Fixed. Fishy: R2/L2 no longer jump sections in Settings (`input.md`, "Quick Navigation mode").
-- Fishy: game details crops every cover to a 2:3 poster, square GBA covers included.
+- Fixed. Fishy: game details crops every cover to a 2:3 poster, square GBA covers included.
+- Fixed. TeoR (Thor): the Apps list still flickers after item 7's icon cache. The tiles used `animateItem()` with its default fades. Centring the focused app ends in a jump that resets Compose's item animator, so every tile faded in again on each d-pad move. A grid that fits its screen never scrolls, which hid it on the Nova. The fades are off in `AppsScreen.kt`. Thor-proven by recording the same moves before and after.
 - Built. Fishy, GusLanzetta: want a button on the custom grid that opens game details instead of launching. Y does by default now (`input.md`, "Game buttons").
 
 ## Proven by testers

@@ -323,7 +323,7 @@ private fun AppsGrid(
                 isFocused = index == uiState.focusedIndex && showFocus,
                 onClick = { onTap(index) },
                 onLongClick = { onLongPress(index) },
-                modifier = Modifier.animateItem()
+                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
             )
         }
         if (showsAppsHeader) {
@@ -341,7 +341,7 @@ private fun AppsGrid(
                 isFocused = index == uiState.focusedIndex && showFocus,
                 onClick = { onTap(index) },
                 onLongClick = { onLongPress(index) },
-                modifier = Modifier.animateItem()
+                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
             )
         }
     }

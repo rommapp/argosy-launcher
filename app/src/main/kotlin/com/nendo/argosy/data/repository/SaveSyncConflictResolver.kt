@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
@@ -109,11 +110,14 @@ class SaveSyncConflictResolver @Inject constructor(
                     } else if (resolution.isFolderBased) {
                         val folderHandler = game?.platformSlug?.let { saveHandlerRegistry.getFolderHandler(it) }
                         val unzipSuccess = if (folderHandler != null && game != null) {
-                            val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(
+                            val selectedPackage = emulatorResolver.getEmulatorPackageForGame(
                                 game.id,
                                 game.platformId,
                                 game.platformSlug
                             )
+                            val emulatorPackage = selectedPackage
+                                ?.takeIf { emulatorResolver.resolveEmulatorId(it) == resolution.emulatorId }
+                                ?: EmulatorRegistry.getPackageForId(resolution.emulatorId)
                             folderHandler.placeArchive(
                                 tempFile,
                                 targetFile,

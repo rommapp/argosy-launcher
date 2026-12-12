@@ -134,7 +134,7 @@ private fun CenterOnFocus(
     val currentScroll by rememberUpdatedState(scroll)
     val currentIndex by rememberUpdatedState(focusedItemIndex)
     val follows by rememberUpdatedState(state.followFocus)
-    LaunchedEffect(state.scrollTrigger, columns) {
+    LaunchedEffect(state.scrollTrigger, columns, focusedItemIndex >= 0) {
         if (currentIndex < 0) return@LaunchedEffect
         currentScroll(currentIndex, placed && !reduced)
         placed = true

@@ -1,13 +1,21 @@
 package com.nendo.argosy.ui.screens.collections
 
+import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.core.notification.NotificationManager
+import com.nendo.argosy.core.notification.NotificationText
+import com.nendo.argosy.core.notification.showError
+import com.nendo.argosy.core.notification.showSuccess
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.ui.common.RunningGameUi
+import com.nendo.argosy.ui.common.isAndroidApp
+import com.nendo.argosy.ui.common.isRommGame
 import com.nendo.argosy.ui.common.needsAndroidInstall
 import com.nendo.argosy.ui.common.resolveDownloaded
 import com.nendo.argosy.ui.gamebuttons.GameButtonOverridesController
@@ -29,7 +37,9 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.armsFaceHold
 import com.nendo.argosy.ui.input.gamePressAction
 import com.nendo.argosy.ui.screens.common.CollectionModalDelegate
+import com.nendo.argosy.ui.screens.common.CollectionPicker
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
+import com.nendo.argosy.ui.screens.common.RefreshAndroidResult
 import com.nendo.argosy.ui.screens.library.toGridDensity
 import com.nendo.argosy.ui.screens.running.RunningGameMenu
 import com.nendo.argosy.ui.screens.running.RunningMoveTarget
@@ -38,11 +48,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -68,6 +75,7 @@ data class GameSetGameMenu(
             confirmAction = confirmAction,
             running = running?.let { GameOptionsRunning(moveTargetScreens = moveTargets.map { it.screenNumber }) },
             offersAddToCollection = true,
+            offersRefreshData = true,
             offersGameSetFilter = offersFilter,
             offersRemoveFromCollection = offersRemoveFromCollection
         )
@@ -102,7 +110,8 @@ class GameSetGameActions private constructor(
         val preferencesRepository: UserPreferencesRepository,
         val gameActions: GameActionsDelegate,
         val collectionModal: CollectionModalDelegate,
-        val runningGameMenu: RunningGameMenu
+        val runningGameMenu: RunningGameMenu,
+        val notificationManager: NotificationManager
     ) {
         fun create(scope: CoroutineScope, focusedGameId: () -> Long?) =
             GameSetGameActions(scope, focusedGameId, this)
@@ -119,27 +128,12 @@ class GameSetGameActions private constructor(
     private val _menu = MutableStateFlow<GameSetGameMenu?>(null)
     val menu: StateFlow<GameSetGameMenu?> = _menu.asStateFlow()
 
-    private val ownsCollectionPicker = MutableStateFlow(false)
-
-    val collectionPicker: StateFlow<CollectionModalDelegate.State?> =
-        combine(deps.collectionModal.state, ownsCollectionPicker) { picker, owned -> picker.takeIf { owned } }
-            .stateIn(scope, SharingStarted.Eagerly, null)
+    val collectionPicker = CollectionPicker(scope, deps.collectionModal)
 
     private var menuJob: Job? = null
 
-    init {
-        scope.launch {
-            deps.collectionModal.state.collect { picker ->
-                if (!picker.isVisible && !picker.showCreateDialog) ownsCollectionPicker.value = false
-            }
-        }
-    }
-
-    private val isCollectionPickerOpen: Boolean
-        get() = ownsCollectionPicker.value && deps.collectionModal.state.value.isVisible
-
     val hasOverlay: Boolean
-        get() = _menu.value != null || isCollectionPickerOpen
+        get() = _menu.value != null || collectionPicker.isOpen
 
     /**
      * Runs what [press] does to game [gameId], read once from the player's game buttons.
@@ -154,7 +148,7 @@ class GameSetGameActions private constructor(
             }
             GameButtonAction.FAVORITE -> InputResult.handled(SoundType.SILENT).also { toggleFavorite(gameId) }
             GameButtonAction.ADD_TO_COLLECTION -> InputResult.handled(SoundType.SILENT).also {
-                showCollectionPicker(gameId)
+                collectionPicker.show(gameId)
             }
             GameButtonAction.FILTER -> openFilter(hooks)
             GameButtonAction.VIEW_SETTINGS -> openViewSettings()
@@ -200,6 +194,8 @@ class GameSetGameActions private constructor(
                 game.title to GameOptionsGame(
                     isDownloaded = game.resolveDownloaded(deps.downloadFileStatusRepository),
                     needsInstall = game.needsAndroidInstall,
+                    isRommGame = game.isRommGame,
+                    isAndroidApp = game.isAndroidApp,
                     isFavorite = game.isFavorite
                 )
             } ?: return@launch
@@ -242,13 +238,15 @@ class GameSetGameActions private constructor(
         when (row.id) {
             GameOptionId.RESUME, GameOptionId.PLAY, GameOptionId.DOWNLOAD -> hooks.onGamePlay(menu.gameId)
             GameOptionId.DETAILS -> hooks.onGameSelect(menu.gameId)
-            GameOptionId.ADD_TO_COLLECTION -> showCollectionPicker(menu.gameId)
+            GameOptionId.ADD_TO_COLLECTION -> collectionPicker.show(menu.gameId)
             GameOptionId.MOVE_TO_DISPLAY -> {
                 val running = menu.running
                 val target = menu.moveTargets.getOrNull(row.slot)
                 if (running != null && target != null) deps.runningGameMenu.moveTo(scope, running, target, menu.title)
             }
             GameOptionId.CLOSE_GAME -> deps.runningGameMenu.requestClose(menu.running, menu.title)
+            GameOptionId.REFRESH_DATA ->
+                if (menu.game.isAndroidApp) refreshAndroidData(menu.gameId) else refreshServerData(menu.gameId)
             GameOptionId.REMOVE_FROM_COLLECTION -> hooks.onRemoveFromCollection?.invoke(menu.gameId)
             GameOptionId.FILTER -> hooks.onFilter?.invoke()
             else -> Unit
@@ -265,50 +263,26 @@ class GameSetGameActions private constructor(
         }
     }
 
-    private fun showCollectionPicker(gameId: Long) {
-        ownsCollectionPicker.value = true
-        deps.collectionModal.show(scope, gameId)
+    private fun refreshServerData(gameId: Long) {
+        scope.launch {
+            when (val result = deps.gameActions.refreshGameData(gameId)) {
+                is RomMResult.Success -> deps.notificationManager.showSuccess(
+                    NotificationText.Res(R.string.library_notice_game_data_refreshed)
+                )
+                is RomMResult.Error -> deps.notificationManager.showError(NotificationText.Raw(result.message))
+            }
+        }
     }
 
-    fun dismissCollectionPicker() = deps.collectionModal.dismiss()
-
-    fun toggleInCollection(collectionId: Long) = deps.collectionModal.toggleCollection(scope, collectionId)
-
-    fun showCreateCollection() = deps.collectionModal.showCreateDialog()
-
-    fun hideCreateCollection() = deps.collectionModal.hideCreateDialog()
-
-    fun createCollection(name: String) = deps.collectionModal.createAndAdd(scope, name)
-
-    private val collectionPickerInput: InputHandler = object : InputHandler {
-        override fun onUp(): InputResult = handled { deps.collectionModal.moveFocusUp() }
-        override fun onDown(): InputResult = handled { deps.collectionModal.moveFocusDown() }
-        override fun onLeft(): InputResult = InputResult.HANDLED
-        override fun onRight(): InputResult = InputResult.HANDLED
-        override fun onConfirm(): InputResult = handled { deps.collectionModal.confirmSelection(scope) }
-        override fun onBack(): InputResult = handled { deps.collectionModal.dismiss() }
-        override fun onMenu(): InputResult = InputResult.HANDLED
-        override fun onSecondaryAction(): InputResult = InputResult.HANDLED
-        override fun onContextMenu(): InputResult = InputResult.HANDLED
-        override fun onPrevSection(): InputResult = InputResult.HANDLED
-        override fun onNextSection(): InputResult = InputResult.HANDLED
-        override fun onPrevTrigger(): InputResult = InputResult.HANDLED
-        override fun onNextTrigger(): InputResult = InputResult.HANDLED
-        override fun onSelect(): InputResult = InputResult.HANDLED
-        override fun onLeftStickClick(): InputResult = InputResult.HANDLED
-        override fun onRightStickClick(): InputResult = InputResult.HANDLED
-        override fun onRightStickUp(): InputResult = InputResult.HANDLED
-        override fun onRightStickDown(): InputResult = InputResult.HANDLED
-        override fun onRightStickLeft(): InputResult = InputResult.HANDLED
-        override fun onRightStickRight(): InputResult = InputResult.HANDLED
-        override fun onLongConfirm(): InputResult = InputResult.HANDLED
-        override fun onLongSelect(): InputResult = InputResult.HANDLED
-        override fun onLongSecondaryAction(): InputResult = InputResult.HANDLED
-        override fun onLongContextMenu(): InputResult = InputResult.HANDLED
-
-        private fun handled(action: () -> Unit): InputResult {
-            action()
-            return InputResult.HANDLED
+    private fun refreshAndroidData(gameId: Long) {
+        scope.launch {
+            when (val result = deps.gameActions.refreshAndroidGameData(gameId)) {
+                is RefreshAndroidResult.Success -> deps.notificationManager.showSuccess(
+                    NotificationText.Res(R.string.library_notice_android_data_refreshed)
+                )
+                is RefreshAndroidResult.Error ->
+                    deps.notificationManager.showError(NotificationText.Raw(result.message))
+            }
         }
     }
 
@@ -316,5 +290,5 @@ class GameSetGameActions private constructor(
      * [screen], with the Add to Collection picker taking every press while it is open.
      */
     fun routeInput(screen: InputHandler): InputHandler =
-        switchedInput { if (isCollectionPickerOpen) collectionPickerInput else screen }
+        switchedInput { if (collectionPicker.isOpen) collectionPicker.input else screen }
 }

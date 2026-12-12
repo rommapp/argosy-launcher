@@ -25,6 +25,8 @@ import com.nendo.argosy.ui.input.armsFaceHold
 import com.nendo.argosy.ui.input.gamePressAction
 import com.nendo.argosy.ui.input.holdPress
 import com.nendo.argosy.ui.navigation.GameNavigationContext
+import com.nendo.argosy.ui.screens.common.CollectionModalDelegate
+import com.nendo.argosy.ui.screens.common.CollectionPicker
 import com.nendo.argosy.ui.screens.common.DownloadIndicatorSource
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
@@ -39,7 +41,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -141,6 +142,7 @@ class SearchViewModel @Inject constructor(
     private val downloadFileStatusRepository: DownloadFileStatusRepository,
     private val gameNavigationContext: GameNavigationContext,
     private val gameActions: GameActionsDelegate,
+    collectionModal: CollectionModalDelegate,
     downloadIndicatorSource: DownloadIndicatorSource
 ) : ViewModel() {
 
@@ -150,6 +152,8 @@ class SearchViewModel @Inject constructor(
     val downloadIndicators: StateFlow<Map<Long, GameDownloadIndicator>> = downloadIndicatorSource.indicators
 
     val gameOptions = GameOptionsController()
+
+    val collectionPicker = CollectionPicker(viewModelScope, collectionModal)
 
     private val platformNames = MutableStateFlow<Map<Long, String>>(emptyMap())
 
@@ -185,7 +189,9 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch {
             gameRepository.observeRecentlyPlayed(RECENT_GAMES_LIMIT).collect { games ->
                 val cards = withContext(Dispatchers.IO) { games.toGameResults() }
-                _uiState.update { it.copy(recentGames = cards).withFocusClamped().withAboveKeyboardClamped() }
+                _uiState.update {
+                    it.copy(recentGames = cards).withMenuRefreshed(cards).withFocusClamped().withAboveKeyboardClamped()
+                }
             }
         }
     }
@@ -267,21 +273,18 @@ class SearchViewModel @Inject constructor(
             _uiState.update { it.copy(isSearching = true) }
             delay(DEBOUNCE_MS)
 
-            val results = withContext(Dispatchers.IO) { searchGames(query) }
-
-            _uiState.update { state ->
-                val next = state.copy(
-                    gameResults = results,
-                    isSearching = false,
-                    focusedIndex = if (state.showKeyboard || state.dualScreen || results.isEmpty()) SEARCH_FIELD_INDEX else 0
-                ).withAboveKeyboardClamped()
-                if (next.previewFocused) next else next.copy(previewIndex = 0)
-            }
+            var answered = false
+            gameRepository.search(query)
+                .map { it.take(RESULTS_LIMIT) }
+                .distinctUntilChanged()
+                .collect { games ->
+                    val results = withContext(Dispatchers.IO) { games.toGameResults() }
+                    val refreshes = answered
+                    answered = true
+                    _uiState.update { if (refreshes) it.withResultsRefreshed(results) else it.withNewResults(results) }
+                }
         }
     }
-
-    private suspend fun searchGames(query: String): List<SearchResultUi.Game> =
-        gameRepository.search(query).first().take(RESULTS_LIMIT).toGameResults()
 
     private suspend fun List<GameEntity>.toGameResults(): List<SearchResultUi.Game> {
         val names = platformNames.value
@@ -369,12 +372,21 @@ class SearchViewModel @Inject constructor(
     }
 
     /**
-     * Runs [press] on the presentation cover at [index].
+     * Runs [press] on the presentation cover at [index]. An action that opens an overlay closes the
+     * keyboard, which shares the control screen with it and would cover it.
      */
     fun pressCoverAt(index: Int, press: GamePress, actions: SearchGameActions): InputResult {
         val covers = _uiState.value.coverGames
         val game = covers.getOrNull(index) ?: return InputResult.handled(SoundType.BOUNDARY)
-        _uiState.update { it.copy(previewFocused = true, previewIndex = index, historyFocused = false) }
+        val opensOverlay = buttonAction(press) in OVERLAY_ACTIONS
+        _uiState.update {
+            it.copy(
+                previewFocused = true,
+                previewIndex = index,
+                historyFocused = false,
+                showKeyboard = it.showKeyboard && !opensOverlay
+            )
+        }
         return pressGame(game, covers, press, actions)
     }
 
@@ -391,20 +403,14 @@ class SearchViewModel @Inject constructor(
     }
 
     /**
-     * Runs [press] on the game at [index] of the row above the keyboard. Play and Details close
-     * the keyboard and leave focus on that game in the grid.
+     * Runs [press] on the game at [index] of the row above the keyboard. Every action but Favorite
+     * closes the keyboard, which would cover what it opens, and leaves focus on that game in the grid.
      */
     fun pressPreviewAt(index: Int, press: GamePress, actions: SearchGameActions): InputResult {
         val state = _uiState.value
         val game = state.previewGames.getOrNull(index) ?: return InputResult.handled(SoundType.BOUNDARY)
-        val leaves = buttonAction(press).let { it == GameButtonAction.PLAY || it == GameButtonAction.DETAILS }
-        if (!leaves) {
-            _uiState.update { it.copy(previewIndex = index) }
-        } else {
-            _uiState.update {
-                it.copy(previewFocused = false, previewIndex = index, showKeyboard = false, focusedIndex = index)
-            }
-        }
+        val leaves = buttonAction(press) in KEYBOARD_LEAVING_ACTIONS
+        _uiState.update { if (leaves) it.leavingKeyboardFor(index) else it.copy(previewIndex = index) }
         return pressGame(game, state.gameResults, press, actions)
     }
 
@@ -460,7 +466,10 @@ class SearchViewModel @Inject constructor(
                 toggleFavorite(game.gameId)
                 InputResult.HANDLED
             }
-            GameButtonAction.ADD_TO_COLLECTION,
+            GameButtonAction.ADD_TO_COLLECTION -> {
+                collectionPicker.show(game.gameId)
+                InputResult.handled(SoundType.SILENT)
+            }
             GameButtonAction.FILTER,
             GameButtonAction.VIEW_SETTINGS,
             GameButtonAction.NOTHING -> InputResult.handled(SoundType.BOUNDARY)
@@ -501,6 +510,7 @@ class SearchViewModel @Inject constructor(
                 openGame(game.gameId, state.shownGames, actions.onSelect)
             }
             GameOptionId.FAVORITE -> toggleFavorite(game.gameId)
+            GameOptionId.ADD_TO_COLLECTION -> collectionPicker.show(game.gameId)
             else -> Unit
         }
         return InputResult.HANDLED
@@ -705,5 +715,7 @@ class SearchViewModel @Inject constructor(
         private const val RECENT_GAMES_LIMIT = 20
         private const val DEBOUNCE_MS = 300L
         private const val RESULTS_LIMIT = 40
+        private val OVERLAY_ACTIONS = setOf(GameButtonAction.OPTIONS, GameButtonAction.ADD_TO_COLLECTION)
+        private val KEYBOARD_LEAVING_ACTIONS = OVERLAY_ACTIONS + setOf(GameButtonAction.PLAY, GameButtonAction.DETAILS)
     }
 }

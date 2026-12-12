@@ -396,8 +396,6 @@ Game Details. What it left behind.
 - Home Settings, the last Options row on Home, is built for the Games layout only, where
   it opens the games view panel over the live screen. Edit Home sits in that place on the
   custom grid.
-- The L3 menu's Options has no Add to Collection row. Its view model has no collection
-  modal to open.
 - The pickers Game Details opens from Options keep their shipped look.
 - Row labels reuse the `library_quickmenu_`, `home_quick_actions_` and
   `gamedetail_more_options_` keys, which keeps their translations. The `home_quick_actions_`
@@ -491,9 +489,6 @@ Collections.
   games view covers take. It draws no platform badge and no download or favorite marks: a
   shelf carries a game id and a cover path and nothing else about the game. The frame's
   glow is cut at the shelf's own edge, 8 units out from the cover.
-- The Options menu of a shelf cover is the short set (Play or Download, Details,
-  Favorite). Add to Collection, Hide, Delete and the rest of the Library's rows need the
-  Library's menu host, which this view model does not have.
 - Play from a cover goes through Game Details, as the L3 menu's Play does.
 - Pin (Y) and Refresh (X) are corner hints with no d-pad path. Pin is not in the
   collection's Options menu.
@@ -1108,8 +1103,6 @@ L3 menu (`ui/quickmenu/`, built from `boards/L3MostPlayedWide.dc.html`,
 - List rows carry the rank, cover, name, bar and time on the type steps. Covers take
   the shared lift.
 - The phone sheet's bottom tab strip takes no d-pad focus.
-- Options has no Add to Collection row. The quick menu's view model and
-  `GameActionsDelegate` hold no collection calls, so hosting the modal needs new ones.
 - The Recent hero card on the phone sheet and the Top New tile captions keep their
   Material type.
 - The takeover does not mark modal presence, so R3 still swaps it for the quick panel. A

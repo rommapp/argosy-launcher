@@ -119,6 +119,9 @@ class GameButtonOverridesControllerTest {
             listOf(GameButton.Y to GameButtonAction.DETAILS),
             hintedGameButtons(buttons, GameButtonView.HOME)
         )
-        assertEquals(listOf(GameButton.Y to GameButtonAction.DETAILS), hintedGameButtons(buttons, null))
+        assertEquals(
+            listOf(GameButton.X to GameButtonAction.ADD_TO_COLLECTION, GameButton.Y to GameButtonAction.DETAILS),
+            hintedGameButtons(buttons, null)
+        )
     }
 }

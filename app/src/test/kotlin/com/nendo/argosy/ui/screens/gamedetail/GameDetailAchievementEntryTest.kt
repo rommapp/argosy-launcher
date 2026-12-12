@@ -188,7 +188,8 @@ class GameDetailAchievementEntryTest {
     )
 }
 
-private class GameDetailViewModelHarness(private val achievements: MutableStateFlow<List<AchievementUi>>) {
+internal class GameDetailViewModelHarness(private val achievements: MutableStateFlow<List<AchievementUi>>) {
+    val gameRepository = mockk<com.nendo.argosy.data.repository.GameRepository>(relaxed = true)
     private val gameLaunchDelegate =
         mockk<com.nendo.argosy.ui.screens.common.GameLaunchDelegate>(relaxed = true)
     private val playOptionsDelegate =
@@ -203,7 +204,7 @@ private class GameDetailViewModelHarness(private val achievements: MutableStateF
         mockk<com.nendo.argosy.ui.screens.common.CollectionModalDelegate>(relaxed = true)
     private val pickerModalDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.PickerModalDelegate>(relaxed = true)
-    private val downloadDelegate =
+    val downloadDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.DownloadDelegate>(relaxed = true)
     private val screenshotDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.ScreenshotDelegate>(relaxed = true)
@@ -219,7 +220,7 @@ private class GameDetailViewModelHarness(private val achievements: MutableStateF
     private val gradientExtractionDelegate =
         mockk<com.nendo.argosy.ui.screens.common.GradientExtractionDelegate>(relaxed = true)
     private val appsRepository = mockk<com.nendo.argosy.data.repository.AppsRepository>(relaxed = true)
-    private val siblingChoice = mockk<com.nendo.argosy.ui.screens.common.SiblingChoiceDelegate>(relaxed = true)
+    val siblingChoice = mockk<com.nendo.argosy.ui.screens.common.SiblingChoiceDelegate>(relaxed = true)
 
     fun stub() {
         every { gameLaunchDelegate.syncOverlayState } returns MutableStateFlow(null)
@@ -278,14 +279,16 @@ private class GameDetailViewModelHarness(private val achievements: MutableStateF
         gameFileDao = mockk(relaxed = true),
         platformRepository = mockk(relaxed = true),
         emulatorConfigDao = mockk(relaxed = true),
-        emulatorDetector = mockk(relaxed = true),
+        emulatorDetector = mockk(relaxed = true) {
+            every { installedEmulators } returns MutableStateFlow(emptyList())
+        },
         emulatorResolver = mockk(relaxed = true),
         retroArchSideloadCores = mockk(relaxed = true),
         stateSupportResolver = mockk(relaxed = true),
         prefetchGameSaveDataUseCase = mockk(relaxed = true),
         builtinCoreResolver = mockk(relaxed = true),
         notificationManager = mockk(relaxed = true),
-        gameRepository = mockk(relaxed = true),
+        gameRepository = gameRepository,
         activeSaveRepository = mockk(relaxed = true),
         gameNavigationContext = mockk(relaxed = true),
         configureEmulatorUseCase = mockk(relaxed = true),

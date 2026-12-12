@@ -228,6 +228,7 @@ data class GameOptionsContext(
     val offersHomeSettings: Boolean = false,
     val offersLibraryRows: Boolean = false,
     val offersAddToCollection: Boolean = false,
+    val offersRefreshData: Boolean = false,
     val offersGameSetFilter: Boolean = false,
     val offersRemoveFromCollection: Boolean = false,
     val details: GameOptionsDetails? = null
@@ -560,7 +561,7 @@ private fun thisGameRows(context: GameOptionsContext): List<GameOptionRow> = bui
 private val GameOptionsGame.tracksProgress: Boolean get() = isRommGame || isAndroidApp
 
 private fun gameDataRows(context: GameOptionsContext): List<GameOptionRow> = buildList {
-    if (context.host == GameOptionsHost.QUICK_MENU) return@buildList
+    if (context.host == GameOptionsHost.QUICK_MENU && !context.offersRefreshData) return@buildList
     val game = context.game
     val details = context.details
     val group = GameOptionGroup.GAME_DATA

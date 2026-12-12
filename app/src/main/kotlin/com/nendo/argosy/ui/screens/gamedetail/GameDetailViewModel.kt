@@ -1119,10 +1119,10 @@ class GameDetailViewModel @Inject constructor(
         }
     }
 
-    fun promptOrDownload() {
+    fun promptOrDownload(ignoresEarlyPress: Boolean = true) {
         siblingChoice.requestDownload(viewModelScope, currentGameId) { chosenGameId ->
             if (chosenGameId == currentGameId) {
-                promptOrDownloadCurrent(debounceFrom = pageLoadTime)
+                promptOrDownloadCurrent(debounceFrom = if (ignoresEarlyPress) pageLoadTime else 0L)
             } else {
                 _uiState.update { it.copy(requestedFocus = DetailFocus()) }
                 loadGame(chosenGameId)
@@ -1253,7 +1253,12 @@ class GameDetailViewModel @Inject constructor(
 
     // --- Play/Launch ---
 
-    fun primaryAction(origin: LaunchOrigin = LaunchOrigin.INTERNAL) {
+    /**
+     * Runs the page's main button: play, install, resume or download. [requestedElsewhere] marks a
+     * press made on another screen that opened this page to carry it out. Such a download starts
+     * however recently the page loaded, where one pressed on the page itself is ignored at first.
+     */
+    fun primaryAction(origin: LaunchOrigin = LaunchOrigin.INTERNAL, requestedElsewhere: Boolean = false) {
         val now = System.currentTimeMillis()
         if (now - lastActionTime < actionDebounceMs) return
         lastActionTime = now
@@ -1275,7 +1280,7 @@ class GameDetailViewModel @Inject constructor(
                 if (game != null && game.isSteamGame) {
                     linkSteamLauncher()
                 } else {
-                    promptOrDownload()
+                    promptOrDownload(ignoresEarlyPress = !requestedElsewhere)
                 }
             }
             GameDownloadStatus.PAUSED, GameDownloadStatus.WAITING_FOR_STORAGE ->

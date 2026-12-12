@@ -28,14 +28,12 @@ val LocalGameButtons = compositionLocalOf { GameButtons() }
 
 /**
  * What a press of X and of Y does to the focused game in [view], leaving out a button that does
- * nothing there. A null [view] is a list on the global table, which has no Add to Collection.
+ * nothing there. A null [view] is a list on the global table.
  */
 fun hintedGameButtons(buttons: GameButtons, view: GameButtonView?): List<Pair<GameButton, GameButtonAction>> =
     listOf(GameButton.X, GameButton.Y).mapNotNull { button ->
         val action = buttons.actionFor(GameButtonSlot(button, GameButtonGesture.PRESS), view)
-        val runs = action != GameButtonAction.NOTHING &&
-            (view != null || action != GameButtonAction.ADD_TO_COLLECTION)
-        (button to action).takeIf { runs }
+        (button to action).takeIf { action != GameButtonAction.NOTHING }
     }
 
 @Composable

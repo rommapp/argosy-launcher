@@ -93,7 +93,7 @@ fun GameDetailScreen(
             if (pending.discId != null) {
                 viewModel.playGame(discId = pending.discId, origin = pending.origin)
             } else {
-                viewModel.primaryAction(origin = pending.origin)
+                viewModel.primaryAction(origin = pending.origin, requestedElsewhere = true)
             }
         }
     }

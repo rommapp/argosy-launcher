@@ -198,6 +198,14 @@ Walked through, settled and built on 2026-12-12.
   Buttons row alone. Per-view buttons are an optional convenience, so that one way in is enough.
 - DECIDED: A collection's layout and density rows write the Library's own settings, which a
   collection already followed. Split them only if players ask.
+- DECIDED: Refresh Data is in the game Options menu on the Collections shelves, a collection and
+  a category. Search and the quick menu leave it out, since people go there to find and launch.
+- DECIDED: The Collections game menu stays shorter than the Library's. It has no Delete Download,
+  Uninstall or Hide, and the Library's other extra rows stay out too (owner: "I dont think we
+  need those all as options, especially the destructive ones").
+- DECIDED: Add to Collection runs in Search, from a button and from the game Options menu, and
+  opens the shared picker. The quick menu leaves it out, since the picker would open on top of a
+  menu that already covers the game or screen.
 - DECIDED: Game details and the companion screen are out of scope. Details has its own
   on-screen controls, and the companion takes no game presses.
 - DECIDED: Game details has Favorite on X, as lists do by default, and New Game or Privacy on

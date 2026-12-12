@@ -20,8 +20,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -54,6 +56,8 @@ import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.ArgosyTextField
 import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.screens.common.CollectionPicker
+import com.nendo.argosy.ui.screens.common.CollectionPickerHost
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.games.toGamesViewDetails
 import com.nendo.argosy.ui.screens.home.games.toGamesViewGame
@@ -99,10 +103,16 @@ fun SearchScreen(
         lifecycle = lifecycleOwner.lifecycle,
         actions = actions
     )
+    var holdsInput by remember { mutableStateOf(false) }
     DisposableEffect(lifecycleOwner, inputHandler) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                inputDispatcher.subscribeView(inputHandler, forRoute = Screen.ROUTE_SEARCH)
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    inputDispatcher.subscribeView(inputHandler, forRoute = Screen.ROUTE_SEARCH)
+                    holdsInput = true
+                }
+                Lifecycle.Event.ON_PAUSE -> holdsInput = false
+                else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -114,7 +124,7 @@ fun SearchScreen(
 
     val placeholder = stringResource(R.string.library_search_placeholder_games)
     ControllerKeyboardSession(
-        open = uiState.showKeyboard,
+        open = uiState.showKeyboard && holdsInput,
         label = placeholder,
         text = uiState.query,
         onTextChange = { viewModel.updateQuery(it) },
@@ -154,7 +164,15 @@ fun SearchScreen(
             )
         }
         SearchGameOptions(viewModel = viewModel, state = uiState, actions = actions)
+        SearchCollectionPicker(viewModel.collectionPicker)
     }
+}
+
+@Composable
+private fun SearchCollectionPicker(picker: CollectionPicker) {
+    val state by picker.state.collectAsState()
+    ModalInputEffect(active = state?.isVisible == true, handler = picker.input, onInputLost = picker::dismiss)
+    CollectionPickerHost(picker)
 }
 
 @Composable

@@ -144,11 +144,25 @@ class GameSearchFocusTest {
     }
 
     @Test
-    fun `a result offers play, details and favorite and nothing a list cannot run`() {
+    fun `a result offers play, details, favorite and add to collection and nothing a list cannot run`() {
         val context = searchGameOptionsContext(game(1).card, GameButtonAction.PLAY, isRunning = false)
         val ids = buildGameOptions(context).map { it.id }
 
-        assertEquals(listOf(GameOptionId.PLAY, GameOptionId.DETAILS, GameOptionId.FAVORITE), ids)
+        assertEquals(
+            listOf(GameOptionId.PLAY, GameOptionId.DETAILS, GameOptionId.FAVORITE, GameOptionId.ADD_TO_COLLECTION),
+            ids
+        )
+    }
+
+    @Test
+    fun `leaving the keyboard for a result lands focus on it in the grid`() {
+        val state = results(count = 4).copy(showKeyboard = true, previewFocused = true, previewIndex = 1)
+
+        val left = state.leavingKeyboardFor(2)
+
+        assertFalse(left.showKeyboard)
+        assertFalse(left.previewFocused)
+        assertEquals(3L, left.focusedGame?.gameId)
     }
 
     @Test
@@ -156,7 +170,10 @@ class GameSearchFocusTest {
         val context = searchGameOptionsContext(game(1).card, GameButtonAction.DETAILS, isRunning = true)
         val ids = buildGameOptions(context).map { it.id }
 
-        assertEquals(listOf(GameOptionId.RESUME, GameOptionId.DETAILS, GameOptionId.FAVORITE), ids)
+        assertEquals(
+            listOf(GameOptionId.RESUME, GameOptionId.DETAILS, GameOptionId.FAVORITE, GameOptionId.ADD_TO_COLLECTION),
+            ids
+        )
     }
 
     @Test

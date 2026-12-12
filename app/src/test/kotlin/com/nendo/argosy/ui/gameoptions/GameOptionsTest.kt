@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.gameoptions
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.preferences.MenuWrapMode
+import com.nendo.argosy.ui.screens.collections.GameSetGameMenu
 import com.nendo.argosy.ui.screens.stream.StreamOffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -244,7 +245,18 @@ class GameOptionsTest {
     fun `the game set flags leave the library rows unchanged`() {
         val library = context(host = GameOptionsHost.LIBRARY)
 
-        assertEquals(ids(library), ids(library.copy(offersAddToCollection = true)))
+        assertEquals(ids(library), ids(library.copy(offersAddToCollection = true, offersRefreshData = true)))
+    }
+
+    @Test
+    fun `a collection refreshes the data of a server or android game and no other`() {
+        fun menuIds(game: GameOptionsGame) =
+            GameSetGameMenu(gameId = 1, title = "Game", game = game, confirmAction = GameButtonAction.PLAY)
+                .rows.map { it.id }
+
+        assertEquals(GameOptionId.REFRESH_DATA, menuIds(GameOptionsGame(isRommGame = true)).last())
+        assertEquals(GameOptionId.REFRESH_DATA, menuIds(GameOptionsGame(isAndroidApp = true)).last())
+        assertFalse(menuIds(GameOptionsGame(isSteamGame = true)).contains(GameOptionId.REFRESH_DATA))
     }
 
     @Test

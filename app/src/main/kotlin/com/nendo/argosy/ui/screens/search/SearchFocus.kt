@@ -41,6 +41,34 @@ internal fun SearchUiState.withFocusClamped(): SearchUiState {
     return if (focusedIndex < stops) this else copy(focusedIndex = stops - 1)
 }
 
+internal fun SearchUiState.withNewResults(results: List<SearchResultUi.Game>): SearchUiState {
+    val staysOnField = showKeyboard || dualScreen || results.isEmpty()
+    val next = copy(
+        gameResults = results,
+        isSearching = false,
+        focusedIndex = if (staysOnField) SearchViewModel.SEARCH_FIELD_INDEX else 0
+    ).withAboveKeyboardClamped()
+    return if (next.previewFocused) next else next.copy(previewIndex = 0)
+}
+
+internal fun SearchUiState.withResultsRefreshed(results: List<SearchResultUi.Game>): SearchUiState {
+    fun follow(index: Int): Int {
+        val focused = gameResults.getOrNull(index) ?: return index
+        return results.indexOfFirst { it.gameId == focused.gameId }.takeIf { it >= 0 } ?: index
+    }
+    return copy(
+        gameResults = results,
+        focusedIndex = follow(focusedIndex),
+        previewIndex = follow(previewIndex)
+    ).withMenuRefreshed(results).withFocusClamped().withAboveKeyboardClamped()
+}
+
+internal fun SearchUiState.withMenuRefreshed(games: List<SearchResultUi.Game>): SearchUiState {
+    val menu = optionsMenu ?: return this
+    val fresh = games.firstOrNull { it.gameId == menu.game.gameId } ?: return this
+    return copy(optionsMenu = menu.copy(game = fresh))
+}
+
 internal fun SearchUiState.withFavorite(gameId: Long, isFavorite: Boolean): SearchUiState {
     val flip: (SearchResultUi.Game) -> SearchResultUi.Game = { game ->
         if (game.gameId == gameId) game.copy(card = game.card.copy(isFavorite = isFavorite)) else game
@@ -63,7 +91,8 @@ fun searchGameOptionsContext(
         isFavorite = card.isFavorite
     ),
     confirmAction = confirmAction,
-    running = if (isRunning) GameOptionsRunning(canClose = false) else null
+    running = if (isRunning) GameOptionsRunning(canClose = false) else null,
+    offersAddToCollection = true
 )
 
 internal val SearchUiState.coverCount: Int
@@ -97,6 +126,9 @@ internal fun SearchUiState.returningToKeyboard(): SearchUiState = if (dualScreen
 } else {
     copy(previewFocused = false)
 }
+
+internal fun SearchUiState.leavingKeyboardFor(index: Int): SearchUiState =
+    copy(previewFocused = false, previewIndex = index, showKeyboard = false, focusedIndex = index)
 
 internal fun SearchUiState.withAboveKeyboardClamped(): SearchUiState = when {
     historyFocused && historyEntries.isEmpty() -> returningToKeyboard()

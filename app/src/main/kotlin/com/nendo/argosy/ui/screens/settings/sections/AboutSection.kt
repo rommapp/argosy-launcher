@@ -298,8 +298,7 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                             stringResource(R.string.settings_about_update_subtitle_current)
                         isOnBetaVersion -> checkTitle to
                             stringResource(R.string.settings_about_update_subtitle_on_prerelease)
-                        else -> checkTitle to
-                            stringResource(R.string.settings_about_update_subtitle_idle)
+                        else -> checkTitle to null
                     }
                     val primaryLabel = if (updateCheck.updateAvailable) {
                         stringResource(R.string.settings_about_update_action_install)
@@ -342,11 +341,6 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is AboutItem.BetaUpdates -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = if (uiState.betaUpdatesEnabled) {
-                        stringResource(R.string.settings_about_beta_updates_subtitle_on)
-                    } else {
-                        stringResource(R.string.settings_about_beta_updates_subtitle_off)
-                    },
                     isEnabled = uiState.betaUpdatesEnabled,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setBetaUpdatesEnabled(it) }
@@ -368,7 +362,6 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 is AboutItem.ImportSettings -> ActionPreference(
                     icon = Icons.Outlined.Download,
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_about_import_subtitle),
                     isFocused = isFocused(item),
                     onClick = { viewModel.requestImportSettings() }
                 )
@@ -403,7 +396,6 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 is AboutItem.RestartApp -> ActionPreference(
                     icon = Icons.Outlined.RestartAlt,
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_about_restart_subtitle),
                     isFocused = isFocused(item),
                     onClick = { viewModel.restartApp() }
                 )
@@ -493,7 +485,6 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                         ActionPreference(
                             icon = Icons.Default.Description,
                             title = stringResource(R.string.settings_about_file_logging_enable_title),
-                            subtitle = stringResource(R.string.settings_about_file_logging_enable_subtitle),
                             isFocused = isFocused(item),
                             onClick = { viewModel.openLogFolderPicker() }
                         )
@@ -510,11 +501,6 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is AboutItem.SaveDebugLogging -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = if (uiState.saveDebugLoggingEnabled) {
-                        stringResource(R.string.settings_about_save_debug_subtitle_on)
-                    } else {
-                        stringResource(R.string.settings_about_save_debug_subtitle_off)
-                    },
                     isEnabled = uiState.saveDebugLoggingEnabled,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setSaveDebugLoggingEnabled(it) }
@@ -526,7 +512,7 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 @Composable
 private fun UpdateActionsRow(
     title: String,
-    subtitle: String,
+    subtitle: String?,
     actions: List<AboutUpdateAction>,
     labelFor: (AboutUpdateAction) -> String,
     enabledFor: (AboutUpdateAction) -> Boolean,
@@ -553,11 +539,13 @@ private fun UpdateActionsRow(
                 style = MaterialTheme.typography.titleMedium,
                 color = preferenceContentColor(isFocused)
             )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = preferenceSecondaryColor(isFocused)
-            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = preferenceSecondaryColor(isFocused)
+                )
+            }
         }
         Spacer(modifier = Modifier.width(Dimens.spacingMd))
         actions.forEachIndexed { index, action ->

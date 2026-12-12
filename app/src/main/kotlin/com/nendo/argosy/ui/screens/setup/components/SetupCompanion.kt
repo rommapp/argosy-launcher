@@ -49,7 +49,7 @@ import com.nendo.argosy.ui.components.HomeLayoutPreview
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.PermissionRow
 import com.nendo.argosy.ui.components.ScreenNumberBadge
-import com.nendo.argosy.ui.input.ButtonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.screens.setup.AccessibilityContext
 import com.nendo.argosy.ui.screens.setup.AccessibilitySteps
@@ -80,7 +80,7 @@ sealed interface SetupCompanionBody {
     data class Screens(val blocks: List<SetupScreenBlock>) : SetupCompanionBody
     data class Controller(
         val reading: PadReading,
-        val swaps: ButtonGlyphSwaps,
+        val glyphs: ButtonGlyphs,
         val swapped: Set<InputButton>,
         val showsLastPress: Boolean,
         val testing: Boolean
@@ -247,7 +247,7 @@ private fun CompanionBody(body: SetupCompanionBody) {
         ) {
             FullControllerDiagram(
                 reading = body.reading,
-                swaps = body.swaps,
+                glyphs = body.glyphs,
                 swapped = body.swapped,
             )
             if (body.showsLastPress) {

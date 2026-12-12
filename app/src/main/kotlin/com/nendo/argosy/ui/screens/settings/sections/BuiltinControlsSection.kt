@@ -345,7 +345,7 @@ fun BuiltinControlsSection(
                     subtitle = if (!isGlobal && platformSettings?.rumbleEnabled != null) {
                         stringResource(R.string.settings_builtin_controls_platform_override)
                     } else {
-                        stringResource(R.string.settings_builtin_controls_rumble_subtitle)
+                        null
                     },
                     isEnabled = effectiveRumble,
                     isFocused = isFocused(item),
@@ -372,7 +372,6 @@ fun BuiltinControlsSection(
 
                 is BuiltinControlsItem.GyroAimSensitivity -> CyclePreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_builtin_controls_gyro_sensitivity_subtitle),
                     value = stringResource(
                         R.string.settings_builtin_controls_percent_value,
                         controlsState.gyroAimSensitivity
@@ -383,7 +382,6 @@ fun BuiltinControlsSection(
 
                 is BuiltinControlsItem.GyroAimInvertX -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_builtin_controls_gyro_invert_x_subtitle),
                     isEnabled = controlsState.gyroAimInvertX,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setBuiltinGyroAimInvertX(it) }
@@ -391,7 +389,6 @@ fun BuiltinControlsSection(
 
                 is BuiltinControlsItem.GyroAimInvertY -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_builtin_controls_gyro_invert_y_subtitle),
                     isEnabled = controlsState.gyroAimInvertY,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setBuiltinGyroAimInvertY(it) }
@@ -407,7 +404,7 @@ fun BuiltinControlsSection(
                             controlsState.controllerOrderCount
                         )
                     } else {
-                        stringResource(R.string.settings_builtin_controls_order_subtitle)
+                        null
                     },
                     isFocused = isFocused(item),
                     onClick = { viewModel.showControllerOrderModal() }
@@ -416,7 +413,6 @@ fun BuiltinControlsSection(
                 is BuiltinControlsItem.InputMapping -> NavigationPreference(
                     icon = Icons.Default.Gamepad,
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_builtin_controls_mapping_subtitle),
                     isFocused = isFocused(item),
                     onClick = { viewModel.showInputMappingModal() }
                 )
@@ -451,7 +447,7 @@ fun BuiltinControlsSection(
                     } else if (!isGlobal && !platformHasAnalog) {
                         stringResource(R.string.settings_builtin_controls_platform_default)
                     } else {
-                        stringResource(R.string.settings_builtin_controls_analog_as_dpad_subtitle)
+                        null
                     },
                     isEnabled = effectiveAnalogAsDpad,
                     isFocused = isFocused(item),
@@ -466,7 +462,7 @@ fun BuiltinControlsSection(
                     subtitle = if (!isGlobal && platformSettings?.dpadAsAnalog != null) {
                         stringResource(R.string.settings_builtin_controls_platform_override)
                     } else {
-                        stringResource(R.string.settings_builtin_controls_dpad_as_analog_subtitle)
+                        null
                     },
                     isEnabled = effectiveDpadAsAnalog,
                     isFocused = isFocused(item),
@@ -479,7 +475,6 @@ fun BuiltinControlsSection(
                 is BuiltinControlsItem.Hotkeys -> NavigationPreference(
                     icon = Icons.Default.Keyboard,
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_builtin_controls_hotkeys_subtitle),
                     isFocused = isFocused(item),
                     onClick = { viewModel.showHotkeysModal() }
                 )
@@ -495,7 +490,6 @@ fun BuiltinControlsSection(
 
                 is BuiltinControlsItem.LimitHotkeysToPlayer1 -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_builtin_controls_limit_hotkeys_subtitle),
                     isEnabled = controlsState.limitHotkeysToPlayer1,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setBuiltinLimitHotkeysToPlayer1(it) }
@@ -552,7 +546,6 @@ fun BuiltinControlsSection(
 
                 is BuiltinControlsItem.SpeedrunPanelSide -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_speedrun_panel_side_subtitle),
                     isEnabled = controlsState.speedrunPanelSide == "Left",
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setSpeedrunPanelSide(if (it) "Left" else "Right") }
@@ -571,7 +564,6 @@ fun BuiltinControlsSection(
 
                 is BuiltinControlsItem.TouchEnabled -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_touch_enabled_subtitle),
                     isEnabled = controlsState.touchEnabled,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setTouchEnabled(it) }
@@ -614,7 +606,6 @@ fun BuiltinControlsSection(
                 )
                 is BuiltinControlsItem.TouchHaptic -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_touch_haptic_subtitle),
                     isEnabled = controlsState.touchHaptic,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setTouchHaptic(it) }
@@ -628,14 +619,12 @@ fun BuiltinControlsSection(
                 )
                 is BuiltinControlsItem.TouchSwapHanded -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_touch_swap_handed_subtitle),
                     isEnabled = controlsState.touchSwapHanded,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setTouchSwapHanded(it) }
                 )
                 is BuiltinControlsItem.TouchLockOrientation -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_touch_lock_orientation_subtitle),
                     isEnabled = controlsState.touchLockOrientation,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setTouchLockOrientation(it) }
@@ -649,14 +638,12 @@ fun BuiltinControlsSection(
                 )
                 is BuiltinControlsItem.TouchColouredFaceButtons -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_touch_coloured_faces_subtitle),
                     isEnabled = controlsState.touchColouredFaceButtons,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setTouchColouredFaceButtons(it) }
                 )
                 is BuiltinControlsItem.TouchGenesis6Button -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_touch_genesis6_subtitle),
                     isEnabled = controlsState.touchGenesis6Button,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setTouchGenesis6Button(it) }
@@ -665,7 +652,6 @@ fun BuiltinControlsSection(
                 is BuiltinControlsItem.TouchCustomizeLayouts -> NavigationPreference(
                     icon = Icons.Default.Gamepad,
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_touch_customize_subtitle),
                     isFocused = isFocused(item),
                     onClick = { viewModel.showTouchLayoutEditor() }
                 )

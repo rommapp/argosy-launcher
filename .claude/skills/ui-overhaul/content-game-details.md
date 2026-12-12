@@ -110,6 +110,9 @@ the Options panel, the sections, achievements, and Documents with RomM notes.
   go icon-only, and only when the labelled buttons fit neither in a row nor stacked. The
   title wraps to three lines and never truncates mid-line. The platform line drops genre,
   then year, before it truncates the platform name.
+- PROPOSED (2026-12-12): Under 640 units of screen width (`gameDetail.railLabelMinWidthDp`) the
+  section rail shows its icons without labels. The title uses `screenTitle` instead of `hero`
+  when the info column is still under `infoMinWidthDp`. The media detail page shares the rail.
 - DECIDED (2026-12-12): With the hero on the other screen, the overview title wraps to two
   lines instead of truncating on one.
 

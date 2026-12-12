@@ -59,7 +59,6 @@ private fun DeviceSettingsColumn(uiState: SettingsUiState, viewModel: SettingsVi
         NavigationPreference(
             icon = Icons.Default.PhoneAndroid,
             title = stringResource(R.string.settings_main_device_title),
-            subtitle = stringResource(R.string.settings_main_device_subtitle),
             isFocused = uiState.focusedIndex == 0,
             onClick = { viewModel.handleConfirm() }
         )

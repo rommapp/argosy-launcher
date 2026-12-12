@@ -54,6 +54,7 @@ import com.nendo.argosy.ui.screens.settings.StoragePlatformFocusZone
 import com.nendo.argosy.ui.screens.settings.StoragePlatformGamesState
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.screens.settings.components.SettingsRowTapArea
+import com.nendo.argosy.ui.screens.settings.components.SettingsRowsSkeleton
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.sections.input.StoragePlatformGamesSectionInput
 import com.nendo.argosy.ui.theme.Dimens
@@ -386,12 +387,12 @@ private fun LocationFilterTabs(
 
 @Composable
 private fun PlatformGamesEmptyState(state: StoragePlatformGamesState) {
+    if (state.isLoading) {
+        SettingsRowsSkeleton(label = stringResource(R.string.settings_storage_platform_games_loading))
+        return
+    }
     StorageEmptyState(
-        title = if (state.isLoading) {
-            stringResource(R.string.settings_storage_platform_games_loading)
-        } else {
-            stringResource(R.string.settings_storage_platform_games_empty_title)
-        },
+        title = stringResource(R.string.settings_storage_platform_games_empty_title),
         message = if (state.localOnly && state.locationFilter != StorageLocationFilter.ALL) {
             stringResource(R.string.settings_storage_local_only_tab_empty_message)
         } else if (state.showsLocationTabs && state.locationFilter != StorageLocationFilter.ALL) {

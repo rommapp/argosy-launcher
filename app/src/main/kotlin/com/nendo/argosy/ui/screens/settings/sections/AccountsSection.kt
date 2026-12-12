@@ -51,6 +51,7 @@ import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SettingsRowTapArea
+import com.nendo.argosy.ui.screens.settings.components.SettingsRowsSkeleton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -179,7 +180,9 @@ fun AccountsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         }
 
         if (accounts.isLoading) {
-            item(key = "accountsLoading") { AccountsLoadingCard() }
+            item(key = "accountsLoading") {
+                SettingsRowsSkeleton(label = stringResource(R.string.settings_accounts_loading))
+            }
         } else if (accounts.accounts.isEmpty()) {
             item(key = "accountsEmpty") { NoAccountsCard() }
         }
@@ -327,24 +330,6 @@ private fun NoAccountsCard() {
             style = type.caption,
             color = theme.textSecondary,
             textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun AccountsLoadingCard() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(Dimens.spacingLg),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
-        Text(
-            text = stringResource(R.string.settings_accounts_loading),
-            style = LocalArgosyType.current.body,
-            color = LocalArgosyTheme.current.textPrimary
         )
     }
 }

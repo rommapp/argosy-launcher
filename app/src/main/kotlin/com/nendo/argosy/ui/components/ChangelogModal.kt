@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,24 +26,31 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.ChangelogEntry
+import com.nendo.argosy.domain.model.ReleaseOffer
 import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.domain.model.RequiredAction
 
+enum class ChangelogButton { CLOSE, OFFER }
+
 @Composable
 fun ChangelogModal(
     entry: ChangelogEntry,
+    focusedButton: ChangelogButton,
     onDismiss: () -> Unit,
-    onAction: (RequiredAction) -> Unit
+    onAction: (RequiredAction) -> Unit,
+    onOffer: (ReleaseOffer) -> Unit
 ) {
+    val offer = entry.offer
     val hasRequiredAction = entry.requiredActions.isNotEmpty()
     val firstAction = entry.requiredActions.firstOrNull()
     val continueHint = stringResource(R.string.ui_changelog_footer_continue)
     val actionHints = entry.requiredActions.associateWith { stringResource(it.labelRes) }
 
     val footerHints = buildList {
-        if (!hasRequiredAction) {
+        if (!hasRequiredAction && offer == null) {
             add(InputButton.A to continueHint)
         }
         if (firstAction != null) {
@@ -53,7 +62,24 @@ fun ChangelogModal(
         title = stringResource(R.string.ui_changelog_title, entry.version),
         baseWidth = Dimens.modalWidthLg,
         onDismiss = if (hasRequiredAction) null else onDismiss,
-        footerHints = footerHints
+        footerHints = footerHints,
+        actions = offer?.let {
+            {
+                ActionButton(
+                    label = stringResource(R.string.ui_changelog_offer_close),
+                    onClick = onDismiss,
+                    focused = focusedButton == ChangelogButton.CLOSE,
+                    icon = Icons.Default.Close
+                )
+                ActionButton(
+                    label = stringResource(it.labelRes),
+                    onClick = { onOffer(it) },
+                    focused = focusedButton == ChangelogButton.OFFER,
+                    primary = true,
+                    icon = Icons.Default.SportsEsports
+                )
+            }
+        }
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -74,7 +100,7 @@ fun ChangelogModal(
                     )
                     Spacer(modifier = Modifier.width(Dimens.radiusContainer))
                     Text(
-                        text = highlight,
+                        text = stringResource(highlight.labelRes),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )

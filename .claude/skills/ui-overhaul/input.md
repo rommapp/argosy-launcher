@@ -13,7 +13,8 @@ where button hints may appear.
   state.
 - Carried: A confirm dialog rests both actions at the same weight and opens on the safe
   one.
-- Carried: Button hints are cardinal position glyphs, never letters.
+- DECIDED: Button hints are cardinal position glyphs until the player picks Letters or
+  Shapes in Button Icons (see "How a hint is drawn").
 
 ## Centred focus
 
@@ -335,21 +336,50 @@ PROPOSED.
 ## How a hint is drawn
 
 - DECIDED: Glyph, then a verb phrase of one or two words in title case, such as "Pin".
-- DECIDED: Face buttons use the position glyph, four dots with one filled. The d-pad uses
-  a cross with the relevant arms filled. Shoulders and triggers get no glyph.
+- DECIDED: Face buttons use the position glyph, four dots with one filled, by default. The
+  d-pad uses a cross with the relevant arms filled. Shoulders and triggers get no glyph.
+- DECIDED: The player can change the face button icons to the pad's letters or to the cross,
+  circle, square and triangle. The choice is saved per controller beside Controller Layout.
+  Letters follow that layout, never the swaps. The owner's words: "that's the point of the
+  layout setting.. so we know what buttons are where. Swapping just moves the actions."
 - DECIDED: Start and Select use the icons Android controllers print on those buttons.
   Start is three stacked lines. Select is two overlapping rectangles. They replace the
   worded keycap. The shipped app already draws Start this way (`ic_input_menu`) and draws
   Select as a two-item list (`ic_input_options`), which changes.
 - DECIDED: Both icons follow "Swap Start/Select". When the swap is on, an action on the
   logical Select shows the icon of the button the player presses for it. The glyph layer
-  already carries the swap (`LocalSwapStartSelect`, `ButtonGlyphs.kt`). Every hint site
+  already carries the swap (`LocalButtonGlyphs`, `ButtonGlyphs.kt`). Every hint site
   must read from it, and that needs checking on a device with the swap on.
 - DECIDED: Text is the supporting level of the text ladder, at the same size as supporting
   text on that screen. It is never smaller than other text there.
 - DECIDED: A hint shows only while its mapping is live, and it follows the player's swap
   settings.
 - DECIDED: On a touch screen a hint is also a touch target for its action.
+
+## The Controls page
+
+- DECIDED (2026-12-12): Screens stay free of hints, and one Controls page teaches the buttons.
+  It is in Settings beside Game Buttons, in setup after the button check, and behind a button
+  in the What's New popup of 3.6, which each player sees once.
+- DECIDED: It reads the player's own Game Buttons, swaps, layout and Quick Navigation
+  (`controllerGuide` in `ui/controls/ControlsGuide.kt`). A change to what a button does
+  changes that function too. A button that does nothing is left out.
+- DECIDED (2026-12-12): The page must not read as a wall of button descriptions. The owner's
+  words on the first version, two lists of buttons with their jobs: "Lay them out better".
+- PROPOSED: It lists jobs, not buttons. Each job appears once with every button that does it
+  on the right, in three groups (Moving around, On a game, Menus) around a small controller
+  drawing. The whole page fits on a 4:3 screen without scrolling.
+- DECIDED: A TV with no gamepad connected lists the remote's keys instead.
+- PROPOSED: The page has a Home, Library and Collections choice, because Game Buttons can
+  differ per screen. In setup it shows the shared buttons only.
+
+## Press timing
+
+- DECIDED (2026-12-12): Separate navigation taps count from 40 ms apart, and presses made during
+  a slow frame still count. A held direction repeats no faster than every 140 ms, and action
+  buttons keep 140 ms between presses. `PressSpacing` holds the rule.
+- DECIDED (2026-12-13): Settings pauses input only when a sub-page opens or closes. Moving
+  between sections never pauses it.
 
 ## Open
 

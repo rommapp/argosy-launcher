@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.frame
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,7 +39,9 @@ import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
+import com.nendo.argosy.ui.screens.settings.components.SettingsRowsSkeleton
 import com.nendo.argosy.ui.screens.settings.components.SettingsTouchFocus
+import com.nendo.argosy.ui.screens.settings.railAhead
 import com.nendo.argosy.ui.screens.settings.settingsSectionTitle
 import com.nendo.argosy.ui.screens.settings.withRailFocusHidingRowFocus
 import com.nendo.argosy.ui.theme.AspectRatioClass
@@ -49,6 +53,7 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.observeTouchDown
+import kotlinx.coroutines.delay
 
 internal data class SettingsFrameLayout(
     val railVisible: Boolean,
@@ -59,20 +64,22 @@ internal data class SettingsFrameLayout(
 
 internal fun settingsFrameLayout(
     aspect: AspectRatioClass,
+    width: Dp,
     section: SettingsSection,
     railFocused: Boolean,
     hasParent: Boolean
 ): SettingsFrameLayout {
     val wide = aspect == AspectRatioClass.ULTRA_WIDE || aspect == AspectRatioClass.WIDE
-    val portrait = aspect == AspectRatioClass.TALL || aspect == AspectRatioClass.ULTRA_TALL
+    val onePane = aspect == AspectRatioClass.TALL || aspect == AspectRatioClass.ULTRA_TALL ||
+        width < ComponentDefaults.SettingsFrame.twoPaneMinWidthDp.dp
     val railVisible = when {
-        portrait -> railFocused
+        onePane -> railFocused
         !wide && section == SettingsSection.BOX_ART -> false
         else -> true
     }
     return SettingsFrameLayout(
         railVisible = railVisible,
-        columnVisible = !portrait || !railFocused,
+        columnVisible = !onePane || !railFocused,
         narrow = !wide,
         crumbVisible = hasParent || !railVisible
     )
@@ -94,6 +101,11 @@ internal fun SettingsFrame(
     }
     val onExitTouchMode = remember(viewModel) { { viewModel.exitTouchMode() } }
     val rowState = uiState.withRailFocusHidingRowFocus()
+    LaunchedEffect(uiState.railEntry, uiState.railAhead) {
+        if (!uiState.railAhead) return@LaunchedEffect
+        delay(ComponentDefaults.SettingsFrame.railSettleMs.toLong())
+        viewModel.settleRail()
+    }
     CompositionLocalProvider(
         LocalSettingsTouchFocus provides SettingsTouchFocus(
             isTouchMode = uiState.isTouchMode,
@@ -109,43 +121,50 @@ internal fun SettingsFrame(
             return@CompositionLocalProvider
         }
         val frame = ComponentDefaults.SettingsFrame
-        val layout = settingsFrameLayout(
-            aspect = LocalUiScale.current.aspectRatioClass,
-            section = section,
-            railFocused = uiState.railFocused,
-            hasParent = uiState.backStack.isNotEmpty()
-        )
-        Column(modifier = modifier.fillMaxSize()) {
-            FrameTitle(onBack = {
-                viewModel.focusRail()
-                onBack()
-            })
-            Row(modifier = Modifier.weight(1f)) {
-                Spacer(modifier = Modifier.width(frame.railStartDp.dp))
-                if (layout.railVisible) {
-                    val railWidth = if (layout.narrow) frame.railWidthNarrowDp.dp else frame.railWidthDp.dp
-                    SettingsRailPane(
-                        uiState = uiState,
-                        onSelect = viewModel::selectRailEntry,
-                        modifier = (if (layout.columnVisible) Modifier.width(railWidth) else Modifier.weight(1f))
-                            .fillMaxHeight()
-                            .padding(top = Dimens.spacingMd)
-                    )
-                    Spacer(modifier = Modifier.width(columnInset(frame.columnGapDp.dp)))
-                }
-                if (layout.columnVisible) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                    ) {
-                        if (layout.crumbVisible || contextSwitcherVisible(uiState)) {
-                            ColumnHeader(uiState, viewModel, crumbVisible = layout.crumbVisible, onBack = onBack)
-                        }
-                        SectionSlot(uiState, viewModel, Modifier.weight(1f)) { content(rowState) }
+        BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+            val layout = settingsFrameLayout(
+                aspect = LocalUiScale.current.aspectRatioClass,
+                width = maxWidth,
+                section = section,
+                railFocused = uiState.railFocused,
+                hasParent = uiState.backStack.isNotEmpty()
+            )
+            Column(modifier = Modifier.fillMaxSize()) {
+                FrameTitle(onBack = {
+                    viewModel.focusRail()
+                    onBack()
+                })
+                Row(modifier = Modifier.weight(1f)) {
+                    Spacer(modifier = Modifier.width(frame.railStartDp.dp))
+                    if (layout.railVisible) {
+                        val railWidth = if (layout.narrow) frame.railWidthNarrowDp.dp else frame.railWidthDp.dp
+                        SettingsRailPane(
+                            uiState = uiState,
+                            onSelect = viewModel::selectRailEntry,
+                            modifier = (if (layout.columnVisible) Modifier.width(railWidth) else Modifier.weight(1f))
+                                .fillMaxHeight()
+                                .padding(top = Dimens.spacingMd)
+                        )
+                        Spacer(modifier = Modifier.width(columnInset(frame.columnGapDp.dp)))
                     }
+                    if (layout.columnVisible) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        ) {
+                            if (uiState.railAhead) {
+                                SettingsRowsSkeleton(Modifier.padding(Dimens.spacingMd))
+                            } else {
+                                if (layout.crumbVisible || contextSwitcherVisible(uiState)) {
+                                    ColumnHeader(uiState, viewModel, crumbVisible = layout.crumbVisible, onBack = onBack)
+                                }
+                                SectionSlot(uiState, viewModel, Modifier.weight(1f)) { content(rowState) }
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(columnInset(frame.columnEndDp.dp)))
                 }
-                Spacer(modifier = Modifier.width(columnInset(frame.columnEndDp.dp)))
             }
         }
     }

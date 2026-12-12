@@ -307,7 +307,7 @@ fun RomMConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             subtitle = if (isDevice) {
                 stringResource(R.string.settings_romm_config_connect_device_subtitle)
             } else {
-                stringResource(R.string.settings_romm_config_connect_subtitle)
+                null
             },
             isFocused = uiState.focusedIndex == indices.connectIndex,
             onClick = { viewModel.connectToRomm() }
@@ -336,7 +336,6 @@ fun RomMConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
         ActionPreference(
             title = stringResource(R.string.settings_romm_config_cancel_title),
-            subtitle = stringResource(R.string.settings_romm_config_cancel_subtitle),
             isFocused = uiState.focusedIndex == indices.cancelIndex,
             onClick = { viewModel.cancelRommConfig() }
         )
@@ -468,7 +467,6 @@ private fun DevicePairingScreen(uiState: SettingsUiState, viewModel: SettingsVie
 
         ActionPreference(
             title = stringResource(R.string.settings_romm_device_pairing_cancel_title),
-            subtitle = stringResource(R.string.settings_romm_device_pairing_cancel_subtitle),
             isFocused = true,
             onClick = { viewModel.cancelRommConfig() }
         )

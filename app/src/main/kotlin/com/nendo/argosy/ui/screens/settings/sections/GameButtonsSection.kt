@@ -29,6 +29,7 @@ import com.nendo.argosy.ui.gamebuttons.gameButtonRefusalRes
 import com.nendo.argosy.ui.gamebuttons.glyph
 import com.nendo.argosy.ui.gamebuttons.labelRes
 import com.nendo.argosy.ui.gamebuttons.slotNameRes
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.InputGlyph
@@ -93,6 +94,7 @@ private fun gestureLabelRes(gesture: GameButtonGesture): Int = when (gesture) {
 @Composable
 fun GameButtonsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val controls = uiState.controls
+    val glyphs = LocalButtonGlyphs.current
 
     val visibleItems = remember(controls) { gameButtonsLayout.visibleItems(controls) }
     val sections = remember(controls) { gameButtonsLayout.buildSections(controls) }
@@ -125,7 +127,7 @@ fun GameButtonsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         ) {
             InputGlyph(button = item.button.glyph, size = Dimens.iconMd)
             RowText(
-                label = stringResource(item.labelRes),
+                label = stringResource(item.button.labelRes(glyphs)),
                 focused = rowFocused,
                 modifier = Modifier.weight(1f)
             )
@@ -212,7 +214,10 @@ private fun GameButtonPicker(
 ) {
     val current = buttons.actionFor(slot, null)
     Modal(
-        title = stringResource(slot.gesture.slotNameRes, stringResource(slot.button.labelRes)),
+        title = stringResource(
+            slot.gesture.slotNameRes,
+            stringResource(slot.button.labelRes(LocalButtonGlyphs.current))
+        ),
         onDismiss = onDismiss
     ) {
         ControlsSettingsDelegate.GAME_BUTTON_GLOBAL_ACTIONS.forEachIndexed { index, action ->

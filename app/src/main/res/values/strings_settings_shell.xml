@@ -112,7 +112,6 @@
         <item quantity="one">Update %d core</item>
         <item quantity="other">Update all %d cores</item>
     </plurals>
-    <string name="settings_shell_coremanagement_update_all_subtitle">Download the newest build of every core marked for update</string>
     <!-- Subtitle of the update-all row before the first core starts downloading. -->
     <string name="settings_shell_coremanagement_update_all_starting">Starting&#8230;</string>
     <!-- Subtitle of the update-all row while it runs. %1$s is the core name, %2$d its position, %3$d the total. -->

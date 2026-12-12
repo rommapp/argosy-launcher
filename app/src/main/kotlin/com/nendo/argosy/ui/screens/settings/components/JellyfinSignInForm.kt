@@ -157,7 +157,6 @@ fun JellyfinSignInForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             } else {
                 stringResource(R.string.settings_jellyfin_signin_submit_title)
             },
-            subtitle = stringResource(R.string.settings_jellyfin_signin_submit_subtitle),
             isFocused = uiState.focusedIndex == JELLYFIN_LOGIN_SUBMIT_INDEX,
             isEnabled = !jellyfin.isSigningIn,
             onClick = { viewModel.submitJellyfinPasswordSignIn() }
@@ -165,7 +164,6 @@ fun JellyfinSignInForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
         ActionPreference(
             title = stringResource(R.string.settings_jellyfin_signin_cancel_title),
-            subtitle = stringResource(R.string.settings_jellyfin_signin_cancel_subtitle),
             isFocused = uiState.focusedIndex == JELLYFIN_LOGIN_CANCEL_INDEX,
             onClick = { viewModel.hideJellyfinLoginForm() }
         )

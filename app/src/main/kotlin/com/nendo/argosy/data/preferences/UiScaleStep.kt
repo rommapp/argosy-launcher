@@ -7,7 +7,8 @@ package com.nendo.argosy.data.preferences
 enum class UiScaleStep(val token: String) {
     COMPACT("COMPACT"),
     DEFAULT("DEFAULT"),
-    LARGE("LARGE");
+    LARGE("LARGE"),
+    EXTRA_LARGE("EXTRA_LARGE");
 
     companion object {
         fun fromString(value: String?): UiScaleStep =

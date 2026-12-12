@@ -33,6 +33,10 @@
     <string name="setup_controller_xbox_detail">Bestätigen unten</string>
     <string name="setup_controller_nintendo">Nintendo-Layout</string>
     <string name="setup_controller_nintendo_detail">Bestätigen rechts</string>
+    <string name="setup_controller_icons_label">Tastensymbole</string>
+    <string name="setup_controller_icons_position">Position</string>
+    <string name="setup_controller_icons_letters">Buchstaben</string>
+    <string name="setup_controller_icons_shapes">Formen</string>
 
     <string name="setup_check_title">Tasten prüfen</string>
     <string name="setup_check_purpose">Starte einen Test, um zu prüfen, ob jede Taste dort landet, wo du sie erwartest, und tausche die, bei denen es nicht so ist.</string>
@@ -66,6 +70,11 @@
     <string name="setup_look_theme_system">System</string>
     <string name="setup_look_accent_label">Akzentfarbe</string>
     <string name="setup_look_accent_default_desc">Standard-Akzentfarbe</string>
+    <string name="setup_look_backdrop_label">Hintergrund</string>
+    <string name="setup_look_backdrop_cover_glow">Cover-Leuchten</string>
+    <string name="setup_look_backdrop_dots">Punkte</string>
+    <string name="setup_look_backdrop_hex">Hex</string>
+    <string name="setup_look_backdrop_off">Aus</string>
     <string name="setup_look_library_layout_label">Layout</string>
     <string name="setup_look_library_grid">Raster</string>
     <string name="setup_look_library_list">Liste</string>
@@ -82,6 +91,5 @@
     </plurals>
 
     <string name="settings_navigation_check_buttons_title">Tasten prüfen</string>
-    <string name="settings_navigation_check_buttons_subtitle">Drück jede Taste, um zu sehen, wo sie landet</string>
     <string name="settings_navigation_check_buttons_done">Fertig</string>
 </resources>

@@ -286,9 +286,10 @@ There are NO position-named values (`SOUTH`/`EAST`/`WEST`/`NORTH` do not exist).
 `InputButton.A` means "the confirm intent", wherever the user has mapped it. User button
 swaps are resolved at exactly two points -- never by choosing a different enum value:
 
-1. **Icon render:** `InputButton.toPainter()` reads `LocalABIconsSwapped` /
-   `LocalXYIconsSwapped` / `LocalSwapStartSelect` and picks the physical glyph
-   (e.g. `InputButton.A` draws `FaceRight` when AB is swapped).
+1. **Icon render:** `InputButton.toPainter()` reads `LocalButtonGlyphs` and picks the
+   physical glyph in the player's icon style (e.g. `InputButton.A` draws `FaceRight`
+   when AB is swapped). Text that names a button takes `InputButton.printedMark(glyphs)`,
+   never the enum name.
 2. **Keyevent dispatch:** `mapKeycodeToGamepadEvent(keyCode, swapAB, swapXY, swapStartSelect)`
    in `ui/input/GamepadInputHandler.kt` routes the physical keycode to the intended
    `GamepadEvent` (e.g. `KEYCODE_BUTTON_X` -> `SecondaryAction` when XY is swapped).

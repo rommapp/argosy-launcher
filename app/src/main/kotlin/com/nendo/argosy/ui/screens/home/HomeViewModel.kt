@@ -2710,6 +2710,8 @@ class HomeViewModel @Inject constructor(
 
     override fun syncFromRomm() = syncDelegate.syncFromRomm(viewModelScope) { refreshRecentGames() }
     fun dismissChangelog() = syncDelegate.dismissChangelog(viewModelScope)
+    fun focusChangelogButton(button: com.nendo.argosy.ui.components.ChangelogButton) =
+        _uiState.update { it.copy(changelogFocus = button) }
     fun handleChangelogAction(action: RequiredAction): RequiredAction = syncDelegate.handleChangelogAction(viewModelScope, action)
 
     // --- Public API: Video Preview ---

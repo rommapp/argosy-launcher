@@ -18,6 +18,14 @@ import java.time.YearMonth
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * The app version that last ran, and the version of the What's New entry last shown.
+ */
+data class SeenRelease(
+    val version: String? = null,
+    val whatsNew: String? = null
+)
+
 data class AppPreferences(
     val defaultHomeDeclined: Boolean = false,
     val usageAccessDeclined: Boolean = false,
@@ -31,7 +39,7 @@ data class AppPreferences(
     val appOrder: List<String> = emptyList(),
     val gameApps: Set<String> = emptySet(),
     val nonGameApps: Set<String> = emptySet(),
-    val lastSeenVersion: String? = null,
+    val seenRelease: SeenRelease = SeenRelease(),
     val libraryRecentSearches: List<String> = emptyList(),
     val recommendedGameIds: List<Long> = emptyList(),
     val lastRecommendationGeneration: Instant? = null,
@@ -76,6 +84,7 @@ class AppPreferencesRepository @Inject constructor(
         val NON_GAME_APPS = stringPreferencesKey("non_game_apps")
         val PLATFORM_ORDER_CUSTOMISED = booleanPreferencesKey("platform_order_customised")
         val LAST_SEEN_VERSION = stringPreferencesKey("last_seen_version")
+        val LAST_WHATS_NEW_SHOWN = stringPreferencesKey("last_whats_new_shown")
         val LIBRARY_RECENT_SEARCHES = stringPreferencesKey("library_recent_searches")
         val RECOMMENDED_GAME_IDS = stringPreferencesKey("recommended_game_ids")
         val LAST_RECOMMENDATION_GENERATION = stringPreferencesKey("last_recommendation_generation")
@@ -124,7 +133,10 @@ class AppPreferencesRepository @Inject constructor(
                 ?: emptyList(),
             gameApps = parseDockPins(prefs[Keys.GAME_APPS]).toSet(),
             nonGameApps = parseDockPins(prefs[Keys.NON_GAME_APPS]).toSet(),
-            lastSeenVersion = prefs[Keys.LAST_SEEN_VERSION],
+            seenRelease = SeenRelease(
+                version = prefs[Keys.LAST_SEEN_VERSION],
+                whatsNew = prefs[Keys.LAST_WHATS_NEW_SHOWN]
+            ),
             libraryRecentSearches = prefs[Keys.LIBRARY_RECENT_SEARCHES]
                 ?.split(",")
                 ?.filter { it.isNotBlank() }
@@ -341,6 +353,10 @@ class AppPreferencesRepository @Inject constructor(
 
     suspend fun setLastSeenVersion(version: String) {
         dataStore.edit { it[Keys.LAST_SEEN_VERSION] = version }
+    }
+
+    suspend fun setLastWhatsNewShown(version: String) {
+        dataStore.edit { it[Keys.LAST_WHATS_NEW_SHOWN] = version }
     }
 
     suspend fun addLibraryRecentSearch(query: String) {

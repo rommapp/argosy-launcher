@@ -296,7 +296,6 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is LibraryItem.InstalledFirst -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_library_installed_first_subtitle),
                 isEnabled = display.sortInstalledFirst,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.setSortInstalledFirst(!display.sortInstalledFirst) }
@@ -304,7 +303,6 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is LibraryItem.FavoritesFirst -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_library_favorites_first_subtitle),
                 isEnabled = display.sortFavoritesFirst,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.setSortFavoritesFirst(!display.sortFavoritesFirst) }

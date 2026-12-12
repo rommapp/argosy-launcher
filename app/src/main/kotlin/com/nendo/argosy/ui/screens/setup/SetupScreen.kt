@@ -47,7 +47,7 @@ import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.dualscreen.selectSwapModeState
-import com.nendo.argosy.ui.screens.setup.components.currentGlyphSwaps
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.permissions.rememberPermissionGrantLauncher
 import com.nendo.argosy.ui.filebrowser.FileBrowserMode
@@ -155,10 +155,9 @@ fun SetupScreen(
     }
 
     if (state.loaded) {
-        val swaps = currentGlyphSwaps()
         PresentOnCompanion(
             owner = SlotOwner.of(SETUP_SLOT_OWNER, viewModel),
-            slot = PresentationSlot.Setup(companionFor(state, swaps))
+            slot = PresentationSlot.Setup(companionFor(state, LocalButtonGlyphs.current))
         )
     }
 
@@ -219,6 +218,7 @@ private fun SetupPageContent(state: SetupUiState, viewModel: SetupViewModel) {
         SetupPage.SCREENS -> ScreensPage(state = state, viewModel = viewModel)
         SetupPage.CONTROLLER -> ControllerPage(state = state, viewModel = viewModel)
         SetupPage.BUTTON_CHECK -> ButtonCheckPage(state = state, viewModel = viewModel)
+        SetupPage.CONTROLS -> ControlsPage(state = state, viewModel = viewModel)
         SetupPage.THEME -> ThemePage(state = state, viewModel = viewModel)
         SetupPage.HOME_LAYOUT -> HomeLayoutPage(state = state, viewModel = viewModel)
         SetupPage.LIBRARY_LOOK -> LibraryLookPage(state = state, viewModel = viewModel)
@@ -232,6 +232,7 @@ internal fun SetupPageBody(
     viewModel: SetupViewModel,
     context: (@Composable () -> Unit)? = null,
     leadTrailing: (@Composable () -> Unit)? = null,
+    stackLead: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val contextOnCompanion = setupShownOnCompanion()
@@ -254,6 +255,7 @@ internal fun SetupPageBody(
         contextOnCompanion = contextOnCompanion,
         context = context,
         leadTrailing = leadTrailing,
+        stackLead = stackLead,
         content = content,
     )
 }

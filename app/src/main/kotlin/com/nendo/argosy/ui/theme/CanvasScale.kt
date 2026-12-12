@@ -12,6 +12,7 @@ val UiScaleStep.canvasFactor: Float
         UiScaleStep.COMPACT -> ComponentDefaults.Canvas.compactScale
         UiScaleStep.DEFAULT -> ComponentDefaults.Canvas.defaultScale
         UiScaleStep.LARGE -> ComponentDefaults.Canvas.largeScale
+        UiScaleStep.EXTRA_LARGE -> ComponentDefaults.Canvas.extraLargeScale
     }
 
 /**

@@ -37,6 +37,7 @@ class DisplayPreferencesDefaultsTest {
 
         assertEquals(display.backgroundBlur, user.backgroundBlur)
         assertEquals(display.homeArtBlur, user.homeArtBlur)
+        assertEquals(display.backdropEnabled, user.backdropEnabled)
         assertEquals(display.backdropPreset, user.backdropPreset)
         assertEquals(display.backdropEdgeStyle, user.backdropEdgeStyle)
         assertEquals(display.backdropMotion, user.backdropMotion)

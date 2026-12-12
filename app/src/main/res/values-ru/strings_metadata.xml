@@ -60,7 +60,6 @@
     <string name="settings_missing_empty_title">Пропавших игр нет</string>
     <string name="settings_missing_empty_subtitle">У каждой игры на этом устройстве есть файл</string>
     <string name="settings_missing_find_all_title">Найти все на этом устройстве</string>
-    <string name="settings_missing_find_all_subtitle">Ищет эти файлы в памяти этого устройства</string>
     <plurals name="settings_missing_searching">
         <item quantity="one">Просмотрен %d файл...</item>
         <item quantity="few">Просмотрено %d файла...</item>

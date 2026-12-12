@@ -141,6 +141,7 @@ object SettingsBackupKeys {
         SettingsBackupKey("nintendo_button_layout", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("swap_xy", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("swap_start_select", SettingsBackupType.BOOLEAN),
+        SettingsBackupKey("button_icons", SettingsBackupType.STRING),
         SettingsBackupKey("select_l_combo", SettingsBackupType.STRING),
         SettingsBackupKey("select_r_combo", SettingsBackupType.STRING),
         SettingsBackupKey("select_swap_mode", SettingsBackupType.STRING),

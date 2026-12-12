@@ -70,7 +70,6 @@
         <item quantity="one">%d कोर अपडेट करें</item>
         <item quantity="other">सभी %d कोर अपडेट करें</item>
     </plurals>
-    <string name="settings_shell_coremanagement_update_all_subtitle">अपडेट के लिए चिह्नित हर कोर का नवीनतम बिल्ड डाउनलोड करें</string>
     <string name="settings_shell_coremanagement_update_all_starting">शुरू हो रहा है&#8230;</string>
     <string name="settings_shell_coremanagement_update_all_progress">%1$s अपडेट हो रहा है (%3$d में से %2$d)</string>
     <plurals name="settings_shell_coremanagement_update_all_failed">

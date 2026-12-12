@@ -269,7 +269,6 @@ private fun RALoggedInContent(
                 } else {
                     stringResource(RAItem.Logout.labelRes)
                 },
-                subtitle = stringResource(R.string.settings_ra_logout_subtitle),
                 isFocused = focusedIndex == logoutIndex,
                 onClick = { viewModel.logoutFromRA() }
             )
@@ -405,7 +404,6 @@ private fun RALoggedOutContent(
             ActionPreference(
                 icon = Icons.AutoMirrored.Filled.Login,
                 title = stringResource(RAItem.Login.labelRes),
-                subtitle = stringResource(R.string.settings_ra_login_row_subtitle),
                 isFocused = focusedIndex == loginIndex,
                 onClick = { viewModel.showRALoginForm() }
             )
@@ -592,14 +590,12 @@ private fun RALoginForm(
             } else {
                 stringResource(R.string.settings_ra_login_submit_title)
             },
-            subtitle = stringResource(R.string.settings_ra_login_submit_subtitle),
             isFocused = focusedIndex == 2,
             onClick = { viewModel.loginToRA() }
         )
 
         ActionPreference(
             title = stringResource(R.string.settings_ra_login_cancel_title),
-            subtitle = stringResource(R.string.settings_ra_login_cancel_subtitle),
             isFocused = focusedIndex == 3,
             onClick = { viewModel.hideRALoginForm() }
         )

@@ -114,14 +114,12 @@ fun NavidromeConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) 
 
         ActionPreference(
             title = stringResource(R.string.settings_navidrome_config_save_title),
-            subtitle = stringResource(R.string.settings_navidrome_config_save_subtitle),
             isFocused = uiState.focusedIndex == NAVIDROME_CONFIG_SAVE_INDEX,
             onClick = { viewModel.commitNavidromeConfig() }
         )
 
         ActionPreference(
             title = stringResource(R.string.settings_navidrome_config_cancel_title),
-            subtitle = stringResource(R.string.settings_navidrome_config_cancel_subtitle),
             isFocused = uiState.focusedIndex == NAVIDROME_CONFIG_CANCEL_INDEX,
             onClick = { viewModel.cancelNavidromeConfig() }
         )
@@ -239,7 +237,6 @@ fun NavidromeSignInForm(uiState: SettingsUiState, viewModel: SettingsViewModel) 
             } else {
                 stringResource(R.string.settings_navidrome_signin_submit_title)
             },
-            subtitle = stringResource(R.string.settings_navidrome_signin_submit_subtitle),
             isFocused = uiState.focusedIndex == NAVIDROME_LOGIN_SUBMIT_INDEX,
             isEnabled = !navidrome.isSigningIn,
             onClick = { viewModel.submitNavidromeSignIn() }
@@ -247,7 +244,6 @@ fun NavidromeSignInForm(uiState: SettingsUiState, viewModel: SettingsViewModel) 
 
         ActionPreference(
             title = stringResource(R.string.settings_navidrome_signin_cancel_title),
-            subtitle = stringResource(R.string.settings_navidrome_signin_cancel_subtitle),
             isFocused = uiState.focusedIndex == NAVIDROME_LOGIN_CANCEL_INDEX,
             onClick = { viewModel.hideNavidromeLoginForm() }
         )

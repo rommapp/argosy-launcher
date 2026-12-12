@@ -219,6 +219,10 @@ internal fun routeNavigateToGameButtons(vm: SettingsViewModel) {
     routePushSection(vm, SettingsSection.GAME_BUTTONS)
 }
 
+internal fun routeNavigateToControls(vm: SettingsViewModel) {
+    routePushSection(vm, SettingsSection.CONTROLS)
+}
+
 internal fun routeNavigateToHomeScreen(vm: SettingsViewModel) {
     routePushSection(vm, SettingsSection.HOME_SCREEN)
 }

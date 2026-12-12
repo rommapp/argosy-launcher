@@ -152,7 +152,6 @@ fun ManagedInstallersSection(uiState: SettingsUiState, viewModel: SettingsViewMo
 
             is InstallerItem.Prereleases -> SwitchPreference(
                 title = stringResource(R.string.settings_installers_prereleases_title),
-                subtitle = stringResource(R.string.settings_installers_prereleases_subtitle),
                 icon = Icons.Default.Science,
                 isEnabled = item.row.includePrereleases,
                 isFocused = isFocused(index),
@@ -169,7 +168,6 @@ fun ManagedInstallersSection(uiState: SettingsUiState, viewModel: SettingsViewMo
 
             is InstallerItem.ImeSelect -> ActionPreference(
                 title = stringResource(R.string.settings_installers_ime_select_title),
-                subtitle = stringResource(R.string.settings_installers_ime_select_subtitle),
                 icon = Icons.Default.Keyboard,
                 isFocused = isFocused(index),
                 onClick = { viewModel.showInstallerImePicker() }

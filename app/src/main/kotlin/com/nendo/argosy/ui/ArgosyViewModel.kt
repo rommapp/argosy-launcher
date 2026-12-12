@@ -52,7 +52,8 @@ import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.applyFeedbackPreferences
-import com.nendo.argosy.ui.input.buttonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.buttonGlyphs
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.navigation.NavBarVisibility
@@ -89,9 +90,7 @@ data class ArgosyUiState(
     val showStatusBattery: Boolean = true,
     val showStatusNetwork: Boolean = false,
     val compactStatusBar: Boolean = false,
-    val abIconsSwapped: Boolean = false,
-    val xyIconsSwapped: Boolean = false,
-    val swapStartSelect: Boolean = false,
+    val buttonGlyphs: ButtonGlyphs = ButtonGlyphs(),
     val menuWrapMode: MenuWrapMode = MenuWrapMode.HARD_STOP,
     val gameButtons: com.nendo.argosy.data.model.GameButtons = com.nendo.argosy.data.model.GameButtons()
 )
@@ -359,7 +358,6 @@ class ArgosyViewModel @Inject constructor(
         launcherStartup.status,
         setupStateRepository.needsSetup
     ) { prefs, activePad, startupDone, status, needsSetup ->
-        val glyphSwaps = prefs.buttonGlyphSwaps(activePad)
         ArgosyUiState(
             setupIncomplete = needsSetup,
             isLoading = !startupDone,
@@ -368,9 +366,7 @@ class ArgosyViewModel @Inject constructor(
             showStatusBattery = prefs.statusBar.showBattery,
             showStatusNetwork = prefs.statusBar.showNetwork,
             compactStatusBar = prefs.statusBar.compact,
-            abIconsSwapped = glyphSwaps.ab,
-            xyIconsSwapped = glyphSwaps.xy,
-            swapStartSelect = glyphSwaps.startSelect,
+            buttonGlyphs = prefs.buttonGlyphs(activePad),
             menuWrapMode = prefs.menuWrapMode,
             gameButtons = prefs.gameButtons
         )

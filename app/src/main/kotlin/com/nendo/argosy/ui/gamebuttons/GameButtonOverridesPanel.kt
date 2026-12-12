@@ -23,6 +23,7 @@ import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.primitives.OptionItem
@@ -59,6 +60,7 @@ fun GameButtonOverridesPanel(controller: GameButtonOverridesController) {
 private fun GameButtonSlots(state: GameButtonOverridesState, onSlotClick: (Int) -> Unit) {
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
+    val glyphs = LocalButtonGlyphs.current
     LaunchedEffect(state.row) { listState.animateScrollToItemCentered(state.row, reduced) }
     Column(modifier = Modifier.fillMaxSize().padding(Dimens.spacingLg)) {
         Text(
@@ -73,7 +75,7 @@ private fun GameButtonSlots(state: GameButtonOverridesState, onSlotClick: (Int) 
         LazyColumn(state = listState) {
             itemsIndexed(state.slots, key = { _, slot -> slot.token }) { index, slot ->
                 OptionItem(
-                    label = stringResource(slot.gesture.slotNameRes, stringResource(slot.button.labelRes)),
+                    label = stringResource(slot.gesture.slotNameRes, stringResource(slot.button.labelRes(glyphs))),
                     subtext = if (state.overrideOf(slot) == null) {
                         stringResource(R.string.game_buttons_same_as_everywhere)
                     } else {
@@ -97,7 +99,10 @@ private fun GameButtonOverridePicker(state: GameButtonOverridesState, controller
     val reduced = reducedMotion()
     LaunchedEffect(state.pickerIndex) { listState.animateScrollToItemCentered(state.pickerIndex, reduced) }
     Modal(
-        title = stringResource(slot.gesture.slotNameRes, stringResource(slot.button.labelRes)),
+        title = stringResource(
+            slot.gesture.slotNameRes,
+            stringResource(slot.button.labelRes(LocalButtonGlyphs.current))
+        ),
         onDismiss = controller::closePicker
     ) {
         LazyColumn(state = listState, modifier = Modifier.weight(1f, fill = false)) {

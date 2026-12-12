@@ -79,11 +79,12 @@ class HomeSyncDelegate @Inject constructor(
 
     suspend fun checkForChangelog() {
         val prefs = preferencesRepository.preferences.first()
-        val lastSeenVersion = prefs.lastSeenVersion
+        val lastSeenVersion = prefs.seenRelease.version
         val currentVersion = BuildConfig.VERSION_NAME
 
         if (lastSeenVersion == null) {
             preferencesRepository.setLastSeenVersion(currentVersion)
+            Changelog.getEntry(currentVersion)?.let { preferencesRepository.setLastWhatsNewShown(it.version) }
             return
         }
 
@@ -92,12 +93,13 @@ class HomeSyncDelegate @Inject constructor(
             if (majorBefore != null && majorBefore < 2 && prefs.primaryColor == null) {
                 preferencesRepository.setPrimaryColor(ColorTokens.Domain.legacyAccent.toArgb())
             }
-            val entry = Changelog.getEntry(currentVersion)
+            val entry = Changelog.entryToShow(currentVersion, lastSeenVersion, prefs.seenRelease.whatsNew)
             if (entry != null) {
                 if (entry.requiresActiveSteamAccount && steamAuthManager.getActiveAccount() == null) {
                     return
                 }
                 preferencesRepository.setLastSeenVersion(currentVersion)
+                preferencesRepository.setLastWhatsNewShown(entry.version)
                 _state.update { it.copy(changelogEntry = entry) }
             } else {
                 preferencesRepository.setLastSeenVersion(currentVersion)

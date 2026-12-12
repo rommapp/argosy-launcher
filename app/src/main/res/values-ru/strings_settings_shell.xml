@@ -79,7 +79,6 @@
         <item quantity="many">Обновить все %d ядер</item>
         <item quantity="other">Обновить все %d ядра</item>
     </plurals>
-    <string name="settings_shell_coremanagement_update_all_subtitle">Скачать последнюю сборку каждого ядра, отмеченного для обновления</string>
     <string name="settings_shell_coremanagement_update_all_starting">Запуск&#8230;</string>
     <string name="settings_shell_coremanagement_update_all_progress">Обновление %1$s (%2$d из %3$d)</string>
     <plurals name="settings_shell_coremanagement_update_all_failed">

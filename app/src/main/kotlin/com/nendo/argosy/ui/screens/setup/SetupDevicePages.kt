@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -42,17 +44,27 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.ControllerProfile
+import com.nendo.argosy.data.preferences.BackdropPreset
 import com.nendo.argosy.data.preferences.BoxArtShape
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.ui.components.HomeLayoutPreview
 import com.nendo.argosy.ui.components.HomeLayoutSelectorRow
+import com.nendo.argosy.ui.controls.ControlsGuideView
 import com.nendo.argosy.ui.input.ButtonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.ControllerPosition
+import com.nendo.argosy.ui.input.FaceIcons
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
+import com.nendo.argosy.ui.input.intentButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.settings.ScreenAssignment
+import com.nendo.argosy.ui.screens.settings.delegates.ControlsSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.sections.ScreenCard
 import com.nendo.argosy.ui.screens.settings.sections.ScreenSetupIdentity
 import com.nendo.argosy.ui.screens.setup.components.ButtonCheckExit
@@ -85,10 +97,18 @@ import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.theme.rememberArgosyPalette
 import com.nendo.argosy.ui.util.clickableNoFocus
 
-private val XBOX_GLYPHS = ButtonGlyphSwaps(ab = false, xy = false, startSelect = false)
-private val NINTENDO_GLYPHS = ButtonGlyphSwaps(ab = true, xy = true, startSelect = false)
+private val XBOX_GLYPHS = ButtonGlyphs(icons = FaceIcons.LETTERS)
+private val NINTENDO_GLYPHS = ButtonGlyphs(
+    swaps = ButtonGlyphSwaps(ab = true, xy = true, startSelect = false),
+    icons = FaceIcons.LETTERS,
+    nintendo = true
+)
 
-fun companionFor(state: SetupUiState, swaps: ButtonGlyphSwaps): SetupCompanionState {
+private val PREVIEW_POSITIONS = listOf(
+    ControllerPosition.TOP, ControllerPosition.LEFT, ControllerPosition.RIGHT, ControllerPosition.BOTTOM
+)
+
+fun companionFor(state: SetupUiState, glyphs: ButtonGlyphs): SetupCompanionState {
     val focus = focusedTarget(state)
     val lead = leadFor(state)
     val body = when (state.page) {
@@ -125,16 +145,16 @@ fun companionFor(state: SetupUiState, swaps: ButtonGlyphSwaps): SetupCompanionSt
         SetupPage.SCREENS -> SetupCompanionBody.Screens(
             setupScreens(state).sortedBy { it.number }.map { SetupScreenBlock(it.number, it.role) }
         )
-        SetupPage.CONTROLLER -> SetupCompanionBody.Controller(
+        SetupPage.CONTROLLER, SetupPage.CONTROLS -> SetupCompanionBody.Controller(
             reading = PadReading(),
-            swaps = swaps,
+            glyphs = glyphs,
             swapped = emptySet(),
             showsLastPress = false,
             testing = false
         )
         SetupPage.BUTTON_CHECK -> SetupCompanionBody.Controller(
             reading = state.buttonCheck.reading,
-            swaps = swaps,
+            glyphs = glyphs,
             swapped = state.buttonCheck.swappedButtons,
             showsLastPress = true,
             testing = state.buttonCheck.testing
@@ -258,19 +278,26 @@ internal fun ControllerPage(state: SetupUiState, viewModel: SetupViewModel) {
             label = "setup-controller-view",
         ) { connected ->
             if (connected) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
-                ) {
-                    listOf(false, true).forEach { nintendo ->
-                        LayoutChoiceCard(
-                            nintendo = nintendo,
-                            selected = state.controllerNintendo == nintendo,
-                            focused = focus == SetupTarget.ControllerLayoutChoice(nintendo),
-                            onClick = { viewModel.tap(SetupTarget.ControllerLayoutChoice(nintendo)) },
-                            modifier = Modifier.weight(1f),
-                        )
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
+                    ) {
+                        listOf(false, true).forEach { nintendo ->
+                            LayoutChoiceCard(
+                                nintendo = nintendo,
+                                selected = state.controllerNintendo == nintendo,
+                                focused = focus == SetupTarget.ControllerLayoutChoice(nintendo),
+                                onClick = { viewModel.tap(SetupTarget.ControllerLayoutChoice(nintendo)) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
+                    ButtonIconsChoice(
+                        selected = state.buttonIcons,
+                        focused = focus == SetupTarget.ButtonIcons,
+                        onSelect = viewModel::setButtonIcons,
+                    )
                 }
             } else {
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -284,6 +311,38 @@ internal fun ControllerPage(state: SetupUiState, viewModel: SetupViewModel) {
             }
         }
     }
+}
+
+@Composable
+private fun ButtonIconsChoice(selected: String, focused: Boolean, onSelect: (String) -> Unit) {
+    val options = ControlsSettingsDelegate.ICON_OPTIONS
+    val swaps = LocalButtonGlyphs.current.swaps
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = Dimens.spacingMd, bottom = Dimens.spacingSm),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.setup_controller_icons_label),
+            style = setupLabelStyle(),
+            color = LocalArgosyTheme.current.textSecondary,
+            modifier = Modifier.weight(1f),
+        )
+        PREVIEW_POSITIONS.forEach { position ->
+            InputGlyph(
+                button = position.intentButton(swaps),
+                size = Dimens.iconMd,
+                tint = LocalArgosyTheme.current.textPrimary,
+            )
+        }
+    }
+    SegmentedControl(
+        options = options.map { stringResource(buttonIconsLabelRes(it)) },
+        selectedIndex = options.indexOf(selected),
+        onSelect = { onSelect(options[it]) },
+        focused = focused,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
@@ -307,7 +366,7 @@ private fun LayoutChoiceCard(
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
     ) {
         ControllerDiagram(
-            swaps = if (nintendo) NINTENDO_GLYPHS else XBOX_GLYPHS,
+            glyphs = if (nintendo) NINTENDO_GLYPHS else XBOX_GLYPHS,
             variant = ControllerDiagramSize.MINI,
         )
         Row(
@@ -377,6 +436,18 @@ internal fun ButtonCheckPage(state: SetupUiState, viewModel: SetupViewModel) {
 }
 
 @Composable
+internal fun ControlsPage(state: SetupUiState, viewModel: SetupViewModel) {
+    SetupPageBody(state = state, viewModel = viewModel, stackLead = true) {
+        ControlsGuideView(
+            state = state.controls,
+            gamepadConnected = state.gamepadConnected,
+            showArt = !setupShownOnCompanion(),
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+        )
+    }
+}
+
+@Composable
 private fun ColumnScope.LookPreview(content: @Composable () -> Unit) {
     if (setupShownOnCompanion()) return
     val maxHeight = DimensionTokens.Layout.setupPreviewMaxHeight.dp
@@ -410,6 +481,19 @@ private fun LookLabel(text: String) {
         color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(top = Dimens.spacingSm, bottom = Dimens.spacingXs),
     )
+}
+
+private fun buttonIconsLabelRes(icons: String): Int = when (icons) {
+    ControllerProfile.ICONS_LETTERS -> R.string.setup_controller_icons_letters
+    ControllerProfile.ICONS_SHAPES -> R.string.setup_controller_icons_shapes
+    else -> R.string.setup_controller_icons_position
+}
+
+private fun backdropLabelRes(choice: BackdropPreset?): Int = when (choice) {
+    null -> R.string.setup_look_backdrop_off
+    BackdropPreset.DOTS -> R.string.setup_look_backdrop_dots
+    BackdropPreset.HEX -> R.string.setup_look_backdrop_hex
+    else -> R.string.setup_look_backdrop_cover_glow
 }
 
 private fun themeModeLabelRes(mode: ThemeMode): Int = when (mode) {
@@ -452,6 +536,14 @@ internal fun ThemePage(state: SetupUiState, viewModel: SetupViewModel) {
             selected = look.primaryColor,
             focused = focus == SetupTarget.Accent,
             onSelect = viewModel::setAccent,
+        )
+        LookLabel(stringResource(R.string.setup_look_backdrop_label))
+        SegmentedControl(
+            options = SETUP_BACKDROPS.map { stringResource(backdropLabelRes(it)) },
+            selectedIndex = SETUP_BACKDROPS.indexOf(look.backdropChoice),
+            onSelect = { viewModel.setBackdrop(SETUP_BACKDROPS[it]) },
+            focused = focus == SetupTarget.Backdrop,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

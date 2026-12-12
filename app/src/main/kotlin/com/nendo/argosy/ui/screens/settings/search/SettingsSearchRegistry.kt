@@ -21,6 +21,7 @@ import com.nendo.argosy.ui.screens.settings.sections.homeScreenLayout
 import com.nendo.argosy.ui.screens.settings.sections.libraryLayout
 import com.nendo.argosy.ui.screens.settings.sections.navigationLayout
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
+import com.nendo.argosy.ui.screens.settings.sections.controlsGuideLayout
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsLayout
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailVisibilityOf
 import com.nendo.argosy.ui.screens.settings.sections.presentationLayout
@@ -418,6 +419,18 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
             vm.navigateToSection(SettingsSection.NAVIGATION)
             vm.setFocusIndex(navigationLayout.focusIndexOf(NavigationItem.GameButtons, vm.uiState.value.controls))
             vm.navigateToGameButtons()
+        }
+    )
+    SettingsSection.CONTROLS -> SettingsSearchSource.Rows(
+        section = SettingsSection.CONTROLS,
+        path = listOf(R.string.settings_search_crumb_navigation, R.string.settings_search_crumb_controls),
+        layout = controlsGuideLayout,
+        stateOf = { it.controls },
+        keyOf = { it.key },
+        open = { vm ->
+            vm.navigateToSection(SettingsSection.NAVIGATION)
+            vm.setFocusIndex(navigationLayout.focusIndexOf(NavigationItem.Controls, vm.uiState.value.controls))
+            vm.navigateToControls()
         }
     )
     SettingsSection.PLATFORMS ->

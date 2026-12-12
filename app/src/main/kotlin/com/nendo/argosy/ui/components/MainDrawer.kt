@@ -62,8 +62,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.min
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.remote.romm.ServerState
@@ -130,7 +130,8 @@ fun MainDrawer(
 }
 
 internal fun mainDrawerWidth(screenWidth: Dp): Dp =
-    min(Dimens.navDrawerWidth, screenWidth * ComponentDefaults.NavDrawer.maxWidthRatio)
+    (screenWidth * ComponentDefaults.NavDrawer.maxWidthRatio)
+        .coerceIn(ComponentDefaults.NavDrawer.minWidthDp.dp, Dimens.navDrawerWidth)
 
 @Composable
 private fun MainDrawerPanel(
@@ -151,7 +152,7 @@ private fun MainDrawerPanel(
             onSwipe = onDismiss
         ),
         visible = visible,
-        tier = OverlayTier.Rich,
+        tier = OverlayTier.Drawer,
         maxWidth = width,
         edge = OverlayEdge.Start,
         marksModalPresence = false

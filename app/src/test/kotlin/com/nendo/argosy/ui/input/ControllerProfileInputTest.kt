@@ -23,18 +23,39 @@ class ControllerProfileInputTest {
 
     @Test
     fun `glyphs follow the lettering of the pad that last sent input`() {
-        val nintendoGlyphs = prefs.buttonGlyphSwaps(ActivePad(nintendoPadId, DetectedLayout.NINTENDO))
-        val xboxGlyphs = prefs.buttonGlyphSwaps(ActivePad(xboxPadId, DetectedLayout.NINTENDO))
+        val nintendoGlyphs = prefs.buttonGlyphs(ActivePad(nintendoPadId, DetectedLayout.NINTENDO))
+        val xboxGlyphs = prefs.buttonGlyphs(ActivePad(xboxPadId, DetectedLayout.NINTENDO))
 
-        assertEquals(ButtonGlyphSwaps(ab = true, xy = true, startSelect = false), nintendoGlyphs)
-        assertEquals(ButtonGlyphSwaps(ab = true, xy = false, startSelect = false), xboxGlyphs)
+        assertEquals(ButtonGlyphSwaps(ab = true, xy = true, startSelect = false), nintendoGlyphs.swaps)
+        assertEquals(ButtonGlyphSwaps(ab = true, xy = false, startSelect = false), xboxGlyphs.swaps)
+        assertEquals(true, nintendoGlyphs.nintendo)
+        assertEquals(false, xboxGlyphs.nintendo)
+    }
+
+    @Test
+    fun `each pad keeps its own icon style`() {
+        val styled = prefs.copy(
+            controllerProfiles = ControllerProfiles(
+                defaults = ControllerProfile(buttonIcons = ControllerProfile.ICONS_SHAPES),
+                saved = mapOf(xboxPadId to ControllerProfile(buttonIcons = ControllerProfile.ICONS_LETTERS))
+            )
+        )
+
+        assertEquals(FaceIcons.SHAPES, styled.buttonGlyphs(ActivePad(nintendoPadId, null)).icons)
+        assertEquals(FaceIcons.LETTERS, styled.buttonGlyphs(ActivePad(xboxPadId, null)).icons)
+        assertEquals(FaceIcons.POSITION, prefs.buttonGlyphs(ActivePad(xboxPadId, null)).icons)
+    }
+
+    @Test
+    fun `an unknown stored icon style draws positions`() {
+        assertEquals(FaceIcons.POSITION, ControllerProfile(buttonIcons = "emoji").buttonGlyphs(null).icons)
     }
 
     @Test
     fun `before any pad sends input glyphs use the defaults`() {
-        val glyphs = prefs.buttonGlyphSwaps(ActivePad(controllerId = null, layout = DetectedLayout.NINTENDO))
+        val glyphs = prefs.buttonGlyphs(ActivePad(controllerId = null, layout = DetectedLayout.NINTENDO))
 
-        assertEquals(ButtonGlyphSwaps(ab = true, xy = true, startSelect = false), glyphs)
+        assertEquals(ButtonGlyphSwaps(ab = true, xy = true, startSelect = false), glyphs.swaps)
     }
 
     @Test

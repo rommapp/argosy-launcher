@@ -33,6 +33,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import coil.compose.AsyncImage
 import com.nendo.argosy.ui.common.GameArtBackdrop
+import com.nendo.argosy.ui.common.ReportCoverGlowFocus
 import com.nendo.argosy.ui.common.rememberResolvedBackgroundPath
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.rememberFileImageModel
@@ -73,6 +74,7 @@ fun SaveTimelineScreen(
     }
 
     val coverPath = rememberResolvedCoverPath(state.gameId, null)
+    ReportCoverGlowFocus(gameId = state.gameId, coverPath = coverPath)
     val overlayOpen = snapshot?.hasOverlay == true
     val graphActions = remember(viewModel) {
         SaveTimelineGraphActions(

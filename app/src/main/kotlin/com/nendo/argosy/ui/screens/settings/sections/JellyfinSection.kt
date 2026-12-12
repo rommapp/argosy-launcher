@@ -234,7 +234,7 @@ private fun syncLibrarySubtitle(
     jellyfin: JellyfinState,
     progress: JellyfinSyncProgress,
     context: Context
-): String = when {
+): String? = when {
     jellyfin.isSyncingLibrary && progress.currentLibrary.isNotBlank() && progress.librariesTotal > 0 ->
         context.getString(
             R.string.settings_jellyfin_sync_progress,
@@ -249,7 +249,7 @@ private fun syncLibrarySubtitle(
         R.string.settings_jellyfin_sync_last,
         formatClockDateTime(context, jellyfin.lastLibrarySync.toEpochMilli())
     )
-    else -> context.getString(R.string.settings_jellyfin_sync_subtitle)
+    else -> null
 }
 
 private fun subtitleModeSubtitleRes(mode: MediaSubtitleMode): Int = when (mode) {
@@ -471,11 +471,6 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
 
             is JellyfinItem.ConfirmPlayerExit -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = if (jellyfin.confirmPlayerExit) {
-                    stringResource(R.string.settings_jellyfin_confirm_exit_subtitle_on)
-                } else {
-                    stringResource(R.string.settings_jellyfin_confirm_exit_subtitle_off)
-                },
                 isEnabled = jellyfin.confirmPlayerExit,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.setJellyfinConfirmPlayerExit(it) }

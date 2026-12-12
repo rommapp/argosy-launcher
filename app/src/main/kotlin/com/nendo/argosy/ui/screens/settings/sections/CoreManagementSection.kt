@@ -303,7 +303,7 @@ private fun UpdateAllCoresRow(
             coreState.bulkUpdateFailedCount,
             coreState.bulkUpdateFailedCount
         )
-        else -> stringResource(R.string.settings_shell_coremanagement_update_all_subtitle)
+        else -> null
     }
     ActionPreference(
         title = title,

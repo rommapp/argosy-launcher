@@ -69,7 +69,6 @@
     <plurals name="settings_shell_coremanagement_update_all_title">
         <item quantity="other">更新全部 %d 个核心</item>
     </plurals>
-    <string name="settings_shell_coremanagement_update_all_subtitle">下载每个待更新核心的最新版本</string>
     <string name="settings_shell_coremanagement_update_all_starting">正在开始&#8230;</string>
     <string name="settings_shell_coremanagement_update_all_progress">正在更新%1$s (%2$d/%3$d)</string>
     <plurals name="settings_shell_coremanagement_update_all_failed">

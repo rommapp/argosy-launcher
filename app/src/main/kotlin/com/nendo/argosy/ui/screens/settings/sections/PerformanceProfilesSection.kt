@@ -406,10 +406,11 @@ fun PerformanceProfileEditorSection(uiState: SettingsUiState, viewModel: Setting
 
             PerformanceEditorItem.Save -> ActionPreference(
                 title = stringResource(R.string.settings_perf_editor_save_title),
-                subtitle = stringResource(
-                    if (editor.dirty) R.string.settings_perf_editor_save_subtitle_dirty
-                    else R.string.settings_perf_editor_save_subtitle_clean
-                ),
+                subtitle = if (editor.dirty) {
+                    null
+                } else {
+                    stringResource(R.string.settings_perf_editor_save_subtitle_clean)
+                },
                 icon = Icons.Default.Save,
                 isFocused = isFocused,
                 isEnabled = editor.dirty && !editor.saving,

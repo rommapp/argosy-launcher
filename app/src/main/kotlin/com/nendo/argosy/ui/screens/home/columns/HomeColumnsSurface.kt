@@ -49,13 +49,14 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 private val Tokens = ComponentDefaults.HomeColumns
 
 /**
- * Whether Columns draws its own living backdrop. It does unless the player has switched a patterned
- * backdrop on, which then shows between and behind the columns.
+ * Whether Columns draws the living backdrop itself, with the orbs answering input. It does while
+ * Cover Glow is the player's backdrop. A patterned backdrop shows between and behind the columns,
+ * and a backdrop switched off leaves them on the plain canvas.
  */
 @Composable
 fun columnsDrawOwnBackdrop(): Boolean {
     val backdrop = LocalSurfaceBackdrop.current
-    return !backdrop.enabled || !backdrop.preset.drawsLattice
+    return backdrop.enabled && !backdrop.preset.drawsLattice
 }
 
 /**

@@ -36,6 +36,7 @@ import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.input.ModalInputEffect
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.primitives.Overlay
@@ -47,7 +48,6 @@ import com.nendo.argosy.ui.screens.setup.components.ButtonCheckLastPress
 import com.nendo.argosy.ui.screens.setup.components.ControllerDiagram
 import com.nendo.argosy.ui.screens.setup.components.SetupCompanionBody
 import com.nendo.argosy.ui.screens.setup.components.SetupCompanionState
-import com.nendo.argosy.ui.screens.setup.components.currentGlyphSwaps
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -79,7 +79,6 @@ private fun ControllerTestOverlay(open: Boolean, pad: ControllerTestPad?, tools:
     ModalInputEffect(active = open, handler = tools.controllerTestInput, onInputLost = tools::closeControllerTest)
     if (open) {
         ButtonCheckKeyCapture(state = check, controller = tools.buttonCheck, onPadDevice = tools::onPadInput)
-        val swaps = currentGlyphSwaps()
         PresentOnCompanion(
             owner = SlotOwner(CONTROLLER_TEST_SLOT_OWNER),
             slot = PresentationSlot.Setup(
@@ -87,7 +86,7 @@ private fun ControllerTestOverlay(open: Boolean, pad: ControllerTestPad?, tools:
                     title = R.string.about_tools_controller_companion_title,
                     body = SetupCompanionBody.Controller(
                         reading = check.reading,
-                        swaps = swaps,
+                        glyphs = LocalButtonGlyphs.current,
                         swapped = check.swappedButtons,
                         showsLastPress = true,
                         testing = check.testing

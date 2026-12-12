@@ -347,7 +347,6 @@ fun ThemeBackdropSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
 
             is ThemeBackdropItem.Reshuffle -> ActionPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_backdrop_reshuffle_subtitle),
                 icon = Icons.Outlined.Shuffle,
                 isFocused = isFocused(item),
                 onClick = { viewModel.reshuffleBackdropSeed() }

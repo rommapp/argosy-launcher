@@ -14,9 +14,7 @@ import com.nendo.argosy.ui.theme.AccentHue
 import com.nendo.argosy.ui.theme.GRIP_RESERVE_MAX_PERCENT
 import com.nendo.argosy.ui.theme.GRIP_RESERVE_MIN_PERCENT
 import com.nendo.argosy.ui.theme.backdrop.BackdropConfig
-import com.nendo.argosy.ui.theme.backdrop.defaultEdgeStyle
-import com.nendo.argosy.ui.theme.backdrop.drawsLattice
-import com.nendo.argosy.ui.theme.backdrop.defaultVertexIcons
+import com.nendo.argosy.ui.theme.backdrop.withPreset
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import java.security.SecureRandom
 import com.nendo.argosy.data.preferences.BoxArtBorderStyle
@@ -229,11 +227,9 @@ class DisplaySettingsDelegate @Inject constructor(
         updateBackdrop(scope, { preferencesRepository.setBackdropEnabled(enabled) }) { it.copy(enabled = enabled) }
 
     fun setBackdropPreset(scope: CoroutineScope, preset: BackdropPreset) {
-        val current = _state.value.surfaceBackdrop
-        val edge = if (preset.drawsLattice) preset.defaultEdgeStyle else current.edgeStyle
-        val vertex = if (preset.drawsLattice) preset.defaultVertexIcons else current.vertexIcons
-        updateBackdrop(scope, { preferencesRepository.setBackdropPreset(preset, edge, vertex) }) {
-            it.copy(preset = preset, edgeStyle = edge, vertexIcons = vertex)
+        val next = _state.value.surfaceBackdrop.withPreset(preset)
+        updateBackdrop(scope, { preferencesRepository.setBackdropPreset(preset, next.edgeStyle, next.vertexIcons) }) {
+            it.withPreset(preset)
         }
     }
 

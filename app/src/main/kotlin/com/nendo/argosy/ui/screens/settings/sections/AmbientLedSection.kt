@@ -187,7 +187,6 @@ fun AmbientLedSection(
 
                 is AmbientLedItem.Enable -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_led_enable_subtitle),
                     isEnabled = display.ambientLedEnabled,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setAmbientLedEnabled(!display.ambientLedEnabled) }
@@ -203,11 +202,6 @@ fun AmbientLedSection(
 
                 is AmbientLedItem.CustomColor -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = if (display.ambientLedCustomColor) {
-                        stringResource(R.string.settings_led_custom_color_subtitle_on)
-                    } else {
-                        stringResource(R.string.settings_led_custom_color_subtitle_off)
-                    },
                     isEnabled = display.ambientLedCustomColor,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setAmbientLedCustomColor(!display.ambientLedCustomColor) }
@@ -224,7 +218,6 @@ fun AmbientLedSection(
 
                 is AmbientLedItem.AchievementFlash -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_led_achievement_flash_subtitle),
                     isEnabled = display.ambientLedAchievementFlash,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setAmbientLedAchievementFlash(!display.ambientLedAchievementFlash) }
@@ -232,7 +225,6 @@ fun AmbientLedSection(
 
                 is AmbientLedItem.CoverArtColors -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_led_cover_art_subtitle),
                     isEnabled = display.ambientLedCoverArtEnabled,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setAmbientLedCoverArtEnabled(!display.ambientLedCoverArtEnabled) }
@@ -278,7 +270,7 @@ fun AmbientLedSection(
                     val subtitle = if (!display.hasScreenCapturePermission) {
                         stringResource(R.string.settings_led_screen_colors_subtitle_locked)
                     } else {
-                        stringResource(R.string.settings_led_screen_colors_subtitle)
+                        null
                     }
                     SwitchPreference(
                         title = stringResource(item.labelRes),

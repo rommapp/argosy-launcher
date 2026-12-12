@@ -397,6 +397,8 @@ data class HomeUiState(
     val memcardPickerState: com.nendo.argosy.ui.screens.common.MemcardPickerState? = null,
     val memcardPickerFocusIndex: Int = 0,
     val changelogEntry: com.nendo.argosy.domain.model.ChangelogEntry? = null,
+    val changelogFocus: com.nendo.argosy.ui.components.ChangelogButton =
+        com.nendo.argosy.ui.components.ChangelogButton.OFFER,
     val videoPreviewPhase: com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase =
         com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase.IDLE,
     val videoPreviewClip: com.nendo.argosy.ui.components.GameVideoClip? = null,

@@ -2,15 +2,21 @@ package com.nendo.argosy.ui.screens.setup
 
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.ControllerDetector
+import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
+import com.nendo.argosy.data.preferences.BackdropPreset
 import com.nendo.argosy.data.preferences.BoxArtShape
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.domain.model.HomeLayoutKind
+import com.nendo.argosy.ui.controls.ControlsGuideState
+import com.nendo.argosy.ui.screens.settings.delegates.ControlsSettingsDelegate
 import com.nendo.argosy.ui.screens.setup.components.ButtonCheckController
 import com.nendo.argosy.ui.screens.setup.components.ButtonCheckState
 import com.nendo.argosy.ui.theme.AccentHue
+import com.nendo.argosy.ui.theme.backdrop.withPreset
+import com.nendo.argosy.ui.theme.toThemeState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,14 +31,16 @@ import javax.inject.Inject
 data class SetupPersonalizeState(
     val gamepadConnected: Boolean = false,
     val controllerNintendo: Boolean = false,
+    val buttonIcons: String = ControllerProfile.ICONS_POSITION,
     val buttonCheck: ButtonCheckState = ButtonCheckState(),
-    val look: SetupLookState = SetupLookState()
+    val look: SetupLookState = SetupLookState(),
+    val controls: ControlsGuideState = ControlsGuideState()
 )
 
 /**
  * The controller and customization pages: whether a gamepad is connected, the chosen face-button
- * layout, the button check, and the theme, Home and library choices, each written to its stored
- * preference as it changes.
+ * layout and button icons, the button check, and the theme, backdrop, Home and library choices, each
+ * written to its stored preference as it changes.
  */
 class SetupPersonalizeDelegate @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
@@ -67,15 +75,27 @@ class SetupPersonalizeDelegate @Inject constructor(
             }
         }
         scope.launch {
+            activeControllerProfiles.active.map { it.profile.buttonIcons }.distinctUntilChanged().collect { icons ->
+                _state.update { it.copy(buttonIcons = icons) }
+            }
+        }
+        scope.launch {
             preferencesRepository.userPreferences.collect { prefs ->
                 _state.update {
                     it.copy(
                         look = SetupLookState(
                             themeMode = prefs.themeMode,
                             primaryColor = prefs.primaryColor,
+                            backdrop = prefs.toThemeState().surfaceBackdrop,
                             homeLayout = prefs.homeLayout,
                             libraryLayout = prefs.libraryLayout,
                             boxArtShape = prefs.boxArtShape
+                        ),
+                        controls = ControlsGuideState(
+                            buttons = prefs.gameButtons,
+                            quickNavigation = prefs.quickNavigation,
+                            selectLCombo = prefs.selectLCombo,
+                            selectRCombo = prefs.selectRCombo
                         )
                     )
                 }
@@ -88,6 +108,18 @@ class SetupPersonalizeDelegate @Inject constructor(
     fun selectLayout(nintendo: Boolean) {
         _state.update { it.copy(controllerNintendo = nintendo) }
         scope.launch { activeControllerProfiles.setControllerLayout(if (nintendo) LAYOUT_NINTENDO else LAYOUT_XBOX) }
+    }
+
+    fun setButtonIcons(icons: String) {
+        scope.launch { activeControllerProfiles.setButtonIcons(icons) }
+    }
+
+    fun setBackdrop(choice: BackdropPreset?) {
+        val next = choice?.let { _state.value.look.backdrop.withPreset(it) }
+        scope.launch {
+            if (next != null) preferencesRepository.setBackdropPreset(next.preset, next.edgeStyle, next.vertexIcons)
+            preferencesRepository.setBackdropEnabled(next != null)
+        }
     }
 
     fun setThemeMode(mode: ThemeMode) {
@@ -120,6 +152,9 @@ class SetupPersonalizeDelegate @Inject constructor(
         return when (target) {
             SetupTarget.ThemeMode -> stepIn(ThemeMode.entries, look.themeMode, direction, ::setThemeMode)
             SetupTarget.Accent -> stepIn(AccentHue.SWATCHES, look.primaryColor, direction, ::setAccent)
+            SetupTarget.Backdrop -> stepIn(SETUP_BACKDROPS, look.backdropChoice, direction, ::setBackdrop)
+            SetupTarget.ButtonIcons ->
+                stepIn(ControlsSettingsDelegate.ICON_OPTIONS, _state.value.buttonIcons, direction, ::setButtonIcons)
             SetupTarget.HomeLayout -> stepIn(HomeLayoutKind.entries, look.homeLayout.selected, direction, ::setHomeLayout)
             SetupTarget.LibraryLayout -> stepIn(LibraryLayout.entries, look.libraryLayout, direction, ::setLibraryLayout)
             SetupTarget.BoxArtShape -> stepIn(SETUP_BOX_ART_SHAPES, look.boxArtShape, direction, ::setBoxArtShape)

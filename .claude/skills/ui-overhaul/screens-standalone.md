@@ -55,6 +55,16 @@ layout editor, streaming, the save timeline and the social event detail.
   permission step has to say why the access is needed.
 - PROPOSED: Lines in setup that read as chatter are still trimmed ("Let's set up").
 - Owed: a device check that focus is a fill on every setup row.
+- DECIDED (2026-12-12): Setup offers the button icon style and the backdrop. The owner's
+  words: "upgrade the first run wizard for a few of these things, like the new glyph options
+  and the orbs backdrop". The controller page has Button icons (Position, Letters, Shapes)
+  under the two layouts, and the theme page has Backdrop.
+- PROPOSED: The setup backdrop choices are Cover glow, Dots, Hex and Off. Settings keeps
+  the full list. Platforms stamps the consoles in the library, and a new player has none
+  yet, so it would draw nothing here. The controller diagrams print letters or shapes to match the layout
+  and icon style, and swaps never move what is printed.
+- DECIDED (2026-12-12): The Controls page follows the button check. It needs a connected
+  gamepad, except on a TV, where it lists the remote's keys (`input.md`, The Controls page).
 
 ## QuayPass Check-In
 

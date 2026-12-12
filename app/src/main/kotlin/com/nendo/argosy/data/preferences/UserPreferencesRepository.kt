@@ -221,7 +221,7 @@ class UserPreferencesRepository @Inject constructor(
             lastRecommendationGeneration = app.lastRecommendationGeneration,
             recommendationPenalties = app.recommendationPenalties,
             lastPenaltyDecayWeek = app.lastPenaltyDecayWeek,
-            lastSeenVersion = app.lastSeenVersion,
+            seenRelease = app.seenRelease,
             libraryRecentSearches = app.libraryRecentSearches,
             ambientAudioEnabled = controls.ambientAudioEnabled,
             ambientAudioVolume = controls.ambientAudioVolume,
@@ -651,6 +651,7 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setAppArrangement(order: List<String>, gameApps: Set<String>, nonGameApps: Set<String>) =
         appPrefs.setAppArrangement(order, gameApps, nonGameApps)
     suspend fun setLastSeenVersion(version: String) = appPrefs.setLastSeenVersion(version)
+    suspend fun setLastWhatsNewShown(version: String) = appPrefs.setLastWhatsNewShown(version)
     suspend fun addLibraryRecentSearch(query: String) = appPrefs.addLibraryRecentSearch(query)
     suspend fun setRecommendations(gameIds: List<Long>, timestamp: Instant) = appPrefs.setRecommendations(gameIds, timestamp)
     suspend fun clearRecommendations() = appPrefs.clearRecommendations()
@@ -952,8 +953,8 @@ data class UserPreferences(
     val surfaceTintBleed: Int = 0,
     val surfaceMaterial: SurfaceMaterial = SurfaceMaterial.AUTO,
     val surfaceMaterialStrength: Int = ComponentDefaults.SurfaceMaterial.strengthDefault,
-    val backdropEnabled: Boolean = false,
-    val backdropPreset: BackdropPreset = BackdropPreset.DOTS,
+    val backdropEnabled: Boolean = true,
+    val backdropPreset: BackdropPreset = BackdropPreset.COVER_GLOW,
     val backdropCellSize: Int = ComponentDefaults.SurfaceBackdrop.cellSizeDefaultDp,
     val backdropScatter: Int = 200,
     val backdropScaleJitter: Int = 100,
@@ -1091,7 +1092,7 @@ data class UserPreferences(
     val lastRecommendationGeneration: Instant? = null,
     val recommendationPenalties: Map<Long, Float> = emptyMap(),
     val lastPenaltyDecayWeek: String? = null,
-    val lastSeenVersion: String? = null,
+    val seenRelease: SeenRelease = SeenRelease(),
     val libraryRecentSearches: List<String> = emptyList(),
     val ambientAudioEnabled: Boolean = false,
     val ambientAudioVolume: Int = 50,

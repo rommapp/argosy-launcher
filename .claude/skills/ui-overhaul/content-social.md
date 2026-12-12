@@ -122,9 +122,9 @@ and the doodle editor.
   cycles the colour, and the triggers are edit history. The owner's words: "X for tool
   cycling, Y for color cycling" and "L2/R2 are edit history". The triggers are an
   exception to the uniform input language in section 7, where they jump within a list.
-- DECIDED: The doodle editor's binds sit beside its section labels, and they are position
-  glyphs, never letters. The owner's words: "we need the keybinds next to the section
-  labels" and "we dont use letters".
+- DECIDED: The doodle editor's binds sit beside its section labels, drawn as button icons
+  in the player's chosen style and never typed as text. The owner's words: "we need the
+  keybinds next to the section labels".
 - DECIDED: Tool and colour cycling loop, and the sections stay reachable for picking with
   a cursor. LB and RB step through the editor's sections as section 7 says and as the
   shipped editor does. The canvas is where focus rests, and the face buttons are

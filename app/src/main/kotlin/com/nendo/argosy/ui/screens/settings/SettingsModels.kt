@@ -131,6 +131,7 @@ enum class SettingsSection {
     BOX_ART,
     CONTROLLER_GRIP,
     GAME_BUTTONS,
+    CONTROLS,
     HOME_SCREEN,
     PRESENTATION,
     LIBRARY_VIEW,
@@ -486,6 +487,7 @@ data class ControlsState(
     val swapAB: Boolean = false,
     val swapXY: Boolean = false,
     val swapStartSelect: Boolean = false,
+    val buttonIcons: String = com.nendo.argosy.core.input.ControllerProfile.ICONS_POSITION,
     val controllerProfileSaved: Boolean = false,
     val selectLCombo: String = "quick_menu",
     val selectRCombo: String = "quick_settings",
@@ -498,6 +500,7 @@ data class ControlsState(
         com.nendo.argosy.data.model.GameButtonGesture.PRESS,
     val gameButtonsPicker: com.nendo.argosy.data.model.GameButtonSlot? = null,
     val gameButtonsPickerFocus: Int = 0,
+    val controlsGuideView: com.nendo.argosy.data.model.GameButtonView = com.nendo.argosy.data.model.GameButtonView.HOME,
     val openNavigationKey: Int = com.nendo.argosy.data.preferences.ControlsPreferences.DEFAULT_OPEN_NAVIGATION_KEY,
     val openQuickPanelKey: Int = com.nendo.argosy.data.preferences.ControlsPreferences.DEFAULT_OPEN_QUICK_PANEL_KEY,
     val shortcutCaptureTarget: com.nendo.argosy.ui.input.UiShortcut? = null,
@@ -2265,6 +2268,7 @@ data class SettingsUiState(
     val focusedIndex: Int = 0,
     val railEntry: SettingsRailEntry = SettingsRailEntry.THEME,
     val railFocused: Boolean = true,
+    val railMovedAtMs: Long = 0L,
     /**
      * Settings was opened straight onto [currentSection] by a deep link, so Back from it leaves
      * settings. Cleared when the rail cursor moves.

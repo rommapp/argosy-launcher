@@ -741,6 +741,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             swapAB = activeController.profile.swapAB,
             swapXY = activeController.profile.swapXY,
             swapStartSelect = activeController.profile.swapStartSelect,
+            buttonIcons = activeController.profile.buttonIcons,
             controllerProfileSaved = activeController.saved,
             selectLCombo = prefs.selectLCombo,
             selectRCombo = prefs.selectRCombo,

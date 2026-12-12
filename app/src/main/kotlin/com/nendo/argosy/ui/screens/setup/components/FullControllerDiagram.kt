@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.input.ButtonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -50,28 +50,36 @@ import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.util.bottomEdgeFade
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /**
- * A whole controller drawn on the Controllercons Series X outline, the one shape every layout
- * choice shares. The body, button wells and bumpers come from the art; the face buttons, sticks,
- * d-pad, menu buttons and triggers are live pieces placed over the art's own button positions.
- * Face labels follow [swaps], held inputs light from [reading], sticks and triggers draw its axis
- * deflection, and [swapped] outlines buttons a user swap moved.
+ * A whole controller on the Controllercons Series X outline. Face buttons show the marks [glyphs]
+ * prints, held inputs and axis deflection come from [reading], and [swapped] outlines buttons whose
+ * action a user swap moved. [compact] is for a small [artWidth]: Start and Select show icons, and
+ * the grips fade out.
  */
 @Composable
 fun FullControllerDiagram(
     reading: PadReading,
-    swaps: ButtonGlyphSwaps,
+    glyphs: ButtonGlyphs,
     swapped: Set<InputButton>,
     modifier: Modifier = Modifier,
+    artWidth: Dp = ComponentDefaults.Setup.padArtWidthDp.dp,
+    compact: Boolean = false,
 ) {
     val theme = LocalArgosyTheme.current
     val holdProgress = rememberHoldProgress(reading.holding)
-    val art = ComponentDefaults.Setup.padArtWidthDp.dp
+    val art = artWidth
     val unit = art / ART_VIEWPORT
-    Box(modifier = modifier.size(width = art, height = unit * (ART_BOTTOM - ART_TOP)).clipToBounds()) {
+    val bottom = if (compact) COMPACT_ART_BOTTOM else ART_BOTTOM
+    Box(
+        modifier = modifier
+            .size(width = art, height = unit * (bottom - ART_TOP))
+            .clipToBounds()
+            .then(if (compact) Modifier.bottomEdgeFade(COMPACT_FADE_FRACTION) else Modifier),
+    ) {
         Box(
             modifier = Modifier
                 .wrapContentSize(Alignment.TopStart, unbounded = true)
@@ -92,19 +100,25 @@ fun FullControllerDiagram(
             Box(modifier = Modifier.placedAt(FaceCenter, unit, unit * (FACE_STEP * 2 + FACE_DIAMETER))) {
                 FaceDiamond(
                     reading = reading,
-                    swaps = swaps,
+                    glyphs = glyphs,
                     swapped = swapped,
                     holdProgress = holdProgress,
                     faceSize = faceSize,
                     gap = faceGap,
-                    style = LocalArgosyType.current.row,
+                    style = if (compact) setupLabelStyle() else LocalArgosyType.current.row,
                 )
             }
             Box(
                 modifier = Modifier.placedAt(MenuCenter, unit, unit * MENU_SPAN, unit * MENU_HEIGHT),
                 contentAlignment = Alignment.Center,
             ) {
-                MenuPills(reading = reading, swaps = swaps, swapped = swapped, holdProgress = holdProgress)
+                MenuPills(
+                    reading = reading,
+                    swaps = glyphs.swaps,
+                    swapped = swapped,
+                    holdProgress = holdProgress,
+                    iconKey = (unit * MENU_HEIGHT).takeIf { compact },
+                )
             }
         }
     }
@@ -307,6 +321,8 @@ private val DpadSlots = listOf(
 private const val ART_VIEWPORT = 64f
 private const val ART_TOP = 3.5f
 private const val ART_BOTTOM = 55f
+private const val COMPACT_ART_BOTTOM = 44f
+private const val COMPACT_FADE_FRACTION = 0.2f
 private const val STICK_DIAMETER = 7.2f
 private const val STICK_KNOB_DIAMETER = 3.6f
 private const val STICK_ACTIVE = 0.25f

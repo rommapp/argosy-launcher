@@ -10,4 +10,5 @@ val UiScaleStep.labelRes: Int
         UiScaleStep.COMPACT -> R.string.settings_interface_ui_scale_compact
         UiScaleStep.DEFAULT -> R.string.settings_interface_ui_scale_default
         UiScaleStep.LARGE -> R.string.settings_interface_ui_scale_large
+        UiScaleStep.EXTRA_LARGE -> R.string.settings_interface_ui_scale_extra_large
     }

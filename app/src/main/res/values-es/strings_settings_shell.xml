@@ -78,7 +78,6 @@
         <item quantity="many">Actualizar los %d cores</item>
         <item quantity="other">Actualizar los %d cores</item>
     </plurals>
-    <string name="settings_shell_coremanagement_update_all_subtitle">Descargar la versión más reciente de cada core marcado para actualizar</string>
     <string name="settings_shell_coremanagement_update_all_starting">Iniciando&#8230;</string>
     <string name="settings_shell_coremanagement_update_all_progress">Actualizando %1$s (%2$d de %3$d)</string>
     <plurals name="settings_shell_coremanagement_update_all_failed">

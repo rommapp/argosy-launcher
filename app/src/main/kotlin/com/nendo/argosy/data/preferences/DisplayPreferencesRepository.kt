@@ -32,8 +32,8 @@ data class DisplayPreferences(
     val surfaceTintBleed: Int = 0,
     val surfaceMaterial: SurfaceMaterial = SurfaceMaterial.AUTO,
     val surfaceMaterialStrength: Int = ComponentDefaults.SurfaceMaterial.strengthDefault,
-    val backdropEnabled: Boolean = false,
-    val backdropPreset: BackdropPreset = BackdropPreset.DOTS,
+    val backdropEnabled: Boolean = true,
+    val backdropPreset: BackdropPreset = BackdropPreset.COVER_GLOW,
     val backdropCellSize: Int = ComponentDefaults.SurfaceBackdrop.cellSizeDefaultDp,
     val backdropScatter: Int = 200,
     val backdropScaleJitter: Int = 100,
@@ -283,8 +283,8 @@ class DisplayPreferencesRepository @Inject constructor(
             surfaceMaterialStrength = clampSurfaceMaterialStrength(
                 prefs[Keys.SURFACE_MATERIAL_STRENGTH] ?: ComponentDefaults.SurfaceMaterial.strengthDefault
             ),
-            backdropEnabled = prefs[Keys.BACKDROP_ENABLED] ?: false,
-            backdropPreset = BackdropPreset.fromString(prefs[Keys.BACKDROP_PRESET]),
+            backdropEnabled = backdropEnabledIn(prefs),
+            backdropPreset = backdropPresetIn(prefs),
             backdropCellSize = prefs[Keys.BACKDROP_CELL_SIZE] ?: ComponentDefaults.SurfaceBackdrop.cellSizeDefaultDp,
             backdropScatter = prefs[Keys.BACKDROP_SCATTER] ?: 200,
             backdropScaleJitter = prefs[Keys.BACKDROP_SCALE_JITTER] ?: 100,
@@ -439,13 +439,26 @@ class DisplayPreferencesRepository @Inject constructor(
         dataStore.edit { it[Keys.SURFACE_MATERIAL_STRENGTH] = clampSurfaceMaterialStrength(strength) }
     }
 
+    private fun backdropUntouched(prefs: Preferences): Boolean =
+        Keys.BACKDROP_ENABLED !in prefs && Keys.BACKDROP_PRESET !in prefs
+
+    private fun backdropEnabledIn(prefs: Preferences): Boolean =
+        prefs[Keys.BACKDROP_ENABLED] ?: backdropUntouched(prefs)
+
+    private fun backdropPresetIn(prefs: Preferences): BackdropPreset =
+        if (backdropUntouched(prefs)) BackdropPreset.COVER_GLOW else BackdropPreset.fromString(prefs[Keys.BACKDROP_PRESET])
+
     suspend fun setBackdropEnabled(enabled: Boolean) {
-        dataStore.edit { it[Keys.BACKDROP_ENABLED] = enabled }
+        dataStore.edit {
+            it[Keys.BACKDROP_PRESET] = backdropPresetIn(it).name
+            it[Keys.BACKDROP_ENABLED] = enabled
+        }
     }
 
     /** Applies a preset as a saved layer config: writes the preset plus its default edge and vertex layers. */
     suspend fun setBackdropPreset(preset: BackdropPreset, edgeStyle: BackdropEdgeStyle, vertexIcons: BackdropVertexIcon) {
         dataStore.edit {
+            it[Keys.BACKDROP_ENABLED] = backdropEnabledIn(it)
             it[Keys.BACKDROP_PRESET] = preset.name
             it[Keys.BACKDROP_EDGE_STYLE] = edgeStyle.name
             it[Keys.BACKDROP_VERTEX_ICONS] = vertexIcons.name

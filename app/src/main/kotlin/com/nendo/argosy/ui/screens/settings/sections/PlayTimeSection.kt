@@ -37,6 +37,7 @@ import com.nendo.argosy.ui.screens.settings.PlayTimeTab
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
+import com.nendo.argosy.ui.screens.settings.components.SettingsRowsSkeleton
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -311,16 +312,13 @@ private fun PlayTimeItemContent(
 
         PlayTimeItem.TabRow -> Spacer(modifier = Modifier.height(0.dp))
 
-        PlayTimeItem.LoadingState -> PlayTimeMessageCard(
-            title = stringResource(R.string.settings_play_time_loading_title),
-            message = stringResource(R.string.settings_play_time_loading_message),
-            isWorking = true
+        PlayTimeItem.LoadingState -> SettingsRowsSkeleton(
+            label = stringResource(R.string.settings_play_time_loading_title)
         )
 
         PlayTimeItem.EmptyState -> PlayTimeMessageCard(
             title = stringResource(R.string.settings_play_time_empty_title),
-            message = stringResource(R.string.settings_play_time_empty_message),
-            isWorking = false
+            message = stringResource(R.string.settings_play_time_empty_message)
         )
 
         PlayTimeItem.CalendarCard -> PlayTimeCalendarCard(
@@ -459,7 +457,7 @@ private fun PlayTimeRommRow(
                 playTime.isUploading -> stringResource(R.string.settings_play_time_romm_upload_busy)
                 !isOnline -> stringResource(R.string.settings_play_time_romm_upload_offline)
                 playTime.uploadNotice != null -> playTime.uploadNotice.resolve()
-                else -> stringResource(R.string.settings_play_time_romm_upload_subtitle)
+                else -> null
             },
             isFocused = focused,
             isEnabled = isOnline && !playTime.isUploading,

@@ -88,13 +88,11 @@ import com.nendo.argosy.ui.components.musicplayer.QuickSettingsMusicPage
 import com.nendo.argosy.ui.input.GamepadInput
 import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.input.InputDispatcher
-import com.nendo.argosy.ui.input.LocalABIconsSwapped
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.LocalModalPresence
-import com.nendo.argosy.ui.input.LocalSwapStartSelect
-import com.nendo.argosy.ui.input.LocalXYIconsSwapped
 import com.nendo.argosy.ui.input.SoundFeedbackManager
-import com.nendo.argosy.ui.input.buttonGlyphSwaps
+import com.nendo.argosy.ui.input.buttonGlyphs
 import com.nendo.argosy.ui.input.gamepadEventFor
 import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.core.input.forDevice
@@ -354,7 +352,7 @@ class QuickPanelOverlay @Inject constructor(
         private fun PanelContent() {
             val preferences by prefs.collectAsState()
             val activePad by controllerTracker.activePad.collectAsState()
-            val swaps = remember(preferences, activePad) { preferences.buttonGlyphSwaps(activePad) }
+            val glyphs = remember(preferences, activePad) { preferences.buttonGlyphs(activePad) }
             val state by settings.state.collectAsState()
             val page by settings.page.collectAsState()
             val focusIndex by settings.focusIndex.collectAsState()
@@ -380,9 +378,7 @@ class QuickPanelOverlay @Inject constructor(
                         remember(dispatcher) { com.nendo.argosy.ui.input.hintTapDispatch(dispatcher) },
                     LocalModalPresence provides dispatcher,
                     com.nendo.argosy.ui.components.LocalFullWindowLayer provides fullWindowLayer,
-                    LocalABIconsSwapped provides swaps.ab,
-                    LocalXYIconsSwapped provides swaps.xy,
-                    LocalSwapStartSelect provides swaps.startSelect,
+                    LocalButtonGlyphs provides glyphs,
                     LocalFooterHost provides footerHost,
                     LocalActivityResultRegistryOwner provides resultOwner
                 ) {

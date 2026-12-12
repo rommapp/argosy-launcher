@@ -33,6 +33,10 @@
     <string name="setup_controller_xbox_detail">पुष्टि नीचे</string>
     <string name="setup_controller_nintendo">Nintendo लेआउट</string>
     <string name="setup_controller_nintendo_detail">पुष्टि दाईं ओर</string>
+    <string name="setup_controller_icons_label">बटन आइकन</string>
+    <string name="setup_controller_icons_position">स्थिति</string>
+    <string name="setup_controller_icons_letters">अक्षर</string>
+    <string name="setup_controller_icons_shapes">आकृतियाँ</string>
 
     <string name="setup_check_title">अपने बटन जांचें</string>
     <string name="setup_check_purpose">टेस्ट शुरू करके जांचें कि हर बटन वहीं पड़ता है जहां आप उम्मीद करते हैं, और जो नहीं पड़ते उन्हें बदलें।</string>
@@ -66,6 +70,11 @@
     <string name="setup_look_theme_system">सिस्टम</string>
     <string name="setup_look_accent_label">एक्सेंट रंग</string>
     <string name="setup_look_accent_default_desc">डिफ़ॉल्ट एक्सेंट रंग</string>
+    <string name="setup_look_backdrop_label">बैकड्रॉप</string>
+    <string name="setup_look_backdrop_cover_glow">कवर ग्लो</string>
+    <string name="setup_look_backdrop_dots">डॉट्स</string>
+    <string name="setup_look_backdrop_hex">हेक्स</string>
+    <string name="setup_look_backdrop_off">बंद</string>
     <string name="setup_look_library_layout_label">लेआउट</string>
     <string name="setup_look_library_grid">ग्रिड</string>
     <string name="setup_look_library_list">सूची</string>
@@ -82,6 +91,5 @@
     </plurals>
 
     <string name="settings_navigation_check_buttons_title">बटन जांचें</string>
-    <string name="settings_navigation_check_buttons_subtitle">हर बटन दबाकर देखें कि वह कहां पड़ता है</string>
     <string name="settings_navigation_check_buttons_done">हो गया</string>
 </resources>

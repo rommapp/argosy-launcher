@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.navigation
 
 private val SHARED_BACKDROP_ROUTES: Set<String> = setOf(
+    Screen.FirstRun.route,
     Screen.Library.route,
     Screen.Collections.route,
     Screen.CollectionDetail.route,
@@ -10,7 +11,7 @@ private val SHARED_BACKDROP_ROUTES: Set<String> = setOf(
     Screen.SyncMonitor.route,
     Screen.Apps.route,
     Screen.Running.route,
-    Screen.Search.route,
+    Screen.Search.ROUTE_WITH_ARGS,
     Screen.Social.route,
     Screen.SocialEventDetail.route,
     Screen.UserProfile.route,

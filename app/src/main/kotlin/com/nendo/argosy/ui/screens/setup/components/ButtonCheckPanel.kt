@@ -28,11 +28,7 @@ import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.dualscreen.selectSwapModeState
-import com.nendo.argosy.ui.input.ButtonGlyphSwaps
-import com.nendo.argosy.ui.input.LocalABIconsSwapped
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
-import com.nendo.argosy.ui.input.LocalSwapStartSelect
-import com.nendo.argosy.ui.input.LocalXYIconsSwapped
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
@@ -63,13 +59,6 @@ private fun ButtonCheckFocus.toggleTitleRes(): Int = when (this) {
     ButtonCheckFocus.SWAP_XY -> R.string.setup_check_toggle_swap_xy
     else -> R.string.setup_check_toggle_swap_start_select
 }
-
-@Composable
-fun currentGlyphSwaps(): ButtonGlyphSwaps = ButtonGlyphSwaps(
-    ab = LocalABIconsSwapped.current,
-    xy = LocalXYIconsSwapped.current,
-    startSelect = LocalSwapStartSelect.current,
-)
 
 private fun MotionEvent.padAxes(): PadAxes = PadAxes(
     leftX = getAxisValue(MotionEvent.AXIS_X),

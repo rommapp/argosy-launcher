@@ -33,6 +33,10 @@
     <string name="setup_controller_xbox_detail">確認鍵在下方</string>
     <string name="setup_controller_nintendo">Nintendo 配置</string>
     <string name="setup_controller_nintendo_detail">確認鍵在右側</string>
+    <string name="setup_controller_icons_label">按鍵圖示</string>
+    <string name="setup_controller_icons_position">位置</string>
+    <string name="setup_controller_icons_letters">字母</string>
+    <string name="setup_controller_icons_shapes">形狀</string>
 
     <string name="setup_check_title">檢查按鍵</string>
     <string name="setup_check_purpose">開始測試，確認每個按鍵都對應到你預期的位置，不對的就交換。</string>
@@ -66,6 +70,11 @@
     <string name="setup_look_theme_system">跟隨系統</string>
     <string name="setup_look_accent_label">強調色</string>
     <string name="setup_look_accent_default_desc">預設強調色</string>
+    <string name="setup_look_backdrop_label">介面背景</string>
+    <string name="setup_look_backdrop_cover_glow">封面光暈</string>
+    <string name="setup_look_backdrop_dots">圓點</string>
+    <string name="setup_look_backdrop_hex">六邊形</string>
+    <string name="setup_look_backdrop_off">關閉</string>
     <string name="setup_look_library_layout_label">配置</string>
     <string name="setup_look_library_grid">格狀</string>
     <string name="setup_look_library_list">清單</string>
@@ -81,6 +90,5 @@
     </plurals>
 
     <string name="settings_navigation_check_buttons_title">檢查按鍵</string>
-    <string name="settings_navigation_check_buttons_subtitle">逐一按下按鍵，看看它對應哪裡</string>
     <string name="settings_navigation_check_buttons_done">完成</string>
 </resources>

@@ -8,12 +8,16 @@ import com.nendo.argosy.R
 import com.nendo.argosy.core.input.ActivePad
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.ConnectedPad
+import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.metadata.IgdbCredentialVerifier
 import com.nendo.argosy.data.metadata.LocalMetadataProgress
 import com.nendo.argosy.data.metadata.LocalMetadataService
 import com.nendo.argosy.data.permissions.PermissionRegistry
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
+import com.nendo.argosy.data.preferences.BackdropEdgeStyle
+import com.nendo.argosy.data.preferences.BackdropPreset
+import com.nendo.argosy.data.preferences.BackdropVertexIcon
 import com.nendo.argosy.data.preferences.MetadataProviderPreferencesRepository
 import com.nendo.argosy.data.repository.RAWebApiKeyRepository
 import com.nendo.argosy.data.preferences.UserPreferences
@@ -43,6 +47,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -430,6 +435,62 @@ class SetupViewModelTest {
     }
 
     @Test
+    fun `the controller page walks from the layouts through the button icons to next and back`() = runTest(dispatcher) {
+        pads.value = listOf(mockk(relaxed = true))
+        val vm = viewModel(requiredMet.copy(saveSyncAnswered = true))
+        advanceUntilIdle()
+        assertEquals(SetupTarget.ControllerLayoutChoice(false), focusedTarget(vm.currentState()))
+
+        vm.move(SetupMove.DOWN)
+        assertEquals(SetupTarget.ButtonIcons, focusedTarget(vm.currentState()))
+        vm.move(SetupMove.DOWN)
+        assertEquals(SetupTarget.Action(SetupActionId.PRIMARY), focusedTarget(vm.currentState()))
+        vm.move(SetupMove.UP)
+        assertEquals(SetupTarget.ButtonIcons, focusedTarget(vm.currentState()))
+        vm.move(SetupMove.UP)
+        assertEquals(SetupTarget.ControllerLayoutChoice(false), focusedTarget(vm.currentState()))
+    }
+
+    @Test
+    fun `right on the button icons picks letters and left at the first stops`() = runTest(dispatcher) {
+        pads.value = listOf(mockk(relaxed = true))
+        val edit = slot<(ControllerProfile) -> ControllerProfile>()
+        coEvery { preferences.editControllerProfile(any(), capture(edit)) } returns Unit
+        val vm = viewModel(requiredMet.copy(saveSyncAnswered = true))
+        advanceUntilIdle()
+        vm.move(SetupMove.DOWN)
+
+        assertEquals(SoundType.BOUNDARY, vm.move(SetupMove.LEFT).soundOverride)
+        vm.move(SetupMove.RIGHT)
+        advanceUntilIdle()
+
+        assertEquals(ControllerProfile.ICONS_LETTERS, edit.captured(ControllerProfile()).buttonIcons)
+    }
+
+    @Test
+    fun `the theme page opens its backdrop on Cover Glow and writes each choice`() = runTest(dispatcher) {
+        val vm = viewModel(
+            requiredMet.copy(saveSyncAnswered = true, pagesSeen = setOf("accessibility", "metadata_providers", "controller"))
+        )
+        advanceUntilIdle()
+        assertEquals(BackdropPreset.COVER_GLOW, vm.currentState().look.backdropChoice)
+        vm.move(SetupMove.DOWN)
+        vm.move(SetupMove.DOWN)
+        assertEquals(SetupTarget.Backdrop, focusedTarget(vm.currentState()))
+
+        vm.move(SetupMove.RIGHT)
+        advanceUntilIdle()
+        coVerify(exactly = 1) {
+            preferences.setBackdropPreset(BackdropPreset.DOTS, BackdropEdgeStyle.NONE, BackdropVertexIcon.NONE)
+        }
+        coVerify(exactly = 1) { preferences.setBackdropEnabled(true) }
+
+        vm.setBackdrop(null)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { preferences.setBackdropEnabled(false) }
+    }
+
+    @Test
     fun `declining home on a dual-screen device records it and skips screens`() = runTest(dispatcher) {
         val dual = requiredMet.copy(saveSyncAnswered = true, dualScreenDevice = true)
         val vm = viewModel(dual)
@@ -584,6 +645,10 @@ class SetupViewModelTest {
         assertEquals(SetupPage.BUTTON_CHECK, vm.currentState().page)
 
         vm.startPress()
+        advanceUntilIdle()
+        assertEquals(SetupPage.CONTROLS, vm.currentState().page)
+
+        vm.tap(SetupTarget.Action(SetupActionId.PRIMARY))
         advanceUntilIdle()
         assertEquals(SetupPage.THEME, vm.currentState().page)
     }

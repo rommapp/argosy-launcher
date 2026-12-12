@@ -90,6 +90,7 @@ import com.nendo.argosy.ui.components.RunPlayTimeChip
 import com.nendo.argosy.ui.components.showsRunPlayTime
 import com.nendo.argosy.ui.coil.AppIconData
 import com.nendo.argosy.ui.common.GameArtBackdrop
+import com.nendo.argosy.ui.common.ReportCoverGlowFocus
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.rememberTaskSnapshotRequest
 import com.nendo.argosy.ui.components.friends.SocialAvatar
@@ -189,6 +190,7 @@ fun RunningAppsContent(
     val footerTop = pageHeight - footerHeight
     val playerCard = playerCardBounds?.translate(-screenOrigin)
     val gamesFocused = !playerState.holdsFocus
+    uiState.focusedApp?.gameId?.let { ReportCoverGlowFocus(gameId = it, coverPath = rememberResolvedCoverPath(it, null)) }
 
     Box(
         modifier = modifier

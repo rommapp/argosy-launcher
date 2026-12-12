@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.sections.input
 
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.GripReserveMode
@@ -40,6 +41,9 @@ import com.nendo.argosy.ui.screens.settings.sections.ControllerGripItem
 import com.nendo.argosy.ui.screens.settings.sections.GRIP_RESERVE_PERCENT_STEP
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripSections
+import com.nendo.argosy.ui.screens.settings.sections.ControlsGuideItem
+import com.nendo.argosy.ui.screens.settings.sections.controlsGuideItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.controlsGuideSections
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsFocusedSlot
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsSections
@@ -134,6 +138,7 @@ internal class LightSectionsInput(
             SettingsSection.SAVES -> handleSavesLeftRight(direction)
             SettingsSection.CONTROLLER_GRIP -> handleControllerGripLeftRight(direction)
             SettingsSection.GAME_BUTTONS -> handleGameButtonsLeftRight(direction)
+            SettingsSection.CONTROLS -> handleControlsGuideLeftRight(direction)
             SettingsSection.HOME_SCREEN -> handleHomeScreenLeftRight(direction)
             SettingsSection.PRESENTATION -> handlePresentationLeftRight(direction)
             SettingsSection.LIBRARY_VIEW -> handleLibraryViewLeftRight(direction)
@@ -315,6 +320,12 @@ internal class LightSectionsInput(
                 direction,
                 viewModel::setControllerLayout
             )
+            NavigationItem.ButtonIcons -> return stepOption(
+                ControlsSettingsDelegate.ICON_OPTIONS,
+                controls.buttonIcons,
+                direction,
+                viewModel::setButtonIcons
+            )
             NavigationItem.SelectLCombo -> return stepOption(
                 ControlsSettingsDelegate.COMBO_OPTIONS,
                 controls.selectLCombo,
@@ -341,6 +352,19 @@ internal class LightSectionsInput(
         val item = gameButtonsItemAtFocusIndex(state.focusedIndex, state.controls) ?: return InputResult.UNHANDLED
         val current = gameButtonsFocusedSlot(item, state.controls.gameButtonsGesture)
         return stepOption(item.slots, current, direction) { viewModel.setGameButtonsGesture(it.gesture) }
+    }
+
+    private fun handleControlsGuideLeftRight(direction: Int): InputResult {
+        val state = viewModel.uiState.value
+        if (controlsGuideItemAtFocusIndex(state.focusedIndex, state.controls) != ControlsGuideItem.View) {
+            return InputResult.UNHANDLED
+        }
+        return stepOption(
+            GameButtonView.entries,
+            state.controls.controlsGuideView,
+            direction,
+            viewModel::setControlsGuideView
+        )
     }
 
     private fun handleSyncSettingsLeftRight(direction: Int): InputResult {
@@ -455,6 +479,7 @@ internal class LightSectionsInput(
         val sections = when (state.currentSection) {
             SettingsSection.CONTROLLER_GRIP -> controllerGripSections(state.display)
             SettingsSection.GAME_BUTTONS -> gameButtonsSections(state.controls)
+            SettingsSection.CONTROLS -> controlsGuideSections(state.controls)
             SettingsSection.HOME_SCREEN -> homeScreenSections(state.display)
             SettingsSection.PRESENTATION -> presentationSections(state.display.presentationStyle)
             SettingsSection.LIBRARY_VIEW -> librarySections(LibraryLayoutState.from(state))

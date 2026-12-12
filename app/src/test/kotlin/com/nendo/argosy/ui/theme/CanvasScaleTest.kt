@@ -87,6 +87,19 @@ class CanvasScaleTest {
     }
 
     @Test
+    fun `Extra Large is 160 percent of Default, on the floor or off it`() {
+        val sixInch = dpiOf(1920, 1080, 6f)
+        val pocket = dpiOf(1240, 1080, 3.92f)
+
+        assertEquals(2.4f, scale(1920, 1080, sixInch, UiScaleStep.EXTRA_LARGE), tolerance)
+        assertEquals(
+            scale(1240, 1080, pocket, UiScaleStep.DEFAULT) * 1.6f,
+            scale(1240, 1080, pocket, UiScaleStep.EXTRA_LARGE),
+            tolerance
+        )
+    }
+
+    @Test
     fun `portrait scales by the shorter side`() {
         assertEquals(1.5f, scale(1080, 2400, 300f), tolerance)
         assertEquals(scale(2400, 1080, 300f), scale(1080, 2400, 300f), tolerance)

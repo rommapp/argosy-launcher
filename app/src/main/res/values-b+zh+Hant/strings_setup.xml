@@ -132,6 +132,10 @@
     <string name="setup_diagram_position_bottom_desc">下方按鍵，%1$s</string>
     <string name="setup_diagram_position_menu_left_desc">左側選單鍵，%1$s</string>
     <string name="setup_diagram_position_menu_right_desc">右側選單鍵，%1$s</string>
+    <string name="setup_diagram_shape_cross">叉</string>
+    <string name="setup_diagram_shape_circle">圓圈</string>
+    <string name="setup_diagram_shape_square">方塊</string>
+    <string name="setup_diagram_shape_triangle">三角</string>
 
     <string name="ui_permission_row_chip_allowed">已允許</string>
     <string name="ui_permission_row_chip_not_allowed">未允許</string>

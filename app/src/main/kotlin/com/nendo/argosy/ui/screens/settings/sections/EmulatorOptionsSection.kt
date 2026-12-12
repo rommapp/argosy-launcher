@@ -40,6 +40,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
+import com.nendo.argosy.ui.screens.settings.components.SettingsRowsSkeleton
 import com.nendo.argosy.ui.screens.settings.components.StatRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
@@ -320,10 +321,8 @@ private fun EmulatorOptionsRowContent(
     onRetry: () -> Unit
 ) {
     when (row) {
-        EmulatorOptionsRow.Loading -> InfoPreference(
-            title = stringResource(R.string.settings_emulator_options_loading),
-            value = "",
-            isFocused = false
+        EmulatorOptionsRow.Loading -> SettingsRowsSkeleton(
+            label = stringResource(R.string.settings_emulator_options_loading)
         )
         EmulatorOptionsRow.Unsupported -> InfoPreference(
             title = stringResource(R.string.settings_emulator_options_unsupported_title),

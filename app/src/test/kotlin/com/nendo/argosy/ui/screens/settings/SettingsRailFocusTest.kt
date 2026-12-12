@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.screens.settings
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.frame.settingsFrameLayout
@@ -73,16 +75,50 @@ class SettingsRailFocusTest {
     }
 
     @Test
-    fun `moving the rail cursor shows that section's rows and keeps focus on the rail`() {
+    fun `separate rail presses each show their section at once`() {
         val state = MutableStateFlow(SettingsUiState())
+        val vm = viewModelOn(state)
 
-        val result = routeRailStep(viewModelOn(state), 1)
-
-        assertEquals(InputResult.HANDLED, result)
-        assertEquals(SettingsRailEntry.INTERFACE, state.value.railEntry)
+        assertEquals(InputResult.HANDLED, routeRailStep(vm, 1, nowMs = 1_000))
         assertEquals(SettingsSection.INTERFACE, state.value.currentSection)
+
+        routeRailStep(vm, 1, nowMs = 1_200)
+        assertEquals(SettingsSection.NAVIGATION, state.value.currentSection)
+        assertTrue(state.value.railFocused)
+        assertFalse(state.value.railAhead)
+    }
+
+    @Test
+    fun `a quick run along the rail holds the rows until it settles`() {
+        val state = MutableStateFlow(SettingsUiState())
+        val vm = viewModelOn(state)
+
+        routeRailStep(vm, 1, nowMs = 1_000)
+        routeRailStep(vm, 1, nowMs = 1_100)
+
+        assertEquals(SettingsRailEntry.NAVIGATION, state.value.railEntry)
+        assertEquals(SettingsSection.INTERFACE, state.value.currentSection)
+        assertTrue(state.value.railAhead)
+
+        routeRailSettle(vm)
+
+        assertEquals(SettingsSection.NAVIGATION, state.value.currentSection)
         assertEquals(0, state.value.focusedIndex)
         assertTrue(state.value.railFocused)
+        assertFalse(state.value.railAhead)
+    }
+
+    @Test
+    fun `entering the rows before the rail settles enters the highlighted section`() {
+        val state = MutableStateFlow(SettingsUiState())
+        val vm = viewModelOn(state)
+
+        routeRailStep(vm, 1, nowMs = 1_000)
+        routeRailStep(vm, 1, nowMs = 1_100)
+        routeRailEnterRows(vm)
+
+        assertEquals(SettingsSection.NAVIGATION, state.value.currentSection)
+        assertFalse(state.value.railFocused)
     }
 
     @Test
@@ -238,9 +274,9 @@ class SettingsRailFocusTest {
 
     @Test
     fun `the rail stays at 4 by 3 and gives way inside box art`() {
-        val wide = settingsFrameLayout(AspectRatioClass.WIDE, SettingsSection.BOX_ART, railFocused = false, hasParent = true)
-        val standard = settingsFrameLayout(AspectRatioClass.STANDARD, SettingsSection.THEME, railFocused = false, hasParent = false)
-        val boxArt = settingsFrameLayout(AspectRatioClass.STANDARD, SettingsSection.BOX_ART, railFocused = false, hasParent = true)
+        val wide = settingsFrameLayout(AspectRatioClass.WIDE, 1280.dp, SettingsSection.BOX_ART, railFocused = false, hasParent = true)
+        val standard = settingsFrameLayout(AspectRatioClass.STANDARD, 960.dp, SettingsSection.THEME, railFocused = false, hasParent = false)
+        val boxArt = settingsFrameLayout(AspectRatioClass.STANDARD, 960.dp, SettingsSection.BOX_ART, railFocused = false, hasParent = true)
 
         assertTrue(wide.railVisible)
         assertFalse(wide.narrow)
@@ -253,8 +289,17 @@ class SettingsRailFocusTest {
 
     @Test
     fun `a portrait screen shows the rail or the rows, whichever holds focus`() {
-        val onRail = settingsFrameLayout(AspectRatioClass.TALL, SettingsSection.THEME, railFocused = true, hasParent = false)
-        val onRows = settingsFrameLayout(AspectRatioClass.TALL, SettingsSection.THEME, railFocused = false, hasParent = false)
+        assertOnePane(AspectRatioClass.TALL, 720.dp)
+    }
+
+    @Test
+    fun `a screen too narrow for two columns shows the rail or the rows`() {
+        assertOnePane(AspectRatioClass.STANDARD, 470.dp)
+    }
+
+    private fun assertOnePane(aspect: AspectRatioClass, width: Dp) {
+        val onRail = settingsFrameLayout(aspect, width, SettingsSection.THEME, railFocused = true, hasParent = false)
+        val onRows = settingsFrameLayout(aspect, width, SettingsSection.THEME, railFocused = false, hasParent = false)
 
         assertTrue(onRail.railVisible)
         assertFalse(onRail.columnVisible)

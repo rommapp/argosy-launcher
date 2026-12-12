@@ -72,6 +72,7 @@ fun DetailFrame(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val narrow = maxWidth / maxHeight <= tokens.narrowMaxAspectRatio
         LaunchedEffect(narrow) { reportNarrow(narrow) }
+        val railLabelled = maxWidth >= tokens.railLabelMinWidthDp.dp
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = backDescription,
@@ -88,14 +89,19 @@ fun DetailFrame(
                 currentIndex = currentIndex,
                 railFocused = railFocused,
                 onSelect = onSelectEntry,
+                labelled = railLabelled,
                 modifier = Modifier
                     .padding(start = tokens.railStartDp.dp, top = tokens.railTopDp.dp)
-                    .width(tokens.railWidthDp.dp)
+                    .width(if (railLabelled) tokens.railWidthDp.dp else tokens.railIconWidthDp.dp)
             )
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = tokens.contentGapDp.dp, end = tokens.contentEndDp.dp, top = tokens.contentTopDp.dp)
+                    .padding(
+                        start = if (railLabelled) tokens.contentGapDp.dp else Dimens.spacingMd,
+                        end = if (railLabelled) tokens.contentEndDp.dp else Dimens.spacingLg,
+                        top = tokens.contentTopDp.dp
+                    )
             ) {
                 content(narrow)
             }
@@ -109,7 +115,8 @@ fun DetailRail(
     currentIndex: Int,
     railFocused: Boolean,
     onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    labelled: Boolean = true
 ) {
     Column(
         modifier = modifier,
@@ -122,6 +129,7 @@ fun DetailRail(
                 focused = railFocused && index == currentIndex,
                 current = index == currentIndex,
                 onClick = { onSelect(index) },
+                labelVisible = labelled,
                 minHeight = ComponentDefaults.GameDetail.railRowHeightDp.dp
             )
         }

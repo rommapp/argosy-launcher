@@ -105,6 +105,9 @@ import com.nendo.argosy.ui.screens.settings.sections.createEmulatorsLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.emulatorsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.emulatorsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.ControlsGuideItem
+import com.nendo.argosy.ui.screens.settings.sections.controlsGuideItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.controlsGuideMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsFocusedSlot
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsMaxFocusIndex
@@ -285,6 +288,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.INTERFACE -> routeInterfaceConfirm(vm, state)
         SettingsSection.CONTROLLER_GRIP -> routeControllerGripConfirm(vm, state)
         SettingsSection.GAME_BUTTONS -> routeGameButtonsConfirm(vm, state)
+        SettingsSection.CONTROLS -> routeControlsGuideConfirm(vm, state)
         SettingsSection.HOME_SCREEN -> routeHomeScreenConfirm(vm, state)
         SettingsSection.PRESENTATION -> routePresentationConfirm(vm, state)
         SettingsSection.LIBRARY_VIEW -> routeLibraryViewConfirm(vm, state)
@@ -1120,6 +1124,16 @@ private fun routeGameButtonsConfirm(vm: SettingsViewModel, state: SettingsUiStat
     return InputResult.handled(SoundType.OPEN_MODAL)
 }
 
+private fun routeControlsGuideConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult =
+    when (controlsGuideItemAtFocusIndex(state.focusedIndex, state.controls)) {
+        ControlsGuideItem.View -> InputResult.handled(SoundType.SILENT)
+        ControlsGuideItem.ChangeButtons -> {
+            vm.navigateToGameButtons()
+            InputResult.HANDLED
+        }
+        else -> InputResult.HANDLED
+    }
+
 private fun routeHomeScreenConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     when (val focused = homeScreenItemAtFocusIndex(state.focusedIndex, state.display)) {
         HomeScreenItem.Background -> return InputResult.handled(SoundType.SILENT)
@@ -1225,9 +1239,10 @@ private fun routeNavigationConfirm(vm: SettingsViewModel, state: SettingsUiState
             return InputResult.toggled(newEnabled, if (newEnabled) SoundType.TOGGLE else SoundType.SILENT)
         }
         NavigationItem.VibrationStrength -> return InputResult.handled(SoundType.SILENT)
-        NavigationItem.ControllerLayout, NavigationItem.SelectLCombo, NavigationItem.SelectRCombo,
-        NavigationItem.MenuWrap, NavigationItem.SelectSwap ->
+        NavigationItem.ControllerLayout, NavigationItem.ButtonIcons, NavigationItem.SelectLCombo,
+        NavigationItem.SelectRCombo, NavigationItem.MenuWrap, NavigationItem.SelectSwap ->
             return InputResult.handled(SoundType.SILENT)
+        NavigationItem.Controls -> vm.navigateToControls()
         NavigationItem.GameButtons -> vm.navigateToGameButtons()
         NavigationItem.SwapAB -> {
             val swapped = !state.controls.swapAB
@@ -1685,6 +1700,7 @@ private fun computeMaxFocusIndex(
     SettingsSection.INTERFACE -> interfaceMaxFocusIndex(InterfaceLayoutState.from(state))
     SettingsSection.CONTROLLER_GRIP -> controllerGripMaxFocusIndex(state.display)
     SettingsSection.GAME_BUTTONS -> gameButtonsMaxFocusIndex(state.controls)
+    SettingsSection.CONTROLS -> controlsGuideMaxFocusIndex(state.controls)
     SettingsSection.HOME_SCREEN -> homeScreenMaxFocusIndex(state.display)
     SettingsSection.PRESENTATION -> presentationMaxFocusIndex(state.display.presentationStyle)
     SettingsSection.LIBRARY_VIEW -> libraryMaxFocusIndex(LibraryLayoutState.from(state))

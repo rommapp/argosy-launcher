@@ -42,6 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import com.nendo.argosy.ui.common.backgroundBlurDp
 import com.nendo.argosy.ui.common.reservesOverlayChrome
+import com.nendo.argosy.ui.common.settingsSection
 import com.nendo.argosy.ui.common.color
 import com.nendo.argosy.ui.components.columns
 import com.nendo.argosy.ui.icons.InputIcons
@@ -306,9 +307,15 @@ fun HomeScreen(
     val changelogInputHandler = remember(viewModel) {
         ChangelogInputHandler(
             getEntry = { uiState.changelogEntry },
+            getFocus = { uiState.changelogFocus },
+            onFocusChange = viewModel::focusChangelogButton,
             onDismiss = { viewModel.dismissChangelog() },
             onAction = { action ->
                 onChangelogAction(viewModel.handleChangelogAction(action))
+            },
+            onOffer = { offer ->
+                viewModel.dismissChangelog()
+                onNavigateToSettings(offer.settingsSection.name)
             }
         )
     }
@@ -1398,9 +1405,14 @@ fun HomeScreen(
         uiState.changelogEntry?.let { entry ->
             ChangelogModal(
                 entry = entry,
+                focusedButton = uiState.changelogFocus,
                 onDismiss = { viewModel.dismissChangelog() },
                 onAction = { action ->
                     onChangelogAction(viewModel.handleChangelogAction(action))
+                },
+                onOffer = { offer ->
+                    viewModel.dismissChangelog()
+                    onNavigateToSettings(offer.settingsSection.name)
                 }
             )
         }

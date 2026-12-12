@@ -683,8 +683,8 @@ Rulings it could not settle.
   to the background art on focus. `motion.md` (Columns Home) says every column is a
   window onto its own full-screen-size art. Neither is dated. The build follows
   `motion.md` and the Feel Lab. The owner has not confirmed which is later.
-- The orbs draw unless the player has switched a patterned backdrop on. A player who
-  left the backdrop off now gets the orbs on Columns. PROPOSED, not ruled.
+- Columns follows the backdrop setting. Cover Glow draws the orbs, a pattern draws the
+  pattern, and a backdrop switched off leaves the plain canvas. PROPOSED, not ruled.
 - A focused art picture moves toward its subject only as far as it still covers the
   screen, so that opening the window on play moves nothing. A side column centres its
   subject fully. PROPOSED reading of "the image stays centered within the column and

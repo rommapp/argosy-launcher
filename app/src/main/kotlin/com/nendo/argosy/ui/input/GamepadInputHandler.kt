@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.input
 
+import android.os.SystemClock
 import android.view.InputDevice
 import android.view.InputEvent
 import android.view.KeyEvent
@@ -146,8 +147,7 @@ class GamepadInputHandler @Inject constructor(
         emitWithDebounce(event, isRepeat)
     }
 
-    private val lastInputTimes = mutableMapOf<GamepadEvent, Long>()
-    private val inputDebounceMs = 140L
+    private val pressSpacing = PressSpacing()
     private var inputBlockedUntil = 0L
 
     fun blockInputFor(durationMs: Long) {
@@ -412,7 +412,7 @@ class GamepadInputHandler @Inject constructor(
         }
 
         val signature = InputSignature.of(event)
-        emitWithDebounce(emitted, isRepeat, signature)
+        emitWithDebounce(emitted, isRepeat, signature, pressedAtMs = event.eventTime)
         return true
     }
 
@@ -568,13 +568,11 @@ class GamepadInputHandler @Inject constructor(
         event: GamepadEvent,
         isRepeat: Boolean = false,
         signature: InputSignature? = null,
-        confirmSource: ConfirmSource = ConfirmSource.GAMEPAD
+        confirmSource: ConfirmSource = ConfirmSource.GAMEPAD,
+        pressedAtMs: Long = SystemClock.uptimeMillis()
     ) {
-        val currentTime = System.currentTimeMillis()
-        if (currentTime < inputBlockedUntil) return
-        val lastTime = lastInputTimes[event] ?: 0L
-        if (currentTime - lastTime < inputDebounceMs) return
-        lastInputTimes[event] = currentTime
+        if (System.currentTimeMillis() < inputBlockedUntil) return
+        if (!pressSpacing.accept(event, isRepeat, pressedAtMs)) return
         _events.tryEmit(GamepadInput(event, isRepeat, signature, confirmSource))
     }
 

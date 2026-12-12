@@ -33,6 +33,10 @@
     <string name="setup_controller_xbox_detail">Valider en bas</string>
     <string name="setup_controller_nintendo">Disposition Nintendo</string>
     <string name="setup_controller_nintendo_detail">Valider à droite</string>
+    <string name="setup_controller_icons_label">Icônes des boutons</string>
+    <string name="setup_controller_icons_position">Position</string>
+    <string name="setup_controller_icons_letters">Lettres</string>
+    <string name="setup_controller_icons_shapes">Formes</string>
 
     <string name="setup_check_title">Testez vos boutons</string>
     <string name="setup_check_purpose">Lancez un test pour vérifier que chaque bouton tombe là où vous l\'attendez, puis inversez ceux qui ne correspondent pas.</string>
@@ -66,6 +70,11 @@
     <string name="setup_look_theme_system">Système</string>
     <string name="setup_look_accent_label">Couleur d\'accent</string>
     <string name="setup_look_accent_default_desc">Couleur d\'accent par défaut</string>
+    <string name="setup_look_backdrop_label">Arrière-plan</string>
+    <string name="setup_look_backdrop_cover_glow">Halo de jaquette</string>
+    <string name="setup_look_backdrop_dots">Points</string>
+    <string name="setup_look_backdrop_hex">Hex</string>
+    <string name="setup_look_backdrop_off">Désactivé</string>
     <string name="setup_look_library_layout_label">Disposition</string>
     <string name="setup_look_library_grid">Grille</string>
     <string name="setup_look_library_list">Liste</string>
@@ -83,6 +92,5 @@
     </plurals>
 
     <string name="settings_navigation_check_buttons_title">Tester les boutons</string>
-    <string name="settings_navigation_check_buttons_subtitle">Appuyez sur chaque bouton pour voir où il tombe</string>
     <string name="settings_navigation_check_buttons_done">Terminé</string>
 </resources>

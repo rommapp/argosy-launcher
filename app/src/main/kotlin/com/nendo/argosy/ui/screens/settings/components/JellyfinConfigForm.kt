@@ -105,14 +105,12 @@ fun JellyfinConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
         ActionPreference(
             title = stringResource(R.string.settings_jellyfin_config_save_title),
-            subtitle = stringResource(R.string.settings_jellyfin_config_save_subtitle),
             isFocused = uiState.focusedIndex == JELLYFIN_CONFIG_SAVE_INDEX,
             onClick = { viewModel.commitJellyfinConfig() }
         )
 
         ActionPreference(
             title = stringResource(R.string.settings_jellyfin_config_cancel_title),
-            subtitle = stringResource(R.string.settings_jellyfin_config_cancel_subtitle),
             isFocused = uiState.focusedIndex == JELLYFIN_CONFIG_CANCEL_INDEX,
             onClick = { viewModel.cancelJellyfinConfig() }
         )

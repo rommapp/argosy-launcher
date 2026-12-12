@@ -55,7 +55,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.coerceIn
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
@@ -107,10 +108,11 @@ fun QuickSettingsPanel(
     val enumPickerToken by controller.enumPickerToken.collectAsState()
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val widthShare = maxWidth * ComponentDefaults.QuickPanel.maxWidthRatio
         val panelWidth by animateDpAsState(
-            targetValue = min(
-                quickPanelWidthFor(activePage),
-                maxWidth * ComponentDefaults.QuickPanel.maxWidthRatio
+            targetValue = widthShare.coerceIn(
+                ComponentDefaults.QuickPanel.minWidthDp.dp,
+                quickPanelWidthFor(activePage)
             ),
             animationSpec = if (reduced) snap() else tween(Motion.durationSlide, easing = Motion.argosyEase),
             label = "quickSettingsPanelWidth"
@@ -133,6 +135,7 @@ fun QuickSettingsPanel(
                     Box(modifier = Modifier.weight(1f)) {
                         CompositionLocalProvider(
                             LocalQuickPanelRowsFocused provides !railFocused,
+                            LocalQuickPanelNarrow provides (widthShare < Dimens.quickPanelWidthWide),
                             LocalFocusedEnumPickerToken provides enumPickerToken
                         ) {
                             when (activePage) {
@@ -314,7 +317,7 @@ private fun QuickSettingsItemRow(
             isFocused = isFocused,
             onFocus = focus,
             onSelect = { controller.setThemeMode(QUICK_THEME_ORDER[it]) },
-            inline = true
+            inline = !LocalQuickPanelNarrow.current
         )
 
         QuickSettingsItem.Accent -> QuickSwitchedSliderRow(

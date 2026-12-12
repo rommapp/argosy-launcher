@@ -52,7 +52,6 @@ import com.nendo.argosy.ui.components.playtime.playHourLabel
 import com.nendo.argosy.ui.components.playtime.shareEntryDetail
 import com.nendo.argosy.ui.components.playtime.waveRowHeightFit
 import com.nendo.argosy.ui.components.playtime.waveformPeak
-import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.screens.settings.PlayTimeEntryUi
 import com.nendo.argosy.ui.screens.settings.PlayTimeScrub
 import com.nendo.argosy.ui.screens.settings.PlayTimeSessionUi
@@ -81,28 +80,17 @@ private fun weekdayNames(style: TextStyle): List<String> =
 internal fun playTimeIsWide(): Boolean = LocalUiScale.current.aspectRatioClass.isWide
 
 @Composable
-internal fun PlayTimeMessageCard(title: String, message: String, isWorking: Boolean) {
+internal fun PlayTimeMessageCard(title: String, message: String) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingLg),
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-        ) {
-            Text(text = title, style = type.row, color = theme.textPrimary)
-            Text(text = message, style = type.body, color = theme.textSecondary)
-        }
-        if (isWorking) {
-            BusyIndicator(
-                modifier = Modifier.size(Dimens.iconSm),
-                tint = theme.textFaint
-            )
-        }
+        Text(text = title, style = type.row, color = theme.textPrimary)
+        Text(text = message, style = type.body, color = theme.textSecondary)
     }
 }
 

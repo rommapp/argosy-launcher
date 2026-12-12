@@ -10,11 +10,13 @@ import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.model.GameButtonGesture
 import com.nendo.argosy.data.model.GameButtonSlot
+import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.core.input.ConnectedControllerTracker
+import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.DetectedLayout
 import com.nendo.argosy.core.input.DetectionResult
 import com.nendo.argosy.hardware.SystemHotkeyAction
@@ -120,6 +122,10 @@ class ControlsSettingsDelegate @Inject constructor(
         scope.launch { activeControllerProfiles.setControllerLayout(layout) }
     }
 
+    fun setButtonIcons(scope: CoroutineScope, icons: String) {
+        scope.launch { activeControllerProfiles.setButtonIcons(icons) }
+    }
+
     fun forgetActiveController(scope: CoroutineScope) {
         scope.launch { activeControllerProfiles.forgetActive() }
     }
@@ -185,11 +191,17 @@ class ControlsSettingsDelegate @Inject constructor(
         swapAB = active.profile.swapAB,
         swapXY = active.profile.swapXY,
         swapStartSelect = active.profile.swapStartSelect,
+        buttonIcons = active.profile.buttonIcons,
         controllerProfileSaved = active.saved
     )
 
     companion object {
         val LAYOUT_OPTIONS = listOf("auto", "xbox", "nintendo")
+        val ICON_OPTIONS = listOf(
+            ControllerProfile.ICONS_POSITION,
+            ControllerProfile.ICONS_LETTERS,
+            ControllerProfile.ICONS_SHAPES
+        )
         val COMBO_OPTIONS = listOf("quick_menu", "quick_settings", "none")
         val GAME_BUTTON_GLOBAL_ACTIONS: List<GameButtonAction> =
             GameButtonAction.entries.filterNot { it in GameButtons.VIEW_ONLY_ACTIONS }
@@ -206,6 +218,13 @@ class ControlsSettingsDelegate @Inject constructor(
             "nintendo" -> R.string.settings_navigation_controller_layout_nintendo
             "xbox" -> R.string.settings_navigation_controller_layout_xbox
             else -> R.string.settings_navigation_controller_layout_auto
+        }
+
+        @StringRes
+        fun iconsDisplayNameRes(value: String): Int = when (value) {
+            ControllerProfile.ICONS_LETTERS -> R.string.settings_navigation_button_icons_letters
+            ControllerProfile.ICONS_SHAPES -> R.string.settings_navigation_button_icons_shapes
+            else -> R.string.settings_navigation_button_icons_position
         }
     }
 
@@ -236,6 +255,10 @@ class ControlsSettingsDelegate @Inject constructor(
 
     fun setGameButtonsGesture(gesture: GameButtonGesture) {
         _state.update { it.copy(gameButtonsGesture = gesture) }
+    }
+
+    fun setControlsGuideView(view: GameButtonView) {
+        _state.update { it.copy(controlsGuideView = view) }
     }
 
     fun openGameButtonsPicker(slot: GameButtonSlot) {

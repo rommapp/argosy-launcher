@@ -13,6 +13,7 @@ import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorSection
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinSavesSection
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinVideoSection
 import com.nendo.argosy.ui.screens.settings.sections.ControllerGripSection
+import com.nendo.argosy.ui.screens.settings.sections.ControlsGuideSection
 import com.nendo.argosy.ui.screens.settings.sections.CoreManagementSection
 import com.nendo.argosy.ui.screens.settings.sections.CoreOptionsSection
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysSection
@@ -98,6 +99,7 @@ internal fun SettingsSectionContent(
         SettingsSection.BOX_ART -> BoxArtSection(uiState, viewModel)
         SettingsSection.CONTROLLER_GRIP -> ControllerGripSection(uiState, viewModel)
         SettingsSection.GAME_BUTTONS -> GameButtonsSection(uiState, viewModel)
+        SettingsSection.CONTROLS -> ControlsGuideSection(uiState, viewModel)
         SettingsSection.HOME_SCREEN -> HomeScreenSection(uiState, viewModel)
         SettingsSection.PRESENTATION -> PresentationSection(uiState, viewModel)
         SettingsSection.LIBRARY_VIEW -> LibrarySection(uiState, viewModel)

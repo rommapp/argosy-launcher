@@ -335,7 +335,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is HomeScreenItem.Background -> SegmentedPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_background_subtitle),
                     options = HomeBackgroundMode.entries.map { stringResource(homeBackgroundModeLabelRes(it)) },
                     selectedIndex = HomeBackgroundMode.entries.indexOf(display.homeBackgroundMode),
                     isFocused = isFocused(item),
@@ -394,7 +393,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is HomeScreenItem.VideoWallpaper -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_video_wallpaper_subtitle),
                     isEnabled = display.videoWallpaperEnabled,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setVideoWallpaperEnabled(!display.videoWallpaperEnabled) }
@@ -421,7 +419,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 is HomeScreenItem.VideoMuted -> {
                     SwitchPreference(
                         title = stringResource(item.labelRes),
-                        subtitle = stringResource(R.string.settings_home_screen_video_muted_subtitle),
                         isEnabled = display.videoWallpaperMuted,
                         isFocused = isFocused(item),
                         onToggle = { viewModel.setVideoWallpaperMuted(it) }
@@ -489,7 +486,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is HomeScreenItem.InstalledOnly -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_installed_only_subtitle),
                     isEnabled = display.installedOnlyHome,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setInstalledOnlyHome(it) }
@@ -513,7 +509,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is HomeScreenItem.NewBadge -> SegmentedPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_new_badge_subtitle),
                     options = NewBadgePlacement.entries.map { stringResource(newBadgePlacementLabelRes(it)) },
                     selectedIndex = NewBadgePlacement.entries.indexOf(display.newBadgePlacement),
                     isFocused = isFocused(item),

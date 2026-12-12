@@ -170,7 +170,6 @@ fun ThemeSoundsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is ThemeSoundsItem.UiSoundsToggle -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_sounds_toggle_subtitle),
                 isEnabled = uiState.sounds.enabled,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.setSoundEnabled(it) }

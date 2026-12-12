@@ -70,10 +70,9 @@ import com.nendo.argosy.core.input.HomeKeys
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isPhysicalGamepad
 import com.nendo.argosy.core.input.VirtualPad
-import com.nendo.argosy.ui.input.LocalABIconsSwapped
-import com.nendo.argosy.ui.input.LocalSwapStartSelect
-import com.nendo.argosy.ui.input.LocalXYIconsSwapped
-import com.nendo.argosy.ui.input.buttonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
+import com.nendo.argosy.ui.input.buttonGlyphs
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.nendo.argosy.BuildConfig
@@ -399,9 +398,7 @@ open class LibretroActivity : ComponentActivity() {
     private var framesSinceSample = 0
     private var measuredFps by mutableIntStateOf(0)
     private lateinit var audioController: LibretroAudioController
-    private var swapAB by mutableStateOf(false)
-    private var swapXY by mutableStateOf(false)
-    private var swapStartSelect by mutableStateOf(false)
+    private var glyphs by mutableStateOf(ButtonGlyphs())
     private var menuFocusIndex by mutableStateOf(0)
     private lateinit var menuInputHandler: LibretroMenuInputHandler
     private lateinit var gamepadInputBridge: LibretroGamepadInputHandler
@@ -1081,18 +1078,12 @@ open class LibretroActivity : ComponentActivity() {
         }
     }
 
-    private fun applyGlyphSwaps(swaps: com.nendo.argosy.ui.input.ButtonGlyphSwaps) {
-        swapAB = swaps.ab
-        swapXY = swaps.xy
-        swapStartSelect = swaps.startSelect
-    }
-
     private fun initializeInputHandlers() {
         val inputPrefs = launchPreferences
         menuWrapMode = inputPrefs.menuWrapMode
         lifecycleScope.launch {
             connectedControllerTracker.activePad.collect { pad ->
-                applyGlyphSwaps(inputPrefs.buttonGlyphSwaps(pad))
+                glyphs = inputPrefs.buttonGlyphs(pad)
             }
         }
         connectedControllers = inputConfigRepository.observeConnectedControllers()
@@ -1781,9 +1772,7 @@ open class LibretroActivity : ComponentActivity() {
                         Unit
                     }
                 },
-                LocalABIconsSwapped provides swapAB,
-                LocalXYIconsSwapped provides swapXY,
-                LocalSwapStartSelect provides swapStartSelect
+                LocalButtonGlyphs provides glyphs
             ) {
                 com.nendo.argosy.libretro.ui.GameArrival(
                     revealed = arrival.revealed,

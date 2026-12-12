@@ -146,11 +146,12 @@ internal fun OverviewSection(
             BoxWithConstraints {
                 val coverWidth = (maxWidth - tokens.coverGapDp.dp - tokens.infoMinWidthDp.dp)
                     .coerceIn(tokens.coverMinWidthDp.dp, tokens.coverWidthDp.dp)
+                val cramped = maxWidth - tokens.coverGapDp.dp - coverWidth < tokens.infoMinWidthDp.dp
                 val coverHeight = coverWidth * (tokens.coverHeightDp / tokens.coverWidthDp.toFloat())
                 Row(horizontalArrangement = Arrangement.spacedBy(tokens.coverGapDp.dp)) {
                     DetailCover(game = game, width = coverWidth, height = coverHeight, isInteractive = true)
                     Column(modifier = Modifier.weight(1f)) {
-                        OverviewTitle(game = game)
+                        OverviewTitle(game = game, cramped = cramped)
                         OverviewFacts(game = game, uiState = uiState)
                         OverviewStates(game = game, uiState = uiState, focusedStop = focusedStop, onStop = onStop)
                         OverviewButtons(uiState, game, focusedStop, downloadProgress, onStop, onButtonsStacked)
@@ -193,13 +194,13 @@ internal fun OverviewSection(
 }
 
 @Composable
-private fun OverviewTitle(game: GameDetailUi) {
+private fun OverviewTitle(game: GameDetailUi, cramped: Boolean) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     OverviewMeta(game = game)
     GameTitle(
         title = game.title,
-        titleStyle = type.hero,
+        titleStyle = if (cramped) type.screenTitle else type.hero,
         titleColor = theme.textPrimary,
         adaptiveSize = true,
         maxLines = 2,

@@ -77,8 +77,8 @@ Every rule starts with its status.
 - DECIDED: The computed scale is the default, so a new install looks right without the
   player finding a slider. The setting becomes a few named steps around that default. The
   shipped default of 100 is wrong on every handheld (the owner's Odin3 runs at 60).
-- DECIDED: The named steps are Compact at 90 percent, Default at 100 and Large at 115,
-  measured from the computed scale. Compact never goes below the floor, so on the smallest
+- DECIDED: The named steps are measured from the computed scale. Their values are in UI
+  Scale below. Compact never goes below the floor, so on the smallest
   screens it does nothing.
 - DECIDED: The scale has a physical floor. On a small screen it never drops below what
   keeps body text at a minimum physical size.
@@ -319,6 +319,9 @@ Text importance.
 - DECIDED (2026-12-12): Large is a canvas step of 1.4. Compact stays 0.9 and Default 1.0.
   Text-only scaling (Theme > Fonts) is not the answer, because fixed-width slots truncate
   the extra size.
+- DECIDED (2026-12-12): A step above Large, after a Pocket DMG owner (3.92 inches, 1240 by
+  1080) found the largest size too small. The owner: "We need slightly larger". PROPOSED: it is
+  called Extra Large and is 1.6. The Pocket DMG then has about 470 by 409 units.
 - DECIDED (2026-12-12): The owner asked that larger text not break the layout. At Large a
   layout gives way in a fixed order: it drops the least important line or column, then
   stacks, then wraps. A title wraps before it truncates and never truncates mid-line. A
@@ -328,6 +331,9 @@ Text importance.
   The showcase grows with the step instead of fitting to its frame.
 - DECIDED (2026-12-12): The nav drawer's width is capped at a share of the screen
   (`navDrawer.maxWidthRatio`), so it stays a side drawer at Large.
+- PROPOSED (2026-12-12): The nav drawer and the quick panel each have a minimum width
+  (`navDrawer.minWidthDp`, `quickPanel.minWidthDp`) that wins over their share of the screen,
+  so their labels fit on the smallest devices at Extra Large.
 
 ## Open
 

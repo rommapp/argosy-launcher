@@ -297,9 +297,3 @@ val LocalInputDispatcher = staticCompositionLocalOf<InputDispatcher> {
 }
 
 val LocalGamepadInputHandler = staticCompositionLocalOf<RawInputInterceptor?> { null }
-
-val LocalABIconsSwapped = staticCompositionLocalOf { false }
-
-val LocalXYIconsSwapped = staticCompositionLocalOf { false }
-
-val LocalSwapStartSelect = staticCompositionLocalOf { false }

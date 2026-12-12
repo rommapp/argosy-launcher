@@ -51,7 +51,6 @@
     <string name="settings_shell_coremanagement_download_required_desc">Download necessário</string>
     <string name="settings_shell_coremanagement_netplay_tag">Netplay</string>
     <string name="settings_shell_coremanagement_update_tag">Atualização</string>
-    <string name="settings_shell_coremanagement_update_all_subtitle">Baixar a versão mais recente de todos os núcleos marcados para atualização</string>
     <string name="settings_shell_coremanagement_update_all_starting">Iniciando…</string>
     <string name="settings_shell_coremanagement_update_all_progress">Atualizando %1$s (%2$d de %3$d)</string>
     <string name="settings_shell_builtinvideo_reset_all_to_global">Redefinir tudo para global</string>

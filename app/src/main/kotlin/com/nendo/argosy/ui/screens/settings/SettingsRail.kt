@@ -83,11 +83,15 @@ internal fun settingsRailEntryFor(section: SettingsSection): SettingsRailEntry? 
 
 internal fun settingsRailParentOf(section: SettingsSection): SettingsRailEntry? = when (section) {
     SettingsSection.ACCOUNTS -> SettingsRailEntry.ROMM
+    SettingsSection.CONTROLS -> SettingsRailEntry.NAVIGATION
     else -> null
 }
 
 internal val SettingsUiState.isRailRoot: Boolean
     get() = backStack.isEmpty()
+
+internal val SettingsUiState.railAhead: Boolean
+    get() = isRailRoot && railFocused && railEntry.section != currentSection
 
 internal fun SettingsUiState.railSelected(entry: SettingsRailEntry): SettingsUiState = copy(
     railEntry = entry,

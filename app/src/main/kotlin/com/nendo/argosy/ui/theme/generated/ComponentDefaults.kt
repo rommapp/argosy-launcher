@@ -34,6 +34,7 @@ object ComponentDefaults {
         const val compactScale = 0.9f
         const val defaultScale = 1f
         const val largeScale = 1.4f
+        const val extraLargeScale = 1.6f
         const val ydpiPlausibleRatio = 2f
     }
 
@@ -897,7 +898,6 @@ object ComponentDefaults {
         const val baseLightnessDark = 0.08f
         const val baseLightnessLight = 0.94f
         const val baseSaturationRatio = 0.5f
-        const val fallbackSaturationRatio = 0.3f
         const val strengthFloorRatio = 0.15f
         const val contentIntensityRatio = 0.9f
         const val wallpaperIntensityRatio = 1f
@@ -989,6 +989,8 @@ object ComponentDefaults {
         const val railStartDp = 20
         const val railTopDp = 77
         const val railWidthDp = 197
+        const val railIconWidthDp = 48
+        const val railLabelMinWidthDp = 640
         const val railRowHeightDp = 45
         const val railRowGapDp = 3
         const val contentGapDp = 33
@@ -1239,6 +1241,7 @@ object ComponentDefaults {
         const val statsTempWarmC = 70
         const val statsTempHotC = 85
         const val maxWidthRatio = 0.65f
+        const val minWidthDp = 360
         const val railTopPaddingDp = 18
         const val railItemDp = 36
         const val railGapDp = 14
@@ -1369,6 +1372,7 @@ object ComponentDefaults {
         const val edgeSwipeWidthDp = 24
         const val swipeCommitDp = 24
         const val maxWidthRatio = 0.36f
+        const val minWidthDp = 220
     }
 
     object Notification {
@@ -1628,6 +1632,9 @@ object ComponentDefaults {
         const val railStartDp = 27
         const val railWidthDp = 243
         const val railWidthNarrowDp = 200
+        const val twoPaneMinWidthDp = 560
+        const val railSettleMs = 180
+        const val skeletonRows = 6
         const val railRowHeightDp = 40
         const val railHeaderTopDp = 17
         const val railHeaderBottomDp = 5
@@ -1744,6 +1751,13 @@ object ComponentDefaults {
         const val checkExitHoldMs = 1500
         const val checkTestingRowAlpha = 0.38f
         const val padArtWidthDp = 576
+    }
+
+    object ControlsGuide {
+        const val maxWidthDp = 720
+        const val maxArtWidthDp = 280
+        const val remoteWidthDp = 480
+        const val remoteKeyWidthDp = 180
     }
 
 }

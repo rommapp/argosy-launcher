@@ -19,9 +19,7 @@
     <string name="settings_navidrome_config_server_address_label">Adresse du serveur</string>
     <string name="settings_navidrome_config_keyboard_submit">Enregistrer</string>
     <string name="settings_navidrome_config_save_title">Enregistrer</string>
-    <string name="settings_navidrome_config_save_subtitle">Utiliser cette adresse pour votre bibliothèque musicale</string>
     <string name="settings_navidrome_config_cancel_title">Annuler</string>
-    <string name="settings_navidrome_config_cancel_subtitle">Retour aux paramètres Navidrome</string>
     <string name="settings_navidrome_config_error_empty">Saisissez une adresse de serveur</string>
     <string name="settings_navidrome_signin_username_label">Nom d\'utilisateur</string>
     <string name="settings_navidrome_signin_password_label">Mot de passe</string>
@@ -29,9 +27,7 @@
     <string name="settings_navidrome_signin_password_keyboard_submit">Se connecter</string>
     <string name="settings_navidrome_signin_submit_title">Se connecter</string>
     <string name="settings_navidrome_signin_submitting_title">Connexion en cours...</string>
-    <string name="settings_navidrome_signin_submit_subtitle">Utiliser ce compte pour votre bibliothèque musicale</string>
     <string name="settings_navidrome_signin_cancel_title">Annuler</string>
-    <string name="settings_navidrome_signin_cancel_subtitle">Retour aux paramètres Navidrome</string>
     <string name="settings_navidrome_signin_error_empty">Saisissez votre nom d\'utilisateur et votre mot de passe</string>
     <string name="settings_navidrome_signin_error_rejected">Le serveur a refusé la connexion</string>
     <string name="settings_navidrome_signin_error_unreachable">Impossible de joindre le serveur. Vérifiez l\'adresse et réessayez.</string>

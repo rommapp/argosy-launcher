@@ -19,9 +19,7 @@
     <string name="settings_navidrome_config_server_address_label">Адрес сервера</string>
     <string name="settings_navidrome_config_keyboard_submit">Сохранить</string>
     <string name="settings_navidrome_config_save_title">Сохранить</string>
-    <string name="settings_navidrome_config_save_subtitle">Использовать этот адрес для музыкальной библиотеки</string>
     <string name="settings_navidrome_config_cancel_title">Отмена</string>
-    <string name="settings_navidrome_config_cancel_subtitle">Вернуться к настройкам Navidrome</string>
     <string name="settings_navidrome_config_error_empty">Введите адрес сервера</string>
     <string name="settings_navidrome_signin_username_label">Имя пользователя</string>
     <string name="settings_navidrome_signin_password_label">Пароль</string>
@@ -29,9 +27,7 @@
     <string name="settings_navidrome_signin_password_keyboard_submit">Войти</string>
     <string name="settings_navidrome_signin_submit_title">Войти</string>
     <string name="settings_navidrome_signin_submitting_title">Вход...</string>
-    <string name="settings_navidrome_signin_submit_subtitle">Использовать этот аккаунт для музыкальной библиотеки</string>
     <string name="settings_navidrome_signin_cancel_title">Отмена</string>
-    <string name="settings_navidrome_signin_cancel_subtitle">Вернуться к настройкам Navidrome</string>
     <string name="settings_navidrome_signin_error_empty">Введите имя пользователя и пароль</string>
     <string name="settings_navidrome_signin_error_rejected">Сервер отклонил вход</string>
     <string name="settings_navidrome_signin_error_unreachable">Не удалось связаться с сервером. Проверьте адрес и попробуйте снова.</string>

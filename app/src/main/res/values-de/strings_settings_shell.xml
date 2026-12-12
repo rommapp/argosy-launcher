@@ -77,7 +77,6 @@
         <item quantity="one">%d Core aktualisieren</item>
         <item quantity="other">Alle %d Cores aktualisieren</item>
     </plurals>
-    <string name="settings_shell_coremanagement_update_all_subtitle">Neuesten Build jedes zum Update markierten Cores herunterladen</string>
     <string name="settings_shell_coremanagement_update_all_starting">Wird gestartet&#8230;</string>
     <string name="settings_shell_coremanagement_update_all_progress">%1$s wird aktualisiert (%2$d von %3$d)</string>
     <plurals name="settings_shell_coremanagement_update_all_failed">

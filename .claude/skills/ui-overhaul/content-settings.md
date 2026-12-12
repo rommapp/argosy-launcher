@@ -32,6 +32,11 @@ Storage section has its own file, content-storage.md.
   is dropped and not to be built.
 - DECIDED: The section rail is text only at every size. It never collapses to icons. At
   4:3 it stays and narrows. On phones it is a drawer.
+- DECIDED (2026-12-13): A press on the rail opens its section at once. During a held direction or
+  presses closer than `settingsFrame.railSettleMs`, skeleton rows stand in and the section opens
+  when the cursor rests or the player enters it. The old section's rows never stay up.
+- DECIDED (2026-12-13): Rows that wait for data show `SettingsRowsSkeleton`, not a spinner or a
+  loading line. The rest of the page shows straight away.
 - DECIDED: The section rail shows no LB/RB guide. See the shoulder and trigger rule in
   section 7. The earlier plan to put the quick panel's paging mark (`PagingHint`,
   `QuickSettingsPanel.kt:271`) across from the rail's title is dropped.
@@ -54,6 +59,11 @@ Storage section has its own file, content-storage.md.
   chevron that opens a list when they do not. The shipped triangle form of the cycling
   enum is dropped and not to be built, and Left and Right do not set a switch. This
   follows the section 11 ruling that the control language is preserved and refined.
+- DECIDED (2026-12-12): "not everything needs a description line". A row gets one only when it
+  says something the title and value do not. State, limits, consequences and the reason a row
+  is locked still earn one.
+- PROPOSED (2026-12-12): Settings shows its section list or its rows, one at a time, on a screen
+  under 560 units wide (`settingsFrame.twoPaneMinWidthDp`), the same as it does in portrait.
 - Rejected: bare rows with no resting fill, subtitles moved into the context pane, a round
   switch, a light selected segment, thin chevrons for the cycle arrows, and action rows
   without their trailing label.

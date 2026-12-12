@@ -286,7 +286,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 is InterfaceItem.Language -> CyclePreference(
                     title = stringResource(item.labelRes),
                     value = stringResource(languageLabelRes(uiState.appLanguage)),
-                    subtitle = stringResource(R.string.settings_main_language_subtitle),
                     isFocused = isFocused(item),
                     options = remember(context) {
                         AppLanguage.entries.map { context.getString(languageLabelRes(it)) }
@@ -379,7 +378,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is InterfaceItem.StatusClock -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_interface_status_clock_subtitle),
                     isEnabled = display.showStatusClock,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setShowStatusClock(it) }
@@ -387,7 +385,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is InterfaceItem.StatusBattery -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_interface_status_battery_subtitle),
                     isEnabled = display.showStatusBattery,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setShowStatusBattery(it) }
@@ -395,7 +392,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is InterfaceItem.StatusNetwork -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_interface_status_network_subtitle),
                     isEnabled = display.showStatusNetwork,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setShowStatusNetwork(it) }
@@ -436,7 +432,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 is InterfaceItem.NoticeCorner -> CyclePreference(
                     title = stringResource(item.labelRes),
                     value = stringResource(noticeCornerLabelRes(display.noticeCorner)),
-                    subtitle = stringResource(R.string.settings_interface_notice_corner_subtitle),
                     isFocused = isFocused(item),
                     options = remember(context) {
                         NoticeCorner.entries.map { context.getString(noticeCornerLabelRes(it)) }
@@ -447,7 +442,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is InterfaceItem.NotifyDownloadsFinished -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_interface_notify_downloads_finished_subtitle),
                     isEnabled = display.notifyDownloadsFinished,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setNotifyDownloadsFinished(it) }

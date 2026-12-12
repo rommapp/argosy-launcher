@@ -235,7 +235,7 @@ fun SyncSettingsSection(
                     is SyncSettingsItem.UploadScreenshots -> {
                         val supported = uiState.server.screenshotUploadSupported
                         val subtitle = if (supported) {
-                            stringResource(R.string.settings_sync_upload_screenshots_subtitle)
+                            null
                         } else {
                             stringResource(R.string.settings_sync_upload_screenshots_subtitle_unsupported)
                         }

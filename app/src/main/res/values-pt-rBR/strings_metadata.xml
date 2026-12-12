@@ -57,7 +57,6 @@
     <string name="settings_missing_empty_title">Nenhum jogo ausente</string>
     <string name="settings_missing_empty_subtitle">Todos os jogos deste dispositivo ainda têm o arquivo</string>
     <string name="settings_missing_find_all_title">Procurar todos neste dispositivo</string>
-    <string name="settings_missing_find_all_subtitle">Procura esses arquivos no armazenamento deste dispositivo</string>
     <plurals name="settings_missing_searching">
         <item quantity="one">%d arquivo verificado...</item>
         <item quantity="many">%d arquivos verificados...</item>

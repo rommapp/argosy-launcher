@@ -27,11 +27,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.icons.InputIcons
 import com.nendo.argosy.ui.input.ButtonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.ControllerPosition
-import com.nendo.argosy.ui.input.LocalABIconsSwapped
-import com.nendo.argosy.ui.input.LocalSwapStartSelect
-import com.nendo.argosy.ui.input.LocalXYIconsSwapped
+import com.nendo.argosy.ui.input.FaceIcons
+import com.nendo.argosy.ui.input.FaceMark
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.positionUnder
+import com.nendo.argosy.ui.input.printedMark
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -60,20 +62,14 @@ data class HintClusters<T>(val left: List<T>, val right: List<T>) {
     val isEmpty: Boolean get() = left.isEmpty() && right.isEmpty()
 }
 
-@Composable
-private fun currentGlyphSwaps(): ButtonGlyphSwaps = ButtonGlyphSwaps(
-    ab = LocalABIconsSwapped.current,
-    xy = LocalXYIconsSwapped.current,
-    startSelect = LocalSwapStartSelect.current
-)
-
 /**
- * The single icon-side resolution of A/B, X/Y and Start/Select swaps. Call this; never copy the
- * mapping and never encode a swap by choosing a different InputButton.
+ * The single icon-side resolution of swaps, pad lettering and the player's icon style. Call this;
+ * never copy the mapping and never encode a swap by choosing a different InputButton.
  */
 @Composable
 fun InputButton.toPainter(): Painter? {
-    positionUnder(currentGlyphSwaps())?.let { return it.glyph() }
+    val glyphs = LocalButtonGlyphs.current
+    positionUnder(glyphs.swaps)?.let { return it.glyph(glyphs) }
     return when (this) {
         InputButton.A, InputButton.B, InputButton.X, InputButton.Y,
         InputButton.START, InputButton.SELECT -> null
@@ -95,13 +91,28 @@ fun InputButton.toPainter(): Painter? {
 }
 
 @Composable
-private fun ControllerPosition.glyph(): Painter = when (this) {
-    ControllerPosition.TOP -> InputIcons.FaceTop
-    ControllerPosition.LEFT -> InputIcons.FaceLeft
-    ControllerPosition.RIGHT -> InputIcons.FaceRight
-    ControllerPosition.BOTTOM -> InputIcons.FaceBottom
-    ControllerPosition.MENU_LEFT -> InputIcons.Options
-    ControllerPosition.MENU_RIGHT -> InputIcons.Menu
+private fun ControllerPosition.glyph(glyphs: ButtonGlyphs): Painter {
+    val mark = if (glyphs.icons == FaceIcons.POSITION) null else printedMark(glyphs)
+    return mark?.glyph() ?: when (this) {
+        ControllerPosition.TOP -> InputIcons.FaceTop
+        ControllerPosition.LEFT -> InputIcons.FaceLeft
+        ControllerPosition.RIGHT -> InputIcons.FaceRight
+        ControllerPosition.BOTTOM -> InputIcons.FaceBottom
+        ControllerPosition.MENU_LEFT -> InputIcons.Options
+        ControllerPosition.MENU_RIGHT -> InputIcons.Menu
+    }
+}
+
+@Composable
+internal fun FaceMark.glyph(): Painter = when (this) {
+    FaceMark.A -> InputIcons.LetterA
+    FaceMark.B -> InputIcons.LetterB
+    FaceMark.X -> InputIcons.LetterX
+    FaceMark.Y -> InputIcons.LetterY
+    FaceMark.CROSS -> InputIcons.ShapeCross
+    FaceMark.CIRCLE -> InputIcons.ShapeCircle
+    FaceMark.SQUARE -> InputIcons.ShapeSquare
+    FaceMark.TRIANGLE -> InputIcons.ShapeTriangle
 }
 
 /**
@@ -218,7 +229,7 @@ fun HintClusterRowWithState(
     trailingContent: (@Composable () -> Unit)? = null,
     remapped: Boolean = false
 ) {
-    val swaps = currentGlyphSwaps()
+    val swaps = LocalButtonGlyphs.current.swaps
     val clusters = remember(hints, swaps, remapped) { clusterHints(hints, swaps, remapped) { it.button } }
     if (clusters.isEmpty && leadingContent == null && trailingContent == null) return
     Row(

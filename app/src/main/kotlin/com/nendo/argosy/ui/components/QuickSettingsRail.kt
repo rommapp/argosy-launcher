@@ -34,6 +34,8 @@ import com.nendo.argosy.ui.util.clickableNoFocus
  */
 val LocalQuickPanelRowsFocused = compositionLocalOf { true }
 
+internal val LocalQuickPanelNarrow = compositionLocalOf { false }
+
 private val railItemSize: Dp get() = ComponentDefaults.QuickPanel.railItemDp.dp
 private val railItemGap: Dp get() = ComponentDefaults.QuickPanel.railGapDp.dp
 

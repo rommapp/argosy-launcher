@@ -182,7 +182,6 @@ fun ThemeFontsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is ThemeFontsItem.DisplayRevert -> ActionPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_fonts_display_revert_subtitle),
                 icon = Icons.Outlined.RestartAlt,
                 isFocused = isFocused(item),
                 onClick = { viewModel.revertFont(FontSlot.DISPLAY) }
@@ -211,7 +210,6 @@ fun ThemeFontsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is ThemeFontsItem.BodyRevert -> ActionPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_fonts_body_revert_subtitle),
                 icon = Icons.Outlined.RestartAlt,
                 isFocused = isFocused(item),
                 onClick = { viewModel.revertFont(FontSlot.BODY) }

@@ -27,6 +27,7 @@ enum class SetupPage(val seenToken: String? = null) {
     SCREENS("screens"),
     CONTROLLER("controller"),
     BUTTON_CHECK("button_check"),
+    CONTROLS("controls"),
     THEME("theme"),
     HOME_LAYOUT("home_layout"),
     LIBRARY_LOOK("library_look"),
@@ -37,14 +38,15 @@ enum class SetupPage(val seenToken: String? = null) {
 
 val CUSTOMIZATION_PAGES: List<SetupPage> = listOf(SetupPage.THEME, SetupPage.HOME_LAYOUT, SetupPage.LIBRARY_LOOK)
 
-private val CONTROLLER_PAGES: List<SetupPage> = listOf(SetupPage.CONTROLLER, SetupPage.BUTTON_CHECK)
+private val CONTROLLER_PAGES: List<SetupPage> =
+    listOf(SetupPage.CONTROLLER, SetupPage.BUTTON_CHECK, SetupPage.CONTROLS)
 
 /**
  * The optional pages one run offers. A page added to setup gets its flag here and its place in
  * [setupPlan]. [localLibrary] is the library choice: games on this device, with no RomM sign-in,
  * save sync or platform pages. [dualScreen] adds the default-home page unless Argosy already holds
  * the home role ([homeHeld]) and, unless the person declined home, the Screens page; [buttonCheck]
- * holds while a gamepad is connected.
+ * holds while a gamepad is connected, and [television] adds the controls page without one.
  */
 data class SetupOffers(
     val localLibrary: Boolean = false,
@@ -53,7 +55,8 @@ data class SetupOffers(
     val dualScreen: Boolean = false,
     val homeDeclined: Boolean = false,
     val homeHeld: Boolean = false,
-    val buttonCheck: Boolean = false
+    val buttonCheck: Boolean = false,
+    val television: Boolean = false
 )
 
 fun SetupOffers.withDevice(facts: SetupFacts): SetupOffers = copy(
@@ -94,6 +97,7 @@ fun setupPlan(offers: SetupOffers): List<SetupPage> = buildList {
     }
     add(SetupPage.CONTROLLER)
     if (offers.buttonCheck) add(SetupPage.BUTTON_CHECK)
+    if (offers.buttonCheck || offers.television) add(SetupPage.CONTROLS)
     addAll(CUSTOMIZATION_PAGES)
     add(SetupPage.DONE)
 }

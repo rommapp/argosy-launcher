@@ -159,6 +159,15 @@ checking on a device.
   over the five-orb Cover Glow layer. One implementation draws it
   (`ui/components/CoverGlowBackdrop.kt`). The backdrop Strength setting scales the soft
   layer only; the dust keeps its own alpha. Off Columns nothing kicks the orbs on input.
+- DECIDED (2026-12-12): Off a game screen the orbs take the theme colour. The owner's words:
+  "I'd like the orbs to follow your primary theme color when not on a game screen (like in
+  the settings)". A screen that focuses games reports its focus with `ReportCoverGlowFocus`
+  and lets go when it leaves (`ui/common/CoverGlowSource.kt`). A game with no cover also
+  gets the theme colour.
+- DECIDED (2026-12-12): Cover Glow is the default backdrop. The owner's words: "the orbs
+  backdrop (I'd like it as the default as well)". PROPOSED reading: it also reaches an
+  existing player who never touched the backdrop settings. A player who switched the
+  backdrop on or off, or picked a pattern, keeps that choice.
 
 ## Carousel Home layout
 

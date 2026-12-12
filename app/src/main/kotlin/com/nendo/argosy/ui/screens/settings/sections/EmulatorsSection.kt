@@ -177,7 +177,7 @@ fun EmulatorsSection(
                                 emulators.assignedUpdatesAvailable
                             )
                         } else {
-                            stringResource(R.string.settings_emulators_check_updates_subtitle)
+                            null
                         },
                         isFocused = isFocused(item),
                         onClick = { viewModel.forceCheckEmulatorUpdates() }

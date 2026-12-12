@@ -21,9 +21,9 @@ data class ActiveControllerProfile(
 )
 
 /**
- * Reads and edits the Controller Layout and button swaps of the pad that last sent input, or the
- * defaults while no pad has. Every settings row, quick settings toggle and setup choice for those
- * values reads and writes through here.
+ * Reads and edits the Controller Layout, button swaps and button icons of the pad that last sent
+ * input, or the defaults while no pad has. Every settings row, quick settings toggle and setup
+ * choice for those values reads and writes through here.
  */
 @Singleton
 class ActiveControllerProfiles @Inject constructor(
@@ -45,6 +45,8 @@ class ActiveControllerProfiles @Inject constructor(
     suspend fun setSwapXY(enabled: Boolean) = edit { it.copy(swapXY = enabled) }
 
     suspend fun setSwapStartSelect(enabled: Boolean) = edit { it.copy(swapStartSelect = enabled) }
+
+    suspend fun setButtonIcons(icons: String) = edit { it.copy(buttonIcons = icons) }
 
     suspend fun forgetActive() {
         val controllerId = activeControllerId() ?: return

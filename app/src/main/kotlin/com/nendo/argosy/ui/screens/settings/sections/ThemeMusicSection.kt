@@ -173,7 +173,6 @@ fun ThemeMusicSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is ThemeMusicItem.BgmToggle -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_music_toggle_subtitle),
                 isEnabled = uiState.ambientAudio.enabled,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.setAmbientAudioEnabled(it) }
@@ -249,7 +248,6 @@ fun ThemeMusicSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is ThemeMusicItem.BgmShuffle -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_music_shuffle_subtitle),
                 isEnabled = uiState.ambientAudio.shuffle,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.setAmbientAudioShuffle(it) }

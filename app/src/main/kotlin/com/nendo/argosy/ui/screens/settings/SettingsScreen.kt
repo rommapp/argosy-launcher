@@ -303,6 +303,9 @@ fun SettingsScreen(
         showFileBrowser = false
         fileBrowserCallback = null
         fileBrowserStartPath = null
+    }
+
+    LaunchedEffect(uiState.backStack.size) {
         inputDispatcher.blockInputFor(Motion.transitionDebounceMs)
     }
 

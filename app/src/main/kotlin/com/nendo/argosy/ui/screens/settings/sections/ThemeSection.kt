@@ -256,7 +256,7 @@ private fun IconPackRow(
     val subtitle = if (display.iconPacks.isEmpty()) {
         stringResource(R.string.settings_theme_icon_pack_subtitle_none)
     } else {
-        stringResource(R.string.settings_theme_icon_pack_subtitle)
+        null
     }
     CyclePreference(
         title = title,

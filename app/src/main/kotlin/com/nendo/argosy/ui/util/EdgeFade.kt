@@ -90,6 +90,16 @@ fun Modifier.loopEdgeFade(fraction: Float): Modifier =
             drawHorizontalEdge(1f, fadePx, left = false)
         }
 
+/**
+ * Fades the bottom [fraction] of the content to transparent.
+ */
+fun Modifier.bottomEdgeFade(fraction: Float): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithContent {
+            drawContent()
+            drawVerticalEdge(1f, size.height * fraction, top = false)
+        }
+
 private fun ContentDrawScope.drawHorizontalEdge(amount: Float, fadePx: Float, left: Boolean) {
     if (amount <= 0f || fadePx <= 0f) return
     val solid = Color.Black

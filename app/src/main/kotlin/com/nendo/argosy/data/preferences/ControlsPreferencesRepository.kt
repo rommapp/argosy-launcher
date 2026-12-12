@@ -83,6 +83,7 @@ class ControlsPreferencesRepository @Inject constructor(
         val SWAP_XY = booleanPreferencesKey("swap_xy")
         val CONTROLLER_LAYOUT = stringPreferencesKey("controller_layout")
         val SWAP_START_SELECT = booleanPreferencesKey("swap_start_select")
+        val BUTTON_ICONS = stringPreferencesKey("button_icons")
         val CONTROLLER_PROFILES = stringPreferencesKey("controller_profiles")
         val AMBIENT_AUDIO_ENABLED = booleanPreferencesKey("ambient_audio_enabled")
         val AMBIENT_AUDIO_VOLUME = intPreferencesKey("ambient_audio_volume")
@@ -252,6 +253,7 @@ class ControlsPreferencesRepository @Inject constructor(
                 prefs[Keys.SWAP_AB] = updated.swapAB
                 prefs[Keys.SWAP_XY] = updated.swapXY
                 prefs[Keys.SWAP_START_SELECT] = updated.swapStartSelect
+                prefs[Keys.BUTTON_ICONS] = updated.buttonIcons
             } else {
                 val updated = change(profiles.forController(controllerId))
                 prefs[Keys.CONTROLLER_PROFILES] = serializeControllerProfiles(profiles.saved + (controllerId to updated))
@@ -281,7 +283,8 @@ class ControlsPreferencesRepository @Inject constructor(
             controllerLayout = prefs[Keys.CONTROLLER_LAYOUT] ?: ControllerProfile.LAYOUT_AUTO,
             swapAB = prefs[Keys.SWAP_AB] ?: false,
             swapXY = prefs[Keys.SWAP_XY] ?: false,
-            swapStartSelect = prefs[Keys.SWAP_START_SELECT] ?: false
+            swapStartSelect = prefs[Keys.SWAP_START_SELECT] ?: false,
+            buttonIcons = prefs[Keys.BUTTON_ICONS] ?: ControllerProfile.ICONS_POSITION
         ),
         saved = parseControllerProfiles(prefs[Keys.CONTROLLER_PROFILES])
     )
@@ -300,7 +303,8 @@ class ControlsPreferencesRepository @Inject constructor(
                 controllerLayout = entry.optString(PROFILE_LAYOUT, ControllerProfile.LAYOUT_AUTO),
                 swapAB = entry.optBoolean(PROFILE_SWAP_AB, false),
                 swapXY = entry.optBoolean(PROFILE_SWAP_XY, false),
-                swapStartSelect = entry.optBoolean(PROFILE_SWAP_START_SELECT, false)
+                swapStartSelect = entry.optBoolean(PROFILE_SWAP_START_SELECT, false),
+                buttonIcons = entry.optString(PROFILE_BUTTON_ICONS, ControllerProfile.ICONS_POSITION)
             )
         }.toMap()
     }
@@ -315,6 +319,7 @@ class ControlsPreferencesRepository @Inject constructor(
                     .put(PROFILE_SWAP_AB, profile.swapAB)
                     .put(PROFILE_SWAP_XY, profile.swapXY)
                     .put(PROFILE_SWAP_START_SELECT, profile.swapStartSelect)
+                    .put(PROFILE_BUTTON_ICONS, profile.buttonIcons)
             )
         }
         return root.toString()
@@ -482,5 +487,6 @@ class ControlsPreferencesRepository @Inject constructor(
         const val PROFILE_SWAP_AB = "swap_ab"
         const val PROFILE_SWAP_XY = "swap_xy"
         const val PROFILE_SWAP_START_SELECT = "swap_start_select"
+        const val PROFILE_BUTTON_ICONS = "button_icons"
     }
 }

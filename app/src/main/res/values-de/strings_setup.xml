@@ -136,6 +136,10 @@
     <string name="setup_diagram_position_bottom_desc">Untere Taste, %1$s</string>
     <string name="setup_diagram_position_menu_left_desc">Linke Menütaste, %1$s</string>
     <string name="setup_diagram_position_menu_right_desc">Rechte Menütaste, %1$s</string>
+    <string name="setup_diagram_shape_cross">Kreuz</string>
+    <string name="setup_diagram_shape_circle">Kreis</string>
+    <string name="setup_diagram_shape_square">Quadrat</string>
+    <string name="setup_diagram_shape_triangle">Dreieck</string>
 
     <string name="ui_permission_row_chip_allowed">Erlaubt</string>
     <string name="ui_permission_row_chip_not_allowed">Nicht erlaubt</string>

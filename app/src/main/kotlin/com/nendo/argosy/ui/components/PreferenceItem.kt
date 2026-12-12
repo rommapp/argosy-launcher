@@ -139,7 +139,7 @@ private fun SettingsRow(
 fun NavigationPreference(
     icon: ImageVector,
     title: String,
-    subtitle: String,
+    subtitle: String? = null,
     isFocused: Boolean,
     onClick: () -> Unit,
     badge: String? = null
@@ -499,7 +499,7 @@ private fun spinModifier(icon: ImageVector): Modifier {
 @Composable
 fun ActionPreference(
     title: String,
-    subtitle: String?,
+    subtitle: String? = null,
     isFocused: Boolean,
     icon: ImageVector? = null,
     iconTint: Color? = null,

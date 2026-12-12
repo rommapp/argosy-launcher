@@ -172,7 +172,6 @@ fun SavesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is SavesItem.SaveSync -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_saves_save_sync_subtitle),
                 isEnabled = syncSettings.saveSyncEnabled,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.toggleSaveSync() }

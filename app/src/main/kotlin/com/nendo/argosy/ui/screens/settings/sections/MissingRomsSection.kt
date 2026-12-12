@@ -140,7 +140,7 @@ fun MissingRomsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 }
 
 @Composable
-private fun findAllSubtitle(state: MissingRomsState): String {
+private fun findAllSubtitle(state: MissingRomsState): String? {
     val found = state.lastFound
     return when {
         state.searching && state.searchingGameId == null -> pluralStringResource(
@@ -154,7 +154,7 @@ private fun findAllSubtitle(state: MissingRomsState): String {
             found,
             state.lastSearched
         )
-        else -> stringResource(R.string.settings_missing_find_all_subtitle)
+        else -> null
     }
 }
 

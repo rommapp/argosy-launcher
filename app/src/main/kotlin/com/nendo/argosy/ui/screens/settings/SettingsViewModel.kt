@@ -1109,8 +1109,10 @@ class SettingsViewModel @Inject constructor(
     fun focusRail() = routeRailFocus(this)
 
     fun focusRows() {
-        _uiState.update { it.rowsEntered() }
+        routeRailEnterRows(this)
     }
+
+    fun settleRail() = routeRailSettle(this)
 
     fun enterTouchMode() {
         _uiState.update { if (it.isTouchMode) it else it.copy(isTouchMode = true) }
@@ -1337,6 +1339,9 @@ class SettingsViewModel @Inject constructor(
     fun navigateToBoxArt() = routeNavigateToBoxArt(this)
     fun navigateToControllerGrip() = routeNavigateToControllerGrip(this)
     fun navigateToGameButtons() = routeNavigateToGameButtons(this)
+    fun navigateToControls() = routeNavigateToControls(this)
+    fun setControlsGuideView(view: com.nendo.argosy.data.model.GameButtonView) =
+        controlsDelegate.setControlsGuideView(view)
 
     fun navigateToHomeScreen() = routeNavigateToHomeScreen(this)
     fun navigateToAmbientLed() = routeNavigateToAmbientLed(this)
@@ -1722,6 +1727,7 @@ class SettingsViewModel @Inject constructor(
     fun setSwapAB(enabled: Boolean) = controlsDelegate.setSwapAB(viewModelScope, enabled)
     fun setSwapXY(enabled: Boolean) = controlsDelegate.setSwapXY(viewModelScope, enabled)
     fun setControllerLayout(layout: String) = controlsDelegate.setControllerLayout(viewModelScope, layout)
+    fun setButtonIcons(icons: String) = controlsDelegate.setButtonIcons(viewModelScope, icons)
     fun refreshDetectedLayout() = controlsDelegate.refreshDetectedLayout()
     fun setSwapStartSelect(enabled: Boolean) = controlsDelegate.setSwapStartSelect(viewModelScope, enabled)
     fun forgetActiveController() = controlsDelegate.forgetActiveController(viewModelScope)

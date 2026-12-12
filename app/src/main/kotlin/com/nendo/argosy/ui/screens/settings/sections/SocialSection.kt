@@ -215,18 +215,12 @@ fun SocialSection(
 
                         is SocialItem.EditAvatar -> ActionPreference(
                             title = stringResource(item.labelRes),
-                            subtitle = stringResource(R.string.settings_social_edit_avatar_subtitle),
                             isFocused = isFocused(item),
                             onClick = { viewModel.openAvatarEditor() }
                         )
 
                         is SocialItem.UseDoodleAvatar -> SwitchPreference(
                             title = stringResource(item.labelRes),
-                            subtitle = if (social.avatarUseDoodle) {
-                                stringResource(R.string.settings_social_use_doodle_subtitle_on)
-                            } else {
-                                stringResource(R.string.settings_social_use_doodle_subtitle_off)
-                            },
                             isEnabled = social.avatarUseDoodle,
                             isFocused = isFocused(item),
                             onToggle = { viewModel.setSocialAvatarUseDoodle(it) }
@@ -234,11 +228,6 @@ fun SocialSection(
 
                         is SocialItem.OnlineStatus -> SwitchPreference(
                             title = stringResource(item.labelRes),
-                            subtitle = if (social.onlineStatusEnabled) {
-                                stringResource(R.string.settings_social_online_status_subtitle_on)
-                            } else {
-                                stringResource(R.string.settings_social_online_status_subtitle_off)
-                            },
                             isEnabled = social.onlineStatusEnabled,
                             isFocused = isFocused(item),
                             onToggle = { viewModel.setSocialOnlineStatus(it) }
@@ -248,10 +237,8 @@ fun SocialSection(
                             title = stringResource(item.labelRes),
                             subtitle = if (!social.onlineStatusEnabled) {
                                 stringResource(R.string.settings_social_now_playing_subtitle_locked)
-                            } else if (social.showNowPlaying) {
-                                stringResource(R.string.settings_social_now_playing_subtitle_on)
                             } else {
-                                stringResource(R.string.settings_social_now_playing_subtitle_off)
+                                null
                             },
                             isEnabled = social.showNowPlaying && social.onlineStatusEnabled,
                             isFocused = isFocused(item),
@@ -262,10 +249,8 @@ fun SocialSection(
                             title = stringResource(item.labelRes),
                             subtitle = if (!social.onlineStatusEnabled) {
                                 stringResource(R.string.settings_social_notify_online_subtitle_locked)
-                            } else if (social.notifyFriendOnline) {
-                                stringResource(R.string.settings_social_notify_online_subtitle_on)
                             } else {
-                                stringResource(R.string.settings_social_notify_online_subtitle_off)
+                                null
                             },
                             isEnabled = social.notifyFriendOnline && social.onlineStatusEnabled,
                             isFocused = isFocused(item),
@@ -276,10 +261,8 @@ fun SocialSection(
                             title = stringResource(item.labelRes),
                             subtitle = if (!social.onlineStatusEnabled) {
                                 stringResource(R.string.settings_social_notify_playing_subtitle_locked)
-                            } else if (social.notifyFriendPlaying) {
-                                stringResource(R.string.settings_social_notify_playing_subtitle_on)
                             } else {
-                                stringResource(R.string.settings_social_notify_playing_subtitle_off)
+                                null
                             },
                             isEnabled = social.notifyFriendPlaying && social.onlineStatusEnabled,
                             isFocused = isFocused(item),
@@ -320,7 +303,6 @@ fun SocialSection(
 
                         is SocialItem.Unlink -> ActionPreference(
                             title = stringResource(item.labelRes),
-                            subtitle = stringResource(R.string.settings_social_unlink_subtitle),
                             isFocused = isFocused(item),
                             isDangerous = true,
                             onClick = { viewModel.logoutSocial() }

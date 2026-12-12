@@ -559,7 +559,6 @@ fun PlatformDetailSection(
                 is PlatformDetailItem.LaunchArgs -> NavigationPreference(
                     icon = Icons.Default.Settings,
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_platform_launch_args_subtitle),
                     isFocused = isFocused(item),
                     onClick = { viewModel.openLaunchArgsModal(config.platform.id) }
                 )
@@ -606,7 +605,6 @@ fun PlatformDetailSection(
                 is PlatformDetailItem.BuiltinCoreOptions -> NavigationPreference(
                     icon = Icons.Default.Gamepad,
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_platform_core_options_subtitle),
                     isFocused = isFocused(item),
                     onClick = { openFrom(item) { viewModel.navigateToCoreOptionsForPlatform() } }
                 )
@@ -864,7 +862,7 @@ fun PlatformDetailSection(
                         stringResource(R.string.settings_platform_library_visibility_title)
                     },
                     subtitle = if (visibility.isServerRow) {
-                        stringResource(R.string.settings_platform_sync_toggle_subtitle)
+                        null
                     } else {
                         stringResource(R.string.settings_platform_library_visibility_subtitle)
                     },
@@ -894,7 +892,7 @@ fun PlatformDetailSection(
                         subtitle = when {
                             !visibility.serverOnline -> stringResource(R.string.settings_platform_sync_now_offline)
                             isBusy -> stringResource(R.string.settings_platform_sync_now_busy)
-                            else -> stringResource(R.string.settings_platform_sync_now_subtitle)
+                            else -> null
                         },
                         isFocused = isFocused(item),
                         icon = Icons.Default.Sync,
@@ -967,7 +965,6 @@ fun PlatformDetailSection(
                 )
                 is PlatformDetailItem.BiosCopy -> ActionPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_platform_bios_copy_subtitle),
                     isFocused = isFocused(item),
                     icon = Icons.Default.ContentCopy,
                     onClick = { viewModel.launchBiosCopyPicker(config.platform.slug) }

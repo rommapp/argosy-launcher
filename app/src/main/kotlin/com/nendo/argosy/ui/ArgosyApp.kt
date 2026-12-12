@@ -101,9 +101,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
-import com.nendo.argosy.ui.input.LocalABIconsSwapped
-import com.nendo.argosy.ui.input.LocalXYIconsSwapped
-import com.nendo.argosy.ui.input.LocalSwapStartSelect
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.UiShortcut
 import com.nendo.argosy.ui.input.UiShortcutGate
 import com.nendo.argosy.core.input.SoundType
@@ -1111,9 +1109,7 @@ fun ArgosyApp(
         com.nendo.argosy.ui.input.LocalModalPresence provides inputDispatcher,
         com.nendo.argosy.ui.input.LocalResumeResetGate provides resumeResetGate,
         LocalGamepadInputHandler provides viewModel.gamepadInputHandler,
-        LocalABIconsSwapped provides uiState.abIconsSwapped,
-        LocalXYIconsSwapped provides uiState.xyIconsSwapped,
-        LocalSwapStartSelect provides uiState.swapStartSelect,
+        LocalButtonGlyphs provides uiState.buttonGlyphs,
         com.nendo.argosy.ui.gamebuttons.LocalGameButtons provides uiState.gameButtons,
         LocalFooterHost provides footerHostController,
         LocalFrostedBackdrop provides frostedBackdrop,

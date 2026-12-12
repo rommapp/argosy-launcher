@@ -25,6 +25,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.common.ReportCoverGlowFocus
 import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.components.LetterJumpOverlay
 import com.nendo.argosy.ui.components.Modal
@@ -78,6 +79,7 @@ fun VirtualCategoryScreen(
     val gameMenu by viewModel.gameActions.menu.collectAsState()
     val downloadAllConfirmVisible by viewModel.downloadAllConfirmVisible.collectAsState()
     val downloadIndicators by viewModel.downloadIndicators.collectAsState()
+    ReportCoverGlowFocus(gameId = uiState.focusedGame?.id, coverPath = uiState.focusedGame?.coverPath)
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {

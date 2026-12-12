@@ -382,7 +382,6 @@ fun SteamSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 SteamItem.AddManual -> ActionPreference(
                     icon = Icons.Default.Cloud,
                     title = stringResource(R.string.settings_steam_add_manual_title),
-                    subtitle = stringResource(R.string.settings_steam_add_manual_subtitle),
                     isFocused = isFocused(item),
                     onClick = { viewModel.showAddSteamGameDialog() }
                 )
@@ -467,7 +466,6 @@ fun SteamSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 SteamItem.Disconnect -> ActionPreference(
                     icon = Icons.Default.LinkOff,
                     title = stringResource(R.string.settings_steam_disconnect_title),
-                    subtitle = stringResource(R.string.settings_steam_disconnect_subtitle),
                     isFocused = isFocused(item),
                     onClick = { viewModel.disconnectSteam() },
                     iconTint = LocalArgosyTheme.current.statusCritical

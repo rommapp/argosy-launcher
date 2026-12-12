@@ -181,7 +181,6 @@ fun BuiltinEmulatorSection(
             ) {
                 ActionPreference(
                     title = stringResource(BuiltinEmulatorItem.CORE_OPTIONS.labelRes),
-                    subtitle = stringResource(R.string.settings_builtin_core_options_subtitle),
                     isFocused = uiState.focusedIndex == BuiltinEmulatorItem.CORE_OPTIONS.focusIndex,
                     onClick = {
                         viewModel.setFocusIndex(BuiltinEmulatorItem.CORE_OPTIONS.focusIndex)
@@ -195,11 +194,6 @@ fun BuiltinEmulatorSection(
             ) {
                 SwitchPreference(
                     title = stringResource(BuiltinEmulatorItem.TWO_COLUMN.labelRes),
-                    subtitle = if (emulators.ingameMenuTwoColumn) {
-                        stringResource(R.string.settings_builtin_two_column_subtitle_on)
-                    } else {
-                        stringResource(R.string.settings_builtin_two_column_subtitle_off)
-                    },
                     isEnabled = emulators.ingameMenuTwoColumn,
                     isFocused = uiState.focusedIndex == BuiltinEmulatorItem.TWO_COLUMN.focusIndex,
                     onToggle = { viewModel.setIngameMenuTwoColumn(it) }
@@ -215,11 +209,6 @@ fun BuiltinEmulatorSection(
             ) {
                 SwitchPreference(
                     title = stringResource(BuiltinEmulatorItem.HUD_ENABLED.labelRes),
-                    subtitle = if (emulators.hudEnabled) {
-                        stringResource(R.string.settings_builtin_hud_enabled_subtitle_on)
-                    } else {
-                        stringResource(R.string.settings_builtin_hud_enabled_subtitle_off)
-                    },
                     isEnabled = emulators.hudEnabled,
                     isFocused = uiState.focusedIndex == BuiltinEmulatorItem.HUD_ENABLED.focusIndex,
                     onToggle = { viewModel.setHudEnabled(it) }
@@ -266,7 +255,6 @@ fun BuiltinEmulatorSection(
                 ) {
                     SwitchPreference(
                         title = stringResource(BuiltinEmulatorItem.HUD_PLAYTIME.labelRes),
-                        subtitle = stringResource(R.string.settings_builtin_hud_playtime_subtitle),
                         isEnabled = emulators.hudShowPlaytime,
                         isFocused = uiState.focusedIndex == BuiltinEmulatorItem.HUD_PLAYTIME.focusIndex,
                         onToggle = { viewModel.setHudShowPlaytime(it) }
@@ -290,7 +278,6 @@ fun BuiltinEmulatorSection(
                 ) {
                     SwitchPreference(
                         title = stringResource(BuiltinEmulatorItem.HUD_LAST_SAVE.labelRes),
-                        subtitle = stringResource(R.string.settings_builtin_hud_last_save_subtitle),
                         isEnabled = emulators.hudShowLastSave,
                         isFocused = uiState.focusedIndex == BuiltinEmulatorItem.HUD_LAST_SAVE.focusIndex,
                         onToggle = { viewModel.setHudShowLastSave(it) }

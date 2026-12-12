@@ -118,10 +118,7 @@
     <string name="settings_installers_ime_enable_subtitle">O Android exige que o teclado seja ativado nas configurações do sistema</string>
     <!-- Row title. Verb phrase: choose which installed keyboard types. -->
     <string name="settings_installers_ime_select_title">Escolher Teclado Ativo</string>
-    <!-- Subtitle of that row. -->
-    <string name="settings_installers_ime_select_subtitle">Selecione-o como o teclado que digita</string>
     <string name="settings_installers_prereleases_title">Incluir pré-lançamentos</string>
-    <string name="settings_installers_prereleases_subtitle">Instalar versões beta e nightly quando forem as mais recentes</string>
     <!-- Row opening the sound settings. Noun. -->
     <string name="settings_main_audio_title">Áudio</string>
     <!-- Second line of that row, listing what is inside. -->
@@ -191,7 +188,6 @@
     <string name="settings_perf_editor_limit_mhz">%1$d MHz</string>
     <string name="settings_perf_editor_limit_stock">Original</string>
     <string name="settings_perf_editor_save_title">Salvar</string>
-    <string name="settings_perf_editor_save_subtitle_dirty">Grava estes limites no perfil</string>
     <string name="settings_perf_editor_save_subtitle_clean">Nenhuma alteração não salva</string>
     <string name="settings_perf_editor_discard_title">Descartar alterações?</string>
     <string name="settings_perf_editor_discard_message">Os limites alterados em %1$s voltam ao que estava salvo.</string>
@@ -267,8 +263,6 @@
     <!-- Row that leaves Argosy for the phone or handheld\'s own settings app. "Android" is the
          operating system\'s name; leave it untranslated. -->
     <string name="settings_main_device_title">Configurações do Android</string>
-    <!-- Second line of that row. Noun phrase naming where it goes. -->
-    <string name="settings_main_device_subtitle">Configurações do sistema</string>
     <!-- Row opening the page about this build of Argosy. Preposition used as a heading, the usual
          name for such a page. -->
     <string name="settings_main_about_title">Sobre</string>
@@ -333,8 +327,6 @@
     <!-- Row title. Noun phrase: a separately installed app that supplies replacement app icons,
          in the sense used by Android launchers. -->
     <string name="settings_theme_icon_pack_title">Pacote de Ícones</string>
-    <!-- Second line of that row when at least one icon pack is installed. -->
-    <string name="settings_theme_icon_pack_subtitle">Substitui ícones do app por um pacote de ícones instalado</string>
     <!-- Second line of that row when no icon pack is installed. -->
     <string name="settings_theme_icon_pack_subtitle_none">Nenhum pacote de ícones instalado</string>
     <!-- Value of that row meaning each app keeps the icon it ships with. Noun phrase. -->
@@ -348,6 +340,7 @@
     <string name="settings_interface_ui_scale_compact">Compacta</string>
     <string name="settings_interface_ui_scale_default">Padrão</string>
     <string name="settings_interface_ui_scale_large">Grande</string>
+    <string name="settings_interface_ui_scale_extra_large">Muito grande</string>
     <string name="settings_interface_reduced_motion">Movimento reduzido</string>
     <string name="settings_interface_reduced_motion_subtitle">Remove animações, prévias em vídeo e efeitos em loop para um desempenho mais suave em aparelhos mais lentos</string>
     <!-- Row title. Verb phrase: take Android\'s own navigation buttons or gesture bar off the
@@ -386,16 +379,10 @@
 
     <!-- Row title. Noun: the time of day shown in the status bar. -->
     <string name="settings_interface_status_clock_title">Relógio</string>
-    <!-- Second line of that row. -->
-    <string name="settings_interface_status_clock_subtitle">Mostrar a hora atual na barra de status</string>
     <!-- Row title. Noun: the battery charge level shown in the status bar. -->
     <string name="settings_interface_status_battery_title">Bateria</string>
-    <!-- Second line of that row. -->
-    <string name="settings_interface_status_battery_subtitle">Mostrar o nível da bateria na barra de status</string>
     <!-- Row title. Noun phrase: the icon telling whether the device has a network connection. -->
     <string name="settings_interface_status_network_title">Rede</string>
-    <!-- Second line of that row. Wi-Fi, Ethernet and mobile data each get their own icon. -->
-    <string name="settings_interface_status_network_subtitle">Mostrar a conexão atual na barra de status</string>
     <string name="settings_interface_compact_status_bar_title">Barra de Status Compacta</string>
     <string name="settings_interface_compact_status_bar_subtitle">Mostrar apenas ícones e o relógio na barra de status</string>
     <!-- Row title. Noun phrase: a short summary of the last play session, shown just before a
@@ -411,7 +398,6 @@
     <string name="settings_interface_notifications_title">Notificações</string>
     <string name="settings_interface_notifications_subtitle">Mostrar avisos do Argosy no launcher e sobre os jogos. Avisos de bateria continuam aparecendo</string>
     <string name="settings_interface_notify_downloads_finished_title">Downloads concluídos</string>
-    <string name="settings_interface_notify_downloads_finished_subtitle">Mostrar um aviso quando um download terminar</string>
     <string name="settings_interface_notify_battery_title">Bateria</string>
     <string name="settings_interface_notify_battery_subtitle" formatted="false">Avisa em 15% e 5%. Os jogos integrados salvam em 5% mesmo assim</string>
     <string name="settings_interface_notify_charging_title">Carregamento</string>
@@ -419,7 +405,6 @@
     <string name="settings_interface_notify_controllers_title">Controles</string>
     <string name="settings_interface_notify_controllers_subtitle">Mostrar um aviso quando um controle se conecta, se desconecta ou fica com pouca bateria</string>
     <string name="settings_interface_notice_corner_title">Posição dos avisos</string>
-    <string name="settings_interface_notice_corner_subtitle">O canto da tela onde os avisos aparecem</string>
     <string name="settings_interface_notice_corner_top_start">Superior esquerdo</string>
     <string name="settings_interface_notice_corner_top_end">Superior direito</string>
     <string name="settings_interface_notice_corner_bottom_start">Inferior esquerdo</string>
@@ -493,23 +478,22 @@
     <!-- Second line of that row when no pad is connected. -->
     <string name="settings_navigation_controller_layout_undetected">Nenhum controle detectado</string>
 
+    <string name="settings_navigation_button_icons_title">Ícones dos Botões</string>
+    <string name="settings_navigation_button_icons_position">Posição</string>
+    <string name="settings_navigation_button_icons_letters">Letras</string>
+    <string name="settings_navigation_button_icons_shapes">Formas</string>
+
     <!-- Row title. Verb: trade the jobs of the two lower face buttons. A and B are the letters
          printed on the controller itself, so keep them as they are and translate only "Swap". -->
     <string name="settings_navigation_swap_ab_title">Trocar A/B</string>
-    <!-- Second line of that row. -->
-    <string name="settings_navigation_swap_ab_subtitle">Trocar botões de confirmação e voltar</string>
     <!-- Row title. Verb: trade the jobs of the two upper face buttons. X and Y are the letters
          printed on the controller itself; translate only "Swap". -->
     <string name="settings_navigation_swap_xy_title">Trocar X/Y</string>
-    <!-- Second line of that row. -->
-    <string name="settings_navigation_swap_xy_subtitle">Trocar menu de contexto e ação secundária</string>
     <!-- Row title. Verb: trade the jobs of the two small middle buttons. Start and Select are the
          words printed on the controller itself; translate only "Swap". -->
     <string name="settings_navigation_swap_start_select_title">Trocar Start/Select</string>
-    <!-- Second line of that row. -->
-    <string name="settings_navigation_swap_start_select_subtitle">Inverter as funções dos botões Start e Select</string>
     <string name="settings_navigation_forget_controller_title">Esquecer este controle</string>
-    <string name="settings_navigation_forget_controller_subtitle">Voltar este controle ao layout e às inversões de botões padrão</string>
+    <string name="settings_navigation_forget_controller_subtitle">Voltar este controle ao layout, às inversões de botões e aos ícones padrão</string>
     <!-- Row title. Switch: while a game runs, the touchpad on a PlayStation-style controller does
          not act as a mouse on the launcher. -->
     <string name="settings_navigation_ignore_controller_touchpad_title">Ignorar Touchpad nos Jogos</string>
@@ -536,13 +520,9 @@
     <!-- Row title. Names a two-button press: hold Select, then press the left shoulder button.
          Select and L are printed on the controller itself; leave them as they are. -->
     <string name="settings_navigation_select_l_combo_title">Select + L</string>
-    <!-- Second line of that row. "L1" is the left shoulder button\'s printed name. -->
-    <string name="settings_navigation_select_l_combo_subtitle">Segure Select e pressione L1</string>
     <!-- Row title. Names a two-button press: hold Select, then press the right shoulder button.
          Select and R are printed on the controller itself; leave them as they are. -->
     <string name="settings_navigation_select_r_combo_title">Select + R</string>
-    <!-- Second line of that row. "R1" is the right shoulder button\'s printed name. -->
-    <string name="settings_navigation_select_r_combo_subtitle">Segure Select e pressione R1</string>
     <!-- Value of the two rows above: that press opens the in-game menu. Noun phrase. -->
     <string name="settings_navigation_combo_quick_menu">Menu Rápido</string>
     <!-- Value of those rows: that press opens the small settings panel. Noun phrase. -->
@@ -555,6 +535,12 @@
     <string name="game_buttons_slot_x">X</string>
     <string name="game_buttons_slot_y">Y</string>
     <string name="game_buttons_slot_select">Select</string>
+    <string name="game_buttons_slot_start">Start</string>
+    <string name="game_buttons_slot_b">B</string>
+    <string name="game_buttons_slot_cross">Xis</string>
+    <string name="game_buttons_slot_circle">Círculo</string>
+    <string name="game_buttons_slot_square">Quadrado</string>
+    <string name="game_buttons_slot_triangle">Triângulo</string>
     <string name="game_buttons_gesture_press">Pressionar</string>
     <string name="game_buttons_gesture_hold">Segurar</string>
     <string name="game_buttons_picker_title_press">Pressionar %1$s</string>
@@ -579,8 +565,6 @@
     <!-- Row title, shown on devices with two screens. Noun phrase: trading which screen shows
          the menus and which shows the artwork. -->
     <string name="settings_navigation_select_swap_title">Troca de Tela</string>
-    <!-- Second line of that row. Select is printed on the controller itself; leave it as it is. -->
-    <string name="settings_navigation_select_swap_subtitle">Escolha se pressionar ou segurar Select troca as telas</string>
     <!-- Value of that row: holding Select down swaps the screens, and a quick press keeps its
          usual action. Verb phrase. Select is the button\'s printed name. -->
     <string name="settings_navigation_select_swap_hold">Segurar Select</string>
@@ -592,12 +576,8 @@
     <string name="settings_navigation_section_shortcuts">Atalhos</string>
     <!-- Row title: the button that opens the side navigation drawer. Verb phrase. -->
     <string name="settings_navigation_open_navigation_title">Abrir Navegação</string>
-    <!-- Second line of that row. -->
-    <string name="settings_navigation_open_navigation_subtitle">Botão que abre o painel de navegação</string>
     <!-- Row title: the button that opens the small settings panel. Verb phrase. -->
     <string name="settings_navigation_open_quick_panel_title">Abrir Painel Rápido</string>
-    <!-- Second line of that row. "Back" is the back action, whichever button performs it. -->
-    <string name="settings_navigation_open_quick_panel_subtitle">Botão que abre Configurações Rápidas. Segurar Voltar também abre</string>
     <!-- Value of those two rows when no button is assigned. Adjective. -->
     <string name="settings_navigation_shortcut_unassigned">Não atribuído</string>
     <!-- Title of the dialog that waits for a button press to assign. Verb phrase. -->
@@ -656,9 +636,6 @@
 
     <!-- Row title. Verb phrase: turn on use of a second screen. -->
     <string name="settings_displays_dual_screen_title">Ativar Modo de Tela Dupla</string>
-    <!-- Second line of that row. "Companion screen" is the second screen showing extra
-         information. -->
-    <string name="settings_displays_dual_screen_subtitle">Usar tela secundária como tela companheira</string>
     <!-- Second line of that row on a device whose firmware refuses to host the second screen. -->
     <string name="settings_displays_dual_screen_subtitle_unsupported">Este sistema não permite um app companheiro na tela secundária; desligar e ligar para tentar novamente</string>
 
@@ -855,8 +832,6 @@
     <!-- Row opening the settings for the light ring around the sticks. "LED" is the light itself;
          leave it untranslated. -->
     <string name="settings_displays_ambient_led_title">Controle de LED</string>
-    <!-- Second line of that row. "Thumbstick" is the small stick a thumb rests on. -->
-    <string name="settings_displays_ambient_led_subtitle">Cores e efeitos de LED do analógico</string>
 
     <!-- ===== Controller grip section ===== -->
 
@@ -904,8 +879,6 @@
 
     <!-- Row title. Noun: what is drawn behind everything else. -->
     <string name="settings_home_screen_background_title">Fundo</string>
-    <!-- Second line of that row, naming the two values below. -->
-    <string name="settings_home_screen_background_subtitle">Arte do jogo ou o padrão de fundo</string>
     <!-- Value of that row: the artwork of the game under the cursor. Noun phrase. -->
     <string name="settings_home_screen_background_mode_game_art">Arte do Jogo</string>
     <!-- Value of that row: the repeating theme pattern. Noun. -->
@@ -930,8 +903,6 @@
 
     <!-- Row title. Verb phrase: play a moving background. -->
     <string name="settings_home_screen_video_wallpaper_title">Mostrar Vídeo de Fundo</string>
-    <!-- Second line of that row. -->
-    <string name="settings_home_screen_video_wallpaper_subtitle">Reproduzir vídeos de fundo na tela inicial</string>
     <!-- Row title. Noun phrase: how long the video waits before it starts. -->
     <string name="settings_home_screen_video_delay_title">Atraso antes da Reprodução</string>
     <!-- Value of that row for no wait at all. Adjective used as a noun. -->
@@ -944,8 +915,6 @@
     </plurals>
     <!-- Row title. Adjective phrase: the video plays without sound. -->
     <string name="settings_home_screen_video_muted_title">Reprodução Mudo</string>
-    <!-- Second line of that row. -->
-    <string name="settings_home_screen_video_muted_subtitle">Silenciar áudio do vídeo</string>
 
     <!-- Row title. Adjective phrase describing which games are listed: only the ones on this
          device. -->
@@ -960,8 +929,6 @@
     <string name="settings_home_screen_box_art_option_2d">Capa 2D</string>
     <!-- Home box art option: the game\'s box drawn at an angle. Keep short; shown in a segmented control. -->
     <string name="settings_home_screen_box_art_option_3d">Caixa 3D</string>
-    <!-- Second line of that row. -->
-    <string name="settings_home_screen_installed_only_subtitle">Mostrar apenas jogos baixados na tela inicial</string>
     <!-- Row title. Noun phrase: games just added to the library that appear in the home
          screen\'s Recent row. -->
     <string name="settings_home_screen_recent_new_games_title">Jogos novos em Recentes</string>
@@ -988,8 +955,6 @@
 
     <!-- Row title. Noun phrase: copying game saves to and from the server. -->
     <string name="settings_saves_save_sync_title">Sincronização de Saves</string>
-    <!-- Second line of that row. -->
-    <string name="settings_saves_save_sync_subtitle">Sincronizar saves de jogos com o servidor</string>
     <!-- Value shown in place of the switch when no game server is connected. Adjective. -->
     <string name="settings_saves_save_sync_locked_value">Indisponível</string>
     <!-- Second line of that row when it is unavailable. "RomM" is the server software\'s name;
@@ -1093,10 +1058,8 @@
     <string name="settings_sync_cache_box_art_subtitle">Baixar verso e lombada para exibir caixas 3D</string>
     <!-- Row title. Verb phrase: send pictures taken in game up to the server. -->
     <string name="settings_sync_upload_screenshots_title">Enviar Capturas de Tela</string>
-    <!-- Second line of that row. "RomM" is the server software's name; leave it untranslated. -->
-    <string name="settings_sync_upload_screenshots_subtitle">Enviar capturas feitas durante o jogo para o RomM</string>
-    <!-- Second line of that row when the server is too old. "RomM 5.0" is a version of that
-          software. -->
+    <!-- Second line of that row when the server is too old. "RomM" is the server software's name;
+         leave it untranslated. "5.0" is a version of that software. -->
     <string name="settings_sync_upload_screenshots_subtitle_unsupported">Requer RomM 5.0 ou mais recente</string>
 
     <!-- Row title. Noun phrase: the folder where downloaded pictures are kept. -->
@@ -1144,8 +1107,6 @@
     <string name="settings_ra_logout_title">Sair</string>
     <!-- The same row while the sign-out is in progress. Verb phrase. -->
     <string name="settings_ra_logout_title_busy">Saindo...</string>
-    <!-- Second line of that row. -->
-    <string name="settings_ra_logout_subtitle">Sair do RetroAchievements</string>
 
     <!-- Row title. "Web API Key" is the name RetroAchievements gives this key on its site. -->
     <string name="settings_ra_web_api_key_title">Chave Web API (opcional)</string>
@@ -1226,8 +1187,6 @@
     <string name="settings_ra_intro_subtitle">Ganhe conquistas enquanto joga jogos clássicos</string>
     <!-- Row that opens the sign-in form. Noun used as a button label. -->
     <string name="settings_ra_login_row_title">Login</string>
-    <!-- Second line of that row. -->
-    <string name="settings_ra_login_row_subtitle">Entrar com sua conta do RetroAchievements</string>
 
     <!-- Heading over the rows for a local relay that holds achievements until the service can be
           reached. "Proxy" is that relay. Rendered in caps in English. -->
@@ -1250,12 +1209,8 @@
     <string name="settings_ra_login_submit_title">Entrar</string>
     <!-- The same button while the sign-in is in progress. Verb phrase. -->
     <string name="settings_ra_login_submit_title_busy">Entrando...</string>
-    <!-- Second line of that button. -->
-    <string name="settings_ra_login_submit_subtitle">Entrar no RetroAchievements</string>
     <!-- Button that abandons the form. Verb. -->
     <string name="settings_ra_login_cancel_title">Cancelar</string>
-    <!-- Second line of that button. -->
-    <string name="settings_ra_login_cancel_subtitle">Retornar às configurações do RetroAchievements</string>
 
     <!-- ===== BIOS section =====
           "BIOS" is the standard term in emulation for a console's own startup software and is
@@ -1451,8 +1406,6 @@
     <string name="settings_about_update_subtitle_current">Atualizado</string>
     <!-- Second line of that row on a test build that has not been checked yet. -->
     <string name="settings_about_update_subtitle_on_prerelease">Executando build pré-lançamento</string>
-    <!-- Second line of that row before any check has run. Verb phrase. -->
-    <string name="settings_about_update_subtitle_idle">Verificar novas versões</string>
     <!-- Button that fetches the new version. Verb. -->
     <string name="settings_about_update_action_install">Instalar</string>
     <!-- Button that asks the update server. Verb. -->
@@ -1464,10 +1417,6 @@
 
     <!-- Row title. Noun phrase: whether test builds are offered. -->
     <string name="settings_about_beta_updates_title">Atualizações Beta</string>
-    <!-- Second line of that row while test builds are offered. -->
-    <string name="settings_about_beta_updates_subtitle_on">Recebendo builds de pré-lançamento</string>
-    <!-- Second line of that row while only finished builds are. -->
-    <string name="settings_about_beta_updates_subtitle_off">Apenas lançamentos estáveis</string>
 
     <!-- Row that writes the settings out to a file. Verb phrase. -->
     <string name="settings_about_export_title">Exportar Configurações</string>
@@ -1475,8 +1424,6 @@
     <string name="settings_about_export_subtitle">Salva suas configurações de aparência e navegação em %1$s. Nenhuma conta, servidor ou state de sincronização é incluído.</string>
     <!-- Row that reads settings back in from a file. Verb phrase. -->
     <string name="settings_about_import_title">Importar Configurações</string>
-    <!-- Second line of that row. -->
-    <string name="settings_about_import_subtitle">Aplicar configurações a partir de um arquivo de reserva</string>
 
     <!-- Row that writes a script making Argosy part of the operating system. Verb phrase naming
           what it is for, not what it does. -->
@@ -1489,15 +1436,11 @@
     <string name="settings_about_system_image_subtitle">O Android deste dispositivo já inclui o Argosy como app do sistema, então ele continua rodando com emuladores exigentes.</string>
     <!-- Row that closes and reopens the app. Verb. -->
     <string name="settings_about_restart_title">Reiniciar o Argosy</string>
-    <!-- Second line of that row. -->
-    <string name="settings_about_restart_subtitle">Fechar e reabrir o launcher</string>
 
     <!-- Row title once a log folder has been chosen. Noun phrase. -->
     <string name="settings_about_file_logging_title">Registro em Arquivo</string>
     <!-- Row title before one has. Verb phrase. -->
     <string name="settings_about_file_logging_enable_title">Ativar Registro em Arquivo</string>
-    <!-- Second line of that row. -->
-    <string name="settings_about_file_logging_enable_subtitle">Escrever logs em um arquivo para depuração</string>
     <!-- Stands in for the device's built-in storage at the head of the log file's path. -->
     <string name="settings_about_log_path_internal">Interno</string>
     <!-- Stands in for a memory card at the head of the log file's path. %1$s is the rest of the
@@ -1515,10 +1458,6 @@
     <string name="settings_about_log_level_error">Erro</string>
     <!-- Row title. Noun phrase: extra logging around game saves. -->
     <string name="settings_about_save_debug_title">Registro de Debug de Saves</string>
-    <!-- Second line of that row while it is on. -->
-    <string name="settings_about_save_debug_subtitle_on">Operações de save detalhadas registradas</string>
-    <!-- Second line of that row while it is off, saying what turning it on would record. -->
-    <string name="settings_about_save_debug_subtitle_off">Registrar sincronização, cache e eventos do canal</string>
 
     <!-- Label above this app's version number. This app's own name, never translated. -->
     <!-- Label above the game server's version number. "RomM" is the server software's name and
@@ -1603,8 +1542,6 @@
     <string name="settings_backdrop_direction_value">%1$d&#176;</string>
     <!-- Row that scrambles the pattern's randomness again. Verb. -->
     <string name="settings_backdrop_reshuffle_title">Refazer</string>
-    <!-- Second line of that row. "Jitter" is the small random offset given to each shape. -->
-    <string name="settings_backdrop_reshuffle_subtitle">Rolar novamente a variação aleatória do padrão</string>
 
     <!-- ===== Fonts section ===== -->
 
@@ -1629,8 +1566,6 @@
     <string name="settings_fonts_display_scale_title">Escala de Títulos</string>
     <!-- Row that puts the heading typeface back to the built-in one. Verb phrase. -->
     <string name="settings_fonts_display_revert_title">Restaurar Padrão</string>
-    <!-- Second line of that row. -->
-    <string name="settings_fonts_display_revert_subtitle">Remover a fonte de títulos importada</string>
 
     <!-- Row that opens the picker for the running-text typeface. Noun phrase. -->
     <string name="settings_fonts_body_slot_title">Fonte de Texto</string>
@@ -1640,8 +1575,6 @@
     <string name="settings_fonts_body_scale_title">Escala de Texto</string>
     <!-- Row that puts the running-text typeface back to the built-in one. Verb phrase. -->
     <string name="settings_fonts_body_revert_title">Restaurar Padrão</string>
-    <!-- Second line of that row. -->
-    <string name="settings_fonts_body_revert_subtitle">Remover a fonte de texto importada</string>
 
     <!-- Advice line about which font files can be added. "TTF" and "OTF" are file formats;
          leave them untranslated. -->
@@ -1676,8 +1609,6 @@
 
     <!-- Row title. Noun phrase: music played while browsing. -->
     <string name="settings_music_toggle_title">Música de Fundo</string>
-    <!-- Second line of that row. -->
-    <string name="settings_music_toggle_subtitle">Tocar música enquanto usa o launcher</string>
     <!-- Row title. Noun: how loud that music is. -->
     <string name="settings_music_volume_title">Volume</string>
     <string name="settings_music_game_volume_title">Volume da música nos jogos</string>
@@ -1706,8 +1637,6 @@
 
     <!-- Row title. Verb used as a noun: play the tracks in no fixed order. -->
     <string name="settings_music_shuffle_title">Aleatório</string>
-    <!-- Second line of that row. -->
-    <string name="settings_music_shuffle_subtitle">Ordem aleatória de reprodução</string>
     <!-- Row title. Noun phrase: the music a game came with. -->
     <string name="settings_music_game_themes_title">Temas do Jogo</string>
     <!-- Second line of that row. "Details page" is the page reached by opening a game. -->
@@ -1725,8 +1654,6 @@
 
     <!-- Row title. Noun phrase: the launcher's own noises. -->
     <string name="settings_sounds_toggle_title">Sons da Interface</string>
-    <!-- Second line of that row. -->
-    <string name="settings_sounds_toggle_subtitle">Tocar sons ao navegar e selecionar</string>
     <!-- Row title. Noun: how loud those noises are. -->
     <string name="settings_sounds_volume_title">Volume</string>
 
@@ -1780,31 +1707,19 @@
 
     <!-- Row title. Verb phrase: turn the lights on. -->
     <string name="settings_led_enable_title">Ativar LEDs</string>
-    <!-- Second line of that row. "Master toggle" means the one switch that overrides the
-         rest. -->
-    <string name="settings_led_enable_subtitle">Controle principal das luzes do analógico</string>
     <!-- Row title. Noun: how bright the lights are. -->
     <string name="settings_led_brightness_title">Brilho</string>
 
     <!-- Row title. Noun phrase: a colour of the user's own rather than the theme's. -->
     <string name="settings_led_custom_color_title">Cor Padrão Personalizada</string>
-    <!-- Second line of that row while the user's own colour is in use. "Hue" is the position on
-         the colour wheel. -->
-    <string name="settings_led_custom_color_subtitle_on">Usando tonalidade personalizada</string>
-    <!-- Second line of that row while the theme's colour is. -->
-    <string name="settings_led_custom_color_subtitle_off">Usando cor de destaque</string>
     <!-- Row title. Noun phrase naming the colour wheel position picked. -->
     <string name="settings_led_custom_color_hue_title">Tonalidade da Cor Padrão</string>
 
     <!-- Row title. Noun phrase: a burst of light when an achievement is earned. -->
     <string name="settings_led_achievement_flash_title">Piscar Conquista</string>
-    <!-- Second line of that row. -->
-    <string name="settings_led_achievement_flash_subtitle">Piscar os analógicos quando uma conquista desbloqueia</string>
 
     <!-- Row title. Noun phrase: colours taken from the game's box art. -->
     <string name="settings_led_cover_art_title">Cores da Capa</string>
-    <!-- Second line of that row. "Gradient" is the blend of colours pulled out of the art. -->
-    <string name="settings_led_cover_art_subtitle">LEDs correspondem ao degradê da capa</string>
     <!-- Row title. Noun phrase: how quickly the lights change from one colour to the next. -->
     <string name="settings_led_transition_title">Velocidade de Transição</string>
     <!-- Value of that row: change with no fade at all. Adjective used as a noun. -->
@@ -1831,8 +1746,6 @@
 
     <!-- Row title. Noun phrase: colours taken from what is on screen. -->
     <string name="settings_led_screen_colors_title">Cores da Tela</string>
-    <!-- Second line of that row. -->
-    <string name="settings_led_screen_colors_subtitle">LEDs correspondem ao conteúdo da tela</string>
     <!-- Second line of that row while Android's screen-capture permission is missing. -->
     <string name="settings_led_screen_colors_subtitle_locked">Requer permissão de captura de tela</string>
     <!-- Row title. Noun phrase: how the colours are picked out of the screen. -->
@@ -2437,8 +2350,6 @@
 
     <!-- Row that adds one game by its number. "App ID" is Steam's own name for that number. -->
     <string name="settings_steam_add_manual_title">Adicionar por App ID</string>
-    <!-- Second line of that row. -->
-    <string name="settings_steam_add_manual_subtitle">Adicionar um jogo da Steam pelo App ID</string>
 
     <!-- Row about the games the helper app can see. Noun phrase. -->
     <string name="settings_steam_gamenative_library_title">Biblioteca GameNative</string>
@@ -2482,8 +2393,6 @@
     <string name="settings_steam_storage_note_subtitle">Necessário para a integração com Steam</string>
     <!-- Row that signs the account out. Verb. -->
     <string name="settings_steam_disconnect_title">Desconectar</string>
-    <!-- Second line of that row. -->
-    <string name="settings_steam_disconnect_subtitle">Sair do Steam</string>
 
     <!-- Row that empties the synced game list. Verb phrase. -->
     <string name="settings_steam_reset_library_title">Redefinir biblioteca Steam</string>
@@ -2562,48 +2471,26 @@
     <!-- Row that opens the drawing tool for the profile picture. "Doodle" is a hand-drawn
          sketch. -->
     <string name="settings_social_edit_avatar_title">Editar Desenho do Avatar</string>
-    <!-- Second line of that row. -->
-    <string name="settings_social_edit_avatar_subtitle">Desenhe um avatar personalizado</string>
     <!-- Row title. Verb phrase: show the drawing rather than the letters. -->
     <string name="settings_social_use_doodle_title">Usar Avatar Desenho</string>
-    <!-- Second line of that row while the drawing is shown. -->
-    <string name="settings_social_use_doodle_subtitle_on">Mostrando seu desenho</string>
-    <!-- Second line of that row while the first letters of the name are shown instead. -->
-    <string name="settings_social_use_doodle_subtitle_off">Mostrando suas iniciais</string>
 
     <!-- Row title. Noun phrase: whether friends see the user as available. -->
     <string name="settings_social_online_status_title">Status Online</string>
-    <!-- Second line of that row while friends can see it. -->
-    <string name="settings_social_online_status_subtitle_on">Aparecer online para amigos</string>
-    <!-- Second line of that row while they cannot. -->
-    <string name="settings_social_online_status_subtitle_off">Aparecer offline para amigos</string>
     <!-- Row title. Verb phrase: let friends see the game being played. "Now Playing" is the
          label that game appears under. -->
     <string name="settings_social_now_playing_title">Mostrar Jogando Agora</string>
     <!-- Second line of that row while the setting above is off. "Online Status" is that
          setting's own name; match the wording used there. -->
     <string name="settings_social_now_playing_subtitle_locked">Ative o Status Online primeiro</string>
-    <!-- Second line of that row while friends can see the game. -->
-    <string name="settings_social_now_playing_subtitle_on">Compartilhe qual jogo está jogando</string>
-    <!-- Second line of that row while they cannot. -->
-    <string name="settings_social_now_playing_subtitle_off">Oculte a atividade de jogos dos amigos</string>
 
     <!-- Row title. Noun phrase naming the moment a friend appears. -->
     <string name="settings_social_notify_online_title">Amigo Entra Online</string>
     <!-- Second line of that row while Online Status is off. -->
     <string name="settings_social_notify_online_subtitle_locked">Ative o Status Online primeiro</string>
-    <!-- Second line of that row while the alert is on. -->
-    <string name="settings_social_notify_online_subtitle_on">Exibir notificação quando amigos entrarem online</string>
-    <!-- Second line of that row while it is off. -->
-    <string name="settings_social_notify_online_subtitle_off">Notificações desabilitadas</string>
     <!-- Row title. Noun phrase naming the moment a friend begins a game. -->
     <string name="settings_social_notify_playing_title">Amigo Começa a Jogar</string>
     <!-- Second line of that row while Online Status is off. -->
     <string name="settings_social_notify_playing_subtitle_locked">Ative o Status Online primeiro</string>
-    <!-- Second line of that row while the alert is on. -->
-    <string name="settings_social_notify_playing_subtitle_on">Exibir notificação quando amigos começarem a jogar</string>
-    <!-- Second line of that row while it is off. -->
-    <string name="settings_social_notify_playing_subtitle_off">Notificações desabilitadas</string>
     <!-- Row title. Verb phrase: hold friend alerts back while a game is running. -->
     <string name="settings_social_suppress_title">Silenciar Durante o Jogo</string>
     <!-- Second line of that row while Online Status is off. -->
@@ -2622,8 +2509,6 @@
 
     <!-- Row that disconnects the social account. Verb phrase. -->
     <string name="settings_social_unlink_title">Desvincular Conta</string>
-    <!-- Second line of that row. -->
-    <string name="settings_social_unlink_subtitle">Desconectar dos recursos sociais</string>
 
     <!-- Heading of the panel shown before an account is joined. Verb phrase. -->
     <string name="settings_social_not_linked_title">Faça login para habilitar recursos sociais</string>
@@ -2714,8 +2599,6 @@
     <string name="settings_jellyfin_sync_signed_out">Entre para trazer filmes e séries</string>
     <!-- Second line of that row after a successful run. %1$s is a date and time. -->
     <string name="settings_jellyfin_sync_last">Última: %1$s</string>
-    <!-- Second line of that row before it has ever run. -->
-    <string name="settings_jellyfin_sync_subtitle">Traga filmes, séries e episódios em sincronia com o servidor</string>
 
     <!-- Row title. Noun phrase: the picture ceiling for titles played over the network. -->
     <string name="settings_jellyfin_streaming_title">Qualidade de Streaming</string>
@@ -2753,10 +2636,6 @@
 
     <!-- Row title. Verb phrase: ask before closing the video player. -->
     <string name="settings_jellyfin_confirm_exit_title">Confirmar ao Sair do Player</string>
-    <!-- Second line of that row while it asks. -->
-    <string name="settings_jellyfin_confirm_exit_subtitle_on">Fechar o player solicita confirmação primeiro</string>
-    <!-- Second line of that row while it does not. -->
-    <string name="settings_jellyfin_confirm_exit_subtitle_off">Fechar o player sai imediatamente</string>
 
     <!-- Row title. Noun phrase: the picture ceiling for titles fetched to the device. -->
     <string name="settings_jellyfin_download_quality_title">Qualidade do Download</string>
@@ -2803,8 +2682,6 @@
     <string name="settings_romm_sign_out_title_busy">Saindo...</string>
     <!-- Second line of that row. %1$s is the server account name. -->
     <string name="settings_romm_sign_out_signed_in_as">Conectado como %1$s</string>
-    <!-- Second line of that row when the account name is unknown. Verb phrase. -->
-    <string name="settings_romm_sign_out_subtitle">Esquecer esta conta do RomM</string>
 
     <!-- Row opening the list of paired server accounts. Noun, plural. -->
     <string name="settings_romm_accounts_title">Contas</string>
@@ -2950,24 +2827,14 @@
     </plurals>
     <!-- Row opening the per-engine settings. Noun phrase, plural. -->
     <string name="settings_builtin_core_options_title">Opções do Núcleo</string>
-    <!-- Second line of that row. -->
-    <string name="settings_builtin_core_options_subtitle">Configurações por núcleo e overrides</string>
 
     <!-- Row title. Adjective phrase: the in-game menu is laid out in two columns. -->
     <string name="settings_builtin_two_column_title">Menu de Duas Colunas</string>
-    <!-- Second line of that row while it is on. -->
-    <string name="settings_builtin_two_column_subtitle_on">Menu em jogo usa duas colunas em telas largas</string>
-    <!-- Second line of that row while it is off. -->
-    <string name="settings_builtin_two_column_subtitle_off">Menu em jogo usa uma única coluna</string>
 
     <!-- Heading over the rows about the small bar drawn over a running game. Noun phrase. -->
     <string name="settings_builtin_section_hud">Barra de Status</string>
     <!-- Row title. Noun phrase naming that bar. -->
     <string name="settings_builtin_hud_enabled_title">Barra de Status no Jogo</string>
-    <!-- Second line of that row while the bar is shown. -->
-    <string name="settings_builtin_hud_enabled_subtitle_on">Mostra uma pequena barra de status sobre o jogo</string>
-    <!-- Second line of that row while it is not. -->
-    <string name="settings_builtin_hud_enabled_subtitle_off">Sem barra de status durante o jogo</string>
     <!-- Row title. Noun phrase: which corner of the screen that bar sits in. -->
     <string name="settings_builtin_hud_corner_title">Canto da Barra de Status</string>
     <!-- Row title. Verb phrase: put the battery level on that bar. -->
@@ -2976,16 +2843,12 @@
     <string name="settings_builtin_hud_clock_title">Mostrar Relógio</string>
     <!-- Row title. Verb phrase: put the length of this play session on that bar. -->
     <string name="settings_builtin_hud_playtime_title">Mostrar Tempo de Sessão</string>
-    <!-- Second line of that row. -->
-    <string name="settings_builtin_hud_playtime_subtitle">Tempo desde o início desta sessão</string>
     <!-- Row title. Verb phrase: put the frame rate on that bar. "FPS" is frames per second. -->
     <string name="settings_builtin_hud_fps_title">Mostrar FPS</string>
     <!-- Second line of that row. "Fast-forwarding" is running the game faster than normal. -->
     <string name="settings_builtin_hud_fps_subtitle">Quadros apresentados por segundo; oculto durante avanço rápido</string>
     <!-- Row title. Verb phrase: put the age of the newest save state on that bar. -->
     <string name="settings_builtin_hud_last_save_title">Mostrar o último save state</string>
-    <!-- Second line of that row. -->
-    <string name="settings_builtin_hud_last_save_subtitle">Há quanto tempo um save state foi gravado</string>
 
     <!-- ===== Built-in emulator: controls ===== -->
 
@@ -3009,8 +2872,6 @@
 
     <!-- Row title. Noun: controller vibration. The emulation community uses this word. -->
     <string name="settings_builtin_controls_rumble_title">Vibra&#231;&#227;o</string>
-    <!-- Second line of that row. -->
-    <string name="settings_builtin_controls_rumble_subtitle">Ativar feedback de vibração do controle</string>
     <!-- Row title. Noun phrase: steering a game by tilting and turning the device through its
          accelerometer and gyroscope, not on-screen touch controls. -->
     <string name="settings_builtin_controls_motion_title">Controles de movimento</string>
@@ -3019,17 +2880,12 @@
     <!-- Row title. How far the on-screen aim moves for a turn of the device, when the device's
          gyroscope steers a game's pointer through the right stick. -->
     <string name="settings_builtin_controls_gyro_sensitivity_title">Sensibilidade da mira giroscópica</string>
-    <string name="settings_builtin_controls_gyro_sensitivity_subtitle">Quanto a mira se move ao virar o dispositivo</string>
     <!-- Row title. Reverses left and right for gyro aiming. -->
     <string name="settings_builtin_controls_gyro_invert_x_title">Inverter a mira giroscópica na horizontal</string>
-    <string name="settings_builtin_controls_gyro_invert_x_subtitle">Virar à esquerda move a mira para a direita</string>
     <!-- Row title. Reverses up and down for gyro aiming. -->
     <string name="settings_builtin_controls_gyro_invert_y_title">Inverter a mira giroscópica na vertical</string>
-    <string name="settings_builtin_controls_gyro_invert_y_subtitle">Inclinar para cima move a mira para baixo</string>
     <!-- Row opening the tool that decides which pad is player one. Noun phrase. -->
     <string name="settings_builtin_controls_order_title">Ordem dos controles</string>
-    <!-- Second line of that row before any pad is assigned. -->
-    <string name="settings_builtin_controls_order_subtitle">Defina a ordem dos jogadores pressionando um botão em cada controle</string>
     <!-- Second line of that row, counting the pads assigned. -->
     <plurals name="settings_builtin_controls_order_assigned">
         <item quantity="one">%d controle atribuído</item>
@@ -3038,8 +2894,6 @@
     </plurals>
     <!-- Row opening the button-remapping tool. Noun phrase. -->
     <string name="settings_builtin_controls_mapping_title">Mapeamento de Entrada</string>
-    <!-- Second line of that row. -->
-    <string name="settings_builtin_controls_mapping_subtitle">Remapear botões para cada controle</string>
     <!-- Row title. %1$d is the player number (1-4). "Controller" means the device the game sees, such as a Wiimote with a Nunchuk. -->
     <string name="settings_builtin_controls_controller_type_title">Controle do Jogador %1$d</string>
     <!-- Second line under that row. -->
@@ -3050,21 +2904,13 @@
     <!-- Row title. Noun phrase: the left stick sends the same inputs as the direction pad.
          "D-Pad" is the cross-shaped direction control; keep the abbreviation. -->
     <string name="settings_builtin_controls_analog_as_dpad_title">Analógico esquerdo como D-Pad</string>
-    <!-- Second line of that row. -->
-    <string name="settings_builtin_controls_analog_as_dpad_subtitle">Mapear o analógico esquerdo para entradas do D-pad</string>
     <!-- Row title. Noun phrase: the direction pad sends the same inputs as the left stick. -->
     <string name="settings_builtin_controls_dpad_as_analog_title">D-Pad como analógico esquerdo</string>
-    <!-- Second line of that row. -->
-    <string name="settings_builtin_controls_dpad_as_analog_subtitle">Mapear D-pad para entradas do analógico esquerdo</string>
 
     <!-- Row opening the button-shortcut editor. Noun, plural. -->
     <string name="settings_builtin_controls_hotkeys_title">Hotkeys</string>
-    <!-- Second line of that row. "Rewind" winds the game back a few seconds. -->
-    <string name="settings_builtin_controls_hotkeys_subtitle">Configurar atalhos para menu, avanço rápido e retrocesso</string>
     <!-- Row title. Verb phrase: only the first pad may use shortcuts. -->
     <string name="settings_builtin_controls_limit_hotkeys_title">Limitar atalhos ao Jogador 1</string>
-    <!-- Second line of that row. -->
-    <string name="settings_builtin_controls_limit_hotkeys_subtitle">Somente o controle do jogador 1 pode acionar os atalhos</string>
     <string name="settings_builtin_controls_confirm_return_title">Confirmar volta ao Argosy</string>
     <string name="settings_builtin_controls_confirm_return_subtitle">Perguntar antes de sair do jogo com Home</string>
     <!-- Row title. Noun phrase: the controller's Select button reaching the app as Back. "Select"
@@ -3097,8 +2943,6 @@
     <!-- Row title. Noun phrase: which side of the screen the times sit on. "Splits" are the
          stage times. -->
     <string name="settings_speedrun_panel_side_title">Painel de Splits à esquerda</string>
-    <!-- Second line of that row. -->
-    <string name="settings_speedrun_panel_side_subtitle">Mostrar painel de splits na borda esquerda (off = direita)</string>
     <!-- Row title. Noun phrase: how wide that panel is. -->
     <string name="settings_speedrun_panel_width_title">Largura do Painel de Splits</string>
     <!-- Second line of that row. -->
@@ -3106,8 +2950,6 @@
 
     <!-- Row title. Verb phrase: draw buttons on the screen when no pad is attached. -->
     <string name="settings_touch_enabled_title">Mostrar controles de toque na ausência de gamepad</string>
-    <!-- Second line of that row. -->
-    <string name="settings_touch_enabled_subtitle">Exibir uma sobreposição na tela quando nenhum controle estiver conectado</string>
     <!-- Second line shown on the rows below, giving the value in force. %1$d is a
          percentage. -->
     <string name="settings_touch_current_percent">Atualmente %1$d%%</string>
@@ -3120,8 +2962,6 @@
     <string name="settings_touch_size_title">Tamanho do botão</string>
     <!-- Row title. Noun phrase: the short buzz a touch gives. -->
     <string name="settings_touch_haptic_title">Feedback háptico</string>
-    <!-- Second line of that row. -->
-    <string name="settings_touch_haptic_subtitle">Vibrar brevemente ao tocar</string>
     <!-- Row title. Verb phrase: the buttons dim when untouched. -->
     <string name="settings_touch_fade_title">Escurecer após inatividade</string>
     <!-- Second line of that row. "5s" is five seconds. -->
@@ -3129,8 +2969,6 @@
     <!-- Row title. Verb phrase: put the left-hand controls on the right and the other way
          about. -->
     <string name="settings_touch_swap_handed_title">Inverter entradas esquerda/direita</string>
-    <!-- Second line of that row. -->
-    <string name="settings_touch_swap_handed_subtitle">Espelhar o layout horizontalmente</string>
 
     <!-- Heading over the rows about the cover's shape and border. Noun. -->
     <string name="settings_box_art_section_styling">Estilização</string>
@@ -3329,20 +3167,15 @@
     <string name="settings_box_art_gradient_diagnostics">%1$dms | %2$d amostras | %3$d famílias</string>
 
         <string name="settings_home_screen_new_badge_title">Novo</string>
-    <string name="settings_home_screen_new_badge_subtitle">Onde o crachá NOVO fica nos cartões da tela inicial, ou ocultá-lo</string>
     <string name="settings_home_screen_new_badge_option_right">Direita</string>
     <string name="settings_home_screen_new_badge_option_left">Esquerda</string>
     <string name="settings_home_screen_new_badge_option_hidden">Oculto</string>
     <string name="settings_touch_lock_orientation_title">Bloquear orientação no jogo</string>
-    <string name="settings_touch_lock_orientation_subtitle">Não girar automaticamente durante o jogo</string>
     <string name="settings_touch_mirror_title">Espelhar controles na rotação de 180&#176;</string>
     <string name="settings_touch_mirror_subtitle">Manter os controles no mesmo lado físico quando o celular girar</string>
     <string name="settings_touch_coloured_faces_title">Botões de ação PSX coloridos</string>
-    <string name="settings_touch_coloured_faces_subtitle">Colorir &#9651; &#9633; &#9675; &#10005; com as cores originais</string>
     <string name="settings_touch_genesis6_title">Modo 6 botões do Genesis</string>
-    <string name="settings_touch_genesis6_subtitle">Mostrar todos os seis botões para Genesis / Mega Drive</string>
     <string name="settings_touch_customize_title">Personalizar layouts...</string>
-    <string name="settings_touch_customize_subtitle">Arraste e redimensione os controles de toque por plataforma</string>
     <string name="settings_emulators_section_active">Plataformas Ativas</string>
     <string name="settings_emulators_section_disabled">Plataformas Desativadas</string>
     <string name="settings_emulators_rail_platforms">Plataformas</string>
@@ -3351,7 +3184,6 @@
     <string name="settings_emulators_close_on_session_end_subtitle_off">Os jogos ficam abertos em segundo plano</string>
     <string name="settings_emulators_close_on_session_end_subtitle_built_in_only">Os jogos internos ficam abertos. Outros emuladores só ficam abertos em dispositivos root.</string>
     <string name="settings_emulators_check_updates_title">Verificar Atualizações</string>
-    <string name="settings_emulators_check_updates_subtitle">Verificar atualizações de emuladores</string>
     <string name="settings_emulators_platform_disabled">Desativada</string>
     <string name="settings_emulators_platform_no_games">Nenhum jogo</string>
     <string name="settings_emulators_platform_source_device">Neste dispositivo</string>
@@ -3389,7 +3221,6 @@
     <string name="settings_platform_legacy_mode_title">Modo legado</string>
     <string name="settings_platform_legacy_mode_subtitle">Usar URI file:// para o Drastic</string>
     <string name="settings_platform_launch_args_title">Argumentos de lançamento</string>
-    <string name="settings_platform_launch_args_subtitle">Personalize como o Argosy inicia este emulador</string>
     <string name="settings_platform_builtin_video_title">A/V e desempenho internos</string>
     <string name="settings_platform_builtin_video_subtitle">Substituições de exibição e desempenho</string>
     <string name="settings_platform_builtin_controls_title">Controles internos</string>
@@ -3397,7 +3228,6 @@
     <string name="settings_platform_builtin_saves_title">Saves internos</string>
     <string name="settings_platform_builtin_saves_subtitle">Substituições de save state e pasta</string>
     <string name="settings_platform_core_options_title">Opções de core</string>
-    <string name="settings_platform_core_options_subtitle">Configurações por core para esta plataforma</string>
     <string name="settings_platform_emulator_options_title">Opções do emulador</string>
     <string name="settings_platform_emulator_options_subtitle">Arquivos de configuração e seus valores</string>
     <string name="settings_platform_peanuts_build_folder_title">Pasta de compilações do Peanuts</string>
@@ -3502,7 +3332,6 @@
     <string name="settings_platform_memcard_unselected_value">Escolher um cartão</string>
     <string name="settings_platform_memcard_unselected_subtitle">Vários cartões de memória encontrados. Escolha o que a sincronização de saves utiliza.</string>
     <string name="settings_platform_sync_toggle_title">Sincronização ativada</string>
-    <string name="settings_platform_sync_toggle_subtitle">Incluir esta plataforma na sincronização da biblioteca</string>
     <string name="settings_platform_library_visibility_title">Mostrar na biblioteca</string>
     <string name="settings_platform_library_visibility_subtitle">Listar os jogos desta plataforma no Início e na Biblioteca</string>
     <string name="settings_platform_stat_source">Origem</string>
@@ -3514,7 +3343,6 @@
     <string name="settings_platform_skip_full_sync_subtitle">A sincronização incremental ainda verifica alterações</string>
     <string name="settings_platform_sync_now_title">Sincronizar agora</string>
     <string name="settings_platform_sync_now_busy">Sincronização em andamento...</string>
-    <string name="settings_platform_sync_now_subtitle">Sincronizar esta plataforma com o RomM</string>
     <string name="settings_platform_sync_now_offline">Indisponível enquanto o servidor estiver offline</string>
     <string name="settings_platform_download_defaults_title">Padrões de download</string>
     <string name="settings_platform_download_defaults_subtitle">Tipos de arquivo pré-selecionados</string>
@@ -3536,7 +3364,6 @@
     <string name="settings_platform_bios_install_subtitle">Copiar BIOS para %1$s</string>
     <string name="settings_platform_bios_install_fallback">emulador</string>
     <string name="settings_platform_bios_copy_title">Copiar para...</string>
-    <string name="settings_platform_bios_copy_subtitle">Copiar arquivos BIOS para outra pasta</string>
     <string name="settings_gamenative_folders_title">Pastas de sincronização do lançador</string>
     <string name="settings_gamenative_folders_subtitle">Indique a pasta onde o GameNative exporta as instalações, e a pasta de arquivos de jogos do DroidDeck. Os marcadores da Steam marcam apenas os jogos adquiridos como instalados; as outras lojas adicionam e removem jogos para acompanhar.</string>
     <string name="settings_gamenative_folders_hint_set">Definir / Limpar</string>
@@ -3575,9 +3402,7 @@
     <string name="settings_library_default_sort_value_ascending">%1$s ^</string>
     <string name="settings_library_default_sort_value_descending">%1$s v</string>
     <string name="settings_library_installed_first_title">Instalados primeiro</string>
-    <string name="settings_library_installed_first_subtitle">Agrupa os jogos que você baixou antes dos demais</string>
     <string name="settings_library_favorites_first_title">Favoritos primeiro</string>
-    <string name="settings_library_favorites_first_subtitle">Agrupa seus favoritos antes dos demais</string>
     <string name="settings_library_default_platform_title">Plataforma padrão</string>
     <string name="settings_library_default_platform_all">Todas as plataformas</string>
     <string name="settings_library_default_source_title">Filtro padrão</string>
@@ -3733,17 +3558,14 @@
     <string name="settings_romm_config_connect_pair_title">Emparelhar Dispositivo</string>
     <string name="settings_romm_config_connect_title">Conectar</string>
     <string name="settings_romm_config_connect_device_subtitle">Gerar um código QR de emparelhamento</string>
-    <string name="settings_romm_config_connect_subtitle">Conectar ao servidor RomM</string>
     <string name="settings_romm_config_certificate_title">Adicionar certificado</string>
     <string name="settings_romm_config_certificate_subtitle">Confiar em um servidor com autoridade de certificação privada</string>
     <string name="settings_romm_config_certificate_import_failed">Esse arquivo não é um certificado legível.</string>
     <string name="settings_romm_config_error_untrusted_certificate">Este dispositivo não confia no certificado do servidor. Adicione o certificado para conectar.</string>
     <string name="settings_romm_config_cancel_title">Cancelar</string>
-    <string name="settings_romm_config_cancel_subtitle">Voltar às configurações do servidor</string>
     <string name="settings_romm_device_pairing_title">Escaneie para emparelhar</string>
     <string name="settings_romm_device_pairing_subtitle">Escaneie este código com seu celular e aprove este dispositivo no RomM.</string>
     <string name="settings_romm_device_pairing_cancel_title">Cancelar</string>
-    <string name="settings_romm_device_pairing_cancel_subtitle">Interromper o emparelhamento</string>
     <string name="settings_romm_config_section_addresses">Endereços</string>
     <string name="settings_romm_config_section_pairing">Emparelhamento</string>
     <string name="settings_romm_config_address_status_in_use">Em uso</string>
@@ -3780,16 +3602,12 @@
     <string name="settings_jellyfin_config_server_address_label">Endereço do servidor</string>
     <string name="settings_jellyfin_config_server_address_placeholder">https://jellyfin.example.com</string>
     <string name="settings_jellyfin_config_save_title">Salvar</string>
-    <string name="settings_jellyfin_config_save_subtitle">Use este endereço para sua biblioteca de mídia</string>
     <string name="settings_jellyfin_config_cancel_title">Cancelar</string>
-    <string name="settings_jellyfin_config_cancel_subtitle">Voltar às configurações do Jellyfin</string>
     <string name="settings_jellyfin_signin_username_label">Nome de usuário</string>
     <string name="settings_jellyfin_signin_password_label">Senha</string>
     <string name="settings_jellyfin_signin_submitting_title">Entrando...</string>
     <string name="settings_jellyfin_signin_submit_title">Entrar</string>
-    <string name="settings_jellyfin_signin_submit_subtitle">Use esta conta para sua biblioteca de mídia</string>
     <string name="settings_jellyfin_signin_cancel_title">Cancelar</string>
-    <string name="settings_jellyfin_signin_cancel_subtitle">Voltar às configurações do Jellyfin</string>
     <string name="settings_emulator_picker_title">Selecionar emulador</string>
     <string name="settings_emulator_picker_auto_name">Automático</string>
     <string name="settings_emulator_picker_auto_subtitle">Usar emulador recomendado</string>
@@ -4105,7 +3923,6 @@
     <string name="settings_libretro_def_overscan_crop_option_off"> Desativado</string>
     <string name="settings_libretro_def_frame_option_none"> Nenhum</string>
     <string name="settings_main_language_title">Idioma</string>
-    <string name="settings_main_language_subtitle">Alterar o texto em todo o launcher</string>
     <string name="settings_main_language_system_default">Padrão do sistema</string>
     <string name="settings_play_time_section_activity">ATIVIDADE</string>
     <string name="settings_play_time_section_when">QUANDO VOCÊ JOGA</string>
@@ -4116,7 +3933,6 @@
     <string name="settings_play_time_last_month_title">Resumo do último mês</string>
     <string name="settings_play_time_last_month_subtitle">Tempo de jogo, novos favoritos e conquistas do mês passado</string>
     <string name="settings_play_time_loading_title">Analisando sessões...</string>
-    <string name="settings_play_time_loading_message">Seus padrões de jogo aparecerão em instantes.</string>
     <string name="settings_play_time_empty_title">Nenhuma sessão de jogo ainda</string>
     <string name="settings_play_time_empty_message">Jogue um jogo e seus padrões serão exibidos aqui. Atualize no RomM para incluir sessões dos seus outros dispositivos.</string>
     <string name="settings_play_time_summary_empty">Nada jogado ainda. Inicie um jogo e ele aparecerá aqui.</string>
@@ -4165,7 +3981,6 @@
     <string name="settings_play_time_romm_last_refresh_title">Última atualização</string>
     <string name="settings_play_time_romm_last_refresh_never">Nunca</string>
     <string name="settings_play_time_romm_upload_title">Enviar agora</string>
-    <string name="settings_play_time_romm_upload_subtitle">Enviar sessões locais para o RomM</string>
     <string name="settings_play_time_romm_upload_busy">Enviando...</string>
     <string name="settings_play_time_romm_upload_offline">Conecte-se ao RomM para enviar</string>
     <string name="settings_play_time_romm_upload_result">Enviado %1$d, %2$d já no RomM, %3$d recusados</string>
@@ -4413,12 +4228,9 @@
     <string name="settings_client_cert_modal_title_none">Nenhum certificado de cliente importado</string>
     <string name="settings_client_cert_modal_title_active">%1$s · válido até %2$s</string>
     <string name="settings_client_cert_use_romm_title">Usar no RomM</string>
-    <string name="settings_client_cert_use_romm_subtitle">Apresentar este certificado ao conectar ao seu servidor RomM</string>
     <string name="settings_client_cert_use_jellyfin_title">Usar no Jellyfin</string>
-    <string name="settings_client_cert_use_jellyfin_subtitle">Apresentar este certificado ao conectar ao seu servidor Jellyfin</string>
     <string name="settings_client_cert_import_subtitle">Escolha um arquivo .p12 ou .pfx que contenha o certificado e a chave privada</string>
     <string name="settings_client_cert_replace_subtitle">Importar outro arquivo .p12 ou .pfx no lugar deste</string>
-    <string name="settings_client_cert_remove_subtitle">Apagar o certificado e a chave privada deste dispositivo</string>
     <string name="settings_client_cert_import">Importar certificado…</string>
     <string name="settings_client_cert_replace">Substituir certificado…</string>
     <string name="settings_client_cert_remove">Remover certificado</string>

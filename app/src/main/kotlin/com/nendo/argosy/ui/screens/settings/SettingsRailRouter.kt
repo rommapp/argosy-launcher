@@ -1,10 +1,12 @@
 package com.nendo.argosy.ui.screens.settings
 
+import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -19,22 +21,48 @@ internal fun routeRailSelect(vm: SettingsViewModel, entry: SettingsRailEntry) {
     routeApplySectionEntry(vm, entry.section)
 }
 
-internal fun routeRailMove(vm: SettingsViewModel, delta: Int): InputResult {
+internal fun routeRailSettle(vm: SettingsViewModel) {
+    val state = vm._uiState.value
+    if (state.railAhead) routeRailSelect(vm, state.railEntry)
+}
+
+private fun routeRailAdvance(vm: SettingsViewModel, target: SettingsRailEntry, nowMs: Long) {
+    val before = vm._uiState.value
+    val running = InputDispatcher.currentIsRepeat ||
+        nowMs - before.railMovedAtMs < ComponentDefaults.SettingsFrame.railSettleMs
+    vm._uiState.update { it.copy(railMovedAtMs = nowMs) }
+    if (before.railFocused && running) {
+        vm._uiState.update { it.copy(railEntry = target) }
+    } else {
+        routeRailSelect(vm, target)
+    }
+}
+
+internal fun routeRailMove(
+    vm: SettingsViewModel,
+    delta: Int,
+    nowMs: Long = SystemClock.uptimeMillis()
+): InputResult {
     val state = vm._uiState.value
     val wrap = state.controls.menuWrapMode != MenuWrapMode.OFF &&
         !(state.controls.menuWrapMode == MenuWrapMode.HARD_STOP && InputDispatcher.currentIsRepeat)
     val target = state.railNeighbour(delta, wrap) ?: return InputResult.handled(SoundType.BOUNDARY)
-    routeRailSelect(vm, target)
+    routeRailAdvance(vm, target, nowMs)
     return InputResult.HANDLED
 }
 
-internal fun routeRailStep(vm: SettingsViewModel, delta: Int): InputResult {
+internal fun routeRailStep(
+    vm: SettingsViewModel,
+    delta: Int,
+    nowMs: Long = SystemClock.uptimeMillis()
+): InputResult {
     val target = vm._uiState.value.railNeighbour(delta) ?: return InputResult.handled(SoundType.BOUNDARY)
-    routeRailSelect(vm, target)
+    routeRailAdvance(vm, target, nowMs)
     return InputResult.HANDLED
 }
 
 internal fun routeRailEnterRows(vm: SettingsViewModel): InputResult {
+    routeRailSettle(vm)
     vm._uiState.update { it.rowsEntered() }
     return InputResult.HANDLED
 }

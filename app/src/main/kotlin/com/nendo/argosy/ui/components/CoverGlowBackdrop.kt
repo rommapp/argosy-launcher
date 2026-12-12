@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -189,13 +190,16 @@ fun Modifier.coverGlow(palette: CoverGlowPalette, intensity: Float = 1f, inputPu
         val softBrushes = current.orbs.map { color ->
             unitOrbBrush(lerp(color, current.base, Defaults.orbSoftMuteRatio), Defaults.orbSoftStops, Defaults.orbSoftAlphas)
         }
+        val lightBase = current.base.luminance() > LIGHT_BASE_LUMINANCE
+        val lighten = if (lightBase) 0f else Defaults.orbDustLightenRatio
+        val dustBlend = if (lightBase) BlendMode.SrcOver else BlendMode.Plus
         val dustBrushes = current.orbs.map { color ->
-            unitOrbBrush(lerp(color, Color.White, Defaults.orbDustLightenRatio), Defaults.orbDustStops, Defaults.orbDustAlphas)
+            unitOrbBrush(lerp(color, Color.White, lighten), Defaults.orbDustStops, Defaults.orbDustAlphas)
         }
         onDrawBehind {
             drawRect(current.base)
             drawOrbLayer(softOrbs, softBrushes, softSeconds.floatValue, orbScale, BlendMode.SrcOver)
-            drawOrbLayer(dustOrbs, dustBrushes, dustSeconds.floatValue, 1f, BlendMode.Plus)
+            drawOrbLayer(dustOrbs, dustBrushes, dustSeconds.floatValue, 1f, dustBlend)
         }
     }
 }
@@ -265,6 +269,7 @@ private fun scatter(index: Int, channel: Int): Float {
 }
 
 private const val HALF = 0.5f
+private const val LIGHT_BASE_LUMINANCE = 0.5f
 private const val Y_FREQUENCIES = 3
 private const val SOFT_PHASE_STEP = 1.7f
 private const val SCATTER_INDEX_STEP = 12.9898

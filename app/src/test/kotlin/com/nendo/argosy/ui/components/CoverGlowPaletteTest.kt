@@ -56,14 +56,10 @@ class CoverGlowPaletteTest {
     }
 
     @Test
-    fun emptyExtractionFallsBackToAMutedThemeColour() {
+    fun noCoverColoursDrawTheThemeColourAtFullStrength() {
         val fromTheme = coverGlowPalette(emptyList(), themePrimary, isDarkTheme = true)
-        val fromCover = coverGlowPalette(listOf(themePrimary), themePrimary, isDarkTheme = true)
-        assertEquals(fromCover.orbs.size, fromTheme.orbs.size)
+        assertEquals(coverGlowPalette(listOf(themePrimary), red, isDarkTheme = true), fromTheme)
         assertTrue(fromTheme.orbs.distinct().size > 1)
-        fromTheme.orbs.zip(fromCover.orbs).forEach { (muted, vivid) ->
-            assertTrue(chroma(muted) < chroma(vivid))
-        }
     }
 
     @Test

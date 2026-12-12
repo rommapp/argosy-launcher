@@ -9,15 +9,25 @@ import com.nendo.argosy.data.model.GameButtonSlot
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.FaceMark
+import com.nendo.argosy.ui.input.printedMark
 
-@get:StringRes
-val GameButton.labelRes: Int
-    get() = when (this) {
-        GameButton.A -> R.string.game_buttons_slot_a
-        GameButton.X -> R.string.game_buttons_slot_x
-        GameButton.Y -> R.string.game_buttons_slot_y
-        GameButton.SELECT -> R.string.game_buttons_slot_select
-    }
+/**
+ * What is printed on the controller button this slot answers to under [glyphs].
+ */
+@StringRes
+fun GameButton.labelRes(glyphs: ButtonGlyphs): Int = when (glyph.printedMark(glyphs)) {
+    FaceMark.A -> R.string.game_buttons_slot_a
+    FaceMark.B -> R.string.game_buttons_slot_b
+    FaceMark.X -> R.string.game_buttons_slot_x
+    FaceMark.Y -> R.string.game_buttons_slot_y
+    FaceMark.CROSS -> R.string.game_buttons_slot_cross
+    FaceMark.CIRCLE -> R.string.game_buttons_slot_circle
+    FaceMark.SQUARE -> R.string.game_buttons_slot_square
+    FaceMark.TRIANGLE -> R.string.game_buttons_slot_triangle
+    null -> if (glyphs.swaps.startSelect) R.string.game_buttons_slot_start else R.string.game_buttons_slot_select
+}
 
 val GameButton.glyph: InputButton
     get() = when (this) {

@@ -220,8 +220,7 @@ private fun RomMContent(uiState: SettingsUiState, viewModel: SettingsViewModel) 
                     stringResource(item.labelRes)
                 },
                 subtitle = uiState.server.rommUsername.takeIf { it.isNotBlank() }
-                    ?.let { stringResource(R.string.settings_romm_sign_out_signed_in_as, it) }
-                    ?: stringResource(R.string.settings_romm_sign_out_subtitle),
+                    ?.let { stringResource(R.string.settings_romm_sign_out_signed_in_as, it) },
                 isFocused = isFocused(item),
                 isEnabled = !uiState.server.rommSigningOut,
                 isDangerous = true,

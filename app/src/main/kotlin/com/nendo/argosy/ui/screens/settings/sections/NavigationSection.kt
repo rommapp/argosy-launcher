@@ -76,6 +76,8 @@ internal sealed class NavigationItem(
 
     data object ControllerLayout :
         Row("layout", "controller", R.string.settings_navigation_controller_layout_title)
+    data object ButtonIcons :
+        Row("buttonIcons", "controller", R.string.settings_navigation_button_icons_title)
     data object SwapAB : Row("swapAB", "controller", R.string.settings_navigation_swap_ab_title)
     data object SwapXY : Row("swapXY", "controller", R.string.settings_navigation_swap_xy_title)
     data object SwapStartSelect :
@@ -104,7 +106,9 @@ internal sealed class NavigationItem(
 
     data object GameButtons :
         Row("gameButtons", "menus", R.string.settings_navigation_game_buttons_title)
-    data object MenuWrap : Row("menuWrap", "menus", R.string.settings_navigation_menu_wrap_title)
+    data object Controls :
+        Row("controls", "menus", R.string.settings_navigation_controls_title)
+    data object MenuWrap : Row("menuWrap","menus", R.string.settings_navigation_menu_wrap_title)
     data object SelectLCombo :
         Row("selectLCombo", "menus", R.string.settings_navigation_select_l_combo_title)
     data object SelectRCombo :
@@ -189,12 +193,12 @@ internal sealed class NavigationItem(
         val ALL: List<NavigationItem>
             get() = listOf(
                 ControllerHeader,
-                ControllerLayout, SwapAB, SwapXY, SwapStartSelect, ForgetController, CheckButtons,
-                IgnoreControllerTouchpad,
+                ControllerLayout, ButtonIcons, SwapAB, SwapXY, SwapStartSelect, ForgetController,
+                CheckButtons, IgnoreControllerTouchpad,
                 FeedbackSpacer, FeedbackHeader,
                 HapticFeedback, VibrationStrength,
                 MenusSpacer, MenusHeader,
-                GameButtons, MenuWrap, SelectLCombo, SelectRCombo, SelectSwap,
+                Controls, GameButtons, MenuWrap, SelectLCombo, SelectRCombo, SelectSwap,
                 NavBarSpacer, NavBarHeader,
                 QuickNavigation, NavBarKeep, NavBarPages,
                 ShortcutsSpacer, ShortcutsHeader,
@@ -300,9 +304,18 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 )
             }
 
+            is NavigationItem.ButtonIcons -> SegmentedPreference(
+                title = stringResource(item.labelRes),
+                options = ControlsSettingsDelegate.ICON_OPTIONS.map {
+                    stringResource(ControlsSettingsDelegate.iconsDisplayNameRes(it))
+                },
+                selectedIndex = ControlsSettingsDelegate.ICON_OPTIONS.indexOf(controls.buttonIcons),
+                isFocused = isFocused(item),
+                onSelect = { viewModel.setButtonIcons(ControlsSettingsDelegate.ICON_OPTIONS[it]) }
+            )
+
             is NavigationItem.SwapAB -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_navigation_swap_ab_subtitle),
                 isEnabled = controls.swapAB,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.setSwapAB(it) }
@@ -310,7 +323,6 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is NavigationItem.SwapXY -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_navigation_swap_xy_subtitle),
                 isEnabled = controls.swapXY,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.setSwapXY(it) }
@@ -318,7 +330,6 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is NavigationItem.SwapStartSelect -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_navigation_swap_start_select_subtitle),
                 isEnabled = controls.swapStartSelect,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.setSwapStartSelect(it) }
@@ -334,7 +345,6 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             is NavigationItem.CheckButtons -> NavigationPreference(
                 icon = Icons.Default.SportsEsports,
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_navigation_check_buttons_subtitle),
                 isFocused = isFocused(item),
                 onClick = { viewModel.openButtonCheck() }
             )
@@ -383,6 +393,13 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 }
             )
 
+            is NavigationItem.Controls -> NavigationPreference(
+                icon = Icons.Default.SportsEsports,
+                title = stringResource(item.labelRes),
+                isFocused = isFocused(item),
+                onClick = { viewModel.navigateToControls() }
+            )
+
             is NavigationItem.GameButtons -> NavigationPreference(
                 icon = Icons.Outlined.Gamepad,
                 title = stringResource(item.labelRes),
@@ -402,7 +419,6 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is NavigationItem.SelectLCombo -> SegmentedPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_navigation_select_l_combo_subtitle),
                 options = ControlsSettingsDelegate.COMBO_OPTIONS.map {
                     stringResource(ControlsSettingsDelegate.comboDisplayNameRes(it))
                 },
@@ -413,7 +429,6 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is NavigationItem.SelectRCombo -> SegmentedPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_navigation_select_r_combo_subtitle),
                 options = ControlsSettingsDelegate.COMBO_OPTIONS.map {
                     stringResource(ControlsSettingsDelegate.comboDisplayNameRes(it))
                 },
@@ -424,7 +439,6 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is NavigationItem.SelectSwap -> SegmentedPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_navigation_select_swap_subtitle),
                 options = SelectSwapMode.entries.map { stringResource(it.labelRes) },
                 selectedIndex = SelectSwapMode.entries.indexOf(controls.selectSwapMode),
                 isFocused = isFocused(item),
@@ -445,7 +459,6 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is NavigationItem.OpenNavigationShortcut -> ShortcutKeyPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_navigation_open_navigation_subtitle),
                 keyCode = controls.openNavigationKey,
                 isFocused = isFocused(item),
                 onClick = { viewModel.startShortcutCapture(UiShortcut.OPEN_NAVIGATION) }
@@ -453,7 +466,6 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is NavigationItem.OpenQuickPanelShortcut -> ShortcutKeyPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_navigation_open_quick_panel_subtitle),
                 keyCode = controls.openQuickPanelKey,
                 isFocused = isFocused(item),
                 onClick = { viewModel.startShortcutCapture(UiShortcut.OPEN_QUICK_PANEL) }
@@ -612,14 +624,12 @@ private fun SystemComboPreference(
 @Composable
 private fun ShortcutKeyPreference(
     title: String,
-    subtitle: String,
     keyCode: Int,
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
     ActionPreference(
         title = title,
-        subtitle = subtitle,
         isFocused = isFocused,
         trailingText = if (UiShortcutKeys.isBindable(keyCode)) {
             HotkeyManager.getKeyName(keyCode)

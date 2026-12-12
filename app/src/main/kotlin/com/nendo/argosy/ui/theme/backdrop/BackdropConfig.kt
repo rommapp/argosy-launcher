@@ -22,6 +22,17 @@ data class BackdropConfig(
     val driftAngle: Float = 45f
 )
 
+/**
+ * This config with [preset] chosen. A lattice preset brings its own edge and corner layers; Cover
+ * Glow keeps the stored ones.
+ */
+fun BackdropConfig.withPreset(preset: BackdropPreset): BackdropConfig =
+    if (preset.drawsLattice) {
+        copy(preset = preset, edgeStyle = preset.defaultEdgeStyle, vertexIcons = preset.defaultVertexIcons)
+    } else {
+        copy(preset = preset)
+    }
+
 enum class BackdropCellShape { NONE, DOT, HEX_OUTLINE, PLATFORM_STAMPS }
 
 val BackdropPreset.cellShape: BackdropCellShape

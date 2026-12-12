@@ -21,6 +21,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.common.ReportCoverGlowFocus
 import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.components.LetterJumpOverlay
 import com.nendo.argosy.ui.gamesview.GamesViewHeaderAction
@@ -71,6 +72,7 @@ fun CollectionDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val gameMenu by viewModel.gameActions.menu.collectAsState()
     val downloadIndicators by viewModel.downloadIndicators.collectAsState()
+    ReportCoverGlowFocus(gameId = uiState.focusedGame?.id, coverPath = uiState.focusedGame?.coverPath)
     val collectionName = uiState.collection?.name ?: ""
     val headerAction = GamesViewHeaderAction(
         label = stringResource(R.string.collections_detail_header_button),

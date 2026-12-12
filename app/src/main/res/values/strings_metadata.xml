@@ -124,8 +124,6 @@
     <string name="settings_missing_empty_subtitle">Every game on this device still has its file</string>
     <!-- Action row that searches this device's storage for the files of every listed game. -->
     <string name="settings_missing_find_all_title">Find all on this device</string>
-    <!-- Second line of that row when nothing is running. -->
-    <string name="settings_missing_find_all_subtitle">Looks for these files in this device\'s storage</string>
     <!-- Second line of a row while the search runs. %d is how many files were looked at so far. -->
     <plurals name="settings_missing_searching">
         <item quantity="one">Searched %d file...</item>

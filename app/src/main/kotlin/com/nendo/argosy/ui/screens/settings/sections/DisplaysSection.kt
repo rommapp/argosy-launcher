@@ -409,7 +409,7 @@ fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 subtitle = if (display.secondaryDisplayUnsupported) {
                     stringResource(R.string.settings_displays_dual_screen_subtitle_unsupported)
                 } else {
-                    stringResource(R.string.settings_displays_dual_screen_subtitle)
+                    null
                 },
                 isEnabled = display.dualScreenEnabled,
                 isFocused = isFocused(item),
@@ -468,7 +468,6 @@ fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             is DisplaysItem.AmbientLedSettings -> NavigationPreference(
                 icon = Icons.Outlined.WbTwilight,
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_displays_ambient_led_subtitle),
                 isFocused = isFocused(item),
                 onClick = { openFrom(item) { viewModel.navigateToAmbientLed() } }
             )

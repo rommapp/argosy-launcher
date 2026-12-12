@@ -65,14 +65,12 @@ fun ClientCertManagerModal(
             when (action) {
                 ClientCertAction.TOGGLE_ROMM -> SwitchPreference(
                     title = stringResource(R.string.settings_client_cert_use_romm_title),
-                    subtitle = stringResource(R.string.settings_client_cert_use_romm_subtitle),
                     isEnabled = summary?.forRomm == true,
                     isFocused = isFocused,
                     onToggle = { onSelect(index) }
                 )
                 ClientCertAction.TOGGLE_JELLYFIN -> SwitchPreference(
                     title = stringResource(R.string.settings_client_cert_use_jellyfin_title),
-                    subtitle = stringResource(R.string.settings_client_cert_use_jellyfin_subtitle),
                     isEnabled = summary?.forJellyfin == true,
                     isFocused = isFocused,
                     onToggle = { onSelect(index) }
@@ -94,7 +92,6 @@ fun ClientCertManagerModal(
                 )
                 ClientCertAction.REMOVE -> ActionPreference(
                     title = stringResource(R.string.settings_client_cert_remove),
-                    subtitle = stringResource(R.string.settings_client_cert_remove_subtitle),
                     icon = Icons.Default.Delete,
                     isDangerous = true,
                     isFocused = isFocused,

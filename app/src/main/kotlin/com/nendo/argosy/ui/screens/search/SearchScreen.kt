@@ -37,6 +37,7 @@ import androidx.lifecycle.flowWithLifecycle
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.LocalRunningGames
+import com.nendo.argosy.ui.common.ReportCoverGlowFocus
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.gamebuttons.cornerGameButtonHints
@@ -88,6 +89,7 @@ fun SearchScreen(
         if (initialQuery != null) viewModel.openWithQuery(initialQuery)
     }
     val uiState by viewModel.uiState.collectAsState()
+    ReportCoverGlowFocus(gameId = uiState.focusedGame?.gameId, coverPath = uiState.focusedGame?.card?.coverPath)
     val focusRequester = remember { FocusRequester() }
 
     val actions = remember(onGameSelect, onGamePlay) { SearchGameActions(onSelect = onGameSelect, onPlay = onGamePlay) }

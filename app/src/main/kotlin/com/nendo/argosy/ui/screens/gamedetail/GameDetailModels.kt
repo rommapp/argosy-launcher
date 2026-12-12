@@ -89,6 +89,7 @@ data class GameDetailUi(
     val backgroundPath: String?,
     val boxBackPath: String? = null,
     val boxSpinePath: String? = null,
+    val box3dPath: String? = null,
     val developer: String?,
     val publisher: String?,
     val releaseYear: Int?,

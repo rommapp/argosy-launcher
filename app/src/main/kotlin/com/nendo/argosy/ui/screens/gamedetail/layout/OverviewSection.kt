@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -149,7 +148,7 @@ internal fun OverviewSection(
                     .coerceIn(tokens.coverMinWidthDp.dp, tokens.coverWidthDp.dp)
                 val coverHeight = coverWidth * (tokens.coverHeightDp / tokens.coverWidthDp.toFloat())
                 Row(horizontalArrangement = Arrangement.spacedBy(tokens.coverGapDp.dp)) {
-                    DetailCover(game = game, modifier = Modifier.size(width = coverWidth, height = coverHeight))
+                    DetailCover(game = game, width = coverWidth, height = coverHeight, isInteractive = true)
                     Column(modifier = Modifier.weight(1f)) {
                         OverviewTitle(game = game)
                         OverviewFacts(game = game, uiState = uiState)

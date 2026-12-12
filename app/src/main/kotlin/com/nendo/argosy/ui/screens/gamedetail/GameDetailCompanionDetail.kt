@@ -14,6 +14,7 @@ fun GameDetailUi.toCompanionDetail(friends: List<FriendActivity> = emptyList()):
         backdropIsScreenshotOrArt = backgroundPath != null,
         isGameTitle = true,
         spineUrl = boxSpinePath,
+        box3dUrl = box3dPath,
         backUrl = boxBackPath,
         gameId = id,
         stats = CompanionGameStats(

@@ -163,6 +163,7 @@ fun DetailCoverTile(
     title: String,
     modifier: Modifier = Modifier,
     titleOnTile: Boolean = true,
+    onError: () -> Unit = {},
     overlay: @Composable BoxScope.() -> Unit = {}
 ) {
     val theme = LocalArgosyTheme.current
@@ -177,7 +178,8 @@ fun DetailCoverTile(
                 model = model,
                 contentDescription = title,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                onError = { onError() }
             )
         } else if (titleOnTile) {
             Text(

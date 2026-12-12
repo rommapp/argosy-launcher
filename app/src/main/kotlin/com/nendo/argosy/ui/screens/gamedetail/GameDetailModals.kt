@@ -395,8 +395,8 @@ internal fun GameDetailModals(
                     com.nendo.argosy.data.model.ArtSlot.BACKGROUND -> shown.backgroundPath
                     com.nendo.argosy.data.model.ArtSlot.BOX_SPINE -> shown.boxSpinePath
                     com.nendo.argosy.data.model.ArtSlot.BOX_BACK -> shown.boxBackPath
-                    com.nendo.argosy.data.model.ArtSlot.LOGO,
-                    com.nendo.argosy.data.model.ArtSlot.BOX_3D -> null
+                    com.nendo.argosy.data.model.ArtSlot.BOX_3D -> shown.box3dPath
+                    com.nendo.argosy.data.model.ArtSlot.LOGO -> null
                 }
             },
             onPathSelected = viewModel::selectArtFile,

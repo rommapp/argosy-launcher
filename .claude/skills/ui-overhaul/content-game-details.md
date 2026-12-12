@@ -38,6 +38,12 @@ the Options panel, the sections, achievements, and Documents with RomM notes.
   shows the game's cover beside the title on Overview, and a small cover by the title on
   every other section. A game with no art shows a plain cover tile carrying its title.
   The cartridge picture that stood in for missing art on that page is removed.
+- DECIDED (2026-12-12): Game details draws its cover as a 3D box or in the art's own
+  proportions, never cropped to the Box Art shape. The owner's words: "Covers on that screen
+  should either be native or 3D".
+- BUILT: The 3D box shows whenever the game has one, whatever Home and the Library draw.
+  On Overview a box built from scans turns, as on the showcase. The cover keeps one fixed
+  space for every game, so nothing beside or below it moves.
 
 ## Overview
 

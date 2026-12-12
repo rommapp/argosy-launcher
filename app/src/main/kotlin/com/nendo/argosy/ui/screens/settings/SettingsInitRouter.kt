@@ -16,6 +16,7 @@ import com.nendo.argosy.core.input.DetectedLayout
 import com.nendo.argosy.ui.screens.settings.delegates.StorageSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.sections.steamMaxFocusIndex
 import com.nendo.argosy.util.AppPaths
+import com.nendo.argosy.util.isTelevision
 import com.nendo.argosy.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -637,6 +638,10 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             hideSystemNavigationBar = prefs.hideSystemNavigationBar,
             hideSystemStatusBar = prefs.hideSystemStatusBar,
             screenOrientation = prefs.screenOrientation,
+            filePicker = com.nendo.argosy.data.preferences.FilePickerMode.resolve(
+                prefs.filePicker,
+                vm.context.isTelevision()
+            ),
             quickPanelInEmulators = prefs.quickPanelInEmulators,
             lockScreenArt = prefs.lockScreenArt,
             homeAppAvailable = prefs.homeAppAvailable,
@@ -742,7 +747,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             hasSecondaryDisplay = vm.displayAffinityHelper.hasSecondaryDisplay,
             menuWrapMode = prefs.menuWrapMode,
             selectSwapMode = prefs.selectSwapMode,
-            gameConfirmAction = prefs.gameConfirmAction,
+            gameButtons = prefs.gameButtons,
             openNavigationKey = prefs.openNavigationKey,
             openQuickPanelKey = prefs.openQuickPanelKey,
             navRingRoutes = com.nendo.argosy.ui.navigation.NavRing.resolve(prefs.navRingRoutes),

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.cache.GradientExtractionConfig
 import com.nendo.argosy.data.cache.GradientPreset
+import com.nendo.argosy.data.model.GameButtonGesture
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.InstalledEmulator
 import com.nendo.argosy.data.emulator.SavePathRegistry
@@ -211,6 +212,11 @@ internal fun routeNavigateToBoxArt(vm: SettingsViewModel) {
 
 internal fun routeNavigateToControllerGrip(vm: SettingsViewModel) {
     routePushSection(vm, SettingsSection.CONTROLLER_GRIP)
+}
+
+internal fun routeNavigateToGameButtons(vm: SettingsViewModel) {
+    vm.controlsDelegate.setGameButtonsGesture(GameButtonGesture.PRESS)
+    routePushSection(vm, SettingsSection.GAME_BUTTONS)
 }
 
 internal fun routeNavigateToHomeScreen(vm: SettingsViewModel) {

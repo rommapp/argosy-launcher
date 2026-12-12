@@ -94,7 +94,6 @@
     <string name="library_footer_hint_unhide">Показать</string>
     <string name="library_footer_hint_unfavorite">Убрать из избранного</string>
     <string name="library_footer_hint_favorite">В избранное</string>
-    <string name="library_footer_hint_filter">Фильтр</string>
     <string name="library_footer_hint_swap_screens">Поменять экраны</string>
     <string name="library_footer_hint_details_hold_quick_menu">Детали, удерживайте для быстрого меню</string>
     <string name="library_footer_hint_quick_menu">Быстрое меню</string>

@@ -4,6 +4,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.gamesview.GamesViewConfirm
 import com.nendo.argosy.ui.gamesview.GamesViewDirection
 import com.nendo.argosy.ui.input.GamePress
+import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -110,7 +111,7 @@ internal class LibraryInputHandler(
                     viewModel.openViewSettings()
                     InputResult.HANDLED
                 }
-                GamesViewConfirm.CONSUMED -> InputResult.HANDLED
+                GamesViewConfirm.ACTION, GamesViewConfirm.CONSUMED -> InputResult.HANDLED
             }
         }
     }
@@ -184,8 +185,12 @@ internal class LibraryInputHandler(
             viewModel.clearCurrentCategoryFilters()
             return InputResult.HANDLED
         }
-        return if (current.hasOverlay) InputResult.HANDLED else InputResult.UNHANDLED
+        if (current.hasOverlay) return InputResult.HANDLED
+        return pressFocusedGame(GamePress.Y) ?: InputResult.UNHANDLED
     }
+
+    override fun onLongSecondaryAction(): InputResult =
+        if (state.hasOverlay) InputResult.HANDLED else pressFocusedGame(GamePress.HOLD_Y) ?: InputResult.HANDLED
 
     override fun onContextMenu(): InputResult {
         val current = state
@@ -197,10 +202,26 @@ internal class LibraryInputHandler(
             viewModel.closeFilterMenu()
             return InputResult.HANDLED
         }
+        pressFocusedGame(GamePress.X)?.let { return it }
         viewModel.gamesNavigator.focusGames()
         viewModel.toggleFilterMenu()
         return InputResult.HANDLED
     }
+
+    override fun onLongContextMenu(): InputResult =
+        if (state.hasOverlay) InputResult.HANDLED else pressFocusedGame(GamePress.HOLD_X) ?: InputResult.HANDLED
+
+    override fun armsHold(event: GamepadEvent): Boolean {
+        val current = state
+        if (current.hasOverlay || isLiftingPlatform || !onFocusedGame(current)) return false
+        return viewModel.armsGameHold(event)
+    }
+
+    private fun onFocusedGame(current: LibraryUiState): Boolean =
+        !current.isPlatformGrid && current.gamesFocus.onGames && current.focusedGame != null
+
+    private fun pressFocusedGame(press: GamePress): InputResult? =
+        if (onFocusedGame(state)) viewModel.pressGame(press, onGameSelect) else null
 
     override fun onSelect(): InputResult {
         val current = state

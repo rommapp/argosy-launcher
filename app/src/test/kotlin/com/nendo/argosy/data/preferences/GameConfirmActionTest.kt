@@ -1,15 +1,16 @@
 package com.nendo.argosy.data.preferences
 
+import com.nendo.argosy.data.model.GameButtons
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class GameConfirmActionTest {
 
     @Test
-    fun `a device that never chose plays on confirm`() {
+    fun `a device that never chose gets the default game buttons`() {
         assertEquals(GameConfirmAction.PLAY, GameConfirmAction.fromString(null))
-        assertEquals(GameConfirmAction.PLAY, ControlsPreferences().gameConfirmAction)
-        assertEquals(GameConfirmAction.PLAY, UserPreferences().gameConfirmAction)
+        assertEquals(GameButtons(), ControlsPreferences().gameButtons)
+        assertEquals(GameButtons(), UserPreferences().gameButtons)
     }
 
     @Test
@@ -22,11 +23,5 @@ class GameConfirmActionTest {
         GameConfirmAction.entries.forEach {
             assertEquals(it, GameConfirmAction.fromString(it.name))
         }
-    }
-
-    @Test
-    fun `the other action of each value is the remaining one`() {
-        assertEquals(GameConfirmAction.DETAILS, GameConfirmAction.PLAY.other)
-        assertEquals(GameConfirmAction.PLAY, GameConfirmAction.DETAILS.other)
     }
 }

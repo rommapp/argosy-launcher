@@ -983,6 +983,10 @@
     <string name="ui_file_browser_permission_footer_back">Zurück</string>
     <string name="ui_file_browser_error_unreadable">Zugriff auf Verzeichnis nicht möglich</string>
     <string name="ui_file_browser_empty_folder">Leerer Ordner</string>
+    <string name="ui_file_browser_system_picker">Systemauswahl</string>
+    <string name="ui_file_browser_system_picker_unavailable">Dieses Gerät hat keine System-Dateiauswahl</string>
+    <string name="ui_file_browser_system_folder_unsupported">Wähle einen Ordner im Gerätespeicher oder auf der SD-Karte</string>
+    <string name="ui_file_browser_system_file_unreadable">Diese Datei kann nicht gelesen werden</string>
     <string name="ui_file_browser_action_use_folder">Diesen Ordner verwenden</string>
     <string name="ui_file_browser_action_new_folder">Neuer Ordner</string>
     <string name="ui_file_browser_footer_new_folder">Neuer Ordner</string>

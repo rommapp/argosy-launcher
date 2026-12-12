@@ -1,51 +1,91 @@
 package com.nendo.argosy.ui.input
 
 import android.view.KeyEvent
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.data.model.GameButtons
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GamePressTest {
 
+    private val defaults = GameButtons()
+
+    private val detailsOnA = checkNotNull(
+        defaults.withGlobal(GameButtons.A_PRESS, GameButtonAction.DETAILS)
+            ?.withGlobal(GameButtons.A_HOLD, GameButtonAction.PLAY)
+    )
+
     @Test
-    fun `confirm runs the chosen action`() {
-        assertEquals(GamePressAction.PLAY, gamePressAction(GameConfirmAction.PLAY, GamePress.CONFIRM))
-        assertEquals(GamePressAction.DETAILS, gamePressAction(GameConfirmAction.DETAILS, GamePress.CONFIRM))
+    fun `each press reads its own slot of the table`() {
+        assertEquals(GameButtonAction.PLAY, gamePressAction(defaults, null, GamePress.CONFIRM))
+        assertEquals(GameButtonAction.DETAILS, gamePressAction(defaults, null, GamePress.HOLD_GAMEPAD))
+        assertEquals(GameButtonAction.FAVORITE, gamePressAction(defaults, null, GamePress.X))
+        assertEquals(GameButtonAction.NOTHING, gamePressAction(defaults, null, GamePress.HOLD_X))
+        assertEquals(GameButtonAction.DETAILS, gamePressAction(defaults, null, GamePress.Y))
+        assertEquals(GameButtonAction.NOTHING, gamePressAction(defaults, null, GamePress.HOLD_Y))
+        assertEquals(GameButtonAction.OPTIONS, gamePressAction(defaults, null, GamePress.SELECT))
     }
 
     @Test
-    fun `a tap on the focused game follows the same setting as confirm`() {
-        GameConfirmAction.entries.forEach { setting ->
+    fun `a changed slot changes only that press`() {
+        assertEquals(GameButtonAction.DETAILS, gamePressAction(detailsOnA, null, GamePress.CONFIRM))
+        assertEquals(GameButtonAction.PLAY, gamePressAction(detailsOnA, null, GamePress.HOLD_GAMEPAD))
+        assertEquals(GameButtonAction.FAVORITE, gamePressAction(detailsOnA, null, GamePress.X))
+    }
+
+    @Test
+    fun `a tap on the focused game does what A press does`() {
+        listOf(defaults, detailsOnA).forEach { buttons ->
             assertEquals(
-                gamePressAction(setting, GamePress.CONFIRM),
-                gamePressAction(setting, GamePress.TOUCH_TAP)
+                gamePressAction(buttons, null, GamePress.CONFIRM),
+                gamePressAction(buttons, null, GamePress.TOUCH_TAP)
             )
         }
     }
 
     @Test
-    fun `a held gamepad confirm runs the action confirm is not set to`() {
-        assertEquals(GamePressAction.DETAILS, gamePressAction(GameConfirmAction.PLAY, GamePress.HOLD_GAMEPAD))
-        assertEquals(GamePressAction.PLAY, gamePressAction(GameConfirmAction.DETAILS, GamePress.HOLD_GAMEPAD))
-    }
-
-    @Test
-    fun `a held remote confirm, a long press and select open options under either setting`() {
-        val optionsPresses = listOf(GamePress.HOLD_REMOTE, GamePress.TOUCH_LONG_PRESS, GamePress.SELECT)
-        GameConfirmAction.entries.forEach { setting ->
-            optionsPresses.forEach { press ->
-                assertEquals("$setting $press", GamePressAction.OPTIONS, gamePressAction(setting, press))
-            }
+    fun `a held remote confirm and a touch long press open options whatever the table says`() {
+        listOf(defaults, detailsOnA).forEach { buttons ->
+            assertEquals(GameButtonAction.OPTIONS, gamePressAction(buttons, null, GamePress.HOLD_REMOTE))
+            assertEquals(GameButtonAction.OPTIONS, gamePressAction(buttons, null, GamePress.TOUCH_LONG_PRESS))
         }
     }
 
     @Test
-    fun `no press runs the same action as the held gamepad confirm under one setting`() {
-        GameConfirmAction.entries.forEach { setting ->
-            val confirm = gamePressAction(setting, GamePress.CONFIRM)
-            val hold = gamePressAction(setting, GamePress.HOLD_GAMEPAD)
-            assertEquals(setOf(GamePressAction.PLAY, GamePressAction.DETAILS), setOf(confirm, hold))
-        }
+    fun `a view override applies to that view and no other`() {
+        val filterOnY = checkNotNull(
+            defaults.withOverride(GameButtonView.LIBRARY, GameButtons.Y_PRESS, GameButtonAction.FILTER)
+        )
+        assertEquals(GameButtonAction.FILTER, gamePressAction(filterOnY, GameButtonView.LIBRARY, GamePress.Y))
+        assertEquals(GameButtonAction.DETAILS, gamePressAction(filterOnY, GameButtonView.HOME, GamePress.Y))
+        assertEquals(GameButtonAction.DETAILS, gamePressAction(filterOnY, null, GamePress.Y))
+    }
+
+    @Test
+    fun `a face button defers to release only where its hold is bound`() {
+        assertFalse(armsFaceHold(defaults, null, GamepadEvent.ContextMenu))
+        assertFalse(armsFaceHold(defaults, null, GamepadEvent.SecondaryAction))
+        val holdX = checkNotNull(
+            defaults.withOverride(GameButtonView.HOME, GameButtons.X_HOLD, GameButtonAction.ADD_TO_COLLECTION)
+        )
+        assertTrue(armsFaceHold(holdX, GameButtonView.HOME, GamepadEvent.ContextMenu))
+        assertFalse(armsFaceHold(holdX, GameButtonView.HOME, GamepadEvent.SecondaryAction))
+        assertFalse(armsFaceHold(holdX, GameButtonView.LIBRARY, GamepadEvent.ContextMenu))
+    }
+
+    @Test
+    fun `no event but the two face buttons arms a hold`() {
+        val allHeld = checkNotNull(
+            defaults.withGlobal(GameButtons.X_HOLD, GameButtonAction.DETAILS)
+                ?.withGlobal(GameButtons.Y_HOLD, GameButtonAction.DETAILS)
+        )
+        assertFalse(armsFaceHold(allHeld, null, GamepadEvent.Confirm))
+        assertFalse(armsFaceHold(allHeld, null, GamepadEvent.Select))
+        assertTrue(armsFaceHold(allHeld, null, GamepadEvent.ContextMenu))
+        assertTrue(armsFaceHold(allHeld, null, GamepadEvent.SecondaryAction))
     }
 
     @Test

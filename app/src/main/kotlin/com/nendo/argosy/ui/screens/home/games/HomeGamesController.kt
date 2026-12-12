@@ -1,8 +1,10 @@
 package com.nendo.argosy.ui.screens.home.games
 
+import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.domain.model.GamesLayoutMode
 import com.nendo.argosy.domain.model.HomeScrollAxis
+import com.nendo.argosy.ui.gamebuttons.GameButtonOverridesController
 import com.nendo.argosy.ui.gamesview.GamesViewCellBounds
 import com.nendo.argosy.ui.gamesview.GamesViewDirection
 import com.nendo.argosy.ui.gamesview.GamesViewFocus
@@ -32,6 +34,8 @@ class HomeGamesController(
     private val onFocusMoved: (Int) -> Unit
 ) {
     val settingsPanel = GamesViewSettingsController()
+
+    val buttonOverrides = GameButtonOverridesController(GameButtonView.HOME, scope, preferences)
 
     @Volatile private var lanes = 1
 

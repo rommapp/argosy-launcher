@@ -85,6 +85,10 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.ui.platform.LocalContext
 import com.nendo.argosy.R
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.domain.model.GamesLayoutMode
+import com.nendo.argosy.ui.gamebuttons.cornerGameButtonHints
+import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.navigation.Screen
@@ -953,6 +957,7 @@ fun HomeScreen(
                 } else if (isCustomGrid) {
                     com.nendo.argosy.ui.home.grid.CustomGridFooterHints(
                         grid = uiState.customGrid,
+                        hasFocusedGame = focusedGame != null,
                         pickerUi = gridPickerUi,
                         viewModel = viewModel,
                         inputHandler = inputHandler
@@ -995,6 +1000,14 @@ fun HomeScreen(
                     )
                     NavBarClearanceSpacer()
                 } else {
+                    val coverFocused = focusedGame != null &&
+                        (!isAutoGrid || (uiState.gamesFocus.onGames && uiState.gamesConfig.mode != GamesLayoutMode.LIST))
+                    if (coverFocused) {
+                        FooterHints(
+                            hints = cornerGameButtonHints(GameButtonView.HOME),
+                            onHintClick = LocalHintTapDispatch.current
+                        )
+                    }
                     NavBarClearanceSpacer()
                 }
             }
@@ -1143,6 +1156,7 @@ fun HomeScreen(
             wrapMode = { viewModel.menuWrapMode }
         )
 
+        com.nendo.argosy.ui.screens.home.games.HomeSettingsPanelHost(uiState, viewModel.gamesLayout)
         com.nendo.argosy.ui.common.GameConfirmHost(viewModel.gameConfirm)
         com.nendo.argosy.ui.screens.running.RunningGameCloseHost(viewModel.runningGameMenu)
         com.nendo.argosy.ui.screens.stream.StreamLaunchHost(viewModel.streamLauncher)

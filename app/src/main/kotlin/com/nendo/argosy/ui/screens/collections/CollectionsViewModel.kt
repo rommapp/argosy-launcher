@@ -6,13 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.model.CollectionCover
-import com.nendo.argosy.data.preferences.GameConfirmAction
 import com.nendo.argosy.data.preferences.QuickNavigationSource
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.CollectionRepository
-import com.nendo.argosy.data.repository.DownloadFileStatusRepository
-import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.domain.usecase.collection.CategoryWithCount
 import com.nendo.argosy.domain.usecase.collection.CollectionWithCount
 import com.nendo.argosy.domain.usecase.collection.GetCollectionsUseCase
@@ -24,25 +20,13 @@ import com.nendo.argosy.domain.usecase.collection.UnpinCollectionUseCase
 import com.nendo.argosy.ui.common.PresentationFocus
 import com.nendo.argosy.ui.common.PresentationShowcaseSource
 import com.nendo.argosy.ui.common.PresentationTarget
-import com.nendo.argosy.ui.common.needsAndroidInstall
-import com.nendo.argosy.ui.common.resolveDownloaded
-import com.nendo.argosy.ui.gameoptions.GameOptionId
-import com.nendo.argosy.ui.gameoptions.GameOptionRow
-import com.nendo.argosy.ui.gameoptions.GameOptionsContext
-import com.nendo.argosy.ui.gameoptions.GameOptionsController
-import com.nendo.argosy.ui.gameoptions.GameOptionsGame
-import com.nendo.argosy.ui.gameoptions.GameOptionsHost
-import com.nendo.argosy.ui.gameoptions.buildGameOptions
-import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
 import com.nendo.argosy.ui.input.GamePress
-import com.nendo.argosy.ui.input.GamePressAction
+import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
-import com.nendo.argosy.ui.input.gamePressAction
 import com.nendo.argosy.ui.input.holdPress
 import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOption
-import com.nendo.argosy.ui.screens.common.GameActionsDelegate
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -70,21 +54,6 @@ enum class CollectionsTab(@StringRes val labelRes: Int, val kind: VirtualBrowseK
     SERIES(R.string.collections_tab_series, VirtualBrowseKind.SERIES)
 }
 
-/**
- * The game whose Options menu is open over a shelf, with what the menu's rows are built from.
- */
-data class ShelfGameMenu(
-    val gameId: Long,
-    val title: String,
-    val game: GameOptionsGame,
-    val confirmAction: GameConfirmAction
-) {
-    val context: GameOptionsContext
-        get() = GameOptionsContext(host = GameOptionsHost.QUICK_MENU, game = game, confirmAction = confirmAction)
-
-    val rows: List<GameOptionRow> get() = buildGameOptions(context)
-}
-
 data class CollectionsUiState(
     val collections: List<CollectionWithCount> = emptyList(),
     val genres: List<CategoryWithCount> = emptyList(),
@@ -98,8 +67,7 @@ data class CollectionsUiState(
     val editingCollection: CollectionWithCount? = null,
     val pinnedCollectionIds: Set<Long> = emptySet(),
     val showOptionsModal: Boolean = false,
-    val optionsFocusedIndex: Int = 0,
-    val gameMenu: ShelfGameMenu? = null
+    val optionsFocusedIndex: Int = 0
 ) {
     val tabs: List<CollectionsTab>
         get() = CollectionsTab.entries.filter { it != CollectionsTab.SERIES || series.isNotEmpty() }
@@ -195,8 +163,7 @@ private data class DialogState(
 
 private data class MiscState(
     val isRefreshing: Boolean,
-    val pinnedIds: Set<Long>,
-    val gameMenu: ShelfGameMenu?
+    val pinnedIds: Set<Long>
 )
 
 @HiltViewModel
@@ -209,17 +176,14 @@ class CollectionsViewModel @Inject constructor(
     private val pinCollectionUseCase: PinCollectionUseCase,
     private val unpinCollectionUseCase: UnpinCollectionUseCase,
     private val collectionRepository: CollectionRepository,
-    private val gameRepository: GameRepository,
-    private val downloadFileStatusRepository: DownloadFileStatusRepository,
-    private val gameActions: GameActionsDelegate,
-    private val preferencesRepository: UserPreferencesRepository,
+    gameActionsDependencies: GameSetGameActions.Dependencies,
     showcaseSource: PresentationShowcaseSource,
     private val quickNavigation: QuickNavigationSource
 ) : ViewModel() {
 
     private val presentation = PresentationFocus("collections.list", this, showcaseSource, viewModelScope)
 
-    val gameOptions = GameOptionsController()
+    val gameActions = gameActionsDependencies.create(viewModelScope) { uiState.value.focusedCover?.gameId }
 
     private val _focus = MutableStateFlow(CollectionsFocus())
     private val _showCreateDialog = MutableStateFlow(false)
@@ -230,7 +194,6 @@ class CollectionsViewModel @Inject constructor(
     private val _pinnedCollectionIds = MutableStateFlow<Set<Long>>(emptySet())
     private val _showOptionsModal = MutableStateFlow(false)
     private val _optionsFocusedIndex = MutableStateFlow(0)
-    private val _gameMenu = MutableStateFlow<ShelfGameMenu?>(null)
     private var lastRefreshTime = 0L
 
     init {
@@ -303,8 +266,8 @@ class CollectionsViewModel @Inject constructor(
         ) { create, delete, editing, showOptions, optionsIndex ->
             DialogState(create, delete, editing, showOptions, optionsIndex)
         }
-        val miscFlow = combine(_isRefreshing, _pinnedCollectionIds, _gameMenu) { refreshing, pinnedIds, gameMenu ->
-            MiscState(refreshing, pinnedIds, gameMenu)
+        val miscFlow = combine(_isRefreshing, _pinnedCollectionIds) { refreshing, pinnedIds ->
+            MiscState(refreshing, pinnedIds)
         }
         combine(dataFlow, _focus, dialogFlow, miscFlow) { data, focus, dialogs, misc ->
             CollectionsUiState(
@@ -320,8 +283,7 @@ class CollectionsViewModel @Inject constructor(
                 editingCollection = dialogs.editing,
                 pinnedCollectionIds = misc.pinnedIds,
                 showOptionsModal = dialogs.showOptionsModal,
-                optionsFocusedIndex = dialogs.optionsFocusedIndex,
-                gameMenu = misc.gameMenu
+                optionsFocusedIndex = dialogs.optionsFocusedIndex
             )
         }
     }.stateIn(
@@ -365,11 +327,11 @@ class CollectionsViewModel @Inject constructor(
     }
 
     fun focusRow(index: Int) {
-        _focus.update { it.copy(onStrip = false, onJumpList = false, index = index, cover = null) }
+        _focus.update { CollectionsFocus(tab = it.tab, index = index) }
     }
 
     fun focusCover(index: Int, cover: Int) {
-        _focus.update { it.copy(onStrip = false, onJumpList = false, index = index, cover = cover) }
+        _focus.update { CollectionsFocus(tab = it.tab, index = index, cover = cover) }
     }
 
     /**
@@ -439,7 +401,7 @@ class CollectionsViewModel @Inject constructor(
                 hideOptionsModal()
                 _showDeleteDialog.value = true
             }
-            CollectionOption.DOWNLOAD_ALL, CollectionOption.REMOVE_GAME, CollectionOption.CLOSE_GAME, null -> {}
+            CollectionOption.DOWNLOAD_ALL, CollectionOption.PIN, null -> {}
         }
     }
 
@@ -505,70 +467,17 @@ class CollectionsViewModel @Inject constructor(
     }
 
     /**
-     * Runs what [press] does to the cover under focus: Play or Details by the Confirm setting, or
-     * the game's Options menu.
+     * Runs what [press] does to the cover under focus through the shared game buttons.
      */
-    fun pressCover(press: GamePress, onGameSelect: (Long) -> Unit, onGamePlay: (Long) -> Unit): InputResult {
+    fun pressFocusedCover(press: GamePress, hooks: GameSetGameHooks): InputResult {
         val cover = uiState.value.focusedCover ?: return InputResult.handled(SoundType.BOUNDARY)
-        val confirmAction = preferencesRepository.gameConfirmAction
-        when (gamePressAction(confirmAction, press)) {
-            GamePressAction.PLAY -> onGamePlay(cover.gameId)
-            GamePressAction.DETAILS -> onGameSelect(cover.gameId)
-            GamePressAction.OPTIONS -> openGameMenu(cover.gameId, confirmAction)
-        }
-        return InputResult.HANDLED
+        return gameActions.press(cover.gameId, press, hooks)
     }
 
-    private fun openGameMenu(gameId: Long, confirmAction: GameConfirmAction) {
-        viewModelScope.launch {
-            val menu = withContext(Dispatchers.IO) {
-                val game = gameRepository.getById(gameId) ?: return@withContext null
-                ShelfGameMenu(
-                    gameId = gameId,
-                    title = game.title,
-                    game = GameOptionsGame(
-                        isDownloaded = game.resolveDownloaded(downloadFileStatusRepository),
-                        needsInstall = game.needsAndroidInstall,
-                        isFavorite = game.isFavorite
-                    ),
-                    confirmAction = confirmAction
-                )
-            } ?: return@launch
-            if (uiState.value.focusedCover?.gameId != gameId) return@launch
-            _gameMenu.value = menu
-            gameOptions.open(gameOptionsOpeningFocus(menu.rows, menu.context))
-        }
-    }
-
-    fun closeGameMenu() {
-        gameOptions.close()
-        _gameMenu.value = null
-    }
-
-    /**
-     * Runs [row] of the open game Options menu. Play and Details close the menu; Favorite keeps
-     * it open on the flipped row.
-     */
-    fun runGameOption(row: GameOptionRow, onGameSelect: (Long) -> Unit, onGamePlay: (Long) -> Unit): InputResult {
-        val menu = _gameMenu.value ?: return InputResult.HANDLED
-        when (row.id) {
-            GameOptionId.RESUME, GameOptionId.PLAY, GameOptionId.DOWNLOAD -> {
-                closeGameMenu()
-                onGamePlay(menu.gameId)
-            }
-            GameOptionId.DETAILS -> {
-                closeGameMenu()
-                onGameSelect(menu.gameId)
-            }
-            GameOptionId.FAVORITE -> viewModelScope.launch {
-                val isFavorite = gameActions.toggleFavorite(menu.gameId) ?: return@launch
-                _gameMenu.update { open ->
-                    if (open?.gameId != menu.gameId) open else open.copy(game = open.game.copy(isFavorite = isFavorite))
-                }
-            }
-            else -> Unit
-        }
-        return InputResult.HANDLED
+    private fun armsCoverHold(event: GamepadEvent): Boolean {
+        val state = uiState.value
+        if (state.showOptionsModal || state.hasDialogOpen || state.focusedCover == null) return false
+        return gameActions.armsHold(event)
     }
 
     fun createInputHandler(
@@ -577,6 +486,15 @@ class CollectionsViewModel @Inject constructor(
         onCategoryClick: (String, String) -> Unit,
         onGameSelect: (Long) -> Unit,
         onGamePlay: (Long) -> Unit
+    ): InputHandler = gameActions.routeInput(
+        shelvesInput(onBack, onCollectionClick, onCategoryClick, GameSetGameHooks(onGameSelect, onGamePlay))
+    )
+
+    private fun shelvesInput(
+        onBack: () -> Unit,
+        onCollectionClick: (Long) -> Unit,
+        onCategoryClick: (String, String) -> Unit,
+        hooks: GameSetGameHooks
     ): InputHandler = object : InputHandler {
         private fun moved(dx: Int, dy: Int): InputResult {
             val state = uiState.value
@@ -605,7 +523,8 @@ class CollectionsViewModel @Inject constructor(
                 selectOption()
                 return InputResult.HANDLED
             }
-            if (state.focusedCover != null) return pressCover(GamePress.CONFIRM, onGameSelect, onGamePlay)
+            if (state.focus.onViewButton) return gameActions.openViewSettings()
+            if (state.focusedCover != null) return pressFocusedCover(GamePress.CONFIRM, hooks)
             openFocused(onCollectionClick, onCategoryClick)
             return InputResult.HANDLED
         }
@@ -660,22 +579,36 @@ class CollectionsViewModel @Inject constructor(
         override fun onSecondaryAction(): InputResult {
             val state = uiState.value
             if (state.showOptionsModal) return InputResult.HANDLED
-            if (state.focusedCover == null && state.focusedCollection != null) togglePinFocused()
+            if (state.focusedCover != null) return pressFocusedCover(GamePress.Y, hooks)
+            if (state.focusedCollection != null) togglePinFocused()
             return InputResult.HANDLED
         }
+
+        override fun onLongSecondaryAction(): InputResult = coverHold(GamePress.HOLD_Y)
 
         override fun onContextMenu(): InputResult {
             val state = uiState.value
             if (state.showOptionsModal) return InputResult.HANDLED
+            if (state.focusedCover != null) return pressFocusedCover(GamePress.X, hooks)
             refreshCollections()
             return InputResult.HANDLED
+        }
+
+        override fun onLongContextMenu(): InputResult = coverHold(GamePress.HOLD_X)
+
+        override fun armsHold(event: GamepadEvent): Boolean = armsCoverHold(event)
+
+        private fun coverHold(press: GamePress): InputResult {
+            val state = uiState.value
+            if (state.showOptionsModal || state.focusedCover == null) return InputResult.HANDLED
+            return pressFocusedCover(press, hooks)
         }
 
         override fun onSelect(): InputResult {
             val state = uiState.value
             if (state.showOptionsModal) return InputResult.HANDLED
             if (com.nendo.argosy.ui.dualscreen.selectSwapsRoles()) return InputResult.UNHANDLED
-            if (state.focusedCover != null) return pressCover(GamePress.SELECT, onGameSelect, onGamePlay)
+            if (state.focusedCover != null) return pressFocusedCover(GamePress.SELECT, hooks)
             return openOptionsForFocused(state)
         }
 
@@ -686,7 +619,7 @@ class CollectionsViewModel @Inject constructor(
             val state = uiState.value
             if (state.showOptionsModal) return InputResult.HANDLED
             if (state.focusedCover != null) {
-                return pressCover(holdPress(InputDispatcher.currentConfirmSource), onGameSelect, onGamePlay)
+                return pressFocusedCover(holdPress(InputDispatcher.currentConfirmSource), hooks)
             }
             return openOptionsForFocused(state)
         }

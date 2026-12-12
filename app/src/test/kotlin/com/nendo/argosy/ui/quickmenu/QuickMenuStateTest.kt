@@ -1,8 +1,9 @@
 package com.nendo.argosy.ui.quickmenu
 
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.ui.input.GamePress
-import com.nendo.argosy.ui.input.GamePressAction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -260,41 +261,59 @@ class QuickMenuStateTest {
         assertEquals(RandomStop.PLATFORM, rolled(1).withMini(true).withRoll(null).focus)
     }
 
+    private val detailsOnA = checkNotNull(
+        GameButtons().withGlobal(GameButtons.A_PRESS, GameButtonAction.DETAILS)
+            ?.withGlobal(GameButtons.A_HOLD, GameButtonAction.PLAY)
+    )
+
     @Test
-    fun `a game in a list follows the confirm setting in both arrangements`() {
+    fun `a game in a list follows the game buttons in both arrangements`() {
         for (orb in listOf(QuickMenuOrb.RECENT, QuickMenuOrb.MOST_PLAYED, QuickMenuOrb.FAVORITES)) {
-            assertEquals(GamePressAction.PLAY, quickMenuPressAction(orb, GameConfirmAction.PLAY, GamePress.CONFIRM))
-            assertEquals(GamePressAction.DETAILS, quickMenuPressAction(orb, GameConfirmAction.PLAY, GamePress.HOLD_GAMEPAD))
-            assertEquals(GamePressAction.DETAILS, quickMenuPressAction(orb, GameConfirmAction.DETAILS, GamePress.CONFIRM))
-            assertEquals(GamePressAction.PLAY, quickMenuPressAction(orb, GameConfirmAction.DETAILS, GamePress.HOLD_GAMEPAD))
-            assertEquals(GamePressAction.OPTIONS, quickMenuPressAction(orb, GameConfirmAction.PLAY, GamePress.SELECT))
-            assertEquals(GamePressAction.OPTIONS, quickMenuPressAction(orb, GameConfirmAction.PLAY, GamePress.HOLD_REMOTE))
+            assertEquals(GameButtonAction.PLAY, quickMenuPressAction(orb, GameButtons(), GamePress.CONFIRM))
+            assertEquals(GameButtonAction.DETAILS, quickMenuPressAction(orb, GameButtons(), GamePress.HOLD_GAMEPAD))
+            assertEquals(GameButtonAction.DETAILS, quickMenuPressAction(orb, detailsOnA, GamePress.CONFIRM))
+            assertEquals(GameButtonAction.PLAY, quickMenuPressAction(orb, detailsOnA, GamePress.HOLD_GAMEPAD))
+            assertEquals(GameButtonAction.OPTIONS, quickMenuPressAction(orb, GameButtons(), GamePress.SELECT))
+            assertEquals(GameButtonAction.OPTIONS, quickMenuPressAction(orb, GameButtons(), GamePress.HOLD_REMOTE))
+            assertEquals(GameButtonAction.FAVORITE, quickMenuPressAction(orb, GameButtons(), GamePress.X))
         }
     }
 
     @Test
-    fun `a gamepad hold on random opens details under either setting`() {
-        for (setting in GameConfirmAction.entries) {
+    fun `a gamepad hold on random opens details under either arrangement`() {
+        for (buttons in listOf(GameButtons(), detailsOnA)) {
             assertEquals(
-                GamePressAction.DETAILS,
-                quickMenuPressAction(QuickMenuOrb.RANDOM, setting, GamePress.HOLD_GAMEPAD)
+                GameButtonAction.DETAILS,
+                quickMenuPressAction(QuickMenuOrb.RANDOM, buttons, GamePress.HOLD_GAMEPAD)
             )
-            assertEquals(GamePressAction.OPTIONS, quickMenuPressAction(QuickMenuOrb.RANDOM, setting, GamePress.SELECT))
+            assertEquals(GameButtonAction.OPTIONS, quickMenuPressAction(QuickMenuOrb.RANDOM, buttons, GamePress.SELECT))
         }
     }
 
     @Test
-    fun `the options menu confirms by the setting and plays on random`() {
+    fun `a view-only action bound globally does nothing in the quick menu`() {
+        val filterOnLibraryY = checkNotNull(
+            GameButtons().withOverride(GameButtonView.LIBRARY, GameButtons.Y_PRESS, GameButtonAction.FILTER)
+        )
+        assertEquals(
+            GameButtonAction.DETAILS,
+            quickMenuPressAction(QuickMenuOrb.RECENT, filterOnLibraryY, GamePress.Y)
+        )
+    }
+
+    @Test
+    fun `the options menu confirms by A press and plays on random`() {
         val recent = GameActionsMenuState(game(1), QuickMenuOrb.RECENT)
         assertEquals(
-            GameConfirmAction.DETAILS,
-            quickMenuGameOptionsContext(recent, GameConfirmAction.DETAILS).confirmAction
+            GameButtonAction.DETAILS,
+            quickMenuGameOptionsContext(recent, GameButtonAction.DETAILS).confirmAction
         )
         val random = GameActionsMenuState(game(1), QuickMenuOrb.RANDOM)
         assertEquals(
-            GameConfirmAction.PLAY,
-            quickMenuGameOptionsContext(random, GameConfirmAction.DETAILS).confirmAction
+            GameButtonAction.PLAY,
+            quickMenuGameOptionsContext(random, GameButtonAction.DETAILS).confirmAction
         )
+        assertEquals(GameButtonAction.DETAILS, QuickMenuUiState(gameButtons = detailsOnA).confirmAction)
     }
 
     @Test

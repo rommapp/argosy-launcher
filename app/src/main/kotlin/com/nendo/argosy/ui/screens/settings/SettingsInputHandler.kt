@@ -88,7 +88,7 @@ class SettingsInputHandler(
             SettingsSection.MAIN,
             SettingsSection.ACCOUNTS,
             SettingsSection.BIOS, SettingsSection.ROMM, SettingsSection.SAVES,
-            SettingsSection.CONTROLLER_GRIP,
+            SettingsSection.CONTROLLER_GRIP, SettingsSection.GAME_BUTTONS,
             SettingsSection.HOME_SCREEN, SettingsSection.PRESENTATION, SettingsSection.LIBRARY_VIEW,
             SettingsSection.NAVIGATION, SettingsSection.AUDIO, SettingsSection.SYNC_SETTINGS,
             SettingsSection.ABOUT, SettingsSection.STEAM_SETTINGS, SettingsSection.JELLYFIN,
@@ -109,7 +109,7 @@ class SettingsInputHandler(
         if (state.railFocused) return railInput(method)
         val handler = handlers[state.currentSection]
         return handler?.let {
-            val result = when (method) {
+            val result = when (pageMethod(method, state.controls.quickNavigation, stepsRail(state))) {
                 InputMethod.UP -> it.onUp()
                 InputMethod.DOWN -> it.onDown()
                 InputMethod.LEFT -> it.onLeft()
@@ -229,4 +229,22 @@ class SettingsInputHandler(
     override fun onLeftStickClick(): InputResult = InputResult.UNHANDLED
 
     override fun onRightStickClick(): InputResult = InputResult.UNHANDLED
+}
+
+internal fun pageMethod(method: InputMethod, quickNavigation: Boolean, railStepsShoulders: Boolean): InputMethod {
+    if (railStepsShoulders) {
+        return when (method) {
+            InputMethod.PREV_SECTION, InputMethod.PREV_TRIGGER -> InputMethod.PREV_SECTION
+            InputMethod.NEXT_SECTION, InputMethod.NEXT_TRIGGER -> InputMethod.NEXT_SECTION
+            else -> method
+        }
+    }
+    if (!quickNavigation) return method
+    return when (method) {
+        InputMethod.PREV_SECTION -> InputMethod.PREV_TRIGGER
+        InputMethod.NEXT_SECTION -> InputMethod.NEXT_TRIGGER
+        InputMethod.PREV_TRIGGER -> InputMethod.PREV_SECTION
+        InputMethod.NEXT_TRIGGER -> InputMethod.NEXT_SECTION
+        else -> method
+    }
 }

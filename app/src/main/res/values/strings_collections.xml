@@ -51,17 +51,6 @@
     <string name="collections_options_rename">Rename Collection</string>
     <!-- Option row. Verb phrase: delete this collection (not its games). -->
     <string name="collections_options_delete">Delete Collection</string>
-    <!-- Option row. Verb phrase: remove one game from the collection; %1$s is the game's title. -->
-    <string name="collections_options_remove_game">Remove \"%1$s\"</string>
-    <!-- Option row while the focused game is still running in the background, on a device with
-         more than one screen. %1$d is the number drawn on that screen. Verb: to move the running
-         game. -->
-    <string name="collections_options_move_to_display">Move to Display %1$d</string>
-    <!-- Last option row while the focused game is still running in the background. Verb phrase:
-         saves and closes the running game. -->
-    <string name="collections_options_close_game">Close game</string>
-    <!-- Fallback noun used in place of the game's title above if it is somehow unknown. -->
-    <string name="collections_options_remove_game_fallback">Game</string>
 
     <!-- === DeleteCollectionDialog.kt === -->
     <string name="collections_delete_dialog_title">Delete Collection</string>
@@ -123,24 +112,10 @@
     <string name="collections_detail_loading">Loading&#8230;</string>
     <!-- Enter key of the on-screen controller keyboard while searching a collection. Verb. -->
     <string name="collections_detail_keyboard_submit">Search</string>
-    <string name="collections_detail_hint_navigate">Navigate</string>
-    <!-- Footer hint. Verb: open the focused game. -->
-    <string name="collections_detail_hint_open">Open</string>
-    <string name="collections_detail_hint_back">Back</string>
-    <string name="collections_detail_hint_unpin">Unpin</string>
-    <string name="collections_detail_hint_pin">Pin</string>
     <!-- Footer hint on dual-screen devices, where Select swaps the two screens. Verb phrase. -->
     <string name="collections_detail_hint_swap_screens">Swap Screens</string>
-    <!-- Footer hint on dual-screen devices: A opens the game, and holding A opens the collection's options. -->
-    <string name="collections_detail_hint_open_hold_options">Open, hold for Options</string>
-    <string name="collections_detail_hint_options">Options</string>
-    <!-- Footer hint on dual-screen devices: pressing Select opens the collection's options, and
-         holding it swaps the two screens. -->
-    <string name="collections_detail_hint_options_hold_swap_screens">Options, hold to Swap Screens</string>
     <!-- Footer hint on dual-screen devices: holding Select swaps the two screens. Verb phrase. -->
     <string name="collections_detail_hint_hold_swap_screens">Hold to Swap Screens</string>
-    <!-- Footer hint. Verb: open the filter and sort panel for the collection's games. -->
-    <string name="collections_detail_hint_filter">Filter</string>
     <!-- Label in front of the chips naming the filters in force on the collection. -->
     <string name="collections_detail_active_filters_label">Filters:</string>
     <!-- Empty state when the collection has games but the active filters hide all of them. -->
@@ -208,13 +183,6 @@
     <string name="collections_category_loading">Loading&#8230;</string>
     <!-- Enter key of the on-screen controller keyboard while searching a category's games. Verb. -->
     <string name="collections_category_keyboard_submit">Search</string>
-    <string name="collections_category_hint_navigate">Navigate</string>
-    <string name="collections_category_hint_open">Open</string>
-    <string name="collections_category_hint_back">Back</string>
-    <string name="collections_category_hint_unpin">Unpin</string>
-    <string name="collections_category_hint_pin">Pin</string>
-    <!-- Footer hint. Verb: open the filter and sort panel for the category's games. -->
-    <string name="collections_category_hint_filter">Filter</string>
     <!-- Label in front of the chips naming the filters in force on the category. -->
     <string name="collections_category_active_filters_label">Filters:</string>
     <!-- Empty state when the category has games but the active filters hide all of them. -->
@@ -225,13 +193,6 @@
     <string name="collections_category_empty_filtered_hint">Change filters</string>
     <!-- Footer hint on dual-screen devices, where Select swaps the two screens. Verb phrase. -->
     <string name="collections_category_hint_swap_screens">Swap Screens</string>
-    <!-- Footer hint on dual-screen devices: A opens the game, and holding A opens the options menu for the category and the focused game. -->
-    <string name="collections_category_hint_open_hold_options">Open, hold for Options</string>
-    <!-- Footer hint. Noun: opens the options menu for the category and the focused game. -->
-    <string name="collections_category_hint_options">Options</string>
-    <!-- Footer hint on dual-screen devices: pressing Select opens the options menu for the
-         category and the focused game, and holding it swaps the two screens. -->
-    <string name="collections_category_hint_options_hold_swap_screens">Options, hold to Swap Screens</string>
     <!-- Footer hint on dual-screen devices: holding Select swaps the two screens. Verb phrase. -->
     <string name="collections_category_hint_hold_swap_screens">Hold to Swap Screens</string>
     <!-- Title of the confirmation shown before every game in a category is queued for download. Question. -->
@@ -393,4 +354,14 @@
     <!-- Footer stat on a collection card: achievements earned out of the total across its
          games, shown beside a trophy icon. Example: 120/450. -->
     <string name="collections_cell_achievements">%1$d/%2$d</string>
+    <!-- Option row in a collection's or category's options. Verb: pin this list to Home. -->
+    <string name="collections_options_pin">Pin</string>
+    <!-- Option row in a collection's or category's options. Verb: take this list off Home. -->
+    <string name="collections_options_unpin">Unpin</string>
+    <!-- Button in the collection screen's header that opens the options for the whole
+         collection. Noun: the collection itself, not a game in it. -->
+    <string name="collections_detail_header_button">Collection</string>
+    <!-- Button in a category screen's header that opens the options for the whole category
+         (a genre, game mode or series). Noun. -->
+    <string name="collections_category_header_button">Category</string>
 </resources>

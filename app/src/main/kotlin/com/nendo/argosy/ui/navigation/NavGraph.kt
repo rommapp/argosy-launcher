@@ -193,6 +193,12 @@ fun NavGraph(
                 onBack = { navController.popBackStack() },
                 onGameClick = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
+                },
+                onGamePlay = { gameId ->
+                    argosyViewModel.initiateGameLaunch(gameId)
+                    navController.navigate(Screen.GameDetail.createRoute(gameId)) {
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -221,6 +227,12 @@ fun NavGraph(
                 onBack = { navController.popBackStack() },
                 onGameClick = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
+                },
+                onGamePlay = { gameId ->
+                    argosyViewModel.initiateGameLaunch(gameId)
+                    navController.navigate(Screen.GameDetail.createRoute(gameId)) {
+                        launchSingleTop = true
+                    }
                 }
             )
         }

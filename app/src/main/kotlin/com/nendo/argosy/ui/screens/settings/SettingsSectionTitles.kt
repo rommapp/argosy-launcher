@@ -45,6 +45,7 @@ internal fun settingsSectionTitle(
     SettingsSection.INTERFACE -> stringResource(R.string.settings_shell_header_interface)
     SettingsSection.BOX_ART -> stringResource(R.string.settings_shell_header_box_art)
     SettingsSection.CONTROLLER_GRIP -> stringResource(R.string.settings_shell_header_controller_grip)
+    SettingsSection.GAME_BUTTONS -> stringResource(R.string.settings_shell_header_game_buttons)
     SettingsSection.HOME_SCREEN -> stringResource(R.string.settings_shell_header_home_screen)
     SettingsSection.PRESENTATION -> stringResource(R.string.settings_shell_header_presentation)
     SettingsSection.LIBRARY_VIEW -> stringResource(R.string.settings_shell_header_library_view)

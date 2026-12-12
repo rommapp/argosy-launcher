@@ -1,8 +1,10 @@
 package com.nendo.argosy.ui.gamesview
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.nendo.argosy.domain.model.SaveListState
 import com.nendo.argosy.ui.common.GameListDetails
+import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
@@ -71,6 +73,11 @@ sealed interface GamesViewItem {
 }
 
 /**
+ * A labelled button a host adds to its header for actions on the whole set, drawn before View.
+ */
+data class GamesViewHeaderAction(val label: String, val icon: ImageVector)
+
+/**
  * The header of a set. [facts] is the line under the set name and [chips] the filters in effect.
  * [platformSlug] is null for a set with no platform icon. [hasViewButton] is false on a host whose
  * choices open from elsewhere, as Home's do from the Options menu.
@@ -81,7 +88,8 @@ data class GamesViewHeaderUi(
     val platformSlug: String? = null,
     val chips: List<String> = emptyList(),
     val hasSwitcher: Boolean = false,
-    val hasViewButton: Boolean = true
+    val hasViewButton: Boolean = true,
+    val action: GamesViewHeaderAction? = null
 )
 
 /**
@@ -97,7 +105,7 @@ data class GamesViewDetails(
     val saveState: SaveListState? = null
 )
 
-enum class GamesViewRegion { GAMES, JUMP_LIST, SWITCHER, VIEW_BUTTON }
+enum class GamesViewRegion { GAMES, JUMP_LIST, SWITCHER, ACTION_BUTTON, VIEW_BUTTON }
 
 data class GamesViewFocus(
     val region: GamesViewRegion = GamesViewRegion.GAMES,
@@ -115,11 +123,10 @@ data class GamesViewCellBounds(
 )
 
 /**
- * Everything the games view draws. [paneAllowed] is false where the pane leaves the screen
- * whatever the setting says, as on a control screen whose presentation screen shows the game.
- * [header] is null for a host that draws its own header above the view. [fixedColumns] pins the
- * vertical grid's column count, [tileCaptions] puts the title and platform under every cover,
- * and [paneCover] draws the focused game's cover in the pane.
+ * Everything the games view draws. [header] is null for a host that draws its own, and
+ * [paneAllowed] false where another screen shows the game. [fixedColumns] pins a vertical grid,
+ * [tileCaptions] puts title and platform under every cover, [paneCover] draws the cover in the
+ * pane, and [rowHints] end the focused row of a list.
  */
 data class GamesViewState(
     val header: GamesViewHeaderUi?,
@@ -139,7 +146,8 @@ data class GamesViewState(
     val paneAllowed: Boolean = true,
     val fixedColumns: Int? = null,
     val tileCaptions: Boolean = false,
-    val paneCover: Boolean = false
+    val paneCover: Boolean = false,
+    val rowHints: List<Pair<InputButton, String>> = emptyList()
 ) {
     val focusedGame: GamesViewGame?
         get() = items.firstNotNullOfOrNull { item ->
@@ -159,6 +167,7 @@ class GamesViewCallbacks(
     val onSwitcherClick: () -> Unit,
     val onViewClick: () -> Unit,
     val onColumnsChange: (Int) -> Unit,
+    val onActionClick: () -> Unit = {},
     val onBack: (() -> Unit)? = null,
     val onTouchDown: () -> Unit = {},
     val onCoverLoadFailed: ((Long, String) -> Unit)? = null,

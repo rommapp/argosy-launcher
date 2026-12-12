@@ -2,14 +2,16 @@ package com.nendo.argosy.ui.screens.collections
 
 /**
  * Where focus sits on the Collections screen: on the section strip, on the jump list, on shelf
- * [index] of the section in view, or on cover [cover] of that shelf.
+ * [index] of the section in view, or on cover [cover] of that shelf. [onViewButton] is the header's
+ * View button above the strip, and is only ever set with [onStrip].
  */
 data class CollectionsFocus(
     val tab: CollectionsTab = CollectionsTab.YOURS,
     val onStrip: Boolean = false,
     val index: Int = 0,
     val cover: Int? = null,
-    val onJumpList: Boolean = false
+    val onJumpList: Boolean = false,
+    val onViewButton: Boolean = false
 )
 
 /**
@@ -73,8 +75,10 @@ fun CollectionsFocus.moved(
 ): CollectionsFocus? {
     val rowCount = section.rowCount
     val tabIndex = tabs.indexOf(tab).coerceAtLeast(0)
+    if (onViewButton) return if (dy > 0) copy(onViewButton = false) else null
     if (onStrip) {
         return when {
+            dy < 0 -> copy(onViewButton = true)
             dy > 0 -> if (rowCount > 0) CollectionsFocus(tab = tab, index = index) else null
             dx != 0 -> tabs.getOrNull(tabIndex + dx)?.let { CollectionsFocus(tab = it, onStrip = true) }
             else -> null
@@ -108,10 +112,10 @@ fun CollectionsFocus.moved(
 
 /**
  * [this] after a shoulder step of [delta] sections, wrapping around [tabs]. Focus stays on the
- * strip or the shelves, wherever it was.
+ * View button, the strip or the shelves, wherever it was.
  */
 fun CollectionsFocus.stepped(delta: Int, tabs: List<CollectionsTab>): CollectionsFocus {
     if (tabs.isEmpty()) return this
     val next = tabs[(tabs.indexOf(tab).coerceAtLeast(0) + delta).mod(tabs.size)]
-    return CollectionsFocus(tab = next, onStrip = onStrip)
+    return CollectionsFocus(tab = next, onStrip = onStrip, onViewButton = onViewButton)
 }

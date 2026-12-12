@@ -35,7 +35,10 @@ import androidx.lifecycle.flowWithLifecycle
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.LocalRunningGames
+import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.GameCard
+import com.nendo.argosy.ui.gamebuttons.cornerGameButtonHints
+import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.components.RecentSearchesList
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
@@ -208,6 +211,9 @@ private fun SearchGames(
         modifier = Modifier.fillMaxSize(),
         fieldFocusRequester = focusRequester
     )
+    if (stops.focusedGame >= 0 && !state.showKeyboard) {
+        FooterHints(hints = cornerGameButtonHints(null), onHintClick = LocalHintTapDispatch.current)
+    }
 }
 
 @Composable

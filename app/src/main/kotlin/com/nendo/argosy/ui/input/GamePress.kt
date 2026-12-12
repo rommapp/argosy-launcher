@@ -1,7 +1,9 @@
 package com.nendo.argosy.ui.input
 
 import android.view.KeyEvent
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.data.model.GameButtons
 
 /**
  * The device a Confirm came from. A remote's OK and a keyboard's Enter are [REMOTE]; a pad's
@@ -23,29 +25,46 @@ enum class GamePress {
     CONFIRM,
     HOLD_GAMEPAD,
     HOLD_REMOTE,
+    X,
+    HOLD_X,
+    Y,
+    HOLD_Y,
     SELECT,
     TOUCH_TAP,
     TOUCH_LONG_PRESS
 }
 
-enum class GamePressAction { PLAY, DETAILS, OPTIONS }
-
 /**
- * What [press] does to a game when Confirm is set to [setting]. One answer for every Home layout
- * and the Library.
+ * What [press] does to a game in [view], read from the player's [buttons]. A null [view] is a
+ * game list that has no overrides of its own. A remote has no X or Y, so its long OK and a touch
+ * long press always open Options, and a tap does what A does.
  */
-fun gamePressAction(setting: GameConfirmAction, press: GamePress): GamePressAction = when (press) {
-    GamePress.CONFIRM, GamePress.TOUCH_TAP -> setting.asPressAction()
-    GamePress.HOLD_GAMEPAD -> setting.other.asPressAction()
-    GamePress.HOLD_REMOTE, GamePress.SELECT, GamePress.TOUCH_LONG_PRESS -> GamePressAction.OPTIONS
-}
+fun gamePressAction(buttons: GameButtons, view: GameButtonView?, press: GamePress): GameButtonAction =
+    when (press) {
+        GamePress.CONFIRM, GamePress.TOUCH_TAP -> buttons.actionFor(GameButtons.A_PRESS, view)
+        GamePress.HOLD_GAMEPAD -> buttons.actionFor(GameButtons.A_HOLD, view)
+        GamePress.X -> buttons.actionFor(GameButtons.X_PRESS, view)
+        GamePress.HOLD_X -> buttons.actionFor(GameButtons.X_HOLD, view)
+        GamePress.Y -> buttons.actionFor(GameButtons.Y_PRESS, view)
+        GamePress.HOLD_Y -> buttons.actionFor(GameButtons.Y_HOLD, view)
+        GamePress.SELECT -> buttons.actionFor(GameButtons.SELECT_PRESS, view)
+        GamePress.HOLD_REMOTE, GamePress.TOUCH_LONG_PRESS -> GameButtonAction.OPTIONS
+    }
 
 fun holdPress(source: ConfirmSource): GamePress = when (source) {
     ConfirmSource.GAMEPAD -> GamePress.HOLD_GAMEPAD
     ConfirmSource.REMOTE -> GamePress.HOLD_REMOTE
 }
 
-private fun GameConfirmAction.asPressAction(): GamePressAction = when (this) {
-    GameConfirmAction.PLAY -> GamePressAction.PLAY
-    GameConfirmAction.DETAILS -> GamePressAction.DETAILS
+/**
+ * Whether [view] binds a hold to the face button behind [event], so the press waits for release.
+ * Glyph X is [GamepadEvent.ContextMenu] and glyph Y is [GamepadEvent.SecondaryAction].
+ */
+fun armsFaceHold(buttons: GameButtons, view: GameButtonView?, event: GamepadEvent): Boolean {
+    val slot = when (event) {
+        GamepadEvent.ContextMenu -> GameButtons.X_HOLD
+        GamepadEvent.SecondaryAction -> GameButtons.Y_HOLD
+        else -> return false
+    }
+    return buttons.actionFor(slot, view) != GameButtonAction.NOTHING
 }

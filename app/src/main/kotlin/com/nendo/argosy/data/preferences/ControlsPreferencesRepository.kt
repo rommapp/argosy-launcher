@@ -13,6 +13,8 @@ import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.ControllerProfiles
 import com.nendo.argosy.core.input.SoundConfig
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +45,7 @@ data class ControlsPreferences(
     val selectRCombo: String = "quick_settings",
     val menuWrapMode: MenuWrapMode = MenuWrapMode.HARD_STOP,
     val selectSwapMode: SelectSwapMode = SelectSwapMode.HOLD,
-    val gameConfirmAction: GameConfirmAction = GameConfirmAction.PLAY,
+    val gameButtons: GameButtons = GameButtons(),
     val openNavigationKey: Int = DEFAULT_OPEN_NAVIGATION_KEY,
     val openQuickPanelKey: Int = DEFAULT_OPEN_QUICK_PANEL_KEY,
     val quickPanelInEmulators: Boolean = false,
@@ -95,6 +97,12 @@ class ControlsPreferencesRepository @Inject constructor(
         val MENU_WRAP_MODE = stringPreferencesKey("menu_wrap_mode")
         val SELECT_SWAP_MODE = stringPreferencesKey("select_swap_mode")
         val GAME_CONFIRM_ACTION = stringPreferencesKey("game_confirm_action")
+        val GAME_BUTTONS = stringPreferencesKey("game_buttons")
+        val GAME_BUTTON_OVERRIDES = mapOf(
+            GameButtonView.HOME to stringPreferencesKey("game_buttons_home"),
+            GameButtonView.LIBRARY to stringPreferencesKey("game_buttons_library"),
+            GameButtonView.COLLECTIONS to stringPreferencesKey("game_buttons_collections")
+        )
         val OPEN_NAVIGATION_KEY = intPreferencesKey("open_navigation_key")
         val OPEN_QUICK_PANEL_KEY = intPreferencesKey("open_quick_panel_key")
         val QUICK_PANEL_IN_EMULATORS = booleanPreferencesKey("quick_panel_in_emulators")
@@ -129,7 +137,11 @@ class ControlsPreferencesRepository @Inject constructor(
             selectRCombo = prefs[Keys.SELECT_R_COMBO] ?: "quick_settings",
             menuWrapMode = MenuWrapMode.fromString(prefs[Keys.MENU_WRAP_MODE]),
             selectSwapMode = SelectSwapMode.fromString(prefs[Keys.SELECT_SWAP_MODE]),
-            gameConfirmAction = GameConfirmAction.fromString(prefs[Keys.GAME_CONFIRM_ACTION]),
+            gameButtons = GameButtons.decode(
+                global = prefs[Keys.GAME_BUTTONS],
+                overrides = Keys.GAME_BUTTON_OVERRIDES.mapValues { (_, key) -> prefs[key] },
+                legacyConfirm = GameConfirmAction.entries.find { it.name == prefs[Keys.GAME_CONFIRM_ACTION] }
+            ),
             openNavigationKey = prefs[Keys.OPEN_NAVIGATION_KEY]
                 ?: ControlsPreferences.DEFAULT_OPEN_NAVIGATION_KEY,
             openQuickPanelKey = prefs[Keys.OPEN_QUICK_PANEL_KEY]
@@ -359,8 +371,14 @@ class ControlsPreferencesRepository @Inject constructor(
         dataStore.edit { it[Keys.SELECT_SWAP_MODE] = mode.name }
     }
 
-    suspend fun setGameConfirmAction(action: GameConfirmAction) {
-        dataStore.edit { it[Keys.GAME_CONFIRM_ACTION] = action.name }
+    suspend fun setGameButtons(buttons: GameButtons) {
+        dataStore.edit { prefs ->
+            prefs[Keys.GAME_BUTTONS] = buttons.encodeGlobal()
+            Keys.GAME_BUTTON_OVERRIDES.forEach { (view, key) ->
+                val encoded = buttons.encodeOverride(view)
+                if (encoded == null) prefs.remove(key) else prefs[key] = encoded
+            }
+        }
     }
 
     suspend fun setOpenNavigationKey(keyCode: Int) {

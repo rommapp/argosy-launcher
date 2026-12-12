@@ -39,6 +39,7 @@ import com.nendo.argosy.data.preferences.PlatformIndicatorStyle
 import com.nendo.argosy.data.preferences.SystemIconPadding
 import com.nendo.argosy.data.preferences.SystemIconPosition
 import com.nendo.argosy.data.preferences.NoticeCorner
+import com.nendo.argosy.data.preferences.FilePickerMode
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UiScaleStep
@@ -540,6 +541,17 @@ class DisplaySettingsDelegate @Inject constructor(
         val modes = ScreenOrientationMode.entries
         val next = modes[(modes.indexOf(_state.value.screenOrientation) + direction).mod(modes.size)]
         setScreenOrientation(scope, next)
+    }
+
+    fun setFilePicker(scope: CoroutineScope, mode: FilePickerMode) {
+        _state.update { it.copy(filePicker = mode) }
+        scope.launch { preferencesRepository.setFilePicker(mode) }
+    }
+
+    fun cycleFilePicker(scope: CoroutineScope, direction: Int) {
+        val modes = FilePickerMode.entries
+        val next = modes[(modes.indexOf(_state.value.filePicker) + direction).mod(modes.size)]
+        setFilePicker(scope, next)
     }
 
     fun setQuickPanelInEmulators(scope: CoroutineScope, enabled: Boolean, serviceEnabled: Boolean) {

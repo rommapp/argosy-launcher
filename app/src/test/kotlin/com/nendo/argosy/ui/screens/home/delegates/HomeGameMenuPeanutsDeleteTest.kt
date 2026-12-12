@@ -22,10 +22,13 @@ class HomeGameMenuPeanutsDeleteTest {
     }
 
     @Test
-    fun `the menu of a built game with no dump ends on refresh then hide`() {
+    fun `the menu of a built game with no dump ends on refresh, hide and home settings`() {
         val ids = rows(playableWithoutFile = true).map { it.id }
 
-        assertEquals(listOf(GameOptionId.REFRESH_DATA, GameOptionId.HIDE), ids.takeLast(2))
+        assertEquals(
+            listOf(GameOptionId.REFRESH_DATA, GameOptionId.HIDE, GameOptionId.HOME_SETTINGS),
+            ids.takeLast(3)
+        )
     }
 
     @Test
@@ -43,8 +46,13 @@ class HomeGameMenuPeanutsDeleteTest {
         val ids = homeOptionRows(homeMenuState(apk), apk).map { it.id }
 
         assertEquals(
-            listOf(GameOptionId.DELETE, GameOptionId.REMOVE_FROM_HOME, GameOptionId.HIDE),
-            ids.takeLast(3)
+            listOf(
+                GameOptionId.DELETE,
+                GameOptionId.REMOVE_FROM_HOME,
+                GameOptionId.HIDE,
+                GameOptionId.HOME_SETTINGS
+            ),
+            ids.takeLast(4)
         )
     }
 }

@@ -9,11 +9,13 @@ enum class UiShortcut { OPEN_NAVIGATION, OPEN_QUICK_PANEL }
  * Decides, at the moment a press begins, whether Argosy's own screens may take a UI shortcut.
  * [hotkeysAllowed] covers the bound navigation and quick panel buttons; [longBackAllowed] covers
  * holding Back, which additionally stands down while the drawer, Quick Settings or the quick menu
- * already own Back.
+ * already own Back. [faceHoldArmed] is true when the screen in front binds a hold to the X or Y
+ * [GamepadEvent] it is asked about; that press then acts on release.
  */
 interface UiShortcutGate {
     fun hotkeysAllowed(): Boolean
     fun longBackAllowed(): Boolean
+    fun faceHoldArmed(event: GamepadEvent): Boolean = false
 }
 
 object UiShortcutKeys {

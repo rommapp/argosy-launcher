@@ -19,6 +19,11 @@ import com.nendo.argosy.ui.common.GridDirection
 import com.nendo.argosy.ui.common.GridFocusNavigator
 import com.nendo.argosy.ui.ModalResetSignal
 import com.nendo.argosy.ui.common.toLibraryGameUi
+import com.nendo.argosy.ui.gamesview.GamesViewDirection
+import com.nendo.argosy.ui.gamesview.GamesViewFocus
+import com.nendo.argosy.ui.gamesview.GamesViewNavHost
+import com.nendo.argosy.ui.gamesview.GamesViewNavigator
+import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -30,7 +35,6 @@ import com.nendo.argosy.ui.screens.library.FilterOptions
 import com.nendo.argosy.ui.screens.library.FilterPanelOutcome
 import com.nendo.argosy.ui.screens.library.FilterPanelPress
 import com.nendo.argosy.ui.screens.library.FilterPanelState
-import com.nendo.argosy.ui.screens.library.FocusMove
 import com.nendo.argosy.ui.screens.library.LibraryFilterIds
 import com.nendo.argosy.ui.screens.library.LibraryFilterMemory
 import com.nendo.argosy.ui.screens.library.LibraryGridItem
@@ -134,6 +138,9 @@ class GameSetBrowser private constructor(
 
     private val _layout = MutableStateFlow(GameSetLayout())
     val layout: StateFlow<GameSetLayout> = _layout.asStateFlow()
+
+    private val _gamesFocus = MutableStateFlow(GamesViewFocus())
+    val gamesFocus: StateFlow<GamesViewFocus> = _gamesFocus.asStateFlow()
 
     private val partition = MutableStateFlow(SortPartition.NONE)
 
@@ -240,7 +247,7 @@ class GameSetBrowser private constructor(
 
     fun resetStickyColumn() = gridNav.resetStickyColumn()
 
-    fun moveFocus(direction: FocusMove, currentIndex: Int, listing: LibraryListing, columns: Int): Int? {
+    fun moveFocus(direction: GamesViewDirection, currentIndex: Int, listing: LibraryListing, columns: Int): Int? {
         if (listing.games.isEmpty()) return null
         val rows = GridFocusNavigator.buildGridRows(
             listing.gridItems,
@@ -249,13 +256,37 @@ class GameSetBrowser private constructor(
             gameIndex = { (it as LibraryGridItem.Game).gameIndex }
         )
         val gridDirection = when (direction) {
-            FocusMove.UP -> GridDirection.UP
-            FocusMove.DOWN -> GridDirection.DOWN
-            FocusMove.LEFT -> GridDirection.LEFT
-            FocusMove.RIGHT -> GridDirection.RIGHT
+            GamesViewDirection.UP -> GridDirection.UP
+            GamesViewDirection.DOWN -> GridDirection.DOWN
+            GamesViewDirection.LEFT -> GridDirection.LEFT
+            GamesViewDirection.RIGHT -> GridDirection.RIGHT
         }
         return gridNav.navigate(gridDirection, currentIndex, rows)
     }
+
+    /**
+     * The navigator for this set's games view. Its header carries no switcher; [offersAction]
+     * says whether it carries the set's own action button before View.
+     */
+    fun navigator(
+        labels: () -> List<String>,
+        currentLabel: () -> String,
+        offersAction: () -> Boolean,
+        move: (GamesViewDirection) -> Boolean,
+        jump: (String) -> Unit
+    ): GamesViewNavigator = GamesViewNavigator(object : GamesViewNavHost {
+        override var focus: GamesViewFocus
+            get() = _gamesFocus.value
+            set(value) {
+                _gamesFocus.value = value
+            }
+        override val jumpLabels: List<String> get() = labels()
+        override val currentJumpLabel: String get() = currentLabel()
+        override val hasSwitcher: Boolean get() = false
+        override val hasActionButton: Boolean get() = offersAction()
+        override fun moveGames(direction: GamesViewDirection): Boolean = move(direction)
+        override fun jumpTo(label: String) = jump(label)
+    })
 
     private fun setFilters(filters: ActiveFilters) {
         _filter.update { it.copy(panel = it.panel.copy(activeFilters = filters)) }
@@ -377,7 +408,10 @@ class GameSetBrowser private constructor(
             rememberSearchQuery()
             toggleFilterMenu()
         }
-        override fun onMenu(): InputResult = handled { toggleFilterMenu() }
+        override fun onMenu(): InputResult {
+            closeFilterMenu()
+            return InputResult.UNHANDLED
+        }
         override fun onSecondaryAction(): InputResult = handled { clearCurrentCategoryFilters() }
         override fun onSelect(): InputResult = InputResult.HANDLED
         override fun onPrevTrigger(): InputResult = InputResult.HANDLED
@@ -397,31 +431,37 @@ class GameSetBrowser private constructor(
         }
     }
 
-    fun routeInput(screen: InputHandler): InputHandler = object : InputHandler {
-        private val active: InputHandler
-            get() = if (_filter.value.showFilterMenu) filterMenuInput else screen
+    fun routeInput(screen: InputHandler): InputHandler =
+        switchedInput { if (_filter.value.showFilterMenu) filterMenuInput else screen }
+}
 
-        override fun onUp() = active.onUp()
-        override fun onDown() = active.onDown()
-        override fun onLeft() = active.onLeft()
-        override fun onRight() = active.onRight()
-        override fun onConfirm() = active.onConfirm()
-        override fun onBack() = active.onBack()
-        override fun onMenu() = active.onMenu()
-        override fun onSecondaryAction() = active.onSecondaryAction()
-        override fun onContextMenu() = active.onContextMenu()
-        override fun onPrevSection() = active.onPrevSection()
-        override fun onNextSection() = active.onNextSection()
-        override fun onPrevTrigger() = active.onPrevTrigger()
-        override fun onNextTrigger() = active.onNextTrigger()
-        override fun onSelect() = active.onSelect()
-        override fun onLeftStickClick() = active.onLeftStickClick()
-        override fun onRightStickClick() = active.onRightStickClick()
-        override fun onRightStickUp() = active.onRightStickUp()
-        override fun onRightStickDown() = active.onRightStickDown()
-        override fun onRightStickLeft() = active.onRightStickLeft()
-        override fun onRightStickRight() = active.onRightStickRight()
-        override fun onLongConfirm() = active.onLongConfirm()
-        override fun onLongSelect() = active.onLongSelect()
-    }
+internal fun switchedInput(target: () -> InputHandler): InputHandler = object : InputHandler {
+    private val active: InputHandler
+        get() = target()
+
+    override fun onUp() = active.onUp()
+    override fun onDown() = active.onDown()
+    override fun onLeft() = active.onLeft()
+    override fun onRight() = active.onRight()
+    override fun onConfirm() = active.onConfirm()
+    override fun onBack() = active.onBack()
+    override fun onMenu() = active.onMenu()
+    override fun onSecondaryAction() = active.onSecondaryAction()
+    override fun onContextMenu() = active.onContextMenu()
+    override fun onPrevSection() = active.onPrevSection()
+    override fun onNextSection() = active.onNextSection()
+    override fun onPrevTrigger() = active.onPrevTrigger()
+    override fun onNextTrigger() = active.onNextTrigger()
+    override fun onSelect() = active.onSelect()
+    override fun onLeftStickClick() = active.onLeftStickClick()
+    override fun onRightStickClick() = active.onRightStickClick()
+    override fun onRightStickUp() = active.onRightStickUp()
+    override fun onRightStickDown() = active.onRightStickDown()
+    override fun onRightStickLeft() = active.onRightStickLeft()
+    override fun onRightStickRight() = active.onRightStickRight()
+    override fun onLongConfirm() = active.onLongConfirm()
+    override fun onLongSelect() = active.onLongSelect()
+    override fun onLongSecondaryAction() = active.onLongSecondaryAction()
+    override fun onLongContextMenu() = active.onLongContextMenu()
+    override fun armsHold(event: GamepadEvent) = active.armsHold(event)
 }

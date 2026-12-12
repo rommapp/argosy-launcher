@@ -549,10 +549,33 @@
     <string name="settings_navigation_combo_quick_settings">Configurações Rápidas</string>
     <!-- Value of those rows: that press does nothing. Pronoun standing for no action. -->
     <string name="settings_navigation_combo_none">Nenhum</string>
-    <string name="settings_navigation_game_confirm_title">Confirmar em um Jogo</string>
-    <string name="settings_navigation_game_confirm_subtitle">Segurar no controle executa a outra ação</string>
-    <string name="settings_navigation_game_confirm_play">Jogar</string>
-    <string name="settings_navigation_game_confirm_details">Detalhes</string>
+    <string name="settings_navigation_game_buttons_title">Botões de Jogo</string>
+    <string name="settings_navigation_game_buttons_subtitle">Escolha o que cada botão faz com um jogo em uma lista</string>
+    <string name="game_buttons_slot_a">A</string>
+    <string name="game_buttons_slot_x">X</string>
+    <string name="game_buttons_slot_y">Y</string>
+    <string name="game_buttons_slot_select">Select</string>
+    <string name="game_buttons_gesture_press">Pressionar</string>
+    <string name="game_buttons_gesture_hold">Segurar</string>
+    <string name="game_buttons_picker_title_press">Pressionar %1$s</string>
+    <string name="game_buttons_picker_title_hold">Segurar %1$s</string>
+    <string name="game_buttons_picker_refused_a_press">Pressionar este botão sempre faz algo</string>
+    <string name="game_buttons_picker_refused_options">Opções precisa de pelo menos um botão</string>
+    <string name="game_buttons_action_play">Jogar</string>
+    <string name="game_buttons_action_details">Detalhes</string>
+    <string name="game_buttons_action_options">Opções</string>
+    <string name="game_buttons_action_favorite">Favorito</string>
+    <string name="game_buttons_action_add_to_collection">Adicionar à Coleção</string>
+    <string name="game_buttons_action_filter">Filtrar</string>
+    <string name="game_buttons_action_view_settings">Configurações de Exibição</string>
+    <string name="game_buttons_action_nothing">Nada</string>
+    <string name="game_buttons_same_as_everywhere">Igual em Todo Lugar</string>
+    <string name="game_buttons_view_title_home">Botões do Início</string>
+    <string name="game_buttons_view_title_library">Botões da Biblioteca</string>
+    <string name="game_buttons_view_title_collections">Botões das Coleções</string>
+    <string name="game_buttons_panel_row">Botões</string>
+    <string name="game_buttons_editor_card">Botões</string>
+    <string name="game_buttons_collections_panel_title">Configurações das Coleções</string>
     <!-- Row title, shown on devices with two screens. Noun phrase: trading which screen shows
          the menus and which shows the artwork. -->
     <string name="settings_navigation_select_swap_title">Troca de Tela</string>
@@ -4360,6 +4383,10 @@
     <string name="settings_interface_screen_orientation_auto">Auto</string>
     <string name="settings_interface_screen_orientation_landscape">Paisagem</string>
     <string name="settings_interface_screen_orientation_portrait">Retrato</string>
+    <string name="settings_interface_file_picker_title">Seletor de arquivos</string>
+    <string name="settings_interface_file_picker_subtitle">Qual navegador abre ao escolher um arquivo ou uma pasta</string>
+    <string name="settings_interface_file_picker_builtin">Argosy</string>
+    <string name="settings_interface_file_picker_system">Sistema</string>
     <string name="settings_interface_screen_orientation_subtitle">Mantém o Argosy e os jogos embutidos em uma só orientação, independentemente do bloqueio de rotação do dispositivo</string>
     <string name="settings_interface_screen_orientation_title">Orientação da tela</string>
     <string name="settings_storage_game_source_local_only">Somente local</string>
@@ -4435,6 +4462,7 @@
     <string name="settings_search_crumb_presentation">Apresentação</string>
     <string name="settings_search_crumb_library_view">Biblioteca</string>
     <string name="settings_search_crumb_navigation">Navegação</string>
+    <string name="settings_search_crumb_game_buttons">Botões de Jogo</string>
     <string name="settings_search_crumb_builtin_video">A/V &amp; Desempenho</string>
     <string name="settings_search_crumb_builtin_controls">Controles</string>
     <string name="settings_search_crumb_builtin_saves">Saves</string>

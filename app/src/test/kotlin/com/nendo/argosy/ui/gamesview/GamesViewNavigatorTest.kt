@@ -11,6 +11,8 @@ class GamesViewNavigatorTest {
         override val jumpLabels: List<String> = listOf("A", "B", "C"),
         override var currentJumpLabel: String = "B",
         override val hasSwitcher: Boolean = true,
+        override val hasViewButton: Boolean = true,
+        override val hasActionButton: Boolean = false,
         var gamesMove: Boolean = false
     ) : GamesViewNavHost {
         override var focus = GamesViewFocus()
@@ -113,6 +115,47 @@ class GamesViewNavigatorTest {
 
         assertEquals(GamesViewRegion.VIEW_BUTTON, host.focus.region)
         assertFalse(navigator.move(GamesViewDirection.LEFT))
+    }
+
+    @Test
+    fun `the action button sits between the switcher and the view button`() {
+        val host = Host(hasActionButton = true)
+        val navigator = navigator(host)
+
+        navigator.move(GamesViewDirection.UP)
+        assertTrue(navigator.move(GamesViewDirection.RIGHT))
+        assertEquals(GamesViewRegion.ACTION_BUTTON, host.focus.region)
+        assertEquals(GamesViewConfirm.ACTION, navigator.confirm())
+
+        assertTrue(navigator.move(GamesViewDirection.RIGHT))
+        assertEquals(GamesViewRegion.VIEW_BUTTON, host.focus.region)
+
+        assertTrue(navigator.move(GamesViewDirection.LEFT))
+        assertEquals(GamesViewRegion.ACTION_BUTTON, host.focus.region)
+    }
+
+    @Test
+    fun `a game set header with only the action button enters on it and keeps it at both ends`() {
+        val host = Host(hasSwitcher = false, hasViewButton = false, hasActionButton = true)
+        val navigator = navigator(host)
+
+        assertTrue(navigator.move(GamesViewDirection.UP))
+        assertEquals(GamesViewRegion.ACTION_BUTTON, host.focus.region)
+
+        assertTrue(navigator.move(GamesViewDirection.RIGHT))
+        assertEquals(GamesViewRegion.ACTION_BUTTON, host.focus.region)
+        assertFalse(navigator.move(GamesViewDirection.LEFT))
+
+        assertTrue(navigator.move(GamesViewDirection.DOWN))
+        assertEquals(GamesViewRegion.GAMES, host.focus.region)
+    }
+
+    @Test
+    fun `a header with no stops leaves up from the top row to the app`() {
+        val host = Host(hasSwitcher = false, hasViewButton = false)
+
+        assertFalse(navigator(host).move(GamesViewDirection.UP))
+        assertEquals(GamesViewRegion.GAMES, host.focus.region)
     }
 
     @Test

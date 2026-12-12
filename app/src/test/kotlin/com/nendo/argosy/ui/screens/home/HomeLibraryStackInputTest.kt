@@ -167,12 +167,13 @@ class HomeLibraryStackInputTest {
     }
 
     @Test
-    fun `the details button no longer opens a stacked cover`() {
+    fun `X runs its game binding on a stacked cover and never opens the stack fullscreen`() {
         val selected = mutableListOf<Long>()
         val (handler, actions) = handler(state(engagedIndex = 0)) { selected += it }
 
-        assertEquals(InputResult.handled(SoundType.BOUNDARY), handler.onContextMenu())
+        assertEquals(InputResult.HANDLED, handler.onContextMenu())
 
+        verify(exactly = 1) { actions.toggleFavoriteGame(any()) }
         assertEquals(emptyList<Long>(), selected)
         verify(exactly = 0) { actions.openEngagedFullscreen() }
     }

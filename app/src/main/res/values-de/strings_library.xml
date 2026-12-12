@@ -82,7 +82,6 @@
     <string name="library_footer_hint_unhide">Einblenden</string>
     <string name="library_footer_hint_unfavorite">Favorit entfernen</string>
     <string name="library_footer_hint_favorite">Favorit</string>
-    <string name="library_footer_hint_filter">Filter</string>
     <string name="library_footer_hint_swap_screens">Bildschirme tauschen</string>
     <string name="library_footer_hint_details_hold_quick_menu">Details, halten für Schnellmenü</string>
     <string name="library_footer_hint_quick_menu">Schnellmenü</string>

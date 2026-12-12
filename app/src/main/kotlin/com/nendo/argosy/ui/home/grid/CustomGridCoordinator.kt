@@ -88,6 +88,7 @@ class CustomGridCoordinator(
     private val onOpenStack: ((com.nendo.argosy.domain.model.TileStackSource) -> Unit)? = null,
     private val autoFolderGames: (suspend (LibraryLinkFilters) -> List<Long>)? = null,
     private val onGridConfig: ((CustomGridConfig) -> Unit)? = null,
+    private val onGameButtons: (() -> Unit)? = null,
     private val onNotice: ((Int) -> Unit)? = null,
     private val read: () -> CustomGridState,
     private val write: ((CustomGridState) -> CustomGridState) -> Unit
@@ -1607,6 +1608,10 @@ class CustomGridCoordinator(
         val tile = read().focusedTile ?: return
         val collection = tile.target as? HomeTileTargetRef.Collection ?: return
         applyFocusGame(tile, collection, gameId)
+    }
+
+    fun openGameButtons() {
+        onGameButtons?.invoke()
     }
 
     /**

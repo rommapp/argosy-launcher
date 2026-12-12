@@ -1015,6 +1015,10 @@
     <string name="ui_file_browser_permission_footer_back">Назад</string>
     <string name="ui_file_browser_error_unreadable">Не удалось получить доступ к каталогу</string>
     <string name="ui_file_browser_empty_folder">Пустая папка</string>
+    <string name="ui_file_browser_system_picker">Системный выбор</string>
+    <string name="ui_file_browser_system_picker_unavailable">На этом устройстве нет системного выбора файлов</string>
+    <string name="ui_file_browser_system_folder_unsupported">Выберите папку во внутренней памяти или на SD-карте</string>
+    <string name="ui_file_browser_system_file_unreadable">Не удалось прочитать файл</string>
     <string name="ui_file_browser_action_use_folder">Использовать эту папку</string>
     <string name="ui_file_browser_action_new_folder">Новая папка</string>
     <string name="ui_file_browser_footer_new_folder">Новая папка</string>

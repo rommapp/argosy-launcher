@@ -130,6 +130,7 @@ enum class SettingsSection {
     INTERFACE,
     BOX_ART,
     CONTROLLER_GRIP,
+    GAME_BUTTONS,
     HOME_SCREEN,
     PRESENTATION,
     LIBRARY_VIEW,
@@ -307,6 +308,8 @@ data class DisplayState(
     val hideSystemStatusBar: Boolean = true,
     val screenOrientation: com.nendo.argosy.data.preferences.ScreenOrientationMode =
         com.nendo.argosy.data.preferences.ScreenOrientationMode.AUTO,
+    val filePicker: com.nendo.argosy.data.preferences.FilePickerMode =
+        com.nendo.argosy.data.preferences.FilePickerMode.SYSTEM,
     val quickPanelInEmulators: Boolean = false,
     val showAccessibilityPrompt: Boolean = false,
     val lockScreenArt: Boolean = true,
@@ -490,8 +493,11 @@ data class ControlsState(
     val hasSecondaryDisplay: Boolean = false,
     val menuWrapMode: com.nendo.argosy.data.preferences.MenuWrapMode = com.nendo.argosy.data.preferences.MenuWrapMode.HARD_STOP,
     val selectSwapMode: com.nendo.argosy.data.preferences.SelectSwapMode = com.nendo.argosy.data.preferences.SelectSwapMode.HOLD,
-    val gameConfirmAction: com.nendo.argosy.data.preferences.GameConfirmAction =
-        com.nendo.argosy.data.preferences.GameConfirmAction.PLAY,
+    val gameButtons: com.nendo.argosy.data.model.GameButtons = com.nendo.argosy.data.model.GameButtons(),
+    val gameButtonsGesture: com.nendo.argosy.data.model.GameButtonGesture =
+        com.nendo.argosy.data.model.GameButtonGesture.PRESS,
+    val gameButtonsPicker: com.nendo.argosy.data.model.GameButtonSlot? = null,
+    val gameButtonsPickerFocus: Int = 0,
     val openNavigationKey: Int = com.nendo.argosy.data.preferences.ControlsPreferences.DEFAULT_OPEN_NAVIGATION_KEY,
     val openQuickPanelKey: Int = com.nendo.argosy.data.preferences.ControlsPreferences.DEFAULT_OPEN_QUICK_PANEL_KEY,
     val shortcutCaptureTarget: com.nendo.argosy.ui.input.UiShortcut? = null,

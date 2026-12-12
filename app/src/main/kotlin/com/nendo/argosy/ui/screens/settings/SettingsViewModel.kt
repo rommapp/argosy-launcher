@@ -1279,6 +1279,10 @@ class SettingsViewModel @Inject constructor(
         displayDelegate.setScreenOrientation(viewModelScope, mode)
     fun cycleScreenOrientation(direction: Int = 1) =
         displayDelegate.cycleScreenOrientation(viewModelScope, direction)
+    fun setFilePicker(mode: com.nendo.argosy.data.preferences.FilePickerMode) =
+        displayDelegate.setFilePicker(viewModelScope, mode)
+    fun cycleFilePicker(direction: Int = 1) =
+        displayDelegate.cycleFilePicker(viewModelScope, direction)
     fun setQuickPanelInEmulators(enabled: Boolean) {
         permissionsDelegate.refreshPermissions()
         displayDelegate.setQuickPanelInEmulators(
@@ -1332,6 +1336,7 @@ class SettingsViewModel @Inject constructor(
 
     fun navigateToBoxArt() = routeNavigateToBoxArt(this)
     fun navigateToControllerGrip() = routeNavigateToControllerGrip(this)
+    fun navigateToGameButtons() = routeNavigateToGameButtons(this)
 
     fun navigateToHomeScreen() = routeNavigateToHomeScreen(this)
     fun navigateToAmbientLed() = routeNavigateToAmbientLed(this)
@@ -1728,8 +1733,15 @@ class SettingsViewModel @Inject constructor(
     fun setSelectRCombo(value: String) = controlsDelegate.setSelectRCombo(viewModelScope, value)
     fun setMenuWrapMode(mode: com.nendo.argosy.data.preferences.MenuWrapMode) = controlsDelegate.setMenuWrapMode(viewModelScope, mode)
     fun setSelectSwapMode(mode: com.nendo.argosy.data.preferences.SelectSwapMode) = controlsDelegate.setSelectSwapMode(viewModelScope, mode)
-    fun setGameConfirmAction(action: com.nendo.argosy.data.preferences.GameConfirmAction) =
-        controlsDelegate.setGameConfirmAction(viewModelScope, action)
+    fun setGameButtonsGesture(gesture: com.nendo.argosy.data.model.GameButtonGesture) =
+        controlsDelegate.setGameButtonsGesture(gesture)
+    fun openGameButtonsPicker(slot: com.nendo.argosy.data.model.GameButtonSlot) =
+        controlsDelegate.openGameButtonsPicker(slot)
+    fun closeGameButtonsPicker() = controlsDelegate.closeGameButtonsPicker()
+    fun moveGameButtonsPickerFocus(delta: Int) = controlsDelegate.moveGameButtonsPickerFocus(delta)
+    fun pickGameButtonAction(action: com.nendo.argosy.data.model.GameButtonAction): Boolean =
+        controlsDelegate.pickGameButtonAction(viewModelScope, action)
+    fun confirmGameButtonsPicker(): Boolean = controlsDelegate.confirmGameButtonsPicker(viewModelScope)
     fun startShortcutCapture(shortcut: com.nendo.argosy.ui.input.UiShortcut) = controlsDelegate.startShortcutCapture(shortcut)
     fun cancelShortcutCapture() = controlsDelegate.cancelShortcutCapture()
     fun openButtonCheck() {

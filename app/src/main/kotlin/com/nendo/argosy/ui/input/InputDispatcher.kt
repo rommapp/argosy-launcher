@@ -280,7 +280,15 @@ class InputDispatcher(
             GamepadEvent.Home -> InputResult.UNHANDLED
             GamepadEvent.LongConfirm -> handler.onLongConfirm()
             GamepadEvent.LongSelect -> handler.onLongSelect()
+            GamepadEvent.LongSecondaryAction -> handler.onLongSecondaryAction()
+            GamepadEvent.LongContextMenu -> handler.onLongContextMenu()
         }
+    }
+
+    fun armsHold(event: GamepadEvent): Boolean {
+        if (interceptHandler != null) return false
+        val handler = criticalInputHandler ?: modalStack.lastOrNull() ?: drawerHandler ?: viewHandler
+        return handler?.armsHold(event) == true
     }
 }
 

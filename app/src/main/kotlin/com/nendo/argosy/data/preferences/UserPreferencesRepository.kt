@@ -2,6 +2,7 @@ package com.nendo.argosy.data.preferences
 
 import com.nendo.argosy.data.cache.GradientPreset
 import com.nendo.argosy.data.emulator.LaunchOrigin
+import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.ControllerProfiles
 import com.nendo.argosy.core.input.SoundConfig
@@ -110,7 +111,7 @@ class UserPreferencesRepository @Inject constructor(
             selectRCombo = controls.selectRCombo,
             menuWrapMode = controls.menuWrapMode,
             selectSwapMode = controls.selectSwapMode,
-            gameConfirmAction = controls.gameConfirmAction,
+            gameButtons = controls.gameButtons,
             openNavigationKey = controls.openNavigationKey,
             openQuickPanelKey = controls.openQuickPanelKey,
             quickPanelInEmulators = controls.quickPanelInEmulators,
@@ -144,6 +145,7 @@ class UserPreferencesRepository @Inject constructor(
             hideSystemNavigationBar = display.hideSystemNavigationBar,
             hideSystemStatusBar = display.hideSystemStatusBar,
             screenOrientation = display.screenOrientation,
+            filePicker = display.filePicker,
             lockScreenArt = display.lockScreenArt,
             homeAppAvailable = display.homeAppAvailable,
             iconPack = display.iconPack,
@@ -329,7 +331,7 @@ class UserPreferencesRepository @Inject constructor(
 
     val menuWrapMode: MenuWrapMode get() = (latest ?: UserPreferences()).menuWrapMode
 
-    val gameConfirmAction: GameConfirmAction get() = (latest ?: UserPreferences()).gameConfirmAction
+    val gameButtons: GameButtons get() = (latest ?: UserPreferences()).gameButtons
 
     // --- Display delegates ---
 
@@ -406,6 +408,7 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setHideSystemNavigationBar(hide: Boolean) = displayPrefs.setHideSystemNavigationBar(hide)
     suspend fun setHideSystemStatusBar(hide: Boolean) = displayPrefs.setHideSystemStatusBar(hide)
     suspend fun setScreenOrientation(mode: ScreenOrientationMode) = displayPrefs.setScreenOrientation(mode)
+    suspend fun setFilePicker(mode: FilePickerMode) = displayPrefs.setFilePicker(mode)
     suspend fun setLockScreenArt(enabled: Boolean) = displayPrefs.setLockScreenArt(enabled)
     suspend fun setIconPack(packageName: String?) = displayPrefs.setIconPack(packageName)
     suspend fun setGripAutoControllers(
@@ -581,7 +584,7 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setGameDetailThemeEnabled(enabled: Boolean) = controlsPrefs.setGameDetailThemeEnabled(enabled)
     suspend fun setMenuWrapMode(mode: MenuWrapMode) = controlsPrefs.setMenuWrapMode(mode)
     suspend fun setSelectSwapMode(mode: SelectSwapMode) = controlsPrefs.setSelectSwapMode(mode)
-    suspend fun setGameConfirmAction(action: GameConfirmAction) = controlsPrefs.setGameConfirmAction(action)
+    suspend fun setGameButtons(buttons: GameButtons) = controlsPrefs.setGameButtons(buttons)
     suspend fun setOpenNavigationKey(keyCode: Int) = controlsPrefs.setOpenNavigationKey(keyCode)
     suspend fun setOpenQuickPanelKey(keyCode: Int) = controlsPrefs.setOpenQuickPanelKey(keyCode)
     suspend fun setQuickPanelInEmulators(enabled: Boolean) = controlsPrefs.setQuickPanelInEmulators(enabled)
@@ -976,7 +979,7 @@ data class UserPreferences(
     val selectRCombo: String = "quick_settings",
     val menuWrapMode: MenuWrapMode = MenuWrapMode.HARD_STOP,
     val selectSwapMode: SelectSwapMode = SelectSwapMode.HOLD,
-    val gameConfirmAction: GameConfirmAction = GameConfirmAction.PLAY,
+    val gameButtons: GameButtons = GameButtons(),
     val openNavigationKey: Int = ControlsPreferences.DEFAULT_OPEN_NAVIGATION_KEY,
     val openQuickPanelKey: Int = ControlsPreferences.DEFAULT_OPEN_QUICK_PANEL_KEY,
     val quickPanelInEmulators: Boolean = false,
@@ -1058,6 +1061,7 @@ data class UserPreferences(
     val hideSystemNavigationBar: Boolean = true,
     val hideSystemStatusBar: Boolean = true,
     val screenOrientation: ScreenOrientationMode = ScreenOrientationMode.AUTO,
+    val filePicker: FilePickerMode? = null,
     val lockScreenArt: Boolean = true,
     val homeAppAvailable: Boolean = true,
     val iconPack: String? = null,
@@ -1216,6 +1220,21 @@ enum class ScreenOrientationMode {
     companion object {
         fun fromString(value: String?): ScreenOrientationMode =
             entries.find { it.name == value } ?: AUTO
+    }
+}
+
+enum class FilePickerMode {
+    BUILT_IN, SYSTEM;
+
+    companion object {
+        fun fromString(value: String?): FilePickerMode? = entries.find { it.name == value }
+
+        /**
+         * The picker in use: the player's choice, else Argosy's browser on a TV, which has no touch
+         * and often no system picker, else the system picker.
+         */
+        fun resolve(chosen: FilePickerMode?, isTelevision: Boolean): FilePickerMode =
+            chosen ?: if (isTelevision) BUILT_IN else SYSTEM
     }
 }
 

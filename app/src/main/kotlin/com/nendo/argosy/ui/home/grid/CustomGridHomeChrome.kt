@@ -6,6 +6,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
+import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.domain.model.FeatureTileKind
 import com.nendo.argosy.domain.model.HomeTileTargetRef
@@ -19,17 +20,20 @@ import com.nendo.argosy.ui.components.MediaTileStep
 import com.nendo.argosy.ui.components.editorFooterHints
 import com.nendo.argosy.ui.components.footerHints
 import com.nendo.argosy.ui.dualscreen.selectSwapModeState
+import com.nendo.argosy.ui.gamebuttons.cornerGameButtonHints
 import com.nendo.argosy.ui.screens.home.HomeUiState
 import com.nendo.argosy.ui.screens.home.HomeViewModel
 import com.nendo.argosy.ui.screens.home.delegates.HomeInputHandler
 
 /**
- * The corner hints of the custom grid Home: the focused tile's shortcut, an engaged tile's
- * transport, and the edit mode's or an open picker's own hints.
+ * The corner hints of the custom grid Home: the focused tile's shortcut, its game's X and Y
+ * presses where the tile leaves the button free, an engaged tile's transport, and the edit
+ * mode's or an open picker's own hints.
  */
 @Composable
 fun CustomGridFooterHints(
     grid: CustomGridState,
+    hasFocusedGame: Boolean,
     pickerUi: FullScreenPickerUi?,
     viewModel: HomeViewModel,
     inputHandler: HomeInputHandler
@@ -41,6 +45,7 @@ fun CustomGridFooterHints(
     val swapScreensLabel = stringResource(R.string.home_footer_grid_swap_screens)
     val holdSwapScreensLabel = stringResource(R.string.home_footer_grid_hold_swap_screens)
     val fullscreenLabel = stringResource(R.string.home_footer_grid_engaged_fullscreen)
+    val gameHints = cornerGameButtonHints(GameButtonView.HOME)
     val selectSwapMode = selectSwapModeState()
     val engagedIsMedia = grid.engagedTile?.target is HomeTileTargetRef.Media
     val overlayHints = (pickerUi?.footerHints() ?: grid.editorFooterHints())
@@ -77,6 +82,7 @@ fun CustomGridFooterHints(
                 val feature = grid.focusedTile?.target as? HomeTileTargetRef.Feature
                 if (feature?.kind == FeatureTileKind.RANDOM_GAME) add(InputButton.Y to rerollLabel)
                 if (grid.opensRaAchievementsOnSecondary) add(InputButton.Y to raBrowseLabel)
+                if (hasFocusedGame) addAll(gameHints.filter { (button, _) -> none { it.first == button } })
                 when (selectSwapMode) {
                     SelectSwapMode.TAP -> add(InputButton.SELECT to swapScreensLabel)
                     SelectSwapMode.HOLD -> add(InputButton.SELECT to holdSwapScreensLabel)

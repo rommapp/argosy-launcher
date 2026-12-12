@@ -85,6 +85,7 @@ data class DisplayPreferences(
     val hideSystemNavigationBar: Boolean = true,
     val hideSystemStatusBar: Boolean = true,
     val screenOrientation: ScreenOrientationMode = ScreenOrientationMode.AUTO,
+    val filePicker: FilePickerMode? = null,
     val lockScreenArt: Boolean = true,
     val homeAppAvailable: Boolean = true,
     val iconPack: String? = null,
@@ -212,6 +213,7 @@ class DisplayPreferencesRepository @Inject constructor(
         val HIDE_SYSTEM_NAVIGATION_BAR = booleanPreferencesKey("hide_system_navigation_bar")
         val HIDE_SYSTEM_STATUS_BAR = booleanPreferencesKey("hide_system_status_bar")
         val SCREEN_ORIENTATION = stringPreferencesKey("screen_orientation")
+        val FILE_PICKER = stringPreferencesKey("file_picker")
         val LOCK_SCREEN_ART = booleanPreferencesKey("lock_screen_art")
         val LOCK_SCREEN_ART_APPLIED = booleanPreferencesKey("lock_screen_art_applied")
         val LIVE_WALLPAPER_OFFERED = booleanPreferencesKey("live_wallpaper_offered")
@@ -337,6 +339,7 @@ class DisplayPreferencesRepository @Inject constructor(
             hideSystemNavigationBar = prefs[Keys.HIDE_SYSTEM_NAVIGATION_BAR] ?: true,
             hideSystemStatusBar = prefs[Keys.HIDE_SYSTEM_STATUS_BAR] ?: true,
             screenOrientation = ScreenOrientationMode.fromString(prefs[Keys.SCREEN_ORIENTATION]),
+            filePicker = FilePickerMode.fromString(prefs[Keys.FILE_PICKER]),
             lockScreenArt = prefs[Keys.LOCK_SCREEN_ART] ?: true,
             homeAppAvailable = prefs[Keys.HOME_APP_AVAILABLE] ?: true,
             iconPack = prefs[Keys.ICON_PACK],
@@ -679,6 +682,10 @@ class DisplayPreferencesRepository @Inject constructor(
 
     suspend fun setScreenOrientation(mode: ScreenOrientationMode) {
         dataStore.edit { it[Keys.SCREEN_ORIENTATION] = mode.name }
+    }
+
+    suspend fun setFilePicker(mode: FilePickerMode) {
+        dataStore.edit { it[Keys.FILE_PICKER] = mode.name }
     }
 
     suspend fun setLockScreenArt(enabled: Boolean) {

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -25,16 +26,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.groupedPluralResource
-import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LetterJumpOverlay
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.gamesview.GamesViewHeaderAction
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOptionsModal
-import com.nendo.argosy.ui.screens.running.RunningGameCloseHost
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -51,15 +50,12 @@ private val CATEGORY_LABELS = GameSetLabels(
 fun VirtualCategoryScreen(
     onBack: () -> Unit,
     onGameClick: (Long) -> Unit,
+    onGamePlay: (Long) -> Unit,
     viewModel: VirtualCategoryViewModel = hiltViewModel()
 ) {
     val inputDispatcher = LocalInputDispatcher.current
-    val inputHandler = remember(onBack, onGameClick) {
-        viewModel.createInputHandler(
-            onBack = onBack,
-            onGameClick = onGameClick
-        )
-    }
+    val hooks = remember(onGameClick, onGamePlay) { viewModel.gameHooks(onGameClick, onGamePlay) }
+    val inputHandler = remember(onBack, hooks) { viewModel.createInputHandler(onBack = onBack, hooks = hooks) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, inputHandler) {
@@ -79,6 +75,7 @@ fun VirtualCategoryScreen(
     }
 
     val uiState by viewModel.uiState.collectAsState()
+    val gameMenu by viewModel.gameActions.menu.collectAsState()
     val downloadAllConfirmVisible by viewModel.downloadAllConfirmVisible.collectAsState()
     val downloadIndicators by viewModel.downloadIndicators.collectAsState()
 
@@ -94,7 +91,14 @@ fun VirtualCategoryScreen(
                 backDescription = stringResource(R.string.collections_category_back_description),
                 searchDescription = stringResource(R.string.collections_category_search_description),
                 onBack = onBack,
-                onSearchOpen = { viewModel.browser.openSearchPanel() }
+                onSearchOpen = { viewModel.browser.openSearchPanel() },
+                onViewClick = { viewModel.gameActions.openViewSettings() },
+                focusedStop = uiState.gamesFocus.region.takeUnless { uiState.showOptionsModal },
+                action = GamesViewHeaderAction(
+                    label = stringResource(R.string.collections_category_header_button),
+                    icon = Icons.Default.MoreHoriz
+                ),
+                onActionClick = viewModel::showOptionsModal
             )
             GameSetFilterChips(
                 filter = uiState.filter,
@@ -110,14 +114,15 @@ fun VirtualCategoryScreen(
                 listing = uiState.listing,
                 layout = uiState.layout,
                 filter = uiState.filter,
+                focus = uiState.gamesFocus,
                 focusedIndex = uiState.focusedIndex,
-                isFocusShown = true,
+                isFocusShown = !uiState.showOptionsModal && gameMenu == null,
                 scrollTrigger = uiState.scrollTrigger,
                 labels = CATEGORY_LABELS,
                 downloadIndicators = downloadIndicators,
                 onColumnsChange = viewModel.browser::updateGridColumns,
-                onItemClick = { viewModel.handleItemTap(it, onGameClick) },
-                onItemLongClick = { viewModel.handleGameLongPress(it) },
+                onItemClick = { viewModel.handleItemTap(it, hooks) },
+                onItemLongClick = { viewModel.handleGameLongPress(it, hooks) },
                 onSectionClick = { viewModel.jumpToSection(it) },
                 emptyContent = {
                     GameSetEmpty(
@@ -128,60 +133,11 @@ fun VirtualCategoryScreen(
             )
         }
 
-        val selectSwapMode = com.nendo.argosy.ui.dualscreen.selectSwapModeState()
-        val selectSwapsRoles = selectSwapMode == com.nendo.argosy.data.preferences.SelectSwapMode.TAP
-        val focusedRunning = uiState.focusedGame?.let {
-            com.nendo.argosy.ui.common.LocalRunningGames.current.markFor(it.id)
-        }
-        val hasOptions = uiState.optionRowsFor(focusedRunning).isNotEmpty()
-        val selectHintSwaps = selectSwapsRoles ||
-            (selectSwapMode == com.nendo.argosy.data.preferences.SelectSwapMode.HOLD && !hasOptions)
-        FooterHints(
-            hints = buildList {
-                add(InputButton.DPAD to stringResource(R.string.collections_category_hint_navigate))
-                add(
-                    InputButton.A to stringResource(
-                        if (selectSwapsRoles && hasOptions) {
-                            R.string.collections_category_hint_open_hold_options
-                        } else {
-                            R.string.collections_category_hint_open
-                        }
-                    )
-                )
-                add(InputButton.B to stringResource(R.string.collections_category_hint_back))
-                add(InputButton.X to stringResource(R.string.collections_category_hint_filter))
-                add(
-                    InputButton.Y to stringResource(
-                        if (uiState.isPinned) R.string.collections_category_hint_unpin else R.string.collections_category_hint_pin
-                    )
-                )
-                when {
-                    selectSwapsRoles ->
-                        add(InputButton.SELECT to stringResource(R.string.collections_category_hint_swap_screens))
-                    selectHintSwaps ->
-                        add(InputButton.SELECT to stringResource(R.string.collections_category_hint_hold_swap_screens))
-                    selectSwapMode != null && hasOptions -> add(
-                        InputButton.SELECT to stringResource(R.string.collections_category_hint_options_hold_swap_screens)
-                    )
-                    hasOptions -> add(
-                        InputButton.SELECT to stringResource(R.string.collections_category_hint_options)
-                    )
-                }
-            },
-            onHintClick = { button ->
-                when (button) {
-                    InputButton.A -> { inputHandler.onConfirm() }
-                    InputButton.B -> { inputHandler.onBack() }
-                    InputButton.X -> { inputHandler.onContextMenu() }
-                    InputButton.Y -> { inputHandler.onSecondaryAction() }
-                    InputButton.SELECT -> if (selectHintSwaps) {
-                        com.nendo.argosy.DualScreenManagerHolder.instance?.swapRoles()
-                    } else {
-                        inputHandler.onSelect()
-                    }
-                    else -> Unit
-                }
-            }
+        GameSetHints(
+            coverFocused = uiState.listing.listing.games.isNotEmpty() && uiState.gamesFocus.onGames &&
+                !uiState.layout.isListLayout,
+            swapScreens = R.string.collections_category_hint_swap_screens,
+            holdSwapScreens = R.string.collections_category_hint_hold_swap_screens
         )
 
         LetterJumpOverlay(letter = uiState.overlayLetter, visible = uiState.showLetterOverlay)
@@ -228,12 +184,11 @@ fun VirtualCategoryScreen(
             onDismiss = { viewModel.hideOptionsModal() },
             rows = uiState.optionRows,
             downloadableCount = uiState.downloadableGamesCount,
-            gameTitle = uiState.focusedGame?.title,
-            onMoveToDisplay = { target -> viewModel.moveRunningGame(target) }
+            isPinned = uiState.isPinned
         )
     }
 
-    RunningGameCloseHost(viewModel.runningGameMenu)
+    GameSetGameHosts(actions = viewModel.gameActions, hooks = hooks, layout = uiState.layout)
 }
 
 @Composable

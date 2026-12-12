@@ -185,8 +185,6 @@
     <!-- Button hint under the game list when the focused game is not a favourite. Verb, adds
          it to favourites. -->
     <string name="library_footer_hint_favorite">Favorite</string>
-    <!-- Button hint under the game list. Verb, opens the filter modal. -->
-    <string name="library_footer_hint_filter">Filter</string>
     <!-- Footer hint on dual-screen devices, where Select swaps the two screens. Verb phrase. -->
     <string name="library_footer_hint_swap_screens">Swap Screens</string>
     <!-- Footer hint on dual-screen devices: A opens the game's details, and holding A opens the quick menu. -->

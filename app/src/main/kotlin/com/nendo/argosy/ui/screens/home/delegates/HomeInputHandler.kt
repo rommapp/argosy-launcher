@@ -2,14 +2,16 @@ package com.nendo.argosy.ui.screens.home.delegates
 
 import com.nendo.argosy.ui.input.ConfirmSource
 import com.nendo.argosy.ui.input.GamePress
-import com.nendo.argosy.ui.input.GamePressAction
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.input.armsFaceHold
 import com.nendo.argosy.ui.input.gamePressAction
 import com.nendo.argosy.ui.input.holdPress
 import com.nendo.argosy.core.input.SoundType
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.domain.model.GridDirection2D
@@ -181,6 +183,15 @@ interface HomeInputActions {
      * inside the window opens last month's recap and drops [onSingle].
      */
     fun pressSelect(onSingle: () -> Unit)
+
+    fun toggleFavoriteGame(gameId: Long)
+    fun openAddToCollection(gameId: Long)
+
+    /**
+     * Opens Home's view settings: edit mode at the all-pages level on the custom grid, the Home
+     * Settings panel on every other layout.
+     */
+    fun openViewSettings()
 }
 
 class HomeInputHandler(
@@ -190,7 +201,7 @@ class HomeInputHandler(
     private val onNavigateToDefault: () -> Unit,
     private val onDrawerToggle: () -> Unit,
     private val dockIsRtl: Boolean = false,
-    private val confirmAction: () -> GameConfirmAction = { GameConfirmAction.PLAY },
+    private val gameButtons: () -> GameButtons = { GameButtons() },
     private val confirmSource: () -> ConfirmSource = { InputDispatcher.currentConfirmSource },
     private val wrapMode: () -> MenuWrapMode = { MenuWrapMode.HARD_STOP }
 ) : InputHandler {
@@ -484,21 +495,62 @@ class HomeInputHandler(
             InputResult.handled(SoundType.BOUNDARY)
         }
 
+    private fun buttonAction(press: GamePress): GameButtonAction =
+        gamePressAction(gameButtons(), GameButtonView.HOME, press)
+
     private fun pressGame(game: HomeGameUi, press: GamePress, state: HomeUiState): InputResult =
-        when (gamePressAction(confirmAction(), press)) {
-            GamePressAction.PLAY -> {
-                actions.activateGame(game)
-                InputResult.HANDLED
-            }
-            GamePressAction.DETAILS -> {
-                openDetails(game, state)
-                InputResult.HANDLED
-            }
-            GamePressAction.OPTIONS -> {
-                actions.toggleGameMenu()
-                InputResult.handled(SoundType.OPEN_MODAL)
+        runGameAction(buttonAction(press), game.id, play = { actions.activateGame(game) }, details = {
+            openDetails(game, state)
+        })
+
+    private fun runGameAction(
+        action: GameButtonAction,
+        gameId: Long,
+        play: () -> Unit,
+        details: () -> Unit
+    ): InputResult = when (action) {
+        GameButtonAction.PLAY -> {
+            play()
+            InputResult.HANDLED
+        }
+        GameButtonAction.DETAILS -> {
+            details()
+            InputResult.HANDLED
+        }
+        GameButtonAction.OPTIONS -> {
+            actions.toggleGameMenu()
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        GameButtonAction.FAVORITE -> {
+            actions.toggleFavoriteGame(gameId)
+            InputResult.HANDLED
+        }
+        GameButtonAction.ADD_TO_COLLECTION -> {
+            actions.openAddToCollection(gameId)
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        GameButtonAction.VIEW_SETTINGS -> {
+            actions.openViewSettings()
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        GameButtonAction.FILTER, GameButtonAction.NOTHING -> InputResult.handled(SoundType.BOUNDARY)
+    }
+
+    private fun pressFocusedGame(press: GamePress): InputResult? {
+        val state = actions.uiState.value
+        if (isCustomGrid(state)) {
+            val grid = state.customGrid
+            if (grid.engagedTileId != null && !grid.engagedLibraryStack) return null
+            val gameId = (if (grid.engagedLibraryStack) engagedStackGameId(state) else state.focusedGame?.id)
+                ?: return null
+            return runGameAction(buttonAction(press), gameId, play = { playTileGame(gameId, state) }) {
+                onGameSelect(gameId)
             }
         }
+        if (onCarouselSections(state) || onGamesChrome(state) || focusedIsMedia(state)) return null
+        val game = state.focusedGame ?: return null
+        return pressGame(game, press, state)
+    }
 
     private fun openDetails(game: HomeGameUi, state: HomeUiState) {
         actions.setNavigationContext(
@@ -640,9 +692,8 @@ class HomeInputHandler(
         if (folderEditing()) actions.editorStepLevel(delta).result() else InputResult.HANDLED
 
     private fun activateTileGame(gameId: Long, state: HomeUiState) {
-        when (gamePressAction(confirmAction(), GamePress.CONFIRM)) {
-            GamePressAction.DETAILS -> onGameSelect(gameId)
-            GamePressAction.PLAY, GamePressAction.OPTIONS -> playTileGame(gameId, state)
+        runGameAction(buttonAction(GamePress.CONFIRM), gameId, play = { playTileGame(gameId, state) }) {
+            onGameSelect(gameId)
         }
     }
 
@@ -656,21 +707,10 @@ class HomeInputHandler(
         if (grid.engagedTileId != null && !grid.engagedLibraryStack) return null
         val gameId = if (grid.engagedLibraryStack) engagedStackGameId(state) else state.focusedGame?.id
         if (gameId == null) return null
-        return when (gamePressAction(confirmAction(), press)) {
-            GamePressAction.PLAY -> {
-                playTileGame(gameId, state)
-                InputResult.HANDLED
-            }
-            GamePressAction.DETAILS -> {
-                onGameSelect(gameId)
-                InputResult.HANDLED
-            }
-            GamePressAction.OPTIONS -> if (grid.engagedTileId == null) {
-                actions.toggleGameMenu()
-                InputResult.handled(SoundType.OPEN_MODAL)
-            } else {
-                null
-            }
+        val action = buttonAction(press)
+        if (action == GameButtonAction.OPTIONS && grid.engagedTileId != null) return null
+        return runGameAction(action, gameId, play = { playTileGame(gameId, state) }) {
+            onGameSelect(gameId)
         }
     }
 
@@ -768,7 +808,10 @@ class HomeInputHandler(
             actions.nextRow()
             InputResult.handled(SoundType.SECTION_CHANGE)
         }
-        GamesViewConfirm.GAME, GamesViewConfirm.VIEW, GamesViewConfirm.CONSUMED -> InputResult.HANDLED
+        GamesViewConfirm.GAME,
+        GamesViewConfirm.ACTION,
+        GamesViewConfirm.VIEW,
+        GamesViewConfirm.CONSUMED -> InputResult.HANDLED
     }
 
     private fun gamesGroupJump(delta: Int): InputResult =
@@ -957,14 +1000,10 @@ class HomeInputHandler(
         if (isCustomGrid(state)) {
             val gridBusy = state.customGrid.isEditMode || gridOverlayOpen(state)
             if (gridBusy || state.focusedGame == null) return InputResult.UNHANDLED
-            actions.toggleGameMenu()
-            return InputResult.HANDLED
+            return pressFocusedGame(GamePress.SELECT) ?: InputResult.UNHANDLED
         }
         if (onCarouselSections(state) || state.isMediaRow || onGamesChrome(state)) return InputResult.HANDLED
-        if (state.focusedGame != null) {
-            actions.toggleGameMenu()
-        }
-        return InputResult.HANDLED
+        return pressFocusedGame(GamePress.SELECT) ?: InputResult.HANDLED
     }
 
     private fun deferredSelect() {
@@ -1065,11 +1104,31 @@ class HomeInputHandler(
     }
 
     /**
-     * The top face button. It has no action on a game. On a media rail it is the second way to the
-     * Start Over prompt, and on the Favorites row it takes a title back out; on a grid tile it
+     * Glyph Y. On a game it runs the player's Y binding. On a media rail it is the second way to
+     * the Start Over prompt, and on the Favorites row it takes a title back out; on a grid tile it
      * advances a queue, re-rolls a pick or opens a tracked game's achievements.
      */
-    override fun onSecondaryAction(): InputResult {
+    override fun onSecondaryAction(): InputResult = faceButton(GamePress.Y)
+
+    override fun onLongSecondaryAction(): InputResult = faceButton(GamePress.HOLD_Y)
+
+    override fun onContextMenu(): InputResult = faceButton(GamePress.X)
+
+    override fun onLongContextMenu(): InputResult = faceButton(GamePress.HOLD_X)
+
+    override fun armsHold(event: com.nendo.argosy.ui.input.GamepadEvent): Boolean {
+        val state = actions.uiState.value
+        if (state.appBarFocused || inEditor(state) || focusedIsMedia(state)) return false
+        if (state.focusedGame == null) return false
+        return armsFaceHold(gameButtons(), GameButtonView.HOME, event)
+    }
+
+    private fun faceButton(press: GamePress): InputResult = when (press) {
+        GamePress.Y, GamePress.HOLD_Y -> topFaceButton(press)
+        else -> leftFaceButton(press)
+    }
+
+    private fun topFaceButton(press: GamePress): InputResult {
         if (appOverlayOpen()) return InputResult.HANDLED
         if (restoredTakeover()) return InputResult.HANDLED
         val state = actions.uiState.value
@@ -1080,7 +1139,7 @@ class HomeInputHandler(
             if (gridOverlayOpen(state)) return InputResult.HANDLED
             return actions.editorCycleLook().result()
         }
-        if (isCustomGrid(state)) {
+        if (isCustomGrid(state) && press == GamePress.Y) {
             if (openStackList(state)) return InputResult.HANDLED
             val collection = state.customGrid.focusedCollection
             if (collection?.focusGameId != null) {
@@ -1097,6 +1156,8 @@ class HomeInputHandler(
                 return InputResult.HANDLED
             }
         }
+        if (!gridOverlayOpen(state)) boundGamePress(press)?.let { return it }
+        if (press == GamePress.HOLD_Y) return InputResult.handled(SoundType.BOUNDARY)
         if (!isCustomGrid(state) && focusedIsMedia(state)) {
             val media = state.focusedMedia ?: return InputResult.UNHANDLED
             if (!isColumns(state) && state.currentRow == HomeRow.Favorites) {
@@ -1168,12 +1229,19 @@ class HomeInputHandler(
             state.customGrid.pendingAdd != null ||
             state.customGrid.mediaTileNotice != null
 
-    override fun onContextMenu(): InputResult {
+    private fun boundGamePress(press: GamePress): InputResult? =
+        if (buttonAction(press) == GameButtonAction.NOTHING) null else pressFocusedGame(press)
+
+    private fun leftFaceButton(press: GamePress): InputResult {
         if (appOverlayOpen()) return InputResult.HANDLED
         if (restoredTakeover()) return InputResult.HANDLED
         val state = actions.uiState.value
         if (state.appBarFocused) return InputResult.HANDLED
         if (state.showGameMenu || state.showAddToCollectionModal) return InputResult.HANDLED
+        if (state.customGrid.mediaSetup == null && !state.showTilePicker && !inEditor(state) && !gridOverlayOpen(state)) {
+            boundGamePress(press)?.let { return it }
+        }
+        if (press == GamePress.HOLD_X) return InputResult.handled(SoundType.BOUNDARY)
         if (state.customGrid.engagedLibraryStack) return InputResult.handled(SoundType.BOUNDARY)
         if (state.customGrid.engagedTileId != null) {
             actions.openEngagedFullscreen()

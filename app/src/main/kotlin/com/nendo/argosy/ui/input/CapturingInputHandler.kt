@@ -28,4 +28,6 @@ interface CapturingInputHandler : InputHandler {
     override fun onRightStickRight(): InputResult = InputResult.HANDLED
     override fun onLongConfirm(): InputResult = InputResult.HANDLED
     override fun onLongSelect(): InputResult = InputResult.HANDLED
+    override fun onLongSecondaryAction(): InputResult = InputResult.HANDLED
+    override fun onLongContextMenu(): InputResult = InputResult.HANDLED
 }

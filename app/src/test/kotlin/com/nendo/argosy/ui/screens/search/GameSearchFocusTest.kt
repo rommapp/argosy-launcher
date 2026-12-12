@@ -1,6 +1,6 @@
 package com.nendo.argosy.ui.screens.search
 
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.screens.home.HomeGameUi
@@ -145,7 +145,7 @@ class GameSearchFocusTest {
 
     @Test
     fun `a result offers play, details and favorite and nothing a list cannot run`() {
-        val context = searchGameOptionsContext(game(1).card, GameConfirmAction.PLAY, isRunning = false)
+        val context = searchGameOptionsContext(game(1).card, GameButtonAction.PLAY, isRunning = false)
         val ids = buildGameOptions(context).map { it.id }
 
         assertEquals(listOf(GameOptionId.PLAY, GameOptionId.DETAILS, GameOptionId.FAVORITE), ids)
@@ -153,7 +153,7 @@ class GameSearchFocusTest {
 
     @Test
     fun `a running result offers resume in place of play`() {
-        val context = searchGameOptionsContext(game(1).card, GameConfirmAction.DETAILS, isRunning = true)
+        val context = searchGameOptionsContext(game(1).card, GameButtonAction.DETAILS, isRunning = true)
         val ids = buildGameOptions(context).map { it.id }
 
         assertEquals(listOf(GameOptionId.RESUME, GameOptionId.DETAILS, GameOptionId.FAVORITE), ids)

@@ -402,9 +402,12 @@ fun ArgosyApp(
 
     val rootFocusRequester = remember { FocusRequester() }
     var resumeCount by remember { mutableStateOf(0) }
+    val resumeResetGate = remember { com.nendo.argosy.ui.input.ResumeResetGate() }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (dsm?.isOverlayFocused != true) {
+        if (resumeResetGate.consumeKeep()) {
+            inputDispatcher.blockInputFor(200)
+        } else if (dsm?.isOverlayFocused != true) {
             inputDispatcher.blockInputFor(200)
             inputDispatcher.resetToMainView()
             viewModel.resetAllModals()
@@ -1024,6 +1027,9 @@ fun ArgosyApp(
                     !isDrawerOpen &&
                     !isQuickSettingsOpen &&
                     !quickMenuState.isVisible
+
+            override fun faceHoldArmed(event: com.nendo.argosy.ui.input.GamepadEvent): Boolean =
+                inputDispatcher.armsHold(event)
         }
     }
 
@@ -1103,10 +1109,12 @@ fun ArgosyApp(
         com.nendo.argosy.ui.input.LocalHintTapDispatch provides
             remember(inputDispatcher) { com.nendo.argosy.ui.input.hintTapDispatch(inputDispatcher) },
         com.nendo.argosy.ui.input.LocalModalPresence provides inputDispatcher,
+        com.nendo.argosy.ui.input.LocalResumeResetGate provides resumeResetGate,
         LocalGamepadInputHandler provides viewModel.gamepadInputHandler,
         LocalABIconsSwapped provides uiState.abIconsSwapped,
         LocalXYIconsSwapped provides uiState.xyIconsSwapped,
         LocalSwapStartSelect provides uiState.swapStartSelect,
+        com.nendo.argosy.ui.gamebuttons.LocalGameButtons provides uiState.gameButtons,
         LocalFooterHost provides footerHostController,
         LocalFrostedBackdrop provides frostedBackdrop,
         com.nendo.argosy.ui.components.LocalOverlayGlass provides overlayGlass,

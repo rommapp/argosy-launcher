@@ -8,4 +8,6 @@
     <string name="game_options_group_remove">Retirer</string>
     <string name="game_options_group_home">Accueil</string>
     <string name="game_options_edit_home">Modifier l\'accueil</string>
+    <string name="game_options_group_game_set">Liste</string>
+    <string name="game_options_remove_from_collection">Retirer de la collection</string>
 </resources>

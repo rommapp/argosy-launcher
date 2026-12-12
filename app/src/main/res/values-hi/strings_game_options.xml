@@ -8,4 +8,6 @@
     <string name="game_options_group_remove">हटाएँ</string>
     <string name="game_options_group_home">होम</string>
     <string name="game_options_edit_home">होम संपादित करें</string>
+    <string name="game_options_group_game_set">सूची</string>
+    <string name="game_options_remove_from_collection">कलेक्शन से हटाएँ</string>
 </resources>

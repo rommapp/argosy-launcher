@@ -14,14 +14,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.SortOption
+import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.materialColor
 import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
-import com.nendo.argosy.ui.gamesview.GAMES_VIEW_OPTIONAL_ROWS
 import com.nendo.argosy.ui.gamesview.GamesView
 import com.nendo.argosy.ui.gamesview.GamesViewCallbacks
 import com.nendo.argosy.ui.gamesview.GamesViewHeaderUi
 import com.nendo.argosy.ui.gamesview.GamesViewItem
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.ui.gamebuttons.gameButtonHints
+import com.nendo.argosy.ui.gamesview.GamesViewRows
 import com.nendo.argosy.ui.gamesview.GamesViewSettingsPanel
 import com.nendo.argosy.ui.gamesview.GamesViewState
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
@@ -106,7 +109,8 @@ internal fun HomeGamesSurface(
                 showPlatformBadge = row !is HomeRow.Platform && row != HomeRow.Steam && row != HomeRow.Android,
                 scrollTrigger = row.hashCode(),
                 coverOverrides = uiState.repairedCoverPaths,
-                paneAllowed = !presentationTakesSlotsState()
+                paneAllowed = !presentationTakesSlotsState(),
+                rowHints = gameButtonHints(GameButtonView.HOME)
             ),
             callbacks = callbacks,
             modifier = Modifier.padding(bottom = bottomInset),
@@ -114,13 +118,20 @@ internal fun HomeGamesSurface(
             empty = { HomeRowFallbackContent(uiState, onSync = { viewModel.syncFromRomm() }) }
         )
     }
+}
+
+@Composable
+internal fun HomeSettingsPanelHost(uiState: HomeUiState, controller: HomeGamesController) {
     GamesViewSettingsPanel(
         controller = controller.settingsPanel,
+        buttons = controller.buttonOverrides,
         title = stringResource(R.string.home_games_settings_title),
-        settings = settings,
+        settings = remember(uiState.gamesConfig, uiState.boxArt3d) {
+            uiState.gamesConfig.toGamesViewSettings(uiState.boxArt3d)
+        },
+        offered = if (uiState.layoutKind == HomeLayoutKind.AUTO_GRID) GamesViewRows.HOME else GamesViewRows.BUTTONS_ONLY,
         onChange = controller::writeSettings,
-        onDismiss = controller.settingsPanel::close,
-        optionalRows = GAMES_VIEW_OPTIONAL_ROWS
+        onDismiss = controller.settingsPanel::close
     )
 }
 

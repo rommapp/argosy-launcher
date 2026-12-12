@@ -7,7 +7,10 @@ import com.nendo.argosy.data.preferences.ActiveControllerProfile
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
 import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.MenuWrapMode
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.data.model.GameButtonGesture
+import com.nendo.argosy.data.model.GameButtonSlot
+import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -188,6 +191,8 @@ class ControlsSettingsDelegate @Inject constructor(
     companion object {
         val LAYOUT_OPTIONS = listOf("auto", "xbox", "nintendo")
         val COMBO_OPTIONS = listOf("quick_menu", "quick_settings", "none")
+        val GAME_BUTTON_GLOBAL_ACTIONS: List<GameButtonAction> =
+            GameButtonAction.entries.filterNot { it in GameButtons.VIEW_ONLY_ACTIONS }
 
         @StringRes
         fun comboDisplayNameRes(value: String): Int = when (value) {
@@ -218,11 +223,62 @@ class ControlsSettingsDelegate @Inject constructor(
         }
     }
 
-    fun setGameConfirmAction(scope: CoroutineScope, action: GameConfirmAction) {
-        scope.launch {
-            preferencesRepository.setGameConfirmAction(action)
-            _state.update { it.copy(gameConfirmAction = action) }
+    private fun setGameButtonAction(scope: CoroutineScope, slot: GameButtonSlot, action: GameButtonAction): Boolean {
+        var accepted: GameButtons? = null
+        _state.update { state ->
+            accepted = state.gameButtons.withGlobal(slot, action)
+            accepted?.let { state.copy(gameButtons = it) } ?: state
         }
+        val buttons = accepted ?: return false
+        scope.launch { preferencesRepository.setGameButtons(buttons) }
+        return true
+    }
+
+    fun setGameButtonsGesture(gesture: GameButtonGesture) {
+        _state.update { it.copy(gameButtonsGesture = gesture) }
+    }
+
+    fun openGameButtonsPicker(slot: GameButtonSlot) {
+        _state.update { state ->
+            val current = state.gameButtons.actionFor(slot, null)
+            state.copy(
+                gameButtonsGesture = slot.gesture,
+                gameButtonsPicker = slot,
+                gameButtonsPickerFocus = GAME_BUTTON_GLOBAL_ACTIONS.indexOf(current).coerceAtLeast(0)
+            )
+        }
+    }
+
+    fun closeGameButtonsPicker() {
+        _state.update { it.copy(gameButtonsPicker = null) }
+    }
+
+    fun moveGameButtonsPickerFocus(delta: Int) {
+        _state.update { state ->
+            val slot = state.gameButtonsPicker ?: return@update state
+            val size = GAME_BUTTON_GLOBAL_ACTIONS.size
+            val next = (1..size).asSequence()
+                .map { step -> (state.gameButtonsPickerFocus + delta * step).mod(size) }
+                .firstOrNull { state.gameButtons.withGlobal(slot, GAME_BUTTON_GLOBAL_ACTIONS[it]) != null }
+                ?: state.gameButtonsPickerFocus
+            state.copy(gameButtonsPickerFocus = next)
+        }
+    }
+
+    /**
+     * Binds [action] to the slot the open picker edits and closes the picker. Returns false, with
+     * the picker left open, when no picker is open or the table refuses the binding.
+     */
+    fun pickGameButtonAction(scope: CoroutineScope, action: GameButtonAction): Boolean {
+        val slot = _state.value.gameButtonsPicker ?: return false
+        if (!setGameButtonAction(scope, slot, action)) return false
+        closeGameButtonsPicker()
+        return true
+    }
+
+    fun confirmGameButtonsPicker(scope: CoroutineScope): Boolean {
+        val action = GAME_BUTTON_GLOBAL_ACTIONS.getOrNull(_state.value.gameButtonsPickerFocus) ?: return false
+        return pickGameButtonAction(scope, action)
     }
 
     fun setButtonCheckOpen(open: Boolean) {

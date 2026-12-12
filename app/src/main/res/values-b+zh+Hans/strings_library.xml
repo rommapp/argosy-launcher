@@ -76,7 +76,6 @@
     <string name="library_footer_hint_unhide">取消隐藏</string>
     <string name="library_footer_hint_unfavorite">取消收藏</string>
     <string name="library_footer_hint_favorite">收藏</string>
-    <string name="library_footer_hint_filter">筛选</string>
     <string name="library_footer_hint_swap_screens">交换屏幕</string>
     <string name="library_footer_hint_details_hold_quick_menu">详情，长按打开快捷菜单</string>
     <string name="library_footer_hint_quick_menu">快捷菜单</string>

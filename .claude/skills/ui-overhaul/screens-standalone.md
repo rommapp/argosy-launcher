@@ -124,6 +124,19 @@ layout editor, streaming, the save timeline and the social event detail.
 - DECIDED (2026-12-12): The friend card's met-count line spans the card's full width,
   below the avatar row.
 
+## File browser
+
+- DECIDED (2026-12-12): The player chooses between Argosy's browser and the Android system
+  picker in two places. The owner's words: "I'd rather let them choose in both spots... so
+  a button below the storage device list would be enough here but also a setting in our
+  app settings to default to that picker (built-in as the default for TV devices)".
+  Settings > Interface > File picker sets the default. Unset, it resolves to Argosy on TV
+  and System everywhere else. In Argosy's browser a System picker row sits under the
+  storage volumes.
+- DECIDED: Cancelling the system picker returns to whatever opened the browser. A modal
+  that opened it stays open, and Argosy's browser stays open when its row launched the
+  picker.
+
 ## Open
 
 - OPEN: Focus indicators on Search, the save timeline and QuayPass. See the focus rule in

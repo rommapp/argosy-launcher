@@ -310,6 +310,8 @@ class PlayerActivity : ComponentActivity() {
         GamepadEvent.RightStickRight -> inputHandler.onRightStickRight()
         GamepadEvent.LongConfirm -> inputHandler.onLongConfirm()
         GamepadEvent.LongSelect -> inputHandler.onLongSelect()
+        GamepadEvent.LongSecondaryAction -> inputHandler.onLongSecondaryAction()
+        GamepadEvent.LongContextMenu -> inputHandler.onLongContextMenu()
         GamepadEvent.Home -> InputResult.UNHANDLED
     }
 

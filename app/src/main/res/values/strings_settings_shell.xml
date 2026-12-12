@@ -179,6 +179,7 @@
     <string name="settings_shell_header_interface">Interface</string>
     <string name="settings_shell_header_box_art">Box Art</string>
     <string name="settings_shell_header_controller_grip">Controller Grip</string>
+    <string name="settings_shell_header_game_buttons">Game Buttons</string>
     <string name="settings_shell_header_home_screen">Home Screen</string>
     <string name="settings_shell_header_presentation">Presentation</string>
     <string name="settings_shell_header_library_view">Library</string>

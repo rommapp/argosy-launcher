@@ -420,6 +420,10 @@
     <string name="settings_interface_screen_orientation_auto">Auto</string>
     <string name="settings_interface_screen_orientation_landscape">Landscape</string>
     <string name="settings_interface_screen_orientation_portrait">Portrait</string>
+    <string name="settings_interface_file_picker_title">File picker</string>
+    <string name="settings_interface_file_picker_subtitle">Which browser opens when you choose a file or folder</string>
+    <string name="settings_interface_file_picker_builtin">Argosy</string>
+    <string name="settings_interface_file_picker_system">System</string>
     <!-- Toggle row title. "Quick Panel" is Argosy's side panel of game settings; "Other Emulators"
          means standalone emulator apps, as opposed to the emulators built into Argosy. -->
     <string name="settings_interface_quick_panel_in_emulators_title">Quick Panel in Other Emulators</string>
@@ -638,16 +642,70 @@
     <string name="settings_navigation_combo_quick_settings">Quick Settings</string>
     <!-- Value of those rows: that press does nothing. Pronoun standing for no action. -->
     <string name="settings_navigation_combo_none">None</string>
-    <!-- Row title: what pressing the confirm button does while a game is highlighted in a list or
-         grid. "Confirm" names the button's role, not a letter printed on it. -->
-    <string name="settings_navigation_game_confirm_title">Confirm on a Game</string>
-    <!-- Second line of that row. "It" is the confirm button; "the other action" is whichever of
-         the row's two values is not chosen. -->
-    <string name="settings_navigation_game_confirm_subtitle">Holding it on a gamepad runs the other action</string>
-    <!-- Value of that row: the press starts the game. Verb. -->
-    <string name="settings_navigation_game_confirm_play">Play</string>
-    <!-- Value of that row: the press opens the game's details page. Noun. -->
-    <string name="settings_navigation_game_confirm_details">Details</string>
+    <!-- Row title. Opens the page that sets what each controller button does while a game is
+         highlighted in a list or grid. Noun phrase. -->
+    <string name="settings_navigation_game_buttons_title">Game Buttons</string>
+    <!-- Second line of that row. -->
+    <string name="settings_navigation_game_buttons_subtitle">Choose what each button does to a game in a list</string>
+    <!-- Row label on the Game Buttons page: the A face button, named as printed on the
+         controller. Leave it as it is. -->
+    <string name="game_buttons_slot_a">A</string>
+    <!-- Row label: the X face button, named as printed on the controller. Leave it as it is. -->
+    <string name="game_buttons_slot_x">X</string>
+    <!-- Row label: the Y face button, named as printed on the controller. Leave it as it is. -->
+    <string name="game_buttons_slot_y">Y</string>
+    <!-- Row label: the Select button, named as printed on the controller. Leave it as it is. -->
+    <string name="game_buttons_slot_select">Select</string>
+    <!-- Small label beside a value on those rows: what a quick press of the button does. Verb. -->
+    <string name="game_buttons_gesture_press">Press</string>
+    <!-- Small label beside a value on those rows: what holding the button down does. Verb. -->
+    <string name="game_buttons_gesture_hold">Hold</string>
+    <!-- Title of the list that picks an action for a quick press. %1$s is a button name from the
+         rows above, such as "A" or "Select". -->
+    <string name="game_buttons_picker_title_press">Press %1$s</string>
+    <!-- Title of the list that picks an action for holding a button. %1$s is a button name from
+         the rows above, such as "A". -->
+    <string name="game_buttons_picker_title_hold">Hold %1$s</string>
+    <!-- Shown under the "Nothing" choice when it cannot be picked: the main press on a game must
+         always do something. -->
+    <string name="game_buttons_picker_refused_a_press">This press always does something</string>
+    <!-- Shown under a choice that cannot be picked because it would leave the game Options menu
+         with no button to open it. "Options" is the action name used in the list. -->
+    <string name="game_buttons_picker_refused_options">Options needs at least one button</string>
+    <!-- Action a game button can run: start the game, or download it first when it is not on
+         the device. Verb. -->
+    <string name="game_buttons_action_play">Play</string>
+    <!-- Action: open the game's details page. Noun. -->
+    <string name="game_buttons_action_details">Details</string>
+    <!-- Action: open the game's options menu. Noun. -->
+    <string name="game_buttons_action_options">Options</string>
+    <!-- Action: mark or unmark the game as a favorite. Noun used as a verb label. -->
+    <string name="game_buttons_action_favorite">Favorite</string>
+    <!-- Action: put the game in one of the player's collections. Verb phrase. -->
+    <string name="game_buttons_action_add_to_collection">Add to Collection</string>
+    <!-- Action: open the filters of the game list being viewed. Verb. -->
+    <string name="game_buttons_action_filter">Filter</string>
+    <!-- Action: open the display settings of the game list being viewed. Noun phrase. -->
+    <string name="game_buttons_action_view_settings">View Settings</string>
+    <!-- Action: the button does nothing on a game. Pronoun standing for no action. -->
+    <string name="game_buttons_action_nothing">Nothing</string>
+    <!-- Choice for one button on one screen: it does whatever the player set for every screen.
+         Also shown under a button that has no setting of its own there. -->
+    <string name="game_buttons_same_as_everywhere">Same as Everywhere</string>
+    <!-- Title of the page that sets what the buttons do to a game on the Home screen. -->
+    <string name="game_buttons_view_title_home">Home Buttons</string>
+    <!-- Title of the page that sets what the buttons do to a game in the Library. -->
+    <string name="game_buttons_view_title_library">Library Buttons</string>
+    <!-- Title of the page that sets what the buttons do to a game in the Collections screens. -->
+    <string name="game_buttons_view_title_collections">Collections Buttons</string>
+    <!-- Row in a view settings panel that opens one of the pages above. Plural noun: the buttons
+         on the controller. -->
+    <string name="game_buttons_panel_row">Buttons</string>
+    <!-- Card in the Home grid editor that opens the Home Buttons page. Plural noun: the buttons
+         on the controller. -->
+    <string name="game_buttons_editor_card">Buttons</string>
+    <!-- Title of the view settings panel on the Collections screens. Noun phrase. -->
+    <string name="game_buttons_collections_panel_title">Collections Settings</string>
     <!-- Row title, shown on devices with two screens. Noun phrase: trading which screen shows
          the menus and which shows the artwork. -->
     <string name="settings_navigation_select_swap_title">Screen Swap</string>
@@ -5936,6 +5994,8 @@
     <string name="settings_search_crumb_library_view">Library</string>
     <!-- Path step above a search result, naming the controller and menu navigation settings screen. Noun. -->
     <string name="settings_search_crumb_navigation">Navigation</string>
+    <!-- Path step above a search result, naming the screen that sets what each controller button does to a highlighted game. Noun phrase. -->
+    <string name="settings_search_crumb_game_buttons">Game Buttons</string>
     <!-- Path step above a search result, naming the built-in emulator's audio, video and performance screen. -->
     <string name="settings_search_crumb_builtin_video">A/V &amp; Performance</string>
     <!-- Path step above a search result, naming the built-in emulator's controls screen. Noun, plural. -->

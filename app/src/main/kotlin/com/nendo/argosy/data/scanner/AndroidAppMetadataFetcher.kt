@@ -18,7 +18,12 @@ class AndroidAppMetadataFetcher @Inject constructor(
     private val gameScreenshotDao: GameScreenshotDao,
     private val imageCacheManager: ImageCacheManager
 ) {
-    suspend fun fetch(gameId: Long, packageName: String) {
+    /**
+     * Fills [gameId] from its Play Store page: text fields, background, screenshots and a cover,
+     * which falls back to the installed app's icon when the page has none. True when the page
+     * was found.
+     */
+    suspend fun fetch(gameId: Long, packageName: String): Boolean {
         val details = runCatching { playStoreService.getAppDetails(packageName).getOrNull() }
             .getOrNull()
 
@@ -50,5 +55,6 @@ class AndroidAppMetadataFetcher @Inject constructor(
         } else {
             imageCacheManager.queueAppIconCache(gameId, packageName)
         }
+        return details != null
     }
 }

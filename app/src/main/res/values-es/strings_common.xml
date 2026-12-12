@@ -1008,6 +1008,10 @@
     <string name="ui_file_browser_permission_footer_back">Atrás</string>
     <string name="ui_file_browser_error_unreadable">No se puede acceder al directorio</string>
     <string name="ui_file_browser_empty_folder">Carpeta vacía</string>
+    <string name="ui_file_browser_system_picker">Selector del sistema</string>
+    <string name="ui_file_browser_system_picker_unavailable">Este dispositivo no tiene selector de archivos del sistema</string>
+    <string name="ui_file_browser_system_folder_unsupported">Elige una carpeta del almacenamiento del dispositivo o de la tarjeta SD</string>
+    <string name="ui_file_browser_system_file_unreadable">No se puede leer ese archivo</string>
     <string name="ui_file_browser_action_use_folder">Usar esta carpeta</string>
     <string name="ui_file_browser_action_new_folder">Nueva carpeta</string>
     <string name="ui_file_browser_footer_new_folder">Nueva carpeta</string>

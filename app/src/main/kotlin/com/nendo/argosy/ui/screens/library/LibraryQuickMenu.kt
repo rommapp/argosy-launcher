@@ -1,6 +1,6 @@
 package com.nendo.argosy.ui.screens.library
 
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.ui.gameoptions.GameDeleteKind
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
@@ -25,7 +25,7 @@ fun libraryGameOptionsContext(
     serverState: ServerState,
     moveTargetScreens: List<Int>? = null,
     stream: StreamOffer? = null,
-    confirmAction: GameConfirmAction = GameConfirmAction.PLAY,
+    confirmAction: GameButtonAction = GameButtonAction.PLAY,
     offersLibraryRows: Boolean = false
 ): GameOptionsContext = GameOptionsContext(
     host = GameOptionsHost.LIBRARY,

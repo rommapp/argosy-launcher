@@ -92,7 +92,8 @@ data class ArgosyUiState(
     val abIconsSwapped: Boolean = false,
     val xyIconsSwapped: Boolean = false,
     val swapStartSelect: Boolean = false,
-    val menuWrapMode: MenuWrapMode = MenuWrapMode.HARD_STOP
+    val menuWrapMode: MenuWrapMode = MenuWrapMode.HARD_STOP,
+    val gameButtons: com.nendo.argosy.data.model.GameButtons = com.nendo.argosy.data.model.GameButtons()
 )
 
 /**
@@ -370,7 +371,8 @@ class ArgosyViewModel @Inject constructor(
             abIconsSwapped = glyphSwaps.ab,
             xyIconsSwapped = glyphSwaps.xy,
             swapStartSelect = glyphSwaps.startSelect,
-            menuWrapMode = prefs.menuWrapMode
+            menuWrapMode = prefs.menuWrapMode,
+            gameButtons = prefs.gameButtons
         )
     }.stateIn(
         scope = viewModelScope,

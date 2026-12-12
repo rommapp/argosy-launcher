@@ -81,8 +81,16 @@ data class FileBrowserState(
     val hasPermission: Boolean = true,
     val showCreateFolderDialog: Boolean = false,
     val newFolderName: String = "",
-    @StringRes val createFolderErrorRes: Int? = null
+    @StringRes val createFolderErrorRes: Int? = null,
+    val systemPickerOnly: Boolean = false,
+    @StringRes val systemPickerNoticeRes: Int? = null
 ) {
+    val systemPickerRowIndex: Int
+        get() = volumes.size
+
+    val systemPickerFocused: Boolean
+        get() = focusedPane == FocusedPane.VOLUMES && volumeFocusIndex == systemPickerRowIndex
+
     val actions: List<FileBrowserAction>
         get() = when {
             currentPath.isEmpty() -> emptyList()
@@ -110,7 +118,7 @@ data class FileBrowserState(
      */
     val confirmAction: FileBrowserConfirm?
         get() = when (focusedPane) {
-            FocusedPane.VOLUMES -> FileBrowserConfirm.OPEN.takeIf { volumes.isNotEmpty() }
+            FocusedPane.VOLUMES -> FileBrowserConfirm.OPEN
             FocusedPane.FILES -> when (focusedAction) {
                 FileBrowserAction.USE_FOLDER -> FileBrowserConfirm.CHOOSE
                 FileBrowserAction.NEW_FOLDER -> FileBrowserConfirm.OPEN
@@ -149,7 +157,7 @@ internal fun browserStartCandidates(
     rememberedFolder: String?,
     volumeRoots: List<String>
 ): List<BrowserLocation> = buildList {
-    initialPath?.takeIf { it.startsWith("/") }?.let { path ->
+    initialPath?.takeIf { path -> volumeRoots.any { isWithin(path, it) } }?.let { path ->
         path.trimEnd('/').takeIf { it.isNotEmpty() }?.let { add(BrowserLocation(it)) }
         parentPathOf(path)?.let { add(BrowserLocation(it, path)) }
     }
@@ -158,6 +166,11 @@ internal fun browserStartCandidates(
 }
 
 internal fun samePath(a: String, b: String): Boolean = a.trimEnd('/') == b.trimEnd('/')
+
+private fun isWithin(path: String, root: String): Boolean {
+    val folder = root.trimEnd('/')
+    return samePath(path, folder) || path.startsWith("$folder/")
+}
 
 internal fun parentPathOf(path: String): String? {
     val trimmed = path.trimEnd('/')

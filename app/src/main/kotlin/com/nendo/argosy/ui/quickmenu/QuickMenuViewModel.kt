@@ -102,8 +102,8 @@ class QuickMenuViewModel @Inject constructor(
         val firstOpen = !hasOpened
         hasOpened = true
         gameOptions.close()
-        val confirmAction = preferencesRepository.gameConfirmAction
-        _uiState.update { it.opened(firstOpen).copy(confirmAction = confirmAction) }
+        val gameButtons = preferencesRepository.gameButtons
+        _uiState.update { it.opened(firstOpen).copy(gameButtons = gameButtons) }
         loadAll(firstOpen)
     }
 

@@ -958,6 +958,10 @@
     <string name="ui_file_browser_permission_footer_back">返回</string>
     <string name="ui_file_browser_error_unreadable">無法存取目錄</string>
     <string name="ui_file_browser_empty_folder">空白資料夾</string>
+    <string name="ui_file_browser_system_picker">系統選擇器</string>
+    <string name="ui_file_browser_system_picker_unavailable">此裝置沒有系統檔案選擇器</string>
+    <string name="ui_file_browser_system_folder_unsupported">請選擇此裝置儲存空間或 SD 卡上的資料夾</string>
+    <string name="ui_file_browser_system_file_unreadable">無法讀取該檔案</string>
     <string name="ui_file_browser_action_use_folder">使用此資料夾</string>
     <string name="ui_file_browser_action_new_folder">新增資料夾</string>
     <string name="ui_file_browser_footer_new_folder">新增資料夾</string>

@@ -1,5 +1,9 @@
 package com.nendo.argosy.ui.filebrowser
 
+import android.content.ActivityNotFoundException
+import android.webkit.MimeTypeMap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,6 +36,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.PhoneAndroid
@@ -77,6 +82,9 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.common.rememberStorageAccessRequest
 import androidx.compose.runtime.CompositionLocalProvider
 import com.nendo.argosy.ui.components.FocusedScroll
+import com.nendo.argosy.ui.components.InOverlayPortal
+import com.nendo.argosy.ui.components.OverlayGlassHost
+import com.nendo.argosy.ui.components.rememberOverlayGlass
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
@@ -93,6 +101,7 @@ import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
+import com.nendo.argosy.ui.input.LocalResumeResetGate
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
@@ -100,8 +109,9 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 /**
  * [initialPath] is the value the caller's setting holds now: a folder opens listed, a file opens
- * its folder with the cursor on it, and null or an unreadable path falls back to the folder this
- * browser last showed.
+ * its folder with the cursor on it, and null, an unreadable path or one outside every storage
+ * volume falls back to the folder this browser last showed. The browser draws above every overlay open when it appears, so a modal
+ * can open it.
  */
 @Composable
 fun FileBrowserScreen(
@@ -112,6 +122,53 @@ fun FileBrowserScreen(
     onPathSelected: (String) -> Unit,
     onDismiss: () -> Unit,
     viewModel: FileBrowserViewModel = hiltViewModel()
+) {
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    val openDocument = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+        viewModel.onSystemPickerResult(it)
+    }
+    val openTree = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) {
+        viewModel.onSystemPickerResult(it)
+    }
+    val resumeResetGate = LocalResumeResetGate.current
+    LaunchedEffect(viewModel, mode, fileFilter) {
+        viewModel.systemPickerRequests.collect {
+            resumeResetGate.keepModalsOnNextResume()
+            try {
+                if (mode == FileBrowserMode.FOLDER_SELECTION) {
+                    openTree.launch(null)
+                } else {
+                    openDocument.launch(systemPickerMimeTypes(fileFilter) { extension ->
+                        MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+                    })
+                }
+            } catch (_: ActivityNotFoundException) {
+                resumeResetGate.cancelKeep()
+                viewModel.onSystemPickerUnavailable()
+            }
+        }
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.closeRequests.collect { currentOnDismiss() }
+    }
+
+    val browserGlass = rememberOverlayGlass()
+    InOverlayPortal(Unit) {
+        OverlayGlassHost(browserGlass) {
+            FileBrowserContent(mode, title, fileFilter, initialPath, onPathSelected, onDismiss, viewModel)
+        }
+    }
+}
+
+@Composable
+private fun FileBrowserContent(
+    mode: FileBrowserMode,
+    title: String?,
+    fileFilter: FileFilter?,
+    initialPath: String?,
+    onPathSelected: (String) -> Unit,
+    onDismiss: () -> Unit,
+    viewModel: FileBrowserViewModel
 ) {
     val state by viewModel.state.collectAsState()
     val inputDispatcher = LocalInputDispatcher.current
@@ -139,6 +196,8 @@ fun FileBrowserScreen(
             currentOnPathSelected(path)
         }
     }
+
+    if (state.systemPickerOnly) return
 
     val browserBackdrop = rememberFrostedBackdrop()
     Box(
@@ -185,6 +244,8 @@ fun FileBrowserScreen(
                             focusedIndex = state.volumeFocusIndex,
                             isFocused = state.focusedPane == FocusedPane.VOLUMES,
                             onVolumeClick = { viewModel.selectVolume(it) },
+                            systemPickerNoticeRes = state.systemPickerNoticeRes,
+                            onSystemPicker = viewModel::requestSystemPicker,
                             modifier = Modifier.fillMaxWidth(volumePaneFraction)
                         )
 
@@ -332,12 +393,14 @@ private fun VolumePane(
     focusedIndex: Int,
     isFocused: Boolean,
     onVolumeClick: (StorageVolume) -> Unit,
+    @StringRes systemPickerNoticeRes: Int?,
+    onSystemPicker: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
     FocusedScroll(
         listState = listState,
-        focusedIndex = if (isFocused && focusedIndex in volumes.indices) focusedIndex else -1
+        focusedIndex = if (isFocused && focusedIndex in 0..volumes.size) focusedIndex else -1
     )
 
     val borderColor = if (isFocused) {
@@ -360,6 +423,59 @@ private fun VolumePane(
                 volume = volume,
                 isFocused = isFocused && index == focusedIndex,
                 onClick = { onVolumeClick(volume) }
+            )
+        }
+        item(key = "systemPicker") {
+            SystemPickerItem(
+                isFocused = isFocused && focusedIndex == volumes.size,
+                noticeRes = systemPickerNoticeRes,
+                onClick = onSystemPicker
+            )
+        }
+    }
+}
+
+@Composable
+private fun SystemPickerItem(
+    isFocused: Boolean,
+    @StringRes noticeRes: Int?,
+    onClick: () -> Unit
+) {
+    val backgroundColor = if (isFocused) materialColor(SurfaceRole.FOCUS) else Color.Transparent
+    val contentColor = if (isFocused) {
+        LocalArgosyTheme.current.focusLabel
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .background(backgroundColor)
+            .clickableNoFocus(onClick = onClick)
+            .padding(Dimens.spacingSm)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Default.FolderOpen,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(Dimens.iconMd)
+            )
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            Text(
+                text = stringResource(R.string.ui_file_browser_system_picker),
+                style = MaterialTheme.typography.bodyMedium,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (noticeRes != null) {
+            Text(
+                text = stringResource(noticeRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
             )
         }
     }

@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.local.entity.GameEntity
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
@@ -17,10 +17,11 @@ import com.nendo.argosy.ui.gameoptions.GameOptionsController
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
 import com.nendo.argosy.ui.input.GamePress
-import com.nendo.argosy.ui.input.GamePressAction
+import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.input.armsFaceHold
 import com.nendo.argosy.ui.input.gamePressAction
 import com.nendo.argosy.ui.input.holdPress
 import com.nendo.argosy.ui.navigation.GameNavigationContext
@@ -66,11 +67,11 @@ class SearchGameActions(
 )
 
 /**
- * The Options menu open on [game]. [confirmAction] is the Confirm setting read when it opened.
+ * The Options menu open on [game]. [confirmAction] is what A press did when it opened.
  */
 data class SearchOptionsMenu(
     val game: SearchResultUi.Game,
-    val confirmAction: GameConfirmAction
+    val confirmAction: GameButtonAction
 )
 
 data class SearchUiState(
@@ -396,7 +397,8 @@ class SearchViewModel @Inject constructor(
     fun pressPreviewAt(index: Int, press: GamePress, actions: SearchGameActions): InputResult {
         val state = _uiState.value
         val game = state.previewGames.getOrNull(index) ?: return InputResult.handled(SoundType.BOUNDARY)
-        if (gamePressAction(preferencesRepository.gameConfirmAction, press) == GamePressAction.OPTIONS) {
+        val leaves = buttonAction(press).let { it == GameButtonAction.PLAY || it == GameButtonAction.DETAILS }
+        if (!leaves) {
             _uiState.update { it.copy(previewIndex = index) }
         } else {
             _uiState.update {
@@ -439,26 +441,39 @@ class SearchViewModel @Inject constructor(
         press: GamePress,
         actions: SearchGameActions
     ): InputResult {
-        val confirmAction = preferencesRepository.gameConfirmAction
-        return when (gamePressAction(confirmAction, press)) {
-            GamePressAction.PLAY -> {
+        return when (buttonAction(press)) {
+            GameButtonAction.PLAY -> {
                 rememberQuery()
                 actions.onPlay(game.gameId)
                 InputResult.HANDLED
             }
-            GamePressAction.DETAILS -> {
+            GameButtonAction.DETAILS -> {
                 rememberQuery()
                 openGame(game.gameId, group, actions.onSelect)
                 InputResult.handled(SoundType.SELECT)
             }
-            GamePressAction.OPTIONS -> {
-                openOptions(game, confirmAction)
+            GameButtonAction.OPTIONS -> {
+                openOptions(game, buttonAction(GamePress.CONFIRM))
                 InputResult.handled(SoundType.OPEN_MODAL)
             }
+            GameButtonAction.FAVORITE -> {
+                toggleFavorite(game.gameId)
+                InputResult.HANDLED
+            }
+            GameButtonAction.ADD_TO_COLLECTION,
+            GameButtonAction.FILTER,
+            GameButtonAction.VIEW_SETTINGS,
+            GameButtonAction.NOTHING -> InputResult.handled(SoundType.BOUNDARY)
         }
     }
 
-    private fun openOptions(game: SearchResultUi.Game, confirmAction: GameConfirmAction) {
+    private fun buttonAction(press: GamePress): GameButtonAction =
+        gamePressAction(preferencesRepository.gameButtons, null, press)
+
+    private fun armsGameHold(event: GamepadEvent): Boolean =
+        _uiState.value.optionsMenu == null && armsFaceHold(preferencesRepository.gameButtons, null, event)
+
+    private fun openOptions(game: SearchResultUi.Game, confirmAction: GameButtonAction) {
         val context = searchGameOptionsContext(game.card, confirmAction, isRunning = false)
         _uiState.update { it.copy(optionsMenu = SearchOptionsMenu(game, confirmAction)) }
         gameOptions.open(gameOptionsOpeningFocus(buildGameOptions(context), context))
@@ -544,9 +559,22 @@ class SearchViewModel @Inject constructor(
             return activate(_uiState.value.focusedIndex, holdPress(InputDispatcher.currentConfirmSource), actions)
         }
 
-        override fun onSelect(): InputResult {
+        override fun onSelect(): InputResult = focusedGamePress(GamePress.SELECT)
+
+        override fun onContextMenu(): InputResult = focusedGamePress(GamePress.X)
+
+        override fun onLongContextMenu(): InputResult = focusedGamePress(GamePress.HOLD_X)
+
+        override fun onSecondaryAction(): InputResult = focusedGamePress(GamePress.Y)
+
+        override fun onLongSecondaryAction(): InputResult = focusedGamePress(GamePress.HOLD_Y)
+
+        override fun armsHold(event: GamepadEvent): Boolean =
+            _uiState.value.focusedGame != null && armsGameHold(event)
+
+        private fun focusedGamePress(press: GamePress): InputResult {
             if (_uiState.value.focusedGame == null) return InputResult.UNHANDLED
-            return activate(_uiState.value.focusedIndex, GamePress.SELECT, actions)
+            return activate(_uiState.value.focusedIndex, press, actions)
         }
 
         override fun onBack(): InputResult {
@@ -599,8 +627,15 @@ class SearchViewModel @Inject constructor(
         }
 
         override fun onMenu(): InputResult = InputResult.handled(SoundType.SILENT)
-        override fun onContextMenu(): InputResult = InputResult.handled(SoundType.SILENT)
-        override fun onSecondaryAction(): InputResult = InputResult.handled(SoundType.SILENT)
+        override fun onContextMenu(): InputResult = previewPress(GamePress.X)
+        override fun onLongContextMenu(): InputResult = previewPress(GamePress.HOLD_X)
+        override fun onSecondaryAction(): InputResult = previewPress(GamePress.Y)
+        override fun onLongSecondaryAction(): InputResult = previewPress(GamePress.HOLD_Y)
+        override fun armsHold(event: GamepadEvent): Boolean = armsGameHold(event)
+
+        private fun previewPress(press: GamePress): InputResult =
+            pressPreviewAt(_uiState.value.previewIndex, press, actions)
+
         override fun onPrevSection(): InputResult = InputResult.handled(SoundType.SILENT)
         override fun onNextSection(): InputResult = InputResult.handled(SoundType.SILENT)
         override fun onPrevTrigger(): InputResult = InputResult.handled(SoundType.SILENT)
@@ -646,8 +681,11 @@ class SearchViewModel @Inject constructor(
         override fun onNextSection(): InputResult = InputResult.handled(SoundType.SILENT)
 
         override fun onMenu(): InputResult = InputResult.handled(SoundType.SILENT)
-        override fun onContextMenu(): InputResult = InputResult.handled(SoundType.SILENT)
-        override fun onSecondaryAction(): InputResult = InputResult.handled(SoundType.SILENT)
+        override fun onContextMenu(): InputResult = pressFocusedCover(GamePress.X)
+        override fun onLongContextMenu(): InputResult = pressFocusedCover(GamePress.HOLD_X)
+        override fun onSecondaryAction(): InputResult = pressFocusedCover(GamePress.Y)
+        override fun onLongSecondaryAction(): InputResult = pressFocusedCover(GamePress.HOLD_Y)
+        override fun armsHold(event: GamepadEvent): Boolean = !_uiState.value.historyFocused && armsGameHold(event)
         override fun onPrevTrigger(): InputResult = InputResult.handled(SoundType.SILENT)
         override fun onNextTrigger(): InputResult = InputResult.handled(SoundType.SILENT)
     }

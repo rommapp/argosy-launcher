@@ -44,10 +44,15 @@ import com.nendo.argosy.ui.components.MemcardPickerModal
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.components.liftedReorderHints
 import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.ui.gamebuttons.cornerGameButtonHints
+import com.nendo.argosy.ui.gamebuttons.gameButtonHints
+import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.gamesview.GamesView
 import com.nendo.argosy.ui.gamesview.GamesViewCallbacks
 import com.nendo.argosy.ui.gamesview.GamesViewEmptyState
 import com.nendo.argosy.ui.gamesview.GamesViewHeaderUi
+import com.nendo.argosy.ui.gamesview.GamesViewRows
 import com.nendo.argosy.ui.gamesview.GamesViewSettingsPanel
 import com.nendo.argosy.ui.gamesview.GamesViewState
 import com.nendo.argosy.ui.input.DiscPickerInputHandler
@@ -240,8 +245,10 @@ fun LibraryScreen(
 
             GamesViewSettingsPanel(
                 controller = viewModel.viewSettings,
+                buttons = viewModel.buttonOverrides,
                 title = stringResource(R.string.library_view_settings_title),
                 settings = uiState.viewSettings,
+                offered = GamesViewRows.LIBRARY,
                 onChange = { viewModel.applyViewSettings(it) },
                 onDismiss = { viewModel.closeViewSettings() }
             )
@@ -371,7 +378,8 @@ private fun LibraryGamesHost(
             showPlatformBadge = uiState.currentPlatformIndex < 0,
             scrollTrigger = uiState.sectionJumpTrigger + uiState.currentPlatformIndex,
             coverOverrides = uiState.repairedCoverPaths,
-            paneAllowed = !presentationTakesSlotsState()
+            paneAllowed = !presentationTakesSlotsState(),
+            rowHints = gameButtonHints(GameButtonView.LIBRARY)
         ),
         callbacks = callbacks,
         empty = {
@@ -433,10 +441,11 @@ private fun LibraryHints(uiState: LibraryUiState, viewModel: LibraryViewModel) {
         )
         return
     }
-    FooterHints(
-        hints = listOf(InputButton.X to stringResource(R.string.library_footer_hint_filter)),
-        onHintClick = { button -> if (button == InputButton.X) viewModel.toggleFilterMenu() }
-    )
+    val coverFocused = uiState.focusedGame != null && uiState.gamesFocus.onGames &&
+        !uiState.viewSettings.isList && (!uiState.isTouchMode || uiState.hasSelectedGame)
+    if (coverFocused) {
+        FooterHints(hints = cornerGameButtonHints(GameButtonView.LIBRARY), onHintClick = LocalHintTapDispatch.current)
+    }
 }
 
 @Composable

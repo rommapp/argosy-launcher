@@ -817,7 +817,8 @@ class GridEditorCardsTest {
                 EditorCardId.EMPTY_SLOTS,
                 EditorCardId.AUTO_FIT,
                 EditorCardId.AUTO_ADD,
-                EditorCardId.KEEP_PAGES
+                EditorCardId.KEEP_PAGES,
+                EditorCardId.BUTTONS
             ),
             state(listOf(tile(game)), level = EditorLevel.ALL).editorStrip.map { it.id }
         )

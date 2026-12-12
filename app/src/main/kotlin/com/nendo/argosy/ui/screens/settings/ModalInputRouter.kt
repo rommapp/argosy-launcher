@@ -23,6 +23,7 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
 
         interceptButtonCheck(state, method)?.let { return it }
         interceptNavRingModal(state, method)?.let { return it }
+        interceptGameButtonsPicker(state, method)?.let { return it }
         interceptGpuDriverPrompt(state, method)?.let { return it }
         interceptDriverPicker(state, method)?.let { return it }
         interceptDriverDownload(state, method)?.let { return it }
@@ -133,6 +134,24 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
             InputMethod.BACK -> {
                 viewModel.backNavRing()
                 InputResult.handled(if (holding) SoundType.SILENT else SoundType.CLOSE_MODAL)
+            }
+            else -> InputResult.HANDLED
+        }
+    }
+
+    private fun interceptGameButtonsPicker(state: SettingsUiState, method: InputMethod): InputResult? {
+        if (state.controls.gameButtonsPicker == null) return null
+        return when (method) {
+            InputMethod.UP -> { viewModel.moveGameButtonsPickerFocus(-1); InputResult.HANDLED }
+            InputMethod.DOWN -> { viewModel.moveGameButtonsPickerFocus(1); InputResult.HANDLED }
+            InputMethod.CONFIRM -> if (viewModel.confirmGameButtonsPicker()) {
+                InputResult.handled(SoundType.SELECT)
+            } else {
+                InputResult.handled(SoundType.BOUNDARY)
+            }
+            InputMethod.BACK -> {
+                viewModel.closeGameButtonsPicker()
+                InputResult.handled(SoundType.CLOSE_MODAL)
             }
             else -> InputResult.HANDLED
         }

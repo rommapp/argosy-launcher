@@ -8,4 +8,6 @@
     <string name="game_options_group_remove">移除</string>
     <string name="game_options_group_home">主頁</string>
     <string name="game_options_edit_home">編輯主頁</string>
+    <string name="game_options_group_game_set">清單</string>
+    <string name="game_options_remove_from_collection">從合輯中移除</string>
 </resources>

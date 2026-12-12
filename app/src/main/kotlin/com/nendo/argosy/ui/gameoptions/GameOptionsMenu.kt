@@ -279,6 +279,7 @@ private fun GameOptionIcon.imageVector(): ImageVector = when (this) {
     GameOptionIcon.REMOVE_ORIGINAL -> Icons.Default.DeleteSweep
     GameOptionIcon.REMOVE_FROM_HOME -> Icons.Default.Home
     GameOptionIcon.REMOVE_FROM_LIBRARY -> Icons.Default.RemoveCircleOutline
+    GameOptionIcon.REMOVE_FROM_COLLECTION -> Icons.Default.RemoveCircleOutline
     GameOptionIcon.HIDE -> Icons.Default.VisibilityOff
     GameOptionIcon.SHOW -> Icons.Default.Visibility
     GameOptionIcon.EDIT_HOME -> Icons.Default.Edit

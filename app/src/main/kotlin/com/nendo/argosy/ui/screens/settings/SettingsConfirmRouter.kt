@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.settings
 
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.local.entity.getDisplayName
+import com.nendo.argosy.data.model.GameButtonGesture
 import com.nendo.argosy.ui.input.InputDispatcher.Companion.computeWrappedIndex
 import com.nendo.argosy.data.launcher.GameNativeLauncher
 import com.nendo.argosy.data.steam.SteamConnectionState
@@ -104,6 +105,9 @@ import com.nendo.argosy.ui.screens.settings.sections.createEmulatorsLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.emulatorsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.emulatorsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.gameButtonsFocusedSlot
+import com.nendo.argosy.ui.screens.settings.sections.gameButtonsItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.gameButtonsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.interfaceMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.permissionsMaxFocusIndex
@@ -280,6 +284,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.THEME_BACKDROP -> routeThemeBackdropConfirm(vm, state)
         SettingsSection.INTERFACE -> routeInterfaceConfirm(vm, state)
         SettingsSection.CONTROLLER_GRIP -> routeControllerGripConfirm(vm, state)
+        SettingsSection.GAME_BUTTONS -> routeGameButtonsConfirm(vm, state)
         SettingsSection.HOME_SCREEN -> routeHomeScreenConfirm(vm, state)
         SettingsSection.PRESENTATION -> routePresentationConfirm(vm, state)
         SettingsSection.LIBRARY_VIEW -> routeLibraryViewConfirm(vm, state)
@@ -890,6 +895,10 @@ private fun routeInterfaceConfirm(vm: SettingsViewModel, state: SettingsUiState)
             vm.requestEnumPicker(InterfaceItem.ScreenOrientation.key)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
+        InterfaceItem.FilePicker -> {
+            vm.requestEnumPicker(InterfaceItem.FilePicker.key)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
         InterfaceItem.NoticeCorner -> {
             vm.requestEnumPicker(InterfaceItem.NoticeCorner.key)
             return InputResult.handled(SoundType.OPEN_MODAL)
@@ -1105,6 +1114,12 @@ private fun routeControllerGripConfirm(vm: SettingsViewModel, state: SettingsUiS
     }
 }
 
+private fun routeGameButtonsConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
+    val item = gameButtonsItemAtFocusIndex(state.focusedIndex, state.controls) ?: return InputResult.HANDLED
+    vm.openGameButtonsPicker(gameButtonsFocusedSlot(item, state.controls.gameButtonsGesture))
+    return InputResult.handled(SoundType.OPEN_MODAL)
+}
+
 private fun routeHomeScreenConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     when (val focused = homeScreenItemAtFocusIndex(state.focusedIndex, state.display)) {
         HomeScreenItem.Background -> return InputResult.handled(SoundType.SILENT)
@@ -1211,8 +1226,9 @@ private fun routeNavigationConfirm(vm: SettingsViewModel, state: SettingsUiState
         }
         NavigationItem.VibrationStrength -> return InputResult.handled(SoundType.SILENT)
         NavigationItem.ControllerLayout, NavigationItem.SelectLCombo, NavigationItem.SelectRCombo,
-        NavigationItem.MenuWrap, NavigationItem.SelectSwap, NavigationItem.GameConfirm ->
+        NavigationItem.MenuWrap, NavigationItem.SelectSwap ->
             return InputResult.handled(SoundType.SILENT)
+        NavigationItem.GameButtons -> vm.navigateToGameButtons()
         NavigationItem.SwapAB -> {
             val swapped = !state.controls.swapAB
             vm.setSwapAB(swapped)
@@ -1507,6 +1523,7 @@ private fun routeDismissTopOverlay(vm: SettingsViewModel): Boolean {
         state.controls.shortcutCaptureTarget != null -> { vm.cancelShortcutCapture(); true }
         state.controls.systemComboCaptureTarget != null -> { vm.cancelSystemComboCapture(); true }
         state.controls.showNavRingModal -> { vm.backNavRing(); true }
+        state.controls.gameButtonsPicker != null -> { vm.closeGameButtonsPicker(); true }
         state.accounts.pairing.active -> { vm.cancelAddAccount(); true }
         state.accounts.switchInProgress -> true
         state.clientCert.passwordEntry != null -> { vm.closeClientCertPassword(); true }
@@ -1596,6 +1613,7 @@ private fun routeResetRowSubFocus(vm: SettingsViewModel) {
             vm.biosDelegate.resetBiosPathActionFocus()
         }
         SettingsSection.ACCOUNTS -> vm.accountsDelegate.resetRowActionFocus()
+        SettingsSection.GAME_BUTTONS -> vm.setGameButtonsGesture(GameButtonGesture.PRESS)
         else -> Unit
     }
 }
@@ -1666,6 +1684,7 @@ private fun computeMaxFocusIndex(
     SettingsSection.THEME_BACKDROP -> themeBackdropMaxFocusIndex(ThemeBackdropLayoutState.from(state))
     SettingsSection.INTERFACE -> interfaceMaxFocusIndex(InterfaceLayoutState.from(state))
     SettingsSection.CONTROLLER_GRIP -> controllerGripMaxFocusIndex(state.display)
+    SettingsSection.GAME_BUTTONS -> gameButtonsMaxFocusIndex(state.controls)
     SettingsSection.HOME_SCREEN -> homeScreenMaxFocusIndex(state.display)
     SettingsSection.PRESENTATION -> presentationMaxFocusIndex(state.display.presentationStyle)
     SettingsSection.LIBRARY_VIEW -> libraryMaxFocusIndex(LibraryLayoutState.from(state))

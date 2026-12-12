@@ -1,7 +1,8 @@
 package com.nendo.argosy.ui.quickmenu
 
+import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.data.model.PlayDay
-import com.nendo.argosy.data.preferences.GameConfirmAction
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.domain.model.RandomTileFilters
 import com.nendo.argosy.ui.gameoptions.GameOptionsContext
@@ -9,7 +10,6 @@ import com.nendo.argosy.ui.gameoptions.GameOptionsGame
 import com.nendo.argosy.ui.gameoptions.GameOptionsHost
 import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
 import com.nendo.argosy.ui.input.GamePress
-import com.nendo.argosy.ui.input.GamePressAction
 import com.nendo.argosy.ui.input.gamePressAction
 import com.nendo.argosy.ui.screens.search.FocusMove
 import com.nendo.argosy.ui.screens.search.FocusRegion
@@ -37,14 +37,14 @@ val QuickMenuOrb.layout: QuickMenuLayout
     }
 
 /**
- * What [press] does to the focused game of [orb]. Every list follows the Confirm [setting];
+ * What [press] does to the focused game of [orb]. Every list follows the player's game [buttons];
  * Random's main action is its own button, so a gamepad hold there opens Details.
  */
-fun quickMenuPressAction(orb: QuickMenuOrb, setting: GameConfirmAction, press: GamePress): GamePressAction =
+fun quickMenuPressAction(orb: QuickMenuOrb, buttons: GameButtons, press: GamePress): GameButtonAction =
     if (orb == QuickMenuOrb.RANDOM && press == GamePress.HOLD_GAMEPAD) {
-        GamePressAction.DETAILS
+        GameButtonAction.DETAILS
     } else {
-        gamePressAction(setting, press)
+        gamePressAction(buttons, null, press)
     }
 
 val QuickMenuOrb.hasHeaderControl: Boolean
@@ -526,7 +526,7 @@ data class GameActionsMenuState(
  */
 fun quickMenuGameOptionsContext(
     menu: GameActionsMenuState,
-    confirmAction: GameConfirmAction,
+    confirmAction: GameButtonAction,
     isRunning: Boolean = false
 ): GameOptionsContext =
     GameOptionsContext(
@@ -536,7 +536,7 @@ fun quickMenuGameOptionsContext(
             needsInstall = menu.game.needsInstall,
             isFavorite = menu.game.isFavorite
         ),
-        confirmAction = if (menu.section == QuickMenuOrb.RANDOM) GameConfirmAction.PLAY else confirmAction,
+        confirmAction = if (menu.section == QuickMenuOrb.RANDOM) GameButtonAction.PLAY else confirmAction,
         running = if (isRunning) GameOptionsRunning(canClose = false) else null,
         offersNotInterested = menu.section == QuickMenuOrb.TOP_UNPLAYED
     )
@@ -551,7 +551,7 @@ data class QuickMenuUiState(
     val focusIndices: Map<QuickMenuOrb, Int> = emptyMap(),
     val headerFocused: Set<QuickMenuOrb> = emptySet(),
     val pillHeaders: Set<QuickMenuOrb> = emptySet(),
-    val confirmAction: GameConfirmAction = GameConfirmAction.PLAY,
+    val gameButtons: GameButtons = GameButtons(),
     val tabsFocused: Boolean = false,
     val formFactor: QuickMenuFormFactor = QuickMenuFormFactor.LANDSCAPE,
     val isTouchMode: Boolean = false,
@@ -581,6 +581,8 @@ data class QuickMenuUiState(
     val isHeaderFocused: Boolean get() = !tabsFocused && selectedOrb in headerFocused
 
     val isHeaderPill: Boolean get() = selectedOrb in pillHeaders
+
+    val confirmAction: GameButtonAction get() = gameButtons.actionFor(GameButtons.A_PRESS, null)
 
     val showsCursor: Boolean get() = !isTouchMode && !tabsFocused
 

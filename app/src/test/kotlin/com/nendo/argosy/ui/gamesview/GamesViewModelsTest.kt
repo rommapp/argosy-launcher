@@ -41,13 +41,26 @@ class GamesViewModelsTest {
                 GamesViewSettingRow.LAYOUT,
                 GamesViewSettingRow.DENSITY,
                 GamesViewSettingRow.TITLES,
-                GamesViewSettingRow.PANE
+                GamesViewSettingRow.PANE,
+                GamesViewSettingRow.BUTTONS
             ),
-            gamesViewSettingRows(GamesViewSettings())
+            gamesViewSettingRows(GamesViewSettings(), GamesViewRows.LIBRARY)
         )
         assertEquals(
-            listOf(GamesViewSettingRow.LAYOUT, GamesViewSettingRow.PANE),
-            gamesViewSettingRows(GamesViewSettings(layout = GamesViewLayout.LIST))
+            listOf(GamesViewSettingRow.LAYOUT, GamesViewSettingRow.PANE, GamesViewSettingRow.BUTTONS),
+            gamesViewSettingRows(GamesViewSettings(layout = GamesViewLayout.LIST), GamesViewRows.LIBRARY)
+        )
+    }
+
+    @Test
+    fun `a collection offers the choices it shares and the shelves offer their buttons alone`() {
+        assertEquals(
+            listOf(GamesViewSettingRow.LAYOUT, GamesViewSettingRow.DENSITY, GamesViewSettingRow.BUTTONS),
+            gamesViewSettingRows(GamesViewSettings(), GamesViewRows.GAME_SET)
+        )
+        assertEquals(
+            listOf(GamesViewSettingRow.BUTTONS),
+            gamesViewSettingRows(GamesViewSettings(), GamesViewRows.BUTTONS_ONLY)
         )
     }
 
@@ -55,11 +68,16 @@ class GamesViewModelsTest {
     fun `a host that offers scroll and count gets both on a grid and only count on a list`() {
         assertEquals(
             GamesViewSettingRow.entries,
-            gamesViewSettingRows(GamesViewSettings(), GAMES_VIEW_OPTIONAL_ROWS)
+            gamesViewSettingRows(GamesViewSettings(), GamesViewRows.HOME)
         )
         assertEquals(
-            listOf(GamesViewSettingRow.LAYOUT, GamesViewSettingRow.COUNT, GamesViewSettingRow.PANE),
-            gamesViewSettingRows(GamesViewSettings(layout = GamesViewLayout.LIST), GAMES_VIEW_OPTIONAL_ROWS)
+            listOf(
+                GamesViewSettingRow.LAYOUT,
+                GamesViewSettingRow.COUNT,
+                GamesViewSettingRow.PANE,
+                GamesViewSettingRow.BUTTONS
+            ),
+            gamesViewSettingRows(GamesViewSettings(layout = GamesViewLayout.LIST), GamesViewRows.HOME)
         )
     }
 

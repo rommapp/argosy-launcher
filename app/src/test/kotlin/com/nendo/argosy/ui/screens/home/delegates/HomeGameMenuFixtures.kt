@@ -1,6 +1,6 @@
 package com.nendo.argosy.ui.screens.home.delegates
 
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
@@ -61,7 +61,7 @@ internal fun homeOptionRows(
     isDownloadPaused: Boolean = false
 ): List<GameOptionRow> = buildGameOptions(homeGameOptionsContext(state, game, isDownloadPaused))
 
-internal fun homeOpeningRow(state: HomeUiState, game: HomeGameUi, confirm: GameConfirmAction): GameOptionRow {
+internal fun homeOpeningRow(state: HomeUiState, game: HomeGameUi, confirm: GameButtonAction): GameOptionRow {
     val context = homeGameOptionsContext(state, game, isDownloadPaused = false, confirmAction = confirm)
     val rows = buildGameOptions(context)
     return rows[gameOptionsOpeningFocus(rows, context)]

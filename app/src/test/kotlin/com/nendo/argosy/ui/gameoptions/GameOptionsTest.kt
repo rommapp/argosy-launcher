@@ -1,7 +1,7 @@
 package com.nendo.argosy.ui.gameoptions
 
 import com.nendo.argosy.R
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.ui.screens.stream.StreamOffer
 import org.junit.Assert.assertEquals
@@ -15,7 +15,7 @@ class GameOptionsTest {
     private fun context(
         host: GameOptionsHost = GameOptionsHost.HOME,
         game: GameOptionsGame = GameOptionsGame(isRommGame = true),
-        confirmAction: GameConfirmAction = GameConfirmAction.PLAY,
+        confirmAction: GameButtonAction = GameButtonAction.PLAY,
         running: GameOptionsRunning? = null,
         stream: StreamOffer? = null,
         delete: GameOptionsDelete? = null,
@@ -200,6 +200,54 @@ class GameOptionsTest {
     }
 
     @Test
+    fun `a collection game adds to collection, removes from it, then filters`() {
+        val rows = buildGameOptions(
+            context(host = GameOptionsHost.QUICK_MENU, game = installed).copy(
+                offersAddToCollection = true,
+                offersGameSetFilter = true,
+                offersRemoveFromCollection = true
+            )
+        )
+
+        assertEquals(
+            listOf(
+                GameOptionId.PLAY,
+                GameOptionId.DETAILS,
+                GameOptionId.FAVORITE,
+                GameOptionId.ADD_TO_COLLECTION,
+                GameOptionId.REMOVE_FROM_COLLECTION,
+                GameOptionId.FILTER
+            ),
+            rows.map { it.id }
+        )
+        val remove = rows.single { it.id == GameOptionId.REMOVE_FROM_COLLECTION }
+        assertTrue(remove.isDanger)
+        assertEquals(GameOptionGroup.REMOVE, remove.group)
+        assertEquals(GameOptionGroup.GAME_SET, rows.last().group)
+    }
+
+    @Test
+    fun `a category game adds to collection and filters but never removes from a collection`() {
+        val ids = ids(
+            context(host = GameOptionsHost.QUICK_MENU, game = installed).copy(
+                offersAddToCollection = true,
+                offersGameSetFilter = true
+            )
+        )
+
+        assertTrue(ids.contains(GameOptionId.ADD_TO_COLLECTION))
+        assertFalse(ids.contains(GameOptionId.REMOVE_FROM_COLLECTION))
+        assertEquals(GameOptionId.FILTER, ids.last())
+    }
+
+    @Test
+    fun `the game set flags leave the library rows unchanged`() {
+        val library = context(host = GameOptionsHost.LIBRARY)
+
+        assertEquals(ids(library), ids(library.copy(offersAddToCollection = true)))
+    }
+
+    @Test
     fun `game details leaves out play, details and favorite and groups its full set`() {
         val details = GameOptionsDetails(
             offersDownload = true,
@@ -280,8 +328,8 @@ class GameOptionsTest {
     @Test
     fun `every host opens on the action confirm does not do`() {
         for (host in listOf(GameOptionsHost.HOME, GameOptionsHost.LIBRARY, GameOptionsHost.QUICK_MENU)) {
-            val plays = context(host = host, game = installed, confirmAction = GameConfirmAction.PLAY)
-            val opens = context(host = host, game = installed, confirmAction = GameConfirmAction.DETAILS)
+            val plays = context(host = host, game = installed, confirmAction = GameButtonAction.PLAY)
+            val opens = context(host = host, game = installed, confirmAction = GameButtonAction.DETAILS)
 
             assertEquals(GameOptionId.DETAILS, openingRow(plays).id)
             assertEquals(GameOptionId.PLAY, openingRow(opens).id)
@@ -294,11 +342,11 @@ class GameOptionsTest {
 
         assertEquals(
             GameOptionId.DETAILS,
-            openingRow(context(game = installed, running = running, confirmAction = GameConfirmAction.PLAY)).id
+            openingRow(context(game = installed, running = running, confirmAction = GameButtonAction.PLAY)).id
         )
         assertEquals(
             GameOptionId.RESUME,
-            openingRow(context(game = installed, running = running, confirmAction = GameConfirmAction.DETAILS)).id
+            openingRow(context(game = installed, running = running, confirmAction = GameButtonAction.DETAILS)).id
         )
     }
 
@@ -308,7 +356,7 @@ class GameOptionsTest {
 
         assertEquals(
             GameOptionId.STREAM,
-            openingRow(context(stream = offer, confirmAction = GameConfirmAction.DETAILS)).id
+            openingRow(context(stream = offer, confirmAction = GameButtonAction.DETAILS)).id
         )
     }
 
@@ -318,7 +366,7 @@ class GameOptionsTest {
             host = GameOptionsHost.GAME_DETAILS,
             game = installed,
             running = GameOptionsRunning(),
-            confirmAction = GameConfirmAction.PLAY
+            confirmAction = GameButtonAction.PLAY
         )
 
         assertEquals(0, gameOptionsOpeningFocus(buildGameOptions(running), running))

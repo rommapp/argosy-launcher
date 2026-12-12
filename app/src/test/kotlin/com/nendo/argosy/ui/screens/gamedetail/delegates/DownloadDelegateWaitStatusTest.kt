@@ -31,12 +31,10 @@ class DownloadDelegateWaitStatusTest {
         soundManager = mockk(relaxed = true),
         romMRepository = mockk(relaxed = true),
         apkInstallManager = mockk(relaxed = true),
-        playStoreService = mockk(relaxed = true),
-        imageCacheManager = mockk(relaxed = true),
+        androidAppMetadata = mockk(relaxed = true),
         gameRepository = mockk(relaxed = true),
         gameFileDao = mockk(relaxed = true),
-        filePickerFlow = mockk(relaxed = true),
-        artSourceRecorder = mockk(relaxed = true)
+        filePickerFlow = mockk(relaxed = true)
     )
     private val progress = DownloadProgress(
         id = 1,

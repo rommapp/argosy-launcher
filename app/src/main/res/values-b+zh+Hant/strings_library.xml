@@ -76,7 +76,6 @@
     <string name="library_footer_hint_unhide">取消隱藏</string>
     <string name="library_footer_hint_unfavorite">取消最愛</string>
     <string name="library_footer_hint_favorite">最愛</string>
-    <string name="library_footer_hint_filter">篩選</string>
     <string name="library_footer_hint_swap_screens">交換螢幕</string>
     <string name="library_footer_hint_details_hold_quick_menu">詳情，長按開啟快速選單</string>
     <string name="library_footer_hint_quick_menu">快速選單</string>

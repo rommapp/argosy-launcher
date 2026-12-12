@@ -4,7 +4,9 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.local.entity.GameListItem
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.SourceFilter
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.ui.gamesview.GamesViewRegion
@@ -68,7 +70,7 @@ class LibraryJumpListTest {
         every { mediaRepository.isSignedIn } returns flowOf(false)
         every { mediaRepository.observeLibraries() } returns flowOf(emptyList())
         every { platformRepository.observePlatformSystemsWithGames() } returns MutableStateFlow(emptyList())
-        every { preferences.gameConfirmAction } returns GameConfirmAction.PLAY
+        every { preferences.gameButtons } returns GameButtons()
     }
 
     @After
@@ -246,18 +248,36 @@ class LibraryJumpListTest {
     }
 
     @Test
-    fun `the top face button no longer favourites a game`() = runTest(dispatcher) {
+    fun `by default Y opens the focused game's details and X favourites it`() = runTest(dispatcher) {
         val (_, handler) = loaded(LibraryLayout.LIST)
 
-        assertFalse(handler.onSecondaryAction().handled)
-        advanceUntilIdle()
-
+        assertTrue(handler.onSecondaryAction().handled)
+        assertEquals(listOf(1L), openedDetails)
         coVerify(exactly = 0) { gameActions.toggleFavorite(any()) }
+
+        assertTrue(handler.onContextMenu().handled)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { gameActions.toggleFavorite(1L) }
+    }
+
+    @Test
+    fun `a library override changes the library's buttons`() = runTest(dispatcher) {
+        every { preferences.gameButtons } returns checkNotNull(
+            GameButtons().withOverride(GameButtonView.LIBRARY, GameButtons.Y_PRESS, GameButtonAction.FILTER)
+        )
+        val (viewModel, handler) = loaded(LibraryLayout.LIST)
+
+        assertTrue(handler.onSecondaryAction().handled)
+        assertTrue(viewModel.uiState.value.showFilterMenu)
+        assertTrue(openedDetails.isEmpty())
     }
 
     @Test
     fun `confirm opens details when the setting says so, and holding it plays`() = runTest(dispatcher) {
-        every { preferences.gameConfirmAction } returns GameConfirmAction.DETAILS
+        every { preferences.gameButtons } returns checkNotNull(
+            GameButtons().withGlobal(GameButtons.A_PRESS, GameButtonAction.DETAILS)
+                ?.withGlobal(GameButtons.A_HOLD, GameButtonAction.PLAY)
+        )
         val (_, handler) = loaded(LibraryLayout.LIST)
 
         assertTrue(handler.onConfirm().handled)

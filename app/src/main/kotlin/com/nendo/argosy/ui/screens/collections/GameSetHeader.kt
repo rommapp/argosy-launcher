@@ -20,6 +20,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.gamesview.GamesViewHeaderAction
+import com.nendo.argosy.ui.gamesview.GamesViewHeaderActionButton
+import com.nendo.argosy.ui.gamesview.GamesViewRegion
+import com.nendo.argosy.ui.gamesview.GamesViewViewButton
 import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -34,7 +38,11 @@ internal fun GameSetHeader(
     searchDescription: String,
     onBack: () -> Unit,
     onSearchOpen: () -> Unit,
-    modifier: Modifier = Modifier
+    onViewClick: () -> Unit,
+    focusedStop: GamesViewRegion?,
+    modifier: Modifier = Modifier,
+    action: GamesViewHeaderAction? = null,
+    onActionClick: () -> Unit = {}
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
@@ -76,6 +84,14 @@ internal fun GameSetHeader(
             contentDescription = searchDescription,
             onClick = onSearchOpen
         )
+        if (action != null) {
+            GamesViewHeaderActionButton(
+                action = action,
+                focused = focusedStop == GamesViewRegion.ACTION_BUTTON,
+                onClick = onActionClick
+            )
+        }
+        GamesViewViewButton(focused = focusedStop == GamesViewRegion.VIEW_BUTTON, onClick = onViewClick)
     }
 }
 

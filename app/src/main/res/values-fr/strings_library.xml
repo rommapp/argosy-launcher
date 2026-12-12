@@ -88,7 +88,6 @@
     <string name="library_footer_hint_unhide">Réafficher</string>
     <string name="library_footer_hint_unfavorite">Retirer des favoris</string>
     <string name="library_footer_hint_favorite">Ajouter aux favoris</string>
-    <string name="library_footer_hint_filter">Filtrer</string>
     <string name="library_footer_hint_swap_screens">Inverser les écrans</string>
     <string name="library_footer_hint_details_hold_quick_menu">Détails, maintenir pour le menu rapide</string>
     <string name="library_footer_hint_quick_menu">Menu rapide</string>

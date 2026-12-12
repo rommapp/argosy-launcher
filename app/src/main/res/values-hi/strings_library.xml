@@ -82,7 +82,6 @@
     <string name="library_footer_hint_unhide">अनहाइड</string>
     <string name="library_footer_hint_unfavorite">पसंदीदा हटाएं</string>
     <string name="library_footer_hint_favorite">पसंदीदा</string>
-    <string name="library_footer_hint_filter">फ़िल्टर</string>
     <string name="library_footer_hint_swap_screens">स्क्रीन बदलें</string>
     <string name="library_footer_hint_details_hold_quick_menu">विवरण, क्विक मेन्यू के लिए दबाए रखें</string>
     <string name="library_footer_hint_quick_menu">क्विक मेन्यू</string>

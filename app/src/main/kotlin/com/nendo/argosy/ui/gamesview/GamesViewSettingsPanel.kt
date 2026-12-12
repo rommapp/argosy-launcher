@@ -5,8 +5,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -18,7 +22,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
-import com.nendo.argosy.ui.input.InputHandler
+import com.nendo.argosy.ui.components.FooterHints
+import com.nendo.argosy.ui.components.animateScrollToItemCentered
+import com.nendo.argosy.ui.gamebuttons.GameButtonOverridesController
+import com.nendo.argosy.ui.gamebuttons.GameButtonOverridesPanel
+import com.nendo.argosy.ui.input.CapturingInputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ArgosyRow
@@ -26,39 +34,47 @@ import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.primitives.OverlayTier
 import com.nendo.argosy.ui.primitives.PillRowLayout
+import com.nendo.argosy.ui.primitives.RowChevron
 import com.nendo.argosy.ui.primitives.RowText
 import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.reducedMotion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-enum class GamesViewSettingRow { LAYOUT, DENSITY, SCROLL, COUNT, TITLES, PANE }
+enum class GamesViewSettingRow { LAYOUT, DENSITY, SCROLL, COUNT, TITLES, PANE, BUTTONS }
 
 /**
- * The rows only some hosts offer. Home offers both and the Library neither.
+ * The choices each host's panel writes. A collection or category shares the Library's layout and
+ * density, and a host that draws no games view offers its buttons alone.
  */
-val GAMES_VIEW_OPTIONAL_ROWS: Set<GamesViewSettingRow> =
-    setOf(GamesViewSettingRow.SCROLL, GamesViewSettingRow.COUNT)
+object GamesViewRows {
+    val HOME: Set<GamesViewSettingRow> = GamesViewSettingRow.entries.toSet()
+    val LIBRARY: Set<GamesViewSettingRow> = HOME - setOf(GamesViewSettingRow.SCROLL, GamesViewSettingRow.COUNT)
+    val GAME_SET: Set<GamesViewSettingRow> =
+        setOf(GamesViewSettingRow.LAYOUT, GamesViewSettingRow.DENSITY, GamesViewSettingRow.BUTTONS)
+    val BUTTONS_ONLY: Set<GamesViewSettingRow> = setOf(GamesViewSettingRow.BUTTONS)
+}
 
 /**
- * The rows the settings panel offers for [settings]. A choice that does not apply to the
- * current layout is left out, and a row in [GAMES_VIEW_OPTIONAL_ROWS] shows only when the host
- * names it in [optional].
+ * The rows of [offered] the settings panel shows for [settings]. A choice that does not apply to
+ * the current layout is left out.
  */
 fun gamesViewSettingRows(
     settings: GamesViewSettings,
-    optional: Set<GamesViewSettingRow> = emptySet()
+    offered: Set<GamesViewSettingRow>
 ): List<GamesViewSettingRow> = GamesViewSettingRow.entries.filter { row ->
-    when (row) {
-        GamesViewSettingRow.LAYOUT, GamesViewSettingRow.PANE -> true
-        GamesViewSettingRow.DENSITY, GamesViewSettingRow.TITLES -> !settings.isList
-        GamesViewSettingRow.SCROLL -> !settings.isList && row in optional
-        GamesViewSettingRow.COUNT -> row in optional
+    row in offered && when (row) {
+        GamesViewSettingRow.DENSITY, GamesViewSettingRow.TITLES, GamesViewSettingRow.SCROLL -> !settings.isList
+        GamesViewSettingRow.LAYOUT,
+        GamesViewSettingRow.COUNT,
+        GamesViewSettingRow.PANE,
+        GamesViewSettingRow.BUTTONS -> true
     }
 }
 
@@ -72,19 +88,17 @@ fun GamesViewSettings.stepped(row: GamesViewSettingRow, delta: Int): GamesViewSe
         GamesViewDensity.entries.getOrNull(density.ordinal + delta)?.let { copy(density = it) }
     GamesViewSettingRow.SCROLL -> GamesViewScroll.entries.getOrNull(scroll.ordinal + delta)?.let { copy(scroll = it) }
     GamesViewSettingRow.COUNT -> GamesViewCount.entries.getOrNull(count.ordinal + delta)?.let { copy(count = it) }
-    GamesViewSettingRow.TITLES, GamesViewSettingRow.PANE -> null
+    GamesViewSettingRow.TITLES, GamesViewSettingRow.PANE, GamesViewSettingRow.BUTTONS -> null
 }
 
-/**
- * [this] after Confirm on [row], or null on a pill row, which Confirm does not adjust.
- */
 fun GamesViewSettings.confirmed(row: GamesViewSettingRow): GamesViewSettings? = when (row) {
     GamesViewSettingRow.TITLES -> copy(showTitles = !showTitles)
     GamesViewSettingRow.PANE -> copy(showPane = !showPane)
     GamesViewSettingRow.LAYOUT,
     GamesViewSettingRow.DENSITY,
     GamesViewSettingRow.SCROLL,
-    GamesViewSettingRow.COUNT -> null
+    GamesViewSettingRow.COUNT,
+    GamesViewSettingRow.BUTTONS -> null
 }
 
 /**
@@ -119,27 +133,29 @@ class GamesViewSettingsController {
 /**
  * The panel that holds a games view's choices, with [title] naming whose copy it writes. Open
  * while [controller] holds a focus index, and takes gamepad input for as long. Every change goes
- * to [onChange] at once. [optionalRows] names the rows of [GAMES_VIEW_OPTIONAL_ROWS] the host offers.
+ * to [onChange] at once. [offered] is one of [GamesViewRows], and its Buttons row opens [buttons],
+ * whose page this panel hosts.
  */
 @Composable
 fun GamesViewSettingsPanel(
     controller: GamesViewSettingsController,
+    buttons: GameButtonOverridesController,
     title: String,
     settings: GamesViewSettings,
+    offered: Set<GamesViewSettingRow>,
     onChange: (GamesViewSettings) -> Unit,
-    onDismiss: () -> Unit,
-    optionalRows: Set<GamesViewSettingRow> = emptySet()
+    onDismiss: () -> Unit
 ) {
     val focusIndex by controller.focusIndex.collectAsState()
     val open = focusIndex != null
-    val rows = remember(settings.isList, optionalRows) { gamesViewSettingRows(settings, optionalRows) }
+    val rows = remember(settings.isList, offered) { gamesViewSettingRows(settings, offered) }
     val currentRows by rememberUpdatedState(rows)
     val currentSettings by rememberUpdatedState(settings)
     val currentOnChange by rememberUpdatedState(onChange)
     val currentOnDismiss by rememberUpdatedState(onDismiss)
 
-    val inputHandler = remember(controller) {
-        object : InputHandler {
+    val inputHandler = remember(controller, buttons) {
+        object : CapturingInputHandler {
             private fun focusedRow(): GamesViewSettingRow? =
                 controller.focusIndex.value?.let { currentRows.getOrNull(it.coerceAtMost(currentRows.lastIndex)) }
 
@@ -160,6 +176,10 @@ fun GamesViewSettingsPanel(
 
             override fun onConfirm(): InputResult {
                 val row = focusedRow() ?: return InputResult.HANDLED
+                if (row == GamesViewSettingRow.BUTTONS) {
+                    buttons.open()
+                    return InputResult.handled(SoundType.OPEN_MODAL)
+                }
                 val next = currentSettings.confirmed(row) ?: return InputResult.handled(SoundType.SILENT)
                 currentOnChange(next)
                 return InputResult.HANDLED
@@ -174,25 +194,10 @@ fun GamesViewSettingsPanel(
                 currentOnDismiss()
                 return InputResult.UNHANDLED
             }
-
-            override fun onSecondaryAction(): InputResult = InputResult.HANDLED
-            override fun onContextMenu(): InputResult = InputResult.HANDLED
-            override fun onSelect(): InputResult = InputResult.HANDLED
-            override fun onPrevSection(): InputResult = InputResult.HANDLED
-            override fun onNextSection(): InputResult = InputResult.HANDLED
-            override fun onPrevTrigger(): InputResult = InputResult.HANDLED
-            override fun onNextTrigger(): InputResult = InputResult.HANDLED
-            override fun onLeftStickClick(): InputResult = InputResult.HANDLED
-            override fun onRightStickClick(): InputResult = InputResult.HANDLED
-            override fun onRightStickUp(): InputResult = InputResult.HANDLED
-            override fun onRightStickDown(): InputResult = InputResult.HANDLED
-            override fun onRightStickLeft(): InputResult = InputResult.HANDLED
-            override fun onRightStickRight(): InputResult = InputResult.HANDLED
-            override fun onLongConfirm(): InputResult = InputResult.HANDLED
-            override fun onLongSelect(): InputResult = InputResult.HANDLED
         }
     }
     ModalInputEffect(active = open, handler = inputHandler, onInputLost = { currentOnDismiss() })
+    if (open) FooterHints(hints = emptyList())
 
     val panelWidth = ComponentDefaults.GamesView.settingsPanelWidthDp.dp
     Overlay(
@@ -202,6 +207,11 @@ fun GamesViewSettingsPanel(
         maxWidth = panelWidth
     ) {
         val shownFocus = (focusIndex ?: -1).coerceAtMost(rows.lastIndex)
+        val listState = rememberLazyListState()
+        val reduced = reducedMotion()
+        LaunchedEffect(shownFocus) {
+            if (shownFocus >= 0) listState.animateScrollToItemCentered(shownFocus, reduced)
+        }
         Column(modifier = Modifier.fillMaxSize().padding(Dimens.spacingLg)) {
             Text(
                 text = title,
@@ -212,81 +222,96 @@ fun GamesViewSettingsPanel(
                 modifier = Modifier.padding(horizontal = Dimens.spacingSm)
             )
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
-            rows.forEachIndexed { index, row ->
-                val focused = index == shownFocus
-                when (row) {
-                    GamesViewSettingRow.LAYOUT -> SettingPillRow(
-                        label = stringResource(R.string.gamesview_settings_layout),
-                        options = listOf(
-                            stringResource(R.string.gamesview_settings_layout_grid),
-                            stringResource(R.string.gamesview_settings_layout_list)
-                        ),
-                        selectedIndex = settings.layout.ordinal,
-                        focused = focused,
-                        onSelect = { picked ->
+            LazyColumn(state = listState) {
+                itemsIndexed(rows, key = { _, row -> row.name }) { index, row ->
+                    SettingRow(
+                        row = row,
+                        settings = settings,
+                        focused = index == shownFocus,
+                        onChange = { next ->
                             controller.focus(index)
-                            onChange(settings.copy(layout = GamesViewLayout.entries[picked]))
-                        }
-                    )
-                    GamesViewSettingRow.DENSITY -> SettingPillRow(
-                        label = stringResource(R.string.gamesview_settings_density),
-                        options = listOf(
-                            stringResource(R.string.gamesview_settings_density_large),
-                            stringResource(R.string.gamesview_settings_density_medium),
-                            stringResource(R.string.gamesview_settings_density_small)
-                        ),
-                        selectedIndex = settings.density.ordinal,
-                        focused = focused,
-                        onSelect = { picked ->
-                            controller.focus(index)
-                            onChange(settings.copy(density = GamesViewDensity.entries[picked]))
-                        }
-                    )
-                    GamesViewSettingRow.SCROLL -> SettingPillRow(
-                        label = stringResource(R.string.gamesview_settings_scroll),
-                        options = listOf(
-                            stringResource(R.string.gamesview_settings_scroll_vertical),
-                            stringResource(R.string.gamesview_settings_scroll_horizontal)
-                        ),
-                        selectedIndex = settings.scroll.ordinal,
-                        focused = focused,
-                        onSelect = { picked ->
-                            controller.focus(index)
-                            onChange(settings.copy(scroll = GamesViewScroll.entries[picked]))
-                        }
-                    )
-                    GamesViewSettingRow.COUNT -> SettingPillRow(
-                        label = stringResource(R.string.gamesview_settings_count),
-                        options = GamesViewCount.entries.map { count ->
-                            count.limit?.toString() ?: stringResource(R.string.gamesview_settings_count_all)
+                            onChange(next)
                         },
-                        selectedIndex = settings.count.ordinal,
-                        focused = focused,
-                        onSelect = { picked ->
+                        onOpenButtons = {
                             controller.focus(index)
-                            onChange(settings.copy(count = GamesViewCount.entries[picked]))
-                        }
-                    )
-                    GamesViewSettingRow.TITLES -> SettingToggleRow(
-                        label = stringResource(R.string.gamesview_settings_titles),
-                        checked = settings.showTitles,
-                        focused = focused,
-                        onToggle = {
-                            controller.focus(index)
-                            onChange(settings.copy(showTitles = !settings.showTitles))
-                        }
-                    )
-                    GamesViewSettingRow.PANE -> SettingToggleRow(
-                        label = stringResource(R.string.gamesview_settings_pane),
-                        checked = settings.showPane,
-                        focused = focused,
-                        onToggle = {
-                            controller.focus(index)
-                            onChange(settings.copy(showPane = !settings.showPane))
+                            buttons.open()
                         }
                     )
                 }
             }
+        }
+    }
+    GameButtonOverridesPanel(buttons)
+}
+
+@Composable
+private fun SettingRow(
+    row: GamesViewSettingRow,
+    settings: GamesViewSettings,
+    focused: Boolean,
+    onChange: (GamesViewSettings) -> Unit,
+    onOpenButtons: () -> Unit
+) {
+    when (row) {
+        GamesViewSettingRow.LAYOUT -> SettingPillRow(
+            label = stringResource(R.string.gamesview_settings_layout),
+            options = listOf(
+                stringResource(R.string.gamesview_settings_layout_grid),
+                stringResource(R.string.gamesview_settings_layout_list)
+            ),
+            selectedIndex = settings.layout.ordinal,
+            focused = focused,
+            onSelect = { onChange(settings.copy(layout = GamesViewLayout.entries[it])) }
+        )
+        GamesViewSettingRow.DENSITY -> SettingPillRow(
+            label = stringResource(R.string.gamesview_settings_density),
+            options = listOf(
+                stringResource(R.string.gamesview_settings_density_large),
+                stringResource(R.string.gamesview_settings_density_medium),
+                stringResource(R.string.gamesview_settings_density_small)
+            ),
+            selectedIndex = settings.density.ordinal,
+            focused = focused,
+            onSelect = { onChange(settings.copy(density = GamesViewDensity.entries[it])) }
+        )
+        GamesViewSettingRow.SCROLL -> SettingPillRow(
+            label = stringResource(R.string.gamesview_settings_scroll),
+            options = listOf(
+                stringResource(R.string.gamesview_settings_scroll_vertical),
+                stringResource(R.string.gamesview_settings_scroll_horizontal)
+            ),
+            selectedIndex = settings.scroll.ordinal,
+            focused = focused,
+            onSelect = { onChange(settings.copy(scroll = GamesViewScroll.entries[it])) }
+        )
+        GamesViewSettingRow.COUNT -> SettingPillRow(
+            label = stringResource(R.string.gamesview_settings_count),
+            options = GamesViewCount.entries.map { count ->
+                count.limit?.toString() ?: stringResource(R.string.gamesview_settings_count_all)
+            },
+            selectedIndex = settings.count.ordinal,
+            focused = focused,
+            onSelect = { onChange(settings.copy(count = GamesViewCount.entries[it])) }
+        )
+        GamesViewSettingRow.TITLES -> SettingToggleRow(
+            label = stringResource(R.string.gamesview_settings_titles),
+            checked = settings.showTitles,
+            focused = focused,
+            onToggle = { onChange(settings.copy(showTitles = !settings.showTitles)) }
+        )
+        GamesViewSettingRow.PANE -> SettingToggleRow(
+            label = stringResource(R.string.gamesview_settings_pane),
+            checked = settings.showPane,
+            focused = focused,
+            onToggle = { onChange(settings.copy(showPane = !settings.showPane)) }
+        )
+        GamesViewSettingRow.BUTTONS -> ArgosyRow(focused = focused, onClick = onOpenButtons) {
+            RowText(
+                label = stringResource(R.string.game_buttons_panel_row),
+                modifier = Modifier.weight(1f),
+                focused = focused
+            )
+            RowChevron(focused = focused)
         }
     }
 }

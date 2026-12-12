@@ -75,6 +75,8 @@ sealed interface GamepadEvent {
     data object Home : GamepadEvent
     data object LongConfirm : GamepadEvent
     data object LongSelect : GamepadEvent
+    data object LongSecondaryAction : GamepadEvent
+    data object LongContextMenu : GamepadEvent
 }
 
 /**
@@ -205,6 +207,9 @@ class GamepadInputHandler @Inject constructor(
     private var confirmSource = ConfirmSource.GAMEPAD
     private var confirmDeferJob: Job? = null
     private var selectHoldJob: Job? = null
+    private var faceHeld: GamepadEvent? = null
+    private var faceHoldFired = false
+    private var faceHoldJob: Job? = null
     private var backPressClaimed = false
     private var backDeferred = false
     private var backDeferJob: Job? = null
@@ -391,6 +396,7 @@ class GamepadInputHandler @Inject constructor(
             }
             return true
         }
+        if (handleFaceHold(event, gamepadEvent)) return true
 
         val isRepeat = event.repeatCount > 0
         val holdArmed = gamepadEvent == GamepadEvent.Select &&
@@ -503,6 +509,45 @@ class GamepadInputHandler @Inject constructor(
         homeDeferJob?.cancel()
         homeDeferJob = null
         homeDeferred = false
+    }
+
+    private fun handleFaceHold(event: KeyEvent, gamepadEvent: GamepadEvent): Boolean {
+        val longEvent = when (gamepadEvent) {
+            GamepadEvent.SecondaryAction -> GamepadEvent.LongSecondaryAction
+            GamepadEvent.ContextMenu -> GamepadEvent.LongContextMenu
+            else -> return false
+        }
+        return when (event.action) {
+            KeyEvent.ACTION_DOWN -> when {
+                event.repeatCount > 0 -> faceHeld == gamepadEvent
+                shortcutGate?.faceHoldArmed(gamepadEvent) != true -> false
+                else -> {
+                    faceHoldJob?.cancel()
+                    faceHeld = gamepadEvent
+                    faceHoldFired = false
+                    faceHoldJob = scope.launch {
+                        delay(longPressThresholdMs)
+                        if (faceHeld == gamepadEvent && !faceHoldFired) {
+                            faceHoldFired = true
+                            emitWithDebounce(longEvent)
+                        }
+                    }
+                    true
+                }
+            }
+            KeyEvent.ACTION_UP -> {
+                if (faceHeld != gamepadEvent) {
+                    false
+                } else {
+                    faceHoldJob?.cancel()
+                    val shortPress = !faceHoldFired
+                    faceHeld = null
+                    if (shortPress) emitWithDebounce(gamepadEvent)
+                    true
+                }
+            }
+            else -> faceHeld == gamepadEvent
+        }
     }
 
     private fun trackSelectHold(action: Int, isRepeat: Boolean, holdArmed: Boolean) {

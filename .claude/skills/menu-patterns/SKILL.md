@@ -445,8 +445,8 @@ translation. Identical hint text on two screens gets two keys.
 Use **intended button names** (A/B/X/Y), not positions:
 - **A** = Primary action (confirm, select, toggle, activate) - NEVER adjust
 - **B** = Back/cancel action
-- **X** = Secondary action (edit, filter, preview)
-- **Y** = Tertiary action (favorite, delete, clear)
+- **X** = Secondary action (edit, filter, preview), and Favorite on a game
+- **Y** = Tertiary action (delete, clear)
 
 The footer automatically shows the correct icon based on controller type and user swap preferences.
 

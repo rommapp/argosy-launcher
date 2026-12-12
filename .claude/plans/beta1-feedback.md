@@ -57,23 +57,31 @@ Reports: Corrrvo (Columns titles), soul_dialect (Columns text), Diego (carousel 
 Reports: Diego (too small even at Large), little buster (couldn't find how to turn it off; it's under Settings > Interface > Home Screen).
 - `ui/components/NewBadge.kt`. It should size with the type scale from item 1 and get a minimum height.
 
-## 4. Artwork picker opens behind the window
+## 4. Artwork picker opens behind the window (fixed)
 
 Report: Diego. Changing a game's cover, background or logo through the file explorer opens the explorer behind the main window, where it can't be reached.
-- Artwork overrides (DB 196). Find which picker the override flow launches: our FILE_PICKER overlay or a system intent. If it's ours, it's being drawn under the overlay that opened it (overlay depth). Reproduce on Nova first.
+- Cause: modals draw in the overlay portal above screen content, and `FileBrowserScreen` drew inline, so any browser opened from a modal sat under it. The per-game save path browser had the same fault. `FileBrowserScreen` now draws through `InOverlayPortal` inside its own `OverlayGlassHost`. Nova-proven.
+- Found alongside: the art browser opened on the cached cover inside Argosy's private storage, and going up from there reached "Cannot access directory". `browserStartCandidates` now skips a start path outside every storage volume.
 
 ## 5. Save sync stopped (save zone, investigate only)
 
 Report: MOUL. Pokedaisy saves stopped syncing. RomM sees play activity but gets no save updates, even for new games. Later: "save sync not having access to some save locations in the beta".
 - Needs MOUL's device, emulator, and a log or the Save Sync screen's status. Suspects: the empty-save change (#697), and FAL access to Android/data on their device. Don't change anything without live proof.
 
-## 6. Social feed repeats the event kind (fixed, uncommitted)
+## 6. Social feed repeats the event kind (fixed)
 
 A First Play card read "First Play" above the title and again below it. `postLines` in `SocialParts.kt` now leaves out the fact line when the description repeats the kicker (First Play, Completed, Mastered, Added, Favorite).
 
-## 7. Apps list flickers on every d-pad move (fixed, uncommitted)
+## 7. Apps list flickers on every d-pad move (fixed)
 
 Report: kergoth ("every time I use the dpad to move, it flickers the android apps list"). `AppIconData` had a Coil fetcher but no Keyer, so Coil never memory-cached app icons. Each d-pad move scrolls the grid to centre focus, icons re-entering composition refetched from PackageManager, and `SubcomposeAsyncImage` drew nothing until they arrived. `AppIconKeyer` (`ui/coil/AppIconFetcher.kt`) keys icons by package, selected icon pack and a counter that increments on every package change (`IconPackRepository.iconCacheKey`).
+
+## 8. Beta 2 feedback (2026-12-12)
+
+- Built. Owner: a setting to choose between Argosy's file browser and the system picker.
+- Fixed. Fishy: R2/L2 no longer jump sections in Settings (`input.md`, "Quick Navigation mode").
+- Fishy: game details crops every cover to a 2:3 poster, square GBA covers included.
+- Built. Fishy, GusLanzetta: want a button on the custom grid that opens game details instead of launching. Y does by default now (`input.md`, "Game buttons").
 
 ## Proven by testers
 

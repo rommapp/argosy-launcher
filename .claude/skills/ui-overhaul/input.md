@@ -132,15 +132,78 @@ where button hints may appear.
 - The top face button by screen, gathered from the rulings. On a screen of settings it
   resets the focused setting (DECIDED, above). On a detail page, for a game or for
   media, it is Favorite (DECIDED, `coverage.md`). On a media list or grid it opens
-  Details (DECIDED, `screens-media.md`). On a game in a list or grid it has no fixed
-  action, since Details and Favorite both left it (DECIDED, `content-general.md` and
-  `content-library-and-collections.md`). On the Library's platform landing it lifts a
+  Details (DECIDED, `screens-media.md`). On a game in a list or grid it follows the player's
+  Game buttons table, Details by default (DECIDED, "Game buttons" below). On the Library's platform landing it lifts a
   platform to reorder.
 - PROPOSED: A fixed button map. Y is the item's one quick action, where the list above
   gives it one. Select opens the options
   menu for the focused item and lists every action with its glyph. Start opens the
   top-level menu. LB/RB step through the groups of the current screen. LT/RT jump within
   the current list. L3 and R3 open the quick menu and the quick panel.
+
+## Game buttons
+
+The owner's aim: "let the user change the standard inputs for games. Many like 1-button
+details access", "setting expectations global and allowing them to make it their own".
+Walked through, settled and built on 2026-12-12.
+
+- DECIDED: A player-set table replaces "Confirm on a Game". A, X and Y each have a press
+  and a hold; Select has a press only. B is locked (press is Back, hold is the quick
+  panel). Select hold is never bindable: it is the dual-screen swap, and Select is the
+  modifier for the Select+L and Select+R hotkeys. The owner's words: "Other than these
+  hotkeys, I'd vote against making it a hold-bind".
+- DECIDED: X and Y defer to release only on a game view whose hold slot for that button
+  is bound, so every other screen keeps X and Y on press.
+- DECIDED: Collection detail and the category screen move the collection's own options
+  (rename, pin, delete) to a labelled header button. A hold, Select and X there now act
+  on the focused game, and those screens gain Play and the shared game Options menu.
+- DECIDED: The actions are Play/Download, Details, Options, Favorite, Add to Collection
+  and Nothing.
+- DECIDED: Defaults. A: Play/Download, hold Details. X: Favorite. Y: Details. Select:
+  Options. Every hold not named is Nothing. A saved "Confirm on a Game" of Details carries
+  over once as A press Details, A hold Play/Download.
+- DECIDED: Guards. A press is never Nothing. Options stays on at least one slot, checked
+  against what each view resolves to. A tap does what A press does.
+- DECIDED: The table is global and covers Home, Library, Collections, Search and the
+  quick menu's game lists. Home, Library and Collections each have an override page whose
+  slots start as "Same as everywhere". Library and Collections add Filter to their slot
+  choices. Start is the nav drawer everywhere (owner: "Start is the nav drawer, everywhere
+  (or it should be)"), so the filter does not move there. With Y on Details by default, the
+  filter is the Filter row of the game Options menu (Library has it, collection detail and
+  the category screen gain it) and the header filter chips; a view override can put it
+  back on Y. The category browser's filter menu stops closing on Start. Every view with a
+  panel adds View settings, which opens that view's panel.
+- DECIDED: Settings > Navigation > Game buttons holds the global table only. One row per
+  button showing press and hold, left/right picks which, A opens the action picker.
+- DECIDED: A view's overrides are edited from that view. The games view panel gets a
+  Buttons row in the Library, in collection detail and the category screens, and on Home's
+  Games layout (from Home Settings). The Collections shelves screen gets the same "View"
+  header button, opening the panel with only the Buttons row; shelves and every
+  collection share one set of overrides. On the custom grid a Buttons card sits at the
+  All pages level of edit mode. Home has one set of overrides whichever layout is on.
+  This builds the view-settings entry `owed.md` lists as missing on Collections.
+- DECIDED: The focused game shows X press and Y press as hints (home 2), named by action.
+  A, Select and holds get no hint. A slot set to Nothing shows nothing.
+- DECIDED: A bare cover has no line to put hints on, so grids, the shelves, the custom grid,
+  Columns and Carousel show them in the bottom right cluster while a game has focus.
+- DECIDED: Hints in one corner share one pill, on every screen. No divider. The gap between
+  two hints is wider than the gap between a glyph and its label.
+- BUILT: A list row carries the two hints at the end of its last line. On a row too narrow for
+  both, the hints replace the meta text while the row has focus. Corner hints clear while an
+  overlay is open. On the custom grid a tile's own Y shortcut keeps Y. The quick menu's lists
+  show none.
+- DECIDED: On Settings > Game Buttons the Press and Hold columns sit at the right and their
+  text aligns left, so each column starts on one line down the page.
+- DECIDED: Home Settings is in the game Options menu on Columns and Carousel too, holding the
+  Buttons row alone. Per-view buttons are an optional convenience, so that one way in is enough.
+- DECIDED: A collection's layout and density rows write the Library's own settings, which a
+  collection already followed. Split them only if players ask.
+- DECIDED: Game details and the companion screen are out of scope. Details has its own
+  on-screen controls, and the companion takes no game presses.
+- DECIDED: Game details has Favorite on X, as lists do by default, and New Game or Privacy on
+  Y. Both are fixed and do nothing while a modal is open.
+- Carried: `gamePressAction` in `ui/input/GamePress.kt:37` is the one resolver every game
+  list calls. The table replaces its setting input.
 
 ## Quick Navigation mode
 
@@ -157,23 +220,24 @@ where button hints may appear.
   content with it.
 - DECIDED: With Quick Navigation on, section jumps inside Settings use the triggers, the
   same as everywhere else in that mode.
-- Carried, the fault: The Settings main list already follows the mode
-  (`LightSectionsInput.kt:131` and `:543`). Its sub-sections do not. They jump on the
-  bumpers in both modes. The sites are `handleSectionJump` in `LightSectionsInput.kt:540`
-  for most sections, and the Play time, Theme sounds, Storage games, Storage caches,
-  Built-in controls and Core options handlers under `sections/input/`. Box Art uses both
-  pairs for two different things, shape and preview game, and is not a section jump. Code
-  not yet changed.
+- BUILT (2026-12-12): One swap in `SettingsInputHandler.dispatch`
+  (`pageMethod`). On a top-level page the rail takes the pair the mode gives it (bumpers
+  off, triggers on), and the other pair jumps groups within the page. On a deeper page,
+  with Quick Navigation on, a trigger press reaches the page as a bumper press and a bumper
+  press as a trigger press, so every page action stays reachable in both modes and no
+  section handler changed. Box Art's preview game, the storage location filter and the
+  platform detail's platform switch move to the bumpers in that mode, not the right stick.
+  The overhaul's rail frame (a0693c48c) had dropped the old trigger handling, which is
+  what testers reported as R2/L2 no longer jumping.
 - Carried: Sub-sections use the bumpers for more than jumps. They also switch context,
   which means platform in Built-in controls and Core options, shape in Box Art, and the
   shader, network group, display, launch targets and emulator files switches. About ten
   footer hints name the bumpers (`SettingsScreen.kt:2125-2350`). In a sub-section the
   bumpers never leave Settings in either mode. Only the main list steps pages.
-- PROPOSED: The rule for the mode is one swap. With Quick Navigation on, the triggers do
-  in every Settings sub-section what the bumpers do with it off. Two sections already use
-  the triggers for something else (Box Art's preview game, one storage row's local-only
-  location). Those actions move to the right stick, as the Library's list jump did, so
-  the bumpers do nothing but pages in that mode.
+- DECIDED (2026-12-12): The rule for the mode is one swap. With Quick Navigation on, the
+  triggers do in every Settings sub-section what the bumpers do with it off. The owner
+  asked for the existing standard rather than a new mapping ("Rather than change it... we
+  had a standard, no?").
 
 ## Hints: the three homes
 

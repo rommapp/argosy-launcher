@@ -227,17 +227,19 @@ class HomeColumnsInputTest {
     }
 
     @Test
-    fun `the face buttons act on no game`() {
+    fun `the face buttons run their game bindings on the focused column game`() {
         var opened: Long? = null
         val actions = mockk<HomeInputActions>(relaxed = true)
         every { actions.uiState } returns MutableStateFlow(columnsState)
         val handler = HomeInputHandler(actions, true, { opened = it }, {}, {})
+        val focused = checkNotNull(columnsState.focusedGame)
 
-        assertFalse(handler.onContextMenu().handled)
-        assertFalse(handler.onSecondaryAction().handled)
-
+        assertTrue(handler.onContextMenu().handled)
+        verify(exactly = 1) { actions.toggleFavoriteGame(focused.id) }
         assertEquals(null, opened)
-        verify(exactly = 0) { actions.setNavigationContext(any()) }
+
+        assertTrue(handler.onSecondaryAction().handled)
+        assertEquals(focused.id, opened)
     }
 
     private val takeoverPhases = listOf(VideoPreviewPhase.EXPANDED, VideoPreviewPhase.INFO)

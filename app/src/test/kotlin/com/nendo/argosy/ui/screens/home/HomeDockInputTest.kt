@@ -60,9 +60,12 @@ class HomeDockInputTest {
         verify(exactly = 0) { actions.activateGame(any()) }
 
         handler.onUp()
-        assertFalse(handler.onContextMenu().handled)
-        assertFalse(handler.onSecondaryAction().handled)
+        assertTrue(handler.onContextMenu().handled)
+        verify(exactly = 1) { actions.toggleFavoriteGame(42L) }
         assertNull(detailsId)
+        assertTrue(handler.onSecondaryAction().handled)
+        assertEquals(42L, detailsId)
+        detailsId = null
         handler.onLongConfirm()
         assertEquals(42L, detailsId)
         handler.onSelect()

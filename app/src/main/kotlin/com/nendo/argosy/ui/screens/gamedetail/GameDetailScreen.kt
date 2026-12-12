@@ -364,23 +364,23 @@ private fun GameDetailHints(
     val favoriteOnScreen = uiState.detailFocus.section == DetailSection.OVERVIEW
     FooterHints(
         hints = buildList {
+            if (!favoriteOnScreen) add(InputButton.X to favoriteHint)
             if (uiState.offersStartOptions) {
-                add(InputButton.X to startOptionsHint)
+                add(InputButton.Y to startOptionsHint)
             } else if (offersPrivacy) {
-                add(InputButton.X to privacyHint)
+                add(InputButton.Y to privacyHint)
             }
-            if (!favoriteOnScreen) add(InputButton.Y to favoriteHint)
         },
         onHintClick = { button ->
             when (button) {
-                InputButton.X -> {
+                InputButton.Y -> {
                     if (uiState.offersStartOptions) {
                         onStartOptions()
                     } else if (offersPrivacy) {
                         onTogglePrivacy()
                     }
                 }
-                InputButton.Y -> onToggleFavorite()
+                InputButton.X -> onToggleFavorite()
                 else -> Unit
             }
         }

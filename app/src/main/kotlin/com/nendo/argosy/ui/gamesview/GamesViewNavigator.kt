@@ -2,14 +2,15 @@ package com.nendo.argosy.ui.gamesview
 
 enum class GamesViewDirection { UP, DOWN, LEFT, RIGHT }
 
-enum class GamesViewConfirm { GAME, SWITCHER, VIEW, CONSUMED }
+enum class GamesViewConfirm { GAME, SWITCHER, ACTION, VIEW, CONSUMED }
 
 const val GAMES_VIEW_MIN_JUMP_LABELS = 2
 
 /**
  * What the navigator reads and drives on the screen that owns a games view. [moveGames] moves
  * focus among the games and returns false at an edge; [jumpTo] moves it to the first game of a
- * jump label. [hasViewButton] is false on a host whose header draws no View button.
+ * jump label. [hasViewButton] is false on a host whose header draws no View button, and
+ * [hasActionButton] is true on a host whose header draws a [GamesViewHeaderAction].
  */
 interface GamesViewNavHost {
     var focus: GamesViewFocus
@@ -17,6 +18,7 @@ interface GamesViewNavHost {
     val currentJumpLabel: String
     val hasSwitcher: Boolean
     val hasViewButton: Boolean get() = true
+    val hasActionButton: Boolean get() = false
     fun moveGames(direction: GamesViewDirection): Boolean
     fun jumpTo(label: String)
 }
@@ -30,6 +32,13 @@ class GamesViewNavigator(private val host: GamesViewNavHost) {
     private val jumpListShown: Boolean
         get() = host.jumpLabels.size >= GAMES_VIEW_MIN_JUMP_LABELS
 
+    private val headerStops: List<GamesViewRegion>
+        get() = buildList {
+            if (host.hasSwitcher) add(GamesViewRegion.SWITCHER)
+            if (host.hasActionButton) add(GamesViewRegion.ACTION_BUTTON)
+            if (host.hasViewButton) add(GamesViewRegion.VIEW_BUTTON)
+        }
+
     /**
      * Moves focus one step. False when the press belongs to the app, as Left past the jump list
      * does.
@@ -37,13 +46,15 @@ class GamesViewNavigator(private val host: GamesViewNavHost) {
     fun move(direction: GamesViewDirection): Boolean = when (host.focus.region) {
         GamesViewRegion.GAMES -> moveFromGames(direction)
         GamesViewRegion.JUMP_LIST -> moveOnJumpList(direction)
-        GamesViewRegion.SWITCHER -> moveOnHeader(direction, onSwitcher = true)
-        GamesViewRegion.VIEW_BUTTON -> moveOnHeader(direction, onSwitcher = false)
+        GamesViewRegion.SWITCHER,
+        GamesViewRegion.ACTION_BUTTON,
+        GamesViewRegion.VIEW_BUTTON -> moveOnHeader(direction)
     }
 
     fun confirm(): GamesViewConfirm = when (host.focus.region) {
         GamesViewRegion.GAMES -> GamesViewConfirm.GAME
         GamesViewRegion.SWITCHER -> GamesViewConfirm.SWITCHER
+        GamesViewRegion.ACTION_BUTTON -> GamesViewConfirm.ACTION
         GamesViewRegion.VIEW_BUTTON -> GamesViewConfirm.VIEW
         GamesViewRegion.JUMP_LIST -> {
             focusGames()
@@ -78,11 +89,7 @@ class GamesViewNavigator(private val host: GamesViewNavHost) {
     }
 
     private fun enterHeader(): Boolean {
-        val region = when {
-            host.hasSwitcher -> GamesViewRegion.SWITCHER
-            host.hasViewButton -> GamesViewRegion.VIEW_BUTTON
-            else -> return false
-        }
+        val region = headerStops.firstOrNull() ?: return false
         host.focus = host.focus.copy(region = region)
         return true
     }
@@ -118,23 +125,24 @@ class GamesViewNavigator(private val host: GamesViewNavHost) {
         return true
     }
 
-    private fun moveOnHeader(direction: GamesViewDirection, onSwitcher: Boolean): Boolean = when (direction) {
-        GamesViewDirection.DOWN -> {
-            focusGames()
-            true
-        }
-        GamesViewDirection.UP -> true
-        GamesViewDirection.RIGHT -> {
-            if (onSwitcher && host.hasViewButton) host.focus = host.focus.copy(region = GamesViewRegion.VIEW_BUTTON)
-            true
-        }
-        GamesViewDirection.LEFT -> when {
-            onSwitcher -> false
-            host.hasSwitcher -> {
-                host.focus = host.focus.copy(region = GamesViewRegion.SWITCHER)
+    private fun moveOnHeader(direction: GamesViewDirection): Boolean {
+        val stops = headerStops
+        val position = stops.indexOf(host.focus.region)
+        return when (direction) {
+            GamesViewDirection.DOWN -> {
+                focusGames()
                 true
             }
-            else -> false
+            GamesViewDirection.UP -> true
+            GamesViewDirection.RIGHT -> {
+                stops.getOrNull(position + 1)?.let { host.focus = host.focus.copy(region = it) }
+                true
+            }
+            GamesViewDirection.LEFT -> {
+                val previous = stops.getOrNull(position - 1) ?: return false
+                host.focus = host.focus.copy(region = previous)
+                true
+            }
         }
     }
 }

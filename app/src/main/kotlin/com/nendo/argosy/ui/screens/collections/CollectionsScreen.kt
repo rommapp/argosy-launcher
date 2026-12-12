@@ -68,8 +68,11 @@ import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
-import com.nendo.argosy.ui.gameoptions.GameOptionsMenu
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.ui.gamebuttons.gameButtonHints
+import com.nendo.argosy.ui.gamebuttons.overlayShown
 import com.nendo.argosy.ui.gamesview.GamesViewJumpList
+import com.nendo.argosy.ui.gamesview.GamesViewViewButton
 import com.nendo.argosy.ui.input.GamePress
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
@@ -149,12 +152,13 @@ fun CollectionsScreen(
     }
 
     val uiState by viewModel.uiState.collectAsState()
+    val gameMenu by viewModel.gameActions.menu.collectAsState()
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val frame = ComponentDefaults.GamesView
     val tokens = ComponentDefaults.CollectionShelf
     val tab = uiState.tab
-    val showsFocus = !uiState.hasDialogOpen && !uiState.showOptionsModal && uiState.gameMenu == null
+    val showsFocus = !uiState.hasDialogOpen && !uiState.showOptionsModal && gameMenu == null
     val shelves = remember(uiState.collections, uiState.genres, uiState.gameModes, uiState.series, tab, uiState.pinnedCollectionIds) {
         if (tab == CollectionsTab.YOURS) {
             uiState.collections.map {
@@ -167,7 +171,8 @@ fun CollectionsScreen(
         }
     }
     val jumpStarts = remember(uiState.genres, uiState.gameModes, uiState.series, tab) { uiState.jumpStarts }
-    val actions = remember(viewModel, onCollectionClick, onVirtualCategoryClick, onGameSelect, onGamePlay) {
+    val gameHooks = remember(onGameSelect, onGamePlay) { GameSetGameHooks(onGameSelect, onGamePlay) }
+    val actions = remember(viewModel, onCollectionClick, onVirtualCategoryClick, gameHooks) {
         ShelfActions(
             onShelfClick = { index ->
                 val state = viewModel.uiState.value
@@ -181,14 +186,14 @@ fun CollectionsScreen(
             onCoverClick = { index, cover ->
                 val state = viewModel.uiState.value
                 if (state.isRowFocused && state.focusedIndex == index && state.focusedCoverIndex == cover) {
-                    viewModel.pressCover(GamePress.TOUCH_TAP, onGameSelect, onGamePlay)
+                    viewModel.pressFocusedCover(GamePress.TOUCH_TAP, gameHooks)
                 } else {
                     viewModel.focusCover(index, cover)
                 }
             },
             onCoverLongClick = { index, cover ->
                 viewModel.focusCover(index, cover)
-                viewModel.pressCover(GamePress.TOUCH_LONG_PRESS, onGameSelect, onGamePlay)
+                viewModel.pressFocusedCover(GamePress.TOUCH_LONG_PRESS, gameHooks)
             },
             onNewCollection = viewModel::showCreateDialog
         )
@@ -200,16 +205,29 @@ fun CollectionsScreen(
                 .fillMaxSize()
                 .padding(top = frame.headerInsetTopDp.dp)
         ) {
-            Text(
-                text = stringResource(R.string.collections_screen_title),
-                style = type.screenTitle,
-                color = theme.textPrimary,
-                modifier = Modifier.padding(horizontal = frame.headerInsetStartDp.dp)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = frame.headerInsetStartDp.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.collections_screen_title),
+                    style = type.screenTitle,
+                    color = theme.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                GamesViewViewButton(
+                    focused = showsFocus && uiState.focus.onViewButton,
+                    onClick = { viewModel.gameActions.openViewSettings() }
+                )
+            }
             CollectionsTabStrip(
                 tabs = uiState.tabs,
                 current = tab,
-                focused = showsFocus && uiState.focus.onStrip,
+                focused = showsFocus && uiState.focus.onStrip && !uiState.focus.onViewButton,
                 countOf = uiState::countOf,
                 onSelect = viewModel::selectTab,
                 modifier = Modifier.padding(
@@ -263,7 +281,8 @@ fun CollectionsScreen(
         }
 
         Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-            val hints = buildList {
+            val coverHints = gameButtonHints(GameButtonView.COLLECTIONS)
+            val hints = if (uiState.focusedCoverIndex != null) coverHints else buildList {
                 add(
                     InputButton.X to stringResource(
                         if (uiState.isRefreshing) {
@@ -273,7 +292,7 @@ fun CollectionsScreen(
                         }
                     )
                 )
-                if (uiState.focusedCollection != null && uiState.focusedCoverIndex == null) {
+                if (uiState.focusedCollection != null) {
                     add(
                         InputButton.Y to stringResource(
                             if (uiState.isFocusedCollectionPinned) {
@@ -286,7 +305,7 @@ fun CollectionsScreen(
                 }
             }
             FooterHints(
-                hints = hints,
+                hints = if (overlayShown()) emptyList() else hints,
                 onHintClick = { button ->
                     when (button) {
                         InputButton.X -> inputHandler.onContextMenu()
@@ -332,14 +351,7 @@ fun CollectionsScreen(
         )
     }
 
-    val gameMenu = uiState.gameMenu
-    GameOptionsMenu(
-        controller = viewModel.gameOptions,
-        title = gameMenu?.title.orEmpty(),
-        rows = remember(gameMenu) { gameMenu?.rows.orEmpty() },
-        onAction = { row -> viewModel.runGameOption(row, onGameSelect, onGamePlay) },
-        onDismiss = viewModel::closeGameMenu
-    )
+    GameSetGameHosts(actions = viewModel.gameActions, hooks = gameHooks, layout = null)
 }
 
 @Composable

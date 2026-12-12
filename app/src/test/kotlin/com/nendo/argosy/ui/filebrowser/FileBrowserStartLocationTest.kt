@@ -62,10 +62,26 @@ class FileBrowserStartLocationTest {
     }
 
     @Test
-    fun `a file directly under the filesystem root has no parent folder to open`() {
+    fun `a current path outside every volume is skipped`() {
+        val cached = "/data/user/0/com.nendo.argosy/files/images/nes/covers/cover_5314.jpg"
+
         assertEquals(
-            listOf(BrowserLocation("/cover.png"), BrowserLocation("/storage/emulated/0")),
-            browserStartCandidates("/cover.png", null, roots)
+            listOf(BrowserLocation("/storage/emulated/0/Games"), BrowserLocation("/storage/emulated/0")),
+            browserStartCandidates(cached, "/storage/emulated/0/Games", roots)
+        )
+        assertEquals(listOf(BrowserLocation("/storage/emulated/0")), browserStartCandidates("/cover.png", null, roots))
+    }
+
+    @Test
+    fun `a volume root is a current path inside that volume`() {
+        assertEquals(BrowserLocation("/storage/ABCD-1234"), browserStartCandidates("/storage/ABCD-1234/", null, roots).first())
+    }
+
+    @Test
+    fun `a sibling folder sharing a volume's prefix is outside it`() {
+        assertEquals(
+            listOf(BrowserLocation("/storage/emulated/0")),
+            browserStartCandidates("/storage/ABCD-12345/Roms", null, roots)
         )
     }
 

@@ -180,6 +180,7 @@ fun GamesView(
                     Dp.Unspecified
                 },
                 onSwitcherClick = callbacks.onSwitcherClick,
+                onActionClick = callbacks.onActionClick,
                 onViewClick = callbacks.onViewClick,
                 onBack = callbacks.onBack,
                 modifier = Modifier
@@ -201,6 +202,7 @@ private fun GamesViewHeader(
     focus: GamesViewFocus,
     titleMaxWidth: Dp,
     onSwitcherClick: () -> Unit,
+    onActionClick: () -> Unit,
     onViewClick: () -> Unit,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier
@@ -277,15 +279,33 @@ private fun GamesViewHeader(
                 header.chips.forEach { chip -> GamesViewChip(text = chip) }
             }
         }
-        if (header.hasViewButton) {
-            ActionButton(
-                label = stringResource(R.string.gamesview_view_button),
-                onClick = onViewClick,
-                focused = focus.region == GamesViewRegion.VIEW_BUTTON,
-                icon = Icons.Default.Tune
+        header.action?.let { action ->
+            GamesViewHeaderActionButton(
+                action = action,
+                focused = focus.region == GamesViewRegion.ACTION_BUTTON,
+                onClick = onActionClick
             )
+            if (header.hasViewButton) Spacer(modifier = Modifier.width(Dimens.spacingSm))
+        }
+        if (header.hasViewButton) {
+            GamesViewViewButton(focused = focus.region == GamesViewRegion.VIEW_BUTTON, onClick = onViewClick)
         }
     }
+}
+
+@Composable
+fun GamesViewViewButton(focused: Boolean, onClick: () -> Unit) {
+    ActionButton(
+        label = stringResource(R.string.gamesview_view_button),
+        onClick = onClick,
+        focused = focused,
+        icon = Icons.Default.Tune
+    )
+}
+
+@Composable
+fun GamesViewHeaderActionButton(action: GamesViewHeaderAction, focused: Boolean, onClick: () -> Unit) {
+    ActionButton(label = action.label, onClick = onClick, focused = focused, icon = action.icon)
 }
 
 @Composable

@@ -85,6 +85,7 @@
     <string name="settings_shell_header_interface">INTERFACE</string>
     <string name="settings_shell_header_box_art">CAPAS</string>
     <string name="settings_shell_header_controller_grip">AGRARRADEIRA DO CONTROLE</string>
+    <string name="settings_shell_header_game_buttons">BOTÕES DE JOGO</string>
     <string name="settings_shell_footer_reset_shaderstack">Redefinir</string>
     <string name="settings_shell_footer_remove_shaderstack">Remover</string>
     <string name="settings_shell_footer_remove_frame">Remover</string>

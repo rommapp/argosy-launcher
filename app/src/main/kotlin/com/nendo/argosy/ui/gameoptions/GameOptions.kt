@@ -2,7 +2,7 @@ package com.nendo.argosy.ui.gameoptions
 
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.screens.stream.StreamOffer
@@ -21,7 +21,8 @@ enum class GameOptionGroup(@StringRes val titleRes: Int) {
     GAME_DATA(R.string.game_options_group_game_data),
     REMOVE(R.string.game_options_group_remove),
     HOME(R.string.game_options_group_home),
-    LIBRARY(R.string.game_options_group_library)
+    LIBRARY(R.string.game_options_group_library),
+    GAME_SET(R.string.game_options_group_game_set)
 }
 
 enum class GameOptionId {
@@ -61,6 +62,7 @@ enum class GameOptionId {
     REMOVE_ORIGINAL,
     REMOVE_FROM_HOME,
     REMOVE_FROM_LIBRARY,
+    REMOVE_FROM_COLLECTION,
     HIDE,
     SHOW,
     EDIT_HOME,
@@ -107,6 +109,7 @@ enum class GameOptionIcon {
     REMOVE_ORIGINAL,
     REMOVE_FROM_HOME,
     REMOVE_FROM_LIBRARY,
+    REMOVE_FROM_COLLECTION,
     HIDE,
     SHOW,
     EDIT_HOME,
@@ -205,14 +208,14 @@ data class GameOptionsDetails(
 )
 
 /**
- * Everything the Options menu of one game is built from. [confirmAction] is what Confirm does to
+ * Everything the Options menu of one game is built from. [confirmAction] is what A press does to
  * a game on the host, [playScreens] the numbers of the screens a list host can start the game on,
  * and [running] is null for a game that is not running.
  */
 data class GameOptionsContext(
     val host: GameOptionsHost,
     val game: GameOptionsGame,
-    val confirmAction: GameConfirmAction = GameConfirmAction.PLAY,
+    val confirmAction: GameButtonAction = GameButtonAction.PLAY,
     val running: GameOptionsRunning? = null,
     val stream: StreamOffer? = null,
     val playScreens: List<Int> = emptyList(),
@@ -224,6 +227,9 @@ data class GameOptionsContext(
     val offersEditHome: Boolean = false,
     val offersHomeSettings: Boolean = false,
     val offersLibraryRows: Boolean = false,
+    val offersAddToCollection: Boolean = false,
+    val offersGameSetFilter: Boolean = false,
+    val offersRemoveFromCollection: Boolean = false,
     val details: GameOptionsDetails? = null
 )
 
@@ -269,17 +275,21 @@ fun buildGameOptions(context: GameOptionsContext): List<GameOptionRow> = buildLi
             )
         )
     }
+    if (context.offersGameSetFilter) {
+        add(row(GameOptionId.FILTER, GameOptionGroup.GAME_SET, R.string.game_options_filter, GameOptionIcon.FILTER))
+    }
 }
 
 /**
- * The row focus opens on. From a list it is whichever of Play and Details Confirm does not do
- * there; on Game Details it is the first row.
+ * The row focus opens on. From a list where A plays it is Details, and where A opens Details it
+ * is the play row; with A on anything else, and on Game Details, it is the first row.
  */
 fun gameOptionsOpeningFocus(rows: List<GameOptionRow>, context: GameOptionsContext): Int {
     if (context.host == GameOptionsHost.GAME_DETAILS) return firstEnabledIndex(rows)
     val target = when (context.confirmAction) {
-        GameConfirmAction.PLAY -> rows.indexOfFirst { it.id == GameOptionId.DETAILS && it.isEnabled }
-        GameConfirmAction.DETAILS -> rows.indexOfFirst { it.id in PLAY_ROW_IDS && it.isEnabled }
+        GameButtonAction.PLAY -> rows.indexOfFirst { it.id == GameOptionId.DETAILS && it.isEnabled }
+        GameButtonAction.DETAILS -> rows.indexOfFirst { it.id in PLAY_ROW_IDS && it.isEnabled }
+        else -> -1
     }
     return if (target >= 0) target else firstEnabledIndex(rows)
 }
@@ -509,7 +519,7 @@ private fun thisGameRows(context: GameOptionsContext): List<GameOptionRow> = bui
             )
         )
     }
-    if (context.host != GameOptionsHost.QUICK_MENU) {
+    if (context.host != GameOptionsHost.QUICK_MENU || context.offersAddToCollection) {
         add(row(GameOptionId.ADD_TO_COLLECTION, group, R.string.library_quickmenu_add_to_collection, GameOptionIcon.COLLECTION))
     }
     if (context.host == GameOptionsHost.LIBRARY && context.offersAddToHomeGrid) {
@@ -590,9 +600,20 @@ private fun gameDataRows(context: GameOptionsContext): List<GameOptionRow> = bui
 }
 
 private fun removeRows(context: GameOptionsContext): List<GameOptionRow> = buildList {
+    val group = GameOptionGroup.REMOVE
+    if (context.offersRemoveFromCollection) {
+        add(
+            row(
+                GameOptionId.REMOVE_FROM_COLLECTION,
+                group,
+                R.string.game_options_remove_from_collection,
+                GameOptionIcon.REMOVE_FROM_COLLECTION,
+                isDanger = true
+            )
+        )
+    }
     if (context.host == GameOptionsHost.QUICK_MENU) return@buildList
     val game = context.game
-    val group = GameOptionGroup.REMOVE
     context.delete?.let { add(deleteRow(it)) }
     if (game.canRemoveOriginal) {
         add(

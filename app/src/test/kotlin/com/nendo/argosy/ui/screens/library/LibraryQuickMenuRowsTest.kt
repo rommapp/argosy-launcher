@@ -2,7 +2,7 @@ package com.nendo.argosy.ui.screens.library
 
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.GameSource
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.ui.gameoptions.GameOptionGroup
 import com.nendo.argosy.ui.gameoptions.GameOptionId
@@ -164,7 +164,7 @@ class LibraryQuickMenuRowsTest {
         val confirmPlays = libraryGameOptionsContext(game(isDownloaded = true), false, false, ServerState.ONLINE)
         val confirmOpensDetails = libraryGameOptionsContext(
             game(isDownloaded = true), false, false, ServerState.ONLINE,
-            confirmAction = GameConfirmAction.DETAILS
+            confirmAction = GameButtonAction.DETAILS
         )
 
         val playsRows = buildGameOptions(confirmPlays)

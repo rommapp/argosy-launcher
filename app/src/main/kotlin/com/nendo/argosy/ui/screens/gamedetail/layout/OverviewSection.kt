@@ -403,7 +403,7 @@ private fun OverviewButtons(
                     label = favoriteLabel,
                     onClick = onFavorite,
                     focused = focusedStop == OverviewStop.FAVORITE,
-                    glyph = InputButton.Y,
+                    glyph = InputButton.X,
                     icon = favoriteIcon,
                     onArt = true
                 )

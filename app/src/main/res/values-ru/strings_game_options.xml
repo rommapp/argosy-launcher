@@ -8,4 +8,6 @@
     <string name="game_options_group_remove">Удаление</string>
     <string name="game_options_group_home">Главная</string>
     <string name="game_options_edit_home">Изменить главную</string>
+    <string name="game_options_group_game_set">Список</string>
+    <string name="game_options_remove_from_collection">Убрать из коллекции</string>
 </resources>

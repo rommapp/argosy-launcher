@@ -20,6 +20,7 @@ import com.nendo.argosy.ui.screens.settings.sections.DriversSection
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorOptionsSection
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorsSection
 import com.nendo.argosy.ui.screens.settings.sections.FrameSection
+import com.nendo.argosy.ui.screens.settings.sections.GameButtonsSection
 import com.nendo.argosy.ui.screens.settings.sections.HomeScreenSection
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceSection
 import com.nendo.argosy.ui.screens.settings.sections.JellyfinSection
@@ -96,6 +97,7 @@ internal fun SettingsSectionContent(
         SettingsSection.INTERFACE -> InterfaceSection(uiState, viewModel)
         SettingsSection.BOX_ART -> BoxArtSection(uiState, viewModel)
         SettingsSection.CONTROLLER_GRIP -> ControllerGripSection(uiState, viewModel)
+        SettingsSection.GAME_BUTTONS -> GameButtonsSection(uiState, viewModel)
         SettingsSection.HOME_SCREEN -> HomeScreenSection(uiState, viewModel)
         SettingsSection.PRESENTATION -> PresentationSection(uiState, viewModel)
         SettingsSection.LIBRARY_VIEW -> LibrarySection(uiState, viewModel)

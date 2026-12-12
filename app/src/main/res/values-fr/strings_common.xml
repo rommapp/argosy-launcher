@@ -1019,6 +1019,10 @@
     <string name="ui_file_browser_permission_footer_back">Retour</string>
     <string name="ui_file_browser_error_unreadable">Impossible d\'accéder au répertoire</string>
     <string name="ui_file_browser_empty_folder">Dossier vide</string>
+    <string name="ui_file_browser_system_picker">Sélecteur système</string>
+    <string name="ui_file_browser_system_picker_unavailable">Cet appareil n\'a pas de sélecteur de fichiers système</string>
+    <string name="ui_file_browser_system_folder_unsupported">Choisissez un dossier dans le stockage de l\'appareil ou sur la carte SD</string>
+    <string name="ui_file_browser_system_file_unreadable">Impossible de lire ce fichier</string>
     <string name="ui_file_browser_action_use_folder">Utiliser ce dossier</string>
     <string name="ui_file_browser_action_new_folder">Nouveau dossier</string>
     <string name="ui_file_browser_footer_new_folder">Nouveau dossier</string>

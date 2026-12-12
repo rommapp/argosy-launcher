@@ -1,0 +1,80 @@
+package com.nendo.argosy.ui.gamebuttons
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.nendo.argosy.data.model.GameButton
+import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.data.model.GameButtonGesture
+import com.nendo.argosy.data.model.GameButtonSlot
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.data.model.GameButtons
+import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.input.LocalHintTapDispatch
+import com.nendo.argosy.ui.input.LocalModalPresence
+import com.nendo.argosy.ui.primitives.InputGlyph
+import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.util.clickableNoFocus
+
+val LocalGameButtons = compositionLocalOf { GameButtons() }
+
+/**
+ * What a press of X and of Y does to the focused game in [view], leaving out a button that does
+ * nothing there. A null [view] is a list on the global table, which has no Add to Collection.
+ */
+fun hintedGameButtons(buttons: GameButtons, view: GameButtonView?): List<Pair<GameButton, GameButtonAction>> =
+    listOf(GameButton.X, GameButton.Y).mapNotNull { button ->
+        val action = buttons.actionFor(GameButtonSlot(button, GameButtonGesture.PRESS), view)
+        val runs = action != GameButtonAction.NOTHING &&
+            (view != null || action != GameButtonAction.ADD_TO_COLLECTION)
+        (button to action).takeIf { runs }
+    }
+
+@Composable
+fun gameButtonHints(view: GameButtonView?): List<Pair<InputButton, String>> =
+    hintedGameButtons(LocalGameButtons.current, view).map { (button, action) ->
+        button.glyph to stringResource(action.labelRes)
+    }
+
+/**
+ * [gameButtonHints] for the screen's corner, empty while an overlay covers the games.
+ */
+@Composable
+fun cornerGameButtonHints(view: GameButtonView?): List<Pair<InputButton, String>> =
+    if (overlayShown()) emptyList() else gameButtonHints(view)
+
+@Composable
+fun overlayShown(): Boolean = LocalModalPresence.current?.isModalShown() == true
+
+/**
+ * [hints] drawn inline at the size of a row's supporting text. A tap presses the button.
+ */
+@Composable
+fun InlineHints(hints: List<Pair<InputButton, String>>, modifier: Modifier = Modifier) {
+    val onTap = LocalHintTapDispatch.current
+    val color = LocalArgosyTheme.current.textSecondary
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+    ) {
+        hints.forEach { (button, label) ->
+            Row(
+                modifier = Modifier.clickableNoFocus(enabled = onTap != null) { onTap?.invoke(button) },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+            ) {
+                InputGlyph(button = button, size = Dimens.iconXs, tint = color)
+                Text(text = label, style = LocalArgosyType.current.fact, color = color, maxLines = 1)
+            }
+        }
+    }
+}

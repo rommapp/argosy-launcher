@@ -1,6 +1,6 @@
 package com.nendo.argosy.ui.screens.search
 
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.ui.gameoptions.GameOptionsContext
 import com.nendo.argosy.ui.gameoptions.GameOptionsGame
 import com.nendo.argosy.ui.gameoptions.GameOptionsHost
@@ -53,7 +53,7 @@ internal fun SearchUiState.withFavorite(gameId: Long, isFavorite: Boolean): Sear
  */
 fun searchGameOptionsContext(
     card: HomeGameUi,
-    confirmAction: GameConfirmAction,
+    confirmAction: GameButtonAction,
     isRunning: Boolean
 ): GameOptionsContext = GameOptionsContext(
     host = GameOptionsHost.QUICK_MENU,

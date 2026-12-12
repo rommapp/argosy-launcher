@@ -24,4 +24,11 @@
     <!-- Row in a game's Options menu on the custom grid Home. Verb phrase, opens the Home
          grid editor. -->
     <string name="game_options_edit_home">Edit Home</string>
+    <!-- Group header in a game's Options menu on a collection or category screen, over the rows
+         that act on the list of games shown there (Filter). Noun, the list itself. Capitals are
+         applied when drawn. -->
+    <string name="game_options_group_game_set">List</string>
+    <!-- Row in a game's Options menu on a collection screen. Verb phrase: take this game out of
+         the collection; the game stays in the library. -->
+    <string name="game_options_remove_from_collection">Remove from Collection</string>
 </resources>

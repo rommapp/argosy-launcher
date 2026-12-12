@@ -14,7 +14,7 @@ import com.nendo.argosy.data.model.ActiveSort
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.model.SourceFilter
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.data.preferences.LibraryListStyle
@@ -184,7 +184,7 @@ data class LibraryUiState(
     val quickMenuRunning: com.nendo.argosy.ui.common.RunningGameUi? = null,
     val quickMenuMoveTargets: List<com.nendo.argosy.ui.screens.running.RunningMoveTarget> = emptyList(),
     val quickMenuStream: com.nendo.argosy.ui.screens.stream.StreamOffer? = null,
-    val quickMenuConfirmAction: GameConfirmAction = GameConfirmAction.PLAY,
+    val quickMenuConfirmAction: GameButtonAction = GameButtonAction.PLAY,
     val isCustomGridHome: Boolean = false,
     val gridDensity: GridDensity = GridDensity.NORMAL,
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,

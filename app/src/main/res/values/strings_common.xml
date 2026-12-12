@@ -2232,6 +2232,15 @@
     <string name="ui_file_browser_error_unreadable">Cannot access directory</string>
     <!-- Shown when a folder holds nothing. Adjective phrase describing the folder. -->
     <string name="ui_file_browser_empty_folder">Empty folder</string>
+    <!-- Row under the storage list. Opens Android's own file picker instead of this browser. -->
+    <string name="ui_file_browser_system_picker">System picker</string>
+    <!-- Shown when the device has no app that answers Android's file picker request. -->
+    <string name="ui_file_browser_system_picker_unavailable">This device has no system file picker</string>
+    <!-- Shown when the system picker returned a folder from a cloud or app provider, which has no
+         path on the device. -->
+    <string name="ui_file_browser_system_folder_unsupported">Choose a folder on this device\'s storage or SD card</string>
+    <!-- Shown when the file chosen in the system picker could not be read. -->
+    <string name="ui_file_browser_system_file_unreadable">That file can\'t be read</string>
     <!-- Row pinned at the top of the browser's list. Verb phrase: takes the folder currently
          open as the answer. -->
     <string name="ui_file_browser_action_use_folder">Use this folder</string>

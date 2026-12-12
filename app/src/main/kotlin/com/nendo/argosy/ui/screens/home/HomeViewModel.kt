@@ -275,6 +275,7 @@ class HomeViewModel @Inject constructor(
         onOpenStack = { source -> openTileStack(source) },
         autoFolderGames = { rule -> resolveAutoFolderGames(rule) },
         onGridConfig = { config -> viewModelScope.launch { homeLayoutWriter.writeCustomGrid(config) } },
+        onGameButtons = { gamesLayout.buttonOverrides.open() },
         onNotice = { message ->
             notificationManager.show(
                 title = NotificationText.Res(message),
@@ -2537,7 +2538,10 @@ class HomeViewModel @Inject constructor(
                 _uiState.value,
                 focused,
                 indicator.isPaused,
-                preferencesRepository.gameConfirmAction
+                preferencesRepository.gameButtons.actionFor(
+                    com.nendo.argosy.data.model.GameButtons.A_PRESS,
+                    com.nendo.argosy.data.model.GameButtonView.HOME
+                )
             )
             gameMenuDelegate.openGameMenu(gameOptionsOpeningFocus(buildGameOptions(context), context))
         }
@@ -2783,11 +2787,22 @@ class HomeViewModel @Inject constructor(
         onNavigateToDefault = onNavigateToDefault,
         onDrawerToggle = onDrawerToggle,
         dockIsRtl = dockIsRtl,
-        confirmAction = { preferencesRepository.gameConfirmAction },
+        gameButtons = { preferencesRepository.gameButtons },
         wrapMode = { preferencesRepository.menuWrapMode }
     )
 
     // --- HomeInputActions Implementation ---
+
+    override fun toggleFavoriteGame(gameId: Long) = toggleFavorite(gameId)
+
+    override fun openAddToCollection(gameId: Long) = showAddToCollectionModal(gameId)
+
+    override fun openViewSettings() = when (_uiState.value.layoutKind) {
+        HomeLayoutKind.CUSTOM_GRID -> enterEditMode(com.nendo.argosy.ui.components.EditorLevel.ALL)
+        HomeLayoutKind.AUTO_GRID,
+        HomeLayoutKind.CAROUSEL,
+        HomeLayoutKind.COLUMNS -> gamesLayout.openSettings()
+    }
 
     override fun resumeDownload(gameId: Long) = downloadDelegate.resumeDownload(gameId)
 

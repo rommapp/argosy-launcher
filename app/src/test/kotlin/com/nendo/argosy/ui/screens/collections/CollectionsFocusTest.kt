@@ -28,6 +28,20 @@ class CollectionsFocusTest {
     }
 
     @Test
+    fun `up from the strip reaches the View button and only down leaves it`() {
+        val strip = CollectionsFocus(tab = CollectionsTab.GENRES, onStrip = true)
+
+        val view = strip.moved(0, -1, threeRows, tabs)!!
+
+        assertEquals(strip.copy(onViewButton = true), view)
+        assertEquals(strip, view.moved(0, 1, threeRows, tabs))
+        assertNull(view.moved(0, -1, threeRows, tabs))
+        assertNull(view.moved(1, 0, threeRows, tabs))
+        assertNull(view.moved(-1, 0, threeRows, tabs))
+        assertEquals(view.copy(tab = CollectionsTab.GAME_MODES), view.stepped(1, tabs))
+    }
+
+    @Test
     fun `left and right move along the strip and stop at its ends`() {
         val strip = CollectionsFocus(tab = CollectionsTab.GENRES, onStrip = true)
 

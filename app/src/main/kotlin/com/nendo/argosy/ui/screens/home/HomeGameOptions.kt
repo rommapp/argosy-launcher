@@ -1,7 +1,7 @@
 package com.nendo.argosy.ui.screens.home
 
 import com.nendo.argosy.core.input.SoundType
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.gameoptions.GameDeleteKind
@@ -21,7 +21,7 @@ internal fun homeGameOptionsContext(
     state: HomeUiState,
     game: HomeGameUi,
     isDownloadPaused: Boolean,
-    confirmAction: GameConfirmAction = GameConfirmAction.PLAY
+    confirmAction: GameButtonAction = GameButtonAction.PLAY
 ): GameOptionsContext {
     val offersResync = state.currentRow is HomeRow.Platform && state.serverState.isConfigured && game.platformId > 0
     return GameOptionsContext(
@@ -55,7 +55,7 @@ internal fun homeGameOptionsContext(
             else -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
         },
         offersEditHome = state.layoutKind == HomeLayoutKind.CUSTOM_GRID,
-        offersHomeSettings = state.layoutKind == HomeLayoutKind.AUTO_GRID
+        offersHomeSettings = state.layoutKind != HomeLayoutKind.CUSTOM_GRID
     )
 }
 

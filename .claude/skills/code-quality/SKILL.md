@@ -297,8 +297,8 @@ swaps are resolved at exactly two points -- never by choosing a different enum v
 |-------------|----------------|-------------|
 | `A` | `onConfirm()` | Select/Confirm (never adjust) |
 | `B` | `onBack()` | Back/Cancel |
-| `X` | `onContextMenu()` | Full context menu |
-| `Y` | `onSecondaryAction()` | Quick action (favorite, add) |
+| `X` | `onContextMenu()` | Favorite on a game; a screen's main extra action elsewhere |
+| `Y` | `onSecondaryAction()` | Second quick action (add, delete) |
 
 #### CRITICAL: Never Hardcode Button Names
 

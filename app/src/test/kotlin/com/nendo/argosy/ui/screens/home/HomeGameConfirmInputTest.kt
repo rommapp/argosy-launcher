@@ -1,6 +1,8 @@
 package com.nendo.argosy.ui.screens.home
 
-import com.nendo.argosy.data.preferences.GameConfirmAction
+import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.domain.model.HomeColumnLabel
 import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeLayoutKind
@@ -9,6 +11,7 @@ import com.nendo.argosy.domain.model.HomeTileTargetRef
 import com.nendo.argosy.domain.model.TileRect
 import com.nendo.argosy.ui.components.CustomGridState
 import com.nendo.argosy.ui.input.ConfirmSource
+import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.screens.home.delegates.HomeInputActions
 import com.nendo.argosy.ui.screens.home.delegates.HomeInputHandler
 import io.mockk.every
@@ -16,10 +19,18 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private const val GAME_ID = 42L
+
+private val PLAY_ON_A = GameButtons()
+
+private val DETAILS_ON_A = checkNotNull(
+    GameButtons().withGlobal(GameButtons.A_PRESS, GameButtonAction.DETAILS)
+        ?.withGlobal(GameButtons.A_HOLD, GameButtonAction.PLAY)
+)
 
 class HomeGameConfirmInputTest {
 
@@ -69,7 +80,7 @@ class HomeGameConfirmInputTest {
 
     private fun pressed(
         state: HomeUiState,
-        setting: GameConfirmAction,
+        buttons: GameButtons,
         source: ConfirmSource = ConfirmSource.GAMEPAD
     ): Pressed {
         val actions = mockk<HomeInputActions>(relaxed = true)
@@ -83,16 +94,16 @@ class HomeGameConfirmInputTest {
             onGameSelect = { details += it },
             onNavigateToDefault = {},
             onDrawerToggle = {},
-            confirmAction = { setting },
+            gameButtons = { buttons },
             confirmSource = { source }
         )
         return Pressed(handler, actions, details)
     }
 
     @Test
-    fun `set to play, confirm plays in every row layout`() {
+    fun `with play on A, confirm plays in every row layout`() {
         rowLayouts.forEach { (kind, state) ->
-            val press = pressed(state, GameConfirmAction.PLAY)
+            val press = pressed(state, PLAY_ON_A)
 
             assertTrue("$kind", press.handler.onConfirm().handled)
 
@@ -102,9 +113,9 @@ class HomeGameConfirmInputTest {
     }
 
     @Test
-    fun `set to details, confirm opens details in every row layout`() {
+    fun `with details on A, confirm opens details in every row layout`() {
         rowLayouts.forEach { (kind, state) ->
-            val press = pressed(state, GameConfirmAction.DETAILS)
+            val press = pressed(state, DETAILS_ON_A)
 
             assertTrue("$kind", press.handler.onConfirm().handled)
 
@@ -115,14 +126,14 @@ class HomeGameConfirmInputTest {
     }
 
     @Test
-    fun `a held gamepad confirm runs the other action in every row layout`() {
+    fun `a held gamepad confirm runs the A hold binding in every row layout`() {
         rowLayouts.forEach { (kind, state) ->
-            val whenPlay = pressed(state, GameConfirmAction.PLAY)
+            val whenPlay = pressed(state, PLAY_ON_A)
             assertTrue("$kind", whenPlay.handler.onLongConfirm().handled)
             assertEquals("$kind", listOf(GAME_ID), whenPlay.details)
             verify(exactly = 0) { whenPlay.actions.activateGame(any()) }
 
-            val whenDetails = pressed(state, GameConfirmAction.DETAILS)
+            val whenDetails = pressed(state, DETAILS_ON_A)
             assertTrue("$kind", whenDetails.handler.onLongConfirm().handled)
             assertEquals("$kind", emptyList<Long>(), whenDetails.details)
             verify(exactly = 1) { whenDetails.actions.activateGame(game) }
@@ -133,30 +144,72 @@ class HomeGameConfirmInputTest {
     }
 
     @Test
-    fun `a held remote confirm, a long press and select open options under either setting`() {
+    fun `a held remote confirm, a long press and select open options under either table`() {
         rowLayouts.forEach { (kind, state) ->
-            GameConfirmAction.entries.forEach { setting ->
+            listOf(PLAY_ON_A, DETAILS_ON_A).forEach { buttons ->
                 val presses = listOf<(HomeInputHandler) -> Unit>(
                     { it.onLongConfirm() },
                     { it.onTouchLongPress() },
                     { it.onSelect() }
                 )
                 presses.forEach { press ->
-                    val pressed = pressed(state, setting, source = ConfirmSource.REMOTE)
+                    val pressed = pressed(state, buttons, source = ConfirmSource.REMOTE)
 
                     press(pressed.handler)
 
                     verify(exactly = 1) { pressed.actions.toggleGameMenu() }
                     verify(exactly = 0) { pressed.actions.activateGame(any()) }
-                    assertEquals("$kind $setting", emptyList<Long>(), pressed.details)
+                    assertEquals("$kind", emptyList<Long>(), pressed.details)
                 }
             }
         }
     }
 
     @Test
+    fun `by default Y opens details and X favourites the focused game in every row layout`() {
+        rowLayouts.forEach { (kind, state) ->
+            val y = pressed(state, PLAY_ON_A)
+            assertTrue("$kind", y.handler.onSecondaryAction().handled)
+            assertEquals("$kind", listOf(GAME_ID), y.details)
+
+            val x = pressed(state, PLAY_ON_A)
+            assertTrue("$kind", x.handler.onContextMenu().handled)
+            verify(exactly = 1) { x.actions.toggleFavoriteGame(GAME_ID) }
+            assertEquals("$kind", emptyList<Long>(), x.details)
+        }
+    }
+
+    @Test
+    fun `a home override binds a face button hold and arms it only on home`() {
+        val buttons = checkNotNull(
+            PLAY_ON_A.withOverride(GameButtonView.HOME, GameButtons.X_HOLD, GameButtonAction.ADD_TO_COLLECTION)
+        )
+        val press = pressed(rowLayouts.getValue(HomeLayoutKind.CAROUSEL), buttons)
+
+        assertTrue(press.handler.armsHold(GamepadEvent.ContextMenu))
+        assertFalse(press.handler.armsHold(GamepadEvent.SecondaryAction))
+
+        assertTrue(press.handler.onLongContextMenu().handled)
+        verify(exactly = 1) { press.actions.openAddToCollection(GAME_ID) }
+        verify(exactly = 0) { press.actions.toggleFavoriteGame(any()) }
+    }
+
+    @Test
+    fun `view settings on a face button opens home's view settings`() {
+        val buttons = checkNotNull(
+            PLAY_ON_A.withOverride(GameButtonView.HOME, GameButtons.Y_PRESS, GameButtonAction.VIEW_SETTINGS)
+        )
+        val press = pressed(rowLayouts.getValue(HomeLayoutKind.AUTO_GRID), buttons)
+
+        assertTrue(press.handler.onSecondaryAction().handled)
+
+        verify(exactly = 1) { press.actions.openViewSettings() }
+        assertEquals(emptyList<Long>(), press.details)
+    }
+
+    @Test
     fun `a long press opens options even when the last confirm came from a gamepad`() {
-        val press = pressed(rowLayouts.getValue(HomeLayoutKind.CAROUSEL), GameConfirmAction.PLAY)
+        val press = pressed(rowLayouts.getValue(HomeLayoutKind.CAROUSEL), PLAY_ON_A)
 
         press.handler.onTouchLongPress()
 
@@ -167,7 +220,7 @@ class HomeGameConfirmInputTest {
     @Test
     fun `a held confirm behind the open options menu does nothing`() {
         val state = rowLayouts.getValue(HomeLayoutKind.CAROUSEL).copy(showGameMenu = true)
-        val press = pressed(state, GameConfirmAction.PLAY)
+        val press = pressed(state, PLAY_ON_A)
 
         assertTrue(press.handler.onLongConfirm().handled)
 
@@ -178,25 +231,39 @@ class HomeGameConfirmInputTest {
 
     @Test
     fun `the custom grid plays its exact game on confirm and opens details when set to`() {
-        val play = pressed(gridState, GameConfirmAction.PLAY)
+        val play = pressed(gridState, PLAY_ON_A)
         play.handler.onConfirm()
         verify(exactly = 1) { play.actions.activateExactGame(game) }
         assertEquals(emptyList<Long>(), play.details)
 
-        val details = pressed(gridState, GameConfirmAction.DETAILS)
+        val details = pressed(gridState, DETAILS_ON_A)
         details.handler.onConfirm()
         verify(exactly = 0) { details.actions.activateExactGame(any()) }
         assertEquals(listOf(GAME_ID), details.details)
     }
 
     @Test
-    fun `a held gamepad confirm on a grid game runs the other action and never the tile hold`() {
-        val whenPlay = pressed(gridState, GameConfirmAction.PLAY)
+    fun `options on A opens the game menu on a grid game instead of playing it`() {
+        val optionsOnA = checkNotNull(
+            PLAY_ON_A.withGlobal(GameButtons.A_PRESS, GameButtonAction.OPTIONS)
+        )
+        val press = pressed(gridState, optionsOnA)
+
+        press.handler.onConfirm()
+
+        verify(exactly = 1) { press.actions.toggleGameMenu() }
+        verify(exactly = 0) { press.actions.activateExactGame(any()) }
+        verify(exactly = 0) { press.actions.launchGame(any(), any()) }
+    }
+
+    @Test
+    fun `a held gamepad confirm on a grid game runs the A hold binding and never the tile hold`() {
+        val whenPlay = pressed(gridState, PLAY_ON_A)
         whenPlay.handler.onLongConfirm()
         assertEquals(listOf(GAME_ID), whenPlay.details)
         verify(exactly = 0) { whenPlay.actions.holdGridCell() }
 
-        val whenDetails = pressed(gridState, GameConfirmAction.DETAILS)
+        val whenDetails = pressed(gridState, DETAILS_ON_A)
         whenDetails.handler.onLongConfirm()
         verify(exactly = 1) { whenDetails.actions.activateExactGame(game) }
         verify(exactly = 0) { whenDetails.actions.holdGridCell() }
@@ -210,7 +277,7 @@ class HomeGameConfirmInputTest {
             { it.onSelect() }
         )
         presses.forEach { press ->
-            val pressed = pressed(gridState, GameConfirmAction.PLAY, source = ConfirmSource.REMOTE)
+            val pressed = pressed(gridState, PLAY_ON_A, source = ConfirmSource.REMOTE)
 
             press(pressed.handler)
 
@@ -220,11 +287,14 @@ class HomeGameConfirmInputTest {
     }
 
     @Test
-    fun `the details button no longer opens a grid game`() {
-        val press = pressed(gridState, GameConfirmAction.PLAY)
+    fun `by default X favourites a grid game and Y opens its details`() {
+        val x = pressed(gridState, PLAY_ON_A)
+        x.handler.onContextMenu()
+        verify(exactly = 1) { x.actions.toggleFavoriteGame(GAME_ID) }
+        assertEquals(emptyList<Long>(), x.details)
 
-        press.handler.onContextMenu()
-
-        assertEquals(emptyList<Long>(), press.details)
+        val y = pressed(gridState, PLAY_ON_A)
+        y.handler.onSecondaryAction()
+        assertEquals(listOf(GAME_ID), y.details)
     }
 }

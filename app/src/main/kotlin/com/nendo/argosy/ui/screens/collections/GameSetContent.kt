@@ -13,11 +13,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.nendo.argosy.DualScreenManagerHolder
+import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.ui.components.ActiveFilterChipRow
+import com.nendo.argosy.ui.components.FooterHints
+import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
+import com.nendo.argosy.ui.dualscreen.selectSwapModeState
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.ui.gamebuttons.cornerGameButtonHints
+import com.nendo.argosy.ui.gamebuttons.gameButtonHints
+import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.gamesview.GamesView
 import com.nendo.argosy.ui.gamesview.GamesViewCallbacks
 import com.nendo.argosy.ui.gamesview.GamesViewEmptyState
+import com.nendo.argosy.ui.gamesview.GamesViewFocus
 import com.nendo.argosy.ui.gamesview.GamesViewLayout
 import com.nendo.argosy.ui.gamesview.GamesViewSettings
 import com.nendo.argosy.ui.gamesview.GamesViewState
@@ -29,6 +39,13 @@ import com.nendo.argosy.ui.screens.library.toGamesViewDensity
 import com.nendo.argosy.ui.screens.library.toGamesViewItems
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+
+internal fun GameSetLayout.toGamesViewSettings() = GamesViewSettings(
+    layout = if (isListLayout) GamesViewLayout.LIST else GamesViewLayout.GRID,
+    density = gridDensity.toGamesViewDensity(),
+    showPane = false,
+    boxArt3d = boxArt3d
+)
 
 data class GameSetLabels(
     @StringRes val loading: Int,
@@ -42,6 +59,7 @@ internal fun GameSetGames(
     listing: GameSetListing,
     layout: GameSetLayout,
     filter: GameSetFilterUi,
+    focus: GamesViewFocus,
     focusedIndex: Int,
     isFocusShown: Boolean,
     scrollTrigger: Int,
@@ -95,20 +113,34 @@ internal fun GameSetGames(
                     jumpLabels = listing.listing.sectionLabels,
                     currentJumpLabel = listing.listing.sectionLabelForGameIndex(focusedIndex),
                     focusedGameIndex = focusedIndex,
-                    settings = GamesViewSettings(
-                        layout = if (layout.isListLayout) GamesViewLayout.LIST else GamesViewLayout.GRID,
-                        density = layout.gridDensity.toGamesViewDensity(),
-                        showPane = false,
-                        boxArt3d = layout.boxArt3d
-                    ),
+                    focus = focus,
+                    settings = layout.toGamesViewSettings(),
                     showFocus = isFocusShown,
                     showPlatformBadge = true,
-                    scrollTrigger = scrollTrigger
+                    scrollTrigger = scrollTrigger,
+                    rowHints = gameButtonHints(GameButtonView.COLLECTIONS)
                 ),
                 callbacks = callbacks
             )
         }
     }
+}
+
+@Composable
+internal fun GameSetHints(coverFocused: Boolean, @StringRes swapScreens: Int, @StringRes holdSwapScreens: Int) {
+    val onTap = LocalHintTapDispatch.current
+    val label = when (selectSwapModeState()) {
+        SelectSwapMode.TAP -> swapScreens
+        SelectSwapMode.HOLD -> holdSwapScreens
+        null -> null
+    }
+    FooterHints(
+        hints = label?.let { listOf(InputButton.SELECT to stringResource(it)) }.orEmpty() +
+            if (coverFocused) cornerGameButtonHints(GameButtonView.COLLECTIONS) else emptyList(),
+        onHintClick = { button ->
+            if (button == InputButton.SELECT) DualScreenManagerHolder.instance?.swapRoles() else onTap?.invoke(button)
+        }
+    )
 }
 
 @Composable

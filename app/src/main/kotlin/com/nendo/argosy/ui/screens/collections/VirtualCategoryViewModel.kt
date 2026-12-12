@@ -14,19 +14,16 @@ import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
-import com.nendo.argosy.ui.common.RunningGameUi
+import com.nendo.argosy.ui.gamesview.GamesViewDirection
+import com.nendo.argosy.ui.gamesview.GamesViewFocus
+import com.nendo.argosy.ui.input.GamePress
 import com.nendo.argosy.ui.input.InputHandler
-import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOption
-import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOptionRow
 import com.nendo.argosy.ui.screens.collections.dialogs.collectionOptionRows
 import com.nendo.argosy.ui.screens.common.DownloadIndicatorSource
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.library.FilterMemoryScope
-import com.nendo.argosy.ui.screens.library.FocusMove
 import com.nendo.argosy.ui.screens.library.LibraryGameUi
-import com.nendo.argosy.ui.screens.running.RunningGameMenu
-import com.nendo.argosy.ui.screens.running.RunningMoveTarget
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -55,6 +52,7 @@ data class VirtualCategoryUiState(
     val listing: GameSetListing = GameSetListing(),
     val layout: GameSetLayout = GameSetLayout(),
     val filter: GameSetFilterUi = GameSetFilterUi(),
+    val gamesFocus: GamesViewFocus = GamesViewFocus(),
     val focusedIndex: Int = 0,
     val scrollTrigger: Int = 0,
     val isPinned: Boolean = false,
@@ -62,9 +60,7 @@ data class VirtualCategoryUiState(
     val overlayLetter: String = "",
     val showLetterOverlay: Boolean = false,
     val showOptionsModal: Boolean = false,
-    val optionsModalFocusIndex: Int = 0,
-    val optionsRunning: RunningGameUi? = null,
-    val optionsMoveTargets: List<RunningMoveTarget> = emptyList()
+    val optionsModalFocusIndex: Int = 0
 ) {
     val games: List<LibraryGameUi>
         get() = listing.listing.games
@@ -83,26 +79,17 @@ data class VirtualCategoryUiState(
                 !downloadAllProgress.isActive &&
                 !downloadAllProgress.isOnCooldown
 
-    val optionRows: List<CollectionOptionRow>
-        get() = optionRowsFor(optionsRunning, optionsMoveTargets)
-
-    fun optionRowsFor(
-        running: RunningGameUi?,
-        moveTargets: List<RunningMoveTarget> = emptyList()
-    ): List<CollectionOptionRow> = collectionOptionRows(
-        showDownloadAll = canDownloadAll,
-        downloadableCount = downloadableGamesCount,
-        editable = false,
-        moveTargets = moveTargets.takeIf { running != null }.orEmpty(),
-        showCloseGame = running != null
-    )
+    val optionRows: List<CollectionOption>
+        get() = collectionOptionRows(
+            downloadableCount = if (canDownloadAll) downloadableGamesCount else 0,
+            pinned = isPinned,
+            editable = false
+        )
 }
 
 private data class CategoryOptionsState(
     val visible: Boolean = false,
-    val focusIndex: Int = 0,
-    val running: RunningGameUi? = null,
-    val moveTargets: List<RunningMoveTarget> = emptyList()
+    val focusIndex: Int = 0
 )
 
 private data class CategoryFocus(
@@ -117,6 +104,12 @@ private data class CategoryFlags(
     val overlayVisible: Boolean
 )
 
+private data class CategoryBrowse(
+    val filter: GameSetFilterUi,
+    val layout: GameSetLayout,
+    val gamesFocus: GamesViewFocus
+)
+
 @HiltViewModel
 class VirtualCategoryViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -128,9 +121,9 @@ class VirtualCategoryViewModel @Inject constructor(
     private val notificationManager: NotificationManager,
     private val positions: VirtualBrowsePositions,
     browserDependencies: GameSetBrowser.Dependencies,
+    gameActionsDependencies: GameSetGameActions.Dependencies,
     downloadIndicatorSource: DownloadIndicatorSource,
-    showcaseSource: com.nendo.argosy.ui.common.PresentationShowcaseSource,
-    val runningGameMenu: RunningGameMenu
+    showcaseSource: com.nendo.argosy.ui.common.PresentationShowcaseSource
 ) : ViewModel() {
 
     private val presentation = com.nendo.argosy.ui.common.PresentationFocus(
@@ -146,13 +139,14 @@ class VirtualCategoryViewModel @Inject constructor(
 
     val browser = browserDependencies.create(viewModelScope, FilterMemoryScope.category(type, category))
 
+    val gameActions = gameActionsDependencies.create(viewModelScope) { uiState.value.focusedGame?.id }
+
     val downloadIndicators: StateFlow<Map<Long, GameDownloadIndicator>> = downloadIndicatorSource.indicators
 
     private val _focus = MutableStateFlow(CategoryFocus(index = positions.get(stickyKey)))
     private val _isPinned = MutableStateFlow(false)
     private val _downloadAllProgress = MutableStateFlow(DownloadAllProgress())
     private val _options = MutableStateFlow(CategoryOptionsState())
-    private var optionsOpenJob: Job? = null
     private val _overlayLetter = MutableStateFlow("")
     private val _overlayVisible = MutableStateFlow(false)
     private var overlayJob: Job? = null
@@ -187,20 +181,25 @@ class VirtualCategoryViewModel @Inject constructor(
         CategoryFlags(isPinned, progress, letter, visible)
     }
 
+    private val browse = combine(browser.filter, browser.layout, browser.gamesFocus) { filter, layout, gamesFocus ->
+        CategoryBrowse(filter, layout, gamesFocus)
+    }
+
     private val core = combine(
         browser.listing(getGamesByCategoryUseCase(categoryType, category)),
-        combine(browser.filter, browser.layout) { filter, layout -> filter to layout },
+        browse,
         _focus,
         flags,
         _options
-    ) { listing, (filter, layout), focus, flags, options ->
+    ) { listing, browsing, focus, flags, options ->
         val clamped = focus.index.coerceIn(0, (listing.listing.games.size - 1).coerceAtLeast(0))
         VirtualCategoryUiState(
             type = type,
             categoryName = category,
             listing = listing,
-            layout = layout,
-            filter = filter,
+            layout = browsing.layout,
+            filter = browsing.filter,
+            gamesFocus = browsing.gamesFocus,
             focusedIndex = clamped,
             scrollTrigger = focus.scrollTrigger,
             isPinned = flags.isPinned,
@@ -208,9 +207,7 @@ class VirtualCategoryViewModel @Inject constructor(
             overlayLetter = flags.overlayLetter,
             showLetterOverlay = flags.overlayVisible,
             showOptionsModal = options.visible,
-            optionsModalFocusIndex = options.focusIndex,
-            optionsRunning = options.running,
-            optionsMoveTargets = options.moveTargets
+            optionsModalFocusIndex = options.focusIndex
         )
     }
 
@@ -218,6 +215,14 @@ class VirtualCategoryViewModel @Inject constructor(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = VirtualCategoryUiState(type = type, categoryName = category)
+    )
+
+    val navigator = browser.navigator(
+        labels = { uiState.value.sectionLabels },
+        currentLabel = { uiState.value.let { it.listing.listing.sectionLabelForGameIndex(it.focusedIndex) } },
+        offersAction = { true },
+        move = ::moveFocus,
+        jump = ::jumpToSection
     )
 
     init {
@@ -241,7 +246,7 @@ class VirtualCategoryViewModel @Inject constructor(
         positions.set(stickyKey, index)
     }
 
-    fun moveFocus(direction: FocusMove): Boolean {
+    private fun moveFocus(direction: GamesViewDirection): Boolean {
         val state = uiState.value
         val target = browser.moveFocus(
             direction,
@@ -253,25 +258,30 @@ class VirtualCategoryViewModel @Inject constructor(
         return true
     }
 
-    fun handleItemTap(index: Int, onGameClick: (Long) -> Unit) {
+    /**
+     * A tap on game [index]: the second tap on the focused game runs the player's tap action.
+     */
+    fun handleItemTap(index: Int, hooks: GameSetGameHooks) {
         val state = uiState.value
         val game = state.games.getOrNull(index) ?: return
-        if (index == state.focusedIndex) {
-            onGameClick(game.id)
+        if (index == state.focusedIndex && state.gamesFocus.onGames) {
+            gameActions.press(game.id, GamePress.TOUCH_TAP, hooks)
             return
         }
         browser.resetStickyColumn()
         setFocus(index)
+        navigator.focusGames()
         browser.playNavigateSound()
     }
 
-    fun handleGameLongPress(index: Int) {
+    fun handleGameLongPress(index: Int, hooks: GameSetGameHooks) {
         val state = uiState.value
         if (state.downloadAllProgress.isActive || state.showOptionsModal) return
         val game = state.games.getOrNull(index) ?: return
         browser.resetStickyColumn()
         setFocus(index)
-        openOptionsFor(state, game)
+        navigator.focusGames()
+        gameActions.press(game.id, GamePress.TOUCH_LONG_PRESS, hooks)
     }
 
     fun jumpToSection(label: String) {
@@ -281,13 +291,14 @@ class VirtualCategoryViewModel @Inject constructor(
         showLetterOverlay(label)
     }
 
-    private fun jumpToAdjacentSection(direction: Int) {
+    private fun jumpToAdjacentSection(direction: Int): Boolean {
         val state = uiState.value
         val labels = state.sectionLabels
-        if (labels.isEmpty()) return
+        if (labels.isEmpty()) return false
         val current = labels.indexOf(state.listing.listing.sectionLabelForGameIndex(state.focusedIndex))
         val target = if (current < 0) 0 else (current + direction).mod(labels.size)
         jumpToSection(labels[target])
+        return true
     }
 
     private fun showLetterOverlay(label: String) {
@@ -300,7 +311,7 @@ class VirtualCategoryViewModel @Inject constructor(
         }
     }
 
-    fun togglePin() {
+    private fun togglePin() {
         viewModelScope.launch {
             val isPinned = _isPinned.value
             if (isPinned) {
@@ -315,7 +326,7 @@ class VirtualCategoryViewModel @Inject constructor(
     private val _downloadAllConfirmVisible = MutableStateFlow(false)
     val downloadAllConfirmVisible: StateFlow<Boolean> = _downloadAllConfirmVisible
 
-    fun requestDownloadAll() {
+    private fun requestDownloadAll() {
         if (uiState.value.canDownloadAll) _downloadAllConfirmVisible.value = true
     }
 
@@ -369,180 +380,62 @@ class VirtualCategoryViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Opens the options modal for the focused game. False, and nothing opens, when the modal has
-     * no rows for that game.
-     */
-    fun showOptionsModal(): Boolean {
-        val state = uiState.value
-        return openOptionsFor(state, state.focusedGame)
-    }
-
-    private fun openOptionsFor(state: VirtualCategoryUiState, game: LibraryGameUi?): Boolean {
-        if (optionsOpenJob?.isActive == true) return true
-        val running = game?.let { runningGameMenu.markFor(it.id) }
-        if (state.optionRowsFor(running).isEmpty()) return false
-        optionsOpenJob = viewModelScope.launch {
-            val moveTargets = runningGameMenu.moveTargets(running)
-            _options.update {
-                it.copy(
-                    visible = true,
-                    focusIndex = 0,
-                    running = running,
-                    moveTargets = moveTargets
-                )
-            }
-        }
-        return true
+    fun showOptionsModal() {
+        if (uiState.value.downloadAllProgress.isActive) return
+        _options.update { it.copy(visible = true, focusIndex = 0) }
     }
 
     fun hideOptionsModal() {
-        optionsOpenJob?.cancel()
         _options.update { it.copy(visible = false) }
     }
 
-    fun moveOptionsFocus(delta: Int) {
+    private fun moveOptionsFocus(delta: Int) {
         val maxIndex = (uiState.value.optionRows.size - 1).coerceAtLeast(0)
         _options.update { it.copy(focusIndex = (it.focusIndex + delta).coerceIn(0, maxIndex)) }
     }
 
     fun selectOption(option: CollectionOption) {
-        val state = uiState.value
         hideOptionsModal()
         when (option) {
             CollectionOption.DOWNLOAD_ALL -> requestDownloadAll()
-            CollectionOption.CLOSE_GAME -> runningGameMenu.requestClose(state.optionsRunning, state.focusedGame?.title)
-            CollectionOption.RENAME, CollectionOption.DELETE, CollectionOption.REMOVE_GAME -> Unit
+            CollectionOption.PIN -> togglePin()
+            CollectionOption.RENAME, CollectionOption.DELETE -> Unit
         }
     }
 
-    fun moveRunningGame(target: RunningMoveTarget) {
+    private fun confirmOptionSelection() {
         val state = uiState.value
-        hideOptionsModal()
-        val running = state.optionsRunning ?: return
-        val title = state.focusedGame?.title ?: return
-        runningGameMenu.moveTo(viewModelScope, running, target, title)
+        state.optionRows.getOrNull(state.optionsModalFocusIndex)?.let(::selectOption)
     }
 
-    fun confirmOptionSelection() {
-        val state = uiState.value
-        when (val row = state.optionRows.getOrNull(state.optionsModalFocusIndex)) {
-            is CollectionOptionRow.Action -> selectOption(row.option)
-            is CollectionOptionRow.MoveTo -> moveRunningGame(row.target)
-            null -> Unit
+    private fun openFilter() {
+        navigator.focusGames()
+        if (!browser.filter.value.showFilterMenu) browser.toggleFilterMenu()
+    }
+
+    fun gameHooks(onGameSelect: (Long) -> Unit, onGamePlay: (Long) -> Unit) = GameSetGameHooks(
+        onGameSelect = onGameSelect,
+        onGamePlay = onGamePlay,
+        onFilter = ::openFilter
+    )
+
+    private val inputScreen = object : GameSetInputScreen {
+        override val focusedGameId: Long? get() = uiState.value.focusedGame?.id
+        override val isOnGames: Boolean get() = uiState.value.gamesFocus.onGames
+        override val isBlocked: Boolean get() = uiState.value.downloadAllProgress.isActive
+        override val isOptionsOpen: Boolean get() = uiState.value.showOptionsModal
+        override fun moveOptions(delta: Int) = moveOptionsFocus(delta)
+        override fun confirmOption() = confirmOptionSelection()
+        override fun openSetOptions() = showOptionsModal()
+        override fun jumpSection(direction: Int): Boolean = jumpToAdjacentSection(direction)
+
+        override fun dismissTop(): Boolean {
+            if (!uiState.value.showOptionsModal) return false
+            hideOptionsModal()
+            return true
         }
     }
 
-    fun createInputHandler(
-        onBack: () -> Unit,
-        onGameClick: (Long) -> Unit
-    ): InputHandler = browser.routeInput(object : InputHandler {
-        private fun isBlocked(state: VirtualCategoryUiState): Boolean =
-            state.downloadAllProgress.isActive || state.showOptionsModal
-
-        private fun heldWhileBlocked(): InputResult =
-            if (isBlocked(uiState.value)) InputResult.HANDLED else InputResult.UNHANDLED
-
-        private fun move(direction: FocusMove): InputResult {
-            val state = uiState.value
-            if (state.downloadAllProgress.isActive) return InputResult.HANDLED
-            if (state.showOptionsModal) {
-                when (direction) {
-                    FocusMove.UP -> moveOptionsFocus(-1)
-                    FocusMove.DOWN -> moveOptionsFocus(1)
-                    FocusMove.LEFT, FocusMove.RIGHT -> Unit
-                }
-                return InputResult.HANDLED
-            }
-            return if (moveFocus(direction)) InputResult.HANDLED else InputResult.UNHANDLED
-        }
-
-        override fun onUp(): InputResult = move(FocusMove.UP)
-
-        override fun onDown(): InputResult = move(FocusMove.DOWN)
-
-        override fun onLeft(): InputResult = move(FocusMove.LEFT)
-
-        override fun onRight(): InputResult = move(FocusMove.RIGHT)
-
-        override fun onConfirm(): InputResult {
-            val state = uiState.value
-            if (state.downloadAllProgress.isActive) return InputResult.HANDLED
-            if (state.showOptionsModal) {
-                confirmOptionSelection()
-                return InputResult.HANDLED
-            }
-            state.focusedGame?.let { onGameClick(it.id) }
-            return InputResult.HANDLED
-        }
-
-        override fun onBack(): InputResult {
-            val state = uiState.value
-            when {
-                state.downloadAllProgress.isActive -> Unit
-                state.showOptionsModal -> hideOptionsModal()
-                else -> onBack()
-            }
-            return InputResult.HANDLED
-        }
-
-        override fun onPrevSection(): InputResult = heldWhileBlocked()
-
-        override fun onNextSection(): InputResult = heldWhileBlocked()
-
-        override fun onLeftStickClick(): InputResult = heldWhileBlocked()
-
-        override fun onRightStickClick(): InputResult = heldWhileBlocked()
-
-        override fun onRightStickUp(): InputResult = heldWhileBlocked()
-
-        override fun onRightStickDown(): InputResult = heldWhileBlocked()
-
-        override fun onRightStickLeft(): InputResult = heldWhileBlocked()
-
-        override fun onRightStickRight(): InputResult = heldWhileBlocked()
-
-        override fun onSecondaryAction(): InputResult {
-            if (isBlocked(uiState.value)) return InputResult.HANDLED
-            togglePin()
-            return InputResult.HANDLED
-        }
-
-        override fun onContextMenu(): InputResult {
-            if (isBlocked(uiState.value)) return InputResult.HANDLED
-            browser.toggleFilterMenu()
-            return InputResult.HANDLED
-        }
-
-        override fun onMenu(): InputResult {
-            if (isBlocked(uiState.value)) return InputResult.HANDLED
-            return InputResult.UNHANDLED
-        }
-
-        override fun onPrevTrigger(): InputResult = sectionJump(-1)
-
-        override fun onNextTrigger(): InputResult = sectionJump(1)
-
-        private fun sectionJump(direction: Int): InputResult {
-            val state = uiState.value
-            if (isBlocked(state)) return InputResult.HANDLED
-            if (state.sectionLabels.isEmpty()) return InputResult.UNHANDLED
-            jumpToAdjacentSection(direction)
-            return InputResult.HANDLED
-        }
-
-        override fun onSelect(): InputResult {
-            if (isBlocked(uiState.value)) return InputResult.HANDLED
-            if (com.nendo.argosy.ui.dualscreen.selectSwapsRoles()) return InputResult.UNHANDLED
-            return onLongConfirm()
-        }
-
-        override fun onLongSelect(): InputResult =
-            if (isBlocked(uiState.value)) InputResult.HANDLED else InputResult.UNHANDLED
-
-        override fun onLongConfirm(): InputResult {
-            if (isBlocked(uiState.value)) return InputResult.HANDLED
-            return if (showOptionsModal()) InputResult.HANDLED else InputResult.UNHANDLED
-        }
-    })
+    fun createInputHandler(onBack: () -> Unit, hooks: GameSetGameHooks): InputHandler =
+        gameActions.routeInput(browser.routeInput(gameSetInput(inputScreen, navigator, gameActions, hooks, onBack)))
 }

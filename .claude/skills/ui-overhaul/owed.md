@@ -507,10 +507,8 @@ Collections.
 - The open shelf and the current tab take a neutral fill while focus sits elsewhere. The
   board's 14 unit shelf corner is the 12 unit container radius.
 - `CollectionsViewModel.kt` is about 690 lines. Its shelf-cover game menu wants a delegate.
-- Collection detail and the category screen keep their shipped hints and options modal.
-  They draw the games view body with no details pane, their jump list takes touch only,
-  and nothing there opens the view settings. Their headers are listed under the smaller
-  screens cycle.
+- Collection detail and the category screen draw the games view body with no details pane.
+  Their headers are listed under the smaller screens cycle.
 - The Collections screen lost pull to refresh. Refresh is the X hint.
 - `VirtualBrowserScreen` is reached only when a restored category route rebuilds the
   back stack. Nothing on screen opens it.

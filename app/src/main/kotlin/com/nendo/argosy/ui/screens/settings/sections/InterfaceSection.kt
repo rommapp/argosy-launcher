@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.AppLanguage
+import com.nendo.argosy.data.preferences.FilePickerMode
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.UiScaleStep
@@ -71,6 +72,8 @@ internal sealed class InterfaceItem(
         Row("reducedMotion", SECTION_GENERAL, R.string.settings_interface_reduced_motion)
     data object ScreenOrientation :
         Row("screenOrientation", SECTION_GENERAL, R.string.settings_interface_screen_orientation_title)
+    data object FilePicker :
+        Row("filePicker", SECTION_GENERAL, R.string.settings_interface_file_picker_title)
     data object HideSystemNavigationBar :
         Row("hideSystemNavigationBar", SECTION_GENERAL, R.string.settings_interface_hide_system_nav_bar_title)
     data object HideSystemStatusBar :
@@ -150,7 +153,7 @@ internal sealed class InterfaceItem(
             get() = listOf(
                 Header("generalHeader", SECTION_GENERAL, R.string.settings_interface_section_general),
                 Language, ReducedMotion, UiScale, HideSystemNavigationBar, HideSystemStatusBar,
-                ControllerGrip, ScreenOrientation,
+                ControllerGrip, ScreenOrientation, FilePicker,
                 Header("screensHeader", SECTION_SCREENS, R.string.settings_interface_section_screens),
                 HomeScreen, LibraryView, BoxArt, Presentation, LockScreenArt,
                 HomeApp, HomeAppLocked,
@@ -196,6 +199,11 @@ internal fun screenOrientationLabelRes(mode: ScreenOrientationMode): Int = when 
     ScreenOrientationMode.AUTO -> R.string.settings_interface_screen_orientation_auto
     ScreenOrientationMode.LANDSCAPE -> R.string.settings_interface_screen_orientation_landscape
     ScreenOrientationMode.PORTRAIT -> R.string.settings_interface_screen_orientation_portrait
+}
+
+internal fun filePickerLabelRes(mode: FilePickerMode): Int = when (mode) {
+    FilePickerMode.BUILT_IN -> R.string.settings_interface_file_picker_builtin
+    FilePickerMode.SYSTEM -> R.string.settings_interface_file_picker_system
 }
 
 internal fun noticeCornerLabelRes(corner: NoticeCorner): Int = when (corner) {
@@ -315,6 +323,18 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                         ScreenOrientationMode.entries.map { context.getString(screenOrientationLabelRes(it)) }
                     },
                     onSelect = { index -> viewModel.setScreenOrientation(ScreenOrientationMode.entries[index]) },
+                    pickerRequestToken = pickerToken(item)
+                )
+
+                is InterfaceItem.FilePicker -> CyclePreference(
+                    title = stringResource(item.labelRes),
+                    value = stringResource(filePickerLabelRes(display.filePicker)),
+                    subtitle = stringResource(R.string.settings_interface_file_picker_subtitle),
+                    isFocused = isFocused(item),
+                    options = remember(context) {
+                        FilePickerMode.entries.map { context.getString(filePickerLabelRes(it)) }
+                    },
+                    onSelect = { index -> viewModel.setFilePicker(FilePickerMode.entries[index]) },
                     pickerRequestToken = pickerToken(item)
                 )
 

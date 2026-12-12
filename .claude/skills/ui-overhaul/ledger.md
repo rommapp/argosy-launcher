@@ -356,7 +356,7 @@ The presentation surface is `ui/dualscreen/PresentationSlotContent.kt`, hosted b
 | View | Entry point | Rules in | Plan | State |
 |---|---|---|---|---|
 | Setup and first run (route `first_run`) | `ui/screens/setup/SetupScreen.kt` | `screens-standalone.md` (Setup) | restyle | restyled, smaller screens cycle: type on the named steps, choice rows and step cards on the row frame, layout and steps as shipped; the device check of fill focus owed; not compiled |
-| File browser | `ui/filebrowser/FileBrowserScreen.kt` | none | not reviewed | |
+| File browser | `ui/filebrowser/FileBrowserScreen.kt` | `screens-standalone.md` (File browser) | not reviewed | System picker row and the File picker setting built, Nova-verified |
 | Status bar items | `ui/components/SystemStatusBar.kt` | none | not reviewed | |
 
 ## Other

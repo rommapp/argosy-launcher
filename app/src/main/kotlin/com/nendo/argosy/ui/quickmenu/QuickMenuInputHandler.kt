@@ -3,10 +3,12 @@ package com.nendo.argosy.ui.quickmenu
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.ui.input.GamePress
-import com.nendo.argosy.ui.input.GamePressAction
+import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputHandler
+import com.nendo.argosy.ui.input.armsFaceHold
 import com.nendo.argosy.ui.input.holdPress
 import com.nendo.argosy.ui.input.InputResult
 
@@ -135,30 +137,54 @@ class QuickMenuInputHandler(
     }
 
     /**
-     * Runs what [press] does to the game the cursor is on: Play or Details by the Confirm
-     * setting, or the Options menu.
+     * Runs what [press] does to the game the cursor is on, read from the player's game buttons.
      */
     fun pressGame(state: QuickMenuUiState, press: GamePress): InputResult {
         val game = state.actionGame() ?: return InputResult.handled(SoundType.BOUNDARY)
-        return when (quickMenuPressAction(state.selectedOrb, state.confirmAction, press)) {
-            GamePressAction.PLAY -> {
+        return when (quickMenuPressAction(state.selectedOrb, state.gameButtons, press)) {
+            GameButtonAction.PLAY -> {
                 onGamePlay(game.id)
                 InputResult.HANDLED
             }
-            GamePressAction.DETAILS -> {
+            GameButtonAction.DETAILS -> {
                 onGameSelect(game.id)
                 InputResult.handled(SoundType.SELECT)
             }
-            GamePressAction.OPTIONS -> {
+            GameButtonAction.OPTIONS -> {
                 viewModel.openActions(game)
                 InputResult.handled(SoundType.OPEN_MODAL)
             }
+            GameButtonAction.FAVORITE -> {
+                viewModel.toggleFavorite(game.id)
+                InputResult.HANDLED
+            }
+            GameButtonAction.ADD_TO_COLLECTION,
+            GameButtonAction.FILTER,
+            GameButtonAction.VIEW_SETTINGS,
+            GameButtonAction.NOTHING -> InputResult.handled(SoundType.BOUNDARY)
         }
     }
 
-    override fun onContextMenu(): InputResult = whenVisible { InputResult.HANDLED }
+    override fun onContextMenu(): InputResult = facePress(GamePress.X)
 
-    override fun onSecondaryAction(): InputResult = whenVisible { InputResult.HANDLED }
+    override fun onLongContextMenu(): InputResult = facePress(GamePress.HOLD_X)
+
+    override fun onSecondaryAction(): InputResult = facePress(GamePress.Y)
+
+    override fun onLongSecondaryAction(): InputResult = facePress(GamePress.HOLD_Y)
+
+    override fun armsHold(event: GamepadEvent): Boolean {
+        val state = viewModel.uiState.value
+        if (!state.isVisible || state.actionsMenu != null || state.actionGame() == null) return false
+        return armsFaceHold(state.gameButtons, null, event)
+    }
+
+    private fun facePress(press: GamePress): InputResult = whenVisible { state ->
+        outsideActionsMenu(state) {
+            if (state.actionGame() == null) return@outsideActionsMenu InputResult.HANDLED
+            pressGame(state, press)
+        }
+    }
 
     override fun onLongConfirm(): InputResult = whenVisible { state ->
         outsideActionsMenu(state) {

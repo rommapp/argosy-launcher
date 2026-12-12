@@ -52,7 +52,10 @@ class HomeGameMenuRemoveFromLibraryTest {
         val removable = homeGame(canRemoveFromLibrary = true)
         val ids = homeOptionRows(homeMenuState(removable), removable).map { it.id }
 
-        assertEquals(listOf(GameOptionId.REMOVE_FROM_LIBRARY, GameOptionId.HIDE), ids.takeLast(2))
+        assertEquals(
+            listOf(GameOptionId.REMOVE_FROM_LIBRARY, GameOptionId.HIDE, GameOptionId.HOME_SETTINGS),
+            ids.takeLast(3)
+        )
         val plain = homeGame()
         assertFalse(homeOptionRows(homeMenuState(plain), plain).any { it.id == GameOptionId.REMOVE_FROM_LIBRARY })
     }

@@ -1,23 +1,25 @@
 package com.nendo.argosy.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextOverflow
@@ -171,7 +173,7 @@ val hintClusterReserve: Dp
     get() = minimumTouchTarget + Cluster.edgeMargin.dp
 
 /**
- * One cluster of hints. Buttons that never get a hint are dropped and the rest capped at three.
+ * One cluster of hints, joined in a single pill. Buttons that never get a hint are dropped and the rest capped at three.
  * Draws nothing when no hint is left.
  */
 @Composable
@@ -254,17 +256,40 @@ private fun HintPills(
     onHintClick: ((InputButton) -> Unit)?
 ) {
     if (hints.isEmpty()) return
+    val fill = LocalArgosyTheme.current.surfaceOverlay.copy(alpha = Cluster.pillFillAlpha)
     Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Cluster.hintGap.dp)
+        modifier = modifier
+            .heightIn(min = Cluster.pillHeight.dp)
+            .drawBehind {
+                val pillHeight = Cluster.pillHeight.dp.toPx()
+                drawRoundRect(
+                    color = fill,
+                    topLeft = Offset(0f, (size.height - pillHeight) / 2),
+                    size = Size(size.width, pillHeight),
+                    cornerRadius = CornerRadius(pillHeight / 2)
+                )
+            },
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        hints.forEach { hint -> HintPill(hint, onHintClick) }
+        hints.forEachIndexed { index, hint ->
+            PillHint(
+                hint = hint,
+                padding = PaddingValues(
+                    start = if (index == 0) Cluster.pillPaddingH.dp else Cluster.joinedGap.dp / 2,
+                    end = if (index == hints.lastIndex) Cluster.pillPaddingH.dp else Cluster.joinedGap.dp / 2
+                ),
+                onHintClick = onHintClick
+            )
+        }
     }
 }
 
 @Composable
-private fun HintPill(hint: FooterHintItem, onHintClick: ((InputButton) -> Unit)?) {
+private fun PillHint(
+    hint: FooterHintItem,
+    padding: PaddingValues,
+    onHintClick: ((InputButton) -> Unit)?
+) {
     val theme = LocalArgosyTheme.current
     val tappable = onHintClick != null && hint.enabled
     val tracker = LocalFooterHintTracker.current
@@ -287,11 +312,7 @@ private fun HintPill(hint: FooterHintItem, onHintClick: ((InputButton) -> Unit)?
     }
     Box(modifier = touchTarget, contentAlignment = Alignment.Center) {
         Row(
-            modifier = Modifier
-                .height(Cluster.pillHeight.dp)
-                .clip(CircleShape)
-                .background(theme.surfaceOverlay.copy(alpha = Cluster.pillFillAlpha))
-                .padding(horizontal = Cluster.pillPaddingH.dp),
+            modifier = Modifier.padding(padding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             InputGlyph(button = hint.button, size = Cluster.glyphSize.dp, tint = content)

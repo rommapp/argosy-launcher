@@ -23,10 +23,6 @@
     <string name="collections_options_download_all">Alle herunterladen (%1$d)</string>
     <string name="collections_options_rename">Sammlung umbenennen</string>
     <string name="collections_options_delete">Sammlung löschen</string>
-    <string name="collections_options_remove_game">\"%1$s\" entfernen</string>
-    <string name="collections_options_move_to_display">Auf Display %1$d verschieben</string>
-    <string name="collections_options_close_game">Spiel schließen</string>
-    <string name="collections_options_remove_game_fallback">Spiel</string>
 
     <string name="collections_delete_dialog_title">Sammlung löschen</string>
     <string name="collections_delete_dialog_message">Möchten Sie \"%1$s\" wirklich löschen? Dies entfernt die Sammlung, nicht die enthaltenen Spiele.</string>
@@ -61,17 +57,8 @@
 
     <string name="collections_detail_loading">Lädt…</string>
     <string name="collections_detail_keyboard_submit">Suchen</string>
-    <string name="collections_detail_hint_navigate">Navigieren</string>
-    <string name="collections_detail_hint_open">Öffnen</string>
-    <string name="collections_detail_hint_back">Zurück</string>
-    <string name="collections_detail_hint_unpin">Lösen</string>
-    <string name="collections_detail_hint_pin">Anheften</string>
     <string name="collections_detail_hint_swap_screens">Bildschirme tauschen</string>
-    <string name="collections_detail_hint_open_hold_options">Öffnen, halten für Optionen</string>
-    <string name="collections_detail_hint_options">Optionen</string>
-    <string name="collections_detail_hint_options_hold_swap_screens">Optionen, halten für Bildschirme tauschen</string>
     <string name="collections_detail_hint_hold_swap_screens">Halten für Bildschirme tauschen</string>
-    <string name="collections_detail_hint_filter">Filter</string>
     <string name="collections_detail_active_filters_label">Filter:</string>
     <string name="collections_detail_empty_filtered_title">Keine Spiele entsprechen diesen Filtern</string>
     <string name="collections_detail_empty_filtered_body">Gefiltert nach %1$s</string>
@@ -116,20 +103,11 @@
 
     <string name="collections_category_loading">Lädt…</string>
     <string name="collections_category_keyboard_submit">Suchen</string>
-    <string name="collections_category_hint_navigate">Navigieren</string>
-    <string name="collections_category_hint_open">Öffnen</string>
-    <string name="collections_category_hint_back">Zurück</string>
-    <string name="collections_category_hint_unpin">Lösen</string>
-    <string name="collections_category_hint_pin">Anheften</string>
-    <string name="collections_category_hint_filter">Filter</string>
     <string name="collections_category_active_filters_label">Filter:</string>
     <string name="collections_category_empty_filtered_title">Keine Spiele entsprechen diesen Filtern</string>
     <string name="collections_category_empty_filtered_body">Gefiltert nach %1$s</string>
     <string name="collections_category_empty_filtered_hint">Filter ändern</string>
     <string name="collections_category_hint_swap_screens">Bildschirme tauschen</string>
-    <string name="collections_category_hint_open_hold_options">Öffnen, halten für Optionen</string>
-    <string name="collections_category_hint_options">Optionen</string>
-    <string name="collections_category_hint_options_hold_swap_screens">Optionen, halten für Bildschirme tauschen</string>
     <string name="collections_category_hint_hold_swap_screens">Halten für Bildschirme tauschen</string>
     <string name="collections_category_downloadall_confirm_title">Alle Spiele herunterladen?</string>
     <plurals name="collections_category_downloadall_confirm_message">
@@ -221,4 +199,8 @@
     <string name="touchlayout_editor_close">Schließen</string>
     <string name="collections_cell_installed">%1$d installiert</string>
     <string name="collections_cell_achievements">%1$d/%2$d</string>
+    <string name="collections_options_pin">Anheften</string>
+    <string name="collections_options_unpin">Lösen</string>
+    <string name="collections_detail_header_button">Sammlung</string>
+    <string name="collections_category_header_button">Kategorie</string>
 </resources>

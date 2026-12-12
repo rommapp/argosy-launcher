@@ -47,4 +47,13 @@ interface InputHandler {
     fun onRightStickRight(): InputResult = InputResult.UNHANDLED
     fun onLongConfirm(): InputResult = InputResult.UNHANDLED
     fun onLongSelect(): InputResult = InputResult.UNHANDLED
+    fun onLongSecondaryAction(): InputResult = InputResult.UNHANDLED
+    fun onLongContextMenu(): InputResult = InputResult.UNHANDLED
+
+    /**
+     * True while this handler binds an action to holding the face button behind [event]
+     * ([GamepadEvent.SecondaryAction] or [GamepadEvent.ContextMenu]). The press is then delivered
+     * on release, and a hold past the threshold arrives as the matching long event instead.
+     */
+    fun armsHold(event: GamepadEvent): Boolean = false
 }

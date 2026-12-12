@@ -4,7 +4,6 @@ import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -62,6 +61,7 @@ import com.nendo.argosy.ui.screens.setup.components.SetupAction
 import com.nendo.argosy.ui.screens.setup.components.SetupStepBody
 import com.nendo.argosy.ui.screens.setup.components.SetupStepScaffold
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.util.isTelevision
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
@@ -126,7 +126,7 @@ fun SetupScreen(
             }
         }
     }
-    val isTv = remember(context) { context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) }
+    val isTv = remember(context) { context.isTelevision() }
 
     val goBack: (() -> Unit)? = if (state.page == SetupPage.WELCOME) null else ({ viewModel.back() })
     Column(modifier = Modifier.fillMaxSize()) {

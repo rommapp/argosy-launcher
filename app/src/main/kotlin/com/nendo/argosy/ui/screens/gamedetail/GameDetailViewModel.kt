@@ -3057,7 +3057,10 @@ class GameDetailViewModel @Inject constructor(
             if (saveState.isVisible && !saveState.showRestoreConfirmation && !saveState.showRenameDialog && !saveState.showDeleteConfirmation && !saveState.showMigrateConfirmation && !saveState.showDeleteLegacyConfirmation) {
                 saveChannelSecondaryAction(); return InputResult.HANDLED
             }
-            toggleFavorite(); return InputResult.HANDLED
+            if (hasOpenModal()) return InputResult.HANDLED
+            if (state.downloadStatus == GameDownloadStatus.DOWNLOADED && state.game?.isBuiltInEmulator == true) { showPlayOptions(); return InputResult.HANDLED }
+            if (state.hasSocialAccount && state.game?.igdbId != null) { togglePrivacy(); return InputResult.HANDLED }
+            return InputResult.UNHANDLED
         }
 
         override fun onContextMenu(): InputResult {
@@ -3077,9 +3080,8 @@ class GameDetailViewModel @Inject constructor(
                 if (!state.isViewerOnVideo) setCurrentScreenshotAsBackground()
                 return InputResult.HANDLED
             }
-            if (state.downloadStatus == GameDownloadStatus.DOWNLOADED && state.game?.isBuiltInEmulator == true) { showPlayOptions(); return InputResult.HANDLED }
-            if (state.hasSocialAccount && state.game?.igdbId != null) { togglePrivacy(); return InputResult.HANDLED }
-            return InputResult.UNHANDLED
+            if (!hasOpenModal()) toggleFavorite()
+            return InputResult.HANDLED
         }
 
         override fun onSelect(): InputResult {

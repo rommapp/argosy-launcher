@@ -983,6 +983,10 @@
     <string name="ui_file_browser_permission_footer_back">वापस</string>
     <string name="ui_file_browser_error_unreadable">डायरेक्टरी एक्सेस नहीं हो सकी</string>
     <string name="ui_file_browser_empty_folder">खाली फ़ोल्डर</string>
+    <string name="ui_file_browser_system_picker">सिस्टम पिकर</string>
+    <string name="ui_file_browser_system_picker_unavailable">इस डिवाइस में सिस्टम फ़ाइल पिकर नहीं है</string>
+    <string name="ui_file_browser_system_folder_unsupported">डिवाइस स्टोरेज या SD कार्ड पर कोई फ़ोल्डर चुनें</string>
+    <string name="ui_file_browser_system_file_unreadable">वह फ़ाइल पढ़ी नहीं जा सकती</string>
     <string name="ui_file_browser_action_use_folder">यह फ़ोल्डर इस्तेमाल करें</string>
     <string name="ui_file_browser_action_new_folder">नया फ़ोल्डर</string>
     <string name="ui_file_browser_footer_new_folder">नया फ़ोल्डर</string>

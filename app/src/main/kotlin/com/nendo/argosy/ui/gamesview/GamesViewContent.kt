@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -62,6 +63,8 @@ import com.nendo.argosy.ui.common.rememberBox3dAspectRatio
 import com.nendo.argosy.ui.common.rememberCoverAspectRatio
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.GameCard
+import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.gamebuttons.InlineHints
 import com.nendo.argosy.ui.components.gamelist.GameCoverImage
 import com.nendo.argosy.ui.components.scrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
@@ -491,6 +494,7 @@ private fun GamesViewList(state: GamesViewState, callbacks: GamesViewCallbacks) 
                             focused = isCursor && gamesFocused,
                             neutral = isCursor && state.showFocus && !gamesFocused,
                             showsPlayed = showsPlayed,
+                            hints = state.rowHints.takeIf { isCursor && gamesFocused }.orEmpty(),
                             coverPath = state.coverOverrides[item.game.id]
                                 ?: rememberResolvedCoverPath(item.game.id, item.game.coverPath),
                             downloadIndicatorFor = callbacks.downloadIndicatorFor,
@@ -528,6 +532,7 @@ private fun GamesViewListRow(
     focused: Boolean,
     neutral: Boolean,
     showsPlayed: Boolean,
+    hints: List<Pair<InputButton, String>>,
     coverPath: String?,
     downloadIndicatorFor: (Long) -> GameDownloadIndicator,
     onCoverLoadFailed: ((Long, String) -> Unit)?,
@@ -595,13 +600,15 @@ private fun GamesViewListRow(
                     ListMark(Icons.Default.CheckCircle, stringResource(R.string.gamesview_row_cd_downloaded))
                 }
             }
-            Text(
-                text = gamesViewMetaLine(game),
-                style = type.fact,
-                color = theme.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            MetaLineWithHints(hints = hints) {
+                Text(
+                    text = gamesViewMetaLine(game),
+                    style = type.fact,
+                    color = theme.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
         val status = when {
             indicator.isShown -> stringResource(
@@ -630,6 +637,29 @@ private fun GamesViewListRow(
             textAlign = TextAlign.End,
             modifier = Modifier.width(tokens.listRatingWidthDp.dp)
         )
+    }
+}
+
+@Composable
+private fun MetaLineWithHints(hints: List<Pair<InputButton, String>>, meta: @Composable () -> Unit) {
+    if (hints.isEmpty()) {
+        meta()
+        return
+    }
+    val gap = Dimens.spacingMd
+    Layout(contents = listOf(meta, { InlineHints(hints) })) { (metaMeasurables, hintMeasurables), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val hintRow = hintMeasurables.first().measure(loose)
+        val room = constraints.maxWidth - hintRow.width - gap.roundToPx()
+        val metaText = metaMeasurables.first()
+            .takeIf { room >= minOf(it.maxIntrinsicWidth(loose.maxHeight), constraints.maxWidth / 2) }
+            ?.measure(loose.copy(maxWidth = room))
+        val height = maxOf(hintRow.height, metaText?.height ?: 0)
+        layout(constraints.maxWidth, height) {
+            metaText?.placeRelative(0, (height - metaText.height) / 2)
+            val hintX = if (metaText == null) 0 else constraints.maxWidth - hintRow.width
+            hintRow.placeRelative(hintX, (height - hintRow.height) / 2)
+        }
     }
 }
 

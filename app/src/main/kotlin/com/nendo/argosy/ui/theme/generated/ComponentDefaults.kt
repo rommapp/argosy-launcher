@@ -124,6 +124,7 @@ object ComponentDefaults {
         const val glyphSize = 18
         const val glyphGap = 6
         const val hintGap = 8
+        const val joinedGap = 16
         const val edgeMargin = 16
         const val maxHints = 3
         const val pillFillAlpha = 0.92f

@@ -10,7 +10,7 @@ the Options panel, the sections, achievements, and Documents with RomM notes.
   scrolling page with a left list that mixes actions (Play, Stream, Move to Display,
   Saves, Favorite, Privacy, Per-Game Settings, Options, Close game) with section jumps.
   It also has a running-game panel with the last frame, ten download states on the main
-  button, a Start Game modal on X (Continue or New Game, Casual or Hardcore, Play
+  button, a Start Game modal on Y (Continue or New Game, Casual or Hardcore, Play
   without syncing), a friends pill, a gameplay video among the screenshots, a "Not on
   RomM" label, Prev and Next game on LB and RB, and ten Per-Game Settings rows.
 

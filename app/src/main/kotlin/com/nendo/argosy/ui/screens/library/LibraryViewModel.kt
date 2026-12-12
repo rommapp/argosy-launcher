@@ -53,6 +53,7 @@ import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.GameOptionsController
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
+import com.nendo.argosy.ui.gamebuttons.GameButtonOverridesController
 import com.nendo.argosy.ui.gamesview.GAMES_VIEW_MIN_JUMP_LABELS
 import com.nendo.argosy.ui.gamesview.GamesViewCellBounds
 import com.nendo.argosy.ui.gamesview.GamesViewDetails
@@ -64,7 +65,8 @@ import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.gamesview.GamesViewSettings
 import com.nendo.argosy.ui.gamesview.GamesViewSettingsController
 import com.nendo.argosy.ui.input.GamePress
-import com.nendo.argosy.ui.input.GamePressAction
+import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -184,6 +186,7 @@ class LibraryViewModel @Inject constructor(
     private var quickMenuOpenJob: Job? = null
     val gameOptions = GameOptionsController()
     val viewSettings = GamesViewSettingsController()
+    val buttonOverrides = GameButtonOverridesController(GameButtonView.LIBRARY, viewModelScope, preferencesRepository)
     private var pendingInitialPlatformId: Long? = null
     private var pendingInitialSourceFilter: SourceFilter? = null
     private var pendingInitialTileFilters: LibraryLinkFilters? = null
@@ -397,6 +400,7 @@ class LibraryViewModel @Inject constructor(
         quickMenuOpenJob?.cancel()
         gameOptions.close()
         viewSettings.close()
+        buttonOverrides.close()
         siblingChoice.reset()
     }
 
@@ -1447,7 +1451,7 @@ class LibraryViewModel @Inject constructor(
         if (quickMenuOpenJob?.isActive == true) return
         val focused = _uiState.value.focusedGame ?: return
         val gameId = focused.id
-        val confirmAction = preferencesRepository.gameConfirmAction
+        val confirmAction = gameButtonAction(GamePress.CONFIRM)
         val stream = focused
             .takeIf { it.isRommGame && !it.isDownloaded && !it.needsInstall }
             ?.let { game ->
@@ -1475,18 +1479,31 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    fun gameButtonAction(press: GamePress): GameButtonAction =
+        gamePressAction(preferencesRepository.gameButtons, GameButtonView.LIBRARY, press)
+
+    fun armsGameHold(event: com.nendo.argosy.ui.input.GamepadEvent): Boolean =
+        com.nendo.argosy.ui.input.armsFaceHold(preferencesRepository.gameButtons, GameButtonView.LIBRARY, event)
+
     /**
-     * Runs what [press] does to the focused game: Play or Details by the Confirm setting, or
-     * the Options menu.
+     * Runs what [press] does to the focused game, read from the player's game buttons.
      */
     fun pressGame(press: GamePress, onGameSelect: (Long) -> Unit): InputResult {
         val game = _uiState.value.focusedGame ?: return InputResult.handled(SoundType.BOUNDARY)
-        when (gamePressAction(preferencesRepository.gameConfirmAction, press)) {
-            GamePressAction.PLAY -> startGame(game)
-            GamePressAction.DETAILS -> openDetails(game.id, onGameSelect)
-            GamePressAction.OPTIONS -> toggleQuickMenu()
+        return when (gameButtonAction(press)) {
+            GameButtonAction.PLAY -> InputResult.HANDLED.also { startGame(game) }
+            GameButtonAction.DETAILS -> InputResult.HANDLED.also { openDetails(game.id, onGameSelect) }
+            GameButtonAction.OPTIONS -> InputResult.HANDLED.also { toggleQuickMenu() }
+            GameButtonAction.FAVORITE -> InputResult.HANDLED.also { toggleFavorite(game.id) }
+            GameButtonAction.ADD_TO_COLLECTION ->
+                InputResult.handled(SoundType.OPEN_MODAL).also { showAddToCollectionModal(game.id) }
+            GameButtonAction.FILTER -> InputResult.HANDLED.also {
+                gamesNavigator.focusGames()
+                toggleFilterMenu()
+            }
+            GameButtonAction.VIEW_SETTINGS -> InputResult.handled(SoundType.OPEN_MODAL).also { openViewSettings() }
+            GameButtonAction.NOTHING -> InputResult.handled(SoundType.BOUNDARY)
         }
-        return InputResult.HANDLED
     }
 
     private fun startGame(game: LibraryGameUi) {

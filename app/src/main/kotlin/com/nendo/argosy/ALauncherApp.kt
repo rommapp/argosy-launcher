@@ -440,6 +440,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             .okHttpClient(okHttpClient)
             .components {
                 add(AppIconFetcher.Factory(packageManager, iconPackRepository))
+                add(com.nendo.argosy.ui.coil.AppIconKeyer(iconPackRepository))
                 add(UprightBox3dFetcher.Factory())
                 add(UprightBox3dKeyer())
                 add(coil.decode.SvgDecoder.Factory())

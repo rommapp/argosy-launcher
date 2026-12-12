@@ -269,7 +269,7 @@ fun SystemStatusBar(
     val stacked = allowWrap && shown.network
     val smallFontSize = ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp *
         ComponentDefaults.FrostedSurface.statusBatteryFontSizeRatio
-    val content: @Composable (Modifier, Modifier, Modifier) -> Unit = { clockModifier, itemModifier, segmentModifier ->
+    val content: @Composable (Modifier) -> Unit = { segmentModifier ->
         if (openNowPlaying != null) {
             NowPlayingPillSegment(
                 onOpen = openNowPlaying,
@@ -286,13 +286,12 @@ fun SystemStatusBar(
         }
 
         if (isScrapingArtwork) {
-            ArtworkScrapeIndicator(color = effectiveColor, modifier = itemModifier)
+            ArtworkScrapeIndicator(color = effectiveColor)
         }
 
         if (shown.clock) {
             Text(
                 text = formatClockTime(LocalContext.current, currentTime.longValue),
-                modifier = clockModifier,
                 style = chromeTextStyle(
                     MaterialTheme.typography.titleMedium,
                     TypographyTokens.titleMedium,
@@ -341,7 +340,7 @@ fun SystemStatusBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                 ) {
-                    content(Modifier.weight(1f, fill = false), Modifier, Modifier.weight(1f, fill = false))
+                    content(Modifier.weight(1f, fill = false))
                 }
             }
             indicators(Modifier)
@@ -352,7 +351,7 @@ fun SystemStatusBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
-            content(Modifier.weight(1f, fill = false), Modifier, Modifier.weight(1f, fill = false))
+            content(Modifier.weight(1f, fill = false))
             indicators(Modifier)
         }
     }

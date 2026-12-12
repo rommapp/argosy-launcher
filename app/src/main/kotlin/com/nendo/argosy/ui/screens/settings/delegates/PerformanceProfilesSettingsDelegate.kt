@@ -73,6 +73,7 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
                     .map { platforms ->
                         platforms.filter { it.id != LocalPlatformIds.ANDROID }
                             .map { PerformancePlatformRow(it.slug, it.name) }
+                            .distinctBy { it.slug }
                     }
                     .flowOn(Dispatchers.IO)
                     .collect { rows -> _state.update { it.copy(platforms = rows) } }

@@ -135,7 +135,8 @@ fun GameTitle(
     titleIdColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
     adaptiveSize: Boolean = false,
     reducedScale: Float = 0.85f,
-    wrapSeriesEntry: Boolean = false
+    wrapSeriesEntry: Boolean = false,
+    wrapMaxLines: Int? = null
 ) {
     val parsed = remember(title) { parseGameTitle(title) }
 
@@ -181,7 +182,8 @@ fun GameTitle(
                 horizontalAlignment = horizontalAlignment,
                 titleId = titleId,
                 titleIdStyle = titleIdStyle,
-                titleIdColor = titleIdColor
+                titleIdColor = titleIdColor,
+                wrapMaxLines = wrapMaxLines
             )
         } else if (titleId != null) {
             TitleIdBelow(
@@ -255,7 +257,8 @@ private fun AdaptiveSizeTitle(
     horizontalAlignment: Alignment.Horizontal,
     titleId: String?,
     titleIdStyle: TextStyle,
-    titleIdColor: Color
+    titleIdColor: Color,
+    wrapMaxLines: Int?
 ) {
     val textMeasurer = rememberTextMeasurer()
     val reducedStyle = remember(titleStyle, reducedScale) {
@@ -294,20 +297,36 @@ private fun AdaptiveSizeTitle(
                 )
             }
             TitleSizeMode.WRAPPED -> {
-                if (titleId != null) {
-                    TitleIdBelow(
-                        titleId = titleId,
-                        titleIdStyle = titleIdStyle,
-                        titleIdColor = titleIdColor
-                    ) {
+                val linesFit = remember(wrappedLines, reducedStyle, maxWidthPx) {
+                    wrappedLines.none { overflowsOneLine(textMeasurer, it, reducedStyle, maxWidthPx) }
+                }
+                val wrapped: @Composable () -> Unit = if (wrapMaxLines == null || linesFit) {
+                    {
                         WrappedTitleLines(
                             wrappedLines, reducedStyle, titleColor, overflow, textAlign, horizontalAlignment
                         )
                     }
                 } else {
-                    WrappedTitleLines(
-                        wrappedLines, reducedStyle, titleColor, overflow, textAlign, horizontalAlignment
+                    {
+                        Text(
+                            text = text,
+                            style = reducedStyle,
+                            color = titleColor,
+                            maxLines = wrapMaxLines,
+                            overflow = overflow,
+                            textAlign = textAlign
+                        )
+                    }
+                }
+                if (titleId != null) {
+                    TitleIdBelow(
+                        titleId = titleId,
+                        titleIdStyle = titleIdStyle,
+                        titleIdColor = titleIdColor,
+                        title = wrapped
                     )
+                } else {
+                    wrapped()
                 }
             }
         }
@@ -343,20 +362,24 @@ private fun titleSizeMode(
     fullStyle: TextStyle,
     reducedStyle: TextStyle,
     maxWidthPx: Int
-): TitleSizeMode {
-    fun overflows(style: TextStyle): Boolean = textMeasurer.measure(
-        text = text,
-        style = style,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        constraints = Constraints(maxWidth = maxWidthPx)
-    ).hasVisualOverflow
-    return when {
-        !overflows(fullStyle) -> TitleSizeMode.NORMAL
-        !overflows(reducedStyle) -> TitleSizeMode.REDUCED
-        else -> TitleSizeMode.WRAPPED
-    }
+): TitleSizeMode = when {
+    !overflowsOneLine(textMeasurer, text, fullStyle, maxWidthPx) -> TitleSizeMode.NORMAL
+    !overflowsOneLine(textMeasurer, text, reducedStyle, maxWidthPx) -> TitleSizeMode.REDUCED
+    else -> TitleSizeMode.WRAPPED
 }
+
+private fun overflowsOneLine(
+    textMeasurer: androidx.compose.ui.text.TextMeasurer,
+    text: String,
+    style: TextStyle,
+    maxWidthPx: Int
+): Boolean = textMeasurer.measure(
+    text = text,
+    style = style,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+    constraints = Constraints(maxWidth = maxWidthPx)
+).hasVisualOverflow
 
 @Composable
 private fun TitleWithOptionalId(

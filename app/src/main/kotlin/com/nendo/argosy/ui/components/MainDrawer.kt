@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -62,6 +63,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.remote.romm.ServerState
@@ -109,6 +111,38 @@ fun MainDrawer(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        MainDrawerPanel(
+            items = items,
+            currentRoute = currentRoute,
+            drawerState = drawerState,
+            visible = visible,
+            width = mainDrawerWidth(maxWidth),
+            onNavigate = onNavigate,
+            onDismiss = onDismiss,
+            modifier = modifier
+        )
+    }
+
+    if (visible) {
+        FooterHints(hints = emptyList())
+    }
+}
+
+internal fun mainDrawerWidth(screenWidth: Dp): Dp =
+    min(Dimens.navDrawerWidth, screenWidth * ComponentDefaults.NavDrawer.maxWidthRatio)
+
+@Composable
+private fun MainDrawerPanel(
+    items: List<DrawerItem>,
+    currentRoute: String?,
+    drawerState: DrawerState,
+    visible: Boolean,
+    width: Dp,
+    onNavigate: (String) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Overlay(
         onDismiss = onDismiss,
         modifier = modifier.swipeTowardStart(
@@ -118,7 +152,7 @@ fun MainDrawer(
         ),
         visible = visible,
         tier = OverlayTier.Rich,
-        maxWidth = Dimens.navDrawerWidth,
+        maxWidth = width,
         edge = OverlayEdge.Start,
         marksModalPresence = false
     ) {
@@ -148,10 +182,6 @@ fun MainDrawer(
             )
             DrawerDeviceStatus(serverState = drawerState.serverState)
         }
-    }
-
-    if (visible) {
-        FooterHints(hints = emptyList())
     }
 }
 

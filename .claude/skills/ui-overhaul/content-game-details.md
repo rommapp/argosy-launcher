@@ -97,7 +97,20 @@ the Options panel, the sections, achievements, and Documents with RomM notes.
 - DECIDED: A section is the whole feature, not a summary. The achievements list, reviews
   and documents live in their sections and no longer open as overlays.
 
+## Overview at Large
+
+- DECIDED (2026-12-12): When the header runs out of width, the cover shrinks first (to
+  `coverMinWidthDp`) so the info column keeps `infoMinWidthDp`. Next, Favorite and Options
+  go icon-only, and only when the labelled buttons fit neither in a row nor stacked. The
+  title wraps to three lines and never truncates mid-line. The platform line drops genre,
+  then year, before it truncates the platform name.
+- DECIDED (2026-12-12): With the hero on the other screen, the overview title wraps to two
+  lines instead of truncating on one.
+
 ## Achievements
+
+- DECIDED (2026-12-12): When a row is narrow, the unlock date moves under the description
+  so the title keeps the width (`achievementDateInlineMinWidthDp`).
 
 - DECIDED: Achievements keep their comments, as a read feature. A row shows its comment
   count and opens the comments. There is no writing.

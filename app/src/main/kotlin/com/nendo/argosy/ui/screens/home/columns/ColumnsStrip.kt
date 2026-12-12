@@ -43,7 +43,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -106,7 +105,6 @@ internal fun rememberColumnsStripMetrics(geometry: ColumnsGeometry, height: Floa
 internal fun ColumnsStrip(
     state: ColumnsState,
     metrics: ColumnsStripMetrics,
-    showFocus: Boolean,
     open: () -> Float,
     push: () -> Float,
     onColumnTap: (offset: Int) -> Unit,
@@ -115,6 +113,7 @@ internal fun ColumnsStrip(
     modifier: Modifier = Modifier,
     restingItem: (HomeColumnUi) -> HomeRowItem? = { null },
     reason: @Composable (HomeColumnUi) -> String = { columnReason(it) },
+    captionFloor: Dp = 0.dp,
     focusedOverlay: @Composable BoxScope.(column: HomeColumnUi, item: HomeRowItem) -> Unit = { _, _ -> }
 ) {
     val size = state.columns.size
@@ -160,12 +159,12 @@ internal fun ColumnsStrip(
                             itemIndex = itemIndex,
                             item = item,
                             isFocused = fromFocus == 0,
-                            showFocus = showFocus,
                             metrics = metrics,
                             widthProgress = { geometry.widthProgressAt(slot - position.value) },
                             leaving = push,
                             download = downloadIndicatorFor(item),
                             reason = reason,
+                            captionFloor = captionFloor,
                             focusedOverlay = focusedOverlay,
                             onTap = { onColumnTap(fromFocus) },
                             onLongPress = { if (fromFocus == 0) onColumnLongPress() else onColumnTap(fromFocus) }
@@ -244,12 +243,12 @@ private fun ColumnWindow(
     itemIndex: Int,
     item: HomeRowItem,
     isFocused: Boolean,
-    showFocus: Boolean,
     metrics: ColumnsStripMetrics,
     widthProgress: () -> Float,
     leaving: () -> Float,
     download: GameDownloadIndicator,
     reason: @Composable (HomeColumnUi) -> String,
+    captionFloor: Dp,
     focusedOverlay: @Composable BoxScope.(column: HomeColumnUi, item: HomeRowItem) -> Unit,
     onTap: () -> Unit,
     onLongPress: () -> Unit
@@ -318,15 +317,13 @@ private fun ColumnWindow(
                 download = download,
                 metrics = metrics,
                 reason = reason(column),
+                floor = captionFloor,
                 shown = { (1f - widthProgress() * CAPTION_FADE_RATE).coerceIn(0f, 1f) }
             )
-            ColumnKicker(
-                column = column,
+            FocusedStatusBadges(
                 item = item,
                 download = download,
-                accented = isFocused && showFocus,
                 metrics = metrics,
-                reason = reason(column),
                 shown = { focusedTextShown(widthProgress(), leaving()) }
             )
             if (isFocused) {
@@ -412,6 +409,7 @@ private fun BoxScope.ColumnCaption(
     download: GameDownloadIndicator,
     metrics: ColumnsStripMetrics,
     reason: String,
+    floor: Dp,
     shown: () -> Float
 ) {
     val theme = LocalArgosyTheme.current
@@ -423,7 +421,7 @@ private fun BoxScope.ColumnCaption(
     Column(
         modifier = Modifier
             .align(Alignment.BottomStart)
-            .offset(y = -(metrics.surfaceHeight * Tokens.captionBottomRatio))
+            .offset(y = -maxOf(metrics.surfaceHeight * Tokens.captionBottomRatio, floor))
             .graphicsLayer { alpha = shown() }
             .drawBehind {
                 val tall = scrimHeight.toPx()
@@ -464,21 +462,12 @@ private fun BoxScope.ColumnCaption(
 }
 
 @Composable
-private fun BoxScope.ColumnKicker(
-    column: HomeColumnUi,
+private fun BoxScope.FocusedStatusBadges(
     item: HomeRowItem,
     download: GameDownloadIndicator,
-    accented: Boolean,
     metrics: ColumnsStripMetrics,
-    reason: String,
     shown: () -> Float
 ) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    val blurPx = with(LocalDensity.current) { Tokens.kickerShadowBlurDp.dp.toPx() }
-    val shadow = Shadow(color = theme.surfaceBase.copy(alpha = Tokens.kickerShadowAlpha), blurRadius = blurPx)
-    val nameStyle = type.fact.copy(fontWeight = FontWeight.Bold, shadow = shadow)
-    val rowWidth = metrics.focusedWidth - Tokens.kickerPadHDp.dp * 2
     Row(
         modifier = Modifier
             .align(Alignment.TopStart)
@@ -486,28 +475,9 @@ private fun BoxScope.ColumnKicker(
             .graphicsLayer { alpha = shown() }
             .padding(horizontal = Tokens.kickerPadHDp.dp)
             .wrapContentWidth(Alignment.Start, unbounded = true)
-            .width(rowWidth),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            .width(metrics.focusedWidth - Tokens.kickerPadHDp.dp * 2),
+        horizontalArrangement = Arrangement.End
     ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(Tokens.kickerGapDp.dp)
-        ) {
-            Text(
-                text = columnName(column),
-                style = nameStyle,
-                color = if (accented) theme.accentInk else theme.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = reason,
-                style = type.fact.copy(shadow = shadow),
-                color = theme.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
         ItemStatusBadges(item, download)
     }
 }

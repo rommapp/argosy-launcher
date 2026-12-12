@@ -82,6 +82,16 @@ fun carouselGeometry(
 }
 
 /**
+ * The section list's width when it starts at [sectionLeft] and must end [gap] short of chrome whose
+ * left edge is [obstacleLeft], all in surface units. Never wider than [sectionWidth]; no obstacle
+ * leaves it whole.
+ */
+fun carouselSectionWidth(sectionWidth: Float, sectionLeft: Float, obstacleLeft: Float?, gap: Float): Float {
+    if (obstacleLeft == null) return sectionWidth
+    return (obstacleLeft - gap - sectionLeft).coerceIn(0f, sectionWidth.coerceAtLeast(0f))
+}
+
+/**
  * The left edge of the cover at [index] while [focusedIndex] holds the left slot. The focused cover
  * sits on [edge]; later covers start past its focused width, and earlier ones run off to the left
  * at the resting pitch.

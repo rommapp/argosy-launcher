@@ -15,17 +15,25 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.domain.model.CarouselDataLevel
+import com.nendo.argosy.ui.common.LocalLauncherChrome
 import com.nendo.argosy.ui.components.LocalNavBarOverlayInset
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeRow
@@ -165,7 +173,12 @@ internal fun HomeCarouselSurface(
         animationSpec = motionSpec(tween<Dp>(Tokens.coverMoveMs, easing = Motion.argosyEase)),
         label = "carousel-bar-inset"
     )
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .onGloballyPositioned { origin = it.positionInWindow() }
+    ) {
         val geometry = carouselGeometry(
             width = maxWidth.value,
             height = maxHeight.value,
@@ -177,6 +190,14 @@ internal fun HomeCarouselSurface(
         val sectionTravel = Tokens.launchSectionTravelDp.dp
         val dataTravel = Tokens.launchDataTravelDp.dp
         val rowTravel = Tokens.launchRowTravelDp.dp
+        val sectionLeft = (geometry.edge - Tokens.sectionLabelPadHDp).coerceAtLeast(0f)
+        val sectionWidth = sectionWidthBeforeStatusPill(
+            fullWidth = geometry.sectionWidth,
+            left = sectionLeft,
+            top = geometry.sectionTop,
+            height = geometry.sectionHeight,
+            origin = origin
+        )
 
         CarouselSectionList(
             labels = state.sectionLabels,
@@ -185,11 +206,8 @@ internal fun HomeCarouselSurface(
             onSelect = onSelectSection,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .offset(
-                    x = (geometry.edge - Tokens.sectionLabelPadHDp).coerceAtLeast(0f).dp,
-                    y = geometry.sectionTop.dp
-                )
-                .size(geometry.sectionWidth.dp, geometry.sectionHeight.dp)
+                .offset(x = sectionLeft.dp, y = geometry.sectionTop.dp)
+                .size(sectionWidth.dp, geometry.sectionHeight.dp)
                 .graphicsLayer {
                     val gone = leaving()
                     translationY = -gone * sectionTravel.toPx()
@@ -251,6 +269,26 @@ internal fun HomeCarouselSurface(
             )
         }
     }
+}
+
+@Composable
+internal fun sectionWidthBeforeStatusPill(
+    fullWidth: Float,
+    left: Float,
+    top: Float,
+    height: Float,
+    origin: Offset
+): Float {
+    val chrome = LocalLauncherChrome.current ?: return fullWidth
+    val unit = LocalDensity.current.density
+    val windowTop = origin.y + top * unit
+    val pillLeft = chrome.leftInWindowPx(NoticeCorner.TOP_END, windowTop, windowTop + height * unit)
+    return carouselSectionWidth(
+        sectionWidth = fullWidth,
+        sectionLeft = left,
+        obstacleLeft = pillLeft?.let { (it - origin.x) / unit },
+        gap = Tokens.sectionGapDp.toFloat()
+    )
 }
 
 @Composable

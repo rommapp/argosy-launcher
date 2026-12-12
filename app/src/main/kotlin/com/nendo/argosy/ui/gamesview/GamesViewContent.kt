@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -67,6 +68,7 @@ import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.navigation.navTransitionOrigin
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.rowFrameModifier
+import com.nendo.argosy.ui.primitives.rowPaddingHorizontal
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.theme.Dimens
@@ -464,46 +466,68 @@ private fun GamesViewList(state: GamesViewState, callbacks: GamesViewCallbacks) 
         listState.scrollToItemCentered(index, animate = animate, snapFarJumps = true)
     }
     val gamesFocused = state.showFocus && state.focus.onGames
-    LazyColumn(
-        state = listState,
-        contentPadding = contentPadding(),
-        verticalArrangement = Arrangement.spacedBy(tokens.listRowGapDp.dp),
-        modifier = Modifier
-            .fillMaxSize()
-            .scrollEdgeFade(listState)
-            .observeTouchDown(callbacks.onTouchDown)
-    ) {
-        items(
-            count = state.items.size,
-            key = { state.items[it].itemKey() },
-            contentType = { state.items[it].itemContentType() }
-        ) { index ->
-            when (val item = state.items[index]) {
-                is GamesViewItem.Header -> GamesViewSectionHeader(item.label)
-                is GamesViewItem.Game -> {
-                    val isCursor = item.gameIndex == state.focusedGameIndex
-                    GamesViewListRow(
-                        game = item.game,
-                        focused = isCursor && gamesFocused,
-                        neutral = isCursor && state.showFocus && !gamesFocused,
-                        coverPath = state.coverOverrides[item.game.id]
-                            ?: rememberResolvedCoverPath(item.game.id, item.game.coverPath),
-                        downloadIndicatorFor = callbacks.downloadIndicatorFor,
-                        onCoverLoadFailed = callbacks.onCoverLoadFailed,
-                        onClick = { callbacks.onGameClick(item.gameIndex) },
-                        onLongClick = { callbacks.onGameLongClick(item.gameIndex) }
-                    )
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val showsPlayed = gamesViewListShowsPlayed(maxWidth - tokens.contentPaddingDp.dp * 2)
+        LazyColumn(
+            state = listState,
+            contentPadding = contentPadding(),
+            verticalArrangement = Arrangement.spacedBy(tokens.listRowGapDp.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .scrollEdgeFade(listState)
+                .observeTouchDown(callbacks.onTouchDown)
+        ) {
+            items(
+                count = state.items.size,
+                key = { state.items[it].itemKey() },
+                contentType = { state.items[it].itemContentType() }
+            ) { index ->
+                when (val item = state.items[index]) {
+                    is GamesViewItem.Header -> GamesViewSectionHeader(item.label)
+                    is GamesViewItem.Game -> {
+                        val isCursor = item.gameIndex == state.focusedGameIndex
+                        GamesViewListRow(
+                            game = item.game,
+                            focused = isCursor && gamesFocused,
+                            neutral = isCursor && state.showFocus && !gamesFocused,
+                            showsPlayed = showsPlayed,
+                            coverPath = state.coverOverrides[item.game.id]
+                                ?: rememberResolvedCoverPath(item.game.id, item.game.coverPath),
+                            downloadIndicatorFor = callbacks.downloadIndicatorFor,
+                            onCoverLoadFailed = callbacks.onCoverLoadFailed,
+                            onClick = { callbacks.onGameClick(item.gameIndex) },
+                            onLongClick = { callbacks.onGameLongClick(item.gameIndex) }
+                        )
+                    }
                 }
             }
         }
     }
 }
 
+private const val LIST_ROW_GAPS_WITHOUT_PLAYED = 2
+
+private fun gamesViewListRowFixedWidth(withPlayed: Boolean): Dp {
+    val tokens = ComponentDefaults.GamesView
+    val base = rowPaddingHorizontal * 2 +
+        tokens.listCoverWidthDp.dp +
+        tokens.listRatingWidthDp.dp +
+        tokens.listCoverGapDp.dp * LIST_ROW_GAPS_WITHOUT_PLAYED
+    return if (withPlayed) base + tokens.listCoverGapDp.dp + tokens.listPlayedWidthDp.dp else base
+}
+
+internal fun gamesViewListShowsPlayed(rowWidth: Dp): Boolean =
+    rowWidth - gamesViewListRowFixedWidth(withPlayed = true) >= ComponentDefaults.GamesView.listTitleMinWidthDp.dp
+
+internal fun gamesViewListMinWidth(): Dp =
+    gamesViewListRowFixedWidth(withPlayed = false) + ComponentDefaults.GamesView.listTitleMinWidthDp.dp
+
 @Composable
 private fun GamesViewListRow(
     game: GamesViewGame,
     focused: Boolean,
     neutral: Boolean,
+    showsPlayed: Boolean,
     coverPath: String?,
     downloadIndicatorFor: (Long) -> GameDownloadIndicator,
     onCoverLoadFailed: ((Long, String) -> Unit)?,
@@ -560,7 +584,7 @@ private fun GamesViewListRow(
                     text = game.title,
                     style = type.row.copy(fontWeight = if (focused) FontWeight.Bold else FontWeight.SemiBold),
                     color = theme.textPrimary,
-                    maxLines = 1,
+                    maxLines = if (showsPlayed) 1 else tokens.listTitleMaxLinesNarrow,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
@@ -579,22 +603,25 @@ private fun GamesViewListRow(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Text(
-            text = when {
-                indicator.isShown -> stringResource(
-                    R.string.gamesview_row_download_progress,
-                    (indicator.progress * PERCENT).toInt()
-                )
-                running -> stringResource(R.string.gamesview_row_running)
-                else -> game.details.lastPlayedEpochMilli?.let { relativeDay(it) }.orEmpty()
-            },
-            style = type.fact,
-            color = if (running && !indicator.isShown) theme.statusGood else theme.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.End,
-            modifier = Modifier.width(tokens.listPlayedWidthDp.dp)
-        )
+        val status = when {
+            indicator.isShown -> stringResource(
+                R.string.gamesview_row_download_progress,
+                (indicator.progress * PERCENT).toInt()
+            )
+            running -> stringResource(R.string.gamesview_row_running)
+            else -> null
+        }
+        if (showsPlayed || status != null) {
+            Text(
+                text = status ?: game.details.lastPlayedEpochMilli?.let { relativeDay(it) }.orEmpty(),
+                style = type.fact,
+                color = if (running && !indicator.isShown) theme.statusGood else theme.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.End,
+                modifier = if (showsPlayed) Modifier.width(tokens.listPlayedWidthDp.dp) else Modifier
+            )
+        }
         Text(
             text = game.details.rating?.let { stringResource(R.string.gamesview_row_rating, it.toInt()) }.orEmpty(),
             style = type.fact,

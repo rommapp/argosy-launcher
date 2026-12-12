@@ -2,19 +2,31 @@ package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle as TypeStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.components.animateScrollToItemCentered
+import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.R
 import com.nendo.argosy.data.repository.MIN_DISPLAY_MS
 import com.nendo.argosy.ui.components.playtime.SummaryFact
@@ -66,35 +78,48 @@ internal fun PlayTimeNumbers(state: PlayTimeState, modifier: Modifier = Modifier
     val counted = remember(state.sessions) { playTimeCountedSessions(state.sessions) }
     val activeDays = remember(state.days) { state.days.count { it.activeMs > 0L } }
     val totalMs = remember(state.days) { state.days.sumOf { it.activeMs } }
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
-        PlayTimeNumber(
-            label = stringResource(R.string.settings_play_time_number_time_played),
-            value = playTimeLabel(totalMs),
-            modifier = Modifier.weight(1f)
+    val numbers = listOf(
+        stringResource(R.string.settings_play_time_number_time_played) to playTimeLabel(totalMs),
+        stringResource(R.string.settings_play_time_number_days) to stringResource(
+            R.string.settings_play_time_facts_days_played_value,
+            activeDays,
+            state.days.size
+        ),
+        stringResource(R.string.settings_play_time_number_sessions) to counted.size.toString(),
+        stringResource(R.string.settings_play_time_number_streak) to pluralStringResource(
+            R.plurals.settings_play_time_streak_days,
+            state.currentStreak,
+            state.currentStreak
         )
-        PlayTimeNumber(
-            label = stringResource(R.string.settings_play_time_number_days),
-            value = stringResource(
-                R.string.settings_play_time_facts_days_played_value,
-                activeDays,
-                state.days.size
-            ),
-            modifier = Modifier.weight(1f)
-        )
-        PlayTimeNumber(
-            label = stringResource(R.string.settings_play_time_number_sessions),
-            value = counted.size.toString(),
-            modifier = Modifier.weight(1f)
-        )
-        PlayTimeNumber(
-            label = stringResource(R.string.settings_play_time_number_streak),
-            value = pluralStringResource(
-                R.plurals.settings_play_time_streak_days,
-                state.currentStreak,
-                state.currentStreak
-            ),
-            modifier = Modifier.weight(1f)
-        )
+    )
+    val gap = Dimens.spacingMd
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val widest = widestText(numbers.map { it.second }, playTimeNumberStyle())
+        val perRow = if (widest * numbers.size + gap * (numbers.size - 1) <= maxWidth) numbers.size else 2
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            numbers.chunked(perRow).forEach { row ->
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    row.forEach { (label, value) ->
+                        PlayTimeNumber(label = label, value = value, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun playTimeNumberStyle(): TypeStyle {
+    val type = LocalArgosyType.current
+    return type.sectionTitle.copy(fontFamily = type.fact.fontFamily, fontFeatureSettings = type.fact.fontFeatureSettings)
+}
+
+@Composable
+private fun widestText(texts: List<String>, style: TypeStyle): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(texts, style, density) {
+        with(density) { (texts.maxOfOrNull { measurer.measure(it, style).size.width } ?: 0).toDp() }
     }
 }
 
@@ -103,15 +128,19 @@ private fun PlayTimeNumber(label: String, value: String, modifier: Modifier = Mo
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
-        Text(text = label, style = type.caption, color = theme.textFaint, maxLines = 1)
+        Text(
+            text = label,
+            style = type.caption,
+            color = theme.textFaint,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         Text(
             text = value,
-            style = type.sectionTitle.copy(
-                fontFamily = type.fact.fontFamily,
-                fontFeatureSettings = type.fact.fontFeatureSettings
-            ),
+            style = playTimeNumberStyle(),
             color = theme.textPrimary,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
@@ -125,15 +154,42 @@ internal fun PlayTimeTabStrip(
     onSelect: (PlayTimeTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-        PlayTimeTab.entries.forEach { tab ->
-            ChoiceChip(
-                label = stringResource(tab.labelRes()),
-                selected = tab == current,
-                focused = focused && tab == current,
-                onClick = { onSelect(tab) },
-                modifier = Modifier.weight(1f).heightIn(min = Dimens.menuRowHeight)
-            )
+    val tabs = PlayTimeTab.entries
+    val labels = tabs.map { stringResource(it.labelRes()) }
+    val gap = Dimens.spacingSm
+    val chipPadding = ComponentDefaults.ChoiceChip.paddingHorizontalDp.dp * 2
+    val labelStyle = LocalArgosyType.current.body.copy(fontWeight = FontWeight.Bold)
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val share = (maxWidth - gap * (tabs.size - 1)) / tabs.size
+        val fitsEqually = widestText(labels, labelStyle) + chipPadding <= share
+        if (fitsEqually) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                tabs.forEachIndexed { index, tab ->
+                    ChoiceChip(
+                        label = labels[index],
+                        selected = tab == current,
+                        focused = focused && tab == current,
+                        onClick = { onSelect(tab) },
+                        modifier = Modifier.weight(1f).heightIn(min = Dimens.menuRowHeight)
+                    )
+                }
+            }
+        } else {
+            val listState = rememberLazyListState()
+            val reduced = reducedMotion()
+            LaunchedEffect(current) { listState.animateScrollToItemCentered(tabs.indexOf(current), reduced) }
+            LazyRow(state = listState, horizontalArrangement = Arrangement.spacedBy(gap)) {
+                items(count = tabs.size, key = { tabs[it].name }) { index ->
+                    val tab = tabs[index]
+                    ChoiceChip(
+                        label = labels[index],
+                        selected = tab == current,
+                        focused = focused && tab == current,
+                        onClick = { onSelect(tab) },
+                        modifier = Modifier.heightIn(min = Dimens.menuRowHeight)
+                    )
+                }
+            }
         }
     }
 }

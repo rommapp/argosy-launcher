@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Schedule
@@ -26,11 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.repository.GamePlayActivityCalculator
@@ -66,7 +67,7 @@ internal fun ColumnsPlayPanel(
         val activity = progress?.let { activityLine(game, it) } ?: ActivityLine.NONE
         DropColumn(gap = Tokens.playRowGapDp.dp) {
             StoryRow(game = game, iconLabels = iconLabels)
-            TrophiesRow(game = game, iconLabels = iconLabels, modifier = Modifier.dropRank(DROP_SECOND))
+            TrophiesRow(game = game, iconLabels = iconLabels, modifier = Modifier.dropRank(DROP_THIRD))
             AnimatedVisibility(
                 visible = activity != ActivityLine.NONE,
                 enter = enter,
@@ -78,7 +79,8 @@ internal fun ColumnsPlayPanel(
             AnimatedVisibility(
                 visible = progress?.lastPlayedAt != null,
                 enter = enter,
-                exit = ExitTransition.None
+                exit = ExitTransition.None,
+                modifier = Modifier.dropRank(DROP_SECOND)
             ) {
                 progress?.let { LastPlayedLine(progress = it) }
             }
@@ -186,23 +188,18 @@ private fun ActivityContent(line: ActivityLine, progress: ColumnsGameProgress) {
     val style = LocalArgosyType.current.fact
     val muted = LocalArgosyTheme.current.textSecondary
     when (line) {
-        ActivityLine.STRIP -> Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            ActivityStrip(
-                shares = progress.weeks,
-                modifier = Modifier.weight(1f, fill = false).widthIn(max = Tokens.activityStripMaxWidthDp.dp)
-            )
-            Text(
-                text = pluralStringResource(R.plurals.home_columns_activity_window, weeks, weeks),
-                style = style,
-                color = muted,
-                maxLines = 1,
-                softWrap = false
-            )
-        }
+        ActivityLine.STRIP -> ActivityStripRow(
+            strip = { ActivityStrip(shares = progress.weeks) },
+            label = {
+                Text(
+                    text = pluralStringResource(R.plurals.home_columns_activity_window, weeks, weeks),
+                    style = style,
+                    color = muted,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        )
         ActivityLine.UNPLAYED -> Text(
             text = stringResource(R.string.home_columns_activity_unplayed),
             style = style,
@@ -216,6 +213,30 @@ private fun ActivityContent(line: ActivityLine, progress: ColumnsGameProgress) {
             maxLines = 1
         )
         ActivityLine.NONE -> Unit
+    }
+}
+
+@Composable
+private fun ActivityStripRow(strip: @Composable () -> Unit, label: @Composable () -> Unit) {
+    Layout(content = { strip(); label() }) { measurables, constraints ->
+        val gapPx = Tokens.playLabelGapDp.dp.roundToPx()
+        val stripMaxPx = Tokens.activityStripMaxWidthDp.dp.roundToPx()
+        val labelPlaceable = measurables[1].measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val rowWidth = if (constraints.hasBoundedWidth) {
+            constraints.maxWidth
+        } else {
+            labelPlaceable.width + gapPx + stripMaxPx
+        }
+        val stripWidth = minOf(rowWidth - labelPlaceable.width - gapPx, stripMaxPx)
+        if (stripWidth < Tokens.activityStripMinWidthDp.dp.roundToPx()) {
+            return@Layout layout(rowWidth, 0) {}
+        }
+        val stripPlaceable = measurables[0].measure(Constraints.fixedWidth(stripWidth))
+        val height = maxOf(labelPlaceable.height, stripPlaceable.height)
+        layout(rowWidth, height) {
+            stripPlaceable.placeRelative(0, (height - stripPlaceable.height) / 2)
+            labelPlaceable.placeRelative(rowWidth - labelPlaceable.width, (height - labelPlaceable.height) / 2)
+        }
     }
 }
 

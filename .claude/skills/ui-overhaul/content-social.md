@@ -94,6 +94,9 @@ and the doodle editor.
   review, the reviewer's play time. Your Play Time sits at the foot of the post beside
   View Game. With no history, View Game stays alone.
 
+- DECIDED (2026-12-12): A feed card shows no fact line that repeats its kicker. First
+  Play, Completed, Mastered, Added and Favorite cards have none.
+
 ## Create Post
 
 - DECIDED: The Create Post layout in the next entry is approved. The owner's words: "So

@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -23,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.theme.Dimens
 
-private data class ChromeClaim(val corners: Set<NoticeCorner>, val bottomInWindowPx: Float)
+private data class ChromeClaim(val corners: Set<NoticeCorner>, val boundsInWindow: Rect)
 
 /**
  * The fixed chrome a launcher surface draws at its top corners, measured where it lays out.
@@ -33,8 +34,8 @@ private data class ChromeClaim(val corners: Set<NoticeCorner>, val bottomInWindo
 class LauncherChrome {
     private val claims = mutableStateMapOf<Any, ChromeClaim>()
 
-    internal fun claim(owner: Any, corners: Set<NoticeCorner>, bottomInWindowPx: Float) {
-        val next = ChromeClaim(corners, bottomInWindowPx)
+    internal fun claim(owner: Any, corners: Set<NoticeCorner>, boundsInWindow: Rect) {
+        val next = ChromeClaim(corners, boundsInWindow)
         if (claims[owner] != next) claims[owner] = next
     }
 
@@ -43,7 +44,14 @@ class LauncherChrome {
     }
 
     internal fun bottomInWindowPx(corner: NoticeCorner): Float? =
-        claims.values.filter { corner in it.corners }.maxOfOrNull { it.bottomInWindowPx }
+        claims.values.filter { corner in it.corners }.maxOfOrNull { it.boundsInWindow.bottom }
+
+    internal fun leftInWindowPx(corner: NoticeCorner, topInWindowPx: Float, bottomInWindowPx: Float): Float? =
+        claims.values
+            .filter { corner in it.corners }
+            .map { it.boundsInWindow }
+            .filter { it.top < bottomInWindowPx && it.bottom > topInWindowPx }
+            .minOfOrNull { it.left }
 }
 
 val LocalLauncherChrome = staticCompositionLocalOf<LauncherChrome?> { null }
@@ -62,7 +70,7 @@ fun Modifier.reservesOverlayChrome(corners: Set<NoticeCorner>): Modifier {
     }
     if (chrome == null || corners.isEmpty()) return this
     return onGloballyPositioned { coordinates ->
-        chrome.claim(owner, corners, coordinates.boundsInWindow().bottom)
+        chrome.claim(owner, corners, coordinates.boundsInWindow())
     }
 }
 

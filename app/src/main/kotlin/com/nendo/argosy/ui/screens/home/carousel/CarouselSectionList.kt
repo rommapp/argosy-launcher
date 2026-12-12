@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.home.carousel
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -86,7 +87,9 @@ internal fun CarouselSectionList(
             }
         }
     ) { measurables, constraints ->
-        val placeables = measurables.map { it.measure(Constraints(maxHeight = constraints.maxHeight)) }
+        val placeables = measurables.map {
+            it.measure(Constraints(maxWidth = constraints.maxWidth, maxHeight = constraints.maxHeight))
+        }
         val lefts = sectionLefts(
             widths = placeables.map { it.width.toFloat() },
             centre = centreSlot,
@@ -121,14 +124,16 @@ private fun SectionLabel(
 ) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
+    val restFill = theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
     Text(
         text = label,
         style = LocalArgosyType.current.row,
         fontWeight = if (current) FontWeight.Bold else FontWeight.SemiBold,
         color = if (current) theme.textPrimary else theme.textSecondary,
         maxLines = 1,
-        overflow = TextOverflow.Clip,
+        overflow = TextOverflow.Ellipsis,
         modifier = Modifier
+            .then(if (current && !focused) Modifier.background(restFill, shape) else Modifier)
             .argosyFocusIndicators(
                 focused = focused,
                 indicators = FocusIndicators.TabRow,

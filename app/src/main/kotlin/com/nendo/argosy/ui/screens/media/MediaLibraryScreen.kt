@@ -111,7 +111,6 @@ fun MediaLibraryScreen(
         if (showsReady) {
             MediaShowsColumns(
                 uiState = uiState,
-                showFocus = inContent,
                 onSlotCount = viewModel::setShowsSlotCount,
                 onColumnTap = { offset ->
                     if (offset != 0) {

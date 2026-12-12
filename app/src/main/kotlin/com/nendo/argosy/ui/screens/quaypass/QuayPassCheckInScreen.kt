@@ -334,78 +334,49 @@ private fun CheckInCardView(
             .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = cardShape)
             .clickableNoFocus(onClick = onClick)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(Dimens.spacingMd),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+                .padding(Dimens.spacingMd)
         ) {
-            if (avatarBitmap != null) {
-                Image(
-                    bitmap = avatarBitmap,
-                    contentDescription = null,
-                    filterQuality = FilterQuality.None,
-                    modifier = Modifier
-                        .size(Dimens.avatarXl)
-                        .clip(CircleShape)
-                )
-            } else {
-                SocialAvatar(displayName = card.username, avatarColor = null, size = Dimens.avatarXl)
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = card.displayName
-                        ?: stringResource(R.string.quaypass_checkin_card_name_fallback, card.username),
-                    style = type.row.copy(fontWeight = FontWeight.Bold),
-                    color = theme.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                val relationship = when {
-                    card.isBlocked -> stringResource(R.string.quaypass_checkin_card_blocked)
-                    card.isFriend -> stringResource(R.string.quaypass_checkin_card_friend_badge)
-                    card.requestReceived -> stringResource(R.string.quaypass_checkin_card_request_received)
-                    card.requestSent -> stringResource(R.string.quaypass_checkin_card_request_sent)
-                    card.displayName != null ->
-                        stringResource(R.string.quaypass_checkin_card_username_subtitle, card.username)
-                    else -> null
-                }
-                if (relationship != null) {
-                    Text(
-                        text = relationship,
-                        style = type.fact,
-                        color = if (isFocused) theme.textPrimary else theme.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+            ) {
+                if (avatarBitmap != null) {
+                    Image(
+                        bitmap = avatarBitmap,
+                        contentDescription = null,
+                        filterQuality = FilterQuality.None,
+                        modifier = Modifier
+                            .size(Dimens.avatarXl)
+                            .clip(CircleShape)
                     )
+                } else {
+                    SocialAvatar(displayName = card.username, avatarColor = null, size = Dimens.avatarXl)
                 }
-                if (!card.greeting.isNullOrBlank()) {
-                    Spacer(Modifier.height(Dimens.spacingSm))
-                    Text(
-                        text = card.greeting.orEmpty(),
-                        style = type.body,
-                        color = theme.textSecondary,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                CardIdentity(card = card, isFocused = isFocused, modifier = Modifier.weight(1f))
+                if (!card.lastGameTitle.isNullOrBlank()) {
+                    LastGame(title = card.lastGameTitle.orEmpty(), coverUrl = card.coverThumbUrl)
                 }
-                Spacer(Modifier.weight(1f))
-                val encountered = formatTimestamp(LocalContext.current, card.encounteredAt)
-                Text(
-                    text = if (card.meetCount > 1) {
-                        stringResource(R.string.quaypass_checkin_card_meet_count, card.meetCount, encountered)
-                    } else {
-                        encountered
-                    },
-                    style = type.fact,
-                    color = theme.textFaint,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
-            if (!card.lastGameTitle.isNullOrBlank()) {
-                LastGame(title = card.lastGameTitle.orEmpty(), coverUrl = card.coverThumbUrl)
-            }
+            val encountered = formatTimestamp(LocalContext.current, card.encounteredAt)
+            Text(
+                text = if (card.meetCount > 1) {
+                    stringResource(R.string.quaypass_checkin_card_meet_count, card.meetCount, encountered)
+                } else {
+                    encountered
+                },
+                style = type.fact,
+                color = theme.textFaint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = Dimens.spacingXs)
+            )
         }
         if (showTicketAward) {
             TicketAwardChip(
@@ -413,6 +384,50 @@ private fun CheckInCardView(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(Dimens.spacingSm)
+            )
+        }
+    }
+}
+
+@Composable
+private fun CardIdentity(card: CheckInCard, isFocused: Boolean, modifier: Modifier = Modifier) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    Column(modifier = modifier) {
+        Text(
+            text = card.displayName
+                ?: stringResource(R.string.quaypass_checkin_card_name_fallback, card.username),
+            style = type.row.copy(fontWeight = FontWeight.Bold),
+            color = theme.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        val relationship = when {
+            card.isBlocked -> stringResource(R.string.quaypass_checkin_card_blocked)
+            card.isFriend -> stringResource(R.string.quaypass_checkin_card_friend_badge)
+            card.requestReceived -> stringResource(R.string.quaypass_checkin_card_request_received)
+            card.requestSent -> stringResource(R.string.quaypass_checkin_card_request_sent)
+            card.displayName != null ->
+                stringResource(R.string.quaypass_checkin_card_username_subtitle, card.username)
+            else -> null
+        }
+        if (relationship != null) {
+            Text(
+                text = relationship,
+                style = type.fact,
+                color = if (isFocused) theme.textPrimary else theme.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (!card.greeting.isNullOrBlank()) {
+            Spacer(Modifier.height(Dimens.spacingSm))
+            Text(
+                text = card.greeting.orEmpty(),
+                style = type.body,
+                color = theme.textSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

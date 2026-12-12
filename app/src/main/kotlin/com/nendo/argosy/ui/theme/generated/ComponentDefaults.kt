@@ -33,7 +33,7 @@ object ComponentDefaults {
         const val floorMm = 1.2f
         const val compactScale = 0.9f
         const val defaultScale = 1f
-        const val largeScale = 1.15f
+        const val largeScale = 1.4f
         const val ydpiPlausibleRatio = 2f
     }
 
@@ -60,6 +60,10 @@ object ComponentDefaults {
         const val videoLogoHeightDp = 72
         const val videoLogoRiseDp = 24
         const val compactCoverHeightDp = 230
+        const val wideCoverHeightDp = 440
+        const val gutterDp = 48
+        const val logoMaxWidthDp = 768
+        const val logoMaxHeightDp = 360
     }
 
     object BoxArt {
@@ -340,9 +344,10 @@ object ComponentDefaults {
         const val headerEdgePaddingDp = 12
         const val edgeTouchHeightDp = 80
         const val badgeHeadroomDp = 24
-        const val newBadgeOverflowDp = 20
-        const val newBadgeWidthDp = 44
-        const val newBadgeHeightDp = 30
+        const val newBadgeOverflowDp = 25
+        const val newBadgeWidthDp = 56
+        const val newBadgeHeightDp = 38
+        const val newBadgeTextHeightRatio = 0.34f
         const val newBadgeRotationDegrees = 15
         const val newBadgeCornerShiftDp = 8
         const val newBadgeCornerDropDp = 3
@@ -660,6 +665,7 @@ object ComponentDefaults {
         const val heroAnalysisSizePx = 128
         const val activityStripHeightDp = 33
         const val activityStripMaxWidthDp = 252
+        const val activityStripMinWidthDp = 112
         const val activityBarWidthRatio = 0.62f
         const val activityBarGapDp = 2
         const val activityTrackAlpha = 0.1f
@@ -691,6 +697,8 @@ object ComponentDefaults {
         const val kickerTopRatio = 0.215f
         const val kickerPadHDp = 17
         const val kickerGapDp = 2
+        const val sectionStripHeightDp = 64
+        const val captionBandGapDp = 32
         const val kickerShadowBlurDp = 6
         const val kickerShadowAlpha = 0.9f
         const val captionBottomRatio = 0.307f
@@ -734,6 +742,11 @@ object ComponentDefaults {
         val scrimSideAlphas = listOf(0.5f, 0.36f, 0.2f, 0.07f, 0f)
         val scrimBottomStops = listOf(0f, 0.05f, 0.11f, 0.21f, 0.31f, 0.38f)
         val scrimBottomAlphas = listOf(1f, 0.9f, 0.64f, 0.36f, 0.13f, 0f)
+        val scrimLabelStops = listOf(0f, 0.35f, 0.6f, 0.82f, 1f)
+        val scrimLabelAlphas = listOf(0.85f, 0.72f, 0.42f, 0.14f, 0f)
+        const val scrimLabelCenterXDp = 90
+        const val scrimLabelRadiusXDp = 300
+        const val scrimLabelRadiusYDp = 120
     }
 
     object LetterJumpOverlay {
@@ -987,6 +1000,8 @@ object ComponentDefaults {
         const val coverWidthDp = 192
         const val coverHeightDp = 256
         const val coverGapDp = 28
+        const val coverMinWidthDp = 120
+        const val infoMinWidthDp = 300
         const val factGapDp = 23
         const val stateGapDp = 6
         const val buttonGapDp = 8
@@ -1006,6 +1021,7 @@ object ComponentDefaults {
         const val relatedColumnsNarrow = 4
         const val achievementBadgeDp = 46
         const val pointsMinWidthDp = 41
+        const val achievementDateInlineMinWidthDp = 480
         const val chipGapDp = 6
         const val narrowMaxAspectRatio = 1.5f
         const val backdropBlurDp = 13
@@ -1351,6 +1367,7 @@ object ComponentDefaults {
         const val badgeFillAlpha = 0.16f
         const val edgeSwipeWidthDp = 24
         const val swipeCommitDp = 24
+        const val maxWidthRatio = 0.36f
     }
 
     object Notification {
@@ -1459,6 +1476,8 @@ object ComponentDefaults {
         const val listCoverGapDp = 18
         const val listPlayedWidthDp = 109
         const val listRatingWidthDp = 46
+        const val listTitleMinWidthDp = 140
+        const val listTitleMaxLinesNarrow = 2
         const val paneWidthRatio = 0.4f
         const val paneGapDp = 19
         const val paneInsetEndDp = 40
@@ -1474,6 +1493,7 @@ object ComponentDefaults {
         const val chipPaddingHorizontalDp = 9
         const val chipPaddingVerticalDp = 2
         const val topTitleInsetStartRatio = 0.3f
+        const val topTitleHeaderMinWidthDp = 200
         const val topTitleInsetEndRatio = 0.22f
         const val settingsPanelWidthDp = 422
         const val horizontalRowsLarge = 2

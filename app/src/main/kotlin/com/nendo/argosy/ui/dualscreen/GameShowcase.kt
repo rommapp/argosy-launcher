@@ -65,6 +65,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
@@ -73,6 +74,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -218,7 +220,7 @@ private fun GameShowcaseContent(
       BoxWithConstraints(modifier = modifier.fillMaxSize().clipToBounds().onGloballyPositioned {
           viewportOrigin = it.positionInRoot()
       }) {
-        val gutter = maxWidth * GUTTER_SHARE
+        val gutter = ComponentDefaults.GameShowcase.gutterDp.dp
         val viewportWidth = maxWidth
         val viewportHeight = maxHeight
         Box(Modifier.fillMaxSize().frostedBackdropSource(backdrop).background(theme.surfaceBase)) {
@@ -324,8 +326,6 @@ private fun GameShowcaseContent(
     }
 }
 
-private const val GUTTER_SHARE = 0.0375f
-
 internal fun logoGlowAlpha(style: PresentationStyle): Float =
     if (style.scrim == PresentationScrim.NONE) 0f
     else (LOGO_GLOW_ALPHA * style.scrimStrength / DEFAULT_STRENGTH).coerceIn(0f, 1f)
@@ -407,8 +407,10 @@ private fun LogoShowcase(
                     contentScale = ContentScale.Fit,
                     onError = { logoFailed = true },
                     modifier = Modifier
-                        .fillMaxWidth(LOGO_WIDTH_SHARE)
-                        .fillMaxHeight(LOGO_HEIGHT_SHARE)
+                        .widthIn(max = ComponentDefaults.GameShowcase.logoMaxWidthDp.dp)
+                        .heightIn(max = ComponentDefaults.GameShowcase.logoMaxHeightDp.dp)
+                        .fillMaxWidth()
+                        .fillMaxHeight()
                 )
             } else {
                 GameTitle(
@@ -464,8 +466,6 @@ private fun ShowcaseVideoTitle(
     }
 }
 
-private const val LOGO_WIDTH_SHARE = 0.6f
-private const val LOGO_HEIGHT_SHARE = 0.5f
 private const val LOGO_GLOW_ALPHA = 0.75f
 private const val LOGO_GLOW_HOLD = 0.5f
 private const val LOGO_GLOW_HOLD_FADE = 0.7f
@@ -492,12 +492,14 @@ private fun CinematicShowcase(
     }
     val zero = 0.dp
     val availableHeight = (viewportHeight - bottom - gutter * 2).coerceAtLeast(zero)
+    val fitsByDropping = LocalUiScale.current.aspectRatioClass.isWide
     GameHero(
         detail = detail,
         style = style,
         coverMaxHeight = availableHeight,
         modifier = Modifier.fillMaxSize().padding(bottom = bottom).padding(gutter),
-        metadataModifier = Modifier.heightIn(max = availableHeight).verticalScroll(scrollState)
+        metadataModifier = Modifier.heightIn(max = availableHeight)
+            .then(if (fitsByDropping) Modifier else Modifier.verticalScroll(scrollState))
             .onGloballyPositioned {
                 onTitleBoundsChanged(Rect(it.positionInRoot(), Size(it.size.width.toFloat(), it.size.height.toFloat())))
             },
@@ -547,7 +549,7 @@ internal fun GameHero(
             val coverHeight = if (compact) {
                 minOf(coverMaxHeight, ComponentDefaults.GameShowcase.compactCoverHeightDp.dp)
             } else {
-                coverMaxHeight
+                minOf(coverMaxHeight, ComponentDefaults.GameShowcase.wideCoverHeightDp.dp)
             }
             val showsCover = style.art != PresentationArt.TITLE
             val facts = rememberHeroFacts(detail, style)
@@ -570,7 +572,9 @@ internal fun GameHero(
                         }
                     }
                     CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
-                        GameHeroFacts(facts, firstRowGap = 0.dp, modifier = textLayer)
+                        Column(modifier = textLayer) {
+                            GameHeroFactLines(facts, firstRowGap = 0.dp)
+                        }
                     }
                 }
             } else {
@@ -581,7 +585,7 @@ internal fun GameHero(
                 ) {
                     if (showsCover) {
                         Box(
-                            Modifier.width(coverWidth).height(coverHeight).then(coverLayer),
+                            Modifier.widthIn(max = coverWidth).height(coverHeight).then(coverLayer),
                             contentAlignment = Alignment.CenterStart
                         ) {
                             ShowcaseCover(detail, style.art, coverHeight, coverWidth, interactiveCover)
@@ -589,9 +593,9 @@ internal fun GameHero(
                     }
                     Box(Modifier.weight(1f)) {
                         CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
-                            Column(modifier = metadataModifier.then(textLayer)) {
+                            ShowcaseFitColumn(modifier = metadataModifier.then(textLayer)) {
                                 GameHeroHead(detail, facts, showsRunning)
-                                GameHeroFacts(facts, firstRowGap = Dimens.spacingMd)
+                                GameHeroFactLines(facts, firstRowGap = Dimens.spacingMd)
                             }
                         }
                     }
@@ -653,25 +657,50 @@ private fun GameHeroHead(
 }
 
 @Composable
-private fun GameHeroFacts(facts: HeroFacts, firstRowGap: Dp, modifier: Modifier = Modifier) {
+private fun GameHeroFactLines(facts: HeroFacts, firstRowGap: Dp) {
     val friends = facts.friends
     val friendsAfterRatings = friends.isNotEmpty() && facts.rows.any { it.first == RailGroup.RATINGS }
-    Column(modifier = modifier) {
-        facts.rows.forEachIndexed { index, row ->
-            Box(Modifier.padding(top = if (index == 0) firstRowGap else Dimens.spacingSm)) {
-                ShowcaseRailRow(row.second)
-            }
-            if (friendsAfterRatings && row.first == RailGroup.RATINGS) {
-                ShowcaseFriendsPill(friends = friends, modifier = Modifier.padding(top = Dimens.spacingSm))
-            }
+    facts.rows.forEachIndexed { index, row ->
+        Box(Modifier.padding(top = if (index == 0) firstRowGap else Dimens.spacingSm)) {
+            ShowcaseRailRow(row.second)
         }
-        facts.journey?.let {
-            Box(Modifier.padding(top = Dimens.spacingMd)) {
-                ShowcaseJourneyBar(journey = it)
-            }
+        if (friendsAfterRatings && row.first == RailGroup.RATINGS) {
+            ShowcaseFriendsPill(friends = friends, modifier = Modifier.padding(top = Dimens.spacingSm))
         }
-        if (friends.isNotEmpty() && !friendsAfterRatings) {
-            ShowcaseFriendsPill(friends = friends, modifier = Modifier.padding(top = Dimens.spacingMd))
+    }
+    facts.journey?.let {
+        Box(Modifier.padding(top = Dimens.spacingMd)) {
+            ShowcaseJourneyBar(journey = it)
+        }
+    }
+    if (friends.isNotEmpty() && !friendsAfterRatings) {
+        ShowcaseFriendsPill(friends = friends, modifier = Modifier.padding(top = Dimens.spacingMd))
+    }
+}
+
+@Composable
+private fun ShowcaseFitColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
+        val placed = mutableListOf<Placeable>()
+        var height = 0
+        for (measurable in measurables) {
+            val placeable = measurable.measure(loose)
+            val overflows = constraints.hasBoundedHeight && height + placeable.height > constraints.maxHeight
+            if (placed.isNotEmpty() && overflows) break
+            placed += placeable
+            height += placeable.height
+        }
+        val width = placed.maxOfOrNull { it.width } ?: 0
+        layout(
+            width.coerceIn(constraints.minWidth, constraints.maxWidth),
+            height.coerceIn(constraints.minHeight, constraints.maxHeight)
+        ) {
+            var y = 0
+            placed.forEach {
+                it.placeRelative(0, y)
+                y += it.height
+            }
         }
     }
 }

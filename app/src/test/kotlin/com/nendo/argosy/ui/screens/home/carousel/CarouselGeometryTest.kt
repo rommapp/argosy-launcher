@@ -14,6 +14,26 @@ class CarouselGeometryTest {
     private val narrow = carouselGeometry(width = 960f, height = 720f, bottomInset = 0f, showsData = true)
 
     @Test
+    fun `the section list keeps its width with no status pill`() {
+        assertEquals(500f, carouselSectionWidth(500f, 20f, obstacleLeft = null, gap = 10f), 0.01f)
+    }
+
+    @Test
+    fun `the section list ends a gap short of the status pill`() {
+        assertEquals(370f, carouselSectionWidth(500f, 20f, obstacleLeft = 400f, gap = 10f), 0.01f)
+    }
+
+    @Test
+    fun `a status pill past the section list leaves it whole`() {
+        assertEquals(500f, carouselSectionWidth(500f, 20f, obstacleLeft = 900f, gap = 10f), 0.01f)
+    }
+
+    @Test
+    fun `a status pill over the section start leaves no width`() {
+        assertEquals(0f, carouselSectionWidth(500f, 20f, obstacleLeft = 15f, gap = 10f), 0.01f)
+    }
+
+    @Test
     fun `the covers keep the token sizes on the reference canvas`() {
         assertEquals(tokens.coverFocusedHeightDp.toFloat(), wide.focusedCoverHeight, 0.01f)
         assertEquals(tokens.coverRestingHeightDp.toFloat(), wide.restingCoverHeight, 0.01f)

@@ -59,15 +59,25 @@ class PerformanceProfilesSettingsDelegateTest {
         every { steps } returns this@PerformanceProfilesSettingsDelegateTest.steps
     }
 
-    private fun delegate() = PerformanceProfilesSettingsDelegate(
+    private fun delegate(
+        platforms: List<com.nendo.argosy.data.local.entity.PlatformEntity> = emptyList()
+    ) = PerformanceProfilesSettingsDelegate(
         mockk<Context>(relaxed = true),
         repository,
         preferences,
         session,
         device,
         mockk<com.nendo.argosy.data.repository.PlatformRepository> {
-            every { observePlatformsWithGames() } returns kotlinx.coroutines.flow.flowOf(emptyList())
+            every { observePlatformsWithGames() } returns kotlinx.coroutines.flow.flowOf(platforms)
         }
+    )
+
+    private fun platform(id: Long, slug: String, name: String) = com.nendo.argosy.data.local.entity.PlatformEntity(
+        id = id,
+        slug = slug,
+        name = name,
+        shortName = name,
+        romExtensions = ""
     )
 
     private suspend fun TestScope.drain() {
@@ -218,5 +228,21 @@ class PerformanceProfilesSettingsDelegateTest {
         assertTrue(state.available)
         assertTrue(state.tuningEnabled)
         assertEquals(listOf("quiet"), state.profiles.map { it.id })
+    }
+
+    @Test
+    fun `platforms sharing a slug list once, since a platform profile is keyed by slug`() = runTest {
+        every { preferences.performanceTuning } returns flowOf(true)
+        every { repository.profiles } returns flowOf(emptyList())
+        every { repository.observeAssignment(any(), any()) } returns flowOf(null)
+        every { repository.observeTier(any()) } returns flowOf(emptyMap())
+        val d = delegate(
+            listOf(platform(1, "nes", "NES"), platform(2, "nes", "Famicom"), platform(3, "snes", "SNES"))
+        )
+
+        d.start(backgroundScope)
+        drain()
+
+        assertEquals(listOf("nes", "snes"), d.state.value.platforms.map { it.slug })
     }
 }

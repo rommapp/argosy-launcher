@@ -75,7 +75,11 @@ fun GamesView(
         } else {
             tokens.edgeInsetDp.dp
         }
-        val contentEnd = if (state.showsPane) maxWidth * tokens.paneWidthRatio else tokens.edgeInsetDp.dp
+        val paneEnd = maxWidth * tokens.paneWidthRatio
+        val listCrowdedByPane = state.settings.isList &&
+            maxWidth - contentStart - paneEnd - tokens.contentPaddingDp.dp * 2 < gamesViewListMinWidth()
+        val paneShown = state.showsPane && !listCrowdedByPane
+        val contentEnd = if (paneShown) paneEnd else tokens.edgeInsetDp.dp
         val contentWidth = maxWidth - contentStart - contentEnd - tokens.contentPaddingDp.dp * 2
         val columns = when {
             state.settings.isList -> 1
@@ -129,7 +133,7 @@ fun GamesView(
         }
 
         val focusedGame = state.focusedGame
-        if (state.showsPane && focusedGame != null && state.items.isNotEmpty()) {
+        if (paneShown && focusedGame != null && state.items.isNotEmpty()) {
             GamesViewPane(
                 game = focusedGame,
                 details = state.details?.takeIf { it.gameId == focusedGame.id },
@@ -148,8 +152,10 @@ fun GamesView(
             )
         }
 
-        val showsTopTitle = header != null && !state.showsPane && !state.settings.isList &&
-            focusedGame != null && state.items.isNotEmpty()
+        val headerTitleRoom = maxWidth * tokens.topTitleInsetStartRatio - tokens.headerInsetStartDp.dp
+        val showsTopTitle = header != null && !paneShown && !state.settings.isList &&
+            focusedGame != null && state.items.isNotEmpty() &&
+            headerTitleRoom >= tokens.topTitleHeaderMinWidthDp.dp
         if (showsTopTitle && focusedGame != null) {
             GamesViewTopTitle(
                 game = focusedGame,
@@ -169,7 +175,7 @@ fun GamesView(
                 header = header,
                 focus = state.focus,
                 titleMaxWidth = if (showsTopTitle) {
-                    maxWidth * tokens.topTitleInsetStartRatio - tokens.headerInsetStartDp.dp
+                    headerTitleRoom
                 } else {
                     Dp.Unspecified
                 },

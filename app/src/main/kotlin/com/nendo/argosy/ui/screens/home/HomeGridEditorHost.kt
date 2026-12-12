@@ -165,7 +165,11 @@ fun BoxScope.HomeGridEditorHost(
             .align(Alignment.BottomCenter)
             .fillMaxWidth()
             .onSizeChanged { onStripHeight(with(density) { it.height.toDp() }) }
-            .padding(top = Dimens.spacingSm, bottom = Dimens.spacingSm)
+            .padding(
+                top = Dimens.spacingSm,
+                bottom = Dimens.spacingSm + ComponentDefaults.HintCluster.pillHeight.dp +
+                    ComponentDefaults.HintCluster.edgeMargin.dp
+            )
     ) {
         if (editor.level == EditorLevel.ALL) {
             val thumbs = remember(grid) { pageThumbs(grid) }

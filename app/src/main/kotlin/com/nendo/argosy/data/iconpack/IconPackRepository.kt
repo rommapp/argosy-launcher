@@ -16,7 +16,12 @@ import com.nendo.argosy.util.SafeCoroutineScope
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -42,12 +47,25 @@ class IconPackRepository @Inject constructor(
     private val scope = SafeCoroutineScope(Dispatchers.IO, TAG)
     private val lock = Mutex()
     private var loaded: LoadedPack? = null
+    private val packageGeneration = MutableStateFlow(0)
+    private val selectedPack: StateFlow<String?> =
+        displayPreferences.iconPack.stateIn(scope, SharingStarted.Eagerly, null)
 
     init {
         scope.launch {
-            appsRepository.packageChanges.collect { changed -> invalidate(changed) }
+            appsRepository.packageChanges.collect { changed ->
+                invalidate(changed)
+                packageGeneration.update { it + 1 }
+            }
         }
     }
+
+    /**
+     * Memory-cache key for [packageName]'s icon. It changes when the selected pack changes or any
+     * package is installed, updated or removed, so a cached icon never outlives its source.
+     */
+    fun iconCacheKey(packageName: String): String =
+        "app-icon:$packageName:${selectedPack.value.orEmpty()}:${packageGeneration.value}"
 
     suspend fun installedPacks(): List<IconPack> = withContext(Dispatchers.IO) {
         DISCOVERY_INTENTS.asSequence()

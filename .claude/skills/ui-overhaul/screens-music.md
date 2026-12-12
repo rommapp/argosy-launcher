@@ -122,6 +122,11 @@ redesigned, by a rule in `coverage.md`.
   like every other cover, in place of the generic ring they draw today
   (`MusicStatsShelfViews.kt:240`). The cover focus rule is in `coverage.md`.
 
+## Shelf at Large
+
+- DECIDED (2026-12-12): The side cards beside the centre record show their name on one
+  line with an ellipsis, never broken mid-word.
+
 ## Open
 
 - OPEN: Focus indicators on Music and music stats. See the focus rule in `coverage.md`.

@@ -57,10 +57,36 @@ internal fun fitBandBadges(parts: List<BandBadgePart>, fits: (List<BandBadgePart
 
 internal const val DROP_FIRST = 0
 internal const val DROP_SECOND = 1
+internal const val DROP_THIRD = 2
 
-private data class DropRank(val rank: Int)
+internal sealed interface FitRank {
+    val rank: Int
+}
+
+internal data class DropRank(override val rank: Int) : FitRank
+
+internal data class SqueezeRank(override val rank: Int) : FitRank
 
 internal fun Modifier.dropRank(rank: Int): Modifier = layoutId(DropRank(rank))
+
+internal fun Modifier.squeezeRank(rank: Int): Modifier = layoutId(SqueezeRank(rank))
+
+internal fun rowsAtStep(ranks: List<FitRank?>, step: Int): List<Int> = ranks.indices.filter { index ->
+    when (val rank = ranks[index]) {
+        null -> true
+        is DropRank -> step <= rank.rank
+        is SqueezeRank -> step > rank.rank
+    }
+}
+
+internal fun fitRows(ranks: List<FitRank?>, fits: (List<Int>) -> Boolean): List<Int> {
+    val lastStep = ranks.maxOfOrNull { (it?.rank ?: -1) + 1 } ?: 0
+    for (step in 0 until lastStep) {
+        val rows = rowsAtStep(ranks, step)
+        if (fits(rows)) return rows
+    }
+    return rowsAtStep(ranks, lastStep)
+}
 
 @Composable
 internal fun DropColumn(gap: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -68,20 +94,22 @@ internal fun DropColumn(gap: Dp, modifier: Modifier = Modifier, content: @Compos
         val gapPx = gap.roundToPx()
         val child = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
         val placeables = measurables.map { it.measure(child) }
-        val ranks = measurables.map { (it.layoutId as? DropRank)?.rank }
-        val shown = placeables.indices.filter { placeables[it].height > 0 }
-        val dropOrder = shown.filter { ranks[it] != null }.sortedBy { ranks[it] }
+        val drawn = placeables.indices.filter { placeables[it].height > 0 }
+        val ranks = drawn.map { measurables[it].layoutId as? FitRank }
         val stackHeight = { rows: List<Int> ->
             rows.sumOf { placeables[it].height } + gapPx * (rows.size - 1).coerceAtLeast(0)
         }
-        val kept = if (constraints.hasBoundedHeight) {
-            dropUntilFits(shown, dropOrder) { stackHeight(it) <= constraints.maxHeight }
+        val picked = if (constraints.hasBoundedHeight) {
+            fitRows(ranks) { rows -> stackHeight(rows.map(drawn::get)) <= constraints.maxHeight }
         } else {
-            shown
+            rowsAtStep(ranks, 0)
         }
+        val kept = picked.map(drawn::get)
+        val needed = stackHeight(kept)
+        val height = constraints.constrainHeight(needed)
         val width = constraints.constrainWidth(kept.maxOfOrNull { placeables[it].width } ?: 0)
-        layout(width, constraints.constrainHeight(stackHeight(kept))) {
-            var y = 0
+        layout(width, height) {
+            var y = (height - needed).coerceAtMost(0)
             kept.forEach { index ->
                 placeables[index].placeRelative(0, y)
                 y += placeables[index].height + gapPx

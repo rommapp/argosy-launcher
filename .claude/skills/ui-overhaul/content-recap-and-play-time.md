@@ -101,6 +101,11 @@ Delete Records action.
   the typical session, the hour waves and the total (`getSessionsForOwnerSince`) take no
   floor, so false starts are counted there.
 
+- DECIDED (2026-12-12): The four numbers sit in one row while the widest value fits a
+  quarter of it, and in a 2×2 grid otherwise. The tab chips share the row equally while
+  their labels fit, and otherwise take natural widths in a row that scrolls to keep the
+  current tab in view.
+
 ## Play Time devices
 
 - DECIDED: Devices get one row per device id. Rows with the same name are not merged.

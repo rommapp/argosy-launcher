@@ -218,9 +218,9 @@ checking on a device.
   first, so the centred item always has neighbours on both sides. The draft wraps on
   input but does not draw the looped labels, so its first and last sections show an empty
   side.
-- PROPOSED: The current section in the Home section list is marked by bold white text
-  alone. A button row that has lost focus shows its last button in white text with no
-  fill.
+- DECIDED (2026-12-12): The current section in the Home section list takes the
+  selected-tab fill with primary text (`structure.md`, Carousel). A button row that has
+  lost focus shows its last button in white text with no fill.
 - PROPOSED: The focused section label on the carousel takes the tinted fill with blur,
   the same as any focused control on art.
 - DECIDED: The focused cover shows a focus indicator when the cover row is the active

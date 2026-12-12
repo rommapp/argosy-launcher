@@ -52,3 +52,6 @@ The L3 menu is kept. The PROPOSED entries here are a conformity pass over it.
 - PROPOSED: Random shows screenshots only when the game has them. Its pool filters are
   standard rows under a mono header that gives the pool size and roll count.
 - Note (shipped bug): Search rows clip their second line.
+- DECIDED (2026-12-12): When the six tab labels do not fit the strip, the tabs go
+  icon-only and the selected tab keeps its label. The tabs then take their natural widths
+  and spread across the row.

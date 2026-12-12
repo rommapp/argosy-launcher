@@ -119,6 +119,17 @@ content-general.md.
 - PROPOSED: An action row carries its verb as a small button at the trailing end, with any
   value before it. A navigation row ends in a right chevron, a modal enum in a down chevron.
 
+## Games view at Large
+
+- DECIDED (2026-12-12): In the List layout the row gives way in this order. The date
+  column drops first. Then the preview pane hides, once the list is below its minimum
+  width. The cover and percent stay, and the title keeps a minimum width and wraps to two
+  lines before it truncates. Download progress and Running still show when the date
+  column drops.
+- DECIDED (2026-12-12): In the Grid layout, the focused game's title in the header drops
+  when the screen title would get less than `topTitleHeaderMinWidthDp`. It never draws
+  over the screen title.
+
 ## Open
 
 - OPEN: several bundled platform icons are drawn in dark greys (PlayStation 2, Genesis)

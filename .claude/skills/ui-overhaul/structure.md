@@ -94,6 +94,21 @@ its file.
 - Carried: Home already plays a preview clip on the focused game
   (`HomeVideoPreviewDelegate.kt`). In Columns the clip can expand to fill the screen.
 
+- DECIDED (2026-12-12): The focused column's name and reason sit at the top left of the
+  screen, in the header row the carousel's section list uses, not on the column's art.
+  The name is large and the reason small and faded, the inverse of the title-series form.
+  They keep the kicker colours (accent while focused) and sit on a soft corner scrim
+  (`scrimLabel*` tokens). Every other column keeps its name and reason at its bottom. The
+  owner: "only the current up there. The rest stay to the bottom of their columns."
+- DECIDED (2026-12-12): The bottom captions stay above the info band. At Large they rise
+  to clear it (`captionBandGapDp`).
+- DECIDED (2026-12-12): The focused column fits its band into its real height. The play
+  graph drops first, then the last-played line, before the title is squeezed. The title
+  gets at most two lines.
+- DECIDED (2026-12-12): On Columns and the carousel the status pill drops the track name,
+  so the header row keeps its room. Elsewhere the track name drops only when the pill
+  cannot fit its capped width.
+
 The Confirm setting and the count control proposal (under Games grid) also apply to
 Columns.
 
@@ -105,6 +120,10 @@ Columns.
   Game info (Ratings, or Ratings and play). The same settings also sit in the Settings
   screen. The draft once offered a Button focus choice. It went when the carousel's
   button row was removed (section 9).
+
+- DECIDED (2026-12-12): The section list ends where the status pill begins and keeps the
+  current platform in view. The current platform takes the selected-tab fill with primary
+  text, and its neighbours are secondary text.
 
 The carousel's own design is in section 9. The edge fade and the Confirm setting above
 apply to its cover row.
@@ -242,6 +261,8 @@ apply to its cover row.
 
 ## Custom grid
 
+- DECIDED (2026-12-12): In edit mode the bottom card strip sits above the corner hints,
+  and the grid preview shrinks to make room.
 - DECIDED: The custom grid is the one place the app acts like an Android home app. The
   player arranges pages, free placement, folders, widgets, stickers and app icons by
   hand.

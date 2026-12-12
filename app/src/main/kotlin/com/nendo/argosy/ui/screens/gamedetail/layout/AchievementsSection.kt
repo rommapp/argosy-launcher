@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.gamedetail.layout
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -152,19 +153,23 @@ internal fun AchievementsSection(
         val focusedRow = focusedIndex - ACHIEVEMENT_FILTER_STOPS
         val listState = rememberLazyListState()
         FocusedScroll(listState = listState, focusedIndex = focusedRow)
-        LazyColumn(
-            state = listState,
-            contentPadding = PaddingValues(bottom = Dimens.spacingXl),
-            modifier = Modifier
-                .weight(1f)
-                .scrollEdgeFade(listState)
-        ) {
-            itemsIndexed(rows, key = { _, achievement -> achievement.raId }) { index, achievement ->
-                AchievementListRow(
-                    achievement = achievement,
-                    focused = index == focusedRow,
-                    onClick = { onRowTap(index) }
-                )
+        BoxWithConstraints(modifier = Modifier.weight(1f)) {
+            val dateBelow = maxWidth < tokens.achievementDateInlineMinWidthDp.dp
+            LazyColumn(
+                state = listState,
+                contentPadding = PaddingValues(bottom = Dimens.spacingXl),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .scrollEdgeFade(listState)
+            ) {
+                itemsIndexed(rows, key = { _, achievement -> achievement.raId }) { index, achievement ->
+                    AchievementListRow(
+                        achievement = achievement,
+                        focused = index == focusedRow,
+                        dateBelow = dateBelow,
+                        onClick = { onRowTap(index) }
+                    )
+                }
             }
         }
     }
@@ -185,11 +190,19 @@ private fun achievementTypeIcon(type: String?): ImageVector? = when (type) {
 }
 
 @Composable
-private fun AchievementListRow(achievement: AchievementUi, focused: Boolean, onClick: () -> Unit) {
+private fun AchievementListRow(
+    achievement: AchievementUi,
+    focused: Boolean,
+    dateBelow: Boolean,
+    onClick: () -> Unit
+) {
     val tokens = ComponentDefaults.GameDetail
     val tier = achievementBadgeTier(achievement.isUnlocked, achievement.isUnlockedHardcore)
     val locked = tier == AchievementBadgeTier.LOCKED
     val context = LocalContext.current
+    val unlockedDate = achievement.unlockedAtMillis?.let { unlockedAt ->
+        android.text.format.DateFormat.getMediumDateFormat(context).format(java.util.Date(unlockedAt))
+    }
     ArgosyRow(focused = focused, onClick = onClick) {
         AchievementBadge(
             badgePath = achievement.badgeUrl,
@@ -197,16 +210,22 @@ private fun AchievementListRow(achievement: AchievementUi, focused: Boolean, onC
             size = tokens.achievementBadgeDp.dp,
             contentDescription = null
         )
-        RowText(
-            label = achievement.title,
-            supporting = achievement.description?.takeIf { it.isNotBlank() },
-            focused = focused,
-            labelMaxLines = 1,
-            supportingMaxLines = 2,
+        Column(
             modifier = Modifier
                 .weight(1f)
                 .alpha(if (locked) tokens.lockedContentAlpha else 1f)
-        )
+        ) {
+            RowText(
+                label = achievement.title,
+                supporting = achievement.description?.takeIf { it.isNotBlank() },
+                focused = focused,
+                labelMaxLines = 1,
+                supportingMaxLines = 2
+            )
+            if (dateBelow && unlockedDate != null) {
+                AchievementDate(date = unlockedDate)
+            }
+        }
         achievementTypeIcon(achievement.type)?.let { icon ->
             RowIcon(
                 icon = icon,
@@ -215,13 +234,8 @@ private fun AchievementListRow(achievement: AchievementUi, focused: Boolean, onC
                 contentDescription = achievementTypeLabelRes(achievement.type)?.let { stringResource(it) }
             )
         }
-        achievement.unlockedAtMillis?.let { unlockedAt ->
-            Text(
-                text = android.text.format.DateFormat.getMediumDateFormat(context).format(java.util.Date(unlockedAt)),
-                style = LocalArgosyType.current.body,
-                color = rowSupportingColor(),
-                maxLines = 1
-            )
+        if (!dateBelow && unlockedDate != null) {
+            AchievementDate(date = unlockedDate)
         }
         RowIcon(icon = Icons.AutoMirrored.Filled.Chat, focused = focused, size = Dimens.iconSm)
         Text(
@@ -233,4 +247,14 @@ private fun AchievementListRow(achievement: AchievementUi, focused: Boolean, onC
             modifier = Modifier.widthIn(min = tokens.pointsMinWidthDp.dp)
         )
     }
+}
+
+@Composable
+private fun AchievementDate(date: String) {
+    Text(
+        text = date,
+        style = LocalArgosyType.current.body,
+        color = rowSupportingColor(),
+        maxLines = 1
+    )
 }

@@ -129,12 +129,12 @@ internal fun ColumnsBand(
     if (stacked) {
         Column(modifier = padded, verticalArrangement = Arrangement.spacedBy(Tokens.bandLineGapDp.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(gap)
             ) {
                 BandCover(content, onCoverLoadFailed, onCoverLoaded)
-                BandSwap(content, Tokens.textLagMs, Modifier.weight(1f).fillMaxHeight()) { shown ->
-                    BandTitleBlock(shown, Modifier.fillMaxSize())
+                BandSwap(content, Tokens.textLagMs, Modifier.weight(1f)) { shown ->
+                    BandTitleBlock(shown, Modifier.fillMaxWidth())
                 }
             }
             BandSwap(content, Tokens.playLagMs, Modifier.fillMaxWidth().weight(1f)) { shown ->
@@ -260,7 +260,16 @@ private fun BandTitleBlock(content: ColumnsBandContent, modifier: Modifier) {
             titleColor = theme.textPrimary,
             seriesScale = Tokens.titleSeriesScale,
             maxLines = TITLE_MAX_LINES,
-            adaptiveSize = true
+            adaptiveSize = true,
+            modifier = Modifier.dropRank(DROP_SECOND)
+        )
+        GameTitle(
+            title = content.title,
+            titleStyle = type.hero,
+            titleColor = theme.textPrimary,
+            seriesScale = Tokens.titleSeriesScale,
+            maxLines = 1,
+            modifier = Modifier.squeezeRank(DROP_SECOND)
         )
         content.subtitle?.let {
             Text(

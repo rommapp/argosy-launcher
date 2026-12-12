@@ -309,6 +309,25 @@ Text importance.
 - PROPOSED: The three strengths are tokens, and no screen sets text alpha by hand.
 - PROPOSED: Supporting and faint text must still pass contrast against its surface.
   Disabled text is the only exception.
+- DECIDED (2026-12-12): Text set straight on cover art gets contrast from a scrim behind
+  it, in its normal colours. A glow or outline around the glyphs and a box behind the text
+  were both tried and rejected. The owner: "A glow outline, even at 100% opacity, just
+  doesnt provide the visual clarify needed. A box is probably too much of a design break."
+
+## UI Scale
+
+- DECIDED (2026-12-12): Large is a canvas step of 1.4. Compact stays 0.9 and Default 1.0.
+  Text-only scaling (Theme > Fonts) is not the answer, because fixed-width slots truncate
+  the extra size.
+- DECIDED (2026-12-12): The owner asked that larger text not break the layout. At Large a
+  layout gives way in a fixed order: it drops the least important line or column, then
+  stacks, then wraps. A title wraps before it truncates and never truncates mid-line. A
+  label truncates with an ellipsis, never mid-word and never hard-clipped. The order for
+  each screen is in that screen's file.
+- DECIDED (2026-12-12): The presentation screen follows UI Scale like the control screen.
+  The showcase grows with the step instead of fitting to its frame.
+- DECIDED (2026-12-12): The nav drawer's width is capped at a share of the screen
+  (`navDrawer.maxWidthRatio`), so it stays a side drawer at Large.
 
 ## Open
 

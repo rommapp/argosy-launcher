@@ -69,18 +69,18 @@ class CanvasScaleTest {
     }
 
     @Test
-    fun `Large is 115 percent of Default`() {
+    fun `Large is 140 percent of Default`() {
         val dpi = dpiOf(1920, 1080, 6f)
 
-        assertEquals(1.725f, scale(1920, 1080, dpi, UiScaleStep.LARGE), tolerance)
+        assertEquals(2.1f, scale(1920, 1080, dpi, UiScaleStep.LARGE), tolerance)
     }
 
     @Test
-    fun `Large is 115 percent of Default on the floor too`() {
+    fun `Large is 140 percent of Default on the floor too`() {
         val dpi = dpiOf(1240, 1080, 3.92f)
 
         assertEquals(
-            scale(1240, 1080, dpi, UiScaleStep.DEFAULT) * 1.15f,
+            scale(1240, 1080, dpi, UiScaleStep.DEFAULT) * 1.4f,
             scale(1240, 1080, dpi, UiScaleStep.LARGE),
             tolerance
         )

@@ -1072,7 +1072,8 @@ fun HomeScreen(
                 },
                 bottomPadding = chromeVerticalPadding,
                 headerOffset = if (isColumns || fillsScreen) 0.dp else videoModeHeaderOffset,
-                fillsWidth = !fillsScreen
+                fillsWidth = !fillsScreen,
+                showsNowPlayingLabel = !isCarousel && !isColumns
             )
             }
         }
@@ -1430,7 +1431,8 @@ private fun HomeHeader(
     sidePadding: Dp,
     bottomPadding: Dp,
     headerOffset: androidx.compose.ui.unit.Dp = 0.dp,
-    fillsWidth: Boolean = true
+    fillsWidth: Boolean = true,
+    showsNowPlayingLabel: Boolean = true
 ) {
     val statusVisible = showStatus && hasStatusBarContent(
         LocalStatusBarItems.current,
@@ -1452,7 +1454,11 @@ private fun HomeHeader(
         horizontalArrangement = if (isStacked) Arrangement.Center else Arrangement.End,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SystemStatusBar(modifier = statusFade, reservesCorners = statusCorners)
+        SystemStatusBar(
+            modifier = statusFade,
+            reservesCorners = statusCorners,
+            showsNowPlayingLabel = showsNowPlayingLabel
+        )
     }
 }
 

@@ -1,11 +1,21 @@
 package com.nendo.argosy.ui.screens.home.columns
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,12 +30,15 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.common.rememberCoverGlowPalette
 import com.nendo.argosy.ui.components.CoverGlowBackdrop
+import com.nendo.argosy.ui.screens.home.ColumnsState
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
+import com.nendo.argosy.ui.screens.home.carousel.sectionWidthBeforeStatusPill
 import com.nendo.argosy.ui.screens.home.HomeRowItem
 import com.nendo.argosy.ui.screens.home.HomeTakeoverProgress
 import com.nendo.argosy.ui.screens.home.HomeUiState
@@ -78,7 +91,13 @@ internal fun HomeColumnsSurface(
     bottomInset: Dp = Dp.Hairline
 ) {
     var root by remember { mutableStateOf(Offset.Zero) }
-    BoxWithConstraints(modifier.fillMaxSize().onGloballyPositioned { root = it.positionInRoot() }) {
+    var windowOrigin by remember { mutableStateOf(Offset.Zero) }
+    BoxWithConstraints(
+        modifier.fillMaxSize().onGloballyPositioned {
+            root = it.positionInRoot()
+            windowOrigin = it.positionInWindow()
+        }
+    ) {
         val geometry = remember(maxWidth) { columnsGeometry(maxWidth.value) }
         val metrics = rememberColumnsStripMetrics(geometry, maxHeight.value)
         val slots = geometry.slotCount
@@ -109,18 +128,31 @@ internal fun HomeColumnsSurface(
                 modifier = Modifier.matchParentSize()
             )
         }
+        val bandShown = showsGameText && uiState.columnsConfig.showInfoBand
+        val bandHeight = if (maxWidth <= maxHeight) Tokens.bandStackedHeightDp.dp else Tokens.bandHeightDp.dp
         ColumnsStrip(
             state = state,
             metrics = metrics,
-            showFocus = showFocus,
             open = { takeover.box },
             push = { takeover.push },
             onColumnTap = onColumnTap,
             onColumnLongPress = onColumnLongPress,
             downloadIndicatorFor = downloadIndicatorFor,
-            modifier = Modifier.matchParentSize()
+            modifier = Modifier.matchParentSize(),
+            captionFloor = if (bandShown) {
+                Tokens.bandBottomDp.dp + bottomInset + bandHeight + Tokens.captionBandGapDp.dp
+            } else {
+                0.dp
+            }
         )
-        ColumnsScrim(shown = { 1f - takeover.push }, modifier = Modifier.matchParentSize())
+        ColumnsScrim(shown = { 1f - takeover.push }, modifier = Modifier.matchParentSize(), labelSpot = true)
+        ColumnsCurrentLabel(
+            state = state,
+            showFocus = showFocus,
+            origin = windowOrigin,
+            maxWidth = maxWidth.value,
+            shown = { 1f - takeover.push }
+        )
 
         val content = uiState.columnsBandContent() ?: return@BoxWithConstraints
         val edge = Tokens.edgeDp.dp
@@ -156,5 +188,55 @@ internal fun HomeColumnsSurface(
         }
     }
 }
+
+@Composable
+private fun BoxScope.ColumnsCurrentLabel(
+    state: ColumnsState,
+    showFocus: Boolean,
+    origin: Offset,
+    maxWidth: Float,
+    shown: () -> Float
+) {
+    val focused = state.focusedColumn ?: return
+    val left = (CarouselTokens.edgeDp - CarouselTokens.sectionLabelPadHDp).coerceAtLeast(0).toFloat()
+    val top = CarouselTokens.sectionTopDp.toFloat()
+    val height = Tokens.sectionStripHeightDp.toFloat()
+    val width = sectionWidthBeforeStatusPill(
+        fullWidth = maxWidth - left - CarouselTokens.edgeDp,
+        left = left,
+        top = top,
+        height = height,
+        origin = origin
+    )
+    Box(
+        modifier = Modifier
+            .align(Alignment.TopStart)
+            .offset(x = left.dp, y = top.dp)
+            .size(width.dp, height.dp)
+            .graphicsLayer { alpha = shown() },
+        contentAlignment = Alignment.CenterStart
+    ) {
+        val theme = LocalArgosyTheme.current
+        val type = LocalArgosyType.current
+        Column(modifier = Modifier.padding(horizontal = CarouselTokens.sectionLabelPadHDp.dp)) {
+            Text(
+                text = columnName(focused),
+                style = type.row.copy(fontWeight = FontWeight.Bold),
+                color = if (showFocus) theme.accentInk else theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = columnReason(focused),
+                style = type.fact,
+                color = theme.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+private val CarouselTokens = ComponentDefaults.HomeCarousel
 
 private const val PULSE_STRIDE = 1000

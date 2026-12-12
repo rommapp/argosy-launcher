@@ -324,10 +324,21 @@ internal fun postLines(event: FeedEventDto): PostLines {
         FeedEventType.GAME_RATED -> PostLines(label, game, null, null, (payload?.get("rating") as? Number)?.toInt())
         else -> {
             val description = feedEventDescription(event)
-            PostLines(label, game ?: description, description.takeIf { game != null }, null, null)
+            val fact = description.takeIf { game != null && event.eventType?.descriptionRepeatsLabel != true }
+            PostLines(label, game ?: description, fact, null, null)
         }
     }
 }
+
+private val FeedEventType.descriptionRepeatsLabel: Boolean
+    get() = when (this) {
+        FeedEventType.STARTED_PLAYING,
+        FeedEventType.COMPLETED,
+        FeedEventType.PERFECT_GAME,
+        FeedEventType.GAME_ADDED,
+        FeedEventType.GAME_FAVORITED -> true
+        else -> false
+    }
 
 internal fun badgeUrls(event: FeedEventDto): List<String> {
     val payload = event.payload ?: return emptyList()

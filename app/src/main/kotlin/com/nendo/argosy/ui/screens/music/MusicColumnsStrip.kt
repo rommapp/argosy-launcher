@@ -290,7 +290,7 @@ private fun ColumnFooter(column: MusicColumn, modifier: Modifier = Modifier) {
                 text = musicColumnTitle(column),
                 style = MaterialTheme.typography.titleSmall,
                 color = Color.White,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -320,7 +320,7 @@ internal fun BoxScope.MusicNoArtGround(column: MusicColumn, large: Boolean) {
                 style = if (large) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineSmall,
                 color = theme.textPrimary,
                 textAlign = TextAlign.Center,
-                maxLines = 4,
+                maxLines = if (large) 4 else 1,
                 overflow = TextOverflow.Ellipsis
             )
         }

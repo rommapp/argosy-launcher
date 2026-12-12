@@ -116,6 +116,41 @@ class ColumnsFitTest {
         assertEquals(listOf(listOf(1, 2, 3, 4), listOf(1, 2, 3)), checked)
     }
 
+    private val bandRanks = listOf(
+        DropRank(DROP_FIRST),
+        DropRank(DROP_SECOND),
+        SqueezeRank(DROP_SECOND),
+        null,
+        DropRank(DROP_THIRD)
+    )
+
+    @Test
+    fun `fitting keeps every full row and no squeezed row when all fit`() {
+        assertEquals(listOf(0, 1, 3, 4), fitRows(bandRanks) { true })
+    }
+
+    @Test
+    fun `fitting drops by rank and swaps in the squeezed row at its rank`() {
+        val heights = listOf(1, 3, 1, 1, 1)
+        val checked = mutableListOf<List<Int>>()
+        val kept = fitRows(bandRanks) { rows ->
+            checked += rows
+            rows.sumOf { heights[it] } <= 3
+        }
+        assertEquals(listOf(2, 3, 4), kept)
+        assertEquals(listOf(listOf(0, 1, 3, 4), listOf(1, 3, 4), listOf(2, 3, 4)), checked)
+    }
+
+    @Test
+    fun `fitting that never fits ends with every droppable row gone`() {
+        assertEquals(listOf(2, 3), fitRows(bandRanks) { false })
+    }
+
+    @Test
+    fun `a column with no ranks keeps every row`() {
+        assertEquals(listOf(0, 1), fitRows(listOf(null, null)) { false })
+    }
+
     @Test
     fun `the last played line falls back from device to verbose to short`() {
         val withDevice = "Last played 2 weeks ago on Odin3"

@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.gamedetail.layout
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -36,9 +37,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
@@ -61,6 +64,7 @@ import com.nendo.argosy.ui.components.RunningLineLabels
 import com.nendo.argosy.ui.components.RunningSubLine
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
+import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.screens.gamedetail.DetailFocus
@@ -85,6 +89,8 @@ import com.nendo.argosy.util.formatTimeToBeat
 
 private const val SEPARATOR = "  •  "
 private const val MAX_FRIENDS_NAMED = 2
+private const val TITLE_WRAP_MAX_LINES = 3
+private const val HERO_ELSEWHERE_TITLE_MAX_LINES = 2
 
 private val RUNNING_STATE_LABELS = RunningLineLabels(
     running = R.string.gamedetail_menu_play_sub_running,
@@ -132,22 +138,24 @@ internal fun OverviewSection(
                 text = game.title,
                 style = LocalArgosyType.current.sectionTitle,
                 color = LocalArgosyTheme.current.textPrimary,
-                maxLines = 1,
+                maxLines = HERO_ELSEWHERE_TITLE_MAX_LINES,
                 overflow = TextOverflow.Ellipsis
             )
             OverviewStates(game = game, uiState = uiState, focusedStop = focusedStop, onStop = onStop)
             OverviewButtons(uiState, game, focusedStop, downloadProgress, onStop, onButtonsStacked)
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(tokens.coverGapDp.dp)) {
-                DetailCover(
-                    game = game,
-                    modifier = Modifier.size(width = tokens.coverWidthDp.dp, height = tokens.coverHeightDp.dp)
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    OverviewTitle(game = game)
-                    OverviewFacts(game = game, uiState = uiState)
-                    OverviewStates(game = game, uiState = uiState, focusedStop = focusedStop, onStop = onStop)
-                    OverviewButtons(uiState, game, focusedStop, downloadProgress, onStop, onButtonsStacked)
+            BoxWithConstraints {
+                val coverWidth = (maxWidth - tokens.coverGapDp.dp - tokens.infoMinWidthDp.dp)
+                    .coerceIn(tokens.coverMinWidthDp.dp, tokens.coverWidthDp.dp)
+                val coverHeight = coverWidth * (tokens.coverHeightDp / tokens.coverWidthDp.toFloat())
+                Row(horizontalArrangement = Arrangement.spacedBy(tokens.coverGapDp.dp)) {
+                    DetailCover(game = game, modifier = Modifier.size(width = coverWidth, height = coverHeight))
+                    Column(modifier = Modifier.weight(1f)) {
+                        OverviewTitle(game = game)
+                        OverviewFacts(game = game, uiState = uiState)
+                        OverviewStates(game = game, uiState = uiState, focusedStop = focusedStop, onStop = onStop)
+                        OverviewButtons(uiState, game, focusedStop, downloadProgress, onStop, onButtonsStacked)
+                    }
                 }
             }
         }
@@ -189,22 +197,55 @@ internal fun OverviewSection(
 private fun OverviewTitle(game: GameDetailUi) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    val meta = listOfNotNull(game.platformName, game.releaseYear?.toString(), game.genre).joinToString(SEPARATOR)
-    Text(
-        text = meta,
-        style = type.body.copy(fontWeight = FontWeight.SemiBold),
-        color = theme.textSecondary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis
-    )
+    OverviewMeta(game = game)
     GameTitle(
         title = game.title,
         titleStyle = type.hero,
         titleColor = theme.textPrimary,
         adaptiveSize = true,
         maxLines = 2,
+        wrapMaxLines = TITLE_WRAP_MAX_LINES,
         modifier = Modifier.padding(top = Dimens.spacingXs)
     )
+}
+
+@Composable
+private fun OverviewMeta(game: GameDetailUi) {
+    val style = LocalArgosyType.current.body.copy(fontWeight = FontWeight.SemiBold)
+    val measurer = rememberTextMeasurer()
+    val platform = game.platformName
+    val year = game.releaseYear?.toString()
+    val candidates = remember(platform, year, game.genre) {
+        listOf(
+            listOfNotNull(platform, year, game.genre),
+            listOfNotNull(platform, year),
+            listOfNotNull(platform)
+        )
+            .map { it.joinToString(SEPARATOR) }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .ifEmpty { listOf("") }
+    }
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val maxWidthPx = constraints.maxWidth
+        val meta = remember(candidates, style, maxWidthPx) {
+            candidates.firstOrNull { candidate ->
+                !measurer.measure(
+                    text = candidate,
+                    style = style,
+                    maxLines = 1,
+                    constraints = Constraints(maxWidth = maxWidthPx)
+                ).hasVisualOverflow
+            } ?: candidates.last()
+        }
+        Text(
+            text = meta,
+            style = style,
+            color = LocalArgosyTheme.current.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -320,52 +361,95 @@ private fun OverviewButtons(
     onStacked: (Boolean) -> Unit
 ) {
     val tokens = ComponentDefaults.GameDetail
+    val favoriteLabel = if (game.isFavorite) {
+        stringResource(R.string.gamedetail_overview_favorited)
+    } else {
+        stringResource(R.string.gamedetail_menu_favorite_label)
+    }
+    val favoriteIcon = if (game.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder
+    val optionsLabel = stringResource(R.string.gamedetail_menu_options_label)
+    val onFavorite = { onStop(OverviewStop.FAVORITE) }
+    val onOptions = { onStop(OverviewStop.OPTIONS) }
     MainActionOverRest(
         gap = tokens.buttonGapDp.dp,
         onStackedChange = onStacked,
-        modifier = Modifier.padding(top = tokens.buttonRowTopDp.dp)
-    ) {
-        PlayButton(
-            uiState = uiState,
-            downloadProgress = downloadProgress,
-            focused = focusedStop == OverviewStop.PLAY,
-            onClick = { onStop(OverviewStop.PLAY) }
-        )
-        ActionButton(
-            label = if (game.isFavorite) {
-                stringResource(R.string.gamedetail_overview_favorited)
+        modifier = Modifier.padding(top = tokens.buttonRowTopDp.dp),
+        main = {
+            PlayButton(
+                uiState = uiState,
+                downloadProgress = downloadProgress,
+                focused = focusedStop == OverviewStop.PLAY,
+                onClick = { onStop(OverviewStop.PLAY) }
+            )
+        },
+        rest = { iconOnly ->
+            if (iconOnly) {
+                IconActionButton(
+                    icon = favoriteIcon,
+                    contentDescription = favoriteLabel,
+                    onClick = onFavorite,
+                    focused = focusedStop == OverviewStop.FAVORITE,
+                    onArt = true
+                )
+                IconActionButton(
+                    icon = Icons.Default.MoreHoriz,
+                    contentDescription = optionsLabel,
+                    onClick = onOptions,
+                    focused = focusedStop == OverviewStop.OPTIONS,
+                    onArt = true
+                )
             } else {
-                stringResource(R.string.gamedetail_menu_favorite_label)
-            },
-            onClick = { onStop(OverviewStop.FAVORITE) },
-            focused = focusedStop == OverviewStop.FAVORITE,
-            glyph = InputButton.Y,
-            icon = if (game.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-            onArt = true
-        )
-        ActionButton(
-            label = stringResource(R.string.gamedetail_menu_options_label),
-            onClick = { onStop(OverviewStop.OPTIONS) },
-            focused = focusedStop == OverviewStop.OPTIONS,
-            icon = Icons.Default.MoreHoriz,
-            onArt = true
-        )
-    }
+                ActionButton(
+                    label = favoriteLabel,
+                    onClick = onFavorite,
+                    focused = focusedStop == OverviewStop.FAVORITE,
+                    glyph = InputButton.Y,
+                    icon = favoriteIcon,
+                    onArt = true
+                )
+                ActionButton(
+                    label = optionsLabel,
+                    onClick = onOptions,
+                    focused = focusedStop == OverviewStop.OPTIONS,
+                    icon = Icons.Default.MoreHoriz,
+                    onArt = true
+                )
+            }
+        }
+    )
     PlayProgress(status = uiState.downloadStatus, downloadProgress = downloadProgress)
 }
+
+private enum class ButtonSlot { MAIN, LABELLED, ICON_ONLY }
 
 @Composable
 private fun MainActionOverRest(
     gap: Dp,
     onStackedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
+    main: @Composable () -> Unit,
+    rest: @Composable (iconOnly: Boolean) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val stackedState = remember { mutableStateOf(false) }
     LaunchedEffect(stackedState.value) { onStackedChange(stackedState.value) }
-    Layout(content = content, modifier = modifier) { measurables, constraints ->
+    SubcomposeLayout(modifier = modifier) { constraints ->
         val gapPx = gap.roundToPx()
-        val natural = measurables.map { it.maxIntrinsicWidth(constraints.maxHeight) }
+        val mainMeasurable = subcompose(ButtonSlot.MAIN, main).first()
+        val mainWidth = mainMeasurable.maxIntrinsicWidth(constraints.maxHeight)
+        val labelled = subcompose(ButtonSlot.LABELLED) { rest(false) }
+        val labelledWidths = labelled.map { it.maxIntrinsicWidth(constraints.maxHeight) }
+        val labelledRow = mainWidth + labelledWidths.sum() + gapPx * labelledWidths.size
+        val labelledStackedRest = (labelledWidths.maxOrNull() ?: 0) * labelledWidths.size +
+            gapPx * (labelledWidths.size - 1).coerceAtLeast(0)
+        val iconOnly = labelledRow > constraints.maxWidth && labelledStackedRest > constraints.maxWidth
+        val restMeasurables = if (iconOnly) subcompose(ButtonSlot.ICON_ONLY) { rest(true) } else labelled
+        val restWidths = if (iconOnly) {
+            restMeasurables.map { it.maxIntrinsicWidth(constraints.maxHeight) }
+        } else {
+            labelledWidths
+        }
+        val measurables = listOf(mainMeasurable) + restMeasurables
+        val natural = listOf(mainWidth) + restWidths
         val rowWidth = natural.sum() + gapPx * (natural.size - 1).coerceAtLeast(0)
         val stacked = measurables.size > 2 && rowWidth > constraints.maxWidth
         stackedState.value = stacked
@@ -385,13 +469,13 @@ private fun MainActionOverRest(
             val width = maxOf(natural.first(), widestRest * restCount + gapPx * (restCount - 1))
                 .coerceAtMost(constraints.maxWidth)
             val restWidth = (width - gapPx * (restCount - 1)) / restCount
-            val main = measurables.first().measure(Constraints.fixedWidth(width))
-            val rest = measurables.drop(1).map { it.measure(Constraints.fixedWidth(restWidth)) }
-            val restHeight = rest.maxOf { it.height }
-            layout(width, main.height + gapPx + restHeight) {
-                main.placeRelative(0, 0)
-                val top = main.height + gapPx
-                rest.forEachIndexed { index, placeable ->
+            val mainPlaceable = mainMeasurable.measure(Constraints.fixedWidth(width))
+            val restPlaceables = restMeasurables.map { it.measure(Constraints.fixedWidth(restWidth)) }
+            val restHeight = restPlaceables.maxOf { it.height }
+            layout(width, mainPlaceable.height + gapPx + restHeight) {
+                mainPlaceable.placeRelative(0, 0)
+                val top = mainPlaceable.height + gapPx
+                restPlaceables.forEachIndexed { index, placeable ->
                     placeable.placeRelative(index * (restWidth + gapPx), top + (restHeight - placeable.height) / 2)
                 }
             }

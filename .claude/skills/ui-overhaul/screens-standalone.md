@@ -119,6 +119,11 @@ layout editor, streaming, the save timeline and the social event detail.
   shipped form of the post page already redesigned in the Social section. It has no rules
   of its own here.
 
+## Check-In at Large
+
+- DECIDED (2026-12-12): The friend card's met-count line spans the card's full width,
+  below the avatar row.
+
 ## Open
 
 - OPEN: Focus indicators on Search, the save timeline and QuayPass. See the focus rule in

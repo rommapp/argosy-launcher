@@ -66,7 +66,6 @@ private val Tokens = ComponentDefaults.MediaLibrary
 @Composable
 fun MediaShowsColumns(
     uiState: MediaLibraryUiState,
-    showFocus: Boolean,
     onSlotCount: (Int) -> Unit,
     onColumnTap: (offset: Int) -> Unit,
     onColumnLongPress: () -> Unit,
@@ -96,7 +95,6 @@ fun MediaShowsColumns(
         ColumnsStrip(
             state = state,
             metrics = metrics,
-            showFocus = showFocus,
             open = { 0f },
             push = { 0f },
             onColumnTap = onColumnTap,

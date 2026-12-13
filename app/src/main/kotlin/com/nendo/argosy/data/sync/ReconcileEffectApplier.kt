@@ -178,7 +178,7 @@ class ReconcileEffectApplier @Inject constructor(
             Logger.debug(TAG, "applyPlan DOWNLOAD: no local game for romId=${op.romId}, skipping")
             return false
         }
-        if (game.localPath == null) {
+        if (!game.runsOnThisDevice) {
             Logger.debug(TAG, "applyPlan DOWNLOAD: game ${game.id} has no local ROM, skipping")
             return false
         }

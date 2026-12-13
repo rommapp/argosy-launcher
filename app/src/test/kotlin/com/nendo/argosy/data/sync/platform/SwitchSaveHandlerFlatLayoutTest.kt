@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.emulator.SwitchProfileParser
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
@@ -95,6 +96,53 @@ class SwitchSaveHandlerFlatLayoutTest {
         File(root, "user/save").apply { mkdirs() }
 
         assertEquals(root.absolutePath, handler.resolveBasePath(mockk(relaxed = true), root.absolutePath, null))
+    }
+
+    private fun pickedFolder(): File = File(tempDir, "Peanuts").apply { mkdirs() }
+
+    private fun baseFor(override: File): String? =
+        handler.resolveBasePath(mockk(relaxed = true), override.absolutePath, PeanutsNative.PACKAGE)
+
+    @Test
+    fun `a save in the folder picked in Peanuts is found by title id`() {
+        val account = File(pickedFolder(), titleId).apply { mkdirs() }
+        val device = File(pickedFolder(), "${deviceTitleId}_device").apply { mkdirs() }
+        val base = baseFor(pickedFolder())!!
+
+        assertEquals(account.absolutePath, handler.findSaveFolderBySaveId(base, titleId, PeanutsNative.PACKAGE))
+        assertEquals(device.absolutePath, handler.findSaveFolderBySaveId(base, deviceTitleId, PeanutsNative.PACKAGE))
+    }
+
+    @Test
+    fun `a restore target lands in the folder picked in Peanuts`() {
+        val base = baseFor(pickedFolder())!!
+
+        assertEquals(
+            "${pickedFolder().absolutePath}/$titleId",
+            handler.constructSavePath(base, titleId, PeanutsNative.PACKAGE)
+        )
+        assertEquals(
+            "${pickedFolder().absolutePath}/${deviceTitleId}_device",
+            handler.constructSavePath(base, deviceTitleId, PeanutsNative.PACKAGE)
+        )
+    }
+
+    @Test
+    fun `the Peanuts base is the folder that holds the game folders`() {
+        val picked = pickedFolder()
+        assertEquals(picked.absolutePath, baseFor(picked))
+        assertEquals(picked.absolutePath, baseFor(File(picked, titleId).apply { mkdirs() }))
+
+        val nested = File(tempDir, "Backup/saves").apply { mkdirs() }
+        assertEquals(nested.absolutePath, baseFor(nested.parentFile!!))
+        assertEquals(nested.absolutePath, baseFor(nested))
+    }
+
+    @Test
+    fun `the same folder under another emulator is not read as a flat root`() {
+        File(pickedFolder(), titleId).apply { mkdirs() }
+
+        assertNull(handler.findSaveFolderBySaveId(pickedFolder().absolutePath, titleId, "dev.eden.eden_emulator"))
     }
 
     @Test

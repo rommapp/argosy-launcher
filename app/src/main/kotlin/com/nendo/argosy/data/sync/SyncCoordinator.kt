@@ -442,7 +442,7 @@ class SyncCoordinator @Inject constructor(
      */
     private suspend fun processSaveFile(item: PendingSyncQueueEntity, signedInUserId: Long?): ItemOutcome {
         val game = gameDao.getById(item.gameId) ?: return ItemOutcome.Failed("Game ${item.gameId} not found")
-        if (game.localPath == null) {
+        if (!game.runsOnThisDevice) {
             Logger.debug(TAG, "processSaveFile: dropping queue item for non-local game gameId=${item.gameId}")
             return ItemOutcome.Done
         }
@@ -783,7 +783,7 @@ class SyncCoordinator @Inject constructor(
                 dropOffServerFlag(cache)
                 continue
             }
-            if (game.localPath == null) {
+            if (!game.runsOnThisDevice) {
                 Logger.debug(TAG, "processDirtySaveCaches: skipping conflict-check for non-local game gameId=${cache.gameId}")
                 continue
             }
@@ -828,7 +828,7 @@ class SyncCoordinator @Inject constructor(
                 dropOffServerFlag(cache)
                 continue
             }
-            if (game.localPath == null) {
+            if (!game.runsOnThisDevice) {
                 Logger.debug(TAG, "processDirtySaveCaches: skipping channel cache for non-local game gameId=${cache.gameId}, cacheId=${cache.id}")
                 continue
             }
@@ -966,7 +966,7 @@ class SyncCoordinator @Inject constructor(
                 dropOffServerFlag(cache)
                 continue
             }
-            if (game.localPath == null) {
+            if (!game.runsOnThisDevice) {
                 Logger.debug(TAG, "processDirtySaveCaches: skipping non-channel cache for non-local game gameId=${cache.gameId}, cacheId=${cache.id}")
                 continue
             }

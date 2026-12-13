@@ -84,7 +84,7 @@ class SavePathResolverDiscoveryTest {
             val s = firstArg<String>()
             s.length == 16 && s.uppercase().startsWith("01") && s.all { it.isDigit() || it in 'A'..'F' || it in 'a'..'f' }
         }
-        every { switchSaveHandler.findSaveFolderBySaveId(any(), any()) } returns null
+        every { switchSaveHandler.findSaveFolderBySaveId(any(), any(), any()) } returns null
         coEvery { titleDbRepository.getCachedCandidates(any()) } returns emptyList()
         coEvery { titleDbRepository.resolveTitleIdCandidates(any(), any(), any()) } returns emptyList()
         every { titleIdExtractor.extractTitleIdWithSource(any(), any(), any()) } returns null
@@ -501,7 +501,7 @@ class SavePathResolverDiscoveryTest {
     @Test
     fun `cached titleId hit short-circuits before extraction`() = runTest {
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns "/path/found/$titleId"
 
         val result = resolver.discoverSavePath(
@@ -520,7 +520,7 @@ class SavePathResolverDiscoveryTest {
         coEvery { gameDao.getById(1L) } returns
             rommGame().copy(titleId = patchId, saveId = patchId, titleIdLocked = true)
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns "/path/found/$titleId"
 
         val result = resolver.discoverSavePath(
@@ -539,7 +539,7 @@ class SavePathResolverDiscoveryTest {
         coEvery { gameDao.getById(1L) } returns
             rommGame().copy(titleId = titleId, saveId = titleId, titleIdLocked = true)
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns "/path/found/$titleId"
 
         resolver.discoverSavePath(
@@ -557,7 +557,7 @@ class SavePathResolverDiscoveryTest {
         coEvery { titleDbRepository.getCachedCandidates(1L) } returns listOf(dlcCandidate)
         val matched = File(basePath, "0000000000000000/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB/$titleId").apply { mkdirs() }
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns matched.absolutePath
 
         val result = resolver.discoverSavePath(
@@ -576,7 +576,7 @@ class SavePathResolverDiscoveryTest {
         every { titleIdExtractor.extractTitleIdWithSource(any(), "switch", any()) } returns
             TitleIdResult(titleId = titleId, fromBinary = true)
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns "/path/found/$titleId"
         val romFile = File(tempDir, "botw.nsp").apply { writeBytes(byteArrayOf(0)) }
 
@@ -596,7 +596,7 @@ class SavePathResolverDiscoveryTest {
         every { titleIdExtractor.extractTitleIdWithSource(any(), "switch", any()) } returns
             TitleIdResult(titleId = titleId, fromBinary = true)
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns "/path/found/$titleId"
         val romFile = File(tempDir, "botw.nsp").apply { writeBytes(byteArrayOf(0)) }
 
@@ -650,10 +650,10 @@ class SavePathResolverDiscoveryTest {
             setLastModified(System.currentTimeMillis())
         }
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), candidateA)
+            switchSaveHandler.findSaveFolderBySaveId(any(), candidateA, any())
         } returns matchedA.absolutePath
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), candidateB)
+            switchSaveHandler.findSaveFolderBySaveId(any(), candidateB, any())
         } returns matchedB.absolutePath
         val romFile = File(tempDir, "botw.nsp").apply { writeBytes(byteArrayOf(0)) }
 
@@ -936,7 +936,7 @@ class SavePathResolverDiscoveryTest {
         val perGameDir = File(tempDir, "custom/per-game").apply { mkdirs() }
         coEvery { emulatorConfigDao.getSavePathForGame(1L) } returns perGameDir.absolutePath
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns "/path/found/$titleId"
 
         val result = resolver.discoverSavePath(

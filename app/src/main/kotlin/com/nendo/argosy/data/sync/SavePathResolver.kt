@@ -512,7 +512,7 @@ class SavePathResolver @Inject constructor(
             triedTitleIds.add(validatedCachedSaveId.uppercase())
             Logger.debug(TAG, "[SaveSync] DISCOVER | Trying cached titleId=$validatedCachedSaveId")
             for (basePath in resolvedPaths) {
-                val saveFolder = findSaveFolderBySaveId(basePath, validatedCachedSaveId, platformSlug)
+                val saveFolder = findSaveFolderBySaveId(basePath, validatedCachedSaveId, platformSlug, emulatorPackage)
                 if (saveFolder != null) return saveFolder
             }
             Logger.debug(TAG, "[SaveSync] DISCOVER | Cached titleId=$validatedCachedSaveId found no save")
@@ -545,7 +545,7 @@ class SavePathResolver @Inject constructor(
             }
 
             for (basePath in resolvedPaths) {
-                val saveFolder = findSaveFolderBySaveId(basePath, extractedSaveId, platformSlug)
+                val saveFolder = findSaveFolderBySaveId(basePath, extractedSaveId, platformSlug, emulatorPackage)
                 if (saveFolder != null) {
                     val replacesStaleSaveId = gameId != null && !shouldCacheExtracted &&
                         extractionResult.fromBinary &&
@@ -585,7 +585,7 @@ class SavePathResolver @Inject constructor(
             triedTitleIds.add(candidate.uppercase())
             Logger.debug(TAG, "[SaveSync] DISCOVER | Trying candidate titleId=$candidate")
             for (basePath in resolvedPaths) {
-                val saveFolder = findSaveFolderBySaveId(basePath, candidate, platformSlug)
+                val saveFolder = findSaveFolderBySaveId(basePath, candidate, platformSlug, emulatorPackage)
                 if (saveFolder != null) {
                     val modTime = findNewestFileTime(saveFolder)
                     Logger.debug(TAG, "[SaveSync] DISCOVER | Found match | titleId=$candidate, path=$saveFolder, modTime=$modTime")
@@ -686,7 +686,12 @@ class SavePathResolver @Inject constructor(
         gameDao.setTitleAndSaveIdWithLock(gameId, titleId, saveId, game.titleIdLocked)
     }
 
-    private fun findSaveFolderBySaveId(basePath: String, titleId: String, platformSlug: String): String? {
+    private fun findSaveFolderBySaveId(
+        basePath: String,
+        titleId: String,
+        platformSlug: String,
+        emulatorPackage: String?
+    ): String? {
         Logger.debug(TAG, "[SaveSync] DISCOVER | Scanning base path | path=$basePath, titleId=$titleId, platform=$platformSlug")
 
         if (platformSlug == "switch") {
@@ -694,7 +699,7 @@ class SavePathResolver @Inject constructor(
                 Logger.debug(TAG, "[SaveSync] DISCOVER | Base path does not exist | path=$basePath")
                 return null
             }
-            return switchSaveHandler.findSaveFolderBySaveId(basePath, titleId)
+            return switchSaveHandler.findSaveFolderBySaveId(basePath, titleId, emulatorPackage)
         }
         return saveHandlerRegistry.getFolderHandler(platformSlug)
             ?.findSaveFolderBySaveId(basePath, titleId)

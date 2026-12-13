@@ -89,6 +89,18 @@ class NegotiateInventoryTest {
     }
 
     @Test
+    fun `a game with no ROM file is reported when Peanuts can run it and left out when nothing can`() = runTest {
+        coEvery { activeSaveRepository.getActiveRow(gameId) } returns active("local-hash")
+        val game = gameDao.getById(gameId)!!
+
+        coEvery { gameDao.getById(gameId) } returns game.copy(localPath = null)
+        assertEquals(emptyList<Any>(), inventory.build(secureSaves = true))
+
+        coEvery { gameDao.getById(gameId) } returns game.copy(localPath = null, playableInPeanuts = true)
+        assertEquals("server-hash", inventory.build(secureSaves = true).single().contentHash)
+    }
+
+    @Test
     fun `a new active version reports its own hash and the time Argosy cached it`() = runTest {
         coEvery { activeSaveRepository.getActiveRow(gameId) } returns active("new-progress")
 

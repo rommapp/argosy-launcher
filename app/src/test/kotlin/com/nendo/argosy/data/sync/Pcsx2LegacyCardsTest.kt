@@ -130,7 +130,7 @@ class Pcsx2LegacyCardsTest {
 
         val root = saveRoots.rootFor(config, "ps2", SigilSaveHandler.PCSX2_STANDALONE_LAYOUT, null)
 
-        assertEquals(sdData().absolutePath, root)
+        assertEquals(sdData().absolutePath, root?.path)
     }
 
     @Test
@@ -146,7 +146,7 @@ class Pcsx2LegacyCardsTest {
 
         val root = saveRoots.rootFor(config, "ps2", SigilSaveHandler.PCSX2_STANDALONE_LAYOUT, null)
 
-        assertEquals(chosen.parentFile.absolutePath, root)
+        assertEquals(chosen.parentFile.absolutePath, root?.path)
     }
 
     @Test
@@ -163,7 +163,7 @@ class Pcsx2LegacyCardsTest {
 
         val root = saveRoots.rootFor(duckstation, "psx", "duckstation", null)
 
-        assertEquals(File(internal, duckPath).absolutePath, root)
+        assertEquals(File(internal, duckPath).absolutePath, root?.path)
     }
 
     @Test

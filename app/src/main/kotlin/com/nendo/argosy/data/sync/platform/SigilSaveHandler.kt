@@ -5,6 +5,7 @@ import com.nendo.argosy.data.emulator.BuiltinSaveBase
 import com.nendo.argosy.data.emulator.CartFeatureScanner
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.BananaNative
+import com.nendo.argosy.data.emulator.NativeBuildApp
 import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.emulator.RetroArchPathResolver
 import com.nendo.argosy.data.local.dao.SigilSyncStateDao
@@ -31,6 +32,7 @@ import com.nendo.argosy.util.RootShell
 import com.nendo.sigil.PosixFileAccess
 import com.nendo.sigil.Sigil
 import com.nendo.sigil.SigilException
+import com.nendo.sigil.SigilFileAccess
 import com.nendo.sigil.SigilResult
 import com.nendo.sigil.SigilSaveUnit
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -40,14 +42,30 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Where a game's saves are and which Sigil layout reads them. [root] is the folder on this device;
+ * Sigil is given [sigilRoot] with [accessThrough]. [openFolder] marks an [OpenSavesFolder] root.
+ */
 data class SigilRoute(
     val layout: String,
     val root: String,
     val emulatorPackage: String?,
     val profile: String?,
     val options: Map<String, String> = emptyMap(),
-    val libretro: Boolean = false
-)
+    val libretro: Boolean = false,
+    val openFolder: Boolean = false
+) {
+    val sigilRoot: String get() = if (openFolder) OpenSavesFolder.SIGIL_ROOT else root
+
+    fun accessThrough(files: SigilFileAccess): SigilFileAccess =
+        if (openFolder) OpenSavesFolderAccess(files, root) else files
+
+    /**
+     * The file on this device for [relative], a path Sigil gave under [sigilRoot].
+     */
+    fun fileFor(relative: String): File =
+        File(root, if (openFolder) OpenSavesFolder.inside(relative) else relative)
+}
 
 /**
  * Where a restore places a game's save. [anchored] is false for a placement that stores no Sigil
@@ -323,6 +341,15 @@ class SigilSaveHandler @Inject constructor(
             }
 
         /**
+         * The id [game]'s saves are keyed by. A Switch-family game with none stored, as one played
+         * from a native build that was never read from its dump, is keyed by its application id.
+         */
+        fun saveIdOf(game: GameEntity): String =
+            game.saveId?.takeIf { it.isNotBlank() }
+                ?: game.titleId?.let { NativeBuildApp.forPlatform(game.platformSlug)?.applicationId(it) }
+                ?: ""
+
+        /**
          * The slug Sigil is handed for [platformSlug]. RomM names Switch 2 `switch-2`, which Sigil
          * only knows as `switch2`. Every other slug passes through unchanged, since it is part of
          * the identity of saves already stored.
@@ -532,7 +559,9 @@ class SigilSaveHandler @Inject constructor(
             else -> Unit
         }
         fal.prepareSaveAccess(*accessPaths(route))
-        runCatching { Sigil.listProfiles(route.layout, route.root, fileAccess) }.getOrNull()?.isEmpty() == true
+        runCatching {
+            Sigil.listProfiles(route.layout, route.sigilRoot, route.accessThrough(fileAccess))
+        }.getOrNull()?.isEmpty() == true
     }
 
     /**
@@ -574,7 +603,7 @@ class SigilSaveHandler @Inject constructor(
     suspend fun liveSaveFiles(gameId: Long, emulatorId: String?): List<File> = withContext(Dispatchers.IO) {
         val route = localRoute(gameId, emulatorId) ?: return@withContext emptyList()
         val location = locate(route, gameId) ?: return@withContext emptyList()
-        (location.shared + location.own).map { File(route.root, it) }
+        (location.shared + location.own).map(route::fileFor)
     }
 
     /**
@@ -607,13 +636,14 @@ class SigilSaveHandler @Inject constructor(
             ?: return@withContext null
         val layout = layoutFor(config.emulatorId, game.platformSlug) ?: return@withContext null
         val found = saveRoots.rootFor(config, game.platformSlug, layout, emulatorPackage) ?: return@withContext null
-        if (layout == FLYCAST_STANDALONE_LAYOUT) return@withContext flycastStandaloneRoute(found, emulatorPackage)
+        if (layout == FLYCAST_STANDALONE_LAYOUT) return@withContext flycastStandaloneRoute(found.path, emulatorPackage)
         SigilRoute(
             layout = layout,
-            root = found,
+            root = found.path,
             emulatorPackage = emulatorPackage,
-            profile = profileFor(layout, emulatorPackage, found),
-            options = optionsFor(layout, game, config.emulatorId, found)
+            profile = profileFor(layout, emulatorPackage, found.path),
+            options = optionsFor(layout, game, config.emulatorId, found.path),
+            openFolder = found.open
         )
     }
 
@@ -728,14 +758,14 @@ class SigilSaveHandler @Inject constructor(
                 game = sigilGame,
                 core = route.layout,
                 contentPath = contentName(game),
-                saveRoot = route.root,
+                saveRoot = route.sigilRoot,
                 options = route.options,
                 gameIds = ids,
                 state = committedState(stored),
                 unmanaged = true,
                 claimed = claimed,
                 profile = route.profile,
-                fileAccess = fileAccess
+                fileAccess = route.accessThrough(fileAccess)
             )
             val first = run(emptyList())
             val fresh = if (claimNewSaves) newlyUnowned(stored?.unowned, first.unowned) else emptyList()
@@ -852,13 +882,13 @@ class SigilSaveHandler @Inject constructor(
                 game = identity(game, ids),
                 core = route.layout,
                 contentPath = contentName(game),
-                saveRoot = route.root,
+                saveRoot = route.sigilRoot,
                 options = route.options,
                 gameIds = ids,
                 state = anchor,
                 unmanaged = true,
                 profile = route.profile,
-                fileAccess = fileAccess
+                fileAccess = route.accessThrough(fileAccess)
             )
             val data = result.data
             if (data == null || data.isEmpty()) {
@@ -943,14 +973,14 @@ class SigilSaveHandler @Inject constructor(
             game = identity(game, ids),
             core = route.layout,
             contentPath = contentName(game),
-            saveRoot = route.root,
+            saveRoot = route.sigilRoot,
             options = route.options,
             gameIds = ids,
             state = committedState(loadState(stateKey)),
             unmanaged = true,
             overwriteLocal = true,
             profile = route.profile,
-            fileAccess = fileAccess
+            fileAccess = route.accessThrough(fileAccess)
         )
         if (!fal.commitSaveAccess(*accessPaths(route))) {
             return SigilRestore.Refused("the restored files did not reach ${route.root}")
@@ -1008,7 +1038,7 @@ class SigilSaveHandler @Inject constructor(
         SigilResult.persisted(
             sigilPlatformSlug(game.platformSlug),
             game.titleId?.takeIf { it.isNotBlank() } ?: candidates.firstOrNull().orEmpty(),
-            game.saveId ?: "",
+            saveIdOf(game),
             cartFeatureScanner.featuresFor(game)
         )
 
@@ -1034,7 +1064,7 @@ class SigilSaveHandler @Inject constructor(
         withContext(Dispatchers.IO) {
             val route = route(context.gameId, context.emulatorId) ?: return@withContext emptyList()
             val location = locate(route, context.gameId) ?: return@withContext emptyList()
-            location.own.map { File(route.root, it).path }
+            location.own.map { route.fileFor(it).path }
         }
 
     override suspend fun extractDownload(tempFile: File, context: SaveContext): ExtractResult =

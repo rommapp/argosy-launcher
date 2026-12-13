@@ -39,7 +39,7 @@ internal class Pcsx2LegacyCards(
             }
             return Pcsx2CardBase(chosen, active)
         }
-        val root = saveRoots.rootFor(config, platformSlug, layout, emulatorPackage)
+        val root = saveRoots.rootFor(config, platformSlug, layout, emulatorPackage)?.path
             ?: return null
         return Pcsx2DataFolder.cardBase(root, Pcsx2DataFolder.read(root, fal, serial))
     }
@@ -73,7 +73,7 @@ internal class Pcsx2LegacyCards(
             Logger.warn(TAG, "[SaveSync] PS2 | cannot create the slot 1 folder card | card=$card")
             return false
         }
-        val written = fal.writeBytes(superblock, Ps2FolderCardSuperblock.formatted8Mb())
+        val written = fal.writeBytes(superblock, Ps2FolderCardSuperblock.formatted8Mb()) && fal.commitSaveAccess(card)
         Logger.info(TAG, "[SaveSync] PS2 | formatted the slot 1 folder card | card=$card, written=$written")
         return written
     }

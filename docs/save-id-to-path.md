@@ -335,9 +335,23 @@ saves/<titleId>_device/    ->  device/<titleId>/     device save
 ```
 
 Other users' folders (`saves/<titleId>_user_<uid>/`) and the `.work` / `.new`
-siblings Peanuts writes during a save transaction are never collected. A save
-folder picked per game inside Peanuts is outside the root and is not synced. A
-running game commits its `.work` copy over a restore, so the layout restores
+siblings Peanuts writes during a save transaction are never collected.
+
+Peanuts 0.2.0 and later can keep every game's save in one picked folder
+(Settings > Library > Saves folder), as `<folder>/<titleId>/` and
+`<folder>/<titleId>_device/` with no `saves` folder. The user sets the same
+folder as the save path in Argosy, and `OpenSavesFolder` presents it to Sigil as
+a root holding `saves`. A picked folder that is missing is never replaced by the
+Android/data one. On RomM before 5.5 `SwitchSaveHandler` reads the same layout
+from any root of the Peanuts or Banana package. A save folder picked per game
+inside Peanuts is outside the root and is not synced.
+
+A game whose dump is gone but whose `.nup` still plays has no ROM path. Save
+sync covers it (`GameEntity.runsOnThisDevice`). Sigil refuses an empty save id
+with `invalid argument`, so `SigilSaveHandler.saveIdOf` gives it the application
+id when the row stores a title id alone.
+
+A running game commits its `.work` copy over a restore, so the layout restores
 only while Peanuts is closed (`CLOSED_EMULATOR_LAYOUTS`). The `saves` anchor
 marks a path as a protected save root only inside the Peanuts package folder;
 RetroArch and other emulators use a `saves` folder of their own.

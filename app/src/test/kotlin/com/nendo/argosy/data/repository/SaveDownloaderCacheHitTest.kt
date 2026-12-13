@@ -123,6 +123,18 @@ class SaveDownloaderCacheHitTest {
     }
 
     @Test
+    fun `a game with no ROM file downloads when Peanuts can run it and is skipped when nothing can`() = runTest {
+        val game = gameDao.getById(gameId)!!
+        coEvery { gameDao.getById(gameId) } returns game.copy(localPath = null)
+        downloader.downloadSave(gameId, "mgba")
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+
+        coEvery { gameDao.getById(gameId) } returns game.copy(localPath = null, playableInPeanuts = true)
+        downloader.downloadSave(gameId, "mgba")
+        coVerify(exactly = 1) { saveCacheManager.restoreSave(cachedId, savePath, "mgba") }
+    }
+
+    @Test
     fun `the save the server named is fetched even when the sync row still points at an older one`() = runTest {
         val newerId = 43L
         coEvery { api.getSaveWithDevice(newerId, "device-abc") } returns Response.success(

@@ -263,6 +263,17 @@ class ReconcileEffectApplierTest {
     }
 
     @Test
+    fun `DOWNLOAD for a game Peanuts runs without a ROM file is marked server newer`() = runTest {
+        coEvery { gameDao.getByRommId(100L) } returns game.copy(localPath = null, playableInPeanuts = true)
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+
+        val outcome = applier.apply(op(ReconcileAction.DOWNLOAD), sessionId = null)
+
+        assertEquals(1, outcome.applied)
+        coVerify { saveSyncDao.upsert(match { it.syncStatus == SaveSyncEntity.STATUS_SERVER_NEWER }) }
+    }
+
+    @Test
     fun `CONFLICT auto-resolved KeepLocal queues an upload`() = runTest {
         coEvery {
             conflictAutoResolver.classify(any(), any())

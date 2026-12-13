@@ -186,6 +186,23 @@ class SyncCoordinatorUploadCacheIdTest {
     }
 
     @Test
+    fun `a flagged cache of a game with no ROM file uploads only when Peanuts can run the game`() = runTest {
+        val cache = SaveCacheEntity(
+            id = 8004L, gameId = 1L, emulatorId = "peanuts", cachedAt = Instant.parse("2026-05-20T12:00:00Z"),
+            saveSize = 1L, cachePath = "1/2026/save.zip", channelName = null, needsRemoteSync = true
+        )
+        coEvery { saveCacheDao.getNeedingRemoteSync() } returns listOf(cache)
+
+        coEvery { gameDao.getById(any()) } returns game.copy(localPath = null)
+        coordinator.processQueue()
+        coVerify(exactly = 0) { saveSyncRepository.uploadSave(any(), any(), any(), any(), any(), any()) }
+
+        coEvery { gameDao.getById(any()) } returns game.copy(localPath = null, playableInPeanuts = true)
+        coordinator.processQueue()
+        coVerify(exactly = 1) { saveSyncRepository.uploadSave(1L, "peanuts", null, any(), any(), 8004L) }
+    }
+
+    @Test
     fun `on a snapshot server a cache with no channel uploads its own bytes to the default channel, never the live disk`() = runTest {
         val cacheFile = java.io.File.createTempFile("save", ".srm").apply { writeBytes(byteArrayOf(4)); deleteOnExit() }
         val nonChannelCache = SaveCacheEntity(

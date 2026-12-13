@@ -25,7 +25,7 @@ class SigilSaveLocator @Inject constructor(private val fileAccess: FalSigilFileA
      */
     fun accessPaths(route: SigilRoute): List<String> =
         Sigil.layoutSubdirs(route.layout)
-            .map { "${route.root.trimEnd('/')}/$it" }
+            .map { route.fileFor(it).path }
             .ifEmpty { listOf(route.root) }
 
     /**
@@ -33,17 +33,18 @@ class SigilSaveLocator @Inject constructor(private val fileAccess: FalSigilFileA
      * caller prepares save access on [accessPaths] first.
      */
     fun locate(route: SigilRoute, game: SigilResult, contentPath: String): SigilSaveLocation? = try {
-        val base = Sigil.saveBase(route.layout, route.root).first
-        val listing = withFolders(Sigil.listSaveRoot(base, route.layout, fileAccess))
+        val access = route.accessThrough(fileAccess)
+        val base = Sigil.saveBase(route.layout, route.sigilRoot).first
+        val listing = withFolders(Sigil.listSaveRoot(base, route.layout, access))
         val unit = Sigil.locateSaves(
             game = game,
             core = route.layout,
             contentPath = contentPath,
-            saveRoot = route.root,
+            saveRoot = route.sigilRoot,
             listing = listing,
             options = route.options,
             profile = route.profile,
-            fileAccess = fileAccess
+            fileAccess = access
         )
         SigilSaveLocation(shared = unit.unkeyed, own = unit.members.map { it.path })
     } catch (e: SigilException) {

@@ -241,6 +241,18 @@ class SaveSyncOrchestratorTest {
     }
 
     @Test
+    fun `a pending save of a game Peanuts runs without a ROM file is downloaded`() = runTest {
+        coEvery { saveSyncDao.getPendingDownloads(any()) } returns listOf(makeSyncEntity(id = 1L, gameId = 1L))
+        coEvery { mockApiClient.downloadSave(any(), any(), any(), any(), any(), any()) } returns SaveSyncResult.Success()
+
+        coEvery { gameDao.getById(1L) } returns testGame.copy(localPath = null)
+        assertEquals(0, orchestrator.downloadPendingServerSaves())
+
+        coEvery { gameDao.getById(1L) } returns testGame.copy(localPath = null, playableInPeanuts = true)
+        assertEquals(1, orchestrator.downloadPendingServerSaves())
+    }
+
+    @Test
     fun `a pending download that changes nothing is neither counted nor announced as synced`() = runTest {
         val entity = makeSyncEntity(id = 1L, gameId = 1L)
         coEvery { saveSyncDao.getPendingDownloads(any()) } returns listOf(entity)

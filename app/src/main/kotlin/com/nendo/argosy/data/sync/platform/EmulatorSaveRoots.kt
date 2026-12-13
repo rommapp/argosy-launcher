@@ -9,6 +9,12 @@ import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.util.Logger
 
+/**
+ * A save root on this device. [open] marks a folder that holds the game folders directly, as
+ * [OpenSavesFolder] describes.
+ */
+data class EmulatorSaveRoot(val path: String, val open: Boolean = false)
+
 class EmulatorSaveRoots(
     private val context: Context,
     private val fal: FileAccessLayer,
@@ -16,18 +22,17 @@ class EmulatorSaveRoots(
 ) {
 
     /**
-     * The folder an external emulator keeps its saves under for the Sigil [layout]: the user's
-     * chosen path, then the live PPSSPP memory stick, then the live PCSX2-family data folder, then
-     * the evaluated default, then the packaged paths, the first that exists winning. For
-     * [SigilSaveHandler.PCSX2_STANDALONE_LAYOUT] only, the packaged paths are also placed on every
-     * storage volume, and the live data folder is the one holding the newest `PCSX2-Android.ini`.
+     * The folder an external emulator keeps its saves under for the Sigil [layout], the first that
+     * exists of: the user's path, the live PPSSPP stick or PCSX2-family data folder, the evaluated
+     * default, the packaged paths (on every volume for PCSX2). A chosen open folder is the root
+     * whether or not it exists.
      */
     suspend fun rootFor(
         config: SavePathConfig,
         platformSlug: String,
         layout: String,
         emulatorPackage: String?
-    ): String? {
+    ): EmulatorSaveRoot? {
         val pcsx2Family = layout == SigilSaveHandler.PCSX2_STANDALONE_LAYOUT
         val volumes = fal.externalStorageRoots()
         val packaged = SavePathRegistry.resolvePathWithPackage(
@@ -41,16 +46,19 @@ class EmulatorSaveRoots(
             ?: emulatorSaveConfigRepository.resolveEvaluatedSavePath(config.emulatorId, emulatorPackage)
         val candidates = listOfNotNull(chosen) + registered
         val roots = candidates.mapNotNull {
-            if (layout in SigilSaveHandler.CONFIGURED_FOLDER_ROOT_LAYOUTS) {
-                it.trimEnd('/')
-            } else {
-                SigilSaveHandler.rootFor(it, layout) ?: SigilSaveHandler.rootAbove(it, layout, fal::isDirectory)
+            when {
+                OpenSavesFolder.appliesTo(layout) -> OpenSavesFolder.rootOf(it, fal::isDirectory)
+                layout in SigilSaveHandler.CONFIGURED_FOLDER_ROOT_LAYOUTS -> EmulatorSaveRoot(it.trimEnd('/'))
+                else -> (SigilSaveHandler.rootFor(it, layout) ?: SigilSaveHandler.rootAbove(it, layout, fal::isDirectory))
+                    ?.let { path -> EmulatorSaveRoot(path) }
             }
         }.distinct()
         if (roots.isEmpty()) {
             Logger.warn(TAG, "[SaveSync] SIGIL | no root for layout=$layout in ${candidates.firstOrNull()}")
         }
-        return roots.firstOrNull { fal.isDirectory(it) } ?: roots.firstOrNull()
+        return roots.firstOrNull()?.takeIf { it.open }
+            ?: roots.firstOrNull { fal.isDirectory(it.path) }
+            ?: roots.firstOrNull()
     }
 
     private companion object {

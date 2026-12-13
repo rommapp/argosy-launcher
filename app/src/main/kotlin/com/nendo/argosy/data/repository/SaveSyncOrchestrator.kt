@@ -235,7 +235,7 @@ class SaveSyncOrchestrator @Inject constructor(
     ): RefreshOutcome = withContext(Dispatchers.IO) {
         val channel = channelName ?: SaveSyncApiClient.AUTOSAVE_SLOT_NAME
         if (isStateChannel(channel)) return@withContext RefreshOutcome.Unchanged
-        if (game.localPath == null) return@withContext RefreshOutcome.Unchanged
+        if (!game.runsOnThisDevice) return@withContext RefreshOutcome.Unchanged
         if (saveCacheDao.getMostRecent(game.id, syncPreferencesRepository.getRommUserId())?.isHardcore == true) {
             Logger.debug(TAG, "[SaveSync] REFRESH gameId=${game.id} | latest cache is hardcore, skipping on-system derivation")
             return@withContext RefreshOutcome.Unchanged
@@ -377,7 +377,7 @@ class SaveSyncOrchestrator @Inject constructor(
         ownerUserId: Long?
     ): DiskCheck = withContext(Dispatchers.IO) {
         val channel = channelName ?: SaveSyncApiClient.AUTOSAVE_SLOT_NAME
-        if (isStateChannel(channel) || game.localPath == null) {
+        if (isStateChannel(channel) || !game.runsOnThisDevice) {
             return@withContext DiskCheck.Untouched
         }
         val active = activeSaveRepository.getActiveRow(game.id)
@@ -529,7 +529,7 @@ class SaveSyncOrchestrator @Inject constructor(
         val livePaths = liveSavePath.perGame()
         val actionable = pendingDownloads.mapNotNull { entity ->
             val game = gameDao.getById(entity.gameId) ?: return@mapNotNull null
-            if (game.localPath == null) {
+            if (!game.runsOnThisDevice) {
                 Logger.debug(TAG, "downloadPendingServerSaves: skipping non-installed gameId=${entity.gameId} silently")
                 return@mapNotNull null
             }

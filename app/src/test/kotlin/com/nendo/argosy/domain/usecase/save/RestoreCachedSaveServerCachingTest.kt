@@ -136,4 +136,19 @@ class RestoreCachedSaveServerCachingTest {
         coVerify(exactly = 1) { saveCacheManager.restoreSave(localCacheId, targetPath, "vbam") }
         coVerify(exactly = 1) { activeSaveRepository.activateCache(gameId, localCacheId) }
     }
+
+    @Test
+    fun `a game with no ROM file is restored when Peanuts can run it and refused when nothing can`() = runTest {
+        coEvery { gameDao.getById(gameId) } returns game.copy(localPath = null)
+        assertEquals(
+            RestoreCachedSaveUseCase.Result.Error(RestoreCachedSaveFailureReason.NoLocalCopy),
+            useCase(localEntry(), gameId, emulatorId = "peanuts", syncToServer = false)
+        )
+
+        coEvery { gameDao.getById(gameId) } returns game.copy(localPath = null, playableInPeanuts = true)
+        assertEquals(
+            RestoreCachedSaveUseCase.Result.Restored,
+            useCase(localEntry(), gameId, emulatorId = "peanuts", syncToServer = false)
+        )
+    }
 }

@@ -156,7 +156,7 @@ class SaveDownloader @Inject constructor(
             Logger.warn(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Game not found in database")
             return@withContext SaveSyncResult.Error("Game not found")
         }
-        if (game.localPath == null) {
+        if (!game.runsOnThisDevice) {
             Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Game has no local ROM, skipping save sync")
             return@withContext SaveSyncResult.NoSaveFound
         }

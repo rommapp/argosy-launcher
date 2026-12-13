@@ -58,6 +58,14 @@ class ServerSaveGatePinTest {
     }
 
     @Test
+    fun `a restore point holds its slot for a game with no ROM file`() = runBlocking {
+        given(listOf(row("autosave", pinned = true)))
+
+        assertEquals(ServerSaveHold.PinnedRestorePoint("autosave"), gate.holdFor(gameId, null, "autosave", oldServerTime))
+        assertNull(gate.holdFor(gameId, null, "Boss rush", null))
+    }
+
+    @Test
     fun `a restore point in another slot does not hold this one`() = runBlocking {
         given(listOf(row("Boss rush", pinned = true)))
 

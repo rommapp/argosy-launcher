@@ -36,8 +36,8 @@ class ServerSaveGate @Inject constructor(
     private val saveSyncDao: SaveSyncDao,
     private val syncPreferencesRepository: SyncPreferencesRepository
 ) {
-    suspend fun holdFor(gameId: Long, romPath: String, channelName: String?, serverTime: Instant?): ServerSaveHold? {
-        val romBaseName = File(romPath).nameWithoutExtension
+    suspend fun holdFor(gameId: Long, romPath: String?, channelName: String?, serverTime: Instant?): ServerSaveHold? {
+        val romBaseName = romPath?.let { File(it).nameWithoutExtension }
         val bucket = bucketOf(channelName, romBaseName)
         saveSyncDao.getByGame(gameId, syncPreferencesRepository.getRommUserId())
             .firstOrNull { it.userSelectedRestorePoint && bucketOf(it.channelName, romBaseName) == bucket }
@@ -52,7 +52,7 @@ class ServerSaveGate @Inject constructor(
         return ServerSaveHold.Superseded(serverTime, active.id, active.cachedAt)
     }
 
-    private fun bucketOf(channelName: String?, romBaseName: String): String =
+    private fun bucketOf(channelName: String?, romBaseName: String?): String =
         if (SaveSyncApiClient.isLatestBucket(channelName, romBaseName)) SaveSyncApiClient.AUTOSAVE_SLOT_NAME
         else channelName.orEmpty()
 }

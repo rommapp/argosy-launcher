@@ -1239,7 +1239,10 @@ interface GameDao {
     @Query("SELECT id FROM games WHERE localPath IS NOT NULL")
     suspend fun getGamesWithLocalPathIds(): List<Long>
 
-    @Query("SELECT id FROM games WHERE localPath IS NOT NULL AND rommId IS NOT NULL")
+    /**
+     * The server-backed games [GameEntity.runsOnThisDevice] holds for.
+     */
+    @Query("SELECT id FROM games WHERE (localPath IS NOT NULL OR $PLAYABLE_IN_PEANUTS_SQL) AND rommId IS NOT NULL")
     suspend fun getDownloadedRommGameIds(): List<Long>
 
     @Query("SELECT id FROM games")

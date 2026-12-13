@@ -119,6 +119,17 @@ class SaveSyncOrchestratorDiskCheckTest {
     }
 
     @Test
+    fun `a game with no ROM file is checked when Peanuts can run it and left alone when nothing can`() = runTest {
+        val game = gameDao.getById(gameId)!!
+        coEvery { gameDao.getById(gameId) } returns game.copy(localPath = null)
+        check(secureSaves = true)
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+
+        coEvery { gameDao.getById(gameId) } returns game.copy(localPath = null, playableInPeanuts = true)
+        assertEquals(SaveSyncOrchestrator.DiskCheck.Restored, check(secureSaves = true))
+    }
+
+    @Test
     fun `Secure Saves on never overwrites a disk it could not protect`() = runTest {
         coEvery { saveCacheManager.cacheAsRollback(any(), any(), any()) } returns SaveCacheManager.CacheResult.Failed
 

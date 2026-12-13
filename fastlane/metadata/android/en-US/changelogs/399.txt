@@ -1,0 +1,9 @@
+- Picks column on the Columns Home layout
+- Same game options on every screen
+- Collections keep their own layout and cover size
+- Game art fills the screen on every launch
+- Saves in Android/data use root first on rooted devices
+- Fix Peanuts saves not syncing from a custom saves folder
+- Fix Peanuts saves not syncing after the original game file is deleted
+- Fix save status not updating after an upload
+- Fix the Saves screen showing another game's saves

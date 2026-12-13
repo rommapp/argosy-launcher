@@ -88,24 +88,27 @@ data class BatteryState(
     val isCharging: Boolean = false
 )
 
+private fun Intent.toBatteryState(): BatteryState? =
+    toBatterySample()?.let { BatteryState(level = it.level, isCharging = it.charging) }
+
 @Composable
 fun rememberBatteryState(): State<BatteryState> {
     val context = LocalContext.current
-    val batteryState = remember { mutableStateOf(BatteryState()) }
+    val batteryState = remember {
+        val current = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        mutableStateOf(current?.toBatteryState() ?: BatteryState())
+    }
 
     DisposableEffect(context) {
-        fun publish(intent: Intent) {
-            val sample = intent.toBatterySample() ?: return
-            batteryState.value = BatteryState(level = sample.level, isCharging = sample.charging)
-        }
-
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, intent: Intent) {
-                publish(intent)
+                intent.toBatteryState()?.let { batteryState.value = it }
             }
         }
 
-        context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { publish(it) }
+        context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            ?.toBatteryState()
+            ?.let { batteryState.value = it }
 
         onDispose {
             context.unregisterReceiver(receiver)

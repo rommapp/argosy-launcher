@@ -780,6 +780,33 @@ class SaveStateManagerTest {
         verify(exactly = 0) { view.unserializeState(any()) }
     }
 
+    private fun mgbaManager(saveOnDisk: ByteArray, stateCarries: ByteArray): SaveStateManager {
+        val mgr = autoSlotManager(saveOnDisk)
+        mgr.getSramFile().apply { parentFile?.mkdirs() }.writeBytes(saveOnDisk)
+        mgr.getSlotFile(SaveStateManager.AUTO_SLOT).writeBytes(mgbaGbaState(stateCarries))
+        return mgr
+    }
+
+    @Test
+    fun `an mGBA state holding an older save is skipped though the core's save memory still matches`() {
+        val newer = ByteArray(1024) { 2 }
+        val mgr = mgbaManager(saveOnDisk = newer, stateCarries = ByteArray(1024) { 1 })
+        val view = retroView(sramAfterLoad = newer)
+
+        assertEquals(SaveStateManager.AutoLoadOutcome.KEPT_SAVE, mgr.loadAutoSlotMatchingSave(view))
+        verify(exactly = 0) { view.unserializePersistedState(any()) }
+        assertTrue(mgr.getSlotFile(SaveStateManager.AUTO_SLOT).exists())
+    }
+
+    @Test
+    fun `an mGBA state holding the save on disk loads`() {
+        val save = ByteArray(1024) { 2 }
+        val mgr = mgbaManager(saveOnDisk = save + ByteArray(1024) { -1 }, stateCarries = save)
+        val view = retroView(sramAfterLoad = mgr.getSramFile().readBytes())
+
+        assertEquals(SaveStateManager.AutoLoadOutcome.LOADED, mgr.loadAutoSlotMatchingSave(view))
+    }
+
     @Test
     fun `verdict loads a state taken with the save on disk`() {
         assertEquals(SaveStateManager.AutoStateVerdict.LOAD, SaveStateManager.autoStateVerdict("abc", "abc"))

@@ -811,7 +811,8 @@ class SaveStateManager(
 
     /**
      * Loads the auto slot unless its recorded save fingerprint differs from the save on disk. An
-     * unrecorded state loads, then yields to the save on disk when the core's save memory differs.
+     * unrecorded state is skipped when the save inside it differs from the save on disk. One whose
+     * save cannot be read loads, then yields when the core's save memory differs.
      */
     fun loadAutoSlotMatchingSave(retroView: GLRetroView): AutoLoadOutcome {
         val saveHash = lastSramHash.takeUnless { usesExternalMemcard }
@@ -827,7 +828,20 @@ class SaveStateManager(
         }
     }
 
+    private fun autoStateCarriesOtherSave(): Boolean = try {
+        val carried = getSlotFile(AUTO_SLOT).takeIf { it.isFile }?.readBytes()?.let(MgbaStateSave::of)
+        val disk = coreBytes(getSramFile().takeIf { it.isFile }?.readBytes())
+        carried != null && disk != null && !MgbaStateSave.sameCartridge(carried, disk)
+    } catch (e: Exception) {
+        Log.w(TAG, "[SRAM] could not read the save inside the auto state", e)
+        false
+    }
+
     private fun loadAutoSlotComparingAfterLoad(retroView: GLRetroView, saveHash: String?): AutoLoadOutcome {
+        if (autoStateCarriesOtherSave()) {
+            Log.i(TAG, "[SRAM] auto state skipped, file kept | the save inside it differs from the save $saveHash")
+            return AutoLoadOutcome.KEPT_SAVE
+        }
         val bootState = retroView.serializeState()
         if (bootState.isEmpty()) {
             Log.w(TAG, "[SRAM] auto state skipped | the core could not snapshot the booted game to compare against")

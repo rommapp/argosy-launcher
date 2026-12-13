@@ -1,0 +1,10 @@
+- See what every button does in Settings > Navigation > Controls
+- Show button icons as positions, letters or shapes
+- Extra Large UI scale
+- Columns shows game info on dual-screen devices
+- Fix older saves you pick being replaced at launch
+- Fix old GB and GBA resume states loading over newer saves
+- Fix an empty save slot not staying selected
+- Fix save states not syncing for games without a save
+- Fix ScummVM saves not syncing
+- Fix Steam sign-in not reaching Steam on some networks

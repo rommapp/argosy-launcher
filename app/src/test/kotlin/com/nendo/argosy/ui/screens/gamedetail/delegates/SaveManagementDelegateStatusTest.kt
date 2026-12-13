@@ -7,6 +7,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
 
@@ -41,8 +42,42 @@ class SaveManagementDelegateStatusTest {
             saveSize = 1, cachePath = "x", channelName = "Main Game"
         )
         coEvery { saveCacheManager.getMostRecentInChannel(3, "Main Game") } returns mainGame
+        coEvery { activeSaveRepository.getActiveRow(3) } returns mainGame.copy(id = 40, channelName = "Other")
 
         delegate.loadSaveStatusInfo(3, "argosy", "Main Game", activeSaveTimestamp = null, includeServer = false)
+
+        coVerify { activeSaveRepository.activateCache(3, 41) }
+    }
+
+    @Test
+    fun `a status load with no chosen time leaves the channel's active save in place`() = runBlocking {
+        listOf(null, "Main Game").forEach { channel ->
+            val picked = SaveCacheEntity(
+                id = 382, gameId = 3, emulatorId = "argosy", cachedAt = Instant.parse("2026-12-10T00:00:00Z"),
+                saveSize = 1, cachePath = "x", channelName = channel
+            )
+            val newer = picked.copy(id = 386, cachedAt = picked.cachedAt.plusSeconds(60))
+            coEvery { saveCacheManager.getMostRecentSave(3) } returns newer
+            coEvery { saveCacheManager.getMostRecentInChannel(3, any()) } returns newer
+            coEvery { activeSaveRepository.getActiveRow(3) } returns picked
+
+            val info = delegate.loadSaveStatusInfo(3, "argosy", channel, activeSaveTimestamp = null, includeServer = false)
+
+            assertEquals(picked.cachedAt.toEpochMilli(), info?.activeSaveTimestamp)
+        }
+        coVerify(exactly = 0) { activeSaveRepository.activateCache(any(), any()) }
+    }
+
+    @Test
+    fun `a game with no active save gets its newest one`() = runBlocking {
+        val newest = SaveCacheEntity(
+            id = 41, gameId = 3, emulatorId = "argosy", cachedAt = Instant.parse("2026-12-10T00:00:00Z"),
+            saveSize = 1, cachePath = "x", channelName = null
+        )
+        coEvery { saveCacheManager.getMostRecentSave(3) } returns newest
+        coEvery { activeSaveRepository.getActiveRow(3) } returns null
+
+        delegate.loadSaveStatusInfo(3, "argosy", null, activeSaveTimestamp = null, includeServer = false)
 
         coVerify { activeSaveRepository.activateCache(3, 41) }
     }

@@ -91,7 +91,7 @@ class PrefetchGameSaveDataUseCase @Inject constructor(
     private suspend fun prefetchSaves(gameId: Long) {
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val serverOnly = getUnifiedSavesUseCase(gameId, expandHistory = true)
-            .filter { it.source == UnifiedSaveEntry.Source.SERVER && it.serverSaveId != null }
+            .filter { it.source == UnifiedSaveEntry.Source.SERVER && it.serverSaveId != null && !it.isArchival }
             .filterNot { entry -> entry.serverContentHash?.let { isCached(gameId, ownerUserId, it) } == true }
         if (serverOnly.isEmpty()) return
 

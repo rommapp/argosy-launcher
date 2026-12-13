@@ -59,6 +59,21 @@ class PrefetchGameSaveDataUseCaseTest {
         coVerify(exactly = 1) { saveSyncRepository.downloadAndCacheSave(78L, GAME_ID, "primary", activate = false) }
     }
 
+    @Test
+    fun `a server save in no slot is left for the sync that knows its channel`() = runTest {
+        arrange()
+        val unslotted = serverEntry(79L).also {
+            every { it.isArchival } returns true
+            every { it.channelName } returns null
+        }
+        coEvery { getUnifiedSaves(GAME_ID, true, any()) } returns listOf(unslotted, serverEntry(78L))
+
+        useCase()(GAME_ID)
+
+        coVerify(exactly = 0) { saveSyncRepository.downloadAndCacheSave(79L, any(), any(), any()) }
+        coVerify(exactly = 1) { saveSyncRepository.downloadAndCacheSave(78L, GAME_ID, "primary", activate = false) }
+    }
+
     private fun game(rommId: Long? = ROMM_ID, localPath: String? = "/roms/test.sfc") = GameEntity(
         id = GAME_ID,
         title = "Test",

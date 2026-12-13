@@ -1342,7 +1342,7 @@ class SaveCacheManager @Inject constructor(
     }
 
     suspend fun getMostRecentSave(gameId: Long): SaveCacheEntity? =
-        saveCacheDao.getMostRecent(gameId, syncPreferencesRepository.getRommUserId())
+        saveCacheDao.getMostRecentNonRollback(gameId, syncPreferencesRepository.getRommUserId())
 
     suspend fun getByTimestamp(gameId: Long, timestampMillis: Long): SaveCacheEntity? =
         saveCacheDao.getByTimestamp(gameId, timestampMillis)

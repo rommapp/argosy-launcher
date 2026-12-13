@@ -755,7 +755,7 @@ class GameDetailViewModel @Inject constructor(
                 )
 
             val activeSave = activeSaveRepository.getActiveRow(gameId)
-            val activeSaveChannel = activeSave?.channelName
+            val activeSaveChannel = activeSaveRepository.getActiveChannel(gameId)
             val saveStatusInfo = if (canManageSaves) {
                 saveManagement.loadSaveStatusInfo(
                     gameId,
@@ -989,7 +989,7 @@ class GameDetailViewModel @Inject constructor(
         activeSaveObserverJob?.cancel()
         activeSaveObserverJob = viewModelScope.launch {
             activeSaveRepository.observeActiveRow(gameId).collect { activeSave ->
-                val newChannel = activeSave?.channelName
+                val newChannel = activeSaveRepository.getActiveChannel(gameId)
                 val newTimestamp = activeSave?.cachedAt?.toEpochMilli()
                 _uiState.update { state ->
                     val oldTimestamp = state.saveStatusInfo?.activeSaveTimestamp

@@ -78,11 +78,15 @@ class SaveManagementDelegate @Inject constructor(
             null
         }
 
+        val activeInChannel = activeSaveRepository.getActiveRow(gameId)?.takeIf {
+            com.nendo.argosy.data.repository.SaveSyncApiClient.namedChannelOrNull(it.channelName) == namedChannel
+        }
         val effectiveTimestamp = activeSaveTimestamp
+            ?: activeInChannel?.cachedAt?.toEpochMilli()
             ?: cacheTimestamp?.toEpochMilli()
             ?: serverTimestamp?.toEpochMilli()
 
-        if (activeSaveTimestamp == null && newestCached != null) {
+        if (activeSaveTimestamp == null && activeInChannel == null && newestCached != null) {
             activeSaveRepository.activateCache(gameId, newestCached.id)
         }
 

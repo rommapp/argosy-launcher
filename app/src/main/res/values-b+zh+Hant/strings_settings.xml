@@ -292,6 +292,8 @@
     <string name="game_buttons_action_filter">篩選</string>
     <string name="game_buttons_action_view_settings">檢視設定</string>
     <string name="game_buttons_action_nothing">無</string>
+    <string name="game_buttons_scope_filter">僅限遊戲庫和收藏集</string>
+    <string name="game_buttons_scope_view_settings">僅限主畫面、遊戲庫和收藏集</string>
     <string name="game_buttons_same_as_everywhere">與全域相同</string>
     <string name="game_buttons_view_title_home">主畫面按鍵</string>
     <string name="game_buttons_view_title_library">遊戲庫按鍵</string>

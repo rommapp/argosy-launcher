@@ -112,7 +112,7 @@ private fun GameButtonOverridePicker(state: GameButtonOverridesState, controller
                     label = stringResource(choice?.labelRes ?: R.string.game_buttons_same_as_everywhere),
                     subtext = when {
                         !allowed -> stringResource(gameButtonRefusalRes(slot, choice))
-                        choice == null -> stringResource(state.buttons.actionFor(slot, null).labelRes)
+                        choice == null -> stringResource(state.buttons.inheritedAction(slot, state.view).labelRes)
                         else -> null
                     },
                     isFocused = index == state.pickerIndex,

@@ -53,16 +53,31 @@ data class GameButtons(
     val global: Map<GameButtonSlot, GameButtonAction> = DEFAULT_GLOBAL,
     val overrides: Map<GameButtonView, Map<GameButtonSlot, GameButtonAction>> = emptyMap()
 ) {
-    fun actionFor(slot: GameButtonSlot, view: GameButtonView?): GameButtonAction {
-        val resolved = view?.let { overrides[it]?.get(slot) } ?: global[slot] ?: GameButtonAction.NOTHING
-        return if (view == null && resolved in VIEW_ONLY_ACTIONS) GameButtonAction.NOTHING else resolved
+    /**
+     * The action a press of [slot] runs in [view]: its override, else the global binding, and
+     * Nothing where [view] has no such action. A null [view] is a list on the global table.
+     */
+    fun actionFor(slot: GameButtonSlot, view: GameButtonView?): GameButtonAction =
+        view?.let { overrides[it]?.get(slot) } ?: inheritedAction(slot, view)
+
+    /**
+     * The action [slot] runs in [view] with no override there.
+     */
+    fun inheritedAction(slot: GameButtonSlot, view: GameButtonView?): GameButtonAction {
+        val action = globalAction(slot)
+        val runs = view?.let { action in it.actions } ?: (action !in VIEW_ONLY_ACTIONS)
+        return if (runs) action else GameButtonAction.NOTHING
     }
+
+    /**
+     * The action bound to [slot] in the global table, whether or not every view has it.
+     */
+    fun globalAction(slot: GameButtonSlot): GameButtonAction = global[slot] ?: GameButtonAction.NOTHING
 
     fun resolved(view: GameButtonView?): Map<GameButtonSlot, GameButtonAction> =
         GameButtonSlot.ALL.associateWith { actionFor(it, view) }
 
     fun withGlobal(slot: GameButtonSlot, action: GameButtonAction): GameButtons? {
-        if (action in VIEW_ONLY_ACTIONS) return null
         val next = copy(global = global + (slot to action))
         return next.takeIf { it.isValid() }
     }
@@ -115,7 +130,6 @@ data class GameButtons(
             legacyConfirm: GameConfirmAction?
         ): GameButtons {
             val storedGlobal = global?.let(::decodeSlots)
-                ?.filterValues { it !in VIEW_ONLY_ACTIONS }
             val baseGlobal = storedGlobal?.let { DEFAULT_GLOBAL + it } ?: legacyGlobal(legacyConfirm)
             val decodedOverrides = overrides.mapNotNull { (view, raw) ->
                 val slots = raw?.let(::decodeSlots)?.filterValues { it in view.actions }

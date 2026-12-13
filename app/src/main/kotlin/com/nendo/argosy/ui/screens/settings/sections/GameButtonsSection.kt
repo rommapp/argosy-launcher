@@ -25,7 +25,7 @@ import com.nendo.argosy.data.model.GameButtonSlot
 import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.gamebuttons.gameButtonRefusalRes
+import com.nendo.argosy.ui.gamebuttons.globalChoiceNoteRes
 import com.nendo.argosy.ui.gamebuttons.glyph
 import com.nendo.argosy.ui.gamebuttons.labelRes
 import com.nendo.argosy.ui.gamebuttons.slotNameRes
@@ -40,7 +40,6 @@ import com.nendo.argosy.ui.screens.settings.ControlsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
-import com.nendo.argosy.ui.screens.settings.delegates.ControlsSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
@@ -138,7 +137,7 @@ fun GameButtonsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 } else {
                     GameButtonHalf(
                         gestureLabel = stringResource(gestureLabelRes(gesture)),
-                        actionLabel = stringResource(controls.gameButtons.actionFor(slot, null).labelRes),
+                        actionLabel = stringResource(controls.gameButtons.globalAction(slot).labelRes),
                         focused = rowFocused && slot == focusedSlot,
                         onClick = { viewModel.openGameButtonsPicker(slot) },
                         modifier = Modifier.width(width)
@@ -164,7 +163,7 @@ private fun gestureColumnWidth(gesture: GameButtonGesture, buttons: GameButtons)
     val measurer = rememberTextMeasurer()
     val gestureWidth = measurer.measure(stringResource(gestureLabelRes(gesture)), gestureStyle(), maxLines = 1).size.width
     val actionWidth = GameButtonSlot.ALL.filter { it.gesture == gesture }.maxOf { slot ->
-        val label = stringResource(buttons.actionFor(slot, null).labelRes)
+        val label = stringResource(buttons.globalAction(slot).labelRes)
         measurer.measure(label, actionStyle(), maxLines = 1).size.width
     }
     val textWidth = with(LocalDensity.current) { (gestureWidth + actionWidth + 1).toDp() }
@@ -212,7 +211,7 @@ private fun GameButtonPicker(
     onPick: (GameButtonAction) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val current = buttons.actionFor(slot, null)
+    val current = buttons.globalAction(slot)
     Modal(
         title = stringResource(
             slot.gesture.slotNameRes,
@@ -220,11 +219,11 @@ private fun GameButtonPicker(
         ),
         onDismiss = onDismiss
     ) {
-        ControlsSettingsDelegate.GAME_BUTTON_GLOBAL_ACTIONS.forEachIndexed { index, action ->
+        GameButtonAction.entries.forEachIndexed { index, action ->
             val allowed = action == current || buttons.withGlobal(slot, action) != null
             OptionItem(
                 label = stringResource(action.labelRes),
-                subtext = if (allowed) null else stringResource(gameButtonRefusalRes(slot, action)),
+                subtext = globalChoiceNoteRes(buttons, slot, action)?.let { stringResource(it) },
                 isFocused = index == focusIndex,
                 isSelected = action == current,
                 isEnabled = allowed,

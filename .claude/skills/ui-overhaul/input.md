@@ -176,6 +176,10 @@ Walked through, settled and built on 2026-12-12.
   panel adds View settings, which opens that view's panel.
 - DECIDED: Settings > Navigation > Game buttons holds the global table only. One row per
   button showing press and hold, left/right picks which, A opens the action picker.
+- DECIDED: That picker offers every action, Filter and View Settings included (owner: "all
+  the same options should be there"). On a screen without the action the button does nothing
+  and shows no hint. A line under each names the screens that have it. A press cannot take
+  either one globally, since Search and the quick menu have neither.
 - DECIDED: A view's overrides are edited from that view. The games view panel gets a
   Buttons row in the Library, in collection detail and the category screens, and on Home's
   Games layout (from Home Settings). The Collections shelves screen gets the same "View"

@@ -135,9 +135,40 @@ class GameButtonsTest {
     }
 
     @Test
-    fun `the global table refuses view-only actions`() {
-        assertNull(GameButtons().withGlobal(Y_PRESS, GameButtonAction.FILTER))
-        assertNull(GameButtons().withGlobal(Y_PRESS, GameButtonAction.VIEW_SETTINGS))
+    fun `a global filter runs where there is a filter and does nothing elsewhere`() {
+        val buttons = GameButtons().withGlobal(Y_PRESS, GameButtonAction.FILTER)!!
+        assertEquals(GameButtonAction.FILTER, buttons.globalAction(Y_PRESS))
+        assertEquals(GameButtonAction.FILTER, buttons.actionFor(Y_PRESS, GameButtonView.LIBRARY))
+        assertEquals(GameButtonAction.FILTER, buttons.actionFor(Y_PRESS, GameButtonView.COLLECTIONS))
+        assertEquals(GameButtonAction.NOTHING, buttons.actionFor(Y_PRESS, GameButtonView.HOME))
+        assertEquals(GameButtonAction.NOTHING, buttons.actionFor(Y_PRESS, null))
+    }
+
+    @Test
+    fun `global view settings run in every view and do nothing in a list without one`() {
+        val buttons = GameButtons().withGlobal(Y_PRESS, GameButtonAction.VIEW_SETTINGS)!!
+        GameButtonView.entries.forEach {
+            assertEquals(GameButtonAction.VIEW_SETTINGS, buttons.actionFor(Y_PRESS, it))
+        }
+        assertEquals(GameButtonAction.NOTHING, buttons.actionFor(Y_PRESS, null))
+    }
+
+    @Test
+    fun `A press and the last options slot refuse a global view-only action`() {
+        GameButtons.VIEW_ONLY_ACTIONS.forEach {
+            assertNull(GameButtons().withGlobal(A_PRESS, it))
+            assertNull(GameButtons().withGlobal(SELECT_PRESS, it))
+        }
+    }
+
+    @Test
+    fun `the inherited action ignores the view's own override`() {
+        val buttons = GameButtons()
+            .withGlobal(Y_PRESS, GameButtonAction.FILTER)!!
+            .withOverride(GameButtonView.LIBRARY, Y_PRESS, GameButtonAction.FAVORITE)!!
+        assertEquals(GameButtonAction.FAVORITE, buttons.actionFor(Y_PRESS, GameButtonView.LIBRARY))
+        assertEquals(GameButtonAction.FILTER, buttons.inheritedAction(Y_PRESS, GameButtonView.LIBRARY))
+        assertEquals(GameButtonAction.NOTHING, buttons.inheritedAction(Y_PRESS, GameButtonView.HOME))
     }
 
     @Test
@@ -148,8 +179,8 @@ class GameButtonsTest {
     }
 
     @Test
-    fun `a stored global view-only action is dropped on read`() {
-        val decoded = GameButtons.decode("Y_PRESS:FILTER", noOverrides, null)
-        assertEquals(GameButtonAction.DETAILS, decoded.actionFor(Y_PRESS, null))
+    fun `a stored global filter is kept on read`() {
+        val stored = GameButtons().withGlobal(Y_PRESS, GameButtonAction.FILTER)!!
+        assertEquals(stored, GameButtons.decode(stored.encodeGlobal(), noOverrides, null))
     }
 }

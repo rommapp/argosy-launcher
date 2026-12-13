@@ -203,8 +203,6 @@ class ControlsSettingsDelegate @Inject constructor(
             ControllerProfile.ICONS_SHAPES
         )
         val COMBO_OPTIONS = listOf("quick_menu", "quick_settings", "none")
-        val GAME_BUTTON_GLOBAL_ACTIONS: List<GameButtonAction> =
-            GameButtonAction.entries.filterNot { it in GameButtons.VIEW_ONLY_ACTIONS }
 
         @StringRes
         fun comboDisplayNameRes(value: String): Int = when (value) {
@@ -263,11 +261,10 @@ class ControlsSettingsDelegate @Inject constructor(
 
     fun openGameButtonsPicker(slot: GameButtonSlot) {
         _state.update { state ->
-            val current = state.gameButtons.actionFor(slot, null)
             state.copy(
                 gameButtonsGesture = slot.gesture,
                 gameButtonsPicker = slot,
-                gameButtonsPickerFocus = GAME_BUTTON_GLOBAL_ACTIONS.indexOf(current).coerceAtLeast(0)
+                gameButtonsPickerFocus = GameButtonAction.entries.indexOf(state.gameButtons.globalAction(slot))
             )
         }
     }
@@ -279,10 +276,10 @@ class ControlsSettingsDelegate @Inject constructor(
     fun moveGameButtonsPickerFocus(delta: Int) {
         _state.update { state ->
             val slot = state.gameButtonsPicker ?: return@update state
-            val size = GAME_BUTTON_GLOBAL_ACTIONS.size
+            val size = GameButtonAction.entries.size
             val next = (1..size).asSequence()
                 .map { step -> (state.gameButtonsPickerFocus + delta * step).mod(size) }
-                .firstOrNull { state.gameButtons.withGlobal(slot, GAME_BUTTON_GLOBAL_ACTIONS[it]) != null }
+                .firstOrNull { state.gameButtons.withGlobal(slot, GameButtonAction.entries[it]) != null }
                 ?: state.gameButtonsPickerFocus
             state.copy(gameButtonsPickerFocus = next)
         }
@@ -300,7 +297,7 @@ class ControlsSettingsDelegate @Inject constructor(
     }
 
     fun confirmGameButtonsPicker(scope: CoroutineScope): Boolean {
-        val action = GAME_BUTTON_GLOBAL_ACTIONS.getOrNull(_state.value.gameButtonsPickerFocus) ?: return false
+        val action = GameButtonAction.entries.getOrNull(_state.value.gameButtonsPickerFocus) ?: return false
         return pickGameButtonAction(scope, action)
     }
 

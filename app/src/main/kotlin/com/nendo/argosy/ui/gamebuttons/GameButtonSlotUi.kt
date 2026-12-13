@@ -58,6 +58,27 @@ fun gameButtonRefusalRes(slot: GameButtonSlot, action: GameButtonAction?): Int =
         R.string.game_buttons_picker_refused_options
     }
 
+/**
+ * Names the screens that have [action], or null when every game list has it.
+ */
+@StringRes
+fun gameButtonScopeRes(action: GameButtonAction): Int? = when (action) {
+    GameButtonAction.FILTER -> R.string.game_buttons_scope_filter
+    GameButtonAction.VIEW_SETTINGS -> R.string.game_buttons_scope_view_settings
+    else -> null
+}
+
+/**
+ * The line under [action] in the picker for every screen: the screens that have it, or why the
+ * table refuses it on [slot].
+ */
+@StringRes
+fun globalChoiceNoteRes(buttons: GameButtons, slot: GameButtonSlot, action: GameButtonAction): Int? {
+    val refused = action != buttons.globalAction(slot) && buttons.withGlobal(slot, action) == null
+    val scope = gameButtonScopeRes(action)
+    return if (refused && (scope == null || slot != GameButtons.A_PRESS)) gameButtonRefusalRes(slot, action) else scope
+}
+
 @get:StringRes
 val GameButtonView.buttonsTitleRes: Int
     get() = when (this) {

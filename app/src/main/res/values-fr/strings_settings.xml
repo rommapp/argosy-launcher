@@ -307,6 +307,8 @@
     <string name="game_buttons_action_filter">Filtrer</string>
     <string name="game_buttons_action_view_settings">Réglages de l\'affichage</string>
     <string name="game_buttons_action_nothing">Rien</string>
+    <string name="game_buttons_scope_filter">Bibliothèque et Collections uniquement</string>
+    <string name="game_buttons_scope_view_settings">Accueil, Bibliothèque et Collections uniquement</string>
     <string name="game_buttons_same_as_everywhere">Comme partout</string>
     <string name="game_buttons_view_title_home">Boutons de l\'accueil</string>
     <string name="game_buttons_view_title_library">Boutons de la bibliothèque</string>

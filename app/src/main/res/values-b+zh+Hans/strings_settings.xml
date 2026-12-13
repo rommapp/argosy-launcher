@@ -303,6 +303,8 @@
     <string name="game_buttons_action_filter">筛选</string>
     <string name="game_buttons_action_view_settings">视图设置</string>
     <string name="game_buttons_action_nothing">无</string>
+    <string name="game_buttons_scope_filter">仅限游戏库和合集</string>
+    <string name="game_buttons_scope_view_settings">仅限主页、游戏库和合集</string>
     <string name="game_buttons_same_as_everywhere">与全局相同</string>
     <string name="game_buttons_view_title_home">主页按键</string>
     <string name="game_buttons_view_title_library">游戏库按键</string>

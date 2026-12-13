@@ -614,6 +614,30 @@ class DualScreenManagerRoleSwapTest {
     }
 
     @Test
+    fun `a role override chosen right after a swap is refused and stores nothing`() {
+        manager.setRolesSwapped(false)
+        manager.swapRoles()
+        assertTrue(manager.isRolesSwapped.value)
+        io.mockk.clearMocks(sessionStateStore, answers = false)
+
+        assertEquals(false, manager.applyDisplayRoleOverride(DisplayRoleOverride.STANDARD))
+
+        assertTrue(manager.isRolesSwapped.value)
+        verify(exactly = 0) { sessionStateStore.setDisplayRoleOverride(any()) }
+    }
+
+    @Test
+    fun `a swap right after a role override that swapped is refused`() {
+        manager.setRolesSwapped(false)
+        every { sessionStateStore.getDisplayRoleOverride() } returns DisplayRoleOverride.SWAPPED.name
+
+        assertTrue(manager.applyDisplayRoleOverride(DisplayRoleOverride.SWAPPED))
+        manager.swapRoles()
+
+        assertTrue(manager.isRolesSwapped.value)
+    }
+
+    @Test
     fun `pinning an app to the companion just before the activity is destroyed still toggles the pin`() {
         val appShortcutActions = mockk<com.nendo.argosy.ui.screens.common.AppShortcutActions>(relaxed = true)
         manager = newManager(scope = testScope.backgroundScope, appShortcutActions = appShortcutActions)

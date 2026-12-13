@@ -710,7 +710,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             dualScreenMatchSize = vm.libretroSettingsRepo.getBuiltinEmulatorSettings().first().dualScreenMatchSize,
             dualScreenMatchSizeAvailable = vm.displayAffinityHelper.hasPhysicalSecondaryDisplay &&
                 com.nendo.argosy.libretro.KnownPanels.forModel().isNotEmpty(),
-            displayRoleOverride = prefs.displayRoleOverride,
+            displayRoleOverride = vm.preferencesRepository.preferences.first().displayRoleOverride,
             gamesLaunchTarget = prefs.gamesDisplayTarget,
             appsLaunchTarget = prefs.appsDisplayTarget,
             installedOnlyHome = prefs.installedOnlyHome,

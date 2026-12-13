@@ -510,15 +510,15 @@ internal fun routeSetDisplayRoleOverride(
     next: com.nendo.argosy.data.preferences.DisplayRoleOverride
 ) {
     vm.viewModelScope.launch {
-        vm.displayDelegate.updateState(vm._uiState.value.display.copy(displayRoleOverride = next))
         val dsm = com.nendo.argosy.DualScreenManagerHolder.instance
         if (dsm != null) {
-            dsm.applyDisplayRoleOverride(next)
+            if (!dsm.applyDisplayRoleOverride(next)) return@launch
         } else {
             vm.preferencesRepository.setDisplayRoleOverride(next)
             com.nendo.argosy.data.preferences.SessionStateStore(vm.context)
                 .setDisplayRoleOverride(next.name)
         }
+        vm.displayDelegate.updateState(vm._uiState.value.display.copy(displayRoleOverride = next))
         routeRefreshLaunchTargets(vm)
     }
 }

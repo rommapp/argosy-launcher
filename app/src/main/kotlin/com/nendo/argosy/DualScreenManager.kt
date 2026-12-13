@@ -2477,10 +2477,11 @@ class DualScreenManager(
 
     private var lastSwapTimeMs = 0L
 
+    private fun swappedJustNow(): Boolean = System.currentTimeMillis() - lastSwapTimeMs < SWAP_DEBOUNCE_MS
+
     fun swapRoles() {
-        val now = System.currentTimeMillis()
-        if (now - lastSwapTimeMs < SWAP_DEBOUNCE_MS) return
-        lastSwapTimeMs = now
+        if (swappedJustNow()) return
+        lastSwapTimeMs = System.currentTimeMillis()
 
         val newSwapped = !_isRolesSwapped.value
         if (sessionStateStore.hasActiveSession()) {
@@ -2503,18 +2504,21 @@ class DualScreenManager(
     /**
      * Stores the override and writes the arrangement it resolves to into the stored layout. While a
      * game is running the live commit happens only when the game can follow its role to the new
-     * display.
+     * display. Returns false, storing nothing, within half a second of the last swap.
      */
-    fun applyDisplayRoleOverride(override: DisplayRoleOverride) {
+    fun applyDisplayRoleOverride(override: DisplayRoleOverride): Boolean {
+        if (swappedJustNow()) return false
         sessionStateStore.setDisplayRoleOverride(override.name)
         activityIndependentScope.launch { preferencesRepository.setDisplayRoleOverride(override) }
         val resolved = DisplayRoleResolver(displayAffinityHelper, sessionStateStore).isSwapped
-        if (resolved == _isRolesSwapped.value) return
+        if (resolved == _isRolesSwapped.value) return true
+        lastSwapTimeMs = System.currentTimeMillis()
         if (sessionStateStore.hasActiveSession()) {
             moveGameWithRoles(resolved) { applyUserRoleChange(resolved) }
-            return
+        } else {
+            applyUserRoleChange(resolved)
         }
-        applyUserRoleChange(resolved)
+        return true
     }
 
     private fun applyUserRoleChange(swapped: Boolean) {

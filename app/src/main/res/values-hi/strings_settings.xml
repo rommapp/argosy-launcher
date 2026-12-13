@@ -279,7 +279,7 @@
     <string name="settings_navigation_combo_quick_menu">क्विक मेनू</string>
     <string name="settings_navigation_combo_quick_settings">क्विक सेटिंग्स</string>
     <string name="settings_navigation_combo_none">कुछ नहीं</string>
-    <string name="settings_navigation_game_buttons_title">गेम बटन</string>
+    <string name="settings_navigation_game_buttons_title">कंट्रोलर बटन</string>
     <string name="settings_navigation_game_buttons_subtitle">चुनें कि सूची में किसी गेम पर हर बटन क्या करे</string>
     <string name="game_buttons_slot_a">A</string>
     <string name="game_buttons_slot_x">X</string>
@@ -2987,7 +2987,7 @@
     <string name="settings_search_crumb_presentation">प्रस्तुति</string>
     <string name="settings_search_crumb_library_view">लाइब्रेरी</string>
     <string name="settings_search_crumb_navigation">नेविगेशन</string>
-    <string name="settings_search_crumb_game_buttons">गेम बटन</string>
+    <string name="settings_search_crumb_game_buttons">कंट्रोलर बटन</string>
     <string name="settings_search_crumb_builtin_video">A/V और परफ़ॉर्मेंस</string>
     <string name="settings_search_crumb_builtin_controls">कंट्रोल्स</string>
     <string name="settings_search_crumb_builtin_saves">सेव</string>

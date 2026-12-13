@@ -266,7 +266,7 @@
     <string name="settings_navigation_combo_quick_menu">快速選單</string>
     <string name="settings_navigation_combo_quick_settings">快速設定</string>
     <string name="settings_navigation_combo_none">無</string>
-    <string name="settings_navigation_game_buttons_title">遊戲按鍵</string>
+    <string name="settings_navigation_game_buttons_title">控制器按鍵</string>
     <string name="settings_navigation_game_buttons_subtitle">選擇每個按鍵對清單中的遊戲執行的操作</string>
     <string name="game_buttons_slot_a">A</string>
     <string name="game_buttons_slot_x">X</string>
@@ -2741,7 +2741,7 @@
     <string name="settings_search_crumb_presentation">展示</string>
     <string name="settings_search_crumb_library_view">收藏庫</string>
     <string name="settings_search_crumb_navigation">導覽</string>
-    <string name="settings_search_crumb_game_buttons">遊戲按鍵</string>
+    <string name="settings_search_crumb_game_buttons">控制器按鍵</string>
     <string name="settings_search_crumb_builtin_video">影音與效能</string>
     <string name="settings_search_crumb_builtin_controls">控制</string>
     <string name="settings_search_crumb_builtin_saves">存檔</string>

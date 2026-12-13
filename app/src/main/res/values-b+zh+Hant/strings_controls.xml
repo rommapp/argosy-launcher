@@ -24,7 +24,7 @@
     <string name="controls_guide_view_home">主畫面</string>
     <string name="controls_guide_view_library">遊戲庫</string>
     <string name="controls_guide_view_collections">收藏集</string>
-    <string name="controls_guide_change_title">變更遊戲按鍵</string>    <string name="settings_navigation_controls_title">操作說明</string>    <string name="settings_shell_header_controls">操作說明</string>
+    <string name="controls_guide_change_title">變更控制器按鍵</string>    <string name="settings_navigation_controls_title">操作說明</string>    <string name="settings_shell_header_controls">操作說明</string>
     <string name="settings_search_crumb_controls">操作說明</string>
     <string name="setup_controls_title">你的操作方式</string>
     <string name="setup_controls_purpose">每個按鍵的作用。之後可以在設定中再次查看。</string>

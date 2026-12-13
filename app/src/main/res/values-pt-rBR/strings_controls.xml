@@ -24,7 +24,7 @@
     <string name="controls_guide_view_home">Início</string>
     <string name="controls_guide_view_library">Biblioteca</string>
     <string name="controls_guide_view_collections">Coleções</string>
-    <string name="controls_guide_change_title">Alterar Botões de Jogo</string>    <string name="settings_navigation_controls_title">Controles</string>    <string name="settings_shell_header_controls">CONTROLES</string>
+    <string name="controls_guide_change_title">Alterar Botões do Controle</string>    <string name="settings_navigation_controls_title">Controles</string>    <string name="settings_shell_header_controls">CONTROLES</string>
     <string name="settings_search_crumb_controls">Controles</string>
     <string name="setup_controls_title">Seus controles</string>
     <string name="setup_controls_purpose">O que cada botão faz. Você encontra isto de novo nas Configurações.</string>

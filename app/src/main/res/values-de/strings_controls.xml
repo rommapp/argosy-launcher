@@ -24,7 +24,7 @@
     <string name="controls_guide_view_home">Startseite</string>
     <string name="controls_guide_view_library">Bibliothek</string>
     <string name="controls_guide_view_collections">Sammlungen</string>
-    <string name="controls_guide_change_title">Spieltasten ändern</string>    <string name="settings_navigation_controls_title">Steuerung</string>    <string name="settings_shell_header_controls">STEUERUNG</string>
+    <string name="controls_guide_change_title">Controller-Tasten ändern</string>    <string name="settings_navigation_controls_title">Steuerung</string>    <string name="settings_shell_header_controls">STEUERUNG</string>
     <string name="settings_search_crumb_controls">Steuerung</string>
     <string name="setup_controls_title">Deine Steuerung</string>
     <string name="setup_controls_purpose">Das macht jede Taste. Du findest diese Übersicht später in den Einstellungen.</string>

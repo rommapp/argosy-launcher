@@ -174,8 +174,9 @@ Walked through, settled and built on 2026-12-12.
   the category screen gain it) and the header filter chips; a view override can put it
   back on Y. The category browser's filter menu stops closing on Start. Every view with a
   panel adds View settings, which opens that view's panel.
-- DECIDED: Settings > Navigation > Game buttons holds the global table only. One row per
-  button showing press and hold, left/right picks which, A opens the action picker.
+- DECIDED: Settings > Navigation > Gamepad Buttons holds the global table only. One row per
+  button showing press and hold, left/right picks which, A opens the action picker. Its name
+  on screen says gamepad, never game (owner, 2026-12-13: "they are _gamepad_ controls").
 - DECIDED: That picker offers every action, Filter and View Settings included (owner: "all
   the same options should be there"). On a screen without the action the button does nothing
   and shows no hint. A line under each names the screens that have it. A press cannot take
@@ -199,7 +200,7 @@ Walked through, settled and built on 2026-12-12.
   both, the hints replace the meta text while the row has focus. Corner hints clear while an
   overlay is open. On the custom grid a tile's own Y shortcut keeps Y. The quick menu's lists
   show none.
-- DECIDED: On Settings > Game Buttons the Press and Hold columns sit at the right and their
+- DECIDED: On Settings > Gamepad Buttons the Press and Hold columns sit at the right and their
   text aligns left, so each column starts on one line down the page.
 - DECIDED: Home Settings is in the game Options menu on Columns and Carousel too, holding the
   Buttons row alone. Per-view buttons are an optional convenience, so that one way in is enough.
@@ -369,9 +370,9 @@ PROPOSED.
 ## The Controls page
 
 - DECIDED (2026-12-12): Screens stay free of hints, and one Controls page teaches the buttons.
-  It is in Settings beside Game Buttons, in setup after the button check, and behind a button
+  It is in Settings beside Gamepad Buttons, in setup after the button check, and behind a button
   in the What's New popup of 3.6, which each player sees once.
-- DECIDED: It reads the player's own Game Buttons, swaps, layout and Quick Navigation
+- DECIDED: It reads the player's own Gamepad Buttons, swaps, layout and Quick Navigation
   (`controllerGuide` in `ui/controls/ControlsGuide.kt`). A change to what a button does
   changes that function too. A button that does nothing is left out.
 - DECIDED (2026-12-12): The page must not read as a wall of button descriptions. The owner's
@@ -380,7 +381,7 @@ PROPOSED.
   on the right, in three groups (Moving around, On a game, Menus) around a small controller
   drawing. The whole page fits on a 4:3 screen without scrolling.
 - DECIDED: A TV with no gamepad connected lists the remote's keys instead.
-- PROPOSED: The page has a Home, Library and Collections choice, because Game Buttons can
+- PROPOSED: The page has a Home, Library and Collections choice, because Gamepad Buttons can
   differ per screen. In setup it shows the shared buttons only.
 
 ## Press timing

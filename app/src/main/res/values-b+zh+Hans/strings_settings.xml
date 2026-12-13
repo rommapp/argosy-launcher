@@ -277,7 +277,7 @@
     <string name="settings_navigation_combo_quick_menu">快捷菜单</string>
     <string name="settings_navigation_combo_quick_settings">快捷设置</string>
     <string name="settings_navigation_combo_none">无</string>
-    <string name="settings_navigation_game_buttons_title">游戏按键</string>
+    <string name="settings_navigation_game_buttons_title">手柄按键</string>
     <string name="settings_navigation_game_buttons_subtitle">选择每个按键对列表中的游戏执行的操作</string>
     <string name="game_buttons_slot_a">A</string>
     <string name="game_buttons_slot_x">X</string>
@@ -2908,7 +2908,7 @@
     <string name="settings_search_crumb_presentation">展示</string>
     <string name="settings_search_crumb_library_view">库</string>
     <string name="settings_search_crumb_navigation">导航</string>
-    <string name="settings_search_crumb_game_buttons">游戏按键</string>
+    <string name="settings_search_crumb_game_buttons">手柄按键</string>
     <string name="settings_search_crumb_builtin_video">音视频与性能</string>
     <string name="settings_search_crumb_builtin_controls">控制</string>
     <string name="settings_search_crumb_builtin_saves">存档</string>

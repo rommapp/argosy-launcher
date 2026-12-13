@@ -529,7 +529,7 @@
     <string name="settings_navigation_combo_quick_settings">Configurações Rápidas</string>
     <!-- Value of those rows: that press does nothing. Pronoun standing for no action. -->
     <string name="settings_navigation_combo_none">Nenhum</string>
-    <string name="settings_navigation_game_buttons_title">Botões de Jogo</string>
+    <string name="settings_navigation_game_buttons_title">Botões do Controle</string>
     <string name="settings_navigation_game_buttons_subtitle">Escolha o que cada botão faz com um jogo em uma lista</string>
     <string name="game_buttons_slot_a">A</string>
     <string name="game_buttons_slot_x">X</string>
@@ -4273,7 +4273,7 @@
     <string name="settings_search_crumb_presentation">Apresentação</string>
     <string name="settings_search_crumb_library_view">Biblioteca</string>
     <string name="settings_search_crumb_navigation">Navegação</string>
-    <string name="settings_search_crumb_game_buttons">Botões de Jogo</string>
+    <string name="settings_search_crumb_game_buttons">Botões do Controle</string>
     <string name="settings_search_crumb_builtin_video">A/V &amp; Desempenho</string>
     <string name="settings_search_crumb_builtin_controls">Controles</string>
     <string name="settings_search_crumb_builtin_saves">Saves</string>

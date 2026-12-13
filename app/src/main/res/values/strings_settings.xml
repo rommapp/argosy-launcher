@@ -627,10 +627,10 @@
     <string name="settings_navigation_combo_none">None</string>
     <!-- Row title. Opens the page that sets what each controller button does while a game is
          highlighted in a list or grid. Noun phrase. -->
-    <string name="settings_navigation_game_buttons_title">Game Buttons</string>
+    <string name="settings_navigation_game_buttons_title">Gamepad Buttons</string>
     <!-- Second line of that row. -->
     <string name="settings_navigation_game_buttons_subtitle">Choose what each button does to a game in a list</string>
-    <!-- Row label on the Game Buttons page: the A face button, named as printed on the
+    <!-- Row label on the Gamepad Buttons page: the A face button, named as printed on the
          controller. Leave it as it is. -->
     <string name="game_buttons_slot_a">A</string>
     <!-- Row label: the X face button, named as printed on the controller. Leave it as it is. -->
@@ -5791,7 +5791,7 @@
     <!-- Path step above a search result, naming the controller and menu navigation settings screen. Noun. -->
     <string name="settings_search_crumb_navigation">Navigation</string>
     <!-- Path step above a search result, naming the screen that sets what each controller button does to a highlighted game. Noun phrase. -->
-    <string name="settings_search_crumb_game_buttons">Game Buttons</string>
+    <string name="settings_search_crumb_game_buttons">Gamepad Buttons</string>
     <!-- Path step above a search result, naming the built-in emulator's audio, video and performance screen. -->
     <string name="settings_search_crumb_builtin_video">A/V &amp; Performance</string>
     <!-- Path step above a search result, naming the built-in emulator's controls screen. Noun, plural. -->

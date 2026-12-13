@@ -54,6 +54,7 @@ class SaveChannelDelegate @Inject constructor(
 
         _state.update {
             it.copy(
+                gameId = gameId,
                 isVisible = true,
                 isLoading = true,
                 selectedSlotIndex = 0,
@@ -72,7 +73,8 @@ class SaveChannelDelegate @Inject constructor(
         }
         soundManager.play(SoundType.OPEN_MODAL)
 
-        scope.launch {
+        holder.loadJob?.cancel()
+        holder.loadJob = scope.launch {
             val snapshotMode = snapshotDelegate.isAvailable(gameId)
             if (snapshotMode) {
                 snapshotDelegate.start(scope, showsTimeline = true)
@@ -149,12 +151,25 @@ class SaveChannelDelegate @Inject constructor(
     }
 
     fun dismiss() {
+        close()
+        soundManager.play(SoundType.CLOSE_MODAL)
+    }
+
+    /**
+     * Closes the save manager without a sound when it is open on [gameId].
+     */
+    fun closeFor(gameId: Long) {
+        val open = _state.value
+        if (open.isVisible && open.gameId == gameId) close()
+    }
+
+    private fun close() {
+        holder.loadJob?.cancel()
         holder.rawEntries = emptyList()
         snapshotDelegate.clear()
         _state.update {
-            SaveChannelState(activeChannel = it.activeChannel, savePath = it.savePath)
+            SaveChannelState(gameId = it.gameId, activeChannel = it.activeChannel, savePath = it.savePath)
         }
-        soundManager.play(SoundType.CLOSE_MODAL)
     }
 
     fun switchTab(tab: SaveTab) {

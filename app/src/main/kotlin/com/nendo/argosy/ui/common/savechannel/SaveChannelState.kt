@@ -10,6 +10,7 @@ enum class SaveTab { SAVES, STATES }
 enum class RenameMode { SAVE_AS, RENAME, NEW_SLOT }
 
 data class SaveChannelState(
+    val gameId: Long? = null,
     val isVisible: Boolean = false,
     val isLoading: Boolean = false,
     val isLoadingServer: Boolean = false,
@@ -61,6 +62,17 @@ data class SaveChannelState(
     val slotPickerIndex: Int = 0,
     val snapshot: SnapshotViewState? = null
 ) {
+    /**
+     * What the page of game [pageGameId] shows for the app-wide [shared] state: [shared] when it is
+     * that game's, or this page's own channel and path with nothing open.
+     */
+    fun ownedBy(pageGameId: Long, shared: SaveChannelState): SaveChannelState =
+        if (shared.gameId == pageGameId) {
+            shared
+        } else {
+            SaveChannelState(gameId = gameId, activeChannel = activeChannel, savePath = savePath)
+        }
+
     val isSnapshotSavesView: Boolean
         get() = isVisible && snapshot != null && selectedTab == SaveTab.SAVES
 

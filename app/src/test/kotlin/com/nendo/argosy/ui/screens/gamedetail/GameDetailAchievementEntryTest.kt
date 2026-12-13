@@ -195,8 +195,16 @@ internal class GameDetailViewModelHarness(private val achievements: MutableState
     private val playOptionsDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.PlayOptionsDelegate>(relaxed = true)
     private val preferences = mockk<com.nendo.argosy.data.preferences.UserPreferencesRepository>(relaxed = true)
-    private val saveChannelDelegate =
-        mockk<com.nendo.argosy.ui.common.savechannel.SaveChannelDelegate>(relaxed = true)
+    val saveChannelDelegate = com.nendo.argosy.ui.common.savechannel.SaveChannelDelegate(
+        holder = com.nendo.argosy.ui.common.savechannel.SaveChannelStateHolder(),
+        savesDelegate = mockk(relaxed = true),
+        statesDelegate = mockk(relaxed = true),
+        snapshotDelegate = mockk(relaxed = true),
+        saveSyncRepository = mockk(relaxed = true),
+        activeSaveRepository = mockk(relaxed = true),
+        soundManager = mockk(relaxed = true)
+    )
+    val modalResetSignal = com.nendo.argosy.ui.ModalResetSignal()
     private val saveManagement =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.SaveManagementDelegate>(relaxed = true)
     private val playSessionTracker = mockk<com.nendo.argosy.data.emulator.PlaySessionTracker>(relaxed = true)
@@ -230,10 +238,6 @@ internal class GameDetailViewModelHarness(private val achievements: MutableState
         every { gameLaunchDelegate.isSessionEndBusy } returns false
         every { preferences.userPreferences } returns flowOf(UserPreferences())
         every { saveManagement.saveChannelDelegate } returns saveChannelDelegate
-        every { saveChannelDelegate.state } returns MutableStateFlow(
-            com.nendo.argosy.ui.common.savechannel.SaveChannelState()
-        )
-        every { saveChannelDelegate.saveStatusEvents } returns MutableSharedFlow()
         every { playSessionTracker.activeSession } returns MutableStateFlow(null)
         every { collectionModalDelegate.state } returns MutableStateFlow(
             com.nendo.argosy.ui.screens.common.CollectionModalDelegate.State()
@@ -303,7 +307,7 @@ internal class GameDetailViewModelHarness(private val achievements: MutableState
         preferencesRepository = preferences,
         gameUpdateBus = com.nendo.argosy.core.event.GameUpdateBus(),
         repairImageCacheUseCase = mockk(relaxed = true),
-        modalResetSignal = com.nendo.argosy.ui.ModalResetSignal(),
+        modalResetSignal = modalResetSignal,
         titleIdDownloadObserver = mockk(relaxed = true),
         gameDocumentLoader = mockk(relaxed = true),
         documentHighlightStore = mockk(relaxed = true),

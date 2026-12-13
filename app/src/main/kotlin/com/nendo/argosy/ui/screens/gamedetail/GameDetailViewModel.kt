@@ -244,7 +244,7 @@ class GameDetailViewModel @Inject constructor(
     }
 
     private fun routeSnapshotInput(press: (InputHandler) -> InputResult): InputResult? =
-        if (saveManagement.saveChannelDelegate.state.value.isSnapshotSavesView) {
+        if (saveManagement.saveChannelDelegate.state.value.let { it.gameId == currentGameId && it.isSnapshotSavesView }) {
             press(snapshotInput).takeIf { it.handled }
         } else {
             null
@@ -257,6 +257,7 @@ class GameDetailViewModel @Inject constructor(
         releaseCompanionSlot()
         imageCacheManager.resumeBackgroundCaching()
         gameThemeAudio.exit(currentGameId)
+        saveManagement.saveChannelDelegate.closeFor(currentGameId)
     }
 
     fun repairBackgroundImage(gameId: Long, failedPath: String) {
@@ -336,7 +337,7 @@ class GameDetailViewModel @Inject constructor(
 
         viewModelScope.launch {
             saveManagement.saveChannelDelegate.state.collect { saveState ->
-                _uiState.update { it.copy(saveChannel = saveState) }
+                _uiState.update { it.copy(saveChannel = it.saveChannel.ownedBy(currentGameId, saveState)) }
             }
         }
         viewModelScope.launch {
@@ -637,7 +638,10 @@ class GameDetailViewModel @Inject constructor(
     }
 
     fun loadGame(gameId: Long) {
-        if (gameId != currentGameId) downloadDelegate.reset()
+        if (gameId != currentGameId) {
+            downloadDelegate.reset()
+            saveManagement.saveChannelDelegate.closeFor(currentGameId)
+        }
         steamLauncherRefreshVersion++
         currentGameId = gameId
         pageLoadTime = System.currentTimeMillis()
@@ -2751,18 +2755,13 @@ class GameDetailViewModel @Inject constructor(
         screenshotDelegate.reset()
         siblingChoice.reset()
         achievementComments.close()
+        if (!heldForTimeline) saveManagement.saveChannelDelegate.closeFor(currentGameId)
         _uiState.update {
             it.copy(
                 showPermissionModal = false,
                 showAddToCollectionModal = false,
                 showCreateCollectionDialog = false,
-                achievementEntryFocusRaId = null,
-                saveChannel = it.saveChannel.copy(
-                    isVisible = false,
-                    showRestoreConfirmation = false,
-                    showRenameDialog = false,
-                    showDeleteConfirmation = false
-                )
+                achievementEntryFocusRaId = null
             )
         }
     }

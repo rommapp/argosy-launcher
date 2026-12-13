@@ -1,0 +1,2 @@
+- Fix saves not uploading for emulators that share one save folder
+- Fix archived saves showing up as extra playthroughs

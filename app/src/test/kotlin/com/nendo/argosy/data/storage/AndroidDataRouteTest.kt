@@ -1,10 +1,10 @@
 package com.nendo.argosy.data.storage
 
-import android.os.Environment
+import com.nendo.argosy.util.StorageAccess
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkStatic
-import io.mockk.unmockkStatic
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import io.mockk.verify
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -25,8 +25,8 @@ class AndroidDataRouteTest {
 
     @Before
     fun setUp() {
-        mockkStatic(Environment::class)
-        every { Environment.isExternalStorageManager() } returns true
+        mockkObject(StorageAccess)
+        every { StorageAccess.isGranted(any()) } returns true
         every { mirror.isActive } returns false
         every { mirror.canClaim } returns false
         every { mirror.realPathOf(any()) } returns null
@@ -39,7 +39,7 @@ class AndroidDataRouteTest {
 
     @After
     fun tearDown() {
-        unmockkStatic(Environment::class)
+        unmockkObject(StorageAccess)
     }
 
     @Test
@@ -79,7 +79,7 @@ class AndroidDataRouteTest {
 
     @Test
     fun `root is left alone until storage access is granted`() {
-        every { Environment.isExternalStorageManager() } returns false
+        every { StorageAccess.isGranted(any()) } returns false
         every { mirror.canClaim } returns true
 
         assertFalse(accessor.mirrorsEverything())

@@ -6,6 +6,7 @@ import android.os.Environment
 import android.system.Os
 import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.util.StorageAccess
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.InputStream
@@ -47,7 +48,7 @@ class AndroidDataAccessor @Inject constructor(
      */
     fun mirrorsEverything(): Boolean =
         mirror.isActive ||
-            (altPathSupported != true && Environment.isExternalStorageManager() &&
+            (altPathSupported != true && StorageAccess.isGranted(context) &&
                 !isAltPathSupported() && mirror.canClaim)
 
     fun isAltAccessSupported(): Boolean = mirrorsEverything() || isAltPathSupported()

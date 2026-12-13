@@ -8,6 +8,7 @@ import com.nendo.argosy.data.emulator.BananaNative
 import com.nendo.argosy.data.emulator.NativeBuildApp
 import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.emulator.RetroArchPathResolver
+import com.nendo.argosy.data.emulator.TitleIdReader
 import com.nendo.argosy.data.local.dao.SigilSyncStateDao
 import com.nendo.argosy.data.local.entity.SigilSyncStateEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
@@ -76,7 +77,12 @@ data class SigilRestoreTarget(val route: SigilRoute, val anchored: Boolean)
 sealed class SigilCollect {
     data object NotRouted : SigilCollect()
     data object Absent : SigilCollect()
-    data class Unreadable(val reason: String, val damagedFile: String? = null) : SigilCollect()
+    data class Unreadable(
+        val reason: String,
+        val damagedFile: String? = null,
+        val missingSaveId: Boolean = false
+    ) : SigilCollect()
+
     /**
      * [root] is the save root the unit was collected from. [pending] is the Sigil sync state this
      * collect produced; it is stored through [SigilSaveHandler.commit] once the unit reached RomM.
@@ -146,11 +152,13 @@ class SigilSaveHandler @Inject constructor(
     private val sigilSyncStateDao: SigilSyncStateDao,
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val cartFeatureScanner: CartFeatureScanner,
-    private val saveLocator: SigilSaveLocator
+    private val saveLocator: SigilSaveLocator,
+    private val titleIdReader: TitleIdReader
 ) : PlatformSaveHandler {
 
     companion object {
         private const val TAG = "SigilSaveHandler"
+        private const val NO_SAVE_ID = "the game has no save id, and its file gave none"
         private const val NEUTRAL_SRAM_NAME = "save.sram"
         private val SRAM_NAMED_SINGLE_PLATFORMS = setOf("gb", "gbc", "gba")
         private val OWN_FORM_PLATFORMS = setOf("gba")
@@ -282,6 +290,17 @@ class SigilSaveHandler @Inject constructor(
 
         private val CLOSED_EMULATOR_LAYOUTS = setOf("ryujinx", "kenjinx", "peanuts")
 
+        private val SAVE_ID_PLATFORMS =
+            setOf("wii", "wiiu", "3ds", "n3ds", "switch", BananaNative.PLATFORM_SLUG, "vita", "ps3", "psp")
+
+        /**
+         * Whether [layout] finds a game's saves on [platformSlug] only by its save id: every Sigil
+         * layout on these platforms except the generic libretro one, which goes by file name.
+         */
+        fun keyedBySaveId(layout: String, platformSlug: String): Boolean =
+            layout != GENERIC_LIBRETRO_LAYOUT &&
+                PlatformDefinitions.getCanonicalSlug(platformSlug) in SAVE_ID_PLATFORMS
+
         private val PROFILE_FROM_EMULATOR_LAYOUTS = setOf("yuzu", "eden", "citron", "sudachi", "lemon")
 
         /**
@@ -294,6 +313,9 @@ class SigilSaveHandler @Inject constructor(
             val known = previous.split('\n').filter { it.isNotEmpty() }.toSet()
             return unowned.filterNot { it in known }
         }
+
+        fun holdsNoUnclaimedSaves(route: SigilRoute, path: String, unowned: String?): Boolean =
+            route.root == path && unowned.isNullOrEmpty()
 
         private val NO_STATE = ByteArray(0)
 
@@ -553,12 +575,11 @@ class SigilSaveHandler @Inject constructor(
         val route = route(gameId, emulatorId) ?: return@withContext false
         if (route.profile != null) return@withContext false
         if (Sigil.layouts().none { it.id == route.layout && it.profiles }) return@withContext false
-        when (missingRoot(fal, route.root)) {
+        when (openRoot(route)) {
             SigilCollect.Absent -> return@withContext true
             is SigilCollect.Unreadable -> return@withContext false
             else -> Unit
         }
-        fal.prepareSaveAccess(*accessPaths(route))
         runCatching {
             Sigil.listProfiles(route.layout, route.sigilRoot, route.accessThrough(fileAccess))
         }.getOrNull()?.isEmpty() == true
@@ -580,9 +601,8 @@ class SigilSaveHandler @Inject constructor(
     }
 
     private suspend fun locate(route: SigilRoute, gameId: Long): SigilSaveLocation? {
-        if (!fal.isDirectory(route.root)) return null
-        val game = gameDao.getById(gameId) ?: return null
-        fal.prepareSaveAccess(*accessPaths(route))
+        if (openRoot(route) != null) return null
+        val game = gameDao.getById(gameId)?.let { withSaveId(route, it) } ?: return null
         return saveLocator.locate(route, identity(game, titleIdCandidates(game)), contentName(game))
     }
 
@@ -726,6 +746,24 @@ class SigilSaveHandler @Inject constructor(
 
     private fun accessPaths(route: SigilRoute): Array<String> = saveLocator.accessPaths(route).toTypedArray()
 
+    private fun openRoot(route: SigilRoute): SigilCollect? {
+        val missing = missingRoot(fal, route.root)
+        if (missing == SigilCollect.Absent) return missing
+        val paths = accessPaths(route)
+        fal.prepareSaveAccess(*paths)
+        if (missing == null || paths.any(fal::isDirectory)) return null
+        return missingRoot(fal, route.root)
+    }
+
+    private suspend fun withSaveId(route: SigilRoute, game: GameEntity): GameEntity =
+        if (lacksSaveId(route, game) || hasShortSaveId(route, game)) titleIdReader.withSaveId(game) else game
+
+    private fun hasShortSaveId(route: SigilRoute, game: GameEntity): Boolean =
+        keyedBySaveId(route.layout, game.platformSlug) && TitleIdReader.lacksCategory(game.platformSlug, saveIdOf(game))
+
+    private fun lacksSaveId(route: SigilRoute, game: GameEntity): Boolean =
+        keyedBySaveId(route.layout, game.platformSlug) && saveIdOf(game).isBlank()
+
     private fun profileFor(layout: String, pkg: String?, root: String): String? =
         if (layout in PROFILE_FROM_EMULATOR_LAYOUTS && pkg != null) {
             runCatching { switchProfileParser.parseActiveProfile(pkg, root) }.getOrNull()
@@ -746,9 +784,10 @@ class SigilSaveHandler @Inject constructor(
         collect(route, game, claimNewSaves)
     }
 
-    private suspend fun collect(route: SigilRoute, game: GameEntity, claimNewSaves: Boolean): SigilCollect {
-        missingRoot(fal, route.root)?.let { return it }
-        fal.prepareSaveAccess(*accessPaths(route))
+    private suspend fun collect(route: SigilRoute, storedGame: GameEntity, claimNewSaves: Boolean): SigilCollect {
+        openRoot(route)?.let { return it }
+        val game = withSaveId(route, storedGame)
+        if (lacksSaveId(route, game)) return SigilCollect.Unreadable(NO_SAVE_ID, missingSaveId = true)
         val ids = titleIdCandidates(game)
         val stateKey = stateKey(route, game)
         val stored = loadState(stateKey)
@@ -855,7 +894,8 @@ class SigilSaveHandler @Inject constructor(
 
     private suspend fun place(route: SigilRoute, gameId: Long, unit: ByteArray, anchor: Boolean): SigilRestore =
         withContext(Dispatchers.IO) {
-            val game = gameDao.getById(gameId) ?: return@withContext SigilRestore.NotRouted
+            val game = gameDao.getById(gameId)?.let { withSaveId(route, it) }
+                ?: return@withContext SigilRestore.NotRouted
             if (route.layout in CLOSED_EMULATOR_LAYOUTS && !emulatorIsClosed(route.emulatorPackage)) {
                 return@withContext SigilRestore.Refused("the emulator must be closed before its saves are restored")
             }
@@ -868,13 +908,14 @@ class SigilSaveHandler @Inject constructor(
         }
 
     suspend fun probe(route: SigilRoute, gameId: Long): SigilProbe = withContext(Dispatchers.IO) {
-        val game = gameDao.getById(gameId) ?: return@withContext SigilProbe.Absent
-        when (val missing = missingRoot(fal, route.root)) {
+        val storedGame = gameDao.getById(gameId) ?: return@withContext SigilProbe.Absent
+        when (val missing = openRoot(route)) {
             SigilCollect.Absent -> return@withContext SigilProbe.Absent
             is SigilCollect.Unreadable -> return@withContext SigilProbe.Unreadable(missing.reason)
             else -> Unit
         }
-        fal.prepareSaveAccess(*accessPaths(route))
+        val game = withSaveId(route, storedGame)
+        if (lacksSaveId(route, game)) return@withContext SigilProbe.Unreadable(NO_SAVE_ID)
         val ids = titleIdCandidates(game)
         val anchor = committedState(loadState(stateKey(route, game)))
         try {
@@ -917,7 +958,8 @@ class SigilSaveHandler @Inject constructor(
      */
     suspend fun convertNative(route: SigilRoute, gameId: Long, files: Map<String, ByteArray>): SigilCollect =
         withContext(Dispatchers.IO) {
-            val game = gameDao.getById(gameId) ?: return@withContext SigilCollect.NotRouted
+            val game = gameDao.getById(gameId)?.let { withSaveId(route, it) }
+                ?: return@withContext SigilCollect.NotRouted
             if (files.isEmpty()) return@withContext SigilCollect.Absent
             val ids = titleIdCandidates(game)
             val sigilGame = identity(game, ids)
@@ -988,6 +1030,17 @@ class SigilSaveHandler @Inject constructor(
         if (anchor) sigilSyncStateDao.upsert(row(stateKey, result.state, result.unowned))
         return SigilRestore.Restored(result.hardcoreMarker)
     }
+
+    /**
+     * Whether [path] is the save root of [gameId] for [emulatorId], with no shared-volume save in it
+     * that the last collect could match to no game. Such a save can be this game's.
+     */
+    suspend fun isRootWithoutUnclaimedSaves(gameId: Long, emulatorId: String?, path: String): Boolean =
+        withContext(Dispatchers.IO) {
+            val route = route(gameId, emulatorId) ?: return@withContext false
+            val game = gameDao.getById(gameId) ?: return@withContext false
+            holdsNoUnclaimedSaves(route, path, loadState(stateKey(route, game))?.unowned)
+        }
 
     /**
      * Stores the Sigil sync state a collect produced. Called once the collected unit reached RomM,

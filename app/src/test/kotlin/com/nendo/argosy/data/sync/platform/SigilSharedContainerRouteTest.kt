@@ -88,7 +88,8 @@ class SigilSharedContainerRouteTest {
             sigilSyncStateDao = mockk(relaxed = true),
             syncPreferencesRepository = mockk(relaxed = true),
             cartFeatureScanner = mockk(relaxed = true),
-            saveLocator = saveLocator
+            saveLocator = saveLocator,
+            titleIdReader = mockk(relaxed = true)
         )
         every { saveLocator.accessPaths(any()) } answers { listOf(firstArg<SigilRoute>().root) }
     }

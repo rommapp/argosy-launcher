@@ -11,6 +11,7 @@ import com.nendo.argosy.data.emulator.SavePathValidator
 import com.nendo.argosy.data.emulator.SessionEndResult
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.domain.model.SyncProgress
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -220,7 +221,8 @@ class SessionEndCoordinatorTest {
     fun `an unreadable save publishes access denied`() = runTest {
         val coordinator = coordinator()
         val running = recordRunning(coordinator)
-        coEvery { playSessionTracker.endSession() } returns SessionEndResult.SaveUnreadable("/saves/test", emulatorId)
+        coEvery { playSessionTracker.endSession() } returns
+            SessionEndResult.SaveUnreadable(SaveLookup.Unreadable("/saves/test"), emulatorId)
 
         coordinator.endClosedSession().join()
 
@@ -235,13 +237,27 @@ class SessionEndCoordinatorTest {
     fun `a save Sigil found damaged names the file instead of blaming access`() = runTest {
         val coordinator = coordinator()
         coEvery { playSessionTracker.endSession() } returns
-            SessionEndResult.SaveUnreadable("/saves/test", emulatorId, damagedFile = "memcards/mcd001.ps2")
+            SessionEndResult.SaveUnreadable(
+                SaveLookup.Unreadable("/saves/test", damagedFile = "memcards/mcd001.ps2"), emulatorId
+            )
 
         coordinator.endClosedSession().join()
 
         val reason = coordinator.syncOverlayState.value?.syncProgress
         assertTrue(reason is SyncProgress.BlockedReason.SaveDamaged)
         assertEquals("memcards/mcd001.ps2", (reason as SyncProgress.BlockedReason.SaveDamaged).file)
+    }
+
+    @Test
+    fun `a game without a save id says so instead of blaming access`() = runTest {
+        val coordinator = coordinator()
+        coEvery { playSessionTracker.endSession() } returns
+            SessionEndResult.SaveUnreadable(SaveLookup.Unreadable("/saves/test", missingSaveId = true), emulatorId)
+
+        coordinator.endClosedSession().join()
+
+        val reason = coordinator.syncOverlayState.value?.syncProgress
+        assertTrue("got $reason", reason is SyncProgress.BlockedReason.SaveIdMissing)
     }
 
     private fun endingClearsTheLiveSession(result: SessionEndResult) {
@@ -319,7 +335,8 @@ class SessionEndCoordinatorTest {
 
     @Test
     fun `an unreadable save raises its prompt before running turns false`() = runTest {
-        coEvery { playSessionTracker.endSession() } returns SessionEndResult.SaveUnreadable("/saves/test", emulatorId)
+        coEvery { playSessionTracker.endSession() } returns
+            SessionEndResult.SaveUnreadable(SaveLookup.Unreadable("/saves/test"), emulatorId)
         val coordinator = coordinator()
         val overlayWhenIdle = mutableListOf<SyncOverlayState?>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {

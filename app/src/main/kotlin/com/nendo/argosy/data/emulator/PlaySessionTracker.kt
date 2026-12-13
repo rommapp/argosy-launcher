@@ -24,6 +24,7 @@ import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.data.streaming.StreamClaim
 import com.nendo.argosy.data.streaming.StreamClaimReleaser
 import com.nendo.argosy.data.streaming.StreamSessionManager
+import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
 import com.nendo.argosy.domain.usecase.state.StateSyncResult
 import com.nendo.argosy.domain.usecase.state.SyncStatesOnSessionEndUseCase
@@ -78,7 +79,7 @@ sealed class SessionEndResult {
     data object Success : SessionEndResult()
     data object Duplicate : SessionEndResult()
     data object Skipped : SessionEndResult()
-    data class SaveUnreadable(val dirPath: String, val emulatorId: String, val damagedFile: String? = null) : SessionEndResult()
+    data class SaveUnreadable(val lookup: SaveLookup.Unreadable, val emulatorId: String) : SessionEndResult()
     data class Error(val message: String) : SessionEndResult()
 }
 
@@ -933,9 +934,8 @@ class PlaySessionTracker @Inject constructor(
                         else -> SessionEndResult.Success
                     }
                     SessionSaveOutcome.CacheFailed -> SessionEndResult.Error("Failed to cache save")
-                    is SessionSaveOutcome.Unreadable -> SessionEndResult.SaveUnreadable(
-                        saveOutcome.dirPath, saveOutcome.emulatorId, saveOutcome.damagedFile
-                    )
+                    is SessionSaveOutcome.Unreadable ->
+                        SessionEndResult.SaveUnreadable(saveOutcome.lookup, saveOutcome.emulatorId)
                     SessionSaveOutcome.Exempt, SessionSaveOutcome.NothingToSave -> SessionEndResult.Skipped
                 }
             } catch (e: CancellationException) {

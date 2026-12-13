@@ -1012,6 +1012,27 @@ class SavePathResolverDiscoveryTest {
         assertEquals(SaveLookup.Unreadable(root, "memcards/mcd001.ps2"), lookup)
     }
 
+    @Test
+    fun `a game Sigil has no save id for is reported as missing its id, not as an access problem`() = runTest {
+        val root = File(tempDir, "Android/data/org.azahar_emu.azahar/files").apply { mkdirs() }.absolutePath
+        val sigil = mockk<com.nendo.argosy.data.sync.platform.SigilSaveHandler>()
+        coEvery { saveHandlerRegistry.isSigilRoutedFor(1L, any(), "3ds", "azahar") } returns true
+        every { saveHandlerRegistry.sigil } returns sigil
+        coEvery { sigil.route(1L, any()) } returns
+            com.nendo.argosy.data.sync.platform.SigilRoute("azahar", root, null, null)
+        coEvery { sigil.sharedLibretroRoot(any(), any()) } returns null
+        coEvery { sigil.collect(1L, any(), any()) } returns
+            com.nendo.argosy.data.sync.platform.SigilCollect.Unreadable("no save id", missingSaveId = true)
+
+        val lookup = resolver.discoverSavePathChecked(
+            emulatorId = "azahar", gameTitle = "Game", platformSlug = "3ds",
+            romPath = "/roms/game.cci", gameId = 1L,
+        )
+
+        assertEquals(SaveLookup.Unreadable(root, missingSaveId = true), lookup)
+        assertEquals(false, (lookup as SaveLookup.Unreadable).isAccessProblem)
+    }
+
     private fun storePspGame(): GameEntity = rommGame().copy(
         platformSlug = "psp", localPath = "/roms/masou.chd",
         titleId = "NPJH50804", saveId = "NPJH50804", titleIdLocked = true

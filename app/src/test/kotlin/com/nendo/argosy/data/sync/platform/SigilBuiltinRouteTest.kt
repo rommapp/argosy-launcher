@@ -44,7 +44,8 @@ class SigilBuiltinRouteTest {
         sigilSyncStateDao = mockk(relaxed = true),
         syncPreferencesRepository = mockk(relaxed = true),
         cartFeatureScanner = mockk(relaxed = true),
-        saveLocator = mockk(relaxed = true)
+        saveLocator = mockk(relaxed = true),
+        titleIdReader = mockk(relaxed = true)
     )
 
     private fun builtinGame(platformSlug: String, core: String): GameEntity {

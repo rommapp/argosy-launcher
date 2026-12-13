@@ -28,6 +28,8 @@
     <string name="sync_blocked_access_denied_switch_detail">Votre appareil bloque l\'accès aux données de sauvegarde de %1$s. Configurez un chemin de sauvegarde externe dans %2$s (en dehors d\'Android/data), puis définissez le même chemin dans Argosy.</string>
     <string name="sync_blocked_save_damaged_title">Sauvegarde illisible</string>
     <string name="sync_blocked_save_damaged_detail">Argosy ne peut pas lire le contenu de %1$s, la sauvegarde de cette session n\'a donc pas été synchronisée.</string>
+    <string name="sync_blocked_save_id_missing_title">ID du titre introuvable</string>
+    <string name="sync_blocked_save_id_missing_detail">Argosy n\'a pas trouvé l\'ID du titre dans le fichier du jeu, la sauvegarde de cette session n\'a donc pas été synchronisée.</string>
     <string name="sync_blocked_access_denied_emulator_fallback">émulateur</string>
     <string name="sync_blocked_access_denied_configure_fallback">l\'émulateur</string>
 

@@ -75,6 +75,10 @@ sealed class SyncProgress {
             override val emulatorName: String? = null,
             val file: String
         ) : BlockedReason()
+
+        data class SaveIdMissing(
+            override val emulatorName: String? = null
+        ) : BlockedReason()
     }
 
     val displayChannelName: String?

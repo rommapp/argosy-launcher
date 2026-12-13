@@ -68,7 +68,7 @@ class SaveSyncOrchestrator @Inject constructor(
     sealed interface RefreshOutcome {
         data object Dirtied : RefreshOutcome
         data object Unchanged : RefreshOutcome
-        data class Unreadable(val dirPath: String) : RefreshOutcome
+        data class Unreadable(val lookup: SaveLookup.Unreadable) : RefreshOutcome
     }
 
     private data class SystemSaveScan(val newestMillis: Long, val wholePath: Boolean)
@@ -157,8 +157,11 @@ class SaveSyncOrchestrator @Inject constructor(
             if (!secureSaves) {
                 when (val outcome = refreshCacheFromSystem(game, emulatorId, activeChannel, ownerUserId, processedWholePaths)) {
                     RefreshOutcome.Dirtied -> queued++
-                    is RefreshOutcome.Unreadable ->
-                        unreadableLocations.add(SaveAccessNotices.InaccessibleLocation(outcome.dirPath, emulatorId))
+                    is RefreshOutcome.Unreadable -> if (outcome.lookup.isAccessProblem) {
+                        unreadableLocations.add(
+                            SaveAccessNotices.InaccessibleLocation(outcome.lookup.dirPath, emulatorId)
+                        )
+                    }
                     RefreshOutcome.Unchanged -> Unit
                 }
                 continue
@@ -246,8 +249,8 @@ class SaveSyncOrchestrator @Inject constructor(
             SaveLookup.Absent -> return@withContext RefreshOutcome.Unchanged
             is SaveLookup.Unreadable -> {
                 Logger.debug(TAG, "[SaveSync] REFRESH gameId=${game.id} | save location unreadable, leaving cache untouched | dir=${lookup.dirPath}")
-                if (lookup.damagedFile == null) saveAccessNotices.record(lookup.dirPath, emulatorId)
-                return@withContext RefreshOutcome.Unreadable(lookup.dirPath)
+                if (lookup.isAccessProblem) saveAccessNotices.record(lookup.dirPath, emulatorId)
+                return@withContext RefreshOutcome.Unreadable(lookup)
             }
         }
 
@@ -423,19 +426,26 @@ class SaveSyncOrchestrator @Inject constructor(
                     gameId = game.id,
                     emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
                 ) ?: return@withContext DiskCheck.Untouched
-                if (!hasExtension(target, expectedExtension)) return@withContext DiskCheck.Failed
-                if (saveHandlerRegistry.sigil.lacksEmulatorUser(game.id, emulatorId)) return@withContext DiskCheck.NoEmulatorUser
-                Logger.info(TAG, "[SaveSync] DISK gameId=${game.id} | no save on disk for emulator=$emulatorId, placing active cache id=${active.id} | path=$target")
-                return@withContext if (cacheManager.restoreSave(active.id, target, emulatorId)) DiskCheck.Restored else DiskCheck.Failed
+                return@withContext placeOnEmptyDisk(game, emulatorId, active, target, expectedExtension)
             }
             is SaveLookup.Unreadable -> {
-                if (lookup.damagedFile == null) saveAccessNotices.record(lookup.dirPath, emulatorId)
+                if (lookup.isAccessProblem) saveAccessNotices.record(lookup.dirPath, emulatorId)
                 return@withContext DiskCheck.Unreadable(lookup.dirPath)
             }
         }
 
-        val diskHash = cacheManager.calculateLocalSaveHash(savePath, game.id, emulatorId)
-            ?: return@withContext DiskCheck.Untouched
+        val diskHash = when (val probe = cacheManager.probeLocalSave(savePath, game.id, emulatorId)) {
+            is SaveCacheManager.LocalSaveProbe.Present -> probe.contentHash
+            SaveCacheManager.LocalSaveProbe.Unreadable -> return@withContext DiskCheck.Untouched
+            SaveCacheManager.LocalSaveProbe.Absent -> {
+                if (active == null) return@withContext DiskCheck.Untouched
+                if (!saveHandlerRegistry.sigil.isRootWithoutUnclaimedSaves(game.id, emulatorId, savePath)) {
+                    Logger.info(TAG, "[SaveSync] DISK gameId=${game.id} | no save found for this game, but other saves there may be its own, writing nothing | path=$savePath")
+                    return@withContext DiskCheck.Untouched
+                }
+                return@withContext placeOnEmptyDisk(game, emulatorId, active, savePath, expectedExtension)
+            }
+        }
 
         if (active == null) {
             if (saveOwnershipTracker.claim(savePath, emulatorId) is SaveClaim.Foreign) return@withContext DiskCheck.Untouched
@@ -488,6 +498,19 @@ class SaveSyncOrchestrator @Inject constructor(
             }
             DiskCheck.Restored
         }
+    }
+
+    private suspend fun placeOnEmptyDisk(
+        game: GameEntity,
+        emulatorId: String,
+        active: SaveCacheEntity,
+        target: String,
+        expectedExtension: String?
+    ): DiskCheck {
+        if (!hasExtension(target, expectedExtension)) return DiskCheck.Failed
+        if (saveHandlerRegistry.sigil.lacksEmulatorUser(game.id, emulatorId)) return DiskCheck.NoEmulatorUser
+        Logger.info(TAG, "[SaveSync] DISK gameId=${game.id} | no save on disk for emulator=$emulatorId, placing active cache id=${active.id} | path=$target")
+        return if (saveCacheManager.get().restoreSave(active.id, target, emulatorId)) DiskCheck.Restored else DiskCheck.Failed
     }
 
     private fun hasExtension(path: String, expectedExtension: String?): Boolean {

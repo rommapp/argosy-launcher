@@ -175,16 +175,19 @@ class SessionEndCoordinator @Inject constructor(
                     is SessionEndResult.SaveUnreadable -> {
                         stopEmulatorAfterSession(session)
                         val blockedEmulator = EmulatorRegistry.getById(result.emulatorId)?.displayName ?: emulatorName
-                        showBlockedOverlay(
-                            gameTitle,
-                            result.damagedFile?.let { SyncProgress.BlockedReason.SaveDamaged(blockedEmulator, it) }
-                                ?: SyncProgress.BlockedReason.AccessDenied(
-                                    blockedEmulator,
-                                    result.dirPath,
-                                    platformSlug = game?.platformSlug
-                                ),
-                            session = null
-                        )
+                        val damagedFile = result.lookup.damagedFile
+                        val reason = when {
+                            damagedFile != null ->
+                                SyncProgress.BlockedReason.SaveDamaged(blockedEmulator, damagedFile)
+                            result.lookup.missingSaveId ->
+                                SyncProgress.BlockedReason.SaveIdMissing(blockedEmulator)
+                            else -> SyncProgress.BlockedReason.AccessDenied(
+                                blockedEmulator,
+                                result.lookup.dirPath,
+                                platformSlug = game?.platformSlug
+                            )
+                        }
+                        showBlockedOverlay(gameTitle, reason, session = null)
                         return
                     }
                     is SessionEndResult.Error -> Log.w(TAG, "[DualSync] Session end error: ${result.message}")

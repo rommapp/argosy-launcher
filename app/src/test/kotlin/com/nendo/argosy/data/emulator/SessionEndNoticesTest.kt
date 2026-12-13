@@ -15,6 +15,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncResult
+import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
 import com.nendo.argosy.ui.common.SessionEndNoticeCopyResources
 import io.mockk.coEvery
@@ -190,7 +191,7 @@ class SessionEndNoticesTest {
             SessionSaveOutcome.CacheFailed,
             SessionSaveOutcome.Exempt,
             SessionSaveOutcome.NothingToSave,
-            SessionSaveOutcome.Unreadable("/saves/test", "test-emulator"),
+            SessionSaveOutcome.Unreadable(SaveLookup.Unreadable("/saves/test"), "test-emulator"),
             synced(SyncSaveOnSessionEndUseCase.Result.NoChange),
             synced(SyncSaveOnSessionEndUseCase.Result.NoSaveFound),
             synced(SyncSaveOnSessionEndUseCase.Result.NotConfigured),

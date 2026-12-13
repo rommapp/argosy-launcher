@@ -317,7 +317,15 @@ in below and listed at the end.
 - Discovery is found, absent, or unreadable. Unreadable is never absent. Unknown placement (for
   example a RetroArch core-subfolder setting that cannot be read), an ambiguous PS2 card, or a
   Switch profile that cannot be determined among several are all unreadable, and unreadable blocks
-  any write.
+  any write. A save root counts as unreadable only after root has been tried on it. A game with no
+  save id, on a layout that names folders by it, has the id read from its file first. If the file
+  gives none the save is unreadable with `missingSaveId`, which is not reported as a folder Argosy
+  can't reach. A Wii, Wii U or 3DS save id stored without its category folder (`53423445` for
+  `00010000/53423445`) is read again the same way, and replaced only by a fuller form of itself.
+- A libretro layout hands back its save root as the path when the game has no save there.
+  `reconcileDisk` asks `probeLocalSave` what the root holds. With no save for the game it places the
+  active version, unless the last collect listed shared-volume saves that match no game
+  (`SigilSaveHandler.isRootWithoutUnclaimedSaves`). With a save it cannot read it writes nothing.
 - GameCube: members are every `.gci` whose header game code matches the disc, de-duplicated on the
   GCI header identity, under the exact base directory the launch uses (built-in overrides and user
   overrides normalised to the card directory at any depth). Region comes from the disc header's

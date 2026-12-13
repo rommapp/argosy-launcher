@@ -28,6 +28,8 @@
     <string name="sync_blocked_access_denied_switch_detail">Ваше устройство блокирует доступ к данным сохранений %1$s. Настройте внешний путь сохранения в %2$s (вне Android/data), затем укажите тот же путь в Argosy.</string>
     <string name="sync_blocked_save_damaged_title">Не удалось прочитать сохранение</string>
     <string name="sync_blocked_save_damaged_detail">Argosy не может прочитать содержимое %1$s, поэтому сохранение этой сессии не синхронизировано.</string>
+    <string name="sync_blocked_save_id_missing_title">ID игры не найден</string>
+    <string name="sync_blocked_save_id_missing_detail">Argosy не нашёл ID игры в её файле, поэтому сохранение этой сессии не синхронизировано.</string>
     <string name="sync_blocked_access_denied_emulator_fallback">эмулятора</string>
     <string name="sync_blocked_access_denied_configure_fallback">эмуляторе</string>
 

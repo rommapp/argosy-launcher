@@ -33,7 +33,7 @@ data class SessionSaveInput(
 sealed interface SessionSaveOutcome {
     data object Exempt : SessionSaveOutcome
     data object NothingToSave : SessionSaveOutcome
-    data class Unreadable(val dirPath: String, val emulatorId: String, val damagedFile: String? = null) : SessionSaveOutcome
+    data class Unreadable(val lookup: SaveLookup.Unreadable, val emulatorId: String) : SessionSaveOutcome
     data object CacheFailed : SessionSaveOutcome
     data class Synced(
         val cache: SaveCacheManager.CacheResult,
@@ -80,9 +80,9 @@ class SessionSaveFinalizer @Inject constructor(
         )
         val savePath = when (lookup) {
             is SaveLookup.Unreadable -> {
-                Logger.warn(TAG, "[SaveSync] SESSION gameId=${input.gameId} | Save folder exists but cannot be read | dir=${lookup.dirPath}, emulator=$emulatorId, damaged=${lookup.damagedFile}")
-                if (lookup.damagedFile == null) saveAccessNotices.record(lookup.dirPath, emulatorId)
-                return SessionSaveOutcome.Unreadable(lookup.dirPath, emulatorId, lookup.damagedFile)
+                Logger.warn(TAG, "[SaveSync] SESSION gameId=${input.gameId} | Save cannot be read | dir=${lookup.dirPath}, emulator=$emulatorId, damaged=${lookup.damagedFile}, missingSaveId=${lookup.missingSaveId}")
+                if (lookup.isAccessProblem) saveAccessNotices.record(lookup.dirPath, emulatorId)
+                return SessionSaveOutcome.Unreadable(lookup, emulatorId)
             }
             SaveLookup.Absent -> return finalizeStatesOnly(input, game.title)
             is SaveLookup.Found -> lookup.path

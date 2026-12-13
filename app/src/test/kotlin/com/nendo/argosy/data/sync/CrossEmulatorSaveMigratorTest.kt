@@ -97,6 +97,7 @@ class CrossEmulatorSaveMigratorTest {
         coEvery { ownership.recordedHash(any(), any()) } returns null
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
         coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
+        coEvery { sigil.saveWithin(any(), any(), any()) } returns null
         coEvery { sigil.restoreInto(any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
         coEvery { orchestrator.lookupSystemSave(any(), any(), any()) } answers {
             SaveLookup.Found(if (secondArg<String>() == BUILTIN) builtinRoot.absolutePath else standaloneRoot.absolutePath)

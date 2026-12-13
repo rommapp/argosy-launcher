@@ -4,6 +4,7 @@ import com.nendo.argosy.data.sync.FalSigilFileAccess
 import com.nendo.sigil.Sigil
 import com.nendo.sigil.SigilException
 import com.nendo.sigil.SigilResult
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -15,6 +16,12 @@ import javax.inject.Singleton
 data class SigilSaveLocation(val shared: List<String>, val own: List<String>) {
     val onSharedContainer: Boolean get() = shared.isNotEmpty() && own.isEmpty()
 }
+
+/**
+ * One game's save in a folder that holds other games' saves too. [key] is the same for two games
+ * only when they write the same save, and [files] are where it sits on this device.
+ */
+data class SaveWithinRoot(val key: String, val files: List<File>)
 
 @Singleton
 class SigilSaveLocator @Inject constructor(private val fileAccess: FalSigilFileAccess) {

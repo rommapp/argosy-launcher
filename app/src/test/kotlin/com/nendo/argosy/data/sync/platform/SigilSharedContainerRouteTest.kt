@@ -221,6 +221,25 @@ class SigilSharedContainerRouteTest {
     }
 
     @Test
+    fun `a game's save in the root is named by its own files, and by the game on a shared card`() = runTest {
+        every { connectionManager.snapshotsEnabled() } returns true
+
+        located(shared = listOf("Mcd001.ps2"), own = listOf("$ROM_STEM.ps2"))
+        assertEquals(
+            SaveWithinRoot("$ROM_STEM.ps2".lowercase(), listOf(File(memcards, "$ROM_STEM.ps2"))),
+            handler.saveWithin(GAME_ID, BUILTIN, memcards.absolutePath)
+        )
+
+        located(shared = listOf("Mcd001.ps2"), own = emptyList())
+        assertEquals(
+            SaveWithinRoot(ROM_STEM.lowercase(), listOf(File(memcards, "Mcd001.ps2"))),
+            handler.saveWithin(GAME_ID, BUILTIN, memcards.absolutePath)
+        )
+
+        assertNull(handler.saveWithin(GAME_ID, BUILTIN, File(memcards, "$ROM_STEM.ps2").path))
+    }
+
+    @Test
     fun `a folder card on disk is listed as its folder so the layout's shared card name finds it`() {
         val listing = listOf("memcards/Mcd001.ps2/_pcsx2_superblock", "memcards/Mcd001.ps2/BASLUS-20642SYS/icon.sys", "Mcd002.ps2")
 

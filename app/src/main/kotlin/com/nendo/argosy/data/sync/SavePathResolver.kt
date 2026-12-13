@@ -16,6 +16,7 @@ import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.platform.EmulatorSaveRoots
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
+import com.nendo.argosy.data.sync.platform.SaveWithinRoot
 import com.nendo.argosy.data.sync.platform.SigilCollect
 import com.nendo.argosy.data.sync.platform.SwitchSaveHandler
 import com.nendo.argosy.data.titledb.TitleDbRepository
@@ -706,6 +707,14 @@ class SavePathResolver @Inject constructor(
         return saveHandlerRegistry.getFolderHandler(platformSlug)
             ?.findSaveFolderBySaveId(basePath, titleId)
     }
+
+    /**
+     * The newest write among the files of [save], looking inside any that is a folder. Null when
+     * no file is named or none has a readable time.
+     */
+    fun newestWriteTime(save: SaveWithinRoot): Long? = save.files.maxOfOrNull { file ->
+        if (fal.isDirectory(file.path)) findNewestFileTime(file.path) else fal.lastModified(file.path)
+    }?.takeIf { it > 0L }
 
     fun findNewestFileTime(folderPath: String): Long {
         var newest = 0L

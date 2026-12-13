@@ -167,6 +167,106 @@ class SaveSyncOrchestratorTest {
         assertTrue(writeFinished)
     }
 
+    private fun gamesSharingFolder(firstKey: String, secondKey: String): List<GameEntity> {
+        val folder = kotlin.io.path.createTempDirectory("shared_saves").toFile().apply { deleteOnExit() }
+        val games = listOf(testGame, testGame.copy(id = 2L, title = "Heart and Soul"))
+        val saves = games.zip(listOf(firstKey, secondKey))
+        coEvery {
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveLookup.Found(folder.path)
+        saves.forEach { (game, key) ->
+            val save = com.nendo.argosy.data.sync.platform.SaveWithinRoot(key, listOf(File(folder, key)))
+            coEvery { saveHandlerRegistry.sigil.saveWithin(game.id, "pokedaisy", folder.path) } returns save
+            every { savePathResolver.newestWriteTime(save) } returns 2_000L
+        }
+        coEvery { saveOwnershipTracker.claim(any(), any()) } returns SaveClaim.Unowned
+        coEvery { saveCacheDao.getMostRecent(any(), any()) } returns null
+        coEvery { saveCacheDao.getMostRecentInChannel(any(), any(), any()) } returns null
+        coEvery {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveCacheManager.CacheResult.Created(0L)
+        return games
+    }
+
+    @Test
+    fun `every game in a shared save folder is read in one pass`() = runTest {
+        val pass = mutableSetOf<String>()
+        val outcomes = gamesSharingFolder("violet.sav", "heart and soul.sav")
+            .map { orchestrator.refreshCacheFromSystem(it, "pokedaisy", null, 3L, pass) }
+
+        assertEquals(List(2) { SaveSyncOrchestrator.RefreshOutcome.Dirtied }, outcomes)
+    }
+
+    @Test
+    fun `two library games that write the same save in a folder are read once a pass`() = runTest {
+        val pass = mutableSetOf<String>()
+        val outcomes = gamesSharingFolder("violet.sav", "violet.sav")
+            .map { orchestrator.refreshCacheFromSystem(it, "pokedaisy", null, 3L, pass) }
+
+        assertEquals(
+            listOf(SaveSyncOrchestrator.RefreshOutcome.Dirtied, SaveSyncOrchestrator.RefreshOutcome.Unchanged),
+            outcomes
+        )
+    }
+
+    @Test
+    fun `a save in a shared folder is cached again only when it was written since and is a new version`() = runTest {
+        val game = gamesSharingFolder("violet.sav", "heart and soul.sav").first()
+        val latest = mockk<com.nendo.argosy.data.local.entity.SaveCacheEntity>(relaxed = true)
+        coEvery { saveCacheDao.getMostRecentInChannel(any(), any(), any()) } returns latest
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
+        coEvery { saveCacheDao.getLatestByGameChannelAndIdentity(any(), any(), any(), any()) } returns null
+        coEvery { saveHandlerRegistry.sigil.collect(any(), any(), any()) } returns
+            com.nendo.argosy.data.sync.platform.SigilCollect.Found(ByteArray(1), "violet.sav", "new", "new-identity")
+        suspend fun refresh() = orchestrator.refreshCacheFromSystem(game, "pokedaisy", null, 3L)
+
+        every { latest.cachedAt } returns java.time.Instant.ofEpochMilli(1_000L)
+        assertEquals(SaveSyncOrchestrator.RefreshOutcome.Dirtied, refresh())
+
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), "new") } returns listOf(latest)
+        assertEquals(SaveSyncOrchestrator.RefreshOutcome.Unchanged, refresh())
+
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), "new") } returns emptyList()
+        every { latest.cachedAt } returns java.time.Instant.ofEpochMilli(3_000L)
+        assertEquals(SaveSyncOrchestrator.RefreshOutcome.Unchanged, refresh())
+
+        every { savePathResolver.newestWriteTime(any()) } returns null
+        assertEquals(SaveSyncOrchestrator.RefreshOutcome.Dirtied, refresh())
+
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), "new") } returns listOf(latest)
+        assertEquals(SaveSyncOrchestrator.RefreshOutcome.Unchanged, refresh())
+    }
+
+    @Test
+    fun `a manual sync queues a shared folder save with no file time only when it is a new version`() = runTest {
+        val game = gamesSharingFolder("violet.sav", "heart and soul.sav").first()
+        val folder = (savePathResolver.discoverSavePathChecked("", "", "", null, null, null, null, null) as SaveLookup.Found).path
+        val row = mockk<com.nendo.argosy.data.local.entity.SaveSyncEntity>(relaxed = true)
+        every { row.lastSyncedAt } returns java.time.Instant.ofEpochMilli(1_000L)
+        every { row.localContentHash } returns "synced"
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns row
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
+        coEvery { saveCacheDao.getLatestByGameChannelAndIdentity(any(), any(), any(), any()) } returns null
+        coEvery { gameDao.getDownloadedRommGameIds() } returns listOf(game.id)
+        coEvery { gameDao.getByIds(any()) } returns listOf(game)
+        coEvery { mockApiClient.resolveEmulatorForGame(any()) } returns "pokedaisy"
+        coEvery { activeSaveRepository.getActiveChannel(any()) } returns null
+        coEvery {
+            savePathResolver.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any())
+        } returns folder
+        every { savePathResolver.newestWriteTime(any()) } returns null
+        every { savePathResolver.findNewestFileTime(any()) } returns 9_000L
+        suspend fun queuedWith(hash: String): Int {
+            coEvery { saveHandlerRegistry.sigil.collect(any(), any(), any()) } returns
+                com.nendo.argosy.data.sync.platform.SigilCollect.Found(ByteArray(1), "violet.sav", hash, "$hash-identity")
+            return orchestrator.scanAndQueueLocalChanges(secureSaves = true)
+        }
+
+        assertEquals(0, queuedWith("synced"))
+        assertEquals(1, queuedWith("new"))
+    }
+
     // --- syncSavesForNewDownload ---
 
     @Test
@@ -238,6 +338,42 @@ class SaveSyncOrchestratorTest {
         val result = orchestrator.downloadPendingServerSaves()
 
         assertEquals(2, result)
+    }
+
+    @Test
+    fun `a pending record named after an archived save is dropped unless this device uses that slot`() = runTest {
+        val slot = "0014f200 [2026-12-11_14-13-06-447]"
+        coEvery { saveSyncDao.getPendingDownloads(any()) } returns listOf(makeSyncEntity(id = 7L, gameId = 1L, channelName = slot))
+        coEvery { mockApiClient.downloadSave(any(), any(), any(), any(), any(), any()) } returns SaveSyncResult.Success(noOp = true)
+
+        coEvery { activeSaveRepository.getActiveChannel(1L) } returns slot
+        coEvery { saveCacheDao.getMostRecentInChannel(1L, any(), slot) } returns null
+        orchestrator.downloadPendingServerSaves()
+        coEvery { activeSaveRepository.getActiveChannel(1L) } returns "autosave"
+        coEvery { saveCacheDao.getMostRecentInChannel(1L, any(), slot) } returns mockk(relaxed = true)
+        orchestrator.downloadPendingServerSaves()
+        coVerify(exactly = 0) { saveSyncDao.deleteById(any()) }
+
+        coEvery { saveCacheDao.getMostRecentInChannel(1L, any(), slot) } returns null
+        orchestrator.downloadPendingServerSaves()
+        coVerify(exactly = 1) { saveSyncDao.deleteById(7L) }
+    }
+
+    @Test
+    fun `a new download places the newest archived save as the autosave only when there is no autosave`() = runTest {
+        val older = makeServerSave(id = 1L, fileName = "00164800 [2026-12-11_13-08-29-890].zip", updatedAt = "2026-12-11T13:08:29Z")
+        val newer = makeServerSave(id = 2L, fileName = "00164800 [2026-12-11_14-27-14-031].zip", updatedAt = "2026-12-11T14:27:14Z")
+        val autosave = makeServerSave(id = 3L, fileName = "Pokemon Violet.zip", updatedAt = "2026-12-01T00:00:00Z")
+        coEvery { mockApiClient.downloadToCache(any(), any(), any()) } returns 10L
+        coEvery { mockApiClient.downloadSave(any(), any(), any(), any(), any(), any()) } returns SaveSyncResult.Success()
+
+        coEvery { mockApiClient.checkSavesForGame(1L, 200L) } returns listOf(older, newer)
+        orchestrator.syncSavesForNewDownload(1L, 200L, "eden")
+        coVerify(exactly = 1) { mockApiClient.downloadSave(1L, "eden", "autosave", any(), 2L, any()) }
+
+        coEvery { mockApiClient.checkSavesForGame(1L, 200L) } returns listOf(older, newer, autosave)
+        orchestrator.syncSavesForNewDownload(1L, 200L, "eden")
+        coVerify(exactly = 1) { mockApiClient.downloadSave(1L, "eden", "autosave", any(), 3L, any()) }
     }
 
     @Test

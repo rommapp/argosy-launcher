@@ -317,6 +317,19 @@ class SigilSaveHandler @Inject constructor(
         fun holdsNoUnclaimedSaves(route: SigilRoute, path: String, unowned: String?): Boolean =
             route.root == path && unowned.isNullOrEmpty()
 
+        /**
+         * Names the save at [location]: equal for two games exactly when they write the same one.
+         * Saves on a container every game shares go by the game's id, or its file name without one.
+         */
+        fun saveKey(location: SigilSaveLocation, game: GameEntity): String {
+            if (location.own.isNotEmpty()) return location.own.map { it.lowercase() }.sorted().joinToString("\n")
+            val title = game.saveId?.takeIf { it.isNotBlank() }
+                ?: game.titleId?.takeIf { it.isNotBlank() }
+                ?: game.localPath?.let { File(it).nameWithoutExtension }
+                ?: game.title
+            return title.lowercase()
+        }
+
         private val NO_STATE = ByteArray(0)
 
         fun collectRow(stored: SigilSyncStateEntity?, collected: SigilSyncStateEntity, claimed: Boolean): SigilSyncStateEntity =
@@ -624,6 +637,20 @@ class SigilSaveHandler @Inject constructor(
         val route = localRoute(gameId, emulatorId) ?: return@withContext emptyList()
         val location = locate(route, gameId) ?: return@withContext emptyList()
         (location.shared + location.own).map(route::fileFor)
+    }
+
+    /**
+     * The save [gameId] keeps under [path], when [path] is the folder its route for [emulatorId]
+     * shares with other games. Null when [path] is the save itself or cannot be listed.
+     */
+    suspend fun saveWithin(gameId: Long, emulatorId: String?, path: String): SaveWithinRoot? = withContext(Dispatchers.IO) {
+        val route = route(gameId, emulatorId)?.takeIf { it.root == path } ?: return@withContext null
+        val location = locate(route, gameId) ?: return@withContext null
+        val game = gameDao.getById(gameId) ?: return@withContext null
+        SaveWithinRoot(
+            key = saveKey(location, game),
+            files = location.own.ifEmpty { location.shared }.map(route::fileFor)
+        )
     }
 
     /**

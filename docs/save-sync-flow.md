@@ -292,7 +292,16 @@ history, and local history belongs to the device:
   `SaveOwnershipTracker.otherGameAt(P, emulator, G)` names the library game that last wrote P, if
   it is not G. Such a save is never adopted as G's (judge, refresh, scan, migrator) or uploaded for
   G (`SaveUploader`); with it on disk the judge protects then restores, and `cacheAsRollback` files
-  the rollback under the owning game.
+  the rollback under the owning game. When P is the folder a Sigil route shares between games, the
+  path alone names no save: another game counts only when `SigilSaveHandler.saveWithin` gives both
+  games the same key, and the scan's once-per-pass check, its newest write time and the local write
+  anchor all use G's own files there. Sigil names no file for a GameCube GCI folder, so G's write
+  time is unknown there and the scan compares the save's hashes every pass. The folder has one ownership row, so it remembers only the
+  last game that wrote anywhere in it.
+- Archived saves. A server save with no slot under a name RomM stamped, `0014f200 [2026-12-11_14-13-06-447].zip`,
+  is archived and never a slot (`SaveSyncApiClient.isArchivedSave`). The force check skips it. A new
+  download places the newest one as the autosave only when the server has no other autosave. A
+  pending sync record named after one is dropped unless the device has saves in that slot or plays it.
 - Existing installs. `LocalHistoryRepair` runs at boot after an interrupted account switch resumes,
   and before every account removal. For each account-owned row of a local game it copies the file
   from `u{owner}/...` to the same path without the segment (`from_u{owner}/` beside it on a

@@ -179,6 +179,52 @@ class SavePathResolverDiscoveryTest {
         assertEquals(null, discoverWithRoot("Digimon World", 10L))
     }
 
+    private suspend fun discoverRetroArchGba(title: String, romPath: String?): String? = resolver.discoverSavePath(
+        emulatorId = "retroarch_64", gameTitle = title, platformSlug = "gba",
+        romPath = romPath, coreName = "mGBA", gameId = 31L
+    )
+
+    @Test
+    fun `an unplayed game never takes its sequel's save by a title substring`() = runTest {
+        val saves = File(tempDir, "RetroArch/saves/mGBA").apply { mkdirs() }
+        val sequel = File(saves, "Super Mario Advance 4 - Super Mario Bros. 3 (USA).srm").apply { writeBytes(ByteArray(16)) }
+        coEvery { retroArchPathResolver.resolveSaveDirectories(any()) } returns listOf(saves.absolutePath)
+
+        assertNull(discoverRetroArchGba("Super Mario Advance", "/roms/gba/Super Mario Advance (USA, Europe).gba"))
+        assertEquals(
+            sequel.absolutePath,
+            discoverRetroArchGba("Super Mario Advance 4", "/roms/gba/${sequel.nameWithoutExtension}.gba")
+        )
+    }
+
+    @Test
+    fun `a save named exactly after the title is still found when the ROM name is not`() = runTest {
+        val saves = File(tempDir, "RetroArch/saves/mGBA").apply { mkdirs() }
+        val save = File(saves, "Super Mario Advance.srm").apply { writeBytes(ByteArray(16)) }
+        coEvery { retroArchPathResolver.resolveSaveDirectories(any()) } returns listOf(saves.absolutePath)
+
+        assertEquals(
+            save.absolutePath,
+            discoverRetroArchGba("Super Mario Advance", "/roms/gba/Super Mario Advance (USA, Europe).gba")
+        )
+    }
+
+    @Test
+    fun `a chosen emulator save folder is not matched by a title substring either`() = runTest {
+        val saves = File(tempDir, "picked").apply { mkdirs() }
+        File(saves, "Mega Man 2 (USA).sav").writeBytes(ByteArray(16))
+        coEvery { emulatorSaveConfigDao.getByEmulator("pizza_boy_gba") } returns EmulatorSaveConfigEntity(
+            emulatorId = "pizza_boy_gba", savePathPattern = saves.absolutePath, isAutoDetected = false, isUserOverride = true
+        )
+
+        assertNull(
+            resolver.discoverSavePath(
+                emulatorId = "pizza_boy_gba", gameTitle = "Mega Man", platformSlug = "gba",
+                romPath = "/roms/gba/Mega Man (USA).gba", gameId = 32L
+            )
+        )
+    }
+
     @Test
     fun `a package-template folder save with nothing on disk resolves the package in its base folder`() = runTest {
         stubBuiltinSettings()

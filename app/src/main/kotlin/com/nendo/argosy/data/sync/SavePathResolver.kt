@@ -362,7 +362,7 @@ class SavePathResolver @Inject constructor(
                 return@withContext null
             }
             onDecision("override+title", selectedMemcardForLog, savePathOverrideForLog)
-            return@withContext findSaveInPath(overrideBaseDir, gameTitle, config.saveExtensions, allowsFuzzyTitle(platformSlug, emulatorId))
+            return@withContext findSaveInPath(overrideBaseDir, gameTitle, config.saveExtensions, fuzzyTitleMatch = romPath == null && allowsFuzzyTitle(platformSlug, emulatorId))
         }
 
         if (config.usesFolderBasedSaves && (romPath != null || cachedSaveId != null)) {
@@ -434,7 +434,7 @@ class SavePathResolver @Inject constructor(
         }
 
         for (basePath in paths) {
-            val saveFile = findSaveInPath(basePath, gameTitle, config.saveExtensions, allowsFuzzyTitle(platformSlug, emulatorId))
+            val saveFile = findSaveInPath(basePath, gameTitle, config.saveExtensions, fuzzyTitleMatch = romPath == null && allowsFuzzyTitle(platformSlug, emulatorId))
             if (saveFile != null) {
                 Logger.debug(TAG, "discoverSavePath: found save at $saveFile")
                 onDecision("byTitle", selectedMemcardForLog, savePathOverrideForLog)

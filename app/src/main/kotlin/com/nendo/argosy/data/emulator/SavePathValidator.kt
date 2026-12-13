@@ -122,7 +122,7 @@ class SavePathValidator @Inject constructor(
             }
         } ?: return PackageDataAccess.BLOCKED
         return when {
-            config.requiresRoot -> PackageDataAccess.ROOT
+            config.requiresRoot || androidDataAccessor.reachesThroughRoot(reachable) -> PackageDataAccess.ROOT
             fileAccessLayer.isRestrictedPath(reachable) && androidDataAccessor.isAltAccessSupported() -> PackageDataAccess.UNICODE
             else -> PackageDataAccess.DIRECT
         }

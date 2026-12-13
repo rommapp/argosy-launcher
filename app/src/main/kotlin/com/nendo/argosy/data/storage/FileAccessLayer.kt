@@ -109,15 +109,28 @@ interface FileAccessLayer {
     fun getTransformedFile(path: String): File
 
     /**
+     * The file at [path] to watch for another app's writes. Differs from [getTransformedFile] only
+     * where that answers with a copy and the real file is reachable.
+     */
+    fun getLiveFile(path: String): File = getTransformedFile(path)
+
+    /**
      * Makes the folders holding [paths] readable and writable before a save operation touches
-     * them. False when a mirrored copy of Android/data could not be refreshed and holds stale
-     * bytes, and a caller about to overwrite a save stops there.
+     * them, through a root copy where the device has a root route. False when a mirrored copy of
+     * Android/data could not be refreshed and holds stale bytes, and a caller about to overwrite a
+     * save stops there.
      */
     fun prepareSaveAccess(vararg paths: String?): Boolean
 
     /**
+     * [prepareSaveAccess] for folders that hold something other than saves: save states, BIOS
+     * files, emulator settings. Opens the folders without moving them onto a root copy.
+     */
+    fun prepareFolderAccess(vararg paths: String?): Boolean = prepareSaveAccess(*paths)
+
+    /**
      * Carries what an operation wrote under [paths] out to the real folders, where the device
-     * keeps a mirrored copy of Android/data, and reports whether every write landed. True and a
+     * keeps a mirrored copy of them, and reports whether every write landed. True and a
      * no-op everywhere else. Every save operation, and anything else that writes into another
      * app's Android/data, calls this once it has finished writing and fails the operation on false.
      */

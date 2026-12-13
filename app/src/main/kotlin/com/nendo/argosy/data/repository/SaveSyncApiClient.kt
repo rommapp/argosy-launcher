@@ -414,7 +414,8 @@ class SaveSyncApiClient @Inject constructor(
         } else {
             fal.delete(targetPath)
         }
-        if (!deleted || fal.exists(targetPath)) {
+        val carriedOut = fal.commitSaveAccess(targetPath)
+        if (!deleted || !carriedOut || fal.exists(targetPath)) {
             Logger.error(TAG, "clearSaveAtPath: Failed to delete $targetPath")
             return@withContext false
         }

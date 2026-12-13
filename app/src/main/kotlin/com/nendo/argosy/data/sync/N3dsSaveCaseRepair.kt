@@ -228,7 +228,7 @@ class N3dsSaveCaseRepair @Inject constructor(
     }.getOrNull()
 
     private fun rename(from: String, to: String): Boolean = runCatching {
-        fal.getTransformedFile(from).renameTo(fal.getTransformedFile(to))
+        fal.getTransformedFile(from).renameTo(fal.getTransformedFile(to)) && fal.commitSaveAccess(to, from)
     }.getOrDefault(false)
 
     private fun holdsSaveData(titlePath: String): Boolean = isDirectory("$titlePath/$SAVE_DATA_DIR")

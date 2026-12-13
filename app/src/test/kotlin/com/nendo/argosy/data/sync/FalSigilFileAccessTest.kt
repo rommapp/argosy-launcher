@@ -28,6 +28,9 @@ class FalSigilFileAccessTest {
     @Before
     fun setUp() {
         every { androidData.isRestrictedAndroidPath(any()) } answers { firstArg<String>().contains("/Android/data/") }
+        every { androidData.reaches(any()) } answers {
+            androidData.isRestrictedAndroidPath(firstArg()) && androidData.isAltAccessSupported()
+        }
         every { androidData.normalizePathForDisplay(any()) } answers { firstArg() }
         every { androidData.isAltAccessSupported() } returns false
         every { root.isAvailable } returns false

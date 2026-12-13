@@ -28,12 +28,68 @@ class FileAccessLayerSaveAccessTest {
     @Test
     fun `a mirrored device syncs the copy instead of granting group access`() {
         every { rootFileAccessor.isAvailable } returns true
+        every { androidDataAccessor.mirrorsEverything() } returns true
         every { androidDataAccessor.syncMirror(listOf(restricted)) } returns true
 
-        fal.prepareSaveAccess(restricted, open, null)
+        assert(fal.prepareSaveAccess(restricted, open, null))
 
         verify(exactly = 1) { androidDataAccessor.syncMirror(listOf(restricted)) }
         verify(exactly = 0) { rootFileAccessor.grantGroupAccess(any()) }
+        verify(exactly = 0) { androidDataAccessor.claimForRoot(any()) }
+    }
+
+    @Test
+    fun `a mirrored device reports a copy it could not refresh`() {
+        every { androidDataAccessor.mirrorsEverything() } returns true
+        every { androidDataAccessor.syncMirror(listOf(restricted)) } returns false
+
+        assert(!fal.prepareSaveAccess(restricted))
+        assert(!fal.prepareFolderAccess(restricted))
+    }
+
+    @Test
+    fun `a save folder moves onto the root copy and other folders are only opened`() {
+        every { rootFileAccessor.isAvailable } returns true
+
+        fal.prepareFolderAccess(restricted)
+        verify(exactly = 1) { rootFileAccessor.grantGroupAccess(listOf(restricted)) }
+        verify(exactly = 0) { androidDataAccessor.claimForRoot(any()) }
+
+        fal.prepareSaveAccess(restricted, open)
+        verify(exactly = 1) { androidDataAccessor.claimForRoot(listOf(restricted)) }
+    }
+
+    @Test
+    fun `a save already on the root copy is only refreshed`() {
+        every { rootFileAccessor.isAvailable } returns true
+        every { androidDataAccessor.refreshClaimed(listOf(restricted)) } returns true
+
+        assert(fal.prepareSaveAccess(restricted, open))
+
+        verify(exactly = 0) { rootFileAccessor.grantGroupAccess(any()) }
+        verify(exactly = 0) { androidDataAccessor.claimForRoot(any()) }
+    }
+
+    @Test
+    fun `a folder that refuses to list is opened through root and listed again`() {
+        val folder = restricted.substringBeforeLast('/')
+        every { androidDataAccessor.reaches(folder) } returns true
+        every { androidDataAccessor.isDirectory(folder) } returns true
+        every { androidDataAccessor.normalizePathForDisplay(any()) } answers { firstArg() }
+        every { androidDataAccessor.listFiles(folder) } returnsMany listOf(null, arrayOf(java.io.File(restricted)))
+        every { rootFileAccessor.isAvailable } returns true
+        every { rootFileAccessor.grantGroupAccess(listOf(folder)) } returns true
+
+        assert(fal.listFiles(folder).orEmpty().map { it.path } == listOf(restricted))
+    }
+
+    @Test
+    fun `a claimed save that Argosy deleted is gone before it is carried out`() {
+        every { androidDataAccessor.isClaimed(restricted) } returns true
+        every { androidDataAccessor.exists(restricted) } returns false
+        every { managedStorageAccessor.existsAtPath(any(), any()) } returns true
+
+        assert(!fal.exists(restricted))
     }
 
     @Test

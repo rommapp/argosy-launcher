@@ -31,6 +31,9 @@ class FileAccessLayerUnionNormalizationTest {
             val p = firstArg<String>()
             p.contains("/Android/data/") || p.contains("/UCData/data/")
         }
+        every { androidDataAccessor.reaches(any()) } answers {
+            androidDataAccessor.isRestrictedAndroidPath(firstArg()) && androidDataAccessor.isAltAccessSupported()
+        }
         every { androidDataAccessor.normalizePathForDisplay(any()) } answers {
             firstArg<String>().replace("/UCData/", "/Android/")
         }

@@ -267,7 +267,7 @@ class SyncStatesOnSessionEndUseCaseTest {
         useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
 
         io.mockk.coVerifyOrder {
-            fileAccessLayer.prepareSaveAccess(*anyVararg())
+            fileAccessLayer.prepareFolderAccess(*anyVararg())
             stateCacheManager.cacheState(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         }
     }

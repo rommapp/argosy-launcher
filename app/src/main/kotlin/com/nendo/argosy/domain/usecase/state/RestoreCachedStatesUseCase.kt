@@ -143,7 +143,7 @@ class RestoreCachedStatesUseCase @Inject constructor(
                 slotNumber != null
             } ?: emptyList()
             if (existingStates.isNotEmpty()) {
-                fileAccessLayer.prepareSaveAccess(*existingStates.map { it.absolutePath }.toTypedArray())
+                fileAccessLayer.prepareFolderAccess(*existingStates.map { it.absolutePath }.toTypedArray())
             }
 
             val keptInPlace = mutableSetOf<String>()

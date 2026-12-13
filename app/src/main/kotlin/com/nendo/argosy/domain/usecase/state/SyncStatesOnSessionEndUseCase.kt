@@ -160,7 +160,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
             return StateSyncResult.NoStatesFound
         }
         withContext(Dispatchers.IO) {
-            fileAccessLayer.prepareSaveAccess(*discoveredStates.map { it.file.absolutePath }.toTypedArray())
+            fileAccessLayer.prepareFolderAccess(*discoveredStates.map { it.file.absolutePath }.toTypedArray())
         }
 
         var cachedCount = 0

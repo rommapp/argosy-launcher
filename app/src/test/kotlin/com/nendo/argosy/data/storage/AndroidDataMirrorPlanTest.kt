@@ -100,6 +100,49 @@ class AndroidDataMirrorPlanTest {
     }
 
     @Test
+    fun `a folder Argosy deleted goes with the contents it knew`() {
+        val child = "$dirKey/save.bin"
+        val known = mapOf(child to old)
+
+        assertEquals(
+            listOf(Action.DeleteReal(child, isDirectory = false), Action.DeleteReal(dirKey, isDirectory = true)),
+            AndroidDataMirror.planDeletedTree(dirKey, real = known, base = known, maxFileBytes = cap)
+        )
+    }
+
+    @Test
+    fun `a folder Argosy deleted stays while the emulator has a newer or unknown file in it`() {
+        val child = "$dirKey/save.bin"
+        val stranger = "$dirKey/new.bin"
+        val keptFolder = Action.Pull(dirKey, dir)
+
+        assertEquals(
+            listOf(Action.Pull(child, emulatorWrote), keptFolder),
+            AndroidDataMirror.planDeletedTree(dirKey, mapOf(child to emulatorWrote), mapOf(child to old), cap)
+        )
+        assertEquals(
+            listOf(Action.DeleteReal(child, isDirectory = false), Action.Pull(stranger, emulatorWrote), keptFolder),
+            AndroidDataMirror.planDeletedTree(
+                dirKey,
+                real = linkedMapOf(child to old, stranger to emulatorWrote),
+                base = mapOf(child to old),
+                maxFileBytes = cap
+            )
+        )
+    }
+
+    @Test
+    fun `a folder Argosy deleted stays while it holds a file too large to copy`() {
+        val child = "$dirKey/huge.bin"
+        val huge = Entry(isDirectory = false, size = cap + 1, mtimeSec = 1_000)
+
+        assertEquals(
+            listOf(Action.Pull(dirKey, dir)),
+            AndroidDataMirror.planDeletedTree(dirKey, mapOf(child to huge), emptyMap(), cap)
+        )
+    }
+
+    @Test
     fun `lowers emulated and sdcard paths and refuses anything outside Android data or obb`() {
         assertEquals("/data/media/0/Android/data/pkg/files/a.sav", AndroidDataMirror.lowerOf("/storage/emulated/0/Android/data/pkg/files/a.sav"))
         assertEquals("/data/media/0/Android/data/pkg/files/a.sav", AndroidDataMirror.lowerOf("/storage/emulated/0/⁦Android/data/pkg/files/a.sav"))

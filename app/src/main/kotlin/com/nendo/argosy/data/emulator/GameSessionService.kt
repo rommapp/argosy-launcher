@@ -441,7 +441,7 @@ class GameSessionService : Service() {
     private fun startMirrorRefresh(savePath: String?) {
         if (savePath == null || !androidDataAccessor.isRestrictedAndroidPath(savePath)) return
         mirrorRefreshJob = serviceScope.launch {
-            while (isActive) {
+            while (isActive && androidDataAccessor.mirrorsEverything()) {
                 delay(MIRROR_REFRESH_MS)
                 if (androidDataAccessor.syncMirror(listOf(savePath)) == null) break
             }

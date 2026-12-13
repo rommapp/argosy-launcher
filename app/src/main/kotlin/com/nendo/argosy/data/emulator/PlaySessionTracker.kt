@@ -777,11 +777,11 @@ class PlaySessionTracker @Inject constructor(
         } else null
 
         val watchPath = if (savePath != null) {
-            val transformedFile = fileAccessLayer.getTransformedFile(savePath)
-            if (transformedFile.isDirectory) {
-                transformedFile.absolutePath
+            val liveFile = fileAccessLayer.getLiveFile(savePath)
+            if (liveFile.isDirectory) {
+                liveFile.absolutePath
             } else {
-                transformedFile.parentFile?.absolutePath ?: transformedFile.absolutePath
+                liveFile.parentFile?.absolutePath ?: liveFile.absolutePath
             }
         } else null
 

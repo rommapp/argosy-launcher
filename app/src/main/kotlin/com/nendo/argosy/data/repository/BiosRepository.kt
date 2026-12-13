@@ -854,7 +854,7 @@ class BiosRepository @Inject constructor(
             }
             if (restricted) {
                 if (!fal.isDirectory(targetPath) && !fal.mkdirs(targetPath)) continue
-                fal.prepareSaveAccess(targetPath)
+                fal.prepareFolderAccess(targetPath)
             } else {
                 if (!targetDir.exists() && !targetDir.mkdirs()) continue
                 if (!targetDir.canWrite()) continue

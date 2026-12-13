@@ -41,8 +41,39 @@ class AndroidDataAccessor @Inject constructor(
         altPathSupported = null
     }
 
-    fun isAltAccessSupported(): Boolean {
-        if (mirror.isActive) return true
+    /**
+     * Whether every Android/data path goes through the mirrored copy: the process is outside the
+     * owning group, or it is inside, has root, and the alt path does not work.
+     */
+    fun mirrorsEverything(): Boolean =
+        mirror.isActive ||
+            (altPathSupported != true && Environment.isExternalStorageManager() &&
+                !isAltPathSupported() && mirror.canClaim)
+
+    fun isAltAccessSupported(): Boolean = mirrorsEverything() || isAltPathSupported()
+
+    /**
+     * Whether [path] is inside another app's Android/data and the mirrored copy or the alt path
+     * serves it.
+     */
+    fun reaches(path: String): Boolean =
+        isRestrictedAndroidPath(path) && (isClaimed(path) || isAltAccessSupported())
+
+    fun isClaimed(path: String): Boolean = mirror.isClaimed(path)
+
+    /**
+     * Whether reads and writes of [path] land on the mirrored copy.
+     */
+    fun isMirrored(path: String): Boolean =
+        isClaimed(path) || (AndroidDataMirror.lowerOf(path) != null && mirrorsEverything())
+
+    /**
+     * Whether saves under [path] are reached through a root route first.
+     */
+    fun reachesThroughRoot(path: String): Boolean =
+        AndroidDataMirror.lowerOf(path) != null && mirror.usesRoot && (mirror.isActive || mirror.canClaim)
+
+    private fun isAltPathSupported(): Boolean {
         if (ALT_PATH == null) return false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
 
@@ -118,12 +149,34 @@ class AndroidDataAccessor @Inject constructor(
 
     /**
      * Reconciles the mirrored copies of [paths] with the real folders now and reports whether every
-     * copy succeeded. Null when Android/data is not mirrored on this device.
+     * copy succeeded. Null when none of [paths] is mirrored.
      */
     fun syncMirror(paths: Collection<String>): Boolean? {
-        if (!mirror.isActive) return null
-        return mirror.sync(paths.map { mirror.realPathOf(it) ?: it })
+        val real = paths.map { mirror.realPathOf(it) ?: it }
+        return if (mirrorsEverything()) mirror.sync(real) else mirror.syncClaims(real)
     }
+
+    /**
+     * Routes [paths] through the mirrored copy from now on where a root route can copy them, and
+     * leaves them on the alt path where it cannot.
+     */
+    fun claimForRoot(paths: Collection<String>) {
+        if (mirror.canClaim) mirror.claim(paths.map { mirror.realPathOf(it) ?: it })
+    }
+
+    /**
+     * Brings the copies of [paths] up to date. False when any of them is not on the copy yet or
+     * could not be refreshed.
+     */
+    fun refreshClaimed(paths: Collection<String>): Boolean =
+        mirror.canClaim && mirror.refreshClaimed(paths.map { mirror.realPathOf(it) ?: it })
+
+    /**
+     * The file at [path] as the owning app writes it, or the mirrored copy on a device that mirrors
+     * every path.
+     */
+    fun getLiveFile(path: String): File =
+        File(if (mirrorsEverything()) transformPath(path) else altPathFor(mirror.realPathOf(path) ?: path))
 
     /**
      * Names and sizes of the files directly inside the real folder at [path], read without
@@ -131,24 +184,28 @@ class AndroidDataAccessor @Inject constructor(
      * [path] is not mirrored.
      */
     fun mirroredFileSizes(path: String): Map<String, Long>? {
-        if (!mirror.isActive || !isRestrictedAndroidPath(path)) return null
+        if (!isRestrictedAndroidPath(path) || !mirrorsEverything()) return null
         return mirror.realFileSizes(mirror.realPathOf(path) ?: path)
     }
 
     fun transformPath(path: String): String {
-        if (mirror.isActive) {
-            if (mirror.isMirrorPath(path)) {
-                mirror.realPathOf(path)?.let { mirror.mirrorPathFor(it) }
-                return path
-            }
-            if (!isRestrictedAndroidPath(path)) return path
-            return mirror.mirrorPathFor(path) ?: path
+        if (!isRestrictedAndroidPath(path)) return path
+        val mirrorsAll = mirrorsEverything()
+        if (mirrorsAll && mirror.isMirrorPath(path)) {
+            mirror.realPathOf(path)?.let { mirror.mirrorPathFor(it) }
+            return path
         }
+        if (mirrorsAll) return mirror.mirrorPathFor(path) ?: path
+        val real = mirror.realPathOf(path) ?: path
+        return mirror.claimedPathFor(real) ?: altPathFor(real)
+    }
+
+    private fun altPathFor(path: String): String {
         val altPath = ALT_PATH ?: return path
         if (!isOnInternalVolume(path)) return path
-        if (!isAltAccessSupported()) return path
         if (!isRestrictedAndroidPath(path)) return path
         if (path.contains(altPath)) return path
+        if (!isAltPathSupported()) return path
 
         return path.replaceFirst(ANDROID_PATH, altPath)
     }
@@ -237,11 +294,12 @@ class AndroidDataAccessor @Inject constructor(
         }
     }
 
-    fun lastModified(path: String): Long =
-        File(path).takeIf { it.exists() }?.lastModified() ?: File(transformPath(path)).lastModified()
+    fun lastModified(path: String): Long = statFile(path).lastModified()
 
-    fun length(path: String): Long =
-        File(path).takeIf { it.exists() }?.length() ?: File(transformPath(path)).length()
+    fun length(path: String): Long = statFile(path).length()
+
+    private fun statFile(path: String): File =
+        File(path).takeIf { !isMirrored(path) && it.exists() } ?: File(transformPath(path))
 
     fun isDirectory(path: String): Boolean {
         return File(transformPath(path)).isDirectory

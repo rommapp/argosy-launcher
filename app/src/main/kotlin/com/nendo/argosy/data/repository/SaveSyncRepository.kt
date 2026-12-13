@@ -22,6 +22,7 @@ import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -247,6 +248,9 @@ class SaveSyncRepository @Inject constructor(
         saveSyncDao.getByGame(gameId, syncPreferencesRepository.getRommUserId())
     }
 
+    suspend fun observeSaveRowsForGame(gameId: Long): Flow<List<SaveSyncEntity>> =
+        saveSyncDao.observeByGame(gameId, syncPreferencesRepository.getRommUserId()).distinctUntilChanged()
+
     suspend fun checkForAllServerUpdates(): List<SaveSyncEntity> =
         apiClient.checkForAllServerUpdates()
 
@@ -348,8 +352,10 @@ class SaveSyncRepository @Inject constructor(
         channelName: String? = null
     ) = orchestrator.queueUpload(gameId, emulatorId, localPath, channelName)
 
-    suspend fun scanAndQueueLocalChanges(secureSaves: Boolean): Int = orchestrator.scanAndQueueLocalChanges(secureSaves)
+    suspend fun markUploadPending(gameId: Long, emulatorId: String, channelName: String?) =
+        orchestrator.markUploadPending(gameId, emulatorId, channelName)
 
+    suspend fun scanAndQueueLocalChanges(secureSaves: Boolean): Int = orchestrator.scanAndQueueLocalChanges(secureSaves)
 
     suspend fun downloadPendingServerSaves(): Int = orchestrator.downloadPendingServerSaves()
 

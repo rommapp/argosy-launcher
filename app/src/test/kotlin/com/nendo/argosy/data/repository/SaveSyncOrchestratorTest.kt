@@ -55,6 +55,8 @@ class SaveSyncOrchestratorTest {
     private lateinit var activeSaveRepository: ActiveSaveRepository
     private lateinit var orchestrator: SaveSyncOrchestrator
     private val fileAccessLayer = mockk<com.nendo.argosy.data.storage.FileAccessLayer>(relaxed = true)
+    private val saveHandlerRegistry =
+        mockk<com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry>(relaxed = true)
 
     private val testGame = GameEntity(
         id = 1L,
@@ -110,7 +112,7 @@ class SaveSyncOrchestratorTest {
             syncQueueManager = syncQueueManager,
             apiClient = apiClient,
             payloadCodec = com.nendo.argosy.data.sync.SyncPayloadCodec(com.squareup.moshi.Moshi.Builder().build()),
-            saveHandlerRegistry = mockk(relaxed = true),
+            saveHandlerRegistry = saveHandlerRegistry,
             saveAccessNotices = com.nendo.argosy.data.sync.SaveAccessNotices(),
             saveOwnershipTracker = saveOwnershipTracker,
             accountSwitchMarkerStore = mockk(relaxed = true),
@@ -119,6 +121,18 @@ class SaveSyncOrchestratorTest {
             diskJudge = ActiveSaveDiskJudge(saveCacheDao, saveSyncDao, saveOwnershipTracker, gameDao),
             liveSavePath = com.nendo.argosy.data.sync.LiveSavePath(emulatorResolver, gameDao)
         )
+    }
+
+    @Test
+    fun `a changed save is marked waiting to upload only on a snapshot server`() = runTest {
+        coEvery { syncPreferencesRepository.getRommUserId() } returns 3L
+        every { saveHandlerRegistry.sigil.unitsEnabled() } returns false
+        orchestrator.markUploadPending(1L, "eden", null)
+        coVerify(exactly = 0) { saveSyncDao.markUploadPending(any(), any(), any(), any()) }
+
+        every { saveHandlerRegistry.sigil.unitsEnabled() } returns true
+        orchestrator.markUploadPending(1L, "eden", null)
+        coVerify(exactly = 1) { saveSyncDao.markUploadPending(1L, "eden", "autosave", 3L) }
     }
 
     @Test

@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 
 /**
  * Owner scoping here is deliberately tolerant: a null `ownerUserId` is a row written before the
@@ -44,6 +45,13 @@ interface SaveSyncDao {
         WHERE gameId = :gameId AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
     """)
     suspend fun getByGame(gameId: Long, ownerUserId: Long?): List<SaveSyncEntity>
+
+    @Query("""
+        SELECT * FROM save_sync
+        WHERE gameId = :gameId AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
+        ORDER BY id
+    """)
+    fun observeByGame(gameId: Long, ownerUserId: Long?): Flow<List<SaveSyncEntity>>
 
     @Query("""
         SELECT * FROM save_sync
@@ -157,6 +165,62 @@ interface SaveSyncDao {
 
     @Query("UPDATE save_sync SET localContentHash = :hash, localIdentityHash = :identityHash WHERE id = :id")
     suspend fun updateLocalContentHash(id: Long, hash: String, identityHash: String? = null)
+
+    @Query("""
+        UPDATE save_sync
+        SET syncStatus = '${SaveSyncEntity.STATUS_SYNCED}',
+            lastSyncedAt = COALESCE(:syncedAt, lastSyncedAt),
+            lastSyncError = NULL
+        WHERE gameId = :gameId AND emulatorId = :emulatorId AND channelName = :channelName
+          AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
+    """)
+    suspend fun markInStep(
+        gameId: Long,
+        emulatorId: String,
+        channelName: String,
+        ownerUserId: Long?,
+        syncedAt: Instant?
+    )
+
+    @Query("""
+        UPDATE save_sync
+        SET syncStatus = '${SaveSyncEntity.STATUS_PENDING_UPLOAD}'
+        WHERE gameId = :gameId AND emulatorId = :emulatorId AND channelName = :channelName
+          AND syncStatus = '${SaveSyncEntity.STATUS_SYNCED}'
+          AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
+    """)
+    suspend fun markUploadPending(gameId: Long, emulatorId: String, channelName: String, ownerUserId: Long?)
+
+    @Query("""
+        UPDATE save_sync
+        SET syncStatus = '${SaveSyncEntity.STATUS_SYNCED}'
+        WHERE syncStatus = '${SaveSyncEntity.STATUS_PENDING_UPLOAD}'
+          AND EXISTS (
+            SELECT 1 FROM snapshot_channels held
+            INNER JOIN save_cache sent ON sent.id = (
+                SELECT newest.id FROM save_cache newest
+                WHERE newest.gameId = save_sync.gameId
+                  AND IFNULL(newest.channelName, 'autosave') = save_sync.channelName
+                  AND newest.isRollback = 0
+                  AND (newest.ownerUserId IS NULL OR newest.ownerUserId = save_sync.ownerUserId)
+                ORDER BY newest.cachedAt DESC LIMIT 1
+            )
+            WHERE held.gameId = save_sync.gameId
+              AND held.ownerUserId = save_sync.ownerUserId
+              AND held.label = CASE save_sync.channelName WHEN 'autosave' THEN 'default' ELSE save_sync.channelName END
+                  COLLATE NOCASE
+              AND held.heldSnapshotId IS NOT NULL
+              AND sent.contentHash = held.heldSaveHash
+              AND MAX(held.updatedAt, IFNULL(sent.lastSyncedAt, 0)) >= save_sync.localUpdatedAt
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM save_cache unsent
+            WHERE unsent.gameId = save_sync.gameId
+              AND IFNULL(unsent.channelName, 'autosave') = save_sync.channelName
+              AND unsent.needsRemoteSync = 1
+          )
+    """)
+    suspend fun settleRecordsHeldAsSnapshots(): Int
 
     @Query("UPDATE save_sync SET userSelectedRestorePoint = 1, userSelectedRestorePointAt = :nowMs WHERE id = :id")
     suspend fun setUserSelectedRestorePoint(id: Long, nowMs: Long)

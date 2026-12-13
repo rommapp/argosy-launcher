@@ -108,6 +108,17 @@ class SaveSyncOrchestrator @Inject constructor(
         )
     }
 
+    /**
+     * Records that the channel's save changed and has yet to upload. Applies while saves travel as
+     * snapshots; older servers keep the recorded status until the upload writes it.
+     */
+    suspend fun markUploadPending(gameId: Long, emulatorId: String, channelName: String?) {
+        if (!saveHandlerRegistry.sigil.unitsEnabled()) return
+        saveSyncDao.markUploadPending(
+            gameId, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), syncPreferencesRepository.getRommUserId()
+        )
+    }
+
     private suspend fun pinCacheForQueuedUpload(
         gameId: Long,
         emulatorId: String,

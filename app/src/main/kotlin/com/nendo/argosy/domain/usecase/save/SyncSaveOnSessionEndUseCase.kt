@@ -172,7 +172,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
             localUpdatedAt = localModified,
             channelName = activeChannel
         )
-
+        saveSyncRepository.markUploadPending(gameId, emulatorId, activeChannel)
 
         if (!romMRepository.isConnected()) {
             Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | RomM not connected, attempting reconnect...")

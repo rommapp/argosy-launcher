@@ -288,6 +288,11 @@ class SyncCoordinator @Inject constructor(
                 if (deduped > 0) {
                     Logger.info(TAG, "processQueue: Deduped $deduped redundant save_sync rows")
                 }
+
+                val settled = saveSyncDao.settleRecordsHeldAsSnapshots()
+                if (settled > 0) {
+                    Logger.info(TAG, "processQueue: Settled $settled save_sync rows whose save is already on the server")
+                }
             }
 
             val priorities = if (saveSyncEnabled) {

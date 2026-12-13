@@ -1,11 +1,17 @@
 package com.nendo.argosy.ui.screens.gamedetail.delegates
 
+import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
+import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.ui.screens.gamedetail.components.SaveSyncStatus
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -15,17 +21,19 @@ class SaveManagementDelegateStatusTest {
 
     private val activeSaveRepository = mockk<ActiveSaveRepository>(relaxed = true)
     private val saveCacheManager = mockk<SaveCacheManager>(relaxed = true)
+    private val saveSyncDao = mockk<SaveSyncDao>(relaxed = true)
+    private val saveSyncRepository = mockk<SaveSyncRepository>(relaxed = true)
 
     private val delegate = SaveManagementDelegate(
         context = mockk(relaxed = true),
         gameRepository = mockk(relaxed = true),
         activeSaveRepository = activeSaveRepository,
-        saveSyncDao = mockk(relaxed = true),
+        saveSyncDao = saveSyncDao,
         savePathAuthority = mockk(relaxed = true),
         emulatorResolver = mockk(relaxed = true),
         builtinSaveBase = mockk(relaxed = true),
         saveCacheManager = saveCacheManager,
-        saveSyncRepository = mockk(relaxed = true),
+        saveSyncRepository = saveSyncRepository,
         syncPreferencesRepository = mockk(relaxed = true),
         getUnifiedSavesUseCase = mockk(relaxed = true),
         notificationManager = mockk(relaxed = true),
@@ -66,6 +74,25 @@ class SaveManagementDelegateStatusTest {
             assertEquals(picked.cachedAt.toEpochMilli(), info?.activeSaveTimestamp)
         }
         coVerify(exactly = 0) { activeSaveRepository.activateCache(any(), any()) }
+    }
+
+    @Test
+    fun `an open page follows the upload from pending to synced`() = runBlocking {
+        val pending = SaveSyncEntity(
+            id = 1, gameId = 3, rommId = 30, emulatorId = "argosy", channelName = "autosave",
+            syncStatus = SaveSyncEntity.STATUS_PENDING_UPLOAD
+        )
+        val synced = pending.copy(syncStatus = SaveSyncEntity.STATUS_SYNCED)
+        coEvery { activeSaveRepository.getActiveChannel(3) } returns null
+        coEvery { activeSaveRepository.getActiveRow(3) } returns null
+        coEvery { saveCacheManager.getMostRecentSave(3) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(3, "argosy", "autosave", any()) } returnsMany listOf(pending, synced)
+        coEvery { saveSyncRepository.observeSaveRowsForGame(3) } returns
+            flowOf(emptyList(), listOf(pending), listOf(synced))
+
+        val shown = delegate.observeSaveStatusInfo(3, "argosy").toList().map { it?.status }
+
+        assertEquals(listOf(SaveSyncStatus.PENDING_UPLOAD, SaveSyncStatus.SYNCED), shown)
     }
 
     @Test

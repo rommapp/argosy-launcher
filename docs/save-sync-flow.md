@@ -194,6 +194,13 @@ stored `localContentHash`, and restore verification.
   session-end push. Older servers keep the legacy pre-check unchanged. The drain also waits (up to
   60 s) for a running session end (`SaveRecoveryGate.awaitSettled`) before reading its rows, so
   the session's own sync uploads that save and the drain finds nothing left for it.
+- `save_sync.syncStatus` on a snapshot server is written by the engine and by session end. Session
+  end turns a synced row back to `PENDING_UPLOAD` before it uploads a changed save. The engine
+  writes `SYNCED` when the save on disk is pushed, adopted or already the held snapshot, or when a
+  cached push lands for the channel's newest cached save. A refused or failed push, and a conflict,
+  turn a synced row back to `PENDING_UPLOAD`. `SaveSyncDao.settleRecordsHeldAsSnapshots` runs in
+  every queue pass and settles a pending row whose newest cached save is the held snapshot's.
+  The engine only updates rows that exist, and leaves the hashes and save ids on them alone.
 - `SigilSaveHandler` calls collect and restore with `unmanaged = true` although Argosy launches the
   game. Users also start these emulators outside Argosy, and a session can end before the content
   unloads, so a managed volume swap could rest on a stale collect and lose other games' saves.

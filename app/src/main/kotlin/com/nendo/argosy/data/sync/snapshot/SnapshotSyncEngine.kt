@@ -8,6 +8,7 @@ import com.nendo.argosy.libretro.LibretroStateFormat
 import com.nendo.argosy.libretro.LibretroStateSlots
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
+import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.dao.SnapshotChannelDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
@@ -95,6 +96,7 @@ class SnapshotSyncEngine @Inject constructor(
     private val gameDao: GameDao,
     private val channelDao: SnapshotChannelDao,
     private val saveCacheDao: SaveCacheDao,
+    private val saveSyncDao: SaveSyncDao,
     private val sigilSaveHandler: SigilSaveHandler,
     private val saveCacheManager: Lazy<SaveCacheManager>,
     private val saveDownloader: Lazy<SaveDownloader>,
@@ -178,6 +180,7 @@ class SnapshotSyncEngine @Inject constructor(
                     }
                     commitSigilState(local)
                     markReached(ctx, local.hashes?.contentHash)
+                    if (local.hashes != null) markInStep(ctx, emulatorId)
                     val pushed = if (pushesStates) pushChangedStates(ctx, emulatorId, isHardcore) else null
                     pushed ?: SnapshotSyncResult.UpToDate
                 }
@@ -185,6 +188,7 @@ class SnapshotSyncEngine @Inject constructor(
                     held(ctx) == null && ctx.current == null && isUnchangedServerPlacement(ctx.game, emulatorId, channelName)
                 ) {
                     Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=$gameId | the save is still the server save placed here, not pushed")
+                    markInStep(ctx, emulatorId)
                     SnapshotSyncResult.UpToDate
                 } else {
                     pushLocal(ctx, local, emulatorId, channelName, action.expectedCurrentId, isHardcore, false, action.parentSnapshotId)
@@ -193,10 +197,14 @@ class SnapshotSyncEngine @Inject constructor(
                     val result = adopt(ctx, ctx.current ?: return@locked SnapshotSyncResult.UpToDate)
                     commitSigilState(local)
                     markReached(ctx, local.hashes?.contentHash)
+                    markInStep(ctx, emulatorId)
                     result
                 }
                 is SnapshotAction.Download -> apply(ctx, action.snapshotId, emulatorId, channelName)
-                is SnapshotAction.Conflict -> SnapshotSyncResult.Conflict(ctx.current, action.currentId, local.path)
+                is SnapshotAction.Conflict -> {
+                    markUploadPending(ctx, emulatorId)
+                    SnapshotSyncResult.Conflict(ctx.current, action.currentId, local.path)
+                }
             }
         }
 
@@ -310,7 +318,10 @@ class SnapshotSyncEngine @Inject constructor(
             val local = localSave(ctx.game, emulatorId)
             val parent = source.stored?.heldSnapshotId ?: source.current?.id
             when (val pushed = pushLocal(ctx, local, emulatorId, label, null, isHardcore, false, parent)) {
-                is SnapshotSyncResult.Pushed -> SnapshotSyncResult.Branched(pushed.snapshotId, label)
+                is SnapshotSyncResult.Pushed -> {
+                    markInStep(source, emulatorId)
+                    SnapshotSyncResult.Branched(pushed.snapshotId, label)
+                }
                 else -> pushed
             }
         }
@@ -346,6 +357,7 @@ class SnapshotSyncEngine @Inject constructor(
         if (onServer.any { unitHashes.sameSaveAs(it) }) {
             Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=$gameId | cached save ${cacheFile.name} is already on the server, not pushed")
             markReached(ctx, unit.contentHash, cacheId)
+            if (isNewestCached(ctx, cacheId)) markInStep(ctx, emulatorId)
             return@locked SnapshotSyncResult.UpToDate
         }
         val expected = if (onTopOfCurrent) ctx.current?.id else ctx.stored?.heldSnapshotId ?: ctx.current?.id
@@ -583,11 +595,38 @@ class SnapshotSyncEngine @Inject constructor(
         live: LiveStates? = null
     ): SnapshotSyncResult {
         val states = if (isHardcore) emptyList() else (live ?: liveStates(ctx, source.emulatorId))?.parts.orEmpty()
-        val pushed = send(ctx, unit, source, expectedCurrentId, isHardcore, approveHardcoreDowngrade, parentSnapshotId, states)
-        if (pushed !is SnapshotSyncResult.Failed || unit == null || states.isEmpty()) return pushed
-        Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | push with ${states.size} states failed, sending the save alone | ${pushed.reason}")
-        return send(ctx, unit, source, expectedCurrentId, isHardcore, approveHardcoreDowngrade, parentSnapshotId, emptyList())
+        val full = send(ctx, unit, source, expectedCurrentId, isHardcore, approveHardcoreDowngrade, parentSnapshotId, states)
+        val pushed = if (full is SnapshotSyncResult.Failed && unit != null && states.isNotEmpty()) {
+            Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | push with ${states.size} states failed, sending the save alone | ${full.reason}")
+            send(ctx, unit, source, expectedCurrentId, isHardcore, approveHardcoreDowngrade, parentSnapshotId, emptyList())
+        } else {
+            full
+        }
+        if (unit != null) recordPushStatus(ctx, source, pushed)
+        return pushed
     }
+
+    private suspend fun recordPushStatus(ctx: ChannelView, source: PushSource, pushed: SnapshotSyncResult) {
+        when {
+            pushed !is SnapshotSyncResult.Pushed -> markUploadPending(ctx, source.emulatorId)
+            source.isSaveOnDisk -> markInStep(ctx, source.emulatorId, Instant.now())
+            isNewestCached(ctx, source.cacheId) -> markInStep(ctx, source.emulatorId)
+        }
+    }
+
+    private suspend fun isNewestCached(ctx: ChannelView, cacheId: Long?): Boolean =
+        cacheId != null && cacheId == saveCacheDao.getNewestIdInChannelForOwner(
+            ctx.game.id, cacheOwnerOf(ctx), SnapshotChannels.argosyChannelOf(ctx.label)
+        )
+
+    private fun syncKeyOf(ctx: ChannelView): String =
+        SaveSyncApiClient.syncKeyOf(SnapshotChannels.argosyChannelOf(ctx.label))
+
+    private suspend fun markInStep(ctx: ChannelView, emulatorId: String, syncedAt: Instant? = null) =
+        saveSyncDao.markInStep(ctx.game.id, emulatorId, syncKeyOf(ctx), cacheOwnerOf(ctx), syncedAt)
+
+    private suspend fun markUploadPending(ctx: ChannelView, emulatorId: String) =
+        saveSyncDao.markUploadPending(ctx.game.id, emulatorId, syncKeyOf(ctx), cacheOwnerOf(ctx))
 
     private suspend fun send(
         ctx: ChannelView,

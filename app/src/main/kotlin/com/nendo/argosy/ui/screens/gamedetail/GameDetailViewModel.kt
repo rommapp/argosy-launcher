@@ -214,6 +214,7 @@ class GameDetailViewModel @Inject constructor(
     private var gameFilesObserverJob: kotlinx.coroutines.Job? = null
     private var gameEntityObserverJob: kotlinx.coroutines.Job? = null
     private var activeSaveObserverJob: kotlinx.coroutines.Job? = null
+    private var saveStatusObserverJob: kotlinx.coroutines.Job? = null
 
     val saveChannelDelegate get() = saveManagement.saveChannelDelegate
 
@@ -856,6 +857,7 @@ class GameDetailViewModel @Inject constructor(
             observeGameFiles(gameId, game.platformSlug, game.localPath)
             observeGameEntity(gameId)
             observeActiveSave(gameId)
+            observeSaveStatus(gameId, emulatorId.takeIf { canManageSaves })
             refreshGameMusic(gameId)
         }
     }
@@ -1005,6 +1007,16 @@ class GameDetailViewModel @Inject constructor(
                         else -> state
                     }
                 }
+            }
+        }
+    }
+
+    private fun observeSaveStatus(gameId: Long, emulatorId: String?) {
+        saveStatusObserverJob?.cancel()
+        if (emulatorId == null) return
+        saveStatusObserverJob = viewModelScope.launch {
+            saveManagement.observeSaveStatusInfo(gameId, emulatorId).collect { fresh ->
+                if (fresh != null) _uiState.update { it.copy(saveStatusInfo = fresh) }
             }
         }
     }

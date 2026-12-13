@@ -203,6 +203,20 @@ class SyncSaveOnSessionEndUseCaseTest {
     }
 
     @Test
+    fun `a changed save is recorded as waiting to upload before the upload starts`() = runTest {
+        givenReadableSave()
+        coEvery { saveSyncRepository.uploadSave(GAME_ID, any(), any(), any(), any(), any()) } returns SaveSyncResult.NotConfigured
+
+        useCase(GAME_ID, duckstation.packageName, channelName = "speedrun")
+
+        io.mockk.coVerifyOrder {
+            saveSyncRepository.createOrUpdateSyncEntity(GAME_ID, any(), "duckstation", any(), any(), "speedrun")
+            saveSyncRepository.markUploadPending(GAME_ID, "duckstation", "speedrun")
+            saveSyncRepository.uploadSave(GAME_ID, "duckstation", "speedrun", any(), any(), any())
+        }
+    }
+
+    @Test
     fun `a failed upload while connected queues it`() = runTest {
         val save = givenReadableSave()
         coEvery { saveSyncRepository.uploadSave(GAME_ID, any(), any(), any(), any(), any()) } returns

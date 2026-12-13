@@ -93,6 +93,7 @@ class SnapshotSyncEngineTest {
             gameDao = gameDao,
             channelDao = channelDao,
             saveCacheDao = saveCacheDao,
+            saveSyncDao = saveSyncDao,
             sigilSaveHandler = sigil,
             saveCacheManager = dagger.Lazy { cacheManager },
             saveDownloader = dagger.Lazy { downloader },
@@ -142,6 +143,7 @@ class SnapshotSyncEngineTest {
         assertTrue(!manifest.has("emulator_version"))
     }
     private val saveCacheDao = mockk<com.nendo.argosy.data.local.dao.SaveCacheDao>(relaxed = true)
+    private val saveSyncDao = mockk<com.nendo.argosy.data.local.dao.SaveSyncDao>(relaxed = true)
 
     @Test
     fun `a built-in push carries the auto state and its screenshot in the bank`() = runBlocking {
@@ -421,6 +423,127 @@ class SnapshotSyncEngineTest {
 
         assertEquals(SnapshotSyncResult.UpToDate, result)
         assertTrue(pushes.isEmpty())
+    }
+
+    private fun verifyMarkedInStep(times: Int = 1, channel: String = "autosave") =
+        coVerify(exactly = times) { saveSyncDao.markInStep(GAME_ID, EMULATOR, channel, 3L, any()) }
+
+    private fun verifyMarkedPending(times: Int = 1, channel: String = "autosave") =
+        coVerify(exactly = times) { saveSyncDao.markUploadPending(GAME_ID, EMULATOR, channel, 3L) }
+
+    @Test
+    fun `a pushed save leaves the game's save record in step with a sync time`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+
+        engine.sync(GAME_ID, EMULATOR, null)
+
+        coVerify(exactly = 1) { saveSyncDao.markInStep(GAME_ID, EMULATOR, "autosave", 3L, isNull(inverse = true)) }
+        verifyMarkedPending(times = 0)
+    }
+
+    @Test
+    fun `a push on a named channel marks that channel's record`(): Unit = runBlocking {
+        coEvery { channelDao.get(3L, GAME_ID, "Speedrun") } returns null
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns Response.success(emptyList())
+        coEvery { api.pushSnapshot(DEVICE, any()) } returns
+            Response.success(201, snapshotJson.toJson(snapshot(41, "content-a")).toResponseBody())
+
+        engine.sync(GAME_ID, EMULATOR, "Speedrun")
+
+        verifyMarkedInStep(channel = "Speedrun")
+    }
+
+    @Test
+    fun `a save the server already holds is marked in step without a push`(): Unit = runBlocking {
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns
+            SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "content-a", "identity-a", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "content-a")))
+
+        engine.sync(GAME_ID, EMULATOR, null)
+
+        verifyMarkedInStep()
+        verifyMarkedPending(times = 0)
+    }
+
+    @Test
+    fun `adopting the server's identical save marks the record in step`(): Unit = runBlocking {
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns null
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "content-a")))
+        coEvery { api.getSnapshot(41, DEVICE, hold = true) } returns Response.success(snapshot(41, "content-a"))
+
+        assertEquals(SnapshotSyncResult.Applied(41), engine.sync(GAME_ID, EMULATOR, null))
+
+        verifyMarkedInStep()
+    }
+
+    @Test
+    fun `a push the server refuses or drops leaves the record waiting to upload`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+        coEvery { api.pushSnapshot(DEVICE, any()) } returns
+            Response.error(409, """{"current":{"id":43,"digest":"sha256:43"}}""".toResponseBody())
+        engine.sync(GAME_ID, EMULATOR, null)
+        coEvery { api.pushSnapshot(DEVICE, any()) } throws java.io.IOException("dropped")
+        assertTrue(engine.sync(GAME_ID, EMULATOR, null) is SnapshotSyncResult.Failed)
+
+        verifyMarkedInStep(times = 0)
+        verifyMarkedPending(times = 2)
+    }
+
+    @Test
+    fun `a conflict found before any push leaves the record waiting to upload`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(43, "theirs")))
+
+        assertTrue(engine.sync(GAME_ID, EMULATOR, null) is SnapshotSyncResult.Conflict)
+
+        verifyMarkedInStep(times = 0)
+        verifyMarkedPending()
+    }
+
+    @Test
+    fun `a game with no save on disk keeps its record as it is`(): Unit = runBlocking {
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns null
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns Response.success(emptyList())
+
+        engine.sync(GAME_ID, EMULATOR, null)
+
+        verifyMarkedInStep(times = 0)
+        verifyMarkedPending(times = 0)
+    }
+
+    @Test
+    fun `the newest cached save landing marks the record in step and keeps its sync time`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+        coEvery { saveCacheDao.getById(60L) } returns cachedRow(60L, SaveCacheEntity.FORMAT_NATIVE)
+        coEvery { saveCacheDao.getNewestIdInChannelForOwner(GAME_ID, 3L, null) } returns 60L
+        val file = tempDir.newFile("newest.srm").apply { writeBytes(byteArrayOf(9)) }
+
+        engine.pushCached(GAME_ID, EMULATOR, null, file, onTopOfCurrent = false, cacheId = 60L)
+
+        coVerify(exactly = 1) { saveSyncDao.markInStep(GAME_ID, EMULATOR, "autosave", 3L, null) }
+    }
+
+    @Test
+    fun `an older cached save landing does not claim the newer one was sent`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+        coEvery { saveCacheDao.getById(60L) } returns cachedRow(60L, SaveCacheEntity.FORMAT_NATIVE)
+        coEvery { saveCacheDao.getNewestIdInChannelForOwner(GAME_ID, 3L, null) } returns 61L
+        val file = tempDir.newFile("older.srm").apply { writeBytes(byteArrayOf(9)) }
+
+        engine.pushCached(GAME_ID, EMULATOR, null, file, onTopOfCurrent = false, cacheId = 60L)
+
+        verifyMarkedInStep(times = 0)
+        verifyMarkedPending(times = 0)
+    }
+
+    @Test
+    fun `branching settles the channel it left`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+
+        engine.branch(GAME_ID, EMULATOR, null)
+
+        verifyMarkedInStep()
     }
 
     @Test

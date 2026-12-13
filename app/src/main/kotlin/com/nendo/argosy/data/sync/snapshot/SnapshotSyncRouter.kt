@@ -39,7 +39,7 @@ class SnapshotSyncRouter @Inject constructor(
 
     suspend fun preLaunch(gameId: Long, emulatorId: String, channelName: String?): PreLaunchSyncResult? {
         if (!engine.isEligible(gameId)) return null
-        return when (val result = engine.sync(gameId, emulatorId, channelName)) {
+        return when (val result = engine.sync(gameId, emulatorId, channelName, pushesStates = false)) {
             SnapshotSyncResult.NotEligible, SnapshotSyncResult.Empty -> null
             SnapshotSyncResult.NoConnection -> PreLaunchSyncResult.NoConnection
             is SnapshotSyncResult.Conflict -> PreLaunchSyncResult.LocalModified(
@@ -71,6 +71,19 @@ class SnapshotSyncRouter @Inject constructor(
             engine.sync(gameId, emulatorId, channelName, isHardcore)
         }
         return toSaveSyncResult(gameId, result)
+    }
+
+    /**
+     * Sends states that changed without a save changing, including those of a game with no save.
+     */
+    suspend fun uploadStates(
+        gameId: Long,
+        emulatorId: String,
+        channelName: String?,
+        isHardcore: Boolean
+    ): SaveSyncResult? {
+        if (!engine.isEligible(gameId)) return null
+        return toSaveSyncResult(gameId, engine.syncStates(gameId, emulatorId, channelName, isHardcore))
     }
 
     suspend fun approveHardcoreDowngrade(gameId: Long, emulatorId: String, channelName: String?): SaveSyncResult? {

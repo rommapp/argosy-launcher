@@ -141,6 +141,24 @@ class PlaySessionTrackerNoticesTest {
     }
 
     @Test
+    fun `a session cut short sends its states, never its save, and surfaces their conflict`() = runTest {
+        val conflict = SyncSaveOnSessionEndUseCase.Result.Conflict(
+            gameId, "test-emulator", null, SaveSyncResult.Conflict(gameId, Instant.EPOCH, Instant.EPOCH)
+        )
+        coEvery { sessionSaveFinalizer.finalizeStates(any()) } returns
+            SessionSaveOutcome.Synced(SaveCacheManager.CacheResult.Absent, conflict, conflictId = 3L)
+        val tracker = trackerWithLiveSession()
+
+        tracker.cancelSession()
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000L) { tracker.pendingSessionConflict.first { it != null } }
+        }
+
+        assertEquals(3L, tracker.pendingSessionConflict.value?.conflictId)
+        coVerify(exactly = 0) { sessionSaveFinalizer.finalize(any()) }
+    }
+
+    @Test
     fun `a live session end whose save work throws posts no notice`() = runTest {
         coEvery { sessionSaveFinalizer.finalize(any()) } throws IOException("db")
         val tracker = trackerWithLiveSession()

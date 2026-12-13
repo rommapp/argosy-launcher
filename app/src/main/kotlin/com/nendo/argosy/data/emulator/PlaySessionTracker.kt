@@ -993,6 +993,17 @@ class PlaySessionTracker @Inject constructor(
         return outcome
     }
 
+    private suspend fun finalizeStatesLogged(session: ActiveSession) {
+        try {
+            val outcome = sessionSaveFinalizer.finalizeStates(session.toSaveInput())
+            if (outcome is SessionSaveOutcome.Synced) surfaceConflict(outcome)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.error(TAG, "[SaveSync] CANCEL gameId=${session.gameId} | State snapshot failed", e)
+        }
+    }
+
     private fun surfaceConflict(outcome: SessionSaveOutcome.Synced) {
         val conflict = outcome.sync as? SyncSaveOnSessionEndUseCase.Result.Conflict ?: return
         Logger.warn(TAG, "[SaveSync] SESSION gameId=${conflict.gameId} | Sync result: CONFLICT | conflictId=${outcome.conflictId}, local=${conflict.upload.localTimestamp}, server=${conflict.upload.serverTimestamp}")
@@ -1099,6 +1110,7 @@ class PlaySessionTracker @Inject constructor(
                 queueSessionScreenshots(session.gameId, session.emulatorPackage, session.startTime, endTime, "CANCEL")
                 if (session.variantFileId == null && !session.isNetplayGuest) {
                     syncStateDataLogged(session.gameId, session.emulatorPackage, "CANCEL")
+                    finalizeStatesLogged(session)
                 }
                 releaseSession(keepRecord = false, startedAt = session.startTime)
                 signalSessionClosed(session)

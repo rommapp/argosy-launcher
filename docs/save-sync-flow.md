@@ -429,6 +429,24 @@ trigger, launch mode, variant id, netplay role, slot.
 
 No upload path deletes server saves. A change of shape is another history entry.
 
+### Save states in a snapshot
+
+On a server with snapshots, only the built-in emulator puts save states in one. Every push lists all
+the live states of the running core: the auto state and slots 0 to 9. Other emulators' states go
+through `/api/states` and stay off the snapshot page.
+
+- A game with a save makes a new snapshot when the save changed, or when the save did not change but
+  a numbered slot did. A changed auto state makes none by itself, because it changes every session.
+- A game with no save has its states as its progress. The first session end creates the channel with
+  states and no save. Later sessions push when any live state changed, and states that moved on both
+  sides are a conflict. Nothing uploads at launch.
+- `PlaySessionTracker.cancelSession`, the end of a session too short to count, sends the states the
+  same way and leaves the save alone.
+- A hardcore session sends no states. When a push that carries states fails, the save goes again
+  without them.
+- A states-only session end that cannot reach the server is not queued. The next session end sends
+  the states.
+
 ## Settled decisions during review
 
 - Secure Saves off, on a disk/active mismatch: adopt the current files as a new version, sync

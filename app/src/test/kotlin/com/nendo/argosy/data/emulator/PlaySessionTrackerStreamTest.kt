@@ -91,6 +91,7 @@ class PlaySessionTrackerStreamTest {
 
     private fun assertNoLocalSessionWork() {
         coVerify(exactly = 0) { sessionSaveFinalizer.finalize(any()) }
+        coVerify(exactly = 0) { sessionSaveFinalizer.finalizeStates(any()) }
         coVerify(exactly = 0) { playSessionDao.insert(any()) }
         coVerify(exactly = 0) { stateSync.invoke(any(), any(), any()) }
     }

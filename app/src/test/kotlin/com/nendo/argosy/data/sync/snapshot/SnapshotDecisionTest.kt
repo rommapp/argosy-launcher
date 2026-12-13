@@ -142,4 +142,65 @@ class SnapshotDecisionTest {
     fun `a first save on top of a snapshot without one is dirty`() {
         assertEquals(SnapshotAction.Push(41, parentSnapshotId = 41), SnapshotDecision.decide(point(41, null), point(41, null), a))
     }
+
+    private val one = mapOf("1" to "s1")
+    private val oneEdited = mapOf("1" to "s1b")
+    private val two = mapOf("1" to "s1", "2" to "s2")
+
+    private fun states(id: Long, slots: Map<String, String>?, hasSave: Boolean = false, byChoice: Boolean = false) =
+        StatesPoint(id, slots, hasSave, byChoice)
+
+    @Test
+    fun `states alone start a channel`() {
+        assertEquals(SnapshotAction.Push(null), SnapshotDecision.decideStates(null, null, one))
+        assertEquals(SnapshotAction.Nothing, SnapshotDecision.decideStates(null, null, emptyMap()))
+    }
+
+    @Test
+    fun `nothing held and a current this device has not seen`() {
+        assertEquals(SnapshotAction.Download(42), SnapshotDecision.decideStates(null, states(42, one), emptyMap()))
+        assertEquals(SnapshotAction.Adopt(42), SnapshotDecision.decideStates(null, states(42, one), one))
+        assertEquals(SnapshotAction.Download(42), SnapshotDecision.decideStates(null, states(42, two), one))
+        assertEquals(SnapshotAction.Conflict(42), SnapshotDecision.decideStates(null, states(42, one), two))
+        assertEquals(SnapshotAction.Conflict(42), SnapshotDecision.decideStates(null, states(42, one), oneEdited))
+    }
+
+    @Test
+    fun `states join a current that holds neither a save nor states for this core`() {
+        assertEquals(SnapshotAction.Push(42, parentSnapshotId = 42), SnapshotDecision.decideStates(null, states(42, emptyMap()), one))
+    }
+
+    @Test
+    fun `states are never replaced by a current that has a save but not them`() {
+        assertEquals(SnapshotAction.Conflict(42), SnapshotDecision.decideStates(null, states(42, emptyMap(), hasSave = true), one))
+        assertEquals(SnapshotAction.Download(42), SnapshotDecision.decideStates(null, states(42, two, hasSave = true), one))
+    }
+
+    @Test
+    fun `holding current pushes changed states and leaves equal ones alone`() {
+        assertEquals(SnapshotAction.Push(41, parentSnapshotId = 41), SnapshotDecision.decideStates(states(41, one), states(41, one), two))
+        assertEquals(SnapshotAction.Push(41, parentSnapshotId = 41), SnapshotDecision.decideStates(states(41, two), states(41, two), one))
+        assertEquals(SnapshotAction.Nothing, SnapshotDecision.decideStates(states(41, one), states(41, one), one))
+        assertEquals(SnapshotAction.Download(41), SnapshotDecision.decideStates(states(41, one), states(41, one), emptyMap()))
+    }
+
+    @Test
+    fun `a newer current replaces unchanged states and conflicts with changed ones`() {
+        assertEquals(SnapshotAction.Download(42), SnapshotDecision.decideStates(states(41, one), states(42, two), one))
+        assertEquals(SnapshotAction.Conflict(42), SnapshotDecision.decideStates(states(41, one), states(42, two), oneEdited))
+        assertEquals(SnapshotAction.Download(42), SnapshotDecision.decideStates(states(41, one), states(42, two), emptyMap()))
+    }
+
+    @Test
+    fun `held states that cannot be read count as changed`() {
+        assertEquals(SnapshotAction.Conflict(42), SnapshotDecision.decideStates(states(41, null), states(42, two), one))
+    }
+
+    @Test
+    fun `restored states stay until played on, then push over current`() {
+        val restored = states(39, one, byChoice = true)
+        assertEquals(SnapshotAction.Nothing, SnapshotDecision.decideStates(restored, states(42, two), one))
+        assertEquals(SnapshotAction.Push(42, parentSnapshotId = 39), SnapshotDecision.decideStates(restored, states(42, two), oneEdited))
+        assertEquals(SnapshotAction.Download(39), SnapshotDecision.decideStates(restored, states(42, two), emptyMap()))
+    }
 }

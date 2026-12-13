@@ -275,6 +275,19 @@ class SaveSyncRepository @Inject constructor(
         apiClient.uploadSave(gameId, emulatorId, channelName, forceOverwrite, isHardcore, uploadedCacheId)
     }
 
+    /**
+     * Sends a game's states to its channel when no save goes with them. Null on a server without
+     * snapshots, where states upload on their own.
+     */
+    suspend fun uploadStates(
+        gameId: Long,
+        emulatorId: String,
+        channelName: String?,
+        isHardcore: Boolean
+    ): SaveSyncResult? = uploadMutexes.computeIfAbsent(gameId to channelName) { Mutex() }.withLock {
+        snapshotRouter.get().uploadStates(gameId, emulatorId, channelName, isHardcore)
+    }
+
     suspend fun approveHardcoreDowngrade(gameId: Long, emulatorId: String, channelName: String?): SaveSyncResult =
         snapshotRouter.get().approveHardcoreDowngrade(gameId, emulatorId, channelName)
             ?: SaveSyncResult.NotConfigured

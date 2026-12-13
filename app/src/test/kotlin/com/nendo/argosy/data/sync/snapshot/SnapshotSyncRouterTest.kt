@@ -36,7 +36,7 @@ class SnapshotSyncRouterTest {
     @Test
     fun `an empty channel with no local save hands the launch to the server-save negotiation`() = runBlocking {
         coEvery { engine.isEligible(5) } returns true
-        coEvery { engine.sync(5, "argosy", null, false) } returns SnapshotSyncResult.Empty
+        coEvery { engine.sync(5, "argosy", null, pushesStates = false) } returns SnapshotSyncResult.Empty
 
         org.junit.Assert.assertEquals(null, router.preLaunch(5, "argosy", null))
     }
@@ -83,7 +83,7 @@ class SnapshotSyncRouterTest {
     @Test
     fun `a pre-launch snapshot conflict asks with the snapshot choices`() = runBlocking {
         coEvery { engine.isEligible(5) } returns true
-        coEvery { engine.sync(5, "argosy", null) } returns SnapshotSyncResult.Conflict(null, 43, "/saves/lunar.srm")
+        coEvery { engine.sync(5, "argosy", null, pushesStates = false) } returns SnapshotSyncResult.Conflict(null, 43, "/saves/lunar.srm")
 
         val result = router.preLaunch(5, "argosy", null)
 

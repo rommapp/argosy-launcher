@@ -65,6 +65,34 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
         emulatorResolver.resolveSessionEmulator(game.id, game.platformId, game.platformSlug, emulatorPackage)
             ?.emulatorId
 
+    /**
+     * Sends the states of a session that changed no save to the game's channel. [Result.NoSaveFound]
+     * on a server without channels, where states upload on their own.
+     */
+    suspend fun syncStatesOnly(
+        gameId: Long,
+        emulatorPackage: String,
+        isHardcore: Boolean = false,
+        channelName: String? = null
+    ): Result {
+        if (!preferencesRepository.userPreferences.first().saveSyncEnabled) return Result.NotConfigured
+        val game = gameDao.getById(gameId) ?: return Result.Error("Game not found")
+        if (game.rommId == null) return Result.NotConfigured
+        val emulatorId = resolveSessionEmulatorId(game, emulatorPackage) ?: return Result.NotConfigured
+        if (!romMRepository.isConnected()) romMRepository.checkConnection()
+        val channel = channelName ?: activeSaveRepository.getActiveChannel(gameId)
+            ?: com.nendo.argosy.data.repository.SaveSyncApiClient.AUTOSAVE_SLOT_NAME
+        val synced = saveSyncRepository.uploadStates(gameId, emulatorId, channel, isHardcore)
+        Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | States without a save change | channel=$channel, result=${synced?.let { it::class.simpleName }}")
+        return when (synced) {
+            is SaveSyncResult.Success -> if (synced.noOp) Result.NoChange else Result.Uploaded()
+            is SaveSyncResult.Conflict -> Result.Conflict(gameId, emulatorId, channel, synced)
+            is SaveSyncResult.Error -> Result.Error(synced.message)
+            SaveSyncResult.NotConfigured -> Result.NotConfigured
+            else -> Result.NoSaveFound
+        }
+    }
+
     suspend operator fun invoke(
         gameId: Long,
         emulatorPackage: String,
@@ -132,7 +160,8 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
 
         if (saveCacheManager.isUnchangedServerPlacement(gameId, emulatorId, activeChannel, savePath)) {
             Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | Result=NO_CHANGE | Save is unchanged since it last matched the server")
-            return Result.NoChange
+            val states = syncStatesOnly(gameId, emulatorPackage, isHardcore, activeChannel)
+            return states as? Result.Conflict ?: Result.NoChange
         }
 
         saveSyncRepository.createOrUpdateSyncEntity(

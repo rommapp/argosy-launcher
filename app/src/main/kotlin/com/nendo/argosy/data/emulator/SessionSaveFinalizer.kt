@@ -84,7 +84,7 @@ class SessionSaveFinalizer @Inject constructor(
                 if (lookup.damagedFile == null) saveAccessNotices.record(lookup.dirPath, emulatorId)
                 return SessionSaveOutcome.Unreadable(lookup.dirPath, emulatorId, lookup.damagedFile)
             }
-            SaveLookup.Absent -> return SessionSaveOutcome.NothingToSave
+            SaveLookup.Absent -> return finalizeStatesOnly(input, game.title)
             is SaveLookup.Found -> lookup.path
         }
 
@@ -105,7 +105,7 @@ class SessionSaveFinalizer @Inject constructor(
             is SaveCacheManager.CacheResult.Duplicate -> cache.cacheId
             SaveCacheManager.CacheResult.Absent -> {
                 Logger.debug(TAG, "[SaveSync] SESSION gameId=${input.gameId} | No save for this game, nothing to back up | path=$savePath")
-                return SessionSaveOutcome.NothingToSave
+                return finalizeStatesOnly(input, game.title)
             }
             SaveCacheManager.CacheResult.Failed -> {
                 Logger.warn(TAG, "[SaveSync] SESSION gameId=${input.gameId} | Failed to cache save, keeping the session for recovery | path=$savePath")
@@ -131,15 +131,7 @@ class SessionSaveFinalizer @Inject constructor(
                 pendingSyncQueueDao.deleteActiveByGameAndType(input.gameId, SyncType.SAVE_FILE, ownerUserId)
             }
             is SyncSaveOnSessionEndUseCase.Result.Conflict -> {
-                conflictId = pendingConflictDao.record(
-                    sync.upload.toPendingConflict(
-                        fileName = sync.channelName ?: game.title,
-                        slot = sync.channelName,
-                        emulatorId = sync.emulatorId,
-                        localUpdatedAt = sync.upload.localTimestamp,
-                        ownerUserId = ownerUserId ?: PendingConflictEntity.UNATTRIBUTED
-                    )
-                )
+                conflictId = recordConflict(sync, game.title, ownerUserId)
                 saveCacheDao.clearAllDirtyFlags(input.gameId, ownerUserId)
             }
             SyncSaveOnSessionEndUseCase.Result.NoChange,
@@ -150,6 +142,41 @@ class SessionSaveFinalizer @Inject constructor(
         }
         return SessionSaveOutcome.Synced(cache, sync, conflictId)
     }
+
+    /**
+     * Syncs the states of a session too short to back up its save. The save itself is not touched.
+     */
+    suspend fun finalizeStates(input: SessionSaveInput): SessionSaveOutcome {
+        if (input.variantFileId != null || input.isNetplayGuest) return SessionSaveOutcome.Exempt
+        val game = gameDao.getById(input.gameId) ?: return SessionSaveOutcome.NothingToSave
+        return finalizeStatesOnly(input, game.title)
+    }
+
+    private suspend fun finalizeStatesOnly(input: SessionSaveInput, gameTitle: String): SessionSaveOutcome {
+        val channel = snapshotRouter.get().sessionChannel(input.gameId, input.isHardcore, input.channelName)
+        val sync = syncSaveOnSessionEnd.get().syncStatesOnly(
+            gameId = input.gameId,
+            emulatorPackage = input.emulatorPackage,
+            isHardcore = input.isHardcore,
+            channelName = channel
+        ) as? SyncSaveOnSessionEndUseCase.Result.Conflict ?: return SessionSaveOutcome.NothingToSave
+        val conflictId = recordConflict(sync, gameTitle, activeSaveRepository.activeOwnerId())
+        return SessionSaveOutcome.Synced(SaveCacheManager.CacheResult.Absent, sync, conflictId)
+    }
+
+    private suspend fun recordConflict(
+        sync: SyncSaveOnSessionEndUseCase.Result.Conflict,
+        gameTitle: String,
+        ownerUserId: Long?
+    ): Long? = pendingConflictDao.record(
+        sync.upload.toPendingConflict(
+            fileName = sync.channelName ?: gameTitle,
+            slot = sync.channelName,
+            emulatorId = sync.emulatorId,
+            localUpdatedAt = sync.upload.localTimestamp,
+            ownerUserId = ownerUserId ?: PendingConflictEntity.UNATTRIBUTED
+        )
+    )
 
     private suspend fun linkCacheToServer(
         gameId: Long,

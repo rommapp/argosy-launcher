@@ -96,6 +96,7 @@ class SyncSaveOnSessionEndUseCaseTest {
         coEvery {
             saveSyncRepository.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any())
         } returns null
+        coEvery { saveSyncRepository.uploadStates(any(), any(), any(), any()) } returns null
     }
 
     @Test
@@ -156,6 +157,36 @@ class SyncSaveOnSessionEndUseCaseTest {
         assertEquals(SyncSaveOnSessionEndUseCase.Result.NoChange, result)
         coVerify(exactly = 0) { saveSyncRepository.uploadSave(any(), any(), any(), any(), any(), any()) }
         coVerify(exactly = 0) { saveSyncRepository.queueUpload(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `an unchanged save still sends the session's states`() = runTest {
+        val save = givenReadableSave()
+        coEvery { saveCacheManager.isUnchangedServerPlacement(GAME_ID, "duckstation", any(), save) } returns true
+
+        useCase(GAME_ID, duckstation.packageName)
+
+        coVerify(exactly = 1) { saveSyncRepository.uploadStates(GAME_ID, "duckstation", any(), false) }
+    }
+
+    @Test
+    fun `states of a game with no save go to the channel it plays on`() = runTest {
+        coEvery { saveSyncRepository.uploadStates(GAME_ID, "duckstation", "speedrun", false) } returns SaveSyncResult.Success()
+
+        val result = useCase.syncStatesOnly(GAME_ID, duckstation.packageName, channelName = "speedrun")
+
+        assertEquals(SyncSaveOnSessionEndUseCase.Result.Uploaded(), result)
+    }
+
+    @Test
+    fun `states are left alone with save sync off`() = runTest {
+        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(saveSyncEnabled = false))
+
+        assertEquals(
+            SyncSaveOnSessionEndUseCase.Result.NotConfigured,
+            useCase.syncStatesOnly(GAME_ID, duckstation.packageName)
+        )
+        coVerify(exactly = 0) { saveSyncRepository.uploadStates(any(), any(), any(), any()) }
     }
 
     @Test

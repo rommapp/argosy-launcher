@@ -116,6 +116,7 @@ class SessionSaveFinalizerTest {
         coEvery {
             saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         } returns SaveCacheManager.CacheResult.Absent
+        coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns SyncSaveOnSessionEndUseCase.Result.Uploaded()
 
         val outcome = finalizer.finalize(input)
 
@@ -124,6 +125,52 @@ class SessionSaveFinalizerTest {
         coVerify(exactly = 0) { activeSaveRepository.activateCache(any(), any()) }
         coVerify(exactly = 0) { saveCacheDao.clearAllDirtyFlags(any(), any()) }
         coVerify(exactly = 0) { useCase(any(), any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a session with no save on disk still sends its states`() = runTest {
+        coEvery {
+            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveLookup.Absent
+        coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns SyncSaveOnSessionEndUseCase.Result.Uploaded()
+
+        assertEquals(SessionSaveOutcome.NothingToSave, finalizer.finalize(input))
+        coVerify(exactly = 1) { useCase.syncStatesOnly(gameId, "com.retroarch", false, "autosave") }
+    }
+
+    @Test
+    fun `a short session sends its states and leaves the save alone`() = runTest {
+        coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns SyncSaveOnSessionEndUseCase.Result.Uploaded()
+
+        assertEquals(SessionSaveOutcome.NothingToSave, finalizer.finalizeStates(input))
+        coVerify(exactly = 1) { useCase.syncStatesOnly(gameId, "com.retroarch", false, "autosave") }
+        coVerify(exactly = 0) {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+        coVerify(exactly = 0) { useCase(any(), any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a short session on a version file sends nothing`() = runTest {
+        assertEquals(SessionSaveOutcome.Exempt, finalizer.finalizeStates(input.copy(variantFileId = 5L)))
+        coVerify(exactly = 0) { useCase.syncStatesOnly(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `states that conflict are stored for the user to settle`() = runTest {
+        val upload = com.nendo.argosy.data.repository.SaveSyncResult.Conflict(gameId, Instant.EPOCH, Instant.EPOCH)
+        val conflict = SyncSaveOnSessionEndUseCase.Result.Conflict(gameId, "argosy", "autosave", upload)
+        coEvery {
+            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveLookup.Absent
+        coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns conflict
+        coEvery { pendingConflictDao.findByGameSaveAndOwner(any(), any(), any(), any()) } returns null
+        coEvery { pendingConflictDao.upsert(any()) } returns 12L
+
+        assertEquals(
+            SessionSaveOutcome.Synced(SaveCacheManager.CacheResult.Absent, conflict, 12L),
+            finalizer.finalize(input)
+        )
     }
 
     @Test

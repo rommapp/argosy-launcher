@@ -21,6 +21,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.io.Closeable
+import java.util.EnumSet
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -127,7 +128,8 @@ class JavaSteamClientDriver @Inject constructor(
         val configuration = SteamConfiguration.create { builder ->
             builder
                 .withConnectionTimeout(60_000L)
-                .withProtocolTypes(ProtocolTypes.TCP)
+                .withProtocolTypes(EnumSet.of(ProtocolTypes.TCP, ProtocolTypes.WEB_SOCKET))
+                .withServerListProvider(SteamServerListProvider(httpClient))
                 .withHttpClient(httpClient)
         }
         val client = SteamClient(configuration)

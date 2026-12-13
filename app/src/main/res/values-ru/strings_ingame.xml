@@ -286,15 +286,15 @@
     <string name="ingame_settings_touch_genesis6_subtitle">Показывать шесть кнопок для Genesis / Mega Drive</string>
 
     <string name="ingame_settings_hud_header">Строка состояния</string>
-    <string name="ingame_settings_hud_enabled_title">Показывать строку состояния</string>
+    <string name="ingame_settings_hud_enabled_title">Игровая строка состояния</string>
     <string name="ingame_settings_hud_enabled_subtitle">Небольшой индикатор в углу экрана во время игры</string>
-    <string name="ingame_settings_hud_corner_title">Угол</string>
-    <string name="ingame_settings_hud_battery_title">Батарея</string>
-    <string name="ingame_settings_hud_clock_title">Часы</string>
-    <string name="ingame_settings_hud_playtime_title">Время сессии</string>
-    <string name="ingame_settings_hud_fps_title">FPS</string>
+    <string name="ingame_settings_hud_corner_title">Угол строки состояния</string>
+    <string name="ingame_settings_hud_battery_title">Показывать заряд батареи</string>
+    <string name="ingame_settings_hud_clock_title">Показывать время</string>
+    <string name="ingame_settings_hud_playtime_title">Показывать время сессии</string>
+    <string name="ingame_settings_hud_fps_title">Показывать FPS</string>
     <string name="ingame_settings_hud_fps_subtitle">Скрыто во время перемотки вперёд</string>
-    <string name="ingame_settings_hud_last_save_title">Последнее состояние</string>
+    <string name="ingame_settings_hud_last_save_title">Показывать последнее быстрое сохранение</string>
 
     <string name="ingame_coreoptions_per_game_title">Настройки для этой игры</string>
     <string name="ingame_coreoptions_per_game_subtitle_on">Изменения применяются только к этой игре</string>

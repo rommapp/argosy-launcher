@@ -1986,17 +1986,14 @@
     <string name="settings_library_layout_title">布局</string>
     <string name="settings_library_layout_grid">网格</string>
     <string name="settings_library_layout_list">列表</string>
-    <string name="settings_library_list_style_title">列表样式</string>
-    <string name="settings_library_list_style_relaxed">宽松</string>
-    <string name="settings_library_list_style_compact">紧凑</string>
     <string name="settings_library_box_art_title">封面图</string>
     <string name="settings_library_box_art_subtitle">为有 3D 盒装图的游戏显示 3D 盒装</string>
     <string name="settings_library_box_art_option_2d">2D 封面</string>
     <string name="settings_library_box_art_option_3d">3D 盒装</string>
     <string name="settings_library_grid_density_title">网格密度</string>
-    <string name="settings_library_grid_density_compact">紧凑</string>
-    <string name="settings_library_grid_density_normal">正常</string>
-    <string name="settings_library_grid_density_spacious">宽松</string>
+    <string name="settings_library_grid_density_large">大</string>
+    <string name="settings_library_grid_density_medium">中</string>
+    <string name="settings_library_grid_density_small">小</string>
 
     <string name="settings_library_default_sort_title">默认排序</string>
     <string name="settings_library_default_sort_value_ascending">%1$s ^</string>

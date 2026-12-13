@@ -623,7 +623,6 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             bodyFontScale = prefs.bodyFontScale,
             gridDensity = prefs.gridDensity,
             libraryLayout = prefs.libraryLayout,
-            libraryListStyle = prefs.libraryListStyle,
             homeArtBlur = prefs.homeArtBlur,
             backgroundSaturation = prefs.backgroundSaturation,
             backgroundOpacity = prefs.backgroundOpacity,

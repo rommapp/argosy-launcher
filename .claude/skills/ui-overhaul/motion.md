@@ -106,6 +106,10 @@ checking on a device.
 - DECIDED: At launch, the game's art stays up as a cover until the game is ready, so the
   player does not watch an emulator boot. If the emulator needs input, such as controller
   assignment, the cover gets out of the way.
+- DECIDED (2026-12-13): A launch from any screen fills the screen with the game's art, not
+  only a launch from Columns. The owner's report was "Game details, collections, and
+  library show black behind the cover art". The art is the game's background, or its cover
+  when it has no background. It stays through the hand-off to the game.
 - PROPOSED: Signals for the cover leaving, cheapest first, are any button press, a new
   window appearing, a change in the picture, and a cap learned from past launches of that
   game. When in doubt the cover leaves. It shrinks into the notice band, which shows the

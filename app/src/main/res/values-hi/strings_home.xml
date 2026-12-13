@@ -286,6 +286,7 @@
     <string name="home_tile_file_browser_decor_title">चित्र चुनें</string>
 
     <string name="home_columns_theme_continue">जारी रखें</string>
+    <string name="home_columns_theme_recommendations">पसंद</string>
     <string name="home_columns_theme_play_it_again">फिर से खेलें</string>
     <string name="home_columns_theme_almost_there">बस थोड़ा बाकी</string>
     <string name="home_columns_theme_friends_playing">दोस्त खेल रहे हैं</string>
@@ -301,6 +302,7 @@
         <item quantity="one">%d जारी</item>
         <item quantity="other">%d जारी</item>
     </plurals>
+    <string name="home_columns_reason_recommendations">आपकी लाइब्रेरी से सुझाव</string>
     <string name="home_columns_reason_play_it_again">एक साल पहले इसी हफ़्ते</string>
     <plurals name="home_columns_reason_almost_there">
         <item quantity="one">%d घंटे से कम बाकी</item>

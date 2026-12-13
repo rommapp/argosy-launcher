@@ -83,6 +83,7 @@ import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOptionsModal
 import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
 import com.nendo.argosy.ui.screens.collections.dialogs.DeleteCollectionDialog
 import com.nendo.argosy.ui.screens.collections.dialogs.EditCollectionDialog
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.pageCardFill
@@ -119,7 +120,7 @@ fun CollectionsScreen(
     onCollectionClick: (Long) -> Unit,
     onVirtualCategoryClick: (String, String) -> Unit,
     onGameSelect: (Long) -> Unit,
-    onGamePlay: (Long) -> Unit,
+    onGamePlay: PlayGameRoute,
     viewModel: CollectionsViewModel = hiltViewModel()
 ) {
     val inputDispatcher = LocalInputDispatcher.current

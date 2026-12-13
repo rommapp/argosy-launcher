@@ -83,9 +83,10 @@ class LaunchHandoffTest {
 
     private val cover: ExternalLaunchCover = mockk(relaxed = true)
     private val heroOrigins = LaunchHeroOrigins()
+    private val ownArt = mutableMapOf<Long, String>()
 
     private fun handoff(tracker: LaunchProgressTracker, router: GameStartRouter) =
-        LaunchHandoff(tracker, soundManager, router, playSessionTracker, cover, heroOrigins, holdMs)
+        LaunchHandoff(tracker, soundManager, router, playSessionTracker, cover, heroOrigins, holdMs, ownArt::get)
 
     private fun verifyNoSessionStarted() {
         verify(exactly = 0) {
@@ -168,6 +169,7 @@ class LaunchHandoffTest {
     @Test
     fun `the art a Home launch grew carries to the cover`() = runTest {
         every { cover.canCover() } returns true
+        ownArt[gameId] = "/art/own.webp"
         heroOrigins.engage(LaunchHeroTakeover(heroOrigin(gameId), handedOff = true))
         val tracker = LaunchProgressTracker(backgroundScope)
         val ticket = tracker.begin(gameId, "Game")!!
@@ -197,6 +199,37 @@ class LaunchHandoffTest {
         runCurrent()
 
         verify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, null) }
+    }
+
+    @Test
+    fun `a launch that grew no art carries the game's own to the cover`() = runTest {
+        every { cover.canCover() } returns true
+        ownArt[gameId] = "/art/own.webp"
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+
+        launch {
+            handoff(tracker, router(backgroundScope))
+                .handOff(ticket, intentFor("org.citra.emu.ui.EmulationActivity"), GameStart(gameId), session)
+        }
+        advanceTimeBy(holdMs)
+        runCurrent()
+
+        verify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, "/art/own.webp") }
+    }
+
+    @Test
+    fun `a built-in game screen receives the game's own art when none grew`() = runTest {
+        ownArt[gameId] = "/art/own.webp"
+        val target = intentFor(LibretroActivity::class.java.name)
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+
+        launch { handoff(tracker, router(backgroundScope)).handOff(ticket, target, GameStart(gameId), null) }
+        advanceTimeBy(holdMs)
+        runCurrent()
+
+        verify(exactly = 1) { target.putExtra(LibretroActivity.EXTRA_LAUNCH_BACKDROP, "/art/own.webp") }
     }
 
     @Test

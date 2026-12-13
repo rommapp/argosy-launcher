@@ -11,6 +11,7 @@ import com.nendo.argosy.ui.gameoptions.GameOptionsHost
 import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
 import com.nendo.argosy.ui.input.GamePress
 import com.nendo.argosy.ui.input.gamePressAction
+import com.nendo.argosy.ui.screens.common.GamePlayRows
 import com.nendo.argosy.ui.screens.search.FocusMove
 import com.nendo.argosy.ui.screens.search.FocusRegion
 import com.nendo.argosy.ui.screens.search.FocusTarget
@@ -517,7 +518,8 @@ enum class QuickMenuPicker { PLATFORM, RANKING, SORT }
  */
 data class GameActionsMenuState(
     val game: QuickMenuGameUi,
-    val section: QuickMenuOrb
+    val section: QuickMenuOrb,
+    val playRows: GamePlayRows = GamePlayRows()
 )
 
 /**
@@ -538,6 +540,9 @@ fun quickMenuGameOptionsContext(
         ),
         confirmAction = if (menu.section == QuickMenuOrb.RANDOM) GameButtonAction.PLAY else confirmAction,
         running = if (isRunning) GameOptionsRunning(canClose = false) else null,
+        stream = menu.playRows.stream,
+        playScreens = menu.playRows.screenNumbers,
+        hasSiblingGroup = menu.playRows.hasSiblingGroup,
         offersNotInterested = menu.section == QuickMenuOrb.TOP_UNPLAYED
     )
 

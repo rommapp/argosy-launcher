@@ -1,8 +1,6 @@
 package com.nendo.argosy.ui.screens.home.delegates
 
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.GameRepository
@@ -18,11 +16,8 @@ import com.nendo.argosy.ui.screens.common.GameActionsDelegate
 import com.nendo.argosy.ui.screens.common.RefreshAndroidResult
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -41,9 +36,6 @@ class HomeGameMenuDelegate @Inject constructor(
 ) {
     private val _state = MutableStateFlow(GameMenuState())
     val state: StateFlow<GameMenuState> = _state.asStateFlow()
-
-    private val _uninstallIntent = MutableSharedFlow<Intent>()
-    val uninstallIntent: SharedFlow<Intent> = _uninstallIntent.asSharedFlow()
 
     val options = GameOptionsController()
 

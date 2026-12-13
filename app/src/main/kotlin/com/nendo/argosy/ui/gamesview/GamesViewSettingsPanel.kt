@@ -50,8 +50,8 @@ import kotlinx.coroutines.flow.update
 enum class GamesViewSettingRow { LAYOUT, DENSITY, SCROLL, COUNT, TITLES, PANE, BUTTONS }
 
 /**
- * The choices each host's panel writes. A collection or category shares the Library's layout and
- * density, and a host that draws no games view offers its buttons alone.
+ * The choices each host's panel writes. Collections and categories share one layout and density of
+ * their own, and a host that draws no games view offers its buttons alone.
  */
 object GamesViewRows {
     val HOME: Set<GamesViewSettingRow> = GamesViewSettingRow.entries.toSet()

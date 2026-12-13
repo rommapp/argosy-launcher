@@ -276,15 +276,15 @@
     <string name="ingame_settings_touch_genesis6_subtitle">Genesis / Mega Drive के लिए छह फेस बटन दिखाएं</string>
 
     <string name="ingame_settings_hud_header">स्टेटस बार</string>
-    <string name="ingame_settings_hud_enabled_title">स्टेटस बार दिखाएं</string>
+    <string name="ingame_settings_hud_enabled_title">इन-गेम स्टेटस बार</string>
     <string name="ingame_settings_hud_enabled_subtitle">खेलते समय कोने में लगा एक छोटा रीडआउट</string>
-    <string name="ingame_settings_hud_corner_title">कोना</string>
-    <string name="ingame_settings_hud_battery_title">बैटरी</string>
-    <string name="ingame_settings_hud_clock_title">घड़ी</string>
-    <string name="ingame_settings_hud_playtime_title">सेशन समय</string>
-    <string name="ingame_settings_hud_fps_title">FPS</string>
+    <string name="ingame_settings_hud_corner_title">स्टेटस बार कॉर्नर</string>
+    <string name="ingame_settings_hud_battery_title">बैटरी दिखाएँ</string>
+    <string name="ingame_settings_hud_clock_title">घड़ी दिखाएँ</string>
+    <string name="ingame_settings_hud_playtime_title">सेशन समय दिखाएँ</string>
+    <string name="ingame_settings_hud_fps_title">FPS दिखाएँ</string>
     <string name="ingame_settings_hud_fps_subtitle">फास्ट-फॉरवर्ड के दौरान छिपा रहता है</string>
-    <string name="ingame_settings_hud_last_save_title">आखिरी सेव स्टेट</string>
+    <string name="ingame_settings_hud_last_save_title">आखिरी सेव स्टेट दिखाएँ</string>
 
     <string name="ingame_coreoptions_per_game_title">गेम-विशिष्ट सेटिंग्स</string>
     <string name="ingame_coreoptions_per_game_subtitle_on">बदलाव केवल इस गेम पर लागू होते हैं</string>

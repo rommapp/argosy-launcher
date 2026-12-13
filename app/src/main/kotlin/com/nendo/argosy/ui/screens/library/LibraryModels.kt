@@ -17,7 +17,6 @@ import com.nendo.argosy.data.model.SourceFilter
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.LibraryLayout
-import com.nendo.argosy.data.preferences.LibraryListStyle
 import com.nendo.argosy.data.social.FriendActivity
 import com.nendo.argosy.domain.model.PlayerCountBucket
 import com.nendo.argosy.domain.model.SaveListState
@@ -184,11 +183,11 @@ data class LibraryUiState(
     val quickMenuRunning: com.nendo.argosy.ui.common.RunningGameUi? = null,
     val quickMenuMoveTargets: List<com.nendo.argosy.ui.screens.running.RunningMoveTarget> = emptyList(),
     val quickMenuStream: com.nendo.argosy.ui.screens.stream.StreamOffer? = null,
+    val quickMenuScreens: List<com.nendo.argosy.ui.components.AppLaunchTarget> = emptyList(),
     val quickMenuConfirmAction: GameButtonAction = GameButtonAction.PLAY,
     val isCustomGridHome: Boolean = false,
     val gridDensity: GridDensity = GridDensity.NORMAL,
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,
-    val libraryListStyle: LibraryListStyle = LibraryListStyle.RELAXED,
     val boxArt3d: Boolean = false,
     val showTitles: Boolean = false,
     val showDetailsPane: Boolean = true,

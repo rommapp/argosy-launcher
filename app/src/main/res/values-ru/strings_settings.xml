@@ -2151,17 +2151,14 @@
     <string name="settings_library_layout_title">Раскладка</string>
     <string name="settings_library_layout_grid">Сетка</string>
     <string name="settings_library_layout_list">Список</string>
-    <string name="settings_library_list_style_title">Стиль списка</string>
-    <string name="settings_library_list_style_relaxed">Свободный</string>
-    <string name="settings_library_list_style_compact">Компактный</string>
     <string name="settings_library_box_art_title">Обложки</string>
     <string name="settings_library_box_art_subtitle">Показывает 3D-коробку для игр, у которых она есть</string>
     <string name="settings_library_box_art_option_2d">2D-обложка</string>
     <string name="settings_library_box_art_option_3d">3D-коробка</string>
     <string name="settings_library_grid_density_title">Плотность сетки</string>
-    <string name="settings_library_grid_density_compact">Компактная</string>
-    <string name="settings_library_grid_density_normal">Обычная</string>
-    <string name="settings_library_grid_density_spacious">Просторная</string>
+    <string name="settings_library_grid_density_large">Крупная</string>
+    <string name="settings_library_grid_density_medium">Средняя</string>
+    <string name="settings_library_grid_density_small">Мелкая</string>
 
     <string name="settings_library_default_sort_title">Сортировка по умолчанию</string>
     <string name="settings_library_default_sort_value_ascending">%1$s ^</string>

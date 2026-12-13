@@ -566,6 +566,7 @@
     <string name="ui_home_layout_columns_show_all_games">Показывать все игры</string>
     <string name="ui_home_layout_columns_show_all_games_subtitle">Каждый столбец содержит все свои игры, а не короткий список</string>
     <string name="ui_home_layout_columns_theme_continue">Столбец \"Продолжить\"</string>
+    <string name="ui_home_layout_columns_theme_recommendations">Столбец \"Подборка\"</string>
     <string name="ui_home_layout_columns_theme_play_it_again">Столбец \"Сыграть снова\"</string>
     <string name="ui_home_layout_columns_theme_almost_there">Столбец \"Почти пройдено\"</string>
     <string name="ui_home_layout_columns_theme_friends_playing">Столбец \"Играют друзья\"</string>
@@ -615,7 +616,7 @@
     <string name="ui_quick_settings_accent_default">По умолчанию</string>
     <string name="ui_quick_settings_theme_light">Светлая</string>
     <string name="ui_quick_settings_theme_dark">Тёмная</string>
-    <string name="ui_quick_settings_theme_system">Авто</string>
+    <string name="ui_quick_settings_theme_system">Системная</string>
     <string name="ui_quick_settings_orientation">Ориентация</string>
     <string name="ui_quick_settings_orientation_auto">Авто</string>
     <string name="ui_quick_settings_orientation_landscape">Альбомная</string>

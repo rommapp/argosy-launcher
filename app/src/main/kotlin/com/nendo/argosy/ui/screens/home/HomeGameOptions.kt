@@ -51,6 +51,7 @@ internal fun homeGameOptionsContext(
         },
         delete = when {
             !game.hasLocalFile && !game.needsInstall -> null
+            game.isAndroidApp && game.isDownloaded -> GameOptionsDelete(GameDeleteKind.UNINSTALL)
             game.isUserLibrary -> GameOptionsDelete(GameDeleteKind.DELETE_GAME)
             else -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
         },
@@ -79,7 +80,7 @@ internal class HomeGameOptionActions(
     val openActiveVariant: (Long) -> Unit,
     val refreshData: (HomeGameUi) -> Unit,
     val resyncPlatform: (Long, String) -> Unit,
-    val delete: (Long) -> Unit,
+    val delete: (HomeGameUi) -> Unit,
     val removeOriginal: (Long) -> Unit,
     val removeFromHome: (Long) -> Unit,
     val removeFromLibrary: (Long) -> Unit,
@@ -134,7 +135,7 @@ internal fun runHomeGameOption(row: GameOptionRow, state: HomeUiState, actions: 
         }
         GameOptionId.DELETE -> {
             actions.closeMenu()
-            actions.delete(game.id)
+            actions.delete(game)
         }
         GameOptionId.REMOVE_ORIGINAL -> {
             actions.closeMenu()

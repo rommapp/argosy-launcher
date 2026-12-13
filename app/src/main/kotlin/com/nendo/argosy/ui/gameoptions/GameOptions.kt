@@ -526,7 +526,7 @@ private fun thisGameRows(context: GameOptionsContext): List<GameOptionRow> = bui
     if (context.host == GameOptionsHost.LIBRARY && context.offersAddToHomeGrid) {
         add(row(GameOptionId.ADD_TO_HOME_GRID, group, R.string.library_quickmenu_add_to_grid, GameOptionIcon.HOME_GRID))
     }
-    if (context.hasSiblingGroup && context.host != GameOptionsHost.QUICK_MENU) {
+    if (context.hasSiblingGroup) {
         add(row(GameOptionId.ACTIVE_VARIANT, group, R.string.library_quickmenu_active_variant, GameOptionIcon.ACTIVE_VARIANT))
     }
     if (details != null) {

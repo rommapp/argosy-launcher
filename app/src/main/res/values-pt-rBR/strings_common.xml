@@ -538,6 +538,7 @@
     <string name="ui_home_layout_columns_show_all_games">Mostrar todos os jogos</string>
     <string name="ui_home_layout_columns_show_all_games_subtitle">Cada coluna mostra todos os seus jogos em vez de uma lista curta</string>
     <string name="ui_home_layout_columns_theme_continue">Coluna Continuar</string>
+    <string name="ui_home_layout_columns_theme_recommendations">Coluna Sugestões</string>
     <string name="ui_home_layout_columns_theme_play_it_again">Coluna Jogar de novo</string>
     <string name="ui_home_layout_columns_theme_almost_there">Coluna Quase lá</string>
     <string name="ui_home_layout_columns_theme_friends_playing">Coluna Amigos jogando</string>
@@ -587,7 +588,7 @@
     <string name="ui_quick_settings_accent_default">Padrão</string>
     <string name="ui_quick_settings_theme_light">Claro</string>
     <string name="ui_quick_settings_theme_dark">Escuro</string>
-    <string name="ui_quick_settings_theme_system">Auto</string>
+    <string name="ui_quick_settings_theme_system">Sistema</string>
     <string name="ui_quick_settings_haptics">Vibra&#231;&#227;o</string>
     <string name="ui_quick_settings_led">LEDs</string>
     <string name="ui_quick_settings_ui_sounds">Sons da interface</string>

@@ -3,7 +3,6 @@ package com.nendo.argosy.ui.screens.settings.sections.input
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.preferences.ControlsPreferences
-import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.GripReserveMode
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
@@ -14,7 +13,6 @@ import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.ui.screens.settings.delegates.ControlsSettingsDelegate
 import com.nendo.argosy.util.LogLevel
 import com.nendo.argosy.data.preferences.LibraryLayout
-import com.nendo.argosy.data.preferences.LibraryListStyle
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.common.hudCornerFromStored
 import com.nendo.argosy.ui.components.HudCorner
@@ -24,6 +22,7 @@ import com.nendo.argosy.ui.screens.settings.ARCHITECTURE_OPTIONS
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.stepOption
+import com.nendo.argosy.ui.screens.settings.sections.LIBRARY_GRID_DENSITIES
 import com.nendo.argosy.ui.screens.settings.sections.librarySourceKeys
 import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsSection
@@ -429,10 +428,8 @@ internal class LightSectionsInput(
         when (libraryItemAtFocusIndex(state.focusedIndex, layoutState)) {
             LibraryItem.LayoutItem ->
                 return stepOption(LibraryLayout.entries, display.libraryLayout, direction, viewModel::setLibraryLayout)
-            LibraryItem.ListStyleItem ->
-                return stepOption(LibraryListStyle.entries, display.libraryListStyle, direction, viewModel::setLibraryListStyle)
             LibraryItem.GridDensityItem ->
-                return stepOption(GridDensity.entries, display.gridDensity, direction, viewModel::setGridDensity)
+                return stepOption(LIBRARY_GRID_DENSITIES, display.gridDensity, direction, viewModel::setGridDensity)
             LibraryItem.BoxArtItem ->
                 return stepOption(listOf(false, true), display.libraryBoxArt3d, direction, viewModel::setLibraryBoxArt3d)
             LibraryItem.DefaultSort -> viewModel.cycleLibraryDefaultSort(direction)

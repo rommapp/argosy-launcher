@@ -8,6 +8,7 @@ import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
 import com.nendo.argosy.ui.screens.common.DownloadIndicatorSource
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
+import com.nendo.argosy.ui.screens.common.GamePlayOptions
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -26,6 +27,7 @@ class QuickMenuViewModel @Inject constructor(
     private val loader: QuickMenuLoader,
     private val gameActions: GameActionsDelegate,
     private val preferencesRepository: UserPreferencesRepository,
+    playOptionsFactory: GamePlayOptions.Factory,
     downloadIndicatorSource: DownloadIndicatorSource
 ) : ViewModel() {
 
@@ -36,7 +38,10 @@ class QuickMenuViewModel @Inject constructor(
 
     val gameOptions = GameOptionsController()
 
+    val playOptions = playOptionsFactory.create(viewModelScope)
+
     private var hasOpened = false
+    private var actionsJob: Job? = null
     private var loadJob: Job? = null
     private var rollJob: Job? = null
 
@@ -109,7 +114,9 @@ class QuickMenuViewModel @Inject constructor(
 
     fun hide() {
         val dismissed = _uiState.value.topNew.dismissedIds
+        actionsJob?.cancel()
         gameOptions.close()
+        playOptions.dismissVariant()
         _uiState.update { it.copy(isVisible = false, picker = null, actionsMenu = null) }
         if (dismissed.isNotEmpty()) {
             viewModelScope.launch { loader.saveNotInterested(dismissed) }
@@ -303,11 +310,21 @@ class QuickMenuViewModel @Inject constructor(
     }
 
     fun openActions(game: QuickMenuGameUi) {
-        val menu = GameActionsMenuState(game, _uiState.value.selectedOrb)
-        val context = quickMenuGameOptionsContext(menu, _uiState.value.confirmAction)
-        _uiState.update { it.copy(actionsMenu = menu) }
-        gameOptions.open(gameOptionsOpeningFocus(buildGameOptions(context), context))
+        if (actionsJob?.isActive == true) return
+        val section = _uiState.value.selectedOrb
+        actionsJob = viewModelScope.launch {
+            val menu = GameActionsMenuState(game, section, playOptions.rowsFor(game.id))
+            if (!_uiState.value.isVisible || _uiState.value.selectedOrb != section) return@launch
+            val context = quickMenuGameOptionsContext(menu, _uiState.value.confirmAction)
+            _uiState.update { it.copy(actionsMenu = menu) }
+            gameOptions.open(gameOptionsOpeningFocus(buildGameOptions(context), context))
+        }
     }
+
+    /**
+     * Reloads every section, which a new variant pick changes.
+     */
+    fun reload() = loadAll(firstOpen = false)
 
     fun closeActions() {
         gameOptions.close()

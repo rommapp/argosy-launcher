@@ -304,6 +304,7 @@
     <string name="home_tile_file_browser_decor_title">Выберите картинку</string>
 
     <string name="home_columns_theme_continue">Продолжить</string>
+    <string name="home_columns_theme_recommendations">Подборка</string>
     <string name="home_columns_theme_play_it_again">Сыграть снова</string>
     <string name="home_columns_theme_almost_there">Почти пройдено</string>
     <string name="home_columns_theme_friends_playing">Играют друзья</string>
@@ -321,6 +322,7 @@
         <item quantity="many">%d в процессе</item>
         <item quantity="other">%d в процессе</item>
     </plurals>
+    <string name="home_columns_reason_recommendations">Подобрано из вашей библиотеки</string>
     <string name="home_columns_reason_play_it_again">Год назад на этой неделе</string>
     <plurals name="home_columns_reason_almost_there">
         <item quantity="one">Осталось меньше %d часа</item>

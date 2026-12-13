@@ -108,6 +108,10 @@ its file.
 - DECIDED (2026-12-12): On Columns and the carousel the status pill drops the track name,
   so the header row keeps its room. Elsewhere the track name drops only when the pill
   cannot fit its capped width.
+- DECIDED (2026-12-13): Columns has a column of recommended games, as the other Home
+  layouts have a recommended row (owner: "make sure columns has our recommended games
+  section"). PROPOSED: it is named Picks, sits after Continue, and has its own show or hide
+  row in the Columns settings.
 
 The Confirm setting and the count control proposal (under Games grid) also apply to
 Columns.

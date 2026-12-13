@@ -25,6 +25,7 @@ fun libraryGameOptionsContext(
     serverState: ServerState,
     moveTargetScreens: List<Int>? = null,
     stream: StreamOffer? = null,
+    playScreens: List<Int> = emptyList(),
     confirmAction: GameButtonAction = GameButtonAction.PLAY,
     offersLibraryRows: Boolean = false
 ): GameOptionsContext = GameOptionsContext(
@@ -42,6 +43,7 @@ fun libraryGameOptionsContext(
     confirmAction = confirmAction,
     running = moveTargetScreens?.let { GameOptionsRunning(moveTargetScreens = it) },
     stream = stream,
+    playScreens = playScreens,
     hasSiblingGroup = hasSiblingGroup,
     resync = when {
         !serverState.isConfigured -> GameOptionsResync.NONE
@@ -66,6 +68,7 @@ fun libraryGameOptionsContext(state: LibraryUiState, game: LibraryGameUi, server
         serverState = serverState,
         moveTargetScreens = state.quickMenuRunning?.let { state.quickMenuMoveTargets.map { target -> target.screenNumber } },
         stream = state.quickMenuStream,
+        playScreens = state.quickMenuScreens.map { it.number },
         confirmAction = state.quickMenuConfirmAction,
         offersLibraryRows = true
     )

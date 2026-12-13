@@ -52,7 +52,7 @@ data class DisplayPreferences(
     val bodyFontScale: Int = 100,
     val gridDensity: GridDensity = GridDensity.NORMAL,
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,
-    val libraryListStyle: LibraryListStyle = LibraryListStyle.RELAXED,
+    val gameSetView: GameSetViewPreferences = GameSetViewPreferences(),
     val libraryBoxArt3d: Boolean = false,
     val libraryShowTitles: Boolean = false,
     val libraryDetailsPane: Boolean = true,
@@ -183,7 +183,8 @@ class DisplayPreferencesRepository @Inject constructor(
         val FONT_BODY_SCALE = intPreferencesKey("font_body_scale")
         val UI_DENSITY = stringPreferencesKey("ui_density")
         val LIBRARY_LAYOUT = stringPreferencesKey("library_layout")
-        val LIBRARY_LIST_STYLE = stringPreferencesKey("library_list_style")
+        val GAME_SET_LAYOUT = stringPreferencesKey("game_set_layout")
+        val GAME_SET_DENSITY = stringPreferencesKey("game_set_density")
         val LIBRARY_BOX_ART_3D = booleanPreferencesKey("library_box_art_3d")
         val LIBRARY_SHOW_TITLES = booleanPreferencesKey("library_show_titles")
         val LIBRARY_DETAILS_PANE = booleanPreferencesKey("library_details_pane")
@@ -303,7 +304,10 @@ class DisplayPreferencesRepository @Inject constructor(
             bodyFontScale = prefs[Keys.FONT_BODY_SCALE] ?: 100,
             gridDensity = GridDensity.fromString(prefs[Keys.UI_DENSITY]),
             libraryLayout = LibraryLayout.fromString(prefs[Keys.LIBRARY_LAYOUT]),
-            libraryListStyle = LibraryListStyle.fromString(prefs[Keys.LIBRARY_LIST_STYLE]),
+            gameSetView = GameSetViewPreferences(
+                layout = LibraryLayout.fromString(prefs[Keys.GAME_SET_LAYOUT] ?: prefs[Keys.LIBRARY_LAYOUT]),
+                density = GridDensity.fromString(prefs[Keys.GAME_SET_DENSITY] ?: prefs[Keys.UI_DENSITY])
+            ),
             libraryBoxArt3d = prefs[Keys.LIBRARY_BOX_ART_3D] ?: false,
             libraryShowTitles = prefs[Keys.LIBRARY_SHOW_TITLES] ?: false,
             libraryDetailsPane = prefs[Keys.LIBRARY_DETAILS_PANE] ?: true,
@@ -537,8 +541,12 @@ class DisplayPreferencesRepository @Inject constructor(
         dataStore.edit { it[Keys.LIBRARY_LAYOUT] = layout.name }
     }
 
-    suspend fun setLibraryListStyle(style: LibraryListStyle) {
-        dataStore.edit { it[Keys.LIBRARY_LIST_STYLE] = style.name }
+    suspend fun setGameSetLayout(layout: LibraryLayout) {
+        dataStore.edit { it[Keys.GAME_SET_LAYOUT] = layout.name }
+    }
+
+    suspend fun setGameSetDensity(density: GridDensity) {
+        dataStore.edit { it[Keys.GAME_SET_DENSITY] = density.name }
     }
 
     suspend fun setLibraryBoxArt3d(enabled: Boolean) {

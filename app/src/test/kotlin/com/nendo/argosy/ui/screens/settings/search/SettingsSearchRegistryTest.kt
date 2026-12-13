@@ -1,7 +1,11 @@
 package com.nendo.argosy.ui.screens.settings.search
 
+import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.ui.common.DisplayText
+import com.nendo.argosy.ui.input.ButtonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.FaceIcons
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.EmulatorState
 import com.nendo.argosy.ui.screens.settings.PlatformEmulatorConfig
@@ -81,6 +85,37 @@ class SettingsSearchRegistryTest {
         assertFalse(hidden.any { (it.target as? SettingsSearchTarget.Row)?.section == SettingsSection.AMBIENT_LED })
         assertTrue(shown.any { it.target == ledRow })
         assertTrue(shown.any { (it.target as? SettingsSearchTarget.Row)?.section == SettingsSection.AMBIENT_LED })
+    }
+
+    @Test
+    fun `game button rows are indexed under the name the pad prints`() {
+        fun labels(glyphs: ButtonGlyphs) = buildSettingsSearchIndex(SettingsUiState(), glyphs)
+            .filter { (it.target as? SettingsSearchTarget.Row)?.section == SettingsSection.GAME_BUTTONS }
+            .map { (it.label as DisplayText.Res).resId }
+
+        assertEquals(
+            listOf(
+                R.string.game_buttons_slot_a,
+                R.string.game_buttons_slot_x,
+                R.string.game_buttons_slot_y,
+                R.string.game_buttons_slot_select
+            ),
+            labels(ButtonGlyphs())
+        )
+        assertEquals(
+            listOf(
+                R.string.game_buttons_slot_cross,
+                R.string.game_buttons_slot_square,
+                R.string.game_buttons_slot_triangle,
+                R.string.game_buttons_slot_start
+            ),
+            labels(
+                ButtonGlyphs(
+                    swaps = ButtonGlyphSwaps(ab = false, xy = false, startSelect = true),
+                    icons = FaceIcons.SHAPES
+                )
+            )
+        )
     }
 
     @Test

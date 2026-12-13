@@ -1290,11 +1290,16 @@ class GameDetailViewModel @Inject constructor(
         }
     }
 
-    fun playGame(discId: Long? = null, origin: LaunchOrigin = LaunchOrigin.INTERNAL) {
+    fun playGame(
+        discId: Long? = null,
+        origin: LaunchOrigin = LaunchOrigin.INTERNAL,
+        displayId: Int? = null
+    ) {
         if (origin != LaunchOrigin.INTERNAL) pendingLaunchOrigin = origin
 
         viewModelScope.launch {
             val currentGame = _uiState.value.game ?: return@launch
+            if (displayId != null) gameLaunchDelegate.rememberScreen(currentGameId, displayId)
 
             if (currentGame.isBuiltInEmulator) {
                 if (playOptionsDelegate.shouldShowModeSelection(currentGameId)) {
@@ -1303,7 +1308,7 @@ class GameDetailViewModel @Inject constructor(
                 }
             }
 
-            val callbacks = makeLaunchCallbacks()
+            val callbacks = makeLaunchCallbacks(overrideDisplayId = displayId)
             gameLaunchDelegate.launchGame(
                 scope = viewModelScope,
                 gameId = currentGameId,

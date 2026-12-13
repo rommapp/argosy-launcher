@@ -105,6 +105,7 @@ class SearchResultsRefreshTest {
                 romMRepository = mockk(relaxed = true),
                 soundManager = mockk(relaxed = true)
             ),
+            playOptionsFactory = mockk(relaxed = true),
             downloadIndicatorSource = indicators
         )
         opened = viewModel

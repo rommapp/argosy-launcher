@@ -133,7 +133,8 @@ class GameLaunchDelegate @Inject constructor(
     private val preLaunchRecapStep: PreLaunchRecapStep,
     private val backgroundGameLaunch: BackgroundGameLaunch,
     private val permissionWatch: com.nendo.argosy.data.permissions.PermissionWatch,
-    private val romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository
+    private val romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository,
+    private val gameScreenMemory: GameScreenMemory
 ) {
     companion object {
         private const val EMULATOR_KILL_DELAY_MS = 500L
@@ -288,6 +289,8 @@ class GameLaunchDelegate @Inject constructor(
         playSessionTracker.pendingSessionConflict.first { it == null }
         return result
     }
+
+    suspend fun rememberScreen(gameId: Long, displayId: Int) = gameScreenMemory.remember(gameId, displayId)
 
     fun launchGame(
         scope: CoroutineScope,

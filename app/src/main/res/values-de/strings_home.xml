@@ -286,6 +286,7 @@
     <string name="home_tile_file_browser_decor_title">Bild auswählen</string>
 
     <string name="home_columns_theme_continue">Weiterspielen</string>
+    <string name="home_columns_theme_recommendations">Tipps</string>
     <string name="home_columns_theme_play_it_again">Noch einmal spielen</string>
     <string name="home_columns_theme_almost_there">Fast geschafft</string>
     <string name="home_columns_theme_friends_playing">Freunde spielen</string>
@@ -301,6 +302,7 @@
         <item quantity="one">%d begonnen</item>
         <item quantity="other">%d begonnen</item>
     </plurals>
+    <string name="home_columns_reason_recommendations">Vorschläge aus deiner Bibliothek</string>
     <string name="home_columns_reason_play_it_again">Diese Woche vor einem Jahr</string>
     <plurals name="home_columns_reason_almost_there">
         <item quantity="one">Weniger als %d Stunde übrig</item>

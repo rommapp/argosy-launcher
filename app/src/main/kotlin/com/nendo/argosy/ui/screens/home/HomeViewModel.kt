@@ -114,7 +114,6 @@ class HomeViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val gameRepository: GameRepository,
     private val displayAffinityHelper: com.nendo.argosy.util.DisplayAffinityHelper,
-    private val configureEmulatorUseCase: com.nendo.argosy.domain.usecase.game.ConfigureEmulatorUseCase,
     private val appShortcutActions: com.nendo.argosy.ui.screens.common.AppShortcutActions,
     private val preferencesRepository: UserPreferencesRepository,
     private val notificationManager: NotificationManager,
@@ -2077,12 +2076,7 @@ class HomeViewModel @Inject constructor(
                 com.nendo.argosy.ui.components.AppContextMenuItem.REORDER -> startDockReorder(packageName)
                 com.nendo.argosy.ui.components.AppContextMenuItem.TOGGLE_SECONDARY_HOME ->
                     viewModelScope.launch { appShortcutActions.togglePinned(packageName) }
-                com.nendo.argosy.ui.components.AppContextMenuItem.UNINSTALL ->
-                    viewModelScope.launch {
-                        _events.emit(
-                            HomeEvent.LaunchIntent(appShortcutActions.uninstallIntent(packageName))
-                        )
-                    }
+                com.nendo.argosy.ui.components.AppContextMenuItem.UNINSTALL -> requestUninstall(packageName)
                 else -> Unit
             }
         }
@@ -2391,7 +2385,7 @@ class HomeViewModel @Inject constructor(
     private fun playGameOnDisplay(gameId: Long, displayId: Int) {
         videoPreviewDelegate.deactivateVideoPreview()
         saveCurrentState()
-        rememberGameScreen(gameId, displayId)
+        viewModelScope.launch { gameLaunchDelegate.rememberScreen(gameId, displayId) }
         launchingGameId = gameId
         gameLaunchDelegate.launchGame(
             scope = viewModelScope,
@@ -2414,18 +2408,6 @@ class HomeViewModel @Inject constructor(
         returningGameId = launchingGameId
         launchingGameId = null
         return returningGameId != null
-    }
-
-    private fun rememberGameScreen(gameId: Long, displayId: Int) {
-        val rolesSwapped = sessionStateStore.isRolesSwapped()
-        val target = gameDisplayTargetFor(
-            displayId = displayId,
-            roleDisplayIds = displayAffinityHelper.getRoleDisplayIds(rolesSwapped),
-            appScreenDisplayId = displayAffinityHelper.appScreenDisplayId(rolesSwapped)
-        ) ?: return
-        viewModelScope.launch {
-            configureEmulatorUseCase.setDisplayTargetForGame(gameId, target.name)
-        }
     }
 
     fun toggleFavorite(gameId: Long) {
@@ -2486,6 +2468,15 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    private fun uninstallApp(game: HomeGameUi) {
+        val packageName = game.packageName ?: return
+        requestUninstall(packageName)
+    }
+
+    private fun requestUninstall(packageName: String) {
+        viewModelScope.launch { _events.emit(HomeEvent.LaunchIntent(appShortcutActions.uninstallIntent(packageName))) }
+    }
+
     override fun queueDownload(gameId: Long) {
         siblingChoice.requestDownload(viewModelScope, gameId) { chosenGameId ->
             downloadDelegate.queueDownload(viewModelScope, chosenGameId)
@@ -2519,15 +2510,9 @@ class HomeViewModel @Inject constructor(
             val running = runningGameMenu.markFor(gameId)
             val moveTargets = runningGameMenu.moveTargets(running)
             if (_uiState.value.focusedGame?.id != gameId) return@launch
-            val displays = DualScreenManagerHolder.instance
-                ?.focusableDisplays()
-                ?.map { screen ->
-                    com.nendo.argosy.ui.components.AppLaunchTarget(screen.displayId, screen.number)
-                }
-                .orEmpty()
             _uiState.update {
                 it.copy(
-                    gameMenuDisplays = displays,
+                    gameMenuDisplays = com.nendo.argosy.ui.screens.common.playableScreens(),
                     gameMenuHasSiblingGroup = hasChoice,
                     gameMenuStream = stream,
                     gameMenuRunning = running,
@@ -2606,7 +2591,7 @@ class HomeViewModel @Inject constructor(
         openActiveVariant = { gameId -> openActiveVariant(gameId) },
         refreshData = { game -> if (game.isAndroidApp) refreshAndroidGameData(game.id) else refreshGameData(game.id) },
         resyncPlatform = { platformId, platformName -> syncPlatform(platformId, platformName) },
-        delete = { gameId -> deleteLocalFile(gameId) },
+        delete = { game -> if (game.isAndroidApp && game.isDownloaded) uninstallApp(game) else deleteLocalFile(game.id) },
         removeOriginal = { gameId -> removeOriginal(gameId) },
         removeFromHome = { gameId -> removeFromHome(gameId) },
         removeFromLibrary = { gameId -> removeFromLibrary(gameId) },

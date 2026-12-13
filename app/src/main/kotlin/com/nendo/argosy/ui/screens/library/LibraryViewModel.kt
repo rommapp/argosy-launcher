@@ -520,7 +520,6 @@ class LibraryViewModel @Inject constructor(
                     it.copy(
                         gridDensity = prefs.gridDensity,
                         libraryLayout = prefs.libraryLayout,
-                        libraryListStyle = prefs.libraryListStyle,
                         boxArt3d = prefs.libraryBoxArt3d,
                         showTitles = prefs.libraryShowTitles,
                         showDetailsPane = prefs.libraryDetailsPane,
@@ -1470,6 +1469,7 @@ class LibraryViewModel @Inject constructor(
                     quickMenuRunning = running,
                     quickMenuMoveTargets = moveTargets,
                     quickMenuStream = stream,
+                    quickMenuScreens = com.nendo.argosy.ui.screens.common.playableScreens(),
                     quickMenuConfirmAction = confirmAction
                 )
             }
@@ -1548,6 +1548,10 @@ class LibraryViewModel @Inject constructor(
             GameOptionId.STREAM -> {
                 closeQuickMenu()
                 streamLauncher.open(game.id)
+            }
+            GameOptionId.PLAY_ON_DISPLAY -> {
+                state.quickMenuScreens.getOrNull(row.slot)?.let { launchGameOnScreen(game.id, it.displayId) }
+                closeQuickMenu()
             }
             GameOptionId.FAVORITE -> {
                 val sound = if (game.isFavorite) SoundType.UNFAVORITE else SoundType.FAVORITE
@@ -1719,15 +1723,20 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
-    fun launchGame(gameId: Long, channelName: String? = null) {
+    fun launchGame(gameId: Long, channelName: String? = null, displayId: Int? = null) {
         gameLaunchDelegate.launchGame(
             scope = viewModelScope,
             gameId = gameId,
             channelName = channelName,
-            start = GameStart(gameId, onFailure = {
+            start = GameStart(gameId, overrideDisplayId = displayId, onFailure = {
                 notificationManager.showError(NotificationText.Res(R.string.notif_gamelaunch_launch_failed))
             })
         )
+    }
+
+    private fun launchGameOnScreen(gameId: Long, displayId: Int) {
+        viewModelScope.launch { gameLaunchDelegate.rememberScreen(gameId, displayId) }
+        launchGame(gameId, displayId = displayId)
     }
 
     fun downloadGame(gameId: Long) {

@@ -163,7 +163,7 @@ class UserPreferencesRepository @Inject constructor(
             platformFoldersFromServer = storage.platformFoldersFromServer,
             gridDensity = display.gridDensity,
             libraryLayout = display.libraryLayout,
-            libraryListStyle = display.libraryListStyle,
+            gameSetView = display.gameSetView,
             libraryBoxArt3d = display.libraryBoxArt3d,
             libraryShowTitles = display.libraryShowTitles,
             libraryDetailsPane = display.libraryDetailsPane,
@@ -362,7 +362,9 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setGridDensity(density: GridDensity) = displayPrefs.setGridDensity(density)
     suspend fun setLibraryLayout(layout: LibraryLayout) = displayPrefs.setLibraryLayout(layout)
 
-    suspend fun setLibraryListStyle(style: LibraryListStyle) = displayPrefs.setLibraryListStyle(style)
+    suspend fun setGameSetLayout(layout: LibraryLayout) = displayPrefs.setGameSetLayout(layout)
+
+    suspend fun setGameSetDensity(density: GridDensity) = displayPrefs.setGameSetDensity(density)
 
     suspend fun setLibraryBoxArt3d(enabled: Boolean) = displayPrefs.setLibraryBoxArt3d(enabled)
 
@@ -1015,7 +1017,7 @@ data class UserPreferences(
     val platformFoldersFromServer: Boolean = false,
     val gridDensity: GridDensity = GridDensity.NORMAL,
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,
-    val libraryListStyle: LibraryListStyle = LibraryListStyle.RELAXED,
+    val gameSetView: GameSetViewPreferences = GameSetViewPreferences(),
     val libraryBoxArt3d: Boolean = false,
     val libraryShowTitles: Boolean = false,
     val libraryDetailsPane: Boolean = true,
@@ -1257,14 +1259,14 @@ enum class LibraryLayout {
     }
 }
 
-enum class LibraryListStyle {
-    COMPACT, RELAXED;
-
-    companion object {
-        fun fromString(value: String?): LibraryListStyle =
-            entries.find { it.name == value } ?: RELAXED
-    }
-}
+/**
+ * How a collection or category draws its games. Each value reads as the Library's until the
+ * player picks one for collections.
+ */
+data class GameSetViewPreferences(
+    val layout: LibraryLayout = LibraryLayout.GRID,
+    val density: GridDensity = GridDensity.NORMAL
+)
 
 enum class BoxArtCornerRadius(val dp: Int) {
     NONE(0), SMALL(4), MEDIUM(8), LARGE(12), EXTRA_LARGE(16);

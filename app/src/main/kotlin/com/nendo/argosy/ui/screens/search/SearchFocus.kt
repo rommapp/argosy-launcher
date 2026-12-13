@@ -5,6 +5,7 @@ import com.nendo.argosy.ui.gameoptions.GameOptionsContext
 import com.nendo.argosy.ui.gameoptions.GameOptionsGame
 import com.nendo.argosy.ui.gameoptions.GameOptionsHost
 import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
+import com.nendo.argosy.ui.screens.common.GamePlayRows
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 
 internal enum class FocusMove { UP, DOWN, LEFT, RIGHT }
@@ -82,7 +83,8 @@ internal fun SearchUiState.withFavorite(gameId: Long, isFavorite: Boolean): Sear
 fun searchGameOptionsContext(
     card: HomeGameUi,
     confirmAction: GameButtonAction,
-    isRunning: Boolean
+    isRunning: Boolean,
+    playRows: GamePlayRows = GamePlayRows()
 ): GameOptionsContext = GameOptionsContext(
     host = GameOptionsHost.QUICK_MENU,
     game = GameOptionsGame(
@@ -92,6 +94,9 @@ fun searchGameOptionsContext(
     ),
     confirmAction = confirmAction,
     running = if (isRunning) GameOptionsRunning(canClose = false) else null,
+    stream = playRows.stream,
+    playScreens = playRows.screenNumbers,
+    hasSiblingGroup = playRows.hasSiblingGroup,
     offersAddToCollection = true
 )
 

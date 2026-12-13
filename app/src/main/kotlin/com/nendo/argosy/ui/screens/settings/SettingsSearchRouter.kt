@@ -42,7 +42,7 @@ internal fun matchSettingsSearch(
 }
 
 private fun searchResultsFor(vm: SettingsViewModel, state: SettingsUiState, query: String): List<SettingsSearchResult> =
-    matchSettingsSearch(buildSettingsSearchIndex(state), query) { it.resolve(vm.context) }
+    matchSettingsSearch(buildSettingsSearchIndex(state, vm.buttonGlyphs()), query) { it.resolve(vm.context) }
 
 internal fun routeOpenSettingsSearch(vm: SettingsViewModel) {
     vm._uiState.update {

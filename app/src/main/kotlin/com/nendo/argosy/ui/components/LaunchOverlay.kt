@@ -42,7 +42,10 @@ import com.nendo.argosy.domain.model.LaunchStep
 import com.nendo.argosy.domain.model.RunningGameQuestion
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.domain.model.SyncProgress
+import com.nendo.argosy.ui.common.backdropPath
+import com.nendo.argosy.ui.common.rememberResolvedArt
 import com.nendo.argosy.ui.components.launch.CalmLaunchContent
+import com.nendo.argosy.ui.components.launch.LaunchArtBackdrop
 import com.nendo.argosy.ui.components.launch.LaunchHeroOrigins
 import com.nendo.argosy.ui.components.launch.LaunchHostSignal
 import com.nendo.argosy.ui.components.launch.heroOriginFor
@@ -323,6 +326,9 @@ private fun LaunchOverlayContent(
                 .clickableNoFocus { },
             contentAlignment = Alignment.Center
         ) {
+            if (!takeover && shown.step !is LaunchStep.MakeRoom) {
+                LaunchArtBackdrop(artPath = shown.gameId?.let { rememberResolvedArt(it) }?.backdropPath)
+            }
             when (val step = shown.step) {
                 is LaunchStep.Prompt -> PromptContent(
                     gameTitle = shown.gameTitle,

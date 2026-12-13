@@ -13,9 +13,8 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
- * The backdrop a launch carries past the launcher: [artPath], the art the launch grew from its
- * offering surface, filling the screen under the hero scrim, or the plain theme backdrop when the
- * launch grew no art.
+ * The backdrop of a launch, over the launcher and past it: [artPath], the game's art, filling the
+ * screen under the hero scrim, or the plain theme backdrop when the game has none.
  */
 @Composable
 fun LaunchArtBackdrop(artPath: String?, modifier: Modifier = Modifier) {

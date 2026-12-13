@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.ui.common.GradientColorExtractor
 import com.nendo.argosy.ui.common.toHomeGameUi
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.buttonGlyphs
 import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.ui.screens.home.toCompanionDetail
 import com.nendo.argosy.data.cache.ImageCacheManager
@@ -866,6 +868,9 @@ class SettingsViewModel @Inject constructor(
         connectedControllerTracker.activeController
     fun holdActiveController(held: Boolean) = connectedControllerTracker.holdActiveController(held)
 
+    internal fun buttonGlyphs(): ButtonGlyphs =
+        preferencesRepository.latest?.buttonGlyphs(connectedControllerTracker.activePad.value) ?: ButtonGlyphs()
+
     suspend fun getControllerMapping(
         controller: com.nendo.argosy.data.repository.ControllerInfo,
         platformId: String? = null
@@ -1241,9 +1246,6 @@ class SettingsViewModel @Inject constructor(
 
     fun setLibraryLayout(layout: com.nendo.argosy.data.preferences.LibraryLayout) =
         displayDelegate.setLibraryLayout(viewModelScope, layout)
-
-    fun setLibraryListStyle(style: com.nendo.argosy.data.preferences.LibraryListStyle) =
-        displayDelegate.setLibraryListStyle(viewModelScope, style)
 
     fun setLibraryBoxArt3d(enabled: Boolean) = displayDelegate.setLibraryBoxArt3d(viewModelScope, enabled)
 

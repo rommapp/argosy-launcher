@@ -27,6 +27,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.holdPress
 import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOption
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -485,7 +486,7 @@ class CollectionsViewModel @Inject constructor(
         onCollectionClick: (Long) -> Unit,
         onCategoryClick: (String, String) -> Unit,
         onGameSelect: (Long) -> Unit,
-        onGamePlay: (Long) -> Unit
+        onGamePlay: PlayGameRoute
     ): InputHandler = gameActions.routeInput(
         shelvesInput(onBack, onCollectionClick, onCategoryClick, GameSetGameHooks(onGameSelect, onGamePlay))
     )

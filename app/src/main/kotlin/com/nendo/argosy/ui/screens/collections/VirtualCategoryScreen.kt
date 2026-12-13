@@ -35,6 +35,7 @@ import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOptionsModal
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -51,7 +52,7 @@ private val CATEGORY_LABELS = GameSetLabels(
 fun VirtualCategoryScreen(
     onBack: () -> Unit,
     onGameClick: (Long) -> Unit,
-    onGamePlay: (Long) -> Unit,
+    onGamePlay: PlayGameRoute,
     viewModel: VirtualCategoryViewModel = hiltViewModel()
 ) {
     val inputDispatcher = LocalInputDispatcher.current

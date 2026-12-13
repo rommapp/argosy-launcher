@@ -1904,17 +1904,14 @@
     <string name="settings_library_layout_title">版面配置</string>
     <string name="settings_library_layout_grid">格線</string>
     <string name="settings_library_layout_list">清單</string>
-    <string name="settings_library_list_style_title">清單樣式</string>
-    <string name="settings_library_list_style_relaxed">寬鬆</string>
-    <string name="settings_library_list_style_compact">精簡</string>
     <string name="settings_library_box_art_title">封面圖</string>
     <string name="settings_library_box_art_subtitle">為有 3D 盒裝圖的遊戲顯示 3D 盒裝</string>
     <string name="settings_library_box_art_option_2d">2D 封面</string>
     <string name="settings_library_box_art_option_3d">3D 盒裝</string>
     <string name="settings_library_grid_density_title">格線密度</string>
-    <string name="settings_library_grid_density_compact">緊湊</string>
-    <string name="settings_library_grid_density_normal">一般</string>
-    <string name="settings_library_grid_density_spacious">寬鬆</string>
+    <string name="settings_library_grid_density_large">大</string>
+    <string name="settings_library_grid_density_medium">中</string>
+    <string name="settings_library_grid_density_small">小</string>
 
     <string name="settings_library_default_sort_title">預設排序</string>
     <string name="settings_library_default_sort_value_ascending">%1$s ^</string>

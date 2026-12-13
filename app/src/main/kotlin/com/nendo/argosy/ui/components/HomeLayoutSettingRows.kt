@@ -36,6 +36,7 @@ enum class HomeLayoutSettingField(val columnTheme: HomeColumnTheme? = null) {
     COLUMNS_INFO_BAND,
     COLUMNS_SHOW_ALL,
     COLUMNS_THEME_CONTINUE(HomeColumnTheme.CONTINUE),
+    COLUMNS_THEME_RECOMMENDATIONS(HomeColumnTheme.RECOMMENDATIONS),
     COLUMNS_THEME_PLAY_IT_AGAIN(HomeColumnTheme.PLAY_IT_AGAIN),
     COLUMNS_THEME_ALMOST_THERE(HomeColumnTheme.ALMOST_THERE),
     COLUMNS_THEME_FRIENDS_PLAYING(HomeColumnTheme.FRIENDS_PLAYING),
@@ -84,6 +85,7 @@ val HomeLayoutSettingField.titleRes: Int
         HomeLayoutSettingField.COLUMNS_INFO_BAND -> R.string.ui_home_layout_columns_info_band
         HomeLayoutSettingField.COLUMNS_SHOW_ALL -> R.string.ui_home_layout_columns_show_all_games
         HomeLayoutSettingField.COLUMNS_THEME_CONTINUE -> R.string.ui_home_layout_columns_theme_continue
+        HomeLayoutSettingField.COLUMNS_THEME_RECOMMENDATIONS -> R.string.ui_home_layout_columns_theme_recommendations
         HomeLayoutSettingField.COLUMNS_THEME_PLAY_IT_AGAIN -> R.string.ui_home_layout_columns_theme_play_it_again
         HomeLayoutSettingField.COLUMNS_THEME_ALMOST_THERE -> R.string.ui_home_layout_columns_theme_almost_there
         HomeLayoutSettingField.COLUMNS_THEME_FRIENDS_PLAYING -> R.string.ui_home_layout_columns_theme_friends_playing
@@ -203,6 +205,7 @@ fun toggleHomeLayoutField(settings: HomeLayoutSettings, field: HomeLayoutSetting
         HomeLayoutSettingField.COLUMNS_SHOW_ALL ->
             settings.copy(columns = settings.columns.copy(showAllGames = !settings.columns.showAllGames))
         HomeLayoutSettingField.COLUMNS_THEME_CONTINUE,
+        HomeLayoutSettingField.COLUMNS_THEME_RECOMMENDATIONS,
         HomeLayoutSettingField.COLUMNS_THEME_PLAY_IT_AGAIN,
         HomeLayoutSettingField.COLUMNS_THEME_ALMOST_THERE,
         HomeLayoutSettingField.COLUMNS_THEME_FRIENDS_PLAYING,
@@ -338,6 +341,7 @@ fun HomeLayoutSettingRow(
             onToggle = { onToggle() }
         )
         HomeLayoutSettingField.COLUMNS_THEME_CONTINUE,
+        HomeLayoutSettingField.COLUMNS_THEME_RECOMMENDATIONS,
         HomeLayoutSettingField.COLUMNS_THEME_PLAY_IT_AGAIN,
         HomeLayoutSettingField.COLUMNS_THEME_ALMOST_THERE,
         HomeLayoutSettingField.COLUMNS_THEME_FRIENDS_PLAYING,

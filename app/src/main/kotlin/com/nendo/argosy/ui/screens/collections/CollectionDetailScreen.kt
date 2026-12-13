@@ -31,6 +31,7 @@ import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOptionsModal
 import com.nendo.argosy.ui.screens.collections.dialogs.DeleteCollectionDialog
 import com.nendo.argosy.ui.screens.collections.dialogs.EditCollectionDialog
 import com.nendo.argosy.ui.screens.collections.dialogs.RemoveGameDialog
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
@@ -45,7 +46,7 @@ private val COLLECTION_LABELS = GameSetLabels(
 fun CollectionDetailScreen(
     onBack: () -> Unit,
     onGameClick: (Long) -> Unit,
-    onGamePlay: (Long) -> Unit,
+    onGamePlay: PlayGameRoute,
     viewModel: CollectionDetailViewModel = hiltViewModel()
 ) {
     val inputDispatcher = LocalInputDispatcher.current

@@ -61,6 +61,8 @@ import com.nendo.argosy.ui.quickmenu.components.hintLabelRes
 import com.nendo.argosy.ui.quickmenu.components.labelRes
 import com.nendo.argosy.ui.quickmenu.components.randomPrimaryAction
 import com.nendo.argosy.ui.quickmenu.components.sectionSwipe
+import com.nendo.argosy.ui.screens.common.GamePlayOptionsHost
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.screens.search.searchUsesPresentation
 import com.nendo.argosy.ui.theme.AspectRatioClass
 import com.nendo.argosy.ui.theme.Dimens
@@ -84,7 +86,7 @@ private val QuickMenuTokens = ComponentDefaults.QuickMenu
 fun QuickMenuOverlay(
     viewModel: QuickMenuViewModel,
     onGameSelect: (Long) -> Unit,
-    onGamePlay: (Long) -> Unit,
+    onGamePlay: PlayGameRoute,
     onOpenSearch: (String?) -> Unit,
     closeQuickMenu: () -> Unit,
     modifier: Modifier = Modifier
@@ -196,6 +198,7 @@ fun QuickMenuOverlay(
             onAction = { row -> optionsMenu?.let { handler.runGameOption(it, row) } ?: InputResult.HANDLED },
             onDismiss = viewModel::closeActions
         )
+        GamePlayOptionsHost(viewModel.playOptions, menuRows = optionsMenu?.playRows)
     }
 }
 

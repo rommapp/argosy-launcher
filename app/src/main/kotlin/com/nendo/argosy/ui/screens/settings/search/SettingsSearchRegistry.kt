@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.settings.search
 
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.DisplayText
+import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -97,14 +98,14 @@ internal sealed interface SettingsSearchSource {
         val reachable: (SettingsUiState) -> Boolean = { true },
         val open: (SettingsViewModel) -> Unit
     ) : SettingsSearchSource {
-        fun entries(ui: SettingsUiState): List<SettingsSearchEntry> {
+        fun entries(ui: SettingsUiState, glyphs: ButtonGlyphs): List<SettingsSearchEntry> {
             if (!reachable(ui)) return emptyList()
             val crumbs = path.map { DisplayText.Res(it) }
             return layout.focusableItems(stateOf(ui)).mapNotNull { item ->
                 val row = item as? SearchableSetting ?: return@mapNotNull null
                 SettingsSearchEntry(
                     target = SettingsSearchTarget.Row(section, keyOf(item)),
-                    label = DisplayText.Res(row.labelRes),
+                    label = DisplayText.Res(row.shownLabelRes(glyphs)),
                     keywords = row.keywordsRes?.let { DisplayText.Res(it) },
                     path = crumbs
                 )
@@ -510,10 +511,13 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     )
 }
 
-internal fun buildSettingsSearchIndex(ui: SettingsUiState): List<SettingsSearchEntry> =
+internal fun buildSettingsSearchIndex(
+    ui: SettingsUiState,
+    glyphs: ButtonGlyphs = ButtonGlyphs()
+): List<SettingsSearchEntry> =
     SettingsSection.entries.flatMap { section ->
         when (val source = settingsSearchSource(section)) {
-            is SettingsSearchSource.Rows<*, *> -> source.entries(ui)
+            is SettingsSearchSource.Rows<*, *> -> source.entries(ui, glyphs)
             is SettingsSearchSource.Provided -> providedEntries(source.provider, ui)
             is SettingsSearchSource.NotSearchable, is SettingsSearchSource.NotYetIndexed -> emptyList()
         }

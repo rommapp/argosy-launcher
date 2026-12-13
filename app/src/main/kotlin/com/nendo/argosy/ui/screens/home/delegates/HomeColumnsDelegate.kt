@@ -99,6 +99,13 @@ private data class ResolvedGameSources(
 
 private typealias FullColumnSources = (HomeColumnSources) -> HomeColumnSources
 
+private data class ColumnInputs(
+    val games: ColumnGameSources,
+    val friendActivity: Map<Int, List<FriendActivity>>,
+    val recommendedIds: List<Long>,
+    val fullColumns: Map<String, FullColumnSources>
+)
+
 private const val TAG = "HomeColumns"
 
 private data class ProgressKey(val gameId: Long, val lastPlayedAt: Long?)
@@ -176,14 +183,15 @@ class HomeColumnsDelegate @Inject constructor(
         val friendActivity = combine(active, state.map { it.friendsActivity }.distinctUntilChanged()) { on, activity ->
             if (on) activity else emptyMap()
         }.distinctUntilChanged()
+        val recommendedIds = state.map { home ->
+            if (home.layoutKind == HomeLayoutKind.COLUMNS) home.recommendedGames.map { it.id } else emptyList()
+        }.distinctUntilChanged()
         val media = state.map { mediaRows(it) }.distinctUntilChanged()
 
-        combine(gameSources, friendActivity, fullColumns) { games, activity, full ->
-            games?.let { Triple(it, activity, full) }
+        combine(gameSources, friendActivity, recommendedIds, fullColumns) { games, activity, recommended, full ->
+            games?.let { ColumnInputs(it, activity, recommended, full) }
         }
-            .mapLatest { loaded ->
-                loaded?.let { (games, activity, full) -> resolve(games, activity, full) }
-            }
+            .mapLatest { inputs -> inputs?.let { resolve(it) } }
             .filterNotNull()
             .let { resolved ->
                 combine(resolved, media, config) { games, rows, columns -> columnsFor(games, rows, columns) }
@@ -404,7 +412,7 @@ class HomeColumnsDelegate @Inject constructor(
                 full
             }
         }
-        HomeColumnTheme.FRIENDS_PLAYING -> null
+        HomeColumnTheme.RECOMMENDATIONS, HomeColumnTheme.FRIENDS_PLAYING -> null
     }
 
     private suspend fun sourceReader(): ColumnSourceReader =
@@ -464,22 +472,26 @@ class HomeColumnsDelegate @Inject constructor(
             .mapNotNull { (id, ms) -> games[id]?.let { HomePlayedGame(it, ms) } }
     }
 
-    private suspend fun resolve(
-        loaded: ColumnGameSources,
-        activity: Map<Int, List<FriendActivity>>,
-        full: Map<String, FullColumnSources>
-    ): ResolvedGameSources {
-        val friends = friendsPlaying(activity)
-        val games = loaded.copy(sources = full.values.fold(loaded.sources) { sources, apply -> apply(sources) })
+    private suspend fun resolve(inputs: ColumnInputs): ResolvedGameSources {
+        val friends = friendsPlaying(inputs.friendActivity)
+        val loaded = inputs.games.sources.copy(recommended = recommended(inputs.recommendedIds))
+        val full = inputs.fullColumns
+        val games = inputs.games.copy(sources = full.values.fold(loaded) { sources, apply -> apply(sources) })
         val sources = games.sources
         val ids = (
-            sources.recent + sources.playItAgain + sources.almostThere + sources.newlyAdded +
+            sources.recent + sources.recommended + sources.playItAgain + sources.almostThere + sources.newlyAdded +
                 sources.gatheringDust + sources.favorites + friends.map { it.game } +
                 sources.pinnedCollections.flatMap { it.games } +
                 sources.genrePlay.map { it.game } +
                 sources.platforms.flatMap { it.games }
             ).map { it.id }.distinct()
         return ResolvedGameSources(games, friends, libraryDelegate.resolveTileGames(ids), full.keys)
+    }
+
+    private suspend fun recommended(ids: List<Long>): List<GameEntity> {
+        if (ids.isEmpty()) return emptyList()
+        val byId = gameRepository.getListedByIds(ids).associateBy { it.id }
+        return ids.mapNotNull { byId[it] }
     }
 
     private suspend fun friendsPlaying(activity: Map<Int, List<FriendActivity>>): List<HomeFriendsPlayingGame> {
@@ -554,6 +566,7 @@ class HomeColumnsDelegate @Inject constructor(
             HomeColumnTheme.FAVORITES -> games.favoriteCount
             HomeColumnTheme.PINNED_COLLECTION ->
                 label.subject?.let { games.collectionCounts[it] } ?: items.size
+            HomeColumnTheme.RECOMMENDATIONS,
             HomeColumnTheme.PLAY_IT_AGAIN,
             HomeColumnTheme.ALMOST_THERE,
             HomeColumnTheme.JUST_ADDED,

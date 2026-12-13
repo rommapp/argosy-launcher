@@ -542,6 +542,7 @@
     <string name="ui_home_layout_columns_show_all_games">Alle Spiele anzeigen</string>
     <string name="ui_home_layout_columns_show_all_games_subtitle">Jede Spalte enthält alle ihre Spiele statt einer kurzen Liste</string>
     <string name="ui_home_layout_columns_theme_continue">Spalte Weiterspielen</string>
+    <string name="ui_home_layout_columns_theme_recommendations">Spalte Tipps</string>
     <string name="ui_home_layout_columns_theme_play_it_again">Spalte Noch einmal spielen</string>
     <string name="ui_home_layout_columns_theme_almost_there">Spalte Fast geschafft</string>
     <string name="ui_home_layout_columns_theme_friends_playing">Spalte Freunde spielen</string>
@@ -593,7 +594,7 @@
     <string name="ui_quick_settings_accent_default">Standard</string>
     <string name="ui_quick_settings_theme_light">Hell</string>
     <string name="ui_quick_settings_theme_dark">Dunkel</string>
-    <string name="ui_quick_settings_theme_system">Auto</string>
+    <string name="ui_quick_settings_theme_system">System</string>
     <string name="ui_quick_settings_orientation">Ausrichtung</string>
     <string name="ui_quick_settings_orientation_auto">Auto</string>
     <string name="ui_quick_settings_orientation_landscape">Quer</string>

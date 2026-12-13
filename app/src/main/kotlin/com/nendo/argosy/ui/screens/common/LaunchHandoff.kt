@@ -2,12 +2,14 @@ package com.nendo.argosy.ui.screens.common
 
 import android.content.Intent
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.emulator.EXTRA_ALREADY_LAUNCHED
 import com.nendo.argosy.data.emulator.ExternalSessionStart
 import com.nendo.argosy.data.emulator.LaunchProgressTracker
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.startExternal
 import com.nendo.argosy.libretro.LibretroActivity
+import com.nendo.argosy.ui.common.backdropPath
 import com.nendo.argosy.ui.components.launch.LaunchHeroOrigins
 import com.nendo.argosy.ui.notification.ExternalLaunchCover
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -28,7 +30,8 @@ class LaunchHandoff internal constructor(
     private val playSessionTracker: PlaySessionTracker,
     private val externalCover: ExternalLaunchCover,
     private val heroOrigins: LaunchHeroOrigins,
-    private val holdMs: Long
+    private val holdMs: Long,
+    private val backdropOf: (gameId: Long) -> String?
 ) {
 
     @Inject constructor(
@@ -37,7 +40,8 @@ class LaunchHandoff internal constructor(
         startRouter: GameStartRouter,
         playSessionTracker: PlaySessionTracker,
         externalCover: ExternalLaunchCover,
-        heroOrigins: LaunchHeroOrigins
+        heroOrigins: LaunchHeroOrigins,
+        imageCacheManager: ImageCacheManager
     ) : this(
         tracker,
         soundManager,
@@ -45,7 +49,8 @@ class LaunchHandoff internal constructor(
         playSessionTracker,
         externalCover,
         heroOrigins,
-        ComponentDefaults.LaunchOverlay.veilMs.toLong()
+        ComponentDefaults.LaunchOverlay.veilMs.toLong(),
+        { gameId -> imageCacheManager.artFor(gameId)?.backdropPath }
     )
 
     /**
@@ -78,6 +83,7 @@ class LaunchHandoff internal constructor(
             }
         }
         val backdropPath = heroOrigins.takeover.value?.origin?.takeIf { it.gameId == start.gameId }?.artPath
+            ?: backdropOf(start.gameId)
         if (builtIn && backdropPath != null) intent.putExtra(LibretroActivity.EXTRA_LAUNCH_BACKDROP, backdropPath)
         if (covered && session != null) {
             externalCover.begin(start.gameId, ticket.gameTitle, session.emulatorPackage, backdropPath)

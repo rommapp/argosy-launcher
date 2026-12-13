@@ -472,8 +472,6 @@ Library.
 
 - Density in Library Settings writes the grid density every grid in the app shares. The
   Library needs its own copy before Home's Games grid takes one.
-- The Library no longer draws the compact list. The List Style row in Settings sets
-  nothing there and goes when Settings is rebuilt.
 - The landing cell draws a ring and a tint for focus, and the bundled platform icons are
   unchanged.
 - `LetterJumpOverlay` is no longer drawn by the Library. Collection detail, the category

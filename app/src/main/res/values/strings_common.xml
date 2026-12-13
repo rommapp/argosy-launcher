@@ -1114,6 +1114,8 @@
     <!-- Settings row: whether the Columns home layout shows its Continue column. Noun phrase;
          "Continue" matches home_columns_theme_continue. -->
     <string name="ui_home_layout_columns_theme_continue">Continue Column</string>
+    <!-- Settings row: whether the Picks column of recommended games shows. Noun phrase. -->
+    <string name="ui_home_layout_columns_theme_recommendations">Picks Column</string>
     <!-- Settings row: whether the Play it again column shows. Noun phrase. -->
     <string name="ui_home_layout_columns_theme_play_it_again">Play It Again Column</string>
     <!-- Settings row: whether the Almost there column shows. Noun phrase. -->
@@ -1232,9 +1234,9 @@
     <string name="ui_quick_settings_theme_light">Light</string>
     <!-- Theme option on a narrow segment: always dark. Adjective. -->
     <string name="ui_quick_settings_theme_dark">Dark</string>
-    <!-- Theme option on a narrow segment: follow the device's light or dark setting
-         automatically. Keep very short. -->
-    <string name="ui_quick_settings_theme_system">Auto</string>
+    <!-- Theme option on a narrow segment: follow the device's light or dark setting. Same word as
+         settings_theme_mode_system. -->
+    <string name="ui_quick_settings_theme_system">System</string>
     <string name="ui_quick_settings_orientation">Orientation</string>
     <string name="ui_quick_settings_orientation_auto">Auto</string>
     <string name="ui_quick_settings_orientation_landscape">Landscape</string>

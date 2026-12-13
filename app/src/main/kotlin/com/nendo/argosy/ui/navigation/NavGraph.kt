@@ -20,6 +20,7 @@ import com.nendo.argosy.ui.screens.collections.CollectionDetailScreen
 import com.nendo.argosy.ui.screens.collections.CollectionsScreen
 import com.nendo.argosy.ui.screens.collections.VirtualBrowserScreen
 import com.nendo.argosy.ui.screens.collections.VirtualCategoryScreen
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.screens.downloads.DownloadsScreen
 import com.nendo.argosy.ui.screens.gamedetail.GameDetailScreen
 import com.nendo.argosy.ui.screens.home.HomeScreen
@@ -57,6 +58,14 @@ fun NavGraph(
         {
             navController.navigate(Screen.Home.route) {
                 popUpTo(0) { inclusive = true }
+            }
+        }
+    }
+    val playThroughDetails = remember(navController, argosyViewModel) {
+        PlayGameRoute { gameId, displayId ->
+            argosyViewModel.initiateGameLaunch(gameId, displayId = displayId)
+            navController.navigate(Screen.GameDetail.createRoute(gameId)) {
+                launchSingleTop = true
             }
         }
     }
@@ -176,12 +185,7 @@ fun NavGraph(
                 onGameSelect = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
                 },
-                onGamePlay = { gameId ->
-                    argosyViewModel.initiateGameLaunch(gameId)
-                    navController.navigate(Screen.GameDetail.createRoute(gameId)) {
-                        launchSingleTop = true
-                    }
-                }
+                onGamePlay = playThroughDetails
             )
         }
 
@@ -194,12 +198,7 @@ fun NavGraph(
                 onGameClick = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
                 },
-                onGamePlay = { gameId ->
-                    argosyViewModel.initiateGameLaunch(gameId)
-                    navController.navigate(Screen.GameDetail.createRoute(gameId)) {
-                        launchSingleTop = true
-                    }
-                }
+                onGamePlay = playThroughDetails
             )
         }
 
@@ -228,12 +227,7 @@ fun NavGraph(
                 onGameClick = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
                 },
-                onGamePlay = { gameId ->
-                    argosyViewModel.initiateGameLaunch(gameId)
-                    navController.navigate(Screen.GameDetail.createRoute(gameId)) {
-                        launchSingleTop = true
-                    }
-                }
+                onGamePlay = playThroughDetails
             )
         }
 
@@ -451,12 +445,7 @@ fun NavGraph(
                 onGameSelect = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
                 },
-                onGamePlay = { gameId ->
-                    argosyViewModel.initiateGameLaunch(gameId)
-                    navController.navigate(Screen.GameDetail.createRoute(gameId)) {
-                        launchSingleTop = true
-                    }
-                },
+                onGamePlay = playThroughDetails,
                 onBack = { navController.popBackStack() }
             )
         }

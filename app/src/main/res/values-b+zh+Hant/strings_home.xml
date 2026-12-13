@@ -277,6 +277,7 @@
     <string name="home_tile_file_browser_decor_title">選擇圖片</string>
 
     <string name="home_columns_theme_continue">繼續遊戲</string>
+    <string name="home_columns_theme_recommendations">精選</string>
     <string name="home_columns_theme_play_it_again">再玩一次</string>
     <string name="home_columns_theme_almost_there">即將破關</string>
     <string name="home_columns_theme_friends_playing">好友在玩</string>
@@ -291,6 +292,7 @@
     <plurals name="home_columns_reason_continue">
         <item quantity="other">%d 款進行中</item>
     </plurals>
+    <string name="home_columns_reason_recommendations">從你的遊戲庫中推薦</string>
     <string name="home_columns_reason_play_it_again">一年前的這一週</string>
     <plurals name="home_columns_reason_almost_there">
         <item quantity="other">剩餘不到 %d 小時</item>

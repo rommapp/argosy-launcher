@@ -612,6 +612,8 @@
     <!-- Columns home layout. Theme names head a column of games and are drawn in capitals. -->
     <!-- Theme: games played most recently. Verb sense: carry on playing. -->
     <string name="home_columns_theme_continue">Continue</string>
+    <!-- Theme: games the app recommends. Noun, plural. Matches home_breadcrumb_recommendations. -->
+    <string name="home_columns_theme_recommendations">Picks</string>
     <!-- Theme: games played in this same week one year ago. -->
     <string name="home_columns_theme_play_it_again">Play it again</string>
     <!-- Theme: games a few hours from their ending. -->
@@ -640,6 +642,8 @@
         <item quantity="one">%d in progress</item>
         <item quantity="other">%d in progress</item>
     </plurals>
+    <!-- Line under the Picks theme. -->
+    <string name="home_columns_reason_recommendations">Suggested from your library</string>
     <!-- Line under the Play it again theme. -->
     <string name="home_columns_reason_play_it_again">A year ago this week</string>
     <!-- Line under the Almost there theme. %d is a number of hours. -->

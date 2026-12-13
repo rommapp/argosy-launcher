@@ -54,6 +54,7 @@ class BuildHomeColumnsUseCaseTest {
     fun `columns run themes in order then platforms then media`() {
         val sources = HomeColumnSources(
             recent = listOf(game(1)),
+            recommended = listOf(game(11)),
             playItAgain = listOf(game(2)),
             almostThere = listOf(game(3)),
             friendsPlaying = listOf(HomeFriendsPlayingGame(game(4), playingNow = true, lastPlayedAt = null)),
@@ -77,11 +78,12 @@ class BuildHomeColumnsUseCaseTest {
 
         assertEquals(
             HomeColumnLabel.Platform(name = "Super Nintendo Entertainment System", shortName = "SNES"),
-            columns[9].label
+            columns[10].label
         )
         assertEquals(
             listOf(
                 HomeColumnTheme.CONTINUE,
+                HomeColumnTheme.RECOMMENDATIONS,
                 HomeColumnTheme.PLAY_IT_AGAIN,
                 HomeColumnTheme.ALMOST_THERE,
                 HomeColumnTheme.FRIENDS_PLAYING,
@@ -91,14 +93,14 @@ class BuildHomeColumnsUseCaseTest {
                 HomeColumnTheme.PINNED_COLLECTION,
                 HomeColumnTheme.MOST_PLAYED_GENRE
             ),
-            columns.take(9).map { themeOf(it.label) }
+            columns.take(10).map { themeOf(it.label) }
         )
         assertEquals(
-            List(9) { HomeColumnKind.THEME } + HomeColumnKind.PLATFORM + HomeColumnKind.MEDIA,
+            List(10) { HomeColumnKind.THEME } + HomeColumnKind.PLATFORM + HomeColumnKind.MEDIA,
             columns.map { it.kind }
         )
-        assertEquals("Couch", (columns[7].label as HomeColumnLabel.Theme).subject)
-        assertEquals("RPG", (columns[8].label as HomeColumnLabel.Theme).subject)
+        assertEquals("Couch", (columns[8].label as HomeColumnLabel.Theme).subject)
+        assertEquals("RPG", (columns[9].label as HomeColumnLabel.Theme).subject)
         assertEquals(listOf("a"), columns.last().mediaItemIds)
     }
 

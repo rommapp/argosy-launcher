@@ -29,6 +29,7 @@ import com.nendo.argosy.ui.gamebuttons.globalChoiceNoteRes
 import com.nendo.argosy.ui.gamebuttons.glyph
 import com.nendo.argosy.ui.gamebuttons.labelRes
 import com.nendo.argosy.ui.gamebuttons.slotNameRes
+import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyRow
@@ -57,6 +58,8 @@ internal sealed class GameButtonsItem(
     data object Select : GameButtonsItem("gameButtonSelect", R.string.game_buttons_slot_select, GameButton.SELECT)
 
     val slots: List<GameButtonSlot> get() = GameButtonSlot.ALL.filter { it.button == button }
+
+    override fun shownLabelRes(glyphs: ButtonGlyphs): Int = button.labelRes(glyphs)
 
     companion object {
         val ALL: List<GameButtonsItem>
@@ -126,7 +129,7 @@ fun GameButtonsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         ) {
             InputGlyph(button = item.button.glyph, size = Dimens.iconMd)
             RowText(
-                label = stringResource(item.button.labelRes(glyphs)),
+                label = stringResource(item.shownLabelRes(glyphs)),
                 focused = rowFocused,
                 modifier = Modifier.weight(1f)
             )

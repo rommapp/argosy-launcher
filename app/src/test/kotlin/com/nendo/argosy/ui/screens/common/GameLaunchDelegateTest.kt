@@ -141,14 +141,15 @@ class GameLaunchDelegateTest {
         launchProgressTracker = tracker,
         launchHandoff = LaunchHandoff(
             tracker, mockk(relaxed = true), router, playSessionTracker, mockk(relaxed = true),
-            com.nendo.argosy.ui.components.launch.LaunchHeroOrigins(), holdMs
+            com.nendo.argosy.ui.components.launch.LaunchHeroOrigins(), holdMs, { null }
         ),
         resolveSnapshotConflict = mockk(relaxed = true),
         connectedControllerTracker = connectedControllerTracker,
         preLaunchRecapStep = preLaunchRecapStep,
         backgroundGameLaunch = background,
         permissionWatch = permissionWatch,
-        romMRepository = mockk(relaxed = true)
+        romMRepository = mockk(relaxed = true),
+        gameScreenMemory = mockk(relaxed = true)
     )
 
     @Test

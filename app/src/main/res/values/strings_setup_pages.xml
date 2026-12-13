@@ -164,7 +164,7 @@
     <!-- ===== Settings: button check ===== -->
 
     <!-- Settings row that opens the controller button check. Verb phrase. -->
-    <string name="settings_navigation_check_buttons_title">Check buttons</string>
+    <string name="settings_navigation_check_buttons_title">Check Buttons</string>
     <!-- Button that closes the button check in Settings. -->
     <string name="settings_navigation_check_buttons_done">Done</string>
 </resources>

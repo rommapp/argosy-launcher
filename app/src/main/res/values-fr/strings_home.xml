@@ -295,6 +295,7 @@
     <string name="home_tile_file_browser_decor_title">Choisir une image</string>
 
     <string name="home_columns_theme_continue">Continuer</string>
+    <string name="home_columns_theme_recommendations">Sélection</string>
     <string name="home_columns_theme_play_it_again">Rejouer</string>
     <string name="home_columns_theme_almost_there">Presque fini</string>
     <string name="home_columns_theme_friends_playing">Amis en jeu</string>
@@ -311,6 +312,7 @@
         <item quantity="many">%d en cours</item>
         <item quantity="other">%d en cours</item>
     </plurals>
+    <string name="home_columns_reason_recommendations">Suggestions de votre bibliothèque</string>
     <string name="home_columns_reason_play_it_again">Il y a un an cette semaine</string>
     <plurals name="home_columns_reason_almost_there">
         <item quantity="one">Moins de %d heure restante</item>

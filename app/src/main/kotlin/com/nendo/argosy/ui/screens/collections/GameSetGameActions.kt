@@ -39,6 +39,9 @@ import com.nendo.argosy.ui.input.gamePressAction
 import com.nendo.argosy.ui.screens.common.CollectionModalDelegate
 import com.nendo.argosy.ui.screens.common.CollectionPicker
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
+import com.nendo.argosy.ui.screens.common.GamePlayOptions
+import com.nendo.argosy.ui.screens.common.GamePlayRows
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.screens.common.RefreshAndroidResult
 import com.nendo.argosy.ui.screens.library.toGridDensity
 import com.nendo.argosy.ui.screens.running.RunningGameMenu
@@ -65,6 +68,7 @@ data class GameSetGameMenu(
     val confirmAction: GameButtonAction,
     val running: RunningGameUi? = null,
     val moveTargets: List<RunningMoveTarget> = emptyList(),
+    val playRows: GamePlayRows = GamePlayRows(),
     val offersFilter: Boolean = false,
     val offersRemoveFromCollection: Boolean = false
 ) {
@@ -74,6 +78,9 @@ data class GameSetGameMenu(
             game = game,
             confirmAction = confirmAction,
             running = running?.let { GameOptionsRunning(moveTargetScreens = moveTargets.map { it.screenNumber }) },
+            stream = playRows.stream,
+            playScreens = playRows.screenNumbers,
+            hasSiblingGroup = playRows.hasSiblingGroup,
             offersAddToCollection = true,
             offersRefreshData = true,
             offersGameSetFilter = offersFilter,
@@ -89,7 +96,7 @@ data class GameSetGameMenu(
  */
 class GameSetGameHooks(
     val onGameSelect: (Long) -> Unit,
-    val onGamePlay: (Long) -> Unit,
+    val onGamePlay: PlayGameRoute,
     val onFilter: (() -> Unit)? = null,
     val onRemoveFromCollection: ((Long) -> Unit)? = null
 )
@@ -111,6 +118,7 @@ class GameSetGameActions private constructor(
         val gameActions: GameActionsDelegate,
         val collectionModal: CollectionModalDelegate,
         val runningGameMenu: RunningGameMenu,
+        val playOptions: GamePlayOptions.Factory,
         val notificationManager: NotificationManager
     ) {
         fun create(scope: CoroutineScope, focusedGameId: () -> Long?) =
@@ -124,6 +132,8 @@ class GameSetGameActions private constructor(
     val buttonOverrides = GameButtonOverridesController(GameButtonView.COLLECTIONS, scope, deps.preferencesRepository)
 
     val runningGameMenu: RunningGameMenu get() = deps.runningGameMenu
+
+    val playOptions = deps.playOptions.create(scope)
 
     private val _menu = MutableStateFlow<GameSetGameMenu?>(null)
     val menu: StateFlow<GameSetGameMenu?> = _menu.asStateFlow()
@@ -171,14 +181,16 @@ class GameSetGameActions private constructor(
     }
 
     /**
-     * Writes the layout and density a set shares with the Library.
+     * Writes the layout and density every collection and category shares. Only a value that differs
+     * from the current one is stored.
      */
     fun applyViewSettings(settings: GamesViewSettings) {
+        val layout = if (settings.isList) LibraryLayout.LIST else LibraryLayout.GRID
+        val density = settings.density.toGridDensity()
         scope.launch {
-            deps.preferencesRepository.setLibraryLayout(
-                if (settings.isList) LibraryLayout.LIST else LibraryLayout.GRID
-            )
-            deps.preferencesRepository.setGridDensity(settings.density.toGridDensity())
+            val current = deps.preferencesRepository.awaitLatest().gameSetView
+            if (layout != current.layout) deps.preferencesRepository.setGameSetLayout(layout)
+            if (density != current.density) deps.preferencesRepository.setGameSetDensity(density)
         }
     }
 
@@ -201,6 +213,7 @@ class GameSetGameActions private constructor(
             } ?: return@launch
             val running = deps.runningGameMenu.markFor(gameId)
             val moveTargets = deps.runningGameMenu.moveTargets(running)
+            val playRows = playOptions.rowsFor(gameId)
             if (focusedGameId() != gameId) return@launch
             val menu = GameSetGameMenu(
                 gameId = gameId,
@@ -209,6 +222,7 @@ class GameSetGameActions private constructor(
                 confirmAction = confirmAction,
                 running = running,
                 moveTargets = moveTargets,
+                playRows = playRows,
                 offersFilter = hooks.onFilter != null,
                 offersRemoveFromCollection = hooks.onRemoveFromCollection != null
             )
@@ -235,6 +249,7 @@ class GameSetGameActions private constructor(
             return InputResult.handled(SoundType.SILENT)
         }
         closeMenu()
+        if (playOptions.run(row, menu.gameId, menu.playRows, hooks.onGamePlay)) return InputResult.HANDLED
         when (row.id) {
             GameOptionId.RESUME, GameOptionId.PLAY, GameOptionId.DOWNLOAD -> hooks.onGamePlay(menu.gameId)
             GameOptionId.DETAILS -> hooks.onGameSelect(menu.gameId)

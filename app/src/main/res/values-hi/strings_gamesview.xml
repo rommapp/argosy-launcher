@@ -36,9 +36,9 @@
     <string name="gamesview_settings_layout_grid">Grid</string>
     <string name="gamesview_settings_layout_list">List</string>
     <string name="gamesview_settings_density">Density</string>
-    <string name="gamesview_settings_density_large">Large</string>
-    <string name="gamesview_settings_density_medium">Medium</string>
-    <string name="gamesview_settings_density_small">Small</string>
+    <string name="gamesview_settings_density_large">बड़ा</string>
+    <string name="gamesview_settings_density_medium">मध्यम</string>
+    <string name="gamesview_settings_density_small">छोटा</string>
     <string name="gamesview_settings_titles">Titles Under Covers</string>
     <string name="gamesview_settings_pane">Details Pane</string>
     <string name="library_landing_screen_title">Library</string>

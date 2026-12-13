@@ -59,6 +59,8 @@ import com.nendo.argosy.ui.primitives.ArgosyTextField
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.screens.common.CollectionPicker
 import com.nendo.argosy.ui.screens.common.CollectionPickerHost
+import com.nendo.argosy.ui.screens.common.GamePlayOptionsHost
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.games.toGamesViewDetails
 import com.nendo.argosy.ui.screens.home.games.toGamesViewGame
@@ -80,7 +82,7 @@ private const val ROW_TILE_FOCUS_SCALE = 1f
 @Composable
 fun SearchScreen(
     onGameSelect: (Long) -> Unit,
-    onGamePlay: (Long) -> Unit,
+    onGamePlay: PlayGameRoute,
     onBack: () -> Unit,
     initialQuery: String? = null,
     viewModel: SearchViewModel = hiltViewModel()
@@ -166,6 +168,7 @@ fun SearchScreen(
             )
         }
         SearchGameOptions(viewModel = viewModel, state = uiState, actions = actions)
+        GamePlayOptionsHost(viewModel.playOptions, menuRows = uiState.optionsMenu?.playRows)
         SearchCollectionPicker(viewModel.collectionPicker)
     }
 }
@@ -294,7 +297,7 @@ private fun SearchGameOptions(viewModel: SearchViewModel, state: SearchUiState, 
         controller = viewModel.gameOptions,
         title = menu?.game?.title.orEmpty(),
         rows = remember(menu, running) {
-            menu?.let { buildGameOptions(searchGameOptionsContext(it.game.card, it.confirmAction, running)) }.orEmpty()
+            menu?.let { buildGameOptions(searchGameOptionsContext(it.game.card, it.confirmAction, running, it.playRows)) }.orEmpty()
         },
         onAction = { row -> viewModel.runGameOption(row, actions) },
         onDismiss = viewModel::closeOptions

@@ -52,6 +52,7 @@ private fun themeReason(theme: HomeColumnTheme, count: Int): String = when (them
     } else {
         stringResource(R.string.home_columns_reason_continue_none)
     }
+    HomeColumnTheme.RECOMMENDATIONS -> stringResource(R.string.home_columns_reason_recommendations)
     HomeColumnTheme.PLAY_IT_AGAIN -> stringResource(R.string.home_columns_reason_play_it_again)
     HomeColumnTheme.ALMOST_THERE -> {
         val hours = (ALMOST_THERE_MAX_REMAINING_SEC / SECONDS_PER_HOUR).toInt()
@@ -101,7 +102,7 @@ private fun gameFact(label: HomeColumnLabel, game: HomeGameUi, friends: List<Fri
             ?.let { stringResource(R.string.home_columns_fact_left, it) }
             ?: progressFact(game)
         HomeColumnTheme.PLAY_IT_AGAIN, HomeColumnTheme.MOST_PLAYED_GENRE -> playedFact(game)
-        HomeColumnTheme.JUST_ADDED -> game.platformDisplayName
+        HomeColumnTheme.RECOMMENDATIONS, HomeColumnTheme.JUST_ADDED -> game.platformDisplayName
         HomeColumnTheme.GATHERING_DUST,
         HomeColumnTheme.FAVORITES,
         HomeColumnTheme.PINNED_COLLECTION,

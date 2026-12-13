@@ -20,9 +20,9 @@
     <string name="ui_home_layout_games_mode_grid">Grid</string>
     <string name="ui_home_layout_games_mode_list">List</string>
     <string name="ui_home_layout_games_density">Density</string>
-    <string name="ui_home_layout_games_density_large">Large</string>
-    <string name="ui_home_layout_games_density_medium">Medium</string>
-    <string name="ui_home_layout_games_density_small">Small</string>
+    <string name="ui_home_layout_games_density_large">大</string>
+    <string name="ui_home_layout_games_density_medium">中</string>
+    <string name="ui_home_layout_games_density_small">小</string>
     <string name="ui_home_layout_games_count">Show</string>
     <string name="ui_home_layout_games_count_all">All</string>
     <string name="ui_home_layout_games_titles">Titles Under Covers</string>

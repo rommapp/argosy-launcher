@@ -116,6 +116,20 @@ class LibraryQuickMenuRowsTest {
     }
 
     @Test
+    fun `a downloaded game offers each screen only when there is more than one`() {
+        fun screens(isDownloaded: Boolean, vararg numbers: Int) = buildGameOptions(
+            libraryGameOptionsContext(
+                game(isDownloaded = isDownloaded), false, false, ServerState.ONLINE,
+                playScreens = numbers.toList()
+            )
+        ).filter { it.id == GameOptionId.PLAY_ON_DISPLAY }.map { it.label.number }
+
+        assertEquals(listOf<Int?>(1, 2), screens(isDownloaded = true, 1, 2))
+        assertEquals(emptyList<Int?>(), screens(isDownloaded = true, 1))
+        assertEquals(emptyList<Int?>(), screens(isDownloaded = false, 1, 2))
+    }
+
+    @Test
     fun `stream mode puts the stream row on top and download second`() {
         val rows = ids(rows(stream = StreamOffer(containerLabel = "Box", isLive = false, leads = true)))
 

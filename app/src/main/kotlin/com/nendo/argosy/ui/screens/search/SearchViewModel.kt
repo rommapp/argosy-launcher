@@ -29,6 +29,9 @@ import com.nendo.argosy.ui.screens.common.CollectionModalDelegate
 import com.nendo.argosy.ui.screens.common.CollectionPicker
 import com.nendo.argosy.ui.screens.common.DownloadIndicatorSource
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
+import com.nendo.argosy.ui.screens.common.GamePlayOptions
+import com.nendo.argosy.ui.screens.common.GamePlayRows
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -64,7 +67,7 @@ sealed class SearchResultUi {
  */
 class SearchGameActions(
     val onSelect: (Long) -> Unit,
-    val onPlay: (Long) -> Unit
+    val onPlay: PlayGameRoute
 )
 
 /**
@@ -72,7 +75,8 @@ class SearchGameActions(
  */
 data class SearchOptionsMenu(
     val game: SearchResultUi.Game,
-    val confirmAction: GameButtonAction
+    val confirmAction: GameButtonAction,
+    val playRows: GamePlayRows = GamePlayRows()
 )
 
 data class SearchUiState(
@@ -143,6 +147,7 @@ class SearchViewModel @Inject constructor(
     private val gameNavigationContext: GameNavigationContext,
     private val gameActions: GameActionsDelegate,
     collectionModal: CollectionModalDelegate,
+    playOptionsFactory: GamePlayOptions.Factory,
     downloadIndicatorSource: DownloadIndicatorSource
 ) : ViewModel() {
 
@@ -155,9 +160,12 @@ class SearchViewModel @Inject constructor(
 
     val collectionPicker = CollectionPicker(viewModelScope, collectionModal)
 
+    val playOptions = playOptionsFactory.create(viewModelScope)
+
     private val platformNames = MutableStateFlow<Map<Long, String>>(emptyMap())
 
     private var searchJob: Job? = null
+    private var optionsJob: Job? = null
     private var openedWithQuery = false
 
     init {
@@ -483,12 +491,17 @@ class SearchViewModel @Inject constructor(
         _uiState.value.optionsMenu == null && armsFaceHold(preferencesRepository.gameButtons, null, event)
 
     private fun openOptions(game: SearchResultUi.Game, confirmAction: GameButtonAction) {
-        val context = searchGameOptionsContext(game.card, confirmAction, isRunning = false)
-        _uiState.update { it.copy(optionsMenu = SearchOptionsMenu(game, confirmAction)) }
-        gameOptions.open(gameOptionsOpeningFocus(buildGameOptions(context), context))
+        if (optionsJob?.isActive == true) return
+        optionsJob = viewModelScope.launch {
+            val menu = SearchOptionsMenu(game, confirmAction, playOptions.rowsFor(game.gameId))
+            val context = searchGameOptionsContext(game.card, confirmAction, isRunning = false, playRows = menu.playRows)
+            _uiState.update { it.copy(optionsMenu = menu) }
+            gameOptions.open(gameOptionsOpeningFocus(buildGameOptions(context), context))
+        }
     }
 
     fun closeOptions() {
+        optionsJob?.cancel()
         gameOptions.close()
         _uiState.update { it.copy(optionsMenu = null) }
     }
@@ -498,10 +511,15 @@ class SearchViewModel @Inject constructor(
      */
     fun runGameOption(row: GameOptionRow, actions: SearchGameActions): InputResult {
         val state = _uiState.value
-        val game = state.optionsMenu?.game ?: return InputResult.HANDLED
+        val menu = state.optionsMenu ?: return InputResult.HANDLED
+        val game = menu.game
         closeOptions()
+        if (playOptions.run(row, game.gameId, menu.playRows, actions.onPlay)) {
+            rememberQuery()
+            return InputResult.HANDLED
+        }
         when (row.id) {
-            GameOptionId.RESUME, GameOptionId.PLAY -> {
+            GameOptionId.RESUME, GameOptionId.PLAY, GameOptionId.DOWNLOAD -> {
                 rememberQuery()
                 actions.onPlay(game.gameId)
             }

@@ -90,8 +90,8 @@ fun GameDetailScreen(
         val pending = pendingLaunch ?: return@LaunchedEffect
         if (pending.gameId == gameId && uiState.game?.id == gameId && !sessionEndSyncing) {
             argosyViewModel.consumePendingLaunch()
-            if (pending.discId != null) {
-                viewModel.playGame(discId = pending.discId, origin = pending.origin)
+            if (pending.discId != null || pending.displayId != null) {
+                viewModel.playGame(discId = pending.discId, origin = pending.origin, displayId = pending.displayId)
             } else {
                 viewModel.primaryAction(origin = pending.origin, requestedElsewhere = true)
             }

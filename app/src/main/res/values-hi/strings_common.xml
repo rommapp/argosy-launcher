@@ -542,6 +542,7 @@
     <string name="ui_home_layout_columns_show_all_games">हर गेम दिखाएं</string>
     <string name="ui_home_layout_columns_show_all_games_subtitle">हर कॉलम में छोटी सूची के बजाय उसके सभी गेम</string>
     <string name="ui_home_layout_columns_theme_continue">जारी रखें कॉलम</string>
+    <string name="ui_home_layout_columns_theme_recommendations">पसंद कॉलम</string>
     <string name="ui_home_layout_columns_theme_play_it_again">फिर से खेलें कॉलम</string>
     <string name="ui_home_layout_columns_theme_almost_there">बस थोड़ा बाकी कॉलम</string>
     <string name="ui_home_layout_columns_theme_friends_playing">दोस्त खेल रहे हैं कॉलम</string>
@@ -593,7 +594,7 @@
     <string name="ui_quick_settings_accent_default">डिफ़ॉल्ट</string>
     <string name="ui_quick_settings_theme_light">लाइट</string>
     <string name="ui_quick_settings_theme_dark">डार्क</string>
-    <string name="ui_quick_settings_theme_system">ऑटो</string>
+    <string name="ui_quick_settings_theme_system">सिस्टम</string>
     <string name="ui_quick_settings_orientation">ओरिएंटेशन</string>
     <string name="ui_quick_settings_orientation_auto">ऑटो</string>
     <string name="ui_quick_settings_orientation_landscape">लैंडस्केप</string>

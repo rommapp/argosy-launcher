@@ -262,6 +262,10 @@ fun LibraryScreen(
                 wrapMode = { viewModel.menuWrapMode }
             )
 
+            com.nendo.argosy.ui.screens.common.ScreenNumbersEffect(
+                shown = uiState.showQuickMenu && uiState.quickMenuScreens.size > 1
+            )
+
             com.nendo.argosy.ui.common.GameConfirmHost(viewModel.gameConfirm)
 
             com.nendo.argosy.ui.screens.running.RunningGameCloseHost(viewModel.runningGameMenu)

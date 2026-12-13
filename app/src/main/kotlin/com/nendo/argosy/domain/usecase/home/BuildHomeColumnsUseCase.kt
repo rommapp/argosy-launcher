@@ -74,6 +74,7 @@ class BuildHomeColumnsUseCase @Inject constructor() {
         val genre = mostPlayedGenre(sources.genrePlay)
         return listOfNotNull(
             theme(HomeColumnTheme.CONTINUE, sources.recent, limit),
+            theme(HomeColumnTheme.RECOMMENDATIONS, sources.recommended, limit),
             theme(HomeColumnTheme.PLAY_IT_AGAIN, sources.playItAgain, limit),
             theme(HomeColumnTheme.ALMOST_THERE, sources.almostThere, limit),
             theme(HomeColumnTheme.FRIENDS_PLAYING, friendsOrder(sources.friendsPlaying), limit),

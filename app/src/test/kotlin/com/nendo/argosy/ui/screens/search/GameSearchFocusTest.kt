@@ -1,9 +1,12 @@
 package com.nendo.argosy.ui.screens.search
 
 import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.ui.components.AppLaunchTarget
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.screens.common.GamePlayRows
 import com.nendo.argosy.ui.screens.home.HomeGameUi
+import com.nendo.argosy.ui.screens.stream.StreamOffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -151,6 +154,30 @@ class GameSearchFocusTest {
         assertEquals(
             listOf(GameOptionId.PLAY, GameOptionId.DETAILS, GameOptionId.FAVORITE, GameOptionId.ADD_TO_COLLECTION),
             ids
+        )
+    }
+
+    @Test
+    fun `a result offers stream, play on each screen and active variant when the game can use them`() {
+        val playRows = GamePlayRows(
+            stream = StreamOffer(containerLabel = "Box", isLive = false),
+            screens = listOf(AppLaunchTarget(displayId = 0, number = 1), AppLaunchTarget(displayId = 7, number = 2)),
+            hasSiblingGroup = true
+        )
+        val context = searchGameOptionsContext(game(1).card, GameButtonAction.PLAY, isRunning = false, playRows = playRows)
+
+        assertEquals(
+            listOf(
+                GameOptionId.PLAY,
+                GameOptionId.DETAILS,
+                GameOptionId.STREAM,
+                GameOptionId.PLAY_ON_DISPLAY,
+                GameOptionId.PLAY_ON_DISPLAY,
+                GameOptionId.FAVORITE,
+                GameOptionId.ADD_TO_COLLECTION,
+                GameOptionId.ACTIVE_VARIANT
+            ),
+            buildGameOptions(context).map { it.id }
         )
     }
 

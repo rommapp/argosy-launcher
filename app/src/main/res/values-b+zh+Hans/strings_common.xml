@@ -518,6 +518,7 @@
     <string name="ui_home_layout_columns_show_all_games">显示全部游戏</string>
     <string name="ui_home_layout_columns_show_all_games_subtitle">每一列显示其全部游戏，而不是一个简短列表</string>
     <string name="ui_home_layout_columns_theme_continue">“继续游戏”列</string>
+    <string name="ui_home_layout_columns_theme_recommendations">“推荐”列</string>
     <string name="ui_home_layout_columns_theme_play_it_again">“再玩一次”列</string>
     <string name="ui_home_layout_columns_theme_almost_there">“即将通关”列</string>
     <string name="ui_home_layout_columns_theme_friends_playing">“好友在玩”列</string>
@@ -567,7 +568,7 @@
     <string name="ui_quick_settings_accent_default">默认</string>
     <string name="ui_quick_settings_theme_light">浅色</string>
     <string name="ui_quick_settings_theme_dark">深色</string>
-    <string name="ui_quick_settings_theme_system">自动</string>
+    <string name="ui_quick_settings_theme_system">跟随系统</string>
     <string name="ui_quick_settings_orientation">方向</string>
     <string name="ui_quick_settings_orientation_auto">自动</string>
     <string name="ui_quick_settings_orientation_landscape">横屏</string>

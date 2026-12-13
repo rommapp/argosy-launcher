@@ -1,9 +1,11 @@
 package com.nendo.argosy.ui.screens.home.delegates
 
+import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.RunningGameUi
 import com.nendo.argosy.ui.components.AppLaunchTarget
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.screens.home.HomeGameOptionActions
 import com.nendo.argosy.ui.screens.home.HomeUiState
 import com.nendo.argosy.ui.screens.home.runHomeGameOption
@@ -71,6 +73,18 @@ class HomeGameMenuRemoveFromLibraryTest {
         assertEquals(listOf("close", "delete"), run(state, GameOptionId.DELETE))
         assertEquals(listOf("close", "removeFromLibrary"), run(state, GameOptionId.REMOVE_FROM_LIBRARY))
         assertEquals(listOf("close", "hide"), run(state, GameOptionId.HIDE))
+    }
+
+    @Test
+    fun `an installed Android app offers uninstall and a game file offers delete`() {
+        val app = homeGame(isDownloaded = true).copy(isAndroidApp = true, packageName = "com.example.game")
+        val deleteKinds = { game: HomeGameUi ->
+            homeOptionRows(homeMenuState(game), game).filter { it.id == GameOptionId.DELETE }.map { it.label.res }
+        }
+
+        assertEquals(listOf<Int?>(R.string.library_quickmenu_uninstall), deleteKinds(app))
+        assertEquals(listOf<Int?>(R.string.library_quickmenu_delete_download), deleteKinds(homeGame(isDownloaded = true)))
+        assertEquals(emptyList<Int?>(), deleteKinds(app.copy(isDownloaded = false)))
     }
 
     @Test

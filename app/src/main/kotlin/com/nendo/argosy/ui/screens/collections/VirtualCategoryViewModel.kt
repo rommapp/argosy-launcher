@@ -21,6 +21,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.screens.collections.dialogs.CollectionOption
 import com.nendo.argosy.ui.screens.collections.dialogs.collectionOptionRows
 import com.nendo.argosy.ui.screens.common.DownloadIndicatorSource
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.library.FilterMemoryScope
 import com.nendo.argosy.ui.screens.library.LibraryGameUi
@@ -413,7 +414,7 @@ class VirtualCategoryViewModel @Inject constructor(
         if (!browser.filter.value.showFilterMenu) browser.toggleFilterMenu()
     }
 
-    fun gameHooks(onGameSelect: (Long) -> Unit, onGamePlay: (Long) -> Unit) = GameSetGameHooks(
+    fun gameHooks(onGameSelect: (Long) -> Unit, onGamePlay: PlayGameRoute) = GameSetGameHooks(
         onGameSelect = onGameSelect,
         onGamePlay = onGamePlay,
         onFilter = ::openFilter

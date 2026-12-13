@@ -44,8 +44,8 @@ where button hints may appear.
     segment), about 8 units per character at Body size and an assumed 12 units of label
     padding. The budgets stand for pill widths of about 320 and 240 units.
   - PROPOSED: These numbers still need checking against the row layouts.
-  - Examples from the source. "Grid / List" costs 14. "Compact / Normal / Spacious" costs
-    30. The Home count "5 / 10 / 20 / 30 / 40" costs 35, a pill in Settings. Four filter
+  - Examples from the source. "Grid / List" costs 14. Grid Density's "Large / Medium /
+    Small", the same names and order in Settings and every games view panel, costs 25. The Home count "5 / 10 / 20 / 30 / 40" costs 35, a pill in Settings. Four filter
     names such as "Nearest / Bilinear / Sharp bilinear / CRT" cost 43, a list.
 - DECIDED: One setting has one form everywhere. If it would be a list in any host it
   appears in, it is a list in all of them.
@@ -201,13 +201,17 @@ Walked through, settled and built on 2026-12-12.
   text aligns left, so each column starts on one line down the page.
 - DECIDED: Home Settings is in the game Options menu on Columns and Carousel too, holding the
   Buttons row alone. Per-view buttons are an optional convenience, so that one way in is enough.
-- DECIDED: A collection's layout and density rows write the Library's own settings, which a
-  collection already followed. Split them only if players ask.
+- DECIDED (2026-12-13): Collections and categories have one layout and density of their own,
+  apart from the Library's. Each reads as the Library's until the player changes it in a
+  collection. This replaces the earlier ruling that they wrote the Library's settings.
 - DECIDED: Refresh Data is in the game Options menu on the Collections shelves, a collection and
   a category. Search and the quick menu leave it out, since people go there to find and launch.
 - DECIDED: The Collections game menu stays shorter than the Library's. It has no Delete Download,
-  Uninstall or Hide, and the Library's other extra rows stay out too (owner: "I dont think we
-  need those all as options, especially the destructive ones").
+  Uninstall or Hide (owner: "I dont think we need those all as options, especially the
+  destructive ones").
+- DECIDED (2026-12-13): Stream, Active Variant and Play on Screen are in every game Options menu
+  where the game can use them: Home, the Library, Collections, Search and the quick menu. This
+  replaces the part of the ruling above that kept the Library's other extra rows out.
 - DECIDED: Add to Collection runs in Search, from a button and from the game Options menu, and
   opens the shared picker. The quick menu leaves it out, since the picker would open on top of a
   menu that already covers the game or screen.

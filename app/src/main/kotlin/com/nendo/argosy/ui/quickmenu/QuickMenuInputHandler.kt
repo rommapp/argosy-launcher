@@ -11,6 +11,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.armsFaceHold
 import com.nendo.argosy.ui.input.holdPress
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 
 /**
  * Gamepad input for the quick menu, plus the touch entry points that share its actions.
@@ -19,7 +20,7 @@ import com.nendo.argosy.ui.input.InputResult
 class QuickMenuInputHandler(
     private val viewModel: QuickMenuViewModel,
     private val onGameSelect: (Long) -> Unit,
-    private val onGamePlay: (Long) -> Unit,
+    private val onGamePlay: PlayGameRoute,
     private val onOpenSearch: (String?) -> Unit,
     private val onDismiss: () -> Unit
 ) : InputHandler {
@@ -199,8 +200,11 @@ class QuickMenuInputHandler(
     fun runGameOption(menu: GameActionsMenuState, row: GameOptionRow): InputResult {
         viewModel.closeActions()
         val game = menu.game
+        if (viewModel.playOptions.run(row, game.id, menu.playRows, onGamePlay) { viewModel.reload() }) {
+            return InputResult.HANDLED
+        }
         when (row.id) {
-            GameOptionId.RESUME, GameOptionId.PLAY -> onGamePlay(game.id)
+            GameOptionId.RESUME, GameOptionId.PLAY, GameOptionId.DOWNLOAD -> onGamePlay(game.id)
             GameOptionId.FAVORITE -> viewModel.toggleFavorite(game.id)
             GameOptionId.DETAILS -> onGameSelect(game.id)
             GameOptionId.NOT_INTERESTED -> viewModel.toggleNotInterested(game.id)

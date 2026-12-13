@@ -11,11 +11,13 @@ import com.nendo.argosy.ui.gamesview.GamesViewRows
 import com.nendo.argosy.ui.gamesview.GamesViewSettings
 import com.nendo.argosy.ui.gamesview.GamesViewSettingsPanel
 import com.nendo.argosy.ui.screens.common.CollectionPickerHost
+import com.nendo.argosy.ui.screens.common.GamePlayOptionsHost
 import com.nendo.argosy.ui.screens.running.RunningGameCloseHost
 
 /**
- * Everything [actions] opens over a game set: the game Options menu, the Add to Collection
- * picker with its create dialog, the view settings, and the prompt to close a running game.
+ * Everything [actions] opens over a game set: the game Options menu, the stream sheet, the variant
+ * chooser, the Add to Collection picker with its create dialog, the view settings, and the prompt
+ * to close a running game.
  * [layout] is null on a screen that draws no games view, whose settings are its buttons alone.
  */
 @Composable
@@ -29,6 +31,8 @@ fun GameSetGameHosts(actions: GameSetGameActions, hooks: GameSetGameHooks, layou
         onAction = { row -> actions.runOption(row, hooks) },
         onDismiss = actions::closeMenu
     )
+
+    GamePlayOptionsHost(actions.playOptions, menuRows = menu?.playRows)
 
     CollectionPickerHost(actions.collectionPicker)
 

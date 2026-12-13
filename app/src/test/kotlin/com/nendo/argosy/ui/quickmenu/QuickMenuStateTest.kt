@@ -3,7 +3,12 @@ package com.nendo.argosy.ui.quickmenu
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.model.GameButtons
+import com.nendo.argosy.ui.components.AppLaunchTarget
+import com.nendo.argosy.ui.gameoptions.GameOptionId
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.input.GamePress
+import com.nendo.argosy.ui.screens.common.GamePlayRows
+import com.nendo.argosy.ui.screens.stream.StreamOffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -314,6 +319,29 @@ class QuickMenuStateTest {
             quickMenuGameOptionsContext(random, GameButtonAction.DETAILS).confirmAction
         )
         assertEquals(GameButtonAction.DETAILS, QuickMenuUiState(gameButtons = detailsOnA).confirmAction)
+    }
+
+    @Test
+    fun `the options menu carries the stream, screens and variant rows its game can use`() {
+        val extraIds = setOf(GameOptionId.STREAM, GameOptionId.PLAY_ON_DISPLAY, GameOptionId.ACTIVE_VARIANT)
+        fun extras(menu: GameActionsMenuState) =
+            buildGameOptions(quickMenuGameOptionsContext(menu, GameButtonAction.PLAY)).map { it.id }.filter { it in extraIds }
+        val rows = GamePlayRows(
+            stream = StreamOffer(containerLabel = "Box", isLive = false),
+            screens = listOf(AppLaunchTarget(displayId = 0, number = 1), AppLaunchTarget(displayId = 7, number = 2)),
+            hasSiblingGroup = true
+        )
+
+        assertEquals(
+            listOf(
+                GameOptionId.STREAM,
+                GameOptionId.PLAY_ON_DISPLAY,
+                GameOptionId.PLAY_ON_DISPLAY,
+                GameOptionId.ACTIVE_VARIANT
+            ),
+            extras(GameActionsMenuState(game(1), QuickMenuOrb.RECENT, rows))
+        )
+        assertEquals(emptyList<GameOptionId>(), extras(GameActionsMenuState(game(1), QuickMenuOrb.RECENT)))
     }
 
     @Test

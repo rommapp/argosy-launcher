@@ -581,10 +581,10 @@ fun ArgosyApp(
         }
     }
 
-    val playFromQuickMenu: (Long) -> Unit = remember(navController, closeQuickMenu) {
-        { gameId ->
+    val playFromQuickMenu = remember(navController, closeQuickMenu) {
+        com.nendo.argosy.ui.screens.common.PlayGameRoute { gameId, displayId ->
             closeQuickMenu()
-            viewModel.initiateGameLaunch(gameId)
+            viewModel.initiateGameLaunch(gameId, displayId = displayId)
             navController.navigate(Screen.GameDetail.createRoute(gameId)) {
                 launchSingleTop = true
             }

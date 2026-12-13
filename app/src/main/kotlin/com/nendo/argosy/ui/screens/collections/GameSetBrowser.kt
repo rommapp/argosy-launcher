@@ -71,8 +71,8 @@ data class GameSetFilterUi(
 )
 
 /**
- * The game list preferences a collection shares with the library, plus the column count its
- * games view reports for the grid.
+ * How collections and categories draw their games, plus the column count the games view reports
+ * for the grid.
  */
 data class GameSetLayout(
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,
@@ -155,8 +155,8 @@ class GameSetBrowser private constructor(
                 )
                 _layout.update {
                     it.copy(
-                        libraryLayout = prefs.libraryLayout,
-                        gridDensity = prefs.gridDensity,
+                        libraryLayout = prefs.gameSetView.layout,
+                        gridDensity = prefs.gameSetView.density,
                         boxArt3d = prefs.libraryBoxArt3d
                     )
                 }

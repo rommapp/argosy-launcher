@@ -2048,17 +2048,14 @@
     <string name="settings_library_layout_title">Layout</string>
     <string name="settings_library_layout_grid">Raster</string>
     <string name="settings_library_layout_list">Liste</string>
-    <string name="settings_library_list_style_title">Listenstil</string>
-    <string name="settings_library_list_style_relaxed">Locker</string>
-    <string name="settings_library_list_style_compact">Kompakt</string>
     <string name="settings_library_box_art_title">Box-Art</string>
     <string name="settings_library_box_art_subtitle">Zeigt eine 3D-Box für Spiele, die eine haben</string>
     <string name="settings_library_box_art_option_2d">2D-Cover</string>
     <string name="settings_library_box_art_option_3d">3D-Box</string>
     <string name="settings_library_grid_density_title">Rasterdichte</string>
-    <string name="settings_library_grid_density_compact">Kompakt</string>
-    <string name="settings_library_grid_density_normal">Normal</string>
-    <string name="settings_library_grid_density_spacious">Geräumig</string>
+    <string name="settings_library_grid_density_large">Groß</string>
+    <string name="settings_library_grid_density_medium">Mittel</string>
+    <string name="settings_library_grid_density_small">Klein</string>
 
     <string name="settings_library_default_sort_title">Standardsortierung</string>
     <string name="settings_library_default_sort_value_ascending">%1$s ^</string>

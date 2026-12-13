@@ -2106,17 +2106,14 @@
     <string name="settings_library_layout_title">Diseño</string>
     <string name="settings_library_layout_grid">Cuadrícula</string>
     <string name="settings_library_layout_list">Lista</string>
-    <string name="settings_library_list_style_title">Estilo de lista</string>
-    <string name="settings_library_list_style_relaxed">Espacioso</string>
-    <string name="settings_library_list_style_compact">Compacto</string>
     <string name="settings_library_box_art_title">Carátula</string>
     <string name="settings_library_box_art_subtitle">Muestra una caja 3D en los juegos que la tienen</string>
     <string name="settings_library_box_art_option_2d">Portada 2D</string>
     <string name="settings_library_box_art_option_3d">Caja 3D</string>
     <string name="settings_library_grid_density_title">Densidad de cuadrícula</string>
-    <string name="settings_library_grid_density_compact">Compacta</string>
-    <string name="settings_library_grid_density_normal">Normal</string>
-    <string name="settings_library_grid_density_spacious">Espaciosa</string>
+    <string name="settings_library_grid_density_large">Grande</string>
+    <string name="settings_library_grid_density_medium">Mediana</string>
+    <string name="settings_library_grid_density_small">Pequeña</string>
 
     <string name="settings_library_default_sort_title">Orden predeterminado</string>
     <string name="settings_library_default_sort_value_ascending">%1$s ^</string>

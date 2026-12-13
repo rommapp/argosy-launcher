@@ -685,8 +685,9 @@
     <string name="game_buttons_action_view_settings">View Settings</string>
     <!-- Action: the button does nothing on a game. Pronoun standing for no action. -->
     <string name="game_buttons_action_nothing">Nothing</string>
-    <!-- Shown under "Filter" in the list of actions. Library and Collections are screens. -->
-    <string name="game_buttons_scope_filter">Library and Collections only</string>
+    <!-- Shown under "Filter" in the list of actions. Library is a screen. "Inside a collection"
+         means after opening one collection of games. -->
+    <string name="game_buttons_scope_filter">Only in the Library and inside a collection</string>
     <!-- Shown under "View Settings" in the list of actions. Home, Library and Collections are
          screens. -->
     <string name="game_buttons_scope_view_settings">Home, Library and Collections only</string>

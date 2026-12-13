@@ -51,4 +51,24 @@ class GlobalChoiceNoteTest {
         assertNull(hintedGameButtons(buttons, GameButtonView.HOME).toMap()[GameButton.Y])
         assertNull(hintedGameButtons(buttons, null).toMap()[GameButton.Y])
     }
+
+    @Test
+    fun `a screen without the filter drops its hint and keeps the other one`() {
+        val buttons = defaults.withGlobal(GameButtons.Y_PRESS, GameButtonAction.FILTER)!!
+        val inside = hintedGameButtons(buttons, GameButtonView.COLLECTIONS).toMap()
+        val shelves = hintedGameButtons(buttons, GameButtonView.COLLECTIONS, setOf(GameButtonAction.FILTER)).toMap()
+
+        assertEquals(GameButtonAction.FILTER, inside[GameButton.Y])
+        assertEquals(mapOf(GameButton.X to GameButtonAction.FAVORITE), shelves)
+    }
+
+    @Test
+    fun `the collections picker says where the filter runs`() {
+        assertEquals(
+            R.string.game_buttons_scope_filter,
+            viewChoiceNoteRes(GameButtonView.COLLECTIONS, GameButtonAction.FILTER)
+        )
+        assertNull(viewChoiceNoteRes(GameButtonView.LIBRARY, GameButtonAction.FILTER))
+        assertNull(viewChoiceNoteRes(GameButtonView.COLLECTIONS, GameButtonAction.VIEW_SETTINGS))
+    }
 }

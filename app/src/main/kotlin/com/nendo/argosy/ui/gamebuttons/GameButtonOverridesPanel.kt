@@ -113,7 +113,7 @@ private fun GameButtonOverridePicker(state: GameButtonOverridesState, controller
                     subtext = when {
                         !allowed -> stringResource(gameButtonRefusalRes(slot, choice))
                         choice == null -> stringResource(state.buttons.inheritedAction(slot, state.view).labelRes)
-                        else -> null
+                        else -> viewChoiceNoteRes(state.view, choice)?.let { stringResource(it) }
                     },
                     isFocused = index == state.pickerIndex,
                     isSelected = choice == current,

@@ -179,7 +179,9 @@ Walked through, settled and built on 2026-12-12.
 - DECIDED: That picker offers every action, Filter and View Settings included (owner: "all
   the same options should be there"). On a screen without the action the button does nothing
   and shows no hint. A line under each names the screens that have it. A press cannot take
-  either one globally, since Search and the quick menu have neither.
+  either one globally, since Search and the quick menu have neither. The Collections shelves have
+  no filter: a button set to Filter does nothing on a cover there and shows no hint, and the
+  picker says Filter runs inside a collection.
 - DECIDED: A view's overrides are edited from that view. The games view panel gets a
   Buttons row in the Library, in collection detail and the category screens, and on Home's
   Games layout (from Home Settings). The Collections shelves screen gets the same "View"

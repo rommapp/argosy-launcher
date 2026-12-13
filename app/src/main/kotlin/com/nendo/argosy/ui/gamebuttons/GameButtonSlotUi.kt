@@ -69,6 +69,14 @@ fun gameButtonScopeRes(action: GameButtonAction): Int? = when (action) {
 }
 
 /**
+ * The line under [action] in the picker for [view] alone: where it runs, when some of the screens
+ * [view] covers do not have it.
+ */
+@StringRes
+fun viewChoiceNoteRes(view: GameButtonView, action: GameButtonAction): Int? =
+    gameButtonScopeRes(action).takeIf { view == GameButtonView.COLLECTIONS && action == GameButtonAction.FILTER }
+
+/**
  * The line under [action] in the picker for every screen: the screens that have it, or why the
  * table refuses it on [slot].
  */

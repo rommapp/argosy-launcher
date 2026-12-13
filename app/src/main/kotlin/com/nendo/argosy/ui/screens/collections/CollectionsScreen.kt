@@ -68,6 +68,7 @@ import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.ui.gamebuttons.gameButtonHints
 import com.nendo.argosy.ui.gamebuttons.overlayShown
@@ -282,7 +283,7 @@ fun CollectionsScreen(
         }
 
         Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-            val coverHints = gameButtonHints(GameButtonView.COLLECTIONS)
+            val coverHints = gameButtonHints(GameButtonView.COLLECTIONS, missing = setOf(GameButtonAction.FILTER))
             val hints = if (uiState.focusedCoverIndex != null) coverHints else buildList {
                 add(
                     InputButton.X to stringResource(

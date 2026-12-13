@@ -28,17 +28,25 @@ val LocalGameButtons = compositionLocalOf { GameButtons() }
 
 /**
  * What a press of X and of Y does to the focused game in [view], leaving out a button that does
- * nothing there. A null [view] is a list on the global table.
+ * nothing there. A null [view] is a list on the global table. [missing] are the actions of [view]
+ * that the screen drawing the hints does not have.
  */
-fun hintedGameButtons(buttons: GameButtons, view: GameButtonView?): List<Pair<GameButton, GameButtonAction>> =
+fun hintedGameButtons(
+    buttons: GameButtons,
+    view: GameButtonView?,
+    missing: Set<GameButtonAction> = emptySet()
+): List<Pair<GameButton, GameButtonAction>> =
     listOf(GameButton.X, GameButton.Y).mapNotNull { button ->
         val action = buttons.actionFor(GameButtonSlot(button, GameButtonGesture.PRESS), view)
-        (button to action).takeIf { action != GameButtonAction.NOTHING }
+        (button to action).takeIf { action != GameButtonAction.NOTHING && action !in missing }
     }
 
 @Composable
-fun gameButtonHints(view: GameButtonView?): List<Pair<InputButton, String>> =
-    hintedGameButtons(LocalGameButtons.current, view).map { (button, action) ->
+fun gameButtonHints(
+    view: GameButtonView?,
+    missing: Set<GameButtonAction> = emptySet()
+): List<Pair<InputButton, String>> =
+    hintedGameButtons(LocalGameButtons.current, view, missing).map { (button, action) ->
         button.glyph to stringResource(action.labelRes)
     }
 

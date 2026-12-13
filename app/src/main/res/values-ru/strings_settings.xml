@@ -308,7 +308,7 @@
     <string name="game_buttons_action_filter">Фильтр</string>
     <string name="game_buttons_action_view_settings">Настройки вида</string>
     <string name="game_buttons_action_nothing">Ничего</string>
-    <string name="game_buttons_scope_filter">Только в библиотеке и коллекциях</string>
+    <string name="game_buttons_scope_filter">Только в библиотеке и внутри коллекции</string>
     <string name="game_buttons_scope_view_settings">Только на главной, в библиотеке и коллекциях</string>
     <string name="game_buttons_same_as_everywhere">Как везде</string>
     <string name="game_buttons_view_title_home">Кнопки на главном экране</string>

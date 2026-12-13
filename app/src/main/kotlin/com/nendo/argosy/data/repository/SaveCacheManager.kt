@@ -603,6 +603,7 @@ class SaveCacheManager @Inject constructor(
             return false
         }
         val ok = saveArchiver.unzipEntriesTo(cacheFile, destinations)
+        if (ok) saveUnitResolver.clearSuperseded(destinations.values, targetPath, layout, game)
         Log.d(TAG, "[RESTORE] cache=${entity.id} unit=${cacheFile.name} placed=${destinations.values} ok=$ok")
         return ok
     }
@@ -626,10 +627,13 @@ class SaveCacheManager @Inject constructor(
     suspend fun protectBeforeOverwrite(gameId: Long, emulatorId: String, savePath: String): Boolean = withContext(Dispatchers.IO) {
         if (!fal.prepareSaveAccess(savePath)) return@withContext false
         when (sigilSaveHandler.collect(gameId, emulatorId)) {
-            SigilCollect.NotRouted -> fal.isProvenAbsent(savePath) || when (holdsSaveForGame(gameId, savePath)) {
-                false -> true
-                null -> false
-                true -> cacheAsRollback(gameId, emulatorId, savePath) !is CacheResult.Failed
+            SigilCollect.NotRouted -> {
+                val live = if (fal.isProvenAbsent(savePath)) unitMemberPaths(gameId, emulatorId, savePath).first() else savePath
+                fal.isProvenAbsent(live) || when (holdsSaveForGame(gameId, live)) {
+                    false -> true
+                    null -> false
+                    true -> cacheAsRollback(gameId, emulatorId, live) !is CacheResult.Failed
+                }
             }
             SigilCollect.Absent -> true
             is SigilCollect.Unreadable -> false

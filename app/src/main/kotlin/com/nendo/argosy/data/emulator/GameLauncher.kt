@@ -1759,7 +1759,7 @@ class GameLauncher @Inject constructor(
     }
 
     private fun commandForScummVM(emulator: EmulatorDef, romFile: File, forResume: Boolean): EffectiveLaunchCommand? {
-        val gameId = findScummVMGameId(romFile)
+        val gameId = ScummvmGame.of(romFile)?.target
         if (gameId == null) {
             Logger.error(TAG, "[ScummVM] No .scummvm file found for: ${romFile.name}")
             return null
@@ -1779,109 +1779,6 @@ class GameLauncher @Inject constructor(
                 LaunchConfig.ScummVM.defaultIntentFlags(emulator)
             }
         )
-    }
-
-    private fun findScummVMGameId(romFile: File): String? {
-        if (romFile.extension.equals("scummvm", ignoreCase = true)) {
-            return readScummVMFile(romFile)
-        }
-
-        if (romFile.isDirectory) {
-            val scummvmFile = romFile.listFiles()?.find {
-                it.extension.equals("scummvm", ignoreCase = true)
-            }
-            if (scummvmFile != null) {
-                return readScummVMFile(scummvmFile)
-            }
-        }
-
-        val parentDir = romFile.parentFile
-        if (parentDir != null) {
-            val scummvmFile = parentDir.listFiles()?.find {
-                it.extension.equals("scummvm", ignoreCase = true)
-            }
-            if (scummvmFile != null) {
-                return readScummVMFile(scummvmFile)
-            }
-        }
-
-        if (romFile.extension.equals("zip", ignoreCase = true)) {
-            findScummVMGameIdInZip(romFile)?.let {
-                Logger.debug(TAG, "[ScummVM] Found game ID in zip: $it")
-                return it
-            }
-        }
-
-        if (romFile.extension.equals("7z", ignoreCase = true)) {
-            findScummVMGameIdIn7z(romFile)?.let {
-                Logger.debug(TAG, "[ScummVM] Found game ID in 7z: $it")
-                return it
-            }
-        }
-
-        val derived = (if (romFile.isDirectory) romFile.name else romFile.nameWithoutExtension)
-            .lowercase()
-            .takeIf { it.isNotBlank() }
-        if (derived != null) {
-            Logger.debug(TAG, "[ScummVM] No .scummvm stub found; deriving game ID from name: $derived")
-            return derived
-        }
-
-        return null
-    }
-
-    private fun findScummVMGameIdIn7z(file: File): String? {
-        return try {
-            org.apache.commons.compress.archivers.sevenz.SevenZFile.builder().setFile(file).get().use { sevenZ ->
-                var entry = sevenZ.nextEntry
-                while (entry != null) {
-                    if (!entry.isDirectory && entry.name.endsWith(".scummvm", ignoreCase = true)) {
-                        val content = sevenZ.getInputStream(entry).bufferedReader().readText().trim()
-                        return@use if (content.isNotEmpty()) parseScummVMGameId(content) else null
-                    }
-                    entry = sevenZ.nextEntry
-                }
-                null
-            }
-        } catch (e: Exception) {
-            Logger.warn(TAG, "[ScummVM] Failed to read .scummvm from 7z: ${file.name}", e)
-            null
-        }
-    }
-
-    private fun findScummVMGameIdInZip(zipFile: File): String? {
-        return try {
-            java.util.zip.ZipFile(zipFile).use { zip ->
-                val scummvmEntry = zip.entries().asSequence().find { entry ->
-                    entry.name.endsWith(".scummvm", ignoreCase = true)
-                }
-                if (scummvmEntry != null) {
-                    val content = zip.getInputStream(scummvmEntry).bufferedReader().readText().trim()
-                    if (content.isNotEmpty()) parseScummVMGameId(content) else null
-                } else {
-                    null
-                }
-            }
-        } catch (e: Exception) {
-            Logger.warn(TAG, "[ScummVM] Failed to read .scummvm from zip: ${zipFile.name}", e)
-            null
-        }
-    }
-
-    private fun readScummVMFile(file: File): String? {
-        return try {
-            val content = file.readText().trim()
-            if (content.isEmpty()) return null
-            parseScummVMGameId(content)
-        } catch (e: Exception) {
-            Logger.warn(TAG, "[ScummVM] Failed to read .scummvm file: ${file.name}", e)
-            null
-        }
-    }
-
-    private fun parseScummVMGameId(content: String): String {
-        val colonIndex = content.indexOf(':')
-        return if (colonIndex != -1) content.substring(colonIndex + 1) else content
     }
 
     private fun getFileUri(file: File): Uri {

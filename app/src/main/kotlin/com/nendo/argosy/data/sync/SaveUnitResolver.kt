@@ -2,8 +2,10 @@ package com.nendo.argosy.data.sync
 
 import com.nendo.argosy.data.emulator.BuiltinCoreResolver
 import com.nendo.argosy.data.emulator.CartFeatureScanner
+import com.nendo.argosy.data.emulator.ScummvmGame
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
@@ -43,7 +45,8 @@ data class ResolvedSaveUnit(
 /**
  * Argosy's half of Sigil's save-unit contract: the save root, the listing under it, the
  * core options in force, and the cart features already persisted on the game. Sigil does
- * the naming, membership and hashing.
+ * the naming, membership and hashing, except for ScummVM, which has no Sigil layout: there
+ * [ScummvmSaveNames] picks the members, and any number of them is a bundle.
  */
 @Singleton
 class SaveUnitResolver @Inject constructor(
@@ -51,7 +54,8 @@ class SaveUnitResolver @Inject constructor(
     private val coreOptionResolver: CoreOptionResolver,
     private val cartFeatureScanner: CartFeatureScanner,
     private val builtinCoreResolver: BuiltinCoreResolver,
-    private val emulatorConfigDao: EmulatorConfigDao
+    private val emulatorConfigDao: EmulatorConfigDao,
+    private val saveArchiver: SaveArchiver
 ) {
     companion object {
         private const val TAG = "SaveUnitResolver"
@@ -65,6 +69,7 @@ class SaveUnitResolver @Inject constructor(
         if (emulatorId in PlatformSaveHandlerRegistry.RETROARCH_EMULATOR_IDS) {
             return emulatorConfigDao.getByGameId(game.id)?.coreName
                 ?: emulatorConfigDao.getDefaultForPlatform(game.platformId)?.coreName
+                ?: ScummvmSaveNames.CORE_ID.takeIf { PlatformDefinitions.getCanonicalSlug(game.platformSlug) == it }
         }
         return builtinCoreResolver.resolveCoreId(game.id, game.platformId, game.platformSlug)
     }
@@ -90,6 +95,7 @@ class SaveUnitResolver @Inject constructor(
         hash: Boolean
     ): ResolvedSaveUnit? = withContext(Dispatchers.IO) {
         if (fal.exists(root) && !fal.isDirectory(root)) return@withContext null
+        if (layout == ScummvmSaveNames.CORE_ID) return@withContext resolveScummvm(root, game, hash)
         val sigilLayout = SigilSaveHandler.libretroLayoutName(layout)
         val listing = if (fal.exists(root)) listRoot(root, sigilLayout) else emptyList()
         val options = optionsFor(layout, game?.id)
@@ -107,10 +113,80 @@ class SaveUnitResolver @Inject constructor(
         ResolvedSaveUnit(root, sigilLayout, unit)
     }
 
+    private fun resolveScummvm(root: String, game: GameEntity?, hash: Boolean): ResolvedSaveUnit? {
+        val names = scummvmNames(game) ?: return null
+        if (holdsGameFiles(root, game)) {
+            Logger.debug(TAG, "[SaveSync] UNIT | root=$root is the game's own folder, where ScummVM data files share the save names")
+            return null
+        }
+        val members = fal.listFiles(root).orEmpty()
+            .filter { it.isFile && names.owns(it.name) }
+            .map { it.name }
+            .sortedBy { it.lowercase() }
+        val contentHash = if (hash && members.isNotEmpty()) {
+            runCatching { saveArchiver.calculateFilesAsZipHash(members.map { "$root/$it" }) }.getOrElse { return null }
+        } else {
+            ""
+        }
+        Logger.debug(TAG, "[SaveSync] UNIT | root=$root layout=${ScummvmSaveNames.CORE_ID} members=$members hash=$contentHash")
+        val unit = SigilSaveUnit(
+            key = names.target,
+            shapeCode = (if (members.isEmpty()) SigilSaveUnit.Shape.None else SigilSaveUnit.Shape.Multi).code,
+            members = members.mapIndexed { index, name -> scummvmMember(name, primary = index == 0, present = true) },
+            expected = listOf(scummvmMember(names.autosave, primary = true, present = false)),
+            unkeyed = emptyList(),
+            artifact = "",
+            contentHash = contentHash,
+            identityHash = ""
+        )
+        return ResolvedSaveUnit(root, ScummvmSaveNames.CORE_ID, unit)
+    }
+
+    private fun scummvmMember(name: String, primary: Boolean, present: Boolean): SigilSaveMember {
+        val role = if (primary) SigilSaveMember.Role.Primary else SigilSaveMember.Role.Sidecar
+        return SigilSaveMember(path = name, entry = name, roleCode = role.code, present = present)
+    }
+
+    private fun scummvmNames(game: GameEntity?): ScummvmSaveNames? =
+        game?.localPath?.let { ScummvmGame.of(File(it)) }?.let(::ScummvmSaveNames)
+
+    private fun holdsGameFiles(root: String, game: GameEntity?): Boolean {
+        val rom = game?.localPath?.let(::File) ?: return false
+        return File(root) == rom || File(root) == rom.parentFile
+    }
+
+    /**
+     * Which file names in [layout]'s save folder are [game]'s own, for a core that names them
+     * after something other than the ROM. Null when the ROM name decides.
+     */
+    suspend fun ownedNames(layout: String, game: GameEntity?): ((String) -> Boolean)? = withContext(Dispatchers.IO) {
+        if (layout != ScummvmSaveNames.CORE_ID) null else scummvmNames(game)?.let { it::owns }
+    }
+
+    /**
+     * Deletes the live members a placed bundle left out, so the files on disk are the bundle's
+     * and no others. Applies only where a save is any number of files. Callers keep a copy of
+     * the save being replaced before they place the bundle.
+     */
+    suspend fun clearSuperseded(placed: Collection<String>, anchorPath: String, layout: String, game: GameEntity?) {
+        if (layout != ScummvmSaveNames.CORE_ID || placed.isEmpty()) return
+        val keep = placed.map { it.lowercase() }.toSet()
+        withContext(Dispatchers.IO) {
+            resolveScummvm(anchorPath.substringBeforeLast('/', ""), game, hash = false)
+                ?.memberPaths.orEmpty()
+                .filter { it.lowercase() !in keep }
+                .forEach { path ->
+                    val removed = fal.delete(path)
+                    Logger.info(TAG, "[SaveSync] UNIT | Slot is not in the restored save | path=$path removed=$removed")
+                }
+        }
+    }
+
     /**
      * Re-derives the unit a member path belongs to, walking up from the member's folder until
      * a root reproduces that path, so a caller holding only the primary path (the way every
-     * sync row does) gets the whole set back.
+     * sync row does) gets the whole set back. A ScummVM save resolves from its folder alone,
+     * whether or not [memberPath] still exists.
      */
     suspend fun resolveForMember(
         memberPath: String,
@@ -121,6 +197,9 @@ class SaveUnitResolver @Inject constructor(
         hash: Boolean
     ): ResolvedSaveUnit? {
         var root = memberPath.substringBeforeLast('/', "")
+        if (layout == ScummvmSaveNames.CORE_ID) {
+            return root.takeIf { it.isNotEmpty() }?.let { resolve(it, layout, platformSlug, contentName, game, hash) }
+        }
         repeat(ROOT_ASCENT) {
             if (root.isEmpty()) return null
             val resolved = resolve(root, layout, platformSlug, contentName, game, hash)
@@ -138,6 +217,10 @@ class SaveUnitResolver @Inject constructor(
         game: GameEntity?,
         options: Map<String, String>
     ): Map<String, SigilSaveMember> {
+        if (layout == ScummvmSaveNames.CORE_ID) {
+            val names = scummvmNames(game) ?: return emptyMap()
+            return entries.filter(names::owns).associateWith { scummvmMember(it, primary = it == entries.first(), present = true) }
+        }
         val sigilLayout = SigilSaveHandler.libretroLayoutName(layout)
         val subdirs = Sigil.layoutSubdirs(sigilLayout)
         val candidates = entries.flatMap { entry ->
@@ -156,7 +239,8 @@ class SaveUnitResolver @Inject constructor(
     /**
      * Destinations for a bundle's entries under the root an anchor path sits in, or null when
      * an entry names no member of the layout, which is how a save that is itself a zip is told
-     * apart from a bundle.
+     * apart from a bundle. A ScummVM save is always a bundle, so an entry that is not this
+     * game's gets no destination and the extraction refuses the whole bundle.
      */
     suspend fun placeBundle(
         entries: List<String>,
@@ -167,6 +251,11 @@ class SaveUnitResolver @Inject constructor(
         game: GameEntity?
     ): Map<String, String>? {
         if (entries.isEmpty()) return null
+        if (layout == ScummvmSaveNames.CORE_ID) {
+            val root = anchorPath.substringBeforeLast('/')
+            if (holdsGameFiles(root, game)) return emptyMap()
+            return placeEntries(entries, layout, platformSlug, contentName, game, emptyMap()).mapValues { (entry, _) -> "$root/$entry" }
+        }
         val placed = placeEntries(entries, layout, platformSlug, contentName, game, optionsFor(layout, game?.id))
         if (placed.size != entries.size) return null
         val root = rootForAnchor(anchorPath, placed.values.map { it.path })

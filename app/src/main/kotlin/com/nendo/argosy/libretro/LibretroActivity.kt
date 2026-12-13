@@ -1017,6 +1017,9 @@ open class LibretroActivity : ComponentActivity() {
                 saveUnitResolver.expectedPrimaryPath(sramPath, layout, platformSlug, File(romPath).name, game)
             }
         } ?: sramPath
+        val ownedSaveNames = coreName?.let { layout ->
+            kotlinx.coroutines.runBlocking { saveUnitResolver.ownedNames(layout, gameDao.getById(gameId)) }
+        }
         saveStateManager = SaveStateManager(
             savesDir = savesDir,
             statesDir = statesDir,
@@ -1047,7 +1050,8 @@ open class LibretroActivity : ComponentActivity() {
             onLiveStateRemoved = { _, file ->
                 clearStateOwnership(file)
                 publishSessionControls()
-            }
+            },
+            ownedSaveNames = ownedSaveNames
         )
         lifecycleScope.launch(Dispatchers.IO) {
             saveStateManager.watchCoreSaveFiles(sigilSaveHandler.liveSaveFiles(gameId, EmulatorRegistry.BUILTIN_ID))

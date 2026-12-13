@@ -37,7 +37,8 @@ class SaveStateManager(
     primarySavePath: String? = null,
     private val formRepair: FormRepair? = null,
     private val onLiveStateWritten: ((Int, File) -> Unit)? = null,
-    private val onLiveStateRemoved: ((Int, File) -> Unit)? = null
+    private val onLiveStateRemoved: ((Int, File) -> Unit)? = null,
+    private val ownedSaveNames: ((String) -> Boolean)? = null
 ) {
     private var lastSramHash: String? = null
     var hasQuickSave by mutableStateOf(false)
@@ -120,7 +121,7 @@ class SaveStateManager(
 
     private fun gameSaveFiles(): List<File> {
         val inSavesDir = savesDir.walkTopDown().maxDepth(2)
-            .filter { it.isFile && it.name.startsWith(romBaseName) }
+            .filter { it.isFile && (it.name.startsWith(romBaseName) || ownedSaveNames?.invoke(it.name) == true) }
             .filterNot { it.extension.lowercase() in IGNORED_SAVE_EXTENSIONS }
         return (inSavesDir + primarySaveFile + coreSaveFiles).filter { it.isFile }.distinctBy { it.absolutePath }.toList()
     }

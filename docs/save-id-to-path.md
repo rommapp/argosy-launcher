@@ -527,6 +527,35 @@ game's `localPath` is the playlist and `<rom name>` above is the playlist's name
 whichever discs are present. The game's title id is RomM's, read from the first
 disc; a local read only ever takes disc 1.
 
+### ScummVM (`ScummvmSaveNames`, RetroArch and the built-in core)
+
+Not the ROM's name either. The core has no save memory and no save states. Each
+engine writes its own slot files straight into the save folder, which every
+ScummVM game shares:
+
+```
+<base>/<target>.<slot>        most engines: tentacle.s00, tentacle.s01
+<base>/<target>-<nnn>.<ext>   mohawk, hugo, lilliput, stark: myst-001.mys
+<base>/<name of its own>      sky: SKY-VM.000, sword1: sword1.001, and others
+```
+
+`ScummvmGame` reads `<target>` from the `.scummvm` file, the text after the
+colon in `scumm:tentacle`. The launch of the standalone app uses the same value.
+With no such file it falls back to the lowercased ROM name. Sigil has no
+ScummVM layout, so `SaveUnitResolver` builds the unit itself.
+
+- The unit is every file the game owns, and it always travels as a flat zip,
+  one slot included, because the file name carries the slot number.
+- A restore removes the slots the restored save does not have. Callers back up
+  the whole set first.
+- A bundle that holds a name this game does not own is refused whole.
+- A save folder that is the game's own folder has no unit. LucasArts data files
+  are named `TENTACLE.000`, which no rule can tell from a save.
+- Files SCI games create as `<target>-<name>` are not collected, since
+  `monkey-cd.s01` is another game's save with the same shape.
+
+The standalone ScummVM app is not covered.
+
 ## What wiring the three actually took
 
 The JNI binding is slug-driven with no mirrored enum, so nothing about it

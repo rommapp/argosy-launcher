@@ -784,7 +784,6 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
 
         val filteredPlatformConfigs = platformConfigs.inPlatformsListOrder { it.platform }
 
-        val currentEmulatorState = vm.emulatorDelegate.state.value
         val anchoredPlatformId = vm._uiState.value.emulators.platforms
             .getOrNull(vm._uiState.value.platformDetail.platformIndex)?.platform?.id
         val archOverride = vm.libretroSettingsRepo.getArchitectureOverride().first()
@@ -792,6 +791,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
         val externalGamesStayOpen = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             vm.keepAlivePolicy.isSupported
         }
+        val currentEmulatorState = vm.emulatorDelegate.state.value
         vm.emulatorDelegate.updateState(EmulatorState(
             platforms = filteredPlatformConfigs,
             installedEmulators = installedEmulators,

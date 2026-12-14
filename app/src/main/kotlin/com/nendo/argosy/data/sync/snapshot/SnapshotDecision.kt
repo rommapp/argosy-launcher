@@ -31,7 +31,8 @@ sealed class SnapshotAction {
  * applied, [current] the channel's current on the server, [local] the save on disk now. A missing
  * local save never reads as a change, so a cleared save folder is refilled, not pushed as empty.
  * A held snapshot the user restored ([SnapshotPoint.byChoice]) is kept while clean and, once
- * played on, pushed on top of current. Every push names [held] as its parent.
+ * played on, pushed on top of current. A changed local save that already equals current adopts
+ * current. Every push names [held] as its parent.
  */
 object SnapshotDecision {
     fun decide(held: SnapshotPoint?, current: SnapshotPoint?, local: SaveHashes?): SnapshotAction {
@@ -55,6 +56,7 @@ object SnapshotDecision {
             local == null && held.id == current.id && current.save != null -> SnapshotAction.Download(current.id)
             held.id == current.id -> if (dirty) SnapshotAction.Push(current.id, parentSnapshotId = held.id) else SnapshotAction.Nothing
             held.byChoice -> if (dirty) SnapshotAction.Push(current.id, parentSnapshotId = held.id) else SnapshotAction.Nothing
+            dirty && local != null && current.save != null && local.sameSaveAs(current.save) -> SnapshotAction.Adopt(current.id)
             dirty -> SnapshotAction.Conflict(current.id)
             else -> SnapshotAction.Download(current.id)
         }
@@ -93,6 +95,7 @@ object SnapshotDecision {
                 local.isEmpty() && !held.slots.isNullOrEmpty() -> SnapshotAction.Download(held.id)
                 else -> SnapshotAction.Nothing
             }
+            dirty && local == currentSlots -> SnapshotAction.Adopt(current.id)
             dirty -> SnapshotAction.Conflict(current.id)
             else -> SnapshotAction.Download(current.id)
         }

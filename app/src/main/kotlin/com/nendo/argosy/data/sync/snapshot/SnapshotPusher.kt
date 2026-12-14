@@ -3,6 +3,7 @@ package com.nendo.argosy.data.sync.snapshot
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.remote.romm.RomMSnapshotConflict
+import com.nendo.argosy.util.runCatchingCancellable
 import com.squareup.moshi.Moshi
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -89,7 +90,7 @@ class SnapshotPusher @Inject constructor(moshi: Moshi) {
                 }
             }
         }
-        val response = runCatching { api.pushSnapshot(deviceId, parts) }.getOrElse {
+        val response = runCatchingCancellable { api.pushSnapshot(deviceId, parts) }.getOrElse {
             return Attempt(PushOutcome.Failed("push failed: ${it.message}", SnapshotFailure.OFFLINE))
         }
         val body = if (response.isSuccessful) response.body()?.string() else response.errorBody()?.string()

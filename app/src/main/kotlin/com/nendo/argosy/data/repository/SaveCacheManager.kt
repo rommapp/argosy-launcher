@@ -1549,6 +1549,8 @@ class SaveCacheManager @Inject constructor(
             } else {
                 unitHashFor(savePath, gameId, emulatorId) ?: saveArchiver.calculateContentHash(saveFile)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Logger.error(TAG,"Failed to calculate hash for $savePath", e)
             null

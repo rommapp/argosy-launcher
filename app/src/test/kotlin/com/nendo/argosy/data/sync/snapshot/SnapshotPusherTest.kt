@@ -5,6 +5,7 @@ import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.squareup.moshi.Moshi
 import io.mockk.coEvery
 import io.mockk.mockk
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -107,6 +108,22 @@ class SnapshotPusherTest {
 
         assertEquals(SnapshotFailure.NOT_FOUND, (outcome as PushOutcome.Failed).failure)
         assertEquals(1, sent.size)
+    }
+
+    @Test(expected = CancellationException::class)
+    fun `a cancelled push cancels the caller instead of reading as offline`(): Unit = runBlocking {
+        coEvery { api.pushSnapshot(DEVICE, any()) } throws CancellationException("session ended")
+
+        pusher.push(api, DEVICE, JSONObject(), unit)
+    }
+
+    @Test
+    fun `a network failure still reads as offline`() = runBlocking {
+        coEvery { api.pushSnapshot(DEVICE, any()) } throws java.io.IOException("no route")
+
+        val outcome = pusher.push(api, DEVICE, JSONObject(), unit)
+
+        assertEquals(SnapshotFailure.OFFLINE, (outcome as PushOutcome.Failed).failure)
     }
 
     private companion object {

@@ -30,6 +30,7 @@ import com.nendo.argosy.data.sync.platform.SigilCollect
 import com.nendo.argosy.data.sync.platform.SigilPendingState
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.util.runCatchingCancellable
 import com.squareup.moshi.Moshi
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -276,7 +277,7 @@ class SnapshotSyncEngine @Inject constructor(
 
     private suspend fun heldSlots(ctx: ChannelView, heldId: Long, core: String): Map<String, String>? {
         val snapshot = ctx.current?.takeIf { it.id == heldId }
-            ?: runCatching { ctx.api.getSnapshot(heldId, ctx.deviceId) }.getOrNull()?.takeIf { it.isSuccessful }?.body()
+            ?: runCatchingCancellable { ctx.api.getSnapshot(heldId, ctx.deviceId) }.getOrNull()?.takeIf { it.isSuccessful }?.body()
         return snapshot?.let { slotsOf(it, core) }
     }
 
@@ -404,7 +405,7 @@ class SnapshotSyncEngine @Inject constructor(
         val label = SnapshotChannels.labelOf(channelName)
         val ownerUserId = syncPreferencesRepository.getRommUserId() ?: SigilSyncStateEntity.NO_OWNER
         val stored = channelDao.get(ownerUserId, gameId, label)?.takeIf { it.romFileId == file.id }
-        val channels = runCatching { api.listChannels(listOf(file.id)) }.getOrNull()
+        val channels = runCatchingCancellable { api.listChannels(listOf(file.id)) }.getOrNull()
             ?.takeIf { it.isSuccessful }?.body() ?: return null
         val channel = channels.firstOrNull { it.id == stored?.channelId }
             ?: channels.filter { it.isOwn && it.label.equals(label, ignoreCase = true) }
@@ -708,7 +709,7 @@ class SnapshotSyncEngine @Inject constructor(
         channelName: String?,
         byChoice: Boolean = false
     ): SnapshotSyncResult {
-        val snapshot = runCatching { ctx.api.getSnapshot(snapshotId, ctx.deviceId, hold = true) }
+        val snapshot = runCatchingCancellable { ctx.api.getSnapshot(snapshotId, ctx.deviceId, hold = true) }
             .getOrNull()?.takeIf { it.isSuccessful }?.body()
             ?: return SnapshotSyncResult.Failed("could not read snapshot #$snapshotId")
         val staged = when (val stage = stageBank(ctx, snapshot, emulatorId)) {
@@ -849,7 +850,7 @@ class SnapshotSyncEngine @Inject constructor(
     }
 
     private suspend fun fetchTo(api: RomMApi, downloadPath: String, target: File): Boolean = withContext(Dispatchers.IO) {
-        val response = runCatching { api.downloadRaw(downloadPath.trimStart('/')) }.getOrNull()
+        val response = runCatchingCancellable { api.downloadRaw(downloadPath.trimStart('/')) }.getOrNull()
             ?.takeIf { it.isSuccessful } ?: return@withContext false
         val body = response.body() ?: return@withContext false
         val temp = File(target.parentFile, "${target.name}.part")
@@ -908,7 +909,7 @@ class SnapshotSyncEngine @Inject constructor(
     }
 
     private suspend fun report(ctx: ChannelView, snapshotId: Long) {
-        val failure = runCatching { ctx.api.getSnapshot(snapshotId, ctx.deviceId, hold = true) }.fold(
+        val failure = runCatchingCancellable { ctx.api.getSnapshot(snapshotId, ctx.deviceId, hold = true) }.fold(
             onSuccess = { response -> "HTTP ${response.code()}".takeUnless { response.isSuccessful } },
             onFailure = { it.message }
         ) ?: return

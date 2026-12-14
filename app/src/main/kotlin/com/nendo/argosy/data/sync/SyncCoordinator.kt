@@ -29,6 +29,7 @@ import com.nendo.argosy.data.sync.strategy.ReconcilePlan
 import com.nendo.argosy.data.sync.strategy.SaveSyncStrategySelector
 import com.nendo.argosy.util.Logger
 import dagger.Lazy
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -426,6 +427,8 @@ class SyncCoordinator @Inject constructor(
                 SyncType.ACHIEVEMENT -> false.toOutcome(item)
                 SyncType.SCREENSHOT -> processScreenshot(item, signedInUserId, screenshots)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Logger.error(TAG, "processItem: Exception processing ${item.syncType}", e)
             val reason = e.message ?: e.javaClass.simpleName

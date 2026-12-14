@@ -1193,6 +1193,24 @@ object SavePathRegistry {
         return paths
     }
 
+    /**
+     * [paths] with every path inside another package's Android/data folder moved after the rest,
+     * order otherwise kept. With no [emulatorPackage] the list is returned as it is.
+     */
+    fun preferInstalledPackage(paths: List<String>, emulatorPackage: String?): List<String> {
+        if (emulatorPackage.isNullOrBlank()) return paths
+        val (own, others) = paths.partition { !isUnderOtherPackage(it, emulatorPackage) }
+        return own + others
+    }
+
+    private fun isUnderOtherPackage(path: String, emulatorPackage: String): Boolean {
+        val marker = "/Android/data/"
+        val at = path.indexOf(marker)
+        if (at < 0) return false
+        val owner = path.substring(at + marker.length).substringBefore('/')
+        return owner != emulatorPackage
+    }
+
     fun resolvePathWithPackage(
         config: SavePathConfig,
         emulatorPackage: String?,

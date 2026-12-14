@@ -68,7 +68,7 @@ class SaveSyncConflictResolverTest {
         saveArchiver = mockk(relaxed = true)
         savePathResolver = mockk(relaxed = true)
         userPreferencesRepository = mockk(relaxed = true)
-        fal = mockk(relaxed = true)
+        fal = mockk(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true }
         saveHandlerRegistry = mockk(relaxed = true)
         every { saveHandlerRegistry.sigil } returns com.nendo.argosy.data.sync.fixtures.notRoutedSigil()
         every { fal.exists(any()) } returns true

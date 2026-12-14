@@ -91,6 +91,28 @@ class SnapshotDecisionTest {
     }
 
     @Test
+    fun `a push whose answer was lost adopts the current it created instead of conflicting`() {
+        assertEquals(SnapshotAction.Adopt(42), SnapshotDecision.decide(point(41, a), point(42, b), b))
+    }
+
+    @Test
+    fun `a dirty save matching current by content alone adopts it`() {
+        val bOtherIdentity = SaveHashes("content-b", "identity-b-other-device")
+        assertEquals(SnapshotAction.Adopt(42), SnapshotDecision.decide(point(41, a), point(42, b), bOtherIdentity))
+    }
+
+    @Test
+    fun `a dirty save matching current by identity alone adopts it`() {
+        val bClockTicked = SaveHashes("content-b2", "identity-b")
+        assertEquals(SnapshotAction.Adopt(42), SnapshotDecision.decide(point(41, a), point(42, b), bClockTicked))
+    }
+
+    @Test
+    fun `a dirty save against a current that has no save still conflicts`() {
+        assertEquals(SnapshotAction.Conflict(42), SnapshotDecision.decide(point(41, a), point(42, null), b))
+    }
+
+    @Test
     fun `holding nothing with no files downloads current`() {
         assertEquals(SnapshotAction.Download(42), SnapshotDecision.decide(null, point(42, b), null))
     }
@@ -189,6 +211,12 @@ class SnapshotDecisionTest {
         assertEquals(SnapshotAction.Download(42), SnapshotDecision.decideStates(states(41, one), states(42, two), one))
         assertEquals(SnapshotAction.Conflict(42), SnapshotDecision.decideStates(states(41, one), states(42, two), oneEdited))
         assertEquals(SnapshotAction.Download(42), SnapshotDecision.decideStates(states(41, one), states(42, two), emptyMap()))
+    }
+
+    @Test
+    fun `states pushed when the answer was lost adopt the current they created`() {
+        assertEquals(SnapshotAction.Adopt(42), SnapshotDecision.decideStates(states(41, one), states(42, two), two))
+        assertEquals(SnapshotAction.Adopt(42), SnapshotDecision.decideStates(states(41, null), states(42, two), two))
     }
 
     @Test

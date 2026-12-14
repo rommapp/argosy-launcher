@@ -234,6 +234,12 @@
          could not be moved into the emulator about to start. The game still starts and the
          save is tried again at the next launch. -->
 
+    <!-- Notice when the server refuses a game's save as larger than it accepts. Argosy stops
+         sending that save until it changes. %1$s is the game's title. "Save" is a noun here. -->
+    <string name="sync_save_too_large_title">Couldn\'t sync the save for %1$s</string>
+    <!-- Reason line of that notice. "Save" is a noun here. -->
+    <string name="sync_save_too_large_subtitle">It\'s larger than the server accepts. The save stays on this device.</string>
+
     <!-- Title of the notice. %1$s is the game's title. "Save" is a noun here. -->
     <string name="sync_migration_refused_title">Couldn\'t move the save for %1$s</string>
     <!-- Reason line: no conversion exists between the two emulators' save formats. -->

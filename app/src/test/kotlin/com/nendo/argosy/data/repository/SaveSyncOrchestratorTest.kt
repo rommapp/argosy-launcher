@@ -217,8 +217,8 @@ class SaveSyncOrchestratorTest {
         coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
         coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
         coEvery { saveCacheDao.getLatestByGameChannelAndIdentity(any(), any(), any(), any()) } returns null
-        coEvery { saveHandlerRegistry.sigil.collect(any(), any(), any()) } returns
-            com.nendo.argosy.data.sync.platform.SigilCollect.Found(ByteArray(1), "violet.sav", "new", "new-identity")
+        coEvery { saveHandlerRegistry.sigil.collectHashes(any(), any(), any()) } returns
+            com.nendo.argosy.data.sync.platform.SigilCollect.Found(null, 1L, "violet.sav", "new", "new-identity")
         suspend fun refresh() = orchestrator.refreshCacheFromSystem(game, "pokedaisy", null, 3L)
 
         every { latest.cachedAt } returns java.time.Instant.ofEpochMilli(1_000L)
@@ -258,8 +258,8 @@ class SaveSyncOrchestratorTest {
         every { savePathResolver.newestWriteTime(any()) } returns null
         every { savePathResolver.findNewestFileTime(any()) } returns 9_000L
         suspend fun queuedWith(hash: String): Int {
-            coEvery { saveHandlerRegistry.sigil.collect(any(), any(), any()) } returns
-                com.nendo.argosy.data.sync.platform.SigilCollect.Found(ByteArray(1), "violet.sav", hash, "$hash-identity")
+            coEvery { saveHandlerRegistry.sigil.collectHashes(any(), any(), any()) } returns
+                com.nendo.argosy.data.sync.platform.SigilCollect.Found(null, 1L, "violet.sav", hash, "$hash-identity")
             return orchestrator.scanAndQueueLocalChanges(secureSaves = true)
         }
 

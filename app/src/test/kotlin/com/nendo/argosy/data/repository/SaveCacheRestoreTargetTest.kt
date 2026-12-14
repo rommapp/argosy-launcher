@@ -72,6 +72,7 @@ class SaveCacheRestoreTargetTest {
         coEvery { sigil.localRoute(any(), any()) } returns null
         coEvery { sigil.saveWithin(any(), any(), any()) } returns null
         coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.NotRouted
+        coEvery { sigil.collectHashes(any(), any(), any()) } returns SigilCollect.NotRouted
         coEvery { sigil.restore(any(), any(), any()) } returns SigilRestore.NotRouted
 
         val fal = realFsFal()
@@ -93,6 +94,7 @@ class SaveCacheRestoreTargetTest {
             saveUnitResolver = saveUnitResolver,
             gciSaveHandler = GciSaveHandler(context, fal, archiver),
             sigilSaveHandler = sigil,
+            connectionManager = com.nendo.argosy.data.sync.fixtures.legacyServer(),
         )
     }
 
@@ -137,8 +139,8 @@ class SaveCacheRestoreTargetTest {
     @Test
     fun `the hash check after a restore reads the save as the target emulator`() = runTest {
         cachedRow(SaveCacheEntity.FORMAT_NATIVE)
-        coEvery { sigil.collect(GAME_ID, TARGET, any()) } returns
-            SigilCollect.Found(byteArrayOf(1), "Lunar.srm", "target-unit-hash", "target-unit-identity")
+        coEvery { sigil.collectHashes(GAME_ID, TARGET, any()) } returns
+            SigilCollect.Found(null, 1L, "Lunar.srm", "target-unit-hash", "target-unit-identity")
         val target = File(tempDir, "builtin/saves/Lunar.srm").absolutePath
 
         assertFalse(manager.restoreSave(ROW_ID, target, TARGET))

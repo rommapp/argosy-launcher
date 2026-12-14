@@ -43,6 +43,15 @@ fun realFsFal(): FileAccessLayer = mockk<FileAccessLayer>(relaxed = true).also {
         f.writeBytes(secondArg())
         true
     }
+    every { fal.writeFrom(any(), any()) } answers {
+        val f = File(firstArg<String>())
+        f.parentFile?.mkdirs()
+        secondArg<() -> java.io.InputStream>().invoke().use { input -> f.outputStream().use { input.copyTo(it) } }
+        true
+    }
+    every { fal.openSeekable(any(), any()) } answers {
+        com.nendo.argosy.data.storage.RandomAccessSeekableFile.open(File(firstArg<String>()), secondArg())
+    }
     every { fal.copyFile(any(), any()) } answers {
         val src = File(firstArg<String>())
         val dst = File(secondArg<String>())

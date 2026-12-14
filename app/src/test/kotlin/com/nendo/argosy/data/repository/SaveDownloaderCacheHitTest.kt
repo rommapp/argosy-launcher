@@ -37,7 +37,7 @@ class SaveDownloaderCacheHitTest {
     private val saveCacheDao: com.nendo.argosy.data.local.dao.SaveCacheDao = mockk(relaxed = true)
     private val saveCacheManager: SaveCacheManager = mockk(relaxed = true)
     private val activeSaveRepository: ActiveSaveRepository = mockk(relaxed = true)
-    private val fal: FileAccessLayer = mockk(relaxed = true)
+    private val fal: FileAccessLayer = mockk(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true }
     private val savePathResolver: SavePathResolver = mockk(relaxed = true)
 
     private val downloader = SaveDownloader(

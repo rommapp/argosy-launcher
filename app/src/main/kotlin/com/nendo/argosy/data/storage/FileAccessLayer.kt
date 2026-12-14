@@ -5,6 +5,8 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 
+const val SAVE_ACCESS_NOT_PREPARED = "save folder access could not be prepared"
+
 /**
  * Positional access to one file. A container reader needs a few kilobytes from scattered
  * offsets of a file that runs to gigabytes, which neither [FileAccessLayer.readBytes] nor
@@ -75,6 +77,13 @@ interface FileAccessLayer {
     // Read/Write
     fun readBytes(path: String): ByteArray?
     fun writeBytes(path: String, data: ByteArray): Boolean
+
+    /**
+     * Writes what [open] returns as the whole file at [path], through the tiers [writeBytes] tries.
+     * On the direct and Android/data tiers a failed write leaves the file as it was. [open] is
+     * called once for each tier tried, and every stream it returns is closed here.
+     */
+    fun writeFrom(path: String, open: () -> InputStream): Boolean
     fun getInputStream(path: String): InputStream?
     fun getOutputStream(path: String): OutputStream?
 

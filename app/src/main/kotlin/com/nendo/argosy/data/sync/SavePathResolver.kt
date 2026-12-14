@@ -266,7 +266,7 @@ class SavePathResolver @Inject constructor(
         if (gameId != null && saveHandlerRegistry.isSigilRoutedFor(gameId, config, platformSlug, emulatorId)) {
             val sigil = saveHandlerRegistry.sigil
             val root = sigil.route(gameId, config.emulatorId)?.root
-            val collected = if (root != null) sigil.collect(gameId, config.emulatorId) else SigilCollect.NotRouted
+            val collected = if (root != null) sigil.collectHashes(gameId, config.emulatorId) else SigilCollect.NotRouted
             if (root != null && collected is SigilCollect.Unreadable) {
                 Logger.warn(TAG, "[SaveSync] DISCOVER | Sigil could not read the save root | root=$root, reason=${collected.reason}")
                 onSigilUnreadable(SaveLookup.Unreadable(root, collected.damagedFile, collected.missingSaveId))
@@ -660,7 +660,9 @@ class SavePathResolver @Inject constructor(
             return null
         }
         val basePaths = gciBaseOverride(config, gameId, platformSlug, emulatorPackage)?.let { listOf(it) }
-            ?: SavePathRegistry.resolvePath(config, platformSlug, context.filesDir.absolutePath)
+            ?: SavePathRegistry.preferInstalledPackage(
+                SavePathRegistry.resolvePath(config, platformSlug, context.filesDir.absolutePath), emulatorPackage
+            )
         val baseDir = basePaths.firstOrNull { directoryExists(it) } ?: basePaths.firstOrNull() ?: return null
         val target = com.nendo.argosy.data.emulator.GameCubeHeaderParser.buildGciPath(baseDir, romInfo.region, "${romInfo.makerCode}-${romInfo.gameId}.gci")
         File(target).parent?.let { saveArchiver.getFileForPath(it).mkdirs() }
@@ -1047,7 +1049,9 @@ class SavePathResolver @Inject constructor(
         } else {
             null
         } ?: run {
-            val resolvedPaths = resolveSavePaths(config, platformSlug, gameId, emulatorPackage)
+            val resolvedPaths = SavePathRegistry.preferInstalledPackage(
+                resolveSavePaths(config, platformSlug, gameId, emulatorPackage), emulatorPackage
+            )
             if (resolvedPaths.isEmpty()) {
                 Logger.debug(TAG, "constructSavePath: FAILED - no candidate paths | emulatorId=$emulatorId, platformSlug=$platformSlug, configEmulatorId=${config.emulatorId}")
             }
@@ -1172,7 +1176,9 @@ class SavePathResolver @Inject constructor(
             selectedMemcard ?: pcsx2Base.cardsDir
         } else {
             val folderHandler = saveHandlerRegistry.getFolderHandler(platformSlug)
-            val packaged = resolveFolderBasePaths(config, emulatorPackage, gameId, platformSlug, romPath)
+            val packaged = SavePathRegistry.preferInstalledPackage(
+                resolveFolderBasePaths(config, emulatorPackage, gameId, platformSlug, romPath), emulatorPackage
+            )
             selectedMemcard
                 ?: basePathOverride?.let { folderHandler?.resolveBasePath(config, it) ?: it }
                 ?: retroArchFolderBases(config, platformSlug, romPath).firstOrNull { directoryExists(it) }

@@ -978,7 +978,7 @@ class SavePathResolverDiscoveryTest {
         coEvery { sigil.route(1L, any()) } returns
             com.nendo.argosy.data.sync.platform.SigilRoute("ppsspp_standalone", root, null, null)
         coEvery { sigil.sharedLibretroRoot(any(), any()) } returns null
-        coEvery { sigil.collect(1L, any(), any()) } returns
+        coEvery { sigil.collectHashes(1L, any(), any()) } returns
             com.nendo.argosy.data.sync.platform.SigilCollect.Unreadable("permission denied")
 
         val lookup = resolver.discoverSavePathChecked(
@@ -998,7 +998,7 @@ class SavePathResolverDiscoveryTest {
         coEvery { sigil.route(1L, any()) } returns
             com.nendo.argosy.data.sync.platform.SigilRoute("pcsx2_standalone", root, null, null)
         coEvery { sigil.sharedLibretroRoot(any(), any()) } returns null
-        coEvery { sigil.collect(1L, any(), any()) } returns
+        coEvery { sigil.collectHashes(1L, any(), any()) } returns
             com.nendo.argosy.data.sync.platform.SigilCollect.Unreadable(
                 "a save structure is damaged: memcards/mcd001.ps2",
                 damagedFile = "memcards/mcd001.ps2"
@@ -1021,7 +1021,7 @@ class SavePathResolverDiscoveryTest {
         coEvery { sigil.route(1L, any()) } returns
             com.nendo.argosy.data.sync.platform.SigilRoute("azahar", root, null, null)
         coEvery { sigil.sharedLibretroRoot(any(), any()) } returns null
-        coEvery { sigil.collect(1L, any(), any()) } returns
+        coEvery { sigil.collectHashes(1L, any(), any()) } returns
             com.nendo.argosy.data.sync.platform.SigilCollect.Unreadable("no save id", missingSaveId = true)
 
         val lookup = resolver.discoverSavePathChecked(

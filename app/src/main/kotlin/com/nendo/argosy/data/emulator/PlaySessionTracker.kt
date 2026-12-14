@@ -946,8 +946,11 @@ class PlaySessionTracker @Inject constructor(
                         else -> SessionEndResult.Success
                     }
                     SessionSaveOutcome.CacheFailed -> SessionEndResult.Error("Failed to cache save")
-                    is SessionSaveOutcome.Unreadable ->
+                    is SessionSaveOutcome.Unreadable -> if (saveOutcome.atRisk) {
                         SessionEndResult.SaveUnreadable(saveOutcome.lookup, saveOutcome.emulatorId)
+                    } else {
+                        SessionEndResult.Skipped
+                    }
                     SessionSaveOutcome.Exempt, SessionSaveOutcome.NothingToSave -> SessionEndResult.Skipped
                 }
             } catch (e: CancellationException) {

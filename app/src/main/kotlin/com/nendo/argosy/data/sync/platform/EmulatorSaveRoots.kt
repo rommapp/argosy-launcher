@@ -44,7 +44,7 @@ class EmulatorSaveRoots(
             ?: PpssppMemoryStick.liveSaveData(config, registered, fal)
             ?: (if (pcsx2Family) Pcsx2DataFolder.liveCardsDir(registered, fal) else null)
             ?: emulatorSaveConfigRepository.resolveEvaluatedSavePath(config.emulatorId, emulatorPackage)
-        val candidates = listOfNotNull(chosen) + registered
+        val candidates = listOfNotNull(chosen) + SavePathRegistry.preferInstalledPackage(registered, emulatorPackage)
         val roots = candidates.mapNotNull {
             when {
                 OpenSavesFolder.appliesTo(layout) -> OpenSavesFolder.rootOf(it, fal::isDirectory)

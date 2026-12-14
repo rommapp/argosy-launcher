@@ -63,6 +63,7 @@ class SaveStateManagerTest {
         val states = tempFolder.newFolder("states")
         coEvery { cache.restoreThroughSigil(any()) } returns SigilRestore.NotRouted
         coEvery { cache.probeLocalSave(any(), any(), any()) } returns SaveCacheManager.LocalSaveProbe.Absent
+        coEvery { cache.cachedFileTarget(any(), any()) } answers { secondArg() }
         return SaveStateManager(
             savesDir = saves,
             statesDir = states,
@@ -175,6 +176,7 @@ class SaveStateManagerTest {
         coEvery { cache.restoreThroughSigil(any()) } returns SigilRestore.NotRouted
         coEvery { cache.cacheAsRollback(any(), any(), any()) } returns SaveCacheManager.CacheResult.Duplicate(1, "h")
         coEvery { cache.probeLocalSave(any(), any(), any()) } returns SaveCacheManager.LocalSaveProbe.Absent
+        coEvery { cache.cachedFileTarget(any(), any()) } answers { secondArg() }
         val mgr = SaveStateManager(
             savesDir = saves,
             statesDir = states,
@@ -492,6 +494,42 @@ class SaveStateManagerTest {
     }
 
     @Test
+    fun `a fresh start whose rollback failed moves the save aside instead of deleting it`() = runBlocking {
+        val activeSaveRepository = mockk<ActiveSaveRepository>()
+        val cache = mockk<SaveCacheManager>(relaxed = true)
+        coEvery { activeSaveRepository.getActiveRow(GAME_ID) } returns null
+        coEvery { cache.getMostRecentInChannel(GAME_ID, "quick") } returns null
+        coEvery { cache.getMostRecentSave(GAME_ID) } returns cacheEntity(hardcore = false)
+        val (mgr, primary) = managerInSlot("fresh-rollback-failed", "quick", activeSaveRepository, cache)
+        coEvery { cache.cacheAsRollback(any(), any(), any()) } returns SaveCacheManager.CacheResult.Failed
+        val played = byteArrayOf(5, 5, 5)
+        primary.writeBytes(played)
+
+        val result = mgr.restoreSaveForLaunchMode(LaunchMode.RESUME)
+
+        assertEquals(null, result.sramData)
+        assertFalse("the game starts fresh", primary.exists())
+        val aside = primary.parentFile!!.listFiles()!!.single { it.name.startsWith("${primary.name}.") }
+        assertArrayEquals("the only copy of the save is kept", played, aside.readBytes())
+    }
+
+    @Test
+    fun `a fresh start with a rollback in the cache deletes the save`() = runBlocking {
+        val activeSaveRepository = mockk<ActiveSaveRepository>()
+        val cache = mockk<SaveCacheManager>(relaxed = true)
+        coEvery { activeSaveRepository.getActiveRow(GAME_ID) } returns null
+        coEvery { cache.getMostRecentInChannel(GAME_ID, "quick") } returns null
+        coEvery { cache.getMostRecentSave(GAME_ID) } returns cacheEntity(hardcore = false)
+        val (mgr, primary) = managerInSlot("fresh-rollback-created", "quick", activeSaveRepository, cache)
+        coEvery { cache.cacheAsRollback(any(), any(), any()) } returns SaveCacheManager.CacheResult.Created(0L, 12L)
+        primary.writeBytes(byteArrayOf(5, 5, 5))
+
+        mgr.restoreSaveForLaunchMode(LaunchMode.RESUME)
+
+        assertEquals(emptyList<String>(), primary.parentFile!!.list()!!.filter { it.startsWith(primary.name) })
+    }
+
+    @Test
     fun `RESUME into a chosen slot without an active row loads that slot's latest save`() = runBlocking {
         val activeSaveRepository = mockk<ActiveSaveRepository>()
         val cache = mockk<SaveCacheManager>(relaxed = true)
@@ -540,6 +578,59 @@ class SaveStateManagerTest {
         assertArrayEquals(placed, primary.readBytes())
         io.mockk.coVerify(exactly = 0) { cache.restoreThroughSigil(any()) }
         io.mockk.coVerify(exactly = 0) { cache.getSaveBytesFromEntity(any()) }
+    }
+
+    private fun mameManager(cache: SaveCacheManager, active: SaveCacheEntity): Pair<SaveStateManager, File> {
+        val saves = tempFolder.newFolder("mame-saves")
+        val activeSaveRepository = mockk<ActiveSaveRepository>(relaxed = true)
+        coEvery { activeSaveRepository.getActiveRow(GAME_ID) } returns active
+        coEvery { cache.restoreThroughSigil(any()) } returns SigilRestore.NotRouted
+        coEvery { cache.probeLocalSave(any(), any(), any()) } returns SaveCacheManager.LocalSaveProbe.Absent
+        val mgr = SaveStateManager(
+            savesDir = saves,
+            statesDir = tempFolder.newFolder("mame-states"),
+            romPath = File(saves, "mrdo.zip").absolutePath,
+            gameId = GAME_ID,
+            activeSaveRepository = activeSaveRepository,
+            saveCacheManager = cache,
+            diskJudge = judge,
+            secureSaves = true,
+            ownerUserId = OWNER,
+            primarySavePath = File(saves, "mame2003-plus/nvram/mrdo.nv").absolutePath
+        )
+        return mgr to saves
+    }
+
+    @Test
+    fun `a cached hiscore file resumes into its own folder, never over the NVRAM path`() = runBlocking {
+        val cache = mockk<SaveCacheManager>(relaxed = true)
+        val active = builtinRow(10L, "hi").copy(cachePath = "u1/7/20261214_000000/mrdo.hi")
+        val hiscores = byteArrayOf(9, 8, 7)
+        coEvery { cache.getSaveBytesFromEntity(active) } returns hiscores
+        val (mgr, saves) = mameManager(cache, active)
+        val hiFile = File(saves, "mame2003-plus/hi/mrdo.hi")
+        coEvery { cache.cachedFileTarget(active, File(saves, "mame2003-plus/nvram/mrdo.nv").absolutePath) } returns
+            hiFile.absolutePath
+
+        val result = mgr.restoreSaveForLaunchMode(LaunchMode.RESUME)
+
+        assertArrayEquals(hiscores, hiFile.readBytes())
+        assertFalse(File(saves, "mame2003-plus/nvram/mrdo.nv").exists())
+        assertNull(result.sramData)
+    }
+
+    @Test
+    fun `a cached save resumes into a save folder the core has not made yet`() = runBlocking {
+        val cache = mockk<SaveCacheManager>(relaxed = true)
+        val active = builtinRow(10L, "nv").copy(cachePath = "u1/7/20261214_000000/mrdo.nv")
+        val nvram = byteArrayOf(1, 2, 3)
+        coEvery { cache.getSaveBytesFromEntity(active) } returns nvram
+        coEvery { cache.cachedFileTarget(any(), any()) } answers { secondArg() }
+        val (mgr, saves) = mameManager(cache, active)
+
+        mgr.restoreSaveForLaunchMode(LaunchMode.RESUME)
+
+        assertArrayEquals(nvram, File(saves, "mame2003-plus/nvram/mrdo.nv").readBytes())
     }
 
     // --- Flat live layout (refactor: channels are cache-only) ---

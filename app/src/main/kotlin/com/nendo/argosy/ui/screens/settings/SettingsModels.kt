@@ -761,14 +761,6 @@ data class EmulatorState(
             config.effectiveEmulatorId != null && config.effectiveEmulatorId in emulatorUpdateVersions
         }
 
-    val outdatedEmulatorCount: Int
-        get() = platforms
-            .filter { it.platform.syncEnabled }
-            .mapNotNull { it.effectiveEmulatorId }
-            .filter { it in emulatorUpdateVersions }
-            .distinct()
-            .size
-
     val activePlatforms: List<PlatformEmulatorConfig>
         get() = platforms.filter { it.platform.syncEnabled }
 

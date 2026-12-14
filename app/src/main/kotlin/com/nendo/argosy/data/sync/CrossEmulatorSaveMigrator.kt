@@ -213,8 +213,9 @@ class CrossEmulatorSaveMigrator @Inject constructor(
     private suspend fun place(migration: Migration): Outcome {
         val gameId = migration.game.id
         val active = migration.active
-        val unit = when (val prepared = unitFor(migration)) {
-            is SigilCollect.Found -> prepared.data
+        val prepared = unitFor(migration)
+        val unit = when {
+            prepared is SigilCollect.Found && prepared.bytes != null -> prepared.bytes
             else -> {
                 Logger.warn(TAG, "[SaveSync] MIGRATE gameId=$gameId | cache id=${active.id} (format=${active.saveFormat}) gave no unit under ${migration.source.layout}: $prepared")
                 switchTitleFolderUpload(migration.game.platformSlug, active)?.also {
@@ -244,7 +245,7 @@ class CrossEmulatorSaveMigrator @Inject constructor(
         return placeLegacy(migration.launch, extension, onFailure = Refusal.UNSUPPORTED_FORMAT)
     }
 
-    private suspend fun switchTitleFolderUpload(platformSlug: String, active: SaveCacheEntity): ByteArray? {
+    private suspend fun switchTitleFolderUpload(platformSlug: String, active: SaveCacheEntity): SaveBytes? {
         if (PlatformDefinitions.getCanonicalSlug(platformSlug) !in SWITCH_FAMILY) return null
         if (active.saveFormat == SaveCacheEntity.FORMAT_NEUTRAL) return null
         val names = saveCacheManager.nativeFiles(active)?.keys ?: return null
@@ -252,7 +253,7 @@ class CrossEmulatorSaveMigrator @Inject constructor(
         val root = names.map { it.substringBefore('/') }.distinct().singleOrNull() ?: return null
         if (!TITLE_ID.matches(root)) return null
         val file = saveCacheManager.getCacheFile(active)
-        return withContext(Dispatchers.IO) { file.takeIf { it.isFile }?.readBytes() }
+        return withContext(Dispatchers.IO) { file.takeIf { it.isFile }?.let { SaveBytes.Stored(it) } }
     }
 
     private suspend fun singleNativeFileExtension(active: SaveCacheEntity): String? {
@@ -282,8 +283,13 @@ class CrossEmulatorSaveMigrator @Inject constructor(
         val active = migration.active
         if (active.saveFormat == SaveCacheEntity.FORMAT_NEUTRAL) {
             val file = saveCacheManager.getCacheFile(active)
-            return if (file.isFile) SigilCollect.Found(file.readBytes(), file.name, active.contentHash.orEmpty(), active.identityHash.orEmpty())
-            else SigilCollect.Absent
+            return if (file.isFile) {
+                SigilCollect.Found(
+                    SaveBytes.Stored(file), file.length(), file.name, active.contentHash.orEmpty(), active.identityHash.orEmpty()
+                )
+            } else {
+                SigilCollect.Absent
+            }
         }
         val files = saveCacheManager.nativeFiles(active) ?: return SigilCollect.Absent
         return sigilSaveHandler.convertNative(migration.source, migration.game.id, files)

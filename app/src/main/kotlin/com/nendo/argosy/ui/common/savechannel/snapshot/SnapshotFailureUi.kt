@@ -11,5 +11,6 @@ val SnapshotFailure.messageRes: Int
         SnapshotFailure.REFUSED -> R.string.save_channels_notice_failed_refused
         SnapshotFailure.NOT_FOUND -> R.string.save_channels_notice_failed_not_found
         SnapshotFailure.CONFLICT -> R.string.save_channels_notice_failed_conflict
+        SnapshotFailure.TOO_LARGE -> R.string.save_channels_notice_failed_too_large
         SnapshotFailure.UNKNOWN -> R.string.save_channels_notice_failed_unknown
     }

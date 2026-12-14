@@ -36,6 +36,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 import java.util.UUID
 
 class GameLauncherTest {
@@ -886,6 +887,48 @@ class GameLauncherTest {
 
         verify(exactly = 1) {
             FileProvider.getUriForFile(any(), any(), match { it.extension.equals("chd", ignoreCase = true) })
+        }
+    }
+
+    private val armsx3Extra = ExtraValue.PathOrInstalledTitle("title_id")
+
+    @Test
+    fun `a psn package launches its installed game by title id, not by the package path`() {
+        val pkg = File(romFile("pkg"))
+
+        assertEquals(
+            ResolvedExtra.StringExtra("title_id", "NPUB30096"),
+            pathOrInstalledTitle("path", armsx3Extra, pkg, "NPUB30096")
+        )
+    }
+
+    @Test
+    fun `a folder holding a psn package launches its installed game by title id`() {
+        val folder = tempFolder.newFolder("Hard Corps Uprising")
+        File(folder, "EP0001-NPUB30096_00-HARDCORPS000000.pkg").writeBytes(byteArrayOf(0x7F))
+        File(folder, "NPUB30096.rap").writeBytes(byteArrayOf(1))
+
+        assertEquals(
+            ResolvedExtra.StringExtra("title_id", "NPUB30096"),
+            pathOrInstalledTitle("path", armsx3Extra, folder, " NPUB30096 ")
+        )
+    }
+
+    @Test
+    fun `a package with no known title id, and any disc game, launch by path`() {
+        val pkg = File(romFile("pkg"))
+        val iso = File(romFile("iso"))
+
+        assertEquals(ResolvedExtra.StringExtra("path", pkg.absolutePath), pathOrInstalledTitle("path", armsx3Extra, pkg, null))
+        assertEquals(ResolvedExtra.StringExtra("path", pkg.absolutePath), pathOrInstalledTitle("path", armsx3Extra, pkg, " "))
+        assertEquals(ResolvedExtra.StringExtra("path", iso.absolutePath), pathOrInstalledTitle("path", armsx3Extra, iso, "BLUS30001"))
+    }
+
+    @Test
+    fun `both armsx3 builds launch installed packages by title id`() {
+        listOf("armsx3", "armsx3_play").forEach { id ->
+            val extras = (EmulatorRegistry.getById(id)!!.launchConfig as LaunchConfig.Custom).intentExtras
+            assertEquals(id, armsx3Extra, extras["path"])
         }
     }
 

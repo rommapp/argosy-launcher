@@ -29,7 +29,6 @@ import com.nendo.argosy.libretro.LibretroActivity
 import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
-import com.nendo.argosy.data.emulator.EmulatorUpdateManager
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.preferences.UserPreferences
@@ -124,7 +123,6 @@ data class DrawerState(
     val rommAvatarUrl: String? = null,
     val downloadCount: Int = 0,
     val saveSyncAttentionCount: Int = 0,
-    val pendingUpdateCount: Int = 0,
     val runningCount: Int = 0,
     val navFocusIndex: Int = 0
 ) {
@@ -132,7 +130,6 @@ data class DrawerState(
         Screen.Downloads.route -> downloadCount
         Screen.Running.route -> runningCount
         Screen.SaveSync.route -> saveSyncAttentionCount
-        Screen.Settings.route -> pendingUpdateCount
         else -> 0
     }.takeIf { it > 0 }
 }
@@ -184,8 +181,6 @@ class ArgosyViewModel @Inject constructor(
     private val playSessionTracker: PlaySessionTracker,
     private val launcherStartup: com.nendo.argosy.ui.startup.LauncherStartupCoordinator,
     sessionEndCoordinator: com.nendo.argosy.ui.screens.common.SessionEndCoordinator,
-    private val emulatorUpdateManager: EmulatorUpdateManager,
-    private val coreVersionRepository: com.nendo.argosy.data.repository.CoreVersionRepository,
     private val syncCoordinator: com.nendo.argosy.data.sync.SyncCoordinator,
     private val syncConflictNotifier: com.nendo.argosy.data.sync.SyncConflictNotifier,
     private val socialSyncCoordinator: com.nendo.argosy.data.sync.SocialSyncCoordinator,
@@ -412,10 +407,6 @@ class ArgosyViewModel @Inject constructor(
         listOf(
             romMRepository.serverState,
             downloadManager.state,
-            combine(
-                emulatorUpdateManager.assignedUpdateCount,
-                coreVersionRepository.observeUpdateCount()
-            ) { emulators, cores -> emulators + cores },
             _navFocusIndex,
             socialRepository.connectionState,
             ownedConflictCount(),
@@ -427,14 +418,13 @@ class ArgosyViewModel @Inject constructor(
     ) { values ->
         val serverState = values[0] as ServerState
         val downloads = values[1] as DownloadQueueState
-        val pendingUpdateCount = values[2] as Int
-        val navIndex = values[3] as Int
-        val socialConnection = values[4] as SocialConnectionState
-        val saveSyncAttentionCount = values[5] as Int
-        val userPrefs = values[6] as com.nendo.argosy.data.preferences.UserPreferences
-        val mediaActiveDownload = values[7] as com.nendo.argosy.data.download.MediaDownloadProgress?
+        val navIndex = values[2] as Int
+        val socialConnection = values[3] as SocialConnectionState
+        val saveSyncAttentionCount = values[4] as Int
+        val userPrefs = values[5] as com.nendo.argosy.data.preferences.UserPreferences
+        val mediaActiveDownload = values[6] as com.nendo.argosy.data.download.MediaDownloadProgress?
         @Suppress("UNCHECKED_CAST")
-        val mediaQueue = values[8] as List<com.nendo.argosy.data.download.QueuedMediaDownload>
+        val mediaQueue = values[7] as List<com.nendo.argosy.data.download.QueuedMediaDownload>
 
         val downloadCount = downloads.activeDownloads.size + downloads.queue.size +
             (if (mediaActiveDownload != null) 1 else 0) + mediaQueue.size
@@ -446,8 +436,7 @@ class ArgosyViewModel @Inject constructor(
             rommAvatarUrl = rommAvatarUrl(userPrefs),
             downloadCount = downloadCount,
             saveSyncAttentionCount = saveSyncAttentionCount,
-            pendingUpdateCount = pendingUpdateCount,
-            runningCount = values[9] as Int,
+            runningCount = values[8] as Int,
             navFocusIndex = navIndex
         )
     }.stateIn(

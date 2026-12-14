@@ -3,6 +3,7 @@ package com.nendo.argosy.data.emulator
 import android.content.Intent
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.libretro.LibretroCoreRegistry
+import java.io.File
 
 sealed class ReleaseSource {
     data class GitHub(val repo: String) : ReleaseSource()
@@ -202,6 +203,7 @@ sealed class LaunchConfig {
                     val hasFileUri = intentExtras.values.any { it is ExtraValue.FileUri }
                     val hasFileUriString = intentExtras.values.any { it is ExtraValue.FileUriString }
                     val hasPathFromBuild = intentExtras.values.any { it is ExtraValue.PathFromBuild }
+                    val hasPathOrTitle = intentExtras.values.any { it is ExtraValue.PathOrInstalledTitle }
                     val hasFilePath = intentExtras.values.any { it is ExtraValue.FilePath }
                     val hasAbsPath = useAbsolutePath
 
@@ -210,6 +212,7 @@ sealed class LaunchConfig {
                         hasFileUri -> "FileProvider URI"
                         hasFileUriString -> "FileProvider URI (string)"
                         hasPathFromBuild -> "Absolute path (FileProvider URI on older builds)"
+                        hasPathOrTitle -> "Absolute path (title id for installed packages)"
                         hasFilePath || hasAbsPath -> "Absolute path"
                         else -> "None"
                     }
@@ -219,6 +222,7 @@ sealed class LaunchConfig {
                                 it.value is ExtraValue.FileUri ||
                                 it.value is ExtraValue.FileUriString ||
                                 it.value is ExtraValue.PathFromBuild ||
+                                it.value is ExtraValue.PathOrInstalledTitle ||
                                 it.value is ExtraValue.DocumentUri
                         }
                         .map { it.key }
@@ -352,9 +356,37 @@ sealed class ExtraValue {
      * [minBuild], and a FileProvider URI string below it or when the build cannot be read.
      */
     data class PathFromBuild(val minBuild: Int) : ExtraValue()
+
+    /**
+     * The ROM's absolute path. A PSN package (a .pkg, or a folder holding one) whose game has a
+     * title id is sent as that title id under [titleIdKey] instead, naming the game the emulator
+     * installed from the package.
+     */
+    data class PathOrInstalledTitle(val titleIdKey: String) : ExtraValue()
 }
 
 private val BUILD_NUMBER = Regex("""^\d+\.\d+-(\d+)""")
+
+private const val PSN_PACKAGE_EXTENSION = "pkg"
+
+internal fun isPsnPackage(romFile: File): Boolean =
+    romFile.extension.equals(PSN_PACKAGE_EXTENSION, ignoreCase = true) ||
+        (romFile.isDirectory && romFile.listFiles()?.any { it.extension.equals(PSN_PACKAGE_EXTENSION, ignoreCase = true) } == true)
+
+/** What [extra] sends under [key] for [romFile], whose game has [titleId]. */
+internal fun pathOrInstalledTitle(
+    key: String,
+    extra: ExtraValue.PathOrInstalledTitle,
+    romFile: File,
+    titleId: String?
+): ResolvedExtra.StringExtra {
+    val installedTitle = titleId?.trim()?.takeIf { it.isNotEmpty() && isPsnPackage(romFile) }
+    return if (installedTitle != null) {
+        ResolvedExtra.StringExtra(extra.titleIdKey, installedTitle)
+    } else {
+        ResolvedExtra.StringExtra(key, romFile.absolutePath)
+    }
+}
 
 fun buildNumberOf(versionName: String?): Int? =
     versionName?.let { BUILD_NUMBER.find(it)?.groupValues?.get(1)?.toIntOrNull() }
@@ -417,6 +449,7 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
+                "naomi", "atomiswave", "cannonball",
                 "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
@@ -440,6 +473,7 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
+                "naomi", "atomiswave", "cannonball",
                 "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
@@ -462,6 +496,7 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
+                "naomi", "atomiswave", "cannonball",
                 "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
@@ -1258,7 +1293,7 @@ object EmulatorRegistry {
             launchAction = Intent.ACTION_MAIN,
             launchConfig = LaunchConfig.Custom(
                 activityClass = "com.armsx2.BootSplashActivity",
-                intentExtras = mapOf("path" to ExtraValue.FilePath)
+                intentExtras = mapOf("path" to ExtraValue.PathOrInstalledTitle("title_id"))
             ),
             downloadUrl = "https://github.com/ARMSX2/ARMSX3/releases",
             releaseSource = ReleaseSource.GitHub("ARMSX2/ARMSX3")
@@ -1271,7 +1306,7 @@ object EmulatorRegistry {
             launchAction = Intent.ACTION_MAIN,
             launchConfig = LaunchConfig.Custom(
                 activityClass = "com.armsx2.BootSplashActivity",
-                intentExtras = mapOf("path" to ExtraValue.FilePath)
+                intentExtras = mapOf("path" to ExtraValue.PathOrInstalledTitle("title_id"))
             ),
             downloadUrl = "https://play.google.com/store/apps/details?id=com.armsx3.play"
         ),
@@ -1407,6 +1442,9 @@ object EmulatorRegistry {
         "cps3" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
         "model2" to listOf("retroarch", "retroarch_64", "retroarch_32"),
         "model3" to listOf("retroarch", "retroarch_64", "retroarch_32"),
+        "naomi" to listOf(BUILTIN_ID, "flycast", "retroarch", "retroarch_64", "retroarch_32"),
+        "atomiswave" to listOf(BUILTIN_ID, "flycast", "retroarch", "retroarch_64", "retroarch_32"),
+        "cannonball" to listOf("retroarch", "retroarch_64", "retroarch_32"),
         "neogeo" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
         "dos" to listOf(BUILTIN_ID, "magic_dosbox", "dosbox_turbo"),
         "win3x" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
@@ -1465,6 +1503,9 @@ object EmulatorRegistry {
         "saturn" to "yabasanshiro",
         "dreamcast" to "flycast",
         "dc" to "flycast",
+        "naomi" to "flycast",
+        "atomiswave" to "flycast",
+        "cannonball" to "cannonball",
         "tg16" to "mednafen_pce_fast",
         "tgcd" to "mednafen_pce_fast",
         "pcfx" to "mednafen_pcfx",
@@ -1532,6 +1573,9 @@ object EmulatorRegistry {
         "saturn" to listOf("yabasanshiro", "yabause", "mednafen_saturn", "ymir"),
         "dreamcast" to listOf("flycast"),
         "dc" to listOf("flycast"),
+        "naomi" to listOf("flycast"),
+        "atomiswave" to listOf("flycast"),
+        "cannonball" to listOf("cannonball"),
         "tg16" to listOf("mednafen_pce", "geargrafx", "mesen2"),
         "tgcd" to listOf("mednafen_pce", "geargrafx", "mesen2"),
         "pcfx" to listOf("mednafen_pcfx"),
@@ -1718,6 +1762,15 @@ object EmulatorRegistry {
         ),
         "dc" to listOf(
             RetroArchCore("flycast", "Flycast")
+        ),
+        "naomi" to listOf(
+            RetroArchCore("flycast", "Flycast")
+        ),
+        "atomiswave" to listOf(
+            RetroArchCore("flycast", "Flycast")
+        ),
+        "cannonball" to listOf(
+            RetroArchCore("cannonball", "Cannonball")
         ),
         "tg16" to listOf(
             RetroArchCore("mednafen_pce_fast", "Beetle PCE Fast"),
@@ -1992,6 +2045,7 @@ object EmulatorRegistry {
         "fbalpha2012_cps2" to "FB Alpha 2012 CPS-2",
         "fbalpha2012_cps3" to "FB Alpha 2012 CPS-3",
         "supermodel" to "Supermodel",
+        "cannonball" to "Cannonball",
         "mamearcade" to "MAME",
         "mame2003_plus" to "MAME 2003-Plus",
         "mame2010" to "MAME 2010 (0.139)",
@@ -2270,6 +2324,7 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
+                "naomi", "atomiswave", "cannonball",
                 "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"

@@ -15,6 +15,7 @@ import com.nendo.argosy.data.remote.romm.AccountApi
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.remote.romm.originDeviceName
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
@@ -26,6 +27,7 @@ import com.nendo.argosy.data.titledb.TitleDbRepository
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SaveDebugLogger
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -190,7 +192,10 @@ class SaveUploader @Inject constructor(
         )
 
         val unitPaths = handler.sourcePathsFor(localPath, saveContext) + localPath
-        fal.prepareSaveAccess(*unitPaths.toTypedArray())
+        if (!fal.prepareSaveAccess(*unitPaths.toTypedArray())) {
+            Logger.warn(TAG, "[SaveSync] UPLOAD gameId=$gameId | Save folder access could not be prepared, not uploaded")
+            return@withContext SaveSyncResult.Error(SAVE_ACCESS_NOT_PREPARED)
+        }
         val localModified = if (isDirectory) {
             Instant.ofEpochMilli(unitPaths.maxOf { savePathResolver.findNewestFileTime(it) })
         } else {
@@ -447,6 +452,8 @@ class SaveUploader @Inject constructor(
                     SaveSyncResult.Error("Upload failed: ${response.code()}")
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Logger.error(TAG, "[SaveSync] UPLOAD gameId=$gameId | Exception during upload", e)
 
@@ -596,6 +603,8 @@ class SaveUploader @Inject constructor(
                     SaveSyncResult.Error("Upload failed: ${response.code()}")
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Logger.error(TAG, "[SaveSync] UPLOAD_CACHE gameId=$gameId | Exception during upload", e)
             SaveSyncResult.Error(e.message ?: "Upload failed")

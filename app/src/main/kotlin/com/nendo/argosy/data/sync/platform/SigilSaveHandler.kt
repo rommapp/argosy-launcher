@@ -25,8 +25,10 @@ import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.storage.isProvenAbsent
 import com.nendo.argosy.data.sync.FalSigilFileAccess
+import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.titledb.TitleDbRepository
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.RootShell
@@ -36,6 +38,8 @@ import com.nendo.sigil.SigilException
 import com.nendo.sigil.SigilFileAccess
 import com.nendo.sigil.SigilResult
 import com.nendo.sigil.SigilSaveUnit
+import com.nendo.sigil.SigilStreamFileAccess
+import com.nendo.sigil.SigilSyncResult
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -58,8 +62,11 @@ data class SigilRoute(
 ) {
     val sigilRoot: String get() = if (openFolder) OpenSavesFolder.SIGIL_ROOT else root
 
-    fun accessThrough(files: SigilFileAccess): SigilFileAccess =
-        if (openFolder) OpenSavesFolderAccess(files, root) else files
+    fun accessThrough(files: SigilFileAccess): SigilFileAccess = when {
+        !openFolder -> files
+        files is SigilStreamFileAccess -> OpenSavesFolderStreamAccess(files, root)
+        else -> OpenSavesFolderAccess(files, root)
+    }
 
     /**
      * The file on this device for [relative], a path Sigil gave under [sigilRoot].
@@ -84,11 +91,14 @@ sealed class SigilCollect {
     ) : SigilCollect()
 
     /**
-     * [root] is the save root the unit was collected from. [pending] is the Sigil sync state this
-     * collect produced; it is stored through [SigilSaveHandler.commit] once the unit reached RomM.
+     * [bytes] is the unit, null for a collect that read the hashes only; a [SaveBytes.Temporary]
+     * unit belongs to the caller. [size] is the unit's length either way. [root] is the save root
+     * the unit was collected from. [pending] is the Sigil sync state this collect produced; it is
+     * stored through [SigilSaveHandler.commit] once the unit reached RomM.
      */
     data class Found(
-        val data: ByteArray,
+        val bytes: SaveBytes?,
+        val size: Long,
         val artifact: String,
         val contentHash: String,
         val identityHash: String,
@@ -159,6 +169,9 @@ class SigilSaveHandler @Inject constructor(
     companion object {
         private const val TAG = "SigilSaveHandler"
         private const val NO_SAVE_ID = "the game has no save id, and its file gave none"
+        private const val TOO_LARGE = "the save is too large to collect in memory"
+        private const val UNIT_DIR = "sigil_units"
+        private const val STALE_UNIT_MS = 6 * 60 * 60 * 1000L
         private const val NEUTRAL_SRAM_NAME = "save.sram"
         private val SRAM_NAMED_SINGLE_PLATFORMS = setOf("gb", "gbc", "gba")
         private val OWN_FORM_PLATFORMS = setOf("gba")
@@ -340,19 +353,20 @@ class SigilSaveHandler @Inject constructor(
 
         fun committedState(stored: SigilSyncStateEntity?): ByteArray? = stored?.state?.takeIf { it.isNotEmpty() }
 
+        /** The shape RomM records for a unit collect reported as [sigilShape]. */
+        fun unitShape(sigilShape: SigilSaveUnit.Shape): String = when (sigilShape) {
+            SigilSaveUnit.Shape.Multi -> SigilCollect.SHAPE_MULTI
+            SigilSaveUnit.Shape.Folder -> SigilCollect.SHAPE_FOLDER
+            else -> SigilCollect.SHAPE_SINGLE
+        }
+
         /**
-         * The shape RomM records for a unit's bytes. [sigilShape] is what collect reported, or null
-         * for a unit read back from the cache, which is then read from the bytes: not a zip is
-         * SINGLE, a flat zip MULTI, and a zip of folders FOLDER.
+         * The shape RomM records for a unit read back from [file], such as a cached copy: not a zip
+         * is SINGLE, a flat zip MULTI, and a zip of folders FOLDER.
          */
-        fun unitShape(sigilShape: SigilSaveUnit.Shape?, data: ByteArray): String {
-            if (sigilShape == SigilSaveUnit.Shape.Single || sigilShape == SigilSaveUnit.Shape.None) return SigilCollect.SHAPE_SINGLE
-            if (sigilShape == SigilSaveUnit.Shape.Multi) return SigilCollect.SHAPE_MULTI
-            if (sigilShape == SigilSaveUnit.Shape.Folder) return SigilCollect.SHAPE_FOLDER
+        fun unitShape(file: File): String {
             val names = runCatching {
-                java.util.zip.ZipInputStream(data.inputStream()).use { zip ->
-                    generateSequence { zip.nextEntry }.map { it.name }.toList()
-                }
+                java.util.zip.ZipFile(file).use { zip -> zip.entries().toList().map { it.name } }
             }.getOrDefault(emptyList())
             return when {
                 names.isEmpty() -> SigilCollect.SHAPE_SINGLE
@@ -777,7 +791,7 @@ class SigilSaveHandler @Inject constructor(
         val missing = missingRoot(fal, route.root)
         if (missing == SigilCollect.Absent) return missing
         val paths = accessPaths(route)
-        fal.prepareSaveAccess(*paths)
+        if (!fal.prepareSaveAccess(*paths)) return SigilCollect.Unreadable(SAVE_ACCESS_NOT_PREPARED)
         if (missing == null || paths.any(fal::isDirectory)) return null
         return missingRoot(fal, route.root)
     }
@@ -808,10 +822,31 @@ class SigilSaveHandler @Inject constructor(
     ): SigilCollect = withContext(Dispatchers.IO) {
         val route = route(gameId, emulatorId) ?: return@withContext SigilCollect.NotRouted
         val game = gameDao.getById(gameId) ?: return@withContext SigilCollect.NotRouted
-        collect(route, game, claimNewSaves)
+        collect(route, game, claimNewSaves, keepUnit = true)
     }
 
-    private suspend fun collect(route: SigilRoute, storedGame: GameEntity, claimNewSaves: Boolean): SigilCollect {
+    /**
+     * [collect] reading the saves for their hashes and size, with no unit kept: a [SigilCollect.Found]
+     * of null bytes. No save file is held whole in memory, whatever its size.
+     */
+    suspend fun collectHashes(
+        gameId: Long,
+        emulatorId: String? = null,
+        claimNewSaves: Boolean = false
+    ): SigilCollect = withContext(Dispatchers.IO) {
+        val route = route(gameId, emulatorId) ?: return@withContext SigilCollect.NotRouted
+        val game = gameDao.getById(gameId) ?: return@withContext SigilCollect.NotRouted
+        collect(route, game, claimNewSaves, keepUnit = false)
+    }
+
+    private class Collected(val result: SigilSyncResult, val bytes: SaveBytes?)
+
+    private suspend fun collect(
+        route: SigilRoute,
+        storedGame: GameEntity,
+        claimNewSaves: Boolean,
+        keepUnit: Boolean
+    ): SigilCollect {
         openRoot(route)?.let { return it }
         val game = withSaveId(route, storedGame)
         if (lacksSaveId(route, game)) return SigilCollect.Unreadable(NO_SAVE_ID, missingSaveId = true)
@@ -819,23 +854,20 @@ class SigilSaveHandler @Inject constructor(
         val stateKey = stateKey(route, game)
         val stored = loadState(stateKey)
         val sigilGame = identity(game, ids)
+        var kept: SaveBytes? = null
         return try {
-            fun run(claimed: List<String>) = Sigil.collect(
-                game = sigilGame,
-                core = route.layout,
-                contentPath = contentName(game),
-                saveRoot = route.sigilRoot,
-                options = route.options,
-                gameIds = ids,
-                state = committedState(stored),
-                unmanaged = true,
-                claimed = claimed,
-                profile = route.profile,
-                fileAccess = route.accessThrough(fileAccess)
-            )
-            val first = run(emptyList())
-            val fresh = if (claimNewSaves) newlyUnowned(stored?.unowned, first.unowned) else emptyList()
-            val result = if (fresh.isEmpty()) first else run(fresh)
+            fun run(claimed: List<String>): Collected =
+                collectOnce(route, sigilGame, contentName(game), ids, committedState(stored), claimed, keepUnit)
+            val first = run(emptyList()).also { kept = it.bytes }
+            val fresh = if (claimNewSaves) newlyUnowned(stored?.unowned, first.result.unowned) else emptyList()
+            val chosen = if (fresh.isEmpty()) {
+                first
+            } else {
+                first.bytes?.release()
+                kept = null
+                run(fresh).also { kept = it.bytes }
+            }
+            val result = chosen.result
             if (fresh.isNotEmpty()) {
                 Logger.info(TAG, "[SaveSync] SIGIL | claimed ${fresh.size} new shared-volume saves for game ${game.id} | $fresh")
             }
@@ -844,25 +876,75 @@ class SigilSaveHandler @Inject constructor(
             }
             val collected = row(stateKey, result.state, result.unowned)
             sigilSyncStateDao.upsert(collectRow(stored, collected, claimed = fresh.isNotEmpty()))
-            val data = result.data
-            if (data == null || data.isEmpty()) {
+            val bytes = chosen.bytes
+            val size = bytes?.size ?: result.unitSize
+            kept = null
+            if (size <= 0L) {
+                bytes?.release()
                 SigilCollect.Absent
             } else {
                 SigilCollect.Found(
-                    data, result.artifact, result.contentHash, result.identityHash, unitShape(result.shape, data),
+                    bytes, size, result.artifact, result.contentHash, result.identityHash, unitShape(result.shape),
                     root = route.root,
                     pending = SigilPendingState(collected)
                 )
             }
         } catch (e: SigilException) {
-            when (e.code) {
-                SigilException.NOT_FOUND -> SigilCollect.Absent
+            when {
+                e.code == SigilException.OOM -> tooLarge(game)
+                e.code == SigilException.NOT_FOUND -> SigilCollect.Absent
                 else -> SigilCollect.Unreadable(
                     describe(e),
                     damagedFile = e.problem.takeIf { e.code == SigilException.DAMAGED && it.isNotEmpty() }
                 )
             }
+        } finally {
+            kept?.release()
         }
+    }
+
+    /**
+     * One Sigil collect. With [keepUnit] the unit is built in memory while the saves stay under
+     * [ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES], and in a file under the cache otherwise.
+     * Without it the saves are read in pieces for their hashes, and no unit is built.
+     */
+    private fun collectOnce(
+        route: SigilRoute,
+        game: SigilResult,
+        contentPath: String,
+        ids: List<String>,
+        state: ByteArray?,
+        claimed: List<String>,
+        keepUnit: Boolean
+    ): Collected {
+        val pieces = route.accessThrough(fileAccess)
+        fun toFile(into: File?): SigilSyncResult = Sigil.collectTo(
+            into, game, route.layout, contentPath, route.sigilRoot,
+            options = route.options, gameIds = ids, state = state, unmanaged = true,
+            claimed = claimed, profile = route.profile, fileAccess = pieces
+        )
+        if (!keepUnit) return Collected(toFile(null), null)
+        val budget = ReadBudgetFileAccess(pieces, ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES)
+        try {
+            val result = Sigil.collect(
+                game, route.layout, contentPath, route.sigilRoot,
+                options = route.options, gameIds = ids, state = state, unmanaged = true,
+                claimed = claimed, profile = route.profile, fileAccess = budget
+            )
+            return Collected(result, result.data?.takeIf { it.isNotEmpty() }?.let { SaveBytes.InMemory(it) })
+        } catch (e: SigilException) {
+            if (!budget.exceeded) throw e
+        }
+        val unitFile = File(unitDir(), "unit_${System.nanoTime()}")
+        val result = toFile(unitFile)
+        Logger.info(TAG, "[SaveSync] SIGIL | ${route.layout} unit of ${result.unitSize} bytes collected to a file")
+        return Collected(result, SaveBytes.Temporary(unitFile))
+    }
+
+    private fun unitDir(): File = File(context.cacheDir, UNIT_DIR).apply {
+        mkdirs()
+        val stale = System.currentTimeMillis() - STALE_UNIT_MS
+        listFiles()?.filter { it.lastModified() < stale }?.forEach { it.delete() }
     }
 
     suspend fun restore(
@@ -871,7 +953,7 @@ class SigilSaveHandler @Inject constructor(
         emulatorId: String? = null
     ): SigilRestore = withContext(Dispatchers.IO) {
         val target = restoreTarget(gameId, emulatorId) ?: return@withContext SigilRestore.NotRouted
-        val unit = unitFile.readBytes()
+        val unit = SaveBytes.Stored(unitFile)
         if (target.anchored) return@withContext restoreInto(target.route, gameId, unit)
         when (val placed = place(target.route, gameId, unit, anchor = false)) {
             is SigilRestore.Refused -> {
@@ -905,7 +987,7 @@ class SigilSaveHandler @Inject constructor(
         }
         val route = resolveRoute(gameId, emulatorId, allowGeneric = false) ?: return@withContext SigilRestore.NotRouted
         if (!placesFile(route, game, saveFile)) return@withContext SigilRestore.NotRouted
-        place(route, gameId, saveFile.readBytes(), anchor = false)
+        place(route, gameId, SaveBytes.Stored(saveFile), anchor = false)
     }
 
     private fun placesFile(route: SigilRoute, game: GameEntity, file: File): Boolean =
@@ -916,17 +998,19 @@ class SigilSaveHandler @Inject constructor(
      * Restores [unit] under [route], overwriting what is there, and stores the sync state the
      * restore produced for that root. Only this game's entries of a shared container change.
      */
-    suspend fun restoreInto(route: SigilRoute, gameId: Long, unit: ByteArray): SigilRestore =
+    suspend fun restoreInto(route: SigilRoute, gameId: Long, unit: SaveBytes): SigilRestore =
         place(route, gameId, unit, anchor = true)
 
-    private suspend fun place(route: SigilRoute, gameId: Long, unit: ByteArray, anchor: Boolean): SigilRestore =
+    private suspend fun place(route: SigilRoute, gameId: Long, unit: SaveBytes, anchor: Boolean): SigilRestore =
         withContext(Dispatchers.IO) {
             val game = gameDao.getById(gameId)?.let { withSaveId(route, it) }
                 ?: return@withContext SigilRestore.NotRouted
             if (route.layout in CLOSED_EMULATOR_LAYOUTS && !emulatorIsClosed(route.emulatorPackage)) {
                 return@withContext SigilRestore.Refused("the emulator must be closed before its saves are restored")
             }
-            fal.prepareSaveAccess(*accessPaths(route))
+            if (!fal.prepareSaveAccess(*accessPaths(route))) {
+                return@withContext SigilRestore.Refused(SAVE_ACCESS_NOT_PREPARED)
+            }
             try {
                 restore(route, game, unit, anchor)
             } catch (e: SigilException) {
@@ -946,25 +1030,14 @@ class SigilSaveHandler @Inject constructor(
         val ids = titleIdCandidates(game)
         val anchor = committedState(loadState(stateKey(route, game)))
         try {
-            val result = Sigil.collect(
-                game = identity(game, ids),
-                core = route.layout,
-                contentPath = contentName(game),
-                saveRoot = route.sigilRoot,
-                options = route.options,
-                gameIds = ids,
-                state = anchor,
-                unmanaged = true,
-                profile = route.profile,
-                fileAccess = route.accessThrough(fileAccess)
-            )
-            val data = result.data
-            if (data == null || data.isEmpty()) {
+            val result = collectOnce(route, identity(game, ids), contentName(game), ids, anchor, emptyList(), keepUnit = false).result
+            if (result.unitSize <= 0L) {
                 SigilProbe.Absent
             } else {
                 SigilProbe.Found(
                     SigilCollect.Found(
-                        data, result.artifact, result.contentHash, result.identityHash, unitShape(result.shape, data),
+                        null, result.unitSize, result.artifact, result.contentHash, result.identityHash,
+                        unitShape(result.shape),
                         root = route.root
                     ),
                     anchored = anchor != null,
@@ -972,7 +1045,11 @@ class SigilSaveHandler @Inject constructor(
                 )
             }
         } catch (e: SigilException) {
-            if (e.code == SigilException.NOT_FOUND) SigilProbe.Absent else SigilProbe.Unreadable(describe(e))
+            when {
+                e.code == SigilException.OOM -> SigilProbe.Unreadable(tooLarge(game).reason)
+                e.code == SigilException.NOT_FOUND -> SigilProbe.Absent
+                else -> SigilProbe.Unreadable(describe(e))
+            }
         }
     }
 
@@ -1011,7 +1088,8 @@ class SigilSaveHandler @Inject constructor(
                     val data = result.data
                     if (data != null && data.isNotEmpty()) {
                         return@withContext SigilCollect.Found(
-                            data, result.artifact, result.contentHash, result.identityHash, unitShape(result.shape, data)
+                            SaveBytes.InMemory(data), data.size.toLong(), result.artifact, result.contentHash,
+                            result.identityHash, unitShape(result.shape)
                         )
                     }
                 } catch (e: SigilException) {
@@ -1034,23 +1112,37 @@ class SigilSaveHandler @Inject constructor(
         return true
     }
 
-    private suspend fun restore(route: SigilRoute, game: GameEntity, unit: ByteArray, anchor: Boolean): SigilRestore {
+    /**
+     * Restores [unit] in memory while it is under [ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES], with
+     * files read and written whole, and from its file in pieces when it is larger.
+     */
+    private suspend fun restore(route: SigilRoute, game: GameEntity, unit: SaveBytes, anchor: Boolean): SigilRestore {
         val ids = titleIdCandidates(game)
         val stateKey = stateKey(route, game)
-        val result = Sigil.restore(
-            unit = unit,
-            game = identity(game, ids),
-            core = route.layout,
-            contentPath = contentName(game),
-            saveRoot = route.sigilRoot,
-            options = route.options,
-            gameIds = ids,
-            state = committedState(loadState(stateKey)),
-            unmanaged = true,
-            overwriteLocal = true,
-            profile = route.profile,
+        val sigilGame = identity(game, ids)
+        val state = committedState(loadState(stateKey))
+        fun fromBytes(bytes: ByteArray) = Sigil.restore(
+            unit = bytes, game = sigilGame, core = route.layout, contentPath = contentName(game),
+            saveRoot = route.sigilRoot, options = route.options, gameIds = ids, state = state,
+            unmanaged = true, overwriteLocal = true, profile = route.profile,
+            fileAccess = route.accessThrough(fileAccess.whole)
+        )
+        fun fromFile(file: File) = Sigil.restoreFrom(
+            unitFile = file, game = sigilGame, core = route.layout, contentPath = contentName(game),
+            saveRoot = route.sigilRoot, options = route.options, gameIds = ids, state = state,
+            unmanaged = true, overwriteLocal = true, profile = route.profile,
             fileAccess = route.accessThrough(fileAccess)
         )
+        val small = unit.size < ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES
+        val result = when (unit) {
+            is SaveBytes.InMemory -> fromBytes(unit.data)
+            is SaveBytes.Temporary -> if (small) fromBytes(unit.file.readBytes()) else fromFile(unit.file)
+            is SaveBytes.Stored -> when {
+                small -> fromBytes(readPrefix(unit.file, unit.length))
+                unit.length == unit.file.length() -> fromFile(unit.file)
+                else -> return SigilRestore.Refused("${unit.file.name} holds more than the save, and the save is too large to read apart")
+            }
+        }
         if (!fal.commitSaveAccess(*accessPaths(route))) {
             return SigilRestore.Refused("the restored files did not reach ${route.root}")
         }
@@ -1128,11 +1220,28 @@ class SigilSaveHandler @Inject constructor(
     private fun describe(e: SigilException): String =
         listOf(e.message, e.problem.takeIf { it.isNotEmpty() }).filterNotNull().joinToString(": ")
 
+    private fun readPrefix(file: File, length: Long): ByteArray =
+        if (length == file.length()) {
+            file.readBytes()
+        } else {
+            java.io.RandomAccessFile(file, "r").use { input -> ByteArray(length.toInt()).also { input.readFully(it) } }
+        }
+
+    private fun tooLarge(game: GameEntity): SigilCollect.Unreadable {
+        Logger.warn(TAG, "[SaveSync] SIGIL | game ${game.id} | Sigil ran out of memory collecting the save")
+        return SigilCollect.Unreadable(TOO_LARGE)
+    }
+
     override suspend fun prepareForUpload(localPath: String, context: SaveContext): PreparedSave? {
         val collected = collect(context.gameId, context.emulatorId) as? SigilCollect.Found ?: return null
+        val bytes = collected.bytes ?: return null
         val dir = File(this.context.cacheDir, "sigil_upload_${System.nanoTime()}").apply { mkdirs() }
         val file = File(dir, collected.artifact)
-        file.writeBytes(collected.data)
+        if (!bytes.moveTo(file)) {
+            bytes.release()
+            dir.deleteRecursively()
+            return null
+        }
         return PreparedSave(file, isTemporary = true, originalPaths = listOf(localPath), sigilState = collected.pending)
     }
 

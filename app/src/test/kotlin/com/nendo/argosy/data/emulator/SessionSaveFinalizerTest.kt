@@ -4,6 +4,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PendingConflictDao
 import com.nendo.argosy.data.local.dao.PendingSyncQueueDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
+import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PendingConflictEntity
 import com.nendo.argosy.data.local.entity.SyncType
@@ -16,6 +17,7 @@ import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.CancellationException
@@ -35,6 +37,7 @@ class SessionSaveFinalizerTest {
 
     private val gameDao: GameDao = mockk(relaxed = true)
     private val saveCacheDao: SaveCacheDao = mockk(relaxed = true)
+    private val saveSyncDao: SaveSyncDao = mockk(relaxed = true)
     private val pendingSyncQueueDao: PendingSyncQueueDao = mockk(relaxed = true)
     private val pendingConflictDao: PendingConflictDao = mockk(relaxed = true)
     private val activeSaveRepository: ActiveSaveRepository = mockk(relaxed = true)
@@ -46,6 +49,7 @@ class SessionSaveFinalizerTest {
     private val finalizer = SessionSaveFinalizer(
         gameDao = gameDao,
         saveCacheDao = saveCacheDao,
+        saveSyncDao = saveSyncDao,
         pendingSyncQueueDao = pendingSyncQueueDao,
         pendingConflictDao = pendingConflictDao,
         activeSaveRepository = activeSaveRepository,
@@ -233,6 +237,91 @@ class SessionSaveFinalizerTest {
         assertEquals(owner, stored.captured.ownerUserId)
         assertEquals("server", stored.captured.serverHash)
         coVerify { saveCacheDao.clearAllDirtyFlags(gameId, owner) }
+    }
+
+    private fun probes(vararg hashes: String) {
+        coEvery { saveCacheManager.probeLocalSave(savePath, gameId, any()) } returnsMany
+            hashes.map { SaveCacheManager.LocalSaveProbe.Present(it) }
+    }
+
+    @Test
+    fun `a save the emulator is still writing is cached once two reads agree`() = runTest {
+        probes("half-written", "whole", "whole")
+        syncReturns(SyncSaveOnSessionEndUseCase.Result.NoChange)
+
+        finalizer.finalize(input)
+
+        coVerifyOrder {
+            saveCacheManager.probeLocalSave(savePath, gameId, any())
+            saveCacheManager.probeLocalSave(savePath, gameId, any())
+            saveCacheManager.probeLocalSave(savePath, gameId, any())
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+    }
+
+    @Test
+    fun `a save that is already still is read twice and cached`() = runTest {
+        probes("whole", "whole")
+        syncReturns(SyncSaveOnSessionEndUseCase.Result.NoChange)
+
+        finalizer.finalize(input)
+
+        coVerify(exactly = 2) { saveCacheManager.probeLocalSave(savePath, gameId, any()) }
+    }
+
+    @Test
+    fun `a save that never stops changing is cached after the wait runs out`() = runTest {
+        probes("1", "2", "3", "4", "5", "6", "7")
+        syncReturns(SyncSaveOnSessionEndUseCase.Result.NoChange)
+
+        finalizer.finalize(input)
+
+        coVerify(exactly = 6) { saveCacheManager.probeLocalSave(savePath, gameId, any()) }
+        coVerify(exactly = 1) {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+    }
+
+    @Test
+    fun `an unreadable save with a version on this device keeps the session for recovery`() = runTest {
+        coEvery {
+            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
+        coEvery { saveCacheDao.countByGame(gameId) } returns 2
+
+        val outcome = finalizer.finalize(input)
+
+        assertTrue(outcome is SessionSaveOutcome.Unreadable)
+        assertFalse(outcome.isSettled)
+    }
+
+    @Test
+    fun `an unreadable save with no version anywhere settles the session`() = runTest {
+        coEvery {
+            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
+        coEvery { saveCacheDao.countByGame(gameId) } returns 0
+        coEvery { saveSyncDao.getByGame(gameId, any()) } returns emptyList()
+
+        val outcome = finalizer.finalize(input)
+
+        assertTrue(outcome is SessionSaveOutcome.Unreadable)
+        assertTrue(outcome.isSettled)
+    }
+
+    @Test
+    fun `the session's save is cached as waiting to upload until a sync settles it`() = runTest {
+        syncReturns(SyncSaveOnSessionEndUseCase.Result.NoSaveFound)
+
+        finalizer.finalize(input)
+
+        coVerify(exactly = 1) {
+            saveCacheManager.cacheCurrentSave(
+                gameId, any(), savePath, any(), any(), any(), any(), any(), any(),
+                needsRemoteSync = true, precomputedContentHash = any(), coreName = any(), claimNewSaves = true
+            )
+        }
+        coVerify(exactly = 0) { saveCacheDao.clearAllDirtyFlags(any(), any()) }
     }
 
     @Test

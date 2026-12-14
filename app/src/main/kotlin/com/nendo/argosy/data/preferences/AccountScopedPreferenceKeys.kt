@@ -21,6 +21,7 @@ object AccountScopedPreferenceKeys {
         "last_state_validation",
         "sync_resume_generation",
         "sync_resume_completed",
+        "saves_too_large",
         "sync_filter_regions",
         "sync_filter_region_mode",
         "sync_filter_exclude_beta",

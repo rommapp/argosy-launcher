@@ -16,6 +16,7 @@ import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.hardware.SaveScreenshotCapture
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.util.runCatchingCancellable
 import com.squareup.moshi.JsonClass
 import dagger.Lazy
 import kotlinx.coroutines.Dispatchers
@@ -41,12 +42,14 @@ enum class SnapshotFailure {
     REFUSED,
     NOT_FOUND,
     CONFLICT,
+    TOO_LARGE,
     UNKNOWN;
 
     companion object {
         fun ofStatus(code: Int): SnapshotFailure = when (code) {
             404 -> NOT_FOUND
             409 -> CONFLICT
+            413 -> TOO_LARGE
             in 400..499 -> REFUSED
             else -> UNKNOWN
         }
@@ -92,9 +95,9 @@ class SnapshotChannelService @Inject constructor(
         val game = gameDao.getById(gameId) ?: return@withContext null
         val rommId = game.rommId ?: return@withContext null
         val file = fileResolver.launchedFile(api, game) ?: return@withContext null
-        val channels = runCatching { api.listChannels(listOf(file.id)) }.getOrNull()
+        val channels = runCatchingCancellable { api.listChannels(listOf(file.id)) }.getOrNull()
             ?.takeIf { it.isSuccessful }?.body() ?: return@withContext null
-        val saves = runCatching { api.getSavesByRom(rommId) }.getOrNull()?.takeIf { it.isSuccessful }?.body()
+        val saves = runCatchingCancellable { api.getSavesByRom(rommId) }.getOrNull()?.takeIf { it.isSuccessful }?.body()
             ?: return@withContext null
         val ownSaves = saves.filter { save -> channels.none { it.id == save.channelId && !it.isOwn } }
         fun entry(channel: RomMChannel) = SnapshotChannelEntry(
@@ -112,7 +115,7 @@ class SnapshotChannelService @Inject constructor(
 
     suspend fun history(channelId: String, before: Long?): List<RomMSnapshot>? = withContext(Dispatchers.IO) {
         val api = apiClient.get().getApi() ?: return@withContext null
-        runCatching { api.listSnapshotHistory(channelId, HISTORY_PAGE, before?.toString()) }.getOrNull()
+        runCatchingCancellable { api.listSnapshotHistory(channelId, HISTORY_PAGE, before?.toString()) }.getOrNull()
             ?.takeIf { it.isSuccessful }?.body()
     }
 
@@ -149,7 +152,7 @@ class SnapshotChannelService @Inject constructor(
 
     suspend fun newChannel(romFileId: Long, label: String, fromBackupId: Long?): SnapshotActionResult {
         val api = apiClient.get().getApi() ?: return SnapshotActionResult.Offline
-        val response = runCatching { api.postChannel(RomMChannelCreate(romFileId, label)) }.getOrElse {
+        val response = runCatchingCancellable { api.postChannel(RomMChannelCreate(romFileId, label)) }.getOrElse {
             Logger.warn(TAG, "[SaveSync] SNAPSHOT | creating channel $label failed: ${it.message}")
             return SnapshotActionResult.Failed(SnapshotFailure.OFFLINE)
         }
@@ -218,7 +221,7 @@ class SnapshotChannelService @Inject constructor(
 
     private suspend fun call(action: String, block: suspend (RomMApi) -> Int): SnapshotActionResult {
         val api = apiClient.get().getApi() ?: return SnapshotActionResult.Offline
-        val code = runCatching { block(api) }.getOrElse {
+        val code = runCatchingCancellable { block(api) }.getOrElse {
             Logger.warn(TAG, "[SaveSync] SNAPSHOT | $action failed: ${it.message}")
             return SnapshotActionResult.Failed(SnapshotFailure.OFFLINE)
         }

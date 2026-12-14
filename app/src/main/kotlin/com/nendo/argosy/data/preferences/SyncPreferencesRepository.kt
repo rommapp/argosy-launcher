@@ -81,6 +81,7 @@ class SyncPreferencesRepository @Inject constructor(
 ) {
     private companion object {
         const val MIGRATION_NOTICES_KEPT = 200
+        const val TOO_LARGE_SAVES_KEPT = 200
     }
 
     private object Keys {
@@ -152,6 +153,7 @@ class SyncPreferencesRepository @Inject constructor(
         val SAVE_PATH_CACHE_PURGED = booleanPreferencesKey("save_path_cache_purged")
         val RA_SIGN_IN_NOTICE_SHOWN = booleanPreferencesKey("ra_sign_in_notice_shown")
         val SAVE_MIGRATION_NOTICES_SHOWN = stringPreferencesKey("save_migration_notices_shown")
+        val SAVES_TOO_LARGE = stringPreferencesKey("saves_too_large")
         val SIBLING_SPLIT_REPAIR_DONE = booleanPreferencesKey("sibling_split_repair_finished")
         val SIBLING_CONFIG_CARRY_OVER_DONE = booleanPreferencesKey("sibling_config_carry_over_done")
         val QUAYPASS_ENABLED = booleanPreferencesKey("quaypass_enabled")
@@ -285,6 +287,26 @@ class SyncPreferencesRepository @Inject constructor(
 
     private fun shownMigrationNotices(stored: String?): List<Long> =
         stored?.split(",")?.mapNotNull { it.toLongOrNull() }.orEmpty()
+
+    /** The content hash of [gameId]'s save the server last refused as too large, or null. */
+    suspend fun tooLargeSaveHash(gameId: Long): String? =
+        dataStore.data.map { tooLargeSaves(it[Keys.SAVES_TOO_LARGE])[gameId] }.first()
+
+    /** Records [contentHash] as the save of [gameId] the server refused as too large; null forgets it. */
+    suspend fun setTooLargeSaveHash(gameId: Long, contentHash: String?) {
+        dataStore.edit { prefs ->
+            val others = tooLargeSaves(prefs[Keys.SAVES_TOO_LARGE]) - gameId
+            val kept = if (contentHash == null) others else others + (gameId to contentHash)
+            prefs[Keys.SAVES_TOO_LARGE] = kept.entries.toList().takeLast(TOO_LARGE_SAVES_KEPT)
+                .joinToString(",") { "${it.key}:${it.value}" }
+        }
+    }
+
+    private fun tooLargeSaves(stored: String?): Map<Long, String> =
+        stored?.split(",")?.mapNotNull { entry ->
+            val gameId = entry.substringBefore(':').toLongOrNull() ?: return@mapNotNull null
+            entry.substringAfter(':', "").takeIf { it.isNotEmpty() }?.let { gameId to it }
+        }?.toMap().orEmpty()
 
     suspend fun isSiblingSplitRepairDone(): Boolean =
         dataStore.data.map { it[Keys.SIBLING_SPLIT_REPAIR_DONE] ?: false }.first()

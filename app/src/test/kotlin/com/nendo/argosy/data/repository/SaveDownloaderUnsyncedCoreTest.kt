@@ -34,7 +34,7 @@ class SaveDownloaderUnsyncedCoreTest {
     private val gameDao: GameDao = mockk(relaxed = true)
     private val saveSyncDao: SaveSyncDao = mockk(relaxed = true)
     private val saveCacheManager: SaveCacheManager = mockk(relaxed = true)
-    private val fal: FileAccessLayer = mockk(relaxed = true)
+    private val fal: FileAccessLayer = mockk(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true }
     private val savePathResolver: SavePathResolver = mockk(relaxed = true)
 
     private val downloader = SaveDownloader(

@@ -63,7 +63,7 @@ class SnapshotSyncRouterTest {
     @Test
     fun `a refused softcore push over a hardcore current parks as a hardcore conflict`() = runBlocking {
         coEvery { engine.isEligible(5) } returns true
-        coEvery { engine.sync(5, "argosy", null, false) } returns SnapshotSyncResult.HardcoreDowngrade(41)
+        coEvery { engine.sync(5, "argosy", null, false, placesServerSave = false) } returns SnapshotSyncResult.HardcoreDowngrade(41)
 
         val result = router.upload(5, "argosy", null, keepLocal = false, isHardcore = false)
 

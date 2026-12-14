@@ -68,7 +68,7 @@ class SnapshotSyncRouter @Inject constructor(
         val result = if (keepLocal) {
             engine.keepLocal(gameId, emulatorId, channelName, isHardcore)
         } else {
-            engine.sync(gameId, emulatorId, channelName, isHardcore)
+            engine.sync(gameId, emulatorId, channelName, isHardcore, placesServerSave = false)
         }
         return toSaveSyncResult(gameId, result)
     }

@@ -158,19 +158,26 @@ class SnapshotSyncEngine @Inject constructor(
 
     /**
      * Brings the channel and this device in step. [pushesStates] false leaves changed states for a
-     * later sync, so a launch never waits on uploading them.
+     * later sync, so a launch never waits on uploading them. [placesServerSave] false never writes
+     * the server's save to this device: a save missing from disk fails, and an unchanged save
+     * behind a newer current is up to date until the next sync that may place it.
      */
     suspend fun sync(
         gameId: Long,
         emulatorId: String,
         channelName: String?,
         isHardcore: Boolean = false,
-        pushesStates: Boolean = true
+        pushesStates: Boolean = true,
+        placesServerSave: Boolean = true
     ): SnapshotSyncResult =
         locked(gameId) {
             val ctx = load(gameId, channelName) ?: return@locked notReady(gameId)
             val local = localSave(ctx.game, emulatorId)
             if (local is LocalSave.Unreadable) return@locked SnapshotSyncResult.Failed(local.reason)
+            if (!placesServerSave && local is LocalSave.None) {
+                Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=$gameId | no save on disk to push for $emulatorId, nothing placed")
+                return@locked SnapshotSyncResult.Failed("no save on disk to push")
+            }
             syncWithoutSave(ctx, local, emulatorId, channelName, isHardcore, pushesStates)?.let { return@locked it }
             val action = SnapshotDecision.decide(held(ctx), currentPoint(ctx.current), local.hashes)
             Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=$gameId channel=${ctx.label}/${ctx.channelId} held=${ctx.stored?.heldSnapshotId} current=${ctx.current?.id} | $action")
@@ -201,7 +208,12 @@ class SnapshotSyncEngine @Inject constructor(
                     markInStep(ctx, emulatorId)
                     result
                 }
-                is SnapshotAction.Download -> apply(ctx, action.snapshotId, emulatorId, channelName)
+                is SnapshotAction.Download -> if (placesServerSave) {
+                    apply(ctx, action.snapshotId, emulatorId, channelName)
+                } else {
+                    Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=$gameId | save unchanged behind #${action.snapshotId}, left for the next launch")
+                    SnapshotSyncResult.UpToDate
+                }
                 is SnapshotAction.Conflict -> {
                     markUploadPending(ctx, emulatorId)
                     SnapshotSyncResult.Conflict(ctx.current, action.currentId, local.path)

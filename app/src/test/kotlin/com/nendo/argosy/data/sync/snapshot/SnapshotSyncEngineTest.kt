@@ -759,6 +759,34 @@ class SnapshotSyncEngineTest {
     }
 
     @Test
+    fun `an upload that finds no save on disk fails instead of placing the server's save`() = runBlocking {
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 42, "d", "theirs", "theirs", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(42, "theirs")))
+        coEvery { api.getSnapshot(42, any(), any()) } returns Response.success(snapshot(42, "theirs"))
+        coEvery { downloader.downloadSave(any(), any(), any(), any(), any(), any()) } returns
+            com.nendo.argosy.data.repository.SaveSyncResult.Success()
+
+        val result = engine.sync(GAME_ID, EMULATOR, null, placesServerSave = false)
+
+        assertTrue(result is SnapshotSyncResult.Failed)
+        coVerify(exactly = 0) { downloader.downloadSave(any(), any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `an upload never places a newer current over the device's save`() = runBlocking {
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "content-a", "identity-a", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(42, "theirs")))
+        coEvery { api.getSnapshot(42, any(), any()) } returns Response.success(snapshot(42, "theirs"))
+        coEvery { downloader.downloadSave(any(), any(), any(), any(), any(), any()) } returns
+            com.nendo.argosy.data.repository.SaveSyncResult.Success()
+
+        assertEquals(SnapshotSyncResult.UpToDate, engine.sync(GAME_ID, EMULATOR, null, placesServerSave = false))
+        coVerify(exactly = 0) { downloader.downloadSave(any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { api.getSnapshot(any(), any(), any()) }
+    }
+
+    @Test
     fun `keep both forks a new channel from the held snapshot, numbered past a label the server already has`() = runBlocking {
         val base = SnapshotChannels.branchLabel("${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}", java.time.LocalDate.now(), emptyList())
         coEvery { channelDao.get(3L, GAME_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "old", "old-identity", 0)

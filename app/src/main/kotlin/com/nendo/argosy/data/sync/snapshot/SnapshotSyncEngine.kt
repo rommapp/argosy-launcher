@@ -852,13 +852,17 @@ class SnapshotSyncEngine @Inject constructor(
     }
 
     private fun commitBank(staged: StagedBank): Boolean {
-        liveSlots(staged.dir, staged.romBaseName).filterKeys { it !in staged.kept }.values.forEach { file ->
+        val dropped = liveSlots(staged.dir, staged.romBaseName).filterKeys { it !in staged.kept }.values
+        val placed = staged.placements.all { (temp, target) ->
+            temp.renameTo(target) || runCatching { temp.copyTo(target, overwrite = true); true }.getOrDefault(false)
+        }
+        if (!placed) return false
+        val targets = staged.placements.map { (_, target) -> target.absolutePath }.toSet()
+        dropped.filterNot { it.absolutePath in targets }.forEach { file ->
             file.delete()
             File(staged.dir, "${file.name}$STATE_SCREENSHOT_EXTENSION").delete()
         }
-        return staged.placements.all { (temp, target) ->
-            temp.renameTo(target) || runCatching { temp.copyTo(target, overwrite = true); true }.getOrDefault(false)
-        }
+        return true
     }
 
     private suspend fun fetchTo(api: RomMApi, downloadPath: String, target: File): Boolean = withContext(Dispatchers.IO) {

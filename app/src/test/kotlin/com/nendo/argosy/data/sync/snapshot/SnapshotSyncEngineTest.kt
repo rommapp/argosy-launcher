@@ -991,6 +991,19 @@ class SnapshotSyncEngineTest {
     }
 
     @Test
+    fun `a bank that cannot be placed leaves every live state where it was`() = runBlocking {
+        val live = stubBankedApply()
+        coEvery { api.downloadRaw("api/states/7/content") } returns Response.success(byteArrayOf(5, 5, 5).toResponseBody())
+        live.auto.delete()
+        live.auto.mkdirs()
+        java.io.File(live.auto, "blocks the placement").writeBytes(byteArrayOf(1))
+
+        engine.sync(GAME_ID, EMULATOR, null)
+
+        assertTrue("an unplaced bank must not cost the states it was replacing", live.stray.exists() && live.strayShot.exists())
+    }
+
+    @Test
     fun `applying a snapshot leaves unsynced cached saves flagged`() = runBlocking {
         stubBankedApply()
         coEvery { api.downloadRaw("api/states/7/content") } returns Response.success(byteArrayOf(5).toResponseBody())

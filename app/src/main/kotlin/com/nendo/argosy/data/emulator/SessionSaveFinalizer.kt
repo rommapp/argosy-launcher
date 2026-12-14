@@ -98,6 +98,7 @@ class SessionSaveFinalizer @Inject constructor(
             is SaveLookup.Found -> lookup.path
         }
 
+        awaitSettledSave(input.gameId, emulatorId, savePath)
         val activeChannel = snapshotRouter.get().sessionChannel(input.gameId, input.isHardcore, input.channelName)
         val cache = saveCacheManager.get().cacheCurrentSave(
             gameId = input.gameId,
@@ -175,6 +176,18 @@ class SessionSaveFinalizer @Inject constructor(
         return SessionSaveOutcome.Synced(SaveCacheManager.CacheResult.Absent, sync, conflictId)
     }
 
+    private suspend fun awaitSettledSave(gameId: Long, emulatorId: String, savePath: String) {
+        var previous = saveCacheManager.get().probeLocalSave(savePath, gameId, emulatorId)
+        repeat(SETTLE_MAX_READS) {
+            kotlinx.coroutines.delay(SETTLE_INTERVAL_MS)
+            val current = saveCacheManager.get().probeLocalSave(savePath, gameId, emulatorId)
+            if (current == previous) return
+            Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | save still changing, waiting for the emulator to finish writing")
+            previous = current
+        }
+        Logger.warn(TAG, "[SaveSync] SESSION gameId=$gameId | save still changing after ${SETTLE_MAX_READS * SETTLE_INTERVAL_MS} ms, caching it as it is")
+    }
+
     private suspend fun hasSaveVersion(gameId: Long): Boolean =
         saveCacheDao.countByGame(gameId) > 0 ||
             saveSyncDao.getByGame(gameId, activeSaveRepository.activeOwnerId()).any { it.rommSaveId != null }
@@ -222,5 +235,7 @@ class SessionSaveFinalizer @Inject constructor(
 
     private companion object {
         const val TAG = "SessionSaveFinalizer"
+        const val SETTLE_INTERVAL_MS = 2_000L
+        const val SETTLE_MAX_READS = 5
     }
 }

@@ -17,6 +17,7 @@ import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.CancellationException
@@ -236,6 +237,49 @@ class SessionSaveFinalizerTest {
         assertEquals(owner, stored.captured.ownerUserId)
         assertEquals("server", stored.captured.serverHash)
         coVerify { saveCacheDao.clearAllDirtyFlags(gameId, owner) }
+    }
+
+    private fun probes(vararg hashes: String) {
+        coEvery { saveCacheManager.probeLocalSave(savePath, gameId, any()) } returnsMany
+            hashes.map { SaveCacheManager.LocalSaveProbe.Present(it) }
+    }
+
+    @Test
+    fun `a save the emulator is still writing is cached once two reads agree`() = runTest {
+        probes("half-written", "whole", "whole")
+        syncReturns(SyncSaveOnSessionEndUseCase.Result.NoChange)
+
+        finalizer.finalize(input)
+
+        coVerifyOrder {
+            saveCacheManager.probeLocalSave(savePath, gameId, any())
+            saveCacheManager.probeLocalSave(savePath, gameId, any())
+            saveCacheManager.probeLocalSave(savePath, gameId, any())
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+    }
+
+    @Test
+    fun `a save that is already still is read twice and cached`() = runTest {
+        probes("whole", "whole")
+        syncReturns(SyncSaveOnSessionEndUseCase.Result.NoChange)
+
+        finalizer.finalize(input)
+
+        coVerify(exactly = 2) { saveCacheManager.probeLocalSave(savePath, gameId, any()) }
+    }
+
+    @Test
+    fun `a save that never stops changing is cached after the wait runs out`() = runTest {
+        probes("1", "2", "3", "4", "5", "6", "7")
+        syncReturns(SyncSaveOnSessionEndUseCase.Result.NoChange)
+
+        finalizer.finalize(input)
+
+        coVerify(exactly = 6) { saveCacheManager.probeLocalSave(savePath, gameId, any()) }
+        coVerify(exactly = 1) {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
     }
 
     @Test

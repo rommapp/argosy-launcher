@@ -558,14 +558,19 @@ class SaveDownloader @Inject constructor(
                             serverTimestamp = serverFingerprint,
                             error = result.error ?: "corrupt zip"
                         )
-                        Logger.warn(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Server zip corrupt - auto-recovering by uploading local save | timestamp=$serverFingerprint")
+                        val localHash = saveCacheManager.get().calculateLocalSaveHash(targetPath, gameId, resolvedEmulatorId)
+                        if (serverSave.contentHash == null || localHash != serverSave.contentHash) {
+                            Logger.warn(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Server zip corrupt and the save here is not the version the server recorded, nothing uploaded | timestamp=$serverFingerprint")
+                            return@withContext SaveSyncResult.Error(result.error ?: "Failed to extract save")
+                        }
+                        Logger.warn(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Server zip corrupt, re-uploading the identical save from this device | timestamp=$serverFingerprint")
                         val recoveryResult = try {
                             saveUploader.get().uploadSave(
                                 gameId = gameId,
                                 emulatorId = resolvedEmulatorId,
                                 channelName = channelName,
                                 forceOverwrite = true,
-                                isHardcore = false
+                                isHardcore = saveCacheManager.get().hasHardcoreSave(gameId)
                             )
                         } catch (e: Exception) {
                             Logger.error(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Auto-recovery upload threw", e)

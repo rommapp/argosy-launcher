@@ -65,6 +65,32 @@ class EmulatorSaveRootsTest {
         assertEquals(EmulatorSaveRoot(saves.absolutePath), root)
     }
 
+    @Test
+    fun `a fresh install with no save folder yet roots under its own package, not the first one listed`() = runTest {
+        val config = SavePathRegistry.getConfigForPlatform("dolphin", "ngc") ?: error("Dolphin not registered")
+        val layout = SigilSaveHandler.layoutFor("dolphin", "ngc") ?: error("Dolphin has no Sigil layout")
+
+        val root = saveRoots.rootFor(config, "ngc", layout, "org.dolphinemu.handheld")
+
+        assertEquals(true, root?.path?.contains("/Android/data/org.dolphinemu.handheld/"))
+    }
+
+    @Test
+    fun `paths inside another package's data folder go last, everything else keeps its order`() {
+        val paths = listOf(
+            "/s/Android/data/a.official/files/GC",
+            "/s/Android/data/b.fork/files/GC",
+            "/s/shared/GC",
+            "/s/Android/data/c.other/files/GC"
+        )
+
+        assertEquals(
+            listOf("/s/Android/data/b.fork/files/GC", "/s/shared/GC", "/s/Android/data/a.official/files/GC", "/s/Android/data/c.other/files/GC"),
+            SavePathRegistry.preferInstalledPackage(paths, "b.fork")
+        )
+        assertEquals(paths, SavePathRegistry.preferInstalledPackage(paths, null))
+    }
+
     private suspend fun peanutsRoot(chosen: String?): EmulatorSaveRoot? {
         if (chosen != null) {
             coEvery { emulatorSaveConfigDao.getByEmulator("peanuts") } returns EmulatorSaveConfigEntity(

@@ -186,9 +186,12 @@ prompt on top.
   picture.
 - DECIDED (2026-12-14, "Why not on the nova?"): Badges show at every screen shape.
   PROPOSED: below 16:10 they replace the fact, which keeps them clear of a notification.
-- DECIDED (2026-12-14): With none earned this session, the row shows completion, "nice to see
-  _something_ if available". PROPOSED: the latest earned badges and "11/89", or locked badges
-  and "0/89" when the game has none earned.
+- DECIDED (2026-12-14): "just always show the total". The row is "A over B": a cup and the
+  count ("11/89") over a bar of the share earned. Up to three badges earned this session take
+  the cup's place. Older badges and locked badges never show.
+- PROPOSED: The bar marks this session's share in the line's colour. The cup fills with that
+  colour when everything is earned. New achievements with no stored badge show as "+3" beside
+  the cup. The row is 64 units high, 56 below 16:10.
 - A fact from the build: the wallpaper's main colour must stay constant. A changed colour
   makes Android rebuild the running game's activity after sleep.
 

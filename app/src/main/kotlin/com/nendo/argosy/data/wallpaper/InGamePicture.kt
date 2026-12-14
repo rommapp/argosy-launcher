@@ -28,7 +28,7 @@ internal class InGameLayout(val width: Int, val height: Int) {
     val lineEdgeWidth = LINE_EDGE_WIDTH * unit
     val rest = width * REST_FRACTION
     val uncoveredWidth = rest + lean + lineEdgeWidth
-    val fitsFactWithBadges = LockScreenClock.isWide(width, height)
+    val fitsFactWithTrophies = LockScreenClock.isWide(width, height)
 
     fun lineAt(swept: Float): Float {
         val from = -lean - lineEdgeWidth
@@ -42,13 +42,16 @@ internal class PlacedImage(val bitmap: Bitmap, val bounds: RectF)
 
 internal class PlacedText(val text: String, val x: Float, val baseline: Float, val paint: Paint)
 
+internal class PlacedShape(val path: Path, val paint: Paint)
+
 internal class InGamePicture(
     val layout: InGameLayout,
     private val art: Layer,
     private val shot: Layer?,
     private val lineColor: Int,
     private val images: List<PlacedImage>,
-    private val texts: List<PlacedText>
+    private val texts: List<PlacedText>,
+    private val shapes: List<PlacedShape>
 ) {
     val hasShot: Boolean get() = shot != null
 
@@ -70,6 +73,7 @@ internal class InGamePicture(
             drawLine(canvas, at, layout.lineWidth, lineColor)
         }
         images.forEach { canvas.drawBitmap(it.bitmap, null, it.bounds, imagePaint) }
+        shapes.forEach { canvas.drawPath(it.path, it.paint) }
         texts.forEach { canvas.drawText(it.text, it.x, it.baseline, it.paint) }
     }
 

@@ -29,10 +29,6 @@ private const val TIME_SIZE = 150f
 private const val TIME_GAP = 70f
 private const val FACT_SIZE = 46f
 private const val LINE_CLEARANCE = 40f
-private const val BADGE_SIZE = 70f
-private const val BADGE_GAP = 18f
-private const val BADGE_LIFT = 34f
-private const val BADGE_NOTE_SIZE = 48f
 private const val CAP_HEIGHT = 0.72f
 private const val BOLD = 800
 private const val MEDIUM = 600
@@ -58,15 +54,19 @@ internal class InGameArt(
 internal class InGameDetails(
     val time: String?,
     val fact: String?,
-    val badges: List<Bitmap>,
-    val badgeNote: String?
+    val trophies: TrophyRow?
 ) {
     companion object {
-        val none = InGameDetails(time = null, fact = null, badges = emptyList(), badgeNote = null)
+        val none = InGameDetails(time = null, fact = null, trophies = null)
     }
 }
 
-private class Block(val bounds: RectF?, val images: List<PlacedImage>, val texts: List<PlacedText>)
+internal class Block(
+    val bounds: RectF?,
+    val images: List<PlacedImage>,
+    val texts: List<PlacedText>,
+    val shapes: List<PlacedShape> = emptyList()
+)
 
 private class Source(val bitmap: Bitmap, val crop: Rect, val bounds: RectF)
 
@@ -78,7 +78,8 @@ class InGameComposer @Inject constructor(@ApplicationContext private val context
         val layout = game.layout
         val artSource = wholeScreen(game.art, layout)
         val shotSource = shot?.let { uncoveredPart(it, layout) }
-        val detailBlock = placeDetails(details, layout)
+        val lineColor = LockScreenShading.tintOfStrongestHue(pixels(artSource, rightOfLine(layout), layout))
+        val detailBlock = placeDetails(details, layout, lineColor)
         val logoBlock = game.logo?.let { placeLogo(it, layout) }
         val logoInk = game.logo?.let { LockScreenShading.averageLuminance(pixels(it, Rect(0, 0, it.width, it.height))) }
         val logoReads = logoBlock != null && logoInk != null &&
@@ -101,9 +102,10 @@ class InGameComposer @Inject constructor(@ApplicationContext private val context
                 layout = layout,
                 art = layer(artSource),
                 shot = shotSource?.let(::layer),
-                lineColor = LockScreenShading.tintOfStrongestHue(pixels(artSource, rightOfLine(layout), layout)),
+                lineColor = lineColor,
                 images = titleBlock.images + detailBlock.images,
-                texts = titleBlock.texts + detailBlock.texts
+                texts = titleBlock.texts + detailBlock.texts,
+                shapes = titleBlock.shapes + detailBlock.shapes
             )
         )
     }
@@ -151,19 +153,19 @@ class InGameComposer @Inject constructor(@ApplicationContext private val context
     private fun fits(lines: List<String>, maxWidth: Float, paint: Paint): Boolean =
         lines.size <= TITLE_LINES && lines.all { paint.measureText(it) <= maxWidth }
 
-    private fun placeDetails(details: InGameDetails, layout: InGameLayout): Block {
+    private fun placeDetails(details: InGameDetails, layout: InGameLayout, lineColor: Int): Block {
         val unit = layout.unit
         val right = layout.width - MARGIN_RIGHT * unit
         val maxWidth = right - layout.rest - LINE_CLEARANCE * unit
         val texts = mutableListOf<PlacedText>()
-        val images = mutableListOf<PlacedImage>()
         var baseline = layout.height - FOOT * unit
         var top = baseline
         var left = right
 
         fun place(text: String, paint: Paint) {
-            texts += PlacedText(text, right, baseline, paint)
-            left = min(left, right - paint.measureText(text))
+            val x = right + inkOverhang(text, paint)
+            texts += PlacedText(text, x, baseline, paint)
+            left = min(left, x - paint.measureText(text))
             top = baseline - paint.textSize * CAP_HEIGHT
         }
 
@@ -178,25 +180,17 @@ class InGameComposer @Inject constructor(@ApplicationContext private val context
             if (width > maxWidth) paint.textSize *= maxWidth / width
             place(time, paint)
         }
-        if (details.badges.isNotEmpty() || details.badgeNote != null) {
-            val size = BADGE_SIZE * unit
-            val bottom = top - BADGE_LIFT * unit
-            var edge = right
-            details.badgeNote?.let { note ->
-                val paint = ink(BADGE_NOTE_SIZE * unit, MEDIUM, Paint.Align.RIGHT)
-                val middle = bottom - size / 2 + paint.textSize * CAP_HEIGHT / 2
-                texts += PlacedText(note, right, middle, paint)
-                edge -= paint.measureText(note) + BADGE_GAP * unit
-            }
-            for (badge in details.badges.reversed()) {
-                images += PlacedImage(badge, RectF(edge - size, bottom - size, edge, bottom))
-                edge -= size + BADGE_GAP * unit
-            }
-            left = min(left, edge)
-            top = bottom - size
+        val trophies = details.trophies?.let { row ->
+            TrophyPlacer(layout, lineColor) { size, weight -> ink(size, weight, Paint.Align.RIGHT) }
+                .place(row, TrophyArea(right, bottom = top, minWidth = right - left, maxWidth = maxWidth))
         }
-        val bounds = RectF(left, top, right, layout.height - FOOT * unit).takeIf { texts.isNotEmpty() || images.isNotEmpty() }
-        return Block(bounds, images, texts)
+        trophies?.bounds?.let { placed ->
+            left = min(left, placed.left)
+            top = placed.top
+        }
+        val allTexts = texts + trophies?.texts.orEmpty()
+        val bounds = RectF(left, top, right, layout.height - FOOT * unit).takeIf { allTexts.isNotEmpty() }
+        return Block(bounds, emptyList(), allTexts, trophies?.shapes.orEmpty())
     }
 
     private fun ink(size: Float, weight: Int, align: Paint.Align = Paint.Align.LEFT): Paint =

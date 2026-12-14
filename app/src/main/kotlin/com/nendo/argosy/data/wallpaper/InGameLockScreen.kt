@@ -8,6 +8,7 @@ import com.nendo.argosy.data.emulator.RichPresenceCapture
 import com.nendo.argosy.data.emulator.background.RunningGames
 import com.nendo.argosy.data.emulator.background.TaskSnapshot
 import com.nendo.argosy.data.model.EarnedTrophy
+import com.nendo.argosy.data.model.TrophyProgress
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.MIN_DISPLAY_MS
 import com.nendo.argosy.data.repository.PlayStatsRepository
@@ -65,17 +66,12 @@ class InGameLockScreen @Inject constructor(
     internal suspend fun detailsOf(session: ActiveSession, art: InGameArt): InGameDetails {
         val now = Instant.now()
         val activeMs = tracker.activePlayMsSoFar(session, now)
-        val trophies = trophiesOf(art)
-        val progress = if (trophies.isEmpty()) achievements.trophyProgress(session.gameId) else null
-        val badges = loadBadges(progress?.badgePaths ?: trophies.mapNotNull { it.badgePath })
-        val badgeNote = when {
-            progress != null -> copy.trophyProgress(progress.earned, progress.total)
-            badges.isNotEmpty() && trophies.size > badges.size -> copy.moreTrophies(trophies.size - badges.size)
-            else -> null
-        }
-        val showsFact = art.layout.fitsFactWithBadges || (badges.isEmpty() && badgeNote == null)
+        val fresh = trophiesOf(art)
+        val badges = loadBadges(fresh)
+        val trophies = achievements.trophyProgress(session.gameId)?.let { rowOf(it, fresh.size, badges) }
+        val showsFact = art.layout.fitsFactWithTrophies || trophies == null
         val fact = LockScreenFactPicker.pick(
-            trophy = trophies.firstOrNull()?.title.takeIf { badges.isEmpty() },
+            trophy = fresh.firstOrNull()?.title.takeIf { badges.isEmpty() },
             place = placeOf(session, now),
             earlier = playStatsRepository.sessionsOfGame(session.gameId)
                 .map { PastPlay(it.startTime, it.endTime, it.activePlayMs) },
@@ -86,10 +82,18 @@ class InGameLockScreen @Inject constructor(
         return InGameDetails(
             time = copy.sessionTime(activeMs).takeIf { activeMs >= MIN_DISPLAY_MS },
             fact = fact?.takeIf { showsFact }?.let(copy::fact),
-            badges = badges,
-            badgeNote = badgeNote
+            trophies = trophies
         )
     }
+
+    private fun rowOf(progress: TrophyProgress, fresh: Int, badges: List<Bitmap>): TrophyRow = TrophyRow(
+        earned = copy.trophiesEarned(progress.earned),
+        total = copy.trophiesInAll(progress.total),
+        fresh = if (fresh > 0) copy.newTrophies(fresh) else null,
+        part = progress.earned.toFloat() / progress.total,
+        freshPart = fresh.toFloat() / progress.total,
+        badges = badges
+    )
 
     internal suspend fun shotOf(session: ActiveSession, sleptAtMillis: Long, layout: InGameLayout): Bitmap? {
         var latest: TaskSnapshot? = null
@@ -121,9 +125,9 @@ class InGameLockScreen @Inject constructor(
     private suspend fun trophiesOf(art: InGameArt): List<EarnedTrophy> =
         achievements.newlyEarned(art.gameId, art.earnedBefore)
 
-    private suspend fun loadBadges(paths: List<String>): List<Bitmap> {
+    private suspend fun loadBadges(trophies: List<EarnedTrophy>): List<Bitmap> {
         val badges = mutableListOf<Bitmap>()
-        for (path in paths) {
+        for (path in trophies.mapNotNull { it.badgePath }) {
             if (badges.size == MAX_BADGES) break
             images.load(path, BADGE_PIXELS, BADGE_PIXELS)?.let(badges::add)
         }

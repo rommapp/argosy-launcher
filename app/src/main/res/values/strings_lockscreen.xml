@@ -31,8 +31,10 @@
         <item quantity="one">%1$d day in a row</item>
         <item quantity="other">%1$d days in a row</item>
     </plurals>
-    <!-- Beside a short row of achievement pictures: how many more were earned. -->
-    <string name="lockscreen_more_trophies" translatable="false">+%1$d</string>
-    <!-- Beside the same pictures: achievements earned in this game, out of all it has. -->
-    <string name="lockscreen_trophy_progress" translatable="false">%1$d/%2$d</string>
+    <!-- How many achievements were earned in this session. -->
+    <string name="lockscreen_new_trophies" translatable="false">+%1$d</string>
+    <!-- Achievements earned in this game. The next string follows it, as in "11/89". -->
+    <string name="lockscreen_trophies_earned" translatable="false">%1$d</string>
+    <!-- All the achievements this game has, drawn right after the number earned. -->
+    <string name="lockscreen_trophies_in_all" translatable="false">/%1$d</string>
 </resources>

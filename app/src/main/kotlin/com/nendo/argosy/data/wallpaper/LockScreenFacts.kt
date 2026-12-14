@@ -33,8 +33,9 @@ sealed interface LockScreenFact {
 interface LockScreenCopy {
     fun sessionTime(activeMs: Long): String
     fun fact(fact: LockScreenFact): String
-    fun moreTrophies(count: Int): String
-    fun trophyProgress(earned: Int, total: Int): String
+    fun newTrophies(count: Int): String
+    fun trophiesEarned(count: Int): String
+    fun trophiesInAll(count: Int): String
 }
 
 internal data class PastPlay(val start: Instant, val end: Instant, val activeMs: Long)

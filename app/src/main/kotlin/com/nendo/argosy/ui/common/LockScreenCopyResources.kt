@@ -35,10 +35,11 @@ class LockScreenCopyResources @Inject constructor(
         is LockScreenFact.DaysInARow -> plural(R.plurals.lockscreen_fact_days_in_a_row, fact.days)
     }
 
-    override fun moreTrophies(count: Int): String = context.getString(R.string.lockscreen_more_trophies, count)
+    override fun newTrophies(count: Int): String = context.getString(R.string.lockscreen_new_trophies, count)
 
-    override fun trophyProgress(earned: Int, total: Int): String =
-        context.getString(R.string.lockscreen_trophy_progress, earned, total)
+    override fun trophiesEarned(count: Int): String = context.getString(R.string.lockscreen_trophies_earned, count)
+
+    override fun trophiesInAll(count: Int): String = context.getString(R.string.lockscreen_trophies_in_all, count)
 
     private fun plural(id: Int, count: Int): String = context.resources.getQuantityString(id, count, count)
 }

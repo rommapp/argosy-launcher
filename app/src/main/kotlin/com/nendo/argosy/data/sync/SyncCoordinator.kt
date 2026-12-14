@@ -69,8 +69,11 @@ class SyncCoordinator @Inject constructor(
     private val negotiateInventory: NegotiateInventory,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
     private val snapshotRouter: Lazy<com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter>,
-    private val liveSavePath: LiveSavePath
+    private val liveSavePath: LiveSavePath,
+    private val sessionPreferences: com.nendo.argosy.data.preferences.SessionPreferencesRepository
 ) {
+    private suspend fun gameInPlay(): Long? = sessionPreferences.activeSessionFlow.first()?.gameId
+
     companion object {
         private const val TAG = "SyncCoordinator"
         private val NEGOTIATE_COOLDOWN: Duration = Duration.ofMinutes(5)
@@ -444,6 +447,7 @@ class SyncCoordinator @Inject constructor(
      * than the signed-in one, because the bytes on that path are then not the owner's.
      */
     private suspend fun processSaveFile(item: PendingSyncQueueEntity, signedInUserId: Long?): ItemOutcome {
+        if (gameInPlay() == item.gameId) return ItemOutcome.Deferred("game ${item.gameId} is being played")
         val game = gameDao.getById(item.gameId) ?: return ItemOutcome.Failed("Game ${item.gameId} not found")
         if (!game.runsOnThisDevice) {
             Logger.debug(TAG, "processSaveFile: dropping queue item for non-local game gameId=${item.gameId}")
@@ -757,7 +761,8 @@ class SyncCoordinator @Inject constructor(
         kotlinx.coroutines.withTimeoutOrNull(SESSION_END_WAIT_MS) { saveRecoveryGate.awaitSettled() }
             ?: Logger.warn(TAG, "processDirtySaveCaches: a session end is still syncing, draining anyway")
 
-        val dirtySaves = saveCacheDao.getNeedingRemoteSync()
+        val inPlay = gameInPlay()
+        val dirtySaves = saveCacheDao.getNeedingRemoteSync().filterNot { it.gameId == inPlay }
         if (dirtySaves.isEmpty()) return 0
 
         Logger.debug(TAG, "processDirtySaveCaches: Found ${dirtySaves.size} saves needing sync")

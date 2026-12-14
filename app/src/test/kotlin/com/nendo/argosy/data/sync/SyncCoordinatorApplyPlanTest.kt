@@ -130,7 +130,7 @@ class SyncCoordinatorApplyPlanTest {
             negotiateInventory = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             snapshotRouter = com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
-            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored()
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), sessionPreferences = com.nendo.argosy.data.sync.fixtures.noSessionInPlay()
         )
 
         every { strategySelector.current() } returns fakeStrategy

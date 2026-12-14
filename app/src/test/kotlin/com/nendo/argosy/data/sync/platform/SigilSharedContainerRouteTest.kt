@@ -49,7 +49,7 @@ class SigilSharedContainerRouteTest {
     private val emulatorResolver = mockk<EmulatorResolver>(relaxed = true)
     private val saveUnitResolver = mockk<SaveUnitResolver>(relaxed = true)
     private val connectionManager = mockk<RomMConnectionManager>(relaxed = true)
-    private val fal = mockk<FileAccessLayer>(relaxed = true)
+    private val fal = mockk<FileAccessLayer>(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true }
     private val saveLocator = mockk<SigilSaveLocator>()
 
     private lateinit var handler: SigilSaveHandler

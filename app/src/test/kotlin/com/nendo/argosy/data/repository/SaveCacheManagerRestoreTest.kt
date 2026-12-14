@@ -36,7 +36,7 @@ class SaveCacheManagerRestoreTest {
     private val syncPreferencesRepository = mockk<com.nendo.argosy.data.preferences.SyncPreferencesRepository>(relaxed = true)
     private val savePathResolver = mockk<com.nendo.argosy.data.sync.SavePathResolver>(relaxed = true)
     private val saveArchiver = mockk<SaveArchiver>(relaxed = true)
-    private val fal = mockk<FileAccessLayer>(relaxed = true)
+    private val fal = mockk<FileAccessLayer>(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true }
     private val saveHandlerRegistry = mockk<PlatformSaveHandlerRegistry>(relaxed = true)
 
     @Before
@@ -157,6 +157,20 @@ class SaveCacheManagerRestoreTest {
         val ok = manager.restoreSave(cacheId = 1L, targetPath = "/restricted/path/target", targetEmulatorId = "eden")
 
         assertFalse("Restore must report failure when unzip returns false", ok)
+        cacheFile.delete()
+    }
+
+    @Test
+    fun `restoreSave writes nothing when save folder access could not be prepared`() = runTest {
+        val cacheFile = File(cacheBaseDir, "stale.sav").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        coEvery { saveCacheDao.getById(4L) } returns entity(cachePath = "stale.sav")
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+
+        val ok = manager.restoreSave(cacheId = 4L, targetPath = "/restricted/path/stale.sav", targetEmulatorId = "eden")
+
+        assertFalse(ok)
+        io.mockk.verify(exactly = 0) { fal.copyFile(any(), any()) }
+        io.mockk.verify(exactly = 0) { fal.writeBytes(any(), any()) }
         cacheFile.delete()
     }
 

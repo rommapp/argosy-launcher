@@ -8,6 +8,7 @@ import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.ConflictInfo
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
@@ -71,7 +72,9 @@ class SaveSyncConflictResolver @Inject constructor(
                 HardcoreResolutionChoice.DOWNGRADE_TO_CASUAL -> {
                     Logger.info(TAG, "[SaveSync] RESOLVE gameId=${resolution.gameId} | DOWNGRADE_TO_CASUAL | Applying server save")
 
-                    fal.prepareSaveAccess(resolution.targetPath)
+                    if (!fal.prepareSaveAccess(resolution.targetPath)) {
+                        return@withContext SaveSyncResult.Error(SAVE_ACCESS_NOT_PREPARED)
+                    }
                     if (!saveCacheManager.get().protectBeforeOverwrite(resolution.gameId, resolution.emulatorId, resolution.targetPath)) {
                         return@withContext SaveSyncResult.Error("Failed to backup existing save before overwrite")
                     }

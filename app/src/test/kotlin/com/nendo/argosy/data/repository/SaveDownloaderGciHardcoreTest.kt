@@ -55,7 +55,7 @@ class SaveDownloaderGciHardcoreTest {
             savePathResolver = savePathResolver,
             syncPreferencesRepository = mockk(relaxed = true),
             saveCacheManager = dagger.Lazy { saveCacheManager },
-            fal = mockk(relaxed = true),
+            fal = mockk(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true },
             switchSaveHandler = mockk(relaxed = true),
             gciSaveHandler = gciSaveHandler,
             apiClient = dagger.Lazy { apiClient },

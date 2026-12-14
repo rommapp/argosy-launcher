@@ -170,7 +170,10 @@ class SaveCacheManager @Inject constructor(
             return@withContext CacheResult.Failed
         }
 
-        fal.prepareSaveAccess(savePath)
+        if (!fal.prepareSaveAccess(savePath)) {
+            Logger.warn(TAG, "Save folder access could not be prepared, not caching: $savePath")
+            return@withContext CacheResult.Failed
+        }
         val saveFile = fal.getTransformedFile(savePath)
         var tempFile: File? = null
         val unit = if (sigil != null || fal.isDirectory(savePath)) null else multiMemberUnit(gameId, emulatorId, savePath, coreName)
@@ -784,7 +787,10 @@ class SaveCacheManager @Inject constructor(
             return@withContext false
         }
 
-        fal.prepareSaveAccess(targetPath)
+        if (!fal.prepareSaveAccess(targetPath)) {
+            Logger.warn(TAG, "Save folder access could not be prepared, nothing restored: $targetPath")
+            return@withContext false
+        }
         var placedGciMembers: List<String>? = null
         try {
             val sigilRestore = restoreUnlessNative(entity, cacheFile, targetEmulatorId).let { routed ->
@@ -1535,7 +1541,7 @@ class SaveCacheManager @Inject constructor(
             }
         }
         if (!fal.exists(savePath) || isEmptySaveFile(savePath)) return@withContext LocalSaveProbe.Absent
-        fal.prepareSaveAccess(savePath)
+        if (!fal.prepareSaveAccess(savePath)) return@withContext LocalSaveProbe.Unreadable
         val hash = try {
             val saveFile = fal.getTransformedFile(savePath)
             val gciMembers = gciUnitMembers(savePath)?.takeIf { it.size > 1 }
@@ -1544,7 +1550,7 @@ class SaveCacheManager @Inject constructor(
                 val roots = resolveArchiveRoots(saveFile, savePath, ownerGameId?.let { gameDao.getById(it) })
                 if (roots.isEmpty()) null else hashArchiveRoots(roots)
             } else if (gciMembers != null) {
-                gciMembers.forEach { fal.prepareSaveAccess(it) }
+                if (!fal.prepareSaveAccess(*gciMembers.toTypedArray())) return@withContext LocalSaveProbe.Unreadable
                 saveArchiver.calculateFilesAsZipHash(gciMembers)
             } else {
                 unitHashFor(savePath, gameId, emulatorId) ?: saveArchiver.calculateContentHash(saveFile)

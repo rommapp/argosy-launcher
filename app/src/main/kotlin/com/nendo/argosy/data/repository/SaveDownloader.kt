@@ -15,6 +15,7 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMDeviceIdRequest
 import com.nendo.argosy.data.remote.romm.originDeviceName
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
@@ -335,7 +336,10 @@ class SaveDownloader @Inject constructor(
             }
         }
 
-        fal.prepareSaveAccess(preDownloadTargetPath, strandedCardToMigrate)
+        if (!fal.prepareSaveAccess(preDownloadTargetPath, strandedCardToMigrate)) {
+            Logger.warn(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Save folder access could not be prepared, nothing written")
+            return@withContext SaveSyncResult.Error(SAVE_ACCESS_NOT_PREPARED)
+        }
 
         if (strandedCardToMigrate != null && preDownloadTargetPath != null && !fal.exists(preDownloadTargetPath)) {
             val carried = runCatching {
@@ -538,7 +542,10 @@ class SaveDownloader @Inject constructor(
                     basePathOverride = overrideBaseFor(config, game.platformSlug, emulatorPackage)
                 )
                 val handler = if (sigilRoot != null) sigilSaveHandler else client.getHandler(config, game.platformSlug, resolvedEmulatorId)
-                fal.prepareSaveAccess(targetPath)
+                if (!fal.prepareSaveAccess(targetPath)) {
+                    Logger.warn(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Save folder access could not be prepared, nothing written")
+                    return@withContext SaveSyncResult.Error(SAVE_ACCESS_NOT_PREPARED)
+                }
                 val result = handler.extractDownload(tempZipFile, saveContext)
                 if (!result.success) {
                     Logger.error(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Extraction failed | error=${result.error}")

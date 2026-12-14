@@ -112,8 +112,10 @@ class GciSaveHandler @Inject constructor(
                     .map { it.path }
                 val placed = members.mapNotNull { member ->
                     val target = "$cardDir/${member.name}"
-                    fal.prepareSaveAccess(target)
-                    target.takeIf { fal.copyFile(member.absolutePath, target) && fal.commitSaveAccess(target) }
+                    target.takeIf {
+                        fal.prepareSaveAccess(target) && fal.copyFile(member.absolutePath, target) &&
+                            fal.commitSaveAccess(target)
+                    }
                 }
                 removeSupersededGcis(existing, placed, members.size)
                 placed
@@ -301,9 +303,9 @@ class GciSaveHandler @Inject constructor(
                         val targetPath = GameCubeHeaderParser.buildGciPath(baseDir, romInfo.region, entryName)
                         val parentDir = File(targetPath).parent
                         if (parentDir != null) fal.mkdirs(parentDir)
-                        fal.prepareSaveAccess(targetPath)
-
-                        if (fal.copyFile(tempGciFile.absolutePath, targetPath) && fal.commitSaveAccess(targetPath)) {
+                        if (fal.prepareSaveAccess(targetPath) &&
+                            fal.copyFile(tempGciFile.absolutePath, targetPath) && fal.commitSaveAccess(targetPath)
+                        ) {
                             extractedPaths.add(targetPath)
                             Logger.debug(TAG, "Extracted | entry=$entryName -> $targetPath")
                         } else {
@@ -365,9 +367,9 @@ class GciSaveHandler @Inject constructor(
         val targetPath = GameCubeHeaderParser.buildGciPath(baseDir, romInfo.region, gciFilename)
         val parentDir = File(targetPath).parent
         if (parentDir != null) fal.mkdirs(parentDir)
-        fal.prepareSaveAccess(targetPath)
-
-        if (fal.copyFile(tempGciFile.absolutePath, targetPath) && fal.commitSaveAccess(targetPath)) {
+        if (fal.prepareSaveAccess(targetPath) &&
+            fal.copyFile(tempGciFile.absolutePath, targetPath) && fal.commitSaveAccess(targetPath)
+        ) {
             Logger.debug(TAG, "Extracted single GCI | $targetPath")
             targetPath
         } else {

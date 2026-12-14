@@ -5,6 +5,8 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 
+const val SAVE_ACCESS_NOT_PREPARED = "save folder access could not be prepared"
+
 /**
  * Positional access to one file. A container reader needs a few kilobytes from scattered
  * offsets of a file that runs to gigabytes, which neither [FileAccessLayer.readBytes] nor

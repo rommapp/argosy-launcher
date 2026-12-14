@@ -47,7 +47,7 @@ class SaveUploaderTest {
     private val titleDbRepository = mockk<TitleDbRepository>(relaxed = true)
     private val saveArchiver = mockk<SaveArchiver>(relaxed = true)
     private val savePathResolver = mockk<SavePathResolver>(relaxed = true)
-    private val fal = mockk<FileAccessLayer>(relaxed = true)
+    private val fal = mockk<FileAccessLayer>(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true }
     private val saveHandlerRegistry = mockk<PlatformSaveHandlerRegistry>(relaxed = true)
     private val conflictDetector = mockk<ConflictDetector>(relaxed = true)
     private val saveCacheManager = mockk<SaveCacheManager>(relaxed = true)

@@ -15,6 +15,7 @@ import com.nendo.argosy.data.remote.romm.AccountApi
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.remote.romm.originDeviceName
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
@@ -191,7 +192,10 @@ class SaveUploader @Inject constructor(
         )
 
         val unitPaths = handler.sourcePathsFor(localPath, saveContext) + localPath
-        fal.prepareSaveAccess(*unitPaths.toTypedArray())
+        if (!fal.prepareSaveAccess(*unitPaths.toTypedArray())) {
+            Logger.warn(TAG, "[SaveSync] UPLOAD gameId=$gameId | Save folder access could not be prepared, not uploaded")
+            return@withContext SaveSyncResult.Error(SAVE_ACCESS_NOT_PREPARED)
+        }
         val localModified = if (isDirectory) {
             Instant.ofEpochMilli(unitPaths.maxOf { savePathResolver.findNewestFileTime(it) })
         } else {

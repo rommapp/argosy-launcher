@@ -128,6 +128,16 @@ class SaveCacheManagerCachingTest {
     }
 
     @Test
+    fun `a save whose folder access could not be prepared is neither cached nor read as a save`() = runTest {
+        val save = File(tempDir, "roms/nds/stale.sav").apply { parentFile?.mkdirs(); writeBytes(byteArrayOf(1, 2, 3)) }
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+
+        assertEquals(SaveCacheManager.CacheResult.Failed, manager.cacheCurrentSave(1L, "melonds", save.absolutePath))
+        assertEquals(SaveCacheManager.LocalSaveProbe.Unreadable, manager.probeLocalSave(save.absolutePath, 1L, "melonds"))
+        coVerify(exactly = 0) { saveCacheDao.insert(any()) }
+    }
+
+    @Test
     fun `an empty save file Sigil cannot read has nothing to cache`() = runTest {
         val empty = File(tempDir, "roms/gba/game.sav").apply { parentFile?.mkdirs(); writeBytes(ByteArray(0)) }
         coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.Unreadable("unsupported format")

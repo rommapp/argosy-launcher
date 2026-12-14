@@ -25,6 +25,7 @@ import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.storage.isProvenAbsent
 import com.nendo.argosy.data.sync.FalSigilFileAccess
 import com.nendo.argosy.data.titledb.TitleDbRepository
@@ -779,7 +780,7 @@ class SigilSaveHandler @Inject constructor(
         val missing = missingRoot(fal, route.root)
         if (missing == SigilCollect.Absent) return missing
         val paths = accessPaths(route)
-        fal.prepareSaveAccess(*paths)
+        if (!fal.prepareSaveAccess(*paths)) return SigilCollect.Unreadable(SAVE_ACCESS_NOT_PREPARED)
         if (missing == null || paths.any(fal::isDirectory)) return null
         return missingRoot(fal, route.root)
     }
@@ -933,7 +934,9 @@ class SigilSaveHandler @Inject constructor(
             if (route.layout in CLOSED_EMULATOR_LAYOUTS && !emulatorIsClosed(route.emulatorPackage)) {
                 return@withContext SigilRestore.Refused("the emulator must be closed before its saves are restored")
             }
-            fal.prepareSaveAccess(*accessPaths(route))
+            if (!fal.prepareSaveAccess(*accessPaths(route))) {
+                return@withContext SigilRestore.Refused(SAVE_ACCESS_NOT_PREPARED)
+            }
             try {
                 restore(route, game, unit, anchor)
             } catch (e: SigilException) {

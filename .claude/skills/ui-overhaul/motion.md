@@ -75,8 +75,11 @@ checking on a device.
   does not bury the columns. That lighter left side is the draft's choice, not ruled.
 - Carried: The bottom gradient keeps its top reach, 38 percent of the height, and its
   dark part sits low. The owner said "it can extend to where it is at the topmost point,
-  but the solid black stays solid too far up". It is solid only at the very bottom edge,
-  about 64 percent dark at 11 percent up, then a long soft tail (Feel Lab version 7).
+  but the solid black stays solid too far up", so it ends in a long soft tail.
+- DECIDED (2026-12-14): That gradient is 60 percent dark at the bottom edge and about 39
+  percent at 11 percent up, so more of the art shows. The column art keeps its own fade at
+  the bottom (owner: "Keep the column gradient"). This replaces the Feel Lab version 7
+  values, which were solid at the edge.
 - PROPOSED: Where a dock or bar lifts the info band, the bottom gradient lifts by the same
   amount. A soft dark spot sits behind the play data, so it reads over white art.
 - DECIDED: Columns keeps its text low and left, though the carousel and the Games grid

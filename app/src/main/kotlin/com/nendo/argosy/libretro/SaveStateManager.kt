@@ -449,9 +449,12 @@ class SaveStateManager(
             SigilRestore.NotRouted -> Unit
         }
         val bytes = saveCacheManager.getSaveBytesFromEntity(entity) ?: return null
-        primarySaveFile.writeBytes(bytes)
+        val target = File(saveCacheManager.cachedFileTarget(entity, primarySaveFile.absolutePath))
+        target.parentFile?.mkdirs()
+        target.writeBytes(bytes)
+        if (target != primarySaveFile) Log.i(TAG, "[SRAM] cache=${entity.id} is the unit's ${target.name}, placed at ${target.absolutePath}")
         materializeUnitMembers(entity)
-        return bytes
+        return if (target == primarySaveFile) bytes else null
     }
 
     private suspend fun materializeUnitMembers(entity: SaveCacheEntity) {

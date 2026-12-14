@@ -283,6 +283,27 @@ class SaveUnitResolver @Inject constructor(
         return "$root/${primary.path}"
     }
 
+    /**
+     * The absolute path of the member named [entry] in the unit whose primary member is at
+     * [primaryPath], or null when [layout] names no member for that file.
+     */
+    suspend fun memberPathBeside(
+        entry: String,
+        primaryPath: String,
+        layout: String,
+        platformSlug: String?,
+        contentName: String,
+        game: GameEntity?
+    ): String? {
+        val primaryEntry = primaryPath.substringAfterLast('/')
+        val placed = placeEntries(
+            listOf(primaryEntry, entry).distinct(), layout, platformSlug, contentName, game, optionsFor(layout, game?.id)
+        )
+        val member = placed[entry] ?: return null
+        val root = rootForAnchor(primaryPath, listOfNotNull(placed[primaryEntry]?.path))
+        return "$root/${member.path}"
+    }
+
     fun rootForAnchor(anchor: String, memberPaths: List<String>): String {
         val parent = anchor.substringBeforeLast('/')
         val suffix = memberPaths.firstOrNull { anchor.endsWith("/$it") } ?: return parent

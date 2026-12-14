@@ -472,6 +472,19 @@ class SaveCacheManager @Inject constructor(
 
     fun isUnitCache(entity: SaveCacheEntity): Boolean = entity.cachePath.endsWith(UNIT_CACHE_SUFFIX)
 
+    /**
+     * Where the single file cached as [entity] goes in the save unit whose primary member is at
+     * [primaryPath]: the member of that file's name the game's layout names, else [primaryPath].
+     */
+    suspend fun cachedFileTarget(entity: SaveCacheEntity, primaryPath: String): String = withContext(Dispatchers.IO) {
+        val name = entity.cachePath.substringAfterLast('/')
+        if (isUnitCache(entity) || name == primaryPath.substringAfterLast('/')) return@withContext primaryPath
+        val game = gameDao.getById(entity.gameId) ?: return@withContext primaryPath
+        val layout = saveUnitResolver.layoutFor(game, entity.emulatorId, null) ?: return@withContext primaryPath
+        val contentName = game.localPath?.let { File(it).name } ?: return@withContext primaryPath
+        saveUnitResolver.memberPathBeside(name, primaryPath, layout, game.platformSlug, contentName, game) ?: primaryPath
+    }
+
     private suspend fun downloadIsUnitBundle(gameId: Long, emulatorId: String, zip: File): Boolean {
         if (emulatorId !in PlatformSaveHandlerRegistry.UNIT_EMULATOR_IDS) return false
         val game = gameDao.getById(gameId) ?: return false

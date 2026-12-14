@@ -78,6 +78,9 @@
 # app_process starts the pad driver by class name from the installed APK
 -keep class com.nendo.argosy.hardware.pad.PadDriverMain { public static void main(java.lang.String[]); }
 
+# app_process starts the app window capture by class name from the installed APK
+-keep class com.nendo.argosy.hardware.AppWindowCaptureMain { public static void main(java.lang.String[]); }
+
 # Discord Social SDK (optional, may not be present)
 -keep class com.discord.socialsdk.** { *; }
 -keep class discordpp.** { *; }

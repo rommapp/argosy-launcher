@@ -8,10 +8,11 @@ Library".
 
 - Carried: a save shows its own screenshot, or its latest state's screenshot. The game's
   cover shows only when neither exists.
-- DECIDED: Saves from external emulators get a real picture too. When Argosy detects the
-  save, it triggers a capture through the root task snapshot, or through the accessibility
-  service where there is no root. The capture must not flash the screen the way a
-  user-initiated screenshot does.
+- DECIDED: Saves from external emulators get a real picture only with root. When the save
+  spinner shows, Argosy asks the system for a snapshot of the emulator's own window
+  (`SaveScreenshotCapture`). The owner, 2026-12-14: "take a root level screenshot of just
+  the app that we are focused on for emulation ... Otherwise, don't provide a screenshot."
+  Never the whole screen, and never the accessibility service.
 - Note: today the Resume view's frames are temporary. Built-in games write one on pause
   (`LibretroActivity.persistPauseFrame`), external apps get one only with root
   (`TaskSnapshots.kt`), and both are kept per task in the cache and attached to no save.

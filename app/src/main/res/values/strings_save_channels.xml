@@ -222,6 +222,8 @@
     <string name="save_channels_notice_failed_not_found">No longer on the server</string>
     <!-- The server rejected a channel action because the channel changed meanwhile. -->
     <string name="save_channels_notice_failed_conflict">Changed elsewhere, try again</string>
+    <!-- The server turned down a save because it is larger than the server accepts. -->
+    <string name="save_channels_notice_failed_too_large">Save is larger than the server accepts</string>
     <!-- A channel action failed for a reason the app cannot name. -->
     <string name="save_channels_notice_failed_unknown">Couldn\'t complete that</string>
     <!-- The server refused to let a softcore save replace a hardcore one and nothing changed. -->

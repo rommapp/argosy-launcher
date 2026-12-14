@@ -66,6 +66,8 @@ class SnapshotSyncEngineTest {
     private val local = sigilUnit(byteArrayOf(1, 2, 3), "backup.ram", "content-a", "identity-a")
     private val stored = slot<SnapshotChannelEntity>()
     private val activeSaves = mockk<com.nendo.argosy.data.repository.ActiveSaveRepository>(relaxed = true)
+    private val notifications = mockk<com.nendo.argosy.core.notification.NotificationManager>(relaxed = true)
+    private var tooLargeHash: String? = null
 
     private lateinit var engine: SnapshotSyncEngine
 
@@ -111,8 +113,11 @@ class SnapshotSyncEngineTest {
             builtinCoreResolver = coreResolver,
             statePaths = statePaths,
             emulatorStamper = stamper,
-            activeSaveRepository = activeSaves
+            activeSaveRepository = activeSaves,
+            notificationManager = notifications
         )
+        coEvery { prefs.tooLargeSaveHash(GAME_ID) } answers { tooLargeHash }
+        coEvery { prefs.setTooLargeSaveHash(GAME_ID, any()) } answers { tooLargeHash = secondArg() }
         coEvery { stamper.stampFor(any(), any()) } returns SnapshotEmulatorStamp("libretro", null, "genesis_plus_gx", "2026-09-30")
         coEvery { coreResolver.resolveCoreId(any(), any(), any()) } returns null
         every { screenshots.recentFor(any(), any()) } returns null
@@ -343,6 +348,39 @@ class SnapshotSyncEngineTest {
 
         assertEquals(4096L, sentBytes)
         assertFalse(unitFile.exists())
+    }
+
+    private val tooLargeBody = "<html><head><title>413 Payload Too Large</title></head></html>"
+
+    @Test
+    fun `a save the server refuses as too large is not sent again until it changes, and the user is told once`() = runBlocking {
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "old", "old-identity", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+        coEvery { api.pushSnapshot(DEVICE, any()) } returns Response.error(413, tooLargeBody.toResponseBody())
+
+        val first = engine.sync(GAME_ID, EMULATOR, null) as SnapshotSyncResult.Failed
+        val second = engine.sync(GAME_ID, EMULATOR, null) as SnapshotSyncResult.Failed
+
+        assertEquals(SnapshotFailure.TOO_LARGE, first.failure)
+        assertEquals(SnapshotFailure.TOO_LARGE, second.failure)
+        assertEquals("content-a", tooLargeHash)
+        coVerify(exactly = 1) { api.pushSnapshot(DEVICE, any()) }
+        coVerify(exactly = 1) { sigil.collect(GAME_ID, EMULATOR, any()) }
+        io.mockk.verify(exactly = 1) {
+            notifications.show(any(), any(), any(), any(), any(), any(), "save-too-large-$GAME_ID", any(), any(), any())
+        }
+    }
+
+    @Test
+    fun `a changed save is sent after an earlier one was refused as too large, and lands`() = runBlocking {
+        tooLargeHash = "an-older-save"
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "old", "old-identity", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+        coEvery { api.pushSnapshot(DEVICE, any()) } returns
+            Response.success(201, snapshotJson.toJson(snapshot(42, "content-a")).toResponseBody())
+
+        assertEquals(SnapshotSyncResult.Pushed(42), engine.sync(GAME_ID, EMULATOR, null))
+        assertEquals(null, tooLargeHash)
     }
 
     @Test

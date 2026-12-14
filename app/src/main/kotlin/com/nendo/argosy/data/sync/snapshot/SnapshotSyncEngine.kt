@@ -1,6 +1,11 @@
 package com.nendo.argosy.data.sync.snapshot
 
 import android.content.Context
+import com.nendo.argosy.R
+import com.nendo.argosy.core.notification.NotificationDuration
+import com.nendo.argosy.core.notification.NotificationManager
+import com.nendo.argosy.core.notification.NotificationText
+import com.nendo.argosy.core.notification.NotificationType
 import com.nendo.argosy.data.emulator.ArchiveRomNaming
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
@@ -70,7 +75,7 @@ sealed class SnapshotSyncResult {
         val localSavePath: String? = null
     ) : SnapshotSyncResult()
     data class HardcoreDowngrade(val currentId: Long?) : SnapshotSyncResult()
-    data class Failed(val reason: String) : SnapshotSyncResult()
+    data class Failed(val reason: String, val failure: SnapshotFailure? = null) : SnapshotSyncResult()
 }
 
 /**
@@ -112,7 +117,8 @@ class SnapshotSyncEngine @Inject constructor(
     private val builtinCoreResolver: com.nendo.argosy.data.emulator.BuiltinCoreResolver,
     private val statePaths: com.nendo.argosy.data.emulator.LibretroStatePathResolver,
     private val emulatorStamper: SnapshotEmulatorStamper,
-    private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository
+    private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository,
+    private val notificationManager: NotificationManager
 ) {
     private val locks = ConcurrentHashMap<Long, Mutex>()
 
@@ -497,6 +503,9 @@ class SnapshotSyncEngine @Inject constructor(
         approveHardcoreDowngrade: Boolean,
         parentSnapshotId: Long? = null
     ): SnapshotSyncResult {
+        local.hashes?.contentHash?.let { hash ->
+            if (refusedAsTooLarge(ctx, hash)) return tooLarge(ctx)
+        }
         var pending = local.pending
         val cached = when (local) {
             is LocalSave.Sigil -> {
@@ -629,6 +638,7 @@ class SnapshotSyncEngine @Inject constructor(
         parentSnapshotId: Long? = null,
         live: LiveStates? = null
     ): SnapshotSyncResult {
+        if (unit != null && refusedAsTooLarge(ctx, unit.contentHash)) return tooLarge(ctx)
         val states = if (isHardcore) emptyList() else (live ?: liveStates(ctx, source.emulatorId))?.parts.orEmpty()
         val full = send(ctx, unit, source, expectedCurrentId, isHardcore, approveHardcoreDowngrade, parentSnapshotId, states)
         val pushed = if (full is SnapshotSyncResult.Failed && unit != null && states.isNotEmpty()) {
@@ -637,8 +647,36 @@ class SnapshotSyncEngine @Inject constructor(
         } else {
             full
         }
-        if (unit != null) recordPushStatus(ctx, source, pushed)
+        if (unit != null) {
+            recordPushStatus(ctx, source, pushed)
+            recordTooLarge(ctx, unit, pushed)
+        }
         return pushed
+    }
+
+    private suspend fun refusedAsTooLarge(ctx: ChannelView, contentHash: String): Boolean =
+        syncPreferencesRepository.tooLargeSaveHash(ctx.game.id) == contentHash
+
+    private fun tooLarge(ctx: ChannelView): SnapshotSyncResult.Failed {
+        Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | the server refused this save as too large, not sent again until it changes")
+        return SnapshotSyncResult.Failed(TOO_LARGE_REASON, SnapshotFailure.TOO_LARGE)
+    }
+
+    private suspend fun recordTooLarge(ctx: ChannelView, unit: SnapshotUnit, pushed: SnapshotSyncResult) {
+        when {
+            pushed is SnapshotSyncResult.Failed && pushed.failure == SnapshotFailure.TOO_LARGE -> {
+                syncPreferencesRepository.setTooLargeSaveHash(ctx.game.id, unit.contentHash)
+                Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | the server refused a save of ${unit.bytes.size} bytes as too large")
+                notificationManager.show(
+                    title = NotificationText.Res(R.string.sync_save_too_large_title, listOf(ctx.game.title)),
+                    subtitle = NotificationText.Res(R.string.sync_save_too_large_subtitle),
+                    type = NotificationType.WARNING,
+                    duration = NotificationDuration.LONG,
+                    key = "save-too-large-${ctx.game.id}"
+                )
+            }
+            pushed is SnapshotSyncResult.Pushed -> syncPreferencesRepository.setTooLargeSaveHash(ctx.game.id, null)
+        }
     }
 
     private suspend fun recordPushStatus(ctx: ChannelView, source: PushSource, pushed: SnapshotSyncResult) {
@@ -722,7 +760,7 @@ class SnapshotSyncEngine @Inject constructor(
                 Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | push refused, current=${outcome.currentId}")
                 SnapshotSyncResult.Conflict(null, outcome.currentId, source.localSavePath)
             }
-            is PushOutcome.Failed -> SnapshotSyncResult.Failed(outcome.reason)
+            is PushOutcome.Failed -> SnapshotSyncResult.Failed(outcome.reason, outcome.failure)
         }
     }
 
@@ -960,5 +998,6 @@ class SnapshotSyncEngine @Inject constructor(
         private const val STATE_SCREENSHOT_EXTENSION = ".png"
         private const val STAGING_PREFIX = ".snapshot-bank-"
         private const val NO_CACHE_ID = -1L
+        private const val TOO_LARGE_REASON = "the server refused this save as too large"
     }
 }

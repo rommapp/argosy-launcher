@@ -42,12 +42,14 @@ enum class SnapshotFailure {
     REFUSED,
     NOT_FOUND,
     CONFLICT,
+    TOO_LARGE,
     UNKNOWN;
 
     companion object {
         fun ofStatus(code: Int): SnapshotFailure = when (code) {
             404 -> NOT_FOUND
             409 -> CONFLICT
+            413 -> TOO_LARGE
             in 400..499 -> REFUSED
             else -> UNKNOWN
         }

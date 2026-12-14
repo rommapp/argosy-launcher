@@ -449,6 +449,7 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
+                "naomi", "atomiswave", "cannonball",
                 "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
@@ -472,6 +473,7 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
+                "naomi", "atomiswave", "cannonball",
                 "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
@@ -494,6 +496,7 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
+                "naomi", "atomiswave", "cannonball",
                 "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
@@ -1439,6 +1442,9 @@ object EmulatorRegistry {
         "cps3" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
         "model2" to listOf("retroarch", "retroarch_64", "retroarch_32"),
         "model3" to listOf("retroarch", "retroarch_64", "retroarch_32"),
+        "naomi" to listOf(BUILTIN_ID, "flycast", "retroarch", "retroarch_64", "retroarch_32"),
+        "atomiswave" to listOf(BUILTIN_ID, "flycast", "retroarch", "retroarch_64", "retroarch_32"),
+        "cannonball" to listOf("retroarch", "retroarch_64", "retroarch_32"),
         "neogeo" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
         "dos" to listOf(BUILTIN_ID, "magic_dosbox", "dosbox_turbo"),
         "win3x" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
@@ -1497,6 +1503,9 @@ object EmulatorRegistry {
         "saturn" to "yabasanshiro",
         "dreamcast" to "flycast",
         "dc" to "flycast",
+        "naomi" to "flycast",
+        "atomiswave" to "flycast",
+        "cannonball" to "cannonball",
         "tg16" to "mednafen_pce_fast",
         "tgcd" to "mednafen_pce_fast",
         "pcfx" to "mednafen_pcfx",
@@ -1564,6 +1573,9 @@ object EmulatorRegistry {
         "saturn" to listOf("yabasanshiro", "yabause", "mednafen_saturn", "ymir"),
         "dreamcast" to listOf("flycast"),
         "dc" to listOf("flycast"),
+        "naomi" to listOf("flycast"),
+        "atomiswave" to listOf("flycast"),
+        "cannonball" to listOf("cannonball"),
         "tg16" to listOf("mednafen_pce", "geargrafx", "mesen2"),
         "tgcd" to listOf("mednafen_pce", "geargrafx", "mesen2"),
         "pcfx" to listOf("mednafen_pcfx"),
@@ -1750,6 +1762,15 @@ object EmulatorRegistry {
         ),
         "dc" to listOf(
             RetroArchCore("flycast", "Flycast")
+        ),
+        "naomi" to listOf(
+            RetroArchCore("flycast", "Flycast")
+        ),
+        "atomiswave" to listOf(
+            RetroArchCore("flycast", "Flycast")
+        ),
+        "cannonball" to listOf(
+            RetroArchCore("cannonball", "Cannonball")
         ),
         "tg16" to listOf(
             RetroArchCore("mednafen_pce_fast", "Beetle PCE Fast"),
@@ -2024,6 +2045,7 @@ object EmulatorRegistry {
         "fbalpha2012_cps2" to "FB Alpha 2012 CPS-2",
         "fbalpha2012_cps3" to "FB Alpha 2012 CPS-3",
         "supermodel" to "Supermodel",
+        "cannonball" to "Cannonball",
         "mamearcade" to "MAME",
         "mame2003_plus" to "MAME 2003-Plus",
         "mame2010" to "MAME 2010 (0.139)",
@@ -2302,6 +2324,7 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
+                "naomi", "atomiswave", "cannonball",
                 "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"

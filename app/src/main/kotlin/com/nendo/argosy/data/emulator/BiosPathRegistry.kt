@@ -190,15 +190,23 @@ object BiosPathRegistry {
 
     /**
      * Firmware that belongs in a subdirectory of the system directory rather than at its root,
-     * keyed by file name because the content hash cannot identify it. A MAME romset is a zip of
-     * ROM files: repacking it changes the archive's MD5 while leaving every ROM inside correct, so
-     * an MD5 row would only ever match the one repack we happened to hash. The name is the stable
-     * identifier - MAME resolves a set by archive name, and refuses any other spelling.
+     * keyed by file name because the content hash cannot identify it. A romset is a zip of ROM
+     * files: repacking it changes the archive's MD5 while leaving every ROM inside correct, so an
+     * MD5 row would only ever match the one repack we happened to hash. The name is the stable
+     * identifier - MAME and Flycast's arcade boards resolve a set by archive name, and refuse any
+     * other spelling.
      */
     private val nestedBiosPaths: Map<String, String> = mapOf(
         "cdimono1.zip" to "same_cdi/bios/cdimono1.zip",
         "cdimono2.zip" to "same_cdi/bios/cdimono2.zip",
-        "cdibios.zip" to "same_cdi/bios/cdibios.zip"
+        "cdibios.zip" to "same_cdi/bios/cdibios.zip",
+        "naomi.zip" to "dc/naomi.zip",
+        "naomi2.zip" to "dc/naomi2.zip",
+        "hod2bios.zip" to "dc/hod2bios.zip",
+        "f355dlx.zip" to "dc/f355dlx.zip",
+        "f355bios.zip" to "dc/f355bios.zip",
+        "airlbios.zip" to "dc/airlbios.zip",
+        "awbios.zip" to "dc/awbios.zip"
     )
 
     fun getNestedBiosPath(fileName: String): String? = nestedBiosPaths[fileName.lowercase()]

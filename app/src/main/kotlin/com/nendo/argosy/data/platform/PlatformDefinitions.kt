@@ -567,6 +567,7 @@ object PlatformDefinitions {
         // ARCADE (650-699) - Alphabetical by system name
         // =====================================================================
         PlatformDef("arcade", "Arcade", "Arcade", setOf("zip", "7z", "chd"), 650),
+        PlatformDef("cannonball", "Cannonball", "Cannonball", setOf("game"), 652),
         PlatformDef("cps1", "CPS-1", "CPS1", setOf("zip", "7z"), 655),
         PlatformDef("cps2", "CPS-2", "CPS2", setOf("zip", "7z"), 660),
         PlatformDef("cps3", "CPS-3", "CPS3", setOf("zip", "7z"), 665),

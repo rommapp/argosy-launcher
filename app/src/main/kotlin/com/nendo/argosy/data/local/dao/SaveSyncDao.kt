@@ -222,6 +222,27 @@ interface SaveSyncDao {
     """)
     suspend fun settleRecordsHeldAsSnapshots(): Int
 
+    @Query("""
+        SELECT * FROM save_sync
+        WHERE syncStatus IN ('${SaveSyncEntity.STATUS_PENDING_UPLOAD}', '${SaveSyncEntity.STATUS_LOCAL_NEWER}')
+          AND channelName IS NOT NULL
+          AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
+          AND NOT EXISTS (
+            SELECT 1 FROM save_cache unsent
+            WHERE unsent.gameId = save_sync.gameId
+              AND IFNULL(unsent.channelName, 'autosave') = save_sync.channelName
+              AND unsent.needsRemoteSync = 1
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM pending_sync_queue queued
+            WHERE queued.gameId = save_sync.gameId
+              AND queued.syncType = 'SAVE_FILE'
+              AND queued.status IN ('PENDING', 'IN_PROGRESS')
+          )
+        ORDER BY id
+    """)
+    suspend fun getStuckUploads(ownerUserId: Long?): List<SaveSyncEntity>
+
     @Query("UPDATE save_sync SET userSelectedRestorePoint = 1, userSelectedRestorePointAt = :nowMs WHERE id = :id")
     suspend fun setUserSelectedRestorePoint(id: Long, nowMs: Long)
 

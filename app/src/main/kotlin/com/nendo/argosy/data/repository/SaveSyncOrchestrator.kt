@@ -721,7 +721,7 @@ class SaveSyncOrchestrator @Inject constructor(
         }
     }
 
-    private suspend fun isUnusedArchivedSlot(entity: SaveSyncEntity): Boolean {
+    suspend fun isUnusedArchivedSlot(entity: SaveSyncEntity): Boolean {
         val channel = entity.channelName?.takeIf(SaveSyncApiClient::isStampedName) ?: return false
         return activeSaveRepository.getActiveChannel(entity.gameId) != channel &&
             saveCacheDao.getMostRecentInChannel(entity.gameId, entity.ownerUserId, channel) == null

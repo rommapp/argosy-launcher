@@ -4,9 +4,13 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.nendo.argosy.data.local.ALauncherDatabase
+import com.nendo.argosy.data.local.entity.PendingSyncQueueEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.local.entity.SnapshotChannelEntity
+import com.nendo.argosy.data.local.entity.SyncPriority
+import com.nendo.argosy.data.local.entity.SyncStatus
+import com.nendo.argosy.data.local.entity.SyncType
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -175,6 +179,55 @@ class SaveSyncDaoStatusSqlTest {
 
         assertEquals(SaveSyncEntity.STATUS_PENDING_UPLOAD, record().syncStatus)
         assertEquals(SaveSyncEntity.STATUS_CONFLICT, record("Speedrun").syncStatus)
+    }
+
+    private suspend fun givenQueuedSave(status: SyncStatus) = db.pendingSyncQueueDao().insert(
+        PendingSyncQueueEntity(
+            gameId = GAME,
+            rommId = 70L,
+            syncType = SyncType.SAVE_FILE,
+            priority = SyncPriority.SAVE_FILE,
+            payloadJson = "{}",
+            status = status,
+            ownerUserId = OWNER
+        )
+    )
+
+    @Test
+    fun aPendingRecordWithNothingToSendIsStuck() = runBlocking {
+        givenRecord()
+        givenCached("sent", channel = null)
+        givenCached("other slot", channel = "Speedrun", unsent = true)
+        givenQueuedSave(SyncStatus.FAILED)
+
+        assertEquals(listOf("autosave"), dao.getStuckUploads(OWNER).map { it.channelName })
+        assertEquals(emptyList<SaveSyncEntity>(), dao.getStuckUploads(OWNER + 1))
+    }
+
+    @Test
+    fun aRecordWithAnUnsentSaveIsNotStuck() = runBlocking {
+        givenRecord()
+        givenCached("unsent", channel = null, unsent = true)
+
+        assertEquals(emptyList<SaveSyncEntity>(), dao.getStuckUploads(OWNER))
+    }
+
+    @Test
+    fun aRecordWithAQueuedUploadIsNotStuck() = runBlocking {
+        givenRecord()
+        givenQueuedSave(SyncStatus.PENDING)
+
+        assertEquals(emptyList<SaveSyncEntity>(), dao.getStuckUploads(OWNER))
+    }
+
+    @Test
+    fun onlyRecordsWaitingToUploadAreStuck() = runBlocking {
+        givenRecord(status = SaveSyncEntity.STATUS_SYNCED)
+        givenRecord(status = SaveSyncEntity.STATUS_CONFLICT, channel = "A")
+        givenRecord(status = SaveSyncEntity.STATUS_SERVER_NEWER, channel = "B")
+        givenRecord(status = SaveSyncEntity.STATUS_LOCAL_NEWER, channel = "C")
+
+        assertEquals(listOf("C"), dao.getStuckUploads(OWNER).map { it.channelName })
     }
 
     private companion object {

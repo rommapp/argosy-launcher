@@ -129,7 +129,8 @@ class SaveSyncRepository @Inject constructor(
     private val negotiateInventory: NegotiateInventory,
     private val saveRecoveryGate: com.nendo.argosy.data.sync.SaveRecoveryGate,
     private val snapshotRouter: dagger.Lazy<com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter>,
-    private val liveSavePath: LiveSavePath
+    private val liveSavePath: LiveSavePath,
+    private val stuckUploadRepair: dagger.Lazy<com.nendo.argosy.data.sync.StuckUploadRepair>
 ) {
     private val PRE_LAUNCH_TAG = "SaveSyncRepository"
     val syncQueueState: StateFlow<SyncQueueState> = entityManager.syncQueueState
@@ -358,6 +359,8 @@ class SaveSyncRepository @Inject constructor(
     suspend fun scanAndQueueLocalChanges(secureSaves: Boolean): Int = orchestrator.scanAndQueueLocalChanges(secureSaves)
 
     suspend fun downloadPendingServerSaves(): Int = orchestrator.downloadPendingServerSaves()
+
+    suspend fun repairStuckUploads(): Int = stuckUploadRepair.get().run()
 
     suspend fun forceSaveCheck(): SaveSyncOrchestrator.ForceSaveCheckResult = orchestrator.forceSaveCheck()
 

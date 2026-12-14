@@ -37,6 +37,7 @@ class SaveSyncRepositoryUploadMutexTest {
             mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
             com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
             com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(),
+            mockk(relaxed = true),
         )
     }
 

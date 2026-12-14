@@ -65,6 +65,7 @@ class SaveSyncRepositoryPreLaunchTest {
             mockk(relaxed = true), strategySelector, mockk(relaxed = true), recoveryGate,
             com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
             com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(),
+            mockk(relaxed = true),
         )
         every { strategySelector.current() } returns mockk<LegacySaveSyncStrategy>(relaxed = true)
         every { apiClient.getDeviceId() } returns "device-1"

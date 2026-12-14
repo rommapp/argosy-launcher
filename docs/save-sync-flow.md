@@ -201,6 +201,12 @@ stored `localContentHash`, and restore verification.
   turn a synced row back to `PENDING_UPLOAD`. `SaveSyncDao.settleRecordsHeldAsSnapshots` runs in
   every queue pass and settles a pending row whose newest cached save is the held snapshot's.
   The engine only updates rows that exist, and leaves the hashes and save ids on them alone.
+  `StuckUploadRepair` runs after the dirty-cache drain in every queue pass and takes the pending
+  rows with no unsent cached save and no queued upload, such as the row a cache restore creates.
+  With Secure Saves off, the active slot's row syncs the save on disk through the engine. Any other
+  row settles when its newest cached save reached the server, and an archived save's row with
+  nothing cached is dropped. A slot whose conflict is open, or was answered after the save was
+  last written, is left alone.
 - `SigilSaveHandler` calls collect and restore with `unmanaged = true` although Argosy launches the
   game. Users also start these emulators outside Argosy, and a session can end before the content
   unloads, so a managed volume swap could rest on a stale collect and lose other games' saves.

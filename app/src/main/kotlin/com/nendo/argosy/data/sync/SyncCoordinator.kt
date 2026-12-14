@@ -345,6 +345,9 @@ class SyncCoordinator @Inject constructor(
                 val dirtySaves = processDirtySaveCaches(signedInUserId)
                 processed += dirtySaves
 
+                val repaired = saveSyncRepository.get().repairStuckUploads()
+                processed += repaired
+
                 val downloaded = saveSyncRepository.get().downloadPendingServerSaves()
                 processed += downloaded
 

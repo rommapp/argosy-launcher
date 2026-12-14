@@ -128,6 +128,7 @@ class CrossEmulatorSaveMigratorTest {
             saveUnitResolver = mockk(relaxed = true),
             gciSaveHandler = GciSaveHandler(context, fal, archiver),
             sigilSaveHandler = sigil,
+            connectionManager = com.nendo.argosy.data.sync.fixtures.legacyServer(),
         )
         migrator = CrossEmulatorSaveMigrator(
             gameDao = gameDao,

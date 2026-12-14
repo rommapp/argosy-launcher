@@ -6,9 +6,12 @@ import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.fixtures.legacyServer
 import com.nendo.argosy.data.sync.fixtures.realFsFal
+import com.nendo.argosy.data.sync.fixtures.snapshotServer
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.SigilCollect
@@ -20,6 +23,7 @@ import io.mockk.slot
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -59,8 +63,13 @@ class SaveCacheManagerCachingTest {
         coEvery { syncPreferencesRepository.isSecureSaves() } returns true
         coEvery { ownershipTracker.otherGameAt(any(), any(), any()) } returns null
 
-        val archiver = SaveArchiver(mockk<AndroidDataAccessor>(relaxed = true), fal)
-        manager = SaveCacheManager(
+        manager = managerOn(legacyServer())
+    }
+
+    private val archiver = SaveArchiver(mockk<AndroidDataAccessor>(relaxed = true), fal)
+
+    private fun managerOn(server: dagger.Lazy<RomMConnectionManager>) =
+        SaveCacheManager(
             context = context,
             saveCacheDao = saveCacheDao,
             saveSyncDao = saveSyncDao,
@@ -77,7 +86,52 @@ class SaveCacheManagerCachingTest {
             saveUnitResolver = mockk(relaxed = true),
             gciSaveHandler = GciSaveHandler(context, fal, archiver),
             sigilSaveHandler = sigil,
+            connectionManager = server,
         )
+
+    private fun hardcoreSave(): File =
+        File(tempDir, "saves/game.srm").apply { parentFile?.mkdirs(); writeBytes(byteArrayOf(4, 5, 6)) }
+
+    private suspend fun cacheHardcore(manager: SaveCacheManager, save: File): SaveCacheEntity {
+        val inserted = slot<SaveCacheEntity>()
+        coEvery { saveCacheDao.insert(capture(inserted)) } returns 1L
+        manager.cacheCurrentSave(1L, "builtin", save.absolutePath, isHardcore = true)
+        return inserted.captured
+    }
+
+    @Test
+    fun `a hardcore save cached against a snapshot server keeps its bytes and still resumes hardcore`() = runTest {
+        val onSnapshots = managerOn(snapshotServer())
+        val row = cacheHardcore(onSnapshots, hardcoreSave())
+
+        assertArrayEquals(byteArrayOf(4, 5, 6), onSnapshots.getCacheFile(row).readBytes())
+        assertTrue(row.isHardcore)
+        assertTrue(onSnapshots.isValidHardcoreSave(row))
+    }
+
+    @Test
+    fun `a hardcore save cached against a legacy server carries the trailer it is validated by`() = runTest {
+        val row = cacheHardcore(manager, hardcoreSave())
+
+        assertTrue(archiver.hasHardcoreTrailer(manager.getCacheFile(row)))
+        assertTrue(manager.isValidHardcoreSave(row))
+    }
+
+    @Test
+    fun `a legacy server still refuses a hardcore row whose file lost its trailer`() = runTest {
+        val row = cacheHardcore(managerOn(snapshotServer()), hardcoreSave())
+
+        assertFalse(manager.isValidHardcoreSave(row))
+    }
+
+    @Test
+    fun `a casual row is never a valid hardcore save, whatever the server`() = runTest {
+        val onSnapshots = managerOn(snapshotServer())
+        val inserted = slot<SaveCacheEntity>()
+        coEvery { saveCacheDao.insert(capture(inserted)) } returns 1L
+        onSnapshots.cacheCurrentSave(1L, "builtin", hardcoreSave().absolutePath, isHardcore = false)
+
+        assertFalse(onSnapshots.isValidHardcoreSave(inserted.captured))
     }
 
     @Test

@@ -17,6 +17,7 @@ import com.nendo.argosy.data.emulator.SwitchTitleIds
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.isProvenAbsent
 import com.nendo.argosy.data.sync.ArchiveRoot
@@ -64,7 +65,8 @@ class SaveCacheManager @Inject constructor(
     private val saveOwnershipDao: SaveOwnershipDao,
     private val saveUnitResolver: SaveUnitResolver,
     private val gciSaveHandler: GciSaveHandler,
-    private val sigilSaveHandler: SigilSaveHandler
+    private val sigilSaveHandler: SigilSaveHandler,
+    private val connectionManager: dagger.Lazy<RomMConnectionManager>
 ) {
     private val TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
         .withZone(ZoneId.systemDefault())
@@ -234,7 +236,7 @@ class SaveCacheManager @Inject constructor(
                 "$relativeDir/${saveFile.name}" to destFile
             }
 
-            if (isHardcore) {
+            if (isHardcore && !connectionManager.get().snapshotsEnabled()) {
                 saveArchiver.appendHardcoreTrailer(cachedFile)
             }
 
@@ -1335,11 +1337,16 @@ class SaveCacheManager @Inject constructor(
     suspend fun hasHardcoreSave(gameId: Long): Boolean =
         saveCacheDao.hasHardcoreSave(gameId, syncPreferencesRepository.getRommUserId())
 
+    /**
+     * Whether [entity] resumes as hardcore: it is marked hardcore and its file is cached. On a
+     * server without snapshots the file must also carry the hardcore trailer, the only record of
+     * hardcore that travels through that server; a snapshot server records it on the snapshot.
+     */
     suspend fun isValidHardcoreSave(entity: SaveCacheEntity): Boolean = withContext(Dispatchers.IO) {
         if (!entity.isHardcore) return@withContext false
         val cacheFile = File(cacheBaseDir, entity.cachePath)
         if (!cacheFile.exists()) return@withContext false
-        saveArchiver.hasHardcoreTrailer(cacheFile)
+        connectionManager.get().snapshotsEnabled() || saveArchiver.hasHardcoreTrailer(cacheFile)
     }
 
     suspend fun getLatestCasualSave(gameId: Long, channelName: String?): SaveCacheEntity? {

@@ -66,6 +66,10 @@ internal class InterfaceSectionInput(
                 viewModel.cycleFilePicker(direction)
                 return InputResult.HANDLED
             }
+            InterfaceItem.LockScreenStyle -> {
+                viewModel.cycleLockScreenStyle(direction)
+                return InputResult.HANDLED
+            }
             InterfaceItem.NoticeCorner -> {
                 viewModel.cycleNoticeCorner(direction)
                 return InputResult.HANDLED

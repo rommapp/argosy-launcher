@@ -311,7 +311,8 @@ data class DisplayState(
         com.nendo.argosy.data.preferences.FilePickerMode.SYSTEM,
     val quickPanelInEmulators: Boolean = false,
     val showAccessibilityPrompt: Boolean = false,
-    val lockScreenArt: Boolean = true,
+    val lockScreen: com.nendo.argosy.data.preferences.LockScreenSettings =
+        com.nendo.argosy.data.preferences.LockScreenSettings(),
     val homeAppAvailable: Boolean = true,
     val isDefaultHome: Boolean = false,
     val preLaunchRecaps: Boolean = true,

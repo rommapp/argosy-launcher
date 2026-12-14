@@ -20,7 +20,7 @@ class LockScreenPreviewRetryTest {
 
     private val scenes = LockScreenScenes()
     private val gameRepository = mockk<GameRepository>()
-    private val mosaic = LockScreenScene.Mosaic(rows = emptyList(), dimAlpha = 0)
+    private val mosaic = LockScreenScene.Library(mockk())
 
     private suspend fun buildFromLibrary(): LockScreenScene? {
         val covers = gameRepository.coversOnePerTitle().distinct()

@@ -172,6 +172,13 @@
     <string name="settings_interface_quick_panel_in_emulators_service_off">无障碍服务已关闭。请在权限中开启</string>
     <string name="settings_interface_lock_screen_art_title">锁屏图片</string>
     <string name="settings_interface_lock_screen_art_subtitle">当 Argosy 是你的主屏幕应用时，锁屏会显示你的游戏库或未退出的游戏。会永久替换你的锁屏壁纸。</string>
+    <string name="settings_interface_lock_screen_style_title">锁屏样式</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic">静态马赛克</string>
+    <string name="settings_interface_lock_screen_style_mosaic">动态马赛克</string>
+    <string name="settings_interface_lock_screen_style_game_hall">游戏长廊</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic_cost">封面静止不动。耗电最低</string>
+    <string name="settings_interface_lock_screen_style_mosaic_cost">封面缓缓滑过。锁屏亮起时耗电中等</string>
+    <string name="settings_interface_lock_screen_style_game_hall_cost">封面从两侧经过。锁屏亮起时耗电最高</string>
     <string name="settings_interface_home_app_title">可用作主屏幕应用</string>
     <string name="settings_interface_home_app_subtitle">让 Android 可以将 Argosy 作为主屏幕提供。仅在关闭此项时，Samsung DeX 才能打开 Argosy。</string>
     <string name="settings_interface_home_app_locked_value">开启</string>

@@ -911,7 +911,11 @@ private fun routeInterfaceConfirm(vm: SettingsViewModel, state: SettingsUiState)
         InterfaceItem.HideSystemNavigationBar ->
             vm.setHideSystemNavigationBar(!state.display.hideSystemNavigationBar)
         InterfaceItem.HideSystemStatusBar -> vm.setHideSystemStatusBar(!state.display.hideSystemStatusBar)
-        InterfaceItem.LockScreenArt -> vm.setLockScreenArt(!state.display.lockScreenArt)
+        InterfaceItem.LockScreenArt -> vm.setLockScreenArt(!state.display.lockScreen.showsArt)
+        InterfaceItem.LockScreenStyle -> {
+            vm.requestEnumPicker(InterfaceItem.LockScreenStyle.key)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
         InterfaceItem.HomeApp -> vm.setHomeAppAvailable(!state.display.homeAppAvailable)
         InterfaceItem.StatusClock -> vm.setShowStatusClock(!state.display.showStatusClock)
         InterfaceItem.StatusBattery -> vm.setShowStatusBattery(!state.display.showStatusBattery)

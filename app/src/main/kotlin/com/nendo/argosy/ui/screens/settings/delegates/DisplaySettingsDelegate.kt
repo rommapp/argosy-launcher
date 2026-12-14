@@ -38,6 +38,7 @@ import com.nendo.argosy.data.preferences.SystemIconPadding
 import com.nendo.argosy.data.preferences.SystemIconPosition
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.FilePickerMode
+import com.nendo.argosy.data.preferences.LockScreenStyle
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UiScaleStep
@@ -564,8 +565,19 @@ class DisplaySettingsDelegate @Inject constructor(
     fun setLockScreenArt(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
             preferencesRepository.setLockScreenArt(enabled)
-            _state.update { it.copy(lockScreenArt = enabled) }
+            _state.update { it.copy(lockScreen = it.lockScreen.copy(showsArt = enabled)) }
         }
+    }
+
+    fun setLockScreenStyle(scope: CoroutineScope, style: LockScreenStyle) {
+        _state.update { it.copy(lockScreen = it.lockScreen.copy(style = style)) }
+        scope.launch { preferencesRepository.setLockScreenStyle(style) }
+    }
+
+    fun cycleLockScreenStyle(scope: CoroutineScope, direction: Int) {
+        val styles = LockScreenStyle.entries
+        val next = styles[(styles.indexOf(_state.value.lockScreen.style) + direction).mod(styles.size)]
+        setLockScreenStyle(scope, next)
     }
 
     fun setLidSleepEnabled(scope: CoroutineScope, enabled: Boolean) {

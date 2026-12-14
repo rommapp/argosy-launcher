@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lockscreen_session_minutes">%1$d 分鐘</string>
+    <string name="lockscreen_session_hours">%1$d 小時</string>
+    <string name="lockscreen_session_hours_minutes">%1$d 小時 %2$d 分鐘</string>
+    <string name="lockscreen_fact_first_time">首次遊玩</string>
+    <plurals name="lockscreen_fact_back_after_weeks">
+        <item quantity="other">時隔 %1$d 週回歸</item>
+    </plurals>
+    <plurals name="lockscreen_fact_passed_hours">
+        <item quantity="other">已超過 %1$d 小時</item>
+    </plurals>
+    <string name="lockscreen_fact_longest_session">最長的一次遊玩</string>
+    <plurals name="lockscreen_fact_days_in_a_row">
+        <item quantity="other">連續 %1$d 天</item>
+    </plurals>
+</resources>

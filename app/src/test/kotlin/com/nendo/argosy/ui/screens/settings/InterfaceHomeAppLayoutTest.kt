@@ -1,5 +1,8 @@
 package com.nendo.argosy.ui.screens.settings
 
+import com.nendo.argosy.domain.model.ArgosyPermission
+import com.nendo.argosy.domain.model.PermissionAvailability
+import com.nendo.argosy.domain.model.PermissionSnapshot
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceItem
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.interfaceFocusIndexOf
@@ -32,12 +35,29 @@ class InterfaceHomeAppLayoutTest {
     }
 
     @Test
-    fun `the home app row sits in the screens group after lock screen art`() {
-        assertEquals(
-            InterfaceItem.ALL.indexOf(InterfaceItem.LockScreenArt) + 1,
-            InterfaceItem.ALL.indexOf(InterfaceItem.HomeApp)
-        )
+    fun `the home app row sits in the screens group after the lock screen rows`() {
+        val lockScreenArt = InterfaceItem.ALL.indexOf(InterfaceItem.LockScreenArt)
+        assertEquals(lockScreenArt + 1, InterfaceItem.ALL.indexOf(InterfaceItem.LockScreenStyle))
+        assertEquals(lockScreenArt + 2, InterfaceItem.ALL.indexOf(InterfaceItem.HomeApp))
         assertEquals(InterfaceItem.LockScreenArt.section, InterfaceItem.HomeApp.section)
         assertEquals(InterfaceItem.LockScreenArt.section, InterfaceItem.HomeAppLocked.section)
+    }
+
+    @Test
+    fun `the lock screen style shows only while argosy can draw the lock screen and is allowed to`() {
+        fun showsStyle(relevant: Boolean, granted: Boolean): Boolean {
+            val availability = if (granted) PermissionAvailability.GRANTED else PermissionAvailability.MISSING
+            val snapshot = PermissionSnapshot(
+                availability = mapOf(ArgosyPermission.LIVE_WALLPAPER to availability),
+                relevant = if (relevant) setOf(ArgosyPermission.LIVE_WALLPAPER) else emptySet()
+            )
+            val state = SettingsUiState(permissions = PermissionsState(snapshot = snapshot))
+            return InterfaceItem.LockScreenStyle.visibleWhen(InterfaceLayoutState.from(state))
+        }
+
+        assertTrue(showsStyle(relevant = true, granted = true))
+        assertFalse(showsStyle(relevant = true, granted = false))
+        assertFalse(showsStyle(relevant = false, granted = true))
+        assertFalse(showsStyle(relevant = false, granted = false))
     }
 }

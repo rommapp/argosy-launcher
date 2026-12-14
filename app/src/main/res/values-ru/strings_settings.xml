@@ -177,6 +177,13 @@
     <string name="settings_interface_quick_panel_in_emulators_service_off">Служба специальных возможностей выключена. Включите её в разделе «Разрешения»</string>
     <string name="settings_interface_lock_screen_art_title">Картинка экрана блокировки</string>
     <string name="settings_interface_lock_screen_art_subtitle">Пока Argosy — ваше приложение главного экрана, на экране блокировки показывается ваша библиотека или незакрытая игра. Заменяет обои экрана блокировки безвозвратно.</string>
+    <string name="settings_interface_lock_screen_style_title">Стиль экрана блокировки</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic">Неподвижная мозаика</string>
+    <string name="settings_interface_lock_screen_style_mosaic">Движущаяся мозаика</string>
+    <string name="settings_interface_lock_screen_style_game_hall">Игровой коридор</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic_cost">Обложки стоят на месте. Минимальный расход заряда</string>
+    <string name="settings_interface_lock_screen_style_mosaic_cost">Обложки плывут по экрану. Средний расход заряда, пока светится экран блокировки</string>
+    <string name="settings_interface_lock_screen_style_game_hall_cost">Обложки проплывают с обеих сторон. Максимальный расход заряда, пока светится экран блокировки</string>
     <string name="settings_interface_home_app_title">Доступно как приложение главного экрана</string>
     <string name="settings_interface_home_app_subtitle">Android сможет предлагать Argosy в качестве главного экрана. Samsung DeX открывает Argosy, только если этот параметр выключен.</string>
     <string name="settings_interface_home_app_locked_value">Вкл.</string>

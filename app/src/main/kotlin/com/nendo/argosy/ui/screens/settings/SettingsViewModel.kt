@@ -1302,6 +1302,10 @@ class SettingsViewModel @Inject constructor(
         permissionsDelegate.openAccessibilitySettings()
     }
     fun setLockScreenArt(enabled: Boolean) = displayDelegate.setLockScreenArt(viewModelScope, enabled)
+    fun setLockScreenStyle(style: com.nendo.argosy.data.preferences.LockScreenStyle) =
+        displayDelegate.setLockScreenStyle(viewModelScope, style)
+    fun cycleLockScreenStyle(direction: Int = 1) =
+        displayDelegate.cycleLockScreenStyle(viewModelScope, direction)
     fun setPreLaunchRecaps(enabled: Boolean) = displayDelegate.setPreLaunchRecaps(viewModelScope, enabled)
     fun setMonthlyRecap(enabled: Boolean) = displayDelegate.setMonthlyRecap(viewModelScope, enabled)
     fun setNotificationsEnabled(enabled: Boolean) =

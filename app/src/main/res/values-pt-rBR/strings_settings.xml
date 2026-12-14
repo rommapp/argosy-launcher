@@ -367,6 +367,13 @@
     <!-- Setting subtitle. Explains what the switch does and warns that it takes over the lock
          screen wallpaper. "Home app" is the app the device shows when Home is pressed. -->
     <string name="settings_interface_lock_screen_art_subtitle">Enquanto o Argosy for seu app inicial, a tela de bloqueio mostra sua biblioteca ou o jogo que deixou em execução. Substitui seu fundo de tela da tela de bloqueio para sempre.</string>
+    <string name="settings_interface_lock_screen_style_title">Estilo da Tela de Bloqueio</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic">Mosaico Parado</string>
+    <string name="settings_interface_lock_screen_style_mosaic">Mosaico em Movimento</string>
+    <string name="settings_interface_lock_screen_style_game_hall">Corredor de Jogos</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic_cost">As capas ficam paradas. Menor uso de bateria</string>
+    <string name="settings_interface_lock_screen_style_mosaic_cost">As capas deslizam. Uso médio de bateria enquanto a tela de bloqueio está acesa</string>
+    <string name="settings_interface_lock_screen_style_game_hall_cost">As capas passam dos dois lados. Maior uso de bateria enquanto a tela de bloqueio está acesa</string>
     <!-- Setting title. Whether Android lists Argosy among the apps it can use as the home screen.
          "Home app" is the app the device shows when Home is pressed. -->
     <string name="settings_interface_home_app_title">Disponível como App Inicial</string>

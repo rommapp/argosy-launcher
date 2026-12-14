@@ -4,7 +4,6 @@ import android.app.WallpaperManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
 import android.os.Build
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SecondaryHomeComponent
@@ -15,8 +14,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 sealed interface LockScreenScene {
-    class Hero(val bitmap: Bitmap) : LockScreenScene
-    class Mosaic(val rows: List<MosaicRow>, val dimAlpha: Int) : LockScreenScene
+    class InGame internal constructor(internal val picture: InGamePicture) : LockScreenScene
+    class Library internal constructor(internal val picture: LibraryPicture) : LockScreenScene
 }
 
 private const val TAG = "LockScreenScenes"
@@ -25,8 +24,6 @@ internal fun liveWallpaperSlots(homeIsOurs: Boolean, lockIsOurs: Boolean?): Int 
     val onLock = lockIsOurs ?: homeIsOurs
     return (if (homeIsOurs) WallpaperManager.FLAG_SYSTEM else 0) or (if (onLock) WallpaperManager.FLAG_LOCK else 0)
 }
-
-class MosaicRow(val strip: Bitmap, val top: Float, val period: Float, val pixelsPerSecond: Float)
 
 @Singleton
 class LockScreenScenes @Inject constructor() {

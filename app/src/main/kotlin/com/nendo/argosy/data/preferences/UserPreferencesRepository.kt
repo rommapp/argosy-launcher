@@ -146,7 +146,7 @@ class UserPreferencesRepository @Inject constructor(
             hideSystemStatusBar = display.hideSystemStatusBar,
             screenOrientation = display.screenOrientation,
             filePicker = display.filePicker,
-            lockScreenArt = display.lockScreenArt,
+            lockScreen = display.lockScreen,
             homeAppAvailable = display.homeAppAvailable,
             iconPack = display.iconPack,
             secondaryHomeApps = app.secondaryHomeApps,
@@ -412,6 +412,7 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setScreenOrientation(mode: ScreenOrientationMode) = displayPrefs.setScreenOrientation(mode)
     suspend fun setFilePicker(mode: FilePickerMode) = displayPrefs.setFilePicker(mode)
     suspend fun setLockScreenArt(enabled: Boolean) = displayPrefs.setLockScreenArt(enabled)
+    suspend fun setLockScreenStyle(style: LockScreenStyle) = displayPrefs.setLockScreenStyle(style)
     suspend fun setIconPack(packageName: String?) = displayPrefs.setIconPack(packageName)
     suspend fun setGripAutoControllers(
         controllers: com.nendo.argosy.domain.model.GripAutoControllers
@@ -1065,7 +1066,7 @@ data class UserPreferences(
     val hideSystemStatusBar: Boolean = true,
     val screenOrientation: ScreenOrientationMode = ScreenOrientationMode.AUTO,
     val filePicker: FilePickerMode? = null,
-    val lockScreenArt: Boolean = true,
+    val lockScreen: LockScreenSettings = LockScreenSettings(),
     val homeAppAvailable: Boolean = true,
     val iconPack: String? = null,
     val fileLoggingEnabled: Boolean = false,

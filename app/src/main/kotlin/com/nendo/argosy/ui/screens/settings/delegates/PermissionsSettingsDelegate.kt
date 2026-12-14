@@ -53,7 +53,7 @@ class PermissionsSettingsDelegate @Inject constructor(
         this.scope = scope
         scope.launch {
             combine(
-                displayPreferences.preferences.map { it.lockScreenArt }.distinctUntilChanged(),
+                displayPreferences.preferences.map { it.lockScreen.showsArt }.distinctUntilChanged(),
                 screenCaptureManager.hasPermission
             ) { art, _ -> art }.collect {
                 lockScreenArt = it

@@ -358,6 +358,7 @@ The presentation surface is `ui/dualscreen/PresentationSlotContent.kt`, hosted b
 | Setup and first run (route `first_run`) | `ui/screens/setup/SetupScreen.kt` | `screens-standalone.md` (Setup) | restyle | restyled, smaller screens cycle: type on the named steps, choice rows and step cards on the row frame, layout and steps as shipped; the device check of fill focus owed; not compiled |
 | File browser | `ui/filebrowser/FileBrowserScreen.kt` | `screens-standalone.md` (File browser) | not reviewed | System picker row and the File picker setting built, Nova-verified |
 | Status bar items | `ui/components/SystemStatusBar.kt` | none | not reviewed | |
+| Lock screen art | `data/wallpaper/LockScreenWallpaperService.kt` | `screens-standalone.md` (Lock screen) | rebuild | in-game state built, Nova-verified at 4:3; Still Mosaic, Moving Mosaic, Game Hall and the setting built; badges Nova-verified at 4:3; a 16:9 check owed |
 
 ## Other
 

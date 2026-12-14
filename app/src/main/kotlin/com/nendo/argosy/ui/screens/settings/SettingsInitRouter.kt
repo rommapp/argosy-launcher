@@ -642,7 +642,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
                 vm.context.isTelevision()
             ),
             quickPanelInEmulators = prefs.quickPanelInEmulators,
-            lockScreenArt = prefs.lockScreenArt,
+            lockScreen = prefs.lockScreen,
             homeAppAvailable = prefs.homeAppAvailable,
             isDefaultHome = vm.displayDelegate.isDefaultHome(),
             preLaunchRecaps = prefs.preLaunchRecapsEnabled,

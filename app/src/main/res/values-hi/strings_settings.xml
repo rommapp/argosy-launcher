@@ -174,6 +174,13 @@
     <string name="settings_interface_quick_panel_in_emulators_service_off">एक्सेसिबिलिटी सेवा बंद है। इसे अनुमतियों में चालू करें</string>
     <string name="settings_interface_lock_screen_art_title">लॉक स्क्रीन चित्र</string>
     <string name="settings_interface_lock_screen_art_subtitle">जब Argosy आपका होम ऐप हो, लॉक स्क्रीन पर आपकी लाइब्रेरी या चालू छोड़ा गया गेम दिखता है। यह आपके लॉक स्क्रीन वॉलपेपर की जगह हमेशा के लिए ले लेता है।</string>
+    <string name="settings_interface_lock_screen_style_title">लॉक स्क्रीन शैली</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic">स्थिर मोज़ेक</string>
+    <string name="settings_interface_lock_screen_style_mosaic">चलता मोज़ेक</string>
+    <string name="settings_interface_lock_screen_style_game_hall">गेम गलियारा</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic_cost">कवर अपनी जगह रहते हैं। सबसे कम बैटरी खपत</string>
+    <string name="settings_interface_lock_screen_style_mosaic_cost">कवर खिसकते रहते हैं। लॉक स्क्रीन चालू रहने पर मध्यम बैटरी खपत</string>
+    <string name="settings_interface_lock_screen_style_game_hall_cost">कवर दोनों ओर से गुज़रते हैं। लॉक स्क्रीन चालू रहने पर सबसे ज़्यादा बैटरी खपत</string>
     <string name="settings_interface_home_app_title">होम ऐप के रूप में उपलब्ध</string>
     <string name="settings_interface_home_app_subtitle">Android को Argosy को आपकी होम स्क्रीन के रूप में पेश करने देता है। Samsung DeX में Argosy तभी खुलता है जब यह बंद हो।</string>
     <string name="settings_interface_home_app_locked_value">चालू</string>

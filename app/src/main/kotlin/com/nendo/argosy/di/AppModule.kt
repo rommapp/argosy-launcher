@@ -13,6 +13,7 @@ import com.nendo.argosy.data.preferences.dataStore
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.FileAccessLayerImpl
 import com.nendo.argosy.data.sync.SyncNotificationCopyResources
+import com.nendo.argosy.data.wallpaper.LockScreenCopy
 import com.nendo.argosy.domain.usecase.recap.MonthlyRecapOverride
 import com.nendo.argosy.domain.usecase.recap.PreLaunchRecapOverride
 import com.nendo.argosy.domain.usecase.sync.LibrarySyncNotifier
@@ -20,6 +21,7 @@ import com.nendo.argosy.domain.usecase.sync.SyncNotificationCopy
 import com.nendo.argosy.hardware.AyaneoLEDController
 import com.nendo.argosy.hardware.LEDController
 import com.nendo.argosy.hardware.OdinLEDController
+import com.nendo.argosy.ui.common.LockScreenCopyResources
 import com.nendo.argosy.ui.common.RunningGameNoticeCopyResources
 import com.nendo.argosy.ui.common.SessionEndNoticeCopyResources
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -62,6 +64,10 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun bindRunningGameNoticeCopy(impl: RunningGameNoticeCopyResources): RunningGameNoticeCopy
+
+    @Binds
+    @Singleton
+    abstract fun bindLockScreenCopy(impl: LockScreenCopyResources): LockScreenCopy
 
     @Binds
     @Singleton

@@ -880,7 +880,7 @@ class ArgosyActivity : ComponentActivity() {
     }
 
     private suspend fun shouldOfferLiveWallpaper(prefs: UserPreferences): Boolean =
-        LockScreenScenes.canOffer(this, prefs.lockScreenArt) &&
+        LockScreenScenes.canOffer(this, prefs.lockScreen.showsArt) &&
             !LockScreenScenes.isLiveActive(this) &&
             !displayPreferencesRepository.isLiveWallpaperOffered()
 

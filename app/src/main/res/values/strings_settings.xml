@@ -429,6 +429,20 @@
     <!-- Setting subtitle. Explains what the switch does and warns that it takes over the lock
          screen wallpaper. "Home app" is the app the device shows when Home is pressed. -->
     <string name="settings_interface_lock_screen_art_subtitle">While Argosy is your home app, the lock screen shows your library, or the game you left running. Replaces your lock screen wallpaper for good.</string>
+    <!-- Setting title. Which picture of the library the lock screen shows. -->
+    <string name="settings_interface_lock_screen_style_title">Lock Screen Style</string>
+    <!-- Option: rows of game covers filling the screen, not moving. -->
+    <string name="settings_interface_lock_screen_style_still_mosaic">Still Mosaic</string>
+    <!-- Option: the same rows of covers, sliding slowly sideways. -->
+    <string name="settings_interface_lock_screen_style_mosaic">Moving Mosaic</string>
+    <!-- Option: a hallway with game covers on both walls. "Hall" is a corridor. -->
+    <string name="settings_interface_lock_screen_style_game_hall">Game Hall</string>
+    <!-- Setting subtitle while Still Mosaic is chosen. "Battery use" is how much power it takes. -->
+    <string name="settings_interface_lock_screen_style_still_mosaic_cost">Covers stay in place. Lowest battery use</string>
+    <!-- Setting subtitle while Moving Mosaic is chosen. -->
+    <string name="settings_interface_lock_screen_style_mosaic_cost">Covers slide by. Medium battery use while the lock screen is lit</string>
+    <!-- Setting subtitle while Game Hall is chosen. -->
+    <string name="settings_interface_lock_screen_style_game_hall_cost">Covers pass on both sides. Highest battery use while the lock screen is lit</string>
     <!-- Setting title. Whether Android lists Argosy among the apps it can use as the home screen.
          "Home app" is the app the device shows when Home is pressed. -->
     <string name="settings_interface_home_app_title">Available as Home App</string>

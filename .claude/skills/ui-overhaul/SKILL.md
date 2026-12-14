@@ -68,7 +68,7 @@ Then by what you are building:
 | Music tab, Music screen, music stats | `screens-music.md`, `screens-music-metadata.md` |
 | Media library, Shows, media detail, video player | `screens-media.md` |
 | Resume, Apps | `screens-resume-apps.md` |
-| Check-In, setup, streaming, touch layout editor, pins | `screens-standalone.md` |
+| Check-In, setup, streaming, touch layout editor, pins, the lock screen | `screens-standalone.md` |
 | Notices, the notice band, achievement notices | `notices-icons-packs.md` |
 | Icons, Downloads rows and states | `notices-icons-packs.md` |
 | Theme packs and customization | `notices-icons-packs.md` |

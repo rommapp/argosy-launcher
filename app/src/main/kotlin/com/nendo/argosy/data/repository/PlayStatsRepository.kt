@@ -41,6 +41,10 @@ class PlayStatsRepository @Inject constructor(
     fun observeByGame(gameId: Long): Flow<List<PlaySessionEntity>> =
         playSessionDao.observeByGame(gameId)
 
+    suspend fun sessionsOfGame(gameId: Long): List<PlaySessionEntity> = withContext(Dispatchers.IO) {
+        playSessionDao.getSessionsForGameAndOwner(gameId, syncPreferencesRepository.getRommUserId())
+    }
+
     suspend fun getSessionsSince(since: Instant): List<PlaySessionEntity> =
         playSessionDao.getSessionsSince(since)
 

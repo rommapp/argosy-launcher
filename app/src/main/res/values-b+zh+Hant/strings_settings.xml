@@ -163,6 +163,13 @@
     <string name="settings_interface_quick_panel_in_emulators_service_off">無障礙服務已關閉。請在權限中開啟</string>
     <string name="settings_interface_lock_screen_art_title">鎖定畫面圖片</string>
     <string name="settings_interface_lock_screen_art_subtitle">當 Argosy 是你的主畫面應用程式時，鎖定畫面會顯示你的遊戲庫或尚未結束的遊戲。會永久取代你的鎖定畫面桌布。</string>
+    <string name="settings_interface_lock_screen_style_title">鎖定畫面樣式</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic">靜態馬賽克</string>
+    <string name="settings_interface_lock_screen_style_mosaic">動態馬賽克</string>
+    <string name="settings_interface_lock_screen_style_game_hall">遊戲長廊</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic_cost">封面靜止不動。耗電最低</string>
+    <string name="settings_interface_lock_screen_style_mosaic_cost">封面緩緩滑過。鎖定畫面亮起時耗電中等</string>
+    <string name="settings_interface_lock_screen_style_game_hall_cost">封面從兩側經過。鎖定畫面亮起時耗電最高</string>
     <string name="settings_interface_home_app_title">可作為主畫面應用程式</string>
     <string name="settings_interface_home_app_subtitle">讓 Android 可以將 Argosy 作為主畫面提供。只有在關閉此項時，Samsung DeX 才能開啟 Argosy。</string>
     <string name="settings_interface_home_app_locked_value">開啟</string>

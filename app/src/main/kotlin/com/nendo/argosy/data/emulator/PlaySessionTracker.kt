@@ -477,6 +477,20 @@ class PlaySessionTracker @Inject constructor(
         preferencesRepository.clearActiveSession(orphaned.startTime)
     }
 
+    /**
+     * Active play time of [session] up to [now], measured as it will be when the session ends.
+     * Reads the system's usage records, so it blocks.
+     */
+    fun activePlayMsSoFar(session: ActiveSession, now: Instant): Long {
+        val totalMs = Duration.between(session.startTime, now).toMillis()
+        return resolveActivePlayTime(
+            session.emulatorPackage, session.startTime, now, totalMs, builtInForegroundMs(session)
+        ).first
+    }
+
+    private fun builtInForegroundMs(session: ActiveSession): Long? =
+        builtInClock.elapsedMs().takeIf { session.emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE }
+
     private fun resolveActivePlayTime(
         emulatorPackage: String,
         startTime: Instant,
@@ -836,10 +850,8 @@ class PlaySessionTracker @Inject constructor(
             val endTime = Instant.now()
             val sessionDuration = Duration.between(session.startTime, endTime)
             val totalMs = sessionDuration.toMillis()
-            val builtInForeground = builtInClock.elapsedMs()
-                .takeIf { session.emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE }
             val (activePlayMs, standbyMs) = resolveActivePlayTime(
-                session.emulatorPackage, session.startTime, endTime, totalMs, builtInForeground
+                session.emulatorPackage, session.startTime, endTime, totalMs, builtInForegroundMs(session)
             )
             Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Session ended | duration=${sessionDuration.seconds}s, activePlayMs=$activePlayMs, standbyMs=$standbyMs, emulator=${session.emulatorPackage}")
             try {

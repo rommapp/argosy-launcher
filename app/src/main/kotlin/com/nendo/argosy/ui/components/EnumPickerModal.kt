@@ -57,6 +57,7 @@ fun EnumPickerModal(
     onDismiss: () -> Unit,
     visible: Boolean,
     modifier: Modifier = Modifier,
+    optionLeading: (@Composable (Int) -> Unit)? = null,
 ) {
     val visibleState = remember { MutableTransitionState(false) }
     visibleState.targetState = visible
@@ -151,6 +152,7 @@ fun EnumPickerModal(
                                         label = option,
                                         isFocused = index == focusedIndex,
                                         isSelected = index == selectedIndex,
+                                        leading = optionLeading?.let { draw -> { draw(index) } },
                                         onClick = { onSelect(index) },
                                     )
                                 }

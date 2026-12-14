@@ -184,6 +184,13 @@
     <string name="settings_interface_quick_panel_in_emulators_service_off">Bedienungshilfendienst ist aus. Unter Berechtigungen einschalten</string>
     <string name="settings_interface_lock_screen_art_title">Sperrbildschirm-Motiv</string>
     <string name="settings_interface_lock_screen_art_subtitle">Solange Argosy deine Startbildschirm-App ist, zeigt der Sperrbildschirm deine Bibliothek oder das laufende Spiel. Ersetzt dein Sperrbildschirm-Hintergrundbild dauerhaft.</string>
+    <string name="settings_interface_lock_screen_style_title">Sperrbildschirm-Stil</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic">Stehendes Mosaik</string>
+    <string name="settings_interface_lock_screen_style_mosaic">Bewegtes Mosaik</string>
+    <string name="settings_interface_lock_screen_style_game_hall">Spielegalerie</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic_cost">Die Cover bleiben stehen. Geringster Akkuverbrauch</string>
+    <string name="settings_interface_lock_screen_style_mosaic_cost">Die Cover gleiten vorbei. Mittlerer Akkuverbrauch, solange der Sperrbildschirm leuchtet</string>
+    <string name="settings_interface_lock_screen_style_game_hall_cost">Die Cover ziehen auf beiden Seiten vorbei. Höchster Akkuverbrauch, solange der Sperrbildschirm leuchtet</string>
     <string name="settings_interface_home_app_title">Als Startbildschirm-App verfügbar</string>
     <string name="settings_interface_home_app_subtitle">Android kann Argosy als Startbildschirm anbieten. Samsung DeX öffnet Argosy nur, wenn dies aus ist.</string>
     <string name="settings_interface_home_app_locked_value">An</string>

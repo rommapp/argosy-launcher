@@ -6,6 +6,8 @@ import com.nendo.argosy.data.local.entity.AchievementEntity
 import com.nendo.argosy.data.local.entity.PendingSyncQueueEntity
 import com.nendo.argosy.data.local.entity.SyncPriority
 import com.nendo.argosy.data.local.entity.SyncType
+import com.nendo.argosy.data.model.EarnedTrophy
+import com.nendo.argosy.data.model.TrophyProgress
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.sync.AchievementPayload
 import com.nendo.argosy.data.sync.RAPatchBackfillWorker
@@ -95,6 +97,28 @@ class RetroAchievementsRepository @Inject constructor(
      */
     suspend fun getCachedAchievements(gameId: Long): List<AchievementEntity> =
         achievementDao.getByGameId(gameId, activeOwnerUserId())
+
+    suspend fun trophyProgress(gameId: Long): TrophyProgress? = TrophyProgress.of(getCachedAchievements(gameId))
+
+    suspend fun earnedIds(gameId: Long): Set<Long> =
+        getCachedAchievements(gameId).filter { it.isUnlocked }.map { it.raId }.toSet()
+
+    /**
+     * The achievements of [gameId] on disk that the active account has earned and that are not in
+     * [alreadyEarned], newest first. Rows stamped in one batch, as unlocks read from the server
+     * are, do not count.
+     */
+    suspend fun newlyEarned(gameId: Long, alreadyEarned: Set<Long>): List<EarnedTrophy> =
+        getCachedAchievements(gameId)
+            .filter { it.raId !in alreadyEarned }
+            .mapNotNull { row ->
+                val earnedAt = listOfNotNull(row.unlockedAt, row.unlockedHardcoreAt).maxOrNull()
+                earnedAt?.let { EarnedTrophy(title = row.title, badgePath = row.cachedBadgeUrl, earnedAt = it) }
+            }
+            .groupBy { it.earnedAt }
+            .values
+            .mapNotNull { it.singleOrNull() }
+            .sortedByDescending { it.earnedAt }
 
     suspend fun isLoggedIn(): Boolean {
         val prefs = prefsRepository.userPreferences.first()

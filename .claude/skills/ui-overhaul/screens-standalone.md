@@ -147,6 +147,51 @@ layout editor, streaming, the save timeline and the social event detail.
   that opened it stays open, and Argosy's browser stays open when its row launched the
   picker.
 
+## Lock screen
+
+Argosy draws the live wallpaper. Android draws the clock, date, notifications and unlock
+prompt on top.
+
+- DECIDED (2026-12-14): There are two states. "We need to have like a universal state and
+  then an in-game state". Universal shows when no game is running.
+- DECIDED (2026-12-14): Universal offers "the cheap still mosaic, medium animated mosaic, and
+  the hallwayd version as expensive". Settings > Interface > Lock Screen Style chooses, below
+  Lock Screen Art, and its subtitle states the battery use of the chosen style. The still
+  mosaic replaces Open Middle, which is DROPPED. The moving styles draw 30 frames a second.
+- DECIDED (2026-12-14): The style list shows each option's cost "colorized as meter icons in
+  front". PROPOSED: the meter is three bolts, green for one, orange for two, red for three.
+- PROPOSED: Moving Mosaic is the default.
+- DECIDED (2026-12-14): The style is "not available to everyone. It requires home and there's a
+  permission for it". Its row shows only while Argosy is the home app and the live wallpaper
+  permission is granted. The Permissions page is where it is granted.
+- DECIDED (2026-12-14): The hall's covers "should go to the top and bottom instead of just 2
+  rows". The walls fill the full height at every depth.
+- PROPOSED: The hall drifts toward the viewer, one cover every 14 seconds, the mosaic's pace.
+  On screens narrower than 16:10 it is darker behind the one-line clock.
+- DECIDED: In-game shows the game's last picture on the left, its art on the right and a
+  slanted line between, with the logo bottom left and the session time bottom right. Apps
+  other than the built-in games need root for the picture. Without one, the art fills the
+  screen.
+- DECIDED: "Let's make the line slide across the screen quickly to reveal the active game
+  screenshot and also put a scrim from the corner to help readability of the logo when
+  contrast is bad for the screenshot".
+- DECIDED: Achievements earned this session show as badges. Steam achievements are to join
+  the same row, so the row takes `EarnedTrophy`, which names no source.
+- PROPOSED: One fact under the session time, the first that is true: a trophy when no
+  badges show, the place in the game, first time playing, back after two weeks or more, an
+  hour mark passed, the longest session, days in a row.
+- PROPOSED: The line takes the strongest colour of the art and rests at 67% of the width.
+  It waits 250 ms after the wake and crosses in 450 ms. A picture that arrives more than a
+  second after the wake is left out until the next one. Reduced Motion shows the finished
+  picture.
+- DECIDED (2026-12-14, "Why not on the nova?"): Badges show at every screen shape.
+  PROPOSED: below 16:10 they replace the fact, which keeps them clear of a notification.
+- DECIDED (2026-12-14): With none earned this session, the row shows completion, "nice to see
+  _something_ if available". PROPOSED: the latest earned badges and "11/89", or locked badges
+  and "0/89" when the game has none earned.
+- A fact from the build: the wallpaper's main colour must stay constant. A changed colour
+  makes Android rebuild the running game's activity after sleep.
+
 ## Open
 
 - OPEN: Focus indicators on Search, the save timeline and QuayPass. See the focus rule in

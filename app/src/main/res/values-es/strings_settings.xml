@@ -186,6 +186,13 @@
     <string name="settings_interface_quick_panel_in_emulators_service_off">El servicio de accesibilidad está desactivado. Actívalo en Permisos</string>
     <string name="settings_interface_lock_screen_art_title">Imagen de la pantalla de bloqueo</string>
     <string name="settings_interface_lock_screen_art_subtitle">Mientras Argosy sea tu aplicación de inicio, la pantalla de bloqueo muestra tu biblioteca o el juego que dejaste en curso. Sustituye tu fondo de pantalla de bloqueo de forma permanente.</string>
+    <string name="settings_interface_lock_screen_style_title">Estilo de la pantalla de bloqueo</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic">Mosaico fijo</string>
+    <string name="settings_interface_lock_screen_style_mosaic">Mosaico en movimiento</string>
+    <string name="settings_interface_lock_screen_style_game_hall">Pasillo de juegos</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic_cost">Las carátulas no se mueven. Consumo de batería mínimo</string>
+    <string name="settings_interface_lock_screen_style_mosaic_cost">Las carátulas se deslizan. Consumo de batería medio con la pantalla de bloqueo encendida</string>
+    <string name="settings_interface_lock_screen_style_game_hall_cost">Las carátulas pasan por ambos lados. Consumo de batería máximo con la pantalla de bloqueo encendida</string>
     <string name="settings_interface_home_app_title">Disponible como aplicación de inicio</string>
     <string name="settings_interface_home_app_subtitle">Permite que Android ofrezca Argosy como pantalla de inicio. Samsung DeX solo abre Argosy si está desactivado.</string>
     <string name="settings_interface_home_app_locked_value">Activado</string>

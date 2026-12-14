@@ -86,7 +86,7 @@ data class DisplayPreferences(
     val hideSystemStatusBar: Boolean = true,
     val screenOrientation: ScreenOrientationMode = ScreenOrientationMode.AUTO,
     val filePicker: FilePickerMode? = null,
-    val lockScreenArt: Boolean = true,
+    val lockScreen: LockScreenSettings = LockScreenSettings(),
     val homeAppAvailable: Boolean = true,
     val iconPack: String? = null,
     val boxArtShape: BoxArtShape = BoxArtShape.STANDARD,
@@ -216,6 +216,7 @@ class DisplayPreferencesRepository @Inject constructor(
         val SCREEN_ORIENTATION = stringPreferencesKey("screen_orientation")
         val FILE_PICKER = stringPreferencesKey("file_picker")
         val LOCK_SCREEN_ART = booleanPreferencesKey("lock_screen_art")
+        val LOCK_SCREEN_STYLE = stringPreferencesKey("lock_screen_style")
         val LOCK_SCREEN_ART_APPLIED = booleanPreferencesKey("lock_screen_art_applied")
         val LIVE_WALLPAPER_OFFERED = booleanPreferencesKey("live_wallpaper_offered")
         val HOME_APP_AVAILABLE = booleanPreferencesKey("home_app_available")
@@ -344,7 +345,10 @@ class DisplayPreferencesRepository @Inject constructor(
             hideSystemStatusBar = prefs[Keys.HIDE_SYSTEM_STATUS_BAR] ?: true,
             screenOrientation = ScreenOrientationMode.fromString(prefs[Keys.SCREEN_ORIENTATION]),
             filePicker = FilePickerMode.fromString(prefs[Keys.FILE_PICKER]),
-            lockScreenArt = prefs[Keys.LOCK_SCREEN_ART] ?: true,
+            lockScreen = LockScreenSettings(
+                showsArt = prefs[Keys.LOCK_SCREEN_ART] ?: true,
+                style = LockScreenStyle.fromString(prefs[Keys.LOCK_SCREEN_STYLE])
+            ),
             homeAppAvailable = prefs[Keys.HOME_APP_AVAILABLE] ?: true,
             iconPack = prefs[Keys.ICON_PACK],
             boxArtShape = BoxArtShape.fromString(prefs[Keys.BOX_ART_SHAPE]),
@@ -711,6 +715,10 @@ class DisplayPreferencesRepository @Inject constructor(
 
     suspend fun setLockScreenArt(enabled: Boolean) {
         dataStore.edit { it[Keys.LOCK_SCREEN_ART] = enabled }
+    }
+
+    suspend fun setLockScreenStyle(style: LockScreenStyle) {
+        dataStore.edit { it[Keys.LOCK_SCREEN_STYLE] = style.name }
     }
 
     suspend fun setIconPack(packageName: String?) {

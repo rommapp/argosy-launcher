@@ -200,7 +200,8 @@ private fun EnumPreferenceRow(
     onPickerVisibilityChange: ((Boolean) -> Unit)? = null,
     onReset: (() -> Unit)? = null,
     valueFooter: (@Composable () -> Unit)? = null,
-    formOverride: EnumForm? = null
+    formOverride: EnumForm? = null,
+    optionLeading: (@Composable (Int) -> Unit)? = null
 ) {
     val form = formOverride ?: remember(options, host) { enumForm(options, host) }
     val picker = rememberEnumPickerVisible(pickerRequestToken, canOpen = form == EnumForm.List)
@@ -270,7 +271,8 @@ private fun EnumPreferenceRow(
                     onSelect(index)
                 },
                 onDismiss = { picker.value = false },
-                visible = picker.value
+                visible = picker.value,
+                optionLeading = optionLeading
             )
         }
     }
@@ -292,7 +294,8 @@ fun CyclePreference(
     onPickerVisibilityChange: ((Boolean) -> Unit)? = null,
     selectedIndex: Int? = null,
     host: EnumHost = EnumHost.Wide,
-    formOverride: EnumForm? = null
+    formOverride: EnumForm? = null,
+    optionLeading: (@Composable (Int) -> Unit)? = null
 ) {
     val reset = onReset.takeIf { showResetButton }
     if (options != null && onSelect != null) {
@@ -309,7 +312,8 @@ fun CyclePreference(
             onPickerVisibilityChange = onPickerVisibilityChange,
             onReset = reset,
             valueFooter = valueFooter,
-            formOverride = formOverride
+            formOverride = formOverride,
+            optionLeading = optionLeading
         )
         return
     }

@@ -32,8 +32,15 @@ class RichPresenceCapture @Inject constructor() {
      * Returns and forgets the captured line when it was recorded inside [sessionStart, sessionEnd];
      * a line from outside that window belongs to another session and is dropped.
      */
-    fun take(sessionStart: Instant, sessionEnd: Instant): CapturedRichPresence? {
-        val captured = latest.getAndSet(null) ?: return null
-        return captured.takeIf { !it.at.isBefore(sessionStart) && !it.at.isAfter(sessionEnd) }
-    }
+    fun take(sessionStart: Instant, sessionEnd: Instant): CapturedRichPresence? =
+        latest.getAndSet(null)?.takeIf { it.isWithin(sessionStart, sessionEnd) }
+
+    /**
+     * The line [take] would return, left in place.
+     */
+    fun peek(sessionStart: Instant, now: Instant): CapturedRichPresence? =
+        latest.get()?.takeIf { it.isWithin(sessionStart, now) }
+
+    private fun CapturedRichPresence.isWithin(start: Instant, end: Instant): Boolean =
+        !at.isBefore(start) && !at.isAfter(end)
 }

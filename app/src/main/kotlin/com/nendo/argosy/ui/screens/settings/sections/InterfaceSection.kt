@@ -21,9 +21,11 @@ import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.AppLanguage
 import com.nendo.argosy.data.preferences.FilePickerMode
+import com.nendo.argosy.data.preferences.LockScreenStyle
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.UiScaleStep
+import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.InfoPreference
@@ -31,7 +33,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.nendo.argosy.ui.components.NavigationPreference
+import com.nendo.argosy.ui.components.PowerMeter
+import com.nendo.argosy.ui.components.PowerUse
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.primitives.EnumForm
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -43,10 +48,16 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 internal data class InterfaceLayoutState(
-    val display: DisplayState
+    val display: DisplayState,
+    val drawsLockScreen: Boolean = false
 ) {
     companion object {
-        fun from(state: SettingsUiState) = InterfaceLayoutState(display = state.display)
+        fun from(state: SettingsUiState) = InterfaceLayoutState(
+            display = state.display,
+            drawsLockScreen = state.permissions.snapshot.let {
+                ArgosyPermission.LIVE_WALLPAPER in it.relevant && it.isGranted(ArgosyPermission.LIVE_WALLPAPER)
+            }
+        )
     }
 }
 
@@ -94,6 +105,12 @@ internal sealed class InterfaceItem(
     )
     data object LockScreenArt :
         Row("lockScreenArt", SECTION_SCREENS, R.string.settings_interface_lock_screen_art_title)
+    data object LockScreenStyle : Row(
+        key = "lockScreenStyle",
+        section = SECTION_SCREENS,
+        labelRes = R.string.settings_interface_lock_screen_style_title,
+        visibleWhen = { it.drawsLockScreen }
+    )
     data object HomeApp : Row(
         key = "homeApp",
         section = SECTION_SCREENS,
@@ -155,7 +172,7 @@ internal sealed class InterfaceItem(
                 Language, ReducedMotion, UiScale, HideSystemNavigationBar, HideSystemStatusBar,
                 ControllerGrip, ScreenOrientation, FilePicker,
                 Header("screensHeader", SECTION_SCREENS, R.string.settings_interface_section_screens),
-                HomeScreen, LibraryView, BoxArt, Presentation, LockScreenArt,
+                HomeScreen, LibraryView, BoxArt, Presentation, LockScreenArt, LockScreenStyle,
                 HomeApp, HomeAppLocked,
                 Header("statusBarHeader", SECTION_STATUS_BAR, R.string.settings_interface_section_status_bar),
                 StatusClock, StatusBattery, StatusNetwork, CompactStatusBar,
@@ -206,6 +223,24 @@ internal fun filePickerLabelRes(mode: FilePickerMode): Int = when (mode) {
     FilePickerMode.SYSTEM -> R.string.settings_interface_file_picker_system
 }
 
+internal fun lockScreenStyleLabelRes(style: LockScreenStyle): Int = when (style) {
+    LockScreenStyle.STILL_MOSAIC -> R.string.settings_interface_lock_screen_style_still_mosaic
+    LockScreenStyle.MOSAIC -> R.string.settings_interface_lock_screen_style_mosaic
+    LockScreenStyle.GAME_HALL -> R.string.settings_interface_lock_screen_style_game_hall
+}
+
+private fun lockScreenStylePower(style: LockScreenStyle): PowerUse = when (style) {
+    LockScreenStyle.STILL_MOSAIC -> PowerUse.LOW
+    LockScreenStyle.MOSAIC -> PowerUse.MEDIUM
+    LockScreenStyle.GAME_HALL -> PowerUse.HIGH
+}
+
+internal fun lockScreenStyleCostRes(style: LockScreenStyle): Int = when (style) {
+    LockScreenStyle.STILL_MOSAIC -> R.string.settings_interface_lock_screen_style_still_mosaic_cost
+    LockScreenStyle.MOSAIC -> R.string.settings_interface_lock_screen_style_mosaic_cost
+    LockScreenStyle.GAME_HALL -> R.string.settings_interface_lock_screen_style_game_hall_cost
+}
+
 internal fun noticeCornerLabelRes(corner: NoticeCorner): Int = when (corner) {
     NoticeCorner.TOP_START -> R.string.settings_interface_notice_corner_top_start
     NoticeCorner.TOP_END -> R.string.settings_interface_notice_corner_top_end
@@ -244,7 +279,7 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         }
     }
 
-    val layoutState = remember(display) { InterfaceLayoutState(display) }
+    val layoutState = remember(display, uiState.permissions) { InterfaceLayoutState.from(uiState) }
 
     val visibleItems = remember(layoutState) {
         interfaceLayout.visibleItems(layoutState)
@@ -356,9 +391,26 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 is InterfaceItem.LockScreenArt -> SwitchPreference(
                     title = stringResource(item.labelRes),
                     subtitle = stringResource(R.string.settings_interface_lock_screen_art_subtitle),
-                    isEnabled = display.lockScreenArt,
+                    isEnabled = display.lockScreen.showsArt,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setLockScreenArt(it) }
+                )
+
+                is InterfaceItem.LockScreenStyle -> CyclePreference(
+                    title = stringResource(item.labelRes),
+                    value = stringResource(lockScreenStyleLabelRes(display.lockScreen.style)),
+                    subtitle = stringResource(lockScreenStyleCostRes(display.lockScreen.style)),
+                    isFocused = isFocused(item),
+                    options = remember(context) {
+                        LockScreenStyle.entries.map { context.getString(lockScreenStyleLabelRes(it)) }
+                    },
+                    onSelect = { index -> viewModel.setLockScreenStyle(LockScreenStyle.entries[index]) },
+                    pickerRequestToken = pickerToken(item),
+                    formOverride = EnumForm.List,
+                    optionLeading = { index ->
+                        val style = LockScreenStyle.entries[index]
+                        PowerMeter(lockScreenStylePower(style), stringResource(lockScreenStyleCostRes(style)))
+                    }
                 )
 
                 is InterfaceItem.HomeApp -> SwitchPreference(

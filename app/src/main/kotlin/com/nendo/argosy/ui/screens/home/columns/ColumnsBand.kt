@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -132,7 +133,7 @@ internal fun ColumnsBand(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(gap)
             ) {
-                BandCover(content, onCoverLoadFailed, onCoverLoaded)
+                BandCover(content, Tokens.bandStackedCoverWidthDp.dp, onCoverLoadFailed, onCoverLoaded)
                 BandSwap(content, Tokens.textLagMs, Modifier.weight(1f)) { shown ->
                     BandTitleBlock(shown, Modifier.fillMaxWidth())
                 }
@@ -144,7 +145,7 @@ internal fun ColumnsBand(
         return
     }
     Row(modifier = padded, horizontalArrangement = Arrangement.spacedBy(gap)) {
-        BandCover(content, onCoverLoadFailed, onCoverLoaded)
+        BandCover(content, Tokens.bandCoverWidthDp.dp, onCoverLoadFailed, onCoverLoaded)
         BandSwap(content, Tokens.textLagMs, Modifier.weight(1f).fillMaxHeight()) { shown ->
             BandTitleBlock(shown, Modifier.fillMaxSize())
         }
@@ -182,11 +183,11 @@ private fun textSwap(lagMs: Int, travelPx: Int): ContentTransform = ContentTrans
 @Composable
 private fun BandCover(
     content: ColumnsBandContent,
+    width: Dp,
     onCoverLoadFailed: (Long, String) -> Unit,
     onCoverLoaded: (Long, Bitmap) -> Unit
 ) {
     val tier = LocalMotionTier.current
-    val width = Tokens.bandCoverWidthDp.dp
     val travelPx = with(LocalDensity.current) { Tokens.bandCoverTravelDp.dp.roundToPx() }
     AnimatedContent(
         targetState = content,
@@ -196,7 +197,10 @@ private fun BandCover(
             Motion.tierContent(tier, coverSwap(entry * travelPx))
         },
         label = "columns-band-cover",
-        modifier = Modifier.width(width).offset(y = -Tokens.bandCoverRiseDp.dp)
+        modifier = Modifier
+            .width(width)
+            .offset(y = -Tokens.bandCoverRiseDp.dp)
+            .wrapContentHeight(Alignment.Top, unbounded = true)
     ) { shown ->
         ColumnCover(
             item = shown.item,

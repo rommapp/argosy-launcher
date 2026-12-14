@@ -722,7 +722,8 @@ object ComponentDefaults {
         const val bandPadHDp = 15
         const val bandPadTopDp = 13
         const val bandGapDp = 26
-        const val bandCoverWidthDp = 82
+        const val bandCoverWidthDp = 116
+        const val bandStackedCoverWidthDp = 82
         const val bandCoverRiseDp = 33
         const val bandCoverTravelDp = 47
         const val bandCoverMoveMs = 170

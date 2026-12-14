@@ -87,6 +87,9 @@ its file.
   band below draws the cover. Each picture shows where its shape fits, so no cropping
   tricks are needed.
 - DECIDED: The band keeps the cover. It is where the focused game's cover lands.
+- DECIDED (2026-12-14): The band's cover is larger (owner: "the cover art should be larger...
+  we have room for it"). PROPOSED: it is 116 wide and grows down to the band's bottom edge,
+  so its top stays clear of the column captions. The portrait layout keeps 82.
 - PROPOSED: Columns refinements. A narrow door carries its name and one fact as a caption
   over the cover, and no game title text. The band carries the cover, the title, three
   plain fact lines and the weekly play chart. LB and RB step the doors, matching every

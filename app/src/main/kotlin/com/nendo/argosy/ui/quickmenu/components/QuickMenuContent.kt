@@ -88,7 +88,7 @@ fun QuickMenuContent(
                 random = uiState.random,
                 formFactor = formFactor,
                 showCursor = showCursor,
-                showGlyphs = showCursor,
+                showGlyphs = !uiState.isTouchMode,
                 onStop = actions.onRandomStop,
                 onHistoryTap = actions.onRandomHistoryTap,
                 onCoverTap = actions.onRandomCoverTap

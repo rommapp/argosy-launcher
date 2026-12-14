@@ -211,7 +211,7 @@ class QuickMenuViewModel @Inject constructor(
 
     fun rollAgain() {
         if (!_uiState.value.random.isEnabled(RandomStop.ROLL)) return
-        _uiState.update { it.copy(random = it.random.focusing(RandomStop.ROLL)) }
+        _uiState.update { it.copy(random = it.random.readyToRoll()) }
         roll()
     }
 

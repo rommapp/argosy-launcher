@@ -49,6 +49,12 @@ The L3 menu is kept. The PROPOSED entries here are a conformity pass over it.
 - PROPOSED: Game buttons follow the uniform language. "Remove" on Favorites and
   "Favorite" on Random move to Options. Random's row is "Roll again", then the main
   action, right-aligned. Details is reached as on any game.
+- DECIDED (2026-12-14): Random's buttons show their hotkeys. The owner's words: "random
+  screen needs visible hotkeys (roll again should be easily accessible)".
+- PROPOSED: "Roll again" is X, as `L3RandomWide` draws, and works from every stop on the
+  page without moving the cursor off it. The main action is Start. X there takes the place
+  of the player's X game button, so Favorite is an Options row. On the small layout, where
+  the main action has no button, its Start hint stays in the corner.
 - PROPOSED: Random shows screenshots only when the game has them. Its pool filters are
   standard rows under a mono header that gives the pool size and roll count.
 - Note (shipped bug): Search rows clip their second line.

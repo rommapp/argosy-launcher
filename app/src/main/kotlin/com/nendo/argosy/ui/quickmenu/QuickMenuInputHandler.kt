@@ -166,7 +166,11 @@ class QuickMenuInputHandler(
         }
     }
 
-    override fun onContextMenu(): InputResult = facePress(GamePress.X)
+    override fun onContextMenu(): InputResult = whenVisible { state ->
+        outsideActionsMenu(state) {
+            if (state.selectedOrb == QuickMenuOrb.RANDOM) confirmRandom(state, RandomStop.ROLL) else facePress(GamePress.X)
+        }
+    }
 
     override fun onLongContextMenu(): InputResult = facePress(GamePress.HOLD_X)
 

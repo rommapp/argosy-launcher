@@ -112,7 +112,7 @@ val RandomPrimaryAction.hintLabelRes: Int
  * The Random section. On [QuickMenuFormFactor.DUAL_SCREEN] the panel holds the controls alone and
  * the presentation screen carries the cover. [showCursor] draws focus and [showGlyphs] the button
  * glyphs; both are off in touch mode. With [RandomState.mini] set it drops the history strip and the
- * roll counts and draws the buttons in [RandomState.miniRow].
+ * roll counts and draws the buttons in [RandomState.miniRow], Roll keeping its label when alone.
  */
 @Composable
 fun QuickMenuRandomContent(
@@ -153,7 +153,6 @@ fun QuickMenuRandomContent(
                     onTap = onCoverTap,
                     modifier = Modifier
                         .widthIn(max = coverMaxWidth)
-                        .fillMaxHeight()
                         .aspectRatio(RandomTokens.coverAspectRatio, matchHeightConstraintsFirst = true)
                 )
                 Column(
@@ -207,13 +206,34 @@ private class RandomControls(
         if (random.mini) MiniActions() else FullActions(stacked)
     }
 
+    private fun glyph(stop: RandomStop, button: InputButton): InputButton? =
+        button.takeIf { showGlyphs && random.isEnabled(stop) }
+
+    @Composable
+    private fun RollButton(modifier: Modifier = Modifier) {
+        ActionButton(
+            label = stringResource(R.string.ui_quick_menu_random_action_reroll),
+            icon = Icons.Default.Shuffle,
+            onClick = { onStop(RandomStop.ROLL) },
+            focused = focused(RandomStop.ROLL),
+            enabled = random.isEnabled(RandomStop.ROLL),
+            glyph = glyph(RandomStop.ROLL, InputButton.X),
+            modifier = modifier
+        )
+    }
+
     @Composable
     private fun MiniActions() {
+        val stops = random.miniRow(touchMode = !showGlyphs)
+        if (stops.singleOrNull() == RandomStop.ROLL) {
+            RollButton()
+            return
+        }
         val game = random.current
         val isRunning = game != null && LocalRunningGames.current.isRunning(game.id)
         val primaryAction = randomPrimaryAction(game, isRunning)
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-            random.miniRow(touchMode = !showCursor).forEach { stop ->
+            stops.forEach { stop ->
                 val (icon, labelRes) = when (stop) {
                     RandomStop.PLAY -> primaryAction.icon to primaryAction.buttonLabelRes
                     RandomStop.ROLL -> Icons.Default.Shuffle to R.string.ui_quick_menu_random_action_reroll
@@ -243,14 +263,7 @@ private class RandomControls(
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End)
         ) {
             val fill = if (stacked) Modifier.weight(1f) else Modifier
-            ActionButton(
-                label = stringResource(R.string.ui_quick_menu_random_action_reroll),
-                icon = Icons.Default.Shuffle,
-                onClick = { onStop(RandomStop.ROLL) },
-                focused = focused(RandomStop.ROLL),
-                enabled = random.isEnabled(RandomStop.ROLL),
-                modifier = fill
-            )
+            RollButton(modifier = fill)
             ActionButton(
                 label = stringResource(primaryAction.buttonLabelRes),
                 icon = primaryAction.icon,
@@ -258,6 +271,7 @@ private class RandomControls(
                 focused = focused(RandomStop.PLAY),
                 primary = true,
                 enabled = random.isEnabled(RandomStop.PLAY),
+                glyph = glyph(RandomStop.PLAY, InputButton.START),
                 modifier = fill
             )
         }

@@ -1086,8 +1086,8 @@ L3 menu (`ui/quickmenu/`, built from `boards/L3MostPlayedWide.dc.html`,
 - A game takes the standard buttons: Confirm follows the player's setting through
   `gamePressAction`, a gamepad hold runs the other one, and Select, a remote hold or a
   long press open Options. On Random the main action is its own button and a gamepad
-  hold opens Details. X and Y do nothing; Favorite, Details and Not Interested are
-  Options rows.
+  hold opens Details. X and Y follow the player's game buttons, except that X on Random is
+  Roll Again. Not Interested is an Options row.
 - The list pane has no art behind it, no chips and no buttons: a fact line, the title,
   the cover, the three numbers with rules between them, the weekly bars and the busiest
   week. It is read-only. The presentation screen's large form keeps its art and its tap.

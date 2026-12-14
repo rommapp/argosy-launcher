@@ -230,6 +230,16 @@ class QuickMenuStateTest {
     }
 
     @Test
+    fun `a roll keeps the cursor except on the history row`() {
+        for (stop in listOf(RandomStop.PLAY, RandomStop.ROLL, RandomStop.PLATFORM, RandomStop.INSTALLED)) {
+            assertEquals(stop, rolled(1, 2).focusing(stop).readyToRoll().focus)
+        }
+        val fromHistory = rolled(1, 2).focusingHistory(0).readyToRoll().withRoll(game(3))
+        assertEquals(RandomStop.PLAY, fromHistory.focus)
+        assertEquals(3L, fromHistory.focusedGame?.id)
+    }
+
+    @Test
     fun `mini random goes from roll straight to the pool controls`() {
         val mini = rolled(1, 2, 3).entered().withMini(true)
         assertEquals(RandomStop.ROLL, mini.focus)

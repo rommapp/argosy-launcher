@@ -361,7 +361,6 @@ private fun quickMenuHints(uiState: QuickMenuUiState): List<Pair<InputButton, St
         randomPrimaryAction(randomPick, randomPick != null && LocalRunningGames.current.isRunning(randomPick.id)).hintLabelRes
     )
     val hinted = !uiState.isTouchMode && uiState.picker == null && uiState.actionsMenu == null &&
-        uiState.selectedOrb == QuickMenuOrb.RANDOM && uiState.mini && uiState.actionGame() != null &&
-        uiState.random.isEnabled(RandomStop.PLAY)
+        uiState.selectedOrb == QuickMenuOrb.RANDOM && uiState.mini && uiState.random.isEnabled(RandomStop.PLAY)
     return if (hinted) listOf(InputButton.START to randomPrimaryHint) else emptyList()
 }

@@ -169,6 +169,13 @@ data class RandomState(
         RandomStop.PLATFORM, RandomStop.INSTALLED -> true
     }
 
+    /**
+     * The cursor for a new roll. It keeps its stop, except on the history row, whose focused game
+     * would hide the new pick.
+     */
+    fun readyToRoll(): RandomState =
+        if (focus == RandomStop.HISTORY) focusing(firstEnabledStop()) else this
+
     fun withRoll(game: QuickMenuGameUi?): RandomState {
         if (game == null) return copy(isResolved = true, isPoolEmpty = true).withFocusClamped()
         val kept = (rolls + game).takeLast(RANDOM_HISTORY_LIMIT)

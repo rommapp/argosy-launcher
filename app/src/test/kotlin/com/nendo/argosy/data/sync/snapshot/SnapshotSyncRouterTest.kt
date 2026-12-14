@@ -61,6 +61,16 @@ class SnapshotSyncRouterTest {
     }
 
     @Test
+    fun `an upload that loses the server is an error to retry, not a sync that is off`() = runBlocking {
+        coEvery { engine.isEligible(5) } returns true
+        coEvery { engine.sync(5, "argosy", null, false, placesServerSave = false) } returns SnapshotSyncResult.NoConnection
+
+        val result = router.upload(5, "argosy", null, keepLocal = false, isHardcore = false)
+
+        assertTrue(result is SaveSyncResult.Error)
+    }
+
+    @Test
     fun `a refused softcore push over a hardcore current parks as a hardcore conflict`() = runBlocking {
         coEvery { engine.isEligible(5) } returns true
         coEvery { engine.sync(5, "argosy", null, false, placesServerSave = false) } returns SnapshotSyncResult.HardcoreDowngrade(41)

@@ -122,7 +122,7 @@ class SnapshotSyncRouter @Inject constructor(
 
     private fun toSaveSyncResult(gameId: Long, result: SnapshotSyncResult): SaveSyncResult? = when (result) {
         SnapshotSyncResult.NotEligible -> null
-        SnapshotSyncResult.NoConnection -> SaveSyncResult.NotConfigured
+        SnapshotSyncResult.NoConnection -> SaveSyncResult.Error(SERVER_UNREACHABLE)
         SnapshotSyncResult.UpToDate, SnapshotSyncResult.Empty -> SaveSyncResult.Success(noOp = true)
         is SnapshotSyncResult.Pushed -> SaveSyncResult.Success()
         is SnapshotSyncResult.Branched -> SaveSyncResult.Success()
@@ -147,5 +147,6 @@ class SnapshotSyncRouter @Inject constructor(
 
     private companion object {
         const val TAG = "SnapshotSyncRouter"
+        const val SERVER_UNREACHABLE = "the server could not be reached"
     }
 }

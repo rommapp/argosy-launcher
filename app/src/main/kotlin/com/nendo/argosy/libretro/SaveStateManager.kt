@@ -496,13 +496,10 @@ class SaveStateManager(
                 EmulatorRegistry.BUILTIN_ID,
                 sramFile.absolutePath
             )
-            when (result) {
-                is SaveCacheManager.CacheResult.Created ->
-                    Log.d(TAG, "Created rollback backup before fresh start")
-                is SaveCacheManager.CacheResult.Duplicate ->
-                    Log.d(TAG, "Rollback skipped - identical save already cached")
-                is SaveCacheManager.CacheResult.Failed, SaveCacheManager.CacheResult.Absent ->
-                    Log.w(TAG, "Failed to create rollback backup")
+            if (result is SaveCacheManager.CacheResult.Failed) {
+                Log.w(TAG, "Fresh start: rollback backup failed, moving the save aside instead of deleting it")
+                (listOf(sramFile.absolutePath) + members).distinct().forEach(::setAside)
+                return
             }
             sramFile.delete()
             Log.d(TAG, "Deleted existing save file for fresh start")
@@ -511,6 +508,14 @@ class SaveStateManager(
             val removed = File(path).delete()
             Log.d(TAG, "Fresh start removed unit member | path=$path removed=$removed")
         }
+    }
+
+    private fun setAside(path: String) {
+        val file = File(path)
+        if (!file.exists()) return
+        val aside = File(file.parentFile, "${file.name}.${System.currentTimeMillis()}$SET_ASIDE_SUFFIX")
+        val moved = file.renameTo(aside)
+        Log.d(TAG, "Fresh start set aside | path=$path to=${aside.name} moved=$moved")
     }
 
     private suspend fun restoreResumeSave(activeSave: SaveCacheEntity?): RestoreResult {
@@ -1001,6 +1006,7 @@ class SaveStateManager(
 
     companion object {
         private const val TAG = "SaveStateManager"
+        private const val SET_ASIDE_SUFFIX = ".argosy-aside"
         private const val SAVE_MEMORY_RECORD_SUFFIX = ".sram"
         private const val RECORD_STATE_LENGTH_KEY = "stateLength"
         private const val RECORD_STATE_MODIFIED_KEY = "stateModified"

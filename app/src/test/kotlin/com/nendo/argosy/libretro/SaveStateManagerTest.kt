@@ -492,6 +492,42 @@ class SaveStateManagerTest {
     }
 
     @Test
+    fun `a fresh start whose rollback failed moves the save aside instead of deleting it`() = runBlocking {
+        val activeSaveRepository = mockk<ActiveSaveRepository>()
+        val cache = mockk<SaveCacheManager>(relaxed = true)
+        coEvery { activeSaveRepository.getActiveRow(GAME_ID) } returns null
+        coEvery { cache.getMostRecentInChannel(GAME_ID, "quick") } returns null
+        coEvery { cache.getMostRecentSave(GAME_ID) } returns cacheEntity(hardcore = false)
+        val (mgr, primary) = managerInSlot("fresh-rollback-failed", "quick", activeSaveRepository, cache)
+        coEvery { cache.cacheAsRollback(any(), any(), any()) } returns SaveCacheManager.CacheResult.Failed
+        val played = byteArrayOf(5, 5, 5)
+        primary.writeBytes(played)
+
+        val result = mgr.restoreSaveForLaunchMode(LaunchMode.RESUME)
+
+        assertEquals(null, result.sramData)
+        assertFalse("the game starts fresh", primary.exists())
+        val aside = primary.parentFile!!.listFiles()!!.single { it.name.startsWith("${primary.name}.") }
+        assertArrayEquals("the only copy of the save is kept", played, aside.readBytes())
+    }
+
+    @Test
+    fun `a fresh start with a rollback in the cache deletes the save`() = runBlocking {
+        val activeSaveRepository = mockk<ActiveSaveRepository>()
+        val cache = mockk<SaveCacheManager>(relaxed = true)
+        coEvery { activeSaveRepository.getActiveRow(GAME_ID) } returns null
+        coEvery { cache.getMostRecentInChannel(GAME_ID, "quick") } returns null
+        coEvery { cache.getMostRecentSave(GAME_ID) } returns cacheEntity(hardcore = false)
+        val (mgr, primary) = managerInSlot("fresh-rollback-created", "quick", activeSaveRepository, cache)
+        coEvery { cache.cacheAsRollback(any(), any(), any()) } returns SaveCacheManager.CacheResult.Created(0L, 12L)
+        primary.writeBytes(byteArrayOf(5, 5, 5))
+
+        mgr.restoreSaveForLaunchMode(LaunchMode.RESUME)
+
+        assertEquals(emptyList<String>(), primary.parentFile!!.list()!!.filter { it.startsWith(primary.name) })
+    }
+
+    @Test
     fun `RESUME into a chosen slot without an active row loads that slot's latest save`() = runBlocking {
         val activeSaveRepository = mockk<ActiveSaveRepository>()
         val cache = mockk<SaveCacheManager>(relaxed = true)

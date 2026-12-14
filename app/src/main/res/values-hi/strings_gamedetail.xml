@@ -153,6 +153,9 @@
         <item quantity="one">%1$d अंक</item>
         <item quantity="other">%1$d अंक</item>
     </plurals>
+    <string name="gamedetail_achievement_list_player_share">कितने प्रतिशत खिलाड़ियों के पास यह है</string>
+    <string name="gamedetail_achievement_hidden_title">छिपी हुई उपलब्धि</string>
+    <string name="gamedetail_achievement_hidden_hint">देखने के लिए चुनें</string>
     <string name="gamedetail_achievement_list_footer_navigate">नेविगेट</string>
     <string name="gamedetail_achievement_list_footer_back">वापस</string>
     <string name="gamedetail_achievement_list_footer_comments">कमेंट</string>

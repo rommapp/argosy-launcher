@@ -34,7 +34,6 @@ import com.nendo.argosy.data.social.ReviewWriteEvent
 import com.nendo.argosy.ui.input.InputDedupBuffer
 import com.nendo.argosy.ui.input.InputSignature
 import com.nendo.argosy.core.game.AchievementUi
-import com.nendo.argosy.core.game.toAchievementUi
 import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.core.notification.showSuccess
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
@@ -89,7 +88,7 @@ class DualScreenManager(
     private val platformSyncQueue: com.nendo.argosy.data.sync.PlatformSyncQueue,
     private val sessionEndCoordinator: com.nendo.argosy.ui.screens.common.SessionEndCoordinator,
     private val saveCacheManager: SaveCacheManager,
-    internal val raRepository: com.nendo.argosy.data.repository.RetroAchievementsRepository,
+    private val gameAchievements: com.nendo.argosy.data.repository.GameAchievements,
     internal val raTileContentRepository: com.nendo.argosy.data.repository.RaTileContentRepository,
     private val achievementUpdateBus: com.nendo.argosy.core.event.AchievementUpdateBus,
     internal val displayAffinityHelper: DisplayAffinityHelper,
@@ -1483,7 +1482,7 @@ class DualScreenManager(
 
     private suspend fun refreshCompanionAchievements(gameId: Long) {
         val loaded = withContext(Dispatchers.IO) {
-            raRepository.getCachedAchievements(gameId).map { it.toAchievementUi() }
+            gameAchievements.cached(gameId)
         }
         if (companionSessionGameId == gameId) _companionAchievements.value = loaded
     }

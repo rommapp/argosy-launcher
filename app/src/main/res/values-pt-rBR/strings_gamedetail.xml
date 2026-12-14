@@ -200,6 +200,9 @@
         <item quantity="many">%1$d pts</item>
         <item quantity="other">%1$d pts</item>
     </plurals>
+    <string name="gamedetail_achievement_list_player_share">Porcentagem de jogadores que têm cada uma</string>
+    <string name="gamedetail_achievement_hidden_title">Conquista oculta</string>
+    <string name="gamedetail_achievement_hidden_hint">Selecione para revelar</string>
     <string name="gamedetail_achievement_list_footer_navigate">Navegar</string>
     <string name="gamedetail_achievement_list_footer_back">Voltar</string>
     <string name="gamedetail_achievement_list_footer_comments">Comentários</string>

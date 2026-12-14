@@ -138,6 +138,9 @@
     <plurals name="gamedetail_achievement_list_points">
         <item quantity="other">%1$d分</item>
     </plurals>
+    <string name="gamedetail_achievement_list_player_share">已获得的玩家比例</string>
+    <string name="gamedetail_achievement_hidden_title">隐藏成就</string>
+    <string name="gamedetail_achievement_hidden_hint">选择以显示内容</string>
     <string name="gamedetail_achievement_list_footer_navigate">导航</string>
     <string name="gamedetail_achievement_list_footer_back">返回</string>
     <string name="gamedetail_achievement_list_footer_comments">评论</string>

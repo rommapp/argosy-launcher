@@ -32,6 +32,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.core.game.AchievementType
@@ -41,6 +42,9 @@ import com.nendo.argosy.ui.common.achievements.AchievementCommentsController
 import com.nendo.argosy.ui.common.achievements.AchievementCommentsPane
 import com.nendo.argosy.ui.common.achievements.CommentsKeyEntry
 import com.nendo.argosy.ui.common.achievements.rememberAchievementCommentsInput
+import com.nendo.argosy.ui.common.descriptionText
+import com.nendo.argosy.ui.common.titleText
+import com.nendo.argosy.ui.common.worthText
 import com.nendo.argosy.ui.components.AchievementBadge
 import com.nendo.argosy.ui.components.AchievementBadgeTier
 import com.nendo.argosy.ui.components.FocusedScroll
@@ -82,7 +86,8 @@ internal fun AchievementsSection(
     val type = LocalArgosyType.current
     val total = game.achievements.size
     val unlocked = game.achievements.count { it.isUnlocked }
-    val points = game.achievements.filter { it.isUnlocked }.sumOf { it.points }
+    val points = game.achievements.filter { it.isUnlocked }.sumOf { it.points ?: 0 }
+    val showsPlayerShare = total > 0 && game.achievements.all { it.points == null }
     val openComments by comments.state.collectAsState()
     Column(modifier = modifier.fillMaxSize()) {
         SectionHeader(game = game) {
@@ -98,12 +103,14 @@ internal fun AchievementsSection(
                     color = theme.textPrimary,
                     maxLines = 1
                 )
-                Text(
-                    text = pluralStringResource(R.plurals.gamedetail_achievement_list_points, points, points),
-                    style = type.fact,
-                    color = theme.textSecondary,
-                    maxLines = 1
-                )
+                if (!showsPlayerShare) {
+                    Text(
+                        text = pluralStringResource(R.plurals.gamedetail_achievement_list_points, points, points),
+                        style = type.fact,
+                        color = theme.textSecondary,
+                        maxLines = 1
+                    )
+                }
             }
         }
         Spacer(modifier = Modifier.height(tokens.miniHeaderGapDp.dp))
@@ -132,7 +139,8 @@ internal fun AchievementsSection(
         }
         Row(
             modifier = Modifier.padding(vertical = Dimens.spacingMd),
-            horizontalArrangement = Arrangement.spacedBy(tokens.chipGapDp.dp)
+            horizontalArrangement = Arrangement.spacedBy(tokens.chipGapDp.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             AchievementFilter.entries.forEach { entry ->
                 ChoiceChip(
@@ -149,6 +157,17 @@ internal fun AchievementsSection(
                     onClick = { onFilter(entry) }
                 )
             }
+            if (showsPlayerShare) {
+                Text(
+                    text = stringResource(R.string.gamedetail_achievement_list_player_share),
+                    style = type.fact,
+                    color = theme.textSecondary,
+                    textAlign = TextAlign.End,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
         val focusedRow = focusedIndex - ACHIEVEMENT_FILTER_STOPS
         val listState = rememberLazyListState()
@@ -162,7 +181,7 @@ internal fun AchievementsSection(
                     .fillMaxSize()
                     .scrollEdgeFade(listState)
             ) {
-                itemsIndexed(rows, key = { _, achievement -> achievement.raId }) { index, achievement ->
+                itemsIndexed(rows, key = { _, achievement -> achievement.key }) { index, achievement ->
                     AchievementListRow(
                         achievement = achievement,
                         focused = index == focusedRow,
@@ -205,7 +224,7 @@ private fun AchievementListRow(
     }
     ArgosyRow(focused = focused, onClick = onClick) {
         AchievementBadge(
-            badgePath = achievement.badgeUrl,
+            badgePath = achievement.badgeUrl.takeUnless { achievement.isConcealed },
             tier = tier,
             size = tokens.achievementBadgeDp.dp,
             contentDescription = null
@@ -216,8 +235,8 @@ private fun AchievementListRow(
                 .alpha(if (locked) tokens.lockedContentAlpha else 1f)
         ) {
             RowText(
-                label = achievement.title,
-                supporting = achievement.description?.takeIf { it.isNotBlank() },
+                label = achievement.titleText(),
+                supporting = achievement.descriptionText(),
                 focused = focused,
                 labelMaxLines = 1,
                 supportingMaxLines = 2
@@ -237,9 +256,11 @@ private fun AchievementListRow(
         if (!dateBelow && unlockedDate != null) {
             AchievementDate(date = unlockedDate)
         }
-        RowIcon(icon = Icons.AutoMirrored.Filled.Chat, focused = focused, size = Dimens.iconSm)
+        if (achievement.raId != null) {
+            RowIcon(icon = Icons.AutoMirrored.Filled.Chat, focused = focused, size = Dimens.iconSm)
+        }
         Text(
-            text = achievement.points.toString(),
+            text = achievement.points?.toString() ?: achievement.worthText().orEmpty(),
             style = LocalArgosyType.current.fact,
             color = tier.accentColor(),
             textAlign = TextAlign.End,

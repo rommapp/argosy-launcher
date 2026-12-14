@@ -4716,6 +4716,23 @@ object Migration_244_245 : Migration(244, 245) {
     }
 }
 
+/**
+ * Adds the Steam achievements table.
+ */
+object Migration_245_246 : Migration(245, 246) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `steam_achievements` (" +
+                "`gameId` INTEGER NOT NULL, `steamId` INTEGER NOT NULL, `apiName` TEXT NOT NULL, " +
+                "`title` TEXT NOT NULL, `description` TEXT, `isSecret` INTEGER NOT NULL, " +
+                "`iconUrl` TEXT, `iconLockedUrl` TEXT, `globalPercent` REAL, " +
+                "`isUnlocked` INTEGER NOT NULL, `unlockedAt` INTEGER, " +
+                "PRIMARY KEY(`gameId`, `steamId`, `apiName`), " +
+                "FOREIGN KEY(`gameId`) REFERENCES `games`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

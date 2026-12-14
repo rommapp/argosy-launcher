@@ -148,6 +148,9 @@
         <item quantity="many">%1$d очк.</item>
         <item quantity="other">%1$d очк.</item>
     </plurals>
+    <string name="gamedetail_achievement_list_player_share">Доля игроков, получивших достижение</string>
+    <string name="gamedetail_achievement_hidden_title">Скрытое достижение</string>
+    <string name="gamedetail_achievement_hidden_hint">Выберите, чтобы раскрыть</string>
     <string name="gamedetail_achievement_list_footer_navigate">Навигация</string>
     <string name="gamedetail_achievement_list_footer_back">Назад</string>
     <string name="gamedetail_achievement_list_footer_comments">Комментарии</string>

@@ -2,6 +2,7 @@ package com.nendo.argosy.domain.usecase.recap
 
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlaySessionDao
+import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.uploader.PlaySessionPullScheduler
 import com.nendo.argosy.domain.model.PreLaunchRecap
@@ -34,7 +35,8 @@ class RecapGate @Inject constructor(
             lastSession = playSessionDao.getLatestForGameAndOwner(gameId, prefs.rommUserId),
             now = now,
             enabled = prefs.preLaunchRecapsEnabled,
-            notBefore = baseline
+            notBefore = baseline,
+            hasSteamAchievements = game.source == GameSource.STEAM && game.achievementCount > 0
         )
     }
 

@@ -474,7 +474,7 @@
     <string name="settings_interface_compact_status_bar_title">精簡狀態列</string>
     <string name="settings_interface_compact_status_bar_subtitle">狀態列僅顯示圖示和時鐘</string>
     <string name="settings_interface_pre_launch_recaps_title">啟動前回顧</string>
-    <string name="settings_interface_pre_launch_recaps_subtitle">啟動一週未玩的 RetroAchievements 遊戲前，顯示上次停在哪裡</string>
+    <string name="settings_interface_pre_launch_recaps_subtitle">啟動一週未玩的 RetroAchievements 或 Steam 遊戲前，顯示上次停在哪裡</string>
     <string name="settings_interface_monthly_recap_title">每月回顧</string>
     <string name="settings_interface_monthly_recap_subtitle">每月初在主頁顯示上個月的遊玩總結</string>
     <string name="settings_interface_section_notifications">通知</string>

@@ -203,9 +203,10 @@ import com.nendo.argosy.data.local.entity.SteamLicenseEntity
         com.nendo.argosy.data.local.entity.RommSteamGameEntity::class,
         com.nendo.argosy.data.local.entity.PerformanceProfileEntity::class,
         com.nendo.argosy.data.local.entity.PerformanceProfileAssignmentEntity::class,
-        com.nendo.argosy.data.local.entity.AutoTuningGameEntity::class
+        com.nendo.argosy.data.local.entity.AutoTuningGameEntity::class,
+        com.nendo.argosy.data.local.entity.SteamAchievementEntity::class
     ],
-    version = 245,
+    version = 246,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -223,6 +224,7 @@ abstract class ALauncherDatabase : RoomDatabase() {
     abstract fun emulatorSaveConfigDao(): EmulatorSaveConfigDao
     abstract fun emulatorLaunchArgsDao(): EmulatorLaunchArgsDao
     abstract fun achievementDao(): AchievementDao
+    abstract fun steamAchievementDao(): com.nendo.argosy.data.local.dao.SteamAchievementDao
     abstract fun saveCacheDao(): SaveCacheDao
     abstract fun saveChannelDao(): SaveChannelDao
     abstract fun saveOwnershipDao(): SaveOwnershipDao

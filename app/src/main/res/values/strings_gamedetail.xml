@@ -489,6 +489,13 @@
         <item quantity="one">%1$d pt</item>
         <item quantity="other">%1$d pts</item>
     </plurals>
+    <!-- Caption over a list of Steam achievements, where each row ends in a percentage such as
+         85.4%. Says what that percentage means. -->
+    <string name="gamedetail_achievement_list_player_share">Share of players who have each</string>
+    <!-- Title shown in place of a secret achievement's own title until the player asks to see it. -->
+    <string name="gamedetail_achievement_hidden_title">Hidden achievement</string>
+    <!-- Line under "Hidden achievement". Choosing the row shows the real title and description. -->
+    <string name="gamedetail_achievement_hidden_hint">Select to reveal it</string>
     <!-- Footer hint in the full achievement list. Verb: up and down move through the list. -->
     <string name="gamedetail_achievement_list_footer_navigate">Navigate</string>
     <!-- Footer hint in the full achievement list. Verb: closes the list and returns to the game

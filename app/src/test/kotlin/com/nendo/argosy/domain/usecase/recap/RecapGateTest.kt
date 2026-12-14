@@ -3,6 +3,7 @@ package com.nendo.argosy.domain.usecase.recap
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.uploader.PlaySessionPullScheduler
@@ -42,6 +43,7 @@ class RecapGateTest {
         val game = mockk<GameEntity> {
             every { effectiveRaId } returns 50L
             every { raId } returns 50L
+            every { source } returns GameSource.ROMM_SYNCED
         }
         coEvery { gameDao.getById(1L) } returns game
         return RecapGate(preferencesRepository, playSessionDao, gameDao, playSessionPullScheduler)

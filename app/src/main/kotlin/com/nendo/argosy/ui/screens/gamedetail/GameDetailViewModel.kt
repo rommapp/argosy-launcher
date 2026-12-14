@@ -641,6 +641,7 @@ class GameDetailViewModel @Inject constructor(
         if (gameId != currentGameId) {
             downloadDelegate.reset()
             saveManagement.saveChannelDelegate.closeFor(currentGameId)
+            _uiState.update { it.copy(revealedAchievementKeys = emptySet()) }
         }
         steamLauncherRefreshVersion++
         currentGameId = gameId
@@ -738,7 +739,7 @@ class GameDetailViewModel @Inject constructor(
             }
             val currentIndex = gameNavigationContext.getIndex(gameId)
 
-            achievementDelegate.loadCached(gameId, game.rommId != null || game.effectiveRaId != null)
+            achievementDelegate.loadCached(gameId)
             val cachedAchievements = achievementDelegate.achievements.value
 
             val emulatorId = emulatorResolver.getEmulatorIdForGame(gameId, game.platformId, game.platformSlug)
@@ -837,7 +838,9 @@ class GameDetailViewModel @Inject constructor(
                 )
             }
 
-            if (game.rommId != null || game.effectiveRaId != null || RAConsoleIds.isSupported(game.platformSlug)) {
+            if (game.rommId != null || game.effectiveRaId != null || game.source == GameSource.STEAM ||
+                RAConsoleIds.isSupported(game.platformSlug)
+            ) {
                 refreshAchievementsInBackground(game.rommId, gameId)
             }
 
@@ -2468,7 +2471,7 @@ class GameDetailViewModel @Inject constructor(
                 if (row == null) {
                     setAchievementFilter(AchievementFilter.entries[focus.index])
                 } else {
-                    openAchievementComments(row)
+                    openAchievement(row)
                 }
             }
             DetailSection.DOCUMENTS -> openFocusedDocument()
@@ -2662,9 +2665,13 @@ class GameDetailViewModel @Inject constructor(
         }
     }
 
-    private fun openAchievementComments(row: Int) {
+    private fun openAchievement(row: Int) {
         val achievement = _uiState.value.achievementRows.getOrNull(row) ?: return
-        achievementComments.open(achievement)
+        if (achievement.isConcealed) {
+            _uiState.update { it.copy(revealedAchievementKeys = it.revealedAchievementKeys + achievement.key) }
+        } else {
+            achievementComments.open(achievement)
+        }
     }
 
     // --- Collection modal ---

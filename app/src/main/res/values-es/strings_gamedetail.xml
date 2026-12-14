@@ -157,6 +157,9 @@
         <item quantity="many">%1$d pts</item>
         <item quantity="other">%1$d pts</item>
     </plurals>
+    <string name="gamedetail_achievement_list_player_share">Porcentaje de jugadores que lo tienen</string>
+    <string name="gamedetail_achievement_hidden_title">Logro oculto</string>
+    <string name="gamedetail_achievement_hidden_hint">Selecciónalo para revelarlo</string>
     <string name="gamedetail_achievement_list_footer_navigate">Navegar</string>
     <string name="gamedetail_achievement_list_footer_back">Atrás</string>
     <string name="gamedetail_achievement_list_footer_comments">Comentarios</string>

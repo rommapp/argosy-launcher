@@ -513,7 +513,7 @@
     <string name="settings_interface_compact_status_bar_title">Barra de estado compacta</string>
     <string name="settings_interface_compact_status_bar_subtitle">Mostrar solo iconos y el reloj en la barra de estado</string>
     <string name="settings_interface_pre_launch_recaps_title">Resúmenes previos al inicio</string>
-    <string name="settings_interface_pre_launch_recaps_subtitle">Antes de un juego de RetroAchievements que no has jugado en una semana, muestra dónde lo dejaste</string>
+    <string name="settings_interface_pre_launch_recaps_subtitle">Antes de un juego de RetroAchievements o Steam que no has jugado en una semana, muestra dónde lo dejaste</string>
     <string name="settings_interface_monthly_recap_title">Resumen mensual</string>
     <string name="settings_interface_monthly_recap_subtitle">Al empezar cada mes, muestra en Inicio un resumen del mes anterior</string>
     <string name="settings_interface_section_notifications">Notificaciones</string>

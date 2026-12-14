@@ -9,6 +9,7 @@ import com.nendo.argosy.data.local.entity.AchievementEntity
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.MIN_DISPLAY_MS
 import com.nendo.argosy.data.repository.RaMetadataSource
+import com.nendo.argosy.data.repository.SteamAchievementsRepository
 import com.nendo.argosy.data.social.uploader.PlaySessionPullScheduler
 import com.nendo.argosy.domain.model.DigestMusic
 import com.nendo.argosy.domain.model.MonthlyDigest
@@ -25,12 +26,9 @@ import javax.inject.Inject
 
 /**
  * The monthly recap for [YearMonth] in the device's zone. Unlocks come from the RetroAchievements
- * web API key when it answers, else from RomM's progression resolved against the local
- * achievement rows. Games marked Private stay out of play time, unlocks and awards alike. Before
- * reading, waits for the pull of the other devices' play sessions to finish, bounded by
- * [PlaySessionPullScheduler.RECAP_PULL_TIMEOUT_MS], while RomM's RA progression refreshes, bounded
- * by [RaMetadataSource.ROMM_WARM_TIMEOUT_MS]; the digest is built from whatever is stored once both
- * end. Reads the RomM owner once per call.
+ * web API or else RomM's progression, together with the Steam unlocks stored on this device.
+ * Games marked Private stay out of play time, unlocks and awards alike. Waits a bounded time for
+ * the other devices' play sessions and RomM's progression before reading.
  */
 class GetMonthlyRecapUseCase @Inject constructor(
     private val playSessionDao: PlaySessionDao,
@@ -40,7 +38,8 @@ class GetMonthlyRecapUseCase @Inject constructor(
     private val gameArtDao: GameArtDao,
     private val achievementDao: AchievementDao,
     private val playSessionPullScheduler: PlaySessionPullScheduler,
-    private val musicDigest: GetMonthlyMusicDigestUseCase
+    private val musicDigest: GetMonthlyMusicDigestUseCase,
+    private val steamAchievements: SteamAchievementsRepository
 ) {
     suspend operator fun invoke(month: YearMonth, zone: ZoneId = ZoneId.systemDefault()): MonthlyDigest {
         val window = RecapEligibility.monthWindow(month, zone)
@@ -66,8 +65,10 @@ class GetMonthlyRecapUseCase @Inject constructor(
             topGamesLimit = Int.MAX_VALUE,
             awards = metadataSource.awardProgression(window.end).filterNot { it.raGameId in hiddenRaIds }
         )
-        val unlocks = webUnlocks?.let { MonthlyDigestAssembler.webUnlocks(it, window) }
+        val retroUnlocks = webUnlocks?.let { MonthlyDigestAssembler.webUnlocks(it, window) }
             ?: resolveRomMUnlocks(recap.unlocks, owner)
+        val steamUnlocks = steamAchievements.unlocksBetween(window.start, window.end, hiddenIgdbIds = hidden)
+        val unlocks = (retroUnlocks + steamUnlocks).sortedBy { it.unlockedAt }
         val awardTitles = MonthlyDigestAssembler.webGameTitles(webUnlocks.orEmpty()) +
             recap.awards.map { it.raGameId }.distinct()
                 .mapNotNull { raGameId -> gameDao.getByRaId(raGameId)?.let { raGameId to it.title } }

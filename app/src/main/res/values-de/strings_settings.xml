@@ -507,7 +507,7 @@
     <string name="settings_interface_compact_status_bar_title">Kompakte Statusleiste</string>
     <string name="settings_interface_compact_status_bar_subtitle">Nur Symbole und die Uhr in der Statusleiste anzeigen</string>
     <string name="settings_interface_pre_launch_recaps_title">Rückblick vor dem Start</string>
-    <string name="settings_interface_pre_launch_recaps_subtitle">Vor einem RetroAchievements-Spiel, das du eine Woche nicht gespielt hast, zeigen, wo du aufgehört hast</string>
+    <string name="settings_interface_pre_launch_recaps_subtitle">Vor einem RetroAchievements- oder Steam-Spiel, das du eine Woche nicht gespielt hast, zeigen, wo du aufgehört hast</string>
     <string name="settings_interface_monthly_recap_title">Monatsrückblick</string>
     <string name="settings_interface_monthly_recap_subtitle">Zu Monatsbeginn auf dem Startbildschirm eine Zusammenfassung des Vormonats zeigen</string>
     <string name="settings_interface_section_notifications">Benachrichtigungen</string>

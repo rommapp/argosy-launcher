@@ -461,7 +461,7 @@ interface GameUserOverlayDao {
         UPDATE games SET
             isFavorite = 0, userRating = 0, userDifficulty = 0, completion = 0, status = NULL,
             backlogged = 0, nowPlaying = 0, playCount = 0, playTimeMinutes = 0, lastPlayed = NULL,
-            earnedAchievementCount = 0
+            earnedAchievementCount = CASE WHEN source = 'STEAM' THEN earnedAchievementCount ELSE 0 END
         """
     )
     suspend fun clearMaterialisedColumns()
@@ -479,17 +479,17 @@ interface GameUserOverlayDao {
             playCount = (SELECT o.playCount FROM game_user_overlay o WHERE o.gameId = games.id AND o.ownerUserId = :ownerUserId),
             playTimeMinutes = (SELECT o.playTimeMinutes FROM game_user_overlay o WHERE o.gameId = games.id AND o.ownerUserId = :ownerUserId),
             lastPlayed = (SELECT o.lastPlayed FROM game_user_overlay o WHERE o.gameId = games.id AND o.ownerUserId = :ownerUserId),
-            earnedAchievementCount = (SELECT o.earnedAchievementCount FROM game_user_overlay o WHERE o.gameId = games.id AND o.ownerUserId = :ownerUserId)
+            earnedAchievementCount = CASE WHEN source = 'STEAM' THEN earnedAchievementCount ELSE
+                (SELECT o.earnedAchievementCount FROM game_user_overlay o WHERE o.gameId = games.id AND o.ownerUserId = :ownerUserId) END
         WHERE id IN (SELECT gameId FROM game_user_overlay WHERE ownerUserId = :ownerUserId)
         """
     )
     suspend fun applyOverlayToGames(ownerUserId: Long)
 
     /**
-     * Points the materialised `games` columns at [ownerUserId]. The clear runs first so a game
-     * the incoming account has no row for shows that account's absence of state rather than the
-     * outgoing account's. Never writes back from `games` to the overlay: the overlay is already
-     * current, and a write-back would let a half-materialised table poison the record.
+     * Points the materialised `games` columns at [ownerUserId]. A game without a row for that
+     * account shows no state. Never writes from `games` to the overlay. A Steam game's earned
+     * tally belongs to the Steam account and stays as it is.
      */
     @Transaction
     suspend fun materialiseForOwner(ownerUserId: Long) {

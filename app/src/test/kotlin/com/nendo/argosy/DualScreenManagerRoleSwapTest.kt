@@ -1142,7 +1142,7 @@ class DualScreenManagerRoleSwapTest {
         platformSyncQueue = mockk(relaxed = true),
         sessionEndCoordinator = sessionEndCoordinator,
         saveCacheManager = mockk(relaxed = true),
-        raRepository = mockk(relaxed = true),
+        gameAchievements = mockk(relaxed = true),
         raTileContentRepository = mockk(relaxed = true),
         achievementUpdateBus = AchievementUpdateBus(),
         displayAffinityHelper = displayAffinityHelper,

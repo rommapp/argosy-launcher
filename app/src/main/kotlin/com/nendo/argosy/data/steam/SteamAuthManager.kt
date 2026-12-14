@@ -64,6 +64,7 @@ sealed class SteamAuthEvent {
 @Singleton
 class SteamAuthManager @Inject constructor(
     private val steamAccountDao: SteamAccountDao,
+    private val steamAchievementDao: com.nendo.argosy.data.local.dao.SteamAchievementDao,
     private val notificationManager: NotificationManager,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     private val steamConnection: dagger.Lazy<SteamConnectionManager>
@@ -390,7 +391,7 @@ class SteamAuthManager @Inject constructor(
 
     /**
      * Revokes the saved refresh token with Steam when a session is live, then disconnects and
-     * deletes the local account. A failed or slow revoke never stops the local sign-out, and the
+     * deletes the local account and its achievements. A failed or slow revoke never stops the local sign-out, and the
      * local sign-out completes even if the caller is cancelled.
      */
     suspend fun logout() {
@@ -401,6 +402,7 @@ class SteamAuthManager @Inject constructor(
             if (wasLoggedIn) revokeSavedToken()
             steamClient?.disconnect()
             steamAccountDao.deleteAll()
+            steamAchievementDao.forgetAll()
             _authEvents.emit(SteamAuthEvent.LoggedOut)
         }
     }

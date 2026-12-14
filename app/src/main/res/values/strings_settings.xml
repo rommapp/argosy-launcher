@@ -467,8 +467,9 @@
     <!-- Row title. Noun phrase: a short summary of the last play session, shown just before a
          game starts. -->
     <string name="settings_interface_pre_launch_recaps_title">Pre-launch Recaps</string>
-    <!-- Second line of that row. RetroAchievements is a product name and stays untranslated. -->
-    <string name="settings_interface_pre_launch_recaps_subtitle">Before a RetroAchievements game you have not played for a week, show where you left off</string>
+    <!-- Second line of that row. RetroAchievements and Steam are product names and stay
+         untranslated. -->
+    <string name="settings_interface_pre_launch_recaps_subtitle">Before a RetroAchievements or Steam game you have not played for a week, show where you left off</string>
     <!-- Row title. Noun phrase: a summary of the previous calendar month of play. -->
     <string name="settings_interface_monthly_recap_title">Monthly Recap</string>
     <!-- Second line of that row. -->

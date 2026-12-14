@@ -160,7 +160,7 @@ class ArgosyActivity : ComponentActivity() {
     @Inject lateinit var saveCacheManager: SaveCacheManager
     @Inject lateinit var prefetchGameSaveDataUseCase:
         com.nendo.argosy.domain.usecase.sync.PrefetchGameSaveDataUseCase
-    @Inject lateinit var raRepository: com.nendo.argosy.data.repository.RetroAchievementsRepository
+    @Inject lateinit var gameAchievements: com.nendo.argosy.data.repository.GameAchievements
     @Inject lateinit var raTileContentRepository: com.nendo.argosy.data.repository.RaTileContentRepository
     @Inject lateinit var achievementUpdateBus: com.nendo.argosy.core.event.AchievementUpdateBus
     @Inject lateinit var gameFileDao: com.nendo.argosy.data.local.dao.GameFileDao
@@ -304,7 +304,7 @@ class ArgosyActivity : ComponentActivity() {
                 sessionEndCoordinator = sessionEndCoordinator,
                 saveCacheManager = saveCacheManager,
                 prefetchGameSaveDataUseCase = prefetchGameSaveDataUseCase,
-                raRepository = raRepository,
+                gameAchievements = gameAchievements,
                 raTileContentRepository = raTileContentRepository,
                 achievementUpdateBus = achievementUpdateBus,
                 displayAffinityHelper = displayAffinityHelper,

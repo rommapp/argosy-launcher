@@ -62,6 +62,7 @@ import coil.compose.AsyncImage
 import coil.request.CachePolicy
 import coil.request.ImageRequest
 import com.nendo.argosy.R
+import com.nendo.argosy.core.game.revealing
 import com.nendo.argosy.ui.common.ScreenshotImage
 import com.nendo.argosy.ui.components.runPlayTimeText
 import com.nendo.argosy.ui.components.showsRunPlayTime
@@ -205,6 +206,8 @@ internal fun TrophiesSection(content: DashboardContent) {
         )
         val comments = rememberAchievementCommentsController()
         val commentsState by comments.state.collectAsState()
+        var revealedKeys by remember { mutableStateOf(emptySet<String>()) }
+        val achievements = remember(content.achievements, revealedKeys) { content.achievements.revealing(revealedKeys) }
         val listState = rememberLazyListState()
         Box(
             modifier = Modifier
@@ -229,7 +232,7 @@ internal fun TrophiesSection(content: DashboardContent) {
                 )
             } else {
                 AchievementList(
-                    achievements = content.achievements,
+                    achievements = achievements,
                     focusIndex = -1,
                     unlockedHeadingRes = R.string.ingame_achievements_unlocked_heading,
                     lockedHeadingRes = R.string.ingame_achievements_locked_heading,
@@ -243,7 +246,12 @@ internal fun TrophiesSection(content: DashboardContent) {
                         bottom = Dimens.spacingLg
                     ),
                     onRowTapped = { index ->
-                        content.achievements.unlockedFirst().getOrNull(index)?.let(comments::open)
+                        val tapped = achievements.unlockedFirst().getOrNull(index)
+                        when {
+                            tapped == null -> Unit
+                            tapped.isConcealed -> revealedKeys = revealedKeys + tapped.key
+                            else -> comments.open(tapped)
+                        }
                     },
                     listState = listState
                 )

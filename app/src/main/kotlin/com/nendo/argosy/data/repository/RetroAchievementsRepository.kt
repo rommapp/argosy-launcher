@@ -100,9 +100,6 @@ class RetroAchievementsRepository @Inject constructor(
 
     suspend fun trophyProgress(gameId: Long): TrophyProgress? = TrophyProgress.of(getCachedAchievements(gameId))
 
-    suspend fun earnedIds(gameId: Long): Set<Long> =
-        getCachedAchievements(gameId).filter { it.isUnlocked }.map { it.raId }.toSet()
-
     /**
      * The achievements of [gameId] on disk that the active account has earned and that are not in
      * [alreadyEarned], newest first. Rows stamped in one batch, as unlocks read from the server

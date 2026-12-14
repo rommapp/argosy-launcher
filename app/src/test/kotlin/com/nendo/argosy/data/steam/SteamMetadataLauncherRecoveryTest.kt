@@ -197,7 +197,8 @@ class SteamMetadataLauncherRecoveryTest {
         syncPreferencesRepository = mockk(relaxed = true),
         steamLibraryRepair = mockk(relaxed = true),
         gameArtDao = mockk(relaxed = true),
-        steamConnection = mockk(relaxed = true)
+        steamConnection = mockk(relaxed = true),
+        steamAchievements = mockk(relaxed = true)
     )
 
     private fun appInfo() = KeyValue("appinfo").apply {

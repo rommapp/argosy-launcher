@@ -44,6 +44,7 @@ private const val TAG = "LockScreenArt"
 private const val COVER_LOAD_BATCH = 8
 private const val LAUNCH_DRAW_BUDGET_MS = 2_000L
 private const val SLEEP_UPDATE_BUDGET_MS = 8_000L
+private const val STEAM_READ_BUDGET_MS = 7_000L
 private const val WAKE_LOCK_TAG = "argosy:lockscreen"
 internal const val PREVIEW_RETRY_MS = 2_000L
 
@@ -64,6 +65,8 @@ class LockScreenArtManager @Inject constructor(
     @Volatile private var libraryRefresh: Job? = null
     @Volatile private var shownGame: InGameArt? = null
     @Volatile private var sleepUpdate: Job? = null
+
+    private val steamReadOnSleep = SteamReadOnSleep(STEAM_READ_BUDGET_MS)
 
     @Volatile private var shownLive = false
 
@@ -87,9 +90,12 @@ class LockScreenArtManager @Inject constructor(
         }
     }
 
-    private val screenOffReceiver = object : BroadcastReceiver() {
+    private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == Intent.ACTION_SCREEN_OFF) onSleep()
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> onSleep()
+                Intent.ACTION_USER_PRESENT -> steamReadOnSleep.onPlay()
+            }
         }
     }
 
@@ -108,10 +114,19 @@ class LockScreenArtManager @Inject constructor(
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
         wakeLock.acquire(SLEEP_UPDATE_BUDGET_MS)
         try {
-            val details = inGame.detailsOf(session, game)
-            if (!showInGame(game, composer.compose(game, details, shot = null))) return
-            val shot = inGame.shotOf(session, sleptAt, game.layout) ?: return
-            showInGame(game, composer.compose(game, details, shot))
+            coroutineScope {
+                val steamRead = async {
+                    steamReadOnSleep.read(
+                        isDue = { inGame.asksSteam(session.gameId) },
+                        ask = { inGame.readSteam(session.gameId) }
+                    )
+                }
+                val details = inGame.detailsOf(session, game)
+                if (!showInGame(game, composer.compose(game, details, shot = null))) return@coroutineScope
+                val shot = inGame.shotOf(session, sleptAt, game.layout)
+                if (shot != null) showInGame(game, composer.compose(game, details, shot))
+                if (steamRead.await()) showInGame(game, composer.compose(game, inGame.detailsOf(session, game), shot))
+            }
         } finally {
             if (wakeLock.isHeld) wakeLock.release()
         }
@@ -125,7 +140,10 @@ class LockScreenArtManager @Inject constructor(
     }
 
     fun start() {
-        context.registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        context.registerReceiver(
+            screenReceiver,
+            IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_USER_PRESENT) }
+        )
         scope.launch {
             displayPrefs.preferences
                 .map { it.lockScreen.showsArt }
@@ -148,6 +166,7 @@ class LockScreenArtManager @Inject constructor(
     suspend fun showBeforeLaunch(gameId: Long) {
         libraryRefresh?.cancel()
         sleepUpdate?.cancel()
+        steamReadOnSleep.onPlay()
         val startedAt = SystemClock.elapsedRealtime()
         val drawn = withContext(Dispatchers.IO) { refresh(gameId, artLoadBudgetMs = LAUNCH_DRAW_BUDGET_MS) }
         Logger.debug(TAG, "showBeforeLaunch: gameId=$gameId drawn=$drawn elapsedMs=${SystemClock.elapsedRealtime() - startedAt}")

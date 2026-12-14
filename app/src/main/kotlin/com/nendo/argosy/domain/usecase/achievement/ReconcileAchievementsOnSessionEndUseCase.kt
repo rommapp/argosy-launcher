@@ -3,8 +3,11 @@ package com.nendo.argosy.domain.usecase.achievement
 import com.nendo.argosy.core.event.AchievementUpdateBus
 import com.nendo.argosy.data.local.dao.AchievementDao
 import com.nendo.argosy.data.local.dao.GameDao
+import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
+import com.nendo.argosy.data.repository.SteamAchievementsRepository
 import com.nendo.argosy.util.Logger
+import kotlinx.coroutines.delay
 import javax.inject.Inject
 
 /**
@@ -12,18 +15,24 @@ import javax.inject.Inject
  * against RA's authoritative unlock list, so unlocks the in-game listener missed
  * (suspend/resume teardown, a stalled foreground monitor, a dropped social push)
  * are still captured and pushed via [AchievementUpdateBus]. Cheap no-op for games
- * without an RA id or when RA is not logged in.
+ * without an RA id or when RA is not logged in. A Steam game's are read from Steam.
  */
 class ReconcileAchievementsOnSessionEndUseCase @Inject constructor(
     private val raRepository: RetroAchievementsRepository,
+    private val steamAchievements: SteamAchievementsRepository,
     private val achievementDao: AchievementDao,
     private val gameDao: GameDao,
     private val overlayWriter: com.nendo.argosy.data.repository.GameUserOverlayWriter,
     private val achievementUpdateBus: AchievementUpdateBus
 ) {
     suspend operator fun invoke(gameId: Long) {
-        if (!raRepository.isLoggedIn()) return
         val game = gameDao.getById(gameId) ?: return
+        if (game.source == GameSource.STEAM) {
+            delay(STEAM_UPLOAD_GRACE_MS)
+            steamAchievements.refresh(gameId)
+            return
+        }
+        if (!raRepository.isLoggedIn()) return
         val gameRaId = game.effectiveRaId ?: game.raId ?: return
 
         val ownerUserId = raRepository.activeOwnerUserId()
@@ -55,5 +64,6 @@ class ReconcileAchievementsOnSessionEndUseCase @Inject constructor(
 
     companion object {
         private const val TAG = "AchievementReconcile"
+        private const val STEAM_UPLOAD_GRACE_MS = 10_000L
     }
 }

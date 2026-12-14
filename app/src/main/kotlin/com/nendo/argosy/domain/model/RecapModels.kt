@@ -24,11 +24,10 @@ data class SnapshotUnlock(
 )
 
 /**
- * An unlock earned during one play session. [title], [points], [description] and [type] are null
- * when the local achievement list has no row for [badgeId]. [badgePath] is the cached badge file
- * when one exists, else the remote url. [type] is the RetroAchievements type token as RomM stores
- * it, never a label. [gameTitle] names the game the unlock belongs to; null where every unlock
- * shown together comes from one game, or no title is known.
+ * An unlock earned during one play session. [badgePath] is a cached file or a remote url, [type]
+ * the RetroAchievements type token. [title], [points], [description] and [type] are null when
+ * unknown, and a Steam unlock has no [points] or [type]. [gameTitle] is null where every unlock
+ * shown together comes from one game.
  */
 data class SessionUnlock(
     val badgeId: String,
@@ -58,11 +57,12 @@ data class RecapLastSession(
  * A recap due before the next launch of [gameId]. Unlocks are read from
  * [unlockWindowStart, unlockWindowEnd], the last session's span. [ownerUserId] is the RomM user
  * whose achievement rows resolve the unlocks. [snapshotUnlocks] is the last session's launch-to-end
- * snapshot difference, read only when no dated source can answer.
+ * snapshot difference, read only when no dated source can answer. [raGameId] is null for a Steam
+ * game.
  */
 data class PreLaunchRecap(
     val gameId: Long,
-    val raGameId: Long,
+    val raGameId: Long?,
     val ownerUserId: Long?,
     val unlockWindowStart: Instant,
     val unlockWindowEnd: Instant,

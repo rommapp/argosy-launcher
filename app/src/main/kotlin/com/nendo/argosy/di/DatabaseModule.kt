@@ -139,6 +139,10 @@ object DatabaseModule {
         database.achievementDao()
 
     @Provides
+    fun provideSteamAchievementDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.SteamAchievementDao =
+        database.steamAchievementDao()
+
+    @Provides
     fun provideRAPatchCacheDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.RAPatchCacheDao =
         database.raPatchCacheDao()
 

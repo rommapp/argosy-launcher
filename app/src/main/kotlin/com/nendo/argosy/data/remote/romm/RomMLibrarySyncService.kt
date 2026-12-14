@@ -314,8 +314,8 @@ class RomMLibrarySyncService @Inject constructor(
                 is RomMResult.Success -> fetched.data
                 is RomMResult.Error -> return@withContext fetched
             }
-            if (rom.isPhysical) {
-                return@withContext RomMResult.Error("Rom ${rom.id} is a physical game and has no library row")
+            if (rom.isListingOnly) {
+                return@withContext RomMResult.Error("Rom ${rom.id} has no file on the server and no library row")
             }
             syncMutex.withLock {
                 val prefs = userPreferencesRepository.preferences.first()
@@ -1075,7 +1075,7 @@ class RomMLibrarySyncService @Inject constructor(
             return
         }
         try {
-            steamLibrarySync.pull(api, ownerUserId)?.let { dropPhysicalRomRows(it, ownerUserId) }
+            steamLibrarySync.pull(api, ownerUserId)?.let { dropListingOnlyRows(it, ownerUserId) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -1083,7 +1083,7 @@ class RomMLibrarySyncService @Inject constructor(
         }
     }
 
-    private suspend fun dropPhysicalRomRows(roms: Collection<RomMRom>, ownerUserId: Long?) {
+    private suspend fun dropListingOnlyRows(roms: Collection<RomMRom>, ownerUserId: Long?) {
         var removed = 0
         var carried = 0
         for (rom in roms) {
@@ -1106,7 +1106,7 @@ class RomMLibrarySyncService @Inject constructor(
         if (removed + carried > 0) {
             Logger.info(
                 TAG,
-                "dropPhysicalRomRows: $carried rows of physical games carried to their Steam games, $removed bare rows removed"
+                "dropListingOnlyRows: $carried rows of games without a file carried to their Steam games, $removed bare rows removed"
             )
         }
     }
@@ -1552,8 +1552,8 @@ class RomMLibrarySyncService @Inject constructor(
     ) {
         batch.decidedRomIds.add(rom.id)
 
-        if (rom.isPhysical) {
-            dropPhysicalRomRows(listOf(rom), scope.ownerUserId)
+        if (rom.isListingOnly) {
+            dropListingOnlyRows(listOf(rom), scope.ownerUserId)
             return
         }
 

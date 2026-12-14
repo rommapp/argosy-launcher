@@ -508,7 +508,7 @@
     <string name="settings_interface_compact_status_bar_title">Компактная строка состояния</string>
     <string name="settings_interface_compact_status_bar_subtitle">Показывать в строке состояния только значки и часы</string>
     <string name="settings_interface_pre_launch_recaps_title">Итоги перед запуском</string>
-    <string name="settings_interface_pre_launch_recaps_subtitle">Перед игрой RetroAchievements, в которую вы не играли неделю, показывать, на чём вы остановились</string>
+    <string name="settings_interface_pre_launch_recaps_subtitle">Перед игрой RetroAchievements или Steam, в которую вы не играли неделю, показывать, на чём вы остановились</string>
     <string name="settings_interface_monthly_recap_title">Итоги месяца</string>
     <string name="settings_interface_monthly_recap_subtitle">В начале каждого месяца показывать на главном экране сводку за прошлый месяц</string>
     <string name="settings_interface_section_notifications">Уведомления</string>

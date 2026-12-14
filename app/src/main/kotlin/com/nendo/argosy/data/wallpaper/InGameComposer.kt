@@ -48,7 +48,7 @@ internal class InGameArt(
     val art: Bitmap,
     val logo: Bitmap?,
     val layout: InGameLayout,
-    val earnedBefore: Set<Long>
+    val earnedBefore: Set<String>
 )
 
 internal class InGameDetails(

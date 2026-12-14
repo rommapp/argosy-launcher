@@ -243,6 +243,17 @@ class RomMSteamRecordsTest {
     }
 
     @Test
+    fun `a lookup hit on a metadata-only game is recorded`() = runTest {
+        coEvery { api.getRomBySteamId(400L) } returns
+            Response.success(physical(id = 72L).copy(isPhysical = false, isMetadataOnly = true))
+
+        records.ensure(listOf(game))
+
+        coVerify(exactly = 0) { api.createPhysicalRom(any()) }
+        assertEquals(setOf(400L), stored.keys)
+    }
+
+    @Test
     fun `a lookup hit on a game with files is never recorded`() = runTest {
         coEvery { api.getRomBySteamId(400L) } returns Response.success(physical(id = 72L).copy(isPhysical = false))
 

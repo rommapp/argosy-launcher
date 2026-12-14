@@ -84,7 +84,11 @@ class AchievementCommentsController private constructor(
     private var loadJob: Job? = null
     private var keyJob: Job? = null
 
+    /**
+     * Opens the comments of a RetroAchievements achievement. Any other one has none and stays shut.
+     */
     fun open(achievement: AchievementUi) {
+        if (achievement.raId == null) return
         _state.value = AchievementCommentsState(achievement)
         load(achievement)
     }
@@ -140,11 +144,12 @@ class AchievementCommentsController private constructor(
     }
 
     private fun load(achievement: AchievementUi) {
+        val raId = achievement.raId ?: return
         loadJob?.cancel()
         loadJob = scope.launch {
-            val comments = source.achievementComments(achievement.raId)
+            val comments = source.achievementComments(raId)
             _state.update { state ->
-                if (state?.achievement?.raId == achievement.raId) state.copy(content = comments, scrollIndex = 0) else state
+                if (state?.achievement?.raId == raId) state.copy(content = comments, scrollIndex = 0) else state
             }
         }
     }

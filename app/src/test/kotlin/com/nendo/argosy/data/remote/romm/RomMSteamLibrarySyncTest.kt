@@ -65,13 +65,13 @@ class RomMSteamLibrarySyncTest {
     }
 
     @Test
-    fun `the pass asks only for physical games matched to steam`() = runTest {
+    fun `the pass asks for every game matched to steam`() = runTest {
         val params = slot<Map<String, String>>()
         coEvery { api.getRoms(capture(params)) } returns Response.success(RomMRomPage(items = emptyList(), total = 0))
 
         sync.pull(api, OWNER)
 
-        assertEquals("true", params.captured["physical"])
+        assertNull(params.captured["physical"])
         assertEquals("steam", params.captured["metadata_providers"])
         assertNull(params.captured["platform_ids"])
     }
@@ -118,6 +118,30 @@ class RomMSteamLibrarySyncTest {
 
         assertEquals(listOf(1L), listed?.map { it.id })
         assertEquals(emptySet<Long>(), stored.keys)
+    }
+
+    @Test
+    fun `a metadata-only game keeps its record and its backup change number`() = runTest {
+        stored[2L] = record(rommId = 2L, appId = 620L, name = "Game 2", changeNumber = 77L)
+        serves(rom(id = 2L, steamId = 620L, physical = false).copy(isMetadataOnly = true))
+
+        sync.pull(api, OWNER)
+
+        assertEquals(77L, stored.getValue(2L).lastBackupChangeNumber)
+    }
+
+    @Test
+    fun `a physical game keeps the record when a metadata-only one has the same steam id`() = runTest {
+        stored[2L] = record(rommId = 2L, appId = 620L, name = "Game 2", changeNumber = 77L)
+        serves(
+            rom(id = 1L, steamId = 620L, physical = false).copy(isMetadataOnly = true),
+            rom(id = 2L, steamId = 620L)
+        )
+
+        sync.pull(api, OWNER)
+
+        assertEquals(setOf(2L), stored.keys)
+        assertEquals(77L, stored.getValue(2L).lastBackupChangeNumber)
     }
 
     @Test

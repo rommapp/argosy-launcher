@@ -8,10 +8,13 @@ import com.nendo.argosy.data.local.entity.PlaySessionEntity
 import com.nendo.argosy.data.repository.RA_BADGE_BASE_URL
 import com.nendo.argosy.data.repository.RaMetadataSource
 import com.nendo.argosy.data.repository.RaUnlockEvidence
+import com.nendo.argosy.data.repository.SteamAchievementsRepository
 import com.nendo.argosy.domain.model.SessionUnlock
 import com.nendo.argosy.domain.model.SnapshotUnlock
 import com.nendo.argosy.domain.model.WindowUnlock
+import java.time.Duration
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
 /**
@@ -21,12 +24,12 @@ import javax.inject.Inject
 class GetSessionUnlocksUseCase @Inject constructor(
     private val metadataSource: RaMetadataSource,
     private val achievementDao: AchievementDao,
-    private val gameDao: GameDao
+    private val gameDao: GameDao,
+    private val steamAchievements: SteamAchievementsRepository
 ) {
     suspend operator fun invoke(session: PlaySessionEntity): List<SessionUnlock> {
         val raGameId = session.raGameId
             ?: gameDao.getById(session.gameId)?.let { it.effectiveRaId ?: it.raId }
-            ?: return emptyList()
         return inWindow(
             session.gameId,
             raGameId,
@@ -40,16 +43,23 @@ class GetSessionUnlocksUseCase @Inject constructor(
     /**
      * The unlocks of [raGameId] earned inside [start, end], resolved against [gameId]'s local
      * achievement rows for [ownerUserId]. [snapshotUnlocks] is the session's stored snapshot
-     * difference, if one was taken.
+     * difference, if one was taken. A game without an [raGameId] reads its Steam unlocks.
      */
     suspend fun inWindow(
         gameId: Long,
-        raGameId: Long,
+        raGameId: Long?,
         ownerUserId: Long?,
         start: Instant,
         end: Instant,
         snapshotUnlocks: List<SnapshotUnlock>? = null
     ): List<SessionUnlock> {
+        if (raGameId == null) {
+            return steamAchievements.unlocksBetween(
+                start = start.truncatedTo(ChronoUnit.SECONDS),
+                end = end.plus(STEAM_DATE_PRECISION),
+                gameId = gameId
+            )
+        }
         val owner = ownerUserId ?: AchievementEntity.NO_OWNER
         return when (val evidence = metadataSource.unlockEvidence(raGameId, end, snapshotUnlocks)) {
             is RaUnlockEvidence.Dated -> {
@@ -114,5 +124,6 @@ class GetSessionUnlocksUseCase @Inject constructor(
         }
 
         private const val BADGE_EXTENSION = ".png"
+        private val STEAM_DATE_PRECISION = Duration.ofSeconds(1)
     }
 }

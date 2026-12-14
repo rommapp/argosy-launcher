@@ -154,6 +154,9 @@
         <item quantity="one">%1$d Pkt.</item>
         <item quantity="other">%1$d Pkt.</item>
     </plurals>
+    <string name="gamedetail_achievement_list_player_share">Anteil der Spieler, die sie haben</string>
+    <string name="gamedetail_achievement_hidden_title">Versteckte Errungenschaft</string>
+    <string name="gamedetail_achievement_hidden_hint">Zum Anzeigen auswählen</string>
     <string name="gamedetail_achievement_list_footer_navigate">Navigieren</string>
     <string name="gamedetail_achievement_list_footer_back">Zurück</string>
     <string name="gamedetail_achievement_list_footer_comments">Kommentare</string>

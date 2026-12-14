@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.gamedetail
 import android.content.Intent
 import androidx.annotation.StringRes
 import com.nendo.argosy.core.game.AchievementUi
+import com.nendo.argosy.core.game.revealing
 import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.model.SyncState
@@ -392,6 +393,7 @@ data class GameDetailUiState(
      */
     val requestedFocus: DetailFocus = DetailFocus(),
     val achievementFilter: AchievementFilter = AchievementFilter.ALL,
+    val revealedAchievementKeys: Set<String> = emptySet(),
     val isNarrowLayout: Boolean = false,
     val overviewButtonsStacked: Boolean = false,
     val showMoreOptions: Boolean = false,
@@ -505,7 +507,7 @@ data class GameDetailUiState(
      * first. A row index of [DetailFocus.achievementRow] counts into this list.
      */
     val achievementRows: List<AchievementUi>
-        get() = game?.achievements.orEmpty().unlockedFirst().filter { achievement ->
+        get() = game?.achievements.orEmpty().revealing(revealedAchievementKeys).unlockedFirst().filter { achievement ->
             when (achievementFilter) {
                 AchievementFilter.ALL -> true
                 AchievementFilter.UNLOCKED -> achievement.isUnlocked

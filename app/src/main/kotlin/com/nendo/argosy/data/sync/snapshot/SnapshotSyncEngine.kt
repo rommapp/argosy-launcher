@@ -26,6 +26,7 @@ import com.nendo.argosy.data.repository.SaveDownloader
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.sync.platform.SigilCollect
 import com.nendo.argosy.data.sync.platform.SigilPendingState
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
@@ -77,7 +78,7 @@ sealed class SnapshotSyncResult {
  * files the emulator wrote, packed the way the legacy upload packs them.
  */
 data class SnapshotUnit(
-    val data: ByteArray,
+    val bytes: SaveBytes,
     val name: String,
     val contentHash: String,
     val identityHash: String,
@@ -365,16 +366,20 @@ class SnapshotSyncEngine @Inject constructor(
         val ctx = load(gameId, channelName) ?: return@locked notReady(gameId)
         val format = cacheId?.let { saveCacheDao.getById(it) }?.saveFormat ?: SaveCacheEntity.FORMAT_NATIVE
         val unit = unitFromCache(cacheFile, format) ?: return@locked SnapshotSyncResult.Failed("cached save ${cacheFile.name} is empty")
-        val unitHashes = SaveHashes(unit.contentHash, unit.identityHash)
-        val onServer = listOfNotNull(held(ctx)?.save, currentPoint(ctx.current)?.save)
-        if (onServer.any { unitHashes.sameSaveAs(it) }) {
-            Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=$gameId | cached save ${cacheFile.name} is already on the server, not pushed")
-            markReached(ctx, unit.contentHash, cacheId)
-            if (isNewestCached(ctx, cacheId)) markInStep(ctx, emulatorId)
-            return@locked SnapshotSyncResult.UpToDate
+        try {
+            val unitHashes = SaveHashes(unit.contentHash, unit.identityHash)
+            val onServer = listOfNotNull(held(ctx)?.save, currentPoint(ctx.current)?.save)
+            if (onServer.any { unitHashes.sameSaveAs(it) }) {
+                Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=$gameId | cached save ${cacheFile.name} is already on the server, not pushed")
+                markReached(ctx, unit.contentHash, cacheId)
+                if (isNewestCached(ctx, cacheId)) markInStep(ctx, emulatorId)
+                return@locked SnapshotSyncResult.UpToDate
+            }
+            val expected = if (onTopOfCurrent) ctx.current?.id else ctx.stored?.heldSnapshotId ?: ctx.current?.id
+            push(ctx, unit, PushSource(emulatorId, cacheId = cacheId), expected, isHardcore, approveHardcoreDowngrade, ctx.stored?.heldSnapshotId)
+        } finally {
+            unit.bytes.release()
         }
-        val expected = if (onTopOfCurrent) ctx.current?.id else ctx.stored?.heldSnapshotId ?: ctx.current?.id
-        push(ctx, unit, PushSource(emulatorId, cacheId = cacheId), expected, isHardcore, approveHardcoreDowngrade, ctx.stored?.heldSnapshotId)
     }
 
     suspend fun keepServer(gameId: Long, emulatorId: String, channelName: String?): SnapshotSyncResult = locked(gameId) {
@@ -439,7 +444,7 @@ class SnapshotSyncEngine @Inject constructor(
     }
 
     private suspend fun localSave(game: GameEntity, emulatorId: String): LocalSave =
-        when (val collected = sigilSaveHandler.collect(game.id, emulatorId)) {
+        when (val collected = sigilSaveHandler.collectHashes(game.id, emulatorId)) {
             is SigilCollect.Found -> LocalSave.Sigil(collected)
             SigilCollect.Absent -> LocalSave.None
             is SigilCollect.Unreadable -> LocalSave.Unreadable(collected.reason)
@@ -492,15 +497,25 @@ class SnapshotSyncEngine @Inject constructor(
         approveHardcoreDowngrade: Boolean,
         parentSnapshotId: Long? = null
     ): SnapshotSyncResult {
+        var pending = local.pending
         val cached = when (local) {
-            is LocalSave.Sigil -> CachedUnit(
-                SnapshotUnit(
-                    local.unit.data, SigilSaveHandler.pushName(ctx.game.platformSlug, local.unit),
-                    local.unit.contentHash, local.unit.identityHash,
-                    local.unit.shape, SaveCacheEntity.FORMAT_NEUTRAL
-                ),
-                cacheId = null
-            )
+            is LocalSave.Sigil -> {
+                val found = when (val collected = sigilSaveHandler.collect(ctx.game.id, emulatorId)) {
+                    is SigilCollect.Found -> collected
+                    is SigilCollect.Unreadable -> return SnapshotSyncResult.Failed(collected.reason)
+                    else -> return SnapshotSyncResult.Failed("the save left ${local.path} before it was pushed")
+                }
+                val bytes = found.bytes ?: return SnapshotSyncResult.Failed("the save at ${local.path} was not collected")
+                pending = found.pending
+                CachedUnit(
+                    SnapshotUnit(
+                        bytes, SigilSaveHandler.pushName(ctx.game.platformSlug, found),
+                        found.contentHash, found.identityHash,
+                        found.shape, SaveCacheEntity.FORMAT_NEUTRAL
+                    ),
+                    cacheId = null
+                )
+            }
             is LocalSave.Native -> when (val packed = nativeUnit(ctx.game.id, emulatorId, channelName, local.savePath, isHardcore)) {
                 is NativePack.Packed -> packed.cached
                 NativePack.NothingToPush -> {
@@ -517,8 +532,12 @@ class SnapshotSyncEngine @Inject constructor(
                 return push(ctx, null, PushSource(emulatorId), expectedCurrentId, false, approveHardcoreDowngrade, parent, live)
             }
         }
-        val source = PushSource(emulatorId, local.path, local.pending, cached.cacheId, isSaveOnDisk = true)
-        return push(ctx, cached.unit, source, expectedCurrentId, isHardcore, approveHardcoreDowngrade, parentSnapshotId)
+        val source = PushSource(emulatorId, local.path, pending, cached.cacheId, isSaveOnDisk = true)
+        return try {
+            push(ctx, cached.unit, source, expectedCurrentId, isHardcore, approveHardcoreDowngrade, parentSnapshotId)
+        } finally {
+            cached.unit.bytes.release()
+        }
     }
 
     private class CachedUnit(val unit: SnapshotUnit, val cacheId: Long?)
@@ -548,18 +567,21 @@ class SnapshotSyncEngine @Inject constructor(
         return NativePack.Packed(CachedUnit(unit, cacheId))
     }
 
+    /**
+     * The cached save in [file] as a push unit, read from the file as it is sent. A copy that
+     * carries the hardcore trailer is read into memory without it.
+     */
     private fun unitFromCache(file: File, format: String): SnapshotUnit? {
-        val data = saveArchiver.readBytesWithoutTrailer(file)?.takeIf { saveArchiver.hasHardcoreTrailer(file) }
-            ?: file.takeIf { it.isFile }?.readBytes()
-            ?: return null
-        if (data.isEmpty()) return null
-        val hashFile = File(context.cacheDir, "snapshot_hash_${System.nanoTime()}").apply { writeBytes(data) }
-        val hash = try {
-            saveArchiver.calculateContentHash(hashFile)
-        } finally {
-            hashFile.delete()
+        if (!file.isFile || file.length() == 0L) return null
+        if (!saveArchiver.hasHardcoreTrailer(file)) {
+            val hash = saveArchiver.calculateContentHash(file)
+            return SnapshotUnit(SaveBytes.Stored(file), file.name, hash, hash, SigilSaveHandler.unitShape(file), format)
         }
-        return SnapshotUnit(data, file.name, hash, hash, SigilSaveHandler.unitShape(null, data), format)
+        val data = saveArchiver.readBytesWithoutTrailer(file)?.takeIf { it.isNotEmpty() } ?: return null
+        val stripped = File(context.cacheDir, "snapshot_unit_${System.nanoTime()}").apply { writeBytes(data) }
+        val hash = saveArchiver.calculateContentHash(stripped)
+        val shape = SigilSaveHandler.unitShape(stripped)
+        return SnapshotUnit(SaveBytes.Temporary(stripped), file.name, hash, hash, shape, format)
     }
 
     private class LiveStates(val core: String, val parts: List<StatePart>) {

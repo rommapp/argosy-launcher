@@ -266,6 +266,35 @@ class FileAccessLayerImpl @Inject constructor(
         }
     }
 
+    override fun writeFrom(path: String, open: () -> InputStream): Boolean {
+        if (androidDataAccessor.reaches(path)) {
+            if (androidDataAccessor.writeFrom(path, open)) return true
+        }
+
+        if (isRestrictedPath(path)) {
+            extractVolumeAndPath(path)?.let { (volumeId, relativePath) ->
+                managedStorageAccessor.openOutputStreamAtPath(volumeId, relativePath)?.let { stream ->
+                    return try {
+                        stream.use { output -> open().use { it.copyTo(output) } }
+                        true
+                    } catch (e: Exception) {
+                        Logger.error(TAG, "writeFrom: managed-storage write failed | path=$path", e)
+                        false
+                    }
+                }
+            }
+        }
+
+        return try {
+            val file = File(path)
+            if (!ensureParentDirectory(file)) return false
+            open().use { AtomicFiles.copy(it, file) }
+        } catch (e: Exception) {
+            Logger.error(TAG, "writeFrom: direct write failed | path=$path", e)
+            false
+        }
+    }
+
     override fun openSeekable(path: String, writable: Boolean): SeekableFile? {
         if (androidDataAccessor.reaches(path)) {
             RandomAccessSeekableFile.open(androidDataAccessor.getFile(path), writable)

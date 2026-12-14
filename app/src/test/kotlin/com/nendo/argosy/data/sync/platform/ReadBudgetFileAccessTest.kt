@@ -1,12 +1,17 @@
 package com.nendo.argosy.data.sync.platform
 
+import com.nendo.sigil.PosixFileAccess
 import com.nendo.sigil.SigilFileAccess
 import com.nendo.sigil.SigilFileEntry
+import com.nendo.sigil.SigilStreamFileAccess
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import kotlin.io.path.createTempDirectory
 
 class ReadBudgetFileAccessTest {
 
@@ -47,6 +52,30 @@ class ReadBudgetFileAccessTest {
         access.read("r", "a")
         assertNull(access.read("r", "b"))
         assertTrue(files.reads == listOf("a"))
+    }
+
+    @Test
+    fun `a file larger than what is left is refused before any of it is read`() {
+        val dir = createTempDirectory("budget").toFile()
+        try {
+            File(dir, "small.bin").writeBytes(ByteArray(40))
+            File(dir, "large.bin").writeBytes(ByteArray(61))
+            var wholeReads = 0
+            val counting = object : SigilStreamFileAccess by PosixFileAccess {
+                override fun read(root: String, path: String): ByteArray? {
+                    wholeReads++
+                    return PosixFileAccess.read(root, path)
+                }
+            }
+            val access = ReadBudgetFileAccess(counting, budgetBytes = 100)
+
+            assertArrayEquals(ByteArray(40), access.read(dir.path, "small.bin"))
+            assertNull(access.read(dir.path, "large.bin"))
+            assertTrue(access.exceeded)
+            assertEquals(1, wholeReads)
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test

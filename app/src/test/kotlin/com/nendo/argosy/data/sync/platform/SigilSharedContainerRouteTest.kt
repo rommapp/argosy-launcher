@@ -18,6 +18,7 @@ import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.repository.SaveUploader
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SaveUnitResolver
 import com.nendo.argosy.util.AppPaths
@@ -130,8 +131,15 @@ class SigilSharedContainerRouteTest {
     fun `the upload of a game on the shared card is its Sigil unit, not a missing save and not the whole card`() = runTest {
         located(shared = listOf("Mcd001.ps2"), own = emptyList())
         val sigil = spyk(handler)
-        coEvery { sigil.collect(GAME_ID, BUILTIN, any()) } returns
-            SigilCollect.Found(UNIT, "$ROM_STEM.ps2", "unit-hash", "unit-identity", root = memcards.absolutePath)
+        coEvery { sigil.collect(GAME_ID, BUILTIN, any()) } answers {
+            SigilCollect.Found(
+                SaveBytes.InMemory(UNIT), UNIT.size.toLong(), "$ROM_STEM.ps2", "unit-hash", "unit-identity",
+                root = memcards.absolutePath
+            )
+        }
+        coEvery { sigil.collectHashes(GAME_ID, BUILTIN, any()) } returns SigilCollect.Found(
+            null, UNIT.size.toLong(), "$ROM_STEM.ps2", "unit-hash", "unit-identity", root = memcards.absolutePath
+        )
         val romMApi = mockk<RomMApi>(relaxed = true)
         var uploadedName: String? = null
         var uploadedSize = -1L
@@ -166,7 +174,7 @@ class SigilSharedContainerRouteTest {
             sigil.restoreInto(
                 match { it.layout == "pcsx2" && it.root == memcards.absolutePath },
                 GAME_ID,
-                match { it.contentEquals(SERVER_CARD) }
+                match { it is SaveBytes.Stored && it.file.readBytes().contentEquals(SERVER_CARD) }
             )
         }
         assertTrue(File(memcards, "Mcd001.ps2").readBytes().contentEquals(WHOLE_CARD))

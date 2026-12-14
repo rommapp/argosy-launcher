@@ -338,7 +338,7 @@ class SaveSyncOrchestrator @Inject constructor(
         ownerUserId: Long?,
         syncRow: SaveSyncEntity?
     ): Boolean {
-        val disk = saveHandlerRegistry.sigil.collect(gameId, emulatorId) as? SigilCollect.Found ?: return true
+        val disk = saveHandlerRegistry.sigil.collectHashes(gameId, emulatorId) as? SigilCollect.Found ?: return true
         return syncRow?.localContentHash == disk.contentHash ||
             saveCacheDao.getAllByGameChannelAndHash(gameId, ownerUserId, channel, disk.contentHash).isNotEmpty() ||
             saveCacheDao.getLatestByGameChannelAndIdentity(gameId, ownerUserId, channel, disk.identityHash) != null

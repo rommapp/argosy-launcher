@@ -6,7 +6,8 @@ import org.junit.Test
 class SigilPushNameTest {
 
     private fun unit(artifact: String, shape: String) = SigilCollect.Found(
-        data = byteArrayOf(1),
+        bytes = null,
+        size = 1L,
         artifact = artifact,
         contentHash = "c",
         identityHash = "i",

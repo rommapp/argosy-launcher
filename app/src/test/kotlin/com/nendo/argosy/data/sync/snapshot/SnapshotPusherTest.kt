@@ -2,6 +2,7 @@ package com.nendo.argosy.data.sync.snapshot
 
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
+import com.nendo.argosy.data.sync.SaveBytes
 import com.squareup.moshi.Moshi
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -30,7 +31,7 @@ class SnapshotPusherTest {
     private val pusher = SnapshotPusher(moshi)
     private val sent = mutableListOf<List<MultipartBody.Part>>()
 
-    private val unit = SnapshotUnit(ByteArray(8), "save.sram", "save-hash", "save-hash", "SINGLE", "neutral")
+    private val unit = SnapshotUnit(SaveBytes.InMemory(ByteArray(8)), "save.sram", "save-hash", "save-hash", "SINGLE", "neutral")
 
     private fun written() =
         Response.success(201, moshi.adapter(RomMSnapshot::class.java).toJson(RomMSnapshot(50, "sha256:50")).toResponseBody())

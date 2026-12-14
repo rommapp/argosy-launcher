@@ -259,6 +259,14 @@ class AndroidDataAccessor @Inject constructor(
         } catch (e: Exception) { false }
     }
 
+    fun writeFrom(path: String, open: () -> InputStream): Boolean {
+        return try {
+            val file = File(transformPath(path))
+            file.parentFile?.mkdirs()
+            open().use { AtomicFiles.copy(it, file) }
+        } catch (e: Exception) { false }
+    }
+
     fun delete(path: String): Boolean {
         return try { File(transformPath(path)).delete() } catch (e: Exception) { false }
     }

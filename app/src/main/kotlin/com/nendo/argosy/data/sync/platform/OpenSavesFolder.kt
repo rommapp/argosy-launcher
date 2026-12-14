@@ -2,6 +2,8 @@ package com.nendo.argosy.data.sync.platform
 
 import com.nendo.sigil.SigilFileAccess
 import com.nendo.sigil.SigilFileEntry
+import com.nendo.sigil.SigilReadable
+import com.nendo.sigil.SigilStreamFileAccess
 
 /**
  * A user-picked folder that holds each game's save as `<titleId>`, `<titleId>_device` or
@@ -49,9 +51,9 @@ object OpenSavesFolder {
  * [delegate] over the open saves folder [folder], presented to Sigil as a root that holds it as
  * `saves`. Only game folders are listed, and nothing outside one is written or removed.
  */
-class OpenSavesFolderAccess(
+open class OpenSavesFolderAccess(
     private val delegate: SigilFileAccess,
-    private val folder: String
+    protected val folder: String
 ) : SigilFileAccess {
 
     override fun list(root: String, path: String): List<SigilFileEntry>? {
@@ -75,6 +77,19 @@ class OpenSavesFolderAccess(
         path.takeIf { it == OpenSavesFolder.TOP || it.startsWith("${OpenSavesFolder.TOP}/") }
             ?.let(OpenSavesFolder::inside)
 
-    private fun inGame(path: String): String? =
+    protected fun inGame(path: String): String? =
         inFolder(path)?.takeIf { OpenSavesFolder.isGameFolder(it.substringBefore('/')) }
+}
+
+/** [OpenSavesFolderAccess] over a [SigilStreamFileAccess], which reads and writes in pieces too. */
+class OpenSavesFolderStreamAccess(
+    private val stream: SigilStreamFileAccess,
+    folder: String
+) : OpenSavesFolderAccess(stream, folder), SigilStreamFileAccess {
+
+    override fun open(root: String, path: String): SigilReadable? =
+        inGame(path)?.let { stream.open(folder, it) }
+
+    override fun writeFrom(root: String, path: String, source: SigilReadable): Boolean =
+        inGame(path)?.let { stream.writeFrom(folder, it, source) } ?: false
 }

@@ -7,6 +7,7 @@ import com.nendo.argosy.data.remote.romm.RomMChannel
 import com.nendo.argosy.data.remote.romm.RomMChannelCreate
 import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
 import com.nendo.argosy.data.sync.snapshot.PushOutcome
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannels
@@ -77,14 +78,13 @@ class SteamSaveBackupUploader @Inject constructor(
             ChannelLookup.Rejected -> return SnapshotAttempt.REJECTED
             ChannelLookup.Failed -> return SnapshotAttempt.FAILED
         }
-        val data = backup.readBytes()
         val hash = saveArchiver.calculateContentHash(backup)
         val unit = SnapshotUnit(
-            data = data,
+            bytes = SaveBytes.Stored(backup),
             name = backup.name,
             contentHash = hash,
             identityHash = hash,
-            shape = SigilSaveHandler.unitShape(null, data),
+            shape = SigilSaveHandler.unitShape(backup),
             format = SaveCacheEntity.FORMAT_NATIVE
         )
         var expectedCurrentId = channel.currentSnapshotId

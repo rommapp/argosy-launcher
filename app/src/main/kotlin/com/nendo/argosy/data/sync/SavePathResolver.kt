@@ -266,7 +266,7 @@ class SavePathResolver @Inject constructor(
         if (gameId != null && saveHandlerRegistry.isSigilRoutedFor(gameId, config, platformSlug, emulatorId)) {
             val sigil = saveHandlerRegistry.sigil
             val root = sigil.route(gameId, config.emulatorId)?.root
-            val collected = if (root != null) sigil.collect(gameId, config.emulatorId) else SigilCollect.NotRouted
+            val collected = if (root != null) sigil.collectHashes(gameId, config.emulatorId) else SigilCollect.NotRouted
             if (root != null && collected is SigilCollect.Unreadable) {
                 Logger.warn(TAG, "[SaveSync] DISCOVER | Sigil could not read the save root | root=$root, reason=${collected.reason}")
                 onSigilUnreadable(SaveLookup.Unreadable(root, collected.damagedFile, collected.missingSaveId))

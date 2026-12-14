@@ -77,6 +77,13 @@ interface FileAccessLayer {
     // Read/Write
     fun readBytes(path: String): ByteArray?
     fun writeBytes(path: String, data: ByteArray): Boolean
+
+    /**
+     * Writes what [open] returns as the whole file at [path], through the tiers [writeBytes] tries.
+     * On the direct and Android/data tiers a failed write leaves the file as it was. [open] is
+     * called once for each tier tried, and every stream it returns is closed here.
+     */
+    fun writeFrom(path: String, open: () -> InputStream): Boolean
     fun getInputStream(path: String): InputStream?
     fun getOutputStream(path: String): OutputStream?
 

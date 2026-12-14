@@ -77,7 +77,7 @@ class SnapshotPusher @Inject constructor(moshi: Moshi) {
         val parts = buildList {
             add(MultipartBody.Part.createFormData(MANIFEST_PART, null, manifest.toString().toRequestBody(JSON)))
             if (save != null) {
-                add(MultipartBody.Part.createFormData(SAVE_PART, save.name, save.data.toRequestBody(OCTET_STREAM)))
+                add(MultipartBody.Part.createFormData(SAVE_PART, save.name, save.bytes.requestBody(OCTET_STREAM)))
             }
             screenshot?.takeIf { it.isFile }?.let {
                 add(MultipartBody.Part.createFormData(SAVE_SCREENSHOT_PART, it.name, it.asRequestBody(JPEG)))

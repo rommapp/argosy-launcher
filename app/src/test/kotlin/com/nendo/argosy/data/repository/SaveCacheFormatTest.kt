@@ -7,6 +7,7 @@ import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.sync.fixtures.realFsFal
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
@@ -87,12 +88,16 @@ class SaveCacheFormatTest {
 
     private fun notRouted() {
         coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.NotRouted
+        coEvery { sigil.collectHashes(any(), any(), any()) } returns SigilCollect.NotRouted
         coEvery { sigil.restore(any(), any(), any()) } returns SigilRestore.NotRouted
     }
 
     private fun routed() {
-        coEvery { sigil.collect(any(), any(), any()) } returns
-            SigilCollect.Found(byteArrayOf(4, 5, 6), "backup.ram", "unit-hash", "unit-identity")
+        coEvery { sigil.collect(any(), any(), any()) } answers {
+            SigilCollect.Found(SaveBytes.InMemory(byteArrayOf(4, 5, 6)), 3L, "backup.ram", "unit-hash", "unit-identity")
+        }
+        coEvery { sigil.collectHashes(any(), any(), any()) } returns
+            SigilCollect.Found(null, 3L, "backup.ram", "unit-hash", "unit-identity")
         coEvery { sigil.restore(any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
         coEvery { sigil.localRoute(any(), any()) } returns LOCAL_ROUTE
         coEvery { sigil.restoreInto(any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
@@ -157,13 +162,15 @@ class SaveCacheFormatTest {
         routed()
         val row = cacheLiveSave()
         coEvery { sigil.restore(any(), any(), any()) } returns SigilRestore.NotRouted
-        val unit = slot<ByteArray>()
+        val unit = slot<SaveBytes>()
         coEvery { sigil.restoreInto(LOCAL_ROUTE, GAME_ID, capture(unit)) } returns SigilRestore.Restored(hardcoreMarker = false)
 
         assertTrue(manager.restoreSave(ROW_ID, File(tempDir, "restored/backup.ram").absolutePath, "retroarch"))
         assertEquals(SigilRestore.Restored(hardcoreMarker = false), manager.restoreThroughSigil(row))
 
-        assertArrayEquals(File(tempDir, "save_cache/${row.cachePath}").readBytes(), unit.captured)
+        val placed = unit.captured as SaveBytes.Stored
+        assertEquals(File(tempDir, "save_cache/${row.cachePath}"), placed.file)
+        assertArrayEquals(byteArrayOf(4, 5, 6), placed.file.readBytes())
         coVerify(exactly = 0) { sigil.restore(any(), any(), any()) }
     }
 

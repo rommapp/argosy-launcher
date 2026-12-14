@@ -36,6 +36,7 @@ import com.nendo.sigil.SigilException
 import com.nendo.sigil.SigilFileAccess
 import com.nendo.sigil.SigilResult
 import com.nendo.sigil.SigilSaveUnit
+import com.nendo.sigil.SigilSyncResult
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -159,6 +160,7 @@ class SigilSaveHandler @Inject constructor(
     companion object {
         private const val TAG = "SigilSaveHandler"
         private const val NO_SAVE_ID = "the game has no save id, and its file gave none"
+        private const val TOO_LARGE = "the save is too large to collect in memory"
         private const val NEUTRAL_SRAM_NAME = "save.sram"
         private val SRAM_NAMED_SINGLE_PLATFORMS = setOf("gb", "gbc", "gba")
         private val OWN_FORM_PLATFORMS = setOf("gba")
@@ -819,20 +821,24 @@ class SigilSaveHandler @Inject constructor(
         val stateKey = stateKey(route, game)
         val stored = loadState(stateKey)
         val sigilGame = identity(game, ids)
+        var budget = budgetedAccess(route)
         return try {
-            fun run(claimed: List<String>) = Sigil.collect(
-                game = sigilGame,
-                core = route.layout,
-                contentPath = contentName(game),
-                saveRoot = route.sigilRoot,
-                options = route.options,
-                gameIds = ids,
-                state = committedState(stored),
-                unmanaged = true,
-                claimed = claimed,
-                profile = route.profile,
-                fileAccess = route.accessThrough(fileAccess)
-            )
+            fun run(claimed: List<String>): SigilSyncResult {
+                budget = budgetedAccess(route)
+                return Sigil.collect(
+                    game = sigilGame,
+                    core = route.layout,
+                    contentPath = contentName(game),
+                    saveRoot = route.sigilRoot,
+                    options = route.options,
+                    gameIds = ids,
+                    state = committedState(stored),
+                    unmanaged = true,
+                    claimed = claimed,
+                    profile = route.profile,
+                    fileAccess = budget
+                )
+            }
             val first = run(emptyList())
             val fresh = if (claimNewSaves) newlyUnowned(stored?.unowned, first.unowned) else emptyList()
             val result = if (fresh.isEmpty()) first else run(fresh)
@@ -855,8 +861,9 @@ class SigilSaveHandler @Inject constructor(
                 )
             }
         } catch (e: SigilException) {
-            when (e.code) {
-                SigilException.NOT_FOUND -> SigilCollect.Absent
+            when {
+                budget.exceeded || e.code == SigilException.OOM -> tooLarge(game)
+                e.code == SigilException.NOT_FOUND -> SigilCollect.Absent
                 else -> SigilCollect.Unreadable(
                     describe(e),
                     damagedFile = e.problem.takeIf { e.code == SigilException.DAMAGED && it.isNotEmpty() }
@@ -945,6 +952,7 @@ class SigilSaveHandler @Inject constructor(
         if (lacksSaveId(route, game)) return@withContext SigilProbe.Unreadable(NO_SAVE_ID)
         val ids = titleIdCandidates(game)
         val anchor = committedState(loadState(stateKey(route, game)))
+        val budget = budgetedAccess(route)
         try {
             val result = Sigil.collect(
                 game = identity(game, ids),
@@ -956,7 +964,7 @@ class SigilSaveHandler @Inject constructor(
                 state = anchor,
                 unmanaged = true,
                 profile = route.profile,
-                fileAccess = route.accessThrough(fileAccess)
+                fileAccess = budget
             )
             val data = result.data
             if (data == null || data.isEmpty()) {
@@ -972,7 +980,11 @@ class SigilSaveHandler @Inject constructor(
                 )
             }
         } catch (e: SigilException) {
-            if (e.code == SigilException.NOT_FOUND) SigilProbe.Absent else SigilProbe.Unreadable(describe(e))
+            when {
+                budget.exceeded || e.code == SigilException.OOM -> SigilProbe.Unreadable(tooLarge(game).reason)
+                e.code == SigilException.NOT_FOUND -> SigilProbe.Absent
+                else -> SigilProbe.Unreadable(describe(e))
+            }
         }
     }
 
@@ -1127,6 +1139,14 @@ class SigilSaveHandler @Inject constructor(
 
     private fun describe(e: SigilException): String =
         listOf(e.message, e.problem.takeIf { it.isNotEmpty() }).filterNotNull().joinToString(": ")
+
+    private fun budgetedAccess(route: SigilRoute) =
+        ReadBudgetFileAccess(route.accessThrough(fileAccess), ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES)
+
+    private fun tooLarge(game: GameEntity): SigilCollect.Unreadable {
+        Logger.warn(TAG, "[SaveSync] SIGIL | game ${game.id} | save is larger than ${ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES} bytes, not collected")
+        return SigilCollect.Unreadable(TOO_LARGE)
+    }
 
     override suspend fun prepareForUpload(localPath: String, context: SaveContext): PreparedSave? {
         val collected = collect(context.gameId, context.emulatorId) as? SigilCollect.Found ?: return null

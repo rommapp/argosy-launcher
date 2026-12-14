@@ -55,7 +55,8 @@ class LaunchHandoff internal constructor(
 
     /**
      * Places [start]'s game, finishes [ticket] as launched and requests [intent]'s window with that
-     * placement after the hold, which a game the launch already opened skips; [session] starts once
+     * placement after the hold, which a game the launch already opened skips, and after the cover
+     * over an external emulator is up; [session] starts once
      * the window is requested. A cancelled ticket opens nothing. A failed placement or start, or a cut-short
      * hold, clears Launching at once; a failure also cancels the game's session and reaches [GameStart.onFailure].
      */
@@ -86,7 +87,13 @@ class LaunchHandoff internal constructor(
             ?: backdropOf(start.gameId)
         if (builtIn && backdropPath != null) intent.putExtra(LibretroActivity.EXTRA_LAUNCH_BACKDROP, backdropPath)
         if (covered && session != null) {
-            externalCover.begin(start.gameId, ticket.gameTitle, session.emulatorPackage, backdropPath)
+            try {
+                externalCover.begin(start.gameId, ticket.gameTitle, session.emulatorPackage, backdropPath)
+            } catch (cancelled: CancellationException) {
+                externalCover.cancel()
+                tracker.openFailed(ticket)
+                throw cancelled
+            }
         }
         val failure = startRouter.startPlaced(placed).exceptionOrNull()
         if (failure == null) {

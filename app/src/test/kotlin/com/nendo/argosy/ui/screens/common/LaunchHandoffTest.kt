@@ -24,12 +24,14 @@ import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
 import io.mockk.verify
 import io.mockk.verifyOrder
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
@@ -156,14 +158,55 @@ class LaunchHandoffTest {
         launch { handoff(tracker, router(backgroundScope)).handOff(ticket, target, GameStart(gameId), session) }
         runCurrent()
         assertTrue(tracker.progress.value!!.heldByGame)
-        verify(exactly = 0) { cover.begin(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { cover.begin(any(), any(), any(), any()) }
 
         advanceTimeBy(holdMs)
         runCurrent()
-        verifyOrder {
+        coVerifyOrder {
             cover.begin(gameId, "Game", session.emulatorPackage, null)
             manager.startGame(any())
         }
+    }
+
+    @Test
+    fun `an external emulator opens only once its cover is on screen`() = runTest {
+        every { cover.canCover() } returns true
+        coEvery { cover.begin(any(), any(), any(), any()) } coAnswers { delay(300) }
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+
+        launch {
+            handoff(tracker, router(backgroundScope))
+                .handOff(ticket, intentFor("org.citra.emu.ui.EmulationActivity"), GameStart(gameId), session)
+        }
+        advanceTimeBy(holdMs + 299)
+        runCurrent()
+        verify(exactly = 0) { manager.startGame(any()) }
+
+        advanceTimeBy(1)
+        runCurrent()
+        verify(exactly = 1) { manager.startGame(any()) }
+    }
+
+    @Test
+    fun `a launch whose scope dies while its cover comes up takes the cover down and opens nothing`() = runTest {
+        every { cover.canCover() } returns true
+        coEvery { cover.begin(any(), any(), any(), any()) } coAnswers { delay(300) }
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+
+        val job = launch {
+            handoff(tracker, router(backgroundScope))
+                .handOff(ticket, intentFor("org.citra.emu.ui.EmulationActivity"), GameStart(gameId), session)
+        }
+        advanceTimeBy(holdMs + 100)
+        job.cancel()
+        runCurrent()
+
+        assertNull(tracker.progress.value)
+        verify(exactly = 1) { cover.cancel() }
+        verify(exactly = 0) { manager.startGame(any()) }
+        verifyNoSessionStarted()
     }
 
     @Test
@@ -181,7 +224,7 @@ class LaunchHandoffTest {
         advanceTimeBy(holdMs)
         runCurrent()
 
-        verify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, "/art/hero.webp") }
+        coVerify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, "/art/hero.webp") }
     }
 
     @Test
@@ -198,7 +241,7 @@ class LaunchHandoffTest {
         advanceTimeBy(holdMs)
         runCurrent()
 
-        verify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, null) }
+        coVerify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, null) }
     }
 
     @Test
@@ -215,7 +258,7 @@ class LaunchHandoffTest {
         advanceTimeBy(holdMs)
         runCurrent()
 
-        verify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, "/art/own.webp") }
+        coVerify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, "/art/own.webp") }
     }
 
     @Test
@@ -260,7 +303,7 @@ class LaunchHandoffTest {
         assertFalse(launchingFor(intentFor("org.citra.emu.ui.EmulationActivity"))!!.heldByGame)
         advanceTimeBy(holdMs)
         runCurrent()
-        verify(exactly = 0) { cover.begin(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { cover.begin(any(), any(), any(), any()) }
     }
 
     @Test

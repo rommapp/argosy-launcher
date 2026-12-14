@@ -409,6 +409,7 @@ fun ArgosyApp(
             inputDispatcher.blockInputFor(200)
             inputDispatcher.resetToMainView()
             viewModel.resetAllModals()
+            quickMenuViewModel.hide()
             resumeCount++
         }
         viewModel.refreshControllerDetection()

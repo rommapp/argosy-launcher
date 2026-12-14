@@ -249,7 +249,7 @@ fun ArgosyApp(
                 navController.navigate(route) {
                     popUpTo(Screen.Home.route) { saveState = true }
                     launchSingleTop = true
-                    restoreState = true
+                    restoreState = RouteRestore.keepsPlace(route)
                 }
             }
         }

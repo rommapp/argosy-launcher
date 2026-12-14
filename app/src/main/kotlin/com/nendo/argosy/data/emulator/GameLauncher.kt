@@ -1146,7 +1146,7 @@ class GameLauncher @Inject constructor(
                     ?: emulatorConfigDao.getDefaultForPlatform(game.platformId)
                 val legacyUseFileUri = platformConfig?.useFileUri == true
                 val effectiveConfig = if (legacyUseFileUri) config.copy(useFileUri = true) else config
-                commandForCustom(emulator, romFile, game.platformSlug, effectiveConfig, forResume)
+                commandForCustom(emulator, romFile, game.platformSlug, effectiveConfig, forResume, game.titleId)
             }
             is LaunchConfig.RetroArch -> commandForRetroArch(emulator, romFile, game, config, forResume)
             is LaunchConfig.CustomScheme -> commandForCustomScheme(emulator, romFile, config, forResume)
@@ -1458,7 +1458,8 @@ class GameLauncher @Inject constructor(
         romFile: File,
         platformSlug: String,
         config: LaunchConfig.Custom,
-        forResume: Boolean
+        forResume: Boolean,
+        titleId: String? = null
     ): EffectiveLaunchCommand? {
         if (config.useFileUri && emulator.launchAction == Intent.ACTION_VIEW) {
             return EffectiveLaunchCommand(
@@ -1533,6 +1534,13 @@ class GameLauncher @Inject constructor(
                         getFileUri(romFile).also { fileUri = it }.toString()
                     }
                     resolvedExtras += ResolvedExtra.StringExtra(key, value)
+                }
+                is ExtraValue.PathOrInstalledTitle -> {
+                    val extra = pathOrInstalledTitle(key, extraValue, romFile, titleId)
+                    if (extra.key == extraValue.titleIdKey) {
+                        Logger.info(TAG, "[Launch] ${romFile.name} is a package, launching its installed title ${extra.value}")
+                    }
+                    resolvedExtras += extra
                 }
                 is ExtraValue.Platform -> resolvedExtras += ResolvedExtra.StringExtra(key, platformSlug)
                 is ExtraValue.Literal -> resolvedExtras += ResolvedExtra.StringExtra(key, extraValue.value)

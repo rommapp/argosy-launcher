@@ -3,6 +3,7 @@ package com.nendo.argosy.data.emulator
 import android.content.Intent
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.libretro.LibretroCoreRegistry
+import java.io.File
 
 sealed class ReleaseSource {
     data class GitHub(val repo: String) : ReleaseSource()
@@ -202,6 +203,7 @@ sealed class LaunchConfig {
                     val hasFileUri = intentExtras.values.any { it is ExtraValue.FileUri }
                     val hasFileUriString = intentExtras.values.any { it is ExtraValue.FileUriString }
                     val hasPathFromBuild = intentExtras.values.any { it is ExtraValue.PathFromBuild }
+                    val hasPathOrTitle = intentExtras.values.any { it is ExtraValue.PathOrInstalledTitle }
                     val hasFilePath = intentExtras.values.any { it is ExtraValue.FilePath }
                     val hasAbsPath = useAbsolutePath
 
@@ -210,6 +212,7 @@ sealed class LaunchConfig {
                         hasFileUri -> "FileProvider URI"
                         hasFileUriString -> "FileProvider URI (string)"
                         hasPathFromBuild -> "Absolute path (FileProvider URI on older builds)"
+                        hasPathOrTitle -> "Absolute path (title id for installed packages)"
                         hasFilePath || hasAbsPath -> "Absolute path"
                         else -> "None"
                     }
@@ -219,6 +222,7 @@ sealed class LaunchConfig {
                                 it.value is ExtraValue.FileUri ||
                                 it.value is ExtraValue.FileUriString ||
                                 it.value is ExtraValue.PathFromBuild ||
+                                it.value is ExtraValue.PathOrInstalledTitle ||
                                 it.value is ExtraValue.DocumentUri
                         }
                         .map { it.key }
@@ -352,9 +356,37 @@ sealed class ExtraValue {
      * [minBuild], and a FileProvider URI string below it or when the build cannot be read.
      */
     data class PathFromBuild(val minBuild: Int) : ExtraValue()
+
+    /**
+     * The ROM's absolute path. A PSN package (a .pkg, or a folder holding one) whose game has a
+     * title id is sent as that title id under [titleIdKey] instead, naming the game the emulator
+     * installed from the package.
+     */
+    data class PathOrInstalledTitle(val titleIdKey: String) : ExtraValue()
 }
 
 private val BUILD_NUMBER = Regex("""^\d+\.\d+-(\d+)""")
+
+private const val PSN_PACKAGE_EXTENSION = "pkg"
+
+internal fun isPsnPackage(romFile: File): Boolean =
+    romFile.extension.equals(PSN_PACKAGE_EXTENSION, ignoreCase = true) ||
+        (romFile.isDirectory && romFile.listFiles()?.any { it.extension.equals(PSN_PACKAGE_EXTENSION, ignoreCase = true) } == true)
+
+/** What [extra] sends under [key] for [romFile], whose game has [titleId]. */
+internal fun pathOrInstalledTitle(
+    key: String,
+    extra: ExtraValue.PathOrInstalledTitle,
+    romFile: File,
+    titleId: String?
+): ResolvedExtra.StringExtra {
+    val installedTitle = titleId?.trim()?.takeIf { it.isNotEmpty() && isPsnPackage(romFile) }
+    return if (installedTitle != null) {
+        ResolvedExtra.StringExtra(extra.titleIdKey, installedTitle)
+    } else {
+        ResolvedExtra.StringExtra(key, romFile.absolutePath)
+    }
+}
 
 fun buildNumberOf(versionName: String?): Int? =
     versionName?.let { BUILD_NUMBER.find(it)?.groupValues?.get(1)?.toIntOrNull() }
@@ -1258,7 +1290,7 @@ object EmulatorRegistry {
             launchAction = Intent.ACTION_MAIN,
             launchConfig = LaunchConfig.Custom(
                 activityClass = "com.armsx2.BootSplashActivity",
-                intentExtras = mapOf("path" to ExtraValue.FilePath)
+                intentExtras = mapOf("path" to ExtraValue.PathOrInstalledTitle("title_id"))
             ),
             downloadUrl = "https://github.com/ARMSX2/ARMSX3/releases",
             releaseSource = ReleaseSource.GitHub("ARMSX2/ARMSX3")
@@ -1271,7 +1303,7 @@ object EmulatorRegistry {
             launchAction = Intent.ACTION_MAIN,
             launchConfig = LaunchConfig.Custom(
                 activityClass = "com.armsx2.BootSplashActivity",
-                intentExtras = mapOf("path" to ExtraValue.FilePath)
+                intentExtras = mapOf("path" to ExtraValue.PathOrInstalledTitle("title_id"))
             ),
             downloadUrl = "https://play.google.com/store/apps/details?id=com.armsx3.play"
         ),

@@ -329,7 +329,9 @@ class AndroidDataMirror @Inject constructor(
         val first = lines.firstOrNull() ?: return null
         if (first == SCOPE_ABSENT) return RealManifest(false, emptyMap())
         if (first != SCOPE_PRESENT) return null
-        val entries = lines.drop(1).mapNotNull(::parseStatLine).mapNotNull { (path, entry) ->
+        val entries = lines.drop(1).mapNotNull(::parseStatLine).filterNot { (path, _) ->
+            path.endsWith(AtomicFiles.TEMP_SUFFIX)
+        }.mapNotNull { (path, entry) ->
             val key = if (transport is Transport.Shell) lowerOf(path) else path
             key?.let { it to entry }
         }.toMap()
@@ -348,7 +350,7 @@ class AndroidDataMirror @Inject constructor(
         val dir = File(mirrorOf(scope))
         if (!dir.isDirectory) return emptyMap()
         val files = if (recursive) dir.walkTopDown().drop(1).toList() else dir.listFiles()?.toList().orEmpty()
-        return files.associate { file ->
+        return files.filterNot { it.name.endsWith(AtomicFiles.TEMP_SUFFIX) }.associate { file ->
             keyOfMirror(file) to Entry(file.isDirectory, if (file.isDirectory) 0L else file.length(), file.lastModified() / 1000)
         }
     }
@@ -493,14 +495,13 @@ class AndroidDataMirror @Inject constructor(
         pushes.filter { !it.entry.isDirectory }.forEach { push ->
             val r = RootShell.quote(push.key)
             val m = RootShell.quote(mirrorOf(push.key))
-            if (push.isNew) {
-                script.append(
-                    "pd=\$(dirname $r); cat $m > $r && chown \$(stat -c %u:%g \"\$pd\") $r && " +
-                        "chmod $NEW_FILE_MODE $r && chcon \$(stat -c %C \"\$pd\") $r && touch -r $m $r || echo $FAIL$r\n"
-                )
-            } else {
-                script.append("cat $m > $r && touch -r $m $r || echo $FAIL$r\n")
-            }
+            val t = RootShell.quote(AtomicFiles.tempOf(File(push.key)).path)
+            val like = if (push.isNew) "\"\$(dirname $r)\"" else r
+            val mode = if (push.isNew) NEW_FILE_MODE else "\$(stat -c %a $r)"
+            script.append(
+                "rm -f $t; cat $m > $t && chown \$(stat -c %u:%g $like) $t && chmod $mode $t && " +
+                    "chcon \$(stat -c %C $like) $t && touch -r $m $t && mv -f $t $r || { rm -f $t; echo $FAIL$r; }\n"
+            )
         }
 
         val deletes = actions.filterIsInstance<Action.DeleteReal>()

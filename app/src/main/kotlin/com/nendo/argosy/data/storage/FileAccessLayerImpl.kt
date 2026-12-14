@@ -259,8 +259,7 @@ class FileAccessLayerImpl @Inject constructor(
         return try {
             val file = File(path)
             if (!ensureParentDirectory(file)) return false
-            file.writeBytes(data)
-            true
+            AtomicFiles.write(file, data)
         } catch (e: Exception) {
             Logger.error(TAG, "writeBytes: direct write failed | path=$path", e)
             false
@@ -329,8 +328,7 @@ class FileAccessLayerImpl @Inject constructor(
         return try {
             val destFile = File(dest)
             if (!ensureParentDirectory(destFile)) return false
-            File(source).copyTo(destFile, overwrite = true)
-            true
+            AtomicFiles.copy(File(source), destFile)
         } catch (e: Exception) {
             Logger.error(TAG, "copyFile: direct copy failed | source=$source, dest=$dest", e)
             false

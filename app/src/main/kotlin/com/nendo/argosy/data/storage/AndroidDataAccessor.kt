@@ -255,8 +255,7 @@ class AndroidDataAccessor @Inject constructor(
         return try {
             val file = File(transformPath(path))
             file.parentFile?.mkdirs()
-            file.writeBytes(data)
-            true
+            AtomicFiles.write(file, data)
         } catch (e: Exception) { false }
     }
 
@@ -327,8 +326,7 @@ class AndroidDataAccessor @Inject constructor(
             val sourceFile = File(transformPath(sourcePath))
             val destFile = File(transformPath(destPath))
             destFile.parentFile?.mkdirs()
-            sourceFile.copyTo(destFile, overwrite = true)
-            true
+            AtomicFiles.copy(sourceFile, destFile)
         } catch (e: Exception) { false }
     }
 

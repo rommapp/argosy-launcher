@@ -166,6 +166,19 @@ class SyncCoordinatorProcessQueueTest {
     }
 
     @Test
+    fun `a queued save pinned to a cached copy waits while its game is off this device`() = runTest {
+        val row = saveFileRow(id = 13L, sessionId = null, cacheId = 70L)
+        coEvery { pendingSyncQueueDao.getPendingByPriorityTier(SyncPriority.SAVE_FILE) } returns listOf(row)
+        coEvery { gameDao.getById(any()) } returns game.copy(localPath = null)
+        coEvery { saveCacheDao.getById(70L) } returns mockk(relaxed = true)
+
+        coordinator.processQueue()
+
+        coVerify(exactly = 0) { pendingSyncQueueDao.deleteById(13L) }
+        coVerify(exactly = 0) { pendingSyncQueueDao.markCompleted(any(), any()) }
+    }
+
+    @Test
     fun `a queued save of the game being played waits until its session ends`() = runTest {
         val row = saveFileRow(id = 12L, sessionId = null)
         coEvery { pendingSyncQueueDao.getPendingByPriorityTier(SyncPriority.SAVE_FILE) } returns listOf(row)

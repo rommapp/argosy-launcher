@@ -450,6 +450,9 @@ class SyncCoordinator @Inject constructor(
         if (gameInPlay() == item.gameId) return ItemOutcome.Deferred("game ${item.gameId} is being played")
         val game = gameDao.getById(item.gameId) ?: return ItemOutcome.Failed("Game ${item.gameId} not found")
         if (!game.runsOnThisDevice) {
+            if (item.cacheId?.let { saveCacheDao.getById(it) } != null) {
+                return ItemOutcome.Deferred("game ${item.gameId} is not on this device; its cached save waits")
+            }
             Logger.debug(TAG, "processSaveFile: dropping queue item for non-local game gameId=${item.gameId}")
             return ItemOutcome.Done
         }

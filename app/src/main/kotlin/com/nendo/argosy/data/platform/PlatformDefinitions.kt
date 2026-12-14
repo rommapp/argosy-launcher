@@ -507,7 +507,6 @@ object PlatformDefinitions {
         // SEGA ARCADE (360-379)
         // =====================================================================
         PlatformDef("naomi", "NAOMI", "NAOMI", setOf("zip", "7z", "chd", "gdi", "cdi", "bin", "cue"), 360),
-        PlatformDef("naomi2", "NAOMI 2", "NAOMI 2", setOf("zip", "7z", "chd"), 361),
         PlatformDef("atomiswave", "Atomiswave", "Atomiswave", setOf("zip", "7z", "chd"), 365),
 
         // =====================================================================

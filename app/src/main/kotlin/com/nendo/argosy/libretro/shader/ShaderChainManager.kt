@@ -53,6 +53,7 @@ class ShaderChainManager(
     private val previewInputProvider: suspend () -> Bitmap?,
     private val sourceStore: ShaderSourceStore,
     private val canImportFiles: Boolean,
+    private val previewsGameFrame: Boolean,
     private val onChainChanged: ((ShaderChainConfig) -> Unit)? = null,
     private val wrapMode: () -> MenuWrapMode = { MenuWrapMode.HARD_STOP }
 ) {
@@ -61,19 +62,28 @@ class ShaderChainManager(
         private const val PREVIEW_SIM_HEIGHT = 224
         private const val PREVIEW_UPSCALE = 3
         private const val PREVIEW_NATIVE_MAX_HEIGHT = 480
+        private const val PREVIEW_MAX_OUTPUT_HEIGHT = 1440
         private const val SOURCE_ENTRY_BUTTONS = 2
         private const val REMOVAL_BUTTONS = 2
         private const val REMOVAL_CONFIRM_BUTTON = 1
 
         /**
-         * The size the preview feeds the chain: a captured frame at or below 480 lines keeps its
-         * own resolution, as the game feeds it; anything larger is scaled to 224 lines.
+         * The size the preview feeds the chain. A frame from the running game keeps its resolution.
+         * Any other picture keeps it up to 480 lines and is scaled to 224 lines above that.
          */
-        fun previewInputSize(width: Int, height: Int): Pair<Int, Int> {
+        fun previewInputSize(width: Int, height: Int, isGameFrame: Boolean): Pair<Int, Int> {
             if (width <= 0 || height <= 0) return 1 to 1
-            if (height <= PREVIEW_NATIVE_MAX_HEIGHT) return width to height
+            if (isGameFrame || height <= PREVIEW_NATIVE_MAX_HEIGHT) return width to height
             val scaledWidth = (PREVIEW_SIM_HEIGHT * width.toFloat() / height).toInt().coerceAtLeast(1)
             return scaledWidth to PREVIEW_SIM_HEIGHT
+        }
+
+        /**
+         * The size the chain draws at: three times the input, up to 1440 lines.
+         */
+        fun previewOutputSize(inputWidth: Int, inputHeight: Int): Pair<Int, Int> {
+            val height = (inputHeight * PREVIEW_UPSCALE).coerceAtMost(PREVIEW_MAX_OUTPUT_HEIGHT)
+            return (inputWidth.toLong() * height / inputHeight).toInt().coerceAtLeast(1) to height
         }
     }
 
@@ -538,14 +548,13 @@ class ShaderChainManager(
             val shaderConfig = withContext(Dispatchers.IO) { shaderRegistry.resolveCompiledChain(chain) }
 
             val result = if (shaderConfig is ShaderConfig.Custom) {
-                val (simWidth, simHeight) = previewInputSize(sourceBitmap.width, sourceBitmap.height)
+                val (simWidth, simHeight) = previewInputSize(sourceBitmap.width, sourceBitmap.height, previewsGameFrame)
                 val inputBitmap = Bitmap.createScaledBitmap(
                     sourceBitmap, simWidth, simHeight, true
                 )
                 if (inputBitmap !== sourceBitmap) sourceBitmap.recycle()
 
-                val outputWidth = simWidth * PREVIEW_UPSCALE
-                val outputHeight = simHeight * PREVIEW_UPSCALE
+                val (outputWidth, outputHeight) = previewOutputSize(simWidth, simHeight)
                 val rendered = previewRenderer.render(
                     inputBitmap = inputBitmap,
                     shaderConfig = shaderConfig,

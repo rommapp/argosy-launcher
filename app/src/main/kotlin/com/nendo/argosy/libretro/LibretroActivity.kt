@@ -3407,6 +3407,7 @@ open class LibretroActivity : ComponentActivity() {
                 write = { json -> preferencesRepository.setShaderSourcesJson(json) }
             ),
             canImportFiles = false,
+            previewsGameFrame = true,
             onChainChanged = { config -> applyShaderChain(config) },
             wrapMode = { menuWrapMode }
         )

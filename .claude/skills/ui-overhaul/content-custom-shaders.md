@@ -96,5 +96,8 @@ values, the catalogue behind Add Shader, the Options menu on a tab and the 4:3 d
 - DECIDED (owner, 2026-12-11: "if a specific shader fails, I don't want it to break the
   entire shader chain, just drop out"): a shader with a pass that does not compile drops
   out and the rest of the chain runs, in the game and in both previews.
+- DECIDED (2026-12-14): the in-game preview feeds the chain the game's frame at its own
+  resolution, so a shader that dims at high resolution looks the same in the preview as in
+  the game. The Settings preview uses a stored picture and scales it to 224 lines.
 - Owed: the dropped shader's tab is not marked, and the tab strip has no Options hint
   for Move and Remove.

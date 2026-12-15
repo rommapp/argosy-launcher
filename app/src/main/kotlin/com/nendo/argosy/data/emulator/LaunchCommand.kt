@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import com.nendo.argosy.util.Logger
 
 private const val TAG = "LaunchCommand"
@@ -155,19 +156,47 @@ fun EffectiveLaunchCommand.toIntent(context: Context): Intent {
     if (cmdClipDataUri != null) {
         intent.clipData = ClipData.newRawUri(null, cmdClipDataUri)
     }
-    if (cmdFlags != 0) {
-        intent.addFlags(cmdFlags)
+    val foreignDataUri = dataUri.isForeignContentUri(context)
+    val grantableFlags = if (foreignDataUri) cmdFlags and Intent.FLAG_GRANT_READ_URI_PERMISSION.inv() else cmdFlags
+    if (grantableFlags != 0) {
+        intent.addFlags(grantableFlags)
     }
 
     val hasContentUri = dataUri?.scheme == "content" ||
         cmdExtras.any { it is ResolvedExtra.UriExtra && it.uri.scheme == "content" } ||
         cmdClipDataUri?.scheme == "content" ||
         grantReadUriTo.isNotEmpty()
-    if (hasContentUri) {
+    if (hasContentUri && !foreignDataUri) {
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     return intent
 }
+
+/**
+ * The external-storage tree and document ids for a ROM at [relativePath] on [volumeId], with the
+ * tree rooted at the ROM's own folder: the folder a user grants an emulator that reads its ROMs
+ * through a document tree.
+ */
+internal fun romFolderTreeDocumentIds(volumeId: String, relativePath: String): Pair<String, String> {
+    val folder = relativePath.substringBeforeLast('/', missingDelimiterValue = "")
+    return "$volumeId:$folder" to "$volumeId:$relativePath"
+}
+
+internal fun romFolderTreeDocumentUri(volumeId: String, relativePath: String): Uri {
+    val (treeId, documentId) = romFolderTreeDocumentIds(volumeId, relativePath)
+    val tree = DocumentsContract.buildTreeDocumentUri(EXTERNAL_STORAGE_AUTHORITY, treeId)
+    return DocumentsContract.buildDocumentUriUsingTree(tree, documentId)
+}
+
+private const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
+
+/**
+ * Whether this is a content URI another app's provider serves, such as an external-storage
+ * document. Argosy cannot delegate read access to one, and Android refuses the whole launch when
+ * the intent asks it to, so the receiving app reads it through its own grant.
+ */
+internal fun Uri?.isForeignContentUri(context: Context): Boolean =
+    this != null && scheme == "content" && authority != "${context.packageName}.fileprovider"
 
 /**
  * This command pinned to the activity [resolve] finds for a dot-free probe path ending in

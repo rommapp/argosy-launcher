@@ -152,7 +152,12 @@ sealed class LaunchConfig {
         // applied when no per-(platform, emulator) override exists. Needed for
         // emulators (e.g. MelonDualDS) that require Intent.setData() with a
         // FileProvider URI alongside their custom action+extras.
-        override val defaultDataBinding: RomBindingFormat? = null
+        override val defaultDataBinding: RomBindingFormat? = null,
+        /**
+         * With [RomBindingFormat.DOCUMENT_URI], names the ROM through a document tree rooted at its
+         * own folder, for an emulator that reads its ROMs through a folder grant the user gave it.
+         */
+        val documentInRomFolderTree: Boolean = false
     ) : LaunchConfig() {
         override val defaultIntentFlags: Int =
             Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -190,6 +195,11 @@ sealed class LaunchConfig {
                 )
                 action == Intent.ACTION_VIEW && defaultDataBinding == RomBindingFormat.ABSOLUTE_PATH -> BindingDefaults(
                     data = "Absolute path",
+                    extras = "None",
+                    clipData = "None"
+                )
+                action == Intent.ACTION_VIEW && defaultDataBinding == RomBindingFormat.DOCUMENT_URI -> BindingDefaults(
+                    data = "Document URI (SAF)",
                     extras = "None",
                     clipData = "None"
                 )
@@ -415,6 +425,7 @@ object EmulatorRegistry {
     const val BUILTIN_PACKAGE = "argosy.builtin.libretro"
     const val BUILTIN_ID = "argosy"
     const val JOEY64_ID = "joey64"
+    const val SUPER_ZSNES_ID = "super_zsnes"
 
     /** Id older builds sent for the built-in emulator; server rows written by them still carry it. */
     const val LEGACY_BUILTIN_ID = "builtin"
@@ -938,10 +949,15 @@ object EmulatorRegistry {
             downloadUrl = "https://play.google.com/store/apps/details?id=com.pixelrespawn.linkboy"
         ),
         EmulatorDef(
-            id = "super_zsnes",
+            id = SUPER_ZSNES_ID,
             packageName = "com.zsnes.superzsnes",
             displayName = "SUPER ZSNES",
             supportedPlatforms = setOf("snes", "sfc"),
+            launchConfig = LaunchConfig.Custom(
+                activityClass = "com.unity3d.player.UnityPlayerActivity",
+                defaultDataBinding = RomBindingFormat.DOCUMENT_URI,
+                documentInRomFolderTree = true
+            ),
             downloadUrl = "https://play.google.com/store/apps/details?id=com.zsnes.superzsnes"
         ),
 
@@ -1423,7 +1439,7 @@ object EmulatorRegistry {
         "gb" to listOf(BUILTIN_ID, "pizza_boy_gb_pro", "pizza_boy_gb", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
         "gbc" to listOf(BUILTIN_ID, "pizza_boy_gb_pro", "pizza_boy_gb", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
         "nes" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
-        "snes" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "snes" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32", SUPER_ZSNES_ID),
         "genesis" to listOf(BUILTIN_ID, "md_emu", "retroarch", "retroarch_64", "retroarch_32"),
         "sms" to listOf(BUILTIN_ID, "md_emu", "retroarch", "retroarch_64", "retroarch_32"),
         "sg1000" to listOf(BUILTIN_ID, "md_emu", "retroarch", "retroarch_64", "retroarch_32"),

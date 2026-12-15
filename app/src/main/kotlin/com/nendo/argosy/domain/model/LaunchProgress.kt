@@ -31,6 +31,17 @@ sealed interface LaunchStep {
         override val options: List<LaunchPromptOption>
     ) : Question
     /**
+     * [emulatorName] has not been set up the way it needs to be before saves can sync, so the
+     * player learns what to do in it and still chooses whether to play now. [folder] is the game
+     * folder the setup concerns.
+     */
+    data class EmulatorSetup(
+        val kind: EmulatorSetupQuestion,
+        val emulatorName: String,
+        val folder: String,
+        override val options: List<LaunchPromptOption>
+    ) : Question
+    /**
      * The built-in games' slots are full: the player picks one of [candidates] to close so the
      * game being launched, [launchingTitle], has room. [stage] moves past CHOOSE on the same step
      * while [chosenTaskId] saves and closes.
@@ -100,6 +111,8 @@ private val SyncProgress.launchFailure: LaunchFailure?
  * emulator the launch needs is running another game.
  */
 enum class RunningGameQuestion { EMULATOR_BUSY }
+
+enum class EmulatorSetupQuestion { PICK_GAME_FOLDER }
 
 /**
  * An open built-in game the player can close to make room. [snapshotPath] is the game's last

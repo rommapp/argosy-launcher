@@ -1549,10 +1549,20 @@ class GameLauncher @Inject constructor(
         }
 
         if (emulator.launchAction == Intent.ACTION_VIEW) {
-            val bindsPath = config.defaultDataBinding == RomBindingFormat.ABSOLUTE_PATH
-            val uri = if (bindsPath) Uri.parse(romFile.absolutePath) else fileUri ?: getFileUri(romFile)
+            val bindsDocument = config.defaultDataBinding == RomBindingFormat.DOCUMENT_URI
+            val document = if (!bindsDocument) null else if (config.documentInRomFolderTree) {
+                getRomFolderTreeDocumentUri(romFile)
+            } else {
+                getDocumentUri(romFile)
+            }
+            val notGranted = config.defaultDataBinding == RomBindingFormat.ABSOLUTE_PATH || document != null
+            val uri = when {
+                document != null -> document
+                config.defaultDataBinding == RomBindingFormat.ABSOLUTE_PATH -> Uri.parse(romFile.absolutePath)
+                else -> fileUri ?: getFileUri(romFile)
+            }
             val mimeType = config.mimeTypeOverride ?: getMimeType(romFile)
-            val grantUris = if (bindsPath) mutableListOf() else mutableListOf(uri)
+            val grantUris = if (notGranted) mutableListOf() else mutableListOf(uri)
             if (documentUri != null && documentUri !in grantUris) {
                 grantUris += documentUri!!
             }
@@ -1570,7 +1580,7 @@ class GameLauncher @Inject constructor(
                     config.defaultIntentFlags(emulator)
                 },
                 grantReadUriTo = grantUris,
-                clipDataUri = documentUri ?: uri.takeUnless { bindsPath }
+                clipDataUri = documentUri ?: uri.takeUnless { notGranted }
             )
         }
 
@@ -1594,7 +1604,11 @@ class GameLauncher @Inject constructor(
                 if (providerUri !in grantUris) grantUris += providerUri
             }
             RomBindingFormat.DOCUMENT_URI -> {
-                val docUri = documentUri ?: getDocumentUri(romFile)
+                val docUri = documentUri ?: if (config.documentInRomFolderTree) {
+                    getRomFolderTreeDocumentUri(romFile)
+                } else {
+                    getDocumentUri(romFile)
+                }
                 if (docUri != null) {
                     defaultDataUri = docUri
                     if (docUri !in grantUris) grantUris += docUri
@@ -1819,6 +1833,15 @@ class GameLauncher @Inject constructor(
             "com.android.externalstorage.documents",
             "$volumeId:$relativePath"
         )
+    }
+
+    private fun getRomFolderTreeDocumentUri(file: File): Uri? {
+        val (volumeId, relativePath) = StoragePathUtils.extractVolumeAndPath(file.absolutePath)
+            ?: run {
+                Logger.warn(TAG, "Cannot build document URI for non-documentable path: ${file.absolutePath}")
+                return null
+            }
+        return romFolderTreeDocumentUri(volumeId, relativePath)
     }
 
     private fun resolveViewActivity(command: EffectiveLaunchCommand, pathOverride: String?): String? {

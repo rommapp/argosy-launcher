@@ -36,6 +36,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nendo.argosy.R
 import com.nendo.argosy.data.emulator.LaunchProgressTracker
 import com.nendo.argosy.data.launcher.SteamLaunchers
+import com.nendo.argosy.data.storage.StoragePathUtils
+import com.nendo.argosy.domain.model.EmulatorSetupQuestion
 import com.nendo.argosy.domain.model.LaunchProgress
 import com.nendo.argosy.domain.model.LaunchPromptOption
 import com.nendo.argosy.domain.model.LaunchStep
@@ -350,6 +352,12 @@ private fun LaunchOverlayContent(
                     onAnswer = onAnswer,
                     onCancel = onCancel
                 )
+                is LaunchStep.EmulatorSetup -> EmulatorSetupContent(
+                    question = step,
+                    focusIndex = promptFocus,
+                    onAnswer = onAnswer,
+                    onCancel = onCancel
+                )
                 is LaunchStep.MakeRoom -> MakeRoomContent(
                     step = step,
                     focusIndex = promptFocus,
@@ -483,6 +491,35 @@ private fun RunningGameContent(
             LaunchQuestionChoice(
                 label = stringResource(label),
                 description = stringResource(description),
+                onClick = { onAnswer(option) }
+            )
+        },
+        focusIndex = focusIndex,
+        onCancel = onCancel
+    )
+}
+
+@Composable
+private fun EmulatorSetupContent(
+    question: LaunchStep.EmulatorSetup,
+    focusIndex: Int,
+    onAnswer: (LaunchPromptOption) -> Unit,
+    onCancel: () -> Unit
+) {
+    val folder = StoragePathUtils.extractVolumeAndPath(question.folder)?.second ?: question.folder
+    val (title, message) = when (question.kind) {
+        EmulatorSetupQuestion.PICK_GAME_FOLDER ->
+            stringResource(R.string.ui_launch_overlay_setup_folder_title, question.emulatorName) to
+                stringResource(R.string.ui_launch_overlay_setup_folder_message, question.emulatorName, folder)
+    }
+    LaunchQuestionCard(
+        title = title,
+        message = message,
+        choices = question.options.mapNotNull { option ->
+            if (option != LaunchPromptOption.START_GAME) return@mapNotNull null
+            LaunchQuestionChoice(
+                label = stringResource(R.string.ui_launch_overlay_setup_folder_play_label),
+                description = stringResource(R.string.ui_launch_overlay_setup_folder_play_subtitle),
                 onClick = { onAnswer(option) }
             )
         },

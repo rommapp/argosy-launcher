@@ -134,7 +134,8 @@ class GameLaunchDelegate @Inject constructor(
     private val backgroundGameLaunch: BackgroundGameLaunch,
     private val permissionWatch: com.nendo.argosy.data.permissions.PermissionWatch,
     private val romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository,
-    private val gameScreenMemory: GameScreenMemory
+    private val gameScreenMemory: GameScreenMemory,
+    private val fileAccess: com.nendo.argosy.data.storage.FileAccessLayer
 ) {
     companion object {
         private const val EMULATOR_KILL_DELAY_MS = 500L
@@ -221,6 +222,24 @@ class GameLaunchDelegate @Inject constructor(
     val isSessionEndBusy: Boolean get() = isSyncing || isSessionEnding
 
     private var _onLaunchFailed: (() -> Unit)? = null
+
+    private suspend fun emulatorSetUpOrPlayAnyway(
+        ticket: LaunchProgressTracker.Ticket,
+        emulatorId: String?,
+        romPath: String?
+    ): Boolean {
+        val missing = withContext(Dispatchers.IO) {
+            com.nendo.argosy.data.emulator.EmulatorSetupCheck.missing(emulatorId, romPath, fileAccess)
+        } ?: return true
+        val emulatorName = emulatorId?.let { EmulatorRegistry.getById(it)?.displayName } ?: return true
+        val question = LaunchStep.EmulatorSetup(
+            kind = missing.question,
+            emulatorName = emulatorName,
+            folder = missing.folder,
+            options = listOf(LaunchPromptOption.START_GAME)
+        )
+        return ticket.askEmulatorSetup(question)
+    }
 
     private suspend fun emulatorClearedForLaunch(
         ticket: LaunchProgressTracker.Ticket,
@@ -423,6 +442,11 @@ class GameLaunchDelegate @Inject constructor(
                 val canSync = resolvedVariantId == null && game.isServerBacked && emulatorId != null &&
                     SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)
                 android.util.Log.d("GameLaunchDelegate", "launchGame: emulatorPackage=$emulatorPackage, emulatorId=$emulatorId, canSync=$canSync")
+
+                if (canSync && !emulatorSetUpOrPlayAnyway(ticket, emulatorId, game.localPath)) {
+                    onLaunchFailed()
+                    return@launch
+                }
 
                 if (canSync) {
                     ticket.step(LaunchStep.Save(SyncProgress.PreLaunch.CheckingSave(channelName)))

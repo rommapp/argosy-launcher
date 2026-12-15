@@ -438,6 +438,12 @@ object SavePathRegistry {
             saveExtensions = listOf("dsv", "sav"),
             savesBesideRom = true
         ),
+        EmulatorRegistry.SUPER_ZSNES_ID to SavePathConfig(
+            emulatorId = EmulatorRegistry.SUPER_ZSNES_ID,
+            defaultPaths = emptyList(),
+            saveExtensions = listOf("srm"),
+            savesBesideRom = true
+        ),
         "pokedaisy" to SavePathConfig(
             emulatorId = "pokedaisy",
             defaultPaths = listOf(
@@ -968,6 +974,7 @@ object SavePathRegistry {
         "me.magnum.melondualds" to "melondualds",
         "com.dsemu.drastic" to "drastic",
         "com.seedlessds.app" to "seedlessds",
+        "com.zsnes.superzsnes" to EmulatorRegistry.SUPER_ZSNES_ID,
         "com.pokedaisy.app" to "pokedaisy",
         "it.dbtecno.pizzaboygba" to "pizza_boy_gba",
         "com.pizzaemulators.pbds" to "pizza_boy_ds",

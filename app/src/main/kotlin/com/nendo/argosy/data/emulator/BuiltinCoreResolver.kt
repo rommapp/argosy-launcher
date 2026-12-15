@@ -81,12 +81,13 @@ class BuiltinCoreResolver(
         return LibretroCoreRegistry.getCoreById(fallbackId) ?: default
     }
 
-    private suspend fun hasAnyBios(platformSlug: String, systemFileNames: Set<String>): Boolean {
+    private suspend fun hasAnyBios(platformSlug: String, biosNames: Set<String>): Boolean {
         val library = firmwareDao.getDownloadedForPlatformFamily(platformSlug)
         val builtinSlug = PlatformDefinitions.getCanonicalSlug(platformSlug)
+        val systemPaths = biosNames.mapTo(mutableSetOf()) { BiosPathRegistry.exactSystemFileName(it, builtinSlug) { null } }
         return withContext(Dispatchers.IO) {
-            systemFileNames.any { File(systemDir, it).isFile } || library.any { firmware ->
-                BiosPathRegistry.exactSystemFileName(firmware.fileName, builtinSlug) { firmware.md5Hash } in systemFileNames
+            systemPaths.any { File(systemDir, it).isFile } || library.any { firmware ->
+                BiosPathRegistry.exactSystemFileName(firmware.fileName, builtinSlug) { firmware.md5Hash } in systemPaths
             }
         }
     }

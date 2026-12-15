@@ -194,7 +194,7 @@ object BiosPathRegistry {
      * files: repacking it changes the archive's MD5 while leaving every ROM inside correct, so an
      * MD5 row would only ever match the one repack we happened to hash. The name is the stable
      * identifier - MAME and Flycast's arcade boards resolve a set by archive name, and refuse any
-     * other spelling.
+     * other spelling. NeoCD reads its BIOS by name, and only from the `neocd` folder.
      */
     private val nestedBiosPaths: Map<String, String> = mapOf(
         "cdimono1.zip" to "same_cdi/bios/cdimono1.zip",
@@ -206,7 +206,19 @@ object BiosPathRegistry {
         "f355dlx.zip" to "dc/f355dlx.zip",
         "f355bios.zip" to "dc/f355bios.zip",
         "airlbios.zip" to "dc/airlbios.zip",
-        "awbios.zip" to "dc/awbios.zip"
+        "awbios.zip" to "dc/awbios.zip",
+        "neocd_f.rom" to "neocd/neocd_f.rom",
+        "neocd_sf.rom" to "neocd/neocd_sf.rom",
+        "front-sp1.bin" to "neocd/front-sp1.bin",
+        "neocd_t.rom" to "neocd/neocd_t.rom",
+        "neocd_st.rom" to "neocd/neocd_st.rom",
+        "top-sp1.bin" to "neocd/top-sp1.bin",
+        "neocd_z.rom" to "neocd/neocd_z.rom",
+        "neocd_sz.rom" to "neocd/neocd_sz.rom",
+        "neocd.bin" to "neocd/neocd.bin",
+        "ng-lo.rom" to "neocd/ng-lo.rom",
+        "000-lo.lo" to "neocd/000-lo.lo",
+        "uni-bioscd.rom" to "neocd/uni-bioscd.rom"
     )
 
     fun getNestedBiosPath(fileName: String): String? = nestedBiosPaths[fileName.lowercase()]

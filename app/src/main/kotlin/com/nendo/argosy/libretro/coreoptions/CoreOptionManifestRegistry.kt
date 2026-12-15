@@ -11,6 +11,7 @@ import com.nendo.argosy.libretro.coreoptions.manifests.HandyManifest
 import com.nendo.argosy.libretro.coreoptions.manifests.MednafenLynxManifest
 import com.nendo.argosy.libretro.coreoptions.manifests.MednafenNgpManifest
 import com.nendo.argosy.libretro.coreoptions.manifests.MednafenPsxHwManifest
+import com.nendo.argosy.libretro.coreoptions.manifests.NeocdManifest
 import com.nendo.argosy.libretro.coreoptions.manifests.SwanStationManifest
 import com.nendo.argosy.libretro.coreoptions.manifests.MednafenSaturnManifest
 import com.nendo.argosy.libretro.coreoptions.manifests.MednafenVbManifest
@@ -73,6 +74,7 @@ object CoreOptionManifestRegistry {
         put(GpspManifest.coreId, GpspManifest)
         put(MednafenPsxHwManifest.coreId, MednafenPsxHwManifest)
         put(SwanStationManifest.coreId, SwanStationManifest)
+        put(NeocdManifest.coreId, NeocdManifest)
         put(PcsxRearmedManifest.coreId, PcsxRearmedManifest)
         put(MednafenSaturnManifest.coreId, MednafenSaturnManifest)
         put(MelondsManifest.coreId, MelondsManifest)

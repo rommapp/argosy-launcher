@@ -78,7 +78,7 @@ private val PACKAGED_ROM_EXTENSIONS = setOf("apk", "jar")
 
 private val ZIP_AS_ROM_PLATFORMS = setOf(
     "arcade", "mame", "fbneo", "fba",
-    "neogeo", "neogeoaes", "neogeomvs", "neogeocd",
+    "neogeo", "neogeoaes", "neogeomvs",
     "cps1", "cps2", "cps3",
     "naomi", "naomi2", "atomiswave",
     "model2", "model3",

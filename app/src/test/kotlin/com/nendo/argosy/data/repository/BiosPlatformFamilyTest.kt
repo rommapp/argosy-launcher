@@ -131,7 +131,7 @@ class BiosPlatformFamilyTest {
         val copied = repository.distributeBiosToEmulator("neogeocd", EmulatorRegistry.BUILTIN_PACKAGE)
 
         assertEquals(1, copied)
-        assertTrue(systemFile("neocd.bin").isFile)
+        assertTrue(systemFile("neocd/neocd.bin").isFile)
         assertFalse(systemFile("neogeo.zip").exists())
     }
 

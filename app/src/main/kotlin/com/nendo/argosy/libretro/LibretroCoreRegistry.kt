@@ -483,8 +483,21 @@ object LibretroCoreRegistry {
             platforms = setOf("arcade", "fbneo", "mame", "neogeo", "neogeocd", "cps1", "cps2", "cps3"),
             estimatedSizeBytes = 15_000_000L,
             isDefault = true,
-            nonDefaultPlatforms = setOf("mame"),
+            nonDefaultPlatforms = setOf("mame", "neogeocd"),
             netplaySupport = NetplaySupportLevel.SUPPORTED
+        ),
+        CoreInfo(
+            coreId = "neocd",
+            fileName = "neocd_libretro_android.so",
+            displayName = "NeoCD",
+            platforms = setOf("neogeocd"),
+            estimatedSizeBytes = 1_500_000L,
+            requiresBios = listOf(
+                "neocd_f.rom", "neocd_sf.rom", "front-sp1.bin", "neocd_t.rom", "neocd_st.rom", "top-sp1.bin",
+                "neocd_z.rom", "neocd_sz.rom", "neocd.bin", "ng-lo.rom", "000-lo.lo", "uni-bioscd.rom"
+            ),
+            isDefault = true,
+            biosFallbackCoreId = "fbneo"
         ),
         CoreInfo(
             coreId = "mame2003_plus",

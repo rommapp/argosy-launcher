@@ -476,6 +476,26 @@ class DualScreenManagerRoleSwapTest {
     }
 
     @Test
+    fun `a single-screen launcher focus holds the session and ends it when the hold runs out`() {
+        val launch = launcherFocusedDuringLaunch(liveAtStart = false, dualScreen = false)
+        val onExpired = slot<suspend () -> Unit>()
+        every { launch.sessionTracker.holdWhileAway(capture(onExpired)) } returns Unit
+
+        manager.onLauncherWindowFocused(launch.activity)
+        testScope.testScheduler.runCurrent()
+
+        verify(exactly = 1) { launch.sessionTracker.holdWhileAway(any()) }
+        verify(exactly = 0) { launch.sessionEnd.endClosedSession() }
+        verify(exactly = 0) { sessionStateStore.clearSession() }
+
+        testScope.backgroundScope.launch { onExpired.captured() }
+        testScope.testScheduler.runCurrent()
+
+        verify(exactly = 1) { launch.sessionEnd.endClosedSession() }
+        verify(exactly = 1) { sessionStateStore.clearSession() }
+    }
+
+    @Test
     fun `a launch going live while a focus check settles leaves the new session running`() {
         val launch = launcherFocusedDuringLaunch(liveAtStart = false, emulatorOnScreen = listOf(true, false))
 
@@ -748,12 +768,14 @@ class DualScreenManagerRoleSwapTest {
         val activity: android.app.Activity,
         val focused: MutableStateFlow<Boolean>,
         val live: MutableStateFlow<Boolean>,
-        val sessionEnd: com.nendo.argosy.ui.screens.common.SessionEndCoordinator
+        val sessionEnd: com.nendo.argosy.ui.screens.common.SessionEndCoordinator,
+        val sessionTracker: com.nendo.argosy.data.emulator.PlaySessionTracker
     )
 
     private fun launcherFocusedDuringLaunch(
         liveAtStart: Boolean,
-        emulatorOnScreen: List<Boolean> = emptyList()
+        emulatorOnScreen: List<Boolean> = emptyList(),
+        dualScreen: Boolean = true
     ): LaunchFocusFixture {
         val live = MutableStateFlow(liveAtStart)
         val permissionHelper = mockk<com.nendo.argosy.util.PermissionHelper>(relaxed = true)
@@ -782,15 +804,19 @@ class DualScreenManagerRoleSwapTest {
             every { window.decorView.display.displayId } returns PRIMARY_DISPLAY
             every { hasWindowFocus() } answers { focused.value }
         }
+        val displays = mockk<com.nendo.argosy.util.DisplayAffinityHelper>(relaxed = true) {
+            every { hasSecondaryDisplay } returns dualScreen
+        }
         manager = newManager(
             scope = testScope.backgroundScope,
             playSessionTracker = sessionTracker,
             sessionEndCoordinator = sessionEnd,
             launchProgressTracker = launchTracker,
-            permissionHelper = permissionHelper
+            permissionHelper = permissionHelper,
+            displayAffinityHelper = displays
         )
         testScope.testScheduler.runCurrent()
-        return LaunchFocusFixture(activity, focused, live, sessionEnd)
+        return LaunchFocusFixture(activity, focused, live, sessionEnd, sessionTracker)
     }
 
     private fun sessionOnLowerScreen(

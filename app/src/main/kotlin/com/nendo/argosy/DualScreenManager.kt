@@ -2183,9 +2183,24 @@ class DualScreenManager(
                 return@launch
             }
             if (launchProgressTracker.launchLive.value) return@launch
+            if (holdsSessionWhileAway()) {
+                playSessionTracker.holdWhileAway {
+                    withContext(Dispatchers.Main) {
+                        Log.d(TAG, "Game stayed in the background, ending session")
+                        endSessionAfterEmulatorLeft()
+                    }
+                }
+                return@launch
+            }
             Log.d(TAG, "Launcher focused on display $ownDisplay and the game is gone, ending session")
             endSessionAfterEmulatorLeft()
         }
+    }
+
+    private fun holdsSessionWhileAway(): Boolean {
+        if (_isDualScreenDevice.value) return false
+        val emulatorPackage = playSessionTracker.activeSession.value?.emulatorPackage ?: return false
+        return emulatorPackage != com.nendo.argosy.data.emulator.EmulatorRegistry.BUILTIN_PACKAGE
     }
 
     val homeAppsList: List<String>

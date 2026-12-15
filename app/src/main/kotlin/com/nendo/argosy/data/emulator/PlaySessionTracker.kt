@@ -129,6 +129,7 @@ class PlaySessionTracker @Inject constructor(
         private const val RESUME_RECENCY_MS = 300_000L
     }
     private val scope = SafeCoroutineScope(Dispatchers.IO, "PlaySessionTracker")
+    private val backgroundGrace = BackgroundGrace(scope)
     private val sessionStateStore by lazy { SessionStateStore(application) }
     private val saveObserved = AtomicBoolean(false)
     private val sessionServiceMutex = Mutex()
@@ -578,6 +579,7 @@ class PlaySessionTracker @Inject constructor(
         }
         saveObserved.set(false)
         sessionServiceStarted.set(false)
+        backgroundGrace.clear()
         lastScreenOnTime = Instant.now()
         isScreenOn = true
         lastScreenOffTime = null
@@ -828,6 +830,7 @@ class PlaySessionTracker @Inject constructor(
             return SessionEndResult.Skipped
         }
 
+        var stopServiceAfterSync = false
         try {
             val session = _activeSession.value ?: run {
                 Logger.debug(TAG, "[SaveSync] SESSION | endSession called but no active session, checking persisted session")
@@ -844,10 +847,16 @@ class PlaySessionTracker @Inject constructor(
                 Logger.debug(TAG, "[Stream] gameId=${session.gameId} | Stream session ended by a session end")
                 return SessionEndResult.Skipped
             }
+            val endTime = sessionEndTime(session)
+            val endsAfterHold = backgroundGrace.leftAt(session.startTime) != null
+            backgroundGrace.clear()
             _activeSession.value = null
-            if (stopService) GameSessionService.stop(application)
+            if (stopService && endsAfterHold) {
+                stopServiceAfterSync = true
+            } else if (stopService) {
+                GameSessionService.stop(application)
+            }
 
-            val endTime = Instant.now()
             val sessionDuration = Duration.between(session.startTime, endTime)
             val totalMs = sessionDuration.toMillis()
             val (activePlayMs, standbyMs) = resolveActivePlayTime(
@@ -895,7 +904,7 @@ class PlaySessionTracker @Inject constructor(
 
             if (isScreenOn) {
                 marathonSegmentDuration = marathonSegmentDuration.plus(
-                    Duration.between(lastScreenOnTime ?: session.startTime, Instant.now())
+                    Duration.between(lastScreenOnTime ?: session.startTime, endTime)
                 )
             }
             if (marathonSegmentDuration > longestMarathonSegment) {
@@ -964,6 +973,7 @@ class PlaySessionTracker @Inject constructor(
             signalSessionClosed(session)
             return outcome
         } finally {
+            if (stopServiceAfterSync) GameSessionService.stop(application)
             saveRecoveryGate.releaseSessionEnd()
         }
     }
@@ -1093,7 +1103,31 @@ class PlaySessionTracker @Inject constructor(
 
     fun getSessionDuration(): Duration? {
         val session = _activeSession.value ?: return null
-        return Duration.between(session.startTime, Instant.now())
+        return Duration.between(session.startTime, sessionEndTime(session))
+    }
+
+    private fun sessionEndTime(session: ActiveSession): Instant =
+        backgroundGrace.leftAt(session.startTime) ?: Instant.now()
+
+    /**
+     * Keeps the live session open while its game is away from the front. [onExpired] runs if the
+     * game has not come back within [BackgroundGrace.GRACE_MS]; a session that ends before then
+     * records the moment the game left as its end.
+     */
+    fun holdWhileAway(onExpired: suspend () -> Unit) {
+        val session = _activeSession.value ?: return
+        val started = backgroundGrace.begin(
+            sessionStart = session.startTime,
+            isLive = { _activeSession.value?.startTime == session.startTime },
+            onExpired = onExpired
+        )
+        if (started) Logger.info(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Game left the front, holding the session open")
+    }
+
+    fun onGameReturned() {
+        if (!backgroundGrace.isHolding) return
+        backgroundGrace.clear()
+        Logger.info(TAG, "[SaveSync] SESSION gameId=${_activeSession.value?.gameId} | Game back in front, session continues")
     }
 
     /**
@@ -1116,10 +1150,11 @@ class PlaySessionTracker @Inject constructor(
             Logger.debug(TAG, "[SaveSync] SESSION | cancelSession skipped: endSession already in progress")
             return
         }
+        val endTime = sessionEndTime(session)
+        backgroundGrace.clear()
         _activeSession.value = null
         GameSessionService.stop(application)
         Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Cancelled (no save backup)")
-        val endTime = Instant.now()
         scope.launch {
             try {
                 queueSessionScreenshots(session.gameId, session.emulatorPackage, session.startTime, endTime, "CANCEL")
@@ -1236,6 +1271,10 @@ class PlaySessionTracker @Inject constructor(
         if (session.variantFileId != variantFileId) {
             Logger.debug(TAG, "canResumeSession($gameId): variant mismatch (active=${session.variantFileId}, requested=$variantFileId)")
             return false
+        }
+        if (backgroundGrace.leftAt(session.startTime) != null) {
+            Logger.debug(TAG, "canResumeSession($gameId): session held open while the game is away")
+            return true
         }
         val onScreen = permissionHelper.isPackageOnScreenOrRecent(
             application,

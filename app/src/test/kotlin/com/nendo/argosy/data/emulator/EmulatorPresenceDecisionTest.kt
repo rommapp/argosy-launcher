@@ -47,6 +47,31 @@ class EmulatorPresenceDecisionTest {
     }
 
     @Test
+    fun `system ui picker over the game is not a takeover`() {
+        val events = listOf(
+            resumed(10_000, emulatorPackage, emulatorActivity),
+            paused(50_000, emulatorPackage, emulatorActivity),
+            resumed(
+                50_010,
+                "com.android.systemui",
+                "com.android.systemui.mediaprojection.appselector.MediaProjectionAppSelectorActivity"
+            )
+        )
+        assertEquals(PresenceVerdict.NO_TAKEOVER, verdict(events))
+    }
+
+    @Test
+    fun `another app after a system ui picker is gone`() {
+        val events = listOf(
+            resumed(10_000, emulatorPackage, emulatorActivity),
+            paused(50_000, emulatorPackage, emulatorActivity),
+            resumed(50_010, "com.android.systemui", "com.android.systemui.Picker"),
+            resumed(55_000, launcherPackage, "com.other.launcher.Home")
+        )
+        assertEquals(PresenceVerdict.GONE, verdict(events))
+    }
+
+    @Test
     fun `emulator still resumed is present`() {
         val events = listOf(
             screenOn(1_000),

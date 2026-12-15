@@ -1,0 +1,91 @@
+package com.nendo.argosy.data.emulator
+
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class BackgroundGraceTest {
+
+    private val sessionStart = Instant.ofEpochMilli(1_000)
+    private val graceMs = BackgroundGrace.GRACE_MS
+
+    private fun TestScope.grace() = BackgroundGrace(
+        scope = backgroundScope,
+        nowMs = { testScheduler.currentTime },
+        graceMs = graceMs,
+        pollMs = 1_000
+    )
+
+    @Test
+    fun `ends the session once the grace runs out`() = runTest {
+        val grace = grace()
+        var ended = 0
+        grace.begin(sessionStart, isLive = { true }) { ended++ }
+
+        advanceTimeBy(graceMs - 2_000)
+        runCurrent()
+        assertEquals(0, ended)
+
+        advanceTimeBy(3_000)
+        runCurrent()
+        assertEquals(1, ended)
+    }
+
+    @Test
+    fun `a return inside the grace keeps the session`() = runTest {
+        val grace = grace()
+        var ended = 0
+        grace.begin(sessionStart, isLive = { true }) { ended++ }
+
+        advanceTimeBy(graceMs - 10_000)
+        grace.clear()
+        advanceTimeBy(graceMs)
+        runCurrent()
+
+        assertEquals(0, ended)
+        assertFalse(grace.isHolding)
+    }
+
+    @Test
+    fun `leaving again keeps the first departure time`() = runTest {
+        val grace = grace()
+        advanceTimeBy(5_000)
+        assertTrue(grace.begin(sessionStart, isLive = { true }) {})
+        val firstLeft = testScheduler.currentTime
+
+        advanceTimeBy(30_000)
+        assertFalse(grace.begin(sessionStart, isLive = { true }) {})
+
+        assertEquals(Instant.ofEpochMilli(firstLeft), grace.leftAt(sessionStart))
+    }
+
+    @Test
+    fun `departure time belongs to its own session`() = runTest {
+        val grace = grace()
+        grace.begin(sessionStart, isLive = { true }) {}
+
+        assertNull(grace.leftAt(Instant.ofEpochMilli(2_000)))
+    }
+
+    @Test
+    fun `a session that already ended is not ended again`() = runTest {
+        val grace = grace()
+        var ended = 0
+        grace.begin(sessionStart, isLive = { false }) { ended++ }
+
+        advanceTimeBy(graceMs + 2_000)
+        runCurrent()
+
+        assertEquals(0, ended)
+        assertFalse(grace.isHolding)
+    }
+}

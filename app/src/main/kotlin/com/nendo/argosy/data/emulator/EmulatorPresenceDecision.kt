@@ -1,5 +1,7 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.hardware.ForegroundAppTracker
+
 enum class PresenceEventKind {
     SCREEN_INTERACTIVE,
     SCREEN_NON_INTERACTIVE,
@@ -94,6 +96,7 @@ object EmulatorPresenceDecision {
             .maxOfOrNull { it.timestamp }
         val takeover = events
             .filter { it.kind == PresenceEventKind.ACTIVITY_RESUMED && !emulator.matches(it) }
+            .filter { it.packageName != ForegroundAppTracker.SYSTEM_UI_PACKAGE }
             .filter { emulatorLastResumedAt == null || it.timestamp >= emulatorLastResumedAt }
             .maxByOrNull { it.timestamp }
             ?: return PresenceVerdict.NO_TAKEOVER

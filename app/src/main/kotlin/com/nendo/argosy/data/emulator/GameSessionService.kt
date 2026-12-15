@@ -302,12 +302,14 @@ class GameSessionService : Service() {
                     wakeGraceMs = PRESENCE_WAKE_GRACE_MS
                 )
                 carried = decision.emulatorActivities
+                if (decision.verdict == PresenceVerdict.PRESENT) tracker.onGameReturned()
                 misses = if (decision.verdict.countsAsMiss) misses + 1 else 0
                 if (misses < PRESENCE_MISSES_TO_END) continue
-                Logger.info(TAG, "Emulator left the screen for gameId=$currentGameId, ending session | emulator=${emulator.packageName}")
-                tracker.endSessionInBackground(stopService = false).join()
-                stopSelf()
-                return@launch
+                tracker.holdWhileAway {
+                    Logger.info(TAG, "Emulator stayed away for gameId=$currentGameId, ending session | emulator=${emulator.packageName}")
+                    tracker.endSessionInBackground(stopService = false).join()
+                    stopSelf()
+                }
             }
         }
     }

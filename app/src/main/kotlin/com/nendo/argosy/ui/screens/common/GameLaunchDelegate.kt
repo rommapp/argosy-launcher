@@ -383,6 +383,7 @@ class GameLaunchDelegate @Inject constructor(
                 }
 
                 if (canResume) {
+                    playSessionTracker.onGameReturned()
                     val result = launchGameUseCase(gameId, discId, forResume = true, variantFileId = resolvedVariantId, allowVariantPrompt = false, prefetchedGame = game, sessionAtWindow = true)
                     dispatchPrimaryLaunchResult(result, ticket, channelName, discId, overrideLaunchMode, origin, start, onLaunchFailed)
                     return@launch

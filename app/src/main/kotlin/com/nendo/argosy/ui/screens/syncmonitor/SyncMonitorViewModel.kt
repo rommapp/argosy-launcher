@@ -16,6 +16,8 @@ import com.nendo.argosy.data.sync.PlatformSyncQueue
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,6 +39,13 @@ class SyncMonitorViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(SyncMonitorUiState())
     val uiState: StateFlow<SyncMonitorUiState> = _uiState.asStateFlow()
 
+    private val heldInPlace = MutableStateFlow<Set<Long>>(emptySet())
+    private var releaseHeldRows: Job? = null
+
+    private companion object {
+        const val ENABLED_ROW_HOLD_MS = 2_500L
+    }
+
     init {
         viewModelScope.launch {
             val library = combine(
@@ -53,17 +62,16 @@ class SyncMonitorViewModel @Inject constructor(
                 platformSyncQueue.busyPlatformIds
             ) { libraryBusy, busyIds -> libraryBusy to busyIds }
 
-            combine(library, queue) { snapshot, (libraryBusy, busyIds) ->
+            combine(library, queue, heldInPlace) { snapshot, (libraryBusy, busyIds), held ->
                 val activity = snapshot.progress.platforms.associateBy { it.platformId }
                 val rows = snapshot.platforms.map { platform ->
                     buildRow(platform, snapshot, activity[platform.id], busyIds)
                 }
-                Triple(rows, snapshot.progress.isSyncing, libraryBusy to busyIds)
-            }.collect { (rows, isSyncing, queueState) ->
+                Triple(syncMonitorSections(rows, held), snapshot.progress.isSyncing, libraryBusy to busyIds)
+            }.collect { (sections, isSyncing, queueState) ->
                 val (libraryBusy, busyIds) = queueState
+                val (enabled, disabled) = sections
                 _uiState.update { state ->
-                    val enabled = rows.filter { it.syncEnabled }
-                    val disabled = rows.filterNot { it.syncEnabled }
                     val ordered = enabled + disabled
                     val active = ordered.indexOfFirst { it.state == PlatformSyncState.SYNCING }
                     state.copy(
@@ -72,7 +80,9 @@ class SyncMonitorViewModel @Inject constructor(
                         busyPlatformIds = busyIds,
                         enabledRows = enabled,
                         disabledRows = disabled,
-                        focusedIndex = resolveFocus(state, ordered, active)
+                        focusedIndex = resolveSyncMonitorFocus(
+                            state.rows, state.focusedIndex, state.followActive, ordered, active
+                        )
                     )
                 }
             }
@@ -127,20 +137,6 @@ class SyncMonitorViewModel @Inject constructor(
         )
     }
 
-    /**
-     * Following moves focus with the sync; a user who has taken over keeps their row unless it
-     * has gone out of range under them.
-     */
-    private fun resolveFocus(
-        state: SyncMonitorUiState,
-        rows: List<SyncMonitorRow>,
-        activeIndex: Int
-    ): Int = when {
-        rows.isEmpty() -> state.focusedIndex
-        state.followActive && activeIndex >= 0 -> activeIndex
-        else -> state.focusedIndex.coerceIn(0, rows.lastIndex)
-    }
-
     private fun moveFocus(delta: Int): Boolean {
         var moved = false
         _uiState.update { state ->
@@ -178,6 +174,7 @@ class SyncMonitorViewModel @Inject constructor(
         val state = _uiState.value
         val row = state.focusedRow ?: return
         if (!row.syncEnabled) {
+            holdInPlace(row.platformId)
             viewModelScope.launch {
                 platformRepository.updateSyncEnabled(row.platformId, true)
                 if (!_uiState.value.isConnected) return@launch
@@ -187,6 +184,15 @@ class SyncMonitorViewModel @Inject constructor(
         }
         if (!state.canSyncFocused) return
         platformSyncQueue.enqueuePlatform(row.platformId, row.name)
+    }
+
+    private fun holdInPlace(platformId: Long) {
+        heldInPlace.update { it + platformId }
+        releaseHeldRows?.cancel()
+        releaseHeldRows = viewModelScope.launch {
+            delay(ENABLED_ROW_HOLD_MS)
+            heldInPlace.value = emptySet()
+        }
     }
 
     /**

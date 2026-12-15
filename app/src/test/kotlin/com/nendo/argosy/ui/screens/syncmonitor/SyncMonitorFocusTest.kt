@@ -85,6 +85,59 @@ class SyncMonitorFocusTest {
         assertEquals(SyncMonitorRowLine.GAMES_WITH_NEW, syncMonitorRowLine(row(state = PlatformSyncState.DONE, added = 3)))
     }
 
+    private fun platform(id: Long, enabled: Boolean) =
+        SyncMonitorRow(platformId = id, name = "p$id", slug = "p$id", syncEnabled = enabled)
+
+    @Test
+    fun `focus stays on a platform whose row moves into the synced list`() {
+        val n64 = platform(1, enabled = true)
+        val nes = platform(2, enabled = false)
+        val snesOff = platform(3, enabled = false)
+        val famicom = platform(4, enabled = false)
+        val before = listOf(n64, nes, snesOff, famicom)
+        val after = listOf(snesOff.copy(syncEnabled = true), n64, nes, famicom)
+
+        val focus = resolveSyncMonitorFocus(before, focusedIndex = 2, followActive = false, rows = after, activeIndex = -1)
+
+        assertEquals(0, focus)
+    }
+
+    @Test
+    fun `a just-enabled platform keeps its place among the disabled rows until released`() {
+        val rows = listOf(platform(1, true), platform(2, false), platform(3, true), platform(4, false))
+
+        val (held, heldDisabled) = syncMonitorSections(rows, heldInPlace = setOf(3))
+        assertEquals(listOf(1L), held.map { it.platformId })
+        assertEquals(listOf(2L, 3L, 4L), heldDisabled.map { it.platformId })
+
+        val (released, releasedDisabled) = syncMonitorSections(rows, heldInPlace = emptySet())
+        assertEquals(listOf(1L, 3L), released.map { it.platformId })
+        assertEquals(listOf(2L, 4L), releasedDisabled.map { it.platformId })
+    }
+
+    @Test
+    fun `focus stays on a platform whose row moves down the list`() {
+        val before = listOf(platform(1, true), platform(2, true), platform(3, false))
+        val after = listOf(platform(2, true), platform(3, false), platform(1, false))
+
+        assertEquals(2, resolveSyncMonitorFocus(before, focusedIndex = 0, followActive = false, rows = after, activeIndex = -1))
+    }
+
+    @Test
+    fun `a focused platform that disappears keeps the same position`() {
+        val before = listOf(platform(1, true), platform(2, true), platform(3, true))
+        val after = listOf(platform(1, true), platform(3, true))
+
+        assertEquals(1, resolveSyncMonitorFocus(before, focusedIndex = 2, followActive = false, rows = after, activeIndex = -1))
+    }
+
+    @Test
+    fun `following focus goes to the syncing row`() {
+        val rows = listOf(platform(1, true), platform(2, true))
+
+        assertEquals(1, resolveSyncMonitorFocus(rows, focusedIndex = 0, followActive = true, rows = rows, activeIndex = 1))
+    }
+
     @Test
     fun `a disabled row shows its game count whatever its last state`() {
         assertEquals(

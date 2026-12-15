@@ -103,6 +103,7 @@
     <string name="save_channels_notice_failed_refused">Server hat die Änderung abgelehnt</string>
     <string name="save_channels_notice_failed_not_found">Nicht mehr auf dem Server</string>
     <string name="save_channels_notice_failed_conflict">Anderswo geändert, bitte erneut versuchen</string>
+    <string name="save_channels_notice_failed_too_large">Spielstand ist größer, als der Server annimmt</string>
     <string name="save_channels_notice_failed_unknown">Vorgang konnte nicht abgeschlossen werden</string>
     <string name="save_channels_notice_hardcore_kept">Hardcore-Spielstand behalten</string>
     <string name="save_channels_notice_offline">Server nicht erreichbar</string>

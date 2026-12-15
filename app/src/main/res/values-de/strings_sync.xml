@@ -72,6 +72,8 @@
     <string name="sync_session_save_queued">Auf diesem Gerät gespeichert. Noch nicht hochgeladen.</string>
     <string name="sync_session_save_queued_orphan">Auf diesem Gerät gespeichert. Noch nicht hochgeladen.</string>
     <string name="sync_session_save_not_kept">Dieser Spielstand konnte nicht gesichert werden.</string>
+    <string name="sync_save_too_large_title">Spielstand für %1$s konnte nicht synchronisiert werden</string>
+    <string name="sync_save_too_large_subtitle">Er ist größer, als der Server annimmt. Der Spielstand bleibt auf diesem Gerät.</string>
     <string name="sync_migration_refused_title">Spielstand für %1$s konnte nicht übertragen werden</string>
     <string name="sync_migration_refused_no_route">Argosy kann Spielstände zwischen diesen beiden Emulatoren nicht umwandeln</string>
     <string name="sync_migration_refused_unreadable">Der Speicherordner des Emulators ist nicht lesbar</string>

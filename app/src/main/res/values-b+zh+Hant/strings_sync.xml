@@ -72,6 +72,8 @@
     <string name="sync_session_save_queued">已儲存在此裝置上，尚未上傳。</string>
     <string name="sync_session_save_queued_orphan">已儲存在此裝置上，尚未上傳。</string>
     <string name="sync_session_save_not_kept">無法備份此存檔。</string>
+    <string name="sync_save_too_large_title">無法同步 %1$s 的存檔</string>
+    <string name="sync_save_too_large_subtitle">存檔超出伺服器允許的大小。存檔會保留在此裝置上。</string>
     <string name="sync_migration_refused_title">無法移轉 %1$s 的存檔</string>
     <string name="sync_migration_refused_no_route">Argosy 無法在這兩個模擬器之間轉換存檔</string>
     <string name="sync_migration_refused_unreadable">無法讀取模擬器的存檔資料夾</string>

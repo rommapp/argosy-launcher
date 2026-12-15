@@ -87,6 +87,8 @@
     <string name="sync_session_save_queued">इस डिवाइस पर सेव हो गई। अभी तक अपलोड नहीं हुई।</string>
     <string name="sync_session_save_queued_orphan">इस डिवाइस पर सेव हो गई। अभी तक अपलोड नहीं हुई।</string>
     <string name="sync_session_save_not_kept">यह सेव बैकअप नहीं हो सकी।</string>
+    <string name="sync_save_too_large_title">%1$s का सेव सिंक नहीं हो सका</string>
+    <string name="sync_save_too_large_subtitle">यह सर्वर की स्वीकृत सीमा से बड़ा है। सेव इसी डिवाइस पर रहेगा।</string>
     <string name="sync_migration_refused_title">%1$s का सेव नहीं ले जाया जा सका</string>
     <string name="sync_migration_refused_no_route">Argosy इन दोनों एमुलेटर के बीच सेव नहीं बदल सकता</string>
     <string name="sync_migration_refused_unreadable">एमुलेटर का सेव फ़ोल्डर पढ़ा नहीं जा सकता</string>

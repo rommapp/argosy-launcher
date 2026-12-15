@@ -103,6 +103,7 @@
     <string name="save_channels_notice_failed_refused">Сервер отклонил изменение</string>
     <string name="save_channels_notice_failed_not_found">Больше нет на сервере</string>
     <string name="save_channels_notice_failed_conflict">Изменено на другом устройстве, повторите</string>
+    <string name="save_channels_notice_failed_too_large">Сохранение больше, чем принимает сервер</string>
     <string name="save_channels_notice_failed_unknown">Не удалось выполнить</string>
     <string name="save_channels_notice_hardcore_kept">Хардкорное сохранение оставлено</string>
     <string name="save_channels_notice_offline">Сервер недоступен</string>

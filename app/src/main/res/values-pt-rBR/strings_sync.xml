@@ -71,6 +71,8 @@
     <string name="sync_session_save_upload_failed_subtitle">%1$s: %2$s</string>
     <string name="sync_session_save_upload_failed_name_fallback">Save</string>
 
+    <string name="sync_save_too_large_title">Não foi possível sincronizar o save de %1$s</string>
+    <string name="sync_save_too_large_subtitle">Ele é maior do que o servidor aceita. O save continua neste dispositivo.</string>
     <string name="sync_migration_refused_title">Não foi possível mover o save de %1$s</string>
     <string name="sync_migration_refused_no_route">O Argosy não pode converter saves entre esses dois emuladores</string>
     <string name="sync_migration_refused_unreadable">A pasta de saves do emulador não pode ser lida</string>

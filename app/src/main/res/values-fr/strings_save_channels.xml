@@ -103,6 +103,7 @@
     <string name="save_channels_notice_failed_refused">Le serveur a refusé la modification</string>
     <string name="save_channels_notice_failed_not_found">N\'est plus sur le serveur</string>
     <string name="save_channels_notice_failed_conflict">Modifié ailleurs, réessayez</string>
+    <string name="save_channels_notice_failed_too_large">La sauvegarde dépasse la taille acceptée par le serveur</string>
     <string name="save_channels_notice_failed_unknown">Action impossible</string>
     <string name="save_channels_notice_hardcore_kept">Sauvegarde hardcore conservée</string>
     <string name="save_channels_notice_offline">Serveur injoignable</string>

@@ -103,6 +103,7 @@
     <string name="save_channels_notice_failed_refused">सर्वर ने बदलाव अस्वीकार किया</string>
     <string name="save_channels_notice_failed_not_found">अब सर्वर पर नहीं है</string>
     <string name="save_channels_notice_failed_conflict">कहीं और बदला गया, फिर से कोशिश करें</string>
+    <string name="save_channels_notice_failed_too_large">सेव सर्वर की स्वीकृत सीमा से बड़ा है</string>
     <string name="save_channels_notice_failed_unknown">यह पूरा नहीं हो सका</string>
     <string name="save_channels_notice_hardcore_kept">हार्डकोर सेव बनी रही</string>
     <string name="save_channels_notice_offline">सर्वर से संपर्क नहीं हो सका</string>

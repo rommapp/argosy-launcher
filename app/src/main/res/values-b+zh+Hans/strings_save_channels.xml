@@ -103,6 +103,7 @@
     <string name="save_channels_notice_failed_refused">服务器拒绝了此更改</string>
     <string name="save_channels_notice_failed_not_found">服务器上已不存在</string>
     <string name="save_channels_notice_failed_conflict">已在别处更改，请重试</string>
+    <string name="save_channels_notice_failed_too_large">存档超出了服务器允许的大小</string>
     <string name="save_channels_notice_failed_unknown">无法完成此操作</string>
     <string name="save_channels_notice_hardcore_kept">已保留硬核存档</string>
     <string name="save_channels_notice_offline">无法连接服务器</string>

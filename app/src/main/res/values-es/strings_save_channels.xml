@@ -103,6 +103,7 @@
     <string name="save_channels_notice_failed_refused">El servidor rechazó el cambio</string>
     <string name="save_channels_notice_failed_not_found">Ya no está en el servidor</string>
     <string name="save_channels_notice_failed_conflict">Cambiado en otro lugar, inténtalo de nuevo</string>
+    <string name="save_channels_notice_failed_too_large">La partida es más grande de lo que acepta el servidor</string>
     <string name="save_channels_notice_failed_unknown">No se pudo completar</string>
     <string name="save_channels_notice_hardcore_kept">Se conservó la partida guardada hardcore</string>
     <string name="save_channels_notice_offline">Servidor inaccesible</string>

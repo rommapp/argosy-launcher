@@ -1,0 +1,10 @@
+- Steam achievements in game details, Home and the lock screen
+- Cannonball platform support
+- NAOMI 2 as its own platform, with RetroArch support
+- Redesigned lock screen with the running game and achievement progress
+- Smaller save uploads to RomM
+- Fix saves stuck on "Not uploaded yet"
+- Fix a server save replacing your save at session end
+- Fix very large saves crashing the app
+- Fix PS3 package games not launching in aRMSX3
+- Fix built-in MAME 2003+ crashing on resume

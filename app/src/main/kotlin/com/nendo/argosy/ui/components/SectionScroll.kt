@@ -477,9 +477,7 @@ fun SectionFocusedScroll(
 
         val lastFocusable = sections.lastOrNull()?.focusEndIndex
         if (lastFocusable != null && focusedIndex >= lastFocusable && lastListIndex >= 0) {
-            val lastItem = visibleItems.find { it.index == lastListIndex }
-            val bottomAlignOffset = if (lastItem != null) lastItem.size - viewportHeight else 0
-            scroll(lastListIndex, bottomAlignOffset)
+            scroll(lastListIndex, 0)
             if (listState.layoutInfo.visibleItemsInfo.none { it.index == listIndex }) {
                 scroll(listIndex, 0)
             }

@@ -11,7 +11,11 @@ import com.nendo.argosy.ui.common.OverlayPageRow
 import com.nendo.argosy.ui.common.OverlayPageUi
 import com.nendo.argosy.ui.common.OverlayPlace
 import com.nendo.argosy.ui.input.InputResult
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal val SettingsUiState.overlayEditorFocus: OverlayPageFocus
     get() = OverlayPageFocus(row = focusedIndex, chip = overlay.chip)
@@ -37,6 +41,25 @@ internal fun gameOverlayMaxFocusIndex(state: SettingsUiState): Int =
 internal fun routeNavigateToGameOverlay(vm: SettingsViewModel, entry: OverlayPageFocus = OverlayPageFocus()) {
     routePushSection(vm, SettingsSection.GAME_OVERLAY)
     vm._uiState.update { it.withOverlayFocus(entry) }
+    if (vm._uiState.value.overlay.backdropPath == null) routeLoadOverlayBackdrop(vm)
+}
+
+private fun routeLoadOverlayBackdrop(vm: SettingsViewModel) {
+    vm.viewModelScope.launch {
+        val path = withContext(Dispatchers.IO) { recentScreenshotPath(vm) } ?: return@launch
+        vm._uiState.update { it.copy(overlay = it.overlay.copy(backdropPath = path)) }
+    }
+}
+
+private suspend fun recentScreenshotPath(vm: SettingsViewModel): String? {
+    val games = vm.displayDelegate.loadPreviewGames()
+    games.firstNotNullOfOrNull { vm.displayDelegate.getFirstCachedScreenshot(it.id) }?.let { return it }
+    return games.firstNotNullOfOrNull { game ->
+        val urls = vm.displayDelegate.getScreenshotUrls(game.id)
+        if (urls.isEmpty()) return@firstNotNullOfOrNull null
+        val index = if (urls.size > 1) 1 else 0
+        vm.imageCacheManager.cacheSingleScreenshot(game.id, urls[index], index)
+    }
 }
 
 internal fun routeFocusOverlayEditor(vm: SettingsViewModel, focus: OverlayPageFocus) {

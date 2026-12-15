@@ -722,7 +722,8 @@ data class OverlaySettingsState(
     val layout: GameOverlayLayout = GameOverlayLayout(),
     val canDrag: Boolean = true,
     val hasRoot: Boolean = false,
-    val chip: Int = 0
+    val chip: Int = 0,
+    val backdropPath: String? = null
 ) {
     val page: OverlayPageUi
         get() = OverlayPageUi(layout = layout, canDrag = canDrag, hasRoot = hasRoot)

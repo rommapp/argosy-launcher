@@ -6,6 +6,10 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import java.io.File
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -91,14 +95,16 @@ fun rememberOverlaySampleReadings(layout: GameOverlayLayout): GameOverlayReading
 }
 
 /**
- * The device screen in miniature with [layout]'s groups drawn where they stand. [outlined] gets an
- * accent outline and its name beside it, toward the middle of the screen. A tap reports the place under it to [onPlaceTap].
+ * The device screen in miniature with [layout]'s groups drawn where they stand, over the image at
+ * [backdropPath] when there is one. [outlined] gets an accent outline and its name beside it,
+ * toward the middle of the screen. A tap reports the place under it to [onPlaceTap].
  */
 @Composable
 fun OverlayScreenMap(
     layout: GameOverlayLayout,
     readings: GameOverlayReadings,
     outlined: OverlayGroup,
+    backdropPath: String?,
     modifier: Modifier = Modifier,
     onPlaceTap: (OverlayPlace) -> Unit
 ) {
@@ -134,6 +140,14 @@ fun OverlayScreenMap(
             }
     ) {
         val scale = maxWidth / screenWidth
+        if (backdropPath != null) {
+            AsyncImage(
+                model = File(backdropPath),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
         Box(
             modifier = Modifier
                 .wrapContentSize(Alignment.TopStart, unbounded = true)

@@ -151,6 +151,7 @@ fun OverlayEditorSection(
                 layout = page.layout,
                 readings = readings,
                 outlined = overlayEditedGroup(page, focus),
+                backdropPath = uiState.overlay.backdropPath,
                 modifier = Modifier.widthIn(max = mapWidth).fillMaxWidth(),
                 onPlaceTap = viewModel::tapOverlayMap
             )

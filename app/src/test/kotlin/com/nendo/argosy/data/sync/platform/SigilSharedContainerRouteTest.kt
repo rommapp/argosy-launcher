@@ -252,9 +252,21 @@ class SigilSharedContainerRouteTest {
         val listing = listOf("memcards/Mcd001.ps2/_pcsx2_superblock", "memcards/Mcd001.ps2/BASLUS-20642SYS/icon.sys", "Mcd002.ps2")
 
         assertEquals(
-            listing + listOf("memcards", "memcards/Mcd001.ps2", "memcards/Mcd001.ps2/BASLUS-20642SYS"),
+            listing + listOf("memcards", "memcards/Mcd001.ps2"),
             SigilSaveLocator.withFolders(listing)
         )
+    }
+
+    @Test
+    fun `save folders that hold no folder card stay out of the listing`() {
+        val azahar = listOf(
+            "sdmc/Nintendo 3DS/0/0/title/00040000/00030800/data/00000001/system1.dat",
+            "sdmc/Nintendo 3DS/0/0/title/00040000/00030800/data/00000001.metadata"
+        )
+        val peanuts = listOf("saves/01001B300B9BE000/heroes/slot0.sav")
+
+        assertEquals(azahar, SigilSaveLocator.withFolders(azahar))
+        assertEquals(peanuts, SigilSaveLocator.withFolders(peanuts))
     }
 
     private fun uploader(sigil: SigilSaveHandler, romMApi: RomMApi): SaveUploader {

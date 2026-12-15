@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.sync.platform
 
 import com.nendo.argosy.data.sync.FalSigilFileAccess
+import com.nendo.argosy.util.Logger
 import com.nendo.sigil.Sigil
 import com.nendo.sigil.SigilException
 import com.nendo.sigil.SigilResult
@@ -55,18 +56,23 @@ class SigilSaveLocator @Inject constructor(private val fileAccess: FalSigilFileA
         )
         SigilSaveLocation(shared = unit.unkeyed, own = unit.members.map { it.path })
     } catch (e: SigilException) {
+        Logger.warn("SigilSaveLocator", "[SaveSync] SIGIL | locate ${route.layout} under ${route.root} failed: ${e.message}")
         null
     }
 
     companion object {
         /**
-         * [listing] with every folder above a listed file added, so a shared file the layout names
-         * that is a folder on disk, a PCSX2 folder card, is seen as listed.
+         * [listing] with each PCSX2 folder card, the folder holding a listed
+         * [Ps2FolderCardSuperblock.FILE_NAME], added with the folders above it, so a shared card
+         * the layout names is seen as listed. Other folders stay out: Sigil reads every listed
+         * path as a file.
          */
         fun withFolders(listing: List<String>): List<String> {
-            val folders = listing.flatMap { path ->
-                path.split('/').dropLast(1).runningReduce { above, segment -> "$above/$segment" }
-            }
+            val folders = listing
+                .filter { it.substringAfterLast('/') == Ps2FolderCardSuperblock.FILE_NAME }
+                .flatMap { superblock ->
+                    superblock.split('/').dropLast(1).runningReduce { above, segment -> "$above/$segment" }
+                }
             return (listing + folders).distinct()
         }
     }

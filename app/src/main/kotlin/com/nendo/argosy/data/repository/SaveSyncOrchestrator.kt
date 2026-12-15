@@ -274,7 +274,7 @@ class SaveSyncOrchestrator @Inject constructor(
         if (scan.wholePath && processedWholePaths != null) {
             val pathKey = runCatching { localFile.canonicalPath }.getOrDefault(savePath)
             if (!processedWholePaths.add(listOfNotNull(pathKey, within?.key).joinToString("\n"))) {
-                Logger.debug(TAG, "[SaveSync] REFRESH gameId=${game.id} | resolved path already processed this pass | path=$pathKey")
+                Logger.debug(TAG, "[SaveSync] REFRESH gameId=${game.id} | resolved path already processed this pass | path=$pathKey, within=${within?.key?.replace('\n', ',')}")
                 return@withContext RefreshOutcome.Unchanged
             }
         }

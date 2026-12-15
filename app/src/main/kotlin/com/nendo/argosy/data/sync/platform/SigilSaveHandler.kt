@@ -630,9 +630,12 @@ class SigilSaveHandler @Inject constructor(
     }
 
     private suspend fun locate(route: SigilRoute, gameId: Long): SigilSaveLocation? {
-        if (openRoot(route) != null) return null
+        openRoot(route)?.let {
+            Logger.debug(TAG, "[SaveSync] SIGIL | locate game $gameId: root ${route.root} not open: $it")
+            return null
+        }
         val game = gameDao.getById(gameId)?.let { withSaveId(route, it) } ?: return null
-        return saveLocator.locate(route, identity(game, titleIdCandidates(game)), contentName(game))
+        return saveLocator.locate(route, identity(game, titleIdCandidates(game)), contentName(route, game))
     }
 
     /**
@@ -859,7 +862,7 @@ class SigilSaveHandler @Inject constructor(
         var kept: SaveBytes? = null
         return try {
             fun run(claimed: List<String>): Collected =
-                collectOnce(route, sigilGame, contentName(game), ids, committedState(stored), claimed, keepUnit)
+                collectOnce(route, sigilGame, contentName(route, game), ids, committedState(stored), claimed, keepUnit)
             val first = run(emptyList()).also { kept = it.bytes }
             val fresh = if (claimNewSaves) newlyUnowned(stored?.unowned, first.result.unowned) else emptyList()
             val chosen = if (fresh.isEmpty()) {
@@ -989,7 +992,7 @@ class SigilSaveHandler @Inject constructor(
 
     private fun placesFile(route: SigilRoute, game: GameEntity, file: File): Boolean =
         File(route.root).absoluteFile == file.absoluteFile.parentFile &&
-            file.nameWithoutExtension == File(contentName(game)).nameWithoutExtension
+            file.nameWithoutExtension == File(contentName(route, game)).nameWithoutExtension
 
     /**
      * Restores [unit] under [route], overwriting what is there, and stores the sync state the
@@ -1027,7 +1030,7 @@ class SigilSaveHandler @Inject constructor(
         val ids = titleIdCandidates(game)
         val anchor = committedState(loadState(stateKey(route, game)))
         try {
-            val result = collectOnce(route, identity(game, ids), contentName(game), ids, anchor, emptyList(), keepUnit = false).result
+            val result = collectOnce(route, identity(game, ids), contentName(route, game), ids, anchor, emptyList(), keepUnit = false).result
             if (result.unitSize <= 0L) {
                 SigilProbe.Absent
             } else {
@@ -1073,7 +1076,7 @@ class SigilSaveHandler @Inject constructor(
                     val result = Sigil.collect(
                         game = sigilGame,
                         core = arrangement.layout,
-                        contentPath = contentName(game),
+                        contentPath = contentName(route, game, files.keys),
                         saveRoot = scratch.absolutePath,
                         options = arrangement.options,
                         gameIds = ids,
@@ -1115,13 +1118,13 @@ class SigilSaveHandler @Inject constructor(
         val sigilGame = identity(game, ids)
         val state = committedState(loadState(stateKey))
         fun fromBytes(bytes: ByteArray) = Sigil.restore(
-            unit = bytes, game = sigilGame, core = route.layout, contentPath = contentName(game),
+            unit = bytes, game = sigilGame, core = route.layout, contentPath = contentName(route, game),
             saveRoot = route.sigilRoot, options = route.options, gameIds = ids, state = state,
             unmanaged = true, overwriteLocal = true, profile = route.profile,
             fileAccess = route.accessThrough(fileAccess.whole)
         )
         fun fromFile(file: File) = Sigil.restoreFrom(
-            unitFile = file, game = sigilGame, core = route.layout, contentPath = contentName(game),
+            unitFile = file, game = sigilGame, core = route.layout, contentPath = contentName(route, game),
             saveRoot = route.sigilRoot, options = route.options, gameIds = ids, state = state,
             unmanaged = true, overwriteLocal = true, profile = route.profile,
             fileAccess = route.accessThrough(fileAccess)
@@ -1207,8 +1210,14 @@ class SigilSaveHandler @Inject constructor(
             cartFeatureScanner.featuresFor(game)
         )
 
-    private fun contentName(game: GameEntity): String =
-        game.localPath?.let { File(it).name } ?: game.title
+    private fun contentName(route: SigilRoute, game: GameEntity, present: Collection<String>? = null): String {
+        val rom = game.localPath?.let(::File) ?: return game.title
+        val emulatorId = route.emulatorPackage?.let(emulatorResolver::resolveEmulatorId)
+        if (emulatorId != PokeDaisySaveNames.EMULATOR_ID) return rom.name
+        val names = present ?: runCatching { route.accessThrough(fileAccess.whole).list(route.sigilRoot, "") }.getOrNull()
+            .orEmpty().filterNot { it.isDirectory }.map { it.name }
+        return "${PokeDaisySaveNames.stemFor(rom, names)}.${rom.extension}"
+    }
 
     private fun describe(e: SigilException): String =
         listOf(e.message, e.problem.takeIf { it.isNotEmpty() }).filterNotNull().joinToString(": ")

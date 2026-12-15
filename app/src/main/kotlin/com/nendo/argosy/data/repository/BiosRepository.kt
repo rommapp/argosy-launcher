@@ -1237,26 +1237,27 @@ class BiosRepository @Inject constructor(
         val edenBasePath = BiosPathRegistry.getEdenDataPath(edenPackage)
 
         val switchFirmware = firmwareDao.getByPlatformSlug(SWITCH_SLUG)
-        val prodKeysFile = SwitchFirmwareFiles.prodKeys(switchFirmware)
-        val firmwareZipFile = SwitchFirmwareFiles.newestFirmwareZip(switchFirmware)
+        val prodKeysPath = SwitchFirmwareFiles.prodKeys(switchFirmware)?.localPath
+        val source = SwitchFirmwareFiles.firmwareSource(switchFirmware)
 
-        if (prodKeysFile?.localPath == null || firmwareZipFile?.localPath == null) {
-            Logger.warn(TAG, "Switch firmware install: missing required files | prodKeys=${prodKeysFile?.localPath}, firmwareZip=${firmwareZipFile?.localPath}")
+        if (prodKeysPath == null || source == null) {
+            Logger.warn(TAG, "Switch firmware install: missing required files | prodKeys=$prodKeysPath, firmware=$source")
             return@withContext SwitchInstallResult.MissingFiles
         }
 
-        val prodKeysPath = prodKeysFile.localPath!!
-        val firmwareZipPath = firmwareZipFile.localPath!!
-
-        Logger.info(TAG, "Installing Switch firmware | prodKeys=$prodKeysPath, firmwareZip=$firmwareZipPath, eden=$edenBasePath")
+        Logger.info(TAG, "Installing Switch firmware | prodKeys=$prodKeysPath, firmware=${firmwareLabel(source)}, eden=$edenBasePath")
 
         try {
-            FileInputStream(firmwareZipPath).use { firmwareStream ->
-                val isValid = switchKeyManager.validateKeysForFirmware(prodKeysPath, firmwareStream)
-                if (!isValid) {
-                    Logger.warn(TAG, "Switch firmware validation failed: keys incompatible with firmware")
-                    return@withContext SwitchInstallResult.ValidationFailed("prod.keys incompatible with firmware")
+            val isValid = when (source) {
+                is SwitchFirmwareSource.Archive -> FileInputStream(source.path).use { firmwareStream ->
+                    switchKeyManager.validateKeysForFirmware(prodKeysPath, firmwareStream)
                 }
+                is SwitchFirmwareSource.LooseNcas ->
+                    switchKeyManager.validateKeysForNcaFiles(prodKeysPath, source.paths.map(::File))
+            }
+            if (!isValid) {
+                Logger.warn(TAG, "Switch firmware validation failed: keys incompatible with firmware")
+                return@withContext SwitchInstallResult.ValidationFailed("prod.keys incompatible with firmware")
             }
 
             val edenDirs = listOf(
@@ -1287,10 +1288,13 @@ class BiosRepository @Inject constructor(
             }
 
             val registeredDir = "$edenBasePath/nand/system/Contents/registered"
-            val firmwareNcas = ZipFile(firmwareZipPath).use { zip ->
-                zip.entries().asSequence()
-                    .filter { it.name.endsWith(".nca", ignoreCase = true) }
-                    .associate { File(it.name).name to it.size }
+            val firmwareNcas = when (source) {
+                is SwitchFirmwareSource.Archive -> ZipFile(source.path).use { zip ->
+                    zip.entries().asSequence()
+                        .filter { it.name.endsWith(".nca", ignoreCase = true) }
+                        .associate { File(it.name).name to it.size }
+                }
+                is SwitchFirmwareSource.LooseNcas -> source.paths.map(::File).associate { it.name to it.length() }
             }
 
             if (firmwareAlreadyInstalled(registeredDir, firmwareNcas)) {
@@ -1306,21 +1310,25 @@ class BiosRepository @Inject constructor(
 
             val totalFiles = firmwareNcas.size
             var extractedCount = 0
+            val writeNca = { ncaFileName: String, input: java.io.InputStream ->
+                onProgress?.invoke(extractedCount + 1, totalFiles, ncaFileName)
+                val outPath = "$registeredDir/$ncaFileName"
+                val out = fal.getOutputStream(outPath)
+                    ?: throw java.io.IOException("Cannot write $outPath")
+                out.use { input.copyTo(it) }
+                extractedCount++
+            }
 
-            ZipInputStream(FileInputStream(firmwareZipPath)).use { zip ->
-                var entry = zip.nextEntry
-                while (entry != null) {
-                    if (entry.name.endsWith(".nca", ignoreCase = true)) {
-                        val ncaFileName = File(entry.name).name
-                        onProgress?.invoke(extractedCount + 1, totalFiles, ncaFileName)
-
-                        val outPath = "$registeredDir/$ncaFileName"
-                        val out = fal.getOutputStream(outPath)
-                            ?: throw java.io.IOException("Cannot write $outPath")
-                        out.use { zip.copyTo(it) }
-                        extractedCount++
+            when (source) {
+                is SwitchFirmwareSource.Archive -> ZipInputStream(FileInputStream(source.path)).use { zip ->
+                    var entry = zip.nextEntry
+                    while (entry != null) {
+                        if (entry.name.endsWith(".nca", ignoreCase = true)) writeNca(File(entry.name).name, zip)
+                        entry = zip.nextEntry
                     }
-                    entry = zip.nextEntry
+                }
+                is SwitchFirmwareSource.LooseNcas -> source.paths.map(::File).forEach { nca ->
+                    nca.inputStream().use { writeNca(nca.name, it) }
                 }
             }
 
@@ -1402,7 +1410,12 @@ class BiosRepository @Inject constructor(
     suspend fun isSwitchFirmwareReady(): Boolean = withContext(Dispatchers.IO) {
         val switchFirmware = firmwareDao.getByPlatformSlug(SWITCH_SLUG)
         SwitchFirmwareFiles.prodKeys(switchFirmware) != null &&
-            SwitchFirmwareFiles.newestFirmwareZip(switchFirmware) != null
+            SwitchFirmwareFiles.firmwareSource(switchFirmware) != null
+    }
+
+    private fun firmwareLabel(source: SwitchFirmwareSource): String = when (source) {
+        is SwitchFirmwareSource.Archive -> source.path
+        is SwitchFirmwareSource.LooseNcas -> "${source.paths.size} loose NCA files"
     }
 
     internal fun calculateMd5(file: File): String {

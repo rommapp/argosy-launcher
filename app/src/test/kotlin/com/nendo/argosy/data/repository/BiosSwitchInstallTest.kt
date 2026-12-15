@@ -33,6 +33,7 @@ class BiosSwitchInstallTest {
     private lateinit var firmwareZip: File
     private val written = mutableMapOf<String, ByteArrayOutputStream>()
     private val peanutsBios = mockk<com.nendo.argosy.data.emulator.PeanutsBiosInstaller>()
+    private val keys = mockk<SwitchKeyManager>(relaxed = true)
 
     @Before
     fun setUp() {
@@ -57,8 +58,8 @@ class BiosSwitchInstallTest {
             firmware(2, "Firmware.zip", firmwareZip)
         )
         every { peanutsBios.install(any()) } returns com.nendo.argosy.data.emulator.PeanutsBiosResult.NOT_INSTALLED
-        val keys = mockk<SwitchKeyManager>(relaxed = true)
         every { keys.validateKeysForFirmware(any(), any()) } returns true
+        every { keys.validateKeysForNcaFiles(any(), any()) } returns true
 
         fal = mockk(relaxed = true)
         every { fal.mkdirs(any()) } returns true
@@ -160,6 +161,51 @@ class BiosSwitchInstallTest {
             setOf("a.nca", "b.cnmt.nca"),
             written.keys.filter { "/nand/system/Contents/registered/" in it }.map { it.substringAfterLast('/') }.toSet()
         )
+    }
+
+    private fun looseNcaRows(downloadedLast: Boolean = true): List<FirmwareEntity> {
+        val prodKeys = File(tempDir, "prod.keys")
+        val ncas = listOf("a.nca", "b.cnmt.nca").map { name ->
+            File(tempDir, name).apply { writeText("loose $name") }
+        }
+        return listOf(firmware(1, "prod.keys", prodKeys)) + ncas.mapIndexed { i, file ->
+            val row = firmware(10L + i, file.name, file)
+            if (i == ncas.lastIndex && !downloadedLast) row.copy(localPath = null) else row
+        }
+    }
+
+    @Test
+    fun `loose firmware NCAs with no zip reach Eden byte for byte`() = runBlocking {
+        coEvery { firmwareDao.getByPlatformSlug("switch") } returns looseNcaRows()
+
+        val result = repository.installSwitchFirmware()
+
+        assertEquals(BiosRepository.SwitchInstallResult.Success, result)
+        val registered = written.filterKeys { "/nand/system/Contents/registered/" in it }
+            .mapKeys { it.key.substringAfterLast('/') }
+            .mapValues { it.value.toString(Charsets.UTF_8) }
+        assertEquals(mapOf("a.nca" to "loose a.nca", "b.cnmt.nca" to "loose b.cnmt.nca"), registered)
+    }
+
+    @Test
+    fun `loose firmware with an NCA still downloading installs nothing`() = runBlocking {
+        coEvery { firmwareDao.getByPlatformSlug("switch") } returns looseNcaRows(downloadedLast = false)
+
+        val result = repository.installSwitchFirmware()
+
+        assertEquals(BiosRepository.SwitchInstallResult.MissingFiles, result)
+        assertTrue(written.keys.none { "/nand/system/Contents/registered/" in it })
+    }
+
+    @Test
+    fun `loose firmware the keys cannot decrypt is a key mismatch`() = runBlocking {
+        coEvery { firmwareDao.getByPlatformSlug("switch") } returns looseNcaRows()
+        every { keys.validateKeysForNcaFiles(any(), any()) } returns false
+
+        val result = repository.installSwitchFirmware()
+
+        assertTrue(result is BiosRepository.SwitchInstallResult.ValidationFailed)
+        assertTrue(written.keys.none { "/nand/system/Contents/registered/" in it })
     }
 
     @Test

@@ -2,12 +2,28 @@ package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.entity.FirmwareEntity
 
+internal sealed interface SwitchFirmwareSource {
+    data class Archive(val path: String) : SwitchFirmwareSource
+    data class LooseNcas(val paths: List<String>) : SwitchFirmwareSource
+}
+
 internal object SwitchFirmwareFiles {
     private val prodKeysName = Regex("prod.*\\.keys", RegexOption.IGNORE_CASE)
     private val versionPattern = Regex("\\d+(?:\\.\\d+)*")
 
     fun prodKeys(rows: List<FirmwareEntity>): FirmwareEntity? =
         rows.firstOrNull { it.localPath != null && prodKeysName.matches(it.fileName) }
+
+    /**
+     * The firmware to install: the newest downloaded firmware zip, or else the platform's loose
+     * `.nca` files, but only once every one the server lists is downloaded.
+     */
+    fun firmwareSource(rows: List<FirmwareEntity>): SwitchFirmwareSource? {
+        newestFirmwareZip(rows)?.localPath?.let { return SwitchFirmwareSource.Archive(it) }
+        val ncas = rows.filter { it.fileName.endsWith(".nca", ignoreCase = true) }
+        if (ncas.isEmpty() || ncas.any { it.localPath == null }) return null
+        return SwitchFirmwareSource.LooseNcas(ncas.mapNotNull { it.localPath })
+    }
 
     fun newestFirmwareZip(rows: List<FirmwareEntity>): FirmwareEntity? =
         rows.filter { it.localPath != null && it.fileName.endsWith(".zip", ignoreCase = true) }

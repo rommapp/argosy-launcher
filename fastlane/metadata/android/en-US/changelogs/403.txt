@@ -1,0 +1,10 @@
+- Redesigned interface across the whole app
+- Unified gamepad controls, customizable for Home, Library and Collections
+- Game overlay for all emulators
+- Steam achievements in game details, Home and the lock screen
+- ScummVM save sync
+- Super ZSNES save sync
+- NeoCD built-in core for Neo Geo CD
+- Cannonball and NAOMI 2 platforms
+- Controller keyboard for comments, posts, reviews and music search
+- Fix armGBA core updates after its rename to arqGBA

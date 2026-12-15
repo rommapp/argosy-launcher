@@ -10,7 +10,6 @@ import com.nendo.argosy.data.local.entity.MediaItemEntity
 import com.nendo.argosy.data.media.MediaAvailabilityVerifier
 import com.nendo.argosy.data.remote.jellyfin.JellyfinResult
 import com.nendo.argosy.data.repository.MediaRepository
-import com.nendo.argosy.domain.model.MediaPlayTarget
 import com.nendo.argosy.domain.usecase.media.ResolveMediaPlayTargetUseCase
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -18,16 +17,15 @@ import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
 import com.nendo.argosy.ui.screens.home.ColumnsState
 import com.nendo.argosy.ui.screens.media.delegates.MediaDownloadDelegate
 import com.nendo.argosy.ui.screens.media.delegates.MediaDownloadPromptOutcome
-import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.screens.media.delegates.MediaShowsDelegate
+import com.nendo.argosy.ui.screens.media.delegates.showsFor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -46,7 +44,7 @@ class MediaLibraryViewModel @Inject constructor(
     private val availabilityVerifier: MediaAvailabilityVerifier,
     private val downloadDelegate: MediaDownloadDelegate,
     private val gradientExtractionDelegate: GradientExtractionDelegate,
-    private val resolveMediaPlayTarget: ResolveMediaPlayTargetUseCase,
+    resolveMediaPlayTarget: ResolveMediaPlayTargetUseCase,
     private val quickNavigation: com.nendo.argosy.data.preferences.QuickNavigationSource,
     preferencesRepository: com.nendo.argosy.data.preferences.UserPreferencesRepository
 ) : ViewModel() {
@@ -61,8 +59,15 @@ class MediaLibraryViewModel @Inject constructor(
     val backdropSettings: StateFlow<MediaBackdropSettings> = _backdropSettings.asStateFlow()
 
     private val selectedLibraryId = MutableStateFlow<String?>(null)
-    private val showReload = MutableStateFlow(0)
     private var promptItem: MediaItemUi? = null
+
+    val shows = MediaShowsDelegate(
+        state = _uiState,
+        scope = viewModelScope,
+        mediaRepository = mediaRepository,
+        availabilityVerifier = availabilityVerifier,
+        resolveMediaPlayTarget = resolveMediaPlayTarget
+    )
 
     init {
         observeSignInState()
@@ -71,7 +76,7 @@ class MediaLibraryViewModel @Inject constructor(
         observeItems()
         observeGradients()
         observeTransfers()
-        observeFocusedShow()
+        shows.start()
         observeFocusForCompanion()
         availabilityVerifier.verifyOnOpen()
         viewModelScope.launch {
@@ -188,12 +193,6 @@ class MediaLibraryViewModel @Inject constructor(
         }
     }
 
-    private fun MediaLibraryUiState.showsFor(
-        items: List<MediaItemUi>,
-        episodes: Map<String, List<MediaItemUi>>
-    ): ColumnsState =
-        if (view == MediaLibraryView.SHOWS) shows.rebuiltWith(buildShowColumns(items, episodes)) else shows
-
     private fun sameApartFromGradients(old: List<MediaItemEntity>, new: List<MediaItemEntity>): Boolean =
         old.size == new.size && old.indices.all { i ->
             old[i] == new[i] || old[i].copy(gradientColors = null) == new[i].copy(gradientColors = null)
@@ -225,47 +224,6 @@ class MediaLibraryViewModel @Inject constructor(
         }
     }
 
-    private fun observeFocusedShow() {
-        viewModelScope.launch {
-            combine(_uiState.map { it.focusedShow?.itemId }.distinctUntilChanged(), showReload) { id, _ -> id }
-                .collectLatest { showId ->
-                    if (showId == null || _uiState.value.showEpisodes.containsKey(showId)) return@collectLatest
-                    delay(ComponentDefaults.MediaLibrary.showsLoadDebounceMs.toLong())
-                    loadShowEpisodes(showId)
-                }
-        }
-    }
-
-    private suspend fun loadShowEpisodes(showId: String) {
-        var entities = mediaRepository.getSeriesEpisodes(showId)
-        if (entities.isEmpty() && resolveMediaPlayTarget.fetchFirstSeason(showId)) {
-            entities = mediaRepository.getSeriesEpisodes(showId)
-        }
-        val userData = mediaRepository.getUserDataFor(entities.map { it.itemId })
-        val verified = availabilityVerifier.availability.value
-        val episodes = entities.map { it.toMediaItemUi(mediaRepository, userData[it.itemId], verified) }
-        val next = resolveMediaPlayTarget.nextOf(episodes.map { it.itemId })
-        val start = episodes.indexOfFirst { it.itemId == next }.coerceAtLeast(0)
-        _uiState.update { state ->
-            val loaded = state.showEpisodes + (showId to episodes)
-            val rebuilt = state.showsFor(state.items, loaded)
-            state.copy(
-                showEpisodes = loaded,
-                shows = rebuilt.copy(itemIndex = rebuilt.itemIndex + (showId to start))
-            )
-        }
-    }
-
-    /**
-     * Drops the loaded episodes of the focused show and reads them again, for a return from the
-     * player with new watch state.
-     */
-    fun reloadFocusedShow() {
-        val showId = _uiState.value.focusedShow?.itemId ?: return
-        _uiState.update { it.copy(showEpisodes = it.showEpisodes - showId) }
-        showReload.update { it + 1 }
-    }
-
     fun onPosterLoaded(itemId: String, bitmap: android.graphics.Bitmap) {
         gradientExtractionDelegate.extractForMedia(viewModelScope, itemId, bitmap)
     }
@@ -273,10 +231,6 @@ class MediaLibraryViewModel @Inject constructor(
     fun setColumnsCount(columns: Int) {
         if (columns <= 0) return
         _uiState.update { if (it.columnsCount == columns) it else it.copy(columnsCount = columns) }
-    }
-
-    fun setShowsSlotCount(slots: Int) {
-        _uiState.update { it.copy(shows = it.shows.withSlotCount(slots)) }
     }
 
     /**
@@ -366,15 +320,6 @@ class MediaLibraryViewModel @Inject constructor(
         val size = _uiState.value.items.size
         if (size == 0) return
         _uiState.update { it.copy(zone = MediaLibraryZone.CONTENT, focusedIndex = index.coerceIn(0, size - 1)) }
-    }
-
-    /**
-     * Moves the Shows cursor [offset] columns, as a tap on a column does.
-     */
-    fun focusShowColumn(offset: Int) {
-        _uiState.update { state ->
-            state.copy(zone = MediaLibraryZone.CONTENT, shows = state.shows.movedBy(offset) ?: state.shows)
-        }
     }
 
     private fun moveContent(dx: Int, dy: Int): Boolean {
@@ -490,12 +435,7 @@ class MediaLibraryViewModel @Inject constructor(
             if (!openResumePrompt(item)) onPlay(item.itemId)
             return
         }
-        viewModelScope.launch {
-            when (val target = resolveMediaPlayTarget(item.itemId)) {
-                is MediaPlayTarget.Play -> onPlay(target.itemId)
-                is MediaPlayTarget.OpenDetail -> onOpenDetails(target.itemId)
-            }
-        }
+        shows.playShow(item.itemId, onPlay, onOpenDetails)
     }
 
     private fun openResumePrompt(item: MediaItemUi): Boolean {
@@ -576,7 +516,7 @@ class MediaLibraryViewModel @Inject constructor(
                 val played = !menu.targetPlayed
                 viewModelScope.launch {
                     mediaRepository.setPlayed(menu.targetItemId, played)
-                    reloadFocusedShow()
+                    shows.reloadFocusedShow()
                 }
             }
             MediaMenuAction.ToggleFavorite -> {

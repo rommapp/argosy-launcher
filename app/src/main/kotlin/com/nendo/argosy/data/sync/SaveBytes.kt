@@ -17,7 +17,9 @@ import java.io.RandomAccessFile
 sealed class SaveBytes {
     abstract val size: Long
 
-    /** The bytes as a request body, readable once per request; a retry builds another. */
+    /**
+     * The bytes as a request body, readable once per request; a retry builds another.
+     */
     abstract fun requestBody(type: MediaType?): RequestBody
 
     /**
@@ -26,7 +28,9 @@ sealed class SaveBytes {
      */
     abstract fun moveTo(target: File): Boolean
 
-    /** Deletes a [Temporary] file. Does nothing for the others. */
+    /**
+     * Deletes a [Temporary] file. Does nothing for the others.
+     */
     open fun release() = Unit
 
     class InMemory(val data: ByteArray) : SaveBytes() {

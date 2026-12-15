@@ -353,7 +353,8 @@ class DoodleViewModel @Inject constructor(
                 showGamePicker = true,
                 gamePickerQuery = "",
                 gamePickerFocusIndex = 0,
-                gamePickerSearchFocused = true
+                gamePickerSearchFocused = true,
+                gamePickerKeyboardOpen = false
             )
         }
         viewModelScope.launch {
@@ -364,7 +365,15 @@ class DoodleViewModel @Inject constructor(
 
     fun hideGamePicker() {
         gameSearchJob?.cancel()
-        _uiState.update { it.copy(showGamePicker = false) }
+        _uiState.update { it.copy(showGamePicker = false, gamePickerKeyboardOpen = false) }
+    }
+
+    fun openGamePickerKeyboard() {
+        _uiState.update { it.copy(gamePickerSearchFocused = true, gamePickerKeyboardOpen = true) }
+    }
+
+    fun closeGamePickerKeyboard() {
+        _uiState.update { it.copy(gamePickerKeyboardOpen = false) }
     }
 
     fun focusGamePickerSearch() {

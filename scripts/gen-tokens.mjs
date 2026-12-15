@@ -10,6 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "..");
 const TOKENS_PATH = path.join(REPO, "design-system-docs/tokens.json");
 const KOTLIN_OUT = path.join(REPO, "app/src/main/kotlin/com/nendo/argosy/ui/theme/generated");
+const PLAIN_KOTLIN_OUT = path.join(REPO, "app/src/main/kotlin/com/nendo/argosy/util/generated");
 
 const HEADER_KT = `// AUTO-GENERATED. DO NOT EDIT.
 // Source: design-system-docs/tokens.json
@@ -287,8 +288,6 @@ function emitTypographyTokens(typography) {
     ...imports,
     ``,
     `object TypographyTokens {`,
-    `    const val minFontSizeSp = ${TYPE_MIN_FONT_SIZE}`,
-    ``,
   ];
 
   for (const [name, style] of Object.entries(typography)) {
@@ -357,6 +356,24 @@ function emitMotionTokens(motion) {
   out.push(`    }`);
   out.push(``);
 
+  out.push(`}`);
+  out.push(``);
+
+  return out.join("\n");
+}
+
+function emitMotionDurations(motion) {
+  const out = [
+    HEADER_KT,
+    `@file:Suppress("unused")`,
+    ``,
+    `package com.nendo.argosy.util.generated`,
+    ``,
+    `object MotionDurations {`,
+  ];
+  for (const [name, ms] of Object.entries(motion.tween)) {
+    out.push(`    const val ${name}Ms = ${ms}`);
+  }
   out.push(`}`);
   out.push(``);
 
@@ -472,7 +489,9 @@ function emitComponentDefaults(components, enums) {
   function isFloatField(field) {
     const f = field.toLowerCase();
     return f.includes("alpha") || f.includes("scale") || f.includes("saturation")
-        || f.includes("ratio") || f.includes("percent") || f.includes("rpm");
+        || f.includes("ratio") || f.includes("percent") || f.includes("rpm")
+        || f.includes("lightness") || f.includes("shade") || f.includes("energy")
+        || f.includes("decay") || f.endsWith("mm");
   }
 
   function renderValue(field, value) {
@@ -537,6 +556,7 @@ async function main() {
   const tokens = JSON.parse(raw);
 
   await fs.mkdir(KOTLIN_OUT, { recursive: true });
+  await fs.mkdir(PLAIN_KOTLIN_OUT, { recursive: true });
 
   const writes = [
     [path.join(KOTLIN_OUT, "ColorTokens.kt"),       emitColorTokens(tokens.color)],
@@ -545,6 +565,7 @@ async function main() {
     [path.join(KOTLIN_OUT, "MotionTokens.kt"),      emitMotionTokens(tokens.motion)],
     [path.join(KOTLIN_OUT, "InputTokens.kt"),       emitInputTokens(tokens.input)],
     [path.join(KOTLIN_OUT, "ComponentDefaults.kt"), emitComponentDefaults(tokens.components, tokens.enums)],
+    [path.join(PLAIN_KOTLIN_OUT, "MotionDurations.kt"), emitMotionDurations(tokens.motion)],
   ];
 
   for (const [outPath, content] of writes) {

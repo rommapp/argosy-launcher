@@ -127,10 +127,10 @@ fun CompanionAppBar(
         if (!toolsOpen) showToolFocus = true
     }
     val listState = rememberLazyListState()
-    val appIconSize = Dimens.iconXl
+    val appIconSize = ComponentDefaults.LauncherDock.appIconSizeDp.dp
     val controlIconSize = Dimens.iconMd
     val slot = maxOf(minimumTouchTarget, appIconSize)
-    val gap = Dimens.spacingSm
+    val gap = ComponentDefaults.LauncherDock.appGapDp.dp
     val padding = Dimens.spacingMd
     val ringOutset = Dimens.spacingXs
     val density = LocalDensity.current
@@ -179,11 +179,17 @@ fun CompanionAppBar(
             controlIconSize = controlIconSize.value,
             controlCount = if (toolsAvailable) 2 else 1
         )
+        Box(
+            modifier = Modifier
+                .width(widths.width.dp)
+                .height(height)
+                .graphicsLayer { alpha = ComponentDefaults.LauncherDock.surfaceAlpha }
+                .frostedSurface()
+        )
         Row(
             modifier = Modifier
                 .width(widths.width.dp)
                 .height(height)
-                .frostedSurface()
                 .padding(horizontal = widths.padding.dp, vertical = gap),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -527,8 +533,9 @@ internal fun CompanionAppItem(
             }.getOrNull()
         }
     }
+    val iconSize = ComponentDefaults.LauncherDock.appIconSizeDp.dp
     Box(
-        modifier = modifier.size(maxOf(minimumTouchTarget, Dimens.iconXl))
+        modifier = modifier.size(maxOf(minimumTouchTarget, iconSize))
             .touchOnly(onClick)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
@@ -540,7 +547,7 @@ internal fun CompanionAppItem(
     ) {
         Box(
             modifier = Modifier
-                .requiredSize(Dimens.iconXl + Dimens.spacingXs * 2)
+                .requiredSize(iconSize + Dimens.spacingXs * 2)
                 .argosyFocusIndicators(
                     focused = isFocused,
                     indicators = FocusIndicators.Ring,
@@ -553,7 +560,7 @@ internal fun CompanionAppItem(
                 model = AppIconData(packageName),
                 contentDescription = label ?: packageName,
                 modifier = Modifier
-                    .size(Dimens.iconXl)
+                    .size(iconSize)
                     .clip(CircleShape)
                     .background(LocalArgosyTheme.current.surfaceRaised),
                 contentScale = ContentScale.Fit

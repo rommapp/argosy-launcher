@@ -553,6 +553,8 @@
     <string name="reviews_editor_visibility_friends">Freunde</string>
     <string name="reviews_editor_visibility_public">Alle</string>
     <string name="reviews_editor_body_placeholder">Was ist dir aufgefallen? Leer lassen, um nur das Urteil zu veröffentlichen.</string>
+    <string name="reviews_editor_body_keyboard_label">Deine Rezension</string>
+    <string name="reviews_editor_body_keyboard_submit">Fertig</string>
     <plurals name="reviews_editor_chars_left">
         <item quantity="one">Noch %d Zeichen</item>
         <item quantity="other">Noch %d Zeichen</item>

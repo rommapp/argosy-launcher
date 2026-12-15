@@ -12,6 +12,7 @@
     <string name="social_post_kind_favorited">Favorite</string>
     <string name="social_post_kind_rated">Rated</string>
     <string name="social_post_kind_friend_added">New Friend</string>
+    <!-- Kind label on a post about a game collection being shared, saved, created or updated. Noun: a list of games. -->
     <string name="social_post_kind_collection">Collection</string>
     <string name="social_post_kind_doodle">Doodle</string>
     <!-- Noun: a text post. -->
@@ -80,6 +81,7 @@
     <string name="social_post_screen_title">Post</string>
     <string name="social_post_loading">Loading post</string>
     <string name="social_post_comment_count">Comments: %1$d</string>
+    <!-- Label beside the reader's own time in the post's game. "Play" is the noun: time spent playing. -->
     <string name="social_post_your_play_time">Your Play Time</string>
     <string name="social_post_view_game">View Game</string>
     <string name="social_post_like">Like</string>
@@ -90,6 +92,7 @@
     <!-- Create Post. -->
     <string name="social_posteditor_visibility_label">Visibility</string>
     <string name="social_posteditor_game_link_label">Link a Game</string>
+    <!-- Label beside the author's time in the linked game, while writing a post. "Play" is the noun: time spent playing. -->
     <string name="social_posteditor_your_play_time">Your Play Time</string>
 
     <!-- Doodle editor. -->

@@ -19,6 +19,18 @@ the same breath.
 - The top face button's job is listed by screen in `input.md`. Details on Y is gone for
   games, in the L3 menu and in Collections too.
 - The enum width rule is DECIDED. Its figures are PROPOSED until checked on a device.
+- The 3.6 What's New reaches every player once, new installs included, after setup. The
+  2026-12-12 line on the Controls page put a button in a popup for upgraders; the
+  2026-12-15 ruling on the input tour is later, and the Controls button now sits on its last
+  card.
+- The input tour is an intro and five cards, Quick Panel last. The earlier 2026-12-15 line made
+  it six cards with Button Icons last; the card-by-card walkthrough later that day removed
+  Button Icons, moved its picker to Face Buttons and its footer to Quick Panel. The intro's
+  title Controls, its place in the page count, the Button Icons subtitle and the faint Quick
+  Navigation lines went with it.
+- The intro is titled "Unified Controls" and carries two paragraphs and the lit pad. The earlier
+  same-day lines titled it New Controls and gave it an index of the five cards; the later rework
+  ruling replaced both, and the cropped pad views on the split cards went with it.
 
 ## Foundations
 

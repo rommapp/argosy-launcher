@@ -203,10 +203,6 @@ class MusicPlayerViewModel @Inject constructor(
         _uiState.update { it.copy(focusedRow = MusicPlayerRow.VOLUME) }
     }
 
-    fun focusAddTracksRow() {
-        _uiState.update { it.copy(focusedRow = MusicPlayerRow.ADD_TRACKS) }
-    }
-
     fun toggleMusicEnabled(): Boolean {
         val enabled = !_uiState.value.launcherEnabled
         setMusicEnabled(enabled)
@@ -342,10 +338,6 @@ class MusicPlayerViewModel @Inject constructor(
             }
         }
         return moved
-    }
-
-    fun focusAddTracks(focus: AddTracksFocus) {
-        updateAddTracks { it.copy(focus = focus) }
     }
 
     fun selectAddTracksKind(index: Int) {

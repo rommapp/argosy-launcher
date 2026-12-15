@@ -277,6 +277,8 @@
     <string name="media_music_header_back">Retour</string>
 
     <string name="media_music_search_placeholder">Rechercher des pistes...</string>
+    <string name="media_music_search_keyboard_label">Recherche de pistes</string>
+    <string name="media_music_search_keyboard_submit">Rechercher</string>
 
     <string name="media_music_chip_artist">Artiste</string>
     <string name="media_music_chip_album">Album</string>

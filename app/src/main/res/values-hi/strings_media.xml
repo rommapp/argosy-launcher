@@ -300,6 +300,8 @@
     <string name="media_music_header_back">वापस</string>
 
     <string name="media_music_search_placeholder">ट्रैक खोजें...</string>
+    <string name="media_music_search_keyboard_label">ट्रैक खोज</string>
+    <string name="media_music_search_keyboard_submit">खोजें</string>
 
     <string name="media_music_chip_artist">आर्टिस्ट</string>
     <string name="media_music_chip_album">एल्बम</string>

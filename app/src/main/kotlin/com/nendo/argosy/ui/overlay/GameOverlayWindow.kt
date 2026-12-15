@@ -209,7 +209,7 @@ class GameOverlayWindow @Inject constructor(
                         val wasTouchable = params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE == 0
                         if (touchable != wasTouchable) {
                             params.flags = flags(touchable)
-                            runCatching { windowManager.updateViewLayout(view, params) }
+                            updateLayout(view, params)
                         }
                     }
                     reposition()
@@ -274,7 +274,12 @@ class GameOverlayWindow @Inject constructor(
             params.x += dx
             params.y += dy
             rects[group] = GroupRect(params.x, params.y, view.width, view.height)
+            updateLayout(view, params)
+        }
+
+        private fun updateLayout(view: View, params: WindowManager.LayoutParams) {
             runCatching { windowManager.updateViewLayout(view, params) }
+                .onFailure { Log.w(TAG, "updateViewLayout failed", it) }
         }
 
         private fun drop(group: OverlayGroup) {
@@ -302,7 +307,7 @@ class GameOverlayWindow @Inject constructor(
                 if (params.x != rect.x || params.y != rect.y) {
                     params.x = rect.x
                     params.y = rect.y
-                    runCatching { windowManager.updateViewLayout(view, params) }
+                    updateLayout(view, params)
                 }
             }
             owner._noticeClearance.value = geometry.noticeClearance(

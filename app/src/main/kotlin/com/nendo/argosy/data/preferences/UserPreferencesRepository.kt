@@ -132,7 +132,6 @@ class UserPreferencesRepository @Inject constructor(
             syncScreenshotsEnabled = sync.syncScreenshotsEnabled,
             uploadScreenshotsEnabled = sync.uploadScreenshotsEnabled,
             boxArtCacheEnabled = sync.boxArtCacheEnabled,
-            backgroundBlur = display.backgroundBlur,
             homeArtBlur = display.homeArtBlur,
             backgroundSaturation = display.backgroundSaturation,
             backgroundOpacity = display.backgroundOpacity,
@@ -395,7 +394,6 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setReduceAnimations(enabled: Boolean) = displayPrefs.setReduceAnimations(enabled)
     suspend fun setGripReserveEnabled(enabled: Boolean) = displayPrefs.setGripReserveEnabled(enabled)
     suspend fun setGripReservePercent(percent: Int) = displayPrefs.setGripReservePercent(percent)
-    suspend fun setBackgroundBlur(blur: Int) = displayPrefs.setBackgroundBlur(blur)
     suspend fun setHomeArtBlur(blur: Int) = displayPrefs.setHomeArtBlur(blur)
     suspend fun setBackgroundSaturation(saturation: Int) = displayPrefs.setBackgroundSaturation(saturation)
     suspend fun setBackgroundOpacity(opacity: Int) = displayPrefs.setBackgroundOpacity(opacity)
@@ -655,6 +653,7 @@ class UserPreferencesRepository @Inject constructor(
         appPrefs.setAppArrangement(order, gameApps, nonGameApps)
     suspend fun setLastSeenVersion(version: String) = appPrefs.setLastSeenVersion(version)
     suspend fun setLastWhatsNewShown(version: String) = appPrefs.setLastWhatsNewShown(version)
+    suspend fun setInputTourSeen() = appPrefs.setInputTourSeen()
     suspend fun addLibraryRecentSearch(query: String) = appPrefs.addLibraryRecentSearch(query)
     suspend fun setRecommendations(gameIds: List<Long>, timestamp: Instant) = appPrefs.setRecommendations(gameIds, timestamp)
     suspend fun clearRecommendations() = appPrefs.clearRecommendations()
@@ -1030,7 +1029,6 @@ data class UserPreferences(
     val secureSaves: Boolean = true,
     val stateCacheEnabled: Boolean = true,
     val saveCacheLimit: Int = 10,
-    val backgroundBlur: Int = 40,
     val homeArtBlur: Int = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Background.homeArtBlur,
     val backgroundSaturation: Int = 100,
     val backgroundOpacity: Int = 100,

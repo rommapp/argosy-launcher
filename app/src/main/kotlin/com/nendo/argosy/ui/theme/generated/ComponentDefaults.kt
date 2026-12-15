@@ -523,8 +523,6 @@ object ComponentDefaults {
         const val shelfCardHeightDp = 155
         const val shelfGapDp = 14
         const val shelfHeaderHeightDp = 26
-        const val gridCellWidthDp = 164
-        const val gridGapDp = 12
         const val showsLoadDebounceMs = 250
         const val showsBandBottomDp = 26
         const val showsBandPosterWidthDp = 116
@@ -716,8 +714,8 @@ object ComponentDefaults {
         const val pipGapDp = 6
         const val pipRestingAlpha = 0.5f
         const val pipMaxCount = 10
-        const val bandBottomDp = 26
-        const val bandHeightDp = 154
+        const val bandBottomDp = 10
+        const val bandHeightDp = 142
         const val bandStackedHeightDp = 260
         const val bandPadHDp = 15
         const val bandPadTopDp = 13
@@ -1325,6 +1323,12 @@ object ComponentDefaults {
         const val miniMaxWidthDp = 720
     }
 
+    object LauncherDock {
+        const val appIconSizeDp = 36
+        const val appGapDp = 16
+        const val surfaceAlpha = 0.55f
+    }
+
     object FrostedSurface {
         const val fillAlpha = 0.8f
         const val chromeHeightDp = 52
@@ -1760,10 +1764,8 @@ object ComponentDefaults {
         const val sidePanelWidthDp = 220
         const val toolRowHeightDp = 64
         const val toolIconDp = 28
-        const val sizeRowHeightDp = 44
         const val swatchGapDp = 12
         const val actionHeightDp = 56
-        const val colorChipDp = 28
         const val canvasBorderDp = 2
     }
 
@@ -1782,6 +1784,8 @@ object ComponentDefaults {
         const val checkExitHoldMs = 1500
         const val checkTestingRowAlpha = 0.38f
         const val padArtWidthDp = 576
+        const val padTaughtFillRatio = 0.3f
+        const val padTaughtEdgeAlpha = 0.55f
     }
 
     object ControlsGuide {
@@ -1789,6 +1793,21 @@ object ComponentDefaults {
         const val maxArtWidthDp = 280
         const val remoteWidthDp = 480
         const val remoteKeyWidthDp = 180
+    }
+
+    object InputTour {
+        const val widthRatioWide = 0.76f
+        const val heightRatioWide = 0.8f
+        const val widthRatioNarrow = 0.86f
+        const val heightRatioNarrow = 0.82f
+        const val pulsePadMs = 460
+        const val pulseLabelMs = 700
+        const val demoStepMs = 1100
+        const val demoSingleStepMs = 2600
+        const val leaderAlpha = 0.26f
+        const val cropFadeRatio = 0.45f
+        const val pageDotDp = 7
+        const val pageDotActiveWidthDp = 22
     }
 
 }

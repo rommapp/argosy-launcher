@@ -244,6 +244,7 @@ private fun FileBrowserContent(
                             focusedIndex = state.volumeFocusIndex,
                             isFocused = state.focusedPane == FocusedPane.VOLUMES,
                             onVolumeClick = { viewModel.selectVolume(it) },
+                            systemPickerFocused = state.systemPickerFocused,
                             systemPickerNoticeRes = state.systemPickerNoticeRes,
                             onSystemPicker = viewModel::requestSystemPicker,
                             modifier = Modifier.fillMaxWidth(volumePaneFraction)
@@ -393,6 +394,7 @@ private fun VolumePane(
     focusedIndex: Int,
     isFocused: Boolean,
     onVolumeClick: (StorageVolume) -> Unit,
+    systemPickerFocused: Boolean,
     @StringRes systemPickerNoticeRes: Int?,
     onSystemPicker: () -> Unit,
     modifier: Modifier = Modifier
@@ -427,7 +429,7 @@ private fun VolumePane(
         }
         item(key = "systemPicker") {
             SystemPickerItem(
-                isFocused = isFocused && focusedIndex == volumes.size,
+                isFocused = systemPickerFocused,
                 noticeRes = systemPickerNoticeRes,
                 onClick = onSystemPicker
             )

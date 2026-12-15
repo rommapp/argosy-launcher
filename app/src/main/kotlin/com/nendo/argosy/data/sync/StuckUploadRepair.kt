@@ -11,6 +11,7 @@ import com.nendo.argosy.data.preferences.AccountSwitchMarkerStore
 import com.nendo.argosy.data.preferences.SessionPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
+import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncOrchestrator
 import com.nendo.argosy.data.repository.SaveSyncRepository
@@ -45,7 +46,8 @@ class StuckUploadRepair @Inject constructor(
     private val saveOwnershipTracker: SaveOwnershipTracker,
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val sessionPreferences: SessionPreferencesRepository,
-    private val accountSwitchMarkerStore: AccountSwitchMarkerStore
+    private val accountSwitchMarkerStore: AccountSwitchMarkerStore,
+    private val saveCacheManager: Lazy<SaveCacheManager>
 ) {
     /**
      * The count of records settled, uploads included.
@@ -118,7 +120,15 @@ class StuckUploadRepair @Inject constructor(
         }
         if (isAlreadyAsked(record, ownerUserId)) return false
 
-        val isHardcore = activeSaveRepository.getActiveRow(game.id)?.isHardcore == true
+        val activeRow = activeSaveRepository.getActiveRow(game.id)
+        val isHardcore = activeRow?.isHardcore == true
+        if (isHardcore) {
+            val diskHash = saveCacheManager.get().calculateLocalSaveHash(lookup.path, game.id, emulatorId)
+            if (diskHash == null || diskHash != activeRow?.contentHash) {
+                Logger.info(TAG, "[SaveSync] REPAIR gameId=${game.id} channel=${record.channelName} | save on disk differs from the active hardcore save ${activeRow?.id}, left waiting")
+                return false
+            }
+        }
         val result = saveSyncRepository.get().uploadSave(
             gameId = game.id,
             emulatorId = emulatorId,

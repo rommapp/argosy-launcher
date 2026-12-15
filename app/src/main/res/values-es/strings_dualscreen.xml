@@ -24,7 +24,6 @@
     <string name="dual_dashboard_device_screen">Screen %1$d</string>
     <string name="dual_dashboard_device_brightness">Brightness</string>
     <string name="dual_dashboard_device_volume">Volume</string>
-    <string name="dual_dashboard_device_level">%1$d%%</string>
     <string name="dual_dashboard_rail_cheats">Trucos</string>
     <string name="dual_dashboard_rail_settings">Ajustes</string>
     <string name="dual_dashboard_rail_quit">Salir</string>

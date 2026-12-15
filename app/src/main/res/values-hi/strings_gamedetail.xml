@@ -552,6 +552,8 @@
     <string name="reviews_editor_visibility_friends">मित्र</string>
     <string name="reviews_editor_visibility_public">सभी</string>
     <string name="reviews_editor_body_placeholder">बताएं कि क्या खास लगा। केवल राय पोस्ट करने के लिए इसे खाली छोड़ दें।</string>
+    <string name="reviews_editor_body_keyboard_label">आपकी समीक्षा</string>
+    <string name="reviews_editor_body_keyboard_submit">हो गया</string>
     <plurals name="reviews_editor_chars_left">
         <item quantity="one">%d अक्षर शेष</item>
         <item quantity="other">%d अक्षर शेष</item>

@@ -565,6 +565,8 @@
     <string name="reviews_editor_visibility_friends">Amis</string>
     <string name="reviews_editor_visibility_public">Tout le monde</string>
     <string name="reviews_editor_body_placeholder">Dites ce qui vous a marqué. Laissez vide pour ne publier que le verdict.</string>
+    <string name="reviews_editor_body_keyboard_label">Votre avis</string>
+    <string name="reviews_editor_body_keyboard_submit">Terminé</string>
     <plurals name="reviews_editor_chars_left">
         <item quantity="one">%d caractère restant</item>
         <item quantity="many">%d caractères restants</item>

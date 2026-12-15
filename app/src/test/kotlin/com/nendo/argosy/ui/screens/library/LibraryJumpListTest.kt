@@ -102,7 +102,7 @@ class LibraryJumpListTest {
 
         val state = viewModel.uiState.value
         assertTrue(state.isJumpListFocused)
-        assertEquals(state.currentSectionLabel, state.jumpListFocusedLabel)
+        assertEquals(state.currentSectionLabel, state.sectionLabels.getOrNull(state.gamesFocus.jumpIndex))
         assertEquals(0, state.focusedIndex)
     }
 

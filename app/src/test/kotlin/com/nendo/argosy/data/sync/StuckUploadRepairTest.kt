@@ -15,6 +15,7 @@ import com.nendo.argosy.data.preferences.SessionPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
+import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncOrchestrator
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
@@ -46,11 +47,12 @@ class StuckUploadRepairTest {
     private val syncPreferences = mockk<SyncPreferencesRepository>()
     private val sessionPreferences = mockk<SessionPreferencesRepository>()
     private val switchMarker = mockk<AccountSwitchMarkerStore>()
+    private val saveCacheManager = mockk<SaveCacheManager>()
 
     private val repair = StuckUploadRepair(
         saveSyncDao, saveCacheDao, pendingConflictDao, gameDao, activeSaveRepository, orchestrator,
         Lazy { saveSyncRepository }, Lazy { snapshotRouter }, ownership, syncPreferences,
-        sessionPreferences, switchMarker
+        sessionPreferences, switchMarker, Lazy { saveCacheManager }
     )
 
     private val game = GameEntity(
@@ -117,6 +119,52 @@ class StuckUploadRepairTest {
         assertEquals(1, repair.run())
         coVerify(exactly = 1) {
             saveSyncRepository.uploadSave(GAME, EMULATOR, "autosave", forceOverwrite = false, isHardcore = false, uploadedCacheId = null)
+        }
+    }
+
+    private fun activeHardcoreRow(contentHash: String?) = SaveCacheEntity(
+        id = 6L, gameId = GAME, emulatorId = EMULATOR, cachedAt = SAVED_AT, saveSize = 1L,
+        cachePath = "p", channelName = "autosave", isHardcore = true, contentHash = contentHash
+    )
+
+    @Test
+    fun `a save on disk that differs from the active hardcore save is never sent as hardcore`() = runTest {
+        coEvery { activeSaveRepository.getActiveRow(GAME) } returns activeHardcoreRow("hardcore-bytes")
+        coEvery { saveCacheManager.calculateLocalSaveHash(PATH, GAME, EMULATOR) } returns "edited-bytes"
+
+        assertEquals(0, repair.run())
+        coVerify(exactly = 0) {
+            saveSyncRepository.uploadSave(any(), any(), any(), any(), isHardcore = true, any())
+        }
+        verifyUploads(0)
+    }
+
+    @Test
+    fun `an unreadable save on disk is not sent as hardcore`() = runTest {
+        coEvery { activeSaveRepository.getActiveRow(GAME) } returns activeHardcoreRow("hardcore-bytes")
+        coEvery { saveCacheManager.calculateLocalSaveHash(PATH, GAME, EMULATOR) } returns null
+
+        assertEquals(0, repair.run())
+        verifyUploads(0)
+    }
+
+    @Test
+    fun `a hardcore row with no recorded hash does not vouch for the save on disk`() = runTest {
+        coEvery { activeSaveRepository.getActiveRow(GAME) } returns activeHardcoreRow(null)
+        coEvery { saveCacheManager.calculateLocalSaveHash(PATH, GAME, EMULATOR) } returns "edited-bytes"
+
+        assertEquals(0, repair.run())
+        verifyUploads(0)
+    }
+
+    @Test
+    fun `a save on disk identical to the active hardcore save is sent as hardcore`() = runTest {
+        coEvery { activeSaveRepository.getActiveRow(GAME) } returns activeHardcoreRow("hardcore-bytes")
+        coEvery { saveCacheManager.calculateLocalSaveHash(PATH, GAME, EMULATOR) } returns "hardcore-bytes"
+
+        assertEquals(1, repair.run())
+        coVerify(exactly = 1) {
+            saveSyncRepository.uploadSave(GAME, EMULATOR, "autosave", forceOverwrite = false, isHardcore = true, uploadedCacheId = null)
         }
     }
 

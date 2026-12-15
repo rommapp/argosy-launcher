@@ -525,7 +525,7 @@ private fun OverviewSideColumn(game: GameDetailUi, uiState: GameDetailUiState, m
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val tokens = ComponentDefaults.GameDetail
-    val earned = game.achievements.count { it.isUnlocked }
+    val earned = remember(game.achievements) { game.achievements.count { it.isUnlocked } }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(tokens.sideColumnGapDp.dp)) {
         uiState.running?.let { running ->
             RunningFramePanel(

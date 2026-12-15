@@ -13,17 +13,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.CodeEntryField
+import com.nendo.argosy.ui.primitives.codeEntryFilter
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -38,15 +42,23 @@ fun AddFriendModal(
     val inputDispatcher = LocalInputDispatcher.current
     var codeInput by remember { mutableStateOf("") }
     var errorRes by remember { mutableStateOf<Int?>(null) }
+    var keyboardOpen by remember { mutableStateOf(true) }
     val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
+    val setCode: (String) -> Unit = {
+        codeInput = it
+        errorRes = null
+    }
 
     val submit = {
         if (codeInput.length == FRIEND_CODE_LENGTH) {
             onSubmit(codeInput.uppercase())
         } else {
             errorRes = R.string.ui_add_friend_error_length
+            keyboardOpen = true
         }
     }
 
@@ -66,9 +78,27 @@ fun AddFriendModal(
 
     ModalInputEffect(active = true, handler = inputHandler, inputDispatcher = inputDispatcher)
 
-    LaunchedEffect(Unit) {
-        runCatching { focusRequester.requestFocus() }
+    LaunchedEffect(keyboardOpen) {
+        if (keyboardOpen) focusManager.clearFocus()
     }
+
+    ControllerKeyboardSession(
+        open = keyboardOpen,
+        label = stringResource(R.string.ui_add_friend_keyboard_label),
+        text = codeInput,
+        onTextChange = { raw -> codeEntryFilter(raw, FRIEND_CODE_LENGTH)?.let(setCode) },
+        onSubmit = submit,
+        onClose = { keyboardOpen = false },
+        submitLabel = stringResource(R.string.ui_add_friend_keyboard_submit),
+        placeholder = stringResource(R.string.ui_add_friend_code_placeholder),
+        maxLength = FRIEND_CODE_LENGTH,
+        error = errorRes?.let { stringResource(it) },
+        onSystemKeyboard = {
+            keyboardOpen = false
+            focusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    )
 
     Modal(
         centered = true,
@@ -100,15 +130,14 @@ fun AddFriendModal(
             )
             CodeEntryField(
                 code = codeInput,
-                onCodeChange = {
-                    codeInput = it
-                    errorRes = null
-                },
+                onCodeChange = setCode,
                 length = FRIEND_CODE_LENGTH,
                 focused = true,
                 focusRequester = focusRequester,
                 isError = errorRes != null,
-                onImeAction = submit
+                onTap = { keyboardOpen = true },
+                onImeAction = submit,
+                onInputFocused = { keyboardOpen = false }
             )
             errorRes?.let { messageRes ->
                 Text(

@@ -172,6 +172,10 @@
     <!-- Body character counter. %1$d current length, %2$d max length. -->
     <string name="social_posteditor_body_counter">%1$d/%2$d</string>
     <string name="social_posteditor_body_placeholder">What\'s on your mind?</string>
+    <!-- Label above the text on the on-screen controller keyboard while typing a post's text. Noun phrase: the post being written. -->
+    <string name="social_posteditor_body_keyboard_label">Your post</string>
+    <!-- Enter key of the on-screen controller keyboard on a post's text. Verb: closes the keyboard and keeps the text; it does not publish. -->
+    <string name="social_posteditor_body_keyboard_submit">Done</string>
     <string name="social_posteditor_doodle_remove_desc">Remove doodle</string>
     <string name="social_posteditor_doodle_remove_label">Remove</string>
     <string name="social_posteditor_doodle_add_desc">Add doodle</string>
@@ -375,6 +379,10 @@
     <string name="social_eventdetail_no_comments_landscape">No comments yet</string>
     <string name="social_eventdetail_comment_input_placeholder">Add a comment...</string>
     <string name="social_eventdetail_comment_send_desc">Send</string>
+    <!-- Label above the text on the on-screen controller keyboard while typing a comment on a post. Noun. -->
+    <string name="social_eventdetail_comment_keyboard_label">Comment</string>
+    <!-- Enter key of the on-screen controller keyboard on a comment. Verb: posts the comment. -->
+    <string name="social_eventdetail_comment_keyboard_submit">Send</string>
     <string name="social_eventdetail_likes_desc">Likes</string>
 
     <!-- Feed event description fragments (FeedEventDetailScreen.formatEventDescription).

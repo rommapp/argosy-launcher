@@ -436,6 +436,8 @@
     <string name="ui_keyboard_key_backspace">Backspace</string>
     <!-- The key that types a space character. -->
     <string name="ui_keyboard_key_space">Space</string>
+    <!-- The Return key that starts a new line inside the typed text. It does not go back and does not submit. -->
+    <string name="ui_keyboard_key_return">New line</string>
     <!-- The key that switches to the page of punctuation and symbols. -->
     <string name="ui_keyboard_key_symbols">Symbols</string>
     <!-- The key that switches back from the symbols page to the letters page. -->
@@ -503,6 +505,110 @@
     <string name="ui_changelog_action_resync_library">Resync Library</string>
     <!-- One of those things. Verb phrase: empty Argosy's cached files. -->
     <string name="ui_changelog_action_clear_cache">Clear Cache</string>
+
+    <!-- ===== Input tour (ui/inputtour) ===== -->
+
+    <!-- Small heading above every card. %1$s is the version number the tour arrived with. -->
+    <string name="input_tour_eyebrow">New in %1$s</string>
+    <!-- Card position beside that heading. %1$d is this card, %2$d the number of cards. The first
+         card, the introduction, has no number. -->
+    <string name="input_tour_counter">%1$d / %2$d</string>
+    <!-- Spoken name of a page dot. %1$d is the card it opens, %2$d the number of cards. -->
+    <string name="input_tour_page_desc">Card %1$d of %2$d</string>
+    <!-- Title of the first card. "Controls" is a plural noun: the buttons and sticks of a gamepad.
+         "Unified" means they now work the same way on every screen of the app. -->
+    <string name="input_tour_intro_title">Unified Controls</string>
+    <!-- First paragraph of that card. %1$s and %2$s are each a button icon drawn inside the text,
+         never a word: %1$s is the confirm button, %2$s the back button. Keep both placeholders.
+         "Shoulders" are the two bumper buttons on top of the gamepad, "triggers" the two under them;
+         "sections" are the parts of a screen, such as each platform; "lists" are long lists of games. -->
+    <string name="input_tour_intro_actions">Every button follows one action model across Argosy. %1$s selects and %2$s goes back. The shoulders step through sections and the triggers jump through lists, on every screen.</string>
+    <!-- The same paragraph while the Quick Navigation setting is on. %1$s and %2$s are each a button
+         icon drawn inside the text, never a word: %1$s is the confirm button, %2$s the back button.
+         "Change page" means move a whole screenful of a list at a time. -->
+    <string name="input_tour_intro_actions_quick_nav">Every button follows one action model across Argosy. %1$s selects and %2$s goes back. The shoulders change page and the triggers step through sections.</string>
+    <!-- Second paragraph of that card. "Gamepad buttons" means the controller's buttons; use the same
+         term as the Gamepad Buttons settings page. "Mapped" means assigning an action to a button.
+         Home, Library and Collections are names of screens in the app. -->
+    <string name="input_tour_intro_buttons">Gamepad buttons can be mapped globally, or with view-specific actions for Home, Library and Collections.</string>
+    <!-- Title of the card about the four face buttons and Select. -->
+    <string name="input_tour_face_title">Face Buttons</string>
+    <!-- Callout on the drawing. Verb: return to the previous screen, not the rear of something. -->
+    <string name="input_tour_face_back">Back</string>
+    <!-- What holding that button opens: the side panel of quick settings. -->
+    <string name="input_tour_face_hold_back">Quick Panel</string>
+    <!-- Word before a button icon: keep the button pressed down. -->
+    <string name="input_tour_hold">Hold</string>
+    <!-- Joins two button icons pressed together. -->
+    <string name="input_tour_combo_join">+</string>
+    <!-- Title of the card about the two shoulder buttons. -->
+    <string name="input_tour_shoulders_title">Shoulders</string>
+    <string name="input_tour_shoulders_previous">Previous Section</string>
+    <string name="input_tour_shoulders_next">Next Section</string>
+    <!-- Shoulders card while the Quick Navigation setting is on. "Page" is one screenful of a
+         long list, not a page of a book or a website. -->
+    <string name="input_tour_shoulders_previous_page">Previous Page</string>
+    <!-- Shoulders card while the Quick Navigation setting is on. "Page" is one screenful of a
+         long list, not a page of a book or a website. -->
+    <string name="input_tour_shoulders_next_page">Next Page</string>
+    <!-- Title of the card about the two triggers. -->
+    <string name="input_tour_triggers_title">Triggers</string>
+    <!-- Move up a long list by a whole letter of titles. -->
+    <string name="input_tour_triggers_back">Jump Back</string>
+    <!-- Move down a long list by a whole letter of titles. -->
+    <string name="input_tour_triggers_ahead">Jump Ahead</string>
+    <!-- Triggers card while the Quick Navigation setting is on: move to the previous part of the
+         screen, such as the previous platform. -->
+    <string name="input_tour_triggers_previous_section">Previous Section</string>
+    <!-- Triggers card while the Quick Navigation setting is on: move to the next part of the
+         screen, such as the next platform. -->
+    <string name="input_tour_triggers_next_section">Next Section</string>
+    <!-- Triggers card while the Quick Navigation setting is on, beside the right stick icon:
+         pushing the stick up or down moves a long list by a whole letter of titles. -->
+    <string name="input_tour_triggers_stick_jump">Jump Back / Jump Ahead</string>
+    <!-- Title of the card about the quick menu of games. -->
+    <string name="input_tour_menu_title">Quick Menu</string>
+    <!-- Callout beside a button icon. Verb: this button opens the quick menu. Not "unlocked" or
+         "not closed". -->
+    <string name="input_tour_menu_open">Open</string>
+    <!-- Callout: move to the next or previous tab (a page of the menu), not a browser tab. -->
+    <string name="input_tour_menu_change_tab">Change Tab</string>
+    <!-- Title of the card about the quick panel of settings. -->
+    <string name="input_tour_panel_title">Quick Panel</string>
+    <!-- Callout beside a button icon. Verb: this button opens the quick panel. Not "unlocked" or
+         "not closed". -->
+    <string name="input_tour_panel_open">Open</string>
+    <!-- Toggle row title under the quick panel preview, followed by "Hold" and the system Back key
+         icon. Whether the quick panel opens on top of standalone emulator apps, as opposed to the
+         emulator built into Argosy. "Over" means drawn on top of, not "finished". -->
+    <string name="input_tour_panel_over_emulators">Over Other Emulators</string>
+    <!-- Second line of that row when it is on but Android's accessibility service for Argosy is
+         switched off. Shown as a warning. -->
+    <string name="input_tour_panel_service_off">Accessibility service is off. Turn it on in Permissions</string>
+    <!-- Choice on the Face Buttons card: show what the buttons do on every screen that has no
+         setting of its own. -->
+    <string name="input_tour_view_everywhere">Everywhere</string>
+    <!-- Choice on the Face Buttons card: the Home screen. -->
+    <string name="input_tour_view_home">Home</string>
+    <!-- Choice on the Face Buttons card: the Library screen of all games. -->
+    <string name="input_tour_view_library">Library</string>
+    <!-- Choice on the Face Buttons card: the Collections screen, groups of games the player made. -->
+    <string name="input_tour_view_collections">Collections</string>
+    <!-- Icon style: a dot marks where the button sits on the pad. -->
+    <string name="input_tour_icons_positions">Positions</string>
+    <!-- Icon style: the letter printed on the button. -->
+    <string name="input_tour_icons_letters">Letters</string>
+    <!-- Icon style: cross, circle, square and triangle. -->
+    <string name="input_tour_icons_shapes">Shapes</string>
+    <!-- Footer button. Verb: go to the previous card. -->
+    <string name="input_tour_back">Back</string>
+    <!-- Footer button. Go to the next card. -->
+    <string name="input_tour_next">Next</string>
+    <!-- Footer button on the last card. Verb: close the tour. -->
+    <string name="input_tour_done">Done</string>
+    <!-- Footer button on the last card, the Quick Panel card: opens the Controls page in
+         Settings. -->
+    <string name="input_tour_controls">Controls</string>
 
     <!-- Heading of the prompt shown when a save changed on both this device and the server while
          Argosy was syncing in the background. -->
@@ -930,6 +1036,10 @@
     <string name="ui_add_friend_code_placeholder">ABC123</string>
     <!-- Shown under the field when the typed code is the wrong length. -->
     <string name="ui_add_friend_error_length">Code must be 6 characters</string>
+    <!-- Label above the text on the on-screen controller keyboard while typing a friend's code. Noun phrase. -->
+    <string name="ui_add_friend_keyboard_label">Friend code</string>
+    <!-- Enter key of the on-screen controller keyboard on the friend code. Verb: sends the typed code. -->
+    <string name="ui_add_friend_keyboard_submit">Submit</string>
 
     <!-- Stands in for the game's title while joining a netplay session, when the title is not
          known. Adjective. -->
@@ -1075,6 +1185,11 @@
     <string name="ui_home_layout_carousel_data_ratings_and_play">Ratings and Play</string>
     <!-- Settings row: whether a card shows which platform its game is for. Noun phrase. -->
     <string name="ui_home_layout_platform_badge">Platform Badge</string>
+    <!-- Settings row: how many games each row of the carousel home layout holds. Noun phrase,
+         followed by a number or All. -->
+    <string name="ui_home_layout_carousel_count">Games per Row</string>
+    <!-- Value of the Games per Row row: every game of the row. -->
+    <string name="ui_home_layout_carousel_count_all">All</string>
     <!-- Settings row: which way the automatic grid moves. Noun phrase. -->
     <string name="ui_home_layout_scroll_axis">Scroll Direction</string>
     <!-- Settings row: whether a card shows its game's name. Verb phrase. -->
@@ -1098,6 +1213,11 @@
     <string name="ui_home_layout_rail_next_up">Next Up</string>
     <!-- Second line under that row. -->
     <string name="ui_home_layout_rail_next_up_subtitle">A row of the next episode of each show you are watching</string>
+    <!-- Settings row: whether the home screen shows its row of recommended games. Noun naming the
+         row; matches home_breadcrumb_recommendations. -->
+    <string name="ui_home_layout_rail_recommendations">Picks</string>
+    <!-- Second line under that row. -->
+    <string name="ui_home_layout_rail_recommendations_subtitle">A row of games picked from your library</string>
     <!-- Settings row: how many columns the Columns home layout shows across the screen. Noun
          phrase. -->
     <string name="ui_home_layout_columns_count">Columns on Screen</string>
@@ -1107,10 +1227,11 @@
     <string name="ui_home_layout_columns_info_band">Info Band</string>
     <!-- Second line under that row. -->
     <string name="ui_home_layout_columns_info_band_subtitle">Title, facts and recent play of the focused game below the columns</string>
-    <!-- Settings row: whether each column holds all of its games. Verb phrase. -->
-    <string name="ui_home_layout_columns_show_all_games">Show Every Game</string>
-    <!-- Second line under that row. -->
-    <string name="ui_home_layout_columns_show_all_games_subtitle">Each column holds all of its games instead of a short list</string>
+    <!-- Settings row: how many games each column of the Columns home layout holds. Noun phrase,
+         followed by a number or All. -->
+    <string name="ui_home_layout_columns_games_count">Games per Column</string>
+    <!-- Value of the Games per Column row: every game of the column. -->
+    <string name="ui_home_layout_columns_games_count_all">All</string>
     <!-- Settings row: whether the Columns home layout shows its Continue column. Noun phrase;
          "Continue" matches home_columns_theme_continue. -->
     <string name="ui_home_layout_columns_theme_continue">Continue Column</string>
@@ -1277,6 +1398,8 @@
     <string name="ui_game_overlay_pacing_label">Frame pacing</string>
     <!-- Frame time the game is pacing to. %1$.1f is milliseconds, such as 16.7. -->
     <string name="ui_game_overlay_pacing_target">%1$.1f ms</string>
+    <!-- Battery charge in the game overlay beside the battery icon. %1$d is a percentage, such as 80. -->
+    <string name="ui_game_overlay_battery_percent">%1$d%%</string>
     <!-- Notice at the top of the Performance page when Argosy cannot change the device's
          performance and fan settings. Full sentence. -->
     <string name="ui_quick_settings_device_access_notice">Argosy needs permission to change these.</string>

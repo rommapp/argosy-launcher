@@ -116,6 +116,45 @@ class SessionSaveFinalizerTest {
     }
 
     @Test
+    fun `a save that failed to cache still sends the session's states`() = runTest {
+        coEvery {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveCacheManager.CacheResult.Failed
+        coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns SyncSaveOnSessionEndUseCase.Result.Uploaded()
+
+        assertEquals(SessionSaveOutcome.CacheFailed, finalizer.finalize(input))
+        coVerify(exactly = 1) { useCase.syncStatesOnly(gameId, "com.retroarch", false, "autosave") }
+    }
+
+    @Test
+    fun `an unreadable save still sends the session's states`() = runTest {
+        coEvery {
+            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
+        coEvery { saveCacheDao.countByGame(gameId) } returns 2
+        coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns SyncSaveOnSessionEndUseCase.Result.Uploaded()
+
+        val outcome = finalizer.finalize(input)
+
+        assertTrue(outcome is SessionSaveOutcome.Unreadable)
+        assertFalse(outcome.isSettled)
+        coVerify(exactly = 1) { useCase.syncStatesOnly(gameId, "com.retroarch", false, "autosave") }
+    }
+
+    @Test
+    fun `states that fail to send beside an uncached save leave the session for recovery`() = runTest {
+        coEvery {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveCacheManager.CacheResult.Failed
+        coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } throws IllegalStateException("socket closed")
+
+        val outcome = finalizer.finalize(input)
+
+        assertEquals(SessionSaveOutcome.CacheFailed, outcome)
+        assertFalse(outcome.isSettled)
+    }
+
+    @Test
     fun `a game with no save on a shared card settles with nothing to save`() = runTest {
         coEvery {
             saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())

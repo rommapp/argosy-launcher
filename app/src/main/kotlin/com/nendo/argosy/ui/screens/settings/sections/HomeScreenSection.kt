@@ -195,7 +195,8 @@ internal sealed class HomeScreenItem(
         private fun showsRail(kind: HomeLayoutKind, field: HomeLayoutSettingField): Boolean = when (kind) {
             HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
             HomeLayoutKind.CUSTOM_GRID -> false
-            HomeLayoutKind.COLUMNS -> field != HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES
+            HomeLayoutKind.COLUMNS -> field != HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES &&
+                field != HomeLayoutSettingField.RAIL_RECOMMENDATIONS
         }
 
         private fun playsVideo(state: DisplayState): Boolean =

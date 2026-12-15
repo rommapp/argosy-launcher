@@ -30,14 +30,14 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,6 +49,8 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.friends.SocialAvatar
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -84,7 +86,8 @@ fun PostEditorScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val bodyFocusRequester = remember { FocusRequester() }
-    var openKeyboard by remember { mutableStateOf(false) }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(initialDoodleData, initialDoodleSize) {
         when {
@@ -108,7 +111,6 @@ fun PostEditorScreen(
     val inputHandler = remember(viewModel, onBack, onNavigateToDoodle) {
         PostEditorInputHandler(
             viewModel = viewModel,
-            onOpenKeyboard = { openKeyboard = true },
             onNavigateBack = onBack,
             onNavigateToDoodle = openDoodle
         )
@@ -128,12 +130,27 @@ fun PostEditorScreen(
         }
     }
 
-    LaunchedEffect(openKeyboard) {
-        if (openKeyboard) {
-            runCatching { bodyFocusRequester.requestFocus() }
-            openKeyboard = false
-        }
+    LaunchedEffect(uiState.bodyKeyboardOpen) {
+        if (uiState.bodyKeyboardOpen) focusManager.clearFocus()
     }
+
+    ControllerKeyboardSession(
+        open = uiState.bodyKeyboardOpen,
+        label = stringResource(R.string.social_posteditor_body_keyboard_label),
+        text = uiState.body,
+        onTextChange = viewModel::setBody,
+        onSubmit = viewModel::closeBodyKeyboard,
+        onClose = viewModel::closeBodyKeyboard,
+        submitLabel = stringResource(R.string.social_posteditor_body_keyboard_submit),
+        placeholder = stringResource(R.string.social_posteditor_body_placeholder),
+        maxLength = POST_BODY_MAX_LENGTH,
+        multiLine = true,
+        onSystemKeyboard = {
+            viewModel.closeBodyKeyboard()
+            bodyFocusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    )
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -207,7 +224,10 @@ fun PostEditorScreen(
                                 maxLines = 1
                             )
                         }
-                        Box(modifier = Modifier.weight(1f).fillMaxWidth().clickableNoFocus { viewModel.focusSection(PostEditorSection.BODY) }) {
+                        ControllerKeyboardTapTarget(
+                            onTap = viewModel::openBodyKeyboard,
+                            modifier = Modifier.weight(1f).fillMaxWidth()
+                        ) {
                             ArgosyTextField(
                                 value = uiState.body,
                                 onValueChange = viewModel::setBody,
@@ -216,7 +236,8 @@ fun PostEditorScreen(
                                 singleLine = false,
                                 minLines = BODY_MIN_LINES,
                                 surface = TextFieldSurface.Sunken,
-                                focusRequester = bodyFocusRequester
+                                focusRequester = bodyFocusRequester,
+                                onFocusChanged = { if (it.isFocused) viewModel.closeBodyKeyboard() }
                             )
                         }
                         GameTile(
@@ -315,7 +336,10 @@ fun PostEditorScreen(
             results = uiState.gamePickerResults,
             focusIndex = uiState.gamePickerFocusIndex,
             searchFocused = uiState.gamePickerSearchFocused,
+            keyboardOpen = uiState.gamePickerKeyboardOpen,
             onQueryChange = viewModel::updateGamePickerQuery,
+            onOpenKeyboard = viewModel::openGamePickerKeyboard,
+            onCloseKeyboard = viewModel::closeGamePickerKeyboard,
             onSelectIndex = { index ->
                 viewModel.focusGamePickerList()
                 viewModel.moveGamePickerFocus(index)
@@ -481,9 +505,8 @@ private fun DiscardPostDialog(
     }
 }
 
-private class PostEditorInputHandler(
+internal class PostEditorInputHandler(
     private val viewModel: PostEditorViewModel,
-    private val onOpenKeyboard: () -> Unit,
     private val onNavigateBack: () -> Unit,
     private val onNavigateToDoodle: () -> Unit
 ) : InputHandler {
@@ -522,7 +545,8 @@ private class PostEditorInputHandler(
     override fun onConfirm(): InputResult {
         val state = viewModel.uiState.value
         when {
-            state.showGamePicker -> if (!state.gamePickerSearchFocused) viewModel.selectGame()
+            state.showGamePicker ->
+                if (state.gamePickerSearchFocused) viewModel.openGamePickerKeyboard() else viewModel.selectGame()
             state.showPostConfirm -> if (state.postConfirmFocusIndex == 0) viewModel.post() else viewModel.hidePostConfirm()
             state.showDiscardDialog -> {
                 val discard = state.discardFocusIndex == 0
@@ -530,7 +554,7 @@ private class PostEditorInputHandler(
                 if (discard) onNavigateBack()
             }
             else -> when (state.currentSection) {
-                PostEditorSection.BODY -> onOpenKeyboard()
+                PostEditorSection.BODY -> viewModel.openBodyKeyboard()
                 PostEditorSection.GAME -> viewModel.showGamePicker()
                 PostEditorSection.VISIBILITY -> viewModel.togglePublic()
                 PostEditorSection.DOODLE -> onNavigateToDoodle()

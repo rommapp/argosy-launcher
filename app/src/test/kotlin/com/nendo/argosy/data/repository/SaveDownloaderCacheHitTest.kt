@@ -170,6 +170,20 @@ class SaveDownloaderCacheHitTest {
     }
 
     @Test
+    fun `nothing is protected, restored or fetched when the save folder cannot be opened`() = runTest {
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+
+        val result = downloader.downloadSave(gameId, "mgba")
+
+        assertEquals(SaveSyncResult.Error(com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED), result)
+        coVerify(exactly = 0) { saveCacheManager.protectBeforeOverwrite(any(), any(), any()) }
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+        coVerify(exactly = 0) { api.downloadSaveContentWithDevice(any(), any(), any()) }
+        coVerify(exactly = 0) { api.downloadRaw(any()) }
+        coVerify(exactly = 0) { activeSaveRepository.activateCache(any(), any()) }
+    }
+
+    @Test
     fun `cache hit is skipped when a local hardcore save would be replaced by a casual one`() = runTest {
         coEvery { saveCacheManager.hasHardcoreSave(gameId) } returns true
 

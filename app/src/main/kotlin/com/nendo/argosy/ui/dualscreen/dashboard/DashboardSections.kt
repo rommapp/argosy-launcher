@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,14 +27,16 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.SettingsBrightness
 import androidx.compose.material3.Text
 import androidx.compose.foundation.lazy.items
-import androidx.compose.ui.graphics.vector.ImageVector
+import com.nendo.argosy.ui.components.DeviceLevelTarget
+import com.nendo.argosy.ui.components.DeviceLevels
+import com.nendo.argosy.ui.components.QuickSliderRow
 import com.nendo.argosy.ui.components.overlayPanelColor
-import com.nendo.argosy.ui.primitives.ArgosyTrackSlider
+import com.nendo.argosy.ui.components.quickPercentLabel
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -267,10 +268,11 @@ internal fun dashboardGlassColor(): Color =
 
 @Composable
 internal fun DeviceSection(content: DashboardContent, wide: Boolean) {
-    val controller = rememberDashboardDeviceController()
-    LaunchedEffect(controller) { controller.run() }
-    val levels by controller.levels.collectAsState()
-    val cards = remember(levels) { deviceCards(levels) }
+    val device = rememberDashboardDevice()
+    LaunchedEffect(device) { device.load() }
+    val screens by device.screens.collectAsState()
+    val levels by device.levels.levels.collectAsState()
+    val cards = remember(screens, levels) { screens?.let { deviceCards(it, levels) }.orEmpty() }
     val edge = if (wide) Dimens.spacingXl else Dimens.spacingLg
     val listState = rememberLazyListState()
     Column(
@@ -292,14 +294,14 @@ internal fun DeviceSection(content: DashboardContent, wide: Boolean) {
                 .scrollEdgeFade(listState, length = Dimens.spacingSm + Dimens.spacingXs, start = false)
         ) {
             items(cards, key = { it.screenNumber }) { card ->
-                DeviceScreenCard(card = card, levels = levels, onSet = controller::set)
+                DeviceScreenCard(card = card, levels = levels, onSet = device.levels::set)
             }
         }
     }
 }
 
 @Composable
-private fun DeviceScreenCard(card: DeviceCard, levels: DeviceLevels, onSet: (DeviceTarget, Float) -> Unit) {
+private fun DeviceScreenCard(card: DeviceCard, levels: DeviceLevels, onSet: (DeviceLevelTarget, Float) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -313,57 +315,31 @@ private fun DeviceScreenCard(card: DeviceCard, levels: DeviceLevels, onSet: (Dev
             inset = false
         )
         card.brightness?.let { target ->
-            DeviceLevelRow(
-                icon = Icons.Filled.LightMode,
+            val value = levels[target] ?: 0f
+            QuickSliderRow(
+                icon = Icons.Default.SettingsBrightness,
                 label = stringResource(R.string.dual_dashboard_device_brightness),
-                value = levels.values[target] ?: 0f,
-                onChange = { onSet(target, it) }
+                valueText = quickPercentLabel(value),
+                fraction = value,
+                isFocused = false,
+                onFocus = {},
+                onFractionChange = { onSet(target, it) }
             )
         }
         card.volume?.let { target ->
-            DeviceLevelRow(
-                icon = Icons.AutoMirrored.Filled.VolumeUp,
+            val value = levels[target] ?: 0f
+            QuickSliderRow(
+                icon = if (value > 0f) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
                 label = stringResource(R.string.dual_dashboard_device_volume),
-                value = levels.values[target] ?: 0f,
-                onChange = { onSet(target, it) }
+                valueText = quickPercentLabel(value),
+                fraction = value,
+                isFocused = false,
+                onFocus = {},
+                onFractionChange = { onSet(target, it) }
             )
         }
     }
 }
-
-@Composable
-private fun DeviceLevelRow(icon: ImageVector, label: String, value: Float, onChange: (Float) -> Unit) {
-    val theme = LocalArgosyTheme.current
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.buttonHeight),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, contentDescription = null, tint = theme.textSecondary, modifier = Modifier.size(Dimens.iconMd))
-        Text(
-            text = label,
-            style = LocalArgosyType.current.body,
-            color = theme.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(DEVICE_LABEL_WEIGHT)
-        )
-        ArgosyTrackSlider(
-            value = value,
-            onValueChange = onChange,
-            modifier = Modifier.weight(DEVICE_SLIDER_WEIGHT)
-        )
-        Text(
-            text = stringResource(R.string.dual_dashboard_device_level, levelPercent(value)),
-            style = LocalArgosyType.current.fact,
-            color = theme.textSecondary,
-            maxLines = 1
-        )
-    }
-}
-
-private const val DEVICE_LABEL_WEIGHT = 0.3f
-private const val DEVICE_SLIDER_WEIGHT = 0.7f
 
 @Composable
 private fun SessionHeader(content: DashboardContent, showsCover: Boolean) {

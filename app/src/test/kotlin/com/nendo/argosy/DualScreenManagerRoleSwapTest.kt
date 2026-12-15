@@ -182,7 +182,7 @@ class DualScreenManagerRoleSwapTest {
         val hidden = initial.copy(
             presentationStyle = initial.presentationStyle.copy(hiddenStats = PresentationStat.entries.toSet()),
             presentationBackgroundBlur = 80,
-            backgroundBlur = 20
+            homeArtBlur = 20
         )
         preferences.value = hidden
         testScope.testScheduler.runCurrent()
@@ -197,7 +197,7 @@ class DualScreenManagerRoleSwapTest {
             assertEquals(hidden.presentationStyle, manager.presentationStyle.value)
             assertEquals(80, manager.presentationBackgroundBlur.value)
 
-            val shown = initial.copy(presentationBackgroundBlur = 0, backgroundBlur = 60)
+            val shown = initial.copy(presentationBackgroundBlur = 0, homeArtBlur = 60)
             preferences.value = shown
             testScope.testScheduler.runCurrent()
             assertEquals(shown.presentationStyle, manager.presentationStyle.value)

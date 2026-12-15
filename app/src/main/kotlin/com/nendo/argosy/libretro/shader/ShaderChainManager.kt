@@ -24,14 +24,15 @@ import com.nendo.argosy.ui.screens.settings.ShaderSourceRemovalState
 import com.nendo.argosy.ui.screens.settings.ShaderStackEntry
 import com.nendo.argosy.ui.screens.settings.ShaderStackState
 import com.nendo.argosy.ui.screens.settings.ShaderTabOption
+import com.nendo.argosy.ui.screens.settings.holdsBack
 import com.nendo.argosy.ui.screens.settings.isAddTabFocused
+import com.nendo.argosy.ui.screens.settings.isOptionsOpen
 import com.nendo.argosy.ui.screens.settings.shaderTabOptionEnabled
 import com.nendo.argosy.ui.screens.settings.shaderTabOptionOpeningFocus
 import com.nendo.argosy.ui.screens.settings.shaderTabOptionStep
 import com.nendo.argosy.ui.screens.settings.shaderTabStep
 import com.nendo.argosy.ui.screens.settings.swappedOrNull
 import com.nendo.argosy.ui.screens.settings.tabFocusIndex
-import com.nendo.argosy.ui.screens.settings.valuesFocused
 import com.swordfish.libretrodroid.ShaderConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -246,11 +247,11 @@ class ShaderChainManager(
      * when focus already sits on the tabs and the host leaves the screen.
      */
     fun back(): Boolean {
+        if (!shaderStack.holdsBack) return false
         when {
             shaderStack.showShaderPicker -> navigateBackInShaderPicker()
-            shaderStack.optionsFocusIndex != null -> closeTabOptions()
-            shaderStack.valuesFocused -> leaveValues()
-            else -> return false
+            shaderStack.isOptionsOpen -> closeTabOptions()
+            else -> leaveValues()
         }
         return true
     }

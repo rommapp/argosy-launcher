@@ -249,6 +249,30 @@ class SaveSyncConflictResolverTest {
     }
 
     @Test
+    fun `downgrading to casual writes nothing when the save folder cannot be opened`() = runTest {
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+        coEvery { gameDao.getById(2L) } returns testGame.copy(id = 2L, platformSlug = "ngc", localPath = "/roms/zelda.iso")
+        val held = File.createTempFile("held", ".gci").apply { writeBytes(byteArrayOf(1)) }
+
+        val result = resolver.resolveHardcoreConflict(
+            SaveSyncResult.NeedsHardcoreResolution(
+                tempFilePath = held.absolutePath, gameId = 2L, gameName = "Zelda", emulatorId = "dolphin",
+                targetPath = "/GC/USA/Card A/old.gci", isFolderBased = false, channelName = null
+            ),
+            HardcoreResolutionChoice.DOWNGRADE_TO_CASUAL
+        )
+
+        assertEquals(SaveSyncResult.Error(com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED), result)
+        io.mockk.coVerify(exactly = 0) { mockCacheManager.protectBeforeOverwrite(any(), any(), any()) }
+        io.mockk.coVerify(exactly = 0) { gciSaveHandler.extractDownload(any(), any()) }
+        io.mockk.coVerify(exactly = 0) { saveArchiver.copyFileToPath(any(), any()) }
+        io.mockk.coVerify(exactly = 0) { saveArchiver.writeBytesToPath(any(), any()) }
+        io.mockk.coVerify(exactly = 0) { saveArchiver.unzipSingleFolder(any(), any()) }
+        io.mockk.coVerify(exactly = 0) { mockCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+        held.delete()
+    }
+
+    @Test
     fun `downgrading a GameCube hardcore save places it for the package the game launches with`() = runTest {
         val launchPackage = "org.dolphinemu.mmjr"
         val cardBase = "/storage/emulated/0/mmjr/GC"

@@ -17,6 +17,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -39,6 +40,8 @@ class SaveDownloaderCorruptZipTest {
     private val uploader: SaveUploader = mockk(relaxed = true)
     private val folderHandler: PlatformSaveHandler = mockk(relaxed = true)
     private val savePathResolver: com.nendo.argosy.data.sync.SavePathResolver = mockk(relaxed = true)
+    private val fal: com.nendo.argosy.data.storage.FileAccessLayer =
+        mockk(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true }
 
     private val downloader by lazy {
         SaveDownloader(
@@ -54,7 +57,7 @@ class SaveDownloaderCorruptZipTest {
             savePathResolver = savePathResolver,
             syncPreferencesRepository = mockk(relaxed = true),
             saveCacheManager = dagger.Lazy { saveCacheManager },
-            fal = mockk(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true },
+            fal = fal,
             switchSaveHandler = mockk(relaxed = true),
             gciSaveHandler = mockk(relaxed = true),
             apiClient = dagger.Lazy { apiClient },
@@ -115,6 +118,19 @@ class SaveDownloaderCorruptZipTest {
         downloader.downloadSave(gameId, "ppsspp")
 
         coVerify(exactly = 1) { uploader.uploadSave(gameId, "ppsspp", any(), true, false, any()) }
+    }
+
+    @Test
+    fun `a downloaded folder save is not backed up, extracted or re-uploaded when its folder cannot be opened`() = runTest {
+        every { fal.prepareSaveAccess(*anyVararg()) } returnsMany listOf(true, false)
+
+        val result = downloader.downloadSave(gameId, "ppsspp")
+
+        assertEquals(SaveSyncResult.Error(com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED), result)
+        io.mockk.verify(exactly = 2) { fal.prepareSaveAccess(*anyVararg()) }
+        coVerify(exactly = 0) { saveCacheManager.protectBeforeOverwrite(any(), any(), any()) }
+        coVerify(exactly = 0) { folderHandler.extractDownload(any(), any()) }
+        coVerify(exactly = 0) { uploader.uploadSave(any(), any(), any(), any(), any(), any()) }
     }
 
     @Test

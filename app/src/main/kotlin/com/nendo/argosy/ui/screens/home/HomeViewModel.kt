@@ -131,6 +131,7 @@ class HomeViewModel @Inject constructor(
     val navigationDelegate: HomeNavigationDelegate,
     val downloadDelegate: HomeDownloadDelegate,
     val syncDelegate: HomeSyncDelegate,
+    private val inputTourDelegate: com.nendo.argosy.ui.inputtour.InputTourDelegate,
     val videoPreviewDelegate: HomeVideoPreviewDelegate,
     val gameMenuDelegate: HomeGameMenuDelegate,
     val mediaDelegate: HomeMediaDelegate,
@@ -417,12 +418,23 @@ class HomeViewModel @Inject constructor(
                 }
             }
         }
+        inputTourDelegate.bind(viewModelScope)
         viewModelScope.launch {
             syncDelegate.state.collect { sync ->
+                if (sync.inputTourOpen && !_uiState.value.inputTourOpen) {
+                    inputTourDelegate.tour.open(com.nendo.argosy.ui.inputtour.tourLibrary(_uiState.value))
+                }
                 _uiState.update {
-                    it.copy(changelogEntry = sync.changelogEntry)
+                    it.copy(changelogEntry = sync.changelogEntry, inputTourOpen = sync.inputTourOpen)
                 }
             }
+        }
+        viewModelScope.launch {
+            _uiState.map { it.inputTourOpen && !it.isLoading }
+                .distinctUntilChanged()
+                .collect { ready ->
+                    if (ready) inputTourDelegate.tour.offerLibrary(com.nendo.argosy.ui.inputtour.tourLibrary(_uiState.value))
+                }
         }
         viewModelScope.launch {
             romMRepository.serverState.collect { serverState ->
@@ -558,7 +570,6 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun HomeUiState.withLayoutFrom(prefs: UserPreferences): HomeUiState = copy(
-        backgroundBlur = prefs.backgroundBlur,
         homeArtBlur = prefs.homeArtBlur,
         backgroundSaturation = prefs.backgroundSaturation,
         backgroundOpacity = prefs.backgroundOpacity,
@@ -571,6 +582,7 @@ class HomeViewModel @Inject constructor(
         installedOnlyHome = prefs.installedOnlyHome,
         newBadgePlacement = prefs.newBadgePlacement,
         columnsConfig = prefs.homeLayout.columns,
+        showRecommendationsRow = prefs.homeLayout.rails.showRecommendations,
         layoutKind = prefs.homeLayout.selected
     )
 
@@ -870,7 +882,16 @@ class HomeViewModel @Inject constructor(
                 currentBorderStyle = prefs.boxArtBorderStyle
                 gradientExtractionDelegate.updatePreferences(prefs.gradientPreset, prefs.boxArtBorderStyle)
 
-                _uiState.update { it.withLayoutFrom(prefs).keepingFocusOn(it.focusedGame?.id) }
+                val rowBefore = _uiState.value.currentRow
+                _uiState.update { before ->
+                    before.withLayoutFrom(prefs).keepingFocusOn(before.focusedGame?.id).leavingWithdrawnRow(before)
+                }
+                val rowAfter = _uiState.value.currentRow
+                if (rowAfter != rowBefore) {
+                    syncSelectedMediaLibrary()
+                    navigationDelegate.loadRow(viewModelScope, rowAfter) { loadRowContent(it) }
+                    saveCurrentState()
+                }
                 val scrollAxis = prefs.homeLayout.customGrid.scrollAxis
                 val axisChanged = _uiState.value.customGrid.scrollAxis != scrollAxis
                 customGrid.applyConfig(prefs.homeLayout.customGrid)
@@ -878,6 +899,7 @@ class HomeViewModel @Inject constructor(
 
                 val platformRowRule = prefs.homeLayout.showsEveryGame to prefs.homeLayout.gamesCountLimit
                 if (lastPlatformRowRule != null && lastPlatformRowRule != platformRowRule) {
+                    libraryDelegate.loadPlatforms()
                     refreshCurrentRowInternal()
                 }
                 lastPlatformRowRule = platformRowRule
@@ -2698,6 +2720,7 @@ class HomeViewModel @Inject constructor(
     fun focusChangelogButton(button: com.nendo.argosy.ui.components.ChangelogButton) =
         _uiState.update { it.copy(changelogFocus = button) }
     fun handleChangelogAction(action: RequiredAction): RequiredAction = syncDelegate.handleChangelogAction(viewModelScope, action)
+    val inputTour: com.nendo.argosy.ui.inputtour.InputTourController get() = inputTourDelegate.tour
 
     // --- Public API: Video Preview ---
 

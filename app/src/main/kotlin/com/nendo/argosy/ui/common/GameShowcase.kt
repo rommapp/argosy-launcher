@@ -47,8 +47,11 @@ fun gameShowcase(
                 fact(
                     context,
                     R.string.library_showcase_fact_achievements,
-                    "${context.resources.groupedCount(stats.achievementsEarned)} / " +
+                    context.getString(
+                        R.string.library_showcase_fact_achievements_count,
+                        context.resources.groupedCount(stats.achievementsEarned),
                         context.resources.groupedCount(stats.achievementsTotal)
+                    )
                 )
             )
         }

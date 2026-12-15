@@ -664,7 +664,7 @@ open class LibretroActivity : ComponentActivity() {
         perGameSettingsEnabled = game?.perGameSettingsEnabled == true
         perGameControlsEnabled = game?.perGameControlsEnabled == true
 
-        initializeSaveState(savesDir, statesDir, activeSaveChannel)
+        initializeSaveState(savesDir, statesDir, game, activeSaveChannel)
         if (hardcoreMode) {
             com.nendo.argosy.DualScreenManagerHolder.instance?.sessionQuickActions = null
         }
@@ -1018,17 +1018,18 @@ open class LibretroActivity : ComponentActivity() {
         }
     }
 
-    private fun initializeSaveState(savesDir: File, statesDir: File, channelName: String? = null) {
+    private fun initializeSaveState(
+        savesDir: File,
+        statesDir: File,
+        game: com.nendo.argosy.data.local.entity.GameEntity?,
+        channelName: String?
+    ) {
         val sramPath = File(savesDir, "${File(romPath).nameWithoutExtension}.srm").absolutePath
         val primarySavePath = coreName?.let { layout ->
             kotlinx.coroutines.runBlocking {
-                val game = gameDao.getById(gameId)
                 saveUnitResolver.expectedPrimaryPath(sramPath, layout, platformSlug, File(romPath).name, game)
             }
         } ?: sramPath
-        val ownedSaveNames = coreName?.let { layout ->
-            kotlinx.coroutines.runBlocking { saveUnitResolver.ownedNames(layout, gameDao.getById(gameId)) }
-        }
         saveStateManager = SaveStateManager(
             savesDir = savesDir,
             statesDir = statesDir,
@@ -1059,10 +1060,10 @@ open class LibretroActivity : ComponentActivity() {
             onLiveStateRemoved = { _, file ->
                 clearStateOwnership(file)
                 publishSessionControls()
-            },
-            ownedSaveNames = ownedSaveNames
+            }
         )
         lifecycleScope.launch(Dispatchers.IO) {
+            saveStateManager.watchOwnedSaveNames(coreName?.let { layout -> saveUnitResolver.ownedNames(layout, game) })
             saveStateManager.watchCoreSaveFiles(sigilSaveHandler.liveSaveFiles(gameId, EmulatorRegistry.BUILTIN_ID))
         }
         saveStateManager.adoptLegacySaveIfMissing()

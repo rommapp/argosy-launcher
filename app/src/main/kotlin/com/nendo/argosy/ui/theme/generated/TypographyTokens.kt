@@ -13,8 +13,6 @@ import androidx.compose.ui.unit.sp
 import com.nendo.argosy.ui.theme.ArgosyFonts
 
 object TypographyTokens {
-    const val minFontSizeSp = 12
-
     val hero: TextStyle = TextStyle(
         fontFamily = ArgosyFonts.Sans,
         fontWeight = FontWeight(700),

@@ -105,15 +105,19 @@
     </plurals>
     <string name="savesync_screen_title">Save Sync</string>
     <string name="savesync_action_scan">Scan RomM</string>
-    <string name="savesync_verdict_conflict_one">1 conflict</string>
-    <string name="savesync_verdict_conflicts_many">%1$d conflicts</string>
+    <plurals name="savesync_verdict_conflicts">
+        <item quantity="one">%d Konflikt</item>
+        <item quantity="other">%d Konflikte</item>
+    </plurals>
     <string name="savesync_verdict_synced_count">%1$d synced</string>
     <string name="savesync_group_conflict">Conflict</string>
     <string name="savesync_group_in_progress">In Progress</string>
     <string name="savesync_group_synced">Synced</string>
     <string name="savesync_group_games">Games</string>
-    <string name="savesync_row_waiting_one">Not uploaded yet</string>
-    <string name="savesync_row_waiting_many">%1$d saves not uploaded yet</string>
+    <plurals name="savesync_row_waiting">
+        <item quantity="one">Noch nicht hochgeladen</item>
+        <item quantity="other">%d Spielstände noch nicht hochgeladen</item>
+    </plurals>
     <string name="savesync_row_conflict">Saved on two devices since the last sync</string>
     <string name="savesync_row_none">No saves</string>
     <string name="savesync_row_server_newer">Newer save on the server</string>

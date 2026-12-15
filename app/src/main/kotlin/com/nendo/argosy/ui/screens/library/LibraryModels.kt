@@ -3,12 +3,7 @@ package com.nendo.argosy.ui.screens.library
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.ActiveSort
 import com.nendo.argosy.data.model.GameSource
@@ -23,7 +18,6 @@ import com.nendo.argosy.domain.model.SaveListState
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.ListReorder
 import com.nendo.argosy.ui.components.activeFilterSummary
-import com.nendo.argosy.ui.gamesview.GAMES_VIEW_MIN_JUMP_LABELS
 import com.nendo.argosy.ui.gamesview.GamesViewDensity
 import com.nendo.argosy.ui.gamesview.GamesViewDetails
 import com.nendo.argosy.ui.gamesview.GamesViewFocus
@@ -154,16 +148,6 @@ data class LibraryGameUi(
     val listDetails: com.nendo.argosy.ui.common.GameListDetails
 ) {
     val hasLocalFile: Boolean get() = isDownloaded && !playableWithoutFile
-
-    val sourceIcon: ImageVector?
-        get() = when (source) {
-            GameSource.LOCAL_ONLY -> Icons.Default.Folder
-            GameSource.ROMM_SYNCED -> Icons.Default.CheckCircle
-            GameSource.ROMM_REMOTE -> null
-            GameSource.STEAM -> Icons.Default.Cloud
-            GameSource.ANDROID_APP -> null
-            GameSource.GAMENATIVE, GameSource.DROIDDECK -> Icons.Default.Cloud
-        }
 }
 
 data class LibraryUiState(
@@ -176,7 +160,6 @@ data class LibraryUiState(
     val currentPlatformIndex: Int = -1,
     val games: List<LibraryGameUi> = emptyList(),
     val focusedIndex: Int = 0,
-    val lastFocusMove: FocusMove? = null,
     val showFilterMenu: Boolean = false,
     val showQuickMenu: Boolean = false,
     val quickMenuHasSiblingGroup: Boolean = false,
@@ -228,14 +211,8 @@ data class LibraryUiState(
     val focusedDetails: GamesViewDetails? = null,
     val hiddenGameCount: Int = 0
 ) {
-    val showsJumpList: Boolean
-        get() = sectionLabels.size >= GAMES_VIEW_MIN_JUMP_LABELS
-
     val isJumpListFocused: Boolean
         get() = gamesFocus.region == GamesViewRegion.JUMP_LIST
-
-    val jumpListFocusedLabel: String?
-        get() = gamesFocus.jumpIndex.takeIf { isJumpListFocused }?.let { sectionLabels.getOrNull(it) }
 
     val isPlatformGrid: Boolean
         get() = view == LibraryView.PLATFORM_GRID

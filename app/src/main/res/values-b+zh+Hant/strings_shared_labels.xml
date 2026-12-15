@@ -115,6 +115,8 @@
     <string name="home_grid_tile_stat_played">已玩</string>
     <string name="home_grid_tile_stat_achievements">成就</string>
     <string name="home_grid_tile_stat_released">發行</string>
+    <string name="home_grid_tile_stat_line">%2$s %1$s</string>
+    <string name="home_grid_cell_stat_line">%2$s %1$s</string>
 
     <!-- ================= Media tile setup notice (add-to-grid download prompt) ================= -->
 

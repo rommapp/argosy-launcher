@@ -1453,7 +1453,8 @@ class GameLauncher @Inject constructor(
 
     private suspend fun resolveCoreName(game: GameEntity): String? = retroArchCores.coreFor(game)
 
-    private fun commandForCustom(
+    @androidx.annotation.VisibleForTesting
+    internal fun commandForCustom(
         emulator: EmulatorDef,
         romFile: File,
         platformSlug: String,

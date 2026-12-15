@@ -1286,12 +1286,10 @@ class SaveCacheManager @Inject constructor(
         saveCacheDao.getByGame(gameId)
 
     /**
-     * Trims a game's cache down to the configured limit, never evicting a row a pending queue row
-     * points at. A game that is not server-backed also keeps the newest version of each calendar day.
-     * A game with a copy of [ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES] or more instead keeps its
-     * newest [LARGE_CACHE_COPIES] copies, or as many of the newest as fit in [LARGE_CACHE_BYTES],
-     * whichever is more. Copies the server holds may go; the active copy, one waiting to upload,
-     * one a pending conflict points at, a locked one and a hardcore one never do.
+     * Trims a game's cache to the configured limit, or for large saves to the newest
+     * [LARGE_CACHE_COPIES] or [LARGE_CACHE_BYTES], whichever keeps more. A game not on a server also
+     * keeps each day's newest copy. Active, waiting, conflict-held, locked and hardcore copies and
+     * rows a pending queue row points at are never evicted.
      */
     suspend fun pruneOldCaches(
         gameId: Long,

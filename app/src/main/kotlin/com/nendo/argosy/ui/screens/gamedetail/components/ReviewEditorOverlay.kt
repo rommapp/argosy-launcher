@@ -45,6 +45,8 @@ private fun ReviewEditorColumn(state: ReviewEditorState, viewModel: GameDetailVi
             onVerdictSelect = viewModel::setReviewEditorVerdict,
             onVisibilitySelect = viewModel::setReviewEditorVisibility,
             onBodyChange = viewModel::setReviewEditorBody,
+            onOpenKeyboard = viewModel::requestReviewEditorKeyboard,
+            onCloseKeyboard = viewModel::closeReviewEditorKeyboard,
             onSubmit = viewModel::submitReview,
             onDeletePrompt = viewModel::promptReviewDelete,
             onDeleteConfirm = viewModel::confirmReviewDelete,

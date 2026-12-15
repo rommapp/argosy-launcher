@@ -513,6 +513,11 @@ class SaveDownloader @Inject constructor(
                     )
                 }
 
+                if (!fal.prepareSaveAccess(targetPath)) {
+                    Logger.warn(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Save folder access could not be prepared, nothing written")
+                    return@withContext SaveSyncResult.Error(SAVE_ACCESS_NOT_PREPARED)
+                }
+
                 if (!skipBackup && !saveCacheManager.get().protectBeforeOverwrite(gameId, resolvedEmulatorId, targetPath)) {
                     Logger.error(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Backup failed, aborting download to prevent data loss")
                     return@withContext SaveSyncResult.Error("Failed to backup existing save before overwrite")
@@ -542,10 +547,6 @@ class SaveDownloader @Inject constructor(
                     basePathOverride = overrideBaseFor(config, game.platformSlug, emulatorPackage)
                 )
                 val handler = if (sigilRoot != null) sigilSaveHandler else client.getHandler(config, game.platformSlug, resolvedEmulatorId)
-                if (!fal.prepareSaveAccess(targetPath)) {
-                    Logger.warn(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Save folder access could not be prepared, nothing written")
-                    return@withContext SaveSyncResult.Error(SAVE_ACCESS_NOT_PREPARED)
-                }
                 val result = handler.extractDownload(tempZipFile, saveContext)
                 if (!result.success) {
                     Logger.error(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Extraction failed | error=${result.error}")

@@ -10,7 +10,8 @@ enum class NetplaySupportLevel {
 /**
  * Where a built-in core is downloaded from. [Buildbot] is libretro's nightly Android build;
  * [GitHubRelease] is a core libretro does not build, taken from its author's latest release,
- * whose zip for the device ABI ends in [assetSuffix] followed by the ABI and `.zip`.
+ * whose zip for the device ABI ends in [assetSuffix] followed by the ABI and `.zip`. A non-null
+ * [archiveEntry] is the library's name inside that zip when it differs from the core's file name.
  */
 sealed interface CoreSource {
     data object Buildbot : CoreSource
@@ -18,7 +19,8 @@ sealed interface CoreSource {
     data class GitHubRelease(
         val owner: String,
         val repo: String,
-        val assetSuffix: String
+        val assetSuffix: String,
+        val archiveEntry: String? = null
     ) : CoreSource {
         fun assetNameMatches(name: String, abi: String): Boolean = name.endsWith("$assetSuffix$abi.zip")
     }
@@ -58,7 +60,10 @@ object LibretroCoreRegistry {
         val saveFlushWindowMs: Long = 0L,
         val requires64BitProcess: Boolean = false,
         val source: CoreSource = CoreSource.Buildbot
-    )
+    ) {
+        val archiveEntryName: String
+            get() = (source as? CoreSource.GitHubRelease)?.archiveEntry ?: fileName
+    }
 
     private val cores: List<CoreInfo> by lazy { coresFor(LibretroBuildbot.processIs64Bit) }
 
@@ -158,10 +163,15 @@ object LibretroCoreRegistry {
         CoreInfo(
             coreId = "armgba",
             fileName = "armgba_libretro_android.so",
-            displayName = "armGBA",
+            displayName = "arqGBA",
             platforms = setOf("gb", "gbc", "gba"),
             estimatedSizeBytes = 1_800_000L,
-            source = CoreSource.GitHubRelease(owner = "MagnominusGit", repo = "armGBA", assetSuffix = "-android-")
+            source = CoreSource.GitHubRelease(
+                owner = "Arqulation",
+                repo = "arqGBA",
+                assetSuffix = "-android-",
+                archiveEntry = "arq_gba_libretro_android.so"
+            )
         ),
 
         // Nintendo 64

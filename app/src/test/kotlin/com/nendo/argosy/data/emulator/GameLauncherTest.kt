@@ -961,6 +961,73 @@ class GameLauncherTest {
         verify(exactly = 0) { FileProvider.getUriForFile(any(), any(), any<java.io.File>()) }
     }
 
+    private val superZsnes = EmulatorRegistry.getById(EmulatorRegistry.SUPER_ZSNES_ID)!!
+    private val superZsnesConfig = superZsnes.launchConfig as LaunchConfig.Custom
+    private val snesRom = File("/storage/emulated/0/Games/snes/Zelda (USA).sfc")
+
+    private fun customCommand(config: LaunchConfig.Custom): EffectiveLaunchCommand =
+        launcher.commandForCustom(superZsnes.copy(launchConfig = config), snesRom, "snes", config, forResume = false)!!
+
+    @Test
+    fun `super zsnes opens the rom through a document tree rooted at its folder, with no grant or clip data`() {
+        mockkStatic(android.provider.DocumentsContract::class)
+        try {
+            val tree = mockk<Uri>()
+            val document = mockk<Uri>()
+            every {
+                android.provider.DocumentsContract.buildTreeDocumentUri(
+                    "com.android.externalstorage.documents", "primary:Games/snes"
+                )
+            } returns tree
+            every {
+                android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, "primary:Games/snes/Zelda (USA).sfc")
+            } returns document
+
+            val command = customCommand(superZsnesConfig)
+
+            assertEquals(document, command.dataUri)
+            assertEquals(emptyList<Uri>(), command.grantReadUriTo)
+            assertEquals(null, command.clipDataUri)
+            verify(exactly = 0) { FileProvider.getUriForFile(any(), any(), any<java.io.File>()) }
+            verify(exactly = 0) { android.provider.DocumentsContract.buildDocumentUri(any(), any()) }
+        } finally {
+            io.mockk.unmockkStatic(android.provider.DocumentsContract::class)
+        }
+    }
+
+    @Test
+    fun `a view launch on the file provider default still grants its uri and carries it as clip data`() {
+        val fileProviderUri = FileProvider.getUriForFile(context, "com.nendo.argosy.fileprovider", snesRom)
+
+        val command = customCommand(LaunchConfig.Custom(activityClass = superZsnesConfig.activityClass))
+
+        assertEquals(fileProviderUri, command.dataUri)
+        assertEquals(listOf(fileProviderUri), command.grantReadUriTo)
+        assertEquals(fileProviderUri, command.clipDataUri)
+    }
+
+    @Test
+    fun `a view launch bound to the absolute path grants nothing and carries no clip data`() {
+        mockkStatic(Uri::class)
+        try {
+            val pathUri = mockk<Uri>()
+            every { Uri.parse(snesRom.absolutePath) } returns pathUri
+
+            val command = customCommand(
+                LaunchConfig.Custom(
+                    activityClass = superZsnesConfig.activityClass,
+                    defaultDataBinding = RomBindingFormat.ABSOLUTE_PATH
+                )
+            )
+
+            assertEquals(pathUri, command.dataUri)
+            assertEquals(emptyList<Uri>(), command.grantReadUriTo)
+            assertEquals(null, command.clipDataUri)
+        } finally {
+            io.mockk.unmockkStatic(Uri::class)
+        }
+    }
+
     // -----------------------------------------------------------------------
     // Emulator resolution: platform default
     // -----------------------------------------------------------------------

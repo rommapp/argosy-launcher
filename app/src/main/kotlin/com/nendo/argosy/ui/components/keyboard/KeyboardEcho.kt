@@ -68,7 +68,12 @@ internal fun KeyboardEcho(
     val labelColor = if (error != null) theme.statusCritical else theme.textSecondary
     val password = state.fieldType == KeyboardFieldType.PASSWORD
     val mask = remember { PasswordVisualTransformation().mask }
-    val shown = if (password) String(CharArray(state.text.length) { mask }) else state.text
+    val oneLineEcho = compact || !multiline
+    val shown = when {
+        password -> String(CharArray(state.text.length) { mask })
+        oneLineEcho -> state.text.replace(ECHO_LINE_BREAK, ECHO_LINE_BREAK_MARK)
+        else -> state.text
+    }
     val announcement = if (password) {
         pluralStringResource(R.plurals.ui_keyboard_password_announce, state.text.length, state.text.length)
     } else {
@@ -151,6 +156,12 @@ internal fun KeyboardEcho(
         }
     }
 }
+
+private const val ECHO_LINE_BREAK = '\n'
+
+private const val ECHO_LINE_BREAK_MARK_CODE = 0x21B5
+
+private val ECHO_LINE_BREAK_MARK = Char(ECHO_LINE_BREAK_MARK_CODE)
 
 @Composable
 private fun echoCounter(state: KeyboardUiState): String? {

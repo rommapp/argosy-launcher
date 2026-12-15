@@ -383,7 +383,6 @@ internal fun isPsnPackage(romFile: File): Boolean =
     romFile.extension.equals(PSN_PACKAGE_EXTENSION, ignoreCase = true) ||
         (romFile.isDirectory && romFile.listFiles()?.any { it.extension.equals(PSN_PACKAGE_EXTENSION, ignoreCase = true) } == true)
 
-/** What [extra] sends under [key] for [romFile], whose game has [titleId]. */
 internal fun pathOrInstalledTitle(
     key: String,
     extra: ExtraValue.PathOrInstalledTitle,

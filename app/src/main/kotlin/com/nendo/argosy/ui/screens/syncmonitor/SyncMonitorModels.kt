@@ -33,21 +33,12 @@ internal fun stepSyncMonitorFocus(current: SyncMonitorFocus, rowCount: Int, delt
     else -> current.copy(index = (current.index + delta).coerceIn(0, rowCount - 1))
 }
 
-/**
- * Splits [rows] into the synced and disabled sections. A platform in [heldInPlace] was just
- * enabled and keeps its place among the disabled rows until the hold is released.
- */
 internal fun syncMonitorSections(
     rows: List<SyncMonitorRow>,
     heldInPlace: Set<Long>
 ): Pair<List<SyncMonitorRow>, List<SyncMonitorRow>> =
     rows.partition { it.syncEnabled && it.platformId !in heldInPlace }
 
-/**
- * The row focus lands on when the list is rebuilt. Following moves focus with the sync; a user
- * who has taken over keeps their platform wherever its row moves, and only falls back to the
- * same position once that platform is gone.
- */
 internal fun resolveSyncMonitorFocus(
     previousRows: List<SyncMonitorRow>,
     focusedIndex: Int,

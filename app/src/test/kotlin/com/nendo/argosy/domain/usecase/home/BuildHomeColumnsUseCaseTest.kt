@@ -3,6 +3,7 @@ package com.nendo.argosy.domain.usecase.home
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.domain.model.ColumnsConfig
+import com.nendo.argosy.domain.model.GamesLayoutCount
 import com.nendo.argosy.domain.model.HomeColumnKind
 import com.nendo.argosy.domain.model.HomeColumnLabel
 import com.nendo.argosy.domain.model.HomeColumnSources
@@ -143,7 +144,7 @@ class BuildHomeColumnsUseCaseTest {
     }
 
     @Test
-    fun `show every game uncaps only the columns fetched in full`() {
+    fun `a count of All uncaps only the columns fetched in full`() {
         val many = (1L..15L).map { game(it, platformId = 2) }
         val sources = HomeColumnSources(
             recent = many,
@@ -157,20 +158,41 @@ class BuildHomeColumnsUseCaseTest {
             "media:next"
         )
 
-        val columns = build(sources, ColumnsConfig(showAllGames = true), full)
+        val columns = build(sources, ColumnsConfig(count = GamesLayoutCount.ALL), full)
 
         assertEquals(listOf(10, 15, 15, 0), columns.map { it.games.size })
         assertEquals(15, columns.last().mediaItemIds.size)
     }
 
     @Test
-    fun `a column fetched in full stays at ten while every game is not shown`() {
-        val many = (1L..15L).map { game(it) }
+    fun `a column fetched in full stops at the chosen count`() {
+        val many = (1L..45L).map { game(it) }
         val full = setOf(BuildHomeColumnsUseCase.themeColumnId(HomeColumnTheme.CONTINUE))
 
-        val column = build(HomeColumnSources(recent = many), ColumnsConfig(showAllGames = false), full).single()
+        val sizes = GamesLayoutCount.entries.associateWith { count ->
+            build(HomeColumnSources(recent = many), ColumnsConfig(count = count), full).single().games.size
+        }
 
-        assertEquals(10, column.games.size)
+        assertEquals(
+            mapOf(
+                GamesLayoutCount.FIVE to 5,
+                GamesLayoutCount.TEN to 10,
+                GamesLayoutCount.TWENTY to 20,
+                GamesLayoutCount.THIRTY to 30,
+                GamesLayoutCount.FORTY to 40,
+                GamesLayoutCount.ALL to 45
+            ),
+            sizes
+        )
+    }
+
+    @Test
+    fun `a count under ten caps a column that was never fetched in full`() {
+        val many = (1L..15L).map { game(it) }
+
+        val column = build(HomeColumnSources(recent = many), ColumnsConfig(count = GamesLayoutCount.FIVE)).single()
+
+        assertEquals(5, column.games.size)
     }
 
     @Test
@@ -263,10 +285,21 @@ class BuildHomeColumnsUseCaseTest {
     }
 
     @Test
-    fun `the column game limit is ten unless every game shows and the column is fetched in full`() {
-        assertEquals(HOME_COLUMN_MAX_GAMES, homeColumnGameLimit(showAllGames = false, fetchedInFull = true))
-        assertEquals(HOME_COLUMN_MAX_GAMES, homeColumnGameLimit(showAllGames = true, fetchedInFull = false))
-        assertEquals(Int.MAX_VALUE, homeColumnGameLimit(showAllGames = true, fetchedInFull = true))
+    fun `the column game limit is ten at most until the column is fetched in full, then the count`() {
+        assertEquals(5, homeColumnGameLimit(GamesLayoutCount.FIVE, fetchedInFull = false))
+        assertEquals(5, homeColumnGameLimit(GamesLayoutCount.FIVE, fetchedInFull = true))
+        assertEquals(HOME_COLUMN_MAX_GAMES, homeColumnGameLimit(GamesLayoutCount.TWENTY, fetchedInFull = false))
+        assertEquals(20, homeColumnGameLimit(GamesLayoutCount.TWENTY, fetchedInFull = true))
+        assertEquals(HOME_COLUMN_MAX_GAMES, homeColumnGameLimit(GamesLayoutCount.ALL, fetchedInFull = false))
+        assertEquals(Int.MAX_VALUE, homeColumnGameLimit(GamesLayoutCount.ALL, fetchedInFull = true))
+    }
+
+    @Test
+    fun `only a count above ten asks for a column in full`() {
+        assertEquals(
+            listOf(false, false, true, true, true, true),
+            GamesLayoutCount.entries.map { homeColumnFetchesInFull(it) }
+        )
     }
 
     @Test

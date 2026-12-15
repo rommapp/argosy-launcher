@@ -91,6 +91,19 @@ fun Modifier.loopEdgeFade(fraction: Float): Modifier =
         }
 
 /**
+ * Fades both vertical ends of a list that always has content past each edge. Each fade is
+ * [fraction] of the height.
+ */
+fun Modifier.verticalEdgeFade(fraction: Float): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithContent {
+            drawContent()
+            val fadePx = edgeFadeLengthPx(size.height * fraction, size.height)
+            drawVerticalEdge(1f, fadePx, top = true)
+            drawVerticalEdge(1f, fadePx, top = false)
+        }
+
+/**
  * Fades the bottom [fraction] of the content to transparent.
  */
 fun Modifier.bottomEdgeFade(fraction: Float): Modifier =

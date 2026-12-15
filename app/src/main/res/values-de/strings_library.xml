@@ -192,6 +192,7 @@
 
     <string name="library_showcase_all_games">Alle Spiele</string>
     <string name="library_showcase_fact_achievements">Erfolge</string>
+    <string name="library_showcase_fact_achievements_count">%1$s / %2$s</string>
     <string name="library_showcase_fact_downloaded">Heruntergeladen</string>
     <string name="library_showcase_fact_games">Spiele</string>
     <string name="library_showcase_fact_installed">Installiert</string>

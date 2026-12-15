@@ -16,12 +16,9 @@ val UiScaleStep.canvasFactor: Float
     }
 
 /**
- * Pixels per canvas unit for a window of [widthPx] by [heightPx].
- *
- * The shorter side spans the reference canvas height. The result never falls below the
- * physical floor, the scale at which the caption type step is the floor size in millimetres
- * on a display of [ydpi]. [UiScaleStep.DEFAULT] is the larger of the two, and the other steps
- * are measured from it. A [ydpi] that is not a usable reading is replaced by [densityDpi].
+ * Pixels per canvas unit for a window of [widthPx] by [heightPx]: the shorter side spans the
+ * reference canvas height, never below the physical floor for [ydpi]. Other steps scale from
+ * [UiScaleStep.DEFAULT]. A [ydpi] that is not a usable reading is replaced by [densityDpi].
  */
 fun canvasPxPerUnit(
     widthPx: Int,

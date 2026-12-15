@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.update
  * [onTopEdge] runs when Up is pressed on the topmost stop of the keyboard; returning true means the
  * field took focus above the keyboard, so the keyboard does not wrap to its bottom row. [accessory]
  * draws directly above a docked sheet, inside the keyboard's own layer, and is skipped full screen.
+ * [multiLine] adds a Return key that types a line break into a text field; submit stays on Enter.
  */
 class ControllerKeyboardRequest(
     val owner: Any,
@@ -24,7 +25,8 @@ class ControllerKeyboardRequest(
     val onClose: () -> Unit,
     val onSystemKeyboard: (() -> Unit)? = null,
     val onTopEdge: (() -> Boolean)? = null,
-    val accessory: (@Composable () -> Unit)? = null
+    val accessory: (@Composable () -> Unit)? = null,
+    val multiLine: Boolean = false
 )
 
 /**

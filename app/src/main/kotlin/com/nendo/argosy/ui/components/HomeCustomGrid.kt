@@ -1007,7 +1007,7 @@ private fun CustomGridCellBox(
                     }
                     content.stats.forEach { stat ->
                         Text(
-                            text = "${stat.value} ${stat.label}",
+                            text = stringResource(R.string.home_grid_cell_stat_line, stat.value, stat.label),
                             style = MaterialTheme.typography.labelSmall,
                             color = theme.textSecondary,
                             maxLines = 1
@@ -1576,7 +1576,7 @@ private fun WideTileInfo(content: CustomGridTileContent, modifier: Modifier) {
             }
             content.stats.forEach { stat ->
                 Text(
-                    text = "${stat.value} ${stat.label}",
+                    text = stringResource(R.string.home_grid_tile_stat_line, stat.value, stat.label),
                     style = type.fact,
                     color = theme.textSecondary,
                     maxLines = 1,

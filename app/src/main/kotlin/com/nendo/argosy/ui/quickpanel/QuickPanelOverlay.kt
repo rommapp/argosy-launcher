@@ -180,12 +180,10 @@ class QuickPanelOverlay @Inject constructor(
     fun canShow(): Boolean = Settings.canDrawOverlays(context)
 
     /**
-     * Opens the panel on [displayId]. False when overlay permission is missing or the window
-     * cannot be added, so the caller can fall back to its own menu. [resultOwner] runs the
-     * panel's permission requests, such as Bluetooth access on the Connections page; without one,
-     * each request answers as declined. [tuningControls] replaces this process's tuning session,
-     * for a game process whose play session lives in Argosy's main process; [overlayLive] does the
-     * same for the session readings the game overlay page shows.
+     * Opens the panel on [displayId]; false when overlay permission is missing or the window cannot
+     * be added. [resultOwner] runs its permission requests, which answer declined without one.
+     * [tuningControls] and [overlayLive] stand in for the main process's tuning session and overlay
+     * readings when the panel opens over a game running in its own process.
      */
     fun show(
         displayId: Int,

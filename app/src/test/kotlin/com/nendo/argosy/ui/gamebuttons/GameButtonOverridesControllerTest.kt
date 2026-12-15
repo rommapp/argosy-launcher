@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.gamebuttons
 
+import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.model.GameButton
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.model.GameButtonGesture
@@ -85,6 +86,25 @@ class GameButtonOverridesControllerTest {
         controller.input.onDown()
         assertEquals(GameButtonAction.OPTIONS, controller.state.value!!.let { it.choices[it.pickerIndex] })
         coVerify(exactly = 0) { preferences.setGameButtons(any()) }
+    }
+
+    @Test
+    fun `the row cursor stops at either end with the boundary sound`() {
+        controller.open()
+
+        assertEquals(InputResult.handled(SoundType.BOUNDARY), controller.input.onUp())
+        assertEquals(0, controller.state.value!!.row)
+        assertEquals(InputResult.HANDLED, controller.input.onDown())
+        assertEquals(1, controller.state.value!!.row)
+        repeat(GameButtonSlot.ALL.size) { controller.input.onDown() }
+        assertEquals(GameButtonSlot.ALL.lastIndex, controller.state.value!!.row)
+        assertEquals(InputResult.handled(SoundType.BOUNDARY), controller.input.onDown())
+    }
+
+    @Test
+    fun `moving on a closed page is swallowed and opens nothing`() {
+        assertEquals(InputResult.HANDLED, controller.input.onDown())
+        assertNull(controller.state.value)
     }
 
     @Test

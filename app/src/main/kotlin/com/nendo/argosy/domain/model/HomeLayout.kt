@@ -24,7 +24,8 @@ sealed interface HomeLayoutConfig {
 
 data class CarouselConfig(
     val dataLevel: CarouselDataLevel = CarouselDataLevel.RATINGS,
-    val showPlatformBadge: Boolean = true
+    val showPlatformBadge: Boolean = true,
+    val count: GamesLayoutCount = GamesLayoutCount.TWENTY
 ) : HomeLayoutConfig {
     override val kind: HomeLayoutKind get() = HomeLayoutKind.CAROUSEL
 }
@@ -34,7 +35,8 @@ enum class GamesLayoutMode { GRID, LIST }
 enum class GamesLayoutDensity { LARGE, MEDIUM, SMALL }
 
 /**
- * How many games a door of the Games layout shows. [limit] is null for every game.
+ * How many games a row of the carousel, a door of the Games layout or a column of Columns shows.
+ * [limit] is null for every game.
  */
 enum class GamesLayoutCount(val limit: Int?) {
     FIVE(5),
@@ -265,7 +267,7 @@ data class CustomGridConfig(
  *   every pinned collection at once.
  */
 data class ColumnsConfig(
-    val showAllGames: Boolean = false,
+    val count: GamesLayoutCount = GamesLayoutCount.TWENTY,
     val hiddenThemes: Set<HomeColumnTheme> = emptySet(),
     val showPlatformColumns: Boolean = true,
     val showInfoBand: Boolean = true
@@ -281,11 +283,14 @@ data class ColumnsConfig(
 const val DEFAULT_LANE_COUNT = 3
 
 /**
- * Which of the optional media rows home offers. These are not a property of any one layout -- a row
- * is either on the home surface or it is not -- so they sit beside the layout choice rather than
- * inside one of the per-layout configs.
+ * Which of the optional rows home offers. These are not a property of any one layout -- a row is
+ * either on the home surface or it is not -- so they sit beside the layout choice rather than inside
+ * one of the per-layout configs.
  *
- * Nothing here shows anything without a signed-in media account, so the defaults cost someone with
+ * [showRecommendations] governs the Picks row of the carousel and the Games layout. Columns keeps
+ * its own switch for its Picks column in [ColumnsConfig.hiddenThemes].
+ *
+ * The media rows show nothing without a signed-in media account, so their defaults cost someone with
  * no media server nothing either way.
  *
  * [showLibraries] governs the whole run of per-library rows rather than one row each, matching the
@@ -299,7 +304,8 @@ const val DEFAULT_LANE_COUNT = 3
 data class HomeRailSettings(
     val showContinueWatching: Boolean = false,
     val showNextUp: Boolean = true,
-    val showLibraries: Boolean = true
+    val showLibraries: Boolean = true,
+    val showRecommendations: Boolean = true
 )
 
 /**
@@ -323,15 +329,26 @@ data class HomeLayoutSettings(
             HomeLayoutKind.COLUMNS -> columns
         }
 
+    /**
+     * The selected layout's game count, or null for the custom grid, which has none.
+     */
+    val gamesCount: GamesLayoutCount?
+        get() = when (selected) {
+            HomeLayoutKind.CAROUSEL -> carousel.count
+            HomeLayoutKind.AUTO_GRID -> autoGrid.count
+            HomeLayoutKind.COLUMNS -> columns.count
+            HomeLayoutKind.CUSTOM_GRID -> null
+        }
+
     val showsEveryGame: Boolean
-        get() = selected == HomeLayoutKind.AUTO_GRID && autoGrid.count == GamesLayoutCount.ALL
+        get() = gamesCount == GamesLayoutCount.ALL
 
     /**
-     * The count the Games layout caps a door at, or null when another layout is selected or the
-     * count is All.
+     * The count the selected layout caps a row at, or null when its count is All or the custom grid
+     * is selected.
      */
     val gamesCountLimit: Int?
-        get() = autoGrid.count.limit.takeIf { selected == HomeLayoutKind.AUTO_GRID }
+        get() = gamesCount?.limit
 
     fun toJson(): String = JSONObject().apply {
         put(KEY_SELECTED, selected.name)
@@ -341,6 +358,7 @@ data class HomeLayoutSettings(
             JSONObject().apply {
                 put(KEY_DATA_LEVEL, carousel.dataLevel.name)
                 put(KEY_PLATFORM_BADGE, carousel.showPlatformBadge)
+                put(KEY_GAMES_COUNT, carousel.count.name)
             }
         )
         put(
@@ -379,7 +397,7 @@ data class HomeLayoutSettings(
         put(
             KEY_COLUMNS_LAYOUT,
             JSONObject().apply {
-                put(KEY_SHOW_ALL_GAMES, columns.showAllGames)
+                put(KEY_GAMES_COUNT, columns.count.name)
                 put(
                     KEY_HIDDEN_THEMES,
                     JSONArray().apply {
@@ -396,6 +414,7 @@ data class HomeLayoutSettings(
                 put(KEY_CONTINUE_WATCHING, rails.showContinueWatching)
                 put(KEY_NEXT_UP, rails.showNextUp)
                 put(KEY_LIBRARIES, rails.showLibraries)
+                put(KEY_RECOMMENDATIONS, rails.showRecommendations)
             }
         )
     }.toString()
@@ -433,6 +452,7 @@ data class HomeLayoutSettings(
         private const val KEY_CONTINUE_WATCHING = "showContinueWatching"
         private const val KEY_NEXT_UP = "showNextUp"
         private const val KEY_LIBRARIES = "showLibraries"
+        private const val KEY_RECOMMENDATIONS = "showRecommendations"
         private const val KEY_HIDDEN_THEMES = "hiddenThemes"
         private const val KEY_PLATFORM_COLUMNS = "showPlatformColumns"
         private const val KEY_INFO_BAND = "showInfoBand"
@@ -459,7 +479,8 @@ data class HomeLayoutSettings(
                         defaults.carousel.dataLevel
                     ),
                     showPlatformBadge = carousel?.optBoolean(KEY_PLATFORM_BADGE, defaults.carousel.showPlatformBadge)
-                        ?: defaults.carousel.showPlatformBadge
+                        ?: defaults.carousel.showPlatformBadge,
+                    count = enumOrDefault(carousel?.optString(KEY_GAMES_COUNT), defaults.carousel.count)
                 ),
                 autoGrid = gamesLayoutConfig(autoGrid, defaults.autoGrid),
                 customGrid = customGridAxes(customGrid, defaults.customGrid).copy(
@@ -482,8 +503,11 @@ data class HomeLayoutSettings(
                     scrollArrangement = scrollArrangementOrNull(customGrid?.optJSONObject(KEY_SCROLL_ARRANGEMENT))
                 ),
                 columns = ColumnsConfig(
-                    showAllGames = columns?.optBoolean(KEY_SHOW_ALL_GAMES, defaults.columns.showAllGames)
-                        ?: defaults.columns.showAllGames,
+                    count = enumOrDefault(
+                        columns?.optString(KEY_GAMES_COUNT),
+                        GamesLayoutCount.ALL.takeIf { columns?.optBoolean(KEY_SHOW_ALL_GAMES, false) == true }
+                            ?: defaults.columns.count
+                    ),
                     hiddenThemes = hiddenThemesOrDefault(
                         columns?.optJSONArray(KEY_HIDDEN_THEMES),
                         defaults.columns.hiddenThemes
@@ -503,7 +527,9 @@ data class HomeLayoutSettings(
                     showNextUp = rails?.optBoolean(KEY_NEXT_UP, defaults.rails.showNextUp)
                         ?: defaults.rails.showNextUp,
                     showLibraries = rails?.optBoolean(KEY_LIBRARIES, defaults.rails.showLibraries)
-                        ?: defaults.rails.showLibraries
+                        ?: defaults.rails.showLibraries,
+                    showRecommendations = rails?.optBoolean(KEY_RECOMMENDATIONS, defaults.rails.showRecommendations)
+                        ?: defaults.rails.showRecommendations
                 ),
                 boxArt3d = if (root.has(KEY_BOX_ART_3D)) {
                     root.optBoolean(KEY_BOX_ART_3D, defaults.boxArt3d)

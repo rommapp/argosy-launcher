@@ -205,6 +205,7 @@
     <string name="ui_keyboard_key_caps_lock">Bloq Mayús</string>
     <string name="ui_keyboard_key_backspace">Retroceso</string>
     <string name="ui_keyboard_key_space">Espacio</string>
+    <string name="ui_keyboard_key_return">Nueva línea</string>
     <string name="ui_keyboard_key_symbols">Símbolos</string>
     <string name="ui_keyboard_key_letters">Letras</string>
     <string name="ui_keyboard_key_layout">Cambiar distribución</string>
@@ -236,6 +237,47 @@
     <string name="ui_netplay_invite_join">Unirse</string>
 
     <string name="ui_changelog_title">Novedades de %1$s</string>
+    <string name="input_tour_eyebrow">Novedad en %1$s</string>
+    <string name="input_tour_counter">%1$d / %2$d</string>
+    <string name="input_tour_page_desc">Tarjeta %1$d de %2$d</string>
+    <string name="input_tour_intro_title">Controles unificados</string>
+    <string name="input_tour_intro_actions">Cada botón sigue un mismo modelo de acciones en todo Argosy. %1$s selecciona y %2$s vuelve atrás. Los botones superiores recorren las secciones y los gatillos saltan por las listas, en cada pantalla.</string>
+    <string name="input_tour_intro_actions_quick_nav">Cada botón sigue un mismo modelo de acciones en todo Argosy. %1$s selecciona y %2$s vuelve atrás. Los botones superiores cambian de página y los gatillos recorren las secciones.</string>
+    <string name="input_tour_intro_buttons">Los botones del mando se pueden asignar de forma global o con acciones propias para Inicio, Biblioteca y Colecciones.</string>
+    <string name="input_tour_face_title">Botones frontales</string>
+    <string name="input_tour_face_back">Atrás</string>
+    <string name="input_tour_face_hold_back">Panel rápido</string>
+    <string name="input_tour_hold">Mantener</string>
+    <string name="input_tour_combo_join">+</string>
+    <string name="input_tour_shoulders_title">Botones superiores</string>
+    <string name="input_tour_shoulders_previous">Sección anterior</string>
+    <string name="input_tour_shoulders_next">Sección siguiente</string>
+    <string name="input_tour_shoulders_previous_page">Página anterior</string>
+    <string name="input_tour_shoulders_next_page">Página siguiente</string>
+    <string name="input_tour_triggers_title">Gatillos</string>
+    <string name="input_tour_triggers_back">Saltar atrás</string>
+    <string name="input_tour_triggers_ahead">Saltar adelante</string>
+    <string name="input_tour_triggers_previous_section">Sección anterior</string>
+    <string name="input_tour_triggers_next_section">Sección siguiente</string>
+    <string name="input_tour_triggers_stick_jump">Saltar atrás / Saltar adelante</string>
+    <string name="input_tour_menu_title">Menú rápido</string>
+    <string name="input_tour_menu_open">Abrir</string>
+    <string name="input_tour_menu_change_tab">Cambiar de pestaña</string>
+    <string name="input_tour_panel_title">Panel rápido</string>
+    <string name="input_tour_panel_open">Abrir</string>
+    <string name="input_tour_panel_over_emulators">Sobre otros emuladores</string>
+    <string name="input_tour_panel_service_off">El servicio de accesibilidad está desactivado. Actívalo en Permisos</string>
+    <string name="input_tour_view_everywhere">En todas partes</string>
+    <string name="input_tour_view_home">Inicio</string>
+    <string name="input_tour_view_library">Biblioteca</string>
+    <string name="input_tour_view_collections">Colecciones</string>
+    <string name="input_tour_icons_positions">Posiciones</string>
+    <string name="input_tour_icons_letters">Letras</string>
+    <string name="input_tour_icons_shapes">Formas</string>
+    <string name="input_tour_back">Atrás</string>
+    <string name="input_tour_next">Siguiente</string>
+    <string name="input_tour_done">Listo</string>
+    <string name="input_tour_controls">Controles</string>
     <string name="ui_changelog_footer_continue">Continuar</string>
     <string name="ui_changelog_action_required">Acción requerida: %1$s</string>
     <string name="ui_changelog_action_relogin_romm">Volver a iniciar sesión en RomM</string>
@@ -471,6 +513,8 @@
     <string name="ui_add_friend_instructions">Escribe el código de 6 caracteres de tu amigo</string>
     <string name="ui_add_friend_code_placeholder">ABC123</string>
     <string name="ui_add_friend_error_length">El código debe tener 6 caracteres</string>
+    <string name="ui_add_friend_keyboard_label">Código de amigo</string>
+    <string name="ui_add_friend_keyboard_submit">Enviar</string>
 
     <string name="ui_netplay_join_unknown_game">Desconocido</string>
     <string name="ui_netplay_join_heading">Uniéndote a %1$s</string>
@@ -541,6 +585,8 @@
     <string name="ui_home_layout_carousel_data_ratings">Valoraciones</string>
     <string name="ui_home_layout_carousel_data_ratings_and_play">Valoraciones y partidas</string>
     <string name="ui_home_layout_platform_badge">Insignia de plataforma</string>
+    <string name="ui_home_layout_carousel_count">Juegos por fila</string>
+    <string name="ui_home_layout_carousel_count_all">Todos</string>
     <string name="ui_home_layout_scroll_axis">Dirección de desplazamiento</string>
     <string name="ui_home_layout_show_titles">Mostrar títulos</string>
     <string name="ui_home_layout_show_all_games">Mostrar todos los juegos</string>
@@ -551,12 +597,14 @@
     <string name="ui_home_layout_rail_continue_watching_subtitle">Una fila de películas y episodios que ya empezaste</string>
     <string name="ui_home_layout_rail_next_up">A continuación</string>
     <string name="ui_home_layout_rail_next_up_subtitle">Una fila con el próximo episodio de cada serie que estás viendo</string>
+    <string name="ui_home_layout_rail_recommendations">Sugeridos</string>
+    <string name="ui_home_layout_rail_recommendations_subtitle">Una fila de juegos elegidos de tu biblioteca</string>
     <string name="ui_home_layout_columns_count">Columnas en pantalla</string>
     <string name="ui_home_layout_columns_count_auto">Auto</string>
     <string name="ui_home_layout_columns_info_band">Banda de información</string>
     <string name="ui_home_layout_columns_info_band_subtitle">Título, datos y partidas recientes del juego enfocado bajo las columnas</string>
-    <string name="ui_home_layout_columns_show_all_games">Mostrar todos los juegos</string>
-    <string name="ui_home_layout_columns_show_all_games_subtitle">Cada columna incluye todos sus juegos en lugar de una lista corta</string>
+    <string name="ui_home_layout_columns_games_count">Juegos por columna</string>
+    <string name="ui_home_layout_columns_games_count_all">Todos</string>
     <string name="ui_home_layout_columns_theme_continue">Columna Continuar</string>
     <string name="ui_home_layout_columns_theme_recommendations">Columna Sugeridos</string>
     <string name="ui_home_layout_columns_theme_play_it_again">Columna Volver a jugar</string>
@@ -1335,6 +1383,10 @@
     <string name="ui_launch_overlay_makeroom_close">Cerrar</string>
     <string name="ui_launch_overlay_makeroom_saving">Guardando</string>
     <string name="ui_launch_overlay_makeroom_closed">Cerrado</string>
+    <string name="ui_launch_overlay_setup_folder_title">Configura %1$s para sincronizar partidas</string>
+    <string name="ui_launch_overlay_setup_folder_message">%1$s solo puede guardar junto a los juegos en una carpeta que se le haya dado. En %1$s, abre Game > Load > Pick Folder y elige %2$s. Hasta entonces, las partidas de este juego no se sincronizan.</string>
+    <string name="ui_launch_overlay_setup_folder_play_label">Jugar ahora</string>
+    <string name="ui_launch_overlay_setup_folder_play_subtitle">Las partidas se sincronizan cuando elijas la carpeta</string>
     <string name="ui_launch_overlay_running_close_label">Cerrar e iniciar</string>
     <string name="ui_launch_overlay_running_close_subtitle">Se perderá el progreso no guardado del juego en ejecución</string>
     <string name="ui_game_card_running">En ejecución</string>
@@ -1535,4 +1587,5 @@
     <string name="overlay_page_clear_confirm">Quitar</string>
     <string name="ui_game_overlay_pacing_label">Cadencia de fotogramas</string>
     <string name="ui_game_overlay_pacing_target">%1$.1f ms</string>
+    <string name="ui_game_overlay_battery_percent">%1$d %%</string>
 </resources>

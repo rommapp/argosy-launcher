@@ -78,6 +78,7 @@ sealed interface GamepadEvent {
     data object LongSelect : GamepadEvent
     data object LongSecondaryAction : GamepadEvent
     data object LongContextMenu : GamepadEvent
+    data object LongBack : GamepadEvent
 }
 
 /**
@@ -515,6 +516,7 @@ class GamepadInputHandler @Inject constructor(
         val longEvent = when (gamepadEvent) {
             GamepadEvent.SecondaryAction -> GamepadEvent.LongSecondaryAction
             GamepadEvent.ContextMenu -> GamepadEvent.LongContextMenu
+            GamepadEvent.Back -> GamepadEvent.LongBack
             else -> return false
         }
         return when (event.action) {

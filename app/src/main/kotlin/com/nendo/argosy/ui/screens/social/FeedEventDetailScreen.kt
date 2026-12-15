@@ -36,12 +36,15 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -62,6 +65,8 @@ import com.nendo.argosy.data.social.FeedEventType
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.friends.SocialAvatar
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.components.scrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.InputHandler
@@ -92,7 +97,6 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val COMMENT_INPUT_MAX_LINES = 4
-private const val KEYBOARD_FOCUS_DELAY_MS = 50L
 
 data class FeedEventDetailUiState(
     val event: FeedEventDto? = null,
@@ -101,7 +105,7 @@ data class FeedEventDetailUiState(
     val focus: PostPageFocus = PostPageFocus(),
     val stacked: Boolean = false,
     val commentText: String = "",
-    val isCommentInputFocused: Boolean = false,
+    val commentKeyboardOpen: Boolean = false,
     val localGameId: Long? = null,
     val localPlayMinutes: Int = 0,
     val localUserId: String? = null,
@@ -199,20 +203,20 @@ class FeedEventDetailViewModel @Inject constructor(
         if (text.isEmpty()) return
 
         if (!socialRepository.commentEvent(event.id, text)) return
-        _uiState.update { it.copy(commentText = "", isCommentInputFocused = false) }
+        _uiState.update { it.copy(commentText = "", commentKeyboardOpen = false) }
     }
 
-    fun focusCommentInput() {
+    fun openCommentKeyboard() {
         _uiState.update {
             it.copy(
                 focus = it.focus.copy(onComments = true, commentIndex = it.comments.size),
-                isCommentInputFocused = true
+                commentKeyboardOpen = true
             )
         }
     }
 
-    fun unfocusCommentInput() {
-        _uiState.update { it.copy(isCommentInputFocused = false) }
+    fun closeCommentKeyboard() {
+        _uiState.update { it.copy(commentKeyboardOpen = false) }
     }
 
     fun setStacked(stacked: Boolean) {
@@ -224,7 +228,7 @@ class FeedEventDetailViewModel @Inject constructor(
     }
 
     private fun move(direction: NavDirection): InputResult {
-        if (_uiState.value.isCommentInputFocused) return InputResult.UNHANDLED
+        if (_uiState.value.commentKeyboardOpen) return InputResult.HANDLED
         _uiState.update { state ->
             state.copy(
                 focus = postPageNavigate(
@@ -253,8 +257,8 @@ class FeedEventDetailViewModel @Inject constructor(
         override fun onConfirm(): InputResult {
             val state = _uiState.value
             when {
-                state.isCommentInputFocused -> submitComment()
-                state.onAddComment -> focusCommentInput()
+                state.commentKeyboardOpen -> submitComment()
+                state.onAddComment -> openCommentKeyboard()
                 state.focus.onComments -> state.focusedComment?.user?.id?.let(onViewProfile)
                 state.focus.postStop == PostPageStop.POSTER && state.event?.user != null ->
                     state.event.user.id.let(onViewProfile)
@@ -266,8 +270,8 @@ class FeedEventDetailViewModel @Inject constructor(
         }
 
         override fun onBack(): InputResult {
-            if (_uiState.value.isCommentInputFocused) {
-                unfocusCommentInput()
+            if (_uiState.value.commentKeyboardOpen) {
+                closeCommentKeyboard()
                 return InputResult.HANDLED
             }
             onBack()
@@ -325,19 +329,32 @@ fun FeedEventDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val commentFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    var commentSystemKeyboard by remember { mutableStateOf(false) }
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val tokens = ComponentDefaults.Social
 
-    LaunchedEffect(uiState.isCommentInputFocused) {
-        if (uiState.isCommentInputFocused) {
-            kotlinx.coroutines.delay(KEYBOARD_FOCUS_DELAY_MS)
-            runCatching { commentFocusRequester.requestFocus() }
-            keyboardController?.show()
-        } else {
-            keyboardController?.hide()
-        }
+    LaunchedEffect(uiState.commentKeyboardOpen) {
+        if (uiState.commentKeyboardOpen) focusManager.clearFocus()
     }
+
+    ControllerKeyboardSession(
+        open = uiState.commentKeyboardOpen,
+        label = stringResource(R.string.social_eventdetail_comment_keyboard_label),
+        text = uiState.commentText,
+        onTextChange = viewModel::updateCommentText,
+        onSubmit = viewModel::submitComment,
+        onClose = viewModel::closeCommentKeyboard,
+        submitLabel = stringResource(R.string.social_eventdetail_comment_keyboard_submit),
+        placeholder = stringResource(R.string.social_eventdetail_comment_input_placeholder),
+        canSubmit = uiState.commentText.isNotBlank(),
+        onSystemKeyboard = {
+            viewModel.closeCommentKeyboard()
+            commentFocusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    )
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val stacked = maxWidth < tokens.paneMinWidthDp.dp
@@ -382,9 +399,14 @@ fun FeedEventDetailScreen(
                         uiState = uiState,
                         modifier = modifier,
                         commentFocusRequester = commentFocusRequester,
+                        systemKeyboardActive = commentSystemKeyboard,
+                        onSystemKeyboardFocus = { focused ->
+                            commentSystemKeyboard = focused
+                            if (focused) viewModel.closeCommentKeyboard()
+                        },
                         onCommentTextChange = viewModel::updateCommentText,
                         onSubmitComment = viewModel::submitComment,
-                        onAddComment = viewModel::focusCommentInput,
+                        onAddComment = viewModel::openCommentKeyboard,
                         onViewProfile = onViewProfile
                     )
                 }
@@ -416,7 +438,7 @@ private fun PostBody(
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val focus = uiState.focus
-    val postFocused = !focus.onComments && !uiState.isCommentInputFocused
+    val postFocused = !focus.onComments && !uiState.commentKeyboardOpen
     val scrollState = rememberScrollState()
     val lines = postLines(event)
     val doodle = event.doodleData
@@ -552,6 +574,8 @@ private fun CommentsColumn(
     uiState: FeedEventDetailUiState,
     modifier: Modifier,
     commentFocusRequester: FocusRequester,
+    systemKeyboardActive: Boolean,
+    onSystemKeyboardFocus: (Boolean) -> Unit,
     onCommentTextChange: (String) -> Unit,
     onSubmitComment: () -> Unit,
     onAddComment: () -> Unit,
@@ -564,7 +588,7 @@ private fun CommentsColumn(
     val reduced = reducedMotion()
     val focus = uiState.focus
 
-    LaunchedEffect(focus.commentIndex, focus.onComments, uiState.isCommentInputFocused) {
+    LaunchedEffect(focus.commentIndex, focus.onComments, uiState.commentKeyboardOpen) {
         if (focus.onComments) listState.scrollToItemCentered(focus.commentIndex.coerceIn(0, comments.size), animate = !reduced)
     }
 
@@ -580,7 +604,7 @@ private fun CommentsColumn(
                 val user = comment.user
                 SocialPanel(
                     modifier = Modifier.fillMaxWidth(),
-                    focused = focus.onComments && !uiState.isCommentInputFocused && index == focus.commentIndex,
+                    focused = focus.onComments && !uiState.commentKeyboardOpen && index == focus.commentIndex,
                     onClick = user?.let { { onViewProfile(it.id) } }
                 ) {
                     Row(modifier = Modifier.padding(Dimens.spacingMd), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
@@ -612,27 +636,30 @@ private fun CommentsColumn(
                 }
             }
             item(key = "add_comment") {
-                if (uiState.isCommentInputFocused || uiState.commentText.isNotEmpty()) {
-                    ArgosyTextField(
-                        value = uiState.commentText,
-                        onValueChange = onCommentTextChange,
-                        focused = uiState.onAddComment,
-                        placeholder = stringResource(R.string.social_eventdetail_comment_input_placeholder),
-                        singleLine = false,
-                        maxLines = COMMENT_INPUT_MAX_LINES,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = { onSubmitComment() }),
-                        focusRequester = commentFocusRequester,
-                        trailing = {
-                            IconActionButton(
-                                icon = Icons.Default.Send,
-                                contentDescription = stringResource(R.string.social_eventdetail_comment_send_desc),
-                                onClick = onSubmitComment,
-                                focused = uiState.isCommentInputFocused && uiState.commentText.isNotBlank(),
-                                enabled = uiState.commentText.isNotBlank()
+                if (uiState.commentKeyboardOpen || systemKeyboardActive || uiState.commentText.isNotEmpty()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                        ControllerKeyboardTapTarget(onTap = onAddComment, modifier = Modifier.weight(1f)) {
+                            ArgosyTextField(
+                                value = uiState.commentText,
+                                onValueChange = onCommentTextChange,
+                                focused = uiState.onAddComment,
+                                placeholder = stringResource(R.string.social_eventdetail_comment_input_placeholder),
+                                singleLine = false,
+                                maxLines = COMMENT_INPUT_MAX_LINES,
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                                keyboardActions = KeyboardActions(onSend = { onSubmitComment() }),
+                                focusRequester = commentFocusRequester,
+                                onFocusChanged = { onSystemKeyboardFocus(it.isFocused) }
                             )
                         }
-                    )
+                        IconActionButton(
+                            icon = Icons.Default.Send,
+                            contentDescription = stringResource(R.string.social_eventdetail_comment_send_desc),
+                            onClick = onSubmitComment,
+                            focused = uiState.commentKeyboardOpen && uiState.commentText.isNotBlank(),
+                            enabled = uiState.commentText.isNotBlank()
+                        )
+                    }
                 } else {
                     SocialPanel(modifier = Modifier.fillMaxWidth(), focused = uiState.onAddComment, onClick = onAddComment) {
                         Row(

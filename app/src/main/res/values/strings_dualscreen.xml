@@ -61,7 +61,6 @@
     <!-- Speaker loudness of one screen. Noun. -->
     <string name="dual_dashboard_device_volume">Volume</string>
     <!-- A brightness or volume level as a percent. -->
-    <string name="dual_dashboard_device_level">%1$d%%</string>
     <!-- Rail entry that opens the cheat list on the game's screen. Noun, plural. Keep very short. -->
     <string name="dual_dashboard_rail_cheats">Cheats</string>
     <!-- Rail entry that opens the running game's settings on the game's screen. Noun, plural.

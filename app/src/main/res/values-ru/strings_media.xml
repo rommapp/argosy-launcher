@@ -282,6 +282,8 @@
     <string name="media_music_header_back">Назад</string>
 
     <string name="media_music_search_placeholder">Поиск треков...</string>
+    <string name="media_music_search_keyboard_label">Поиск треков</string>
+    <string name="media_music_search_keyboard_submit">Найти</string>
 
     <string name="media_music_chip_artist">Исполнитель</string>
     <string name="media_music_chip_album">Альбом</string>

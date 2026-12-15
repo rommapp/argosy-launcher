@@ -51,11 +51,9 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
- * The games of one set: header, jump list, grid or list, and the read-only pane. [empty] is
- * drawn in place of an empty set. The host drives [GamesViewState.focus] through a
- * [GamesViewNavigator]. On a horizontal grid [GamesViewCallbacks.onColumnsChange] reports rows.
- * [topEndReserved] is the top-end width the host draws over; the header and top title clear it.
- * [contentHeader] sits above the games, beside the pane.
+ * The games of one set. The host drives [GamesViewState.focus] through a [GamesViewNavigator].
+ * On a horizontal grid [GamesViewCallbacks.onColumnsChange] reports rows. [topEndReserved] is
+ * the top-end width the host draws over; the header and top title clear it.
  */
 @Composable
 fun GamesView(

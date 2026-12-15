@@ -107,6 +107,8 @@
     <string name="home_grid_tile_stat_played">Gespielt</string>
     <string name="home_grid_tile_stat_achievements">Erfolge</string>
     <string name="home_grid_tile_stat_released">Erschienen</string>
+    <string name="home_grid_tile_stat_line">%2$s: %1$s</string>
+    <string name="home_grid_cell_stat_line">%2$s: %1$s</string>
 
     <!-- ================= Media tile setup notice (add-to-grid download prompt) ================= -->
 

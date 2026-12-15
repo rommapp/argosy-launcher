@@ -59,6 +59,13 @@ class ZipExtractorTest {
     }
 
     @Test
+    fun `Neo Geo CD discs are extracted while Neo Geo romsets stay zipped`() {
+        assertFalse(ZipExtractor.usesZipAsRomFormat("neogeocd"))
+        assertFalse(ZipExtractor.usesZipAsRomFormat("neo-geo-cd"))
+        assertTrue(ZipExtractor.usesZipAsRomFormat("neogeo"))
+    }
+
+    @Test
     fun `hasUpdateSupport returns true for switch`() {
         assertTrue(ZipExtractor.hasUpdateSupport("switch"))
         assertTrue(ZipExtractor.hasUpdateSupport("nsw"))

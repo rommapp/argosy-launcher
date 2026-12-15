@@ -32,6 +32,8 @@ internal class ControllerKeyboardInputHandler(
     override fun onContextMenu(): InputResult = run(engine.backspace())
     override fun onSecondaryAction(): InputResult = run(engine.space())
     override fun onLeftStickClick(): InputResult = run(engine.shiftClick())
+    override fun onRightStickClick(): InputResult =
+        if (engine.state.value.multiLine) run(engine.newLine()) else InputResult.UNHANDLED
     override fun onPrevTrigger(): InputResult = run(engine.toggleSymbols())
     override fun onNextTrigger(): InputResult = run(engine.pasteClipboard())
     override fun onSelect(): InputResult = onCycleLayout().toInputResult()

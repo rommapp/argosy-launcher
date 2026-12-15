@@ -131,6 +131,8 @@
     <string name="social_posteditor_screen_title">Создать публикацию</string>
     <string name="social_posteditor_body_counter">%1$d/%2$d</string>
     <string name="social_posteditor_body_placeholder">О чём вы думаете?</string>
+    <string name="social_posteditor_body_keyboard_label">Ваша публикация</string>
+    <string name="social_posteditor_body_keyboard_submit">Готово</string>
     <string name="social_posteditor_doodle_remove_desc">Удалить рисунок</string>
     <string name="social_posteditor_doodle_remove_label">Удалить</string>
     <string name="social_posteditor_doodle_add_desc">Добавить рисунок</string>
@@ -303,6 +305,8 @@
     <string name="social_eventdetail_no_comments_landscape">Комментариев пока нет</string>
     <string name="social_eventdetail_comment_input_placeholder">Добавить комментарий...</string>
     <string name="social_eventdetail_comment_send_desc">Отправить</string>
+    <string name="social_eventdetail_comment_keyboard_label">Комментарий</string>
+    <string name="social_eventdetail_comment_keyboard_submit">Отправить</string>
     <string name="social_eventdetail_likes_desc">Лайки</string>
 
     <string name="social_eventdetail_desc_started_playing">Первый запуск</string>

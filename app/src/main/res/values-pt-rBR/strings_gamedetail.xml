@@ -135,6 +135,8 @@
     <string name="reviews_editor_visibility_friends">Amigos</string>
     <string name="reviews_editor_visibility_public">Todos</string>
     <string name="reviews_editor_body_placeholder">Diga o que se destacou. Deixe em branco para publicar só o veredicto.</string>
+    <string name="reviews_editor_body_keyboard_label">Sua avaliação</string>
+    <string name="reviews_editor_body_keyboard_submit">Concluir</string>
     <plurals name="reviews_editor_chars_left">
         <item quantity="one">%d caractere restante</item>
         <item quantity="many">%d caracteres restantes</item>

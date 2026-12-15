@@ -70,7 +70,6 @@ data class DisplayPreferences(
     val gripReservePercent: Int = 35,
     val gripAutoControllers: com.nendo.argosy.domain.model.GripAutoControllers =
         com.nendo.argosy.domain.model.GripAutoControllers(),
-    val backgroundBlur: Int = 40,
     val homeArtBlur: Int = ComponentDefaults.Background.homeArtBlur,
     val backgroundSaturation: Int = 100,
     val backgroundOpacity: Int = 100,
@@ -201,7 +200,7 @@ class DisplayPreferencesRepository @Inject constructor(
         val REDUCE_ANIMATIONS = booleanPreferencesKey("reduce_animations")
         val GRIP_RESERVE_ENABLED = booleanPreferencesKey("grip_reserve_enabled")
         val GRIP_RESERVE_PERCENT = intPreferencesKey("grip_reserve_percent")
-        val BACKGROUND_BLUR = intPreferencesKey("background_blur")
+        val LEGACY_BACKGROUND_BLUR = intPreferencesKey("background_blur")
         val HOME_ART_BLUR = intPreferencesKey("home_art_blur")
         val BACKGROUND_SATURATION = intPreferencesKey("background_saturation")
         val BACKGROUND_OPACITY = intPreferencesKey("background_opacity")
@@ -327,8 +326,8 @@ class DisplayPreferencesRepository @Inject constructor(
             gripReserveMode = readGripReserveMode(prefs),
             gripReservePercent = (prefs[Keys.GRIP_RESERVE_PERCENT] ?: 35).coerceIn(10, 40),
             gripAutoControllers = readGripAutoControllers(prefs),
-            backgroundBlur = prefs[Keys.BACKGROUND_BLUR] ?: 40,
-            homeArtBlur = prefs[Keys.HOME_ART_BLUR] ?: ComponentDefaults.Background.homeArtBlur,
+            homeArtBlur = prefs[Keys.HOME_ART_BLUR] ?: prefs[Keys.LEGACY_BACKGROUND_BLUR]
+                ?: ComponentDefaults.Background.homeArtBlur,
             backgroundSaturation = prefs[Keys.BACKGROUND_SATURATION] ?: 100,
             backgroundOpacity = prefs[Keys.BACKGROUND_OPACITY] ?: 100,
             useGameBackground = prefs[Keys.USE_GAME_BACKGROUND] ?: true,
@@ -643,10 +642,6 @@ class DisplayPreferencesRepository @Inject constructor(
 
     suspend fun setGripReservePercent(percent: Int) {
         dataStore.edit { it[Keys.GRIP_RESERVE_PERCENT] = percent.coerceIn(10, 40) }
-    }
-
-    suspend fun setBackgroundBlur(blur: Int) {
-        dataStore.edit { it[Keys.BACKGROUND_BLUR] = blur.coerceIn(0, 100) }
     }
 
     suspend fun setHomeArtBlur(blur: Int) {

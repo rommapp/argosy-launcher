@@ -565,6 +565,8 @@
     <string name="reviews_editor_visibility_friends">Amigos</string>
     <string name="reviews_editor_visibility_public">Todos</string>
     <string name="reviews_editor_body_placeholder">Cuenta qué destacó. Déjalo vacío para publicar solo el veredicto.</string>
+    <string name="reviews_editor_body_keyboard_label">Tu reseña</string>
+    <string name="reviews_editor_body_keyboard_submit">Listo</string>
     <plurals name="reviews_editor_chars_left">
         <item quantity="one">Queda %d carácter</item>
         <item quantity="many">Quedan %d caracteres</item>

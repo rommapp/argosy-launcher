@@ -209,6 +209,7 @@
     <string name="library_showcase_fact_watched">Assistidos</string>
     <string name="library_showcase_fact_installed">Instalados</string>
     <string name="library_showcase_fact_achievements">Conquistas</string>
+    <string name="library_showcase_fact_achievements_count">%1$s / %2$s</string>
     <string name="library_showcase_fact_play_time">Tempo de jogo</string>
     <string name="library_showcase_play_time_minutes">%1$dm</string>
     <string name="library_showcase_play_time_hours">%1$dh</string>

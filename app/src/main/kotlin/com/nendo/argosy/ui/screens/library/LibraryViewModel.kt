@@ -1281,7 +1281,7 @@ class LibraryViewModel @Inject constructor(
             gridNav.navigate(gridDirection, state.focusedIndex, rows)
         } ?: return false
 
-        _uiState.update { it.copy(focusedIndex = newIndex, lastFocusMove = direction, isTouchMode = false) }
+        _uiState.update { it.copy(focusedIndex = newIndex, isTouchMode = false) }
         updateCurrentSectionFromFocus()
         extractGradientsForVisibleGames(newIndex)
         return true

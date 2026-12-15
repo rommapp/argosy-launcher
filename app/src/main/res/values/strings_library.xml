@@ -472,6 +472,9 @@
     <string name="library_showcase_fact_installed">Installed</string>
     <!-- Label under a pair of numbers on the second screen, earned over total. -->
     <string name="library_showcase_fact_achievements">Achievements</string>
+    <!-- Value under that label: achievements earned over the total. %1$s is the earned count and
+         %2$s the total, both already formatted with digit grouping. -->
+    <string name="library_showcase_fact_achievements_count">%1$s / %2$s</string>
     <!-- Label under a duration on the second screen. Noun, time spent playing this platform. -->
     <string name="library_showcase_fact_play_time">Play Time</string>
     <!-- A duration under an hour. %1$d is a whole number of minutes. "m" is the unit symbol. -->

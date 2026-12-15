@@ -67,6 +67,10 @@ class SnapshotSyncEngineTest {
     private val stored = slot<SnapshotChannelEntity>()
     private val activeSaves = mockk<com.nendo.argosy.data.repository.ActiveSaveRepository>(relaxed = true)
     private val notifications = mockk<com.nendo.argosy.core.notification.NotificationManager>(relaxed = true)
+    private val noticeCopy = object : SnapshotNoticeCopy {
+        override val saveTooLargeTitle = TOO_LARGE_TITLE
+        override val saveTooLargeSubtitle = TOO_LARGE_SUBTITLE
+    }
     private var tooLargeHash: String? = null
 
     private lateinit var engine: SnapshotSyncEngine
@@ -114,7 +118,8 @@ class SnapshotSyncEngineTest {
             statePaths = statePaths,
             emulatorStamper = stamper,
             activeSaveRepository = activeSaves,
-            notificationManager = notifications
+            notificationManager = notifications,
+            noticeCopy = noticeCopy
         )
         coEvery { prefs.tooLargeSaveHash(GAME_ID) } answers { tooLargeHash }
         coEvery { prefs.setTooLargeSaveHash(GAME_ID, any()) } answers { tooLargeHash = secondArg() }
@@ -367,7 +372,11 @@ class SnapshotSyncEngineTest {
         coVerify(exactly = 1) { api.pushSnapshot(DEVICE, any()) }
         coVerify(exactly = 1) { sigil.collect(GAME_ID, EMULATOR, any()) }
         io.mockk.verify(exactly = 1) {
-            notifications.show(any(), any(), any(), any(), any(), any(), "save-too-large-$GAME_ID", any(), any(), any())
+            notifications.show(
+                com.nendo.argosy.core.notification.NotificationText.Res(TOO_LARGE_TITLE, listOf("Lunar")),
+                com.nendo.argosy.core.notification.NotificationText.Res(TOO_LARGE_SUBTITLE),
+                any(), any(), any(), any(), "save-too-large-$GAME_ID", any(), any(), any()
+            )
         }
     }
 
@@ -1174,6 +1183,9 @@ class SnapshotSyncEngineTest {
     private fun heldRow(id: Long, save: String?) =
         SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, id, "d", save, save?.let { "identity-a" }, 0)
 
+    private fun heldOlderSave(id: Long) =
+        SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, id, "d", "old", "old-identity", 0)
+
     private fun capturePushes(answerId: Long, save: String?): MutableList<List<MultipartBody.Part>> {
         val pushes = mutableListOf<List<MultipartBody.Part>>()
         coEvery { api.pushSnapshot(DEVICE, capture(pushes)) } returns
@@ -1334,8 +1346,108 @@ class SnapshotSyncEngineTest {
         assertTrue(!manifestOf(pushes[1]).has("states"))
     }
 
+    @Test
+    fun `a save refused as too large still sends the session's states on top of the held save`() = runBlocking {
+        tooLargeHash = "content-a"
+        stubLiveStates(".auto" to 64, "1" to 32)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldOlderSave(41)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+        val pushes = capturePushes(42, save = "old")
+
+        val result = engine.sync(GAME_ID, EMULATOR, null, placesServerSave = false) as SnapshotSyncResult.Failed
+
+        assertEquals(SnapshotFailure.TOO_LARGE, result.failure)
+        val manifest = manifestOf(pushes.single())
+        assertTrue(!manifest.has("save"))
+        assertEquals(41L, manifest.getLong("expected_current_id"))
+        assertEquals(41L, manifest.getLong("parent_snapshot_id"))
+        assertEquals(listOf("manifest", "state:genesis_plus_gx:auto", "state:genesis_plus_gx:1"), partNames(pushes.single()))
+        assertEquals(42L, stored.captured.heldSnapshotId)
+        assertEquals("old", stored.captured.heldSaveHash)
+        coVerify(exactly = 0) { sigil.collect(GAME_ID, EMULATOR, any()) }
+    }
+
+    @Test
+    fun `a save the server refuses as too large mid-push still sends the states alone`() = runBlocking {
+        stubLiveStates("1" to 32)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldOlderSave(41)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+        val pushes = mutableListOf<List<MultipartBody.Part>>()
+        coEvery { api.pushSnapshot(DEVICE, capture(pushes)) } returnsMany listOf(
+            Response.error(413, tooLargeBody.toResponseBody()),
+            Response.error(413, tooLargeBody.toResponseBody()),
+            Response.success(201, snapshotJson.toJson(snapshot(42, "old")).toResponseBody())
+        )
+
+        val result = engine.sync(GAME_ID, EMULATOR, null, placesServerSave = false) as SnapshotSyncResult.Failed
+
+        assertEquals(SnapshotFailure.TOO_LARGE, result.failure)
+        assertEquals("content-a", tooLargeHash)
+        assertEquals(3, pushes.size)
+        assertEquals(listOf("manifest", "save"), partNames(pushes[1]))
+        assertEquals(listOf("manifest", "state:genesis_plus_gx:1"), partNames(pushes[2]))
+        assertEquals(42L, stored.captured.heldSnapshotId)
+        assertEquals("old", stored.captured.heldSaveHash)
+    }
+
+    @Test
+    fun `states under a save refused as too large go alone when only states are synced`() = runBlocking {
+        tooLargeHash = "content-a"
+        stubLiveStates(".auto" to 64)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldOlderSave(41)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns
+            channelsOf(listOf(snapshot(41, "old").copy(states = bankOf("auto" to "last-session"))))
+        val pushes = capturePushes(42, save = "old")
+
+        assertEquals(SnapshotSyncResult.Pushed(42), engine.syncStates(GAME_ID, EMULATOR, null))
+
+        assertTrue(!manifestOf(pushes.single()).has("save"))
+        assertEquals(listOf("manifest", "state:genesis_plus_gx:auto"), partNames(pushes.single()))
+    }
+
+    @Test
+    fun `a changed save the server never refused leaves its states for the save push`() = runBlocking {
+        stubLiveStates(".auto" to 64)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldOlderSave(41)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns
+            channelsOf(listOf(snapshot(41, "old").copy(states = bankOf("auto" to "last-session"))))
+
+        assertEquals(SnapshotSyncResult.UpToDate, engine.syncStates(GAME_ID, EMULATOR, null))
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+    }
+
+    @Test
+    fun `an unreadable save still sends its states on top of the held save`() = runBlocking {
+        stubLiveStates("1" to 32)
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.Unreadable("the save folder is locked")
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldRow(41, "content-a")
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "content-a")))
+        val pushes = capturePushes(42, save = "content-a")
+
+        assertEquals(SnapshotSyncResult.Failed("the save folder is locked"), engine.sync(GAME_ID, EMULATOR, null))
+
+        assertTrue(!manifestOf(pushes.single()).has("save"))
+        assertEquals(listOf("manifest", "state:genesis_plus_gx:1"), partNames(pushes.single()))
+        assertEquals("content-a", stored.captured.heldSaveHash)
+    }
+
+    @Test
+    fun `a launch or a hardcore session with a save refused as too large sends no states`() = runBlocking {
+        tooLargeHash = "content-a"
+        stubLiveStates("1" to 32)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldOlderSave(41)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+
+        engine.sync(GAME_ID, EMULATOR, null, pushesStates = false)
+        engine.sync(GAME_ID, EMULATOR, null, isHardcore = true)
+
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+    }
+
     private companion object {
         const val GAME_ID = 5L
+        const val TOO_LARGE_TITLE = 0x7f0e0001
+        const val TOO_LARGE_SUBTITLE = 0x7f0e0002
         const val ROMM_ID = 70L
         const val FILE_ID = 99L
         const val DEVICE = "d-7f3a"

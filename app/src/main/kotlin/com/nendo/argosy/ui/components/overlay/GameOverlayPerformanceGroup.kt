@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -81,8 +82,8 @@ internal fun PerformanceGroup(
     val fill = overlayFill()
     val outline = LocalArgosyTheme.current.hairlineHigh
     val width = ComponentDefaults.GameOverlay.performanceWidthDp.dp
-    val clocks = meters.filterNot { it is PerformanceMeter.Pacing }
-    val pacing = meters.filterIsInstance<PerformanceMeter.Pacing>().firstOrNull()
+    val clocks = remember(meters) { meters.filterNot { it is PerformanceMeter.Pacing } }
+    val pacing = remember(meters) { meters.firstNotNullOfOrNull { it as? PerformanceMeter.Pacing } }
     val alignment = if (onStartSide) Alignment.Start else Alignment.End
     when {
         snapped -> Column(

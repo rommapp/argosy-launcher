@@ -45,11 +45,9 @@ private fun TextStyle.withSlot(family: FontFamily?, scalePercent: Int): TextStyl
 }
 
 /**
- * Typography for the player's settings. The display font and [displayScale] drive hero, screen
- * title, section title and the Material display, headline and title slots. The body font and
- * [bodyScale] drive row, body, fact, caption, group header and the Material body and label slots;
- * a custom body font replaces the mono face on fact lines. Scales are percentages applied to
- * font size and line height; a null font keeps the bundled face.
+ * Typography for the player's settings. [displayScale] and [bodyScale] are percentages of font
+ * size and line height for the display steps and the body steps; a custom body font also
+ * replaces the mono face on fact lines, and a null font keeps the bundled face.
  */
 fun argosyTypeSet(
     fonts: CustomFontFamilies,

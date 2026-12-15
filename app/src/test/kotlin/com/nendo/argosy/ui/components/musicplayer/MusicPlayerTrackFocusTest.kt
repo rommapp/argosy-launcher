@@ -9,6 +9,7 @@ import com.nendo.argosy.domain.model.MusicQueueTrack
 import com.nendo.argosy.domain.model.MusicTrackSource
 import com.nendo.argosy.ui.audio.AmbientAudioManager
 import com.nendo.argosy.ui.audio.AmbientPlaybackState
+import com.nendo.argosy.ui.input.InputResult
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -61,9 +62,17 @@ class MusicPlayerTrackFocusTest {
         return AmbientPlaybackState(index = index, count = tracks.size, tracks = tracks, sourceId = sourceId)
     }
 
+    private val input by lazy { MusicPlayerInputHandler(viewModel, onOpenMusic = null) }
+
+    private fun pressDownToAddTracks() {
+        assertEquals(MusicPlayerRow.TRANSPORT, state.focusedRow)
+        repeat(3) { input.onDown() }
+        assertEquals(MusicPlayerRow.ADD_TRACKS, state.focusedRow)
+    }
+
     private fun enterTracks() {
-        viewModel.focusAddTracksRow()
-        viewModel.moveRow(1)
+        pressDownToAddTracks()
+        input.onDown()
     }
 
     private val state get() = viewModel.uiState.value
@@ -114,8 +123,8 @@ class MusicPlayerTrackFocusTest {
 
     @Test
     fun `right on the add tracks row moves nothing so the panel rail can take it`() {
-        viewModel.focusAddTracksRow()
-        assertEquals(false, viewModel.moveHorizontal(1))
+        pressDownToAddTracks()
+        assertEquals(InputResult.UNHANDLED, input.onRight())
         assertEquals(MusicPlayerRow.ADD_TRACKS, state.focusedRow)
     }
 
@@ -137,7 +146,7 @@ class MusicPlayerTrackFocusTest {
 
     @Test
     fun `an unfocused track list does not follow`() {
-        viewModel.focusAddTracksRow()
+        pressDownToAddTracks()
         val before = state.trackFocus
         playback.value = queue(index = 3)
         assertEquals(MusicPlayerRow.ADD_TRACKS, state.focusedRow)

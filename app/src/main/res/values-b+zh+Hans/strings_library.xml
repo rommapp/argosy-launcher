@@ -181,6 +181,7 @@
 
     <string name="library_showcase_all_games">全部游戏</string>
     <string name="library_showcase_fact_achievements">成就</string>
+    <string name="library_showcase_fact_achievements_count">%1$s / %2$s</string>
     <string name="library_showcase_fact_downloaded">已下载</string>
     <string name="library_showcase_fact_games">游戏</string>
     <string name="library_showcase_fact_installed">已安装</string>

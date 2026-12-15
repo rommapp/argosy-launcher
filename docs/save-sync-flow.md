@@ -474,6 +474,10 @@ through `/api/states` and stay off the snapshot page.
   same way and leaves the save alone.
 - A hardcore session sends no states. When a push that carries states fails, the save goes again
   without them.
+- A save that is not sent never holds its states back. When the save cannot be read or cached, or
+  the server refuses it (too large or otherwise), the session's live states go alone on top of the
+  held save, auto state included. This needs an empty channel, or the device to hold current or a
+  snapshot it chose; a device behind current sends nothing until the save is settled.
 - A states-only session end that cannot reach the server is not queued. The next session end sends
   the states.
 

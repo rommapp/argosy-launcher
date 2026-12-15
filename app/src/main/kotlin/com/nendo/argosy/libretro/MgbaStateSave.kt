@@ -4,11 +4,9 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * The cartridge save inside an mGBA save state. The core writes it into every state and leaves it
- * out when loading one (libretro/mgba `src/platform/libretro/libretro.c`, retro_unserialize).
- *
- * Layout: a fixed-size machine state, then 16-byte little-endian entries of tag, size and absolute
- * offset, ended by tag 0 (`src/core/serialize.c`, mStateExtdataSerialize).
+ * The cartridge save inside an mGBA save state, which the core writes into every state and skips
+ * when loading one. Layout: a fixed-size machine state, then 16-byte little-endian entries of tag,
+ * size and absolute offset, ended by tag 0 (libretro/mgba `src/core/serialize.c`).
  */
 object MgbaStateSave {
 

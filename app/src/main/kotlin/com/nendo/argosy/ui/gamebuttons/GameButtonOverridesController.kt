@@ -87,18 +87,24 @@ class GameButtonOverridesController(
     }
 
     private fun move(delta: Int): InputResult {
-        val state = _state.value ?: return InputResult.HANDLED
-        val next = if (state.picking) {
-            val target = generateSequence(state.pickerIndex + delta) { it + delta }
+        var result = InputResult.HANDLED
+        _state.update { state ->
+            val next = state?.let { stepped(it, delta) }
+            result = if (state != null && next == null) InputResult.handled(SoundType.BOUNDARY) else InputResult.HANDLED
+            next ?: state
+        }
+        return result
+    }
+
+    private fun stepped(state: GameButtonOverridesState, delta: Int): GameButtonOverridesState? =
+        if (state.picking) {
+            generateSequence(state.pickerIndex + delta) { it + delta }
                 .takeWhile { it in state.choices.indices }
                 .firstOrNull { state.isAllowed(state.choices[it]) }
-            target?.let { state.copy(pickerIndex = it) }
+                ?.let { state.copy(pickerIndex = it) }
         } else {
             (state.row + delta).takeIf { it in state.slots.indices }?.let { state.copy(row = it) }
-        } ?: return InputResult.handled(SoundType.BOUNDARY)
-        _state.value = next
-        return InputResult.HANDLED
-    }
+        }
 
     val input: InputHandler = object : CapturingInputHandler {
         override fun onUp(): InputResult = move(-1)

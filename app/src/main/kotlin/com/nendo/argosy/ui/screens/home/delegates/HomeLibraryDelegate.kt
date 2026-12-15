@@ -35,8 +35,8 @@ import com.nendo.argosy.ui.screens.home.HomeGameUiSortProps
 import com.nendo.argosy.ui.screens.home.HomePlatformUi
 import com.nendo.argosy.ui.screens.home.HomeRow
 import com.nendo.argosy.ui.screens.home.HomeRowItem
-import com.nendo.argosy.ui.screens.home.PLATFORM_ROW_LIMIT
 import com.nendo.argosy.ui.screens.home.PlatformGameLoader
+import com.nendo.argosy.ui.screens.home.platformRowLimit
 import com.nendo.argosy.ui.screens.home.toHomePlatformUi
 import com.nendo.argosy.ui.util.heldWhile
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -173,14 +173,15 @@ class HomeLibraryDelegate @Inject constructor(
         gameRepository.awaitStorageReady()
         val prefs = preferencesRepository.userPreferences.first()
         val installedOnly = prefs.installedOnlyHome
+        val rowLimit = prefs.homeLayout.platformRowLimit
 
         val systems = platformRepository.getPlatformSystemsWithGames()
         val platforms = systems.map { it.platform }.withoutOwnRowPlatforms()
         cachePlatformNames(systems)
         var favorites = gameRepository.getFavorites()
-        val androidGames = gameRepository.getByPlatformSorted(LocalPlatformIds.ANDROID, limit = PLATFORM_ROW_LIMIT)
+        val androidGames = gameRepository.getByPlatformSorted(LocalPlatformIds.ANDROID, limit = rowLimit)
             .let { if (installedOnly) filterPlayable(it) else it }
-        val steamGameUis = loadSteamRow(installedOnly)
+        val steamGameUis = loadSteamRow(installedOnly, rowLimit)
 
         val newThreshold = Instant.now().minus(NEW_GAME_THRESHOLD_HOURS, ChronoUnit.HOURS)
         var recentlyPlayed = gameRepository.getRecentlyPlayed(RECENT_GAMES_CANDIDATE_POOL)
@@ -413,15 +414,17 @@ class HomeLibraryDelegate @Inject constructor(
     }
 
     suspend fun loadPlatforms() {
-        val installedOnly = preferencesRepository.userPreferences.first().installedOnlyHome
+        val prefs = preferencesRepository.userPreferences.first()
+        val installedOnly = prefs.installedOnlyHome
+        val rowLimit = prefs.homeLayout.platformRowLimit
         val systems = platformRepository.getPlatformSystemsWithGames()
         val platforms = systems.map { it.platform }.withoutOwnRowPlatforms()
         cachePlatformNames(systems)
         val platformUis = platforms.map { it.toHomePlatformUi(emulatorDetector) }
-        val androidGames = gameRepository.getByPlatformSorted(LocalPlatformIds.ANDROID, limit = PLATFORM_ROW_LIMIT)
+        val androidGames = gameRepository.getByPlatformSorted(LocalPlatformIds.ANDROID, limit = rowLimit)
             .let { if (installedOnly) filterPlayable(it) else it }
         val androidGameUis = androidGames.toUis()
-        val steamGameUis = loadSteamRow(installedOnly)
+        val steamGameUis = loadSteamRow(installedOnly, rowLimit)
         _state.update { state ->
             val sameRows = state.platforms.map { it.id } == platformUis.map { it.id }
             state.copy(
@@ -447,7 +450,7 @@ class HomeLibraryDelegate @Inject constructor(
             showsEveryGame = showsEveryGame,
             installedOnly = prefs.installedOnlyHome,
             publishLeadingPage = _state.value.platformItemsFor != platform.id,
-            limit = prefs.homeLayout.gamesCountLimit ?: PLATFORM_ROW_LIMIT,
+            limit = prefs.homeLayout.platformRowLimit,
             toUi = { game, art -> game.toUi(art) },
             publish = { games, complete ->
                 publishPlatformItems(platform, games, complete, showsEveryGame, generation)
@@ -546,16 +549,18 @@ class HomeLibraryDelegate @Inject constructor(
                 RefreshResult(_state.value.recommendedGames.map { it.id })
             }
             HomeRow.Android -> {
-                val installedOnly = preferencesRepository.userPreferences.first().installedOnlyHome
-                val games = gameRepository.getByPlatformSorted(LocalPlatformIds.ANDROID, limit = PLATFORM_ROW_LIMIT)
-                    .let { if (installedOnly) filterPlayable(it) else it }
+                val prefs = preferencesRepository.userPreferences.first()
+                val games = gameRepository.getByPlatformSorted(
+                    LocalPlatformIds.ANDROID,
+                    limit = prefs.homeLayout.platformRowLimit
+                ).let { if (prefs.installedOnlyHome) filterPlayable(it) else it }
                 val gameUis = games.toUis()
                 _state.update { it.copy(androidGames = gameUis) }
                 RefreshResult(gameUis.map { it.id }, isEmpty = gameUis.isEmpty())
             }
             HomeRow.Steam -> {
-                val installedOnly = preferencesRepository.userPreferences.first().installedOnlyHome
-                val gameUis = loadSteamRow(installedOnly)
+                val prefs = preferencesRepository.userPreferences.first()
+                val gameUis = loadSteamRow(prefs.installedOnlyHome, prefs.homeLayout.platformRowLimit)
                 _state.update { it.copy(steamGames = gameUis) }
                 RefreshResult(gameUis.map { it.id }, isEmpty = gameUis.isEmpty())
             }
@@ -917,12 +922,12 @@ class HomeLibraryDelegate @Inject constructor(
         return map { it.toUi(art[it.id]) }
     }
 
-    private suspend fun loadSteamRow(installedOnly: Boolean): List<HomeGameUi> {
-        val candidates = gameRepository.getByPlatformSorted(LocalPlatformIds.STEAM, limit = PLATFORM_ROW_LIMIT)
+    private suspend fun loadSteamRow(installedOnly: Boolean, limit: Int): List<HomeGameUi> {
+        val candidates = gameRepository.getByPlatformSorted(LocalPlatformIds.STEAM, limit = limit)
         withContext(Dispatchers.IO) {
             candidates.forEach { steamPathResolver.isGameInstalled(it) }
         }
-        val games = gameRepository.getByPlatformSorted(LocalPlatformIds.STEAM, limit = PLATFORM_ROW_LIMIT)
+        val games = gameRepository.getByPlatformSorted(LocalPlatformIds.STEAM, limit = limit)
             .toUis()
         val shown = if (installedOnly) games.filter { it.isDownloaded } else games
         return tieredByOwnership(shown, HomeGameUiSortProps)

@@ -338,7 +338,10 @@ fun SocialScreen(
             results = uiState.communitySearchResults,
             focusIndex = uiState.communitySearchFocusIndex,
             searchFocused = uiState.communitySearchFieldFocused,
+            keyboardOpen = uiState.communitySearchKeyboardOpen,
             onQueryChange = viewModel::updateCommunitySearchQuery,
+            onOpenKeyboard = viewModel::openCommunitySearchKeyboard,
+            onCloseKeyboard = viewModel::closeCommunitySearchKeyboard,
             onSelectIndex = { index ->
                 uiState.communitySearchResults.getOrNull(index)?.igdbId?.let { igdbId ->
                     viewModel.toggleCommunityFollow(igdbId)

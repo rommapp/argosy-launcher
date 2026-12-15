@@ -10,6 +10,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.SaveUnitResolver
 import com.nendo.argosy.data.sync.fixtures.realFsFal
 import io.mockk.coEvery
@@ -150,6 +151,34 @@ class SigilCollectRootTest {
 
         verify(exactly = 1) { fal.prepareSaveAccess(root.absolutePath) }
         assertTrue("the root was still blamed: $collected", (collected as SigilCollect.Unreadable).missingSaveId)
+    }
+
+    @Test
+    fun `a save root whose access cannot be prepared is never read`() = runTest {
+        root.mkdirs()
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+
+        val collected = handler.collect(GAME_ID, BUILTIN)
+
+        assertEquals(SigilCollect.Unreadable(SAVE_ACCESS_NOT_PREPARED), collected)
+        coVerify(exactly = 0) { titleIdReader.withSaveId(any()) }
+    }
+
+    @Test
+    fun `a restore into a save root whose access cannot be prepared writes nothing`() = runTest {
+        root.mkdirs()
+        val unit = File(tempDir, "unit.bin").apply { writeBytes(ByteArray(64) { 7 }) }
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+        val route = handler.route(GAME_ID, BUILTIN)!!
+
+        val restored = handler.restoreInto(route, GAME_ID, com.nendo.argosy.data.sync.SaveBytes.Stored(unit))
+
+        assertEquals(SigilRestore.Refused(SAVE_ACCESS_NOT_PREPARED), restored)
+        assertTrue("the root was written to: ${root.list()?.toList()}", root.list().isNullOrEmpty())
+        verify(exactly = 0) { fal.writeBytes(any(), any()) }
+        verify(exactly = 0) { fal.writeFrom(any(), any()) }
+        verify(exactly = 0) { fal.getOutputStream(any()) }
+        verify(exactly = 0) { fal.copyFile(any(), any()) }
     }
 
     @Test

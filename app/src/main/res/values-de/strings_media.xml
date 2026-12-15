@@ -272,6 +272,8 @@
     <string name="media_music_header_back">Zurück</string>
 
     <string name="media_music_search_placeholder">Titel suchen...</string>
+    <string name="media_music_search_keyboard_label">Titelsuche</string>
+    <string name="media_music_search_keyboard_submit">Suchen</string>
 
     <string name="media_music_chip_artist">Künstler</string>
     <string name="media_music_chip_album">Album</string>

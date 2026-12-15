@@ -24,7 +24,8 @@ class KeyboardEngineTest {
         initialText: String = "",
         maxLength: Int? = null,
         canSubmit: Boolean = true,
-        initialFocus: KeyPosition? = null
+        initialFocus: KeyPosition? = null,
+        multiLine: Boolean = false
     ) = KeyboardSession(
         label = "Name",
         submitLabel = "Done",
@@ -33,7 +34,8 @@ class KeyboardEngineTest {
         fieldType = fieldType,
         canSubmit = canSubmit,
         maxLength = maxLength,
-        initialFocus = initialFocus
+        initialFocus = initialFocus,
+        multiLine = multiLine
     )
 
     private fun engine(
@@ -497,5 +499,133 @@ class KeyboardEngineTest {
         val engine = engine(session(fieldType = KeyboardFieldType.NUMBER))
 
         assertEquals(KeyboardFeedback.BOUNDARY, engine.paste("abc"))
+    }
+
+    private fun KeyboardEngine.positionOf(function: FunctionKey): KeyPosition? {
+        val rows = state.value.rows
+        rows.forEachIndexed { row, keys ->
+            val index = keys.keys.indexOfFirst { it is KeyboardKey.Function && it.function == function }
+            if (index >= 0) return KeyPosition(row, index)
+        }
+        return null
+    }
+
+    @Test
+    fun `return key in a multi-line session types a line break at the caret`() {
+        var reported = ""
+        val engine = engine(session(initialText = "ab", multiLine = true), onTextChange = { reported = it })
+        engine.moveCaret(-1)
+        val returnKey = engine.positionOf(FunctionKey.RETURN)!!
+
+        assertEquals(KeyboardFeedback.SELECT, engine.tapKey(returnKey))
+
+        assertEquals("a\nb", engine.state.value.text)
+        assertEquals(2, engine.state.value.caret)
+        assertEquals("a\nb", reported)
+        assertEquals(KeyboardFeedback.SELECT, engine.newLine())
+        assertEquals("a\n\nb", engine.state.value.text)
+    }
+
+    @Test
+    fun `single-line session has no return key and a line break does nothing`() {
+        val engine = engine(session(initialText = "ab"))
+
+        assertNull(engine.positionOf(FunctionKey.RETURN))
+        assertEquals(KeyboardFeedback.NONE, engine.newLine())
+        assertEquals("ab", engine.state.value.text)
+    }
+
+    @Test
+    fun `multi-line applies only to text fields`() {
+        val engine = engine(session(fieldType = KeyboardFieldType.URI, multiLine = true))
+
+        assertFalse(engine.state.value.multiLine)
+        assertNull(engine.positionOf(FunctionKey.RETURN))
+        assertEquals(KeyboardFeedback.NONE, engine.newLine())
+    }
+
+    @Test
+    fun `return key keeps after a page toggle`() {
+        val engine = engine(session(multiLine = true))
+
+        engine.toggleSymbols()
+
+        assertNotNull(engine.positionOf(FunctionKey.RETURN))
+    }
+
+    @Test
+    fun `multi-line bottom row places return before enter and keeps the row width`() {
+        val keys = KeyboardEngine.bottomRow(qwerty.page(KeyboardLayout.LETTERS_PAGE)!!, KeyboardFieldType.TEXT, multiLine = true).keys
+
+        assertEquals(KeyboardKey.Function(FunctionKey.RETURN), keys[keys.lastIndex - 1])
+        assertEquals(KeyboardKey.Function(FunctionKey.ENTER, 1.5f), keys.last())
+        assertEquals(KeyboardKey.Function(FunctionKey.SPACE, 3f), keys[3])
+        assertEquals(10f, keys.sumOf { it.width.toDouble() }.toFloat(), 0.001f)
+    }
+
+    @Test
+    fun `a line break counts toward the length limit`() {
+        val engine = engine(session(initialText = "ab", maxLength = 3, multiLine = true))
+
+        assertEquals(KeyboardFeedback.SELECT, engine.newLine())
+        assertEquals(KeyboardFeedback.BOUNDARY, engine.newLine())
+        assertEquals("ab\n", engine.state.value.text)
+    }
+
+    @Test
+    fun `multi-line paste keeps line breaks and single-line paste flattens them`() {
+        val multi = engine(session(multiLine = true))
+        multi.paste("one\r\ntwo\rthree\nfour\t")
+        assertEquals("one\ntwo\nthree\nfour", multi.state.value.text)
+
+        val single = engine()
+        single.paste("one\r\ntwo\rthree\nfour")
+        assertEquals("one two three four", single.state.value.text)
+    }
+
+    @Test
+    fun `multi-line paste counts each line break once against the limit`() {
+        val engine = engine(session(maxLength = 4, multiLine = true))
+
+        engine.paste("a\r\nbcd")
+
+        assertEquals("a\nbc", engine.state.value.text)
+    }
+
+    @Test
+    fun `enter submits in single-line and multi-line sessions`() {
+        listOf(false, true).forEach { multiLine ->
+            val engine = engine(session(initialText = "ab", multiLine = multiLine))
+            val enter = engine.positionOf(FunctionKey.ENTER)!!
+
+            assertEquals("multiLine=$multiLine", KeyboardFeedback.SUBMITTED, engine.tapKey(enter))
+            assertEquals("multiLine=$multiLine", KeyboardFeedback.SUBMITTED, engine.submit())
+            assertEquals("multiLine=$multiLine", "ab", engine.state.value.text)
+        }
+    }
+
+    @Test
+    fun `right stick click types a line break only in a multi-line session`() {
+        val multi = engine(session(multiLine = true))
+        val multiHandler = ControllerKeyboardInputHandler(multi, onFeedback = {}, onCycleLayout = { KeyboardFeedback.NONE })
+        assertTrue(multiHandler.onRightStickClick().handled)
+        assertEquals("\n", multi.state.value.text)
+
+        val single = engine()
+        val singleHandler = ControllerKeyboardInputHandler(single, onFeedback = {}, onCycleLayout = { KeyboardFeedback.NONE })
+        assertFalse(singleHandler.onRightStickClick().handled)
+        assertEquals("", single.state.value.text)
+    }
+
+    @Test
+    fun `start submits from the controller in a multi-line session`() {
+        val submitted = mutableListOf<KeyboardFeedback>()
+        val engine = engine(session(initialText = "ab", multiLine = true))
+        val handler = ControllerKeyboardInputHandler(engine, onFeedback = { submitted += it }, onCycleLayout = { KeyboardFeedback.NONE })
+
+        handler.onMenu()
+
+        assertEquals(listOf(KeyboardFeedback.SUBMITTED), submitted)
+        assertEquals("ab", engine.state.value.text)
     }
 }

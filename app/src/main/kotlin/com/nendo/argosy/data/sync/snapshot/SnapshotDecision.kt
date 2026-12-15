@@ -27,12 +27,10 @@ sealed class SnapshotAction {
 }
 
 /**
- * The spec's decide table for one channel: [held] is the snapshot this device last pushed or
- * applied, [current] the channel's current on the server, [local] the save on disk now. A missing
- * local save never reads as a change, so a cleared save folder is refilled, not pushed as empty.
- * A held snapshot the user restored ([SnapshotPoint.byChoice]) is kept while clean and, once
- * played on, pushed on top of current. A changed local save that already equals current adopts
- * current. Every push names [held] as its parent.
+ * The spec's decide table for one channel, from [held] (last pushed or applied here), [current] (the
+ * server's) and [local] (on disk). A missing local save is refilled, never pushed as empty; a
+ * restored [SnapshotPoint.byChoice] is kept while clean and pushed on top of current once played.
+ * A local save equal to current adopts it, and every push names [held] as its parent.
  */
 object SnapshotDecision {
     fun decide(held: SnapshotPoint?, current: SnapshotPoint?, local: SaveHashes?): SnapshotAction {

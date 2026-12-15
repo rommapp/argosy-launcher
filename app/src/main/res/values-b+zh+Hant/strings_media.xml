@@ -267,6 +267,8 @@
     <string name="media_music_header_back">返回</string>
 
     <string name="media_music_search_placeholder">搜尋曲目...</string>
+    <string name="media_music_search_keyboard_label">曲目搜尋</string>
+    <string name="media_music_search_keyboard_submit">搜尋</string>
 
     <string name="media_music_chip_artist">演出者</string>
     <string name="media_music_chip_album">專輯</string>

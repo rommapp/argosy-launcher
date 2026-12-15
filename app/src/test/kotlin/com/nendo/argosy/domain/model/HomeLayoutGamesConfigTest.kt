@@ -104,19 +104,57 @@ class HomeLayoutGamesConfigTest {
     }
 
     @Test
-    fun `only the games layout with All shows every game, and only it carries a count limit`() {
+    fun `the games layout with All shows every game and otherwise carries its count`() {
         val games = HomeLayoutSettings(selected = HomeLayoutKind.AUTO_GRID)
 
         assertFalse(games.showsEveryGame)
         assertEquals(20, games.gamesCountLimit)
         assertTrue(games.copy(autoGrid = GamesLayoutConfig(count = GamesLayoutCount.ALL)).showsEveryGame)
         assertNull(games.copy(autoGrid = GamesLayoutConfig(count = GamesLayoutCount.ALL)).gamesCountLimit)
-        assertFalse(
-            HomeLayoutSettings(
-                selected = HomeLayoutKind.COLUMNS,
-                autoGrid = GamesLayoutConfig(count = GamesLayoutCount.ALL)
-            ).showsEveryGame
+    }
+
+    @Test
+    fun `every game and the count limit follow the selected layout's own count`() {
+        val counts = HomeLayoutSettings(
+            carousel = CarouselConfig(count = GamesLayoutCount.FIVE),
+            autoGrid = GamesLayoutConfig(count = GamesLayoutCount.ALL),
+            columns = ColumnsConfig(count = GamesLayoutCount.THIRTY)
         )
-        assertNull(HomeLayoutSettings(selected = HomeLayoutKind.CAROUSEL).gamesCountLimit)
+
+        val carousel = counts.copy(selected = HomeLayoutKind.CAROUSEL)
+        val games = counts.copy(selected = HomeLayoutKind.AUTO_GRID)
+        val columns = counts.copy(selected = HomeLayoutKind.COLUMNS)
+
+        assertEquals(5, carousel.gamesCountLimit)
+        assertFalse(carousel.showsEveryGame)
+        assertNull(games.gamesCountLimit)
+        assertTrue(games.showsEveryGame)
+        assertEquals(30, columns.gamesCountLimit)
+        assertFalse(columns.showsEveryGame)
+        assertTrue(carousel.copy(carousel = CarouselConfig(count = GamesLayoutCount.ALL)).showsEveryGame)
+        assertTrue(columns.copy(columns = ColumnsConfig(count = GamesLayoutCount.ALL)).showsEveryGame)
+    }
+
+    @Test
+    fun `the custom grid has no count and shows a capped row`() {
+        val custom = HomeLayoutSettings(
+            selected = HomeLayoutKind.CUSTOM_GRID,
+            carousel = CarouselConfig(count = GamesLayoutCount.ALL),
+            autoGrid = GamesLayoutConfig(count = GamesLayoutCount.ALL),
+            columns = ColumnsConfig(count = GamesLayoutCount.ALL)
+        )
+
+        assertNull(custom.gamesCount)
+        assertNull(custom.gamesCountLimit)
+        assertFalse(custom.showsEveryGame)
+    }
+
+    @Test
+    fun `a new install's carousel keeps today's row of twenty`() {
+        val carousel = HomeLayoutSettings(selected = HomeLayoutKind.CAROUSEL)
+
+        assertEquals(GamesLayoutCount.TWENTY, carousel.carousel.count)
+        assertEquals(20, carousel.gamesCountLimit)
+        assertFalse(carousel.showsEveryGame)
     }
 }

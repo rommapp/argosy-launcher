@@ -64,4 +64,44 @@ class HomeLayoutCarouselTest {
         assertFalse(read.showPlatformBadge)
         assertTrue(HomeLayoutSettings.fromJson(HomeLayoutSettings().toJson()).carousel.showPlatformBadge)
     }
+
+    @Test
+    fun `each carousel count survives a round trip`() {
+        GamesLayoutCount.entries.forEach { count ->
+            val settings = HomeLayoutSettings(carousel = CarouselConfig(count = count))
+
+            assertEquals(count, HomeLayoutSettings.fromJson(settings.toJson()).carousel.count)
+        }
+    }
+
+    @Test
+    fun `a carousel stored before it had a count keeps its row of twenty`() {
+        assertEquals(GamesLayoutCount.TWENTY, HomeLayoutSettings.fromJson(legacyCarousel).carousel.count)
+        assertEquals(
+            GamesLayoutCount.TWENTY,
+            HomeLayoutSettings.fromJson("""{"carousel":{"count":"TWELVE"}}""").carousel.count
+        )
+    }
+
+    @Test
+    fun `the auto grid's count does not reach the carousel`() {
+        val stored = """{"selected":"CAROUSEL","autoGrid":{"count":"ALL"},"carousel":{}}"""
+
+        val restored = HomeLayoutSettings.fromJson(stored)
+
+        assertEquals(GamesLayoutCount.ALL, restored.autoGrid.count)
+        assertEquals(GamesLayoutCount.TWENTY, restored.carousel.count)
+    }
+
+    @Test
+    fun `the recommendations row defaults on and its switch survives a round trip`() {
+        assertTrue(HomeLayoutSettings.fromJson(null).rails.showRecommendations)
+        assertTrue(HomeLayoutSettings.fromJson("""{"rails":{"showNextUp":false}}""").rails.showRecommendations)
+
+        val off = HomeLayoutSettings(rails = HomeRailSettings(showRecommendations = false))
+        val read = HomeLayoutSettings.fromJson(off.toJson()).rails
+
+        assertFalse(read.showRecommendations)
+        assertTrue(read.showNextUp)
+    }
 }

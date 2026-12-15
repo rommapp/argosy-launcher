@@ -94,6 +94,9 @@ import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.domain.model.RequiredAction
+import com.nendo.argosy.domain.model.ReleaseOffer
+import com.nendo.argosy.ui.inputtour.InputTourInputHandler
+import com.nendo.argosy.ui.inputtour.InputTourModal
 import com.nendo.argosy.ui.components.AddToCollectionModal
 import com.nendo.argosy.ui.components.ChangelogModal
 import com.nendo.argosy.ui.components.CollectionItem
@@ -348,6 +351,27 @@ fun HomeScreen(
         inputDispatcher = inputDispatcher
     )
 
+    val finishInputTour: () -> Unit = remember(viewModel) { { viewModel.dismissChangelog() } }
+    val navigateToSettings by rememberUpdatedState(onNavigateToSettings)
+    val openControlsFromTour: () -> Unit = remember(viewModel) {
+        {
+            viewModel.dismissChangelog()
+            navigateToSettings(ReleaseOffer.SEE_CONTROLS.settingsSection.name)
+        }
+    }
+    val inputTourHandler = remember(viewModel) {
+        InputTourInputHandler(
+            tour = viewModel.inputTour,
+            onFinish = finishInputTour,
+            onOpenControls = openControlsFromTour
+        )
+    }
+    ModalInputEffect(
+        active = uiState.inputTourOpen,
+        handler = inputTourHandler,
+        inputDispatcher = inputDispatcher
+    )
+
     val showDiscPicker = uiState.discPickerState != null
     LaunchedEffect(showDiscPicker) {
         if (showDiscPicker) viewModel.setDiscPickerFocusIndex(0)
@@ -386,7 +410,7 @@ fun HomeScreen(
         uiState.appBarMenu != null ||
         uiState.showAddToCollectionModal || uiState.showCreateCollectionDialog ||
         uiState.discPickerState != null || uiState.memcardPickerState != null ||
-        uiState.syncOverlayState != null || uiState.changelogEntry != null || siblingChoiceOpen ||
+        uiState.syncOverlayState != null || uiState.changelogEntry != null || uiState.inputTourOpen || siblingChoiceOpen ||
         dockReorder != null || uiState.customGrid.isEditMode
     val currentPreviewBlocked by rememberUpdatedState(previewBlocked)
     val videoReduced = reducedMotion()
@@ -476,7 +500,6 @@ fun HomeScreen(
     var focusedColumnBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     var screenBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
 
-    val backgroundBlurDp = uiState.backgroundBlur.backgroundBlurDp
     val saturationFraction = uiState.backgroundSaturation / 100f
     val opacityFraction = uiState.backgroundOpacity / 100f
 
@@ -627,7 +650,7 @@ fun HomeScreen(
                             )
                         }
                     } else if (path != null) {
-                        val pageBlur = pageSettings.blurPercent?.backgroundBlurDp ?: backgroundBlurDp
+                        val pageBlur = pageSettings.backdropBlurPercent.backgroundBlurDp
                         com.nendo.argosy.ui.components.PageBackdrop(
                             path = path,
                             modifier = Modifier
@@ -1413,6 +1436,14 @@ fun HomeScreen(
                     viewModel.dismissChangelog()
                     onNavigateToSettings(offer.settingsSection.name)
                 }
+            )
+        }
+
+        if (uiState.inputTourOpen) {
+            InputTourModal(
+                tour = viewModel.inputTour,
+                onFinish = finishInputTour,
+                onOpenControls = openControlsFromTour
             )
         }
     }

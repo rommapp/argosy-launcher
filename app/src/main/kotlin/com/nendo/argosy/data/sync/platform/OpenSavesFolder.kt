@@ -81,7 +81,9 @@ open class OpenSavesFolderAccess(
         inFolder(path)?.takeIf { OpenSavesFolder.isGameFolder(it.substringBefore('/')) }
 }
 
-/** [OpenSavesFolderAccess] over a [SigilStreamFileAccess], which reads and writes in pieces too. */
+/**
+ * [OpenSavesFolderAccess] over a [SigilStreamFileAccess], which reads and writes in pieces too.
+ */
 class OpenSavesFolderStreamAccess(
     private val stream: SigilStreamFileAccess,
     folder: String

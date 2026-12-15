@@ -1,7 +1,6 @@
 package com.nendo.argosy.data.sync.snapshot
 
 import android.content.Context
-import com.nendo.argosy.R
 import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
@@ -118,7 +117,8 @@ class SnapshotSyncEngine @Inject constructor(
     private val statePaths: com.nendo.argosy.data.emulator.LibretroStatePathResolver,
     private val emulatorStamper: SnapshotEmulatorStamper,
     private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository,
-    private val notificationManager: NotificationManager
+    private val notificationManager: NotificationManager,
+    private val noticeCopy: SnapshotNoticeCopy
 ) {
     private val locks = ConcurrentHashMap<Long, Mutex>()
 
@@ -180,10 +180,14 @@ class SnapshotSyncEngine @Inject constructor(
         locked(gameId) {
             val ctx = load(gameId, channelName) ?: return@locked notReady(gameId)
             val local = localSave(ctx.game, emulatorId)
-            if (local is LocalSave.Unreadable) return@locked SnapshotSyncResult.Failed(local.reason)
+            if (local is LocalSave.Unreadable) {
+                if (pushesStates) pushStatesAlone(ctx, emulatorId, isHardcore, local.reason)
+                return@locked SnapshotSyncResult.Failed(local.reason)
+            }
             if (!placesServerSave && local is LocalSave.None) {
                 Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=$gameId | no save on disk to push for $emulatorId, nothing placed")
-                return@locked SnapshotSyncResult.Failed("no save on disk to push")
+                if (pushesStates) pushStatesAlone(ctx, emulatorId, isHardcore, NO_SAVE_ON_DISK_REASON)
+                return@locked SnapshotSyncResult.Failed(NO_SAVE_ON_DISK_REASON)
             }
             syncWithoutSave(ctx, local, emulatorId, channelName, isHardcore, pushesStates)?.let { return@locked it }
             val action = SnapshotDecision.decide(held(ctx), currentPoint(ctx.current), local.hashes)
@@ -206,7 +210,9 @@ class SnapshotSyncEngine @Inject constructor(
                     markInStep(ctx, emulatorId)
                     SnapshotSyncResult.UpToDate
                 } else {
-                    pushLocal(ctx, local, emulatorId, channelName, action.expectedCurrentId, isHardcore, false, action.parentSnapshotId)
+                    val pushed = pushLocal(ctx, local, emulatorId, channelName, action.expectedCurrentId, isHardcore, false, action.parentSnapshotId)
+                    if (pushed is SnapshotSyncResult.Failed && pushesStates) pushStatesAlone(ctx, emulatorId, isHardcore, pushed.reason)
+                    pushed
                 }
                 is SnapshotAction.Adopt -> {
                     val result = adopt(ctx, ctx.current ?: return@locked SnapshotSyncResult.UpToDate)
@@ -231,7 +237,8 @@ class SnapshotSyncEngine @Inject constructor(
     /**
      * Pushes states that changed while the save did not, or that belong to a game with no save. With
      * a save present the auto state alone makes no snapshot, and a save that is itself out of step
-     * is left for [sync].
+     * is left for [sync]. A save that cannot be read or that the server refused as too large never
+     * holds its states back: they go alone on top of the held save.
      */
     suspend fun syncStates(
         gameId: Long,
@@ -241,11 +248,18 @@ class SnapshotSyncEngine @Inject constructor(
     ): SnapshotSyncResult = locked(gameId) {
         val ctx = load(gameId, channelName) ?: return@locked notReady(gameId)
         val local = localSave(ctx.game, emulatorId)
-        if (local is LocalSave.Unreadable) return@locked SnapshotSyncResult.Failed(local.reason)
+        if (local is LocalSave.Unreadable) {
+            return@locked pushStatesAlone(ctx, emulatorId, isHardcore, local.reason) ?: SnapshotSyncResult.Failed(local.reason)
+        }
         syncWithoutSave(ctx, local, emulatorId, channelName, isHardcore, pushesStates = true)?.let { return@locked it }
-        val action = SnapshotDecision.decide(held(ctx), currentPoint(ctx.current), local.hashes)
-        if (local.hashes == null || action != SnapshotAction.Nothing) return@locked SnapshotSyncResult.UpToDate
-        pushChangedStates(ctx, emulatorId, isHardcore) ?: SnapshotSyncResult.UpToDate
+        val hashes = local.hashes ?: return@locked SnapshotSyncResult.UpToDate
+        val action = SnapshotDecision.decide(held(ctx), currentPoint(ctx.current), hashes)
+        when {
+            action == SnapshotAction.Nothing -> pushChangedStates(ctx, emulatorId, isHardcore)
+            action is SnapshotAction.Push && refusedAsTooLarge(ctx, hashes.contentHash) ->
+                pushStatesAlone(ctx, emulatorId, isHardcore, TOO_LARGE_REASON)
+            else -> null
+        } ?: SnapshotSyncResult.UpToDate
     }
 
     private suspend fun syncWithoutSave(
@@ -289,6 +303,23 @@ class SnapshotSyncEngine @Inject constructor(
         val changedByHand = live.slots - AUTO_SLOT != heldSlots - AUTO_SLOT
         if (!changedByHand) return null
         return push(ctx, null, PushSource(emulatorId), current.id, false, false, held.id, live)
+    }
+
+    private suspend fun pushStatesAlone(
+        ctx: ChannelView,
+        emulatorId: String,
+        isHardcore: Boolean,
+        saveHeldBack: String
+    ): SnapshotSyncResult? {
+        val held = held(ctx)
+        val current = ctx.current
+        if (isHardcore || current?.isHardcore == true || (held == null) != (current == null)) return null
+        if (held != null && held.id != current?.id && !held.byChoice) return null
+        val live = liveStates(ctx, emulatorId)?.takeIf { it.slots.isNotEmpty() } ?: return null
+        val baseline = if (held == null) emptyMap<String, String>() else heldSlots(ctx, held.id, live.core) ?: return null
+        if (live.slots == baseline) return null
+        Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | the save is not sent ($saveHeldBack), its states go alone")
+        return push(ctx, null, PushSource(emulatorId), current?.id, false, false, held?.id, live)
     }
 
     private fun slotsOf(snapshot: RomMSnapshot, core: String): Map<String, String> =
@@ -576,10 +607,6 @@ class SnapshotSyncEngine @Inject constructor(
         return NativePack.Packed(CachedUnit(unit, cacheId))
     }
 
-    /**
-     * The cached save in [file] as a push unit, read from the file as it is sent. A copy that
-     * carries the hardcore trailer is read into memory without it.
-     */
     private fun unitFromCache(file: File, format: String): SnapshotUnit? {
         if (!file.isFile || file.length() == 0L) return null
         if (!saveArchiver.hasHardcoreTrailer(file)) {
@@ -668,8 +695,8 @@ class SnapshotSyncEngine @Inject constructor(
                 syncPreferencesRepository.setTooLargeSaveHash(ctx.game.id, unit.contentHash)
                 Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | the server refused a save of ${unit.bytes.size} bytes as too large")
                 notificationManager.show(
-                    title = NotificationText.Res(R.string.sync_save_too_large_title, listOf(ctx.game.title)),
-                    subtitle = NotificationText.Res(R.string.sync_save_too_large_subtitle),
+                    title = NotificationText.Res(noticeCopy.saveTooLargeTitle, listOf(ctx.game.title)),
+                    subtitle = NotificationText.Res(noticeCopy.saveTooLargeSubtitle),
                     type = NotificationType.WARNING,
                     duration = NotificationDuration.LONG,
                     key = "save-too-large-${ctx.game.id}"
@@ -999,5 +1026,6 @@ class SnapshotSyncEngine @Inject constructor(
         private const val STAGING_PREFIX = ".snapshot-bank-"
         private const val NO_CACHE_ID = -1L
         private const val TOO_LARGE_REASON = "the server refused this save as too large"
+        private const val NO_SAVE_ON_DISK_REASON = "no save on disk to push"
     }
 }

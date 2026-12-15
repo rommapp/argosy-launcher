@@ -361,6 +361,10 @@
     <string name="reviews_editor_visibility_public">Everyone</string>
     <!-- Placeholder inside the empty review text box. -->
     <string name="reviews_editor_body_placeholder">Say what stood out. Leave this empty to post the verdict alone.</string>
+    <!-- Label above the text on the on-screen controller keyboard while typing a review's text. Noun phrase: the review being written. -->
+    <string name="reviews_editor_body_keyboard_label">Your review</string>
+    <!-- Enter key of the on-screen controller keyboard on a review's text. Verb: closes the keyboard and keeps the text; it does not send the review. -->
+    <string name="reviews_editor_body_keyboard_submit">Done</string>
     <!-- Counter under the text box while there is room left. -->
     <plurals name="reviews_editor_chars_left">
         <item quantity="one">%d character left</item>

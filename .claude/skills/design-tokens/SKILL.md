@@ -5,7 +5,7 @@ description: Argosy design tokens system. Use BEFORE adding colors, dimensions, 
 
 # Design Tokens
 
-All visual constants live in `design-system-docs/tokens.json`. A Node generator (`scripts/gen-tokens.mjs`) emits exactly six Kotlin files into `ui/theme/generated/` (`ColorTokens.kt`, `DimensionTokens.kt`, `TypographyTokens.kt`, `MotionTokens.kt`, `InputTokens.kt`, `ComponentDefaults.kt`) from that single source. `Dimens` (`ui/theme/Dimensions.kt`) and `Theme.kt` consume the generated values and add derivations on top. `Color.kt` does NOT - it imports nothing from `generated/` and still declares 30+ raw `Color(0xFF...)` literals in `ALauncherColors`, several of which duplicate tokens (`StarGold` is `ColorTokens.Domain.ratingStar`). Treat `ALauncherColors` as legacy to migrate off, never as a place to add a color.
+All visual constants live in `design-system-docs/tokens.json`. A Node generator (`scripts/gen-tokens.mjs`) emits six Kotlin files into `ui/theme/generated/` (`ColorTokens.kt`, `DimensionTokens.kt`, `TypographyTokens.kt`, `MotionTokens.kt`, `InputTokens.kt`, `ComponentDefaults.kt`) and one Compose-free file, `util/generated/MotionDurations.kt` (motion tween durations as `const val` milliseconds, for `data/` code that may not import `ui/`), from that single source. `Dimens` (`ui/theme/Dimensions.kt`) and `Theme.kt` consume the generated values and add derivations on top. `Color.kt` does NOT - it imports nothing from `generated/` and still declares 30+ raw `Color(0xFF...)` literals in `ALauncherColors`, several of which duplicate tokens (`StarGold` is `ColorTokens.Domain.ratingStar`). Treat `ALauncherColors` as legacy to migrate off, never as a place to add a color.
 
 The system exists because we caught the same bug class repeatedly: a default in `UserPreferences` disagreeing with a default in `BoxArtStyleConfig` disagreeing with a `fromString` fallback. One source ends that class permanently.
 
@@ -29,6 +29,7 @@ The system exists because we caught the same bug class repeatedly: a default in 
 | `design-system-docs/tokens.schema.json` | JSON Schema for IDE autocomplete |
 | `scripts/gen-tokens.mjs` | Generator - Node, zero deps |
 | `app/src/main/kotlin/com/nendo/argosy/ui/theme/generated/*.kt` | Generated Kotlin (6 files) - never hand-edit |
+| `app/src/main/kotlin/com/nendo/argosy/util/generated/MotionDurations.kt` | Generated Compose-free motion durations - never hand-edit |
 | `app/src/main/kotlin/com/nendo/argosy/ui/theme/ArgosyTokens.kt` | `ArgosyThemeTokens` / `argosyThemeTokens` - the surface + text ramp every V2 primitive reads via `LocalArgosyTheme` |
 | `scripts/ci/smell-rules.json` | `raw-dp-literal` - the enforced half of hard rule 2 |
 

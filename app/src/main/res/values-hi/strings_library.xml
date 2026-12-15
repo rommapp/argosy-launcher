@@ -192,6 +192,7 @@
 
     <string name="library_showcase_all_games">सभी गेम</string>
     <string name="library_showcase_fact_achievements">उपलब्धियाँ</string>
+    <string name="library_showcase_fact_achievements_count">%1$s / %2$s</string>
     <string name="library_showcase_fact_downloaded">डाउनलोड</string>
     <string name="library_showcase_fact_games">गेम</string>
     <string name="library_showcase_fact_installed">इंस्टॉल</string>

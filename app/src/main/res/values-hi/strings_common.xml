@@ -202,6 +202,7 @@
     <string name="ui_keyboard_key_caps_lock">कैप्स लॉक</string>
     <string name="ui_keyboard_key_backspace">बैकस्पेस</string>
     <string name="ui_keyboard_key_space">स्पेस</string>
+    <string name="ui_keyboard_key_return">नई पंक्ति</string>
     <string name="ui_keyboard_key_symbols">चिह्न</string>
     <string name="ui_keyboard_key_letters">अक्षर</string>
     <string name="ui_keyboard_key_layout">लेआउट बदलें</string>
@@ -231,6 +232,47 @@
     <string name="ui_netplay_invite_join">जॉइन करें</string>
 
     <string name="ui_changelog_title">%1$s में नया क्या है</string>
+    <string name="input_tour_eyebrow">%1$s में नया</string>
+    <string name="input_tour_counter">%1$d / %2$d</string>
+    <string name="input_tour_page_desc">कार्ड %2$d में से %1$d</string>
+    <string name="input_tour_intro_title">एकीकृत कंट्रोल</string>
+    <string name="input_tour_intro_actions">Argosy में हर बटन एक ही एक्शन मॉडल का पालन करता है। %1$s चुनता है और %2$s वापस जाता है। हर स्क्रीन पर शोल्डर बटन सेक्शन बदलते हैं और ट्रिगर सूचियों में तेज़ी से आगे-पीछे जाते हैं।</string>
+    <string name="input_tour_intro_actions_quick_nav">Argosy में हर बटन एक ही एक्शन मॉडल का पालन करता है। %1$s चुनता है और %2$s वापस जाता है। शोल्डर बटन पेज बदलते हैं और ट्रिगर सेक्शन बदलते हैं।</string>
+    <string name="input_tour_intro_buttons">कंट्रोलर बटन हर जगह के लिए एक साथ मैप हो सकते हैं, या होम, लाइब्रेरी और संग्रह के लिए अलग एक्शन के साथ।</string>
+    <string name="input_tour_face_title">फ़ेस बटन</string>
+    <string name="input_tour_face_back">वापस</string>
+    <string name="input_tour_face_hold_back">क्विक पैनल</string>
+    <string name="input_tour_hold">दबाए रखें</string>
+    <string name="input_tour_combo_join">+</string>
+    <string name="input_tour_shoulders_title">शोल्डर बटन</string>
+    <string name="input_tour_shoulders_previous">पिछला सेक्शन</string>
+    <string name="input_tour_shoulders_next">अगला सेक्शन</string>
+    <string name="input_tour_shoulders_previous_page">पिछला पेज</string>
+    <string name="input_tour_shoulders_next_page">अगला पेज</string>
+    <string name="input_tour_triggers_title">ट्रिगर</string>
+    <string name="input_tour_triggers_back">पीछे जाएँ</string>
+    <string name="input_tour_triggers_ahead">आगे जाएँ</string>
+    <string name="input_tour_triggers_previous_section">पिछला सेक्शन</string>
+    <string name="input_tour_triggers_next_section">अगला सेक्शन</string>
+    <string name="input_tour_triggers_stick_jump">पीछे जाएँ / आगे जाएँ</string>
+    <string name="input_tour_menu_title">क्विक मेन्यू</string>
+    <string name="input_tour_menu_open">खोलें</string>
+    <string name="input_tour_menu_change_tab">टैब बदलें</string>
+    <string name="input_tour_panel_title">क्विक पैनल</string>
+    <string name="input_tour_panel_open">खोलें</string>
+    <string name="input_tour_panel_over_emulators">अन्य एमुलेटर के ऊपर</string>
+    <string name="input_tour_panel_service_off">एक्सेसिबिलिटी सेवा बंद है। इसे अनुमतियों में चालू करें</string>
+    <string name="input_tour_view_everywhere">हर जगह</string>
+    <string name="input_tour_view_home">होम</string>
+    <string name="input_tour_view_library">लाइब्रेरी</string>
+    <string name="input_tour_view_collections">संग्रह</string>
+    <string name="input_tour_icons_positions">स्थितियाँ</string>
+    <string name="input_tour_icons_letters">अक्षर</string>
+    <string name="input_tour_icons_shapes">आकृतियाँ</string>
+    <string name="input_tour_back">वापस</string>
+    <string name="input_tour_next">अगला</string>
+    <string name="input_tour_done">हो गया</string>
+    <string name="input_tour_controls">कंट्रोल</string>
     <string name="ui_changelog_footer_continue">जारी रखें</string>
     <string name="ui_changelog_action_required">आवश्यक कार्रवाई: %1$s</string>
     <string name="ui_changelog_action_relogin_romm">RomM में फिर से लॉगिन करें</string>
@@ -456,6 +498,8 @@
     <string name="ui_add_friend_instructions">अपने फ्रेंड का 6-अक्षर वाला कोड दर्ज करें</string>
     <string name="ui_add_friend_code_placeholder">ABC123</string>
     <string name="ui_add_friend_error_length">कोड 6 अक्षरों का होना चाहिए</string>
+    <string name="ui_add_friend_keyboard_label">फ्रेंड कोड</string>
+    <string name="ui_add_friend_keyboard_submit">सबमिट करें</string>
 
     <string name="ui_netplay_join_unknown_game">अज्ञात</string>
     <string name="ui_netplay_join_heading">%1$s में जॉइन हो रहे हैं</string>
@@ -525,6 +569,8 @@
     <string name="ui_home_layout_carousel_data_ratings">रेटिंग</string>
     <string name="ui_home_layout_carousel_data_ratings_and_play">रेटिंग और खेल का इतिहास</string>
     <string name="ui_home_layout_platform_badge">प्लेटफ़ॉर्म बैज</string>
+    <string name="ui_home_layout_carousel_count">प्रति रो गेम</string>
+    <string name="ui_home_layout_carousel_count_all">सभी</string>
     <string name="ui_home_layout_scroll_axis">स्क्रॉल दिशा</string>
     <string name="ui_home_layout_show_titles">टाइटल दिखाएं</string>
     <string name="ui_home_layout_show_all_games">हर गेम दिखाएं</string>
@@ -535,12 +581,14 @@
     <string name="ui_home_layout_rail_continue_watching_subtitle">आपकी अधूरी मूवी और एपिसोड की एक रो</string>
     <string name="ui_home_layout_rail_next_up">आगे क्या</string>
     <string name="ui_home_layout_rail_next_up_subtitle">आप जो शो देख रहे हैं उनके अगले एपिसोड की एक रो</string>
+    <string name="ui_home_layout_rail_recommendations">पसंद</string>
+    <string name="ui_home_layout_rail_recommendations_subtitle">आपकी लाइब्रेरी से चुने गए गेम की एक रो</string>
     <string name="ui_home_layout_columns_count">स्क्रीन पर कॉलम</string>
     <string name="ui_home_layout_columns_count_auto">ऑटो</string>
     <string name="ui_home_layout_columns_info_band">जानकारी पट्टी</string>
     <string name="ui_home_layout_columns_info_band_subtitle">कॉलम के नीचे चुने गए गेम का नाम, जानकारी और हाल का खेल</string>
-    <string name="ui_home_layout_columns_show_all_games">हर गेम दिखाएं</string>
-    <string name="ui_home_layout_columns_show_all_games_subtitle">हर कॉलम में छोटी सूची के बजाय उसके सभी गेम</string>
+    <string name="ui_home_layout_columns_games_count">प्रति कॉलम गेम</string>
+    <string name="ui_home_layout_columns_games_count_all">सभी</string>
     <string name="ui_home_layout_columns_theme_continue">जारी रखें कॉलम</string>
     <string name="ui_home_layout_columns_theme_recommendations">पसंद कॉलम</string>
     <string name="ui_home_layout_columns_theme_play_it_again">फिर से खेलें कॉलम</string>
@@ -1293,6 +1341,10 @@
     <string name="ui_launch_overlay_makeroom_close">बंद करें</string>
     <string name="ui_launch_overlay_makeroom_saving">सेव हो रहा है</string>
     <string name="ui_launch_overlay_makeroom_closed">बंद हो गया</string>
+    <string name="ui_launch_overlay_setup_folder_title">सेव सिंक के लिए %1$s सेट करें</string>
+    <string name="ui_launch_overlay_setup_folder_message">%1$s केवल उसी फ़ोल्डर में गेम के पास सेव कर सकता है जो उसे दिया गया हो। %1$s में Game > Load > Pick Folder खोलें और %2$s चुनें। तब तक इस गेम के सेव सिंक नहीं होंगे।</string>
+    <string name="ui_launch_overlay_setup_folder_play_label">अभी खेलें</string>
+    <string name="ui_launch_overlay_setup_folder_play_subtitle">फ़ोल्डर चुनते ही सेव सिंक होंगे</string>
     <string name="ui_launch_overlay_running_close_label">बंद करें और लॉन्च करें</string>
     <string name="ui_launch_overlay_running_close_subtitle">चल रहे गेम में बिना सेव की गई प्रगति खो जाएगी</string>
     <string name="ui_game_card_running">चल रहा है</string>
@@ -1487,4 +1539,5 @@
     <string name="overlay_page_clear_confirm">हटाएँ</string>
     <string name="ui_game_overlay_pacing_label">फ़्रेम पेसिंग</string>
     <string name="ui_game_overlay_pacing_target">%1$.1f ms</string>
+    <string name="ui_game_overlay_battery_percent">%1$d%%</string>
 </resources>

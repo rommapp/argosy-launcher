@@ -49,7 +49,16 @@ data class CheckInCard(
     val isBlocked: Boolean,
     val requestSent: Boolean,
     val requestReceived: Boolean
-)
+) {
+    val action: CheckInAction?
+        get() = when {
+            accountId == null || isBlocked || isFriend || requestSent -> null
+            requestReceived -> CheckInAction.ACCEPT
+            else -> CheckInAction.ADD_FRIEND
+        }
+}
+
+enum class CheckInAction { ACCEPT, ADD_FRIEND }
 
 data class ArrivalPopup(
     val name: String,
@@ -289,22 +298,22 @@ class QuayPassCheckInViewModel @Inject constructor(
         }
         val card = cards.value.getOrNull(index) ?: return false
         val accountId = card.accountId ?: return false
-        return when {
-            card.isBlocked || card.isFriend || card.requestSent -> false
-            card.requestReceived -> {
+        return when (card.action) {
+            null -> false
+            CheckInAction.ACCEPT -> {
                 socialRepository.acceptFriend(accountId)
                 socialRepository.requestQuayPassCheckins()
                 true
             }
-            socialRepository.isConnected() -> {
-                if (socialRepository.sendFriendRequest(accountId)) {
-                    sessionSentAccountIds.update { it + accountId }
-                }
-                true
-            }
-            else -> {
-                viewModelScope.launch {
-                    syncPreferencesRepository.addQuayPassPendingFriendRequest(accountId)
+            CheckInAction.ADD_FRIEND -> {
+                if (socialRepository.isConnected()) {
+                    if (socialRepository.sendFriendRequest(accountId)) {
+                        sessionSentAccountIds.update { it + accountId }
+                    }
+                } else {
+                    viewModelScope.launch {
+                        syncPreferencesRepository.addQuayPassPendingFriendRequest(accountId)
+                    }
                 }
                 true
             }

@@ -300,6 +300,8 @@ private fun LibraryLandingHost(
     val gridState = rememberLazyGridState()
     LibraryLanding(
         cells = uiState.platformCells,
+        platformCount = uiState.platformCellCount,
+        mediaLibraryCount = uiState.mediaCellCount,
         focusedIndex = uiState.platformGridFocusedIndex,
         heldIndex = uiState.platformReorder?.let { reorder ->
             uiState.platformCells.indexOfFirst { it.isPlatform } + reorder.heldIndex

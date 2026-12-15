@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -84,10 +85,11 @@ internal fun AchievementsSection(
     val tokens = ComponentDefaults.GameDetail
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    val total = game.achievements.size
-    val unlocked = game.achievements.count { it.isUnlocked }
-    val points = game.achievements.filter { it.isUnlocked }.sumOf { it.points ?: 0 }
-    val showsPlayerShare = total > 0 && game.achievements.all { it.points == null }
+    val tally = remember(game.achievements) { achievementTally(game.achievements) }
+    val total = tally.total
+    val unlocked = tally.unlocked
+    val points = tally.points
+    val showsPlayerShare = tally.showsPlayerShare
     val openComments by comments.state.collectAsState()
     Column(modifier = modifier.fillMaxSize()) {
         SectionHeader(game = game) {
@@ -200,6 +202,23 @@ private val AchievementFilter.labelRes: Int
         AchievementFilter.UNLOCKED -> R.string.gamedetail_achievements_filter_unlocked
         AchievementFilter.LOCKED -> R.string.gamedetail_achievements_filter_locked
     }
+
+internal data class AchievementTally(
+    val total: Int,
+    val unlocked: Int,
+    val points: Int,
+    val showsPlayerShare: Boolean
+)
+
+internal fun achievementTally(achievements: List<AchievementUi>): AchievementTally {
+    val unlocked = achievements.filter { it.isUnlocked }
+    return AchievementTally(
+        total = achievements.size,
+        unlocked = unlocked.size,
+        points = unlocked.sumOf { it.points ?: 0 },
+        showsPlayerShare = achievements.isNotEmpty() && achievements.all { it.points == null }
+    )
+}
 
 private fun achievementTypeIcon(type: String?): ImageVector? = when (type) {
     AchievementType.MISSABLE -> Icons.Default.ErrorOutline

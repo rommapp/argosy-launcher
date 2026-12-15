@@ -81,7 +81,7 @@ fun MediaLibraryScreen(
             if (event == Lifecycle.Event.ON_RESUME) {
                 inputDispatcher.subscribeView(inputHandler, forRoute = Screen.ROUTE_MEDIA_LIBRARY)
                 viewModel.republishCompanionDetail()
-                viewModel.reloadFocusedShow()
+                viewModel.shows.reloadFocusedShow()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -111,10 +111,10 @@ fun MediaLibraryScreen(
         if (showsReady) {
             MediaShowsColumns(
                 uiState = uiState,
-                onSlotCount = viewModel::setShowsSlotCount,
+                onSlotCount = viewModel.shows::setSlotCount,
                 onColumnTap = { offset ->
                     if (offset != 0) {
-                        viewModel.focusShowColumn(offset)
+                        viewModel.shows.focusColumn(offset)
                     } else {
                         focusedItem?.let { viewModel.play(it, playItem, onItemSelect) }
                     }

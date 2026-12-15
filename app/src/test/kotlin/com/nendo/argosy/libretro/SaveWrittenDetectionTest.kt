@@ -107,6 +107,28 @@ class SaveWrittenDetectionTest {
     }
 
     @Test
+    fun `a save named after the game rather than the ROM is reported once its names are watched`() {
+        val mgr = manager()
+        mgr.seedWrittenSaves()
+        mgr.watchOwnedSaveNames { name -> name.startsWith("monkey1.s") }
+
+        assertFalse(mgr.takeNewlyWrittenSaves())
+        File(saves, "monkey1.s01").writeSave { (it % 11).toByte() }
+
+        assertTrue(mgr.takeNewlyWrittenSaves())
+    }
+
+    @Test
+    fun `a save named after the game is not reported while no names are watched`() {
+        val mgr = manager()
+        mgr.seedWrittenSaves()
+
+        File(saves, "monkey1.s01").writeSave { (it % 11).toByte() }
+
+        assertFalse(mgr.takeNewlyWrittenSaves())
+    }
+
+    @Test
     fun `a card already present at the baseline is not reported`() {
         File(saves, "Crash.0.mcr").writeSave { (it % 7).toByte() }
         val mgr = manager()

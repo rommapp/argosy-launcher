@@ -13,12 +13,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.R
 import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.model.OverlayStyle
 import com.nendo.argosy.domain.model.BatteryThresholds
@@ -83,7 +86,9 @@ internal fun StatsGroup(
     if (readouts.isEmpty()) return
     val fill = overlayFill()
     val outline = LocalArgosyTheme.current.hairlineHigh
-    val ordered = if (onStartSide || snapped) readouts else readouts.reversed()
+    val ordered = remember(readouts, onStartSide, snapped) {
+        if (onStartSide || snapped) readouts else readouts.reversed()
+    }
     when {
         snapped -> Column(
             modifier = modifier,
@@ -156,7 +161,12 @@ private fun ReadoutContent(readout: StatsReadout, modifier: Modifier) {
                     color = color,
                     modifier = Modifier.size(width = Dimens.iconSm, height = Dimens.radiusControl)
                 )
-                Text(text = "${readout.level}%", style = type.caption, color = color, maxLines = 1)
+                Text(
+                    text = stringResource(R.string.ui_game_overlay_battery_percent, readout.level),
+                    style = type.caption,
+                    color = color,
+                    maxLines = 1
+                )
             }
         }
         is StatsReadout.Label -> Text(

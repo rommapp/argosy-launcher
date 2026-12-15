@@ -73,7 +73,6 @@ object Dimens {
     val avatarXs: Dp get() = DimensionTokens.Avatar.xs.dp
     val avatarSm: Dp get() = DimensionTokens.Avatar.sm.dp
     val avatarMd: Dp get() = DimensionTokens.Avatar.md.dp
-    val avatarLg: Dp get() = DimensionTokens.Avatar.lg.dp
     val avatarXl: Dp get() = DimensionTokens.Avatar.xl.dp
     val iconXs: Dp get() = DimensionTokens.Icon.xs.dp
     val iconSm: Dp get() = DimensionTokens.Icon.sm.dp

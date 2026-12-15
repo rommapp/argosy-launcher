@@ -53,7 +53,8 @@ enum class InputButton {
     DPAD, DPAD_UP, DPAD_DOWN, DPAD_LEFT, DPAD_RIGHT, DPAD_HORIZONTAL, DPAD_VERTICAL,
     LB, RB, LT, RT,
     RIGHT_STICK_VERTICAL, LEFT_STICK_CLICK, RIGHT_STICK_CLICK,
-    START, SELECT
+    START, SELECT,
+    SYSTEM_BACK
 }
 
 enum class HintSide { LEFT, RIGHT }
@@ -87,6 +88,7 @@ fun InputButton.toPainter(): Painter? {
         InputButton.RIGHT_STICK_VERTICAL -> InputIcons.RightStickVertical
         InputButton.LEFT_STICK_CLICK -> InputIcons.LeftStickPress
         InputButton.RIGHT_STICK_CLICK -> InputIcons.RightStickPress
+        InputButton.SYSTEM_BACK -> InputIcons.SystemBack
     }
 }
 

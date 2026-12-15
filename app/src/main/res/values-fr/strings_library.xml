@@ -203,6 +203,7 @@
 
     <string name="library_showcase_all_games">Tous les jeux</string>
     <string name="library_showcase_fact_achievements">Succès</string>
+    <string name="library_showcase_fact_achievements_count">%1$s / %2$s</string>
     <string name="library_showcase_fact_downloaded">Téléchargés</string>
     <string name="library_showcase_fact_games">Jeux</string>
     <string name="library_showcase_fact_installed">Installés</string>

@@ -204,6 +204,7 @@
     <string name="ui_keyboard_key_caps_lock">Caps Lock</string>
     <string name="ui_keyboard_key_backspace">Удалить</string>
     <string name="ui_keyboard_key_space">Пробел</string>
+    <string name="ui_keyboard_key_return">Новая строка</string>
     <string name="ui_keyboard_key_symbols">Символы</string>
     <string name="ui_keyboard_key_letters">Буквы</string>
     <string name="ui_keyboard_key_layout">Сменить раскладку</string>
@@ -237,6 +238,47 @@
     <string name="ui_netplay_invite_join">Присоединиться</string>
 
     <string name="ui_changelog_title">Что нового в %1$s</string>
+    <string name="input_tour_eyebrow">Новое в %1$s</string>
+    <string name="input_tour_counter">%1$d / %2$d</string>
+    <string name="input_tour_page_desc">Карточка %1$d из %2$d</string>
+    <string name="input_tour_intro_title">Единое управление</string>
+    <string name="input_tour_intro_actions">Каждая кнопка во всём Argosy работает по одной схеме действий. %1$s выбирает, %2$s возвращает назад. Бамперы переключают разделы, а триггеры прыгают по спискам, на любом экране.</string>
+    <string name="input_tour_intro_actions_quick_nav">Каждая кнопка во всём Argosy работает по одной схеме действий. %1$s выбирает, %2$s возвращает назад. Бамперы листают страницы, а триггеры переключают разделы.</string>
+    <string name="input_tour_intro_buttons">Кнопки контроллера можно назначить глобально или задать свои действия для Главной, Библиотеки и Коллекций.</string>
+    <string name="input_tour_face_title">Основные кнопки</string>
+    <string name="input_tour_face_back">Назад</string>
+    <string name="input_tour_face_hold_back">Быстрая панель</string>
+    <string name="input_tour_hold">Удержать</string>
+    <string name="input_tour_combo_join">+</string>
+    <string name="input_tour_shoulders_title">Бамперы</string>
+    <string name="input_tour_shoulders_previous">Предыдущий раздел</string>
+    <string name="input_tour_shoulders_next">Следующий раздел</string>
+    <string name="input_tour_shoulders_previous_page">Предыдущая страница</string>
+    <string name="input_tour_shoulders_next_page">Следующая страница</string>
+    <string name="input_tour_triggers_title">Триггеры</string>
+    <string name="input_tour_triggers_back">Прыжок назад</string>
+    <string name="input_tour_triggers_ahead">Прыжок вперёд</string>
+    <string name="input_tour_triggers_previous_section">Предыдущий раздел</string>
+    <string name="input_tour_triggers_next_section">Следующий раздел</string>
+    <string name="input_tour_triggers_stick_jump">Прыжок назад / Прыжок вперёд</string>
+    <string name="input_tour_menu_title">Быстрое меню</string>
+    <string name="input_tour_menu_open">Открыть</string>
+    <string name="input_tour_menu_change_tab">Сменить вкладку</string>
+    <string name="input_tour_panel_title">Быстрая панель</string>
+    <string name="input_tour_panel_open">Открыть</string>
+    <string name="input_tour_panel_over_emulators">Поверх других эмуляторов</string>
+    <string name="input_tour_panel_service_off">Служба специальных возможностей выключена. Включите её в разделе «Разрешения»</string>
+    <string name="input_tour_view_everywhere">Везде</string>
+    <string name="input_tour_view_home">Главная</string>
+    <string name="input_tour_view_library">Библиотека</string>
+    <string name="input_tour_view_collections">Коллекции</string>
+    <string name="input_tour_icons_positions">Положения</string>
+    <string name="input_tour_icons_letters">Буквы</string>
+    <string name="input_tour_icons_shapes">Фигуры</string>
+    <string name="input_tour_back">Назад</string>
+    <string name="input_tour_next">Далее</string>
+    <string name="input_tour_done">Готово</string>
+    <string name="input_tour_controls">Управление</string>
     <string name="ui_changelog_footer_continue">Продолжить</string>
     <string name="ui_changelog_action_required">Требуется действие: %1$s</string>
     <string name="ui_changelog_action_relogin_romm">Войти в RomM заново</string>
@@ -482,6 +524,8 @@
     <string name="ui_add_friend_instructions">Введите 6-значный код друга</string>
     <string name="ui_add_friend_code_placeholder">ABC123</string>
     <string name="ui_add_friend_error_length">Код должен содержать 6 символов</string>
+    <string name="ui_add_friend_keyboard_label">Код друга</string>
+    <string name="ui_add_friend_keyboard_submit">Отправить</string>
 
     <string name="ui_netplay_join_unknown_game">Неизвестно</string>
     <string name="ui_netplay_join_heading">Подключение к %1$s</string>
@@ -549,6 +593,8 @@
     <string name="ui_home_layout_carousel_data_ratings">Оценки</string>
     <string name="ui_home_layout_carousel_data_ratings_and_play">Оценки и история игры</string>
     <string name="ui_home_layout_platform_badge">Значок платформы</string>
+    <string name="ui_home_layout_carousel_count">Игр в ряду</string>
+    <string name="ui_home_layout_carousel_count_all">Все</string>
     <string name="ui_home_layout_scroll_axis">Направление прокрутки</string>
     <string name="ui_home_layout_show_titles">Показывать названия</string>
     <string name="ui_home_layout_show_all_games">Показывать все игры</string>
@@ -559,12 +605,14 @@
     <string name="ui_home_layout_rail_continue_watching_subtitle">Ряд фильмов и эпизодов, которые вы начали смотреть</string>
     <string name="ui_home_layout_rail_next_up">Далее</string>
     <string name="ui_home_layout_rail_next_up_subtitle">Ряд со следующим эпизодом каждого сериала, который вы смотрите</string>
+    <string name="ui_home_layout_rail_recommendations">Подборка</string>
+    <string name="ui_home_layout_rail_recommendations_subtitle">Ряд игр, подобранных из вашей библиотеки</string>
     <string name="ui_home_layout_columns_count">Столбцов на экране</string>
     <string name="ui_home_layout_columns_count_auto">Авто</string>
     <string name="ui_home_layout_columns_info_band">Информационная панель</string>
     <string name="ui_home_layout_columns_info_band_subtitle">Название, сведения и недавние сессии выбранной игры под столбцами</string>
-    <string name="ui_home_layout_columns_show_all_games">Показывать все игры</string>
-    <string name="ui_home_layout_columns_show_all_games_subtitle">Каждый столбец содержит все свои игры, а не короткий список</string>
+    <string name="ui_home_layout_columns_games_count">Игр в столбце</string>
+    <string name="ui_home_layout_columns_games_count_all">Все</string>
     <string name="ui_home_layout_columns_theme_continue">Столбец \"Продолжить\"</string>
     <string name="ui_home_layout_columns_theme_recommendations">Столбец \"Подборка\"</string>
     <string name="ui_home_layout_columns_theme_play_it_again">Столбец \"Сыграть снова\"</string>
@@ -1353,6 +1401,10 @@
     <string name="ui_launch_overlay_makeroom_close">Закрыть</string>
     <string name="ui_launch_overlay_makeroom_saving">Сохранение</string>
     <string name="ui_launch_overlay_makeroom_closed">Закрыто</string>
+    <string name="ui_launch_overlay_setup_folder_title">Настройте %1$s для синхронизации сохранений</string>
+    <string name="ui_launch_overlay_setup_folder_message">%1$s сохраняет рядом с играми только в папке, к которой ему дали доступ. В %1$s откройте Game > Load > Pick Folder и выберите %2$s. До этого сохранения этой игры не синхронизируются.</string>
+    <string name="ui_launch_overlay_setup_folder_play_label">Играть сейчас</string>
+    <string name="ui_launch_overlay_setup_folder_play_subtitle">Сохранения начнут синхронизироваться, когда папка будет выбрана</string>
     <string name="ui_launch_overlay_running_close_label">Закрыть и запустить</string>
     <string name="ui_launch_overlay_running_close_subtitle">Несохранённый прогресс в запущенной игре будет потерян</string>
     <string name="ui_game_card_running">Запущена</string>
@@ -1559,4 +1611,5 @@
     <string name="overlay_page_clear_confirm">Удалить</string>
     <string name="ui_game_overlay_pacing_label">Равномерность кадров</string>
     <string name="ui_game_overlay_pacing_target">%1$.1f мс</string>
+    <string name="ui_game_overlay_battery_percent">%1$d%%</string>
 </resources>

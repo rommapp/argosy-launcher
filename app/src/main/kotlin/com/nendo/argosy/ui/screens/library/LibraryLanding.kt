@@ -77,6 +77,8 @@ fun landingColumns(contentWidthDp: Float): Int {
 @Composable
 internal fun LibraryLanding(
     cells: List<LibraryCellUi>,
+    platformCount: Int,
+    mediaLibraryCount: Int,
     focusedIndex: Int,
     heldIndex: Int?,
     gridState: LazyGridState,
@@ -136,10 +138,7 @@ internal fun LibraryLanding(
                 color = theme.textPrimary
             )
             Text(
-                text = landingCountLine(
-                    platformCount = cells.count { it.isPlatform },
-                    mediaLibraryCount = cells.count { it.isMedia }
-                ),
+                text = landingCountLine(platformCount = platformCount, mediaLibraryCount = mediaLibraryCount),
                 style = type.fact,
                 color = theme.textSecondary
             )

@@ -89,4 +89,7 @@ object InputIcons {
 
     val Options: Painter
         @Composable get() = painterResource(R.drawable.ic_input_options)
+
+    val SystemBack: Painter
+        @Composable get() = painterResource(R.drawable.ic_input_system_back)
 }

@@ -25,8 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,6 +39,8 @@ import com.nendo.argosy.data.social.GameReview
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.SegmentedPreference
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.components.pageCardFill
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
@@ -49,9 +54,9 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
- * The review editor's body, drawn the same on the single screen and on the dual-screen upper
- * display. Focus is a section index the caller owns; the only Compose focus here is the text
- * field's, raised when [ReviewEditorState.keyboardRequest] changes.
+ * The review editor's body. Focus is a section index the caller owns. The review text is typed
+ * on the Argosy keyboard while [ReviewEditorState.keyboardOpen] holds; the text field takes
+ * Compose focus only after a hand-off to the system keyboard.
  */
 @Composable
 fun ReviewEditorContent(
@@ -60,6 +65,8 @@ fun ReviewEditorContent(
     onVerdictSelect: (Boolean) -> Unit,
     onVisibilitySelect: (String) -> Unit,
     onBodyChange: (String) -> Unit,
+    onOpenKeyboard: () -> Unit,
+    onCloseKeyboard: () -> Unit,
     onSubmit: () -> Unit,
     onDeletePrompt: () -> Unit,
     onDeleteConfirm: () -> Unit,
@@ -69,10 +76,30 @@ fun ReviewEditorContent(
 ) {
     val theme = LocalArgosyTheme.current
     val bodyFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
-    LaunchedEffect(state.keyboardRequest) {
-        if (state.keyboardRequest > 0) bodyFocusRequester.requestFocus()
+    LaunchedEffect(state.keyboardOpen) {
+        if (state.keyboardOpen) focusManager.clearFocus()
     }
+
+    ControllerKeyboardSession(
+        open = state.keyboardOpen,
+        label = stringResource(R.string.reviews_editor_body_keyboard_label),
+        text = state.body,
+        onTextChange = onBodyChange,
+        onSubmit = onCloseKeyboard,
+        onClose = onCloseKeyboard,
+        submitLabel = stringResource(R.string.reviews_editor_body_keyboard_submit),
+        placeholder = stringResource(R.string.reviews_editor_body_placeholder),
+        enabled = !state.isSubmitting,
+        multiLine = true,
+        onSystemKeyboard = {
+            onCloseKeyboard()
+            bodyFocusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    )
 
     Box(modifier = modifier) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -118,10 +145,8 @@ fun ReviewEditorContent(
                 enabled = !state.isSubmitting,
                 focusRequester = bodyFocusRequester,
                 onBodyChange = onBodyChange,
-                onTap = {
-                    onSectionFocus(ReviewEditorSection.BODY)
-                    bodyFocusRequester.requestFocus()
-                },
+                onTap = onOpenKeyboard,
+                onSystemKeyboardFocus = onCloseKeyboard,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
@@ -278,6 +303,7 @@ private fun BodyField(
     focusRequester: FocusRequester,
     onBodyChange: (String) -> Unit,
     onTap: () -> Unit,
+    onSystemKeyboardFocus: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
@@ -298,17 +324,20 @@ private fun BodyField(
                 color = theme.textFaint
             )
         }
-        BasicTextField(
-            value = body,
-            onValueChange = onBodyChange,
-            enabled = enabled,
-            textStyle = type.body.copy(color = theme.textPrimary),
-            cursorBrush = SolidColor(theme.accent),
-            singleLine = false,
-            modifier = Modifier
-                .fillMaxSize()
-                .focusRequester(focusRequester)
-        )
+        ControllerKeyboardTapTarget(onTap = onTap, modifier = Modifier.fillMaxSize()) {
+            BasicTextField(
+                value = body,
+                onValueChange = onBodyChange,
+                enabled = enabled,
+                textStyle = type.body.copy(color = theme.textPrimary),
+                cursorBrush = SolidColor(theme.accent),
+                singleLine = false,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .focusRequester(focusRequester)
+                    .onFocusChanged { if (it.isFocused) onSystemKeyboardFocus() }
+            )
+        }
     }
 }
 

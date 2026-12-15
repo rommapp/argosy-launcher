@@ -123,7 +123,10 @@ private fun menuJobs(state: ControlsGuideState, selectSwap: SelectSwapMode?): Li
     }
 )
 
-private fun combosTo(target: GamepadEvent, state: ControlsGuideState): List<ControlBinding> {
+/**
+ * The Select combos [state] binds to [target]: Select with LB, Select with RB, or neither.
+ */
+internal fun combosTo(target: GamepadEvent, state: ControlsGuideState): List<ControlBinding> {
     val map = SelectModifier.comboMapFrom(state.selectLCombo, state.selectRCombo)
     return listOf(InputButton.LB to GamepadEvent.PrevSection, InputButton.RB to GamepadEvent.NextSection)
         .filter { (_, trigger) -> map[trigger] == target }

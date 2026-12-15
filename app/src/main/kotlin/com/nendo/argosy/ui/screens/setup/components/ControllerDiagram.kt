@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -56,6 +57,7 @@ import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.intentButton
 import com.nendo.argosy.ui.input.printedMark
 import com.nendo.argosy.ui.primitives.InputGlyph
+import com.nendo.argosy.ui.theme.ArgosyThemeTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -127,6 +129,7 @@ internal fun FaceDiamond(
     faceSize: Dp,
     gap: Dp,
     style: TextStyle,
+    taught: Set<InputButton> = emptySet(),
 ) {
     val step = faceSize + gap
     Box(modifier = Modifier.size(step * 2 + faceSize)) {
@@ -136,6 +139,7 @@ internal fun FaceDiamond(
             DiagramButton(
                 label = mark,
                 lit = reading.isLit(intent),
+                taught = intent in taught,
                 swapped = intent in swapped,
                 holding = reading.holding == intent,
                 holdProgress = holdProgress,
@@ -167,6 +171,7 @@ internal fun MenuPills(
     swapped: Set<InputButton>,
     holdProgress: () -> Float,
     iconKey: Dp? = null,
+    taught: Set<InputButton> = emptySet(),
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
         MenuPositions.forEach { position ->
@@ -175,6 +180,7 @@ internal fun MenuPills(
             DiagramButton(
                 label = label,
                 lit = reading.isLit(intent),
+                taught = intent in taught,
                 swapped = intent in swapped,
                 holding = reading.holding == intent,
                 holdProgress = holdProgress,
@@ -237,6 +243,7 @@ private fun FaceMark.spokenName(): String = shapeNameRes()?.let { stringResource
 private fun <T : Any> DiagramButton(
     label: T,
     lit: Boolean,
+    taught: Boolean,
     swapped: Boolean,
     holding: Boolean,
     holdProgress: () -> Float,
@@ -270,6 +277,7 @@ private fun <T : Any> DiagramButton(
     )
     PadSurface(
         lit = lit,
+        taught = taught,
         swapped = swapped,
         holding = holding,
         holdProgress = holdProgress,
@@ -294,16 +302,26 @@ internal fun PadSurface(
     shape: Shape,
     modifier: Modifier = Modifier,
     description: String? = null,
+    taught: Boolean = false,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
     val theme = LocalArgosyTheme.current
     val reduced = reducedMotion()
     val colorSpec: AnimationSpec<Color> = if (reduced) snap() else tween(Motion.durationMicro, easing = Motion.argosyEase)
     val fill by animateColorAsState(
-        targetValue = if (lit) theme.accent else theme.surfaceOverlay,
+        targetValue = when {
+            lit -> theme.accent
+            taught -> taughtFill(theme)
+            else -> theme.surfaceOverlay
+        },
         animationSpec = colorSpec,
         label = "diagram-fill",
     )
+    val edge = when {
+        lit || swapped -> theme.accent
+        taught -> taughtEdge(theme)
+        else -> theme.hairlineHigh
+    }
     Box(
         modifier = modifier
             .size(width = width, height = height)
@@ -312,7 +330,7 @@ internal fun PadSurface(
             .background(fill)
             .border(
                 width = if (swapped) Dimens.borderMedium else Dimens.borderThin,
-                color = if (lit || swapped) theme.accent else theme.hairlineHigh,
+                color = edge,
                 shape = shape,
             )
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
@@ -320,6 +338,12 @@ internal fun PadSurface(
         content = content,
     )
 }
+
+internal fun taughtFill(theme: ArgosyThemeTokens): Color =
+    lerp(theme.surfaceOverlay, theme.accent, ComponentDefaults.Setup.padTaughtFillRatio)
+
+internal fun taughtEdge(theme: ArgosyThemeTokens): Color =
+    theme.accent.copy(alpha = ComponentDefaults.Setup.padTaughtEdgeAlpha)
 
 internal fun Modifier.holdRing(
     active: Boolean,

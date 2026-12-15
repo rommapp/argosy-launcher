@@ -282,6 +282,7 @@ class InputDispatcher(
             GamepadEvent.LongSelect -> handler.onLongSelect()
             GamepadEvent.LongSecondaryAction -> handler.onLongSecondaryAction()
             GamepadEvent.LongContextMenu -> handler.onLongContextMenu()
+            GamepadEvent.LongBack -> handler.onLongBack()
         }
     }
 

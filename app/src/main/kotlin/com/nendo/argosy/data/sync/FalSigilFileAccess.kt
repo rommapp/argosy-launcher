@@ -80,10 +80,6 @@ class FalSigilFileAccess @Inject constructor(private val fal: FileAccessLayer) :
     }
 }
 
-/**
- * [source] from byte 0 to its size as a stream. A source that ends before its size throws from
- * [read]. Closing the stream leaves [source] open.
- */
 internal class ReadableStream(private val source: SigilReadable) : InputStream() {
     private var position = 0L
 

@@ -41,7 +41,7 @@ internal class OverlayEditorSectionInput(
             return InputResult.HANDLED
         }
         val command = OverlayPageActions.adjust(page, focus, delta, state.controls.menuWrapMode)
-            ?: return InputResult.UNHANDLED
+            ?: return InputResult.handled(SoundType.BOUNDARY)
         viewModel.runOverlayCommand(command)
         return InputResult.HANDLED
     }

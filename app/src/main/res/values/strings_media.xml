@@ -632,6 +632,10 @@
     <!-- Placeholder in the music browser's search field, shown while it is empty. Verb phrase
          addressed to the user. -->
     <string name="media_music_search_placeholder">Search tracks...</string>
+    <!-- Title over the on-screen controller keyboard while typing a music track search. Noun phrase. -->
+    <string name="media_music_search_keyboard_label">Track search</string>
+    <!-- Enter key of the on-screen controller keyboard on the music track search. Verb. -->
+    <string name="media_music_search_keyboard_submit">Search</string>
 
     <!-- Filter chip naming the performer filter while none is chosen. Noun, singular. -->
     <string name="media_music_chip_artist">Artist</string>

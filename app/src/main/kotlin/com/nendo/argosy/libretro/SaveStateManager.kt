@@ -37,8 +37,7 @@ class SaveStateManager(
     primarySavePath: String? = null,
     private val formRepair: FormRepair? = null,
     private val onLiveStateWritten: ((Int, File) -> Unit)? = null,
-    private val onLiveStateRemoved: ((Int, File) -> Unit)? = null,
-    private val ownedSaveNames: ((String) -> Boolean)? = null
+    private val onLiveStateRemoved: ((Int, File) -> Unit)? = null
 ) {
     private var lastSramHash: String? = null
     var hasQuickSave by mutableStateOf(false)
@@ -116,6 +115,18 @@ class SaveStateManager(
      */
     fun watchCoreSaveFiles(files: List<File>) {
         coreSaveFiles = files
+        writtenSaveBaseline = null
+    }
+
+    @Volatile
+    private var ownedSaveNames: ((String) -> Boolean)? = null
+
+    /**
+     * Counts the files in the saves folder that [owned] accepts as this game's, for a core that
+     * names its saves after something other than the ROM. The next check re-seeds its baseline.
+     */
+    fun watchOwnedSaveNames(owned: ((String) -> Boolean)?) {
+        ownedSaveNames = owned
         writtenSaveBaseline = null
     }
 

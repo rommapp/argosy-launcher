@@ -9,13 +9,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.LocalFocusManager
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.components.ModalSearchField
 import com.nendo.argosy.ui.components.scrollToItemCentered
-import com.nendo.argosy.ui.primitives.ArgosyTextField
 import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.doodle.GamePickerItem
 import com.nendo.argosy.ui.theme.Dimens
@@ -25,7 +22,8 @@ import com.nendo.argosy.ui.util.scrollEdgeFade
 /**
  * The game search modal shared by Create Post, the doodle editor and the community search.
  * With [clearLabel] set, the list opens on a row that picks no game and holds index 0, and the
- * results follow from index 1.
+ * results follow from index 1. The caller owns [keyboardOpen]: confirm on the search stop or a
+ * tap on the field calls [onOpenKeyboard].
  */
 @Composable
 fun GamePickerModal(
@@ -35,22 +33,20 @@ fun GamePickerModal(
     results: List<GamePickerItem>,
     focusIndex: Int,
     searchFocused: Boolean,
+    keyboardOpen: Boolean,
     onQueryChange: (String) -> Unit,
+    onOpenKeyboard: () -> Unit,
+    onCloseKeyboard: () -> Unit,
     onSelectIndex: (Int) -> Unit,
     onDismiss: () -> Unit,
     clearLabel: String? = null,
     emptyLabel: String? = null,
     valueFor: (GamePickerItem) -> String? = { null }
 ) {
-    val searchFocusRequester = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
     val listState = rememberLazyListState()
     val offset = if (clearLabel != null) 1 else 0
     val reduced = reducedMotion()
 
-    LaunchedEffect(searchFocused) {
-        if (searchFocused) searchFocusRequester.requestFocus() else focusManager.clearFocus()
-    }
     LaunchedEffect(focusIndex, searchFocused) {
         if (!searchFocused && focusIndex in 0 until results.size + offset) {
             listState.scrollToItemCentered(focusIndex, animate = !reduced)
@@ -58,12 +54,14 @@ fun GamePickerModal(
     }
 
     Modal(title = title, onDismiss = onDismiss) {
-        ArgosyTextField(
-            value = query,
-            onValueChange = onQueryChange,
+        ModalSearchField(
+            query = query,
+            onQueryChange = onQueryChange,
+            keyboardOpen = keyboardOpen,
+            onOpenKeyboard = onOpenKeyboard,
+            onCloseKeyboard = onCloseKeyboard,
             focused = searchFocused,
-            placeholder = placeholder,
-            focusRequester = searchFocusRequester
+            placeholder = placeholder
         )
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
         LazyColumn(state = listState, modifier = Modifier.weight(1f, fill = false).scrollEdgeFade(listState)) {

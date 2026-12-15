@@ -16,6 +16,7 @@ import com.nendo.argosy.data.sync.record
 import com.nendo.argosy.data.sync.toPendingConflict
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.util.runCatchingCancellable
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -92,6 +93,7 @@ class SessionSaveFinalizer @Inject constructor(
             is SaveLookup.Unreadable -> {
                 Logger.warn(TAG, "[SaveSync] SESSION gameId=${input.gameId} | Save cannot be read | dir=${lookup.dirPath}, emulator=$emulatorId, damaged=${lookup.damagedFile}, missingSaveId=${lookup.missingSaveId}")
                 if (lookup.isAccessProblem) saveAccessNotices.record(lookup.dirPath, emulatorId)
+                sendStatesBesideUnsentSave(input, game.title)
                 return SessionSaveOutcome.Unreadable(lookup, emulatorId, atRisk = hasSaveVersion(input.gameId))
             }
             SaveLookup.Absent -> return finalizeStatesOnly(input, game.title)
@@ -121,6 +123,7 @@ class SessionSaveFinalizer @Inject constructor(
             }
             SaveCacheManager.CacheResult.Failed -> {
                 Logger.warn(TAG, "[SaveSync] SESSION gameId=${input.gameId} | Failed to cache save, keeping the session for recovery | path=$savePath")
+                sendStatesBesideUnsentSave(input, game.title)
                 return SessionSaveOutcome.CacheFailed
             }
         }
@@ -174,6 +177,12 @@ class SessionSaveFinalizer @Inject constructor(
         ) as? SyncSaveOnSessionEndUseCase.Result.Conflict ?: return SessionSaveOutcome.NothingToSave
         val conflictId = recordConflict(sync, gameTitle, activeSaveRepository.activeOwnerId())
         return SessionSaveOutcome.Synced(SaveCacheManager.CacheResult.Absent, sync, conflictId)
+    }
+
+    private suspend fun sendStatesBesideUnsentSave(input: SessionSaveInput, gameTitle: String) {
+        runCatchingCancellable { finalizeStatesOnly(input, gameTitle) }.onFailure {
+            Logger.warn(TAG, "[SaveSync] SESSION gameId=${input.gameId} | States not sent beside the unsent save | ${it.message}")
+        }
     }
 
     private suspend fun awaitSettledSave(gameId: Long, emulatorId: String, savePath: String) {

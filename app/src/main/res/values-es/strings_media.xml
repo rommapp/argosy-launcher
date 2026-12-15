@@ -277,6 +277,8 @@
     <string name="media_music_header_back">Atrás</string>
 
     <string name="media_music_search_placeholder">Buscar pistas...</string>
+    <string name="media_music_search_keyboard_label">Búsqueda de pistas</string>
+    <string name="media_music_search_keyboard_submit">Buscar</string>
 
     <string name="media_music_chip_artist">Artista</string>
     <string name="media_music_chip_album">Álbum</string>

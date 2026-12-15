@@ -28,6 +28,7 @@ enum class PostEditorSection {
 
 data class PostEditorUiState(
     val body: String = "",
+    val bodyKeyboardOpen: Boolean = false,
     val author: SocialUser? = null,
     val currentSection: PostEditorSection = PostEditorSection.BODY,
     val linkedGameId: Int? = null,
@@ -45,6 +46,7 @@ data class PostEditorUiState(
     val gamePickerResults: List<GamePickerItem> = emptyList(),
     val gamePickerFocusIndex: Int = 0,
     val gamePickerSearchFocused: Boolean = true,
+    val gamePickerKeyboardOpen: Boolean = false,
     val doodleData: String? = null,
     val doodleSize: Int? = null
 ) {
@@ -94,6 +96,15 @@ class PostEditorViewModel @Inject constructor(
         }
     }
 
+    fun openBodyKeyboard() {
+        lastBodySection = PostEditorSection.BODY
+        _uiState.update { it.copy(currentSection = PostEditorSection.BODY, bodyKeyboardOpen = true) }
+    }
+
+    fun closeBodyKeyboard() {
+        _uiState.update { it.copy(bodyKeyboardOpen = false) }
+    }
+
     fun moveSection(direction: NavDirection) {
         _uiState.update { state ->
             val next = postEditorNavigate(state.currentSection, direction, state.showVisibility, lastBodySection)
@@ -117,7 +128,8 @@ class PostEditorViewModel @Inject constructor(
                 showGamePicker = true,
                 gamePickerQuery = "",
                 gamePickerFocusIndex = 0,
-                gamePickerSearchFocused = true
+                gamePickerSearchFocused = true,
+                gamePickerKeyboardOpen = false
             )
         }
         viewModelScope.launch {
@@ -127,7 +139,15 @@ class PostEditorViewModel @Inject constructor(
     }
 
     fun hideGamePicker() {
-        _uiState.update { it.copy(showGamePicker = false) }
+        _uiState.update { it.copy(showGamePicker = false, gamePickerKeyboardOpen = false) }
+    }
+
+    fun openGamePickerKeyboard() {
+        _uiState.update { it.copy(gamePickerSearchFocused = true, gamePickerKeyboardOpen = true) }
+    }
+
+    fun closeGamePickerKeyboard() {
+        _uiState.update { it.copy(gamePickerKeyboardOpen = false) }
     }
 
     fun updateGamePickerQuery(query: String) {

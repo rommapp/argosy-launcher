@@ -2604,6 +2604,8 @@ class GameDetailViewModel @Inject constructor(
 
     fun requestReviewEditorKeyboard() = updateReviewEditor { it.requestingKeyboard() }
 
+    fun closeReviewEditorKeyboard() = updateReviewEditor { it.closingKeyboard() }
+
     fun submitReview() {
         val editor = _uiState.value.reviewEditor ?: return
         if (editor.hasConfirm || !editor.canSubmit) return

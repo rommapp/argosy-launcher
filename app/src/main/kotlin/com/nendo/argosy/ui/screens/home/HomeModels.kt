@@ -334,6 +334,7 @@ data class HomeUiState(
     val showNextUpRow: Boolean = true,
     val showContinueWatchingRow: Boolean = false,
     val showMediaLibraryRows: Boolean = true,
+    val showRecommendationsRow: Boolean = true,
     val mediaResumePrompt: com.nendo.argosy.ui.screens.media.MediaResumePrompt? = null,
     val currentRow: HomeRow = HomeRow.Continue,
     val carouselConfig: com.nendo.argosy.domain.model.CarouselConfig =
@@ -384,7 +385,6 @@ data class HomeUiState(
     val collectionModalFocusIndex: Int = 0,
     val showCreateCollectionDialog: Boolean = false,
     val repairedCoverPaths: Map<Long, String> = emptyMap(),
-    val backgroundBlur: Int = 0,
     val homeArtBlur: Int = 0,
     val backgroundSaturation: Int = 100,
     val backgroundOpacity: Int = 100,
@@ -399,6 +399,7 @@ data class HomeUiState(
     val changelogEntry: com.nendo.argosy.domain.model.ChangelogEntry? = null,
     val changelogFocus: com.nendo.argosy.ui.components.ChangelogButton =
         com.nendo.argosy.ui.components.ChangelogButton.OFFER,
+    val inputTourOpen: Boolean = false,
     val videoPreviewPhase: com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase =
         com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase.IDLE,
     val videoPreviewClip: com.nendo.argosy.ui.components.GameVideoClip? = null,
@@ -443,7 +444,7 @@ data class HomeUiState(
     private fun fixedRow(kind: HomeSectionKind): HomeRow? = when (kind) {
         HomeSectionKind.CONTINUE -> HomeRow.Continue.takeIf { recentGames.isNotEmpty() }
         HomeSectionKind.RECOMMENDATIONS ->
-            HomeRow.Recommendations.takeIf { recommendedGames.isNotEmpty() }
+            HomeRow.Recommendations.takeIf { recommendationsShown.isNotEmpty() }
         HomeSectionKind.FAVORITES -> HomeRow.Favorites.takeIf { hasFavorites }
         HomeSectionKind.ANDROID -> HomeRow.Android.takeIf { androidGames.isNotEmpty() }
         HomeSectionKind.STEAM -> HomeRow.Steam.takeIf { steamGames.isNotEmpty() }
@@ -495,6 +496,9 @@ data class HomeUiState(
 
     private val isGamesLayout: Boolean
         get() = layoutKind == com.nendo.argosy.domain.model.HomeLayoutKind.AUTO_GRID
+
+    private val recommendationsShown: List<HomeGameUi>
+        get() = if (showRecommendationsRow) recommendedGames else emptyList()
 
     /**
      * The door under the cursor as the Games layout shows it. Built once per state.
@@ -584,10 +588,7 @@ data class HomeUiState(
                         HomeRowItem.ViewAll(sourceFilter = "PLAYABLE")
                 else -> continueGames.map { HomeRowItem.Game(it) }
             }
-            HomeRow.Recommendations -> {
-                if (recommendedGames.isEmpty()) emptyList()
-                else recommendedGames.map { HomeRowItem.Game(it) }
-            }
+            HomeRow.Recommendations -> recommendationsShown.map { HomeRowItem.Game(it) }
             HomeRow.Android -> {
                 if (androidGames.isEmpty()) emptyList()
                 else androidGames.map { HomeRowItem.Game(it) } + HomeRowItem.ViewAll(
@@ -1119,6 +1120,18 @@ sealed class HomeEvent {
  */
 fun HomeUiState.movedTo(row: HomeRow): HomeUiState =
     if (row == currentRow) this else copy(currentRow = row, focusedGameIndex = 0)
+
+/**
+ * Moves the cursor to the first row on offer when the row it was on was offered in [before] and is
+ * not offered here. A row that was not yet offered in [before], such as one restored before its
+ * games load, is left alone.
+ */
+fun HomeUiState.leavingWithdrawnRow(before: HomeUiState): HomeUiState =
+    if (currentRow != before.currentRow || currentRow !in before.availableRows || holdsCurrentRow) {
+        this
+    } else {
+        movedTo(availableRows.firstOrNull() ?: HomeRow.Continue)
+    }
 
 fun HomeUiState.withDockApps(apps: List<String>): HomeUiState {
     val packageName = homeApps.getOrNull(appBarIndex)

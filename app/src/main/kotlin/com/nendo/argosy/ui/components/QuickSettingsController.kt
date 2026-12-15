@@ -72,11 +72,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-private const val LEVEL_STEP = 0.05f
 private const val DEFAULT_BRIGHTNESS = 0.5f
-private const val VOLUME_ECHO_GUARD_MS = 250L
-private const val BRIGHTNESS_ECHO_GUARD_MS = 750L
+private const val DEFAULT_VOLUME = 1f
 private const val HARDWARE_POLL_MS = 1000L
+private val PANEL_LEVELS_OPEN = DeviceLevelTarget.PRIMARY + DeviceLevelTarget.SECONDARY_BRIGHTNESS
 
 private data class DeviceSettings(
     val fanMode: FanMode = FanMode.SMART,
@@ -91,12 +90,6 @@ private data class DeviceSettings(
     val needsRootGrant: Boolean = false
 )
 
-private data class DisplayLevels(
-    val volume: Float,
-    val brightness: Float,
-    val secondaryBrightness: Float?
-)
-
 private data class DualScreenFlags(
     val active: Boolean = false,
     val rolesSwapped: Boolean = false
@@ -104,7 +97,7 @@ private data class DualScreenFlags(
 
 private data class DeviceReadings(
     val settings: DeviceSettings,
-    val levels: DisplayLevels,
+    val levels: DeviceLevels,
     val screens: DualScreenFlags,
     val hardware: HardwareStatsUi?
 )
@@ -127,8 +120,8 @@ private data class PageReadings(
 class QuickSettingsController(
     private val preferencesRepository: UserPreferencesRepository,
     private val activeControllerProfiles: ActiveControllerProfiles,
-    private val brightnessController: BrightnessController,
-    private val volumeController: VolumeController,
+    brightnessController: BrightnessController,
+    volumeController: VolumeController,
     private val performanceResolver: DevicePerformanceResolver,
     private val performanceStore: PerformanceModeStore,
     private val tuningControls: PerformanceTuningControls,
@@ -174,16 +167,8 @@ class QuickSettingsController(
     private val device = MutableStateFlow(DeviceSettings())
     private var performance: DevicePerformance? = null
     private val dualScreen = MutableStateFlow(DualScreenFlags())
-    private val levels = MutableStateFlow(
-        DisplayLevels(
-            volume = QuickSettingsState().systemVolume,
-            brightness = DEFAULT_BRIGHTNESS,
-            secondaryBrightness = null
-        )
-    )
+    private val deviceLevels = DeviceLevelSource(brightnessController, volumeController, scope, deviceDispatcher)
     private val hardware = MutableStateFlow<HardwareStatsUi?>(null)
-    @Volatile private var volumeInputTimestamp = 0L
-    @Volatile private var brightnessInputTimestamp = 0L
 
     init {
         refreshDisplayLevels()
@@ -249,7 +234,7 @@ class QuickSettingsController(
         combine(preferencesRepository.userPreferences, activeControllerProfiles.active, ::Pair),
         overlay,
         socialRepository.connectionState,
-        combine(device, levels, dualScreen, hardware, ::DeviceReadings),
+        combine(device, deviceLevels.levels, dualScreen, hardware, ::DeviceReadings),
         combine(power.state, activityWhileOpen, tuningControls.panel, ::PageReadings)
     ) { (prefs, activeController), overlayUi, social, (deviceSettings, displayLevels, screens, hardwareStats), (powerState, activityState, tuningPanel) ->
         val controllerProfile = activeController.profile
@@ -273,9 +258,9 @@ class QuickSettingsController(
             deviceSettingsSupported = deviceSettings.isSupported,
             deviceSettingsEnabled = deviceSettings.hasWritePermission,
             deviceAccessNeedsRoot = deviceSettings.needsRootGrant,
-            systemVolume = displayLevels.volume,
-            screenBrightness = displayLevels.brightness,
-            secondaryBrightness = displayLevels.secondaryBrightness,
+            systemVolume = displayLevels[DeviceLevelTarget.PRIMARY_VOLUME] ?: DEFAULT_VOLUME,
+            screenBrightness = displayLevels[DeviceLevelTarget.PRIMARY_BRIGHTNESS] ?: DEFAULT_BRIGHTNESS,
+            secondaryBrightness = displayLevels[DeviceLevelTarget.SECONDARY_BRIGHTNESS],
             ledAvailable = ledController.isAvailable,
             ledEnabled = prefs.ambientLedEnabled,
             ledBrightness = prefs.ambientLedBrightness / LedBrightnessSteps.MAX.toFloat(),
@@ -373,31 +358,7 @@ class QuickSettingsController(
     }
 
     fun refreshDisplayLevels() {
-        scope.launch(deviceDispatcher) {
-            val read = readDisplayLevels(levels.value.brightness)
-            val now = System.currentTimeMillis()
-            val volumeFresh = now - volumeInputTimestamp > VOLUME_ECHO_GUARD_MS
-            val brightnessFresh = now - brightnessInputTimestamp > BRIGHTNESS_ECHO_GUARD_MS
-            levels.update { current ->
-                read.copy(
-                    volume = if (volumeFresh) read.volume else current.volume,
-                    brightness = if (brightnessFresh) read.brightness else current.brightness,
-                    secondaryBrightness = current.secondaryBrightness
-                )
-            }
-            if (!_isOpen.value) return@launch
-            val secondary = brightnessController.secondaryBrightness()
-            levels.update { it.copy(secondaryBrightness = secondary) }
-        }
-    }
-
-    private fun readDisplayLevels(fallbackBrightness: Float): DisplayLevels {
-        val brightness = brightnessController.getBrightness()
-        return DisplayLevels(
-            volume = volumeController.getVolume().primary,
-            brightness = brightness.primary ?: fallbackBrightness,
-            secondaryBrightness = null
-        )
+        deviceLevels.refresh(if (_isOpen.value) PANEL_LEVELS_OPEN else DeviceLevelTarget.PRIMARY)
     }
 
     fun activePage(): QuickSettingsPage = quickSettingsEffectivePage(_page.value, state.value)
@@ -565,50 +526,19 @@ class QuickSettingsController(
     }
 
     fun setSystemVolume(volume: Float) {
-        val steps = volumeController.maxVolume
-        setVolumeStep((volume.coerceIn(0f, 1f) * steps).roundToInt(), steps)
-    }
-
-    private fun setVolumeStep(step: Int, steps: Int) {
-        val level = if (steps > 0) step.toFloat() / steps else 0f
-        volumeInputTimestamp = System.currentTimeMillis()
-        levels.update { it.copy(volume = level) }
-        volumeController.setPrimaryVolume(level)
-    }
-
-    private fun stepVolume(current: Float, delta: Int): InputResult {
-        val steps = volumeController.maxVolume
-        val step = (current * steps).roundToInt()
-        val next = (step + delta).coerceIn(0, steps)
-        if (next == step) return InputResult.handled(SoundType.BOUNDARY)
-        setVolumeStep(next, steps)
-        return InputResult.HANDLED
+        deviceLevels.set(DeviceLevelTarget.PRIMARY_VOLUME, volume)
     }
 
     fun setScreenBrightness(brightness: Float) {
-        val coerced = brightness.coerceIn(0f, 1f)
-        brightnessInputTimestamp = System.currentTimeMillis()
-        levels.update { it.copy(brightness = coerced) }
-        scope.launch(deviceDispatcher) {
-            brightnessInputTimestamp = System.currentTimeMillis()
-            if (!brightnessController.setPrimaryBrightness(coerced)) {
-                brightnessController.getBrightness().primary?.let { stored ->
-                    levels.update { it.copy(brightness = stored) }
-                }
-            }
-        }
+        deviceLevels.set(DeviceLevelTarget.PRIMARY_BRIGHTNESS, brightness)
     }
 
     fun setSecondaryBrightness(brightness: Float) {
-        val coerced = brightness.coerceIn(0f, 1f)
-        levels.update { it.copy(secondaryBrightness = coerced) }
-        scope.launch(deviceDispatcher) {
-            if (!brightnessController.setSecondaryBrightness(coerced)) {
-                val stored = brightnessController.secondaryBrightness()
-                levels.update { it.copy(secondaryBrightness = stored) }
-            }
-        }
+        deviceLevels.set(DeviceLevelTarget.SECONDARY_BRIGHTNESS, brightness)
     }
+
+    private fun stepDeviceLevel(target: DeviceLevelTarget, delta: Int): InputResult =
+        if (deviceLevels.step(target, delta)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
 
     fun setPerformanceMode(mode: PerformanceMode) {
         if (!state.value.deviceSettingsEnabled) return
@@ -717,13 +647,6 @@ class QuickSettingsController(
         return if (next != current) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
     }
 
-    private fun stepLevel(current: Float, delta: Int, apply: (Float) -> Unit): InputResult {
-        val next = (current + LEVEL_STEP * delta).coerceIn(0f, 1f)
-        if (next == current) return InputResult.handled(SoundType.BOUNDARY)
-        apply(next)
-        return InputResult.HANDLED
-    }
-
     private var lastCustomAccent: Int? = null
 
     fun setAccentEnabled(enabled: Boolean) {
@@ -828,9 +751,9 @@ class QuickSettingsController(
                 stepOption(QUICK_THEME_ORDER, snapshot.themeMode, delta, ::setThemeMode)
             QuickSettingsItem.Accent -> stepAccent(snapshot, delta)
             QuickSettingsItem.ScreenBrightness ->
-                stepLevel(snapshot.screenBrightness, delta, ::setScreenBrightness)
+                stepDeviceLevel(DeviceLevelTarget.PRIMARY_BRIGHTNESS, delta)
             QuickSettingsItem.SecondScreenBrightness ->
-                stepLevel(snapshot.secondaryBrightness ?: 0f, delta, ::setSecondaryBrightness)
+                stepDeviceLevel(DeviceLevelTarget.SECONDARY_BRIGHTNESS, delta)
             QuickSettingsItem.ScreenOrientation -> stepOption(
                 ScreenOrientationMode.entries,
                 snapshot.screenOrientation,
@@ -839,7 +762,7 @@ class QuickSettingsController(
             )
             QuickSettingsItem.Led -> stepLed(snapshot, delta)
             QuickSettingsItem.SystemVolume ->
-                stepVolume(snapshot.systemVolume, delta)
+                stepDeviceLevel(DeviceLevelTarget.PRIMARY_VOLUME, delta)
             QuickSettingsItem.Haptic -> stepHaptic(snapshot, delta)
             QuickSettingsItem.Performance -> stepOption(
                 snapshot.performanceModes,

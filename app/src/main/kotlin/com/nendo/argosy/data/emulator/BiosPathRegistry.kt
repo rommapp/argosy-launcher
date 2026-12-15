@@ -188,14 +188,6 @@ object BiosPathRegistry {
     fun getBuiltinMandatoryBios(platformSlug: String): List<List<String>>? =
         builtinMandatoryBios[PlatformDefinitions.getCanonicalSlug(platformSlug)]
 
-    /**
-     * Firmware that belongs in a subdirectory of the system directory rather than at its root,
-     * keyed by file name because the content hash cannot identify it. A romset is a zip of ROM
-     * files: repacking it changes the archive's MD5 while leaving every ROM inside correct, so an
-     * MD5 row would only ever match the one repack we happened to hash. The name is the stable
-     * identifier - MAME and Flycast's arcade boards resolve a set by archive name, and refuse any
-     * other spelling. NeoCD reads its BIOS by name, and only from the `neocd` folder.
-     */
     private val nestedBiosPaths: Map<String, String> = mapOf(
         "cdimono1.zip" to "same_cdi/bios/cdimono1.zip",
         "cdimono2.zip" to "same_cdi/bios/cdimono2.zip",

@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.quaypass
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Image
@@ -57,7 +58,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.quaypass.QuayPassService
-import com.nendo.argosy.ui.components.HintClusterRow
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
@@ -148,9 +148,11 @@ fun QuayPassCheckInScreen(
                         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                     ) {
                         itemsIndexed(cards, key = { _, card -> card.key }) { index, card ->
+                            val focused = index == uiState.focusedIndex && !uiState.greetingFocused
                             CheckInCardView(
                                 card = card,
-                                isFocused = index == uiState.focusedIndex && !uiState.greetingFocused,
+                                isFocused = focused,
+                                actionRes = card.primaryActionRes.takeIf { focused && !uiState.arrivalSequenceRunning },
                                 visible = card.key !in uiState.pendingArrivals,
                                 snapReveal = card.key in uiState.rushedArrivals,
                                 showTicketAward = card.key in uiState.revealedArrivals,
@@ -169,20 +171,6 @@ fun QuayPassCheckInScreen(
                 }
             }
 
-            val focusedCard = cards.getOrNull(uiState.focusedIndex)
-            val primaryAction = when {
-                uiState.greetingFocused || uiState.arrivalSequenceRunning || focusedCard == null -> null
-                focusedCard.isBlocked || focusedCard.isFriend || focusedCard.requestSent -> null
-                focusedCard.requestReceived -> stringResource(R.string.quaypass_checkin_footer_accept)
-                else -> stringResource(R.string.quaypass_checkin_footer_add_friend)
-            }
-            HintClusterRow(
-                hints = listOfNotNull(primaryAction?.let { InputButton.A to it }),
-                onHintClick = { button ->
-                    if (button == InputButton.A) viewModel.onCardTapped(uiState.focusedIndex)
-                },
-                remapped = true
-            )
             NavBarClearanceSpacer()
         }
         QuayPassArrivalOverlay(
@@ -257,6 +245,14 @@ private fun CheckInHeader(
     }
 }
 
+@get:StringRes
+private val CheckInCard.primaryActionRes: Int?
+    get() = when (action) {
+        null -> null
+        CheckInAction.ACCEPT -> R.string.quaypass_checkin_footer_accept
+        CheckInAction.ADD_FRIEND -> R.string.quaypass_checkin_footer_add_friend
+    }
+
 private val QuayPassService.QuayPassRunState.statusRes: Int
     get() = when (this) {
         QuayPassService.QuayPassRunState.RUNNING -> R.string.quaypass_checkin_state_running
@@ -305,6 +301,7 @@ private fun EmptyState(modifier: Modifier = Modifier) {
 private fun CheckInCardView(
     card: CheckInCard,
     isFocused: Boolean,
+    @StringRes actionRes: Int?,
     visible: Boolean,
     snapReveal: Boolean,
     showTicketAward: Boolean,
@@ -363,20 +360,34 @@ private fun CheckInCardView(
                 }
             }
             val encountered = formatTimestamp(LocalContext.current, card.encounteredAt)
-            Text(
-                text = if (card.meetCount > 1) {
-                    stringResource(R.string.quaypass_checkin_card_meet_count, card.meetCount, encountered)
-                } else {
-                    encountered
-                },
-                style = type.fact,
-                color = theme.textFaint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = Dimens.spacingXs)
-            )
+                    .padding(top = Dimens.spacingXs),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            ) {
+                Text(
+                    text = if (card.meetCount > 1) {
+                        stringResource(R.string.quaypass_checkin_card_meet_count, card.meetCount, encountered)
+                    } else {
+                        encountered
+                    },
+                    style = type.fact,
+                    color = theme.textFaint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                if (actionRes != null) {
+                    ActionButton(
+                        label = stringResource(actionRes),
+                        onClick = onClick,
+                        primary = true,
+                        glyph = InputButton.A
+                    )
+                }
+            }
         }
         if (showTicketAward) {
             TicketAwardChip(

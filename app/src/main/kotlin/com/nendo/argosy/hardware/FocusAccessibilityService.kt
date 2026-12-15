@@ -87,7 +87,8 @@ class FocusAccessibilityService : AccessibilityService() {
         ForegroundAppTracker(
             ownPackage = packageName,
             inputSurfaces = ARGOSY_INPUT_SURFACES,
-            imePackage = ::currentImePackage
+            imePackage = ::currentImePackage,
+            isActivity = ::isDeclaredActivity
         )
     }
     private val keyFilter = SystemKeyFilter(
@@ -126,6 +127,9 @@ class FocusAccessibilityService : AccessibilityService() {
     private fun currentImePackage(): String? =
         Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
             ?.substringBefore('/')
+
+    private fun isDeclaredActivity(packageName: String, className: String?): Boolean =
+        className != null && runCatching { packageManager.getActivityInfo(ComponentName(packageName, className), 0) }.isSuccess
 
     override fun onInterrupt() {}
 
@@ -221,8 +225,11 @@ class FocusAccessibilityService : AccessibilityService() {
 
     private fun openRunningFromArgosy() {
         scope.launch {
-            val running = runCatching { backgroundGames.refresh() }.getOrDefault(emptyList())
-            if (running.isEmpty() || !startArgosy(openRunning = true)) performGlobalAction(GLOBAL_ACTION_HOME)
+            openRunningOrHome(
+                refresh = { backgroundGames.refresh() },
+                openRunning = { startArgosy(openRunning = true) },
+                goHome = { performGlobalAction(GLOBAL_ACTION_HOME) }
+            )
         }
     }
 

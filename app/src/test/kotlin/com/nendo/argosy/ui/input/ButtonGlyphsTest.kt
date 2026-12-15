@@ -105,6 +105,17 @@ class ButtonGlyphsTest {
     }
 
     @Test
+    fun `the system Back key keeps its own glyph under every swap and icon style`() {
+        all.forEach { swaps ->
+            assertNull(InputButton.SYSTEM_BACK.positionUnder(swaps))
+            FaceIcons.entries.forEach { icons ->
+                assertNull(InputButton.SYSTEM_BACK.printedMark(ButtonGlyphs(swaps = swaps, icons = icons)))
+            }
+        }
+        assertNull(InputButton.SYSTEM_BACK.toGamepadEvent())
+    }
+
+    @Test
     fun `the game button rows name the button as printed`() {
         val swapped = ControllerProfile(controllerLayout = "xbox", swapAB = true, swapStartSelect = true)
         assertEquals(R.string.game_buttons_slot_a, GameButton.A.labelRes(ButtonGlyphs()))

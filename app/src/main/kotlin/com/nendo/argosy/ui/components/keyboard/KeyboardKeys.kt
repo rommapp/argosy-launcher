@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.automirrored.outlined.KeyboardReturn
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -95,6 +96,7 @@ internal val FunctionKey.binding: InputButton
         FunctionKey.SPACE -> InputButton.Y
         FunctionKey.SYMBOLS, FunctionKey.LETTERS -> InputButton.LT
         FunctionKey.LAYOUT -> InputButton.SELECT
+        FunctionKey.RETURN -> InputButton.RIGHT_STICK_CLICK
         FunctionKey.ENTER -> InputButton.START
     }
 
@@ -106,6 +108,7 @@ internal fun FunctionKey.descriptionRes(shift: ShiftState): Int = when (this) {
     FunctionKey.SYMBOLS -> R.string.ui_keyboard_key_symbols
     FunctionKey.LETTERS -> R.string.ui_keyboard_key_letters
     FunctionKey.LAYOUT -> R.string.ui_keyboard_key_layout
+    FunctionKey.RETURN -> R.string.ui_keyboard_key_return
     FunctionKey.ENTER -> R.string.ui_keyboard_key_enter_default
 }
 
@@ -222,6 +225,12 @@ private fun FunctionKeyView(
             )
             FunctionKey.LAYOUT -> Icon(
                 imageVector = Icons.Outlined.Language,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(Dimens.iconSm)
+            )
+            FunctionKey.RETURN -> Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardReturn,
                 contentDescription = null,
                 tint = iconTint,
                 modifier = Modifier.size(Dimens.iconSm)

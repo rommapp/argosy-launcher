@@ -56,11 +56,12 @@ class ArgosyTypeTest {
     @Test
     fun `no step and no Material slot is below the floor at the default scale`() {
         val set = argosyTypeSet(CustomFontFamilies())
+        val floor = TypographyTokens.caption.fontSize
 
         (set.named.all() + set.material.all()).forEach { style ->
             assertTrue(
-                "${style.fontSize} is below ${TypographyTokens.minFontSizeSp}",
-                style.fontSize.value >= TypographyTokens.minFontSizeSp
+                "${style.fontSize} is below $floor",
+                style.fontSize.value >= floor.value
             )
         }
     }

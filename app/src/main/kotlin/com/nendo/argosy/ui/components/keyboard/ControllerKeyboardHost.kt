@@ -89,7 +89,8 @@ fun ControllerKeyboardHost(routeInput: ((InputHandler?) -> Unit)? = null) {
                 fieldType = request.fieldType,
                 canSubmit = current.props.canSubmit,
                 enabled = current.props.enabled,
-                maxLength = request.maxLength
+                maxLength = request.maxLength,
+                multiLine = request.multiLine
             ),
             doubleTapTimeoutMs = ViewConfiguration.getDoubleTapTimeout().toLong(),
             onTextChange = request.onTextChange,

@@ -127,6 +127,8 @@
     <string name="social_posteditor_screen_title">Créer une publication</string>
     <string name="social_posteditor_body_counter">%1$d/%2$d</string>
     <string name="social_posteditor_body_placeholder">À quoi pensez-vous ?</string>
+    <string name="social_posteditor_body_keyboard_label">Votre publication</string>
+    <string name="social_posteditor_body_keyboard_submit">Terminé</string>
     <string name="social_posteditor_doodle_remove_desc">Retirer le dessin</string>
     <string name="social_posteditor_doodle_remove_label">Retirer</string>
     <string name="social_posteditor_doodle_add_desc">Ajouter un dessin</string>
@@ -295,6 +297,8 @@
     <string name="social_eventdetail_no_comments_landscape">Aucun commentaire pour l\'instant</string>
     <string name="social_eventdetail_comment_input_placeholder">Ajouter un commentaire...</string>
     <string name="social_eventdetail_comment_send_desc">Envoyer</string>
+    <string name="social_eventdetail_comment_keyboard_label">Commentaire</string>
+    <string name="social_eventdetail_comment_keyboard_submit">Envoyer</string>
     <string name="social_eventdetail_likes_desc">J\'aime</string>
 
     <string name="social_eventdetail_desc_started_playing">Première partie</string>

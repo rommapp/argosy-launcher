@@ -347,7 +347,7 @@ class FileBrowserViewModel @Inject constructor(
                 val volume = state.volumes.getOrNull(state.volumeFocusIndex)
                 when {
                     volume != null -> selectVolume(volume)
-                    state.volumeFocusIndex == state.systemPickerRowIndex -> requestSystemPicker()
+                    state.systemPickerFocused -> requestSystemPicker()
                 }
             }
             FocusedPane.FILES -> {

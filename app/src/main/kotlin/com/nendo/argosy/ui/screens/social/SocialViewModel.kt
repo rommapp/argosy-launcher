@@ -100,6 +100,7 @@ data class SocialUiState(
     val communitySearchResults: List<GamePickerItem> = emptyList(),
     val communitySearchFocusIndex: Int = 0,
     val communitySearchFieldFocused: Boolean = true,
+    val communitySearchKeyboardOpen: Boolean = false,
     val joinableFriendIds: Set<String> = emptySet(),
     val friendPeek: UserProfileData? = null,
     val avatarDoodle: String? = null,
@@ -468,7 +469,8 @@ class SocialViewModel @Inject constructor(
                 communitySearchQuery = "",
                 communitySearchResults = emptyList(),
                 communitySearchFocusIndex = 0,
-                communitySearchFieldFocused = true
+                communitySearchFieldFocused = true,
+                communitySearchKeyboardOpen = false
             )
         }
         viewModelScope.launch {
@@ -478,8 +480,16 @@ class SocialViewModel @Inject constructor(
     }
 
     fun hideCommunitySearch() {
-        _uiState.update { it.copy(showCommunitySearch = false) }
+        _uiState.update { it.copy(showCommunitySearch = false, communitySearchKeyboardOpen = false) }
         communitySearchJob?.cancel()
+    }
+
+    fun openCommunitySearchKeyboard() {
+        _uiState.update { it.copy(communitySearchFieldFocused = true, communitySearchKeyboardOpen = true) }
+    }
+
+    fun closeCommunitySearchKeyboard() {
+        _uiState.update { it.copy(communitySearchKeyboardOpen = false) }
     }
 
     fun updateCommunitySearchQuery(query: String) {
@@ -1041,7 +1051,9 @@ class SocialViewModel @Inject constructor(
                 return true
             }
             if (state.showCommunitySearch) {
-                if (!state.communitySearchFieldFocused) {
+                if (state.communitySearchFieldFocused) {
+                    openCommunitySearchKeyboard()
+                } else {
                     val item = state.communitySearchResults.getOrNull(state.communitySearchFocusIndex)
                     item?.igdbId?.let {
                         toggleCommunityFollow(it)

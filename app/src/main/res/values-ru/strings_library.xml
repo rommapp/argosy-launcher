@@ -214,6 +214,7 @@
 
     <string name="library_showcase_all_games">Все игры</string>
     <string name="library_showcase_fact_achievements">Достижения</string>
+    <string name="library_showcase_fact_achievements_count">%1$s / %2$s</string>
     <string name="library_showcase_fact_downloaded">Загружено</string>
     <string name="library_showcase_fact_games">Игры</string>
     <string name="library_showcase_fact_installed">Установлено</string>

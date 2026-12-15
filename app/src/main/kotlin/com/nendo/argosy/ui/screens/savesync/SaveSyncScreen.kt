@@ -462,9 +462,8 @@ private fun verdictText(state: SaveSyncUiState, forceCheck: ForceSaveCheckUiStat
     is ForceSaveCheckUiState.Failed -> stringResource(R.string.savesync_force_check_failed, forceCheck.message)
     ForceSaveCheckUiState.Idle -> when (state.verdict) {
         SaveSyncVerdict.NOT_CONNECTED -> stringResource(R.string.savesync_device_not_connected)
-        SaveSyncVerdict.CONFLICTS -> when (val conflicts = state.attentionRows.size) {
-            1 -> stringResource(R.string.savesync_verdict_conflict_one)
-            else -> stringResource(R.string.savesync_verdict_conflicts_many, conflicts)
+        SaveSyncVerdict.CONFLICTS -> state.attentionRows.size.let { conflicts ->
+            pluralStringResource(R.plurals.savesync_verdict_conflicts, conflicts, conflicts)
         }
         SaveSyncVerdict.SYNCING -> stringResource(R.string.savesync_verdict_syncing)
         SaveSyncVerdict.LOADING -> ""
@@ -475,8 +474,7 @@ private fun verdictText(state: SaveSyncUiState, forceCheck: ForceSaveCheckUiStat
 
 @Composable
 private fun waitingLine(waiting: Int): String =
-    if (waiting == 1) stringResource(R.string.savesync_row_waiting_one)
-    else stringResource(R.string.savesync_row_waiting_many, waiting)
+    pluralStringResource(R.plurals.savesync_row_waiting, waiting, waiting)
 
 @Composable
 private fun joined(parts: List<String>): String {
@@ -891,14 +889,22 @@ private enum class PaneStatus(val icon: ImageVector, @StringRes val label: Int) 
 }
 
 private class PaneEntry(
+    val key: String,
     val title: String,
     val facts: List<String>,
     val current: Boolean,
     val status: PaneStatus? = null
 )
 
+private fun UnifiedSaveEntry.paneKey(): String = when {
+    localCacheId != null -> "cache:$localCacheId"
+    serverSaveId != null -> "server:$serverSaveId"
+    else -> "time:${timestamp.toEpochMilli()}"
+}
+
 @Composable
 private fun historyEntry(entry: UnifiedSaveEntry, current: Boolean): PaneEntry = PaneEntry(
+    key = entry.paneKey(),
     title = formatSaveTimestamp(LocalContext.current, entry.timestamp.toEpochMilli()),
     facts = listOf(formatSaveSize(entry.size)),
     current = current,
@@ -908,6 +914,7 @@ private fun historyEntry(entry: UnifiedSaveEntry, current: Boolean): PaneEntry =
 
 @Composable
 private fun paneEntry(
+    key: String,
     time: Instant?,
     device: String?,
     playthrough: String,
@@ -916,6 +923,7 @@ private fun paneEntry(
 ): PaneEntry {
     val clock = time?.let { formatSaveTimestamp(LocalContext.current, it.toEpochMilli()) }
     return PaneEntry(
+        key = key,
         title = clock ?: playthrough,
         facts = listOfNotNull(device, playthrough.takeIf { clock != null }, state),
         current = current
@@ -924,6 +932,7 @@ private fun paneEntry(
 
 @Composable
 private fun slotEntry(slot: SaveSlotEntry, current: Boolean): PaneEntry = paneEntry(
+    key = "slot:${slot.saveSyncId}",
     time = slot.savedAt,
     device = if (slot.isLastSyncThisDevice) {
         stringResource(R.string.savesync_pane_fact_this_device)
@@ -947,6 +956,7 @@ private fun conflictEntries(row: AttentionRow, action: AttentionAction): List<Pa
     val keepsLocal = action == AttentionAction.KEEP_LOCAL
     val keepsServer = action == AttentionAction.KEEP_SERVER
     val local = paneEntry(
+        key = "conflict:${row.conflictId}:local",
         time = row.localTime,
         device = stringResource(R.string.savesync_pane_fact_this_device),
         playthrough = playthrough,
@@ -954,6 +964,7 @@ private fun conflictEntries(row: AttentionRow, action: AttentionAction): List<Pa
         current = keepsLocal
     )
     val server = paneEntry(
+        key = "conflict:${row.conflictId}:server",
         time = row.serverTime,
         device = row.serverDeviceName ?: stringResource(R.string.savesync_conflict_side_server),
         playthrough = playthrough,
@@ -1019,20 +1030,16 @@ private fun SaveDetailPane(
             )
         }
         val historyState = rememberLazyListState()
+        val reduced = reducedMotion()
         LaunchedEffect(row?.key, detail.playthroughIndex) { historyState.scrollToItem(0) }
         LaunchedEffect(detail.focusedEntry) {
-            detail.focusedEntry?.let { focused ->
-                val visible = historyState.layoutInfo.visibleItemsInfo
-                val shown = visible.any { it.index == focused && it.offset >= 0 &&
-                    it.offset + it.size <= historyState.layoutInfo.viewportEndOffset }
-                if (!shown) historyState.animateScrollToItem((focused - 1).coerceAtLeast(0))
-            }
+            detail.focusedEntry?.let { historyState.animateScrollToItemCentered(it, reduced) }
         }
         LazyColumn(
             state = historyState,
             modifier = Modifier.weight(1f, fill = false).scrollEdgeFade(historyState)
         ) {
-            itemsIndexed(entries) { index, entry ->
+            itemsIndexed(entries, key = { _, entry -> entry.key }) { index, entry ->
                 PaneNode(index = index, count = entries.size, entry = entry, focused = row is GameSaveRow && detail.focusedEntry == index)
             }
         }

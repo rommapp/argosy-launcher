@@ -23,6 +23,7 @@
 
     <!-- ===== FrameSection ===== -->
 
+    <!-- Row that opens the bezel picker. "Frame" is the decorative border image around the game, not a video frame. -->
     <string name="settings_shell_frame_select_title">Select Frame</string>
     <!-- Row that picks the default bezel frame for the platform. %1$s is the frame's name. -->
     <string name="settings_shell_frame_auto_with_name">Auto (%1$s)</string>
@@ -149,6 +150,7 @@
     <string name="settings_shell_header_accounts">Accounts</string>
     <!-- Proper name of the RomM server this launcher talks to; never translated. -->
     <string name="settings_shell_header_romm" translatable="false">RomM</string>
+    <!-- Heading of the settings screen for saved games. "Saves" is a noun, plural: saved games, not the verb. -->
     <string name="settings_shell_header_saves">Saves</string>
     <string name="settings_shell_header_sync_settings">Sync Settings</string>
     <string name="settings_shell_header_steam" translatable="false">Steam</string>
@@ -166,8 +168,11 @@
     <string name="settings_shell_header_storage_caches">Caches &amp; System</string>
     <!-- Heading of the play-time hub. "Play" is the noun: time spent playing. -->
     <string name="settings_shell_header_play_time">Play Time</string>
+    <!-- Heading of the play-time breakdown per platform. "Play" is the noun: time spent playing, not a command. -->
     <string name="settings_shell_header_play_time_platforms">Play by Platform</string>
+    <!-- Heading of the play-time breakdown per device. "Play" is the noun: time spent playing, not a command. -->
     <string name="settings_shell_header_play_time_devices">Play by Device</string>
+    <!-- Heading of the play-time breakdown per game. "Play" is the noun: time spent playing, not a command. -->
     <string name="settings_shell_header_play_time_games">Play by Game</string>
     <string name="settings_shell_header_theme">Theme</string>
     <string name="settings_shell_header_audio">Audio</string>
@@ -197,11 +202,14 @@
     <string name="settings_shell_header_builtin_controls">Built-in Controls</string>
     <!-- "Saves" is a noun, plural: saved games, not the verb. -->
     <string name="settings_shell_header_builtin_saves">Built-in Saves</string>
+    <!-- Heading of the screen that downloads and picks emulator cores. "Cores" are libretro emulator cores, not CPU cores. -->
     <string name="settings_shell_header_core_management">Manage Cores</string>
+    <!-- Heading of the per-core settings screen. "Core" is a libretro emulator core, not a CPU core. -->
     <string name="settings_shell_header_core_options">Core Options</string>
     <!-- "BIOS" is the console startup firmware file; commonly left untranslated. -->
     <string name="settings_shell_header_bios">BIOS Files</string>
     <string name="settings_shell_header_shader_stack">Shader Chain</string>
+    <!-- Heading of the bezel picker. "Frame" is the decorative border image around the game, not a video frame. -->
     <string name="settings_shell_header_frame_picker">Select Frame</string>
     <string name="settings_shell_header_permissions">Permissions</string>
     <!-- "GPU" is the graphics chip. -->

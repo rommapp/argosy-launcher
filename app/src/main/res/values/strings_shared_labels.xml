@@ -119,6 +119,10 @@
     <string name="home_grid_tile_stat_played">Played</string>
     <string name="home_grid_tile_stat_achievements">Achievements</string>
     <string name="home_grid_tile_stat_released">Released</string>
+    <!-- One stat line on a wide home-grid tile. %1$s is the value (play time, 3/10, a year), %2$s is a stat label above (Played, Achievements, Released). Reorder freely. -->
+    <string name="home_grid_tile_stat_line">%1$s %2$s</string>
+    <!-- One stat line on a compact home-grid cell. %1$s is the value (play time, 3/10, a year), %2$s is a stat label above (Played, Achievements, Released). Reorder freely. -->
+    <string name="home_grid_cell_stat_line">%1$s %2$s</string>
 
     <!-- ================= Media tile setup notice (add-to-grid download prompt) ================= -->
 

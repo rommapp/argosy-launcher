@@ -370,8 +370,77 @@ PROPOSED.
 ## The Controls page
 
 - DECIDED (2026-12-12): Screens stay free of hints, and one Controls page teaches the buttons.
-  It is in Settings beside Gamepad Buttons, in setup after the button check, and behind a button
-  in the What's New popup of 3.6, which each player sees once.
+  It is in Settings beside Gamepad Buttons, in setup after the button check, and behind the
+  Controls button on the last card of the input tour.
+- DECIDED (2026-12-15): The 3.6 What's New is an input tour of an intro card and five cards
+  (Face Buttons, Shoulders, Triggers, Quick Menu, Quick Panel), built from the approved draft
+  (https://claude.ai/artifact/WWXJsy4mLCHUxm6TwzdAQF) with the app's controller art
+  (`FullControllerDiagram`). The owner on the draft: "Muuuuch better". The Button Icons card is
+  gone: its picker moved to Face Buttons and its footer to Quick Panel. Code: `ui/inputtour/`.
+- DECIDED (2026-12-15): Who sees the tour. The owner: "Let's make this display for all users on
+  first run of 3.6 or newer since it replaces a lot of functionality. It should NOT come before
+  the setup wizard." Every player sees it once, upgraders and new installs alike, on the first
+  Home after setup. Its own flag (`input_tour_seen`) records Done; a tour closed any other way
+  shows again. It replaces a release's bullet popup, and never shows beside one.
+- DECIDED (2026-12-15): An intro card comes before the five. The owner: "I think we need an
+  introduction screen talking about what the modal will introduce". The eyebrow reads "New in
+  3.6" on every install, because the cards cover the 3.6 control changes. Its footer is Next
+  only.
+- DECIDED (2026-12-15): The intro says the controls are unified, then gives the details. The
+  owner: "tell them we've unified controls in 3.6 so each button follows a standardized action
+  model across the app... then get into the details". Its title is "Unified Controls". The left
+  column holds the eyebrow, the title and two paragraphs in body type at the card-label size:
+  one action model, A selects and B goes back, the shoulders step through sections and the
+  triggers jump through lists; then game buttons set once for everywhere or per Home, Library
+  and Collections. With Quick Navigation on, the shoulders change page and the triggers step
+  through sections, on its own string. A and B are glyphs inside the text, never letters. The
+  right column is the whole pad with the face cluster, LB/RB, LT/RT, L3 and R3 lit, and no tags.
+  A lit button, pressed or tapped, opens its card; A still runs Next and B stays. The old index
+  of cards is gone.
+- DECIDED (2026-12-15): No card crops the pad. Every card draws the whole pad sized to its
+  column with the taught buttons lit; Shoulders, Triggers, Quick Menu and Quick Panel keep the
+  50/50 split with the pad above the key labels.
+- DECIDED (2026-12-15): The demos play on the player's own library, taken from Home when the
+  tour opens: Home's row names and covers on the section strip, an alphabetical list of real
+  titles with a letter rail built from them, real titles, covers and play time in the quick menu,
+  and three real covers at 3:4 behind the quick panel. A thin library shows what exists and never
+  draws an empty placeholder.
+- DECIDED (2026-12-15): The intro has no page counter. The counter starts at Face Buttons and
+  runs 1/5 to 5/5. PROPOSED: the page dots still include the intro, and its dot is read aloud by
+  the intro's title.
+- DECIDED (2026-12-15): Card copy is labels and facts. The owner: "we need to not use that
+  stupid agentic manner of speaking in each frame." No card has a sentence under its title or a
+  prompt line in its footer. Face Buttons shows the path Settings > Navigation > Gamepad Buttons,
+  built from those three titles with " > "; the rest show nothing there.
+- DECIDED (2026-12-15): Face Buttons stacks two pills on the left under the title: Button Icons
+  (Positions, Letters, Shapes), which writes the per-controller setting, and a view pill
+  (Everywhere, Home, Library, Collections). The view pill switches which game button table the
+  callouts read, Everywhere being the global table, and writes nothing. Every callout sits on the
+  right of the pad. Up and Down move between the icon pill, the view pill and the footer; Left
+  and Right change the focused pill. Taught buttons still pulse.
+- DECIDED (2026-12-15): Every input reference on a card is a glyph from the glyph layer, never a
+  letter in text.
+- DECIDED (2026-12-15): Shoulders and Triggers follow the player's Quick Navigation setting, as
+  `movingJobs` in `ui/controls/ControlsGuide.kt` does. Off: LB Previous Section and RB Next
+  Section over the section strip; LT Jump Back and RT Jump Ahead over the letter list. On: LB
+  Previous Page and RB Next Page over the list, stepping a page of rows; LT Previous Section and
+  RT Next Section over the strip, and a third row, the right stick, Jump Back / Jump Ahead. The
+  faint "Quick Navigation on:" lines are gone.
+- DECIDED (2026-12-15): Quick Menu teaches L3 Open, with a Select + LB line only while that combo
+  is bound, then LB and RB Change Tab.
+- DECIDED (2026-12-15): Quick Panel teaches two rows. R3 Open, then the Select + RB line while
+  that combo is bound, then Hold B: the ways in inside Argosy. Then Hold, the system Back glyph,
+  In Other Emulators. That glyph is Android's back arrow in a key outline (`SYSTEM_BACK`,
+  `ic_input_system_back`), the system Back key and not the pad's B, and no swap moves it.
+- DECIDED (2026-12-15): Under those rows Quick Panel has a real toggle row, Quick Panel in Other
+  Emulators, showing the player's setting. A or a tap flips it. While it is on and Argosy's
+  accessibility service is off, its second line is the same warning Settings shows, and A opens
+  the accessibility system screen. Up and Down move between it and the footer.
+- DECIDED (2026-12-15): The Quick Panel preview shows the panel's Haptics slider where Swap A/B
+  was. Its footer is Back, Controls and Done.
+- PROPOSED: B on the intro card does nothing; B on Face Buttons returns to the intro. Done is
+  the only way out.
+- PROPOSED: Card titles, and the Change Tab wording.
 - DECIDED: It reads the player's own Gamepad Buttons, swaps, layout and Quick Navigation
   (`controllerGuide` in `ui/controls/ControlsGuide.kt`). A change to what a button does
   changes that function too. A button that does nothing is left out.

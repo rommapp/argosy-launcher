@@ -183,7 +183,10 @@ fun DoodleScreen(
             results = uiState.gamePickerResults,
             focusIndex = uiState.gamePickerFocusIndex,
             searchFocused = uiState.gamePickerSearchFocused,
+            keyboardOpen = uiState.gamePickerKeyboardOpen,
             onQueryChange = viewModel::updateGamePickerQuery,
+            onOpenKeyboard = viewModel::openGamePickerKeyboard,
+            onCloseKeyboard = viewModel::closeGamePickerKeyboard,
             onSelectIndex = { index ->
                 viewModel.focusGamePickerList()
                 viewModel.moveGamePickerFocus(index)

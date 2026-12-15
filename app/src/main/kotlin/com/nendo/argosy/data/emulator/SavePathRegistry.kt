@@ -1202,7 +1202,7 @@ object SavePathRegistry {
 
     /**
      * [paths] with every path inside another package's Android/data folder moved after the rest,
-     * order otherwise kept. With no [emulatorPackage] the list is returned as it is.
+     * each group in its original order. With no [emulatorPackage] the list is returned as it is.
      */
     fun preferInstalledPackage(paths: List<String>, emulatorPackage: String?): List<String> {
         if (emulatorPackage.isNullOrBlank()) return paths

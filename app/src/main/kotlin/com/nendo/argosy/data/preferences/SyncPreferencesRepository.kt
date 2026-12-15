@@ -288,11 +288,15 @@ class SyncPreferencesRepository @Inject constructor(
     private fun shownMigrationNotices(stored: String?): List<Long> =
         stored?.split(",")?.mapNotNull { it.toLongOrNull() }.orEmpty()
 
-    /** The content hash of [gameId]'s save the server last refused as too large, or null. */
+    /**
+     * The content hash of [gameId]'s save the server last refused as too large, or null.
+     */
     suspend fun tooLargeSaveHash(gameId: Long): String? =
         dataStore.data.map { tooLargeSaves(it[Keys.SAVES_TOO_LARGE])[gameId] }.first()
 
-    /** Records [contentHash] as the save of [gameId] the server refused as too large; null forgets it. */
+    /**
+     * Records [contentHash] as the save of [gameId] the server refused as too large; null forgets it.
+     */
     suspend fun setTooLargeSaveHash(gameId: Long, contentHash: String?) {
         dataStore.edit { prefs ->
             val others = tooLargeSaves(prefs[Keys.SAVES_TOO_LARGE]) - gameId

@@ -132,8 +132,12 @@ class MusicBrowserViewModel @Inject constructor(
         searchInput.value = query
     }
 
-    fun focusSearch() {
-        _uiState.update { it.copy(focusedIndex = -1, showKeyboard = true) }
+    fun openSearchKeyboard() {
+        _uiState.update { it.openingSearchKeyboard() }
+    }
+
+    fun closeSearchKeyboard() {
+        _uiState.update { it.closingSearchKeyboard() }
     }
 
     fun setFocusIndex(index: Int) {
@@ -148,9 +152,9 @@ class MusicBrowserViewModel @Inject constructor(
     fun moveFocus(delta: Int): Boolean {
         var moved = false
         _uiState.update { st ->
-            val next = (st.focusedIndex + delta).coerceIn(-1, st.tracks.size - 1)
-            moved = next != st.focusedIndex
-            st.copy(focusedIndex = next, showKeyboard = next == -1)
+            val next = st.movedFocus(delta)
+            moved = next.focusedIndex != st.focusedIndex
+            next
         }
         maybePrefetch()
         return moved

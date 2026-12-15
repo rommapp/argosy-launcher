@@ -260,7 +260,7 @@ private fun BandTitleBlock(content: ColumnsBandContent, modifier: Modifier) {
         content.game?.let { BandMetaLine(game = it, modifier = Modifier.dropRank(DROP_FIRST)) }
         GameTitle(
             title = content.title,
-            titleStyle = type.hero,
+            titleStyle = type.screenTitle,
             titleColor = theme.textPrimary,
             seriesScale = Tokens.titleSeriesScale,
             maxLines = TITLE_MAX_LINES,
@@ -269,7 +269,7 @@ private fun BandTitleBlock(content: ColumnsBandContent, modifier: Modifier) {
         )
         GameTitle(
             title = content.title,
-            titleStyle = type.hero,
+            titleStyle = type.screenTitle,
             titleColor = theme.textPrimary,
             seriesScale = Tokens.titleSeriesScale,
             maxLines = 1,

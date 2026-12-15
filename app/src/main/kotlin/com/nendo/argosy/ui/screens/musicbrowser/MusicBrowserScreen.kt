@@ -72,6 +72,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -88,6 +89,8 @@ import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -161,12 +164,11 @@ fun MusicBrowserScreen(
             }
 
             override fun onConfirm(): InputResult {
-                val st = viewModel.uiState.value
-                when {
-                    st.facetPicker != null -> viewModel.confirmFacetSelection()
-                    st.errorMessage != null -> viewModel.retry()
-                    st.focusedIndex == -1 -> viewModel.focusSearch()
-                    else -> viewModel.confirmRow()
+                when (viewModel.uiState.value.confirmAction()) {
+                    MusicBrowserConfirmAction.FACET_PICKER -> viewModel.confirmFacetSelection()
+                    MusicBrowserConfirmAction.RETRY -> viewModel.retry()
+                    MusicBrowserConfirmAction.OPEN_SEARCH_KEYBOARD -> viewModel.openSearchKeyboard()
+                    MusicBrowserConfirmAction.TRACK -> viewModel.confirmRow()
                 }
                 return InputResult.HANDLED
             }
@@ -220,14 +222,28 @@ fun MusicBrowserScreen(
     val listState = rememberLazyListState()
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val searchFocused = uiState.focusedIndex == MUSIC_BROWSER_SEARCH_INDEX
 
-    LaunchedEffect(uiState.showKeyboard) {
-        if (uiState.showKeyboard) {
-            focusRequester.requestFocus()
-        } else {
-            keyboardController?.hide()
-        }
+    LaunchedEffect(uiState.showKeyboard, searchFocused) {
+        if (uiState.showKeyboard || !searchFocused) focusManager.clearFocus()
     }
+
+    ControllerKeyboardSession(
+        open = uiState.showKeyboard,
+        label = stringResource(R.string.media_music_search_keyboard_label),
+        text = uiState.searchQuery,
+        onTextChange = viewModel::updateSearch,
+        onSubmit = viewModel::closeSearchKeyboard,
+        onClose = viewModel::closeSearchKeyboard,
+        submitLabel = stringResource(R.string.media_music_search_keyboard_submit),
+        placeholder = stringResource(R.string.media_music_search_placeholder),
+        onSystemKeyboard = {
+            viewModel.closeSearchKeyboard()
+            focusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    )
 
     val density = LocalDensity.current
     val trackRowHeightPx = with(density) { Dimens.menuRowHeightLg.toPx() }
@@ -267,16 +283,20 @@ fun MusicBrowserScreen(
                 onBack = onDismiss
             )
 
-            ArgosyTextField(
-                value = uiState.searchQuery,
-                onValueChange = { viewModel.updateSearch(it) },
-                modifier = Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingXs),
-                focused = uiState.focusedIndex == -1,
-                placeholder = stringResource(R.string.media_music_search_placeholder),
-                leadingIcon = Icons.Default.Search,
-                focusRequester = focusRequester,
-                onFocusChanged = { if (it.isFocused) viewModel.focusSearch() }
-            )
+            ControllerKeyboardTapTarget(
+                onTap = viewModel::openSearchKeyboard,
+                modifier = Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingXs)
+            ) {
+                ArgosyTextField(
+                    value = uiState.searchQuery,
+                    onValueChange = { viewModel.updateSearch(it) },
+                    focused = searchFocused,
+                    placeholder = stringResource(R.string.media_music_search_placeholder),
+                    leadingIcon = Icons.Default.Search,
+                    focusRequester = focusRequester,
+                    onFocusChanged = { if (it.isFocused) viewModel.setFocusIndex(MUSIC_BROWSER_SEARCH_INDEX) }
+                )
+            }
 
             MusicFilterChips(
                 artistFilter = uiState.artistFilter,

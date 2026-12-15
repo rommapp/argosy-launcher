@@ -76,7 +76,8 @@ class DoodleInputHandler(
     override fun onConfirm(): InputResult {
         val state = viewModel.uiState.value
         when {
-            state.showGamePicker -> if (!state.gamePickerSearchFocused) viewModel.selectGame()
+            state.showGamePicker ->
+                if (state.gamePickerSearchFocused) viewModel.openGamePickerKeyboard() else viewModel.selectGame()
             state.showDiscardDialog -> {
                 val shouldDiscard = viewModel.confirmDiscardDialogSelection()
                 viewModel.hideDiscardDialog()

@@ -6,11 +6,19 @@ import com.nendo.argosy.data.model.ResolvedGameArt
 import com.nendo.argosy.data.model.orderedForEveryGame
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.domain.model.HomeLayoutSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 const val PLATFORM_ROW_LIMIT = 20
 private const val LEADING_PAGE_SIZE = 20
+
+/**
+ * How many games a platform row holds under the selected layout's count: every game for All, and
+ * [PLATFORM_ROW_LIMIT] for a layout with no count.
+ */
+val HomeLayoutSettings.platformRowLimit: Int
+    get() = gamesCountLimit ?: if (showsEveryGame) Int.MAX_VALUE else PLATFORM_ROW_LIMIT
 private const val DISCOVERY_BATCH = 20
 
 private data class PresentedRow(

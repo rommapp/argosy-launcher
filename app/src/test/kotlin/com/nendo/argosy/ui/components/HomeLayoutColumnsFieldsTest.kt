@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.components
 
+import com.nendo.argosy.domain.model.ColumnsConfig
+import com.nendo.argosy.domain.model.GamesLayoutCount
 import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeLayoutSettings
@@ -54,31 +56,52 @@ class HomeLayoutColumnsFieldsTest {
     }
 
     @Test
-    fun `every columns field is a switch`() {
-        homeLayoutFieldsFor(HomeLayoutKind.COLUMNS).forEach { field ->
-            assertTrue(field.name, field.isToggle)
-            assertEquals(field.name, columns, adjustHomeLayoutField(columns, field, 1))
-            assertFalse(field.name, isHomeLayoutFieldAtBound(columns, field, 1))
-        }
+    fun `every columns field but the count is a switch`() {
+        homeLayoutFieldsFor(HomeLayoutKind.COLUMNS)
+            .filter { it != HomeLayoutSettingField.COLUMNS_COUNT }
+            .forEach { field ->
+                assertTrue(field.name, field.isToggle)
+                assertEquals(field.name, columns, adjustHomeLayoutField(columns, field, 1))
+                assertFalse(field.name, isHomeLayoutFieldAtBound(columns, field, 1))
+            }
     }
 
     @Test
-    fun `columns leads with the info band and show every game`() {
+    fun `columns leads with the info band and the games per column`() {
         assertEquals(
-            listOf(HomeLayoutSettingField.COLUMNS_INFO_BAND, HomeLayoutSettingField.COLUMNS_SHOW_ALL),
+            listOf(HomeLayoutSettingField.COLUMNS_INFO_BAND, HomeLayoutSettingField.COLUMNS_COUNT),
             homeLayoutFieldsFor(HomeLayoutKind.COLUMNS).take(2)
         )
     }
 
     @Test
-    fun `confirm flips show every game, the info band and platform columns`() {
+    fun `left and right step the columns count, stop at its ends and touch no other layout`() {
+        val field = HomeLayoutSettingField.COLUMNS_COUNT
+
+        val up = adjustHomeLayoutField(columns, field, 1)
+        val down = adjustHomeLayoutField(columns, field, -1)
+        val all = columns.copy(columns = ColumnsConfig(count = GamesLayoutCount.ALL))
+        val five = columns.copy(columns = ColumnsConfig(count = GamesLayoutCount.FIVE))
+
+        assertFalse(field.isToggle)
+        assertEquals(GamesLayoutCount.THIRTY, up.columns.count)
+        assertEquals(GamesLayoutCount.TEN, down.columns.count)
+        assertEquals(columns.autoGrid, up.autoGrid)
+        assertEquals(columns.carousel, up.carousel)
+        assertTrue(isHomeLayoutFieldAtBound(all, field, 1))
+        assertTrue(isHomeLayoutFieldAtBound(five, field, -1))
+        assertFalse(isHomeLayoutFieldAtBound(columns, field, 1))
+        assertEquals(all, adjustHomeLayoutField(all, field, 1))
+        assertEquals(columns, toggleHomeLayoutField(columns, field))
+    }
+
+    @Test
+    fun `confirm flips the info band and platform columns`() {
         val flipped = listOf(
-            HomeLayoutSettingField.COLUMNS_SHOW_ALL,
             HomeLayoutSettingField.COLUMNS_INFO_BAND,
             HomeLayoutSettingField.COLUMNS_PLATFORMS
         ).fold(columns) { settings, field -> toggleHomeLayoutField(settings, field) }
 
-        assertTrue(flipped.columns.showAllGames)
         assertFalse(flipped.columns.showInfoBand)
         assertFalse(flipped.columns.showPlatformColumns)
         assertEquals(columns.autoGrid, flipped.autoGrid)

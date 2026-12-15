@@ -69,9 +69,10 @@ Fixed in code and not yet seen on the device again.
 - Carousel: the cover floor rises above an auto-hiding nav bar by `coverNavBarClearDp`
   (8). It rises the first time the bar is measured and stays there.
 - Carousel and Games art: drawn at their own blur, `home_art_blur`, default 0. The Blur
-  row in Home settings writes it. `background_blur` still feeds the custom grid page
-  fallback, has no row left, and `setBackgroundBlur` has no caller. Media detail no
-  longer reads it: its backdrop is unblurred.
+  row in Home settings writes it. A custom grid page with no blur of its own draws at
+  `background.blur` (40), the old default (owner, 2026-12-15: "40"); the page and the
+  shared default backdrop each set their own. `background_blur` is read once, to seed
+  `home_art_blur` for a player who set it before 3.6. Media detail's backdrop is unblurred.
 - Enum, multi-select and direction pickers: title and padding come from the modal chrome.
 - Filter drawer: Clear All is a row under the categories while any filter is on.
 

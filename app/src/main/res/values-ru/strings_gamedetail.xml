@@ -531,6 +531,8 @@
     <string name="reviews_editor_visibility_friends">Друзья</string>
     <string name="reviews_editor_visibility_public">Все</string>
     <string name="reviews_editor_body_placeholder">Расскажите, что запомнилось. Оставьте пустым, чтобы опубликовать только вердикт.</string>
+    <string name="reviews_editor_body_keyboard_label">Ваш отзыв</string>
+    <string name="reviews_editor_body_keyboard_submit">Готово</string>
     <plurals name="reviews_editor_chars_left">
         <item quantity="one">Остался %d символ</item>
         <item quantity="few">Осталось %d символа</item>

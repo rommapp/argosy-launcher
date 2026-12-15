@@ -106,7 +106,7 @@ private fun GameButtonOverridePicker(state: GameButtonOverridesState, controller
         onDismiss = controller::closePicker
     ) {
         LazyColumn(state = listState, modifier = Modifier.weight(1f, fill = false)) {
-            itemsIndexed(state.choices) { index, choice ->
+            itemsIndexed(state.choices, key = { _, choice -> choice?.name ?: INHERIT_CHOICE_KEY }) { index, choice ->
                 val allowed = state.isAllowed(choice)
                 OptionItem(
                     label = stringResource(choice?.labelRes ?: R.string.game_buttons_same_as_everywhere),
@@ -124,3 +124,5 @@ private fun GameButtonOverridePicker(state: GameButtonOverridesState, controller
         }
     }
 }
+
+private const val INHERIT_CHOICE_KEY = "inherit"

@@ -20,7 +20,6 @@
     <string name="dual_dashboard_device_screen">Screen %1$d</string>
     <string name="dual_dashboard_device_brightness">Brightness</string>
     <string name="dual_dashboard_device_volume">Volume</string>
-    <string name="dual_dashboard_device_level">%1$d%%</string>
     <string name="dual_dashboard_rail_cheats">Читы</string>
     <string name="dual_dashboard_rail_settings">Настройки</string>
     <string name="dual_dashboard_rail_quit">Выйти</string>

@@ -49,11 +49,13 @@ interface InputHandler {
     fun onLongSelect(): InputResult = InputResult.UNHANDLED
     fun onLongSecondaryAction(): InputResult = InputResult.UNHANDLED
     fun onLongContextMenu(): InputResult = InputResult.UNHANDLED
+    fun onLongBack(): InputResult = InputResult.UNHANDLED
 
     /**
-     * True while this handler binds an action to holding the face button behind [event]
-     * ([GamepadEvent.SecondaryAction] or [GamepadEvent.ContextMenu]). The press is then delivered
-     * on release, and a hold past the threshold arrives as the matching long event instead.
+     * True while this handler binds an action to holding the button behind [event]
+     * ([GamepadEvent.SecondaryAction], [GamepadEvent.ContextMenu] or [GamepadEvent.Back]). The
+     * press is then delivered on release, and a hold past the threshold arrives as the matching
+     * long event instead. Back is asked only while the app-wide hold for the quick panel is off.
      */
     fun armsHold(event: GamepadEvent): Boolean = false
 }

@@ -75,10 +75,6 @@ class GamesViewNavigator(private val host: GamesViewNavHost) {
         if (!host.focus.onGames) host.focus = host.focus.copy(region = GamesViewRegion.GAMES)
     }
 
-    fun focusSwitcher() {
-        if (host.hasSwitcher) host.focus = host.focus.copy(region = GamesViewRegion.SWITCHER)
-    }
-
     private fun moveFromGames(direction: GamesViewDirection): Boolean {
         if (host.moveGames(direction)) return true
         return when (direction) {

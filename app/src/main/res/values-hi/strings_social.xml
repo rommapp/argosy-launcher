@@ -132,6 +132,8 @@
     <string name="social_posteditor_screen_title">पोस्ट बनाएं</string>
     <string name="social_posteditor_body_counter">%1$d/%2$d</string>
     <string name="social_posteditor_body_placeholder">आपके मन में क्या है?</string>
+    <string name="social_posteditor_body_keyboard_label">आपकी पोस्ट</string>
+    <string name="social_posteditor_body_keyboard_submit">हो गया</string>
     <string name="social_posteditor_doodle_remove_desc">डूडल हटाएं</string>
     <string name="social_posteditor_doodle_remove_label">हटाएं</string>
     <string name="social_posteditor_doodle_add_desc">डूडल जोड़ें</string>
@@ -309,6 +311,8 @@
     <string name="social_eventdetail_no_comments_landscape">अभी तक कोई कमेंट नहीं</string>
     <string name="social_eventdetail_comment_input_placeholder">एक कमेंट जोड़ें...</string>
     <string name="social_eventdetail_comment_send_desc">भेजें</string>
+    <string name="social_eventdetail_comment_keyboard_label">टिप्पणी</string>
+    <string name="social_eventdetail_comment_keyboard_submit">भेजें</string>
     <string name="social_eventdetail_likes_desc">लाइक</string>
 
     <string name="social_eventdetail_desc_started_playing">पहली बार खेला</string>

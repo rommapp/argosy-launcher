@@ -169,7 +169,8 @@ data class DoodleUiState(
     val gamePickerQuery: String = "",
     val gamePickerResults: List<GamePickerItem> = emptyList(),
     val gamePickerFocusIndex: Int = 0,
-    val gamePickerSearchFocused: Boolean = true
+    val gamePickerSearchFocused: Boolean = true,
+    val gamePickerKeyboardOpen: Boolean = false
 ) {
     val hasContent: Boolean get() = pixels.isNotEmpty()
     val canFinish: Boolean get() = hasContent || (editingExisting && !avatarMode)

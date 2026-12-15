@@ -494,6 +494,8 @@
     <string name="reviews_editor_visibility_friends">好友</string>
     <string name="reviews_editor_visibility_public">所有人</string>
     <string name="reviews_editor_body_placeholder">说说印象最深的地方。留空则只发布推荐与否。</string>
+    <string name="reviews_editor_body_keyboard_label">你的评价</string>
+    <string name="reviews_editor_body_keyboard_submit">完成</string>
     <plurals name="reviews_editor_chars_left">
         <item quantity="other">还可输入 %d 个字符</item>
     </plurals>

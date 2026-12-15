@@ -42,22 +42,16 @@ import com.nendo.argosy.data.model.GameActivitySnapshot
 import com.nendo.argosy.data.repository.GameActivityRepository
 import com.nendo.argosy.domain.model.DeviceKind
 import com.nendo.argosy.data.preferences.QuickNavigationSource
-import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
-import android.util.Log
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.onStart
+import com.nendo.argosy.ui.screens.savesync.delegates.SaveDetailDelegate
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
-private const val TAG = "SaveSyncViewModel"
 private const val JUST_SYNCED_THRESHOLD_MINUTES = 30L
 private const val ACTIVITY_CALENDAR_DAYS = 84
-private const val ACTIVITY_DEBOUNCE_MS = 150L
+internal const val ACTIVITY_DEBOUNCE_MS = 150L
 
 @HiltViewModel
 class SaveSyncViewModel @Inject constructor(
@@ -83,65 +77,12 @@ class SaveSyncViewModel @Inject constructor(
     private val _registeredDevices = MutableStateFlow<List<RomMDevice>>(emptyList())
     private val _otherDevicesExpanded = MutableStateFlow(false)
 
-    private val _detailFocus = MutableStateFlow<Int?>(null)
-    private val _playthroughIndex = MutableStateFlow(0)
-    private val _playthroughPickerRequest = MutableStateFlow(0)
-
-    private fun choiceOffset(): Int =
-        if ((uiState.value.focusedRow as? GameSaveRow)?.let(::hasPlaythroughChoice) == true) 1 else 0
-
-    private fun playthroughFocused(): Boolean = _detailFocus.value == 0 && choiceOffset() == 1
-
-    @Volatile private var paneVisible = true
-
-    fun setPaneVisible(visible: Boolean) {
-        paneVisible = visible
-    }
-
-    fun closeDetail() {
-        _detailFocus.value = null
-    }
-
-    private fun openDetail(): Boolean {
-        val row = uiState.value.focusedRow as? GameSaveRow ?: return false
-        if (row.slots.isEmpty() && paneVisible) return false
-        _detailFocus.value = 0
-        return true
-    }
-
-    private fun moveDetailFocus(delta: Int): Boolean {
-        val current = _detailFocus.value ?: return false
-        val count = choiceOffset() + saveDetail.value.history.size.coerceAtLeast(1)
-        val next = (current + delta).coerceIn(0, count - 1)
-        if (next == current) return false
-        _detailFocus.value = next
-        return true
-    }
-
-    fun selectPlaythrough(index: Int) {
-        val row = uiState.value.focusedRow as? GameSaveRow ?: return
-        val next = index.coerceIn(0, (row.slots.size - 1).coerceAtLeast(0))
-        if (next == _playthroughIndex.value) return
-        _playthroughIndex.value = next
-        if (_detailFocus.value != null && !playthroughFocused()) _detailFocus.value = choiceOffset()
-    }
-
-    private fun stepPlaythrough(direction: Int): InputResult {
-        val row = uiState.value.focusedRow as? GameSaveRow ?: return InputResult.UNHANDLED
-        if (row.slots.size < 2) return InputResult.handled(SoundType.BOUNDARY)
-        val before = _playthroughIndex.value
-        selectPlaythrough(before + direction)
-        return if (_playthroughIndex.value != before) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
-    }
-
     private var emptyFallbackJob: Job? = null
 
     init {
         viewModelScope.launch {
             _focusedRowKey.collect {
                 _attentionAction.value = AttentionAction.SKIP
-                _playthroughIndex.value = 0
-                _detailFocus.value = null
             }
         }
         viewModelScope.launch {
@@ -361,104 +302,62 @@ class SaveSyncViewModel @Inject constructor(
     private fun SaveSyncUiState.focusedSyncStamp(): Instant? =
         (focusedRow as? GameSaveRow)?.lastSyncedAt
 
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class, kotlinx.coroutines.FlowPreview::class)
-    private val focusedGameSaves = uiState
-        .map { state -> (state.focusedRow as? GameSaveRow)?.let { it.gameId to it.lastSyncedAt } }
-        .distinctUntilChanged()
-        .debounce(ACTIVITY_DEBOUNCE_MS)
-        .mapLatest { key -> key?.let { (gameId, _) -> gameId to loadGameSaves(gameId) } }
+    private val detail = SaveDetailDelegate(viewModelScope, uiState, getUnifiedSaves, quickNavigation)
 
-    /**
-     * The focused game's detail. The saves come from the same history the game's saves drawer
-     * reads, loaded when focus settles on a game.
-     */
-    val saveDetail: StateFlow<SaveDetailUi> = combine(
-        uiState,
-        _playthroughIndex,
-        focusedGameSaves.onStart { emit(null) },
-        _detailFocus,
-        _playthroughPickerRequest
-    ) { state, playthroughIndex, gameSaves, focus, pickerRequest ->
-        val row = state.focusedRow as? GameSaveRow ?: return@combine SaveDetailUi()
-        val slot = row.slots.getOrNull(playthroughIndex)
-        val entries = gameSaves?.takeIf { it.first == row.gameId }?.second.orEmpty()
-        val offset = if (hasPlaythroughChoice(row)) 1 else 0
-        SaveDetailUi(
-            gameId = row.gameId,
-            playthroughIndex = playthroughIndex,
-            history = slot?.let { playthroughHistory(entries, it) }.orEmpty(),
-            playthroughFocused = offset == 1 && focus == 0,
-            focusedEntry = focus?.minus(offset)?.takeIf { it >= 0 },
-            pickerRequest = pickerRequest
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SaveDetailUi())
-
-    private suspend fun loadGameSaves(gameId: Long): List<UnifiedSaveEntry> = withContext(Dispatchers.IO) {
-        try {
-            getUnifiedSaves(gameId)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Save history load failed for game $gameId", e)
-            emptyList()
+    init {
+        viewModelScope.launch {
+            _focusedRowKey.collect { detail.reset() }
         }
     }
+
+    val saveDetail: StateFlow<SaveDetailUi> = detail.saveDetail
+
+    fun setPaneVisible(visible: Boolean) = detail.setPaneVisible(visible)
+
+    fun closeDetail() = detail.close()
+
+    fun selectPlaythrough(index: Int) = detail.selectPlaythrough(index)
 
     fun createInputHandler(
         onBack: () -> Unit,
         onNavigateToGame: (Long) -> Unit
     ): InputHandler = object : InputHandler {
         override fun onUp(): InputResult {
-            if (_detailFocus.value != null) {
-                return if (moveDetailFocus(-1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
-            }
+            if (detail.isOpen) return detail.moveFocus(-1)
             return if (moveFocus(-1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
         }
         override fun onDown(): InputResult {
-            if (_detailFocus.value != null) {
-                return if (moveDetailFocus(1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
-            }
+            if (detail.isOpen) return detail.moveFocus(1)
             return if (moveFocus(1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
         }
         override fun onLeft(): InputResult {
-            if (playthroughFocused()) return stepPlaythrough(-1)
-            if (_detailFocus.value != null) {
-                if (paneVisible) closeDetail()
-                return InputResult.HANDLED
-            }
+            detail.onLeft()?.let { return it }
             if (uiState.value.focusedRow is AttentionRow) {
-                val prev = previousAttentionAction(uiState.value.attentionAction)
-                if (prev != null) _attentionAction.value = prev
+                _attentionAction.update { previousAttentionAction(it) ?: it }
                 return InputResult.HANDLED
             }
             return InputResult.UNHANDLED
         }
         override fun onRight(): InputResult {
-            if (playthroughFocused()) return stepPlaythrough(1)
-            if (_detailFocus.value != null) return InputResult.HANDLED
+            detail.onRight()?.let { return it }
             if (uiState.value.focusedRow is AttentionRow) {
-                val next = nextAttentionAction(uiState.value.attentionAction)
-                if (next != null) _attentionAction.value = next
+                _attentionAction.update { nextAttentionAction(it) ?: it }
                 return InputResult.HANDLED
             }
-            if (paneVisible && openDetail()) return InputResult.HANDLED
+            if (detail.paneVisible && detail.open()) return InputResult.HANDLED
             return InputResult.UNHANDLED
         }
         override fun onBack(): InputResult {
-            if (_detailFocus.value != null) closeDetail() else onBack()
+            if (detail.isOpen) detail.close() else onBack()
             return InputResult.HANDLED
         }
         override fun onConfirm(): InputResult {
             val row = uiState.value.focusedRow
-            if (_detailFocus.value == null && row is GameSaveRow && openDetail()) return InputResult.HANDLED
-            if (playthroughFocused()) {
-                _playthroughPickerRequest.update { it + 1 }
-                return InputResult.HANDLED
-            }
+            if (detail.onConfirm(row)) return InputResult.HANDLED
             when (row) {
                 is AttentionRow -> resolveAttention(row.conflictId, uiState.value.attentionAction.toResolution())
                 is GameSaveRow -> {
-                    closeDetail()
+                    detail.close()
                     onNavigateToGame(row.gameId)
                 }
                 OtherDevicesRow -> toggleOtherDevices()
@@ -468,23 +367,12 @@ class SaveSyncViewModel @Inject constructor(
             return InputResult.HANDLED
         }
         override fun onSecondaryAction(): InputResult {
-            if (_detailFocus.value != null) return InputResult.HANDLED
+            if (detail.isOpen) return InputResult.HANDLED
             forceSaveCheck()
             return InputResult.HANDLED
         }
-        override fun onPrevSection(): InputResult = shoulderStep(-1)
-        override fun onNextSection(): InputResult = shoulderStep(1)
-
-        private fun shoulderStep(direction: Int): InputResult {
-            val drawerOpen = !paneVisible && _detailFocus.value != null
-            return when {
-                !paneVisible && !drawerOpen -> InputResult.UNHANDLED
-                quickNavigation.enabled.value && !drawerOpen -> InputResult.UNHANDLED
-                (uiState.value.focusedRow as? GameSaveRow)?.let(::hasPlaythroughChoice) != true ->
-                    if (drawerOpen) InputResult.handled(SoundType.BOUNDARY) else InputResult.UNHANDLED
-                else -> stepPlaythrough(direction)
-            }
-        }
+        override fun onPrevSection(): InputResult = detail.shoulderStep(-1)
+        override fun onNextSection(): InputResult = detail.shoulderStep(1)
     }
 
     fun moveFocus(delta: Int): Boolean {
@@ -505,10 +393,10 @@ class SaveSyncViewModel @Inject constructor(
     fun tapGameRow(row: GameSaveRow, onNavigateToGame: (Long) -> Unit) {
         when {
             uiState.value.focusedRow?.key != row.key -> {
-                closeDetail()
+                detail.close()
                 _focusedRowKey.value = row.key
             }
-            _detailFocus.value == null && openDetail() -> Unit
+            !detail.isOpen && detail.open() -> Unit
             else -> onNavigateToGame(row.gameId)
         }
     }

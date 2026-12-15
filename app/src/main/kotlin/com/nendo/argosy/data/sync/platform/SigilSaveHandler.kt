@@ -353,7 +353,9 @@ class SigilSaveHandler @Inject constructor(
 
         fun committedState(stored: SigilSyncStateEntity?): ByteArray? = stored?.state?.takeIf { it.isNotEmpty() }
 
-        /** The shape RomM records for a unit collect reported as [sigilShape]. */
+        /**
+         * The shape RomM records for a unit collect reported as [sigilShape].
+         */
         fun unitShape(sigilShape: SigilSaveUnit.Shape): String = when (sigilShape) {
             SigilSaveUnit.Shape.Multi -> SigilCollect.SHAPE_MULTI
             SigilSaveUnit.Shape.Folder -> SigilCollect.SHAPE_FOLDER
@@ -903,11 +905,6 @@ class SigilSaveHandler @Inject constructor(
         }
     }
 
-    /**
-     * One Sigil collect. With [keepUnit] the unit is built in memory while the saves stay under
-     * [ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES], and in a file under the cache otherwise.
-     * Without it the saves are read in pieces for their hashes, and no unit is built.
-     */
     private fun collectOnce(
         route: SigilRoute,
         game: SigilResult,
@@ -1112,10 +1109,6 @@ class SigilSaveHandler @Inject constructor(
         return true
     }
 
-    /**
-     * Restores [unit] in memory while it is under [ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES], with
-     * files read and written whole, and from its file in pieces when it is larger.
-     */
     private suspend fun restore(route: SigilRoute, game: GameEntity, unit: SaveBytes, anchor: Boolean): SigilRestore {
         val ids = titleIdCandidates(game)
         val stateKey = stateKey(route, game)

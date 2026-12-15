@@ -1,9 +1,11 @@
 package com.nendo.argosy.ui.screens.savesync
 
+import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PendingConflictEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.QuickNavigationSource
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
@@ -18,6 +20,9 @@ import com.nendo.argosy.data.sync.SyncOperation
 import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.data.sync.SyncQueueState
 import com.nendo.argosy.data.sync.SyncStatus
+import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
+import com.nendo.argosy.ui.input.InputHandler
+import com.nendo.argosy.ui.input.InputResult
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -52,6 +57,9 @@ class SaveSyncViewModelTest {
     private lateinit var romMRepository: RomMRepository
     private lateinit var conflictResolutionService: ConflictResolutionService
     private lateinit var saveSyncRepository: SaveSyncRepository
+    private lateinit var getUnifiedSaves: GetUnifiedSavesUseCase
+    private lateinit var quickNavigation: QuickNavigationSource
+    private val quickNavigationEnabled = MutableStateFlow(false)
 
     @Before
     fun setup() {
@@ -63,7 +71,11 @@ class SaveSyncViewModelTest {
         romMRepository = mockk(relaxed = true)
         conflictResolutionService = mockk(relaxed = true)
         saveSyncRepository = mockk(relaxed = true)
+        getUnifiedSaves = mockk(relaxed = true)
+        quickNavigation = mockk(relaxed = true)
 
+        coEvery { getUnifiedSaves(any(), any(), any()) } returns emptyList()
+        every { quickNavigation.enabled } returns quickNavigationEnabled
         every { saveSyncRepository.observeSaveRows(any()) } returns flowOf(emptyList())
         every { saveSyncRepository.observeSaveCountsByDevice(any()) } returns flowOf(emptyList())
         every { conflictResolutionService.observeOpenConflicts(any()) } returns flowOf(emptyList())
@@ -183,30 +195,7 @@ class SaveSyncViewModelTest {
 
     @Test
     fun `every slot of one game lands in a single row`() = runTest(testDispatcher) {
-        val game = makeGame(id = 1L, title = "Chrono Trigger")
-        every { saveSyncRepository.observeSaveRows(any()) } returns flowOf(
-            listOf(
-                SaveSyncEntity(
-                    id = 100L,
-                    gameId = 1L,
-                    rommId = 1L,
-                    emulatorId = "snes9x",
-                    channelName = "Slot 1",
-                    syncStatus = SaveSyncEntity.STATUS_SYNCED,
-                    lastSyncedAt = Instant.now().minusSeconds(600)
-                ),
-                SaveSyncEntity(
-                    id = 101L,
-                    gameId = 1L,
-                    rommId = 1L,
-                    emulatorId = "snes9x",
-                    channelName = "Slot 2",
-                    syncStatus = SaveSyncEntity.STATUS_SYNCED,
-                    lastSyncedAt = Instant.now()
-                )
-            )
-        )
-        coEvery { gameRepository.getByIdsBatched(listOf(1L)) } returns listOf(game)
+        givenTwoSlotGame()
 
         val vm = build()
         backgroundScope.launch { vm.uiState.collect {} }
@@ -462,6 +451,150 @@ class SaveSyncViewModelTest {
         assertEquals(false, vm.uiState.value.otherDevicesExpanded)
     }
 
+    @Test
+    fun `opening a two-playthrough game focuses the playthrough choice, not a save`() = runTest(testDispatcher) {
+        givenTwoSlotGame()
+        val vm = build()
+
+        openedDetail(vm)
+
+        val detail = vm.saveDetail.value
+        assertEquals(1L, detail.gameId)
+        assertTrue(detail.playthroughFocused)
+        assertEquals(null, detail.focusedEntry)
+        assertEquals(0, detail.playthroughIndex)
+    }
+
+    @Test
+    fun `down from the playthrough choice lands on the first save`() = runTest(testDispatcher) {
+        givenTwoSlotGame()
+        val vm = build()
+        val handler = openedDetail(vm)
+
+        assertEquals(InputResult.HANDLED, handler.onDown())
+        advanceUntilIdle()
+
+        val detail = vm.saveDetail.value
+        assertEquals(false, detail.playthroughFocused)
+        assertEquals(0, detail.focusedEntry)
+        assertEquals(InputResult.handled(SoundType.BOUNDARY), handler.onDown())
+    }
+
+    @Test
+    fun `right on the playthrough choice selects the second playthrough`() = runTest(testDispatcher) {
+        givenTwoSlotGame()
+        val vm = build()
+        val handler = openedDetail(vm)
+
+        assertEquals(InputResult.HANDLED, handler.onRight())
+        advanceUntilIdle()
+
+        val detail = vm.saveDetail.value
+        assertEquals(1, detail.playthroughIndex)
+        assertTrue(detail.playthroughFocused)
+        assertEquals(InputResult.handled(SoundType.BOUNDARY), handler.onRight())
+    }
+
+    @Test
+    fun `confirm on the playthrough choice raises a picker request and stays on the screen`() = runTest(testDispatcher) {
+        givenTwoSlotGame()
+        val vm = build()
+        var navTarget: Long? = null
+        val handler = openedDetail(vm) { navTarget = it }
+        assertEquals(0, vm.saveDetail.value.pickerRequest)
+
+        assertEquals(InputResult.HANDLED, handler.onConfirm())
+        advanceUntilIdle()
+
+        assertEquals(1, vm.saveDetail.value.pickerRequest)
+        assertEquals(null, navTarget)
+    }
+
+    @Test
+    fun `shoulder buttons step playthroughs on the pane when Quick Navigation is off`() = runTest(testDispatcher) {
+        givenTwoSlotGame()
+        val vm = build()
+        backgroundScope.launch { vm.uiState.collect {} }
+        backgroundScope.launch { vm.saveDetail.collect {} }
+        advanceUntilIdle()
+        val handler = vm.createInputHandler(onBack = {}, onNavigateToGame = {})
+
+        assertEquals(InputResult.HANDLED, handler.onNextSection())
+        advanceUntilIdle()
+        assertEquals(1, vm.saveDetail.value.playthroughIndex)
+
+        assertEquals(InputResult.HANDLED, handler.onPrevSection())
+        advanceUntilIdle()
+        assertEquals(0, vm.saveDetail.value.playthroughIndex)
+    }
+
+    @Test
+    fun `shoulder buttons are left to Quick Navigation while the pane shows`() = runTest(testDispatcher) {
+        quickNavigationEnabled.value = true
+        givenTwoSlotGame()
+        val vm = build()
+        backgroundScope.launch { vm.uiState.collect {} }
+        backgroundScope.launch { vm.saveDetail.collect {} }
+        advanceUntilIdle()
+        val handler = vm.createInputHandler(onBack = {}, onNavigateToGame = {})
+
+        assertEquals(InputResult.UNHANDLED, handler.onNextSection())
+        assertEquals(InputResult.UNHANDLED, handler.onPrevSection())
+
+        handler.onConfirm()
+        advanceUntilIdle()
+        assertTrue(vm.saveDetail.value.playthroughFocused)
+        assertEquals(InputResult.UNHANDLED, handler.onNextSection())
+        advanceUntilIdle()
+        assertEquals(0, vm.saveDetail.value.playthroughIndex)
+    }
+
+    @Test
+    fun `shoulder buttons step playthroughs in the drawer even under Quick Navigation`() = runTest(testDispatcher) {
+        quickNavigationEnabled.value = true
+        givenTwoSlotGame()
+        val vm = build()
+        vm.setPaneVisible(false)
+        backgroundScope.launch { vm.uiState.collect {} }
+        backgroundScope.launch { vm.saveDetail.collect {} }
+        advanceUntilIdle()
+        val handler = vm.createInputHandler(onBack = {}, onNavigateToGame = {})
+        assertEquals(InputResult.UNHANDLED, handler.onNextSection())
+
+        handler.onConfirm()
+        advanceUntilIdle()
+        assertTrue(vm.saveDetail.value.isFocused)
+
+        assertEquals(InputResult.HANDLED, handler.onNextSection())
+        advanceUntilIdle()
+        assertEquals(1, vm.saveDetail.value.playthroughIndex)
+        assertEquals(InputResult.handled(SoundType.BOUNDARY), handler.onNextSection())
+
+        assertEquals(InputResult.HANDLED, handler.onPrevSection())
+        advanceUntilIdle()
+        assertEquals(0, vm.saveDetail.value.playthroughIndex)
+    }
+
+    @Test
+    fun `a single-playthrough game opens on its first save`() = runTest(testDispatcher) {
+        every { saveSyncRepository.observeSaveRows(any()) } returns flowOf(
+            listOf(
+                SaveSyncEntity(
+                    id = 1L, gameId = 5L, rommId = 5L, emulatorId = "e", channelName = null,
+                    syncStatus = SaveSyncEntity.STATUS_SYNCED
+                )
+            )
+        )
+        coEvery { gameRepository.getByIdsBatched(listOf(5L)) } returns listOf(makeGame(5, "X"))
+        val vm = build()
+
+        openedDetail(vm)
+
+        val detail = vm.saveDetail.value
+        assertEquals(false, detail.playthroughFocused)
+        assertEquals(0, detail.focusedEntry)
+    }
+
     private fun build(): SaveSyncViewModel = SaveSyncViewModel(
         context = mockk<android.content.Context>(relaxed = true),
         syncQueueManager = syncQueueManager,
@@ -473,9 +606,45 @@ class SaveSyncViewModelTest {
         gameActivityRepository = mockk(relaxed = true),
         syncCoordinator = mockk(relaxed = true),
         gameRepository = gameRepository,
-        getUnifiedSaves = mockk(relaxed = true),
-        quickNavigation = mockk(relaxed = true)
+        getUnifiedSaves = getUnifiedSaves,
+        quickNavigation = quickNavigation
     )
+
+    private fun givenTwoSlotGame() {
+        every { saveSyncRepository.observeSaveRows(any()) } returns flowOf(
+            listOf(
+                SaveSyncEntity(
+                    id = 100L,
+                    gameId = 1L,
+                    rommId = 1L,
+                    emulatorId = "snes9x",
+                    channelName = "Slot 1",
+                    syncStatus = SaveSyncEntity.STATUS_SYNCED,
+                    lastSyncedAt = Instant.now().minusSeconds(600)
+                ),
+                SaveSyncEntity(
+                    id = 101L,
+                    gameId = 1L,
+                    rommId = 1L,
+                    emulatorId = "snes9x",
+                    channelName = "Slot 2",
+                    syncStatus = SaveSyncEntity.STATUS_SYNCED,
+                    lastSyncedAt = Instant.now()
+                )
+            )
+        )
+        coEvery { gameRepository.getByIdsBatched(listOf(1L)) } returns listOf(makeGame(1L, "Chrono Trigger"))
+    }
+
+    private fun TestScope.openedDetail(vm: SaveSyncViewModel, onNavigateToGame: (Long) -> Unit = {}): InputHandler {
+        backgroundScope.launch { vm.uiState.collect {} }
+        backgroundScope.launch { vm.saveDetail.collect {} }
+        advanceUntilIdle()
+        val handler = vm.createInputHandler(onBack = {}, onNavigateToGame = onNavigateToGame)
+        handler.onConfirm()
+        advanceUntilIdle()
+        return handler
+    }
 
     private fun makeGame(id: Long, title: String): GameEntity = GameEntity(
         id = id,

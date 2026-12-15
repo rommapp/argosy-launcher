@@ -14,6 +14,7 @@ import com.nendo.argosy.data.repository.PlayStatsRepository
 import com.nendo.argosy.data.social.FriendActivity
 import com.nendo.argosy.domain.model.ColumnsConfig
 import com.nendo.argosy.domain.model.CompletionStatus
+import com.nendo.argosy.domain.model.GamesLayoutCount
 import com.nendo.argosy.domain.model.HomeColumn
 import com.nendo.argosy.domain.model.HomeColumnLabel
 import com.nendo.argosy.domain.model.HomeColumnSources
@@ -31,6 +32,7 @@ import com.nendo.argosy.domain.usecase.collection.GetPinnedCollectionsUseCase
 import com.nendo.argosy.domain.usecase.home.ALMOST_THERE_MAX_REMAINING_SEC
 import com.nendo.argosy.domain.usecase.home.BuildHomeColumnsUseCase
 import com.nendo.argosy.domain.usecase.home.HOME_COLUMN_MAX_GAMES
+import com.nendo.argosy.domain.usecase.home.homeColumnFetchesInFull
 import com.nendo.argosy.ui.screens.home.ColumnsGameProgress
 import com.nendo.argosy.ui.screens.home.ColumnsState
 import com.nendo.argosy.ui.screens.home.HomeColumnUi
@@ -116,8 +118,8 @@ private data class ColumnMediaRows(
 )
 
 /**
- * Owns the Columns loop and its cursor. Columns load [HOME_COLUMN_MAX_GAMES] games; with every game
- * shown, a column fetches in full once focus settles on it. A library change forgets those fetches
+ * Owns the Columns loop and its cursor. Columns load [HOME_COLUMN_MAX_GAMES] games; with a count
+ * above that, a column fetches in full once focus settles on it. A library change forgets those fetches
  * except the focused column's, which fetches again so the cursor keeps its place.
  */
 class HomeColumnsDelegate @Inject constructor(
@@ -140,7 +142,7 @@ class HomeColumnsDelegate @Inject constructor(
     private var settlingColumnId: String? = null
     private var scope: CoroutineScope? = null
     private var read: () -> ColumnsState = { ColumnsState() }
-    private var showsAllGames: () -> Boolean = { false }
+    private var gamesCount: () -> GamesLayoutCount = { ColumnsConfig().count }
     private var write: ((ColumnsState) -> ColumnsState) -> Unit = {}
 
     fun refresh() {
@@ -156,7 +158,7 @@ class HomeColumnsDelegate @Inject constructor(
     ) {
         this.scope = scope
         read = { state.value.columns }
-        showsAllGames = { state.value.columnsConfig.showAllGames }
+        gamesCount = { state.value.columnsConfig.count }
         write = { transform -> update { it.copy(columns = transform(it.columns)) } }
         forgetFullColumns(keep = null)
 
@@ -256,7 +258,7 @@ class HomeColumnsDelegate @Inject constructor(
     }
 
     private fun requestFullColumn(column: HomeColumnUi) {
-        if (!showsAllGames()) return
+        if (!homeColumnFetchesInFull(gamesCount())) return
         if (column.id in fullColumns.value || fullFetches[column.id]?.isActive == true) return
         fetchFullColumn(column)
     }

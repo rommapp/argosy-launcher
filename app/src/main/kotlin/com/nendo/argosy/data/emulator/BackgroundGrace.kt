@@ -2,6 +2,9 @@ package com.nendo.argosy.data.emulator
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicReference
@@ -20,6 +23,13 @@ class BackgroundGrace(
     private class Hold(val sessionStart: Instant, val sinceMs: Long)
 
     private val hold = AtomicReference<Hold?>(null)
+    private val _holding = MutableStateFlow(false)
+
+    val holding: StateFlow<Boolean> = _holding.asStateFlow()
+
+    private fun publish() {
+        _holding.value = hold.get() != null
+    }
 
     /**
      * Starts the grace for the session that began at [sessionStart]. A grace already running for
@@ -31,11 +41,13 @@ class BackgroundGrace(
         if (current != null && current.sessionStart == sessionStart) return false
         val mine = Hold(sessionStart, nowMs())
         hold.set(mine)
+        publish()
         scope.launch {
             while (hold.get() === mine && nowMs() - mine.sinceMs < graceMs) delay(pollMs)
             if (hold.get() !== mine) return@launch
             if (!isLive()) {
                 hold.compareAndSet(mine, null)
+                publish()
                 return@launch
             }
             onExpired()
@@ -45,6 +57,7 @@ class BackgroundGrace(
 
     fun clear() {
         hold.set(null)
+        publish()
     }
 
     fun leftAt(sessionStart: Instant): Instant? =

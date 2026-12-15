@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.local.entity.PlatformLibretroSettingsEntity
+import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.libretro.LibretroBuildbot
 import com.nendo.argosy.data.platform.PlatformWeightRegistry
 import com.nendo.argosy.libretro.ControllerTypeSelection
@@ -98,39 +99,9 @@ internal fun routeSetIngameMenuTwoColumn(vm: SettingsViewModel, enabled: Boolean
     }
 }
 
-internal fun routeSetHudEnabled(vm: SettingsViewModel, enabled: Boolean) {
-    vm._uiState.update { it.copy(emulators = it.emulators.copy(hudEnabled = enabled)) }
-    vm.viewModelScope.launch { vm.libretroSettingsRepo.setHudEnabled(enabled) }
-}
-
-internal fun routeSetHudCorner(vm: SettingsViewModel, corner: String) {
-    vm._uiState.update { it.copy(emulators = it.emulators.copy(hudCorner = corner)) }
-    vm.viewModelScope.launch { vm.libretroSettingsRepo.setHudCorner(corner) }
-}
-
-internal fun routeSetHudShowBattery(vm: SettingsViewModel, enabled: Boolean) {
-    vm._uiState.update { it.copy(emulators = it.emulators.copy(hudShowBattery = enabled)) }
-    vm.viewModelScope.launch { vm.libretroSettingsRepo.setHudShowBattery(enabled) }
-}
-
-internal fun routeSetHudShowClock(vm: SettingsViewModel, enabled: Boolean) {
-    vm._uiState.update { it.copy(emulators = it.emulators.copy(hudShowClock = enabled)) }
-    vm.viewModelScope.launch { vm.libretroSettingsRepo.setHudShowClock(enabled) }
-}
-
-internal fun routeSetHudShowPlaytime(vm: SettingsViewModel, enabled: Boolean) {
-    vm._uiState.update { it.copy(emulators = it.emulators.copy(hudShowPlaytime = enabled)) }
-    vm.viewModelScope.launch { vm.libretroSettingsRepo.setHudShowPlaytime(enabled) }
-}
-
-internal fun routeSetHudShowFps(vm: SettingsViewModel, enabled: Boolean) {
-    vm._uiState.update { it.copy(emulators = it.emulators.copy(hudShowFps = enabled)) }
-    vm.viewModelScope.launch { vm.libretroSettingsRepo.setHudShowFps(enabled) }
-}
-
-internal fun routeSetHudShowLastSave(vm: SettingsViewModel, enabled: Boolean) {
-    vm._uiState.update { it.copy(emulators = it.emulators.copy(hudShowLastSave = enabled)) }
-    vm.viewModelScope.launch { vm.libretroSettingsRepo.setHudShowLastSave(enabled) }
+internal fun routeEditOverlay(vm: SettingsViewModel, transform: (GameOverlayLayout) -> GameOverlayLayout) {
+    vm._uiState.update { it.copy(overlay = it.overlay.copy(layout = transform(it.overlay.layout))) }
+    vm.viewModelScope.launch { vm.overlayLayoutRepository.editUniversal(transform) }
 }
 
 internal fun routeSetBuiltinFilter(vm: SettingsViewModel, value: String) {

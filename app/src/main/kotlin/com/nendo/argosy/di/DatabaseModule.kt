@@ -398,4 +398,8 @@ object DatabaseModule {
     @Provides
     fun providePerformanceProfileDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.PerformanceProfileDao =
         database.performanceProfileDao()
+
+    @Provides
+    fun provideGameOverlayLayoutDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.GameOverlayLayoutDao =
+        database.gameOverlayLayoutDao()
 }

@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.settings
 
+import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceItem
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.interfaceFocusIndexOf
@@ -71,7 +72,29 @@ class InterfaceRowLayoutTest {
         ).map { interfaceFocusIndexOf(it, layoutState) }
 
         assertEquals(order.sorted(), order)
-        assertEquals(5, interfaceSections(layoutState).size)
+        assertEquals(6, interfaceSections(layoutState).size)
+    }
+
+    @Test
+    fun `the overlay group follows notifications and tracks the rows the overlay shows`() {
+        val off = InterfaceLayoutState(
+            display = DisplayState(),
+            overlayRows = OverlaySettingsState(layout = GameOverlayLayout(enabled = false)).rows
+        )
+        val on = InterfaceLayoutState(
+            display = DisplayState(),
+            overlayRows = OverlaySettingsState(layout = GameOverlayLayout(enabled = true)).rows
+        )
+        val notifyControllers = interfaceFocusIndexOf(InterfaceItem.NotifyControllers, on)
+
+        on.overlayRows.forEachIndexed { index, row ->
+            val item = interfaceItemAtFocusIndex(notifyControllers + 1 + index, on)
+            assertTrue(item is InterfaceItem.OverlayRow)
+            assertEquals(row.key, on.overlayRowFor(item as InterfaceItem.OverlayRow)?.key)
+        }
+        assertEquals(notifyControllers + on.overlayRows.size, interfaceMaxFocusIndex(on))
+        assertEquals(interfaceFocusIndexOf(InterfaceItem.NotifyControllers, off) + 1, interfaceMaxFocusIndex(off))
+        assertEquals(6, interfaceSections(off).size)
     }
 
     @Test

@@ -2840,25 +2840,6 @@
     <!-- Row title. Adjective phrase: the in-game menu is laid out in two columns. -->
     <string name="settings_builtin_two_column_title">Menu de Duas Colunas</string>
 
-    <!-- Heading over the rows about the small bar drawn over a running game. Noun phrase. -->
-    <string name="settings_builtin_section_hud">Barra de Status</string>
-    <!-- Row title. Noun phrase naming that bar. -->
-    <string name="settings_builtin_hud_enabled_title">Barra de Status no Jogo</string>
-    <!-- Row title. Noun phrase: which corner of the screen that bar sits in. -->
-    <string name="settings_builtin_hud_corner_title">Canto da Barra de Status</string>
-    <!-- Row title. Verb phrase: put the battery level on that bar. -->
-    <string name="settings_builtin_hud_battery_title">Mostrar Bateria</string>
-    <!-- Row title. Verb phrase: put the time of day on that bar. -->
-    <string name="settings_builtin_hud_clock_title">Mostrar Relógio</string>
-    <!-- Row title. Verb phrase: put the length of this play session on that bar. -->
-    <string name="settings_builtin_hud_playtime_title">Mostrar Tempo de Sessão</string>
-    <!-- Row title. Verb phrase: put the frame rate on that bar. "FPS" is frames per second. -->
-    <string name="settings_builtin_hud_fps_title">Mostrar FPS</string>
-    <!-- Second line of that row. "Fast-forwarding" is running the game faster than normal. -->
-    <string name="settings_builtin_hud_fps_subtitle">Quadros apresentados por segundo; oculto durante avanço rápido</string>
-    <!-- Row title. Verb phrase: put the age of the newest save state on that bar. -->
-    <string name="settings_builtin_hud_last_save_title">Mostrar o último save state</string>
-
     <!-- ===== Built-in emulator: controls ===== -->
 
     <!-- Heading over the rows about gamepads. Noun, plural. -->
@@ -3857,10 +3838,6 @@
     <string name="settings_launch_args_flag_single_top_label">Único no topo</string>
     <string name="settings_launch_args_flag_grant_uri_label">Conceder leitura de URI</string>
     <string name="settings_launch_args_flag_clear_top_label">Limpar topo</string>
-    <string name="settings_hudcorner_top_left">Superior esquerdo</string>
-    <string name="settings_hudcorner_top_right">Superior direito</string>
-    <string name="settings_hudcorner_bottom_left">Inferior esquerdo</string>
-    <string name="settings_hudcorner_bottom_right">Inferior direito</string>
     <string name="shader_category_crt">CRT</string>
     <string name="shader_category_handheld">Portátil</string>
     <string name="shader_category_scaling">Escala</string>
@@ -4286,4 +4263,6 @@
     <string name="settings_search_crumb_builtin_saves">Saves</string>
     <string name="settings_search_label_home_layout_selector">Layout</string>
     <string name="settings_search_label_platform_emulator">Emulador</string>
+    <string name="settings_interface_section_overlay">Sobreposição</string>
+    <string name="settings_builtin_section_overlay">Sobreposição</string>
 </resources>

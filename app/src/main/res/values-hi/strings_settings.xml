@@ -1594,15 +1594,6 @@
 
     <string name="settings_builtin_two_column_title">टू-कॉलम मेनू</string>
 
-    <string name="settings_builtin_section_hud">स्टेटस बार</string>
-    <string name="settings_builtin_hud_enabled_title">इन-गेम स्टेटस बार</string>
-    <string name="settings_builtin_hud_corner_title">स्टेटस बार कॉर्नर</string>
-    <string name="settings_builtin_hud_battery_title">बैटरी दिखाएँ</string>
-    <string name="settings_builtin_hud_clock_title">घड़ी दिखाएँ</string>
-    <string name="settings_builtin_hud_playtime_title">सेशन समय दिखाएँ</string>
-    <string name="settings_builtin_hud_fps_title">FPS दिखाएँ</string>
-    <string name="settings_builtin_hud_fps_subtitle">दिखाए गए फ्रेम प्रति सेकंड; फ़ास्ट-फ़ॉरवर्ड के दौरान छिपा रहता है</string>
-    <string name="settings_builtin_hud_last_save_title">आखिरी सेव स्टेट दिखाएँ</string>
 
     <!-- ===== Built-in emulator: controls ===== -->
 
@@ -2691,12 +2682,7 @@
     <string name="settings_launch_args_flag_grant_uri_label">रीड URI दें</string>
     <string name="settings_launch_args_flag_clear_top_label">टॉप साफ़ करें</string>
 
-    <!-- ===== HudCorner display labels ===== -->
 
-    <string name="settings_hudcorner_top_left">टॉप लेफ़्ट</string>
-    <string name="settings_hudcorner_top_right">टॉप राइट</string>
-    <string name="settings_hudcorner_bottom_left">बॉटम लेफ़्ट</string>
-    <string name="settings_hudcorner_bottom_right">बॉटम राइट</string>
 
     <!-- ===== ShaderPickerModal: category headers ===== -->
 
@@ -3000,4 +2986,6 @@
     <string name="settings_search_crumb_builtin_saves">सेव</string>
     <string name="settings_search_label_home_layout_selector">लेआउट</string>
     <string name="settings_search_label_platform_emulator">एमुलेटर</string>
+    <string name="settings_interface_section_overlay">ओवरले</string>
+    <string name="settings_builtin_section_overlay">ओवरले</string>
 </resources>

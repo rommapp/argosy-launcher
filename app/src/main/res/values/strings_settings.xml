@@ -944,6 +944,8 @@
     <string name="settings_interface_section_status_bar">Status Bar</string>
     <!-- Group heading for the settings that show a summary of past play. Noun, plural. -->
     <string name="settings_interface_section_recaps">Recaps</string>
+    <!-- Group heading for the settings of the stats overlay drawn over a running game. Noun phrase. -->
+    <string name="settings_interface_section_overlay">Overlay</string>
 
     <!-- Row choosing how the presentation screen arranges the focused game. -->
     <string name="settings_presentation_layout_title">Layout</string>
@@ -3068,24 +3070,8 @@
     <!-- Row title. Adjective phrase: the in-game menu is laid out in two columns. -->
     <string name="settings_builtin_two_column_title">Two-Column Menu</string>
 
-    <!-- Heading over the rows about the small bar drawn over a running game. Noun phrase. -->
-    <string name="settings_builtin_section_hud">Status Bar</string>
-    <!-- Row title. Noun phrase naming that bar. -->
-    <string name="settings_builtin_hud_enabled_title">In-Game Status Bar</string>
-    <!-- Row title. Noun phrase: which corner of the screen that bar sits in. -->
-    <string name="settings_builtin_hud_corner_title">Status Bar Corner</string>
-    <!-- Row title. Verb phrase: put the battery level on that bar. -->
-    <string name="settings_builtin_hud_battery_title">Show Battery</string>
-    <!-- Row title. Verb phrase: put the time of day on that bar. -->
-    <string name="settings_builtin_hud_clock_title">Show Clock</string>
-    <!-- Row title. Verb phrase: put the length of this play session on that bar. -->
-    <string name="settings_builtin_hud_playtime_title">Show Session Time</string>
-    <!-- Row title. Verb phrase: put the frame rate on that bar. "FPS" is frames per second. -->
-    <string name="settings_builtin_hud_fps_title">Show FPS</string>
-    <!-- Second line of that row. "Fast-forwarding" is running the game faster than normal. -->
-    <string name="settings_builtin_hud_fps_subtitle">Presented frames per second; hidden while fast-forwarding</string>
-    <!-- Row title. Verb phrase: put the age of the newest save state on that bar. -->
-    <string name="settings_builtin_hud_last_save_title">Show Last Save State</string>
+    <!-- Heading over the rows of the stats overlay drawn over a running game. Noun. -->
+    <string name="settings_builtin_section_overlay">Overlay</string>
 
     <!-- ===== Built-in emulator: controls ===== -->
 
@@ -5194,15 +5180,6 @@
     <string name="settings_launch_args_flag_grant_uri_label">Grant read URI</string>
     <!-- Row label for the FLAG_ACTIVITY_CLEAR_TOP toggle. -->
     <string name="settings_launch_args_flag_clear_top_label">Clear top</string>
-
-    <!-- ===== HudCorner display labels =====
-         Legacy English literal values are still matched for read-compat by
-         HudCornerUi.kt's hudCornerFromStored; these resources are display-only. -->
-
-    <string name="settings_hudcorner_top_left">Top Left</string>
-    <string name="settings_hudcorner_top_right">Top Right</string>
-    <string name="settings_hudcorner_bottom_left">Bottom Left</string>
-    <string name="settings_hudcorner_bottom_right">Bottom Right</string>
 
     <!-- ===== ShaderPickerModal: category headers ===== -->
 

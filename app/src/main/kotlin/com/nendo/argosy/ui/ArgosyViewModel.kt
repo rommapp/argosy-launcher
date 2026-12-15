@@ -46,6 +46,7 @@ import com.nendo.argosy.ui.components.connections.QuickConnectionsController
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.ui.input.InputDispatcher.Companion.computeWrappedIndex
+import com.nendo.argosy.util.isTelevision
 import com.nendo.argosy.ui.input.GamepadInputHandler
 import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.input.InputHandler
@@ -189,6 +190,7 @@ class ArgosyViewModel @Inject constructor(
     private val performanceResolver: DevicePerformanceResolver,
     private val performanceModeStore: com.nendo.argosy.hardware.PerformanceModeStore,
     private val performanceProfileSession: com.nendo.argosy.hardware.PerformanceProfileSession,
+    private val gameOverlayLayouts: com.nendo.argosy.data.repository.GameOverlayLayoutRepository,
     private val displayRefreshController: DisplayRefreshController,
     private val hardwareStatsReader: com.nendo.argosy.hardware.HardwareStatsReader,
     private val ledController: com.nendo.argosy.hardware.LEDController,
@@ -385,6 +387,8 @@ class ArgosyViewModel @Inject constructor(
         performanceResolver = performanceResolver,
         performanceStore = performanceModeStore,
         tuningControls = performanceProfileSession,
+        overlayLayouts = gameOverlayLayouts,
+        overlayCanDrag = !application.isTelevision(),
         refreshController = displayRefreshController,
         hardwareStatsReader = hardwareStatsReader,
         ledController = ledController,
@@ -400,7 +404,8 @@ class ArgosyViewModel @Inject constructor(
             scope = viewModelScope
         ),
         wrapMode = { uiState.value.menuWrapMode },
-        scope = viewModelScope
+        scope = viewModelScope,
+        overlayLive = com.nendo.argosy.ui.components.overlay.OverlayLiveSource.of(playSessionTracker)
     )
 
     val drawerUiState: StateFlow<DrawerState> = combine(

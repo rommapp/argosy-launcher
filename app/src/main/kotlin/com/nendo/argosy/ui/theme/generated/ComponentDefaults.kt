@@ -1234,6 +1234,11 @@ object ComponentDefaults {
         const val offTrackAlpha = 0.4f
     }
 
+    object OverlayPage {
+        const val chipHeightDp = 34
+        const val chipOffAlpha = 0.4f
+    }
+
     object QuickPanel {
         const val offlineAvatarAlpha = 0.6f
         const val disabledContentAlpha = 0.38f
@@ -1251,6 +1256,22 @@ object ComponentDefaults {
         const val railGapDp = 14
         const val railIconDp = 19
         const val railCurrentFillAlpha = 0.09f
+    }
+
+    object GameOverlay {
+        const val fillAlpha = 0.72f
+        const val chipsWrapWidthRatio = 0.4f
+        const val performanceWidthDp = 300
+        const val pacingGraphHeightDp = 36
+        const val pacingBarGapDp = 1
+        const val pacingTargetDashDp = 3
+        const val pacingTargetStrokeDp = 1
+        const val pacingRangeTargets = 2
+        const val snapDistanceDp = 32
+        const val edgeMarginDp = 8
+        const val dragOutlineDp = 1
+        const val maxNoticeShiftRatio = 0.5f
+        const val newReadoutHighlightMs = 4000
     }
 
     object Connections {

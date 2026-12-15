@@ -2,6 +2,13 @@ package com.nendo.argosy.ui.screens.settings.search
 
 import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.model.GameOverlayLayout
+import com.nendo.argosy.data.model.OverlayDetail
+import com.nendo.argosy.ui.common.OverlaySettingRows
+import com.nendo.argosy.ui.screens.settings.OverlaySettingsState
+import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayFirstFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayRowAt
+import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayRows
 import com.nendo.argosy.ui.common.DisplayText
 import com.nendo.argosy.ui.input.ButtonGlyphSwaps
 import com.nendo.argosy.ui.input.ButtonGlyphs
@@ -172,6 +179,55 @@ class SettingsSearchRegistryTest {
 
         assertTrue(buildSettingsSearchIndex(on).any { it.target == target })
         assertFalse(buildSettingsSearchIndex(off).any { it.target == target })
+    }
+
+    @Test
+    fun `overlay rows are found under both interface and the built-in emulator`() {
+        val ui = SettingsUiState(
+            emulators = EmulatorState(builtinLibretroEnabled = true),
+            overlay = OverlaySettingsState(
+                layout = GameOverlayLayout(enabled = true, detail = OverlayDetail.EXPANDED),
+                hasRoot = true
+            )
+        )
+        val index = buildSettingsSearchIndex(ui)
+        val pacing = OverlaySettingRows.visible(ui.overlay.layout, canDrag = true, hasRoot = true)
+            .single { it.label == R.string.overlay_setting_frame_pacing }
+        val sections = index.mapNotNull { it.target as? SettingsSearchTarget.Row }
+            .filter { it.key == pacing.key }
+            .map { it.section }
+            .toSet()
+
+        assertEquals(setOf(SettingsSection.INTERFACE, SettingsSection.BUILTIN_EMULATOR), sections)
+    }
+
+    @Test
+    fun `a built-in overlay result opens on its own row`() {
+        val ui = SettingsUiState(
+            emulators = EmulatorState(builtinLibretroEnabled = true),
+            overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = true))
+        )
+        val source = settingsSearchSource(SettingsSection.BUILTIN_EMULATOR) as SettingsSearchSource.Rows<*, *>
+        builtinOverlayRows(ui).forEachIndexed { i, row ->
+            val focus = source.focusIndexOf(row.key, ui)
+            assertEquals(builtinOverlayFirstFocusIndex(ui) + i, focus)
+            assertEquals(row.key, builtinOverlayRowAt(focus, ui)?.key)
+        }
+    }
+
+    @Test
+    fun `built-in overlay rows follow the built-in emulator switch`() {
+        val off = SettingsUiState(
+            emulators = EmulatorState(builtinLibretroEnabled = false),
+            overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = true))
+        )
+        assertFalse(
+            buildSettingsSearchIndex(off).any {
+                (it.target as? SettingsSearchTarget.Row)?.let { row ->
+                    row.section == SettingsSection.BUILTIN_EMULATOR && row.key.startsWith("overlay")
+                } == true
+            }
+        )
     }
 
     @Test

@@ -733,19 +733,6 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setTouchControlsColouredFaceButtons(enabled: Boolean) = builtinPrefs.setTouchControlsColouredFaceButtons(enabled)
     suspend fun setTouchControlsGenesis6Button(enabled: Boolean) = builtinPrefs.setTouchControlsGenesis6Button(enabled)
 
-    suspend fun setHudEnabled(enabled: Boolean) = builtinPrefs.setHudEnabled(enabled)
-
-    suspend fun setHudCorner(corner: String) = builtinPrefs.setHudCorner(corner)
-
-    suspend fun setHudShowBattery(enabled: Boolean) = builtinPrefs.setHudShowBattery(enabled)
-
-    suspend fun setHudShowClock(enabled: Boolean) = builtinPrefs.setHudShowClock(enabled)
-
-    suspend fun setHudShowPlaytime(enabled: Boolean) = builtinPrefs.setHudShowPlaytime(enabled)
-
-    suspend fun setHudShowFps(enabled: Boolean) = builtinPrefs.setHudShowFps(enabled)
-
-    suspend fun setHudShowLastSave(enabled: Boolean) = builtinPrefs.setHudShowLastSave(enabled)
     fun getArchitectureOverride(): Flow<String?> = builtinPrefs.getArchitectureOverride()
     fun getBuiltinEmulatorSettings(): Flow<BuiltinEmulatorSettings> = builtinPrefs.getBuiltinEmulatorSettings()
     fun getBuiltinCoreSelections(): Flow<Map<String, String>> = builtinPrefs.getBuiltinCoreSelections()
@@ -866,14 +853,7 @@ data class BuiltinEmulatorSettings(
     val speedrunStartOnReset: Boolean = true,
     val speedrunPanelSide: String = "Right",
     val speedrunPanelWidthPercent: Int = 30,
-    val ingameMenuTwoColumn: Boolean = false,
-    val hudEnabled: Boolean = false,
-    val hudCorner: String = "Top Left",
-    val hudShowBattery: Boolean = true,
-    val hudShowClock: Boolean = true,
-    val hudShowPlaytime: Boolean = false,
-    val hudShowFps: Boolean = false,
-    val hudShowLastSave: Boolean = false
+    val ingameMenuTwoColumn: Boolean = false
 ) {
     val shaderConfig: com.swordfish.libretrodroid.ShaderConfig
         get() = when (shader) {

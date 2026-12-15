@@ -3,6 +3,12 @@ package com.nendo.argosy.ui.components
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
+import com.nendo.argosy.data.repository.GameOverlayLayoutRepository
+import com.nendo.argosy.ui.common.OverlayPageUi
+import com.nendo.argosy.ui.common.overlayPageUi
+import com.nendo.argosy.ui.components.overlay.OverlayLiveInputs
+import com.nendo.argosy.ui.components.overlay.OverlayLiveSource
+import com.nendo.argosy.util.RootShell
 import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
@@ -59,6 +65,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -102,6 +109,8 @@ private data class DeviceReadings(
     val hardware: HardwareStatsUi?
 )
 
+private typealias FocusRows = Pair<QuickSettingsPage, List<String>>
+
 private data class PageReadings(
     val power: QuickPowerState,
     val activity: QuickActivityState,
@@ -110,7 +119,10 @@ private data class PageReadings(
 
 /**
  * State, actions and gamepad input of the quick settings panel. [state] is the single source the
- * panel renders and the input handler reads.
+ * panel renders and the input handler reads. The game overlay switch edits the layout of the game
+ * [tuningControls] reports as running, or the universal layout outside a session; [overlayPage]
+ * edits the layout its scope names. [overlayCanDrag] is false where the screen has no touch to
+ * drag the overlay with. [overlayLive] feeds the session readings the overlay page's chips show.
  */
 class QuickSettingsController(
     private val preferencesRepository: UserPreferencesRepository,
@@ -120,6 +132,8 @@ class QuickSettingsController(
     private val performanceResolver: DevicePerformanceResolver,
     private val performanceStore: PerformanceModeStore,
     private val tuningControls: PerformanceTuningControls,
+    private val overlayLayouts: GameOverlayLayoutRepository,
+    private val overlayCanDrag: Boolean,
     private val refreshController: DisplayRefreshController,
     private val hardwareStatsReader: HardwareStatsReader,
     private val ledController: LEDController,
@@ -131,7 +145,8 @@ class QuickSettingsController(
     val activity: QuickActivityController,
     private val wrapMode: () -> MenuWrapMode,
     private val scope: CoroutineScope,
-    private val deviceDispatcher: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1)
+    private val deviceDispatcher: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1),
+    private val overlayLive: OverlayLiveSource = OverlayLiveSource.None
 ) {
     private val _isOpen = MutableStateFlow(false)
     val isOpen: StateFlow<Boolean> = _isOpen.asStateFlow()
@@ -203,17 +218,40 @@ class QuickSettingsController(
         if (open) activity.state else flowOf(QuickActivityState())
     }
 
-    private val hudEnabled = preferencesRepository.getBuiltinEmulatorSettings()
-        .map { it.hudEnabled }
+    private val overlayRoot = MutableStateFlow(false)
+
+    val overlayPage = QuickOverlayPageController(overlayLayouts, wrapMode, scope) { state.value.overlay }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val overlayResolved = tuningControls.saveTargets
+        .map { it?.scope?.gameId }
         .distinctUntilChanged()
+        .flatMapLatest { gameId -> overlayLayouts.resolved(gameId).map { gameId to it } }
+
+    private val overlay = combine(
+        overlayResolved,
+        overlayLayouts.universal,
+        overlayRoot,
+        combine(overlayPage.open, overlayPage.chosenScope, ::Pair)
+    ) { (gameId, resolved), universal, hasRoot, (pageOpen, chosen) ->
+        QuickOverlayUi(
+            gameId = gameId,
+            resolved = resolved,
+            page = overlayPageUi(chosen, gameId, resolved, universal, overlayCanDrag, hasRoot),
+            pageOpen = pageOpen
+        )
+    }
+
+    val overlayLiveInputs: StateFlow<OverlayLiveInputs> = overlayLive.inputs()
+        .stateIn(scope, SharingStarted.WhileSubscribed(5000), OverlayLiveInputs())
 
     val state: StateFlow<QuickSettingsState> = combine(
         combine(preferencesRepository.userPreferences, activeControllerProfiles.active, ::Pair),
-        hudEnabled,
+        overlay,
         socialRepository.connectionState,
         combine(device, levels, dualScreen, hardware, ::DeviceReadings),
         combine(power.state, activityWhileOpen, tuningControls.panel, ::PageReadings)
-    ) { (prefs, activeController), hud, social, (deviceSettings, displayLevels, screens, hardwareStats), (powerState, activityState, tuningPanel) ->
+    ) { (prefs, activeController), overlayUi, social, (deviceSettings, displayLevels, screens, hardwareStats), (powerState, activityState, tuningPanel) ->
         val controllerProfile = activeController.profile
         QuickSettingsState(
             themeMode = prefs.themeMode,
@@ -243,7 +281,7 @@ class QuickSettingsController(
             ledBrightness = prefs.ambientLedBrightness / LedBrightnessSteps.MAX.toFloat(),
             isDualScreenActive = screens.active,
             isRolesSwapped = screens.rolesSwapped,
-            hudEnabled = hud,
+            overlay = overlayUi,
             isSocialLinked = prefs.isSocialLinked,
             isSocialConnected = social is SocialConnectionState.Connected,
             quayPassEnabled = prefs.quayPassEnabled,
@@ -260,12 +298,67 @@ class QuickSettingsController(
         initialValue = QuickSettingsState()
     )
 
+    val overlaySheetOnStart: StateFlow<Boolean> = combine(
+        overlayPage.open,
+        overlayPage.focus,
+        state.map { it.overlay.page }.distinctUntilChanged()
+    ) { open, focus, page -> open && page.focusedGroupOnSheetSide(focus) }
+        .distinctUntilChanged()
+        .stateIn(scope, SharingStarted.WhileSubscribed(5000), false)
+
+    init {
+        keepFocusWhileRowsChange()
+        keepOverlayFocusWhileRowsChange()
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun keepOverlayFocusWhileRowsChange() {
+        scope.launch {
+            _isOpen
+                .flatMapLatest { open -> if (open) state.map { it.overlay.page } else flowOf(null) }
+                .distinctUntilChanged()
+                .runningFold(null as OverlayPageUi? to null as OverlayPageUi?) { (_, previous), next -> previous to next }
+                .collect { (previous, next) -> if (previous != null && next != null) overlayPage.retarget(previous, next) }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun keepFocusWhileRowsChange() {
+        scope.launch {
+            _isOpen
+                .flatMapLatest { open ->
+                    if (!open) {
+                        flowOf(null)
+                    } else {
+                        combine(state, _page) { snapshot, page ->
+                            val shown = quickSettingsEffectivePage(page, snapshot)
+                            shown to quickSettingsFocusableItems(shown, snapshot).map { it.key }
+                        }
+                    }
+                }
+                .distinctUntilChanged()
+                .runningFold(null as FocusRows? to null as FocusRows?) { (_, previous), next -> previous to next }
+                .collect { (previous, next) -> if (previous != null && next != null) refocus(previous, next) }
+        }
+    }
+
+    private fun refocus(previous: FocusRows, next: FocusRows) {
+        if (previous.first != next.first || previous.second == next.second) return
+        val keys = next.second
+        _focusIndex.update { index ->
+            val kept = previous.second.getOrNull(index)?.let { keys.indexOf(it) } ?: -1
+            if (kept >= 0) kept else index.coerceIn(0, keys.lastIndex.coerceAtLeast(0))
+        }
+    }
+
     fun setOpen(open: Boolean) {
         _isOpen.update { open }
+        overlayPage.close()
         if (open) {
             _focusIndex.update { 0 }
             _railFocused.update { false }
             quickFriends.resetFocus()
+            refreshOverlayRoot()
             loadDeviceSettings()
             refreshDisplayLevels()
             power.refreshRoute()
@@ -321,10 +414,26 @@ class QuickSettingsController(
 
     fun selectPage(page: QuickSettingsPage) {
         if (page == activePage()) return
+        overlayPage.close()
         _page.update { page }
         _focusIndex.update { 0 }
         quickFriends.resetFocus()
     }
+
+    fun openOverlayPage() {
+        if (!state.value.overlay.layout.enabled) return
+        focusItem(QuickSettingsItem.OverlayCustomize)
+        overlayPage.openPage()
+    }
+
+    private fun closeOverlayPage(): InputResult {
+        val result = overlayPage.onBack()
+        focusItem(QuickSettingsItem.OverlayCustomize)
+        return result
+    }
+
+    private val overlayPageShown: Boolean
+        get() = overlayPage.open.value && activePage() == QuickSettingsPage.PERFORMANCE
 
     /**
      * Shows [page] and puts focus on its rows, as a tap on its rail item does.
@@ -361,7 +470,15 @@ class QuickSettingsController(
      * no horizontal control or one already at its last value, moves focus to the page rail. A held
      * repeat never crosses over.
      */
-    fun settleRight(result: InputResult): InputResult {
+    fun settleRight(result: InputResult): InputResult = settleTowardRail(result)
+
+    /**
+     * True while the overlay page has moved the sheet, and its rail with it, to the start edge.
+     */
+    val railOnStart: Boolean
+        get() = overlayPageShown && state.value.overlay.page.focusedGroupOnSheetSide(overlayPage.focus.value)
+
+    private fun settleTowardRail(result: InputResult): InputResult {
         val moved = result.handled && result.soundOverride != SoundType.BOUNDARY
         if (moved) return result
         if (InputDispatcher.currentIsRepeat) {
@@ -427,8 +544,13 @@ class QuickSettingsController(
         scope.launch { activeControllerProfiles.setSwapStartSelect(enabled) }
     }
 
-    fun setHudEnabled(enabled: Boolean) {
-        scope.launch { preferencesRepository.setHudEnabled(enabled) }
+    private fun refreshOverlayRoot() {
+        scope.launch(deviceDispatcher) { overlayRoot.update { RootShell.isAvailable } }
+    }
+
+    fun setOverlayEnabled(enabled: Boolean) {
+        val gameId = state.value.overlay.gameId
+        scope.launch { overlayLayouts.edit(gameId) { it.copy(enabled = enabled) } }
     }
 
     fun swapDisplays() {
@@ -654,7 +776,7 @@ class QuickSettingsController(
     }
 
     private fun saveFromPage(): InputResult {
-        if (_page.value != QuickSettingsPage.PERFORMANCE || state.value.tuning?.edited != true) {
+        if (overlayPageShown || _page.value != QuickSettingsPage.PERFORMANCE || state.value.tuning?.edited != true) {
             return InputResult.UNHANDLED
         }
         openProfileSave()
@@ -746,7 +868,17 @@ class QuickSettingsController(
     ): InputResult {
         val snapshot = state.value
         _enumPickerToken.update { it + 1 }
-        return when (focusedItem(snapshot)) {
+        if (overlayPageShown) return overlayPage.onConfirm()
+        return when (val item = focusedItem(snapshot)) {
+            QuickSettingsItem.OverlayEnabled -> {
+                val enabled = !snapshot.overlay.layout.enabled
+                setOverlayEnabled(enabled)
+                InputResult.toggled(enabled)
+            }
+            QuickSettingsItem.OverlayCustomize -> {
+                openOverlayPage()
+                InputResult.HANDLED
+            }
             QuickSettingsItem.PowerSleep -> {
                 power.sleep(onDismiss)
                 InputResult.HANDLED
@@ -804,11 +936,6 @@ class QuickSettingsController(
                 setSwapStartSelect(enabled)
                 InputResult.toggled(enabled)
             }
-            QuickSettingsItem.HudOverlay -> {
-                val enabled = !snapshot.hudEnabled
-                setHudEnabled(enabled)
-                InputResult.toggled(enabled)
-            }
             QuickSettingsItem.SwapDisplays -> {
                 swapDisplays()
                 InputResult.handled(SoundType.TOGGLE)
@@ -851,14 +978,33 @@ class QuickSettingsController(
         onOpenDeviceAccess: (() -> Unit)?,
         onOpenRoute: ((String) -> Unit)?
     ): InputHandler = object : InputHandler {
-        override fun onUp(): InputResult = if (_railFocused.value) stepRail(-1) else moveFocus(-1)
+        override fun onUp(): InputResult = when {
+            _railFocused.value -> stepRail(-1)
+            overlayPageShown -> overlayPage.onUp()
+            else -> moveFocus(-1)
+        }
 
-        override fun onDown(): InputResult = if (_railFocused.value) stepRail(1) else moveFocus(1)
+        override fun onDown(): InputResult = when {
+            _railFocused.value -> stepRail(1)
+            overlayPageShown -> overlayPage.onDown()
+            else -> moveFocus(1)
+        }
 
-        override fun onLeft(): InputResult = if (_railFocused.value) leaveRail() else adjust(-1)
+        override fun onLeft(): InputResult = when {
+            _railFocused.value && railOnStart -> InputResult.handled(SoundType.BOUNDARY)
+            _railFocused.value -> leaveRail()
+            railOnStart -> settleTowardRail(overlayPage.onLeft())
+            overlayPageShown -> overlayPage.onLeft()
+            else -> adjust(-1)
+        }
 
-        override fun onRight(): InputResult =
-            if (_railFocused.value) InputResult.handled(SoundType.BOUNDARY) else settleRight(adjust(1))
+        override fun onRight(): InputResult = when {
+            _railFocused.value && railOnStart -> leaveRail()
+            _railFocused.value -> InputResult.handled(SoundType.BOUNDARY)
+            railOnStart -> overlayPage.onRight()
+            overlayPageShown -> settleTowardRail(overlayPage.onRight())
+            else -> settleTowardRail(adjust(1))
+        }
 
         override fun onPrevSection(): InputResult = cyclePage(-1)
 
@@ -870,6 +1016,7 @@ class QuickSettingsController(
         override fun onSecondaryAction(): InputResult = saveFromPage()
 
         override fun onBack(): InputResult {
+            if (overlayPageShown) return closeOverlayPage()
             onDismiss()
             return InputResult.handled(SoundType.CLOSE_MODAL)
         }

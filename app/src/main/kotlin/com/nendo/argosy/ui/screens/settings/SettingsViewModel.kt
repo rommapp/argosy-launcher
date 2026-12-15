@@ -18,6 +18,8 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.InstalledEmulator
 import com.nendo.argosy.data.emulator.RetroArchConfigParser
 import com.nendo.argosy.data.repository.CoreOptionsRepository
+import com.nendo.argosy.data.repository.GameOverlayLayoutRepository
+import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.repository.EmulatorConfigRepository
 import com.nendo.argosy.data.repository.LibretroSettingsRepository
 import com.nendo.argosy.data.repository.PlatformRepository
@@ -112,6 +114,7 @@ class SettingsViewModel @Inject constructor(
     internal val platformRepository: PlatformRepository,
     private val reorderPlatforms: com.nendo.argosy.domain.usecase.platform.ReorderPlatformsUseCase,
     internal val libretroSettingsRepo: LibretroSettingsRepository,
+    internal val overlayLayoutRepository: GameOverlayLayoutRepository,
     internal val touchLayoutRepository: com.nendo.argosy.data.repository.TouchLayoutRepository,
     internal val launchArgsRepo: com.nendo.argosy.data.repository.LaunchArgsRepository,
     internal val keepAlivePolicy: com.nendo.argosy.data.emulator.background.KeepAlivePolicy,
@@ -775,13 +778,7 @@ class SettingsViewModel @Inject constructor(
     fun setBuiltinFramesEnabled(enabled: Boolean) = routeSetBuiltinFramesEnabled(this, enabled)
     fun setBuiltinLibretroEnabled(enabled: Boolean) = routeSetBuiltinLibretroEnabled(this, enabled)
     fun setIngameMenuTwoColumn(enabled: Boolean) = routeSetIngameMenuTwoColumn(this, enabled)
-    fun setHudEnabled(enabled: Boolean) = routeSetHudEnabled(this, enabled)
-    fun setHudCorner(corner: String) = routeSetHudCorner(this, corner)
-    fun setHudShowBattery(enabled: Boolean) = routeSetHudShowBattery(this, enabled)
-    fun setHudShowClock(enabled: Boolean) = routeSetHudShowClock(this, enabled)
-    fun setHudShowPlaytime(enabled: Boolean) = routeSetHudShowPlaytime(this, enabled)
-    fun setHudShowFps(enabled: Boolean) = routeSetHudShowFps(this, enabled)
-    fun setHudShowLastSave(enabled: Boolean) = routeSetHudShowLastSave(this, enabled)
+    fun editOverlay(transform: (GameOverlayLayout) -> GameOverlayLayout) = routeEditOverlay(this, transform)
     fun setBuiltinFilter(value: String) = routeSetBuiltinFilter(this, value)
     fun setBuiltinAspectRatio(value: String) = routeSetBuiltinAspectRatio(this, value)
     fun setBuiltinPortraitPosition(value: String) = routeSetBuiltinPortraitPosition(this, value)

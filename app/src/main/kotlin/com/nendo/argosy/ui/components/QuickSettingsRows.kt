@@ -273,10 +273,11 @@ internal fun QuickDetailRow(
     valueText: String? = null,
     labelWraps: Boolean = false,
     leading: (@Composable (icon: @Composable () -> Unit) -> Unit)? = null,
+    enabled: Boolean = true,
     trailing: @Composable RowScope.() -> Unit = {}
 ) {
     val rowIcon: @Composable () -> Unit = { QuickRowIcon(icon, isFocused) }
-    QuickRowFrame(isFocused = isFocused, onClick = onClick) {
+    QuickRowFrame(isFocused = isFocused, onClick = onClick, enabled = enabled) {
         if (labelWraps) {
             QuickWrappingLabelLine(
                 label = label,

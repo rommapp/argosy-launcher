@@ -98,6 +98,8 @@ class QuickSettingsRootAccessTest {
             performanceResolver = mockk<DevicePerformanceResolver> { every { resolve() } returns backend },
             performanceStore = store,
             tuningControls = com.nendo.argosy.hardware.PerformanceTuningControls.Unavailable,
+            overlayLayouts = overlayLayoutsOf(),
+            overlayCanDrag = true,
             refreshController = mockk(relaxed = true),
             hardwareStatsReader = mockk(relaxed = true),
             ledController = mockk(relaxed = true),

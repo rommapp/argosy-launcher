@@ -244,16 +244,6 @@
     <string name="ingame_settings_touch_lock_orientation_subtitle">Não girar automaticamente durante o jogo</string>
     <string name="ingame_settings_touch_genesis6_title">Modo 6 botões Genesis</string>
     <string name="ingame_settings_touch_genesis6_subtitle">Mostrar seis botões de ação para Genesis / Mega Drive</string>
-    <string name="ingame_settings_hud_header">Barra de Status</string>
-    <string name="ingame_settings_hud_enabled_title">Barra de Status no Jogo</string>
-    <string name="ingame_settings_hud_enabled_subtitle">Um pequeno painel fixado em um canto durante o jogo</string>
-    <string name="ingame_settings_hud_corner_title">Canto da Barra de Status</string>
-    <string name="ingame_settings_hud_battery_title">Mostrar Bateria</string>
-    <string name="ingame_settings_hud_clock_title">Mostrar Relógio</string>
-    <string name="ingame_settings_hud_playtime_title">Mostrar Tempo de Sessão</string>
-    <string name="ingame_settings_hud_fps_title">Mostrar FPS</string>
-    <string name="ingame_settings_hud_fps_subtitle">Oculto durante o avanço rápido</string>
-    <string name="ingame_settings_hud_last_save_title">Mostrar o último save state</string>
     <string name="ingame_coreoptions_per_game_title">Configurações específicas do jogo</string>
     <string name="ingame_coreoptions_per_game_subtitle_on">Alterações aplicam-se apenas a este jogo</string>
     <string name="ingame_coreoptions_per_game_subtitle_off">Usando padrões globais para este core</string>
@@ -590,4 +580,5 @@
     <string name="ingame_controller_offer_body">Aperte %1$s para entrar</string>
     <string name="ingame_controller_battery_low_title">Bateria baixa</string>
     <string name="ingame_controller_badge_player">J%1$d</string>
+    <string name="ingame_settings_overlay_header">Sobreposição</string>
 </resources>

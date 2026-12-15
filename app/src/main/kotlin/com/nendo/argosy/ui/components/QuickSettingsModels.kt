@@ -18,12 +18,15 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nendo.argosy.R
+import com.nendo.argosy.data.model.GameOverlayLayout
+import com.nendo.argosy.data.model.ResolvedOverlayLayout
 import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.hardware.FanController
 import com.nendo.argosy.hardware.PerformanceMode
 import com.nendo.argosy.hardware.PowerRoute
+import com.nendo.argosy.ui.common.OverlayPageUi
 import com.nendo.argosy.ui.components.activity.QuickActivityState
 import com.nendo.argosy.ui.components.power.QuickOpenGame
 import com.nendo.argosy.ui.components.tuning.ClockLimitRow
@@ -95,7 +98,7 @@ data class QuickSettingsState(
     val ledBrightness: Float = 1f,
     val isDualScreenActive: Boolean = false,
     val isRolesSwapped: Boolean = false,
-    val hudEnabled: Boolean = false,
+    val overlay: QuickOverlayUi = QuickOverlayUi(),
     val isSocialLinked: Boolean = false,
     val isSocialConnected: Boolean = false,
     val quayPassEnabled: Boolean = false,
@@ -108,6 +111,20 @@ data class QuickSettingsState(
 ) {
     val deviceControlsLocked: Boolean get() = deviceSettingsSupported && !deviceSettingsEnabled
     val activityIdle: Boolean get() = activity.downloads.isEmpty() && activity.sync == null
+}
+
+/**
+ * The game overlay switch on the Performance page and the overlay page it opens. [gameId] is the
+ * game being played, or null outside a session. [resolved] is the layout that game runs with.
+ * [pageOpen] is true while the overlay page replaces the Performance rows.
+ */
+data class QuickOverlayUi(
+    val gameId: Long? = null,
+    val resolved: ResolvedOverlayLayout = ResolvedOverlayLayout(GameOverlayLayout()),
+    val page: OverlayPageUi = OverlayPageUi(GameOverlayLayout()),
+    val pageOpen: Boolean = false
+) {
+    val layout: GameOverlayLayout get() = resolved.layout
 }
 
 enum class QuickTuningSource(@StringRes val labelRes: Int) {
@@ -331,10 +348,15 @@ sealed class QuickSettingsItem(
         visibleWhen = { it.deviceSettingsSupported && it.fanSupported && it.fanMode == FanMode.CUSTOM },
         needsDeviceAccess = true
     )
-    data object HudOverlay : QuickSettingsItem(
-        "hudOverlay", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.OVERLAY,
-        visibleWhen = { it.deviceSettingsSupported }
+    data object OverlayEnabled : QuickSettingsItem(
+        "overlayEnabled", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.OVERLAY
     )
+
+    data object OverlayCustomize : QuickSettingsItem(
+        "overlayCustomize", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.OVERLAY
+    ) {
+        override fun isFocusable(state: QuickSettingsState): Boolean = state.overlay.layout.enabled
+    }
 
     data object FriendsPage : QuickSettingsItem(
         "friendsPage", QuickSettingsPage.FRIENDS,
@@ -418,7 +440,7 @@ sealed class QuickSettingsItem(
                 PerformanceHeader, Profile, AutoTuning, Performance, Refresh,
                 LimitsHeader, AutoTarget, AutoStatus, *CpuLimits.toTypedArray(), GpuLimit,
                 FanHeader, Fan, FanSpeed,
-                OverlayHeader, HudOverlay,
+                OverlayHeader, OverlayEnabled, OverlayCustomize,
                 ConnectionsPage,
                 MusicPlayer,
                 PowerAccess,

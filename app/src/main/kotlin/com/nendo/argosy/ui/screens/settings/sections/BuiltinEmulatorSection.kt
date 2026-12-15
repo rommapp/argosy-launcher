@@ -15,8 +15,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.ActionPreference
+import com.nendo.argosy.ui.common.OverlaySettingRow
 import com.nendo.argosy.ui.components.FocusedScroll
-import com.nendo.argosy.ui.components.HudCorner
 import com.nendo.argosy.ui.components.SegmentedPreference
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.screens.settings.ARCHITECTURE_OPTIONS
@@ -29,8 +29,6 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.common.labelRes
-import com.nendo.argosy.ui.common.hudCornerFromStored
 
 internal enum class BuiltinEmulatorItem(
     val key: String,
@@ -43,21 +41,12 @@ internal enum class BuiltinEmulatorItem(
     SAVES("builtin_saves", R.string.settings_builtin_saves_title),
     CORE_MANAGEMENT("builtin_cores", R.string.settings_builtin_cores_title),
     CORE_OPTIONS("builtin_core_options", R.string.settings_builtin_core_options_title),
-    TWO_COLUMN("builtin_two_column_menu", R.string.settings_builtin_two_column_title),
-    HUD_ENABLED("builtin_hud_enabled", R.string.settings_builtin_hud_enabled_title),
-    HUD_CORNER("builtin_hud_corner", R.string.settings_builtin_hud_corner_title),
-    HUD_BATTERY("builtin_hud_battery", R.string.settings_builtin_hud_battery_title),
-    HUD_CLOCK("builtin_hud_clock", R.string.settings_builtin_hud_clock_title),
-    HUD_PLAYTIME("builtin_hud_playtime", R.string.settings_builtin_hud_playtime_title),
-    HUD_FPS("builtin_hud_fps", R.string.settings_builtin_hud_fps_title),
-    HUD_LAST_SAVE("builtin_hud_last_save", R.string.settings_builtin_hud_last_save_title);
+    TWO_COLUMN("builtin_two_column_menu", R.string.settings_builtin_two_column_title);
 
     val focusIndex: Int get() = ordinal
 
     fun isShown(emulators: EmulatorState): Boolean = when (this) {
         ENABLE -> true
-        HUD_CORNER, HUD_BATTERY, HUD_CLOCK, HUD_PLAYTIME, HUD_FPS, HUD_LAST_SAVE ->
-            emulators.builtinLibretroEnabled && emulators.hudEnabled
         else -> emulators.builtinLibretroEnabled
     }
 }
@@ -68,6 +57,18 @@ internal val builtinEmulatorLayout = SettingsLayout<BuiltinEmulatorItem, Emulato
     visibleWhen = { item, emulators -> item.isShown(emulators) }
 )
 
+internal fun builtinOverlayRows(state: SettingsUiState): List<OverlaySettingRow> =
+    if (state.emulators.builtinLibretroEnabled) state.overlay.rows else emptyList()
+
+internal fun builtinOverlayFirstFocusIndex(state: SettingsUiState): Int =
+    builtinEmulatorLayout.focusableItems(state.emulators).size
+
+internal fun builtinOverlayRowAt(focusIndex: Int, state: SettingsUiState): OverlaySettingRow? =
+    builtinOverlayRows(state).getOrNull(focusIndex - builtinOverlayFirstFocusIndex(state))
+
+internal fun builtinEmulatorMaxFocusIndex(state: SettingsUiState): Int =
+    (builtinOverlayFirstFocusIndex(state) + builtinOverlayRows(state).size - 1).coerceAtLeast(0)
+
 @Composable
 fun BuiltinEmulatorSection(
     uiState: SettingsUiState,
@@ -76,13 +77,15 @@ fun BuiltinEmulatorSection(
     val emulators = uiState.emulators
     val builtinEnabled = emulators.builtinLibretroEnabled
     val listState = rememberLazyListState()
+    val overlayRows = remember(uiState.overlay, builtinEnabled) { builtinOverlayRows(uiState) }
+    val overlayFirstFocusIndex = builtinOverlayFirstFocusIndex(uiState)
 
-    val statusBarHeaderOffset =
-        if (builtinEnabled && uiState.focusedIndex >= BuiltinEmulatorItem.HUD_ENABLED.focusIndex) 1 else 0
+    val overlayHeaderOffset =
+        if (overlayRows.isNotEmpty() && uiState.focusedIndex >= overlayFirstFocusIndex) 1 else 0
 
     FocusedScroll(
         listState = listState,
-        focusedIndex = uiState.focusedIndex + statusBarHeaderOffset,
+        focusedIndex = uiState.focusedIndex + overlayHeaderOffset,
         isTouchMode = LocalSettingsTouchFocus.current.isTouchMode
     )
 
@@ -199,91 +202,19 @@ fun BuiltinEmulatorSection(
                     onToggle = { viewModel.setIngameMenuTwoColumn(it) }
                 )
             }
-            item(key = "builtin_hud_header") {
+        }
+        if (overlayRows.isNotEmpty()) {
+            item(key = "builtin_overlay_header") {
                 Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                GroupHeader(stringResource(R.string.settings_builtin_section_hud))
+                GroupHeader(stringResource(R.string.settings_builtin_section_overlay))
             }
-            settingsRowItem(
-                key = BuiltinEmulatorItem.HUD_ENABLED.key,
-                focusIndex = BuiltinEmulatorItem.HUD_ENABLED.focusIndex
-            ) {
-                SwitchPreference(
-                    title = stringResource(BuiltinEmulatorItem.HUD_ENABLED.labelRes),
-                    isEnabled = emulators.hudEnabled,
-                    isFocused = uiState.focusedIndex == BuiltinEmulatorItem.HUD_ENABLED.focusIndex,
-                    onToggle = { viewModel.setHudEnabled(it) }
-                )
-            }
-            if (BuiltinEmulatorItem.HUD_CORNER.isShown(emulators)) {
-                settingsRowItem(
-                    key = BuiltinEmulatorItem.HUD_CORNER.key,
-                    focusIndex = BuiltinEmulatorItem.HUD_CORNER.focusIndex
-                ) {
-                    SegmentedPreference(
-                        title = stringResource(BuiltinEmulatorItem.HUD_CORNER.labelRes),
-                        options = HudCorner.entries.map { stringResource(it.labelRes) },
-                        selectedIndex = hudCornerFromStored(emulators.hudCorner).ordinal,
-                        isFocused = uiState.focusedIndex == BuiltinEmulatorItem.HUD_CORNER.focusIndex,
-                        onSelect = { index -> viewModel.setHudCorner(HudCorner.entries[index].name) }
-                    )
-                }
-                settingsRowItem(
-                    key = BuiltinEmulatorItem.HUD_BATTERY.key,
-                    focusIndex = BuiltinEmulatorItem.HUD_BATTERY.focusIndex
-                ) {
-                    SwitchPreference(
-                        title = stringResource(BuiltinEmulatorItem.HUD_BATTERY.labelRes),
-                        isEnabled = emulators.hudShowBattery,
-                        isFocused = uiState.focusedIndex == BuiltinEmulatorItem.HUD_BATTERY.focusIndex,
-                        onToggle = { viewModel.setHudShowBattery(it) }
-                    )
-                }
-                settingsRowItem(
-                    key = BuiltinEmulatorItem.HUD_CLOCK.key,
-                    focusIndex = BuiltinEmulatorItem.HUD_CLOCK.focusIndex
-                ) {
-                    SwitchPreference(
-                        title = stringResource(BuiltinEmulatorItem.HUD_CLOCK.labelRes),
-                        isEnabled = emulators.hudShowClock,
-                        isFocused = uiState.focusedIndex == BuiltinEmulatorItem.HUD_CLOCK.focusIndex,
-                        onToggle = { viewModel.setHudShowClock(it) }
-                    )
-                }
-                settingsRowItem(
-                    key = BuiltinEmulatorItem.HUD_PLAYTIME.key,
-                    focusIndex = BuiltinEmulatorItem.HUD_PLAYTIME.focusIndex
-                ) {
-                    SwitchPreference(
-                        title = stringResource(BuiltinEmulatorItem.HUD_PLAYTIME.labelRes),
-                        isEnabled = emulators.hudShowPlaytime,
-                        isFocused = uiState.focusedIndex == BuiltinEmulatorItem.HUD_PLAYTIME.focusIndex,
-                        onToggle = { viewModel.setHudShowPlaytime(it) }
-                    )
-                }
-                settingsRowItem(
-                    key = BuiltinEmulatorItem.HUD_FPS.key,
-                    focusIndex = BuiltinEmulatorItem.HUD_FPS.focusIndex
-                ) {
-                    SwitchPreference(
-                        title = stringResource(BuiltinEmulatorItem.HUD_FPS.labelRes),
-                        subtitle = stringResource(R.string.settings_builtin_hud_fps_subtitle),
-                        isEnabled = emulators.hudShowFps,
-                        isFocused = uiState.focusedIndex == BuiltinEmulatorItem.HUD_FPS.focusIndex,
-                        onToggle = { viewModel.setHudShowFps(it) }
-                    )
-                }
-                settingsRowItem(
-                    key = BuiltinEmulatorItem.HUD_LAST_SAVE.key,
-                    focusIndex = BuiltinEmulatorItem.HUD_LAST_SAVE.focusIndex
-                ) {
-                    SwitchPreference(
-                        title = stringResource(BuiltinEmulatorItem.HUD_LAST_SAVE.labelRes),
-                        isEnabled = emulators.hudShowLastSave,
-                        isFocused = uiState.focusedIndex == BuiltinEmulatorItem.HUD_LAST_SAVE.focusIndex,
-                        onToggle = { viewModel.setHudShowLastSave(it) }
-                    )
-                }
-            }
+            overlaySettingRowItems(
+                rows = overlayRows,
+                layout = uiState.overlay.layout,
+                firstFocusIndex = overlayFirstFocusIndex,
+                focusedIndex = uiState.focusedIndex,
+                viewModel = viewModel
+            )
         }
     }
 }

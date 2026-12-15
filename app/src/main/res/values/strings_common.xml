@@ -1206,11 +1206,90 @@
     <string name="ui_quick_settings_refresh_auto">Auto</string>
     <!-- Refresh rate option. %1$d is a rate in hertz, such as 120. Keep the unit abbreviation. -->
     <string name="ui_quick_settings_refresh_hz">%1$d Hz</string>
-    <!-- Row of the Performance page: shows frame rate, battery and clock over games played
-         in Argosy's own emulator. Noun phrase. -->
-    <string name="ui_quick_settings_hud">Stats overlay</string>
-    <!-- Second line of that row: where the overlay appears. Prepositional phrase. -->
-    <string name="ui_quick_settings_hud_description">In built-in games</string>
+    <!-- Game overlay settings, shown in the quick panel, Settings and the in-game settings.
+         Toggle: a small readout of battery, clock and performance drawn over every game. -->
+    <string name="overlay_setting_enabled">Game overlay</string>
+    <!-- Choice between a one-line overlay and one that adds CPU, GPU and frame meters. -->
+    <string name="overlay_setting_detail">Detail</string>
+    <string name="overlay_setting_detail_compact">Compact</string>
+    <string name="overlay_setting_detail_expanded">Expanded</string>
+    <!-- Look of an overlay group that is not against a screen wall: one capsule, or a
+         separate small box per reading. -->
+    <string name="overlay_setting_style">Style</string>
+    <string name="overlay_setting_style_pill">Pill</string>
+    <string name="overlay_setting_style_chips">Chips</string>
+    <!-- Toggle: lets the overlay be moved by dragging it on the touch screen. -->
+    <string name="overlay_setting_draggable">Drag to move</string>
+    <!-- Screen corner of the group holding battery, clock, session time, FPS and last save. -->
+    <string name="overlay_setting_stats_corner">Stats corner</string>
+    <!-- Toggle: off stands the stats group against the screen's side wall. -->
+    <string name="overlay_setting_stats_floating">Stats floating</string>
+    <!-- Screen corner of the group holding the CPU, GPU and frame pacing meters. -->
+    <string name="overlay_setting_performance_corner">Performance corner</string>
+    <string name="overlay_setting_performance_floating">Performance floating</string>
+    <string name="overlay_setting_corner_top_left">Top left</string>
+    <string name="overlay_setting_corner_top_right">Top right</string>
+    <string name="overlay_setting_corner_bottom_left">Bottom left</string>
+    <string name="overlay_setting_corner_bottom_right">Bottom right</string>
+    <string name="overlay_setting_battery">Battery</string>
+    <string name="overlay_setting_clock">Clock</string>
+    <!-- Toggle: how long the current play session has run. -->
+    <string name="overlay_setting_session_time">Session time</string>
+    <!-- Toggle: how long ago the game last wrote its save file. -->
+    <string name="overlay_setting_last_save">Last save</string>
+    <string name="overlay_setting_fps">FPS</string>
+    <string name="overlay_setting_cpu_gpu">CPU and GPU</string>
+    <!-- Toggle: a bar per frame, green when on time and red when late. -->
+    <string name="overlay_setting_frame_pacing">Frame pacing</string>
+    <!-- Second line of the FPS and Frame pacing rows on a device without root access. -->
+    <string name="overlay_setting_needs_root">Other emulators need root</string>
+    <!-- Action: keep the edits made to this game's own overlay layout. "Save" is a verb. -->
+    <string name="overlay_setting_save_per_game">Save changes</string>
+    <!-- Action: delete this game's own overlay layout and use the shared one again. -->
+    <string name="overlay_setting_clear_per_game">Clear per-game layout</string>
+    <!-- Row that opens the page for laying out the game overlay. -->
+    <string name="overlay_page_customize">Customize overlay</string>
+    <!-- Title of the page for laying out the game overlay. -->
+    <string name="overlay_page_title">Game overlay</string>
+    <!-- Choice of which games the overlay page's edits apply to. -->
+    <string name="overlay_page_applies_to">Applies to</string>
+    <string name="overlay_page_scope_all">All games</string>
+    <string name="overlay_page_scope_this">This game</string>
+    <!-- Section headers of the overlay page. -->
+    <string name="overlay_page_section_look">Look</string>
+    <string name="overlay_page_section_position">Position</string>
+    <string name="overlay_page_section_readouts">Readouts</string>
+    <!-- Overlay group holding battery, clock, session time, FPS and last save. -->
+    <string name="overlay_page_group_stats">Stats</string>
+    <!-- Overlay group holding the CPU, GPU and frame pacing meters. -->
+    <string name="overlay_page_group_performance">Performance</string>
+    <!-- Places an overlay group can stand. A wall place sits flat against the screen's side
+         edge; the others float in a corner. -->
+    <string name="overlay_place_left_wall_top">Left wall, top</string>
+    <string name="overlay_place_top_left">Top left</string>
+    <string name="overlay_place_top_right">Top right</string>
+    <string name="overlay_place_right_wall_top">Right wall, top</string>
+    <string name="overlay_place_right_wall_bottom">Right wall, bottom</string>
+    <string name="overlay_place_bottom_right">Bottom right</string>
+    <string name="overlay_place_bottom_left">Bottom left</string>
+    <string name="overlay_place_left_wall_bottom">Left wall, bottom</string>
+    <!-- Readout chip value while the game has not written a save this session. -->
+    <string name="overlay_page_chip_none_yet">None yet</string>
+    <!-- Battery readout chip value. %1$d is a percentage, such as 80. -->
+    <string name="overlay_page_chip_percent">%1$d%%</string>
+    <!-- Frame pacing readout chip value. -->
+    <string name="overlay_page_chip_pacing">Pacing</string>
+    <string name="overlay_page_chip_empty" translatable="false">--</string>
+    <!-- Name of the focused readout when it needs root access. %1$s is the readout name. -->
+    <string name="overlay_page_caption_needs_root">%1$s (needs root)</string>
+    <!-- Confirmation before deleting this game's own overlay layout. -->
+    <string name="overlay_page_clear_title">Clear per-game layout?</string>
+    <string name="overlay_page_clear_message">This game goes back to the layout shared by all games.</string>
+    <string name="overlay_page_clear_confirm">Clear</string>
+    <!-- Label of the frame pacing meter in the game overlay. -->
+    <string name="ui_game_overlay_pacing_label">Frame pacing</string>
+    <!-- Frame time the game is pacing to. %1$.1f is milliseconds, such as 16.7. -->
+    <string name="ui_game_overlay_pacing_target">%1$.1f ms</string>
     <!-- Notice at the top of the Performance page when Argosy cannot change the device's
          performance and fan settings. Full sentence. -->
     <string name="ui_quick_settings_device_access_notice">Argosy needs permission to change these.</string>

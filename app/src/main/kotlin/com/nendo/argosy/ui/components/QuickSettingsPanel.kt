@@ -61,6 +61,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.hardware.FanController
+import com.nendo.argosy.ui.common.OverlayEditingEffect
 import com.nendo.argosy.ui.components.tuning.ClockLimitStrings
 import com.nendo.argosy.ui.components.tuning.clockLimitLabel
 import com.nendo.argosy.ui.components.tuning.clockLimitValue
@@ -71,6 +72,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.LocalFocusedEnumPickerToken
 import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.primitives.OverlayEdge
 import com.nendo.argosy.ui.primitives.OverlayTier
 import com.nendo.argosy.ui.primitives.rowPaddingHorizontal
 import com.nendo.argosy.ui.theme.AccentHue
@@ -107,6 +109,11 @@ fun QuickSettingsPanel(
     val railFocused by controller.railFocused.collectAsState()
     val enumPickerToken by controller.enumPickerToken.collectAsState()
 
+    val overlayPageShown = activePage == QuickSettingsPage.PERFORMANCE && state.overlay.pageOpen
+    val sheetOnStart by controller.overlaySheetOnStart.collectAsState()
+    val railOnStart = overlayPageShown && sheetOnStart
+    OverlayEditingEffect(open = isVisible && overlayPageShown)
+
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val widthShare = maxWidth * ComponentDefaults.QuickPanel.maxWidthRatio
         val panelWidth by animateDpAsState(
@@ -122,26 +129,45 @@ fun QuickSettingsPanel(
             visible = isVisible,
             tier = OverlayTier.Drawer,
             maxWidth = panelWidth,
+            dim = !overlayPageShown,
+            edge = if (railOnStart) OverlayEdge.Start else OverlayEdge.End,
             marksModalPresence = false
         ) {
+            val rail: @Composable () -> Unit = {
+                QuickSettingsRail(
+                    pages = pages,
+                    activePage = activePage,
+                    focused = railFocused,
+                    onPageSelect = controller::openPage,
+                    onStart = railOnStart
+                )
+            }
             Row(modifier = Modifier.fillMaxSize()) {
+                if (railOnStart) rail()
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                         .observeTouchDown(controller::focusRows)
                 ) {
-                    QuickPanelHeader(title = stringResource(activePage.titleRes))
+                    QuickPanelHeader(
+                        title = stringResource(if (overlayPageShown) R.string.overlay_page_title else activePage.titleRes)
+                    )
                     Box(modifier = Modifier.weight(1f)) {
                         CompositionLocalProvider(
                             LocalQuickPanelRowsFocused provides !railFocused,
                             LocalQuickPanelNarrow provides (widthShare < Dimens.quickPanelWidthWide),
                             LocalFocusedEnumPickerToken provides enumPickerToken
                         ) {
-                            when (activePage) {
-                                QuickSettingsPage.FRIENDS -> friendsPage()
-                                QuickSettingsPage.CONNECTIONS -> connectionsPage()
-                                QuickSettingsPage.MUSIC -> musicPage()
+                            when {
+                                activePage == QuickSettingsPage.FRIENDS -> friendsPage()
+                                activePage == QuickSettingsPage.CONNECTIONS -> connectionsPage()
+                                activePage == QuickSettingsPage.MUSIC -> musicPage()
+                                overlayPageShown -> QuickOverlayPage(
+                                    overlay = state.overlay,
+                                    hardware = state.hardwareStats,
+                                    controller = controller
+                                )
                                 else -> QuickSettingsList(
                                     page = activePage,
                                     state = state,
@@ -157,12 +183,7 @@ fun QuickSettingsPanel(
                     FooterHints(hints = footerHints, onHintClick = onHintClick)
                     NavBarClearanceSpacer()
                 }
-                QuickSettingsRail(
-                    pages = pages,
-                    activePage = activePage,
-                    focused = railFocused,
-                    onPageSelect = controller::openPage
-                )
+                if (!railOnStart) rail()
             }
         }
     }
@@ -599,14 +620,24 @@ private fun QuickSettingsItemRow(
             enabled = enabled
         )
 
-        QuickSettingsItem.HudOverlay -> QuickToggleRow(
+        QuickSettingsItem.OverlayEnabled -> QuickToggleRow(
             icon = Icons.Default.Layers,
-            label = stringResource(R.string.ui_quick_settings_hud),
-            checked = state.hudEnabled,
+            label = stringResource(R.string.overlay_setting_enabled),
+            checked = state.overlay.layout.enabled,
             isFocused = isFocused,
             onFocus = focus,
-            onToggle = controller::setHudEnabled,
-            description = stringResource(R.string.ui_quick_settings_hud_description)
+            onToggle = controller::setOverlayEnabled
+        )
+
+        QuickSettingsItem.OverlayCustomize -> QuickDetailRow(
+            icon = Icons.Default.Tune,
+            label = stringResource(R.string.overlay_page_customize),
+            isFocused = isFocused,
+            onClick = {
+                focus()
+                controller.openOverlayPage()
+            },
+            enabled = state.overlay.layout.enabled
         )
 
         QuickSettingsItem.FriendsPage, QuickSettingsItem.ConnectionsPage, QuickSettingsItem.MusicPlayer -> Unit

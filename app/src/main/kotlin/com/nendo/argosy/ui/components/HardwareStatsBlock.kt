@@ -198,7 +198,7 @@ private fun Sparkline(history: List<Float>, color: Color, minRange: Float) {
 }
 
 @Composable
-private fun clockLabel(mhz: Int): String =
+internal fun clockLabel(mhz: Int): String =
     if (mhz >= 1000) {
         stringResource(R.string.ui_quick_settings_stats_ghz, mhz / 1000f)
     } else {
@@ -206,7 +206,7 @@ private fun clockLabel(mhz: Int): String =
     }
 
 @Composable
-private fun fanSpeedLabel(rpm: Int): String =
+internal fun fanSpeedLabel(rpm: Int): String =
     if (rpm >= 10_000) {
         stringResource(R.string.ui_quick_settings_stats_krpm, rpm / 1000f)
     } else {
@@ -214,11 +214,11 @@ private fun fanSpeedLabel(rpm: Int): String =
     }
 
 @Composable
-private fun temperatureLabel(tempC: Float): String =
+internal fun temperatureLabel(tempC: Float): String =
     stringResource(R.string.ui_quick_settings_stats_celsius, tempC.roundToInt())
 
 @Composable
-private fun heatColor(tempC: Float?): Color = when {
+internal fun heatColor(tempC: Float?): Color = when {
     tempC == null -> LocalArgosyTheme.current.textSecondary
     tempC >= ComponentDefaults.QuickPanel.statsTempHotC -> MaterialTheme.colorScheme.error
     tempC >= ComponentDefaults.QuickPanel.statsTempWarmC -> LocalArgosyTheme.current.statusWarning

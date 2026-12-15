@@ -1689,15 +1689,6 @@
 
     <string name="settings_builtin_two_column_title">Меню в два столбца</string>
 
-    <string name="settings_builtin_section_hud">Строка состояния</string>
-    <string name="settings_builtin_hud_enabled_title">Игровая строка состояния</string>
-    <string name="settings_builtin_hud_corner_title">Угол строки состояния</string>
-    <string name="settings_builtin_hud_battery_title">Показывать заряд батареи</string>
-    <string name="settings_builtin_hud_clock_title">Показывать время</string>
-    <string name="settings_builtin_hud_playtime_title">Показывать время сессии</string>
-    <string name="settings_builtin_hud_fps_title">Показывать FPS</string>
-    <string name="settings_builtin_hud_fps_subtitle">Частота выводимых кадров в секунду; скрыта во время перемотки вперёд</string>
-    <string name="settings_builtin_hud_last_save_title">Показывать последнее быстрое сохранение</string>
 
     <!-- ===== Built-in emulator: controls ===== -->
 
@@ -2825,12 +2816,7 @@
     <string name="settings_launch_args_flag_grant_uri_label">Предоставить чтение URI</string>
     <string name="settings_launch_args_flag_clear_top_label">Очистить верх</string>
 
-    <!-- ===== HudCorner display labels ===== -->
 
-    <string name="settings_hudcorner_top_left">Сверху слева</string>
-    <string name="settings_hudcorner_top_right">Сверху справа</string>
-    <string name="settings_hudcorner_bottom_left">Снизу слева</string>
-    <string name="settings_hudcorner_bottom_right">Снизу справа</string>
 
     <!-- ===== ShaderPickerModal: category headers ===== -->
 
@@ -3159,4 +3145,6 @@
     <string name="settings_search_crumb_builtin_saves">Сохранения</string>
     <string name="settings_search_label_home_layout_selector">Раскладка</string>
     <string name="settings_search_label_platform_emulator">Эмулятор</string>
+    <string name="settings_interface_section_overlay">Оверлей</string>
+    <string name="settings_builtin_section_overlay">Оверлей</string>
 </resources>

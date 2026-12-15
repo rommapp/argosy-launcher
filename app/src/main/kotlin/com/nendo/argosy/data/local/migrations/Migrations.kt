@@ -4733,6 +4733,27 @@ object Migration_245_246 : Migration(245, 246) {
     }
 }
 
+/**
+ * Adds per-game overlay layouts.
+ */
+object Migration_246_247 : Migration(246, 247) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `game_overlay_layouts` (" +
+                "`gameId` INTEGER NOT NULL, `enabled` INTEGER NOT NULL, `detail` TEXT NOT NULL, " +
+                "`style` TEXT NOT NULL, `draggable` INTEGER NOT NULL, `showBattery` INTEGER NOT NULL, " +
+                "`showClock` INTEGER NOT NULL, `showSessionTime` INTEGER NOT NULL, `showFps` INTEGER NOT NULL, " +
+                "`showLastSave` INTEGER NOT NULL, `showCpuGpu` INTEGER NOT NULL, " +
+                "`showFramePacing` INTEGER NOT NULL, `statsCorner` TEXT NOT NULL, " +
+                "`statsFloating` INTEGER NOT NULL, `statsOffsetX` REAL NOT NULL, `statsOffsetY` REAL NOT NULL, " +
+                "`performanceCorner` TEXT NOT NULL, `performanceFloating` INTEGER NOT NULL, " +
+                "`performanceOffsetX` REAL NOT NULL, `performanceOffsetY` REAL NOT NULL, " +
+                "`updatedAt` INTEGER NOT NULL, PRIMARY KEY(`gameId`), " +
+                "FOREIGN KEY(`gameId`) REFERENCES `games`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

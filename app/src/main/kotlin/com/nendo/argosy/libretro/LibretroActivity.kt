@@ -37,7 +37,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.nendo.argosy.ui.input.toGamepadEvent
@@ -58,8 +57,8 @@ import com.nendo.argosy.ui.notification.bandEdgeInsets
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.common.OverlayKind
 import com.nendo.argosy.ui.common.OverlayRequest
+import com.nendo.argosy.ui.common.editIn
 import com.nendo.argosy.ui.common.overlayAlignment
-import com.nendo.argosy.ui.common.overlayCorner
 import com.nendo.argosy.ui.common.placeOverlays
 import com.nendo.argosy.ui.components.launch.LaunchStatusLine
 import com.nendo.argosy.ui.components.launch.LaunchStatusPhase
@@ -161,6 +160,7 @@ import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.util.SafeCoroutineScope
 import com.nendo.argosy.data.emulator.background.TaskSnapshots
 import com.nendo.argosy.util.fixedRequest
+import com.nendo.argosy.util.isTelevision
 import com.nendo.argosy.util.hideSystemBars
 import com.nendo.argosy.util.installImmersiveMode
 import com.nendo.argosy.util.isOnMainDisplay
@@ -218,6 +218,9 @@ open class LibretroActivity : ComponentActivity() {
     @Inject lateinit var playSessionTracker: PlaySessionTracker
     @Inject lateinit var keepAlivePolicy: com.nendo.argosy.data.emulator.background.KeepAlivePolicy
     @Inject lateinit var quickPanelOverlay: com.nendo.argosy.ui.quickpanel.QuickPanelOverlay
+    @Inject lateinit var gameOverlayLayouts: com.nendo.argosy.data.repository.GameOverlayLayoutRepository
+    @Inject lateinit var hardwareStatsReader: com.nendo.argosy.hardware.HardwareStatsReader
+    @Inject lateinit var gameFrameProbe: com.nendo.argosy.hardware.overlay.GameFrameProbe
     @Inject lateinit var performanceProfileSession: com.nendo.argosy.hardware.PerformanceProfileSession
     @Inject lateinit var resumeOverlay: dagger.Lazy<com.nendo.argosy.ui.screens.running.ResumeOverlay>
     @Inject lateinit var hapticManager: com.nendo.argosy.ui.input.HapticFeedbackManager
@@ -312,6 +315,12 @@ open class LibretroActivity : ComponentActivity() {
     private var rollingSaveJob: Job? = null
     private var saveWriteWatchJob: Job? = null
     private var saveWrittenAt by mutableStateOf(0L)
+    private var lastSaveWrittenAtMs by mutableStateOf<Long?>(null)
+    private var overlayLayout by mutableStateOf(
+        com.nendo.argosy.data.model.ResolvedOverlayLayout(com.nendo.argosy.data.model.GameOverlayLayout())
+    )
+    private var overlayUniversal by mutableStateOf(com.nendo.argosy.data.model.GameOverlayLayout())
+    private var overlayNoticeClearance by mutableStateOf<Map<NoticeCorner, androidx.compose.ui.unit.Dp>>(emptyMap())
     private var backHoldJob: Job? = null
     private var backHoldFired = false
     private var guideHoldJob: Job? = null
@@ -1077,8 +1086,28 @@ open class LibretroActivity : ComponentActivity() {
         lifecycleScope.launch {
             sessionLink.saveWrites.collect {
                 val now = System.currentTimeMillis()
+                lastSaveWrittenAtMs = now
                 if (now - saveWrittenAt > SAVE_INDICATOR_MERGE_MS) saveWrittenAt = now
             }
+        }
+        lifecycleScope.launch {
+            gameOverlayLayouts.resolved(gameId).collect { overlayLayout = it }
+        }
+        lifecycleScope.launch {
+            gameOverlayLayouts.universal.collect { overlayUniversal = it }
+        }
+    }
+
+    private val overlayLiveSource = com.nendo.argosy.ui.components.overlay.OverlayLiveSource {
+        kotlinx.coroutines.flow.combine(
+            sessionLink.sessionStart,
+            snapshotFlow { lastSaveWrittenAtMs to measuredFps }
+        ) { start, (lastSave, fps) ->
+            com.nendo.argosy.ui.components.overlay.OverlayLiveInputs(
+                sessionStartMs = start?.toEpochMilli(),
+                lastSaveAtMs = lastSave,
+                fps = fps.takeIf { it > 0 }
+            )
         }
     }
 
@@ -1495,77 +1524,36 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private val fpsReadoutWanted: Boolean
-        get() = touchSettingsState.hudEnabled && touchSettingsState.hudShowFps
+        get() = overlayLayout.layout.let { it.enabled && it.showFps }
 
     @androidx.compose.runtime.Composable
-    private fun rememberHudState(): com.nendo.argosy.ui.components.InGameStatusHudState {
-        val settings = touchSettingsState
-        val battery = com.nendo.argosy.ui.components.rememberBatteryState().value
+    private fun GameOverlayLayer(modifier: Modifier) {
+        val resolved = overlayLayout
         val sessionStart = sessionLink.sessionStart.collectAsState().value
-        var nowMs by androidx.compose.runtime.remember { mutableLongStateOf(System.currentTimeMillis()) }
-        var nowRealtimeMs by androidx.compose.runtime.remember {
-            mutableLongStateOf(android.os.SystemClock.elapsedRealtime())
+        val pacing = androidx.compose.runtime.remember {
+            gameFrameProbe.pacing(
+                com.nendo.argosy.hardware.overlay.gameWindowMatcher(EmulatorRegistry.BUILTIN_PACKAGE)
+            ).takeIf { gameFrameProbe.isAvailable }
         }
-        androidx.compose.runtime.LaunchedEffect(Unit) {
-            while (true) {
-                nowMs = System.currentTimeMillis()
-                nowRealtimeMs = android.os.SystemClock.elapsedRealtime()
-                kotlinx.coroutines.delay(HUD_TICK_INTERVAL_MS)
-            }
-        }
-        val lastSaveAt = saveStateManager.lastStateWriteRealtimeMs
-        return com.nendo.argosy.ui.components.InGameStatusHudState(
-            batteryLevel = battery.level.takeIf { settings.hudShowBattery && it >= 0 },
-            batteryCharging = battery.isCharging,
-            clock = if (settings.hudShowClock) formatClock(nowMs) else null,
-            sessionElapsed = if (settings.hudShowPlaytime && sessionStart != null) {
-                formatDuration(
-                    java.time.Duration.between(sessionStart, java.time.Instant.ofEpochMilli(nowMs)).seconds
-                )
-            } else {
-                null
-            },
-            fps = if (settings.hudShowFps && !hotkeyDispatcher.isFastForwarding) formatFps(measuredFps) else null,
-            lastSave = if (settings.hudShowLastSave && lastSaveAt != null) {
-                formatAgo((nowRealtimeMs - lastSaveAt) / 1000L)
-            } else {
-                null
-            }
+        val readings = com.nendo.argosy.ui.components.overlay.rememberGameOverlayReadings(
+            layout = resolved.layout,
+            sessionStartMs = sessionStart?.toEpochMilli(),
+            lastSaveAtMs = lastSaveWrittenAtMs,
+            counterFps = measuredFps.takeUnless { hotkeyDispatcher.isFastForwarding },
+            hardwareReader = hardwareStatsReader,
+            pacing = pacing
         )
-    }
-
-    private fun hudCornerFor(value: String): com.nendo.argosy.ui.components.HudCorner =
-        com.nendo.argosy.ui.common.hudCornerFromStored(value)
-
-    private fun formatClock(epochMs: Long): String =
-        com.nendo.argosy.util.formatClockTime(this, epochMs)
-
-    /**
-     * Padded to a stable width so the bar does not resize as the digits change. The readouts are
-     * drawn in a monospaced face, so the leading blanks hold their place rather than collapsing.
-     */
-    private fun formatDuration(totalSeconds: Long): String {
-        val safe = totalSeconds.coerceAtLeast(0L)
-        val hours = safe / 3600
-        val minutes = (safe % 3600) / 60
-        val text = if (hours > 0) {
-            getString(R.string.ingame_libretro_hud_duration_hm, hours, minutes)
-        } else {
-            getString(R.string.ingame_libretro_hud_duration_minutes, minutes)
-        }
-        return text.padStart(HUD_DURATION_WIDTH)
-    }
-
-    private fun formatFps(fps: Int): String =
-        getString(R.string.ingame_libretro_hud_fps_format, fps.toString().padStart(HUD_FPS_DIGITS))
-
-    private fun formatAgo(seconds: Long): String {
-        val safe = seconds.coerceAtLeast(0L)
-        return when {
-            safe < 60 -> getString(R.string.ingame_libretro_hud_last_save_just_now)
-            safe < 3600 -> getString(R.string.ingame_libretro_hud_last_save_minutes_ago, safe / 60)
-            else -> getString(R.string.ingame_libretro_hud_last_save_hours_ago, safe / 3600)
-        }
+        com.nendo.argosy.ui.components.overlay.GameOverlay(
+            layout = resolved.layout,
+            readings = readings,
+            modifier = modifier,
+            onPlacementChange = { group, placement ->
+                lifecycleScope.launch {
+                    gameOverlayLayouts.edit(gameId) { it.withPlacement(group, placement) }
+                }
+            },
+            onNoticeClearance = { overlayNoticeClearance = it }
+        )
     }
 
     private fun buildContentView() {
@@ -2076,9 +2064,10 @@ open class LibretroActivity : ComponentActivity() {
                         OverlayRequest(OverlayKind.LAUNCH_STATUS, NoticeCorner.BOTTOM_START)
                             .takeIf { launchStatus != null },
                         OverlayRequest(OverlayKind.SAVE_WRITTEN, NoticeCorner.BOTTOM_START)
-                            .takeIf { saveMarkShowing },
-                        OverlayRequest(OverlayKind.STATUS_HUD, hudCornerFor(touchSettingsState.hudCorner).overlayCorner)
-                            .takeIf { touchSettingsState.hudEnabled }
+                            .takeIf { saveMarkShowing }
+                    ),
+                    com.nendo.argosy.ui.common.ChromeReserve(
+                        gameOverlayDp = if (isAnyMenuOpen) emptyMap() else overlayNoticeClearance.mapValues { it.value.value }
                     )
                 )
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -2137,15 +2126,8 @@ open class LibretroActivity : ComponentActivity() {
                     }
                 }
 
-                val hudPlacement = overlayPlacements[OverlayKind.STATUS_HUD]
-                if (hudPlacement != null && !isAnyMenuOpen) {
-                    com.nendo.argosy.ui.components.InGameStatusHud(
-                        state = rememberHudState(),
-                        placement = hudPlacement,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .safeDrawingPadding()
-                    )
+                if (!isAnyMenuOpen || com.nendo.argosy.ui.common.overlayEditingHere()) {
+                    GameOverlayLayer(Modifier.fillMaxSize().safeDrawingPadding())
                 }
 
                 com.nendo.argosy.ui.components.keyboard.ControllerKeyboardHost(
@@ -2704,14 +2686,18 @@ open class LibretroActivity : ComponentActivity() {
                 touchHaptic = touchSettingsState.touchControlsHaptic,
                 touchLockOrientation = touchSettingsState.touchControlsLockOrientation,
                 touchGenesis6Button = touchSettingsState.touchControlsGenesis6Button,
-                hudEnabled = touchSettingsState.hudEnabled,
-                hudCorner = touchSettingsState.hudCorner,
-                hudShowBattery = touchSettingsState.hudShowBattery,
-                hudShowClock = touchSettingsState.hudShowClock,
-                hudShowPlaytime = touchSettingsState.hudShowPlaytime,
-                hudShowFps = touchSettingsState.hudShowFps,
-                hudShowLastSave = touchSettingsState.hudShowLastSave
+                overlay = overlayLayout,
+                overlayUniversal = overlayUniversal,
+                overlayGameId = gameId.takeIf { it != -1L },
+                overlayCanDrag = !isTelevision(),
+                overlayHasRoot = gameFrameProbe.isAvailable
             ),
+            overlayLive = com.nendo.argosy.ui.components.overlay.OverlayLiveInputs(
+                sessionStartMs = sessionLink.sessionStart.collectAsState().value?.toEpochMilli(),
+                lastSaveAtMs = lastSaveWrittenAtMs,
+                fps = measuredFps.takeIf { it > 0 }
+            ),
+            overlayHardwareReader = hardwareStatsReader,
             onControlsAction = ::handleControlsAction,
             coreOptions = buildCoreOptionItems(),
             coreOptionsSupported = resolvedCoreId?.let {
@@ -3612,26 +3598,19 @@ open class LibretroActivity : ComponentActivity() {
             is InGameControlsAction.SetTouchGenesis6Button -> {
                 lifecycleScope.launch { preferencesRepository.setTouchControlsGenesis6Button(action.enabled) }
             }
-            is InGameControlsAction.SetHudEnabled -> {
-                lifecycleScope.launch { preferencesRepository.setHudEnabled(action.enabled) }
+            is InGameControlsAction.SetOverlayEnabled -> {
+                lifecycleScope.launch { gameOverlayLayouts.edit(gameId) { it.copy(enabled = action.enabled) } }
             }
-            is InGameControlsAction.SetHudCorner -> {
-                lifecycleScope.launch { preferencesRepository.setHudCorner(action.corner.name) }
+            is InGameControlsAction.EditOverlay -> {
+                lifecycleScope.launch {
+                    gameOverlayLayouts.editIn(action.scope, gameId.takeIf { it != -1L }, action.transform)
+                }
             }
-            is InGameControlsAction.SetHudShowBattery -> {
-                lifecycleScope.launch { preferencesRepository.setHudShowBattery(action.enabled) }
+            InGameControlsAction.SaveOverlayPerGame -> {
+                lifecycleScope.launch { gameOverlayLayouts.savePerGame(gameId) }
             }
-            is InGameControlsAction.SetHudShowClock -> {
-                lifecycleScope.launch { preferencesRepository.setHudShowClock(action.enabled) }
-            }
-            is InGameControlsAction.SetHudShowPlaytime -> {
-                lifecycleScope.launch { preferencesRepository.setHudShowPlaytime(action.enabled) }
-            }
-            is InGameControlsAction.SetHudShowFps -> {
-                lifecycleScope.launch { preferencesRepository.setHudShowFps(action.enabled) }
-            }
-            is InGameControlsAction.SetHudShowLastSave -> {
-                lifecycleScope.launch { preferencesRepository.setHudShowLastSave(action.enabled) }
+            InGameControlsAction.ClearOverlayPerGame -> {
+                lifecycleScope.launch { gameOverlayLayouts.clearPerGame(gameId) }
             }
         }
     }
@@ -3985,7 +3964,13 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun onBackHeld() {
         if (isAnyMenuOpen) return
-        if (!quickPanelOverlay.show(gameDisplayId(), resultOwner = this, tuningControls = slotTuningControls)) {
+        val shown = quickPanelOverlay.show(
+            gameDisplayId(),
+            resultOwner = this,
+            tuningControls = slotTuningControls,
+            overlayLive = overlayLiveSource
+        )
+        if (!shown) {
             showMenu()
             return
         }
@@ -4793,11 +4778,6 @@ open class LibretroActivity : ComponentActivity() {
         private const val PROMPT_CLEAR_MARGIN_MS = 50L
 
         private const val FPS_SAMPLE_INTERVAL_MS = 1_000L
-
-        private const val HUD_TICK_INTERVAL_MS = 1_000L
-
-        private const val HUD_DURATION_WIDTH = 4
-        private const val HUD_FPS_DIGITS = 3
 
         private const val SPEEDRUN_PANEL_FRACTION_DEFAULT = 0.30f
         private val SPEEDRUN_PANEL_FRACTION_RANGE = 0.20f..0.40f

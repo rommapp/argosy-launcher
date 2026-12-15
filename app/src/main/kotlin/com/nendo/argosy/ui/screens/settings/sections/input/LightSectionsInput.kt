@@ -14,8 +14,6 @@ import com.nendo.argosy.ui.screens.settings.delegates.ControlsSettingsDelegate
 import com.nendo.argosy.util.LogLevel
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.domain.model.HomeLayoutKind
-import com.nendo.argosy.ui.common.hudCornerFromStored
-import com.nendo.argosy.ui.components.HudCorner
 import com.nendo.argosy.ui.components.isHomeLayoutFieldAtBound
 import com.nendo.argosy.ui.components.isToggle
 import com.nendo.argosy.ui.screens.settings.ARCHITECTURE_OPTIONS
@@ -35,6 +33,8 @@ import com.nendo.argosy.ui.screens.settings.sections.presentationItemAtFocusInde
 import com.nendo.argosy.ui.screens.settings.sections.presentationSections
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
+import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayRowAt
+import com.nendo.argosy.ui.screens.settings.sections.overlayRowAdjust
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
 import com.nendo.argosy.ui.screens.settings.sections.ControllerGripItem
 import com.nendo.argosy.ui.screens.settings.sections.GRIP_RESERVE_PERCENT_STEP
@@ -450,6 +450,9 @@ internal class LightSectionsInput(
     private fun handleBuiltinEmulatorLeftRight(direction: Int): InputResult {
         val state = viewModel.uiState.value
         if (!state.emulators.builtinLibretroEnabled) return InputResult.UNHANDLED
+        builtinOverlayRowAt(state.focusedIndex, state)?.let { row ->
+            return overlayRowAdjust(viewModel, row, state.overlay.layout, direction)
+        }
         return when (state.focusedIndex) {
             BuiltinEmulatorItem.ARCHITECTURE.focusIndex -> stepOption(
                 ARCHITECTURE_OPTIONS,
@@ -457,11 +460,6 @@ internal class LightSectionsInput(
                 direction,
                 viewModel::setBuiltinArchitecture
             )
-            BuiltinEmulatorItem.HUD_CORNER.focusIndex -> stepOption(
-                HudCorner.entries,
-                hudCornerFromStored(state.emulators.hudCorner),
-                direction
-            ) { viewModel.setHudCorner(it.name) }
             else -> InputResult.UNHANDLED
         }
     }

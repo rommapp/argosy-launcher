@@ -55,6 +55,8 @@ class QuickSettingsLedTest {
             performanceResolver = mockk(relaxed = true),
             performanceStore = mockk(relaxed = true),
             tuningControls = com.nendo.argosy.hardware.PerformanceTuningControls.Unavailable,
+            overlayLayouts = overlayLayoutsOf(),
+            overlayCanDrag = true,
             refreshController = mockk(relaxed = true),
             hardwareStatsReader = mockk(relaxed = true),
             ledController = mockk<LEDController>(relaxed = true) { every { isAvailable } returns ledAvailable },

@@ -9,7 +9,6 @@ import com.nendo.argosy.ui.common.OverlayKind.LAUNCH_STATUS
 import com.nendo.argosy.ui.common.OverlayKind.NOTICES
 import com.nendo.argosy.ui.common.OverlayKind.SAVE_WRITTEN
 import com.nendo.argosy.ui.common.OverlayKind.SCREEN_SET_PROMPT
-import com.nendo.argosy.ui.common.OverlayKind.STATUS_HUD
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,7 +18,7 @@ class OverlayCornersTest {
     private val corners = NoticeCorner.entries
 
     private val launcherKinds = listOf(SCREEN_SET_PROMPT, NOTICES, LAUNCH_STATUS)
-    private val inGameKinds = listOf(NOTICES, LAUNCH_STATUS, SAVE_WRITTEN, STATUS_HUD)
+    private val inGameKinds = listOf(NOTICES, LAUNCH_STATUS, SAVE_WRITTEN)
     private val surfaces = listOf(launcherKinds, inGameKinds)
 
     private fun arrangements(kinds: List<OverlayKind>): List<List<OverlayRequest>> =
@@ -34,13 +33,13 @@ class OverlayCornersTest {
     @Test
     fun `the arrangement space covers every preference combination on both surfaces`() {
         assertEquals(64, arrangements(launcherKinds).toSet().size)
-        assertEquals(256, arrangements(inGameKinds).toSet().size)
+        assertEquals(64, arrangements(inGameKinds).toSet().size)
     }
 
     @Test
-    fun `the kinds rank prompt, notices, launch status, save mark, hud`() {
+    fun `the kinds rank prompt, notices, launch status, save mark`() {
         assertEquals(
-            listOf(SCREEN_SET_PROMPT, NOTICES, LAUNCH_STATUS, SAVE_WRITTEN, STATUS_HUD),
+            listOf(SCREEN_SET_PROMPT, NOTICES, LAUNCH_STATUS, SAVE_WRITTEN),
             OverlayKind.entries.toList()
         )
     }
@@ -110,18 +109,13 @@ class OverlayCornersTest {
     }
 
     @Test
-    fun `the save mark gives way to the launch status line and moves the hud`() {
+    fun `the save mark gives way to the launch status line`() {
         corners.forEach { corner ->
             val withStatus = allocateOverlayCorners(
                 listOf(OverlayRequest(SAVE_WRITTEN, corner), OverlayRequest(LAUNCH_STATUS, corner))
             )
             assertEquals(corner, withStatus[LAUNCH_STATUS])
             assertEquals(corner.acrossEdge(), withStatus[SAVE_WRITTEN])
-            val withHud = allocateOverlayCorners(
-                listOf(OverlayRequest(STATUS_HUD, corner), OverlayRequest(SAVE_WRITTEN, corner))
-            )
-            assertEquals(corner, withHud[SAVE_WRITTEN])
-            assertEquals(corner.acrossEdge(), withHud[STATUS_HUD])
         }
     }
 
@@ -146,11 +140,11 @@ class OverlayCornersTest {
     }
 
     @Test
-    fun `with every corner held the lowest overlay is left out`() {
+    fun `every kind asking for one corner fills all four`() {
         corners.forEach { corner ->
             val allocated = allocateOverlayCorners(OverlayKind.entries.map { OverlayRequest(it, corner) })
             assertEquals(corners.toSet(), allocated.values.toSet())
-            assertEquals(OverlayKind.entries.toSet() - STATUS_HUD, allocated.keys)
+            assertEquals(OverlayKind.entries.toSet(), allocated.keys)
         }
     }
 
@@ -176,12 +170,12 @@ class OverlayCornersTest {
             listOf(
                 OverlayRequest(NOTICES, BOTTOM_START),
                 OverlayRequest(LAUNCH_STATUS, BOTTOM_START),
-                OverlayRequest(STATUS_HUD, BOTTOM_START)
+                OverlayRequest(SAVE_WRITTEN, BOTTOM_START)
             )
         )
         assertEquals(BOTTOM_START, allocated[NOTICES])
         assertEquals(BOTTOM_END, allocated[LAUNCH_STATUS])
-        assertEquals(TOP_START, allocated[STATUS_HUD])
+        assertEquals(TOP_START, allocated[SAVE_WRITTEN])
     }
 
     @Test
@@ -190,19 +184,18 @@ class OverlayCornersTest {
             listOf(
                 OverlayRequest(NOTICES, BOTTOM_START),
                 OverlayRequest(LAUNCH_STATUS, BOTTOM_END),
-                OverlayRequest(STATUS_HUD, BOTTOM_START)
+                OverlayRequest(SAVE_WRITTEN, BOTTOM_START)
             )
         )
-        assertEquals(TOP_START, allocated[STATUS_HUD])
+        assertEquals(TOP_START, allocated[SAVE_WRITTEN])
     }
 
     @Test
-    fun `every in-game overlay asking for one corner fills all four in rank order`() {
+    fun `every in-game overlay asking for one corner takes corners in rank order`() {
         val allocated = allocateOverlayCorners(inGameKinds.map { OverlayRequest(it, BOTTOM_START) })
         assertEquals(BOTTOM_START, allocated[NOTICES])
         assertEquals(BOTTOM_END, allocated[LAUNCH_STATUS])
         assertEquals(TOP_START, allocated[SAVE_WRITTEN])
-        assertEquals(TOP_END, allocated[STATUS_HUD])
     }
 
     @Test
@@ -225,10 +218,10 @@ class OverlayCornersTest {
     @Test
     fun `an absent overlay holds no corner`() {
         val allocated = allocateOverlayCorners(
-            listOf(OverlayRequest(NOTICES, BOTTOM_END), OverlayRequest(STATUS_HUD, BOTTOM_START))
+            listOf(OverlayRequest(NOTICES, BOTTOM_END), OverlayRequest(SAVE_WRITTEN, BOTTOM_START))
         )
-        assertEquals(setOf(NOTICES, STATUS_HUD), allocated.keys)
-        assertEquals(BOTTOM_START, allocated[STATUS_HUD])
+        assertEquals(setOf(NOTICES, SAVE_WRITTEN), allocated.keys)
+        assertEquals(BOTTOM_START, allocated[SAVE_WRITTEN])
     }
 
     @Test
@@ -240,26 +233,45 @@ class OverlayCornersTest {
     }
 
     @Test
-    fun `the default notice corner leaves the launch status line, the save mark and the default hud where they ask to be`() {
+    fun `the default notice corner leaves the launch status line and the save mark where they ask to be`() {
         val allocated = allocateOverlayCorners(
             listOf(
                 OverlayRequest(NOTICES, NoticeCorner.DEFAULT),
-                OverlayRequest(LAUNCH_STATUS, BOTTOM_START),
-                OverlayRequest(STATUS_HUD, TOP_START)
+                OverlayRequest(LAUNCH_STATUS, BOTTOM_START)
             )
         )
         assertEquals(BOTTOM_END, allocated[NOTICES])
         assertEquals(BOTTOM_START, allocated[LAUNCH_STATUS])
-        assertEquals(TOP_START, allocated[STATUS_HUD])
         val saving = allocateOverlayCorners(
             listOf(
                 OverlayRequest(NOTICES, NoticeCorner.DEFAULT),
-                OverlayRequest(SAVE_WRITTEN, BOTTOM_START),
-                OverlayRequest(STATUS_HUD, TOP_START)
+                OverlayRequest(SAVE_WRITTEN, BOTTOM_START)
             )
         )
         assertEquals(BOTTOM_START, saving[SAVE_WRITTEN])
-        assertEquals(TOP_START, saving[STATUS_HUD])
+    }
+
+    @Test
+    fun `a corner's clearance is the larger of its chrome and the game overlay held there`() {
+        val reserve = ChromeReserve(
+            topStartDp = 30f,
+            bottomDp = 48f,
+            gameOverlayDp = mapOf(TOP_START to 20f, TOP_END to 64f, BOTTOM_START to 90f)
+        )
+        assertEquals(30f, reserve.clearanceDp(TOP_START), 0f)
+        assertEquals(64f, reserve.clearanceDp(TOP_END), 0f)
+        assertEquals(90f, reserve.clearanceDp(BOTTOM_START), 0f)
+        assertEquals(48f, reserve.clearanceDp(BOTTOM_END), 0f)
+    }
+
+    @Test
+    fun `notices shift below the game overlay in whichever corner they land`() {
+        val reserve = ChromeReserve(gameOverlayDp = corners.associateWith { 40f + it.ordinal })
+        everyArrangement().forEach { requests ->
+            placeOverlays(requests, reserve).values.forEach { placement ->
+                assertEquals(40f + placement.corner.ordinal, placement.clearanceDp, 0f)
+            }
+        }
     }
 
     @Test

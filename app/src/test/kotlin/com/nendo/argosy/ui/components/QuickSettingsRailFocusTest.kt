@@ -63,6 +63,8 @@ class QuickSettingsRailFocusTest {
             performanceResolver = mockk(relaxed = true),
             performanceStore = mockk(relaxed = true),
             tuningControls = PerformanceTuningControls.Unavailable,
+            overlayLayouts = overlayLayoutsOf(),
+            overlayCanDrag = true,
             refreshController = mockk(relaxed = true),
             hardwareStatsReader = mockk(relaxed = true),
             ledController = mockk<LEDController>(relaxed = true) { every { isAvailable } returns true },

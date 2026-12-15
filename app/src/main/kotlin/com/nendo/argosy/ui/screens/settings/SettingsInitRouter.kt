@@ -16,8 +16,10 @@ import com.nendo.argosy.core.input.DetectedLayout
 import com.nendo.argosy.ui.screens.settings.delegates.StorageSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.sections.steamMaxFocusIndex
 import com.nendo.argosy.util.AppPaths
+import com.nendo.argosy.util.RootShell
 import com.nendo.argosy.util.isTelevision
 import com.nendo.argosy.R
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -28,6 +30,7 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
     vm.displayDelegate.state.onEach { display ->
@@ -81,6 +84,23 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
     vm.emulatorDelegate.state.onEach { emulators ->
         vm._uiState.update { it.copy(emulators = emulators) }
     }.launchIn(vm.viewModelScope)
+
+    vm.overlayLayoutRepository.universal.onEach { layout ->
+        vm._uiState.update { state ->
+            val updated = state.copy(overlay = state.overlay.copy(layout = layout))
+            when (state.currentSection) {
+                SettingsSection.INTERFACE, SettingsSection.BUILTIN_EMULATOR ->
+                    updated.copy(focusedIndex = updated.focusedIndex.coerceIn(0, routeMaxFocusIndexOf(vm, updated)))
+                else -> updated
+            }
+        }
+    }.launchIn(vm.viewModelScope)
+
+    vm.viewModelScope.launch {
+        val canDrag = !vm.context.isTelevision()
+        val hasRoot = withContext(Dispatchers.IO) { RootShell.isAvailable }
+        vm._uiState.update { it.copy(overlay = it.overlay.copy(canDrag = canDrag, hasRoot = hasRoot)) }
+    }
 
     vm.emulatorDelegate.observeCoreUpdateCount().onEach { count ->
         vm.emulatorDelegate.updateCoreUpdatesAvailable(count)
@@ -801,13 +821,6 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             externalGamesStayOpen = externalGamesStayOpen,
             architectureDisplay = architectureAbiToDisplay(archOverride),
             ingameMenuTwoColumn = builtinSettings.ingameMenuTwoColumn,
-            hudEnabled = builtinSettings.hudEnabled,
-            hudCorner = builtinSettings.hudCorner,
-            hudShowBattery = builtinSettings.hudShowBattery,
-            hudShowClock = builtinSettings.hudShowClock,
-            hudShowPlaytime = builtinSettings.hudShowPlaytime,
-            hudShowFps = builtinSettings.hudShowFps,
-            hudShowLastSave = builtinSettings.hudShowLastSave,
             emulatorUpdateVersions = currentEmulatorState.emulatorUpdateVersions,
             coreUpdatesAvailable = currentEmulatorState.coreUpdatesAvailable
         ))

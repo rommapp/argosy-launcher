@@ -182,6 +182,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var overAppNoticeWindow: dagger.Lazy<com.nendo.argosy.ui.notification.OverAppNoticeWindow>
 
     @Inject
+    lateinit var gameOverlayWindow: dagger.Lazy<com.nendo.argosy.ui.overlay.GameOverlayWindow>
+
+    @Inject
     lateinit var batteryNoticePoster: dagger.Lazy<com.nendo.argosy.ui.notification.BatteryNoticePoster>
 
     @Inject
@@ -308,6 +311,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         syncServiceController.start()
         pushInstallCoordinator.start()
         overAppNoticeWindow.get().start()
+        gameOverlayWindow.get().start()
         batteryNoticePoster.get().start()
         controllerNoticePoster.get().start()
         savedPadSeatsPublisher.get().start()

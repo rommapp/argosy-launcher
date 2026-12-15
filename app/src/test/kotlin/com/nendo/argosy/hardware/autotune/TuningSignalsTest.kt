@@ -118,6 +118,22 @@ class TuningSignalsTest {
     }
 
     @Test
+    fun `layer pick reads the layer name out of requested layer state lines`() {
+        val androidFifteen = listOf(
+            "RequestedLayerState{3062277 ActivityRecordInputSink $SLOT_WINDOW#11184 parentId=11174 z=-2147483648}",
+            "RequestedLayerState{Background for SurfaceView[$SLOT_WINDOW]#11182 parentId=11180 relativeParentId=11176 z=-2147483648}",
+            "RequestedLayerState{SurfaceView[$SLOT_WINDOW](BLAST)#11181 parentId=11180}",
+            "RequestedLayerState{ActivityRecord{7271ee4 u0 $SLOT_WINDOW#11174 parentId=11173}",
+            "RequestedLayerState{SurfaceView[$SLOT_WINDOW]#11180 parentId=11179 relativeParentId=11176 z=-2}"
+        )
+
+        assertEquals(
+            "SurfaceView[$SLOT_WINDOW](BLAST)#11181",
+            GameLayer.resolve(androidFifteen) { it.contains("libretro.slot.LibretroSlot") }
+        )
+    }
+
+    @Test
     fun `layer pick matches an external emulator by package prefix`() {
         val lines = SF_LIST + "SurfaceView[org.ppsspp.ppsspp/org.ppsspp.ppsspp.PpssppActivity](BLAST)#20011"
 

@@ -100,7 +100,10 @@ import com.nendo.argosy.data.preferences.ActiveControllerProfiles
 import com.nendo.argosy.ui.common.OverlayPanelState
 import com.nendo.argosy.ui.theme.ALauncherTheme
 import com.nendo.argosy.ui.theme.ThemeViewModel
+import com.nendo.argosy.data.repository.GameOverlayLayoutRepository
+import com.nendo.argosy.ui.components.overlay.OverlayLiveSource
 import com.nendo.argosy.util.hideWindowSystemBars
+import com.nendo.argosy.util.isTelevision
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -164,7 +167,9 @@ class QuickPanelOverlay @Inject constructor(
     private val downloadManager: DownloadManager,
     private val syncQueueManager: SyncQueueManager,
     private val activityHistory: ActivityHistory,
-    private val activeControllerProfiles: ActiveControllerProfiles
+    private val activeControllerProfiles: ActiveControllerProfiles,
+    private val gameOverlayLayouts: GameOverlayLayoutRepository,
+    private val playSessionTracker: dagger.Lazy<com.nendo.argosy.data.emulator.PlaySessionTracker>
 ) {
     private val _isOpen = MutableStateFlow(false)
     val isOpen: StateFlow<Boolean> = _isOpen.asStateFlow()
@@ -179,17 +184,24 @@ class QuickPanelOverlay @Inject constructor(
      * cannot be added, so the caller can fall back to its own menu. [resultOwner] runs the
      * panel's permission requests, such as Bluetooth access on the Connections page; without one,
      * each request answers as declined. [tuningControls] replaces this process's tuning session,
-     * for a game process whose play session lives in Argosy's main process.
+     * for a game process whose play session lives in Argosy's main process; [overlayLive] does the
+     * same for the session readings the game overlay page shows.
      */
     fun show(
         displayId: Int,
         resultOwner: ActivityResultRegistryOwner?,
-        tuningControls: com.nendo.argosy.hardware.PerformanceTuningControls? = null
+        tuningControls: com.nendo.argosy.hardware.PerformanceTuningControls? = null,
+        overlayLive: OverlayLiveSource? = null
     ): Boolean {
         if (session != null) return true
         if (!canShow()) return false
         val windowContext = windowContextFor(displayId) ?: return false
-        val next = Session(windowContext, resultOwner ?: DeclinedResultRegistryOwner(), tuningControls ?: tuningSession)
+        val next = Session(
+            windowContext,
+            resultOwner ?: DeclinedResultRegistryOwner(),
+            tuningControls ?: tuningSession,
+            overlayLive ?: OverlayLiveSource.of(playSessionTracker.get())
+        )
         if (!next.attach()) {
             next.detach()
             return false
@@ -236,7 +248,8 @@ class QuickPanelOverlay @Inject constructor(
     private inner class Session(
         private val windowContext: Context,
         private val resultOwner: ActivityResultRegistryOwner,
-        private val tuningControls: com.nendo.argosy.hardware.PerformanceTuningControls
+        private val tuningControls: com.nendo.argosy.hardware.PerformanceTuningControls,
+        private val overlayLive: OverlayLiveSource
     ) {
         private val owner = OverlayWindowOwner()
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -254,6 +267,8 @@ class QuickPanelOverlay @Inject constructor(
             performanceResolver = performanceResolver,
             performanceStore = performanceStore,
             tuningControls = tuningControls,
+            overlayLayouts = gameOverlayLayouts,
+            overlayCanDrag = !context.isTelevision(),
             refreshController = refreshController,
             hardwareStatsReader = hardwareStatsReader,
             ledController = ledController,
@@ -264,7 +279,8 @@ class QuickPanelOverlay @Inject constructor(
             power = QuickPowerController(powerActions, scope),
             activity = QuickActivityController(downloadManager, syncQueueManager, activityHistory, scope),
             wrapMode = { prefs.value.menuWrapMode },
-            scope = scope
+            scope = scope,
+            overlayLive = overlayLive
         )
         private val viewModels = ViewModelProvider(owner.viewModelStore, OverlayViewModelFactory())
         private val music = viewModels[MusicPlayerViewModel::class.java]
@@ -433,6 +449,7 @@ class QuickPanelOverlay @Inject constructor(
                         )
                         QuickConnectionsModals(state = connectionsState, controller = connections)
                         QuickPowerModals(controller = settings.power)
+                        com.nendo.argosy.ui.components.QuickOverlayModals(controller = settings.overlayPage)
                         com.nendo.argosy.ui.components.tuning.QuickTuningModals(
                             controller = settings.tuningSheets,
                             tuning = state.tuning

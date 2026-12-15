@@ -1653,15 +1653,6 @@
 
     <string name="settings_builtin_two_column_title">Menú de dos columnas</string>
 
-    <string name="settings_builtin_section_hud">Barra de estado</string>
-    <string name="settings_builtin_hud_enabled_title">Barra de estado en el juego</string>
-    <string name="settings_builtin_hud_corner_title">Esquina de la barra de estado</string>
-    <string name="settings_builtin_hud_battery_title">Mostrar batería</string>
-    <string name="settings_builtin_hud_clock_title">Mostrar reloj</string>
-    <string name="settings_builtin_hud_playtime_title">Mostrar duración de la sesión</string>
-    <string name="settings_builtin_hud_fps_title">Mostrar FPS</string>
-    <string name="settings_builtin_hud_fps_subtitle">Fotogramas por segundo mostrados; se oculta durante el avance rápido</string>
-    <string name="settings_builtin_hud_last_save_title">Mostrar último estado guardado</string>
 
     <!-- ===== Built-in emulator: controls ===== -->
 
@@ -2770,12 +2761,7 @@
     <string name="settings_launch_args_flag_grant_uri_label">Conceder URI de lectura</string>
     <string name="settings_launch_args_flag_clear_top_label">Borrar superior</string>
 
-    <!-- ===== HudCorner display labels ===== -->
 
-    <string name="settings_hudcorner_top_left">Superior izquierda</string>
-    <string name="settings_hudcorner_top_right">Superior derecha</string>
-    <string name="settings_hudcorner_bottom_left">Inferior izquierda</string>
-    <string name="settings_hudcorner_bottom_right">Inferior derecha</string>
 
     <!-- ===== ShaderPickerModal: category headers ===== -->
 
@@ -3091,4 +3077,6 @@
     <string name="settings_search_crumb_builtin_saves">Partidas guardadas</string>
     <string name="settings_search_label_home_layout_selector">Diseño</string>
     <string name="settings_search_label_platform_emulator">Emulador</string>
+    <string name="settings_interface_section_overlay">Superposición</string>
+    <string name="settings_builtin_section_overlay">Superposición</string>
 </resources>

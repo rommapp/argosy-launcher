@@ -45,20 +45,24 @@ internal fun QuickSettingsRail(
     activePage: QuickSettingsPage,
     focused: Boolean,
     onPageSelect: (QuickSettingsPage) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onStart: Boolean = false
 ) {
     val theme = LocalArgosyTheme.current
-    Row(
-        modifier = modifier
-            .width(Dimens.quickPanelRailWidth)
-            .fillMaxHeight()
-    ) {
+    val divider: @Composable () -> Unit = {
         Box(
             modifier = Modifier
                 .width(Dimens.borderThin)
                 .fillMaxHeight()
                 .background(theme.hairlineLow)
         )
+    }
+    Row(
+        modifier = modifier
+            .width(Dimens.quickPanelRailWidth)
+            .fillMaxHeight()
+    ) {
+        if (!onStart) divider()
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -77,6 +81,7 @@ internal fun QuickSettingsRail(
                 }
             }
         }
+        if (onStart) divider()
     }
 }
 

@@ -99,6 +99,34 @@ Storage section has its own file, content-storage.md.
   value. From a row with no horizontal control Right always moves to the rail. It mirrors
   Settings, where Left returns to the rail only when the row has nothing to move.
 
+- DECIDED (2026-12-15): The quick panel's overlay readouts are a chip grid (option 1 of
+  https://claude.ai/artifact/FQr549xHEnVxjBRDZT3Th7), not a list of switches. Each chip shows
+  its readout's icon and live value, and Confirm lights or dims it. The owner's addition: each
+  group caption carries a label on its right that names the focused chip, "like that, where
+  battery % changes based on what the cursor is highlighting".
+- DECIDED (2026-12-15): The quick panel shows no picture or map of the screen. The owner's
+  words: "in the quick menu, we'd be better off just showing a dummy screen or something, but
+  even then, it feels heavy." A screen map is acceptable on the Settings screens.
+- DECIDED (2026-12-15): Settings > Interface and Settings > Built-in Emulator edit the overlay
+  on a screen map with a preview pane (concept B of
+  https://claude.ai/artifact/WbJvvbnmGR19GY4SNynHbs). The quick panel keeps the chip grid.
+- PROPOSED (2026-12-15): The built-in emulator's in-game settings screen follows the quick
+  panel, not Settings, because it is drawn over the running game like the quick panel.
+- DECIDED (2026-12-15): While the group being placed sits on the sheet's side of the screen,
+  the quick panel moves to the opposite edge so the live overlay stays visible. The page rail
+  flips with it to the outer screen edge: "the menu pages should flip sides when we move the
+  overlay menu".
+- DECIDED (2026-12-15): An "Applies to: All games / This game" switch at the top of the
+  overlay page replaces the Make per-game layout row. In This game the first change makes the
+  copy. Save changes and Clear per-game layout show only in This game, and Clear asks to
+  confirm.
+- DECIDED (2026-12-15): Applies to, Detail and Style use the standard enum pill, and Drag to
+  move the standard switch. The owner's words: "I appreciate leaning into our standard
+  enum/switch components." New overlay controls reuse the standard rows before drawing a new
+  control.
+- PROPOSED (2026-12-15): The Performance group defaults to top right so the two groups do not
+  stack in one corner on a fresh install.
+
 ## Settings Draft
 
 - PROPOSED (mock): the Settings Draft, playable at

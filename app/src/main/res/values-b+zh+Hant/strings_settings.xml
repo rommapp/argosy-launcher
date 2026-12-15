@@ -1483,15 +1483,6 @@
 
     <string name="settings_builtin_two_column_title">雙欄選單</string>
 
-    <string name="settings_builtin_section_hud">狀態列</string>
-    <string name="settings_builtin_hud_enabled_title">遊戲內狀態列</string>
-    <string name="settings_builtin_hud_corner_title">狀態列位置</string>
-    <string name="settings_builtin_hud_battery_title">顯示電量</string>
-    <string name="settings_builtin_hud_clock_title">顯示時鐘</string>
-    <string name="settings_builtin_hud_playtime_title">顯示本次遊玩時間</string>
-    <string name="settings_builtin_hud_fps_title">顯示FPS</string>
-    <string name="settings_builtin_hud_fps_subtitle">顯示每秒畫面數；快轉時會隱藏</string>
-    <string name="settings_builtin_hud_last_save_title">顯示最近的即時存檔</string>
 
     <string name="settings_builtin_controls_section_controllers">控制器</string>
     <string name="settings_builtin_controls_section_sticks">類比搖桿</string>
@@ -2467,10 +2458,6 @@
     <string name="settings_launch_args_flag_grant_uri_label">授予URI讀取權</string>
     <string name="settings_launch_args_flag_clear_top_label">清除頂層</string>
 
-    <string name="settings_hudcorner_top_left">左上</string>
-    <string name="settings_hudcorner_top_right">右上</string>
-    <string name="settings_hudcorner_bottom_left">左下</string>
-    <string name="settings_hudcorner_bottom_right">右下</string>
 
     <string name="shader_category_crt">CRT</string>
     <string name="shader_category_handheld">掌機</string>
@@ -2754,4 +2741,6 @@
     <string name="settings_search_crumb_builtin_saves">存檔</string>
     <string name="settings_search_label_home_layout_selector">版面配置</string>
     <string name="settings_search_label_platform_emulator">模擬器</string>
+    <string name="settings_interface_section_overlay">疊加層</string>
+    <string name="settings_builtin_section_overlay">疊加層</string>
 </resources>

@@ -578,6 +578,7 @@ class PlaySessionTracker @Inject constructor(
             return
         }
         saveObserved.set(false)
+        _lastSaveWrittenAtMs.value = null
         sessionServiceStarted.set(false)
         backgroundGrace.clear()
         lastScreenOnTime = Instant.now()
@@ -1096,8 +1097,17 @@ class PlaySessionTracker @Inject constructor(
 
     val saveWrites: kotlinx.coroutines.flow.SharedFlow<Unit> = _saveWrites
 
+    private val _lastSaveWrittenAtMs = MutableStateFlow<Long?>(null)
+
+    /**
+     * Wall-clock time of the last save write the watcher saw in the current session, null until the
+     * first one.
+     */
+    val lastSaveWrittenAtMs: StateFlow<Long?> = _lastSaveWrittenAtMs.asStateFlow()
+
     fun reportSaveWritten() {
         markSaveObserved()
+        _lastSaveWrittenAtMs.value = System.currentTimeMillis()
         _saveWrites.tryEmit(Unit)
     }
 
@@ -1123,6 +1133,11 @@ class PlaySessionTracker @Inject constructor(
         )
         if (started) Logger.info(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Game left the front, holding the session open")
     }
+
+    /**
+     * True while the session's game has left the front and the session is held open for it.
+     */
+    val gameAway: StateFlow<Boolean> get() = backgroundGrace.holding
 
     fun onGameReturned() {
         if (!backgroundGrace.isHolding) return

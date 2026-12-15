@@ -4,7 +4,10 @@ import androidx.annotation.StringRes
 import com.nendo.argosy.R
 import com.nendo.argosy.data.launcher.DroidDeckLauncher
 import com.nendo.argosy.data.launcher.GameNativeLauncher
+import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.model.PrivilegedReach
+import com.nendo.argosy.ui.common.OverlaySettingRow
+import com.nendo.argosy.ui.common.OverlaySettingRows
 import com.nendo.argosy.data.model.PrivilegedRoute
 import com.nendo.argosy.ui.common.BuiltinCoreSummary
 import com.nendo.argosy.ui.common.DisplayText
@@ -715,6 +718,15 @@ data class AmbientAudioState(
         get() = musicDirPath != null && defaultMusicDirPath != null && musicDirPath != defaultMusicDirPath
 }
 
+data class OverlaySettingsState(
+    val layout: GameOverlayLayout = GameOverlayLayout(),
+    val canDrag: Boolean = true,
+    val hasRoot: Boolean = false
+) {
+    val rows: List<OverlaySettingRow>
+        get() = OverlaySettingRows.visible(layout, canDrag, hasRoot)
+}
+
 data class EmulatorState(
     val platforms: List<PlatformEmulatorConfig> = emptyList(),
     val installedEmulators: List<InstalledEmulator> = emptyList(),
@@ -734,13 +746,6 @@ data class EmulatorState(
     val externalGamesStayOpen: Boolean = false,
     val architectureDisplay: String = "",
     val ingameMenuTwoColumn: Boolean = false,
-    val hudEnabled: Boolean = false,
-    val hudCorner: String = "TOP_LEFT",
-    val hudShowBattery: Boolean = true,
-    val hudShowClock: Boolean = true,
-    val hudShowPlaytime: Boolean = false,
-    val hudShowFps: Boolean = false,
-    val hudShowLastSave: Boolean = false,
     val emulatorUpdateVersions: Map<String, String> = emptyMap(),
     val showVariantPicker: Boolean = false,
     val variantPickerInfo: VariantPickerInfo? = null,
@@ -2284,6 +2289,7 @@ data class SettingsUiState(
     val sounds: SoundState = SoundState(),
     val ambientAudio: AmbientAudioState = AmbientAudioState(),
     val emulators: EmulatorState = EmulatorState(),
+    val overlay: OverlaySettingsState = OverlaySettingsState(),
     val platformDetail: PlatformDetailState = PlatformDetailState(),
     val emulatorOptions: EmulatorOptionsState = EmulatorOptionsState(),
     val builtinVideo: BuiltinVideoState = BuiltinVideoState(),

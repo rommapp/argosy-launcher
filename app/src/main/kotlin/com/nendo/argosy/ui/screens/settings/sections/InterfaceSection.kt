@@ -26,6 +26,7 @@ import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.domain.model.ArgosyPermission
+import com.nendo.argosy.ui.common.OverlaySettingRow
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.InfoPreference
@@ -39,6 +40,7 @@ import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.primitives.EnumForm
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.DisplayState
+import com.nendo.argosy.ui.screens.settings.OverlaySettingsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
@@ -49,14 +51,18 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 internal data class InterfaceLayoutState(
     val display: DisplayState,
-    val drawsLockScreen: Boolean = false
+    val drawsLockScreen: Boolean = false,
+    val overlayRows: List<OverlaySettingRow> = OverlaySettingsState().rows
 ) {
+    fun overlayRowFor(item: InterfaceItem.OverlayRow): OverlaySettingRow? = overlayRows.firstOrNull { it.key == item.key }
+
     companion object {
         fun from(state: SettingsUiState) = InterfaceLayoutState(
             display = state.display,
             drawsLockScreen = state.permissions.snapshot.let {
                 ArgosyPermission.LIVE_WALLPAPER in it.relevant && it.isGranted(ArgosyPermission.LIVE_WALLPAPER)
-            }
+            },
+            overlayRows = state.overlay.rows
         )
     }
 }
@@ -158,6 +164,12 @@ internal sealed class InterfaceItem(
         labelRes = R.string.settings_interface_notify_controllers_title,
         visibleWhen = { it.display.notificationsEnabled }
     )
+    data class OverlayRow(val rowKey: String, @StringRes val rowLabelRes: Int) : Row(
+        key = rowKey,
+        section = SECTION_OVERLAY,
+        labelRes = rowLabelRes,
+        visibleWhen = { state -> state.overlayRows.any { it.key == rowKey } }
+    )
 
     companion object {
         /**
@@ -179,8 +191,9 @@ internal sealed class InterfaceItem(
                 Header("recapsHeader", SECTION_RECAPS, R.string.settings_interface_section_recaps),
                 PreLaunchRecaps, MonthlyRecap,
                 Header("notificationsHeader", SECTION_NOTIFICATIONS, R.string.settings_interface_section_notifications),
-                Notifications, NoticeCorner, NotifyDownloadsFinished, NotifyBattery, NotifyCharging, NotifyControllers
-            )
+                Notifications, NoticeCorner, NotifyDownloadsFinished, NotifyBattery, NotifyCharging, NotifyControllers,
+                Header("overlayHeader", SECTION_OVERLAY, R.string.settings_interface_section_overlay)
+            ) + overlayRowCatalog.map { OverlayRow(it.key, it.label) }
     }
 }
 
@@ -189,6 +202,7 @@ private const val SECTION_SCREENS = "screens"
 private const val SECTION_STATUS_BAR = "statusBar"
 private const val SECTION_RECAPS = "recaps"
 private const val SECTION_NOTIFICATIONS = "notifications"
+private const val SECTION_OVERLAY = "overlay"
 
 private fun interfaceSectionTitleRes(section: String): Int? = when (section) {
     SECTION_GENERAL -> R.string.settings_interface_section_general
@@ -196,6 +210,7 @@ private fun interfaceSectionTitleRes(section: String): Int? = when (section) {
     SECTION_STATUS_BAR -> R.string.settings_interface_section_status_bar
     SECTION_RECAPS -> R.string.settings_interface_section_recaps
     SECTION_NOTIFICATIONS -> R.string.settings_interface_section_notifications
+    SECTION_OVERLAY -> R.string.settings_interface_section_overlay
     else -> null
 }
 
@@ -279,7 +294,7 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         }
     }
 
-    val layoutState = remember(display, uiState.permissions) { InterfaceLayoutState.from(uiState) }
+    val layoutState = remember(display, uiState.permissions, uiState.overlay) { InterfaceLayoutState.from(uiState) }
 
     val visibleItems = remember(layoutState) {
         interfaceLayout.visibleItems(layoutState)
@@ -562,6 +577,15 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     isFocused = isFocused(item),
                     onClick = { openFrom(item) { viewModel.navigateToPresentation() } }
                 )
+
+                is InterfaceItem.OverlayRow -> layoutState.overlayRowFor(item)?.let { row ->
+                    OverlaySettingRowView(
+                        row = row,
+                        layout = uiState.overlay.layout,
+                        isFocused = isFocused(item),
+                        viewModel = viewModel
+                    )
+                }
 
             }
     }

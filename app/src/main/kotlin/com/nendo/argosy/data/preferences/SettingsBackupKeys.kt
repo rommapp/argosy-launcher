@@ -248,7 +248,19 @@ object SettingsBackupKeys {
         SettingsBackupKey("builtin_hud_show_clock", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("builtin_hud_show_fps", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("builtin_hud_show_last_save", SettingsBackupType.BOOLEAN),
-        SettingsBackupKey("builtin_hud_show_playtime", SettingsBackupType.BOOLEAN)
+        SettingsBackupKey("builtin_hud_show_playtime", SettingsBackupType.BOOLEAN),
+        SettingsBackupKey("builtin_hud_detail", SettingsBackupType.STRING),
+        SettingsBackupKey("builtin_hud_style", SettingsBackupType.STRING),
+        SettingsBackupKey("builtin_hud_draggable", SettingsBackupType.BOOLEAN),
+        SettingsBackupKey("builtin_hud_show_cpu_gpu", SettingsBackupType.BOOLEAN),
+        SettingsBackupKey("builtin_hud_show_frame_pacing", SettingsBackupType.BOOLEAN),
+        SettingsBackupKey("builtin_hud_stats_floating", SettingsBackupType.BOOLEAN),
+        SettingsBackupKey("builtin_hud_stats_offset_x", SettingsBackupType.FLOAT),
+        SettingsBackupKey("builtin_hud_stats_offset_y", SettingsBackupType.FLOAT),
+        SettingsBackupKey("builtin_hud_performance_corner", SettingsBackupType.STRING),
+        SettingsBackupKey("builtin_hud_performance_floating", SettingsBackupType.BOOLEAN),
+        SettingsBackupKey("builtin_hud_performance_offset_x", SettingsBackupType.FLOAT),
+        SettingsBackupKey("builtin_hud_performance_offset_y", SettingsBackupType.FLOAT)
     )
 
     private val BUILTIN_SPEEDRUN = listOf(

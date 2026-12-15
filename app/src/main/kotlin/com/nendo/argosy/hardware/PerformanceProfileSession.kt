@@ -342,11 +342,7 @@ class PerformanceProfileSession internal constructor(
     }
 
     private fun gameWindow(session: ActiveSession): (String) -> Boolean =
-        if (session.emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE) {
-            { window -> BUILTIN_GAME_WINDOW in window }
-        } else {
-            { window -> window.startsWith(session.emulatorPackage + "/") }
-        }
+        com.nendo.argosy.hardware.overlay.gameWindowMatcher(session.emulatorPackage)
 
     private fun captured(id: String, name: String, limits: ClockLimits): PerformanceProfile {
         val base = device.snapshot()
@@ -437,6 +433,5 @@ class PerformanceProfileSession internal constructor(
 
     private companion object {
         const val TAG = "PerformanceProfileSession"
-        const val BUILTIN_GAME_WINDOW = "libretro.slot.LibretroSlot"
     }
 }

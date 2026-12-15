@@ -84,15 +84,18 @@ object SurfaceFlingerLatency {
 
 object GameLayer {
     private val SURFACE_VIEW = Regex("^SurfaceView\\[([^\\]]+)\\](?:@\\d+)?(\\(BLAST\\))?#(\\d+)$")
+    private val REQUESTED_STATE = Regex("^RequestedLayerState\\{(.+?#\\d+)(?:\\s.*)?\\}$")
 
     /**
      * The full name of the game's SurfaceView layer in `dumpsys SurfaceFlinger --list` output whose
      * window satisfies [windowMatches]. A (BLAST) layer wins over a plain one, then the highest
-     * layer id; null when no layer matches.
+     * layer id; null when no layer matches. Lines in the `RequestedLayerState{...}` form some
+     * builds print are read as the layer name they wrap.
      */
     fun resolve(listLines: List<String>, windowMatches: (String) -> Boolean): String? =
         listLines.mapNotNull { line ->
-            val name = line.trim()
+            val trimmed = line.trim()
+            val name = REQUESTED_STATE.matchEntire(trimmed)?.groupValues?.get(1) ?: trimmed
             val match = SURFACE_VIEW.matchEntire(name) ?: return@mapNotNull null
             if (!windowMatches(match.groupValues[1])) return@mapNotNull null
             val id = match.groupValues[3].toLongOrNull() ?: return@mapNotNull null

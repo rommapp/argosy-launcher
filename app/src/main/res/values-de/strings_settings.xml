@@ -1604,15 +1604,6 @@
 
     <string name="settings_builtin_two_column_title">Zweispaltiges Menü</string>
 
-    <string name="settings_builtin_section_hud">Statusleiste</string>
-    <string name="settings_builtin_hud_enabled_title">In-Game-Statusleiste</string>
-    <string name="settings_builtin_hud_corner_title">Ecke der Statusleiste</string>
-    <string name="settings_builtin_hud_battery_title">Akkustand anzeigen</string>
-    <string name="settings_builtin_hud_clock_title">Uhrzeit anzeigen</string>
-    <string name="settings_builtin_hud_playtime_title">Sitzungszeit anzeigen</string>
-    <string name="settings_builtin_hud_fps_title">FPS anzeigen</string>
-    <string name="settings_builtin_hud_fps_subtitle">Angezeigte Bilder pro Sekunde; beim Vorspulen ausgeblendet</string>
-    <string name="settings_builtin_hud_last_save_title">Letzten Savestate anzeigen</string>
 
     <!-- ===== Built-in emulator: controls ===== -->
 
@@ -2701,12 +2692,7 @@
     <string name="settings_launch_args_flag_grant_uri_label">Lese-URI gewähren</string>
     <string name="settings_launch_args_flag_clear_top_label">Oben leeren</string>
 
-    <!-- ===== HudCorner display labels ===== -->
 
-    <string name="settings_hudcorner_top_left">Oben links</string>
-    <string name="settings_hudcorner_top_right">Oben rechts</string>
-    <string name="settings_hudcorner_bottom_left">Unten links</string>
-    <string name="settings_hudcorner_bottom_right">Unten rechts</string>
 
     <!-- ===== ShaderPickerModal: category headers ===== -->
 
@@ -3009,4 +2995,6 @@
     <string name="settings_search_crumb_builtin_saves">Spielstände</string>
     <string name="settings_search_label_home_layout_selector">Layout</string>
     <string name="settings_search_label_platform_emulator">Emulator</string>
+    <string name="settings_interface_section_overlay">Overlay</string>
+    <string name="settings_builtin_section_overlay">Overlay</string>
 </resources>

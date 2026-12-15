@@ -23,6 +23,9 @@ import com.nendo.argosy.ui.screens.settings.sections.BiosItem
 import com.nendo.argosy.ui.components.toggleHomeLayoutField
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorLayout
+import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayRowAt
+import com.nendo.argosy.ui.screens.settings.sections.overlayRowConfirm
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailMaxFocusIndex
@@ -886,7 +889,8 @@ private fun routeStorageCachesConfirm(vm: SettingsViewModel, state: SettingsUiSt
 
 private fun routeInterfaceConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val layoutState = InterfaceLayoutState.from(state)
-    when (interfaceItemAtFocusIndex(state.focusedIndex, layoutState)) {
+    when (val item = interfaceItemAtFocusIndex(state.focusedIndex, layoutState)) {
+        is InterfaceItem.OverlayRow -> layoutState.overlayRowFor(item)?.let { return overlayRowConfirm(vm, it) }
         InterfaceItem.Language -> {
             vm.requestEnumPicker(InterfaceItem.Language.key)
             return InputResult.handled(SoundType.OPEN_MODAL)
@@ -1718,7 +1722,7 @@ private fun computeMaxFocusIndex(
     SettingsSection.PERFORMANCE_PROFILES -> performanceProfilesMaxFocusIndex(state.performanceProfiles)
     SettingsSection.PERFORMANCE_PROFILE_EDITOR -> performanceEditorMaxFocusIndex(state.performanceProfiles.editor)
     SettingsSection.PLATFORMS -> emulatorsMaxFocusIndex(state.emulators.platforms)
-    SettingsSection.BUILTIN_EMULATOR -> builtinEmulatorLayout.maxFocusIndex(state.emulators)
+    SettingsSection.BUILTIN_EMULATOR -> builtinEmulatorMaxFocusIndex(state)
     SettingsSection.PLATFORM_DETAIL -> platformDetailMaxFocusIndex(state)
     SettingsSection.EMULATOR_OPTIONS ->
         com.nendo.argosy.ui.screens.settings.sections.emulatorOptionsMaxFocusIndex(state.emulatorOptions)
@@ -1865,9 +1869,10 @@ private fun routeEmulatorOptionValueConfirm(
 
 private fun routeBuiltinEmulatorConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val builtinEnabled = state.emulators.builtinLibretroEnabled
-    when (BuiltinEmulatorItem.entries.getOrNull(state.focusedIndex)) {
+    builtinOverlayRowAt(state.focusedIndex, state)?.let { return overlayRowConfirm(vm, it) }
+    when (builtinEmulatorLayout.itemAtFocusIndex(state.focusedIndex, state.emulators)) {
         BuiltinEmulatorItem.ENABLE -> vm.setBuiltinLibretroEnabled(!builtinEnabled)
-        BuiltinEmulatorItem.ARCHITECTURE, BuiltinEmulatorItem.HUD_CORNER -> return InputResult.handled(SoundType.SILENT)
+        BuiltinEmulatorItem.ARCHITECTURE -> return InputResult.handled(SoundType.SILENT)
         BuiltinEmulatorItem.VIDEO -> if (builtinEnabled) vm.navigateToBuiltinVideo()
         BuiltinEmulatorItem.CONTROLS -> if (builtinEnabled) vm.navigateToBuiltinControls()
         BuiltinEmulatorItem.SAVES -> if (builtinEnabled) vm.navigateToBuiltinSaves()
@@ -1875,18 +1880,6 @@ private fun routeBuiltinEmulatorConfirm(vm: SettingsViewModel, state: SettingsUi
         BuiltinEmulatorItem.CORE_OPTIONS -> if (builtinEnabled) vm.navigateToCoreOptions()
         BuiltinEmulatorItem.TWO_COLUMN ->
             if (builtinEnabled) vm.setIngameMenuTwoColumn(!state.emulators.ingameMenuTwoColumn)
-        BuiltinEmulatorItem.HUD_ENABLED ->
-            if (builtinEnabled) vm.setHudEnabled(!state.emulators.hudEnabled)
-        BuiltinEmulatorItem.HUD_BATTERY ->
-            if (builtinEnabled) vm.setHudShowBattery(!state.emulators.hudShowBattery)
-        BuiltinEmulatorItem.HUD_CLOCK ->
-            if (builtinEnabled) vm.setHudShowClock(!state.emulators.hudShowClock)
-        BuiltinEmulatorItem.HUD_PLAYTIME ->
-            if (builtinEnabled) vm.setHudShowPlaytime(!state.emulators.hudShowPlaytime)
-        BuiltinEmulatorItem.HUD_FPS ->
-            if (builtinEnabled) vm.setHudShowFps(!state.emulators.hudShowFps)
-        BuiltinEmulatorItem.HUD_LAST_SAVE ->
-            if (builtinEnabled) vm.setHudShowLastSave(!state.emulators.hudShowLastSave)
         null -> {}
     }
     return InputResult.HANDLED

@@ -1,6 +1,12 @@
 package com.nendo.argosy.ui.screens.settings.search
 
 import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.model.GameOverlayLayout
+import com.nendo.argosy.ui.screens.settings.OverlaySettingsState
+import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayFirstFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayRowAt
+import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayRows
 import com.nendo.argosy.ui.common.DisplayText
 import com.nendo.argosy.ui.screens.settings.BuiltinVideoState
 import com.nendo.argosy.ui.screens.settings.DisplayState
@@ -51,13 +57,34 @@ class SettingsSearchLauncherSectionsTest {
     fun `built-in emulator layout keeps focus index equal to the row ordinal`() {
         listOf(
             EmulatorState(builtinLibretroEnabled = false),
-            EmulatorState(builtinLibretroEnabled = true, hudEnabled = false),
-            EmulatorState(builtinLibretroEnabled = true, hudEnabled = true)
+            EmulatorState(builtinLibretroEnabled = true)
         ).forEach { state ->
             builtinEmulatorLayout.focusableItems(state).forEachIndexed { index, item ->
                 assertEquals(item.focusIndex, index)
             }
         }
+    }
+
+    @Test
+    fun `built-in emulator overlay rows follow the fixed rows and the overlay switch`() {
+        val off = SettingsUiState(
+            emulators = EmulatorState(builtinLibretroEnabled = true),
+            overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = false))
+        )
+        val on = off.copy(overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = true)))
+        val builtinOff = on.copy(emulators = EmulatorState(builtinLibretroEnabled = false))
+        val first = BuiltinEmulatorItem.entries.size
+
+        assertEquals(first, builtinOverlayFirstFocusIndex(on))
+        assertEquals(listOf("overlayEnabled"), builtinOverlayRows(off).map { it.key })
+        assertEquals(first, builtinEmulatorMaxFocusIndex(off))
+        assertEquals(first + on.overlay.rows.size - 1, builtinEmulatorMaxFocusIndex(on))
+        on.overlay.rows.forEachIndexed { index, row ->
+            assertEquals(row.key, builtinOverlayRowAt(first + index, on)?.key)
+        }
+        assertEquals(null, builtinOverlayRowAt(first - 1, on))
+        assertTrue(builtinOverlayRows(builtinOff).isEmpty())
+        assertEquals(BuiltinEmulatorItem.ENABLE.focusIndex, builtinEmulatorMaxFocusIndex(builtinOff))
     }
 
     @Test

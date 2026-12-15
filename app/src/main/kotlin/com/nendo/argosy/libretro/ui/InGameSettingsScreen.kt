@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.SortByAlpha
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,11 +76,24 @@ import com.nendo.argosy.ui.screens.settings.components.HotkeysModal
 import com.nendo.argosy.data.repository.MappingPlatforms
 import com.nendo.argosy.ui.screens.settings.components.InputMappingModal
 import com.nendo.argosy.ui.screens.settings.components.ScopedMapping
-import com.nendo.argosy.ui.components.HudCorner
+import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.SegmentedPreference
-import com.nendo.argosy.ui.input.stepOption
-import com.nendo.argosy.ui.common.hudCornerFromStored
+import com.nendo.argosy.ui.common.OverlayEditingEffect
+import com.nendo.argosy.ui.common.OverlayPageActions
+import com.nendo.argosy.ui.common.OverlayPageCommand
+import com.nendo.argosy.ui.common.OverlayPageFocus
+import com.nendo.argosy.ui.common.OverlayPageNavigation
+import com.nendo.argosy.ui.common.OverlayPlace
+import com.nendo.argosy.ui.common.OverlayScope
 import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.ui.common.nameRes
+import com.nendo.argosy.ui.common.overlayPageUi
+import com.nendo.argosy.ui.components.overlay.OverlayLiveInputs
+import com.nendo.argosy.hardware.HardwareStatsReader
+import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
+import com.nendo.argosy.data.model.GameOverlayLayout
+import com.nendo.argosy.data.model.OverlayGroup
+import com.nendo.argosy.data.model.ResolvedOverlayLayout
 import com.nendo.argosy.core.emulator.LibretroSettingDef
 import com.nendo.argosy.core.input.ActiveController
 import com.nendo.argosy.core.input.SoundType
@@ -145,13 +160,11 @@ data class InGameControlsState(
     val touchHaptic: Boolean = true,
     val touchLockOrientation: Boolean = false,
     val touchGenesis6Button: Boolean = false,
-    val hudEnabled: Boolean = false,
-    val hudCorner: String = "Top Left",
-    val hudShowBattery: Boolean = true,
-    val hudShowClock: Boolean = true,
-    val hudShowPlaytime: Boolean = false,
-    val hudShowFps: Boolean = false,
-    val hudShowLastSave: Boolean = false
+    val overlay: ResolvedOverlayLayout = ResolvedOverlayLayout(GameOverlayLayout()),
+    val overlayUniversal: GameOverlayLayout = GameOverlayLayout(),
+    val overlayGameId: Long? = null,
+    val overlayCanDrag: Boolean = true,
+    val overlayHasRoot: Boolean = false
 )
 
 sealed class InGameControlsAction {
@@ -186,13 +199,13 @@ sealed class InGameControlsAction {
     data class SetTouchHaptic(val enabled: Boolean) : InGameControlsAction()
     data class SetTouchLockOrientation(val enabled: Boolean) : InGameControlsAction()
     data class SetTouchGenesis6Button(val enabled: Boolean) : InGameControlsAction()
-    data class SetHudEnabled(val enabled: Boolean) : InGameControlsAction()
-    data class SetHudCorner(val corner: HudCorner) : InGameControlsAction()
-    data class SetHudShowBattery(val enabled: Boolean) : InGameControlsAction()
-    data class SetHudShowClock(val enabled: Boolean) : InGameControlsAction()
-    data class SetHudShowPlaytime(val enabled: Boolean) : InGameControlsAction()
-    data class SetHudShowFps(val enabled: Boolean) : InGameControlsAction()
-    data class SetHudShowLastSave(val enabled: Boolean) : InGameControlsAction()
+    data class SetOverlayEnabled(val enabled: Boolean) : InGameControlsAction()
+    data class EditOverlay(
+        val scope: OverlayScope,
+        val transform: (GameOverlayLayout) -> GameOverlayLayout
+    ) : InGameControlsAction()
+    data object SaveOverlayPerGame : InGameControlsAction()
+    data object ClearOverlayPerGame : InGameControlsAction()
 }
 
 data class InGameModalCallbacks(
@@ -281,39 +294,10 @@ internal sealed class InGameControlsItem(
     }
 }
 
-/**
- * The Argosy status-bar overlay rows appended after the libretro settings on the Video tab.
- * Declaration order is the on-screen order and the focus order.
- */
-internal enum class InGameHudItem(val key: String) {
-    ENABLED("hudEnabled"),
-    CORNER("hudCorner"),
-    BATTERY("hudBattery"),
-    CLOCK("hudClock"),
-    PLAYTIME("hudPlaytime"),
-    FPS("hudFps"),
-    LAST_SAVE("hudLastSave")
-}
+internal enum class InGameOverlayEntry { ENABLED, CUSTOMIZE }
 
-private fun hudSwitchValue(item: InGameHudItem, state: InGameControlsState): Boolean? = when (item) {
-    InGameHudItem.ENABLED -> state.hudEnabled
-    InGameHudItem.CORNER -> null
-    InGameHudItem.BATTERY -> state.hudShowBattery
-    InGameHudItem.CLOCK -> state.hudShowClock
-    InGameHudItem.PLAYTIME -> state.hudShowPlaytime
-    InGameHudItem.FPS -> state.hudShowFps
-    InGameHudItem.LAST_SAVE -> state.hudShowLastSave
-}
-
-private fun hudSwitchAction(item: InGameHudItem, enabled: Boolean): InGameControlsAction? = when (item) {
-    InGameHudItem.ENABLED -> InGameControlsAction.SetHudEnabled(enabled)
-    InGameHudItem.CORNER -> null
-    InGameHudItem.BATTERY -> InGameControlsAction.SetHudShowBattery(enabled)
-    InGameHudItem.CLOCK -> InGameControlsAction.SetHudShowClock(enabled)
-    InGameHudItem.PLAYTIME -> InGameControlsAction.SetHudShowPlaytime(enabled)
-    InGameHudItem.FPS -> InGameControlsAction.SetHudShowFps(enabled)
-    InGameHudItem.LAST_SAVE -> InGameControlsAction.SetHudShowLastSave(enabled)
-}
+private fun overlayEntriesFor(state: InGameControlsState): List<InGameOverlayEntry> =
+    if (state.overlay.layout.enabled) InGameOverlayEntry.entries else listOf(InGameOverlayEntry.ENABLED)
 
 internal data class InGameOptionList(
     val title: String,
@@ -361,6 +345,8 @@ fun InGameSettingsScreen(
     menuWrapMode: com.nendo.argosy.data.preferences.MenuWrapMode = com.nendo.argosy.data.preferences.MenuWrapMode.HARD_STOP,
     controlsState: InGameControlsState,
     onControlsAction: (InGameControlsAction) -> Unit,
+    overlayLive: OverlayLiveInputs,
+    overlayHardwareReader: HardwareStatsReader?,
     coreOptions: List<CoreOptionViewItem>,
     coreOptionsSupported: Boolean,
     onCoreOptionCycle: (String, Int) -> Unit,
@@ -376,6 +362,7 @@ fun InGameSettingsScreen(
     val videoListState = rememberLazyListState()
     val controlsListState = rememberLazyListState()
     val coreOptionsListState = rememberLazyListState()
+    val overlayListState = rememberLazyListState()
     var showInputMappingModal by remember { mutableStateOf(false) }
     var showHotkeysModal by remember { mutableStateOf(false) }
     var showGripSettingsModal by remember { mutableStateOf(false) }
@@ -403,9 +390,6 @@ fun InGameSettingsScreen(
         port.port to stringResource(R.string.ingame_settings_controller_type_title, port.port + 1)
     }
     val currentControllerTypeTitles = rememberUpdatedState(controllerTypeTitles)
-    val hudCornerTitle = stringResource(R.string.ingame_settings_hud_corner_title)
-    val hudCornerLabels = HudCorner.entries.map { stringResource(it.labelRes) }
-    val currentHudCornerLabels = rememberUpdatedState(hudCornerLabels)
     val selectAsBackTitle = stringResource(R.string.ingame_settings_select_as_back_title)
     val selectAsBackLabels = SelectAsBackMode.entries.map { stringResource(it.labelRes) }
     val currentSelectAsBackLabels = rememberUpdatedState(selectAsBackLabels)
@@ -431,7 +415,28 @@ fun InGameSettingsScreen(
     val videoLibretroCount = remember(platformSlug, canEnableBFI) {
         libretroSettingsMaxFocusIndex(platformSlug, canEnableBFI) + 1
     }
-    val maxVideoFocusIndex = videoLibretroCount + InGameHudItem.entries.size - 1
+    val overlayRows = remember(controlsState.overlay) { overlayEntriesFor(controlsState) }
+    val maxVideoFocusIndex = videoLibretroCount + overlayRows.size - 1
+    var overlayPageOpen by remember { mutableStateOf(false) }
+    var overlayChosenScope by remember { mutableStateOf<OverlayScope?>(null) }
+    var overlayFocus by remember { mutableStateOf(OverlayPageFocus()) }
+    var overlayClearFocus by remember { mutableStateOf<Int?>(null) }
+    val overlayPage = overlayPageUi(
+        chosen = overlayChosenScope,
+        gameId = controlsState.overlayGameId,
+        resolved = controlsState.overlay,
+        universal = controlsState.overlayUniversal,
+        canDrag = controlsState.overlayCanDrag,
+        hasRoot = controlsState.overlayHasRoot
+    )
+    var shownOverlayPage by remember { mutableStateOf(overlayPage) }
+    LaunchedEffect(overlayPage) {
+        overlayFocus = OverlayPageNavigation.retarget(shownOverlayPage, overlayPage, overlayFocus)
+        shownOverlayPage = overlayPage
+    }
+    val currentOverlayPage = rememberUpdatedState(overlayPage)
+    val showsOverlayPage = overlayPageOpen && currentTab == InGameSettingsTab.VIDEO
+    OverlayEditingEffect(open = showsOverlayPage)
     val controlsMaxFocusIndex = remember(controlsVisibility) {
         controlsLayout.maxFocusIndex(controlsVisibility)
     }
@@ -444,6 +449,13 @@ fun InGameSettingsScreen(
     val currentVideoLibretroCount = rememberUpdatedState(videoLibretroCount)
     val currentMaxVideoFocusIndex = rememberUpdatedState(maxVideoFocusIndex)
     val currentControlsMaxFocusIndex = rememberUpdatedState(controlsMaxFocusIndex)
+    val currentOverlayRows = rememberUpdatedState(overlayRows)
+
+    LaunchedEffect(currentTab, maxVideoFocusIndex) {
+        if (currentTab == InGameSettingsTab.VIDEO && focusedIndex > maxVideoFocusIndex) {
+            focusedIndex = maxVideoFocusIndex
+        }
+    }
 
     fun getMaxFocusIndex(): Int = when (currentTab) {
         InGameSettingsTab.VIDEO -> currentMaxVideoFocusIndex.value
@@ -464,18 +476,47 @@ fun InGameSettingsScreen(
         InGameSettingsTab.CORE_OPTIONS -> null
     }
 
-    fun getHudItemAtIndex(index: Int): InGameHudItem? =
+    fun getOverlayEntryAtIndex(index: Int): InGameOverlayEntry? =
         if (currentTab == InGameSettingsTab.VIDEO) {
-            InGameHudItem.entries.getOrNull(index - currentVideoLibretroCount.value)
+            currentOverlayRows.value.getOrNull(index - currentVideoLibretroCount.value)
         } else {
             null
         }
 
-    fun hudCornerList(): InGameOptionList = InGameOptionList(
-        title = hudCornerTitle,
-        options = currentHudCornerLabels.value,
-        selectedIndex = hudCornerFromStored(currentControlsState.value.hudCorner).ordinal,
-        onSelect = { currentOnControlsAction.value(InGameControlsAction.SetHudCorner(HudCorner.entries[it])) }
+    fun openOverlayPage() {
+        overlayChosenScope = null
+        overlayFocus = OverlayPageFocus()
+        overlayClearFocus = null
+        overlayPageOpen = true
+    }
+
+    fun closeOverlayPage() {
+        overlayPageOpen = false
+        overlayClearFocus = null
+    }
+
+    fun runOverlayEdit(command: OverlayPageCommand?) {
+        val page = currentOverlayPage.value
+        val action = currentOnControlsAction.value
+        when (command) {
+            null, is OverlayPageCommand.OpenPlaces -> Unit
+            is OverlayPageCommand.Edit -> action(InGameControlsAction.EditOverlay(page.scope, command.transform))
+            is OverlayPageCommand.SetScope -> overlayChosenScope = command.scope
+            OverlayPageCommand.Save -> action(InGameControlsAction.SaveOverlayPerGame)
+            OverlayPageCommand.AskClear -> overlayClearFocus = 0
+        }
+    }
+
+    fun confirmOverlayClear() {
+        overlayClearFocus = null
+        currentOnControlsAction.value(InGameControlsAction.ClearOverlayPerGame)
+    }
+
+    fun overlayPlacesList(group: OverlayGroup): InGameOptionList = InGameOptionList(
+        title = context.getString(group.nameRes),
+        options = OverlayPlace.entries.map { context.getString(it.labelRes) },
+        selectedIndex = OverlayPlace.of(currentOverlayPage.value.layout.placement(group)).ordinal,
+        onSelect = { index -> runOverlayEdit(OverlayPageActions.pickPlace(group, OverlayPlace.entries[index])) }
     )
 
     fun selectAsBackList(): InGameOptionList = InGameOptionList(
@@ -488,29 +529,15 @@ fun InGameSettingsScreen(
     fun listFormAdjust(direction: Int): InputResult =
         if (direction < 0) InputResult.UNHANDLED else InputResult.handled(SoundType.SILENT)
 
-    fun handleHudConfirm(item: InGameHudItem): InputResult {
-        val action = currentOnControlsAction.value
-        val enabled = hudSwitchValue(item, currentControlsState.value)
-        if (enabled == null) {
-            if (enumForm(currentHudCornerLabels.value) != EnumForm.List) {
-                return InputResult.handled(SoundType.SILENT)
-            }
-            val list = hudCornerList()
-            optionListFocus = list.selectedIndex
-            optionList = list
-            return InputResult.HANDLED
+    fun handleOverlayEntryConfirm(entry: InGameOverlayEntry): InputResult = when (entry) {
+        InGameOverlayEntry.ENABLED -> {
+            val on = !currentControlsState.value.overlay.layout.enabled
+            currentOnControlsAction.value(InGameControlsAction.SetOverlayEnabled(on))
+            InputResult.toggled(on)
         }
-        hudSwitchAction(item, !enabled)?.let { action(it) }
-        return InputResult.HANDLED
-    }
-
-    fun handleHudAdjust(item: InGameHudItem, direction: Int): InputResult {
-        val action = currentOnControlsAction.value
-        val state = currentControlsState.value
-        if (hudSwitchValue(item, state) != null) return InputResult.handled(SoundType.SILENT)
-        if (enumForm(currentHudCornerLabels.value) == EnumForm.List) return listFormAdjust(direction)
-        return stepOption(HudCorner.entries, hudCornerFromStored(state.hudCorner), direction) {
-            action(InGameControlsAction.SetHudCorner(it))
+        InGameOverlayEntry.CUSTOMIZE -> {
+            openOverlayPage()
+            InputResult.HANDLED
         }
     }
 
@@ -538,6 +565,70 @@ fun InGameSettingsScreen(
                 optionListFocus = (optionListFocus + move).mod(open.options.size)
         }
         return InputResult.HANDLED
+    }
+
+    fun moveOverlayFocus(next: OverlayPageFocus?): InputResult {
+        if (next == null) return InputResult.handled(SoundType.BOUNDARY)
+        overlayFocus = next
+        return InputResult.HANDLED
+    }
+
+    fun overlayPageVertical(delta: Int): InputResult {
+        val page = currentOverlayPage.value
+        if (stripFocused) {
+            if (delta > 0) stripFocused = false
+            return InputResult.HANDLED
+        }
+        if (delta < 0 && OverlayPageNavigation.clamp(page, overlayFocus).row == 0) {
+            stripFocused = true
+            return InputResult.HANDLED
+        }
+        val next = if (delta < 0) {
+            OverlayPageNavigation.up(page, overlayFocus, menuWrapMode)
+        } else {
+            OverlayPageNavigation.down(page, overlayFocus, menuWrapMode)
+        }
+        return moveOverlayFocus(next)
+    }
+
+    fun overlayPageHorizontal(delta: Int): InputResult {
+        val page = currentOverlayPage.value
+        val chip = if (delta < 0) {
+            OverlayPageNavigation.left(page, overlayFocus)
+        } else {
+            OverlayPageNavigation.right(page, overlayFocus)
+        }
+        if (chip != null) return moveOverlayFocus(chip)
+        val command = OverlayPageActions.adjust(page, overlayFocus, delta, menuWrapMode)
+            ?: return InputResult.handled(SoundType.BOUNDARY)
+        runOverlayEdit(command)
+        return InputResult.HANDLED
+    }
+
+    fun overlayPageConfirm(): InputResult {
+        val command = OverlayPageActions.confirm(currentOverlayPage.value, overlayFocus)
+        if (command is OverlayPageCommand.OpenPlaces) {
+            openOptionList(overlayPlacesList(command.group))
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        runOverlayEdit(command)
+        return when (command) {
+            null -> InputResult.handled(SoundType.SILENT)
+            OverlayPageCommand.AskClear -> InputResult.handled(SoundType.OPEN_MODAL)
+            is OverlayPageCommand.Edit -> command.turnedOn?.let { InputResult.toggled(it) } ?: InputResult.HANDLED
+            else -> InputResult.HANDLED
+        }
+    }
+
+    fun overlayClearInput(left: Boolean = false, right: Boolean = false, confirm: Boolean = false, back: Boolean = false): InputResult {
+        val index = overlayClearFocus ?: return InputResult.HANDLED
+        when {
+            left -> overlayClearFocus = 0
+            right -> overlayClearFocus = 1
+            confirm && index == 1 -> confirmOverlayClear()
+            confirm || back -> overlayClearFocus = null
+        }
+        return if (back) InputResult.handled(SoundType.CLOSE_MODAL) else InputResult.HANDLED
     }
 
     fun coreOptionAt(index: Int): CoreOptionViewItem? {
@@ -603,6 +694,7 @@ fun InGameSettingsScreen(
         var index = tabs.indexOf(currentTab) + direction
         while (index in tabs.indices) {
             if (isTabEnabled(tabs[index])) {
+                closeOverlayPage()
                 currentTab = tabs[index]
                 focusedIndex = 0
                 return true
@@ -684,6 +776,7 @@ fun InGameSettingsScreen(
     }
 
     fun switchTab(direction: Int) {
+        closeOverlayPage()
         val tabs = InGameSettingsTab.entries
         var newIndex = tabs.indexOf(currentTab)
         repeat(tabs.size) {
@@ -700,6 +793,8 @@ fun InGameSettingsScreen(
         object : InputHandler {
             override fun onUp(): InputResult {
                 if (optionList != null) return handleOptionList(move = -1)
+                if (overlayClearFocus != null) return overlayClearInput()
+                if (overlayPageOpen) return overlayPageVertical(-1)
                 if (stripFocused) return InputResult.HANDLED
                 if (focusedIndex == 0) {
                     stripFocused = true
@@ -714,6 +809,8 @@ fun InGameSettingsScreen(
 
             override fun onDown(): InputResult {
                 if (optionList != null) return handleOptionList(move = 1)
+                if (overlayClearFocus != null) return overlayClearInput()
+                if (overlayPageOpen) return overlayPageVertical(1)
                 if (stripFocused) {
                     stripFocused = false
                     return InputResult.HANDLED
@@ -727,9 +824,11 @@ fun InGameSettingsScreen(
 
             override fun onLeft(): InputResult {
                 if (optionList != null) return InputResult.HANDLED
+                if (overlayClearFocus != null) return overlayClearInput(left = true)
                 if (stripFocused) {
                     return if (switchTabBounded(-1)) InputResult.HANDLED else InputResult.UNHANDLED
                 }
+                if (overlayPageOpen) return overlayPageHorizontal(-1)
                 if (currentTab == InGameSettingsTab.CORE_OPTIONS) {
                     if (currentPerGameSupported.value && focusedIndex == 0) {
                         return InputResult.handled(SoundType.SILENT)
@@ -739,8 +838,7 @@ fun InGameSettingsScreen(
                 if (currentTab == InGameSettingsTab.CONTROLS) {
                     return if (cycleControlsItem(-1)) InputResult.HANDLED else InputResult.UNHANDLED
                 }
-                val hudItem = getHudItemAtIndex(focusedIndex)
-                if (hudItem != null) return handleHudAdjust(hudItem, -1)
+                if (getOverlayEntryAtIndex(focusedIndex) != null) return InputResult.handled(SoundType.SILENT)
                 val setting = getSettingAtIndex(focusedIndex) ?: return InputResult.UNHANDLED
                 if (accessor.isActionItem(setting)) return InputResult.UNHANDLED
                 if (videoListForm(setting) != null) return listFormAdjust(-1)
@@ -749,9 +847,11 @@ fun InGameSettingsScreen(
 
             override fun onRight(): InputResult {
                 if (optionList != null) return InputResult.HANDLED
+                if (overlayClearFocus != null) return overlayClearInput(right = true)
                 if (stripFocused) {
                     return if (switchTabBounded(1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
                 }
+                if (overlayPageOpen) return overlayPageHorizontal(1)
                 if (currentTab == InGameSettingsTab.CORE_OPTIONS) {
                     if (currentPerGameSupported.value && focusedIndex == 0) {
                         return InputResult.handled(SoundType.SILENT)
@@ -763,8 +863,7 @@ fun InGameSettingsScreen(
                     cycleControlsItem(1)
                     return InputResult.HANDLED
                 }
-                val hudItem = getHudItemAtIndex(focusedIndex)
-                if (hudItem != null) return handleHudAdjust(hudItem, 1)
+                if (getOverlayEntryAtIndex(focusedIndex) != null) return InputResult.handled(SoundType.SILENT)
                 val setting = getSettingAtIndex(focusedIndex) ?: return InputResult.HANDLED
                 if (accessor.isActionItem(setting)) return InputResult.HANDLED
                 if (videoListForm(setting) != null) return listFormAdjust(1)
@@ -774,14 +873,16 @@ fun InGameSettingsScreen(
 
             override fun onConfirm(): InputResult {
                 if (optionList != null) return handleOptionList(confirm = true)
+                if (overlayClearFocus != null) return overlayClearInput(confirm = true)
                 if (stripFocused) {
                     stripFocused = false
                     return InputResult.HANDLED
                 }
+                if (overlayPageOpen) return overlayPageConfirm()
                 when (currentTab) {
                     InGameSettingsTab.VIDEO -> {
-                        val hudItem = getHudItemAtIndex(focusedIndex)
-                        if (hudItem != null) return handleHudConfirm(hudItem)
+                        val overlayEntry = getOverlayEntryAtIndex(focusedIndex)
+                        if (overlayEntry != null) return handleOverlayEntryConfirm(overlayEntry)
                         val setting = getSettingAtIndex(focusedIndex) ?: return InputResult.HANDLED
                         if (accessor.isActionItem(setting)) {
                             accessor.onAction(setting)
@@ -810,7 +911,8 @@ fun InGameSettingsScreen(
             }
 
             override fun onSecondaryAction(): InputResult {
-                if (optionList != null || stripFocused) return InputResult.HANDLED
+                if (optionList != null || stripFocused || overlayClearFocus != null) return InputResult.HANDLED
+                if (overlayPageOpen) return InputResult.UNHANDLED
                 if (currentTab == InGameSettingsTab.CONTROLS) {
                     val item = controlsLayout.itemAtFocusIndex(focusedIndex, controlsVisibility)
                     if (item !is InGameControlsItem.ControllerType) return InputResult.UNHANDLED
@@ -832,22 +934,28 @@ fun InGameSettingsScreen(
 
             override fun onBack(): InputResult {
                 if (optionList != null) return handleOptionList(back = true)
+                if (overlayClearFocus != null) return overlayClearInput(back = true)
+                if (overlayPageOpen) {
+                    closeOverlayPage()
+                    stripFocused = false
+                    return InputResult.handled(SoundType.BACK)
+                }
                 currentOnDismiss.value()
                 return InputResult.HANDLED
             }
 
             override fun onPrevSection(): InputResult {
-                if (optionList == null) switchTab(-1)
+                if (optionList == null && overlayClearFocus == null) switchTab(-1)
                 return InputResult.HANDLED
             }
 
             override fun onNextSection(): InputResult {
-                if (optionList == null) switchTab(1)
+                if (optionList == null && overlayClearFocus == null) switchTab(1)
                 return InputResult.HANDLED
             }
 
             private fun swallowedByOptionList(): InputResult =
-                if (optionList != null) InputResult.HANDLED else InputResult.UNHANDLED
+                if (optionList != null || overlayClearFocus != null) InputResult.HANDLED else InputResult.UNHANDLED
 
             override fun onMenu(): InputResult = swallowedByOptionList()
             override fun onContextMenu(): InputResult = swallowedByOptionList()
@@ -878,6 +986,7 @@ fun InGameSettingsScreen(
                 stripFocused = stripFocused,
                 isTabEnabled = { isTabEnabled(it) },
                 onTabSelect = { tab ->
+                    closeOverlayPage()
                     currentTab = tab
                     focusedIndex = 0
                 },
@@ -887,7 +996,7 @@ fun InGameSettingsScreen(
             HorizontalDivider(color = LocalArgosyTheme.current.hairlineLow)
 
             val currentListState = when (currentTab) {
-                InGameSettingsTab.VIDEO -> videoListState
+                InGameSettingsTab.VIDEO -> if (overlayPageOpen) overlayListState else videoListState
                 InGameSettingsTab.CONTROLS -> controlsListState
                 InGameSettingsTab.CORE_OPTIONS -> coreOptionsListState
             }
@@ -899,7 +1008,26 @@ fun InGameSettingsScreen(
                     .focusProperties { canFocus = false }
             ) {
                 when (currentTab) {
-                    InGameSettingsTab.VIDEO -> {
+                    InGameSettingsTab.VIDEO -> if (overlayPageOpen) {
+                        InGameOverlayPage(
+                            page = overlayPage,
+                            focus = { overlayFocus.takeIf { !stripFocused } },
+                            live = overlayLive,
+                            hardwareReader = overlayHardwareReader,
+                            listState = overlayListState,
+                            onFocus = { next ->
+                                stripFocused = false
+                                overlayFocus = OverlayPageNavigation.clamp(overlayPage, next)
+                            },
+                            onRun = { command ->
+                                if (command is OverlayPageCommand.OpenPlaces) {
+                                    openOptionList(overlayPlacesList(command.group))
+                                } else {
+                                    runOverlayEdit(command)
+                                }
+                            }
+                        )
+                    } else {
                         LibretroSettingsSection(
                             accessor = accessor,
                             focusedIndex = rowFocus,
@@ -911,16 +1039,19 @@ fun InGameSettingsScreen(
                             onOpenList = { title, options, selectedIndex, onSelect ->
                                 openOptionList(InGameOptionList(title, options, selectedIndex, onSelect))
                             },
-                            trailingContent = { InGameHudHeader() },
-                            trailingFocusCount = InGameHudItem.entries.size,
+                            trailingContent = { InGameOverlayHeader() },
+                            trailingFocusCount = overlayRows.size,
                             trailingItems = {
-                                items(InGameHudItem.entries, key = { it.key }) { item ->
-                                    InGameHudRow(
-                                        item = item,
-                                        state = controlsState,
-                                        isFocused = rowFocus == videoLibretroCount + item.ordinal,
-                                        onAction = onControlsAction,
-                                        onOpenList = { openOptionList(it) }
+                                itemsIndexed(overlayRows, key = { _, entry -> entry.name }) { index, entry ->
+                                    InGameOverlayEntryRow(
+                                        entry = entry,
+                                        enabled = controlsState.overlay.layout.enabled,
+                                        isFocused = rowFocus == videoLibretroCount + index,
+                                        onToggle = { onControlsAction(InGameControlsAction.SetOverlayEnabled(it)) },
+                                        onCustomize = {
+                                            focusedIndex = videoLibretroCount + index
+                                            openOverlayPage()
+                                        }
                                     )
                                 }
                             }
@@ -975,6 +1106,17 @@ fun InGameSettingsScreen(
                 onDismiss = { optionList = null }
             )
         }
+
+        ArgosyConfirmModal(
+            visible = overlayClearFocus != null,
+            title = stringResource(R.string.overlay_page_clear_title),
+            message = stringResource(R.string.overlay_page_clear_message),
+            confirmLabel = stringResource(R.string.overlay_page_clear_confirm),
+            onConfirm = { confirmOverlayClear() },
+            onDismiss = { overlayClearFocus = null },
+            focusedIndex = overlayClearFocus ?: 0,
+            destructive = true
+        )
 
         if (showInputMappingModal) {
             val controllers by modalCallbacks.connectedControllers.collectAsState()
@@ -1322,9 +1464,9 @@ private fun InGameControlsSection(
 }
 
 @Composable
-private fun InGameHudHeader() {
+private fun InGameOverlayHeader() {
     GroupHeader(
-        title = stringResource(R.string.ingame_settings_hud_header),
+        title = stringResource(R.string.ingame_settings_overlay_header),
         ruled = true,
         modifier = Modifier.padding(vertical = Dimens.spacingXs)
     )
@@ -1391,65 +1533,26 @@ private fun InGameOptionListModal(
 }
 
 @Composable
-private fun InGameHudRow(
-    item: InGameHudItem,
-    state: InGameControlsState,
+private fun InGameOverlayEntryRow(
+    entry: InGameOverlayEntry,
+    enabled: Boolean,
     isFocused: Boolean,
-    onAction: (InGameControlsAction) -> Unit,
-    onOpenList: (InGameOptionList) -> Unit
+    onToggle: (Boolean) -> Unit,
+    onCustomize: () -> Unit
 ) {
-    when (item) {
-        InGameHudItem.ENABLED -> SwitchPreference(
-            title = stringResource(R.string.ingame_settings_hud_enabled_title),
-            subtitle = stringResource(R.string.ingame_settings_hud_enabled_subtitle),
-            isEnabled = state.hudEnabled,
+    when (entry) {
+        InGameOverlayEntry.ENABLED -> SwitchPreference(
+            title = stringResource(R.string.overlay_setting_enabled),
+            isEnabled = enabled,
             isFocused = isFocused,
-            onToggle = { onAction(InGameControlsAction.SetHudEnabled(it)) }
+            onToggle = onToggle
         )
 
-        InGameHudItem.CORNER -> InGameEnumRow(
-            title = stringResource(R.string.ingame_settings_hud_corner_title),
-            options = HudCorner.entries.map { stringResource(it.labelRes) },
-            selectedIndex = hudCornerFromStored(state.hudCorner).ordinal,
+        InGameOverlayEntry.CUSTOMIZE -> ActionPreference(
+            title = stringResource(R.string.overlay_page_customize),
+            icon = Icons.Default.Tune,
             isFocused = isFocused,
-            onOpenList = onOpenList,
-            onSelect = { index -> onAction(InGameControlsAction.SetHudCorner(HudCorner.entries[index])) }
-        )
-
-        InGameHudItem.BATTERY -> SwitchPreference(
-            title = stringResource(R.string.ingame_settings_hud_battery_title),
-            isEnabled = state.hudShowBattery,
-            isFocused = isFocused,
-            onToggle = { onAction(InGameControlsAction.SetHudShowBattery(it)) }
-        )
-
-        InGameHudItem.CLOCK -> SwitchPreference(
-            title = stringResource(R.string.ingame_settings_hud_clock_title),
-            isEnabled = state.hudShowClock,
-            isFocused = isFocused,
-            onToggle = { onAction(InGameControlsAction.SetHudShowClock(it)) }
-        )
-
-        InGameHudItem.PLAYTIME -> SwitchPreference(
-            title = stringResource(R.string.ingame_settings_hud_playtime_title),
-            isEnabled = state.hudShowPlaytime,
-            isFocused = isFocused,
-            onToggle = { onAction(InGameControlsAction.SetHudShowPlaytime(it)) }
-        )
-
-        InGameHudItem.FPS -> SwitchPreference(
-            title = stringResource(R.string.ingame_settings_hud_fps_title),
-            subtitle = stringResource(R.string.ingame_settings_hud_fps_subtitle),
-            isEnabled = state.hudShowFps,
-            isFocused = isFocused,
-            onToggle = { onAction(InGameControlsAction.SetHudShowFps(it)) }
-        )
-
-        InGameHudItem.LAST_SAVE -> SwitchPreference(
-            title = stringResource(R.string.ingame_settings_hud_last_save_title),
-            isEnabled = state.hudShowLastSave,
-            isFocused = isFocused,
-            onToggle = { onAction(InGameControlsAction.SetHudShowLastSave(it)) }
+            onClick = onCustomize
         )
     }
 }

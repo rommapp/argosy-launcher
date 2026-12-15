@@ -21,7 +21,9 @@ enum class OverlayPlace(val corner: NoticeCorner, val floating: Boolean, @String
     BOTTOM_LEFT(NoticeCorner.BOTTOM_START, floating = true, R.string.overlay_place_bottom_left),
     LEFT_WALL_BOTTOM(NoticeCorner.BOTTOM_START, floating = false, R.string.overlay_place_left_wall_bottom);
 
-    val onEndSide: Boolean get() = !corner.isStart
+    val onStartSide: Boolean get() = corner.isStart
+
+    val onEndSide: Boolean get() = !onStartSide
 
     /**
      * The place [delta] steps away, wrapping past either end only where [wrapMode] allows.
@@ -32,6 +34,20 @@ enum class OverlayPlace(val corner: NoticeCorner, val floating: Boolean, @String
     companion object {
         fun of(placement: OverlayGroupPlacement): OverlayPlace =
             entries.first { it.corner == placement.corner && it.floating == placement.floating }
+
+        /**
+         * The place under a point of the screen, given as fractions of its width ([x], from the
+         * physical left) and height ([y], from the top). A point within [wallBand] of a side edge
+         * picks that side's wall place; any other point picks its quarter's floating place. With
+         * [rtl] set the start corners are on the right.
+         */
+        fun at(x: Float, y: Float, wallBand: Float, rtl: Boolean): OverlayPlace {
+            val left = x < 0.5f
+            val top = y < 0.5f
+            val wall = if (left) x <= wallBand else x >= 1f - wallBand
+            val start = left != rtl
+            return entries.first { it.corner.isTop == top && it.corner.isStart == start && it.floating != wall }
+        }
     }
 }
 

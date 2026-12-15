@@ -1237,6 +1237,12 @@ object ComponentDefaults {
     object OverlayPage {
         const val chipHeightDp = 34
         const val chipOffAlpha = 0.4f
+        const val editorColumnWidthDp = 540
+        const val editorColumnWidthNarrowDp = 474
+        const val editorPaneGapDp = 24
+        const val mapWidthDp = 384
+        const val mapWidthNarrowDp = 360
+        const val mapWallBandRatio = 0.15f
     }
 
     object QuickPanel {

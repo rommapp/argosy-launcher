@@ -6,8 +6,7 @@ import com.nendo.argosy.data.launcher.DroidDeckLauncher
 import com.nendo.argosy.data.launcher.GameNativeLauncher
 import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.model.PrivilegedReach
-import com.nendo.argosy.ui.common.OverlaySettingRow
-import com.nendo.argosy.ui.common.OverlaySettingRows
+import com.nendo.argosy.ui.common.OverlayPageUi
 import com.nendo.argosy.data.model.PrivilegedRoute
 import com.nendo.argosy.ui.common.BuiltinCoreSummary
 import com.nendo.argosy.ui.common.DisplayText
@@ -159,6 +158,7 @@ enum class SettingsSection {
     DRIVERS,
     PERFORMANCE_PROFILES,
     PERFORMANCE_PROFILE_EDITOR,
+    GAME_OVERLAY,
     MANAGED_INSTALLERS,
     ABOUT
 }
@@ -721,10 +721,11 @@ data class AmbientAudioState(
 data class OverlaySettingsState(
     val layout: GameOverlayLayout = GameOverlayLayout(),
     val canDrag: Boolean = true,
-    val hasRoot: Boolean = false
+    val hasRoot: Boolean = false,
+    val chip: Int = 0
 ) {
-    val rows: List<OverlaySettingRow>
-        get() = OverlaySettingRows.visible(layout, canDrag, hasRoot)
+    val page: OverlayPageUi
+        get() = OverlayPageUi(layout = layout, canDrag = canDrag, hasRoot = hasRoot)
 }
 
 data class EmulatorState(

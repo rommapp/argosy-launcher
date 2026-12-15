@@ -37,6 +37,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -437,6 +438,17 @@ fun InGameSettingsScreen(
     val currentOverlayPage = rememberUpdatedState(overlayPage)
     val showsOverlayPage = overlayPageOpen && currentTab == InGameSettingsTab.VIDEO
     OverlayEditingEffect(open = showsOverlayPage)
+    val menuAtEnd = LocalInGameMenuAtEnd.current
+    val focusedGroupOnMenuSide by remember {
+        derivedStateOf {
+            overlayPageOpen && currentTab == InGameSettingsTab.VIDEO && !stripFocused &&
+                currentOverlayPage.value.focusedGroupOnStartSide(overlayFocus)
+        }
+    }
+    DisposableEffect(menuAtEnd, focusedGroupOnMenuSide) {
+        menuAtEnd?.value = focusedGroupOnMenuSide
+        onDispose { menuAtEnd?.value = false }
+    }
     val controlsMaxFocusIndex = remember(controlsVisibility) {
         controlsLayout.maxFocusIndex(controlsVisibility)
     }

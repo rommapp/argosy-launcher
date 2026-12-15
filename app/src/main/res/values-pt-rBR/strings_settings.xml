@@ -4245,6 +4245,7 @@
     <string name="settings_search_crumb_interface">Interface</string>
     <string name="settings_search_crumb_box_art">Arte da Caixa</string>
     <string name="settings_search_crumb_controller_grip">Empunhadura do controle</string>
+    <string name="settings_search_crumb_overlay_editor">Sobreposição do jogo</string>
     <string name="settings_search_crumb_saves">Saves</string>
     <string name="settings_search_crumb_sync_settings">Configurações de Sincronização</string>
     <string name="settings_search_crumb_social">Social</string>

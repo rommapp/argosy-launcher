@@ -3059,6 +3059,7 @@
     <string name="settings_search_crumb_interface">Interfaz</string>
     <string name="settings_search_crumb_box_art">Carátula</string>
     <string name="settings_search_crumb_controller_grip">Agarre del mando</string>
+    <string name="settings_search_crumb_overlay_editor">Superposición del juego</string>
     <string name="settings_search_crumb_saves">Guardados</string>
     <string name="settings_search_crumb_sync_settings">Ajustes de sincronización</string>
     <string name="settings_search_crumb_social">Social</string>

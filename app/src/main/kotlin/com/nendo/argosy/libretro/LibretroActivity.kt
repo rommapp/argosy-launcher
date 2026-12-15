@@ -1827,6 +1827,14 @@ open class LibretroActivity : ComponentActivity() {
                     }
                 }
                 if (menuVisible) {
+                    val underlay: (@androidx.compose.runtime.Composable () -> Unit)? = if (com.nendo.argosy.ui.common.overlayEditingHere()) {
+                        { GameOverlayLayer(Modifier.fillMaxSize().safeDrawingPadding()) }
+                    } else {
+                        null
+                    }
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        com.nendo.argosy.libretro.ui.LocalInGameMenuUnderlay provides underlay
+                    ) {
                     activeMenuHandler = InGameMenu(
                         gameName = gameName,
                         coreName = resolvedCoreId?.let { id ->
@@ -1867,6 +1875,7 @@ open class LibretroActivity : ComponentActivity() {
                         onCloseSection = ::closeMenuSection,
                         sectionContent = { section -> menuSectionContent(section) }
                     )
+                    }
                 }
                 readerKind?.let { kind ->
                     val reader = inGameDocuments.reader(kind)
@@ -2126,7 +2135,7 @@ open class LibretroActivity : ComponentActivity() {
                     }
                 }
 
-                if (!isAnyMenuOpen || com.nendo.argosy.ui.common.overlayEditingHere()) {
+                if (!isAnyMenuOpen) {
                     GameOverlayLayer(Modifier.fillMaxSize().safeDrawingPadding())
                 }
 

@@ -1220,17 +1220,6 @@
     <string name="overlay_setting_style_chips">Chips</string>
     <!-- Toggle: lets the overlay be moved by dragging it on the touch screen. -->
     <string name="overlay_setting_draggable">Drag to move</string>
-    <!-- Screen corner of the group holding battery, clock, session time, FPS and last save. -->
-    <string name="overlay_setting_stats_corner">Stats corner</string>
-    <!-- Toggle: off stands the stats group against the screen's side wall. -->
-    <string name="overlay_setting_stats_floating">Stats floating</string>
-    <!-- Screen corner of the group holding the CPU, GPU and frame pacing meters. -->
-    <string name="overlay_setting_performance_corner">Performance corner</string>
-    <string name="overlay_setting_performance_floating">Performance floating</string>
-    <string name="overlay_setting_corner_top_left">Top left</string>
-    <string name="overlay_setting_corner_top_right">Top right</string>
-    <string name="overlay_setting_corner_bottom_left">Bottom left</string>
-    <string name="overlay_setting_corner_bottom_right">Bottom right</string>
     <string name="overlay_setting_battery">Battery</string>
     <string name="overlay_setting_clock">Clock</string>
     <!-- Toggle: how long the current play session has run. -->
@@ -1241,8 +1230,6 @@
     <string name="overlay_setting_cpu_gpu">CPU and GPU</string>
     <!-- Toggle: a bar per frame, green when on time and red when late. -->
     <string name="overlay_setting_frame_pacing">Frame pacing</string>
-    <!-- Second line of the FPS and Frame pacing rows on a device without root access. -->
-    <string name="overlay_setting_needs_root">Other emulators need root</string>
     <!-- Action: keep the edits made to this game's own overlay layout. "Save" is a verb. -->
     <string name="overlay_setting_save_per_game">Save changes</string>
     <!-- Action: delete this game's own overlay layout and use the shared one again. -->

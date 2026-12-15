@@ -121,6 +121,7 @@
     <string name="settings_shell_header_interface">INTERFAZ</string>
     <string name="settings_shell_header_box_art">CARÁTULA</string>
     <string name="settings_shell_header_controller_grip">AGARRE DEL MANDO</string>
+    <string name="settings_shell_header_game_overlay">SUPERPOSICIÓN DEL JUEGO</string>
     <string name="settings_shell_header_game_buttons">BOTONES DEL MANDO</string>
     <string name="settings_shell_header_home_screen">PANTALLA DE INICIO</string>
     <string name="settings_shell_header_presentation">PRESENTACIÓN</string>

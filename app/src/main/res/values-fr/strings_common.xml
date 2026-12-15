@@ -1510,14 +1510,6 @@
     <string name="overlay_setting_style_pill">Capsule</string>
     <string name="overlay_setting_style_chips">Étiquettes</string>
     <string name="overlay_setting_draggable">Glisser pour déplacer</string>
-    <string name="overlay_setting_stats_corner">Coin des statistiques</string>
-    <string name="overlay_setting_stats_floating">Statistiques flottantes</string>
-    <string name="overlay_setting_performance_corner">Coin des performances</string>
-    <string name="overlay_setting_performance_floating">Performances flottantes</string>
-    <string name="overlay_setting_corner_top_left">En haut à gauche</string>
-    <string name="overlay_setting_corner_top_right">En haut à droite</string>
-    <string name="overlay_setting_corner_bottom_left">En bas à gauche</string>
-    <string name="overlay_setting_corner_bottom_right">En bas à droite</string>
     <string name="overlay_setting_battery">Batterie</string>
     <string name="overlay_setting_clock">Horloge</string>
     <string name="overlay_setting_session_time">Durée de session</string>
@@ -1525,7 +1517,6 @@
     <string name="overlay_setting_fps">FPS</string>
     <string name="overlay_setting_cpu_gpu">CPU et GPU</string>
     <string name="overlay_setting_frame_pacing">Régularité des images</string>
-    <string name="overlay_setting_needs_root">Root requis pour les autres émulateurs</string>
     <string name="overlay_setting_save_per_game">Enregistrer les modifications</string>
     <string name="overlay_setting_clear_per_game">Supprimer la disposition de ce jeu</string>
     <string name="overlay_page_customize">Personnaliser la surimpression</string>

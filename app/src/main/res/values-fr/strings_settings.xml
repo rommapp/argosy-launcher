@@ -3047,6 +3047,7 @@
     <string name="settings_search_crumb_interface">Interface</string>
     <string name="settings_search_crumb_box_art">Jaquette</string>
     <string name="settings_search_crumb_controller_grip">Grip manette</string>
+    <string name="settings_search_crumb_overlay_editor">Surimpression en jeu</string>
     <string name="settings_search_crumb_saves">Sauvegardes</string>
     <string name="settings_search_crumb_sync_settings">Paramètres de synchro</string>
     <string name="settings_search_crumb_social">Social</string>

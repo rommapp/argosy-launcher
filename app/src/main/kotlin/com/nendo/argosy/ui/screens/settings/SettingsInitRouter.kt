@@ -87,7 +87,7 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
 
     vm.overlayLayoutRepository.universal.onEach { layout ->
         vm._uiState.update { state ->
-            val updated = state.copy(overlay = state.overlay.copy(layout = layout))
+            val updated = state.withOverlayLayout(layout)
             when (state.currentSection) {
                 SettingsSection.INTERFACE, SettingsSection.BUILTIN_EMULATOR ->
                     updated.copy(focusedIndex = updated.focusedIndex.coerceIn(0, routeMaxFocusIndexOf(vm, updated)))

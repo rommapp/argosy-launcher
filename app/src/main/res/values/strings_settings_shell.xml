@@ -178,6 +178,8 @@
     <string name="settings_shell_header_interface">Interface</string>
     <string name="settings_shell_header_box_art">Box Art</string>
     <string name="settings_shell_header_controller_grip">Controller Grip</string>
+    <!-- Header of the page that lays out the overlay drawn over games, with a preview of the screen. -->
+    <string name="settings_shell_header_game_overlay">Game Overlay</string>
     <string name="settings_shell_header_game_buttons">Gamepad Buttons</string>
     <string name="settings_shell_header_home_screen">Home Screen</string>
     <string name="settings_shell_header_presentation">Presentation</string>

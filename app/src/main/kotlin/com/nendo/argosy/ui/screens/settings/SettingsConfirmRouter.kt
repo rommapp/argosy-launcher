@@ -24,8 +24,7 @@ import com.nendo.argosy.ui.components.toggleHomeLayoutField
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorLayout
 import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayRowAt
-import com.nendo.argosy.ui.screens.settings.sections.overlayRowConfirm
+import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailMaxFocusIndex
@@ -330,6 +329,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.MANAGED_INSTALLERS -> routeInstallersConfirm(vm, state)
         SettingsSection.PERFORMANCE_PROFILES -> routePerformanceProfilesConfirm(vm, state)
         SettingsSection.PERFORMANCE_PROFILE_EDITOR -> routePerformanceEditorConfirm(vm, state)
+        SettingsSection.GAME_OVERLAY -> routeOverlayEditorConfirm(vm, state)
     }
 }
 
@@ -890,7 +890,11 @@ private fun routeStorageCachesConfirm(vm: SettingsViewModel, state: SettingsUiSt
 private fun routeInterfaceConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val layoutState = InterfaceLayoutState.from(state)
     when (val item = interfaceItemAtFocusIndex(state.focusedIndex, layoutState)) {
-        is InterfaceItem.OverlayRow -> layoutState.overlayRowFor(item)?.let { return overlayRowConfirm(vm, it) }
+        InterfaceItem.GameOverlay -> return routeToggleOverlay(vm, state)
+        InterfaceItem.GameOverlayEditor -> {
+            vm.navigateToGameOverlay()
+            return InputResult.HANDLED
+        }
         InterfaceItem.Language -> {
             vm.requestEnumPicker(InterfaceItem.Language.key)
             return InputResult.handled(SoundType.OPEN_MODAL)
@@ -1637,6 +1641,7 @@ private fun routeResetRowSubFocus(vm: SettingsViewModel) {
         }
         SettingsSection.ACCOUNTS -> vm.accountsDelegate.resetRowActionFocus()
         SettingsSection.GAME_BUTTONS -> vm.setGameButtonsGesture(GameButtonGesture.PRESS)
+        SettingsSection.GAME_OVERLAY -> vm._uiState.update { it.copy(overlay = it.overlay.copy(chip = 0)) }
         else -> Unit
     }
 }
@@ -1721,6 +1726,7 @@ private fun computeMaxFocusIndex(
     SettingsSection.MANAGED_INSTALLERS -> installersMaxFocusIndex(state.managedInstallers)
     SettingsSection.PERFORMANCE_PROFILES -> performanceProfilesMaxFocusIndex(state.performanceProfiles)
     SettingsSection.PERFORMANCE_PROFILE_EDITOR -> performanceEditorMaxFocusIndex(state.performanceProfiles.editor)
+    SettingsSection.GAME_OVERLAY -> gameOverlayMaxFocusIndex(state)
     SettingsSection.PLATFORMS -> emulatorsMaxFocusIndex(state.emulators.platforms)
     SettingsSection.BUILTIN_EMULATOR -> builtinEmulatorMaxFocusIndex(state)
     SettingsSection.PLATFORM_DETAIL -> platformDetailMaxFocusIndex(state)
@@ -1869,8 +1875,7 @@ private fun routeEmulatorOptionValueConfirm(
 
 private fun routeBuiltinEmulatorConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val builtinEnabled = state.emulators.builtinLibretroEnabled
-    builtinOverlayRowAt(state.focusedIndex, state)?.let { return overlayRowConfirm(vm, it) }
-    when (builtinEmulatorLayout.itemAtFocusIndex(state.focusedIndex, state.emulators)) {
+    when (builtinEmulatorLayout.itemAtFocusIndex(state.focusedIndex, BuiltinEmulatorLayoutState.from(state))) {
         BuiltinEmulatorItem.ENABLE -> vm.setBuiltinLibretroEnabled(!builtinEnabled)
         BuiltinEmulatorItem.ARCHITECTURE -> return InputResult.handled(SoundType.SILENT)
         BuiltinEmulatorItem.VIDEO -> if (builtinEnabled) vm.navigateToBuiltinVideo()
@@ -1880,6 +1885,8 @@ private fun routeBuiltinEmulatorConfirm(vm: SettingsViewModel, state: SettingsUi
         BuiltinEmulatorItem.CORE_OPTIONS -> if (builtinEnabled) vm.navigateToCoreOptions()
         BuiltinEmulatorItem.TWO_COLUMN ->
             if (builtinEnabled) vm.setIngameMenuTwoColumn(!state.emulators.ingameMenuTwoColumn)
+        BuiltinEmulatorItem.OVERLAY -> if (builtinEnabled) return routeToggleOverlay(vm, state)
+        BuiltinEmulatorItem.OVERLAY_EDITOR -> if (builtinEnabled) vm.navigateToGameOverlay()
         null -> {}
     }
     return InputResult.HANDLED

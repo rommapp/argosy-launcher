@@ -17,6 +17,14 @@ sealed interface SettingsSearchTarget {
     data class CoreOption(val coreId: String, val optionKey: String) : SettingsSearchTarget {
         override val id: String get() = "coreOption:$coreId:$optionKey"
     }
+
+    /**
+     * A row of the game overlay editor opened from [host]. [key] is the editor row's key, followed
+     * by `:` and the readout name for a single readout chip.
+     */
+    data class OverlayRow(val host: SettingsSection, val key: String) : SettingsSearchTarget {
+        override val id: String get() = "overlay:${host.name}:$key"
+    }
 }
 
 data class SettingsSearchEntry(

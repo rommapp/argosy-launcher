@@ -75,6 +75,28 @@ class OverlayPlaceTest {
     }
 
     @Test
+    fun `a tap in a side band picks that wall and a tap inside picks the quarter's floating place`() {
+        val band = 0.15f
+
+        assertEquals(OverlayPlace.LEFT_WALL_TOP, OverlayPlace.at(0.05f, 0.2f, band, rtl = false))
+        assertEquals(OverlayPlace.TOP_LEFT, OverlayPlace.at(0.3f, 0.2f, band, rtl = false))
+        assertEquals(OverlayPlace.TOP_RIGHT, OverlayPlace.at(0.7f, 0.2f, band, rtl = false))
+        assertEquals(OverlayPlace.RIGHT_WALL_TOP, OverlayPlace.at(0.95f, 0.2f, band, rtl = false))
+        assertEquals(OverlayPlace.RIGHT_WALL_BOTTOM, OverlayPlace.at(0.95f, 0.8f, band, rtl = false))
+        assertEquals(OverlayPlace.BOTTOM_RIGHT, OverlayPlace.at(0.7f, 0.8f, band, rtl = false))
+        assertEquals(OverlayPlace.BOTTOM_LEFT, OverlayPlace.at(0.3f, 0.8f, band, rtl = false))
+        assertEquals(OverlayPlace.LEFT_WALL_BOTTOM, OverlayPlace.at(0.05f, 0.8f, band, rtl = false))
+    }
+
+    @Test
+    fun `a tap on the right picks a start corner in a right-to-left layout`() {
+        val place = OverlayPlace.at(0.95f, 0.2f, 0.15f, rtl = true)
+
+        assertEquals(NoticeCorner.TOP_START, place.corner)
+        assertFalse(place.floating)
+    }
+
+    @Test
     fun `only places on the right side stand on the sheet side`() {
         val endSide = OverlayPlace.entries.filter { it.onEndSide }
 

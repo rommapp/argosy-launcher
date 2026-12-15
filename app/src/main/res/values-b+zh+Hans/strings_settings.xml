@@ -2889,6 +2889,7 @@
     <string name="settings_search_crumb_interface">界面</string>
     <string name="settings_search_crumb_box_art">封面</string>
     <string name="settings_search_crumb_controller_grip">手柄夹持</string>
+    <string name="settings_search_crumb_overlay_editor">游戏叠加层</string>
     <string name="settings_search_crumb_saves">存档</string>
     <string name="settings_search_crumb_sync_settings">同步设置</string>
     <string name="settings_search_crumb_social">社交</string>

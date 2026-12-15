@@ -76,6 +76,7 @@ internal fun settingsSectionTitle(
     SettingsSection.PERFORMANCE_PROFILE_EDITOR ->
         uiState.performanceProfiles.editor?.name
             ?: stringResource(R.string.settings_shell_header_performance_profile_fallback)
+    SettingsSection.GAME_OVERLAY -> stringResource(R.string.settings_shell_header_game_overlay)
     SettingsSection.ABOUT -> stringResource(R.string.settings_shell_header_about)
     SettingsSection.SOCIAL -> stringResource(R.string.settings_shell_header_social)
 }

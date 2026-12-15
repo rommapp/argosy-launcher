@@ -5750,6 +5750,8 @@
     <string name="settings_search_crumb_box_art">Box Art</string>
     <!-- Path step above a search result, naming the screen for space kept free for a clip-on controller grip. -->
     <string name="settings_search_crumb_controller_grip">Controller Grip</string>
+    <!-- Path step above a search result, naming the page that lays out the overlay drawn over games. -->
+    <string name="settings_search_crumb_overlay_editor">Game Overlay</string>
     <!-- Path step above a search result, naming the RomM server settings screen. RomM is a product name. -->
     <string name="settings_search_crumb_romm" translatable="false">RomM</string>
     <!-- Path step above a search result, naming the save sync settings screen. Noun: saved game data. -->

@@ -779,6 +779,12 @@ class SettingsViewModel @Inject constructor(
     fun setBuiltinLibretroEnabled(enabled: Boolean) = routeSetBuiltinLibretroEnabled(this, enabled)
     fun setIngameMenuTwoColumn(enabled: Boolean) = routeSetIngameMenuTwoColumn(this, enabled)
     fun editOverlay(transform: (GameOverlayLayout) -> GameOverlayLayout) = routeEditOverlay(this, transform)
+    fun navigateToGameOverlay() = routeNavigateToGameOverlay(this)
+    fun focusOverlayEditor(focus: com.nendo.argosy.ui.common.OverlayPageFocus) = routeFocusOverlayEditor(this, focus)
+    fun runOverlayCommand(command: com.nendo.argosy.ui.common.OverlayPageCommand?) {
+        routeRunOverlayCommand(this, command)
+    }
+    fun tapOverlayMap(place: com.nendo.argosy.ui.common.OverlayPlace) = routeOverlayMapTap(this, place)
     fun setBuiltinFilter(value: String) = routeSetBuiltinFilter(this, value)
     fun setBuiltinAspectRatio(value: String) = routeSetBuiltinAspectRatio(this, value)
     fun setBuiltinPortraitPosition(value: String) = routeSetBuiltinPortraitPosition(this, value)

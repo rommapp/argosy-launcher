@@ -164,9 +164,22 @@ data class OverlayPageUi(
 
     /**
      * True while the group under [focus] stands on the end side of the screen, where the sheet is.
+     * With focus on a row of no group, true when every shown group stands on the end side.
      */
-    fun focusedGroupOnSheetSide(focus: OverlayPageFocus): Boolean =
-        focusedGroup(focus)?.let { OverlayPlace.of(layout.placement(it)).onEndSide } == true
+    fun focusedGroupOnSheetSide(focus: OverlayPageFocus): Boolean = onSide(focus) { it.onEndSide }
+
+    /**
+     * True while the group under [focus] stands on the start side of the screen, where the in-game
+     * menu sits. With focus on a row of no group, true when every shown group stands on the start
+     * side.
+     */
+    fun focusedGroupOnStartSide(focus: OverlayPageFocus): Boolean = onSide(focus) { it.onStartSide }
+
+    private fun onSide(focus: OverlayPageFocus, side: (OverlayPlace) -> Boolean): Boolean {
+        val focused = focusedGroup(focus)
+        val placed = if (focused != null) listOf(focused) else groups
+        return placed.all { side(OverlayPlace.of(layout.placement(it))) }
+    }
 }
 
 /**

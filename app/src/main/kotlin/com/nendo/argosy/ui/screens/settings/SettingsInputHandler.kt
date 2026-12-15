@@ -20,6 +20,7 @@ import com.nendo.argosy.ui.screens.settings.sections.input.InterfaceSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.LaunchTargetsSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.LightSectionsInput
 import com.nendo.argosy.ui.screens.settings.sections.input.NetworkSectionInput
+import com.nendo.argosy.ui.screens.settings.sections.input.OverlayEditorSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.PlayTimeListSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.PlayTimeSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.StorageCachesSectionInput
@@ -84,6 +85,7 @@ class SettingsInputHandler(
         val performanceInput = PerformanceProfilesSectionInput(viewModel)
         put(SettingsSection.PERFORMANCE_PROFILES, performanceInput)
         put(SettingsSection.PERFORMANCE_PROFILE_EDITOR, performanceInput)
+        put(SettingsSection.GAME_OVERLAY, OverlayEditorSectionInput(viewModel))
         for (s in listOf(
             SettingsSection.MAIN,
             SettingsSection.ACCOUNTS,

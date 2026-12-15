@@ -33,8 +33,6 @@ import com.nendo.argosy.ui.screens.settings.sections.presentationItemAtFocusInde
 import com.nendo.argosy.ui.screens.settings.sections.presentationSections
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
-import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayRowAt
-import com.nendo.argosy.ui.screens.settings.sections.overlayRowAdjust
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
 import com.nendo.argosy.ui.screens.settings.sections.ControllerGripItem
 import com.nendo.argosy.ui.screens.settings.sections.GRIP_RESERVE_PERCENT_STEP
@@ -450,9 +448,6 @@ internal class LightSectionsInput(
     private fun handleBuiltinEmulatorLeftRight(direction: Int): InputResult {
         val state = viewModel.uiState.value
         if (!state.emulators.builtinLibretroEnabled) return InputResult.UNHANDLED
-        builtinOverlayRowAt(state.focusedIndex, state)?.let { row ->
-            return overlayRowAdjust(viewModel, row, state.overlay.layout, direction)
-        }
         return when (state.focusedIndex) {
             BuiltinEmulatorItem.ARCHITECTURE.focusIndex -> stepOption(
                 ARCHITECTURE_OPTIONS,

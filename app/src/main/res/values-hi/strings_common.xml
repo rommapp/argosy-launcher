@@ -1451,14 +1451,6 @@
     <string name="overlay_setting_style_pill">कैप्सूल</string>
     <string name="overlay_setting_style_chips">अलग टैग</string>
     <string name="overlay_setting_draggable">खींचकर खिसकाएँ</string>
-    <string name="overlay_setting_stats_corner">स्टैट्स का कोना</string>
-    <string name="overlay_setting_stats_floating">स्टैट्स फ़्लोटिंग</string>
-    <string name="overlay_setting_performance_corner">परफ़ॉर्मेंस का कोना</string>
-    <string name="overlay_setting_performance_floating">परफ़ॉर्मेंस फ़्लोटिंग</string>
-    <string name="overlay_setting_corner_top_left">ऊपर बाएँ</string>
-    <string name="overlay_setting_corner_top_right">ऊपर दाएँ</string>
-    <string name="overlay_setting_corner_bottom_left">नीचे बाएँ</string>
-    <string name="overlay_setting_corner_bottom_right">नीचे दाएँ</string>
     <string name="overlay_setting_battery">बैटरी</string>
     <string name="overlay_setting_clock">घड़ी</string>
     <string name="overlay_setting_session_time">सेशन का समय</string>
@@ -1466,7 +1458,6 @@
     <string name="overlay_setting_fps">FPS</string>
     <string name="overlay_setting_cpu_gpu">CPU और GPU</string>
     <string name="overlay_setting_frame_pacing">फ़्रेम पेसिंग</string>
-    <string name="overlay_setting_needs_root">दूसरे एमुलेटर के लिए रूट चाहिए</string>
     <string name="overlay_setting_save_per_game">बदलाव सेव करें</string>
     <string name="overlay_setting_clear_per_game">इस गेम का लेआउट हटाएँ</string>
     <string name="overlay_page_customize">ओवरले कस्टमाइज़ करें</string>

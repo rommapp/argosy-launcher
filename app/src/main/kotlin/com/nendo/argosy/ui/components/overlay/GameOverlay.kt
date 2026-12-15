@@ -30,14 +30,13 @@ private class PlacedGroups {
     val rects = mutableMapOf<OverlayGroup, GroupRect>()
     var geometry: OverlayGeometry? = null
     var reportedClearance: Map<NoticeCorner, Dp>? = null
+    var reportedBounds: Map<OverlayGroup, GroupRect>? = null
 }
 
 /**
- * The in-game overlay across the whole screen: the stats group and, in expanded detail, the
- * performance group, each where [layout] places it. With [GameOverlayLayout.draggable] set the
- * groups take touches and [onPlacementChange] receives where one was dropped; with it clear the
- * overlay takes no touches. [onNoticeClearance] receives how far notices in each corner must move
- * to clear the groups anchored there.
+ * The in-game overlay's groups, each where [layout] places it. Draggable layouts report drops to
+ * [onPlacementChange]; [onNoticeClearance] gets the notice offset per corner and [onGroupBounds]
+ * each shown group's rect in this overlay's pixels.
  */
 @Composable
 fun GameOverlay(
@@ -45,7 +44,8 @@ fun GameOverlay(
     readings: GameOverlayReadings,
     modifier: Modifier = Modifier,
     onPlacementChange: (OverlayGroup, OverlayGroupPlacement) -> Unit = { _, _ -> },
-    onNoticeClearance: (Map<NoticeCorner, Dp>) -> Unit = {}
+    onNoticeClearance: (Map<NoticeCorner, Dp>) -> Unit = {},
+    onGroupBounds: (Map<OverlayGroup, GroupRect>) -> Unit = {}
 ) {
     if (!layout.enabled) {
         val cleared by rememberUpdatedState(onNoticeClearance)
@@ -60,6 +60,7 @@ fun GameOverlay(
     val currentLayout by rememberUpdatedState(layout)
     val placementChange by rememberUpdatedState(onPlacementChange)
     val clearanceChange by rememberUpdatedState(onNoticeClearance)
+    val boundsChange by rememberUpdatedState(onGroupBounds)
     LaunchedEffect(layout.stats, layout.performance) { dragging = emptyMap() }
 
     fun dragModifier(group: OverlayGroup): Modifier = if (!layout.draggable) {
@@ -134,6 +135,11 @@ fun GameOverlay(
         placed.rects.clear()
         statsRect?.let { placed.rects[OverlayGroup.STATS] = it }
         performanceRect?.let { placed.rects[OverlayGroup.PERFORMANCE] = it }
+        val bounds = placed.rects.toMap()
+        if (bounds != placed.reportedBounds) {
+            placed.reportedBounds = bounds
+            boundsChange(bounds)
+        }
 
         val clearance = geometry.noticeClearance(
             listOfNotNull(

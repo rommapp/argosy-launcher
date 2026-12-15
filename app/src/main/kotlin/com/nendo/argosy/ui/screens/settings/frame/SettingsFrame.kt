@@ -74,7 +74,7 @@ internal fun settingsFrameLayout(
         width < ComponentDefaults.SettingsFrame.twoPaneMinWidthDp.dp
     val railVisible = when {
         onePane -> railFocused
-        !wide && section == SettingsSection.BOX_ART -> false
+        !wide && (section == SettingsSection.BOX_ART || section == SettingsSection.GAME_OVERLAY) -> false
         else -> true
     }
     return SettingsFrameLayout(

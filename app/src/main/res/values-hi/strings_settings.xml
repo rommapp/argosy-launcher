@@ -2968,6 +2968,7 @@
     <string name="settings_search_crumb_interface">इंटरफ़ेस</string>
     <string name="settings_search_crumb_box_art">बॉक्स आर्ट</string>
     <string name="settings_search_crumb_controller_grip">कंट्रोलर ग्रिप</string>
+    <string name="settings_search_crumb_overlay_editor">गेम ओवरले</string>
     <string name="settings_search_crumb_saves">सेव</string>
     <string name="settings_search_crumb_sync_settings">सिंक सेटिंग्स</string>
     <string name="settings_search_crumb_social">सोशल</string>

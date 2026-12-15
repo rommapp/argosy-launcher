@@ -35,6 +35,7 @@ import com.nendo.argosy.ui.screens.settings.sections.NavidromeSection
 import com.nendo.argosy.ui.screens.settings.sections.NavigationSection
 import com.nendo.argosy.ui.screens.settings.sections.NetworkSection
 import com.nendo.argosy.ui.screens.settings.sections.PerformanceProfileEditorSection
+import com.nendo.argosy.ui.screens.settings.sections.OverlayEditorSection
 import com.nendo.argosy.ui.screens.settings.sections.PerformanceProfilesSection
 import com.nendo.argosy.ui.screens.settings.sections.PermissionsSection
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailSection
@@ -140,6 +141,7 @@ internal fun SettingsSectionContent(
         SettingsSection.DRIVERS -> DriversSection(uiState, viewModel)
         SettingsSection.PERFORMANCE_PROFILES -> PerformanceProfilesSection(uiState, viewModel)
         SettingsSection.PERFORMANCE_PROFILE_EDITOR -> PerformanceProfileEditorSection(uiState, viewModel)
+        SettingsSection.GAME_OVERLAY -> OverlayEditorSection(uiState, viewModel)
         SettingsSection.ABOUT -> AboutSection(uiState, viewModel)
         SettingsSection.SOCIAL -> SocialSection(uiState, viewModel)
     }

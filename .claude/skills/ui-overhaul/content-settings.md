@@ -116,6 +116,11 @@ Storage section has its own file, content-storage.md.
   the quick panel moves to the opposite edge so the live overlay stays visible. The page rail
   flips with it to the outer screen edge: "the menu pages should flip sides when we move the
   overlay menu".
+- DECIDED (2026-12-15): The live overlay never draws over a menu: "either the menu moves out
+  of the way or the overlay tucks behind". In the in-game settings screen the menu moves to
+  the far edge while the focused group, or every shown group when focus is on another row,
+  stands on the menu's side. A group the menu cannot avoid draws beneath the menu panel and is
+  clipped to the area outside it.
 - DECIDED (2026-12-15): An "Applies to: All games / This game" switch at the top of the
   overlay page replaces the Make per-game layout row. In This game the first change makes the
   copy. Save changes and Clear per-game layout show only in This game, and Clear asks to

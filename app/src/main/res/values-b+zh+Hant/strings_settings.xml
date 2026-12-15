@@ -2723,6 +2723,7 @@
     <string name="settings_search_crumb_interface">介面</string>
     <string name="settings_search_crumb_box_art">封面圖</string>
     <string name="settings_search_crumb_controller_grip">控制器握把</string>
+    <string name="settings_search_crumb_overlay_editor">遊戲疊加層</string>
     <string name="settings_search_crumb_saves">存檔</string>
     <string name="settings_search_crumb_sync_settings">同步設定</string>
     <string name="settings_search_crumb_social">社群</string>

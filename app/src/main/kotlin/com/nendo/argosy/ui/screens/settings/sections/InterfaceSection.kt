@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Slideshow
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +27,6 @@ import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.domain.model.ArgosyPermission
-import com.nendo.argosy.ui.common.OverlaySettingRow
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.InfoPreference
@@ -40,7 +40,6 @@ import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.primitives.EnumForm
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.DisplayState
-import com.nendo.argosy.ui.screens.settings.OverlaySettingsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
@@ -52,17 +51,15 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 internal data class InterfaceLayoutState(
     val display: DisplayState,
     val drawsLockScreen: Boolean = false,
-    val overlayRows: List<OverlaySettingRow> = OverlaySettingsState().rows
+    val overlayEnabled: Boolean = false
 ) {
-    fun overlayRowFor(item: InterfaceItem.OverlayRow): OverlaySettingRow? = overlayRows.firstOrNull { it.key == item.key }
-
     companion object {
         fun from(state: SettingsUiState) = InterfaceLayoutState(
             display = state.display,
             drawsLockScreen = state.permissions.snapshot.let {
                 ArgosyPermission.LIVE_WALLPAPER in it.relevant && it.isGranted(ArgosyPermission.LIVE_WALLPAPER)
             },
-            overlayRows = state.overlay.rows
+            overlayEnabled = state.overlay.layout.enabled
         )
     }
 }
@@ -164,11 +161,12 @@ internal sealed class InterfaceItem(
         labelRes = R.string.settings_interface_notify_controllers_title,
         visibleWhen = { it.display.notificationsEnabled }
     )
-    data class OverlayRow(val rowKey: String, @StringRes val rowLabelRes: Int) : Row(
-        key = rowKey,
+    data object GameOverlay : Row("overlayEnabled", SECTION_OVERLAY, R.string.overlay_setting_enabled)
+    data object GameOverlayEditor : Row(
+        key = "overlayEditor",
         section = SECTION_OVERLAY,
-        labelRes = rowLabelRes,
-        visibleWhen = { state -> state.overlayRows.any { it.key == rowKey } }
+        labelRes = R.string.overlay_page_customize,
+        visibleWhen = { it.overlayEnabled }
     )
 
     companion object {
@@ -192,8 +190,9 @@ internal sealed class InterfaceItem(
                 PreLaunchRecaps, MonthlyRecap,
                 Header("notificationsHeader", SECTION_NOTIFICATIONS, R.string.settings_interface_section_notifications),
                 Notifications, NoticeCorner, NotifyDownloadsFinished, NotifyBattery, NotifyCharging, NotifyControllers,
-                Header("overlayHeader", SECTION_OVERLAY, R.string.settings_interface_section_overlay)
-            ) + overlayRowCatalog.map { OverlayRow(it.key, it.label) }
+                Header("overlayHeader", SECTION_OVERLAY, R.string.settings_interface_section_overlay),
+                GameOverlay, GameOverlayEditor
+            )
     }
 }
 
@@ -578,14 +577,19 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     onClick = { openFrom(item) { viewModel.navigateToPresentation() } }
                 )
 
-                is InterfaceItem.OverlayRow -> layoutState.overlayRowFor(item)?.let { row ->
-                    OverlaySettingRowView(
-                        row = row,
-                        layout = uiState.overlay.layout,
-                        isFocused = isFocused(item),
-                        viewModel = viewModel
-                    )
-                }
+                is InterfaceItem.GameOverlay -> SwitchPreference(
+                    title = stringResource(item.labelRes),
+                    isEnabled = uiState.overlay.layout.enabled,
+                    isFocused = isFocused(item),
+                    onToggle = { on -> viewModel.editOverlay { it.copy(enabled = on) } }
+                )
+
+                is InterfaceItem.GameOverlayEditor -> NavigationPreference(
+                    icon = Icons.Outlined.Tune,
+                    title = stringResource(item.labelRes),
+                    isFocused = isFocused(item),
+                    onClick = { openFrom(item) { viewModel.navigateToGameOverlay() } }
+                )
 
             }
     }

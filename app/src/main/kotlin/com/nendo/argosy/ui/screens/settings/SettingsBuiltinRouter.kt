@@ -100,7 +100,7 @@ internal fun routeSetIngameMenuTwoColumn(vm: SettingsViewModel, enabled: Boolean
 }
 
 internal fun routeEditOverlay(vm: SettingsViewModel, transform: (GameOverlayLayout) -> GameOverlayLayout) {
-    vm._uiState.update { it.copy(overlay = it.overlay.copy(layout = transform(it.overlay.layout))) }
+    vm._uiState.update { it.withOverlayLayout(transform(it.overlay.layout)) }
     vm.viewModelScope.launch { vm.overlayLayoutRepository.editUniversal(transform) }
 }
 

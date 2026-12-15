@@ -15,7 +15,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.ActionPreference
-import com.nendo.argosy.ui.common.OverlaySettingRow
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.SegmentedPreference
 import com.nendo.argosy.ui.components.SwitchPreference
@@ -41,33 +40,39 @@ internal enum class BuiltinEmulatorItem(
     SAVES("builtin_saves", R.string.settings_builtin_saves_title),
     CORE_MANAGEMENT("builtin_cores", R.string.settings_builtin_cores_title),
     CORE_OPTIONS("builtin_core_options", R.string.settings_builtin_core_options_title),
-    TWO_COLUMN("builtin_two_column_menu", R.string.settings_builtin_two_column_title);
+    TWO_COLUMN("builtin_two_column_menu", R.string.settings_builtin_two_column_title),
+    OVERLAY("builtin_overlay", R.string.overlay_setting_enabled),
+    OVERLAY_EDITOR("builtin_overlay_editor", R.string.overlay_page_customize);
 
     val focusIndex: Int get() = ordinal
 
-    fun isShown(emulators: EmulatorState): Boolean = when (this) {
+    fun isShown(state: BuiltinEmulatorLayoutState): Boolean = when (this) {
         ENABLE -> true
-        else -> emulators.builtinLibretroEnabled
+        OVERLAY_EDITOR -> state.emulators.builtinLibretroEnabled && state.overlayEnabled
+        else -> state.emulators.builtinLibretroEnabled
     }
 }
 
-internal val builtinEmulatorLayout = SettingsLayout<BuiltinEmulatorItem, EmulatorState>(
+internal data class BuiltinEmulatorLayoutState(
+    val emulators: EmulatorState,
+    val overlayEnabled: Boolean = false
+) {
+    companion object {
+        fun from(state: SettingsUiState) = BuiltinEmulatorLayoutState(
+            emulators = state.emulators,
+            overlayEnabled = state.overlay.layout.enabled
+        )
+    }
+}
+
+internal val builtinEmulatorLayout = SettingsLayout<BuiltinEmulatorItem, BuiltinEmulatorLayoutState>(
     allItems = BuiltinEmulatorItem.entries,
     isFocusable = { true },
-    visibleWhen = { item, emulators -> item.isShown(emulators) }
+    visibleWhen = { item, state -> item.isShown(state) }
 )
 
-internal fun builtinOverlayRows(state: SettingsUiState): List<OverlaySettingRow> =
-    if (state.emulators.builtinLibretroEnabled) state.overlay.rows else emptyList()
-
-internal fun builtinOverlayFirstFocusIndex(state: SettingsUiState): Int =
-    builtinEmulatorLayout.focusableItems(state.emulators).size
-
-internal fun builtinOverlayRowAt(focusIndex: Int, state: SettingsUiState): OverlaySettingRow? =
-    builtinOverlayRows(state).getOrNull(focusIndex - builtinOverlayFirstFocusIndex(state))
-
 internal fun builtinEmulatorMaxFocusIndex(state: SettingsUiState): Int =
-    (builtinOverlayFirstFocusIndex(state) + builtinOverlayRows(state).size - 1).coerceAtLeast(0)
+    builtinEmulatorLayout.maxFocusIndex(BuiltinEmulatorLayoutState.from(state)).coerceAtLeast(0)
 
 @Composable
 fun BuiltinEmulatorSection(
@@ -77,11 +82,10 @@ fun BuiltinEmulatorSection(
     val emulators = uiState.emulators
     val builtinEnabled = emulators.builtinLibretroEnabled
     val listState = rememberLazyListState()
-    val overlayRows = remember(uiState.overlay, builtinEnabled) { builtinOverlayRows(uiState) }
-    val overlayFirstFocusIndex = builtinOverlayFirstFocusIndex(uiState)
-
+    val overlayEnabled = uiState.overlay.layout.enabled
+    val layoutState = BuiltinEmulatorLayoutState(emulators, overlayEnabled)
     val overlayHeaderOffset =
-        if (overlayRows.isNotEmpty() && uiState.focusedIndex >= overlayFirstFocusIndex) 1 else 0
+        if (builtinEnabled && uiState.focusedIndex >= BuiltinEmulatorItem.OVERLAY.focusIndex) 1 else 0
 
     FocusedScroll(
         listState = listState,
@@ -103,7 +107,7 @@ fun BuiltinEmulatorSection(
                 onToggle = { viewModel.setBuiltinLibretroEnabled(it) }
             )
         }
-        if (BuiltinEmulatorItem.ARCHITECTURE.isShown(emulators)) {
+        if (BuiltinEmulatorItem.ARCHITECTURE.isShown(layoutState)) {
             settingsRowItem(
                 key = BuiltinEmulatorItem.ARCHITECTURE.key,
                 focusIndex = BuiltinEmulatorItem.ARCHITECTURE.focusIndex
@@ -203,18 +207,38 @@ fun BuiltinEmulatorSection(
                 )
             }
         }
-        if (overlayRows.isNotEmpty()) {
+        if (BuiltinEmulatorItem.OVERLAY.isShown(layoutState)) {
             item(key = "builtin_overlay_header") {
                 Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                GroupHeader(stringResource(R.string.settings_builtin_section_overlay))
+                GroupHeader(
+                    title = stringResource(R.string.settings_builtin_section_overlay),
+                    modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                    inset = false
+                )
             }
-            overlaySettingRowItems(
-                rows = overlayRows,
-                layout = uiState.overlay.layout,
-                firstFocusIndex = overlayFirstFocusIndex,
-                focusedIndex = uiState.focusedIndex,
-                viewModel = viewModel
-            )
+            settingsRowItem(key = BuiltinEmulatorItem.OVERLAY.key, focusIndex = BuiltinEmulatorItem.OVERLAY.focusIndex) {
+                SwitchPreference(
+                    title = stringResource(BuiltinEmulatorItem.OVERLAY.labelRes),
+                    isEnabled = overlayEnabled,
+                    isFocused = uiState.focusedIndex == BuiltinEmulatorItem.OVERLAY.focusIndex,
+                    onToggle = { on -> viewModel.editOverlay { it.copy(enabled = on) } }
+                )
+            }
+            if (overlayEnabled) {
+                settingsRowItem(
+                    key = BuiltinEmulatorItem.OVERLAY_EDITOR.key,
+                    focusIndex = BuiltinEmulatorItem.OVERLAY_EDITOR.focusIndex
+                ) {
+                    ActionPreference(
+                        title = stringResource(BuiltinEmulatorItem.OVERLAY_EDITOR.labelRes),
+                        isFocused = uiState.focusedIndex == BuiltinEmulatorItem.OVERLAY_EDITOR.focusIndex,
+                        onClick = {
+                            viewModel.setFocusIndex(BuiltinEmulatorItem.OVERLAY_EDITOR.focusIndex)
+                            viewModel.navigateToGameOverlay()
+                        }
+                    )
+                }
+            }
         }
     }
 }

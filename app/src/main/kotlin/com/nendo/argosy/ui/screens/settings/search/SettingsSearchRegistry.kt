@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.settings.search
 
-import androidx.annotation.StringRes
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.DisplayText
 import com.nendo.argosy.ui.input.ButtonGlyphs
@@ -16,8 +15,7 @@ import com.nendo.argosy.ui.screens.settings.sections.BuiltinVideoLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.LibraryLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.builtinControlsLayout
 import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorLayout
-import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayFirstFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayRows
+import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.builtinSavesLayout
 import com.nendo.argosy.ui.screens.settings.sections.builtinVideoLayout
 import com.nendo.argosy.ui.screens.settings.sections.createPlatformDetailLayout
@@ -86,7 +84,8 @@ import com.nendo.argosy.ui.screens.settings.sections.themeSoundsLayout
 internal enum class SettingsSearchProvider {
     ENABLED_PLATFORMS,
     ENABLED_PLATFORM_ROWS,
-    DOWNLOADED_CORE_OPTIONS
+    DOWNLOADED_CORE_OPTIONS,
+    OVERLAY_EDITOR_ROWS
 }
 
 internal sealed interface SettingsSearchSource {
@@ -99,13 +98,12 @@ internal sealed interface SettingsSearchSource {
         val stateOf: (SettingsUiState) -> State,
         val keyOf: (Item) -> String,
         val reachable: (SettingsUiState) -> Boolean = { true },
-        val trailingRows: (SettingsUiState) -> List<TrailingRow> = { emptyList() },
         val open: (SettingsViewModel) -> Unit
     ) : SettingsSearchSource {
         fun entries(ui: SettingsUiState, glyphs: ButtonGlyphs): List<SettingsSearchEntry> {
             if (!reachable(ui)) return emptyList()
             val crumbs = path.map { DisplayText.Res(it) }
-            val layoutEntries = layout.focusableItems(stateOf(ui)).mapNotNull { item ->
+            return layout.focusableItems(stateOf(ui)).mapNotNull { item ->
                 val row = item as? SearchableSetting ?: return@mapNotNull null
                 SettingsSearchEntry(
                     target = SettingsSearchTarget.Row(section, keyOf(item)),
@@ -114,27 +112,11 @@ internal sealed interface SettingsSearchSource {
                     path = crumbs
                 )
             }
-            return layoutEntries + trailingRows(ui).map { row ->
-                SettingsSearchEntry(
-                    target = SettingsSearchTarget.Row(section, row.key),
-                    label = DisplayText.Res(row.labelRes),
-                    keywords = null,
-                    path = crumbs
-                )
-            }
         }
 
-        fun focusIndexOf(key: String, ui: SettingsUiState): Int {
-            val index = layout.focusableItems(stateOf(ui)).indexOfFirst { keyOf(it) == key }
-            if (index >= 0) return index
-            return trailingRows(ui).firstOrNull { it.key == key }?.focusIndex ?: -1
-        }
+        fun focusIndexOf(key: String, ui: SettingsUiState): Int =
+            layout.focusableItems(stateOf(ui)).indexOfFirst { keyOf(it) == key }
     }
-
-    /**
-     * A row a section draws after its layout's own rows, so the layout cannot list it.
-     */
-    data class TrailingRow(val key: String, @StringRes val labelRes: Int, val focusIndex: Int)
 
     class Provided(
         override val section: SettingsSection,
@@ -460,16 +442,12 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         section = SettingsSection.BUILTIN_EMULATOR,
         path = listOf(R.string.settings_search_crumb_builtin_emulator),
         layout = builtinEmulatorLayout,
-        stateOf = { it.emulators },
+        stateOf = { BuiltinEmulatorLayoutState.from(it) },
         keyOf = { it.key },
-        trailingRows = { ui ->
-            val first = builtinOverlayFirstFocusIndex(ui)
-            builtinOverlayRows(ui).mapIndexed { i, row ->
-                SettingsSearchSource.TrailingRow(row.key, row.label, first + i)
-            }
-        },
         open = { it.navigateToSection(SettingsSection.BUILTIN_EMULATOR) }
     )
+    SettingsSection.GAME_OVERLAY ->
+        SettingsSearchSource.Provided(SettingsSection.GAME_OVERLAY, SettingsSearchProvider.OVERLAY_EDITOR_ROWS)
     SettingsSection.BUILTIN_VIDEO -> SettingsSearchSource.Rows(
         section = SettingsSection.BUILTIN_VIDEO,
         path = listOf(R.string.settings_search_crumb_builtin_emulator, R.string.settings_search_crumb_builtin_video),
@@ -555,6 +533,7 @@ private fun providedEntries(provider: SettingsSearchProvider, ui: SettingsUiStat
         SettingsSearchProvider.ENABLED_PLATFORM_ROWS -> enabledPlatformRowEntries(ui)
         SettingsSearchProvider.DOWNLOADED_CORE_OPTIONS ->
             if (ui.emulators.builtinLibretroEnabled) coreOptionEntries(ui.settingsSearch.coreOptions) else emptyList()
+        SettingsSearchProvider.OVERLAY_EDITOR_ROWS -> overlayEditorEntries(ui)
     }
 
 internal fun enabledPlatformEntries(ui: SettingsUiState): List<SettingsSearchEntry> {

@@ -3127,6 +3127,7 @@
     <string name="settings_search_crumb_interface">Интерфейс</string>
     <string name="settings_search_crumb_box_art">Обложки</string>
     <string name="settings_search_crumb_controller_grip">Хват контроллера</string>
+    <string name="settings_search_crumb_overlay_editor">Игровой оверлей</string>
     <string name="settings_search_crumb_saves">Сохранения</string>
     <string name="settings_search_crumb_sync_settings">Настройки синхронизации</string>
     <string name="settings_search_crumb_social">Социальное</string>

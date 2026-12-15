@@ -9,7 +9,6 @@ import com.nendo.argosy.ui.screens.settings.sections.InterfaceLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.interfaceItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.interfaceMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSections
-import com.nendo.argosy.ui.screens.settings.sections.overlayRowAdjust
 
 internal class InterfaceSectionInput(
     private val viewModel: SettingsViewModel
@@ -56,11 +55,7 @@ internal class InterfaceSectionInput(
     private fun cycle(direction: Int): InputResult {
         val state = viewModel.uiState.value
         val layoutState = layoutState()
-        when (val item = interfaceItemAtFocusIndex(state.focusedIndex, layoutState)) {
-            is InterfaceItem.OverlayRow -> {
-                val row = layoutState.overlayRowFor(item) ?: return InputResult.UNHANDLED
-                return overlayRowAdjust(viewModel, row, state.overlay.layout, direction)
-            }
+        when (interfaceItemAtFocusIndex(state.focusedIndex, layoutState)) {
             InterfaceItem.Language -> { viewModel.cycleAppLanguage(direction); return InputResult.HANDLED }
             InterfaceItem.UiScale -> { viewModel.cycleUiScaleStep(direction); return InputResult.HANDLED }
             InterfaceItem.ScreenOrientation -> {

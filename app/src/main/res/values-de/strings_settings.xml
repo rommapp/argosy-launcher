@@ -2977,6 +2977,7 @@
     <string name="settings_search_crumb_interface">Oberfläche</string>
     <string name="settings_search_crumb_box_art">Cover</string>
     <string name="settings_search_crumb_controller_grip">Controller-Griff</string>
+    <string name="settings_search_crumb_overlay_editor">Spiel-Overlay</string>
     <string name="settings_search_crumb_saves">Spielstände</string>
     <string name="settings_search_crumb_sync_settings">Sync-Einstellungen</string>
     <string name="settings_search_crumb_social">Sozial</string>

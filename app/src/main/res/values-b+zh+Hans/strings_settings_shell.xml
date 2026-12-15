@@ -110,6 +110,7 @@
     <string name="settings_shell_header_interface">界面</string>
     <string name="settings_shell_header_box_art">封面</string>
     <string name="settings_shell_header_controller_grip">手柄夹持</string>
+    <string name="settings_shell_header_game_overlay">游戏叠加层</string>
     <string name="settings_shell_header_game_buttons">手柄按键</string>
     <string name="settings_shell_header_home_screen">主屏幕</string>
     <string name="settings_shell_header_presentation">展示</string>

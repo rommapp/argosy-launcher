@@ -1379,14 +1379,6 @@
     <string name="overlay_setting_style_pill">胶囊</string>
     <string name="overlay_setting_style_chips">标签</string>
     <string name="overlay_setting_draggable">拖动以移动</string>
-    <string name="overlay_setting_stats_corner">统计信息位置</string>
-    <string name="overlay_setting_stats_floating">统计信息浮动</string>
-    <string name="overlay_setting_performance_corner">性能信息位置</string>
-    <string name="overlay_setting_performance_floating">性能信息浮动</string>
-    <string name="overlay_setting_corner_top_left">左上</string>
-    <string name="overlay_setting_corner_top_right">右上</string>
-    <string name="overlay_setting_corner_bottom_left">左下</string>
-    <string name="overlay_setting_corner_bottom_right">右下</string>
     <string name="overlay_setting_battery">电池</string>
     <string name="overlay_setting_clock">时钟</string>
     <string name="overlay_setting_session_time">本次游玩时长</string>
@@ -1394,7 +1386,6 @@
     <string name="overlay_setting_fps">FPS</string>
     <string name="overlay_setting_cpu_gpu">CPU 和 GPU</string>
     <string name="overlay_setting_frame_pacing">帧节奏</string>
-    <string name="overlay_setting_needs_root">其他模拟器需要 root</string>
     <string name="overlay_setting_save_per_game">保存更改</string>
     <string name="overlay_setting_clear_per_game">清除此游戏的布局</string>
     <string name="overlay_page_customize">自定义叠加层</string>

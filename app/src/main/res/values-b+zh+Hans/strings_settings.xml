@@ -2436,6 +2436,9 @@
     <string name="settings_custom_emulator_err_saves">%1$s：存档设置无效（%2$s）</string>
     <string name="settings_custom_emulator_err_states">%1$s：即时存档设置无效（%2$s）</string>
     <string name="settings_custom_emulator_err_release_source">%1$s：releaseSource 无效（%2$s）</string>
+    <string name="settings_custom_emulator_err_template">%1$s：模板无效（%2$s）</string>
+    <string name="settings_custom_emulator_err_bios">%1$s：BIOS 设置无效（%2$s）</string>
+    <string name="settings_custom_emulator_err_preferred_builtin">%1$s：仅内置模拟器可设置 preferredFor（%2$s）</string>
     <string name="settings_shell_header_custom_emulators">自定义模拟器</string>
     <string name="settings_emulators_custom_title">自定义模拟器</string>
     <string name="settings_emulators_custom_none">添加 Argosy 还不认识的应用</string>

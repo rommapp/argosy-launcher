@@ -3,6 +3,7 @@ package com.nendo.argosy.data.emulator.definitions
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -56,18 +57,43 @@ class CustomEmulatorSchemaTest {
 
     @Test
     fun `required fields and limits match the loader`() {
-        assertEquals(setOf("id", "displayName", "packageName"), def("emulator").getJSONArray("required").strings())
+        assertEquals(
+            setOf("id", "displayName", "packageName"),
+            def("emulatorRequired").getJSONArray("required").strings()
+        )
         assertEquals(
             setOf("baseId", "displayNamePrefix", "packagePatterns"),
-            def("family").getJSONArray("required").strings()
+            def("familyRequired").getJSONArray("required").strings()
         )
         assertEquals(setOf("schemaVersion", "emulators"), def("bundleFile").getJSONArray("required").strings())
         assertEquals(setOf("schemaVersion"), def("standaloneFile").getJSONArray("required").strings())
-        assertEquals(EmulatorDefinitionLoader.SUPPORTED_SCHEMA_VERSION, def("schemaVersion").getInt("const"))
         assertEquals(
             EmulatorDefinitionLoader.MAX_DISPLAY_NAME_LENGTH,
-            def("emulator").property("displayName").getInt("maxLength")
+            def("emulatorFields").property("displayName").getInt("maxLength")
         )
+    }
+
+    @Test
+    fun `schemaVersion accepts the legacy integer and release versions the loader accepts`() {
+        val branches = def("schemaVersion").getJSONArray("oneOf")
+        val branchList = (0 until branches.length()).map { branches.getJSONObject(it) }
+        val legacy = branchList.single { it.getString("type") == "integer" }
+        assertEquals(EmulatorDefinitionLoader.LEGACY_SCHEMA_VERSION, legacy.getInt("const"))
+
+        val release = Regex(branchList.single { it.getString("type") == "string" }.getString("pattern"))
+        listOf("3.8.0", "3.8.0-beta.2").forEach { version ->
+            assertTrue(version, release.containsMatchIn(version))
+            assertTrue(version, EmulatorDefinitionLoader.isSupportedSchemaVersion(version, null))
+        }
+        assertFalse(release.containsMatchIn("1"))
+        assertFalse(EmulatorDefinitionLoader.isSupportedSchemaVersion("1", null))
+    }
+
+    @Test
+    fun `bios and preferredFor carry the loader rules`() {
+        assertEquals(setOf("defaultPaths"), def("bios").getJSONArray("required").strings())
+        assertEquals(1, def("bios").property("defaultPaths").getInt("minItems"))
+        assertEquals(0, def("emulatorFields").property("preferredFor").getInt("maxItems"))
     }
 
     @Test

@@ -11,7 +11,9 @@ import com.nendo.argosy.data.emulator.LaunchMethod
 import com.nendo.argosy.data.emulator.ReleaseSource
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.StatePathConfig
 import com.nendo.argosy.data.emulator.StatePathRegistry
+import com.nendo.argosy.data.emulator.StateSlotPattern
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -94,6 +96,18 @@ class DolphinDefinitionEquivalenceTest {
         saveExtensions = listOf("*"),
         usesFolderBasedSaves = true,
         supported = true
+    )
+
+    private val kotlinStates = StatePathConfig(
+        emulatorId = "dolphin",
+        defaultPaths = listOf(
+            "{extStorage}/Android/data/org.dolphinemu.dolphinemu/files/StateSaves",
+            "{extStorage}/Android/data/com.joeyos.dolphinemu/files/StateSaves",
+            "{extStorage}/dolphin-emu/StateSaves"
+        ),
+        slotPattern = StateSlotPattern.NameAndSlot(separator = ".s", extension = ""),
+        maxSlots = 10,
+        supported = false
     )
 
     private val kotlinConfigIdsByPackage = mapOf(
@@ -209,9 +223,24 @@ class DolphinDefinitionEquivalenceTest {
     }
 
     @Test
-    fun `the Kotlin state config still answers for the Dolphin id`() {
-        assertNotNull(StatePathRegistry.getConfigIncludingUnsupported("dolphin"))
-        assertNull(StatePathRegistry.getConfig("dolphin"))
+    fun `the state config matches the Kotlin one and stays out of sync for every build`() {
+        listOf("dolphin", "dolphin_handheld", "dolphin_cs", "dolphin_org.dolphinemu.mmjr").forEach { id ->
+            assertEquals(id, kotlinStates.defaultPaths, StatePathRegistry.getConfigIncludingUnsupported(id)?.defaultPaths)
+            assertEquals(id, kotlinStates.slotPattern, StatePathRegistry.getConfigIncludingUnsupported(id)?.slotPattern)
+            assertEquals(id, kotlinStates.maxSlots, StatePathRegistry.getConfigIncludingUnsupported(id)?.maxSlots)
+            assertEquals(id, false, StatePathRegistry.getConfigIncludingUnsupported(id)?.supported)
+            assertNull(id, StatePathRegistry.getConfig(id))
+        }
+    }
+
+    @Test
+    fun `recommendations keep the Kotlin order on gc and wii`() {
+        val expected = listOf(
+            EmulatorRegistry.BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs",
+            "retroarch", "retroarch_64", "retroarch_32"
+        )
+        assertEquals(expected, EmulatorRegistry.getRecommendedEmulators()["gc"])
+        assertEquals(expected, EmulatorRegistry.getRecommendedEmulators()["wii"])
     }
 
     @Test
@@ -222,6 +251,12 @@ class DolphinDefinitionEquivalenceTest {
         assertTrue(EmulatorRegistry.getEmulatorFamilies().none { it.baseId == "dolphin" })
         assertNull(SavePathRegistry.getConfig("dolphin"))
         assertNull(SavePathRegistry.getConfig("dolphin_wii"))
+        assertNull(StatePathRegistry.getConfigIncludingUnsupported("dolphin"))
+        listOf("org.dolphinemu.dolphinemu", "org.dolphinemu.handheld", "com.joeyos.dolphinemu").forEach { pkg ->
+            assertNull(pkg, SavePathRegistry.resolveConfigIdForPackage(pkg))
+        }
+        assertEquals("dolphin_mmjr", SavePathRegistry.resolveConfigIdForPackage("org.dolphinemu.mmjr"))
+        assertTrue(EmulatorRegistry.getRecommendedEmulators()["gc"].orEmpty().none { it.startsWith("dolphin") })
     }
 
     private fun assertSaveConfig(expected: SavePathConfig, actual: SavePathConfig?) {

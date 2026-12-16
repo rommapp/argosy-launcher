@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.emulator.definitions
 
 import android.content.Intent
+import com.nendo.argosy.data.emulator.BiosPathConfig
 import com.nendo.argosy.data.emulator.EmulatorDef
 import com.nendo.argosy.data.emulator.EmulatorFamily
 import com.nendo.argosy.data.emulator.ExtraValue
@@ -190,9 +191,15 @@ data class SaveSpecDefinition(
     val handler: CustomSaveHandler = CustomSaveHandler.NONE,
     val defaultPaths: List<String> = emptyList(),
     val extensions: List<String>? = null,
-    val savesBesideRom: Boolean = false
+    val savesBesideRom: Boolean = false,
+    val sync: Boolean = true
 ) {
     fun toSavePathConfig(configId: String): SavePathConfig? {
+        val config = handlerConfig(configId) ?: return null
+        return if (sync) config else config.copy(supported = false)
+    }
+
+    private fun handlerConfig(configId: String): SavePathConfig? {
         if (handler == CustomSaveHandler.NONE) return null
         val normalizedPaths = defaultPaths.map(::normalizeDefinitionPath)
         val usesPackageTemplate = normalizedPaths.any { "{package}" in it }
@@ -262,7 +269,8 @@ data class StateSpecDefinition(
     val separator: String? = null,
     val autoSlotSuffix: String? = null,
     val defaultPaths: List<String> = emptyList(),
-    val maxSlots: Int? = null
+    val maxSlots: Int? = null,
+    val sync: Boolean = true
 ) {
     fun toStatePathConfig(emulatorId: String): StatePathConfig? {
         val slotPattern = resolveSlotPattern() ?: return null
@@ -270,7 +278,8 @@ data class StateSpecDefinition(
             emulatorId = emulatorId,
             defaultPaths = defaultPaths.map(::normalizeDefinitionPath),
             slotPattern = slotPattern,
-            maxSlots = maxSlots ?: handler.defaultMaxSlots
+            maxSlots = maxSlots ?: handler.defaultMaxSlots,
+            supported = sync
         )
     }
 
@@ -284,7 +293,7 @@ data class StateSpecDefinition(
         CustomStateHandler.DUCKSTATION_SAV -> StateSlotPattern.DuckStationSerial
         CustomStateHandler.AZAHAR_CST -> StateSlotPattern.SerialAndSlot(".", "cst", slotMinDigits = 2)
         CustomStateHandler.CUSTOM -> {
-            val ext = extension?.trimStart('.')?.takeIf { it.isNotEmpty() } ?: return null
+            val ext = extension?.trimStart('.')?.takeIf { it.isNotEmpty() } ?: if (sync) return null else ""
             when (pattern) {
                 CustomStatePattern.SUFFIX_NUMBER -> StateSlotPattern.SuffixNumber(ext, autoSlotSuffix)
                 CustomStatePattern.NAME_AND_SLOT ->
@@ -304,6 +313,24 @@ data class ResolvedSaveMapping(
     val sigilLayout: String?
 )
 
+data class BiosSpecDefinition(
+    val defaultPaths: List<String>,
+    val platforms: Set<String>,
+    val fileNameOverrides: Map<String, String> = emptyMap()
+) {
+    fun toBiosPathConfig(emulatorId: String): BiosPathConfig = BiosPathConfig(
+        emulatorId = emulatorId,
+        defaultPaths = defaultPaths.map(::normalizeDefinitionPath),
+        supportedPlatforms = platforms,
+        fileNameOverrides = fileNameOverrides
+    )
+}
+
+/**
+ * One emulator. [saveKey] names the save config its saves resolve to: its own [id], or the
+ * template it took its saves from unchanged, which every emulator extending that template shares.
+ * [preferredFor] lists the platforms it heads the recommendation order on.
+ */
 data class EmulatorDefinition(
     val id: String,
     val displayName: String,
@@ -316,7 +343,10 @@ data class EmulatorDefinition(
     val launch: LaunchDefinition = LaunchDefinition(),
     val saves: SaveSpecDefinition = SaveSpecDefinition(),
     val platformSaves: Map<String, SaveSpecDefinition> = emptyMap(),
-    val states: StateSpecDefinition? = null
+    val states: StateSpecDefinition? = null,
+    val bios: BiosSpecDefinition? = null,
+    val preferredFor: Set<String> = emptySet(),
+    val saveKey: String = id
 ) {
     fun toEmulatorDef(): EmulatorDef = EmulatorDef(
         id = id,
@@ -351,10 +381,10 @@ data class EmulatorDefinition(
         val overriddenPlatforms = platformSaves.keys
         val basePlatforms = platforms - overriddenPlatforms
         if (basePlatforms.isNotEmpty()) {
-            saves.toSavePathConfig(id)?.let { config ->
+            saves.toSavePathConfig(saveKey)?.let { config ->
                 add(
                     ResolvedSaveMapping(
-                        configKey = id,
+                        configKey = saveKey,
                         config = config,
                         platformSlugs = basePlatforms,
                         sigilLayout = saves.handler.sigilLayout
@@ -363,7 +393,7 @@ data class EmulatorDefinition(
             }
         }
         platformSaves.forEach { (platformSlug, spec) ->
-            val key = "${id}_$platformSlug"
+            val key = "${saveKey}_$platformSlug"
             val config = spec.toSavePathConfig(key) ?: SavePathConfig(
                 emulatorId = key,
                 defaultPaths = emptyList(),
@@ -382,8 +412,14 @@ data class EmulatorDefinition(
     }
 
     fun toStatePathConfig(): StatePathConfig? = states?.toStatePathConfig(id)
+
+    fun toBiosPathConfig(): BiosPathConfig? = bios?.toBiosPathConfig(id)
 }
 
+/**
+ * A family of builds matched by [packagePatterns]. [saveKey] is the save config of the template it
+ * extends, which every matching package resolves its saves to; null when the template has none.
+ */
 data class EmulatorFamilyDefinition(
     val baseId: String,
     val displayNamePrefix: String,
@@ -391,7 +427,8 @@ data class EmulatorFamilyDefinition(
     val platforms: Set<String>,
     val drawsBothScreens: Boolean = false,
     val downloadUrl: String? = null,
-    val launch: LaunchDefinition = LaunchDefinition()
+    val launch: LaunchDefinition = LaunchDefinition(),
+    val saveKey: String? = null
 ) {
     fun toEmulatorFamily(): EmulatorFamily = EmulatorFamily(
         baseId = baseId,
@@ -428,7 +465,10 @@ enum class DefinitionErrorCode {
     INVALID_PATH,
     HANDLER_NEEDS_BUILTIN,
     INVALID_STATES,
-    INVALID_RELEASE_SOURCE
+    INVALID_RELEASE_SOURCE,
+    INVALID_TEMPLATE,
+    INVALID_BIOS,
+    PREFERRED_NEEDS_BUILTIN
 }
 
 /**

@@ -9,8 +9,11 @@
   ],
   "$defs": {
     "schemaVersion": {
-      "type": "integer",
-      "const": 1
+      "description": "The integer 1, or the Argosy release the file needs, such as \"3.8.0\". A file naming a release newer than the running app does not load.",
+      "oneOf": [
+        { "type": "integer", "const": 1 },
+        { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$" }
+      ]
     },
     "id": {
       "type": "string",
@@ -90,7 +93,8 @@
           "type": ["array", "null"],
           "items": { "type": "string" }
         },
-        "savesBesideRom": { "type": "boolean" }
+        "savesBesideRom": { "type": "boolean" },
+        "sync": { "type": "boolean", "default": true }
       }
     },
     "states": {
@@ -112,13 +116,55 @@
         "autoSlotSuffix": { "type": "string" },
         "maxSlots": { "type": ["integer", "null"], "minimum": -1 },
         "defaultPaths": { "$ref": "#/$defs/paths" },
-        "defaultRelativePath": { "$ref": "#/$defs/path" }
+        "defaultRelativePath": { "$ref": "#/$defs/path" },
+        "sync": { "type": "boolean", "default": true }
       },
-      "if": {
-        "properties": { "handler": { "const": "custom" } },
-        "required": ["handler"]
-      },
-      "then": { "required": ["pattern", "extension"] }
+      "allOf": [
+        {
+          "if": {
+            "properties": { "handler": { "const": "custom" } },
+            "required": ["handler"]
+          },
+          "then": { "required": ["pattern"] }
+        },
+        {
+          "if": {
+            "properties": { "handler": { "const": "custom" } },
+            "required": ["handler"],
+            "not": {
+              "properties": { "sync": { "const": false } },
+              "required": ["sync"]
+            }
+          },
+          "then": { "required": ["extension"] }
+        },
+        {
+          "if": {
+            "properties": {
+              "handler": { "const": "custom" },
+              "pattern": { "enum": ["name_and_slot", "serial_and_slot"] }
+            },
+            "required": ["handler", "pattern"]
+          },
+          "then": { "required": ["separator"] }
+        }
+      ]
+    },
+    "bios": {
+      "type": "object",
+      "required": ["defaultPaths"],
+      "properties": {
+        "defaultPaths": { "$ref": "#/$defs/paths", "minItems": 1 },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/platformSlug" }
+        },
+        "fileNameOverrides": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      }
     },
     "releaseSource": {
       "type": "object",
@@ -140,10 +186,24 @@
         { "required": ["platform"] }
       ]
     },
-    "emulator": {
-      "type": "object",
+    "extends": {
+      "description": "The name of a template in this file's templates. Nested objects merge key by key; arrays and other values replace the template's.",
+      "$ref": "#/$defs/id"
+    },
+    "emulatorRequired": {
       "required": ["id", "displayName", "packageName"],
-      "allOf": [{ "$ref": "#/$defs/platformsField" }],
+      "allOf": [{ "$ref": "#/$defs/platformsField" }]
+    },
+    "emulator": {
+      "allOf": [{ "$ref": "#/$defs/emulatorFields" }],
+      "properties": {
+        "extends": { "$ref": "#/$defs/extends" }
+      },
+      "if": { "not": { "required": ["extends"] } },
+      "then": { "$ref": "#/$defs/emulatorRequired" }
+    },
+    "emulatorFields": {
+      "type": "object",
       "properties": {
         "$schema": { "type": "string" },
         "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
@@ -169,14 +229,34 @@
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/saves" }
         },
-        "states": { "$ref": "#/$defs/states" }
+        "states": { "$ref": "#/$defs/states" },
+        "bios": { "$ref": "#/$defs/bios" },
+        "preferredFor": {
+          "description": "Argosy's own definitions only. A user file may only leave it empty.",
+          "type": "array",
+          "maxItems": 0,
+          "items": { "$ref": "#/$defs/platformSlug" }
+        }
+      }
+    },
+    "familyRequired": {
+      "required": ["baseId", "displayNamePrefix", "packagePatterns"],
+      "allOf": [{ "$ref": "#/$defs/platformsField" }]
+    },
+    "template": {
+      "description": "A partial emulator or family that entries name in extends.",
+      "allOf": [{ "$ref": "#/$defs/emulatorFields" }],
+      "properties": {
+        "baseId": { "$ref": "#/$defs/id" },
+        "displayNamePrefix": { "type": "string", "minLength": 1 }
       }
     },
     "family": {
       "type": "object",
-      "required": ["baseId", "displayNamePrefix", "packagePatterns"],
-      "allOf": [{ "$ref": "#/$defs/platformsField" }],
+      "if": { "not": { "required": ["extends"] } },
+      "then": { "$ref": "#/$defs/familyRequired" },
       "properties": {
+        "extends": { "$ref": "#/$defs/extends" },
         "baseId": { "$ref": "#/$defs/id" },
         "displayNamePrefix": { "type": "string", "minLength": 1 },
         "packagePatterns": {
@@ -196,7 +276,10 @@
       }
     },
     "standaloneFile": {
-      "allOf": [{ "$ref": "#/$defs/emulator" }],
+      "allOf": [
+        { "$ref": "#/$defs/emulatorFields" },
+        { "$ref": "#/$defs/emulatorRequired" }
+      ],
       "required": ["schemaVersion"],
       "not": { "required": ["emulators"] }
     },
@@ -206,6 +289,11 @@
       "properties": {
         "$schema": { "type": "string" },
         "schemaVersion": { "$ref": "#/$defs/schemaVersion" },
+        "templates": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/template" }
+        },
         "emulators": {
           "type": "array",
           "items": { "$ref": "#/$defs/emulator" }

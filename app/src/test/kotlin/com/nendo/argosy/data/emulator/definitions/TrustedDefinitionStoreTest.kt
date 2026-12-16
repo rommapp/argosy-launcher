@@ -25,9 +25,9 @@ class TrustedDefinitionStoreTest {
     private lateinit var store: TrustedDefinitionStore
     private lateinit var repository: CustomEmulatorRepository
 
-    private fun bundle(displayName: String) = """
+    private fun bundle(displayName: String, schemaVersion: String = "1") = """
         {
-          "schemaVersion": 1,
+          "schemaVersion": $schemaVersion,
           "emulators": [
             // ---- Game Boy Advance ----
             { "id": "trusted-emu", "displayName": "$displayName", "platforms": ["gba"], "packageName": "org.example.trusted" },
@@ -80,6 +80,18 @@ class TrustedDefinitionStoreTest {
         assertEquals("Bundled", updated.load().definitions.single().displayName)
         assertNull(updated.etag())
         assertFalse(File(dir, TrustedDefinitionStore.ASSET_NAME).exists())
+    }
+
+    @Test
+    fun `a download older than the bundled asset is refused, and one already stored is dropped`() {
+        assertTrue(store.replaceDownloaded(bundle("Downloaded").toByteArray(), "\"v2\""))
+        val newer = TrustedDefinitionStore({ bundle("Bundled", "\"3.7.1\"") }, dir, APP_VERSION)
+
+        assertEquals("Bundled", newer.load().definitions.single().displayName)
+        assertFalse(File(dir, TrustedDefinitionStore.ASSET_NAME).exists())
+        assertFalse(newer.replaceDownloaded(bundle("Older").toByteArray(), "\"v3\""))
+        assertTrue(newer.replaceDownloaded(bundle("Same", "\"3.7.1\"").toByteArray(), "\"v4\""))
+        assertEquals("Same", newer.load().definitions.single().displayName)
     }
 
     @Test

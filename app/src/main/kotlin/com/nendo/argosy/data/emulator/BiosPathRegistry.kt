@@ -519,21 +519,22 @@ object BiosPathRegistry {
         return platformsWithBios.contains(canonical)
     }
 
-    fun getEmulatorBiosPaths(emulatorId: String): BiosPathConfig? {
-        return emulatorBiosPaths[emulatorId]
-    }
+    fun getEmulatorBiosPaths(emulatorId: String): BiosPathConfig? = getAllBiosConfigs()[emulatorId]
 
     fun getEmulatorsForPlatform(platformSlug: String): List<BiosPathConfig> {
         val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)
-        return emulatorBiosPaths.values.filter { it.supports(canonical) }
+        return getAllBiosConfigs().values.filter { it.supports(canonical) }
     }
 
     fun getUnpromptedEmulatorsForPlatform(platformSlug: String): List<BiosPathConfig> {
         val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)
-        return emulatorBiosPaths.values.filter { it.actsUnprompted(canonical) }
+        return getAllBiosConfigs().values.filter { it.actsUnprompted(canonical) }
     }
 
-    fun getAllBiosConfigs(): Map<String, BiosPathConfig> = emulatorBiosPaths
+    fun getAllBiosConfigs(): Map<String, BiosPathConfig> {
+        val current = CustomEmulatorOverlays.current
+        return current?.user?.biosConfigs.orEmpty() + emulatorBiosPaths + current?.trusted?.biosConfigs.orEmpty()
+    }
 
     fun matchesBiosFile(fileName: String, requirement: BiosRequirement): Boolean {
         return fileName.equals(requirement.fileName, ignoreCase = true)

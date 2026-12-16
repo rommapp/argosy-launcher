@@ -12,18 +12,33 @@ class EmulatorDefinitionLayer(
     savePackagePatterns: List<Pair<String, String>>,
     val saveConfigPackages: Map<String, String>,
     val stateConfigs: Map<String, StatePathConfig>,
-    val sigilLayouts: Map<Pair<String, String>, String>
+    val sigilLayouts: Map<Pair<String, String>, String>,
+    val biosConfigs: Map<String, BiosPathConfig> = emptyMap(),
+    val preferredFor: Map<String, Set<String>> = emptyMap()
 ) {
     val emulatorsById: Map<String, EmulatorDef> = emulators.associateBy { it.id }
     val emulatorsByPackage: Map<String, EmulatorDef> = emulators.associateBy { it.packageName }
     val familiesByBaseId: Map<String, EmulatorFamily> = families.associateBy { it.baseId }
     val ids: Set<String> = emulatorsById.keys + familiesByBaseId.keys
+    private val savePatternLiterals: List<Pair<String, String>> = savePackagePatterns.map { (pattern, configId) ->
+        pattern.substringBefore('*') to configId
+    }
     val savePackagePatterns: List<Pair<Regex, String>> = savePackagePatterns.map { (pattern, configId) ->
         Regex(pattern.split("*").joinToString(".*") { Regex.escape(it) }) to configId
     }
 
     fun configIdForPackage(packageName: String): String? =
-        savePackages[packageName] ?: savePackagePatterns.firstOrNull { (regex, _) -> regex.matches(packageName) }?.second
+        savePackages[packageName] ?: patternMatchForPackage(packageName)?.second
+
+    /**
+     * The save config whose package pattern matches [packageName], with the length of that
+     * pattern's literal prefix, so a caller can weigh it against other prefix matches.
+     */
+    fun patternMatchForPackage(packageName: String): Pair<Int, String>? =
+        savePackagePatterns.indices
+            .filter { savePackagePatterns[it].first.matches(packageName) }
+            .maxByOrNull { savePatternLiterals[it].first.length }
+            ?.let { savePatternLiterals[it].first.length to savePackagePatterns[it].second }
 
     val isEmpty: Boolean
         get() = emulators.isEmpty() && families.isEmpty()

@@ -33,6 +33,9 @@ private val DefinitionErrorCode.labelRes: Int
         DefinitionErrorCode.HANDLER_NEEDS_BUILTIN -> R.string.settings_custom_emulator_err_handler_builtin
         DefinitionErrorCode.INVALID_STATES -> R.string.settings_custom_emulator_err_states
         DefinitionErrorCode.INVALID_RELEASE_SOURCE -> R.string.settings_custom_emulator_err_release_source
+        DefinitionErrorCode.INVALID_TEMPLATE -> R.string.settings_custom_emulator_err_template
+        DefinitionErrorCode.INVALID_BIOS -> R.string.settings_custom_emulator_err_bios
+        DefinitionErrorCode.PREFERRED_NEEDS_BUILTIN -> R.string.settings_custom_emulator_err_preferred_builtin
     }
 
 fun DefinitionLoadError.toDisplayText(): DisplayText = DisplayText.Res(

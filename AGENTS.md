@@ -147,7 +147,9 @@ folder resolution); "tidying" them breaks resolution.
   SavePathRegistry, StatePathRegistry, SigilSaveHandler layouts) and
   app/src/main/assets/emulators.jsonc (Dolphin first). A built-in's definition is
   wherever it lives; an asset entry replaces the Kotlin entry with the same id. Installed
-  apps fetch the asset from main daily, so merging it ships it. Moving an emulator into
+  apps fetch the asset from main daily, so merging it ships it. A change that makes an
+  older app read the asset differently sets its schemaVersion to the release that ships
+  the change; adding an emulator with existing fields does not. Moving an emulator into
   the asset needs an equivalence test pinning the old Kotlin values
   (DolphinDefinitionEquivalenceTest). docs/custom-emulators.md has the format.
 - One emulator resolver: EmulatorResolver.resolveEmulatorForGame. GameLauncher

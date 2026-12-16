@@ -1477,7 +1477,23 @@ object EmulatorRegistry {
         return CustomEmulatorOverlays.user?.emulators?.filter { canonical in it.supportedPlatforms }.orEmpty()
     }
 
-    fun getRecommendedEmulators(): Map<String, List<String>> = recommendedEmulators
+    /**
+     * Each platform's recommendation order: trusted emulators marked `preferredFor` it, the
+     * built-in host, the remaining trusted emulators in file order, then the Kotlin list.
+     */
+    fun getRecommendedEmulators(
+        trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted
+    ): Map<String, List<String>> {
+        if (trusted == null || trusted.emulators.isEmpty()) return recommendedEmulators
+        val slugs = recommendedEmulators.keys + trusted.emulators.flatMap { it.supportedPlatforms }
+        return slugs.associateWith { slug ->
+            val kotlinOrder = recommendedEmulators[slug].orEmpty()
+            val fromFile = trusted.emulators.filter { slug in it.supportedPlatforms }.map { it.id }
+            val preferred = fromFile.filter { slug in trusted.preferredFor[it].orEmpty() }
+            val leadingBuiltin = kotlinOrder.takeWhile { it == BUILTIN_ID }
+            (preferred + leadingBuiltin + fromFile + kotlinOrder).distinct()
+        }
+    }
 
     private val recommendedEmulators: Map<String, List<String>> = mapOf(
         "psx" to listOf(BUILTIN_ID, "duckstation", "armsx1", "retroarch", "retroarch_64", "retroarch_32"),
@@ -1494,8 +1510,8 @@ object EmulatorRegistry {
             BUILTIN_ID, "azahar", "citra_mmj", "borked3ds", "citra",
             "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"
         ),
-        "gc" to listOf(BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs", "retroarch", "retroarch_64", "retroarch_32"),
-        "wii" to listOf(BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs", "retroarch", "retroarch_64", "retroarch_32"),
+        "gc" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "wii" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "wiiu" to listOf("cemu", "cemu_dualscreen"),
         "switch" to listOf("eden", "eden_duo", PeanutsNative.EMULATOR_ID, "lemon", "citron", "sudachi", "ryujinx", "yuzu", "strato", "skyline"),
         "switch2" to listOf("eden_nx2", BananaNative.EMULATOR_ID),

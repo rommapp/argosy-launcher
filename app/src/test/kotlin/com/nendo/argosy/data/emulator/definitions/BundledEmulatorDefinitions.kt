@@ -18,7 +18,7 @@ object BundledEmulatorDefinitions {
 
     fun text(): String = file.readText()
 
-    fun result(): DefinitionLoadResult = TrustedDefinitionStore.loadTrusted(text())
+    fun result(): DefinitionLoadResult = TrustedDefinitionStore.loadBundled(text())
 
     fun layer(): EmulatorDefinitionLayer = CustomEmulatorOverlayBuilder.buildLayer(result(), DefinitionTier.Trusted)
 

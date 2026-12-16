@@ -1,20 +1,15 @@
 {
   "$schema": "https://raw.githubusercontent.com/rommapp/argosy-launcher/main/docs/custom-emulator.schema.json",
-  "schemaVersion": 1,
-  "emulators": [
+  "schemaVersion": "3.8.0",
+  "templates": {
     // ---- GameCube / Wii ----
-    {
-      "id": "dolphin",
-      "displayName": "Dolphin",
+    "dolphin": {
       "platforms": ["gc", "wii"],
-      "packageName": "org.dolphinemu.dolphinemu",
-      "downloadUrl": "https://play.google.com/store/apps/details?id=org.dolphinemu.dolphinemu",
       "launch": {
         "action": "android.intent.action.MAIN",
         "activity": "org.dolphinemu.dolphinemu.ui.main.MainActivity",
         "uriType": "file_provider",
-        "extraRomKey": "AutoStartFile",
-        "launchMethod": "shell"
+        "extraRomKey": "AutoStartFile"
       },
       "saves": {
         "handler": "gc_gci",
@@ -35,50 +30,58 @@
             "{extStorage}/dolphin-emu/Wii/title/00010000"
           ]
         }
+      },
+      "states": {
+        "handler": "custom",
+        "pattern": "name_and_slot",
+        "separator": ".s",
+        "maxSlots": 10,
+        "defaultPaths": [
+          "{extStorage}/Android/data/org.dolphinemu.dolphinemu/files/StateSaves",
+          "{extStorage}/Android/data/com.joeyos.dolphinemu/files/StateSaves",
+          "{extStorage}/dolphin-emu/StateSaves"
+        ],
+        "sync": false
       }
+    }
+  },
+  "emulators": [
+    // ---- GameCube / Wii ----
+    {
+      "id": "dolphin",
+      "extends": "dolphin",
+      "displayName": "Dolphin",
+      "packageName": "org.dolphinemu.dolphinemu",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=org.dolphinemu.dolphinemu",
+      "launch": { "launchMethod": "shell" },
+      "preferredFor": []
     },
     {
       "id": "dolphin_handheld",
+      "extends": "dolphin",
       "displayName": "Dolphin (Handheld)",
-      "platforms": ["gc", "wii"],
       "packageName": "org.dolphinemu.handheld",
       "downloadUrl": "https://dolphin-emu.org/download/",
-      "launch": {
-        "action": "android.intent.action.MAIN",
-        "activity": "org.dolphinemu.dolphinemu.ui.main.MainActivity",
-        "uriType": "file_provider",
-        "extraRomKey": "AutoStartFile"
-      }
+      "preferredFor": []
     },
     {
       "id": "dolphin_cs",
+      "extends": "dolphin",
       "displayName": "DolphinCS",
-      "platforms": ["gc", "wii"],
       "packageName": "com.joeyos.dolphinemu",
       "downloadUrl": "https://github.com/JoeysRetroHandhelds/DolphinCS/releases",
       "releaseSource": { "type": "github", "repo": "JoeysRetroHandhelds/DolphinCS" },
-      "launch": {
-        "action": "android.intent.action.MAIN",
-        "activity": "org.dolphinemu.dolphinemu.ui.main.MainActivity",
-        "uriType": "file_provider",
-        "extraRomKey": "AutoStartFile"
-      }
+      "preferredFor": []
     }
   ],
   "families": [
     // ---- GameCube / Wii ----
     {
       "baseId": "dolphin",
+      "extends": "dolphin",
       "displayNamePrefix": "Dolphin",
       "packagePatterns": ["org.dolphinemu.*"],
-      "platforms": ["gc", "wii"],
-      "downloadUrl": "https://dolphin-emu.org/download/",
-      "launch": {
-        "action": "android.intent.action.MAIN",
-        "activity": "org.dolphinemu.dolphinemu.ui.main.MainActivity",
-        "uriType": "file_provider",
-        "extraRomKey": "AutoStartFile"
-      }
+      "downloadUrl": "https://dolphin-emu.org/download/"
     }
   ]
 }

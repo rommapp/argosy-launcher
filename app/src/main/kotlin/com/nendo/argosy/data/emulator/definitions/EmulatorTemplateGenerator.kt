@@ -79,7 +79,7 @@ object EmulatorTemplateGenerator {
         val savesObj = buildSavesJson(saveSpec)
 
         val root = JSONObject().apply {
-            put("schemaVersion", EmulatorDefinitionLoader.SUPPORTED_SCHEMA_VERSION)
+            put("schemaVersion", com.nendo.argosy.BuildConfig.VERSION_NAME)
             put("id", id)
             put(
                 "displayName",

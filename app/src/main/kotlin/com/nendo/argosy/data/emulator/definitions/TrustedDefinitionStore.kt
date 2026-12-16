@@ -44,13 +44,18 @@ class TrustedDefinitionStore internal constructor(
             discardDownloaded()
         }
         readDownloaded()?.let { text ->
+            if (isOlderThanBundled(text)) {
+                Logger.warn(TAG, "Discarding downloaded emulator definitions older than the bundled ones")
+                discardDownloaded()
+                return@let
+            }
             val result = loadTrusted(text)
             if (result.errors.isEmpty()) return result
             Logger.warn(TAG, "Discarding downloaded emulator definitions: ${describe(result)}")
             discardDownloaded()
         }
         val bundled = readBundled() ?: return DefinitionLoadResult.EMPTY
-        return loadTrusted(bundled).also { result ->
+        return loadBundled(bundled).also { result ->
             if (result.errors.isNotEmpty()) Logger.error(TAG, "Bundled emulator definitions: ${describe(result)}")
         }
     }
@@ -65,7 +70,12 @@ class TrustedDefinitionStore internal constructor(
      * was replaced; a refused or failed write leaves the previous copy in place.
      */
     fun replaceDownloaded(bytes: ByteArray, etag: String?): Boolean {
-        val result = loadTrusted(bytes.decodeToString())
+        val text = bytes.decodeToString()
+        if (isOlderThanBundled(text)) {
+            Logger.warn(TAG, "Refusing downloaded emulator definitions older than the bundled ones")
+            return false
+        }
+        val result = loadTrusted(text)
         if (result.errors.isNotEmpty()) {
             Logger.warn(TAG, "Refusing downloaded emulator definitions: ${describe(result)}")
             return false
@@ -89,6 +99,12 @@ class TrustedDefinitionStore internal constructor(
         return runCatching { file.readBytes().decodeToString() }
             .onFailure { Logger.warn(TAG, "Failed to read downloaded emulator definitions", it) }
             .getOrNull()
+    }
+
+    private fun isOlderThanBundled(text: String): Boolean {
+        val bundled = readBundled()?.let(EmulatorDefinitionLoader::declaredRelease) ?: return false
+        val downloaded = EmulatorDefinitionLoader.declaredRelease(text) ?: return true
+        return downloaded < bundled
     }
 
     private fun downloadedVersion(): Long? =
@@ -124,5 +140,15 @@ class TrustedDefinitionStore internal constructor(
 
         fun loadTrusted(text: String): DefinitionLoadResult =
             EmulatorDefinitionLoader.load(listOf(DefinitionFileContent(ASSET_NAME, text)), DefinitionTier.Trusted)
+
+        /**
+         * Loads the asset bundled with this build, which ships with it and so is never too new for it.
+         */
+        fun loadBundled(text: String): DefinitionLoadResult =
+            EmulatorDefinitionLoader.load(
+                listOf(DefinitionFileContent(ASSET_NAME, text)),
+                DefinitionTier.Trusted,
+                appVersion = null
+            )
     }
 }

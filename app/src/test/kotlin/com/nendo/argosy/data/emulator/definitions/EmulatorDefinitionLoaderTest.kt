@@ -292,15 +292,28 @@ class EmulatorDefinitionLoaderTest {
     }
 
     @Test
-    fun `schemaVersion must be the integer 1`() {
-        listOf("\"1\"", "1.5", "true", "null").forEach { version ->
-            val error = EmulatorDefinitionLoader.parseFile(
-                "v.json",
-                emulator().replace("\"schemaVersion\": 1", "\"schemaVersion\": $version")
-            ).errors.single()
-            assertEquals("schemaVersion $version", DefinitionErrorCode.UNSUPPORTED_SCHEMA_VERSION, error.code)
+    fun `schemaVersion is the integer 1 or a release no newer than the app`() {
+        fun errorsFor(version: String, appVersion: String?) = EmulatorDefinitionLoader.parseFile(
+            "v.json",
+            emulator().replace("\"schemaVersion\": 1", "\"schemaVersion\": $version"),
+            appVersion = appVersion
+        ).errors
+
+        listOf("1", "\"3.8.0\"", "\"3.7.0\"", "\"3.8.0-beta.2\"").forEach { version ->
+            assertTrue("schemaVersion $version", errorsFor(version, "3.8.0").isEmpty())
         }
-        assertTrue(EmulatorDefinitionLoader.parseFile("v.json", emulator()).errors.isEmpty())
+        listOf("2", "\"3.8.1\"", "\"3.9.0-beta.1\"", "\"1\"", "1.5", "true", "null").forEach { version ->
+            assertEquals(
+                "schemaVersion $version",
+                DefinitionErrorCode.UNSUPPORTED_SCHEMA_VERSION,
+                errorsFor(version, "3.8.0").single().code
+            )
+        }
+        assertEquals(
+            DefinitionErrorCode.UNSUPPORTED_SCHEMA_VERSION,
+            errorsFor("\"3.8.0\"", "3.8.0-beta.1").single().code
+        )
+        assertTrue(errorsFor("\"9.0.0\"", null).isEmpty())
     }
 
     @Test

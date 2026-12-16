@@ -3769,6 +3769,9 @@
     <string name="settings_custom_emulator_err_saves">%1$s: configuração de salvamento inválida (%2$s)</string>
     <string name="settings_custom_emulator_err_states">%1$s: configuração de estado inválida (%2$s)</string>
     <string name="settings_custom_emulator_err_release_source">%1$s: releaseSource inválido (%2$s)</string>
+    <string name="settings_custom_emulator_err_template">%1$s: modelo inválido (%2$s)</string>
+    <string name="settings_custom_emulator_err_bios">%1$s: configuração de BIOS inválida (%2$s)</string>
+    <string name="settings_custom_emulator_err_preferred_builtin">%1$s: apenas emuladores integrados podem definir preferredFor (%2$s)</string>
     <string name="settings_shell_header_custom_emulators">Emuladores personalizados</string>
     <string name="settings_emulators_custom_title">Emuladores personalizados</string>
     <string name="settings_emulators_custom_none">Adicione apps que o Argosy ainda não conhece</string>

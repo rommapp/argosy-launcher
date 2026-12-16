@@ -932,10 +932,7 @@ object SavePathRegistry {
     )
 
     private val packageToConfigId = mapOf(
-        "org.dolphinemu.dolphinemu" to "dolphin",
         "org.dolphinemu.mmjr" to "dolphin_mmjr",
-        "org.dolphinemu.handheld" to "dolphin",
-        "com.joeyos.dolphinemu" to "dolphin",
         "dev.igawa6.edenduo" to "eden_duo",
         PeanutsNative.PACKAGE to "peanuts",
         BananaNative.PACKAGE to BananaNative.EMULATOR_ID,
@@ -985,7 +982,6 @@ object SavePathRegistry {
 
     private val packagePrefixToConfigId = mapOf(
         "org.dolphinemu.mmjr" to "dolphin_mmjr",
-        "org.dolphinemu" to "dolphin",
         "dev.eden" to "eden",
         "dev.legacy.eden" to "eden",
         "org.eden" to "eden",
@@ -1027,10 +1023,16 @@ object SavePathRegistry {
     fun builtinConfigIdForPackage(
         packageName: String,
         trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted
-    ): String? =
-        trusted?.configIdForPackage(packageName)
-            ?: packageToConfigId[packageName]
-            ?: packagePrefixToConfigId.entries.firstOrNull { packageName.startsWith(it.key) }?.value
+    ): String? {
+        trusted?.savePackages?.get(packageName)?.let { return it }
+        packageToConfigId[packageName]?.let { return it }
+        val trustedMatch = trusted?.patternMatchForPackage(packageName)
+        val builtinMatch = packagePrefixToConfigId.entries
+            .filter { packageName.startsWith(it.key) }
+            .maxByOrNull { it.key.length }
+            ?.let { it.key.length to it.value }
+        return listOfNotNull(trustedMatch, builtinMatch).maxByOrNull { it.first }?.second
+    }
 
     fun resolveConfigIdForPackage(packageName: String): String? {
         val current = CustomEmulatorOverlays.current

@@ -2621,6 +2621,9 @@
     <string name="settings_custom_emulator_err_saves">%1$s: неверная настройка сохранений (%2$s)</string>
     <string name="settings_custom_emulator_err_states">%1$s: неверная настройка состояний (%2$s)</string>
     <string name="settings_custom_emulator_err_release_source">%1$s: неверный releaseSource (%2$s)</string>
+    <string name="settings_custom_emulator_err_template">%1$s: неверный шаблон (%2$s)</string>
+    <string name="settings_custom_emulator_err_bios">%1$s: неверная настройка BIOS (%2$s)</string>
+    <string name="settings_custom_emulator_err_preferred_builtin">%1$s: только встроенные эмуляторы могут задавать preferredFor (%2$s)</string>
     <string name="settings_shell_header_custom_emulators">Свои эмуляторы</string>
     <string name="settings_emulators_custom_title">Свои эмуляторы</string>
     <string name="settings_emulators_custom_none">Добавьте приложения, которых Argosy ещё не знает</string>

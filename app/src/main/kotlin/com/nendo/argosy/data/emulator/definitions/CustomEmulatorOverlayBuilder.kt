@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.emulator.definitions
 
+import com.nendo.argosy.data.emulator.BiosPathConfig
 import com.nendo.argosy.data.emulator.CustomEmulatorOverlay
 import com.nendo.argosy.data.emulator.EmulatorDefinitionLayer
 import com.nendo.argosy.data.emulator.SavePathConfig
@@ -24,17 +25,18 @@ internal object CustomEmulatorOverlayBuilder {
         val saveConfigPackages = linkedMapOf<String, String>()
         val sigilLayouts = linkedMapOf<Pair<String, String>, String>()
         val stateConfigs = linkedMapOf<String, StatePathConfig>()
+        val biosConfigs = linkedMapOf<String, BiosPathConfig>()
         val aliasDefinitionId = tier is DefinitionTier.User
 
         for (def in definitions) {
             val mappings = def.toSaveMappings()
             if (mappings.isNotEmpty()) {
-                savePackages[def.packageName] = def.id
-                def.packagePatterns.forEach { pattern -> savePackagePatterns += pattern to def.id }
+                savePackages[def.packageName] = def.saveKey
+                def.packagePatterns.forEach { pattern -> savePackagePatterns += pattern to def.saveKey }
             }
             for (mapping in mappings) {
-                saveConfigs[mapping.configKey] = mapping.config
-                saveConfigPackages[mapping.configKey] = def.packageName
+                saveConfigs.putIfAbsent(mapping.configKey, mapping.config)
+                saveConfigPackages.putIfAbsent(mapping.configKey, def.packageName)
                 val layout = mapping.sigilLayout ?: continue
                 for (slug in mapping.platformSlugs) {
                     val platform = SigilSaveHandler.layoutPlatformKey(slug)
@@ -43,6 +45,11 @@ internal object CustomEmulatorOverlayBuilder {
                 }
             }
             def.toStatePathConfig()?.let { stateConfigs[def.id] = it }
+            def.toBiosPathConfig()?.let { biosConfigs[def.id] = it }
+        }
+        for (family in result.families) {
+            val saveKey = family.saveKey?.takeIf { it in saveConfigs } ?: continue
+            family.packagePatterns.forEach { pattern -> savePackagePatterns += pattern to saveKey }
         }
 
         return EmulatorDefinitionLayer(
@@ -54,7 +61,9 @@ internal object CustomEmulatorOverlayBuilder {
             savePackagePatterns = savePackagePatterns,
             saveConfigPackages = saveConfigPackages,
             stateConfigs = stateConfigs,
-            sigilLayouts = sigilLayouts
+            sigilLayouts = sigilLayouts,
+            biosConfigs = biosConfigs,
+            preferredFor = definitions.filter { it.preferredFor.isNotEmpty() }.associate { it.id to it.preferredFor }
         )
     }
 }

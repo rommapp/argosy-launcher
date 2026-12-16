@@ -381,21 +381,6 @@ object StatePathRegistry {
             maxSlots = 10
         ),
 
-        "dolphin" to StatePathConfig(
-            emulatorId = "dolphin",
-            defaultPaths = listOf(
-                "{extStorage}/Android/data/org.dolphinemu.dolphinemu/files/StateSaves",
-                "{extStorage}/Android/data/com.joeyos.dolphinemu/files/StateSaves",
-                "{extStorage}/dolphin-emu/StateSaves"
-            ),
-            slotPattern = StateSlotPattern.NameAndSlot(
-                separator = ".s",
-                extension = ""
-            ),
-            maxSlots = 10,
-            supported = false
-        ),
-
         "mupen64plus_fz" to StatePathConfig(
             emulatorId = "mupen64plus_fz",
             defaultPaths = listOf(

@@ -19,19 +19,28 @@ looks empty.
 the emulators it loaded, or each error with the file, the JSON field and the reason. An error
 that names a platform also shows on that platform's **Storage & Sync** page.
 
-The JSON Schema in [`custom-emulator.schema.json`](custom-emulator.schema.json) describes
-`schemaVersion` 1. Point an editor at it to get completion and checks while writing a file:
+The JSON Schema in [`custom-emulator.schema.json`](custom-emulator.schema.json) describes the
+format. Point an editor at it to get completion and checks while writing a file:
 
 ```json
 {
   "$schema": "https://raw.githubusercontent.com/rommapp/argosy-launcher/main/docs/custom-emulator.schema.json",
-  "schemaVersion": 1,
+  "schemaVersion": "3.8.0",
   "id": "custom-wiiu-fractal"
 }
 ```
 
 Argosy ignores `$schema`. The in-app check is the authority; the schema cannot express every
 rule below (built-in ids and packages change between releases).
+
+## Schema Version
+
+`schemaVersion` is either the integer `1`, the original format, or the Argosy release a file
+needs, written as a version string such as `"3.8.0"` or `"3.8.0-beta.2"`. A file loads when its
+release is no newer than the running app; a newer one gets an error naming the app's version.
+A file the app picker writes carries the version of the app that wrote it. A file that uses a
+field added after the original format should name the release that added it, so an older app
+refuses the whole file instead of reading part of it.
 
 ## Creating a Template In-App
 
@@ -57,26 +66,29 @@ Files in shared storage can only **add** emulators. Argosy refuses, with an erro
 - A `packagePatterns` entry (or family pattern) without two fixed leading name parts (`*` and
   `org.*` are refused), or one that overlaps a built-in package, family pattern or save package
   prefix. Custom families and patterns are consulted after every built-in one.
-- A save or state path containing `..`, or outside `{extStorage}/...`, `{anyStorage}/...` or
-  `/storage/...`. Inside `Android/data/` only the emulator's own folder is allowed (write it as
-  `{package}`). Paths into `/data`, Argosy's own folders, or another app's data are refused.
+- A save, state or BIOS path containing `..`, or outside `{extStorage}/...`, `{anyStorage}/...`
+  or `/storage/...`. Inside `Android/data/` only the emulator's own folder is allowed (write it
+  as `{package}`). Paths into `/data`, Argosy's own folders, or another app's data are refused.
 - The `xbox_udata` save handler, which needs root and a built-in emulator.
 - A save handler on a platform it does not serve (see the table below).
+- A non-empty `preferredFor`, which only Argosy's own definitions may set.
+- A template name that does not follow the `id` rules.
 - The same `id` in two files: the first file in name order keeps it, the second gets an error
   naming both files.
-- A file over 256 KiB, or a `schemaVersion` other than the integer `1`.
+- A file over 256 KiB, or a `schemaVersion` that is neither the integer `1` nor a release no
+  newer than the running app.
 
 ## File Layout
 
-- Individual files (one emulator per file) or bundle files (`{ "schemaVersion": 1, "emulators": [ ... ] }`, optional `families`) are both supported.
+- Individual files (one emulator per file) or bundle files (`{ "schemaVersion": "3.8.0", "emulators": [ ... ] }`, optional `families` and `templates`) are both supported.
 - Files load in filename order. A bad file or entry is skipped; the others still load.
 - A syntax error names the file, and the log names its `line:column`.
 
-## Schema Fields (`schemaVersion: 1`)
+## Schema Fields
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `schemaVersion` | Yes | The integer `1`. |
+| `schemaVersion` | Yes | The integer `1`, or a release version string (see **Schema Version**). |
 | `id` | Yes | `^custom-[a-z0-9_-]+$`, at most 50 characters. |
 | `displayName` | Yes | Label shown in emulator pickers (1-64 chars). |
 | `platforms` | Yes | Non-empty array of canonical platform slugs (e.g. `["wiiu"]`, `["gc", "wii"]`). A singular `platform` string is accepted in place of the array. |
@@ -86,10 +98,76 @@ Files in shared storage can only **add** emulators. Argosy refuses, with an erro
 | `downloadUrl` | No | Optional URL shown in Downloadable when the APK is not installed. |
 | `releaseSource` | No | Update check. `type` is `github` (`repo`), `gitea` (`baseUrl`, `repo`), `gitlab` (`baseUrl`, `projectPath`), or `release_feed` (`latestUrl`). |
 | `launch` | No | `type` (`file_uri`, `custom` (default), `custom_scheme`, `retroarch`, `vita3k`, `peanuts`, `scummvm`), `action` (default `ACTION_VIEW`), `activity`, `uriType` (`file_provider` \| `document_uri` \| `file_path`), `mimeType`, `extraRomKey`, `extraRomAsString`, `launchMethod` (`intent` \| `shell`), `extras` (string/bool map). `custom_scheme` requires `scheme` and `authority`, and accepts `pathPrefix`. |
-| `saves` | No | `handler`, optional `defaultRelativePath` / `defaultPaths` (supports `{extStorage}`, `{anyStorage}`, `{package}`), `extensions` (for `sram_file` and `n64_gamedata`), `savesBesideRom`. |
+| `saves` | No | `handler`, optional `defaultRelativePath` / `defaultPaths` (supports `{extStorage}`, `{anyStorage}`, `{package}`), `extensions` (for `sram_file` and `n64_gamedata`), `savesBesideRom`, `sync`. |
 | `platformSaves` | No | Optional map of `platformSlug -> saves` for multi-platform emulators. |
-| `states` | No | Optional flat-directory save-state config: `handler` (`none`, `retroarch_state`, `drastic_dss`, `melonds_mln`, `pizzaboy_state`, `ppsspp_ppst`, `duckstation_sav`, `azahar_cst`, `custom`), plus `pattern` (`suffix_number` \| `name_and_slot` \| `serial_and_slot`), `extension`, `separator`, `autoSlotSuffix`, `maxSlots`, optional `defaultRelativePath`/`defaultPaths` (same path rules as `saves`). |
-| `families` | No | Bundle files only. Each entry needs `baseId` (same rules as `id`), `displayNamePrefix`, `packagePatterns`, and `platforms` (or `platform`). Optional: `drawsBothScreens`, `downloadUrl`, `launch`. |
+| `states` | No | Optional flat-directory save-state config: `handler` (`none`, `retroarch_state`, `drastic_dss`, `melonds_mln`, `pizzaboy_state`, `ppsspp_ppst`, `duckstation_sav`, `azahar_cst`, `custom`), plus `pattern` (`suffix_number` \| `name_and_slot` \| `serial_and_slot`), `extension`, `separator`, `autoSlotSuffix`, `maxSlots`, `sync`, optional `defaultRelativePath`/`defaultPaths` (same path rules as `saves`). The `custom` handler needs `pattern`, needs `separator` unless the pattern is `suffix_number`, and needs `extension` unless `sync` is `false`. |
+| `bios` | No | Where the emulator reads BIOS files (see **BIOS**). |
+| `preferredFor` | No | Argosy's own definitions only (see **Recommendation Order**). A user file may only leave it out or empty. |
+| `extends` | No | Bundle files only. The name of a template to lay this entry over (see **Templates**). |
+| `templates` | No | Bundle files only, at the root. See **Templates**. |
+| `families` | No | Bundle files only. Each entry needs `baseId` (same rules as `id`), `displayNamePrefix`, `packagePatterns`, and `platforms` (or `platform`). Optional: `drawsBothScreens`, `downloadUrl`, `launch`, `extends`. |
+
+### `sync`
+
+`saves`, each `platformSaves` entry and `states` take `sync`, a boolean that defaults to `true`.
+With `sync` set to `false`, Argosy knows where the emulator keeps those files but never syncs
+them.
+
+### Templates
+
+A bundle file may hold a root `templates` object that maps a template name to a partial
+emulator. A template name follows the same rules as an `id`, so in a user file it starts with
+`custom-`. An emulator or family names one with `"extends": "<name>"`, and the entry is laid
+over the template: nested objects merge key by key, while arrays and other values in the entry
+replace the template's. A template cannot extend another template. A file whose `templates` is
+malformed, or an entry that extends a name the file does not define, gets an invalid template
+error.
+
+An emulator that takes `saves` and `platformSaves` from its template, declaring neither itself,
+shares the template's save settings: every build extending the same template reads one save
+config, named after the template. An emulator that declares either field keeps its own. A
+family that extends a template with saves maps every package its `packagePatterns` match to
+that template's save config.
+
+```jsonc
+{
+  "schemaVersion": "3.8.0",
+  "templates": {
+    "custom-fractal": {
+      "platforms": ["wiiu"],
+      "launch": { "activity": "dev.dfd.fractal.emulation.EmulationActivity" },
+      "saves": {
+        "handler": "wiiu_mlc",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/mlc01/usr/save/00050000"]
+      }
+    }
+  },
+  "emulators": [
+    { "id": "custom-fractal", "extends": "custom-fractal", "displayName": "Fractal", "packageName": "dev.dfd.fractal" },
+    { "id": "custom-fractal-nightly", "extends": "custom-fractal", "displayName": "Fractal Nightly", "packageName": "dev.dfd.fractal.nightly" }
+  ]
+}
+```
+
+### BIOS
+
+`bios` tells Argosy where the emulator reads BIOS files.
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `defaultPaths` | Yes | Non-empty array of folders, with the same path tokens and, in user files, the same path rules as `saves`. |
+| `platforms` | No | Non-empty array of the emulator's own `platforms` that the BIOS files serve. Defaults to all of them. |
+| `fileNameOverrides` | No | Object mapping a BIOS file name to the name the emulator expects it under. |
+
+A malformed `bios` gets an invalid BIOS error. A path outside the allowed roots gets the same
+path error as a save path.
+
+### Recommendation Order
+
+For each platform, Argosy recommends emulators in this order: emulators whose `preferredFor`
+names the platform, Argosy's built-in core where the platform has one, Argosy's own file-defined emulators in file order, then
+the rest of Argosy's built-in list. `preferredFor` entries must be platforms the emulator
+supports. A user file that sets a non-empty `preferredFor` gets an error.
 
 ### `saves.handler` Values
 
@@ -122,7 +200,16 @@ save and state config, Sigil layout). User files treat every entry there as buil
 
 Installed apps fetch this file from the `main` branch once a day. A copy that loads without an
 error replaces the bundled one whole, so a change merged to `main` reaches released builds
-without a release.
+without a release. A fetched copy whose `schemaVersion` names a release newer than the
+installed app does not load, and the app keeps the copy it had. The copy bundled in the APK
+always loads.
+
+Any change that makes an older app read the file differently must set `schemaVersion` to the
+release that ships the change: a new field, a new handler or a new meaning for an existing
+value. Adding an emulator that uses only existing fields does not change `schemaVersion`.
+
+Every emulator in the asset writes `"preferredFor": []`, or the platforms it should head, so
+the recommendation order of each entry is visible in the file.
 
 Group entries under a `// ---- Platform ----` comment per platform. Moving an emulator out of
 Kotlin needs an equivalence test that pins the old Kotlin values against the asset, as

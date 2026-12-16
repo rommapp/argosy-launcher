@@ -2560,6 +2560,9 @@
     <string name="settings_custom_emulator_err_saves">%1$s : paramètre de sauvegarde invalide (%2$s)</string>
     <string name="settings_custom_emulator_err_states">%1$s : paramètre d\'état invalide (%2$s)</string>
     <string name="settings_custom_emulator_err_release_source">%1$s : releaseSource invalide (%2$s)</string>
+    <string name="settings_custom_emulator_err_template">%1$s : modèle invalide (%2$s)</string>
+    <string name="settings_custom_emulator_err_bios">%1$s : paramètre BIOS invalide (%2$s)</string>
+    <string name="settings_custom_emulator_err_preferred_builtin">%1$s : seuls les émulateurs intégrés peuvent définir preferredFor (%2$s)</string>
     <string name="settings_shell_header_custom_emulators">Émulateurs personnalisés</string>
     <string name="settings_emulators_custom_title">Émulateurs personnalisés</string>
     <string name="settings_emulators_custom_none">Ajoutez des apps qu\'Argosy ne connaît pas encore</string>

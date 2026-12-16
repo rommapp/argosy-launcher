@@ -2501,7 +2501,7 @@
     <string name="settings_custom_emulator_err_platforms">%1$s: fehlende platforms</string>
     <string name="settings_custom_emulator_err_unknown_platform">%1$s: unbekannte Plattform (%2$s)</string>
     <string name="settings_custom_emulator_err_package_name">%1$s: ungültiger oder fehlender packageName</string>
-    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: packageName gehört zum integrierten Emulator %2$s</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s wird nicht benötigt: Argosy unterstützt %2$s integriert. Wähle %2$s als Emulator und lösche diese Datei.</string>
     <string name="settings_custom_emulator_err_launch">%1$s: ungültige Starteinstellung (%2$s)</string>
     <string name="settings_custom_emulator_err_saves">%1$s: ungültige Spielstand-Einstellung (%2$s)</string>
     <string name="settings_custom_emulator_err_states">%1$s: ungültige Speicherzustand-Einstellung (%2$s)</string>

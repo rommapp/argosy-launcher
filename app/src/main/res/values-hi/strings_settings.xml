@@ -2491,7 +2491,7 @@
     <string name="settings_custom_emulator_err_platforms">%1$s: platforms अनुपस्थित है</string>
     <string name="settings_custom_emulator_err_unknown_platform">%1$s: अज्ञात प्लेटफ़ॉर्म (%2$s)</string>
     <string name="settings_custom_emulator_err_package_name">%1$s: अमान्य या अनुपस्थित packageName</string>
-    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: packageName बिल्ट-इन एमुलेटर %2$s का है</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s की ज़रूरत नहीं है: Argosy में %2$s पहले से बिल्ट-इन है। एमुलेटर के रूप में %2$s चुनें और यह फ़ाइल हटा दें।</string>
     <string name="settings_custom_emulator_err_launch">%1$s: अमान्य लॉन्च सेटिंग (%2$s)</string>
     <string name="settings_custom_emulator_err_saves">%1$s: अमान्य सेव सेटिंग (%2$s)</string>
     <string name="settings_custom_emulator_err_states">%1$s: अमान्य स्टेट सेटिंग (%2$s)</string>

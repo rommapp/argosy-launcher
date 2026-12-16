@@ -4841,7 +4841,7 @@
     <!-- Validation error when packageName is missing or malformed. %1$s is the file name. -->
     <string name="settings_custom_emulator_err_package_name">%1$s: invalid or missing packageName</string>
     <!-- Validation error when a custom emulator names a package a built-in emulator owns. %1$s is the file name, %2$s is the built-in emulator's display name. -->
-    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: packageName belongs to built-in emulator %2$s</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s is not needed: Argosy supports %2$s built in. Choose %2$s as the emulator and delete this file.</string>
     <!-- Validation error in the launch section of a custom emulator JSON. %1$s is the file name, %2$s is the invalid JSON field. -->
     <string name="settings_custom_emulator_err_launch">%1$s: invalid launch setting (%2$s)</string>
     <!-- Validation error in the saves section of a custom emulator JSON. "Save" is a noun: game save data. %1$s is the file name, %2$s is the invalid JSON field. -->

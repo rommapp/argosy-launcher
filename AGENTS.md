@@ -146,6 +146,14 @@ folder resolution); "tidying" them breaks resolution.
 - One emulator resolver: EmulatorResolver.resolveEmulatorForGame. GameLauncher
   launches with its def and save sync reads its package; never add a second
   precedence chain beside it.
+- Custom emulators: EmulatorRegistry, SavePathRegistry, StatePathRegistry and the
+  Sigil layouts also read CustomEmulatorOverlays, built from the user's JSON files in
+  Argosy/emulators/ (data/emulator/definitions/, docs/custom-emulators.md). That user tier
+  can only add `custom-` emulators; UserTierRules refuses anything a built-in owns, and
+  built-ins are always consulted first. Adding a built-in id, save key or package can
+  therefore turn a user's working file into a "not needed" error, which is the intended
+  hand-over (EmulatorDefinitionLoaderTest pins it). The custom-emulator schema in
+  docs/custom-emulator.schema.json moves with the loader (CustomEmulatorSchemaTest).
 - Sync engines: SyncCoordinator (negotiate/reconcile), SaveSyncOrchestrator
   (discovery/preamble), SaveSyncRepository facade + services.
 - Save id -> on-disk path, per platform: docs/save-id-to-path.md. Read it

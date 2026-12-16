@@ -5,6 +5,7 @@ import com.nendo.argosy.data.emulator.EmulatorDef
 import com.nendo.argosy.data.platform.InstalledAppResolver
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.util.Logger
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,10 +51,17 @@ class CustomEmulatorRepository @Inject constructor(
     private val mutex = Mutex()
     private val _report = MutableStateFlow(DefinitionLoadResult.EMPTY)
     val report: StateFlow<DefinitionLoadResult> = _report.asStateFlow()
+    private val firstLoad = CompletableDeferred<Unit>()
 
     suspend fun reload() = withContext(Dispatchers.IO) {
         mutex.withLock { loadLocked() }
     }
+
+    /**
+     * Suspends until the custom definitions have been read once in this process, so a reader that
+     * runs before the startup load sees the same emulators as the rest of the app.
+     */
+    suspend fun awaitFirstLoad() = firstLoad.await()
 
     private fun loadLocked(): DefinitionLoadResult {
         val result = when (val folder = fileStore.readAll()) {
@@ -69,6 +77,7 @@ class CustomEmulatorRepository @Inject constructor(
         }
         CustomEmulatorOverlays.publish(CustomEmulatorOverlayBuilder.build(result))
         _report.value = result
+        firstLoad.complete(Unit)
         return result
     }
 

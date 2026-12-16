@@ -2319,7 +2319,7 @@
     <string name="settings_custom_emulator_err_platforms">%1$s：缺少 platforms</string>
     <string name="settings_custom_emulator_err_unknown_platform">%1$s：未知平台（%2$s）</string>
     <string name="settings_custom_emulator_err_package_name">%1$s：packageName 遺失或無效</string>
-    <string name="settings_custom_emulator_err_builtin_conflict">%1$s：packageName 屬於內建模擬器 %2$s</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">不再需要 %1$s：Argosy 已內建支援 %2$s。請選擇 %2$s 作為模擬器，並刪除此檔案。</string>
     <string name="settings_custom_emulator_err_launch">%1$s：啟動設定無效（%2$s）</string>
     <string name="settings_custom_emulator_err_saves">%1$s：存檔設定無效（%2$s）</string>
     <string name="settings_custom_emulator_err_states">%1$s：即時存檔設定無效（%2$s）</string>

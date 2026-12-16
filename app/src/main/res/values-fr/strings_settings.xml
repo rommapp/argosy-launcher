@@ -2555,7 +2555,7 @@
     <string name="settings_custom_emulator_err_platforms">%1$s : platforms manquant</string>
     <string name="settings_custom_emulator_err_unknown_platform">%1$s : plateforme inconnue (%2$s)</string>
     <string name="settings_custom_emulator_err_package_name">%1$s : packageName manquant ou invalide</string>
-    <string name="settings_custom_emulator_err_builtin_conflict">%1$s : packageName appartient à l\'émulateur intégré %2$s</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s n\'est pas nécessaire : Argosy prend déjà en charge %2$s. Choisissez %2$s comme émulateur et supprimez ce fichier.</string>
     <string name="settings_custom_emulator_err_launch">%1$s : paramètre de lancement invalide (%2$s)</string>
     <string name="settings_custom_emulator_err_saves">%1$s : paramètre de sauvegarde invalide (%2$s)</string>
     <string name="settings_custom_emulator_err_states">%1$s : paramètre d\'état invalide (%2$s)</string>

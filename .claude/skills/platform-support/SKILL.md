@@ -147,6 +147,15 @@ Check these files:
 
 A new platform or core can also touch the other registries (BiosPathRegistry, SavePathRegistry, StatePathRegistry, CoreOptionManifestRegistry, CoreControlManifestRegistry, TouchLayoutRegistry, ShaderRegistry, FrameRegistry, PlatformWeightRegistry, PlatformSaveHandlerRegistry). Enumerate them with Glob `**/*Registry*.kt` and check each for relevance - the two-file model above is the minimum, not the whole checklist.
 
+#### Custom emulators sit beside the built-ins
+
+Players can add emulators Argosy does not ship with JSON files in `Argosy/emulators/` (`data/emulator/definitions/`, `docs/custom-emulators.md`). The registries read that overlay through `CustomEmulatorOverlays`, but built-ins always win: a custom file may only add a `custom-` id, and `UserTierRules` refuses any id, save key, package, family or pattern a built-in owns.
+
+So when you add a built-in emulator, a package, a family pattern or a save-config key, any player who had defined that app themselves gets the "not needed, choose the built-in" error on that platform instead of a working custom entry. That is the intended hand-over, and their server saves carry over because RomM pairs saves by ROM and slot, not by emulator tag. Two things follow:
+
+- Make sure the new built-in's save layout matches what a custom profile for the same app would have used (the handler token in `CustomSaveHandler`), or say in the release notes that those players start from the server copy.
+- If you add a save handler or state preset to the built-ins that custom files should be able to use, add its token to `CustomSaveHandler` / the state presets and to `docs/custom-emulator.schema.json`; `CustomEmulatorSchemaTest` fails until the two match.
+
 #### One emulator resolver
 
 `EmulatorResolver.resolveEmulatorForGame` is the only answer to "which emulator runs this game". `GameLauncher.resolveEmulator` delegates to it and launches the returned def; `getEmulatorPackageForGame` is its package, which save sync uses to decide where saves are read and written. A second precedence chain is how restores once landed in a directory the running emulator never read.

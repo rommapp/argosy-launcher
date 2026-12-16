@@ -151,12 +151,22 @@ class ArgosyKeyboardService : InputMethodService() {
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         if (!SecondaryHomeComponent.isDefaultHome(this)) {
-            switchToPreviousInputMethod()
+            handBackToPreviousKeyboard()
             systemKeyboards.setArgosyKeyboardOffered(false)
             return
         }
         fillWindow()
         session.value = openSession(info)
+    }
+
+    private fun handBackToPreviousKeyboard() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            switchToPreviousInputMethod()
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                ?.switchToLastInputMethod(window.window?.attributes?.token)
+        }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -275,7 +285,7 @@ class ArgosyKeyboardService : InputMethodService() {
             onTextChange = {},
             onSubmit = { submit(action) },
             onClose = {},
-            onSystemKeyboard = { switchToPreviousInputMethod() },
+            onSystemKeyboard = { handBackToPreviousKeyboard() },
             multiLine = isMultiLineField(info.inputType)
         )
         return FieldSession(request, bridge, field.toState())

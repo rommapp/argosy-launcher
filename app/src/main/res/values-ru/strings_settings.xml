@@ -2616,7 +2616,7 @@
     <string name="settings_custom_emulator_err_platforms">%1$s: отсутствует platforms</string>
     <string name="settings_custom_emulator_err_unknown_platform">%1$s: неизвестная платформа (%2$s)</string>
     <string name="settings_custom_emulator_err_package_name">%1$s: неверный или отсутствующий packageName</string>
-    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: packageName принадлежит встроенному эмулятору %2$s</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s не нужен: Argosy уже поддерживает %2$s. Выберите %2$s в качестве эмулятора и удалите этот файл.</string>
     <string name="settings_custom_emulator_err_launch">%1$s: неверная настройка запуска (%2$s)</string>
     <string name="settings_custom_emulator_err_saves">%1$s: неверная настройка сохранений (%2$s)</string>
     <string name="settings_custom_emulator_err_states">%1$s: неверная настройка состояний (%2$s)</string>

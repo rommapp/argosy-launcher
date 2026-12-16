@@ -11,6 +11,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.nendo.argosy.data.emulator.definitions.CustomEmulatorRepository
 import com.nendo.argosy.data.preferences.AccountSwitchMarkerStore
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -26,7 +27,8 @@ class SaveSyncWorker @AssistedInject constructor(
     private val checkNewSavesUseCase: CheckNewSavesUseCase,
     private val syncCoordinator: SyncCoordinator,
     private val romMRepository: RomMRepository,
-    private val accountSwitchMarkerStore: AccountSwitchMarkerStore
+    private val accountSwitchMarkerStore: AccountSwitchMarkerStore,
+    private val customEmulatorRepository: CustomEmulatorRepository
 ) : CoroutineWorker(context, params) {
 
     companion object {
@@ -84,6 +86,7 @@ class SaveSyncWorker @AssistedInject constructor(
             return Result.success()
         }
 
+        customEmulatorRepository.awaitFirstLoad()
         Logger.info(TAG, "[SaveSync] WORKER | Starting background sync")
 
         return try {

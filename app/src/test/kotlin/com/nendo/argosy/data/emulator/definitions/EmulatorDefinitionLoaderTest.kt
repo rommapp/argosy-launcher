@@ -329,6 +329,23 @@ class EmulatorDefinitionLoaderTest {
     }
 
     @Test
+    fun `a custom emulator whose app became built-in yields to the built-in on its own platform`() {
+        val builtinPackage = "org.ppsspp.ppsspp"
+        val builtin = EmulatorRegistry.getByPackage(builtinPackage)
+
+        val result = publish(
+            "custom-ppsspp.json" to emulator(id = "custom-ppsspp", platforms = "[\"psp\"]", packageName = builtinPackage)
+        )
+
+        val error = result.errors.single()
+        assertEquals(DefinitionErrorCode.BUILTIN_PACKAGE_CONFLICT, error.code)
+        assertEquals(builtin?.displayName, error.detail)
+        assertEquals(setOf("psp"), error.platformSlugs.toSet())
+        assertEquals(builtin?.id, EmulatorRegistry.getByPackage(builtinPackage)?.id)
+        assertNull(EmulatorRegistry.getById("custom-ppsspp"))
+    }
+
+    @Test
     fun `refuses package patterns that are too broad or overlap built-ins`() {
         listOf("*", "org.*", "com.example*", "com.[bad").forEach { pattern ->
             val error = singleError(emulator(extra = "\"packagePatterns\": [\"$pattern\"]"))

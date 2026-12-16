@@ -3805,6 +3805,7 @@ open class LibretroActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
         observeVirtualPad(event)
         connectedControllerTracker.noteInput(event)
         if (consumedByControllerNotices(event)) return true

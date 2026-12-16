@@ -383,6 +383,39 @@ class KeyboardEngineTest {
     }
 
     @Test
+    fun `a physical keyboard types, erases, moves the caret and submits`() {
+        var reported = ""
+        val engine = engine(session(initialText = "ad"), onTextChange = { reported = it })
+
+        assertEquals(KeyboardFeedback.NAVIGATE, engine.typeKey(android.view.KeyEvent.KEYCODE_DPAD_LEFT, 0))
+        assertEquals(KeyboardFeedback.SELECT, engine.typeKey(android.view.KeyEvent.KEYCODE_B, 'b'.code))
+        assertEquals("abd", reported)
+        assertNotNull(engine.typeKey(android.view.KeyEvent.KEYCODE_DPAD_RIGHT, 0))
+        assertNotNull(engine.typeKey(android.view.KeyEvent.KEYCODE_DEL, 0))
+        assertEquals("ab", engine.state.value.text)
+        assertEquals(KeyboardFeedback.SUBMITTED, engine.typeKey(android.view.KeyEvent.KEYCODE_ENTER, 0))
+    }
+
+    @Test
+    fun `a key that types nothing is left for the caller`() {
+        val engine = engine(session(initialText = "a"))
+
+        assertNull(engine.typeKey(android.view.KeyEvent.KEYCODE_VOLUME_UP, 0))
+        assertNull(engine.typeKey(android.view.KeyEvent.KEYCODE_TAB, '\t'.code))
+        assertEquals("a", engine.state.value.text)
+    }
+
+    @Test
+    fun `a typed character follows the field's rules`() {
+        val engine = engine(session(fieldType = KeyboardFieldType.NUMBER))
+
+        engine.typeKey(android.view.KeyEvent.KEYCODE_A, 'a'.code)
+        engine.typeKey(android.view.KeyEvent.KEYCODE_7, '7'.code)
+
+        assertEquals("7", engine.state.value.text)
+    }
+
+    @Test
     fun `paste inserts at the caret and reports the text`() {
         var reported = ""
         val engine = engine(session(initialText = "ad"), onTextChange = { reported = it })

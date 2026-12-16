@@ -477,6 +477,7 @@ class QuickPanelOverlay @Inject constructor(
             }
 
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+                if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
                 if (event.action != KeyEvent.ACTION_DOWN || exiting || !shown.value) return true
                 val gamepadEvent = prefs.value.controllerProfiles.forDevice(event.deviceId)
                     .gamepadEventFor(event.keyCode)

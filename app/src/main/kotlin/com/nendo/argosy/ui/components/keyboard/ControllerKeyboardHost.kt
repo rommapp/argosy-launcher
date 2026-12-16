@@ -206,6 +206,14 @@ fun ControllerKeyboardPanel(
         clipboard?.addPrimaryClipChangedListener(listener)
         onDispose { clipboard?.removePrimaryClipChangedListener(listener) }
     }
+    val currentOnFeedback by rememberUpdatedState(onFeedback)
+    DisposableEffect(keyboard) {
+        val host = Any()
+        ControllerKeyboard.attachPhysicalKeys(host) { keyCode, unicodeChar ->
+            keyboard.typeKey(keyCode, unicodeChar)?.also { currentOnFeedback(it) } != null
+        }
+        onDispose { ControllerKeyboard.detachPhysicalKeys(host) }
+    }
     val currentOnCycleSize by rememberUpdatedState(onCycleSize)
     val cyclesSize = onCycleSize != null
     val handler = remember(keyboard, cyclesSize) {

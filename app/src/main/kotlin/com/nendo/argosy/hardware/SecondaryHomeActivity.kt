@@ -424,6 +424,7 @@ class SecondaryHomeActivity :
      */
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
         if (yieldsKeysToMediaPlayer()) {
             val forward = dsm.mediaPlayerKeyDispatcher
             if (forward != null) {

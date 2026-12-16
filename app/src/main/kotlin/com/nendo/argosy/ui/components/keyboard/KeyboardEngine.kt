@@ -241,6 +241,21 @@ class KeyboardEngine(
         return KeyboardFeedback.NAVIGATE
     }
 
+    /**
+     * One key from a physical keyboard: a printable [unicodeChar] types it as a paste of one
+     * character does, Delete erases, Enter submits and Left/Right move the caret. Null for a key
+     * the keyboard does not take, which the caller passes on.
+     */
+    fun typeKey(keyCode: Int, unicodeChar: Int): KeyboardFeedback? = when (keyCode) {
+        android.view.KeyEvent.KEYCODE_DEL -> backspace()
+        android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_NUMPAD_ENTER -> submit()
+        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> moveCaret(-1)
+        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> moveCaret(1)
+        else -> if (unicodeChar > 0 && !Character.isISOControl(unicodeChar)) {
+            paste(String(Character.toChars(unicodeChar)))
+        } else null
+    }
+
     fun submit(): KeyboardFeedback {
         val current = _state.value
         return when {

@@ -545,6 +545,7 @@ class ArgosyActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
         if (!triggerAxisKeyEmitter.admitKey(event)) return true
         if (!dualScreenManager.claimInput(event)) return true
         if (gamepadInputHandler.releaseIfRemoved(event.deviceId)) return true

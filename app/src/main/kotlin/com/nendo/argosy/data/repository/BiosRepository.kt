@@ -1,8 +1,11 @@
 package com.nendo.argosy.data.repository
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.BiosFolderReach
 import com.nendo.argosy.data.emulator.BiosPathConfig
 import com.nendo.argosy.data.emulator.BiosPathRegistry
+import com.nendo.argosy.data.emulator.EffectiveBiosFolder
+import com.nendo.argosy.data.emulator.EmulatorBiosFolders
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.PeanutsBiosInstaller
@@ -124,7 +127,8 @@ class BiosRepository @Inject constructor(
     private val attributionRepository: StorageAttributionRepository,
     private val fal: FileAccessLayer,
     private val peanutsBios: PeanutsBiosInstaller,
-    private val emulatorResolver: EmulatorResolver
+    private val emulatorResolver: EmulatorResolver,
+    private val biosFolders: EmulatorBiosFolders
 ) {
     private var api: RomMApi? = null
     private val firmwareRowsLock = Mutex()
@@ -178,23 +182,38 @@ class BiosRepository @Inject constructor(
         return dir
     }
 
+    /**
+     * Copies [platformSlug]'s BIOS files into [targetPath] through [FileAccessLayer] and returns how
+     * many were written. A file the folder already holds with the same contents is not counted.
+     */
     suspend fun copyBiosForPlatformTo(platformSlug: String, targetPath: String): Int = withContext(Dispatchers.IO) {
-        val sourceDir = getActiveBiosPlatformDir(platformSlug)
-        val targetDir = File(targetPath)
-        if (!targetDir.exists()) targetDir.mkdirs()
-        val sourceFiles = sourceDir.listFiles()
+        val sourceFiles = getActiveBiosPlatformDir(platformSlug).listFiles()
             ?.filter { it.isFile && !it.name.endsWith(FIRMWARE_PART_SUFFIX) }
             ?: return@withContext 0
+        val targetDir = targetPath.trimEnd('/')
+        if (!fal.isDirectory(targetDir) && !fal.mkdirs(targetDir)) {
+            Logger.error(TAG, "Could not create $targetDir to copy BIOS for $platformSlug")
+            return@withContext 0
+        }
+        fal.prepareFolderAccess(targetDir)
         var copied = 0
         for (file in sourceFiles) {
             try {
-                placeFirmwareCopy(file, File(targetDir, file.name))
-                copied++
+                when (copyThroughFileAccess(file, "$targetDir/${file.name}") { calculateMd5(file) }) {
+                    FirmwareWrite.WRITTEN -> copied++
+                    FirmwareWrite.ALREADY_CURRENT -> Unit
+                    FirmwareWrite.FAILED -> Logger.error(TAG, "Failed to copy BIOS file ${file.name} to $targetDir")
+                }
             } catch (e: Exception) {
-                Logger.error(TAG, "Failed to copy BIOS file ${file.name} to $targetPath", e)
+                Logger.error(TAG, "Failed to copy BIOS file ${file.name} to $targetDir", e)
             }
         }
-        Logger.info(TAG, "Copied $copied BIOS files for $platformSlug to $targetPath")
+        if (copied > 0 && !fal.commitSaveAccess(targetDir)) {
+            Logger.error(TAG, "BIOS copies did not reach $targetDir")
+            return@withContext 0
+        }
+        if (copied > 0 && fal.isRestrictedPath(targetDir)) biosFolders.adoptAppOwnership(targetDir)
+        Logger.info(TAG, "Copied $copied BIOS files for $platformSlug to $targetDir")
         copied
     }
 
@@ -716,9 +735,10 @@ class BiosRepository @Inject constructor(
             cleaned++
         }
 
-        val heldByEnabledPlatforms = copiesHeldByEnabledPlatforms()
+        val customFolders = biosFolders.customFolders()
+        val heldByEnabledPlatforms = copiesHeldByEnabledPlatforms(customFolders)
         for (slug in platformSlugs) {
-            cleanupDistributedCopies(slug, heldByEnabledPlatforms)
+            cleanupDistributedCopies(slug, heldByEnabledPlatforms, customFolders)
             val platformDir = File(getInternalBiosDir(), FileNames.sanitize(slug))
             if (platformDir.exists()) platformDir.deleteRecursively()
         }
@@ -745,11 +765,11 @@ class BiosRepository @Inject constructor(
         target.delete()
     }
 
-    private fun distributionDirs(config: BiosPathConfig): List<File> =
+    private fun distributionDirs(config: BiosPathConfig, customFolders: Map<String, String>): List<File> =
         if (config.emulatorId == EmulatorRegistry.BUILTIN_PACKAGE) {
             listOf(getLibretroSystemDir())
         } else {
-            config.defaultPaths.map { File(it) }
+            biosFolders.resolve(config.emulatorId, customFolders)?.paths.orEmpty().map { File(it) }
         }
 
     private fun distributedCopyCandidates(
@@ -767,25 +787,29 @@ class BiosRepository @Inject constructor(
         BiosPathRegistry.getRetroArchBiosName(firmware.md5Hash)?.let { File(dir, it) }
     )
 
-    private suspend fun copiesHeldByEnabledPlatforms(): Set<File> =
+    private suspend fun copiesHeldByEnabledPlatforms(customFolders: Map<String, String>): Set<File> =
         firmwareDao.getSyncEnabledAll()
             .filter { it.localPath != null }
             .flatMapTo(mutableSetOf()) { firmware ->
                 val canonicalSlug = PlatformDefinitions.getCanonicalSlug(firmware.platformSlug)
                 BiosPathRegistry.getUnpromptedEmulatorsForPlatform(canonicalSlug).flatMap { config ->
-                    distributionDirs(config).flatMap { dir ->
+                    distributionDirs(config, customFolders).flatMap { dir ->
                         distributedCopyCandidates(dir, config, firmware, canonicalSlug)
                     }
                 }
             }
 
-    private suspend fun cleanupDistributedCopies(platformSlug: String, heldByEnabledPlatforms: Set<File>) {
+    private suspend fun cleanupDistributedCopies(
+        platformSlug: String,
+        heldByEnabledPlatforms: Set<File>,
+        customFolders: Map<String, String>
+    ) {
         val firmwareFiles = firmwareDao.getByPlatformSlug(platformSlug)
         val canonicalSlug = PlatformDefinitions.getCanonicalSlug(platformSlug)
         val emulators = BiosPathRegistry.getUnpromptedEmulatorsForPlatform(canonicalSlug)
 
         for (config in emulators) {
-            for (dir in distributionDirs(config)) {
+            for (dir in distributionDirs(config, customFolders)) {
                 if (!dir.exists()) continue
                 for (firmware in firmwareFiles) {
                     try {
@@ -804,28 +828,41 @@ class BiosRepository @Inject constructor(
         platformSlug: String,
         emulatorId: String
     ): Int = withContext(Dispatchers.IO) {
-        copyFirmwareToEmulator(platformSlug, emulatorId, firmwareDao.getDownloadedForPlatformFamily(platformSlug))
-    }
-
-    private suspend fun distributeOwnFirmware(platformSlug: String, emulatorId: String): Int =
         copyFirmwareToEmulator(
             platformSlug,
             emulatorId,
-            firmwareDao.getByPlatformSlug(platformSlug).filter { it.localPath != null }
+            firmwareDao.getDownloadedForPlatformFamily(platformSlug),
+            biosFolders.customFolders()
+        ).copied
+    }
+
+    private suspend fun distributeOwnFirmware(
+        platformSlug: String,
+        emulatorId: String,
+        customFolders: Map<String, String>
+    ): FirmwareCopy =
+        copyFirmwareToEmulator(
+            platformSlug,
+            emulatorId,
+            firmwareDao.getByPlatformSlug(platformSlug).filter { it.localPath != null },
+            customFolders
         )
+
+    private data class FirmwareCopy(val copied: Int, val failure: DistributeFailure? = null)
 
     private fun copyFirmwareToEmulator(
         platformSlug: String,
         emulatorId: String,
         downloaded: List<FirmwareEntity>,
-        launchPlacement: LaunchPlacement? = null
-    ): Int {
-        val config = BiosPathRegistry.getEmulatorBiosPaths(emulatorId) ?: return 0
+        customFolders: Map<String, String>,
+        forLaunch: Boolean = false
+    ): FirmwareCopy {
+        val config = BiosPathRegistry.getEmulatorBiosPaths(emulatorId) ?: return FirmwareCopy(0)
         val canonicalSlug = PlatformDefinitions.getCanonicalSlug(platformSlug)
-        if (!config.supports(canonicalSlug)) return 0
+        if (!config.supports(canonicalSlug)) return FirmwareCopy(0)
         if (downloaded.isEmpty()) {
             Logger.debug(TAG, "No downloaded BIOS for $platformSlug to copy to $emulatorId")
-            return 0
+            return FirmwareCopy(0)
         }
 
         val isBuiltin = emulatorId == EmulatorRegistry.BUILTIN_PACKAGE
@@ -833,18 +870,25 @@ class BiosRepository @Inject constructor(
             emulatorId == "melonds" ||
             isBuiltin
 
-        val targetPaths = when {
-            isBuiltin -> listOf(getLibretroSystemDir().absolutePath)
-            launchPlacement != null -> listOfNotNull(launchPlacement.configuredDir) + config.defaultPaths
-            else -> config.defaultPaths
+        val targetPaths = if (isBuiltin) {
+            listOf(getLibretroSystemDir().absolutePath)
+        } else {
+            biosFolders.resolve(emulatorId, customFolders)?.paths.orEmpty()
         }
 
         var copiedCount = 0
         var presentCount = 0
+        var folderFailure: DistributeFailure? = null
         for (targetPath in targetPaths) {
             val restricted = fal.isRestrictedPath(targetPath)
             val targetDir = File(targetPath)
-            if (launchPlacement != null) {
+            val unreachable = if (restricted) biosFolders.reach(targetPath).failure else null
+            if (unreachable != null) {
+                Logger.info(TAG, "BIOS folder unreachable | emulator=$emulatorId, path=$targetPath, failure=$unreachable")
+                if (folderFailure == null) folderFailure = unreachable
+                continue
+            }
+            if (forLaunch) {
                 val parent = targetPath.trimEnd('/').substringBeforeLast('/')
                 val parentPresent = if (restricted) fal.isDirectory(parent) else File(parent).isDirectory
                 if (!parentPresent) {
@@ -880,7 +924,7 @@ class BiosRepository @Inject constructor(
                     continue
                 }
                 val targetFile = File(targetDir, relativeTarget)
-                if (launchPlacement != null) {
+                if (forLaunch) {
                     val present = if (restricted) fal.exists(targetFile.path) else targetFile.exists()
                     if (present) {
                         presentCount++
@@ -889,8 +933,10 @@ class BiosRepository @Inject constructor(
                 }
                 try {
                     if (restricted) {
-                        val sourceMd5 = firmware.md5Hash ?: calculateMd5(sourceFile)
-                        if (!copyThroughFileAccess(sourceFile, targetFile.path, sourceMd5)) {
+                        val write = copyThroughFileAccess(sourceFile, targetFile.path) {
+                            firmware.md5Hash ?: calculateMd5(sourceFile)
+                        }
+                        if (write == FirmwareWrite.FAILED) {
                             Logger.error(TAG, "Failed to copy ${firmware.fileName} into $targetPath")
                             continue
                         }
@@ -911,26 +957,28 @@ class BiosRepository @Inject constructor(
                 Logger.error(TAG, "BIOS copies did not reach $targetPath")
                 copiedCount = 0
             }
+            if (restricted && (copiedCount > 0 || presentCount > 0)) biosFolders.adoptAppOwnership(targetPath)
             if (copiedCount > 0 || presentCount > 0) break
         }
 
-        return copiedCount
+        return FirmwareCopy(copiedCount, folderFailure.takeIf { copiedCount == 0 && presentCount == 0 })
     }
 
-    private data class LaunchPlacement(val configuredDir: String?)
+    private val BiosFolderReach.failure: DistributeFailure?
+        get() = when (this) {
+            BiosFolderReach.OPEN_APP_ONCE -> DistributeFailure.OPEN_EMULATOR_ONCE
+            BiosFolderReach.ROOT_NEEDED -> DistributeFailure.FOLDER_NEEDS_ROOT
+            BiosFolderReach.READY, BiosFolderReach.CREATABLE, BiosFolderReach.UNCHECKED -> null
+        }
 
     /**
-     * Places [platformSlug]'s downloaded BIOS that is missing from [emulatorId]'s BIOS folder, before
-     * [emulatorId] launches a game of that platform. Only missing files are written: a file already
-     * at a target name is kept whatever its contents, and no folder is made unless the folder above
-     * it exists. [configuredDir], the folder the emulator's own settings name, is tried before its
-     * registered folders. Switch firmware is installed by [installSwitchFirmware] instead. Returns
-     * how many files were placed.
+     * Places [platformSlug]'s downloaded BIOS missing from [emulatorId]'s BIOS folder before a launch
+     * and returns how many files landed. A file already at a target name is kept whatever it holds,
+     * and no folder is made unless the folder above it exists. Switch firmware is never placed here.
      */
     suspend fun placeMissingBiosForLaunch(
         platformSlug: String,
-        emulatorId: String,
-        configuredDir: String?
+        emulatorId: String
     ): Int = withContext(Dispatchers.IO) {
         val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)
         if (canonical == SWITCH_SLUG || canonical == com.nendo.argosy.data.emulator.BananaNative.PLATFORM_SLUG) return@withContext 0
@@ -939,33 +987,42 @@ class BiosRepository @Inject constructor(
             platformSlug,
             emulatorId,
             firmwareDao.getDownloadedForPlatformFamily(platformSlug),
-            LaunchPlacement(configuredDir)
+            biosFolders.customFolders(),
+            forLaunch = true
         )
-        Logger.info(TAG, "Launch BIOS check | emulator=$emulatorId, platform=$platformSlug, configuredDir=$configuredDir, placed=$placed")
-        placed
+        Logger.info(TAG, "Launch BIOS check | emulator=$emulatorId, platform=$platformSlug, placed=${placed.copied}, failure=${placed.failure}")
+        placed.copied
     }
 
-    private fun copyThroughFileAccess(source: File, target: String, sourceMd5: String): Boolean {
+    private enum class FirmwareWrite { WRITTEN, ALREADY_CURRENT, FAILED }
+
+    private fun copyThroughFileAccess(source: File, target: String, sourceMd5: () -> String): FirmwareWrite {
         if (fal.exists(target) && fal.length(target) == source.length()) {
             val held = fal.readBytes(target)
-            if (held != null && md5Of(held).equals(sourceMd5, ignoreCase = true)) return true
+            if (held != null && md5Of(held).equals(sourceMd5(), ignoreCase = true)) return FirmwareWrite.ALREADY_CURRENT
         }
         val parent = target.substringBeforeLast('/')
-        if (!fal.isDirectory(parent) && !fal.mkdirs(parent)) return false
-        val out = fal.getOutputStream(target) ?: return false
+        if (!fal.isDirectory(parent) && !fal.mkdirs(parent)) return FirmwareWrite.FAILED
+        val out = fal.getOutputStream(target) ?: return FirmwareWrite.FAILED
         out.use { sink -> source.inputStream().use { it.copyTo(sink) } }
-        return true
+        return FirmwareWrite.WRITTEN
     }
+
+    data class FirmwareInstallResult(val copied: Int, val failure: DistributeFailure?)
 
     /**
      * Copies [platformSlug]'s downloaded BIOS to the one emulator [emulatorId] the platform launches
      * with, as the platform's Install to Emulator does. [emulatorId] may name the built-in emulator
-     * by [EmulatorRegistry.BUILTIN_ID] or by its package.
+     * by [EmulatorRegistry.BUILTIN_ID] or by its package. A failure is set only when nothing landed.
      */
-    suspend fun installBiosForPlatform(platformSlug: String, emulatorId: String): Int = withContext(Dispatchers.IO) {
-        val biosEmulatorId = if (emulatorId == EmulatorRegistry.BUILTIN_ID) EmulatorRegistry.BUILTIN_PACKAGE else emulatorId
-        distributeOwnFirmware(platformSlug, biosEmulatorId)
-    }
+    suspend fun installBiosForPlatform(platformSlug: String, emulatorId: String): FirmwareInstallResult =
+        withContext(Dispatchers.IO) {
+            val result = distributeOwnFirmware(platformSlug, biosConfigId(emulatorId), biosFolders.customFolders())
+            FirmwareInstallResult(
+                copied = result.copied,
+                failure = result.failure ?: DistributeFailure.INSTALL_FAILED.takeIf { result.copied == 0 }
+            )
+        }
 
     private suspend fun distributionTargets(platformSlug: String, builtinEnabled: Boolean): List<String> {
         val unprompted = BiosPathRegistry.getUnpromptedEmulatorsForPlatform(platformSlug)
@@ -976,14 +1033,90 @@ class BiosRepository @Inject constructor(
 
     private suspend fun launchEmulatorBiosId(platformSlug: String): String? {
         val platform = platformDao.getBySlug(platformSlug) ?: return null
-        val def = emulatorResolver.resolveEmulatorForPlatform(platform.id, platformSlug) ?: return null
-        val id = emulatorResolver.canonicalEmulatorId(def)
-        return if (id == EmulatorRegistry.BUILTIN_ID) EmulatorRegistry.BUILTIN_PACKAGE else id
+        return launchEmulatorForBios(platform.id, platformSlug)?.emulatorId?.let(::biosConfigId)
+    }
+
+    private fun biosConfigId(emulatorId: String): String =
+        if (emulatorId == EmulatorRegistry.BUILTIN_ID) EmulatorRegistry.BUILTIN_PACKAGE else emulatorId
+
+    data class LaunchEmulatorBios(val emulatorId: String, val displayName: String)
+
+    /**
+     * The emulator a game of the platform launches with when the game sets none of its own, as
+     * [EmulatorResolver.resolveEmulatorForPlatform] resolves it, under its canonical id. Null for no
+     * emulator and for an app Argosy does not know.
+     */
+    suspend fun launchEmulatorForBios(platformId: Long, platformSlug: String): LaunchEmulatorBios? {
+        val def = emulatorResolver.resolveEmulatorForPlatform(platformId, platformSlug) ?: return null
+        if (EmulatorRegistry.isAdHoc(def)) return null
+        return LaunchEmulatorBios(emulatorResolver.canonicalEmulatorId(def), def.displayName)
+    }
+
+    suspend fun customBiosFolders(): Map<String, String> = biosFolders.customFolders()
+
+    suspend fun effectiveBiosFolder(emulatorId: String, customFolders: Map<String, String>): EffectiveBiosFolder? =
+        withContext(Dispatchers.IO) { biosFolders.resolve(emulatorId, customFolders) }
+
+    /**
+     * Whether the player may choose [emulatorId]'s BIOS folder for [platformSlug]: the emulator has
+     * BIOS folders Install to Emulator writes to for that platform. False for the built-in emulator
+     * and for Switch platforms, whose firmware installs never read this folder.
+     */
+    fun hasChoosableBiosFolder(emulatorId: String, platformSlug: String): Boolean {
+        if (emulatorId == EmulatorRegistry.BUILTIN_ID || emulatorId == EmulatorRegistry.BUILTIN_PACKAGE) return false
+        val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)
+        if (canonical == SWITCH_SLUG || canonical == com.nendo.argosy.data.emulator.BananaNative.PLATFORM_SLUG) return false
+        return BiosPathRegistry.getEmulatorBiosPaths(emulatorId)?.supports(canonical) == true
+    }
+
+    /**
+     * Stores [path] as [emulatorId]'s BIOS folder, or clears it when [path] is null or blank, and
+     * removes the copies Argosy placed in the folder it used before when no emulator reads that
+     * folder any more. Returns the folder now in effect.
+     */
+    suspend fun setEmulatorBiosFolder(emulatorId: String, path: String?): EffectiveBiosFolder? =
+        withContext(Dispatchers.IO) {
+            val config = BiosPathRegistry.getEmulatorBiosPaths(emulatorId) ?: return@withContext null
+            val before = biosFolders.customFolders()
+            val chosen = path?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() }
+            val after = if (chosen == null) before - emulatorId else before + (emulatorId to chosen)
+            if (after != before) {
+                val previousCustom = before[emulatorId]?.let { listOf(File(it)) }.orEmpty()
+                biosFolders.setCustomFolder(emulatorId, chosen)
+                removeCopiesLeftBehind(config, previousCustom, after)
+            }
+            biosFolders.resolve(emulatorId, after)
+        }
+
+    private suspend fun removeCopiesLeftBehind(
+        config: BiosPathConfig,
+        previousDirs: List<File>,
+        customFolders: Map<String, String>
+    ) {
+        val configs = BiosPathRegistry.getAllBiosConfigs().values
+        val stillRead = configs.flatMapTo(mutableSetOf()) { distributionDirs(it, customFolders) } +
+            configs.flatMap { distributionDirs(it, emptyMap()) }
+        val abandoned = previousDirs.filter { it !in stillRead && it.isDirectory }
+        if (abandoned.isEmpty()) return
+        val firmware = firmwareDao.getAllDownloaded()
+        for (dir in abandoned) {
+            for (entry in firmware) {
+                val canonicalSlug = PlatformDefinitions.getCanonicalSlug(entry.platformSlug)
+                if (!config.supports(canonicalSlug)) continue
+                try {
+                    distributedCopyCandidates(dir, config, entry, canonicalSlug).forEach { deleteDistributedCopy(it, entry) }
+                } catch (e: Exception) {
+                    Logger.debug(TAG, "Could not remove ${entry.fileName} from the previous BIOS folder $dir: ${e.message}")
+                }
+            }
+        }
+        Logger.info(TAG, "Removed Argosy's BIOS copies from the folder ${config.emulatorId} no longer reads | dirs=$abandoned")
     }
 
     enum class DistributeFailure {
         FILES_MISSING, KEYS_MISMATCH, EMULATOR_MISSING, INSTALL_FAILED,
-        PICK_FIRMWARE_IN_EMULATOR, PICK_KEYS_AND_FIRMWARE_IN_EMULATOR
+        PICK_FIRMWARE_IN_EMULATOR, PICK_KEYS_AND_FIRMWARE_IN_EMULATOR,
+        OPEN_EMULATOR_ONCE, FOLDER_NEEDS_ROOT
     }
 
     data class DetailedDistributeResult(
@@ -1006,32 +1139,34 @@ class BiosRepository @Inject constructor(
             } else null
 
             val builtinEnabled = userPreferencesRepository.preferences.first().builtinLibretroEnabled
+            val customFolders = biosFolders.customFolders()
+            val failures = mutableMapOf<String, MutableMap<String, DistributeFailure>>()
             val regularSlugs = platformSlugs.filter { it != "switch" }
             for (slug in regularSlugs) {
                 for (emulatorId in distributionTargets(slug, builtinEnabled)) {
-                    val count = distributeOwnFirmware(slug, emulatorId)
-                    if (count > 0) {
+                    val copy = distributeOwnFirmware(slug, emulatorId, customFolders)
+                    if (copy.copied > 0) {
                         val emulatorResults = results.getOrPut(emulatorId) { mutableMapOf() }
-                        emulatorResults[slug] = count
+                        emulatorResults[slug] = copy.copied
                     }
+                    copy.failure?.let { failures.getOrPut(emulatorId) { mutableMapOf() }[slug] = it }
                 }
             }
 
-            val failures = mutableMapOf<String, Map<String, DistributeFailure>>()
             switchJob?.await()?.let { result ->
                 val failure = switchDistributeFailure(result)
                 if (failure == null) {
                     results.getOrPut(EDEN_EMULATOR_ID) { mutableMapOf() }[SWITCH_SLUG] = SWITCH_INSTALLED_FILES
                 } else {
                     Logger.warn(TAG, "Switch firmware distribution to Eden did not complete | result=$result")
-                    failures[EDEN_EMULATOR_ID] = mapOf(SWITCH_SLUG to failure)
+                    failures.getOrPut(EDEN_EMULATOR_ID) { mutableMapOf() }[SWITCH_SLUG] = failure
                 }
             }
             when (val peanuts = peanutsJob?.await()) {
                 null, PeanutsBiosResult.NOT_INSTALLED -> Unit
                 PeanutsBiosResult.READY ->
                     results.getOrPut(PeanutsNative.EMULATOR_ID) { mutableMapOf() }[SWITCH_SLUG] = PEANUTS_INSTALLED_FILES
-                else -> failures[PeanutsNative.EMULATOR_ID] = mapOf(SWITCH_SLUG to peanutsFailure(peanuts))
+                else -> failures.getOrPut(PeanutsNative.EMULATOR_ID) { mutableMapOf() }[SWITCH_SLUG] = peanutsFailure(peanuts)
             }
 
             (results.keys + failures.keys).map { emulatorId ->

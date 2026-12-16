@@ -17,12 +17,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Tune
+import com.nendo.argosy.data.emulator.BiosFolderSource
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PackageDataAccess
 import com.nendo.argosy.data.emulator.PeanutsNative
@@ -183,6 +185,12 @@ internal sealed class PlatformDetailItem(
         R.string.settings_platform_bios_download_title,
         { it.hasBios && it.biosMissing && !it.isAndroid }
     )
+    data object BiosFolder : Row(
+        "bios_folder",
+        "bios",
+        R.string.settings_platform_bios_folder_title,
+        { it.hasBios && it.showBiosFolder && !it.isAndroid }
+    )
     data object BiosInstall : Row(
         "bios_install",
         "bios",
@@ -206,7 +214,8 @@ internal sealed class PlatformDetailItem(
                 InfoItem("info_platform_stats", "platform"),
                 ScanFiles, ScanApps, ClearArtCache,
                 Header("header_bios", "bios", R.string.settings_platform_section_bios, { it.hasBios && !it.isAndroid }),
-                InfoItem("info_bios_status", "bios", { it.hasBios && !it.isAndroid }), BiosDownload, BiosInstall, BiosCopy,
+                InfoItem("info_bios_status", "bios", { it.hasBios && !it.isAndroid }),
+                BiosDownload, BiosFolder, BiosInstall, BiosCopy,
                 Header("header_sync", "sync", R.string.settings_platform_section_sync),
                 SyncToggle, SyncNow, SkipFullSync, DownloadDefaults, CombineContent, DecompressNsw,
                 InfoItem("info_package_path", "sync", { it.showSavePath && !it.isBuiltin && !it.isRetroArch }),
@@ -234,6 +243,7 @@ internal data class PlatformDetailVisibility(
     val biosMissing: Boolean = false,
     val biosDownloaded: Boolean = false,
     val canDistribute: Boolean = false,
+    val showBiosFolder: Boolean = false,
     val showMemoryCard: Boolean = false,
     val showCombineContent: Boolean = false,
     val showDecompressNsw: Boolean = false,
@@ -278,6 +288,7 @@ internal data class PlatformDetailVisibility(
             biosDownloaded = detail.biosDownloaded > 0,
             canDistribute = com.nendo.argosy.data.emulator.BiosPathRegistry
                 .getEmulatorsForPlatform(config.platform.slug).isNotEmpty(),
+            showBiosFolder = config.biosFolder != null,
             showMemoryCard = com.nendo.argosy.data.emulator.EmulatorSettingScope.showsMemoryCard(
                 config.platform.slug,
                 memcardCount
@@ -953,15 +964,36 @@ fun PlatformDetailSection(
                     icon = Icons.Default.Download,
                     onClick = { viewModel.downloadBiosForPlatform(config.platform.slug) }
                 )
+                is PlatformDetailItem.BiosFolder -> {
+                    val folder = config.biosFolder
+                    val focused = isFocused(item)
+                    ActionPreference(
+                        title = stringResource(item.labelRes),
+                        subtitle = formatPath(context, folder?.path),
+                        trailingText = folder?.source?.let { stringResource(it.labelRes) },
+                        isFocused = focused,
+                        onClick = { viewModel.openEmulatorBiosFolderPicker(config) },
+                        showResetButton = folder?.source == BiosFolderSource.CUSTOM,
+                        onReset = { viewModel.resetEmulatorBiosFolder(config) },
+                        trailingContent = {
+                            com.nendo.argosy.ui.primitives.RowActionButton(
+                                label = stringResource(R.string.settings_platform_bios_folder_type_button),
+                                icon = Icons.Default.Edit,
+                                focused = focused,
+                                onClick = { openFrom(item) { viewModel.openEmulatorBiosFolderEditor(config) } }
+                            )
+                        }
+                    )
+                }
                 is PlatformDetailItem.BiosInstall -> ActionPreference(
                     title = stringResource(item.labelRes),
                     subtitle = stringResource(
                         R.string.settings_platform_bios_install_subtitle,
-                        config.effectiveEmulatorName
+                        config.biosEmulatorName
                             ?: stringResource(R.string.settings_platform_bios_install_fallback)
                     ),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.installBiosForPlatform(config.platform.slug, config.effectiveEmulatorId) }
+                    onClick = { viewModel.installBiosForPlatform(config.platform.slug, config.biosEmulatorId) }
                 )
                 is PlatformDetailItem.BiosCopy -> ActionPreference(
                     title = stringResource(item.labelRes),
@@ -1077,6 +1109,24 @@ fun PlatformDetailSection(
                 selectedCardPath = emulators.memcardPickerInfo.selectedCardPath,
                 onSelectCard = { path -> viewModel.confirmMemcardSelection(path) },
                 onDismiss = { viewModel.dismissMemcardPicker() }
+            )
+        }
+
+        uiState.bios.emulatorFolderEditor?.let { editor ->
+            com.nendo.argosy.ui.components.TextEntryModal(
+                title = stringResource(R.string.settings_platform_bios_folder_editor_title, editor.emulatorName),
+                label = stringResource(R.string.settings_platform_bios_folder_editor_label),
+                confirmLabel = stringResource(R.string.settings_platform_bios_folder_editor_save),
+                cancelLabel = stringResource(R.string.settings_platform_bios_folder_editor_cancel),
+                text = editor.text,
+                onTextChange = { viewModel.setEmulatorBiosFolderText(it) },
+                onDismiss = { viewModel.closeEmulatorBiosFolderEditor() },
+                onSubmit = { viewModel.submitEmulatorBiosFolderEditor() },
+                focus = editor.focus,
+                errorMessage = stringResource(R.string.settings_platform_bios_folder_editor_error)
+                    .takeIf { editor.text.isNotBlank() && !editor.isValid },
+                canSubmit = editor.isValid,
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri
             )
         }
     }

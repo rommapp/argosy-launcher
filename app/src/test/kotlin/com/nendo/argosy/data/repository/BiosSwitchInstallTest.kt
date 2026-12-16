@@ -82,7 +82,8 @@ class BiosSwitchInstallTest {
             attributionRepository = mockk(relaxed = true),
             fal = fal,
             peanutsBios = peanutsBios,
-            emulatorResolver = mockk(relaxed = true)
+            emulatorResolver = mockk(relaxed = true),
+            biosFolders = biosFoldersOf()
         )
     }
 

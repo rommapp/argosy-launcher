@@ -3875,6 +3875,36 @@
     <!-- Row that copies those files somewhere the user picks. Verb phrase; the trailing dots say
          a folder chooser opens. -->
     <string name="settings_platform_bios_copy_title">Copy To...</string>
+    <!-- Row naming the folder the platform's emulator reads its startup files from. Noun phrase;
+         the folder path shows under it. -->
+    <string name="settings_platform_bios_folder_title">Emulator BIOS Folder</string>
+    <!-- Tag beside that path when the player chose the folder. Adjective, describes the folder. -->
+    <string name="settings_platform_bios_folder_source_custom">Custom</string>
+    <!-- Tag beside that path when the folder comes from RetroArch's own settings. "RetroArch" is an
+         app's name; leave it untranslated. -->
+    <string name="settings_platform_bios_folder_source_retroarch">From RetroArch</string>
+    <!-- Tag beside that path when the emulator's usual folder is used. Adjective, describes the folder. -->
+    <string name="settings_platform_bios_folder_source_default">Default</string>
+    <!-- Button on that row that opens a field to type the folder path. Verb phrase. -->
+    <string name="settings_platform_bios_folder_type_button">Type Path</string>
+    <!-- Footer hint for the same action while that row is focused. Verb phrase. -->
+    <string name="settings_platform_bios_folder_footer_type">Type Path</string>
+    <!-- Title of the folder chooser for that row. %1$s is the emulator's name. -->
+    <string name="settings_platform_bios_folder_picker_title">%1$s BIOS Folder</string>
+    <!-- Title of the dialog for typing that path. %1$s is the emulator's name. -->
+    <string name="settings_platform_bios_folder_editor_title">%1$s BIOS Folder</string>
+    <!-- Label of the text field in that dialog. Noun phrase. -->
+    <string name="settings_platform_bios_folder_editor_label">Folder path</string>
+    <!-- Button that keeps the typed path. Verb. -->
+    <string name="settings_platform_bios_folder_editor_save">Save</string>
+    <!-- Button that closes the dialog without a change. Verb. -->
+    <string name="settings_platform_bios_folder_editor_cancel">Cancel</string>
+    <!-- Shown under the field while the typed text is not a full path. Keep the slash. -->
+    <string name="settings_platform_bios_folder_editor_error">Enter a full path that starts with /</string>
+    <!-- Result line under an emulator's name when its app folders do not exist yet. -->
+    <string name="settings_bios_distribute_failure_open_emulator_once">Open this emulator once so it sets up its folders, then try again</string>
+    <!-- Result line under an emulator's name when its BIOS folder is missing and only root could create it. -->
+    <string name="settings_bios_distribute_failure_folder_needs_root">Creating this BIOS folder needs root access. Choose a folder that exists instead.</string>
 
     <!-- ===== GameNative folders panel ===== -->
 

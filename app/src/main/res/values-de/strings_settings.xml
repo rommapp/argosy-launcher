@@ -2025,6 +2025,20 @@
     <string name="settings_platform_bios_install_subtitle">BIOS nach %1$s kopieren</string>
     <string name="settings_platform_bios_install_fallback">Emulator</string>
     <string name="settings_platform_bios_copy_title">Kopieren nach…</string>
+    <string name="settings_platform_bios_folder_title">BIOS-Ordner des Emulators</string>
+    <string name="settings_platform_bios_folder_source_custom">Eigener</string>
+    <string name="settings_platform_bios_folder_source_retroarch">Aus RetroArch</string>
+    <string name="settings_platform_bios_folder_source_default">Standard</string>
+    <string name="settings_platform_bios_folder_type_button">Pfad eingeben</string>
+    <string name="settings_platform_bios_folder_footer_type">Pfad eingeben</string>
+    <string name="settings_platform_bios_folder_picker_title">BIOS-Ordner für %1$s</string>
+    <string name="settings_platform_bios_folder_editor_title">BIOS-Ordner für %1$s</string>
+    <string name="settings_platform_bios_folder_editor_label">Ordnerpfad</string>
+    <string name="settings_platform_bios_folder_editor_save">Speichern</string>
+    <string name="settings_platform_bios_folder_editor_cancel">Abbrechen</string>
+    <string name="settings_platform_bios_folder_editor_error">Gib einen vollständigen Pfad ein, der mit / beginnt</string>
+    <string name="settings_bios_distribute_failure_open_emulator_once">Öffne diesen Emulator einmal, damit er seine Ordner anlegt, und versuche es dann erneut</string>
+    <string name="settings_bios_distribute_failure_folder_needs_root">Zum Anlegen dieses BIOS-Ordners ist Root-Zugriff nötig. Wähle stattdessen einen vorhandenen Ordner.</string>
 
     <!-- ===== GameNative folders panel ===== -->
 

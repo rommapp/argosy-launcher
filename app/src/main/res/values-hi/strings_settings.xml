@@ -2015,6 +2015,20 @@
     <string name="settings_platform_bios_install_subtitle">BIOS को %1$s में कॉपी करें</string>
     <string name="settings_platform_bios_install_fallback">एमुलेटर</string>
     <string name="settings_platform_bios_copy_title">यहाँ कॉपी करें...</string>
+    <string name="settings_platform_bios_folder_title">एमुलेटर BIOS फ़ोल्डर</string>
+    <string name="settings_platform_bios_folder_source_custom">कस्टम</string>
+    <string name="settings_platform_bios_folder_source_retroarch">RetroArch से</string>
+    <string name="settings_platform_bios_folder_source_default">डिफ़ॉल्ट</string>
+    <string name="settings_platform_bios_folder_type_button">पथ लिखें</string>
+    <string name="settings_platform_bios_folder_footer_type">पथ लिखें</string>
+    <string name="settings_platform_bios_folder_picker_title">%1$s का BIOS फ़ोल्डर</string>
+    <string name="settings_platform_bios_folder_editor_title">%1$s का BIOS फ़ोल्डर</string>
+    <string name="settings_platform_bios_folder_editor_label">फ़ोल्डर पथ</string>
+    <string name="settings_platform_bios_folder_editor_save">सहेजें</string>
+    <string name="settings_platform_bios_folder_editor_cancel">रद्द करें</string>
+    <string name="settings_platform_bios_folder_editor_error">/ से शुरू होने वाला पूरा पथ लिखें</string>
+    <string name="settings_bios_distribute_failure_open_emulator_once">इस एमुलेटर को एक बार खोलें ताकि वह अपने फ़ोल्डर बना ले, फिर दोबारा कोशिश करें</string>
+    <string name="settings_bios_distribute_failure_folder_needs_root">यह BIOS फ़ोल्डर बनाने के लिए root एक्सेस चाहिए. इसके बजाय कोई मौजूदा फ़ोल्डर चुनें.</string>
 
     <!-- ===== GameNative folders panel ===== -->
 

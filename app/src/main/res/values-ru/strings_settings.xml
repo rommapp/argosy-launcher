@@ -2128,6 +2128,20 @@
     <string name="settings_platform_bios_install_subtitle">Скопировать BIOS в %1$s</string>
     <string name="settings_platform_bios_install_fallback">эмулятор</string>
     <string name="settings_platform_bios_copy_title">Скопировать в...</string>
+    <string name="settings_platform_bios_folder_title">Папка BIOS эмулятора</string>
+    <string name="settings_platform_bios_folder_source_custom">Своя</string>
+    <string name="settings_platform_bios_folder_source_retroarch">Из RetroArch</string>
+    <string name="settings_platform_bios_folder_source_default">По умолчанию</string>
+    <string name="settings_platform_bios_folder_type_button">Ввести путь</string>
+    <string name="settings_platform_bios_folder_footer_type">Ввести путь</string>
+    <string name="settings_platform_bios_folder_picker_title">Папка BIOS для %1$s</string>
+    <string name="settings_platform_bios_folder_editor_title">Папка BIOS для %1$s</string>
+    <string name="settings_platform_bios_folder_editor_label">Путь к папке</string>
+    <string name="settings_platform_bios_folder_editor_save">Сохранить</string>
+    <string name="settings_platform_bios_folder_editor_cancel">Отмена</string>
+    <string name="settings_platform_bios_folder_editor_error">Введите полный путь, начинающийся с /</string>
+    <string name="settings_bios_distribute_failure_open_emulator_once">Откройте этот эмулятор один раз, чтобы он создал свои папки, затем повторите попытку</string>
+    <string name="settings_bios_distribute_failure_folder_needs_root">Для создания этой папки BIOS нужен root-доступ. Выберите существующую папку.</string>
 
     <!-- ===== GameNative folders panel ===== -->
 

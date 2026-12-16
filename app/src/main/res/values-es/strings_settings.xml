@@ -2083,6 +2083,20 @@
     <string name="settings_platform_bios_install_subtitle">Copiar BIOS a %1$s</string>
     <string name="settings_platform_bios_install_fallback">emulador</string>
     <string name="settings_platform_bios_copy_title">Copiar a...</string>
+    <string name="settings_platform_bios_folder_title">Carpeta BIOS del emulador</string>
+    <string name="settings_platform_bios_folder_source_custom">Personalizada</string>
+    <string name="settings_platform_bios_folder_source_retroarch">De RetroArch</string>
+    <string name="settings_platform_bios_folder_source_default">Predeterminada</string>
+    <string name="settings_platform_bios_folder_type_button">Escribir ruta</string>
+    <string name="settings_platform_bios_folder_footer_type">Escribir ruta</string>
+    <string name="settings_platform_bios_folder_picker_title">Carpeta BIOS de %1$s</string>
+    <string name="settings_platform_bios_folder_editor_title">Carpeta BIOS de %1$s</string>
+    <string name="settings_platform_bios_folder_editor_label">Ruta de la carpeta</string>
+    <string name="settings_platform_bios_folder_editor_save">Guardar</string>
+    <string name="settings_platform_bios_folder_editor_cancel">Cancelar</string>
+    <string name="settings_platform_bios_folder_editor_error">Escribe una ruta completa que empiece por /</string>
+    <string name="settings_bios_distribute_failure_open_emulator_once">Abre este emulador una vez para que cree sus carpetas y vuelve a intentarlo</string>
+    <string name="settings_bios_distribute_failure_folder_needs_root">Crear esta carpeta BIOS requiere acceso root. Elige una carpeta que ya exista.</string>
 
     <!-- ===== GameNative folders panel ===== -->
 

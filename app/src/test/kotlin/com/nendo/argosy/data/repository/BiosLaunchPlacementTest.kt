@@ -31,6 +31,10 @@ class BiosLaunchPlacementTest {
     fun setUp() {
         tempDir = createTempDirectory("bios_launch").toFile()
         systemDir = File(tempDir, "RetroArch/system").apply { mkdirs() }
+        repositoryReadingFrom(systemDir.absolutePath)
+    }
+
+    private fun repositoryReadingFrom(retroArchSystemDir: String) {
         firmwareDao = mockk(relaxed = true)
         val context = mockk<Context>(relaxed = true)
         every { context.filesDir } returns File(tempDir, "files").apply { mkdirs() }
@@ -47,7 +51,8 @@ class BiosLaunchPlacementTest {
             attributionRepository = mockk(relaxed = true),
             fal = mockk(relaxed = true),
             peanutsBios = mockk(relaxed = true),
-            emulatorResolver = mockk(relaxed = true)
+            emulatorResolver = mockk(relaxed = true),
+            biosFolders = biosFoldersOf(retroArchSystemDirs = mapOf("com.retroarch" to retroArchSystemDir))
         )
     }
 
@@ -81,7 +86,7 @@ class BiosLaunchPlacementTest {
         val bios = byteArrayOf(1, 2, 3, 4)
         coEvery { firmwareDao.getDownloaded() } returns listOf(downloaded("psx", "scph5501.bin", bios))
 
-        val placed = repository.placeMissingBiosForLaunch("psx", "retroarch", systemDir.absolutePath)
+        val placed = repository.placeMissingBiosForLaunch("psx", "retroarch")
 
         assertEquals(1, placed)
         assertArrayEquals(bios, File(systemDir, "scph5501.bin").readBytes())
@@ -94,7 +99,7 @@ class BiosLaunchPlacementTest {
         coEvery { firmwareDao.getDownloaded() } returns
             listOf(downloaded("psx", "scph5501.bin", byteArrayOf(1, 2, 3, 4)))
 
-        val placed = repository.placeMissingBiosForLaunch("psx", "retroarch", systemDir.absolutePath)
+        val placed = repository.placeMissingBiosForLaunch("psx", "retroarch")
 
         assertEquals(0, placed)
         assertArrayEquals(users, File(systemDir, "scph5501.bin").readBytes())
@@ -103,10 +108,11 @@ class BiosLaunchPlacementTest {
     @Test
     fun `no folder is made where the emulator has no data folder`() = runBlocking {
         val absent = File(tempDir, "Missing/system")
+        repositoryReadingFrom(absent.absolutePath)
         coEvery { firmwareDao.getDownloaded() } returns
             listOf(downloaded("psx", "scph5501.bin", byteArrayOf(1, 2, 3, 4)))
 
-        repository.placeMissingBiosForLaunch("psx", "retroarch", absent.absolutePath)
+        repository.placeMissingBiosForLaunch("psx", "retroarch")
 
         assertFalse(absent.parentFile!!.exists())
     }
@@ -116,6 +122,6 @@ class BiosLaunchPlacementTest {
         coEvery { firmwareDao.getDownloaded() } returns
             listOf(downloaded("switch", "prod.keys", byteArrayOf(1)))
 
-        assertEquals(0, repository.placeMissingBiosForLaunch("switch", "eden", null))
+        assertEquals(0, repository.placeMissingBiosForLaunch("switch", "eden"))
     }
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.core.emulator.EmulatorDownloadState
 import com.nendo.argosy.data.cache.GradientPreset
+import com.nendo.argosy.data.emulator.BiosPathRegistry
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.RetroArchConfigSource
 import com.nendo.argosy.data.platform.PlatformDefinitions
@@ -465,6 +466,7 @@ internal fun routeObserveModalResetSignal(vm: SettingsViewModel) {
         vm.emulatorDelegate.dismissEmulatorPicker()
         vm.emulatorDelegate.dismissSavePathModal()
         vm.storageDelegate.closePlatformSettingsModal()
+        vm.biosDelegate.closeEmulatorFolderEditor()
         vm.soundsDelegate.dismissSoundPicker()
         vm.syncDelegate.dismissRegionPicker()
         vm.syncDelegate.dismissRegionPriority()
@@ -479,6 +481,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
         val platforms = vm.platformRepository.observeAllPlatforms().first()
 
         val installedPackages = installedEmulators.map { it.def.packageName }.toSet()
+        val customBiosFolders = vm.biosRepository.customBiosFolders()
 
         val platformConfigs = platforms
             .map { platform ->
@@ -577,6 +580,16 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             val extensionOptions = EmulatorRegistry.getExtensionOptionsForPlatform(platform.slug)
             val selectedExtension = vm.emulatorDelegate.getPreferredExtension(platform.id)
 
+            val biosEmulator = if (BiosPathRegistry.hasBiosRequirements(platform.slug)) {
+                vm.biosRepository.launchEmulatorForBios(platform.id, platform.slug)
+            } else {
+                null
+            }
+            val biosFolder = biosEmulator
+                ?.takeIf { vm.biosRepository.hasChoosableBiosFolder(it.emulatorId, platform.slug) }
+                ?.let { vm.biosRepository.effectiveBiosFolder(it.emulatorId, customBiosFolders) }
+                ?.let(PlatformBiosFolder::of)
+
             PlatformEmulatorConfig(
                 platform = platform,
                 selectedEmulator = defaultConfig?.displayName,
@@ -611,7 +624,10 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
                 selectedExtension = selectedExtension,
                 useFileUri = defaultConfig?.useFileUri ?: false,
                 displayTarget = EmulatorDisplayTarget.fromString(defaultConfig?.displayTarget),
-                hasSecondaryDisplay = vm.displayAffinityHelper.hasSecondaryDisplay
+                hasSecondaryDisplay = vm.displayAffinityHelper.hasSecondaryDisplay,
+                biosEmulatorId = biosEmulator?.emulatorId,
+                biosEmulatorName = biosEmulator?.displayName,
+                biosFolder = biosFolder
             )
         }
 

@@ -2073,6 +2073,20 @@
     <string name="settings_platform_bios_install_subtitle">Copier le BIOS vers %1$s</string>
     <string name="settings_platform_bios_install_fallback">émulateur</string>
     <string name="settings_platform_bios_copy_title">Copier vers...</string>
+    <string name="settings_platform_bios_folder_title">Dossier BIOS de l\'émulateur</string>
+    <string name="settings_platform_bios_folder_source_custom">Personnalisé</string>
+    <string name="settings_platform_bios_folder_source_retroarch">Depuis RetroArch</string>
+    <string name="settings_platform_bios_folder_source_default">Par défaut</string>
+    <string name="settings_platform_bios_folder_type_button">Saisir le chemin</string>
+    <string name="settings_platform_bios_folder_footer_type">Saisir le chemin</string>
+    <string name="settings_platform_bios_folder_picker_title">Dossier BIOS de %1$s</string>
+    <string name="settings_platform_bios_folder_editor_title">Dossier BIOS de %1$s</string>
+    <string name="settings_platform_bios_folder_editor_label">Chemin du dossier</string>
+    <string name="settings_platform_bios_folder_editor_save">Enregistrer</string>
+    <string name="settings_platform_bios_folder_editor_cancel">Annuler</string>
+    <string name="settings_platform_bios_folder_editor_error">Saisissez un chemin complet commençant par /</string>
+    <string name="settings_bios_distribute_failure_open_emulator_once">Ouvrez cet émulateur une fois pour qu\'il crée ses dossiers, puis réessayez</string>
+    <string name="settings_bios_distribute_failure_folder_needs_root">La création de ce dossier BIOS nécessite un accès root. Choisissez plutôt un dossier existant.</string>
 
     <!-- ===== Panneau des dossiers GameNative ===== -->
 

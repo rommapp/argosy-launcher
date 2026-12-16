@@ -217,7 +217,10 @@ data class PlatformEmulatorConfig(
     val selectedExtension: String? = null,
     val useFileUri: Boolean = false,
     val displayTarget: EmulatorDisplayTarget = EmulatorDisplayTarget.DEFAULT,
-    val hasSecondaryDisplay: Boolean = false
+    val hasSecondaryDisplay: Boolean = false,
+    val biosEmulatorId: String? = null,
+    val biosEmulatorName: String? = null,
+    val biosFolder: PlatformBiosFolder? = null
 ) {
     val hasInstalledEmulators: Boolean get() = availableEmulators.isNotEmpty()
     val isRetroArchSelected: Boolean get() = selectedEmulatorPackage?.startsWith("com.retroarch") == true
@@ -229,6 +232,35 @@ data class PlatformEmulatorConfig(
     val showDisplayTargetOption: Boolean get() = com.nendo.argosy.data.emulator.EmulatorSettingScope
         .showsDisplayTarget(hasSecondaryDisplay)
 }
+
+/**
+ * The BIOS folder the platform's launch emulator reads, as the BIOS section shows it. [path] is
+ * the first folder tried, null when the emulator names none.
+ */
+data class PlatformBiosFolder(
+    val path: String?,
+    val source: com.nendo.argosy.data.emulator.BiosFolderSource
+) {
+    companion object {
+        fun of(folder: com.nendo.argosy.data.emulator.EffectiveBiosFolder): PlatformBiosFolder =
+            PlatformBiosFolder(folder.paths.firstOrNull(), folder.source)
+    }
+}
+
+data class EmulatorBiosFolderEditor(
+    val emulatorId: String,
+    val emulatorName: String,
+    val text: String,
+    val focus: TextEntryFocus = TextEntryFocus()
+) {
+    val isValid: Boolean get() = text.trim().startsWith("/")
+}
+
+data class EmulatorBiosFolderPick(
+    val emulatorId: String,
+    val emulatorName: String,
+    val currentPath: String?
+)
 
 internal fun <T> List<T>.inPlatformsListOrder(platformOf: (T) -> PlatformEntity): List<T> =
     filter { platformOf(it).slug != "steam" }
@@ -2127,7 +2159,8 @@ data class BiosState(
     val gpuDriverPromptFocusIndex: Int = 0,
     val hasGpuDriverInstalled: Boolean = false,
     val deviceGpuName: String? = null,
-    val isFindingLocal: Boolean = false
+    val isFindingLocal: Boolean = false,
+    val emulatorFolderEditor: EmulatorBiosFolderEditor? = null
 ) {
     val missingFiles: Int get() = totalFiles - downloadedFiles
     val isComplete: Boolean get() = totalFiles > 0 && downloadedFiles == totalFiles

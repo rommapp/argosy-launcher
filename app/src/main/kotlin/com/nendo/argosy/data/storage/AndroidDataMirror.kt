@@ -83,6 +83,19 @@ class AndroidDataMirror @Inject constructor(
     val usesRoot: Boolean
         get() = transport() == Transport.Root
 
+    enum class Route { NONE, ROOT, APP_DATA_SHELL }
+
+    /**
+     * The channel that reaches the real Android/data folders: root, which keeps a new folder's owner
+     * and label, or the app-data shell, which creates folders without them.
+     */
+    val route: Route
+        get() = when (transport()) {
+            null -> Route.NONE
+            Transport.Root -> Route.ROOT
+            is Transport.Shell -> Route.APP_DATA_SHELL
+        }
+
     private fun activate() = synchronized(lock) {
         if (activated) return@synchronized
         root.deleteRecursively()
@@ -258,6 +271,32 @@ class AndroidDataMirror @Inject constructor(
             .filterValues { !it.isDirectory }
             .entries
             .associate { (entryKey, entry) -> entryKey.substringAfterLast('/') to entry.size }
+    }
+
+    /**
+     * Whether the real folder at [path] exists, read the way [realFileSizes] reads it. Null when
+     * [path] is outside internal Android/data and obb, when no [route] reaches it, or when the
+     * listing failed.
+     */
+    fun realFolderExists(path: String): Boolean? {
+        val key = lowerOf(path) ?: return null
+        return readRealManifest(key, recursive = false)?.scopeExists
+    }
+
+    /**
+     * Gives [path] and everything under it the owner, group, folder mode and SELinux label of the
+     * app folder it sits in, as if that app had written it. Root only: false without a root route.
+     */
+    fun adoptAppOwnership(path: String): Boolean {
+        if (transport() != Transport.Root) return false
+        val key = lowerOf(path) ?: return false
+        val app = APP_FOLDER.find(key)?.value ?: return false
+        val target = RootShell.quote(key)
+        val owner = RootShell.quote(app)
+        val script = "u=\$(stat -c %u:%g $owner) && c=\$(stat -c %C $owner) && m=\$(stat -c %a $owner) && " +
+            "find $target -exec chown \"\$u\" {} + && find $target -exec chcon \"\$c\" {} + && " +
+            "find $target -type d -exec chmod \"\$m\" {} + && find $target -type f -exec chmod $NEW_FILE_MODE {} +"
+        return RootShell.run(context, script)?.succeeded == true
     }
 
     private fun ensureFresh(key: String): Boolean {
@@ -553,6 +592,7 @@ class AndroidDataMirror @Inject constructor(
         private val INSIDE_PACKAGE = Regex("^/data/media/\\d+/Android/(data|obb)/[^/]+/.+")
 
         private val APP_FILES_FOLDER = Regex("^/data/media/\\d+/Android/data/[^/]+/files$")
+        private val APP_FOLDER = Regex("^/data/media/\\d+/Android/(data|obb)/[^/]+(?=/)")
 
         internal fun lowerOf(path: String): String? {
             val clean = path.replace(LEFT_TO_RIGHT_ISOLATE, "").trimEnd('/')

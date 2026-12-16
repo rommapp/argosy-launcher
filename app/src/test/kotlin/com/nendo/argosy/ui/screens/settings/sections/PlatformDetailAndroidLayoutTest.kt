@@ -18,6 +18,7 @@ class PlatformDetailAndroidLayoutTest {
             biosMissing = true,
             biosDownloaded = true,
             canDistribute = true,
+            showBiosFolder = true,
             serverConfigured = true
         )
         return PlatformDetailItem.ALL.filter { it.visibleWhen(visibility) }
@@ -56,6 +57,7 @@ class PlatformDetailAndroidLayoutTest {
             PlatformDetailItem.DownloadDefaults,
             PlatformDetailItem.RemoveFiles,
             PlatformDetailItem.BiosDownload,
+            PlatformDetailItem.BiosFolder,
             PlatformDetailItem.BiosInstall,
             PlatformDetailItem.BiosCopy
         )

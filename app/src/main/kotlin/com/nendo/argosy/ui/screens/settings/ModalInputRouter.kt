@@ -31,6 +31,7 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
         interceptLaunchArgsModal(state, method)?.let { return it }
         interceptSavePathModal(state, method)?.let { return it }
         interceptMemcardPicker(state, method)?.let { return it }
+        interceptEmulatorBiosFolderEditor(state, method)?.let { return it }
         interceptPlatformSettingsModal(state, method)?.let { return it }
         interceptSoundPicker(state, method)?.let { return it }
         interceptRegionPriority(state, method)?.let { return it }
@@ -346,6 +347,22 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
                 InputResult.HANDLED
             }
             InputMethod.BACK -> { viewModel.dismissMemcardPicker(); InputResult.HANDLED }
+            else -> InputResult.HANDLED
+        }
+    }
+
+    private fun interceptEmulatorBiosFolderEditor(state: SettingsUiState, method: InputMethod): InputResult? {
+        if (state.bios.emulatorFolderEditor == null) return null
+        return when (method) {
+            InputMethod.UP -> { viewModel.moveEmulatorBiosFolderEditorRow(TextEntryRow.FIELD); InputResult.HANDLED }
+            InputMethod.DOWN -> { viewModel.moveEmulatorBiosFolderEditorRow(TextEntryRow.BUTTONS); InputResult.HANDLED }
+            InputMethod.LEFT -> { viewModel.moveEmulatorBiosFolderEditorButton(-1); InputResult.HANDLED }
+            InputMethod.RIGHT -> { viewModel.moveEmulatorBiosFolderEditorButton(1); InputResult.HANDLED }
+            InputMethod.CONFIRM -> { viewModel.confirmEmulatorBiosFolderEditor(); InputResult.HANDLED }
+            InputMethod.BACK -> {
+                viewModel.closeEmulatorBiosFolderEditor()
+                InputResult.handled(SoundType.CLOSE_MODAL)
+            }
             else -> InputResult.HANDLED
         }
     }

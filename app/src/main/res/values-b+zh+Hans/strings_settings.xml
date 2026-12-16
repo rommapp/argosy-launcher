@@ -1963,6 +1963,20 @@
     <string name="settings_platform_bios_install_subtitle">将BIOS复制到%1$s</string>
     <string name="settings_platform_bios_install_fallback">模拟器</string>
     <string name="settings_platform_bios_copy_title">复制到...</string>
+    <string name="settings_platform_bios_folder_title">模拟器 BIOS 文件夹</string>
+    <string name="settings_platform_bios_folder_source_custom">自定义</string>
+    <string name="settings_platform_bios_folder_source_retroarch">来自 RetroArch</string>
+    <string name="settings_platform_bios_folder_source_default">默认</string>
+    <string name="settings_platform_bios_folder_type_button">输入路径</string>
+    <string name="settings_platform_bios_folder_footer_type">输入路径</string>
+    <string name="settings_platform_bios_folder_picker_title">%1$s 的 BIOS 文件夹</string>
+    <string name="settings_platform_bios_folder_editor_title">%1$s 的 BIOS 文件夹</string>
+    <string name="settings_platform_bios_folder_editor_label">文件夹路径</string>
+    <string name="settings_platform_bios_folder_editor_save">保存</string>
+    <string name="settings_platform_bios_folder_editor_cancel">取消</string>
+    <string name="settings_platform_bios_folder_editor_error">请输入以 / 开头的完整路径</string>
+    <string name="settings_bios_distribute_failure_open_emulator_once">请先打开一次此模拟器以创建其文件夹, 然后重试</string>
+    <string name="settings_bios_distribute_failure_folder_needs_root">创建此 BIOS 文件夹需要 root 权限, 请改选一个已存在的文件夹</string>
 
     <!-- ===== GameNative folders panel ===== -->
 

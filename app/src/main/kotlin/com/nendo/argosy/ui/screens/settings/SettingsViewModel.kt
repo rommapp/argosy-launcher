@@ -184,7 +184,7 @@ class SettingsViewModel @Inject constructor(
     internal val coreOptionsRepo: CoreOptionsRepository,
     internal val vulkanDriverRepository: com.nendo.argosy.data.emulator.VulkanDriverRepository,
     private val playStatsRepo: com.nendo.argosy.data.repository.PlayStatsRepository,
-    private val biosRepository: com.nendo.argosy.data.repository.BiosRepository,
+    internal val biosRepository: com.nendo.argosy.data.repository.BiosRepository,
     private val savePathValidator: com.nendo.argosy.data.emulator.SavePathValidator,
     internal val jellyfinConnectionManager: JellyfinConnectionManager,
     internal val streamingConfigStore: com.nendo.argosy.data.streaming.StreamingConfigStore,
@@ -2664,6 +2664,39 @@ class SettingsViewModel @Inject constructor(
             }
         }
     }
+
+    val launchEmulatorBiosFolderPicker: SharedFlow<EmulatorBiosFolderPick> = biosDelegate.launchEmulatorFolderPicker
+
+    fun openEmulatorBiosFolderPicker(config: PlatformEmulatorConfig) {
+        val emulatorId = config.biosEmulatorId ?: return
+        val folder = config.biosFolder ?: return
+        biosDelegate.openEmulatorFolderPicker(
+            viewModelScope,
+            EmulatorBiosFolderPick(emulatorId, config.biosEmulatorName ?: emulatorId, folder.path)
+        )
+    }
+
+    fun setEmulatorBiosFolder(emulatorId: String, path: String?) =
+        biosDelegate.setEmulatorFolder(viewModelScope, emulatorId, path) { loadSettings() }
+
+    fun resetEmulatorBiosFolder(config: PlatformEmulatorConfig) {
+        val emulatorId = config.biosEmulatorId ?: return
+        if (config.biosFolder?.source != com.nendo.argosy.data.emulator.BiosFolderSource.CUSTOM) return
+        setEmulatorBiosFolder(emulatorId, null)
+    }
+
+    fun openEmulatorBiosFolderEditor(config: PlatformEmulatorConfig) {
+        val emulatorId = config.biosEmulatorId ?: return
+        val folder = config.biosFolder ?: return
+        biosDelegate.openEmulatorFolderEditor(emulatorId, config.biosEmulatorName ?: emulatorId, folder.path)
+    }
+
+    fun closeEmulatorBiosFolderEditor() = biosDelegate.closeEmulatorFolderEditor()
+    fun setEmulatorBiosFolderText(text: String) = biosDelegate.setEmulatorFolderEditorText(text)
+    fun moveEmulatorBiosFolderEditorRow(row: TextEntryRow) = biosDelegate.moveEmulatorFolderEditorRow(row)
+    fun moveEmulatorBiosFolderEditorButton(delta: Int) = biosDelegate.moveEmulatorFolderEditorButton(delta)
+    fun confirmEmulatorBiosFolderEditor() = biosDelegate.confirmEmulatorFolderEditor(viewModelScope) { loadSettings() }
+    fun submitEmulatorBiosFolderEditor() = biosDelegate.submitEmulatorFolderEditor(viewModelScope) { loadSettings() }
 
     fun resetBiosToDefault() = biosDelegate.resetBiosToDefault(viewModelScope)
     fun moveBiosActionFocus(delta: Int) = biosDelegate.moveActionFocus(delta)

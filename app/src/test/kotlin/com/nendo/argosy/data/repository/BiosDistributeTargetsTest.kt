@@ -82,7 +82,8 @@ class BiosDistributeTargetsTest {
             attributionRepository = mockk(relaxed = true),
             fal = fal,
             peanutsBios = mockk(relaxed = true),
-            emulatorResolver = resolver
+            emulatorResolver = resolver,
+            biosFolders = biosFoldersOf()
         )
     }
 

@@ -511,6 +511,16 @@ fun SettingsScreen(
         }
     }
 
+    val emulatorBiosFolderTitleTemplate = stringResource(R.string.settings_platform_bios_folder_picker_title)
+    LaunchedEffect(Unit) {
+        viewModel.launchEmulatorBiosFolderPicker.collect { pick ->
+            fileBrowserTitle = emulatorBiosFolderTitleTemplate.format(pick.emulatorName)
+            fileBrowserCallback = { path -> viewModel.setEmulatorBiosFolder(pick.emulatorId, path) }
+            fileBrowserStartPath = pick.currentPath
+            showFileBrowser = true
+        }
+    }
+
     val gameNativeSyncFolderTitleTemplate = stringResource(R.string.settings_shell_filebrowser_gamenative_sync_folder_title)
     LaunchedEffect(Unit) {
         viewModel.openGameNativeSyncDirPickerEvent.collect { folder ->
@@ -1770,6 +1780,7 @@ private fun SettingsFooter(
     val adjustPlatformDetailHint = stringResource(R.string.settings_shell_footer_adjust_platformdetail)
     val updateEmulatorHint = stringResource(R.string.settings_shell_footer_update_emulator)
     val resetPlatformDetailHint = stringResource(R.string.settings_shell_footer_reset_platformdetail)
+    val typeBiosFolderHint = stringResource(R.string.settings_platform_bios_folder_footer_type)
     val toggleLabelHint = stringResource(R.string.settings_shell_footer_toggle_label)
     val openLabelHint = stringResource(R.string.settings_shell_footer_open_label)
     val selectLabelHint = stringResource(R.string.settings_shell_footer_select_label)
@@ -1924,7 +1935,9 @@ private fun SettingsFooter(
                 focusedItem is PlatformDetailItem.Emulator) {
                 add(InputButton.DPAD_HORIZONTAL to adjustPlatformDetailHint)
             }
-            if (config != null) {
+            if (focusedItem is PlatformDetailItem.BiosFolder) {
+                add(InputButton.X to typeBiosFolderHint)
+            } else if (config != null) {
                 val emulatorId = config.effectiveEmulatorId
                 if (emulatorId != null && emulatorId in uiState.emulators.emulatorUpdateVersions) {
                     add(InputButton.X to updateEmulatorHint)
@@ -1933,6 +1946,8 @@ private fun SettingsFooter(
             val canReset = when (focusedItem) {
                 is PlatformDetailItem.RomPath -> storageConfig?.customRomPath != null
                 is PlatformDetailItem.PeanutsBuildFolder -> uiState.storage.peanutsBuildPath != null
+                is PlatformDetailItem.BiosFolder ->
+                    config?.biosFolder?.source == com.nendo.argosy.data.emulator.BiosFolderSource.CUSTOM
                 is PlatformDetailItem.SavePath -> storageConfig?.canResetSavePath == true
                 is PlatformDetailItem.StatePath -> storageConfig?.isUserStatePathOverride == true
                 is PlatformDetailItem.MemoryCard -> storageConfig?.memcardResettable == true

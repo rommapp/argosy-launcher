@@ -1887,6 +1887,20 @@
     <string name="settings_platform_bios_install_subtitle">將BIOS複製到%1$s</string>
     <string name="settings_platform_bios_install_fallback">模擬器</string>
     <string name="settings_platform_bios_copy_title">複製到&#8230;</string>
+    <string name="settings_platform_bios_folder_title">模擬器 BIOS 資料夾</string>
+    <string name="settings_platform_bios_folder_source_custom">自訂</string>
+    <string name="settings_platform_bios_folder_source_retroarch">來自 RetroArch</string>
+    <string name="settings_platform_bios_folder_source_default">預設</string>
+    <string name="settings_platform_bios_folder_type_button">輸入路徑</string>
+    <string name="settings_platform_bios_folder_footer_type">輸入路徑</string>
+    <string name="settings_platform_bios_folder_picker_title">%1$s 的 BIOS 資料夾</string>
+    <string name="settings_platform_bios_folder_editor_title">%1$s 的 BIOS 資料夾</string>
+    <string name="settings_platform_bios_folder_editor_label">資料夾路徑</string>
+    <string name="settings_platform_bios_folder_editor_save">儲存</string>
+    <string name="settings_platform_bios_folder_editor_cancel">取消</string>
+    <string name="settings_platform_bios_folder_editor_error">請輸入以 / 開頭的完整路徑</string>
+    <string name="settings_bios_distribute_failure_open_emulator_once">請先開啟一次此模擬器以建立其資料夾, 然後重試</string>
+    <string name="settings_bios_distribute_failure_folder_needs_root">建立此 BIOS 資料夾需要 root 權限, 請改選一個已存在的資料夾</string>
 
     <string name="settings_gamenative_folders_title">啟動程式同步資料夾</string>
     <string name="settings_gamenative_folders_subtitle">為每個商店指定GameNative匯出安裝項目的資料夾，並為DroidDeck指定其遊戲檔案資料夾。Steam標記僅會將擁有的遊戲標示為已安裝；其他商店則會新增或移除遊戲以符合實際狀況。</string>

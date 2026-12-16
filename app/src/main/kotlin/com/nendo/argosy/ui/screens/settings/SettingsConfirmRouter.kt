@@ -1554,6 +1554,7 @@ private fun routeDismissTopOverlay(vm: SettingsViewModel): Boolean {
         state.syncSettings.showForceSyncConfirm -> { vm.cancelSyncSaves(); true }
         state.emulators.showEmulatorPicker -> { vm.dismissEmulatorPicker(); true }
         state.bios.showDistributeResultModal -> { vm.dismissDistributeResultModal(); true }
+        state.bios.emulatorFolderEditor != null -> { vm.closeEmulatorBiosFolderEditor(); true }
         state.bios.showDownloadFailureModal -> { vm.dismissDownloadFailureModal(); true }
         state.builtinControls.showControllerOrderModal -> { vm.hideControllerOrderModal(); true }
         state.builtinControls.showInputMappingModal -> { vm.hideInputMappingModal(); true }
@@ -1833,7 +1834,11 @@ private fun routePlatformDetailConfirm(vm: SettingsViewModel, state: SettingsUiS
         }
         PlatformDetailItem.RemoveFiles -> vm.requestRemoveLocalFiles()
         PlatformDetailItem.BiosDownload -> vm.downloadBiosForPlatform(config.platform.slug)
-        PlatformDetailItem.BiosInstall -> vm.installBiosForPlatform(config.platform.slug, config.effectiveEmulatorId)
+        PlatformDetailItem.BiosFolder -> {
+            vm.openEmulatorBiosFolderPicker(config)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        PlatformDetailItem.BiosInstall -> vm.installBiosForPlatform(config.platform.slug, config.biosEmulatorId)
         PlatformDetailItem.BiosCopy -> vm.launchBiosCopyPicker(config.platform.slug)
         else -> {}
     }

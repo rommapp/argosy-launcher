@@ -1,0 +1,8 @@
+- Jellyfin music: library, streaming, downloads and playlists
+- Custom emulators from JSON files
+- Emulator definitions update without an app update, starting with Dolphin (experimental)
+- Argosy Keyboard as the system keyboard while Argosy is Home
+- DS screen layout per orientation, with a Next Screen Layout hotkey
+- BIOS folder per emulator in platform settings
+- Famicom Disk System and Intellivision on RetroArch
+- Fix music playing through sleep without play in background

@@ -37,7 +37,6 @@ fun LauncherDock(
     focusedIndex: Int = APP_BAR_NOTHING_FOCUSED,
     onKeyboardToggle: (() -> Unit)? = null,
     controllerInputEnabled: Boolean = true,
-    maximumWidth: Dp = Dimens.breadcrumbMaxWidth,
     onHeightChanged: (Dp) -> Unit = {}
 ) {
     val manager = DualScreenManagerHolder.instance
@@ -72,7 +71,6 @@ fun LauncherDock(
         onToolFocus = onToolFocus,
         onToolsDismiss = onToolsDismiss,
         controllerInputEnabled = controllerInputEnabled,
-        maximumWidth = maximumWidth,
         modifier = modifier
             .padding(
                 start = Dimens.spacingMd,

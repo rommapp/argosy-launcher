@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.components
 
 internal const val DOCK_MINIMUM_VISIBLE_APPS = 3
+internal const val DOCK_MAXIMUM_WIDTH_FRACTION = 0.8f
 
 internal data class DockWidths(
     val width: Float,
@@ -38,14 +39,15 @@ internal fun dockWidths(
     val groupGap = if (groupCount == 0) 0f else {
         desiredGroupGap.coerceAtMost((availableAfterControls - minimumApps) / groupCount)
     }
-    val controlsAndGaps = controlsWidth + groupGap * groupCount
+    val desiredApps = layoutAppCount * slot + (layoutAppCount - 1).coerceAtLeast(0) * gap
     val resolvedPadding = padding.coerceIn(
         0f, (availableAfterControls - minimumApps - groupGap * groupCount) / 2f
     )
-    val fixed = controlsAndGaps + resolvedPadding * 2
-    val desiredApps = layoutAppCount * slot + (layoutAppCount - 1).coerceAtLeast(0) * gap
+    val overflows = desiredApps > usable - controlsWidth - groupGap * groupCount - resolvedPadding * 2
+    val fittedGroupGap = if (overflows) groupGap.coerceAtMost(gap) else groupGap
+    val fixed = controlsWidth + fittedGroupGap * groupCount + resolvedPadding * 2
     val apps = desiredApps.coerceAtMost((usable - fixed).coerceAtLeast(0f))
-    return DockWidths(fixed + apps, apps, resolvedPadding, groupGap)
+    return DockWidths(fixed + apps, apps, resolvedPadding, fittedGroupGap)
 }
 
 internal fun dockToolsEnabled(

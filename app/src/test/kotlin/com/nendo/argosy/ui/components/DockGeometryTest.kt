@@ -64,6 +64,28 @@ class DockGeometryTest {
     }
 
     @Test
+    fun `a dock that has to scroll gives its side gaps to the apps`() {
+        fun dock(preferredMaximum: Float, appCount: Int) = dockWidths(
+            maximum = 1000f, preferredMaximum = preferredMaximum, appCount = appCount,
+            slot = 48f, gap = 8f, padding = 16f, appIconSize = 40f, controlIconSize = 24f
+        )
+        val roomy = dock(preferredMaximum = 800f, appCount = 3)
+        val crowded = dock(preferredMaximum = 360f, appCount = 8)
+
+        assertEquals(16f, roomy.groupGap)
+        assertEquals(8f, crowded.groupGap)
+        assertEquals(360f, crowded.width)
+        assertEquals(360f - 48f * 2 - 8f * 2 - 16f * 2, crowded.appsWidth)
+    }
+
+    @Test
+    fun `the dock grows to its preferred width before it scrolls`() {
+        val dock = widths(maximum = 1000f, preferredMaximum = 800f, appCount = 6)
+
+        assertEquals(48f * 6 + 8f * 5, dock.appsWidth)
+    }
+
+    @Test
     fun `fewer pinned apps than the minimum size the dock to those apps`() {
         val dock = widths(maximum = 1000f, preferredMaximum = 104f, appCount = 1)
 

@@ -119,8 +119,7 @@ fun CompanionAppBar(
     onToolsToggle: () -> Unit = {},
     onToolFocus: (Int) -> Unit = {},
     onToolsDismiss: () -> Unit = {},
-    controllerInputEnabled: Boolean = true,
-    maximumWidth: Dp = Dimens.breadcrumbMaxWidth
+    controllerInputEnabled: Boolean = true
 ) {
     var showToolFocus by remember { mutableStateOf(true) }
     LaunchedEffect(toolsOpen) {
@@ -170,7 +169,7 @@ fun CompanionAppBar(
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val widths = dockWidths(
             maximum = maxWidth.value,
-            preferredMaximum = maximumWidth.value,
+            preferredMaximum = maxWidth.value * DOCK_MAXIMUM_WIDTH_FRACTION,
             appCount = apps.size,
             slot = slot.value,
             gap = gap.value,

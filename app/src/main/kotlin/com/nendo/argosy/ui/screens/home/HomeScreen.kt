@@ -1155,7 +1155,6 @@ fun HomeScreen(
                 onKeyboardToggle = {
                     com.nendo.argosy.DualScreenManagerHolder.instance?.toggleUpperKeyboard()
                 },
-                maximumWidth = Dimens.breadcrumbMaxWidth,
                 onHeightChanged = { if (it != dockHeight) dockHeight = it },
                 modifier = Modifier.align(Alignment.BottomCenter)
             )

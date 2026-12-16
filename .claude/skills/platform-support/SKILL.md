@@ -147,9 +147,13 @@ Check these files:
 
 A new platform or core can also touch the other registries (BiosPathRegistry, SavePathRegistry, StatePathRegistry, CoreOptionManifestRegistry, CoreControlManifestRegistry, TouchLayoutRegistry, ShaderRegistry, FrameRegistry, PlatformWeightRegistry, PlatformSaveHandlerRegistry). Enumerate them with Glob `**/*Registry*.kt` and check each for relevance - the two-file model above is the minimum, not the whole checklist.
 
+#### Built-ins live in Kotlin or in assets/emulators.jsonc
+
+Some built-in emulators are defined in `app/src/main/assets/emulators.jsonc` instead of Kotlin; Dolphin (`dolphin`, `dolphin_handheld`, `dolphin_cs`, the `dolphin` family, the `dolphin` and `dolphin_wii` save configs) was the first. A built-in's definition is wherever it lives, so check both before saying an emulator is missing or adding a Kotlin entry: an asset entry replaces the Kotlin entry with the same id in every registry. Ids that are not registry definitions (`DolphinConfigSpec`, recommended lists, preferred cores, `dolphin_mmjr*` save configs, package-to-config maps) stay in Kotlin. Installed apps fetch the asset from `main` daily, so merging a change to it ships it. Moving an emulator into the asset needs an equivalence test that pins the old Kotlin values field by field (see `DolphinDefinitionEquivalenceTest`); the format is in `docs/custom-emulators.md`.
+
 #### Custom emulators sit beside the built-ins
 
-Players can add emulators Argosy does not ship with JSON files in `Argosy/emulators/` (`data/emulator/definitions/`, `docs/custom-emulators.md`). The registries read that overlay through `CustomEmulatorOverlays`, but built-ins always win: a custom file may only add a `custom-` id, and `UserTierRules` refuses any id, save key, package, family or pattern a built-in owns.
+Players can add emulators Argosy does not ship with JSON or JSONC files in `Argosy/emulators/` (`data/emulator/definitions/`, `docs/custom-emulators.md`). The registries read that overlay through `CustomEmulatorOverlays`, but built-ins always win: a custom file may only add a `custom-` id, and `UserTierRules` refuses any id, save key, package, family or pattern a built-in owns.
 
 So when you add a built-in emulator, a package, a family pattern or a save-config key, any player who had defined that app themselves gets the "not needed, choose the built-in" error on that platform instead of a working custom entry. That is the intended hand-over, and their server saves carry over because RomM pairs saves by ROM and slot, not by emulator tag. Two things follow:
 

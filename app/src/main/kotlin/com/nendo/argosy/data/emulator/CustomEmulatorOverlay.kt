@@ -1,11 +1,10 @@
 package com.nendo.argosy.data.emulator
 
 /**
- * One published set of user-tier custom emulators, read whole by [EmulatorRegistry],
- * [SavePathRegistry], [StatePathRegistry] and the Sigil layout lookup. Custom entries only add:
- * every built-in id, package, family and config key wins over them.
+ * The emulators, families and save, state and Sigil layout mappings one tier of emulator
+ * definitions adds to the registries.
  */
-class CustomEmulatorOverlay(
+class EmulatorDefinitionLayer(
     val emulators: List<EmulatorDef>,
     val families: List<EmulatorFamily>,
     val saveConfigs: Map<String, SavePathConfig>,
@@ -17,19 +16,56 @@ class CustomEmulatorOverlay(
 ) {
     val emulatorsById: Map<String, EmulatorDef> = emulators.associateBy { it.id }
     val emulatorsByPackage: Map<String, EmulatorDef> = emulators.associateBy { it.packageName }
-    val customIds: Set<String> = emulatorsById.keys + families.map { it.baseId }
+    val familiesByBaseId: Map<String, EmulatorFamily> = families.associateBy { it.baseId }
+    val ids: Set<String> = emulatorsById.keys + familiesByBaseId.keys
     val savePackagePatterns: List<Pair<Regex, String>> = savePackagePatterns.map { (pattern, configId) ->
         Regex(pattern.split("*").joinToString(".*") { Regex.escape(it) }) to configId
     }
 
+    fun configIdForPackage(packageName: String): String? =
+        savePackages[packageName] ?: savePackagePatterns.firstOrNull { (regex, _) -> regex.matches(packageName) }?.second
+
     val isEmpty: Boolean
         get() = emulators.isEmpty() && families.isEmpty()
+
+    companion object {
+        val EMPTY = EmulatorDefinitionLayer(
+            emulators = emptyList(),
+            families = emptyList(),
+            saveConfigs = emptyMap(),
+            savePackages = emptyMap(),
+            savePackagePatterns = emptyList(),
+            saveConfigPackages = emptyMap(),
+            stateConfigs = emptyMap(),
+            sigilLayouts = emptyMap()
+        )
+    }
+}
+
+/**
+ * One published set of emulator definitions, read whole by [EmulatorRegistry],
+ * [SavePathRegistry], [StatePathRegistry] and the Sigil layout lookup. Every registry consults
+ * [trusted] first, then its Kotlin built-ins, then [user]: a [trusted] entry replaces the
+ * built-in with its id, and a [user] entry only adds.
+ */
+class CustomEmulatorOverlay(
+    val trusted: EmulatorDefinitionLayer,
+    val user: EmulatorDefinitionLayer
+) {
+    val isEmpty: Boolean
+        get() = trusted.isEmpty && user.isEmpty
 }
 
 object CustomEmulatorOverlays {
     @Volatile
     var current: CustomEmulatorOverlay? = null
         private set
+
+    val trusted: EmulatorDefinitionLayer?
+        get() = current?.trusted
+
+    val user: EmulatorDefinitionLayer?
+        get() = current?.user
 
     fun publish(overlay: CustomEmulatorOverlay) {
         current = overlay.takeUnless { it.isEmpty }

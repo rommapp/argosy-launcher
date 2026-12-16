@@ -1,13 +1,26 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class SavePathRegistryTest {
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `resolvePathWithPackage expands package placeholder`() {

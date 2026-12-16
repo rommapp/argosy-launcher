@@ -1,14 +1,28 @@
 package com.nendo.argosy.data.emulator.config
 
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorRegistry
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class EmulatorConfigRegistryTest {
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `every registered emulator variant of the six apps resolves to its spec`() {

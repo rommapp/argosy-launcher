@@ -103,18 +103,6 @@ object SavePathRegistry {
         ),
 
         // GameCube - GCI folder mode (per-game saves)
-        "dolphin" to SavePathConfig(
-            emulatorId = "dolphin",
-            defaultPaths = listOf(
-                "{extStorage}/Android/data/org.dolphinemu.dolphinemu/files/GC",
-                "{extStorage}/Android/data/org.dolphinemu.handheld/files/GC",
-                "{extStorage}/Android/data/com.joeyos.dolphinemu/files/GC",
-                "{extStorage}/dolphin-emu/GC"
-            ),
-            saveExtensions = listOf("gci"),
-            usesGciFormat = true,
-            supported = true
-        ),
         "dolphin_mmjr" to SavePathConfig(
             emulatorId = "dolphin_mmjr",
             defaultPaths = listOf(
@@ -235,18 +223,6 @@ object SavePathRegistry {
         ),
 
         // Wii - NAND folder-based saves (game ID as hex)
-        "dolphin_wii" to SavePathConfig(
-            emulatorId = "dolphin_wii",
-            defaultPaths = listOf(
-                "{extStorage}/Android/data/org.dolphinemu.dolphinemu/files/Wii/title/00010000",
-                "{extStorage}/Android/data/org.dolphinemu.handheld/files/Wii/title/00010000",
-                "{extStorage}/Android/data/com.joeyos.dolphinemu/files/Wii/title/00010000",
-                "{extStorage}/dolphin-emu/Wii/title/00010000"
-            ),
-            saveExtensions = listOf("*"),
-            usesFolderBasedSaves = true,
-            supported = true
-        ),
         "dolphin_mmjr_wii" to SavePathConfig(
             emulatorId = "dolphin_mmjr_wii",
             defaultPaths = listOf(
@@ -1019,14 +995,23 @@ object SavePathRegistry {
         "come.nanodata.armsx2" to "armsx2"
     )
 
-    fun isBuiltinConfigKey(key: String): Boolean = configs.containsKey(key)
+    fun isBuiltinConfigKey(key: String, trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted): Boolean =
+        configs.containsKey(key) || trusted?.saveConfigs?.containsKey(key) == true
 
-    fun builtinSavePackages(): Set<String> = packageToConfigId.keys
+    fun builtinSavePackages(trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted): Set<String> =
+        packageToConfigId.keys + trusted?.savePackages?.keys.orEmpty()
 
     fun builtinSavePackagePrefixes(): Set<String> = packagePrefixToConfigId.keys
 
     private fun lookupConfig(key: String, current: CustomEmulatorOverlay?): SavePathConfig? =
-        configs[key] ?: current?.saveConfigs?.get(key)
+        current?.trusted?.saveConfigs?.get(key) ?: configs[key] ?: current?.user?.saveConfigs?.get(key)
+
+    private fun configPackage(configId: String): String? {
+        val current = CustomEmulatorOverlays.current
+        return EmulatorRegistry.getById(configId)?.packageName
+            ?: current?.trusted?.saveConfigPackages?.get(configId)
+            ?: current?.user?.saveConfigPackages?.get(configId)
+    }
 
     fun getConfig(emulatorId: String): SavePathConfig? {
         val current = CustomEmulatorOverlays.current
@@ -1039,15 +1024,18 @@ object SavePathRegistry {
         return getConfig(configId)
     }
 
-    fun builtinConfigIdForPackage(packageName: String): String? =
-        packageToConfigId[packageName]
+    fun builtinConfigIdForPackage(
+        packageName: String,
+        trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted
+    ): String? =
+        trusted?.configIdForPackage(packageName)
+            ?: packageToConfigId[packageName]
             ?: packagePrefixToConfigId.entries.firstOrNull { packageName.startsWith(it.key) }?.value
 
     fun resolveConfigIdForPackage(packageName: String): String? {
         val current = CustomEmulatorOverlays.current
-        return builtinConfigIdForPackage(packageName)
-            ?: current?.savePackages?.get(packageName)
-            ?: current?.savePackagePatterns?.firstOrNull { (regex, _) -> regex.matches(packageName) }?.second
+        return builtinConfigIdForPackage(packageName, current?.trusted)
+            ?: current?.user?.configIdForPackage(packageName)
     }
 
     /**
@@ -1125,8 +1113,11 @@ object SavePathRegistry {
             !config.usesSharedMemoryCard &&
             PlatformDefinitions.getCanonicalSlug(platformSlug) != "psx"
 
-    fun getAllConfigs(): Map<String, SavePathConfig> =
-        (CustomEmulatorOverlays.current?.saveConfigs.orEmpty() + configs).filterValues { it.isUsable }
+    fun getAllConfigs(): Map<String, SavePathConfig> {
+        val current = CustomEmulatorOverlays.current
+        return (current?.user?.saveConfigs.orEmpty() + configs + current?.trusted?.saveConfigs.orEmpty())
+            .filterValues { it.isUsable }
+    }
 
     fun canSyncWithSettings(
         emulatorId: String,
@@ -1203,10 +1194,7 @@ object SavePathRegistry {
             null
         }
 
-        val packageName = if (config.usesPackageTemplate) {
-            EmulatorRegistry.getById(config.emulatorId)?.packageName
-                ?: CustomEmulatorOverlays.current?.saveConfigPackages?.get(config.emulatorId)
-        } else null
+        val packageName = if (config.usesPackageTemplate) configPackage(config.emulatorId) else null
 
         val paths =config.defaultPaths.flatMap { path ->
             expandPath(
@@ -1260,11 +1248,7 @@ object SavePathRegistry {
         externalStorageRoots: List<String>? = null,
         builtinSavesDir: String? = null
     ): List<String> {
-        val packageName = if (config.usesPackageTemplate) {
-            emulatorPackage
-                ?: EmulatorRegistry.getById(config.emulatorId)?.packageName
-                ?: CustomEmulatorOverlays.current?.saveConfigPackages?.get(config.emulatorId)
-        } else null
+        val packageName = if (config.usesPackageTemplate) emulatorPackage ?: configPackage(config.emulatorId) else null
 
         return config.defaultPaths.flatMap { path ->
             expandPath(

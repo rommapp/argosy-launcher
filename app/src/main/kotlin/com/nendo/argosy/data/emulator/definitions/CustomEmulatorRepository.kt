@@ -46,6 +46,7 @@ sealed interface CreateTemplateOutcome {
 @Singleton
 class CustomEmulatorRepository @Inject constructor(
     private val fileStore: CustomEmulatorFileStore,
+    private val trustedStore: TrustedDefinitionStore,
     private val installedAppResolver: InstalledAppResolver
 ) {
     private val mutex = Mutex()
@@ -53,29 +54,35 @@ class CustomEmulatorRepository @Inject constructor(
     val report: StateFlow<DefinitionLoadResult> = _report.asStateFlow()
     private val firstLoad = CompletableDeferred<Unit>()
 
+    /**
+     * Reads the trusted definitions, then the user files under the rules that count the trusted
+     * ones as built-in, and publishes both as one overlay.
+     */
     suspend fun reload() = withContext(Dispatchers.IO) {
         mutex.withLock { loadLocked() }
     }
 
     /**
-     * Suspends until the custom definitions have been read once in this process, so a reader that
-     * runs before the startup load sees the same emulators as the rest of the app.
+     * Suspends until the trusted and user definitions have been read and published once in this
+     * process, so a reader that runs before the startup load sees the same emulators as the rest
+     * of the app.
      */
     suspend fun awaitFirstLoad() = firstLoad.await()
 
     private fun loadLocked(): DefinitionLoadResult {
+        val trusted = CustomEmulatorOverlayBuilder.buildLayer(trustedStore.load(), DefinitionTier.Trusted)
         val result = when (val folder = fileStore.readAll()) {
             DefinitionFolder.Missing -> DefinitionLoadResult.EMPTY
             DefinitionFolder.Unreadable -> DefinitionLoadResult.EMPTY.copy(
                 folderErrors = listOf(DefinitionLoadError(RELATIVE_DIR, DefinitionErrorCode.UNREADABLE_DIRECTORY))
             )
-            is DefinitionFolder.Files -> EmulatorDefinitionLoader.load(folder.files)
+            is DefinitionFolder.Files -> EmulatorDefinitionLoader.load(folder.files, DefinitionTier.User(trusted))
         }
         result.errors.forEach { error ->
             val suffix = error.detail?.let { " ($it)" }.orEmpty()
             Logger.warn(TAG, "Custom emulator config error in ${error.fileName}: ${error.code}$suffix")
         }
-        CustomEmulatorOverlays.publish(CustomEmulatorOverlayBuilder.build(result))
+        CustomEmulatorOverlays.publish(CustomEmulatorOverlayBuilder.build(trusted, result))
         _report.value = result
         firstLoad.complete(Unit)
         return result
@@ -99,11 +106,12 @@ class CustomEmulatorRepository @Inject constructor(
         packageName: String,
         displayName: String
     ): CreateTemplateOutcome {
+        val userDefinitions = loadLocked().definitions
         UserTierRules.builtinOwnerOf(packageName)?.let { owner ->
             return CreateTemplateOutcome.Failure(CreateTemplateFailure.BUILTIN_PACKAGE_CONFLICT, owner)
         }
         val canonicalPlatform = PlatformDefinitions.getCanonicalSlug(platformSlug)
-        val existing = loadLocked().definitions.firstOrNull { it.packageName == packageName }
+        val existing = userDefinitions.firstOrNull { it.packageName == packageName }
         if (existing != null) return extendExisting(existing, canonicalPlatform)
 
         if (!fileStore.ensureDir()) {

@@ -1,0 +1,144 @@
+package com.nendo.argosy.data.emulator.definitions
+
+import com.nendo.argosy.util.Logger
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+import javax.inject.Singleton
+
+sealed interface TrustedDefinitionFetch {
+    data object NotModified : TrustedDefinitionFetch
+
+    data class Fetched(val bytes: ByteArray, val etag: String?) : TrustedDefinitionFetch {
+        override fun equals(other: Any?): Boolean =
+            other is Fetched && bytes.contentEquals(other.bytes) && etag == other.etag
+
+        override fun hashCode(): Int = 31 * bytes.contentHashCode() + (etag?.hashCode() ?: 0)
+    }
+
+    data class Failed(val reason: String) : TrustedDefinitionFetch
+}
+
+enum class TrustedDefinitionRefresh {
+    UNCHANGED,
+    UPDATED,
+    REFUSED,
+    FAILED
+}
+
+@Singleton
+class TrustedDefinitionUpdater internal constructor(
+    private val store: TrustedDefinitionStore,
+    private val repository: CustomEmulatorRepository,
+    private val fetch: (etag: String?) -> TrustedDefinitionFetch
+) {
+    @Inject
+    constructor(store: TrustedDefinitionStore, repository: CustomEmulatorRepository) :
+        this(store, repository, OkHttpDefinitionFetcher()::fetch)
+
+    /**
+     * Refreshes once the first local load has been published, and again every
+     * [REFRESH_INTERVAL_MS] while [scope] lives.
+     */
+    fun start(scope: CoroutineScope): Job = scope.launch {
+        repository.awaitFirstLoad()
+        while (isActive) {
+            refresh()
+            delay(REFRESH_INTERVAL_MS)
+        }
+    }
+
+    /**
+     * Asks for the published file with the stored ETag. A changed file that loads without an
+     * error replaces the downloaded copy and republishes every tier once.
+     */
+    suspend fun refresh(): TrustedDefinitionRefresh = withContext(Dispatchers.IO) {
+        when (val response = fetch(store.etag())) {
+            TrustedDefinitionFetch.NotModified -> TrustedDefinitionRefresh.UNCHANGED
+            is TrustedDefinitionFetch.Failed -> {
+                Logger.warn(TAG, "Emulator definitions update failed: ${response.reason}")
+                TrustedDefinitionRefresh.FAILED
+            }
+            is TrustedDefinitionFetch.Fetched -> {
+                if (store.replaceDownloaded(response.bytes, response.etag)) {
+                    repository.reload()
+                    TrustedDefinitionRefresh.UPDATED
+                } else {
+                    TrustedDefinitionRefresh.REFUSED
+                }
+            }
+        }
+    }
+
+    companion object {
+        private const val TAG = "TrustedDefinitionUpdater"
+        const val SOURCE_URL =
+            "https://raw.githubusercontent.com/rommapp/argosy-launcher/main/app/src/main/assets/emulators.jsonc"
+        const val REFRESH_INTERVAL_MS = 24L * 60L * 60L * 1000L
+        const val MAX_BYTES = 4L * 1024L * 1024L
+    }
+}
+
+private class OkHttpDefinitionFetcher {
+    private val client: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(CONNECT_TIMEOUT_S, TimeUnit.SECONDS)
+            .readTimeout(READ_TIMEOUT_S, TimeUnit.SECONDS)
+            .build()
+    }
+
+    fun fetch(etag: String?): TrustedDefinitionFetch {
+        val request = Request.Builder()
+            .url(TrustedDefinitionUpdater.SOURCE_URL)
+            .apply { if (!etag.isNullOrBlank()) header("If-None-Match", etag) }
+            .get()
+            .build()
+        return runCatching {
+            client.newCall(request).execute().use { response ->
+                when {
+                    response.code == HttpURLConnection.HTTP_NOT_MODIFIED -> TrustedDefinitionFetch.NotModified
+                    !response.isSuccessful -> TrustedDefinitionFetch.Failed("HTTP ${response.code}")
+                    else -> {
+                        val body = response.body ?: return@use TrustedDefinitionFetch.Failed("empty body")
+                        if (body.contentLength() > TrustedDefinitionUpdater.MAX_BYTES) {
+                            return@use TrustedDefinitionFetch.Failed("body over ${TrustedDefinitionUpdater.MAX_BYTES} bytes")
+                        }
+                        val bytes = body.byteStream().use { it.readCapped(TrustedDefinitionUpdater.MAX_BYTES) }
+                            ?: return@use TrustedDefinitionFetch.Failed("body over ${TrustedDefinitionUpdater.MAX_BYTES} bytes")
+                        TrustedDefinitionFetch.Fetched(bytes, response.header("ETag"))
+                    }
+                }
+            }
+        }.getOrElse { TrustedDefinitionFetch.Failed(it.message ?: it.javaClass.simpleName) }
+    }
+
+    private fun InputStream.readCapped(limit: Long): ByteArray? {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(BUFFER_SIZE)
+        var total = 0L
+        while (true) {
+            val read = read(buffer)
+            if (read < 0) return out.toByteArray()
+            total += read
+            if (total > limit) return null
+            out.write(buffer, 0, read)
+        }
+    }
+
+    private companion object {
+        const val CONNECT_TIMEOUT_S = 15L
+        const val READ_TIMEOUT_S = 30L
+        const val BUFFER_SIZE = 8192
+    }
+}

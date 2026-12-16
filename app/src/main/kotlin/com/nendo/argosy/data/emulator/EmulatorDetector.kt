@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.emulator
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.definitions.CustomEmulatorRepository
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.util.Log
@@ -41,7 +42,8 @@ data class InstalledEmulator(
 
 @Singleton
 class EmulatorDetector @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val emulatorDefinitions: CustomEmulatorRepository
 ) {
     private val _installedEmulators = MutableStateFlow<List<InstalledEmulator>>(emptyList())
     val installedEmulators: StateFlow<List<InstalledEmulator>> = _installedEmulators.asStateFlow()
@@ -57,6 +59,7 @@ class EmulatorDetector @Inject constructor(
     }
 
     suspend fun detectEmulators(): List<InstalledEmulator> = withContext(Dispatchers.IO) {
+        emulatorDefinitions.awaitFirstLoad()
         val installed = mutableListOf<InstalledEmulator>()
         val detectedPackages = mutableSetOf<String>()
 

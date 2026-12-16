@@ -16,6 +16,8 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import okhttp3.ResponseBody.Companion.toResponseBody
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import org.junit.After
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -69,6 +71,7 @@ class SaveDownloaderGciHardcoreTest {
 
     @Before
     fun setup() {
+        BundledEmulatorDefinitions.publish()
         tempDir = createTempDirectory("gci_hardcore").toFile()
         every { context.cacheDir } returns tempDir
         every { apiClient.getApi() } returns api
@@ -101,6 +104,7 @@ class SaveDownloaderGciHardcoreTest {
 
     @After
     fun tearDown() {
+        CustomEmulatorOverlays.clear()
         tempDir.deleteRecursively()
     }
 

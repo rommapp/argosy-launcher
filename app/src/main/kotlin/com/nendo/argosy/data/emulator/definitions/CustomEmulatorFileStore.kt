@@ -13,7 +13,7 @@ sealed interface DefinitionFolder {
 }
 
 /**
- * The JSON files under `<extStorage>/Argosy/emulators`. Every write lands through a temporary
+ * The `.json` and `.jsonc` files under `<extStorage>/Argosy/emulators`. Every write lands through a temporary
  * file that replaces the target only once it is complete.
  */
 @Singleton
@@ -37,7 +37,7 @@ class CustomEmulatorFileStore internal constructor(
             .getOrNull()
             ?: return DefinitionFolder.Unreadable
         val files = entries
-            .filter { it.isFile && it.extension.equals(JSON_EXTENSION, ignoreCase = true) }
+            .filter { file -> file.isFile && DEFINITION_EXTENSIONS.any { file.extension.equals(it, ignoreCase = true) } }
             .sortedBy { it.name.lowercase() }
             .map { read(it.name, it.path) }
         return DefinitionFolder.Files(files)
@@ -74,7 +74,7 @@ class CustomEmulatorFileStore internal constructor(
 
     companion object {
         private const val TAG = "CustomEmulatorFileStore"
-        private const val JSON_EXTENSION = "json"
+        private val DEFINITION_EXTENSIONS = listOf("json", "jsonc")
         private const val RELATIVE_DIR = CustomEmulatorRepository.RELATIVE_DIR
     }
 }

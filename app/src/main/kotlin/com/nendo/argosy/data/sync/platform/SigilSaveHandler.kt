@@ -4,6 +4,7 @@ import android.content.Context
 import com.nendo.argosy.data.emulator.BuiltinSaveBase
 import com.nendo.argosy.data.emulator.CartFeatureScanner
 import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.EmulatorDefinitionLayer
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.BananaNative
 import com.nendo.argosy.data.emulator.NativeBuildApp
@@ -203,8 +204,8 @@ class SigilSaveHandler @Inject constructor(
         }
 
         private val LAYOUTS: Map<String, Map<String, String>> = mapOf(
-            "gc" to mapOf("dolphin" to "dolphin_standalone", "dolphin_mmjr" to "dolphin_standalone"),
-            "wii" to mapOf("dolphin_wii" to "dolphin_standalone", "dolphin_mmjr_wii" to "dolphin_standalone"),
+            "gc" to mapOf("dolphin_mmjr" to "dolphin_standalone"),
+            "wii" to mapOf("dolphin_mmjr_wii" to "dolphin_standalone"),
             "psx" to mapOf("duckstation" to "duckstation", "armsx1" to "armsx1"),
             "ps2" to listOf("nethersx2", "aethersx2", "pcsx2", "armsx2_refresh", "armsx2")
                 .associateWith { "pcsx2_standalone" },
@@ -415,12 +416,19 @@ class SigilSaveHandler @Inject constructor(
 
         fun layoutPlatformKey(platformSlug: String): String = PlatformDefinitions.getCanonicalSlug(platformSlug)
 
-        fun isBuiltinLayoutEmulator(emulatorId: String): Boolean = LAYOUTS.values.any { emulatorId in it }
+        fun isBuiltinLayoutEmulator(
+            emulatorId: String,
+            trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted
+        ): Boolean =
+            LAYOUTS.values.any { emulatorId in it } ||
+                trusted?.sigilLayouts?.keys?.any { (_, id) -> id == emulatorId } == true
 
         fun layoutFor(emulatorId: String, platformSlug: String): String? {
             val platform = layoutPlatformKey(platformSlug)
-            return LAYOUTS[platform]?.get(emulatorId)
-                ?: CustomEmulatorOverlays.current?.sigilLayouts?.get(platform to emulatorId)
+            val current = CustomEmulatorOverlays.current
+            return current?.trusted?.sigilLayouts?.get(platform to emulatorId)
+                ?: LAYOUTS[platform]?.get(emulatorId)
+                ?: current?.user?.sigilLayouts?.get(platform to emulatorId)
         }
 
         /**

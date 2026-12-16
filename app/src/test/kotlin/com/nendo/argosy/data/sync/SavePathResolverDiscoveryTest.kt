@@ -25,6 +25,8 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import kotlinx.coroutines.test.runTest
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -71,6 +73,7 @@ class SavePathResolverDiscoveryTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         tempDir = createTempDirectory("save_path_resolver").toFile()
         mockkStatic(Environment::class)
         every { Environment.getExternalStorageDirectory() } returns tempDir
@@ -494,6 +497,7 @@ class SavePathResolverDiscoveryTest {
 
     @After
     fun tearDown() {
+        CustomEmulatorOverlays.clear()
         unmockkStatic(Environment::class)
         tempDir.deleteRecursively()
     }

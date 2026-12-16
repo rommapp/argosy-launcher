@@ -4,7 +4,11 @@ Argosy loads user-defined emulator profiles from:
 
 ```
 <external storage>/Argosy/emulators/*.json
+<external storage>/Argosy/emulators/*.jsonc
 ```
+
+A `.jsonc` file may hold `//` line comments, `/* */` block comments and trailing commas before
+`}` or `]`, as VS Code's JSON with Comments does. Argosy reads `.json` files the same way.
 
 Argosy reads the folder when it starts, when Settings opens, when **Settings > Platforms >
 Custom Emulators > Reload** runs, and after the app picker writes a template. It needs the
@@ -66,6 +70,7 @@ Files in shared storage can only **add** emulators. Argosy refuses, with an erro
 
 - Individual files (one emulator per file) or bundle files (`{ "schemaVersion": 1, "emulators": [ ... ] }`, optional `families`) are both supported.
 - Files load in filename order. A bad file or entry is skipped; the others still load.
+- A syntax error names the file, and the log names its `line:column`.
 
 ## Schema Fields (`schemaVersion: 1`)
 
@@ -105,6 +110,23 @@ Files in shared storage can only **add** emulators. Argosy refuses, with an erro
 | `n64_gamedata` | `n64` |
 | `dreamcast_vmu` | `dreamcast` |
 | `xbox_udata` | refused in user files |
+
+## Built-in Definitions
+
+For contributors. Some built-in emulators, Dolphin first, are defined in
+[`app/src/main/assets/emulators.jsonc`](../app/src/main/assets/emulators.jsonc) rather than in
+Kotlin. That file uses this same format, but it may use built-in ids, packages and patterns,
+root-only handlers and any save path: none of the rules under **What a User File May Do** apply
+to it. An entry there replaces the Kotlin entry with the same id (emulator, family by `baseId`,
+save and state config, Sigil layout). User files treat every entry there as built-in.
+
+Installed apps fetch this file from the `main` branch once a day. A copy that loads without an
+error replaces the bundled one whole, so a change merged to `main` reaches released builds
+without a release.
+
+Group entries under a `// ---- Platform ----` comment per platform. Moving an emulator out of
+Kotlin needs an equivalence test that pins the old Kotlin values against the asset, as
+`DolphinDefinitionEquivalenceTest` does.
 
 ## Examples
 

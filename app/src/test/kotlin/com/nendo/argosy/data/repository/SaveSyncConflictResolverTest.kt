@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
@@ -17,6 +19,7 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -57,8 +60,14 @@ class SaveSyncConflictResolverTest {
         source = GameSource.ROMM_SYNCED
     )
 
+    @After
+    fun clearDefinitions() {
+        CustomEmulatorOverlays.clear()
+    }
+
     @Before
     fun setup() {
+        BundledEmulatorDefinitions.publish()
         saveSyncDao = mockk(relaxed = true)
         emulatorConfigDao = mockk(relaxed = true)
         emulatorResolver = mockk(relaxed = true)

@@ -7,7 +7,9 @@ import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.fixtures.realFsFal
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,12 +28,14 @@ class CustomEmulatorRepositoryTest {
 
     @Before
     fun setUp() {
+        CustomEmulatorOverlays.clear()
         tempDir = createTempDirectory("custom_emulator_repo").toFile()
         folder = File(tempDir, CustomEmulatorRepository.RELATIVE_DIR)
         val store = CustomEmulatorFileStore(realFsFal()) { tempDir.absolutePath }
+        val trustedStore = TrustedDefinitionStore({ BundledEmulatorDefinitions.text() }, File(tempDir, "private"), 1L)
         val resolver = mockk<InstalledAppResolver>(relaxed = true)
         every { resolver.resolveUniqueViewActivity(any(), any()) } returns null
-        repository = CustomEmulatorRepository(store, resolver)
+        repository = CustomEmulatorRepository(store, trustedStore, resolver)
     }
 
     @After
@@ -116,12 +120,40 @@ class CustomEmulatorRepositoryTest {
     }
 
     @Test
-    fun `a missing folder publishes nothing and reports nothing`() = runTest {
+    fun `a missing folder publishes only the trusted tier and reports nothing`() = runTest {
         repository.reload()
 
-        assertNull(CustomEmulatorOverlays.current)
+        assertTrue(CustomEmulatorOverlays.user?.isEmpty == true)
+        assertEquals("Dolphin", EmulatorRegistry.getById("dolphin")?.displayName)
         assertTrue(repository.report.value.files.isEmpty())
         assertTrue(repository.report.value.errors.isEmpty())
+    }
+
+    @Test
+    fun `the first load completes only once the trusted and user tiers are published`() = runTest {
+        writeDefinition("a-good.jsonc", "custom-good", "com.example.good")
+        val waiter = async { repository.awaitFirstLoad() }
+        yield()
+        assertFalse(waiter.isCompleted)
+        assertNull(CustomEmulatorOverlays.current)
+
+        repository.reload()
+        waiter.await()
+
+        assertEquals("Dolphin", EmulatorRegistry.getById("dolphin")?.displayName)
+        assertEquals("custom-good", EmulatorRegistry.getByPackage("com.example.good")?.id)
+    }
+
+    @Test
+    fun `a user file cannot take a package the trusted tier defines`() = runTest {
+        writeDefinition("dolphin-shadow.json", "custom-dolphin-shadow", "org.dolphinemu.handheld", platform = "gc")
+
+        repository.reload()
+
+        val error = repository.report.value.errors.single()
+        assertEquals(DefinitionErrorCode.BUILTIN_PACKAGE_CONFLICT, error.code)
+        assertEquals("Dolphin (Handheld)", error.detail)
+        assertEquals("dolphin_handheld", EmulatorRegistry.getByPackage("org.dolphinemu.handheld")?.id)
     }
 
     @Test

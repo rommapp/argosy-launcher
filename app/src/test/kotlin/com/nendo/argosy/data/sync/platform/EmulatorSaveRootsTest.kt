@@ -2,8 +2,10 @@ package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
 import android.os.Environment
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.EmulatorSaveConfigDao
 import com.nendo.argosy.data.local.entity.EmulatorSaveConfigEntity
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
@@ -34,6 +36,7 @@ class EmulatorSaveRootsTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         tempDir = createTempDirectory("emulator_save_roots").toFile()
         internal = File(tempDir, "emulated/0").apply { mkdirs() }
         mockkStatic(Environment::class)
@@ -48,6 +51,7 @@ class EmulatorSaveRootsTest {
 
     @After
     fun tearDown() {
+        CustomEmulatorOverlays.clear()
         unmockkStatic(Environment::class)
         tempDir.deleteRecursively()
     }

@@ -24,7 +24,7 @@ class EmulatorDetectorBuiltinVersionTest {
         every { context.packageName } returns APP_PACKAGE
         every { context.packageManager } returns packageManager
 
-        val builtin = EmulatorDetector(context).detectEmulators()
+        val builtin = EmulatorDetector(context, mockk(relaxed = true)).detectEmulators()
             .single { it.def.id == EmulatorRegistry.BUILTIN_ID }
 
         assertNull(builtin.versionName)

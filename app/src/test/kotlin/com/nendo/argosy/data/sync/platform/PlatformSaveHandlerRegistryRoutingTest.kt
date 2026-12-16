@@ -1,14 +1,17 @@
 package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.SaveArchiver
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
@@ -34,6 +37,7 @@ class PlatformSaveHandlerRegistryRoutingTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         registry = PlatformSaveHandlerRegistry(
             context = context,
             fal = fal,
@@ -47,6 +51,11 @@ class PlatformSaveHandlerRegistryRoutingTest {
             sigilSaveHandler = sigilHandler,
             emulatorSaveConfigRepository = mockk(relaxed = true),
         )
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
     }
 
     @Test

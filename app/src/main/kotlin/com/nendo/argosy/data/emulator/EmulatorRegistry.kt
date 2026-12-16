@@ -585,44 +585,6 @@ object EmulatorRegistry {
         ),
 
         EmulatorDef(
-            id = "dolphin",
-            packageName = "org.dolphinemu.dolphinemu",
-            displayName = "Dolphin",
-            supportedPlatforms = setOf("gc", "wii"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.dolphinemu.dolphinemu.ui.main.MainActivity",
-                intentExtras = mapOf("AutoStartFile" to ExtraValue.FileUri)
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://play.google.com/store/apps/details?id=org.dolphinemu.dolphinemu"
-        ),
-        EmulatorDef(
-            id = "dolphin_handheld",
-            packageName = "org.dolphinemu.handheld",
-            displayName = "Dolphin (Handheld)",
-            supportedPlatforms = setOf("gc", "wii"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.dolphinemu.dolphinemu.ui.main.MainActivity",
-                intentExtras = mapOf("AutoStartFile" to ExtraValue.FileUri)
-            ),
-            downloadUrl = "https://dolphin-emu.org/download/"
-        ),
-        EmulatorDef(
-            id = "dolphin_cs",
-            packageName = "com.joeyos.dolphinemu",
-            displayName = "DolphinCS",
-            supportedPlatforms = setOf("gc", "wii"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.dolphinemu.dolphinemu.ui.main.MainActivity",
-                intentExtras = mapOf("AutoStartFile" to ExtraValue.FileUri)
-            ),
-            downloadUrl = "https://github.com/JoeysRetroHandhelds/DolphinCS/releases",
-            releaseSource = ReleaseSource.GitHub("JoeysRetroHandhelds/DolphinCS")
-        ),
-        EmulatorDef(
             id = "cemu",
             packageName = "info.cemu.cemu",
             displayName = "Cemu",
@@ -1370,8 +1332,13 @@ object EmulatorRegistry {
         )
     )
 
-    private val emulatorMap = emulators.associateBy { it.id }
-    private val packageMap = emulators.associateBy { it.packageName }
+    private class Builtins(
+        val source: EmulatorDefinitionLayer?,
+        val emulators: List<EmulatorDef>,
+        val emulatorMap: Map<String, EmulatorDef>,
+        val packageMap: Map<String, EmulatorDef>,
+        val families: List<EmulatorFamily>
+    )
 
     private class Merged(
         val source: CustomEmulatorOverlay?,
@@ -1381,21 +1348,44 @@ object EmulatorRegistry {
     )
 
     @Volatile
+    private var builtins: Builtins? = null
+
+    @Volatile
     private var merged: Merged? = null
+
+    private fun builtins(trusted: EmulatorDefinitionLayer?): Builtins {
+        builtins?.takeIf { it.source === trusted }?.let { return it }
+        val layer = trusted ?: EmulatorDefinitionLayer.EMPTY
+        val kotlinIds = emulators.mapTo(HashSet()) { it.id }
+        val kept = emulators.filterNot { it.id in layer.emulatorsById }
+        val all = emulators.map { layer.emulatorsById[it.id] ?: it } +
+            layer.emulators.filterNot { it.id in kotlinIds }
+        return Builtins(
+            source = trusted,
+            emulators = all,
+            emulatorMap = kept.associateBy { it.id } + layer.emulatorsById,
+            packageMap = kept.associateBy { it.packageName } + layer.emulatorsByPackage,
+            families = layer.families + emulatorFamilies.filterNot { it.baseId in layer.familiesByBaseId }
+        ).also { builtins = it }
+    }
 
     private fun merged(): Merged {
         val source = CustomEmulatorOverlays.current
         merged?.takeIf { it.source === source }?.let { return it }
+        val builtin = builtins(source?.trusted)
+        val user = source?.user ?: EmulatorDefinitionLayer.EMPTY
         return Merged(
             source = source,
-            allEmulators = emulators + source?.emulators.orEmpty().filterNot { emulatorMap.containsKey(it.id) },
-            emulatorMap = source?.emulatorsById.orEmpty() + emulatorMap,
-            packageMap = source?.emulatorsByPackage.orEmpty() + packageMap
+            allEmulators = builtin.emulators + user.emulators.filterNot { builtin.emulatorMap.containsKey(it.id) },
+            emulatorMap = user.emulatorsById + builtin.emulatorMap,
+            packageMap = user.emulatorsByPackage + builtin.packageMap
         ).also { merged = it }
     }
 
-    internal fun familiesFor(overlay: CustomEmulatorOverlay?): List<EmulatorFamily> =
-        if (overlay == null) emulatorFamilies else emulatorFamilies + overlay.families
+    internal fun familiesFor(overlay: CustomEmulatorOverlay?): List<EmulatorFamily> {
+        val builtin = builtins(overlay?.trusted).families
+        return if (overlay == null) builtin else builtin + overlay.user.families
+    }
 
     @Volatile
     private var detectedVariantPackages: Map<String, String> = emptyMap()
@@ -1407,24 +1397,41 @@ object EmulatorRegistry {
     fun getPackageForId(id: String): String? =
         getById(id)?.packageName ?: detectedVariantPackages[id]
 
-    fun isBuiltinId(id: String): Boolean = emulatorMap.containsKey(id)
+    /**
+     * Built-in means a Kotlin entry or a [trusted] definition; [trusted] defaults to the published
+     * trusted tier. The same applies to every `builtin*` lookup below.
+     */
+    fun isBuiltinId(id: String, trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted): Boolean =
+        builtins(trusted).emulatorMap.containsKey(id)
 
-    fun isBuiltinPackage(packageName: String): Boolean = packageMap.containsKey(packageName)
+    fun isBuiltinPackage(packageName: String, trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted): Boolean =
+        builtins(trusted).packageMap.containsKey(packageName)
+
+    fun builtinById(id: String, trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted): EmulatorDef? =
+        builtins(trusted).emulatorMap[id]
+
+    fun builtinByPackage(packageName: String, trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted): EmulatorDef? =
+        builtins(trusted).packageMap[packageName]
 
     fun isCustom(id: String): Boolean {
         if (isBuiltinId(id)) return false
         val source = CustomEmulatorOverlays.current ?: return false
-        return id in source.customIds || familyBaseIdFor(id, familiesFor(source)) in source.customIds
+        return id in source.user.ids || familyBaseIdFor(id, familiesFor(source)) in source.user.ids
     }
 
-    fun builtinPackages(): Set<String> = packageMap.keys
+    fun builtinPackages(trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted): Set<String> =
+        builtins(trusted).packageMap.keys
 
-    fun builtinFamilyPatterns(): List<String> = emulatorFamilies.flatMap { it.packagePatterns }
+    fun builtinFamilyPatterns(trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted): List<String> =
+        builtins(trusted).families.flatMap { it.packagePatterns }
 
-    fun builtinFamilyForPackage(packageName: String): EmulatorFamily? =
-        emulatorFamilies.find { matchesFamily(packageName, it) }
+    fun builtinFamilyForPackage(
+        packageName: String,
+        trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted
+    ): EmulatorFamily? = builtins(trusted).families.find { matchesFamily(packageName, it) }
 
-    fun builtinFamilyBaseIds(): Set<String> = emulatorFamilies.map { it.baseId }.toSet()
+    fun builtinFamilyBaseIds(trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted): Set<String> =
+        builtins(trusted).families.mapTo(LinkedHashSet()) { it.baseId }
 
     fun getAll(): List<EmulatorDef> = merged().allEmulators
 
@@ -1467,7 +1474,7 @@ object EmulatorRegistry {
 
     fun getCustomForPlatform(platformId: String): List<EmulatorDef> {
         val canonical = PlatformDefinitions.getCanonicalSlug(platformId)
-        return CustomEmulatorOverlays.current?.emulators?.filter { canonical in it.supportedPlatforms }.orEmpty()
+        return CustomEmulatorOverlays.user?.emulators?.filter { canonical in it.supportedPlatforms }.orEmpty()
     }
 
     fun getRecommendedEmulators(): Map<String, List<String>> = recommendedEmulators
@@ -2191,18 +2198,6 @@ object EmulatorRegistry {
     private const val MUPEN64PLUS_NEXT = "mupen64plus_next"
 
     private val emulatorFamilies = listOf(
-        EmulatorFamily(
-            baseId = "dolphin",
-            displayNamePrefix = "Dolphin",
-            packagePatterns = listOf("org.dolphinemu.*"),
-            supportedPlatforms = setOf("gc", "wii"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.dolphinemu.dolphinemu.ui.main.MainActivity",
-                intentExtras = mapOf("AutoStartFile" to ExtraValue.FileUri)
-            ),
-            downloadUrl = "https://dolphin-emu.org/download/"
-        ),
         EmulatorFamily(
             baseId = "vita3k",
             displayNamePrefix = "Vita3K",

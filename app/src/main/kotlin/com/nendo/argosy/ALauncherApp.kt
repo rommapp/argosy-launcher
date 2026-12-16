@@ -227,6 +227,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var customEmulatorRepository: com.nendo.argosy.data.emulator.definitions.CustomEmulatorRepository
 
     @Inject
+    lateinit var trustedDefinitionUpdater: com.nendo.argosy.data.emulator.definitions.TrustedDefinitionUpdater
+
+    @Inject
     lateinit var gameNativeStoreSync: GameNativeStoreSync
 
     @Inject
@@ -274,10 +277,12 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         appScope.launch { com.nendo.argosy.hardware.pad.MutedPadDevices.watch(filesDir) }
         if (com.nendo.argosy.libretro.slot.GameSlots.isSlotProcess) {
             appScope.launch { applyStoredAbiOverride() }
+            appScope.launch { customEmulatorRepository.reload() }
             return
         }
         clearForegroundFromEarlierProcess()
         val customEmulatorsLoaded = appScope.launch { customEmulatorRepository.reload() }
+        trustedDefinitionUpdater.start(appScope)
         appScope.launch { com.nendo.argosy.util.RootShell.isAvailable }
         appScope.launch { socialSyncCoordinator.discardQueueWithoutSocialAccount() }
         appScope.launch { variantFileCleanup.runOnce() }

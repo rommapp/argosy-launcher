@@ -474,10 +474,11 @@ object StatePathRegistry {
         )
     )
 
-    fun isBuiltinConfigKey(key: String): Boolean = configs.containsKey(key)
+    fun isBuiltinConfigKey(key: String, trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted): Boolean =
+        configs.containsKey(key) || trusted?.stateConfigs?.containsKey(key) == true
 
     private fun lookupConfig(emulatorId: String, current: CustomEmulatorOverlay?): StatePathConfig? =
-        configs[emulatorId] ?: current?.stateConfigs?.get(emulatorId)
+        current?.trusted?.stateConfigs?.get(emulatorId) ?: configs[emulatorId] ?: current?.user?.stateConfigs?.get(emulatorId)
 
     fun getConfig(emulatorId: String): StatePathConfig? {
         val current = CustomEmulatorOverlays.current
@@ -499,8 +500,11 @@ object StatePathRegistry {
     private fun familyFallbackConfig(emulatorId: String, current: CustomEmulatorOverlay?): StatePathConfig? =
         familyBaseIdFor(emulatorId, current)?.let { lookupConfig(it, current) }
 
-    fun getAllConfigs(): Map<String, StatePathConfig> =
-        (CustomEmulatorOverlays.current?.stateConfigs.orEmpty() + configs).filterValues { it.supported }
+    fun getAllConfigs(): Map<String, StatePathConfig> {
+        val current = CustomEmulatorOverlays.current
+        return (current?.user?.stateConfigs.orEmpty() + configs + current?.trusted?.stateConfigs.orEmpty())
+            .filterValues { it.supported }
+    }
 
     fun getRetroArchCore(platformId: String): String? {
         val canonical = PlatformDefinitions.getCanonicalSlug(platformId)

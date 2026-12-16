@@ -1,5 +1,8 @@
 package com.nendo.argosy.data.sync.platform
 
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,6 +12,11 @@ import org.junit.Test
 class SigilSaveRootTest {
 
     private val data = "/storage/emulated/0/Android/data"
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `each standalone save path roots where its layout expects`() {
@@ -76,6 +84,7 @@ class SigilSaveRootTest {
 
     @Test
     fun `layouts follow the emulator and platform`() {
+        BundledEmulatorDefinitions.publish()
         assertEquals("dolphin_standalone", SigilSaveHandler.layoutFor("dolphin", "ngc"))
         assertNull(SigilSaveHandler.layoutFor("dolphin", "wii"))
         assertEquals("pcsx2_standalone", SigilSaveHandler.layoutFor("armsx2", "ps2"))

@@ -1,15 +1,48 @@
 package com.nendo.argosy.data.emulator.definitions
 
 import android.content.Intent
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.LaunchConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class EmulatorTemplateGeneratorTest {
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
+
+    @Test
+    fun `addPlatformToJson reads a jsonc profile`() {
+        val jsonc = """
+            {
+              // a commented profile
+              "schemaVersion": 1,
+              "id": "custom-gba-jsonc",
+              "displayName": "Jsonc",
+              "platforms": ["gba",],
+              "packageName": "org.example.jsonc",
+            }
+        """.trimIndent()
+
+        val updated = EmulatorTemplateGenerator.addPlatformToJson(jsonc, "custom-gba-jsonc", "snes")
+
+        val parsed = EmulatorDefinitionLoader.parseFile("jsonc.jsonc", updated.orEmpty())
+        assertTrue("Errors: ${parsed.errors}", parsed.errors.isEmpty())
+        assertEquals(setOf("gba", "snes"), parsed.emulators.single().platforms)
+    }
 
     @Test
     fun `infers default save handler per platform and round-trips through loader`() {

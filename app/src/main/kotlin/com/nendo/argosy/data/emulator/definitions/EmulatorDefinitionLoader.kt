@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.emulator.definitions
 
 import android.content.Intent
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.EmulatorDefinitionLayer
 import com.nendo.argosy.data.emulator.LaunchMethod
 import com.nendo.argosy.data.emulator.ReleaseSource
 import com.nendo.argosy.data.platform.PlatformDefinitions
@@ -18,6 +20,18 @@ data class DefinitionFileContent(
     val readError: DefinitionErrorCode? = null
 )
 
+/**
+ * The rules a definition file loads under. [Trusted] definitions may claim built-in ids,
+ * packages and patterns, any save path and any save handler, and an emulator and a family may
+ * share an id; every structural check still applies. [User] definitions only add, under
+ * [UserTierRules], with [User.trusted] counted as built-in.
+ */
+sealed interface DefinitionTier {
+    data object Trusted : DefinitionTier
+
+    data class User(val trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted) : DefinitionTier
+}
+
 object EmulatorDefinitionLoader {
 
     const val SUPPORTED_SCHEMA_VERSION = 1
@@ -27,12 +41,15 @@ object EmulatorDefinitionLoader {
     val PACKAGE_PATTERN_GLOB = Regex("^[a-zA-Z0-9_.*]+$")
     const val MAX_DISPLAY_NAME_LENGTH = 64
 
+    private val JSON_ERROR_OFFSET = Regex("""at (?:character )?(\d+)""")
+
     /**
-     * Validates every file under the user-tier rules. The first file to define an id keeps it;
-     * a later definition of the same id is refused with the file that holds it.
+     * Validates every file under [tier]'s rules. The first file to define an id keeps it; a later
+     * definition of the same id is refused with the file that holds it.
      */
-    fun load(files: List<DefinitionFileContent>): DefinitionLoadResult {
+    fun load(files: List<DefinitionFileContent>, tier: DefinitionTier = DefinitionTier.User()): DefinitionLoadResult {
         val owners = mutableMapOf<String, String>()
+        val familyOwners = if (tier is DefinitionTier.Trusted) mutableMapOf<String, String>() else owners
         val definitions = mutableListOf<EmulatorDefinition>()
         val families = mutableListOf<EmulatorFamilyDefinition>()
         val reports = files.map { file ->
@@ -43,13 +60,13 @@ object EmulatorDefinitionLoader {
                     DefinitionLoadError(file.fileName, file.readError ?: DefinitionErrorCode.UNREADABLE_FILE)
                 )
             )
-            val parsed = parseFile(file.fileName, json)
+            val parsed = parseFile(file.fileName, json, tier)
             val errors = parsed.errors.toMutableList()
             val loaded = mutableListOf<String>()
-            fun claim(id: String, platforms: Set<String>): Boolean {
-                val owner = owners[id]
+            fun claim(id: String, platforms: Set<String>, claimed: MutableMap<String, String>): Boolean {
+                val owner = claimed[id]
                 if (owner == null) {
-                    owners[id] = file.fileName
+                    claimed[id] = file.fileName
                     return true
                 }
                 errors += DefinitionLoadError(
@@ -61,11 +78,11 @@ object EmulatorDefinitionLoader {
                 )
                 return false
             }
-            parsed.emulators.filter { claim(it.id, it.platforms) }.forEach {
+            parsed.emulators.filter { claim(it.id, it.platforms, owners) }.forEach {
                 definitions += it
                 loaded += it.id
             }
-            parsed.families.filter { claim(it.baseId, it.platforms) }.forEach {
+            parsed.families.filter { claim(it.baseId, it.platforms, familyOwners) }.forEach {
                 families += it
                 loaded += it.baseId
             }
@@ -74,13 +91,27 @@ object EmulatorDefinitionLoader {
         return DefinitionLoadResult(definitions, families, reports)
     }
 
-    fun parseFile(fileName: String, rawJson: String): ParsedDefinitionFile {
+    /**
+     * Parses one JSON or JSONC file. An [DefinitionErrorCode.INVALID_JSON] error carries the
+     * `line:column` of the syntax error as its detail when the parser reports one.
+     */
+    fun parseFile(
+        fileName: String,
+        rawJson: String,
+        tier: DefinitionTier = DefinitionTier.User()
+    ): ParsedDefinitionFile {
+        val json = Jsonc.toJson(rawJson)
         val root = try {
-            JSONObject(rawJson)
-        } catch (_: JSONException) {
-            return failed(DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_JSON))
+            JSONObject(json)
+        } catch (e: JSONException) {
+            val position = e.message?.let { JSON_ERROR_OFFSET.find(it) }?.groupValues?.get(1)?.toIntOrNull()
+                ?.let { Jsonc.position(json, it) }
+            return failed(DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_JSON, position))
         }
+        return parseRoot(fileName, root, tier)
+    }
 
+    private fun parseRoot(fileName: String, root: JSONObject, tier: DefinitionTier): ParsedDefinitionFile {
         val version = root.opt("schemaVersion")
         val isSupported = (version is Int || version is Long) &&
             (version as Number).toLong() == SUPPORTED_SCHEMA_VERSION.toLong()
@@ -95,16 +126,16 @@ object EmulatorDefinitionLoader {
         }
 
         return if (root.has("emulators")) {
-            parseBundle(fileName, root)
+            parseBundle(fileName, root, tier)
         } else {
-            parseStandalone(fileName, root)
+            parseStandalone(fileName, root, tier)
         }
     }
 
     private fun failed(error: DefinitionLoadError) =
         ParsedDefinitionFile(emulators = emptyList(), families = emptyList(), errors = listOf(error))
 
-    private fun parseBundle(fileName: String, root: JSONObject): ParsedDefinitionFile {
+    private fun parseBundle(fileName: String, root: JSONObject, tier: DefinitionTier): ParsedDefinitionFile {
         val emulatorsArray = root.optJSONArray("emulators")
             ?: return failed(DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_STRUCTURE, "emulators"))
 
@@ -118,7 +149,7 @@ object EmulatorDefinitionLoader {
                 errors += DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_STRUCTURE, "emulators[$i]")
                 continue
             }
-            parseEmulatorObject(fileName, obj, emulators, errors)
+            parseEmulatorObject(fileName, obj, tier, emulators, errors)
         }
 
         root.optJSONArray("families")?.let { familiesArray ->
@@ -128,33 +159,42 @@ object EmulatorDefinitionLoader {
                     errors += DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_STRUCTURE, "families[$i]")
                     continue
                 }
-                parseFamilyObject(fileName, obj, families, errors)
+                parseFamilyObject(fileName, obj, tier, families, errors)
             }
         }
 
         return ParsedDefinitionFile(emulators, families, errors)
     }
 
-    private fun parseStandalone(fileName: String, root: JSONObject): ParsedDefinitionFile {
+    private fun parseStandalone(fileName: String, root: JSONObject, tier: DefinitionTier): ParsedDefinitionFile {
         val emulators = mutableListOf<EmulatorDefinition>()
         val errors = mutableListOf<DefinitionLoadError>()
-        parseEmulatorObject(fileName, root, emulators, errors)
+        parseEmulatorObject(fileName, root, tier, emulators, errors)
         return ParsedDefinitionFile(emulators, emptyList(), errors)
     }
 
-    private fun idError(id: String?, field: String): Pair<DefinitionErrorCode, String>? = when {
-        id.isNullOrEmpty() || !ID_PATTERN.matches(id) -> DefinitionErrorCode.INVALID_ID to field
-        UserTierRules.isReservedId(id) -> DefinitionErrorCode.RESERVED_ID to id
-        !id.startsWith(UserTierRules.ID_PREFIX) -> DefinitionErrorCode.INVALID_ID to field
-        else -> null
+    private fun idError(id: String?, field: String, tier: DefinitionTier): Pair<DefinitionErrorCode, String>? {
+        if (id.isNullOrEmpty() || !ID_PATTERN.matches(id)) return DefinitionErrorCode.INVALID_ID to field
+        if (tier !is DefinitionTier.User) return null
+        return when {
+            UserTierRules.isReservedId(id, tier.trusted) -> DefinitionErrorCode.RESERVED_ID to id
+            !id.startsWith(UserTierRules.ID_PREFIX) -> DefinitionErrorCode.INVALID_ID to field
+            else -> null
+        }
     }
 
-    private fun patternError(patterns: List<String>, field: String): Pair<DefinitionErrorCode, String>? {
+    private fun patternError(
+        patterns: List<String>,
+        field: String,
+        tier: DefinitionTier
+    ): Pair<DefinitionErrorCode, String>? {
+        val user = tier as? DefinitionTier.User
         patterns.forEach { pattern ->
-            if (!PACKAGE_PATTERN_GLOB.matches(pattern) || !UserTierRules.hasLiteralPrefix(pattern)) {
-                return DefinitionErrorCode.INVALID_PACKAGE_PATTERN to "$field: $pattern"
-            }
-            UserTierRules.builtinPatternOwnerOf(pattern)?.let { owner ->
+            val malformed = !PACKAGE_PATTERN_GLOB.matches(pattern) ||
+                (user != null && !UserTierRules.hasLiteralPrefix(pattern))
+            if (malformed) return DefinitionErrorCode.INVALID_PACKAGE_PATTERN to "$field: $pattern"
+            if (user == null) return@forEach
+            UserTierRules.builtinPatternOwnerOf(pattern, user.trusted)?.let { owner ->
                 return DefinitionErrorCode.BUILTIN_PATTERN_CONFLICT to owner
             }
         }
@@ -164,6 +204,7 @@ object EmulatorDefinitionLoader {
     private fun parseEmulatorObject(
         fileName: String,
         obj: JSONObject,
+        tier: DefinitionTier,
         out: MutableList<EmulatorDefinition>,
         errors: MutableList<DefinitionLoadError>
     ) {
@@ -172,8 +213,9 @@ object EmulatorDefinitionLoader {
             errors += DefinitionLoadError(fileName, code, detail, platformSlugs)
         }
 
+        val user = tier as? DefinitionTier.User
         val id = obj.optStringOrNull("id")?.trim()
-        idError(id, "id")?.let { (code, detail) -> return refuse(code, detail) }
+        idError(id, "id", tier)?.let { (code, detail) -> return refuse(code, detail) }
         val definitionId = id.orEmpty()
 
         val displayName = obj.optStringOrNull("displayName")?.trim()
@@ -187,12 +229,14 @@ object EmulatorDefinitionLoader {
         if (packageName.isNullOrEmpty() || !PACKAGE_PATTERN.matches(packageName)) {
             return refuse(DefinitionErrorCode.INVALID_PACKAGE_NAME, "packageName")
         }
-        UserTierRules.builtinOwnerOf(packageName)?.let { owner ->
-            return refuse(DefinitionErrorCode.BUILTIN_PACKAGE_CONFLICT, owner)
+        if (user != null) {
+            UserTierRules.builtinOwnerOf(packageName, user.trusted)?.let { owner ->
+                return refuse(DefinitionErrorCode.BUILTIN_PACKAGE_CONFLICT, owner)
+            }
         }
 
         val packagePatterns = obj.optJSONArray("packagePatterns").toNonBlankStrings()
-        patternError(packagePatterns, "packagePatterns")?.let { (code, detail) -> return refuse(code, detail) }
+        patternError(packagePatterns, "packagePatterns", tier)?.let { (code, detail) -> return refuse(code, detail) }
 
         val (launch, launchError) = parseLaunch(obj.optJSONObject("launch"))
         if (launchError != null) return refuse(DefinitionErrorCode.INVALID_LAUNCH, launchError)
@@ -203,14 +247,16 @@ object EmulatorDefinitionLoader {
         val (platformSaves, platformSavesError) = parsePlatformSaves(obj.optJSONObject("platformSaves"))
         if (platformSavesError != null) return refuse(DefinitionErrorCode.INVALID_SAVES, platformSavesError)
 
-        saveRuleError(saves, platformSaves, platformSlugs, packageName)?.let { (code, detail) ->
+        saveRuleError(saves, platformSaves, platformSlugs, packageName, user != null)?.let { (code, detail) ->
             return refuse(code, detail)
         }
 
         val (states, statesError) = parseStateSpec(obj.optJSONObject("states"))
         if (statesError != null) return refuse(DefinitionErrorCode.INVALID_STATES, statesError)
-        states?.defaultPaths?.firstOrNull { !UserTierRules.isAllowedPath(it, packageName) }?.let { path ->
-            return refuse(DefinitionErrorCode.INVALID_PATH, "states.defaultPaths: $path")
+        if (user != null) {
+            states?.defaultPaths?.firstOrNull { !UserTierRules.isAllowedPath(it, packageName) }?.let { path ->
+                return refuse(DefinitionErrorCode.INVALID_PATH, "states.defaultPaths: $path")
+            }
         }
 
         val (releaseSource, releaseError) = parseReleaseSource(obj.optJSONObject("releaseSource"))
@@ -236,7 +282,8 @@ object EmulatorDefinitionLoader {
         saves: SaveSpecDefinition,
         platformSaves: Map<String, SaveSpecDefinition>,
         platforms: Set<String>,
-        packageName: String
+        packageName: String,
+        userTier: Boolean
     ): Pair<DefinitionErrorCode, String>? {
         val basePlatforms = platforms - platformSaves.keys
         val specs = buildList {
@@ -244,14 +291,16 @@ object EmulatorDefinitionLoader {
             platformSaves.forEach { (slug, spec) -> add(Triple("platformSaves.$slug", spec, setOf(slug))) }
         }
         specs.forEach { (field, spec, specPlatforms) ->
-            if (spec.handler.requiresBuiltin) {
+            if (userTier && spec.handler.requiresBuiltin) {
                 return DefinitionErrorCode.HANDLER_NEEDS_BUILTIN to "$field.handler: ${spec.handler.token}"
             }
             specPlatforms.firstOrNull { !spec.handler.isValidFor(it) }?.let { platform ->
                 return DefinitionErrorCode.INVALID_SAVES to "$field.handler: ${spec.handler.token} ($platform)"
             }
-            spec.defaultPaths.firstOrNull { !UserTierRules.isAllowedPath(it, packageName) }?.let { path ->
-                return DefinitionErrorCode.INVALID_PATH to "$field.defaultPaths: $path"
+            if (userTier) {
+                spec.defaultPaths.firstOrNull { !UserTierRules.isAllowedPath(it, packageName) }?.let { path ->
+                    return DefinitionErrorCode.INVALID_PATH to "$field.defaultPaths: $path"
+                }
             }
         }
         return null
@@ -260,6 +309,7 @@ object EmulatorDefinitionLoader {
     private fun parseFamilyObject(
         fileName: String,
         obj: JSONObject,
+        tier: DefinitionTier,
         out: MutableList<EmulatorFamilyDefinition>,
         errors: MutableList<DefinitionLoadError>
     ) {
@@ -269,7 +319,7 @@ object EmulatorDefinitionLoader {
         }
 
         val baseId = obj.optStringOrNull("baseId")?.trim()
-        idError(baseId, "families.baseId")?.let { (code, detail) -> return refuse(code, detail) }
+        idError(baseId, "families.baseId", tier)?.let { (code, detail) -> return refuse(code, detail) }
         val displayNamePrefix = obj.optStringOrNull("displayNamePrefix")?.trim()
         if (displayNamePrefix.isNullOrEmpty()) {
             return refuse(DefinitionErrorCode.INVALID_STRUCTURE, "families.displayNamePrefix")
@@ -278,7 +328,7 @@ object EmulatorDefinitionLoader {
         if (patterns.isEmpty()) {
             return refuse(DefinitionErrorCode.INVALID_STRUCTURE, "families.packagePatterns")
         }
-        patternError(patterns, "families.packagePatterns")?.let { (code, detail) -> return refuse(code, detail) }
+        patternError(patterns, "families.packagePatterns", tier)?.let { (code, detail) -> return refuse(code, detail) }
         if (platformError != null) return refuse(platformError.first, platformError.second)
         val (launch, launchError) = parseLaunch(obj.optJSONObject("launch"))
         if (launchError != null) return refuse(DefinitionErrorCode.INVALID_LAUNCH, launchError)

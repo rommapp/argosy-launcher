@@ -1,5 +1,7 @@
 package com.nendo.argosy.data.emulator.definitions
 
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.EmulatorDefinitionLayer
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.StatePathRegistry
@@ -29,19 +31,23 @@ object UserTierRules {
     private const val PACKAGE_TOKEN = "{package}"
     private val TOKEN = Regex("""\{[A-Za-z]+\}""")
 
-    fun isReservedId(id: String): Boolean =
+    /**
+     * Every `builtin` check here counts the Kotlin built-ins and [trusted], the trusted-tier
+     * definitions, as built-in. [trusted] defaults to the published trusted tier.
+     */
+    fun isReservedId(id: String, trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted): Boolean =
         id.startsWith(ADHOC_PREFIX) ||
-            EmulatorRegistry.isBuiltinId(id) ||
-            SavePathRegistry.isBuiltinConfigKey(id) ||
-            StatePathRegistry.isBuiltinConfigKey(id) ||
-            SigilSaveHandler.isBuiltinLayoutEmulator(id) ||
-            EmulatorRegistry.builtinFamilyBaseIds().any { id == it || id.startsWith("${it}_") } ||
-            isBuiltinPlatformKey(id)
+            EmulatorRegistry.isBuiltinId(id, trusted) ||
+            SavePathRegistry.isBuiltinConfigKey(id, trusted) ||
+            StatePathRegistry.isBuiltinConfigKey(id, trusted) ||
+            SigilSaveHandler.isBuiltinLayoutEmulator(id, trusted) ||
+            EmulatorRegistry.builtinFamilyBaseIds(trusted).any { id == it || id.startsWith("${it}_") } ||
+            isBuiltinPlatformKey(id, trusted)
 
-    private fun isBuiltinPlatformKey(id: String): Boolean {
+    private fun isBuiltinPlatformKey(id: String, trusted: EmulatorDefinitionLayer?): Boolean {
         val split = id.lastIndexOf('_')
         if (split <= 0 || split == id.length - 1) return false
-        return EmulatorRegistry.isBuiltinId(id.substring(0, split)) &&
+        return EmulatorRegistry.isBuiltinId(id.substring(0, split), trusted) &&
             PlatformDefinitions.getBySlug(id.substring(split + 1)) != null
     }
 
@@ -49,13 +55,11 @@ object UserTierRules {
      * The display name of the built-in emulator that owns [packageName], or null when no
      * built-in emulator, family or save package prefix claims it.
      */
-    fun builtinOwnerOf(packageName: String): String? {
-        EmulatorRegistry.getByPackage(packageName)
-            ?.takeIf { EmulatorRegistry.isBuiltinPackage(packageName) }
-            ?.let { return it.displayName }
-        EmulatorRegistry.builtinFamilyForPackage(packageName)?.let { return it.displayNamePrefix }
-        return SavePathRegistry.builtinConfigIdForPackage(packageName)?.let { configId ->
-            EmulatorRegistry.getById(configId)?.displayName ?: configId
+    fun builtinOwnerOf(packageName: String, trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted): String? {
+        EmulatorRegistry.builtinByPackage(packageName, trusted)?.let { return it.displayName }
+        EmulatorRegistry.builtinFamilyForPackage(packageName, trusted)?.let { return it.displayNamePrefix }
+        return SavePathRegistry.builtinConfigIdForPackage(packageName, trusted)?.let { configId ->
+            EmulatorRegistry.builtinById(configId, trusted)?.displayName ?: configId
         }
     }
 
@@ -69,19 +73,22 @@ object UserTierRules {
      * The display name of the built-in emulator whose package, family pattern or save package
      * prefix [pattern] overlaps, or null when it overlaps none.
      */
-    fun builtinPatternOwnerOf(pattern: String): String? {
-        if ('*' !in pattern) return builtinOwnerOf(pattern)
+    fun builtinPatternOwnerOf(
+        pattern: String,
+        trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted
+    ): String? {
+        if ('*' !in pattern) return builtinOwnerOf(pattern, trusted)
         val regex = globRegex(pattern)
         val literal = pattern.substringBefore('*')
-        (EmulatorRegistry.builtinPackages() + SavePathRegistry.builtinSavePackages())
+        (EmulatorRegistry.builtinPackages(trusted) + SavePathRegistry.builtinSavePackages(trusted))
             .firstOrNull { regex.matches(it) }
-            ?.let { return builtinOwnerOf(it) ?: it }
-        EmulatorRegistry.builtinFamilyPatterns()
+            ?.let { return builtinOwnerOf(it, trusted) ?: it }
+        EmulatorRegistry.builtinFamilyPatterns(trusted)
             .firstOrNull { builtin -> prefixesOverlap(literal, builtin.substringBefore('*')) }
-            ?.let { builtin -> return builtinOwnerOf(builtin.substringBefore('*')) ?: builtin }
+            ?.let { builtin -> return builtinOwnerOf(builtin.substringBefore('*'), trusted) ?: builtin }
         return SavePathRegistry.builtinSavePackagePrefixes()
             .firstOrNull { prefixesOverlap(literal, it) }
-            ?.let { prefix -> builtinOwnerOf(prefix) ?: prefix }
+            ?.let { prefix -> builtinOwnerOf(prefix, trusted) ?: prefix }
     }
 
     private fun prefixesOverlap(first: String, second: String): Boolean =

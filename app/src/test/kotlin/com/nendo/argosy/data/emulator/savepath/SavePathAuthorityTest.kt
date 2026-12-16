@@ -1,7 +1,9 @@
 package com.nendo.argosy.data.emulator.savepath
 
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.LibretroSavePathResolver
 import com.nendo.argosy.data.emulator.SavePathConfig
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.FileInfo
@@ -10,11 +12,13 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 private const val DOLPHIN_PKG = "org.dolphinemu.dolphinemu"
@@ -27,6 +31,16 @@ private const val SD_STICK = "/storage/75D7-DC5F/PSP/SAVEDATA"
 private const val SD_STICK_INI = "/storage/75D7-DC5F/PSP/SYSTEM/ppsspp.ini"
 
 class SavePathAuthorityTest {
+
+    @Before
+    fun publishBundledDefinitions() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun clearDefinitions() {
+        CustomEmulatorOverlays.clear()
+    }
 
     private val saveConfigRepo: EmulatorSaveConfigRepository = mockk(relaxed = true)
     private val fal: FileAccessLayer = mockk(relaxed = true)

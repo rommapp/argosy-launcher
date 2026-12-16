@@ -3,6 +3,7 @@ package com.nendo.argosy.data.emulator.definitions
 import android.content.Intent
 import com.nendo.argosy.data.emulator.CustomEmulatorOverlay
 import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.EmulatorDefinitionLayer
 import com.nendo.argosy.data.emulator.EmulatorFamily
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.ExtraValue
@@ -21,9 +22,17 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class EmulatorDefinitionLoaderTest {
+
+    private lateinit var trusted: EmulatorDefinitionLayer
+
+    @Before
+    fun setUp() {
+        trusted = BundledEmulatorDefinitions.publish()
+    }
 
     @After
     fun tearDown() {
@@ -32,10 +41,13 @@ class EmulatorDefinitionLoaderTest {
     }
 
     private fun load(vararg files: Pair<String, String>): DefinitionLoadResult =
-        EmulatorDefinitionLoader.load(files.map { (name, json) -> DefinitionFileContent(name, json) })
+        EmulatorDefinitionLoader.load(
+            files.map { (name, json) -> DefinitionFileContent(name, json) },
+            DefinitionTier.User(trusted)
+        )
 
     private fun publish(vararg files: Pair<String, String>): DefinitionLoadResult =
-        load(*files).also { CustomEmulatorOverlays.publish(CustomEmulatorOverlayBuilder.build(it)) }
+        load(*files).also { CustomEmulatorOverlays.publish(CustomEmulatorOverlayBuilder.build(trusted, it)) }
 
     private fun emulator(
         id: String = "custom-test-emu",
@@ -524,7 +536,7 @@ class EmulatorDefinitionLoaderTest {
             )
         )
         val id = result.definitions.single().id
-        val overlay = CustomEmulatorOverlays.current
+        val overlay = CustomEmulatorOverlays.user
 
         assertNotNull(overlay)
         assertSame(overlay?.emulatorsById?.get(id), EmulatorRegistry.getById(id))
@@ -550,9 +562,9 @@ class EmulatorDefinitionLoaderTest {
         val saveConfigs = SavePathRegistry.getAllConfigs()
         val stateConfigs = StatePathRegistry.getAllConfigs()
 
-        CustomEmulatorOverlays.publish(CustomEmulatorOverlayBuilder.build(DefinitionLoadResult.EMPTY))
+        CustomEmulatorOverlays.publish(CustomEmulatorOverlayBuilder.build(trusted, DefinitionLoadResult.EMPTY))
 
-        assertNull(CustomEmulatorOverlays.current)
+        assertTrue(CustomEmulatorOverlays.user?.isEmpty == true)
         assertEquals(emulators, EmulatorRegistry.getAll())
         assertEquals(families, EmulatorRegistry.getEmulatorFamilies())
         assertEquals(saveConfigs, SavePathRegistry.getAllConfigs())
@@ -573,14 +585,17 @@ class EmulatorDefinitionLoaderTest {
         )
         CustomEmulatorOverlays.publish(
             CustomEmulatorOverlay(
-                emulators = emptyList(),
-                families = listOf(family),
-                saveConfigs = emptyMap(),
-                savePackages = mapOf("org.dolphinemu.dolphinemu" to "custom-dolphin-shadow"),
-                savePackagePatterns = listOf("org.dolphinemu.*" to "custom-dolphin-shadow"),
-                saveConfigPackages = emptyMap(),
-                stateConfigs = emptyMap(),
-                sigilLayouts = emptyMap()
+                trusted = trusted,
+                user = EmulatorDefinitionLayer(
+                    emulators = emptyList(),
+                    families = listOf(family),
+                    saveConfigs = emptyMap(),
+                    savePackages = mapOf("org.dolphinemu.dolphinemu" to "custom-dolphin-shadow"),
+                    savePackagePatterns = listOf("org.dolphinemu.*" to "custom-dolphin-shadow"),
+                    saveConfigPackages = emptyMap(),
+                    stateConfigs = emptyMap(),
+                    sigilLayouts = emptyMap()
+                )
             )
         )
 
@@ -642,7 +657,7 @@ class EmulatorDefinitionLoaderTest {
         assertNull(SavePathRegistry.getConfigForPlatform(def.id, "wii"))
         assertTrue(SavePathRegistry.canSyncWithSettings(def.id, saveSyncEnabled = true, platformSlug = "gc"))
         assertFalse(SavePathRegistry.canSyncWithSettings(def.id, saveSyncEnabled = true, platformSlug = "wii"))
-        assertEquals(false, CustomEmulatorOverlays.current?.saveConfigs?.get("${def.id}_wii")?.isUsable)
+        assertEquals(false, CustomEmulatorOverlays.user?.saveConfigs?.get("${def.id}_wii")?.isUsable)
     }
 
     @Test

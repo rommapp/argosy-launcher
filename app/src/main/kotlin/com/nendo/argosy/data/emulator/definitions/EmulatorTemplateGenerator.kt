@@ -109,7 +109,7 @@ object EmulatorTemplateGenerator {
         platformSlug: String
     ): String? {
         val root = try {
-            JSONObject(existingJson)
+            JSONObject(Jsonc.toJson(existingJson))
         } catch (_: JSONException) {
             return null
         }

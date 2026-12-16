@@ -143,6 +143,13 @@ folder resolution); "tidying" them breaks resolution.
   unscoped glob picks up worktrees and build output. Core three:
   PlatformDefinitions, EmulatorRegistry, LibretroCoreRegistry - PlatformDefinitions
   does NOT match the glob, so finding 14 is not finding everything.
+- Built-in emulator definitions live in two places: Kotlin (EmulatorRegistry,
+  SavePathRegistry, StatePathRegistry, SigilSaveHandler layouts) and
+  app/src/main/assets/emulators.jsonc (Dolphin first). A built-in's definition is
+  wherever it lives; an asset entry replaces the Kotlin entry with the same id. Installed
+  apps fetch the asset from main daily, so merging it ships it. Moving an emulator into
+  the asset needs an equivalence test pinning the old Kotlin values
+  (DolphinDefinitionEquivalenceTest). docs/custom-emulators.md has the format.
 - One emulator resolver: EmulatorResolver.resolveEmulatorForGame. GameLauncher
   launches with its def and save sync reads its package; never add a second
   precedence chain beside it.

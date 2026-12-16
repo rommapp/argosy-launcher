@@ -74,6 +74,26 @@ class EmulatorRegistrySelectableCoresTest {
     }
 
     @Test
+    fun `external mode offers the cores that load famicom disk system images`() {
+        assertEquals(
+            listOf("fceumm", "nestopia", "mesen", "mesen2"),
+            EmulatorRegistry.getSelectableCores("fds", isBuiltIn = false).map { it.id }
+        )
+        assertEquals("fceumm", EmulatorRegistry.getDefaultSelectableCore("fds", isBuiltIn = false)?.id)
+    }
+
+    @Test
+    fun `every platform the retroarch def claims offers external cores to pick from`() {
+        val retroArch = requireNotNull(EmulatorRegistry.getById("retroarch"))
+
+        val pickerless = retroArch.supportedPlatforms.filter { slug ->
+            EmulatorRegistry.getSelectableCores(slug, isBuiltIn = false).isEmpty()
+        }.toSet()
+
+        assertEquals(emptySet<String>(), pickerless)
+    }
+
+    @Test
     fun `platform slug aliases resolve to the same built-in cores`() {
         val bySlug = EmulatorRegistry.getSelectableCores("psx", isBuiltIn = true).map { it.id }.toSet()
         val byAlias = EmulatorRegistry.getSelectableCores("ps1", isBuiltIn = true).map { it.id }.toSet()

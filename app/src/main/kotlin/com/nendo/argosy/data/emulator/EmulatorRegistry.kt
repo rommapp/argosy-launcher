@@ -449,7 +449,7 @@ object EmulatorRegistry {
             packageName = "com.retroarch",
             displayName = "RetroArch",
             supportedPlatforms = setOf(
-                "nes", "snes", "n64", "gc", "wii", "gb", "gbc", "gba", "nds", "3ds",
+                "nes", "fds", "snes", "n64", "gc", "wii", "gb", "gbc", "gba", "nds", "3ds",
                 "genesis", "sms", "sg1000", "gg", "scd", "32x",
                 "psx", "psp", "saturn", "dreamcast",
                 "ps2", "ps3", "vita", "wiiu", "xbox360",
@@ -473,7 +473,7 @@ object EmulatorRegistry {
             packageName = "com.retroarch.aarch64",
             displayName = "RetroArch (64-bit)",
             supportedPlatforms = setOf(
-                "nes", "snes", "n64", "gc", "wii", "gb", "gbc", "gba", "nds", "3ds",
+                "nes", "fds", "snes", "n64", "gc", "wii", "gb", "gbc", "gba", "nds", "3ds",
                 "genesis", "sms", "sg1000", "gg", "scd", "32x",
                 "psx", "psp", "saturn", "dreamcast",
                 "ps2", "ps3", "vita", "wiiu", "xbox360",
@@ -497,7 +497,7 @@ object EmulatorRegistry {
             packageName = "com.retroarch.ra32",
             displayName = "RetroArch (32-bit)",
             supportedPlatforms = setOf(
-                "nes", "snes", "n64", "gc", "wii", "gb", "gbc", "gba", "nds", "3ds",
+                "nes", "fds", "snes", "n64", "gc", "wii", "gb", "gbc", "gba", "nds", "3ds",
                 "genesis", "sms", "sg1000", "gg", "scd", "32x",
                 "psx", "psp", "saturn", "dreamcast",
                 "tg16", "tgcd", "pcfx", "3do",
@@ -1709,6 +1709,13 @@ object EmulatorRegistry {
             RetroArchCore("quicknes", "QuickNES"),
             RetroArchCore("mesen2", "MesenCE")
         ),
+        "fds" to listOf(
+            RetroArchCore("fceumm", "FCEUmm"),
+            RetroArchCore("nestopia", "Nestopia"),
+            RetroArchCore("mesen", "Mesen"),
+            RetroArchCore("mesen2", "MesenCE")
+        ),
+        "intellivision" to listOf(RetroArchCore("freeintv", "FreeIntv")),
         "snes" to listOf(
             RetroArchCore("snes9x", "Snes9x"),
             RetroArchCore("snes9x2010", "Snes9x 2010"),
@@ -2388,7 +2395,7 @@ object EmulatorRegistry {
             displayNamePrefix = "RetroArch",
             packagePatterns = listOf("com.retroarch*"),
             supportedPlatforms = setOf(
-                "nes", "snes", "n64", "gc", "gb", "gbc", "gba", "nds",
+                "nes", "fds", "snes", "n64", "gc", "gb", "gbc", "gba", "nds",
                 "genesis", "sms", "sg1000", "gg", "scd", "32x",
                 "psx", "psp", "saturn", "dreamcast",
                 "tg16", "tgcd", "pcfx", "3do",

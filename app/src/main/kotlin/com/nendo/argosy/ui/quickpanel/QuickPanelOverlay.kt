@@ -26,19 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
-import androidx.savedstate.SavedStateRegistry
-import androidx.savedstate.SavedStateRegistryController
-import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.nendo.argosy.hardware.ComposeWindowOwner
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.SoundType
@@ -249,7 +242,7 @@ class QuickPanelOverlay @Inject constructor(
         private val tuningControls: com.nendo.argosy.hardware.PerformanceTuningControls,
         private val overlayLive: OverlayLiveSource
     ) {
-        private val owner = OverlayWindowOwner()
+        private val owner = ComposeWindowOwner()
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         private val prefs: StateFlow<UserPreferences> =
             preferencesRepository.userPreferences.stateIn(scope, SharingStarted.Eagerly, UserPreferences())
@@ -518,24 +511,5 @@ private class DeclinedResultRegistryOwner : ActivityResultRegistryOwner {
         ) {
             dispatchResult(requestCode, Activity.RESULT_CANCELED, null)
         }
-    }
-}
-
-private class OverlayWindowOwner : LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
-    private val lifecycleRegistry = LifecycleRegistry(this)
-    private val savedStateController = SavedStateRegistryController.create(this)
-
-    override val lifecycle: Lifecycle get() = lifecycleRegistry
-    override val savedStateRegistry: SavedStateRegistry get() = savedStateController.savedStateRegistry
-    override val viewModelStore: ViewModelStore = ViewModelStore()
-
-    fun start() {
-        savedStateController.performRestore(null)
-        lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-    }
-
-    fun stop() {
-        lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
-        viewModelStore.clear()
     }
 }

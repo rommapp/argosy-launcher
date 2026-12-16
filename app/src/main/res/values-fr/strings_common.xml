@@ -217,6 +217,12 @@
     <string name="ui_keyboard_key_backspace">Retour arrière</string>
     <string name="ui_keyboard_key_space">Espace</string>
     <string name="ui_keyboard_key_return">Nouvelle ligne</string>
+    <string name="ui_keyboard_key_enter_go">Aller</string>
+    <string name="ui_keyboard_key_enter_search">Rechercher</string>
+    <string name="ui_keyboard_key_enter_send">Envoyer</string>
+    <string name="ui_keyboard_key_enter_next">Suivant</string>
+    <string name="ui_keyboard_key_enter_previous">Précédent</string>
+    <string name="ime_argosy_keyboard_label">Clavier Argosy</string>
     <string name="ui_keyboard_key_symbols">Symboles</string>
     <string name="ui_keyboard_key_letters">Lettres</string>
     <string name="ui_keyboard_key_layout">Changer de disposition</string>

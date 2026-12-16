@@ -203,6 +203,12 @@
     <string name="ui_keyboard_key_backspace">बैकस्पेस</string>
     <string name="ui_keyboard_key_space">स्पेस</string>
     <string name="ui_keyboard_key_return">नई पंक्ति</string>
+    <string name="ui_keyboard_key_enter_go">जाएँ</string>
+    <string name="ui_keyboard_key_enter_search">खोजें</string>
+    <string name="ui_keyboard_key_enter_send">भेजें</string>
+    <string name="ui_keyboard_key_enter_next">अगला</string>
+    <string name="ui_keyboard_key_enter_previous">पिछला</string>
+    <string name="ime_argosy_keyboard_label">Argosy कीबोर्ड</string>
     <string name="ui_keyboard_key_symbols">चिह्न</string>
     <string name="ui_keyboard_key_letters">अक्षर</string>
     <string name="ui_keyboard_key_layout">लेआउट बदलें</string>

@@ -452,6 +452,30 @@
     <string name="settings_interface_home_app_locked_value">On</string>
     <!-- Second line of that row while Argosy is the device's home app and the switch is locked. -->
     <string name="settings_interface_home_app_locked_subtitle">Argosy is your home app. Choose another home app in Android settings to turn this off.</string>
+    <!-- Setting title. The on-screen keyboard Argosy offers to other apps, typed on with a controller. Product name: keep "Argosy". -->
+    <string name="settings_interface_argosy_keyboard_title">Argosy Keyboard</string>
+    <!-- Value while Android has the Argosy Keyboard turned off. Adjective. -->
+    <string name="settings_interface_argosy_keyboard_off_value">Off</string>
+    <!-- Second line of that row while the keyboard is off. Pressing the row turns it on. -->
+    <string name="settings_interface_argosy_keyboard_off_subtitle">Type with the controller in other apps</string>
+    <!-- Value while the keyboard is turned on in Android but another keyboard is in use. Adjective. -->
+    <string name="settings_interface_argosy_keyboard_enabled_value">On</string>
+    <!-- Second line of that row while the keyboard is on but not in use. Pressing the row opens Android's keyboard chooser. -->
+    <string name="settings_interface_argosy_keyboard_enabled_subtitle">Choose it as the active keyboard</string>
+    <!-- Value while the Argosy Keyboard is the keyboard Android uses. Adjective. -->
+    <string name="settings_interface_argosy_keyboard_active_value">Active</string>
+    <!-- Second line of that row while the Argosy Keyboard is the keyboard Android uses. -->
+    <string name="settings_interface_argosy_keyboard_active_subtitle">Other apps open it for text entry</string>
+    <!-- Setting title. How much of the screen the Argosy Keyboard covers. -->
+    <string name="settings_interface_keyboard_size_title">Keyboard Size</string>
+    <!-- Second line of the keyboard size row. -->
+    <string name="settings_interface_keyboard_size_subtitle">Size of the controller keyboard in Argosy and other apps</string>
+    <!-- Keyboard size option: a compact keyboard at the bottom of the screen. -->
+    <string name="settings_interface_keyboard_size_comfort">Comfort</string>
+    <!-- Keyboard size option: the keyboard fills the lower half of the screen. -->
+    <string name="settings_interface_keyboard_size_half_screen">Half Screen</string>
+    <!-- Keyboard size option: the keyboard fills the whole screen. -->
+    <string name="settings_interface_keyboard_size_full_screen">Full Screen</string>
 
     <!-- Row title. Noun: the time of day shown in the status bar. -->
     <string name="settings_interface_status_clock_title">Clock</string>

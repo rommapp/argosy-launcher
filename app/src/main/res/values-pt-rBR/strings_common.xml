@@ -191,6 +191,12 @@
     <string name="ui_keyboard_key_backspace">Apagar</string>
     <string name="ui_keyboard_key_space">Espaço</string>
     <string name="ui_keyboard_key_return">Nova linha</string>
+    <string name="ui_keyboard_key_enter_go">Ir</string>
+    <string name="ui_keyboard_key_enter_search">Buscar</string>
+    <string name="ui_keyboard_key_enter_send">Enviar</string>
+    <string name="ui_keyboard_key_enter_next">Próximo</string>
+    <string name="ui_keyboard_key_enter_previous">Anterior</string>
+    <string name="ime_argosy_keyboard_label">Teclado Argosy</string>
     <string name="ui_keyboard_key_symbols">Símbolos</string>
     <string name="ui_keyboard_key_letters">Letras</string>
     <string name="ui_keyboard_key_layout">Trocar layout</string>

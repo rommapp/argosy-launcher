@@ -144,6 +144,7 @@ class SettingsViewModel @Inject constructor(
     val displayDelegate: DisplaySettingsDelegate,
     val controlsDelegate: ControlsSettingsDelegate,
     val installerDelegate: com.nendo.argosy.ui.screens.settings.delegates.ManagedInstallerSettingsDelegate,
+    val argosyKeyboardDelegate: com.nendo.argosy.ui.screens.settings.delegates.ArgosyKeyboardSettingsDelegate,
     val performanceProfilesDelegate: com.nendo.argosy.ui.screens.settings.delegates.PerformanceProfilesSettingsDelegate,
     val soundsDelegate: SoundSettingsDelegate,
     val ambientAudioDelegate: AmbientAudioSettingsDelegate,
@@ -363,6 +364,7 @@ class SettingsViewModel @Inject constructor(
         controlsDelegate.observeActiveControllerProfile(viewModelScope)
         controlsDelegate.observeNavAvailability(viewModelScope)
         installerDelegate.observeJobs(viewModelScope)
+        argosyKeyboardDelegate.observeSize(viewModelScope)
         performanceProfilesDelegate.start(viewModelScope)
         viewModelScope.launch {
             appsRepository.packageChanges.collect { packageName ->
@@ -1328,6 +1330,12 @@ class SettingsViewModel @Inject constructor(
     fun setHomeAppAvailable(available: Boolean) =
         displayDelegate.setHomeAppAvailable(viewModelScope, available)
     fun refreshDefaultHome() = displayDelegate.refreshDefaultHome(viewModelScope)
+    fun refreshArgosyKeyboard() = argosyKeyboardDelegate.refreshStatus(viewModelScope)
+    fun activateArgosyKeyboard() = argosyKeyboardDelegate.activate(viewModelScope)
+    fun setSystemKeyboardSize(size: com.nendo.argosy.data.preferences.SystemKeyboardSize) =
+        argosyKeyboardDelegate.setSize(viewModelScope, size)
+    fun cycleSystemKeyboardSize(direction: Int = 1) =
+        argosyKeyboardDelegate.cycleSize(viewModelScope, direction)
     fun setIconPack(packageName: String?) = displayDelegate.setIconPack(viewModelScope, packageName)
     fun cycleIconPack(direction: Int) = displayDelegate.cycleIconPack(viewModelScope, direction)
 

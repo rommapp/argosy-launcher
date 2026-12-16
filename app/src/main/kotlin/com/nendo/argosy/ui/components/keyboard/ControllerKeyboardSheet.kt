@@ -50,7 +50,8 @@ fun ControllerKeyboardSheet(
     onCaretTap: (Int) -> Unit,
     modifier: Modifier = Modifier,
     onPasteTap: () -> Unit = {},
-    accessory: (@Composable () -> Unit)? = null
+    accessory: (@Composable () -> Unit)? = null,
+    onDockedHeight: (Int) -> Unit = ControllerKeyboard::reportDockedHeight
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val windowWidth = maxWidth
@@ -59,7 +60,7 @@ fun ControllerKeyboardSheet(
             keyboardSizing(
                 windowWidthDp = windowWidth.value,
                 windowHeightDp = windowHeight.value,
-                forceFull = placement == KeyboardPlacement.FULL_SCREEN
+                requested = placement
             )
         }
         val full = sizing.placement == KeyboardPlacement.FULL_SCREEN
@@ -86,7 +87,8 @@ fun ControllerKeyboardSheet(
                 onKeyLongPress = onKeyLongPress,
                 onAccentTap = onAccentTap,
                 onCaretTap = onCaretTap,
-                onPasteTap = onPasteTap
+                onPasteTap = onPasteTap,
+                onDockedHeight = onDockedHeight
             )
         }
     }
@@ -100,7 +102,8 @@ private fun KeyboardSurface(
     onKeyLongPress: (KeyPosition) -> Unit,
     onAccentTap: (Int) -> Unit,
     onCaretTap: (Int) -> Unit,
-    onPasteTap: () -> Unit
+    onPasteTap: () -> Unit,
+    onDockedHeight: (Int) -> Unit
 ) {
     val theme = LocalArgosyTheme.current
     val full = sizing.placement == KeyboardPlacement.FULL_SCREEN
@@ -125,7 +128,7 @@ private fun KeyboardSurface(
     Column(
         modifier = Modifier
             .width(sheetWidth)
-            .onSizeChanged { ControllerKeyboard.reportDockedHeight(if (full) 0 else it.height) }
+            .onSizeChanged { onDockedHeight(if (full) 0 else it.height) }
             .then(if (full) Modifier.fillMaxHeight() else Modifier)
             .clip(shape)
             .background(theme.surfaceBase)

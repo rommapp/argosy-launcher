@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.AppLanguage
@@ -25,9 +26,12 @@ import com.nendo.argosy.data.preferences.FilePickerMode
 import com.nendo.argosy.data.preferences.LockScreenStyle
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
+import com.nendo.argosy.data.preferences.SystemKeyboardSize
 import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.domain.model.ArgosyPermission
+import com.nendo.argosy.ime.ArgosyKeyboardStatus
 import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.InfoPreference
 import androidx.lifecycle.Lifecycle
@@ -51,7 +55,8 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 internal data class InterfaceLayoutState(
     val display: DisplayState,
     val drawsLockScreen: Boolean = false,
-    val overlayEnabled: Boolean = false
+    val overlayEnabled: Boolean = false,
+    val keyboardStatus: ArgosyKeyboardStatus = ArgosyKeyboardStatus.UNAVAILABLE
 ) {
     companion object {
         fun from(state: SettingsUiState) = InterfaceLayoutState(
@@ -59,7 +64,8 @@ internal data class InterfaceLayoutState(
             drawsLockScreen = state.permissions.snapshot.let {
                 ArgosyPermission.LIVE_WALLPAPER in it.relevant && it.isGranted(ArgosyPermission.LIVE_WALLPAPER)
             },
-            overlayEnabled = state.overlay.layout.enabled
+            overlayEnabled = state.overlay.layout.enabled,
+            keyboardStatus = state.argosyKeyboard.status
         )
     }
 }
@@ -125,6 +131,17 @@ internal sealed class InterfaceItem(
         section = SECTION_SCREENS,
         visibleWhen = { it.display.isDefaultHome }
     )
+    data object ArgosyKeyboard : Row(
+        key = "argosyKeyboard",
+        section = SECTION_SCREENS,
+        labelRes = R.string.settings_interface_argosy_keyboard_title,
+        visibleWhen = { it.display.isDefaultHome && it.keyboardStatus != ArgosyKeyboardStatus.UNAVAILABLE }
+    )
+    data object KeyboardSize : Row(
+        key = "keyboardSize",
+        section = SECTION_SCREENS,
+        labelRes = R.string.settings_interface_keyboard_size_title
+    )
     data object StatusClock :
         Row("statusClock", SECTION_STATUS_BAR, R.string.settings_interface_status_clock_title)
     data object StatusBattery :
@@ -183,7 +200,7 @@ internal sealed class InterfaceItem(
                 ControllerGrip, ScreenOrientation, FilePicker,
                 Header("screensHeader", SECTION_SCREENS, R.string.settings_interface_section_screens),
                 HomeScreen, LibraryView, BoxArt, Presentation, LockScreenArt, LockScreenStyle,
-                HomeApp, HomeAppLocked,
+                HomeApp, HomeAppLocked, ArgosyKeyboard, KeyboardSize,
                 Header("statusBarHeader", SECTION_STATUS_BAR, R.string.settings_interface_section_status_bar),
                 StatusClock, StatusBattery, StatusNetwork, CompactStatusBar,
                 Header("recapsHeader", SECTION_RECAPS, R.string.settings_interface_section_recaps),
@@ -262,6 +279,24 @@ internal fun noticeCornerLabelRes(corner: NoticeCorner): Int = when (corner) {
     NoticeCorner.BOTTOM_END -> R.string.settings_interface_notice_corner_bottom_end
 }
 
+internal fun systemKeyboardSizeLabelRes(size: SystemKeyboardSize): Int = when (size) {
+    SystemKeyboardSize.COMFORT -> R.string.settings_interface_keyboard_size_comfort
+    SystemKeyboardSize.HALF_SCREEN -> R.string.settings_interface_keyboard_size_half_screen
+    SystemKeyboardSize.FULL_SCREEN -> R.string.settings_interface_keyboard_size_full_screen
+}
+
+internal fun argosyKeyboardValueRes(status: ArgosyKeyboardStatus): Int = when (status) {
+    ArgosyKeyboardStatus.ACTIVE -> R.string.settings_interface_argosy_keyboard_active_value
+    ArgosyKeyboardStatus.ENABLED -> R.string.settings_interface_argosy_keyboard_enabled_value
+    ArgosyKeyboardStatus.OFF, ArgosyKeyboardStatus.UNAVAILABLE -> R.string.settings_interface_argosy_keyboard_off_value
+}
+
+internal fun argosyKeyboardSubtitleRes(status: ArgosyKeyboardStatus): Int = when (status) {
+    ArgosyKeyboardStatus.ACTIVE -> R.string.settings_interface_argosy_keyboard_active_subtitle
+    ArgosyKeyboardStatus.ENABLED -> R.string.settings_interface_argosy_keyboard_enabled_subtitle
+    ArgosyKeyboardStatus.OFF, ArgosyKeyboardStatus.UNAVAILABLE -> R.string.settings_interface_argosy_keyboard_off_subtitle
+}
+
 internal val interfaceLayout =SettingsLayout<InterfaceItem, InterfaceLayoutState>(
     allItems = InterfaceItem.ALL,
     isFocusable = { it.isFocusable },
@@ -290,10 +325,18 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             viewModel.refreshUsageStatsPermission()
             viewModel.refreshDefaultHome()
+            viewModel.refreshArgosyKeyboard()
         }
     }
 
-    val layoutState = remember(display, uiState.permissions, uiState.overlay) { InterfaceLayoutState.from(uiState) }
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(windowFocused) {
+        if (windowFocused) viewModel.refreshArgosyKeyboard()
+    }
+
+    val layoutState = remember(display, uiState.permissions, uiState.overlay, uiState.argosyKeyboard) {
+        InterfaceLayoutState.from(uiState)
+    }
 
     val visibleItems = remember(layoutState) {
         interfaceLayout.visibleItems(layoutState)
@@ -440,6 +483,38 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     value = stringResource(R.string.settings_interface_home_app_locked_value),
                     subtitle = stringResource(R.string.settings_interface_home_app_locked_subtitle),
                     isFocused = false
+                )
+
+                is InterfaceItem.ArgosyKeyboard -> {
+                    val status = uiState.argosyKeyboard.status
+                    if (status == ArgosyKeyboardStatus.ACTIVE) {
+                        InfoPreference(
+                            title = stringResource(item.labelRes),
+                            value = stringResource(argosyKeyboardValueRes(status)),
+                            subtitle = stringResource(argosyKeyboardSubtitleRes(status)),
+                            isFocused = isFocused(item)
+                        )
+                    } else {
+                        ActionPreference(
+                            title = stringResource(item.labelRes),
+                            subtitle = stringResource(argosyKeyboardSubtitleRes(status)),
+                            trailingText = stringResource(argosyKeyboardValueRes(status)),
+                            isFocused = isFocused(item),
+                            onClick = { openFrom(item) { viewModel.activateArgosyKeyboard() } }
+                        )
+                    }
+                }
+
+                is InterfaceItem.KeyboardSize -> CyclePreference(
+                    title = stringResource(item.labelRes),
+                    value = stringResource(systemKeyboardSizeLabelRes(uiState.argosyKeyboard.size)),
+                    subtitle = stringResource(R.string.settings_interface_keyboard_size_subtitle),
+                    isFocused = isFocused(item),
+                    options = remember(context) {
+                        SystemKeyboardSize.entries.map { context.getString(systemKeyboardSizeLabelRes(it)) }
+                    },
+                    onSelect = { index -> viewModel.setSystemKeyboardSize(SystemKeyboardSize.entries[index]) },
+                    pickerRequestToken = pickerToken(item)
                 )
 
                 is InterfaceItem.StatusClock -> SwitchPreference(

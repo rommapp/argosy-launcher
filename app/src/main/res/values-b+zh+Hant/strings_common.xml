@@ -200,6 +200,12 @@
     <string name="ui_keyboard_key_backspace">退格</string>
     <string name="ui_keyboard_key_space">空白</string>
     <string name="ui_keyboard_key_return">換行</string>
+    <string name="ui_keyboard_key_enter_go">前往</string>
+    <string name="ui_keyboard_key_enter_search">搜尋</string>
+    <string name="ui_keyboard_key_enter_send">傳送</string>
+    <string name="ui_keyboard_key_enter_next">下一步</string>
+    <string name="ui_keyboard_key_enter_previous">上一步</string>
+    <string name="ime_argosy_keyboard_label">Argosy 鍵盤</string>
     <string name="ui_keyboard_key_symbols">符號</string>
     <string name="ui_keyboard_key_letters">字母</string>
     <string name="ui_keyboard_key_layout">切換配置</string>

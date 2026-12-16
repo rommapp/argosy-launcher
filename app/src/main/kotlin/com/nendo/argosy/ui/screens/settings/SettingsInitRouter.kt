@@ -61,6 +61,17 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
         vm._uiState.update { it.copy(managedInstallers = installers) }
     }.launchIn(vm.viewModelScope)
 
+    vm.argosyKeyboardDelegate.state.onEach { keyboard ->
+        vm._uiState.update { state ->
+            val updated = state.copy(argosyKeyboard = keyboard)
+            if (state.currentSection == SettingsSection.INTERFACE) {
+                updated.copy(focusedIndex = updated.focusedIndex.coerceIn(0, routeMaxFocusIndexOf(vm, updated)))
+            } else {
+                updated
+            }
+        }
+    }.launchIn(vm.viewModelScope)
+
     vm.performanceProfilesDelegate.state.onEach { performance ->
         vm._uiState.update { state ->
             val updated = state.copy(performanceProfiles = performance)

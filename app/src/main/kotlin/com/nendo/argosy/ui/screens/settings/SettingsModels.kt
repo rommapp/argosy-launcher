@@ -585,6 +585,12 @@ data class ManagedInstallersState(
     val confirmRemoveName: String = ""
 )
 
+data class ArgosyKeyboardSettingsState(
+    val status: com.nendo.argosy.ime.ArgosyKeyboardStatus = com.nendo.argosy.ime.ArgosyKeyboardStatus.UNAVAILABLE,
+    val size: com.nendo.argosy.data.preferences.SystemKeyboardSize =
+        com.nendo.argosy.data.preferences.SystemKeyboardSize.COMFORT
+)
+
 data class PerformanceProfileRow(
     val id: String,
     val name: String,
@@ -2287,6 +2293,7 @@ data class SettingsUiState(
     val launchTargets: LaunchTargetsState = LaunchTargetsState(),
     val controls: ControlsState = ControlsState(),
     val managedInstallers: ManagedInstallersState = ManagedInstallersState(),
+    val argosyKeyboard: ArgosyKeyboardSettingsState = ArgosyKeyboardSettingsState(),
     val performanceProfiles: PerformanceProfilesState = PerformanceProfilesState(),
     val sounds: SoundState = SoundState(),
     val ambientAudio: AmbientAudioState = AmbientAudioState(),

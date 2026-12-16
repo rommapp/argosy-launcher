@@ -205,6 +205,12 @@
     <string name="ui_keyboard_key_backspace">Удалить</string>
     <string name="ui_keyboard_key_space">Пробел</string>
     <string name="ui_keyboard_key_return">Новая строка</string>
+    <string name="ui_keyboard_key_enter_go">Перейти</string>
+    <string name="ui_keyboard_key_enter_search">Поиск</string>
+    <string name="ui_keyboard_key_enter_send">Отправить</string>
+    <string name="ui_keyboard_key_enter_next">Далее</string>
+    <string name="ui_keyboard_key_enter_previous">Назад</string>
+    <string name="ime_argosy_keyboard_label">Клавиатура Argosy</string>
     <string name="ui_keyboard_key_symbols">Символы</string>
     <string name="ui_keyboard_key_letters">Буквы</string>
     <string name="ui_keyboard_key_layout">Сменить раскладку</string>

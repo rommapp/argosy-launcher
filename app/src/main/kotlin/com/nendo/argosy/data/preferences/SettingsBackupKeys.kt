@@ -32,6 +32,7 @@ object SettingsBackupKeys {
         SettingsBackupKey("file_picker", SettingsBackupType.STRING),
         SettingsBackupKey("lock_screen_art", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("lock_screen_style", SettingsBackupType.STRING),
+        SettingsBackupKey("system_keyboard_size", SettingsBackupType.STRING),
         SettingsBackupKey("icon_pack", SettingsBackupType.STRING),
         SettingsBackupKey("system_icon_position", SettingsBackupType.STRING),
         SettingsBackupKey("system_icon_padding", SettingsBackupType.STRING),

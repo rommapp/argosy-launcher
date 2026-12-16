@@ -9,6 +9,7 @@ import com.nendo.argosy.data.steam.SteamConnectionState
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.UiShortcut
 import com.nendo.argosy.hardware.SystemHotkeyAction
+import com.nendo.argosy.ime.ArgosyKeyboardStatus
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.core.emulator.LibretroSettingDef
 import com.nendo.argosy.libretro.frame.FrameRegistry
@@ -925,6 +926,16 @@ private fun routeInterfaceConfirm(vm: SettingsViewModel, state: SettingsUiState)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
         InterfaceItem.HomeApp -> vm.setHomeAppAvailable(!state.display.homeAppAvailable)
+        InterfaceItem.ArgosyKeyboard -> {
+            if (state.argosyKeyboard.status == ArgosyKeyboardStatus.ACTIVE) {
+                return InputResult.handled(SoundType.SILENT)
+            }
+            vm.activateArgosyKeyboard()
+        }
+        InterfaceItem.KeyboardSize -> {
+            vm.requestEnumPicker(InterfaceItem.KeyboardSize.key)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
         InterfaceItem.StatusClock -> vm.setShowStatusClock(!state.display.showStatusClock)
         InterfaceItem.StatusBattery -> vm.setShowStatusBattery(!state.display.showStatusBattery)
         InterfaceItem.StatusNetwork -> vm.setShowStatusNetwork(!state.display.showStatusNetwork)

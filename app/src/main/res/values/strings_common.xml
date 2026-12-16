@@ -448,6 +448,18 @@
     <string name="ui_keyboard_paste">Paste</string>
     <!-- Default label of the key that finishes typing and submits the text. Verb, as in "I am done". -->
     <string name="ui_keyboard_key_enter_default">Done</string>
+    <!-- Label of the key that finishes typing in another app's field whose action opens a page or address. Verb. -->
+    <string name="ui_keyboard_key_enter_go">Go</string>
+    <!-- Label of the key that finishes typing in another app's search field. Verb. -->
+    <string name="ui_keyboard_key_enter_search">Search</string>
+    <!-- Label of the key that finishes typing in another app's message field. Verb. -->
+    <string name="ui_keyboard_key_enter_send">Send</string>
+    <!-- Label of the key that moves to the next field in another app. -->
+    <string name="ui_keyboard_key_enter_next">Next</string>
+    <!-- Label of the key that moves to the previous field in another app. -->
+    <string name="ui_keyboard_key_enter_previous">Previous</string>
+    <!-- Name of Argosy's keyboard in Android's list of keyboards. Argosy is the app name and stays untranslated. -->
+    <string name="ime_argosy_keyboard_label">Argosy Keyboard</string>
     <!-- Spoken instead of a password's characters. %d is how many characters have been typed. -->
     <plurals name="ui_keyboard_password_announce">
         <item quantity="one">%d character</item>

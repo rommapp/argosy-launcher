@@ -383,6 +383,18 @@
     <string name="settings_interface_home_app_locked_value">Ligado</string>
     <!-- Second line of that row while Argosy is the device\'s home app and the switch is locked. -->
     <string name="settings_interface_home_app_locked_subtitle">O Argosy é seu app inicial. Escolha outro app inicial nas configurações do Android para desligar isso.</string>
+    <string name="settings_interface_argosy_keyboard_title">Teclado do Argosy</string>
+    <string name="settings_interface_argosy_keyboard_off_value">Desligado</string>
+    <string name="settings_interface_argosy_keyboard_off_subtitle">Digite com o controle em outros apps</string>
+    <string name="settings_interface_argosy_keyboard_enabled_value">Ligado</string>
+    <string name="settings_interface_argosy_keyboard_enabled_subtitle">Escolha-o como teclado ativo</string>
+    <string name="settings_interface_argosy_keyboard_active_value">Ativo</string>
+    <string name="settings_interface_argosy_keyboard_active_subtitle">Outros apps o usam para digitar texto</string>
+    <string name="settings_interface_keyboard_size_title">Tamanho do Teclado</string>
+    <string name="settings_interface_keyboard_size_subtitle">Tamanho do teclado para controle no Argosy e em outros apps</string>
+    <string name="settings_interface_keyboard_size_comfort">Confortável</string>
+    <string name="settings_interface_keyboard_size_half_screen">Meia Tela</string>
+    <string name="settings_interface_keyboard_size_full_screen">Tela Cheia</string>
 
     <!-- Row title. Noun: the time of day shown in the status bar. -->
     <string name="settings_interface_status_clock_title">Relógio</string>

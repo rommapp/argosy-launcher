@@ -3,7 +3,8 @@ package com.nendo.argosy.hardware
 /**
  * Which app is in front, from accessibility window-state events. An activity of another package,
  * as [isActivity] reports, marks that app as in front; one of [inputSurfaces] in [ownPackage]
- * clears it. System UI, the keyboard [imePackage] names and floating overlay windows change nothing.
+ * clears it. System UI, another package's keyboard as [imePackage] names, and floating overlay
+ * windows change nothing.
  */
 class ForegroundAppTracker(
     private val ownPackage: String,
@@ -18,8 +19,9 @@ class ForegroundAppTracker(
         private set
 
     fun onWindowStateChanged(source: String, className: String?) {
-        if (source == SYSTEM_UI_PACKAGE || source == imePackage()) return
+        if (source == SYSTEM_UI_PACKAGE) return
         if (source != ownPackage) {
+            if (source == imePackage()) return
             if (!isActivity(source, className)) return
             foregroundPackage = source
             otherAppInFront = true

@@ -74,6 +74,32 @@ class ForegroundAppTrackerTest {
     }
 
     @Test
+    fun `with Argosy as the keyboard an Argosy input surface still clears it`() {
+        val argosyKeyboard = trackerWithKeyboard(ARGOSY)
+        argosyKeyboard.onWindowStateChanged(EMULATOR, "org.emu.MainActivity")
+        argosyKeyboard.onWindowStateChanged(ARGOSY, ARGOSY_ACTIVITY)
+
+        assertFalse(argosyKeyboard.otherAppInFront)
+    }
+
+    @Test
+    fun `the Argosy keyboard over an emulator keeps the emulator in front`() {
+        val argosyKeyboard = trackerWithKeyboard(ARGOSY)
+        argosyKeyboard.onWindowStateChanged(EMULATOR, "org.emu.MainActivity")
+        argosyKeyboard.onWindowStateChanged(ARGOSY, "android.inputmethodservice.SoftInputWindow")
+
+        assertTrue(argosyKeyboard.otherAppInFront)
+        assertEquals(EMULATOR, argosyKeyboard.foregroundPackage)
+    }
+
+    private fun trackerWithKeyboard(imePackage: String) = ForegroundAppTracker(
+        ownPackage = ARGOSY,
+        inputSurfaces = setOf(ARGOSY_ACTIVITY),
+        imePackage = { imePackage },
+        isActivity = { pkg, cls -> pkg to cls in ACTIVITIES }
+    )
+
+    @Test
     fun `a System UI window over an emulator keeps the emulator in front`() {
         tracker.onWindowStateChanged(EMULATOR, "org.emu.MainActivity")
         tracker.onWindowStateChanged(ForegroundAppTracker.SYSTEM_UI_PACKAGE, "android.widget.FrameLayout")

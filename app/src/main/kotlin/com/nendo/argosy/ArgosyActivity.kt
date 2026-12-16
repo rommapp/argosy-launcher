@@ -123,6 +123,7 @@ class ArgosyActivity : ComponentActivity() {
     @Inject lateinit var connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker
     @Inject lateinit var savedPadSeatsPublisher: com.nendo.argosy.hardware.pad.SavedPadSeatsPublisher
     @Inject lateinit var triggerAxisKeyEmitter: com.nendo.argosy.ui.input.TriggerAxisKeyEmitter
+    @Inject lateinit var systemKeyboards: com.nendo.argosy.ime.SystemKeyboards
     @Inject lateinit var imageCacheManager: ImageCacheManager
     @Inject lateinit var resolveGameEmulatorContext:
         com.nendo.argosy.domain.usecase.emulator.ResolveGameEmulatorContextUseCase
@@ -475,6 +476,7 @@ class ArgosyActivity : ComponentActivity() {
         Log.d(TAG, "onResume: swapped=${dualScreenManager.isRolesSwapped.value} gameActive=${if (::dualScreenManager.isInitialized) dualScreenManager.swappedIsGameActive.value else "N/A"} hasResumedBefore=$hasResumedBefore")
 
         dualScreenManager.broadcastForegroundState(true)
+        activityScope.launch(Dispatchers.IO) { systemKeyboards.syncWithHome() }
 
         revalidateDownloadedFiles()
 

@@ -1466,6 +1466,9 @@ object ComponentDefaults {
     object ControllerKeyboard {
         const val sheetTargetHeightPercent = 45f
         const val sheetMaxHeightPercent = 50f
+        const val halfScreenHeightPercent = 50f
+        const val halfScreenKeyHeightMaxDp = 64
+        const val fullScreenKeyHeightMaxDp = 120
         const val keyHeightMinDp = 32
         const val compactMaxWindowHeightDp = 480
         const val sizingRowCount = 5

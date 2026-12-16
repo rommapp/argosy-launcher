@@ -203,6 +203,12 @@
     <string name="ui_keyboard_key_backspace">Rücktaste</string>
     <string name="ui_keyboard_key_space">Leertaste</string>
     <string name="ui_keyboard_key_return">Neue Zeile</string>
+    <string name="ui_keyboard_key_enter_go">Los</string>
+    <string name="ui_keyboard_key_enter_search">Suchen</string>
+    <string name="ui_keyboard_key_enter_send">Senden</string>
+    <string name="ui_keyboard_key_enter_next">Weiter</string>
+    <string name="ui_keyboard_key_enter_previous">Zurück</string>
+    <string name="ime_argosy_keyboard_label">Argosy-Tastatur</string>
     <string name="ui_keyboard_key_symbols">Symbole</string>
     <string name="ui_keyboard_key_letters">Buchstaben</string>
     <string name="ui_keyboard_key_layout">Layout wechseln</string>

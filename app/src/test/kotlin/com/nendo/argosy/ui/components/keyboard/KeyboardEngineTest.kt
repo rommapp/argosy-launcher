@@ -605,16 +605,22 @@ class KeyboardEngineTest {
     }
 
     @Test
-    fun `right stick click types a line break only in a multi-line session`() {
+    fun `right stick click cycles the size and never types a line break`() {
+        var cycles = 0
         val multi = engine(session(multiLine = true))
-        val multiHandler = ControllerKeyboardInputHandler(multi, onFeedback = {}, onCycleLayout = { KeyboardFeedback.NONE })
-        assertTrue(multiHandler.onRightStickClick().handled)
-        assertEquals("\n", multi.state.value.text)
+        val sized = ControllerKeyboardInputHandler(
+            multi,
+            onFeedback = {},
+            onCycleLayout = { KeyboardFeedback.NONE },
+            onCycleSize = { cycles++ }
+        )
+        assertTrue(sized.onRightStickClick().handled)
+        assertTrue(sized.onRightStickDown().handled)
+        assertEquals(1, cycles)
+        assertEquals("", multi.state.value.text)
 
-        val single = engine()
-        val singleHandler = ControllerKeyboardInputHandler(single, onFeedback = {}, onCycleLayout = { KeyboardFeedback.NONE })
-        assertFalse(singleHandler.onRightStickClick().handled)
-        assertEquals("", single.state.value.text)
+        val unsized = ControllerKeyboardInputHandler(engine(), onFeedback = {}, onCycleLayout = { KeyboardFeedback.NONE })
+        assertFalse(unsized.onRightStickClick().handled)
     }
 
     @Test

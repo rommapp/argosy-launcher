@@ -74,6 +74,10 @@ internal class InterfaceSectionInput(
                 viewModel.cycleNoticeCorner(direction)
                 return InputResult.HANDLED
             }
+            InterfaceItem.KeyboardSize -> {
+                viewModel.cycleSystemKeyboardSize(direction)
+                return InputResult.HANDLED
+            }
             else -> {}
         }
         return InputResult.UNHANDLED

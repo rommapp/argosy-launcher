@@ -157,6 +157,9 @@ internal fun KeyboardEcho(
     }
 }
 
+private fun TextLayoutResult.cursorRectWithin(index: Int) =
+    getCursorRect(index.coerceIn(0, layoutInput.text.length))
+
 private const val ECHO_LINE_BREAK = '\n'
 
 private const val ECHO_LINE_BREAK_MARK_CODE = 0x21B5
@@ -202,7 +205,7 @@ private fun EchoText(
     LaunchedEffect(caretIndex, layout, multiline) {
         val result = layout
         if (multiline || result == null) return@LaunchedEffect
-        val rect = result.getCursorRect(caretIndex)
+        val rect = result.cursorRectWithin(caretIndex)
         val start = scroll.value
         val end = start + scroll.viewportSize
         val target = when {
@@ -232,7 +235,7 @@ private fun EchoText(
                 .drawWithContent {
                     drawContent()
                     val result = layout ?: return@drawWithContent
-                    val rect = result.getCursorRect(caretIndex)
+                    val rect = result.cursorRectWithin(caretIndex)
                     drawRect(
                         color = caretColor,
                         topLeft = Offset(rect.left, rect.top),

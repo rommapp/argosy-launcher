@@ -89,14 +89,14 @@ internal fun keyGeometry(
     }
 }
 
-internal val FunctionKey.binding: InputButton
+internal val FunctionKey.binding: InputButton?
     get() = when (this) {
         FunctionKey.SHIFT -> InputButton.LEFT_STICK_CLICK
         FunctionKey.BACKSPACE -> InputButton.X
         FunctionKey.SPACE -> InputButton.Y
         FunctionKey.SYMBOLS, FunctionKey.LETTERS -> InputButton.LT
         FunctionKey.LAYOUT -> InputButton.SELECT
-        FunctionKey.RETURN -> InputButton.RIGHT_STICK_CLICK
+        FunctionKey.RETURN -> null
         FunctionKey.ENTER -> InputButton.START
     }
 
@@ -203,11 +203,13 @@ private fun FunctionKeyView(
         onLongPress = onLongPress,
         modifier = placement.keySemantics(stringResource(function.descriptionRes(state.shift)), geometry)
     ) {
-        InputGlyph(
-            button = function.binding,
-            tint = if (focused) theme.accentInk else theme.textPrimary
-        )
-        Spacer(modifier = Modifier.width(Dimens.spacingXs))
+        function.binding?.let { button ->
+            InputGlyph(
+                button = button,
+                tint = if (focused) theme.accentInk else theme.textPrimary
+            )
+            Spacer(modifier = Modifier.width(Dimens.spacingXs))
+        }
         when (function) {
             FunctionKey.SHIFT -> Icon(
                 painter = painterResource(
@@ -266,7 +268,7 @@ private fun EnterKey(
         onLongPress = onLongPress,
         modifier = placement.keySemantics(label, geometry)
     ) {
-        InputGlyph(button = FunctionKey.ENTER.binding, tint = labelColor)
+        InputGlyph(button = InputButton.START, tint = labelColor)
         Spacer(modifier = Modifier.width(Dimens.spacingXs))
         FunctionLabel(label, labelColor)
     }

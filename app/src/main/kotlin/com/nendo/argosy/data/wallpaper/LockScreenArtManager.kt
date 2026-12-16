@@ -65,6 +65,7 @@ class LockScreenArtManager @Inject constructor(
     @Volatile private var libraryRefresh: Job? = null
     @Volatile private var shownGame: InGameArt? = null
     @Volatile private var sleepUpdate: Job? = null
+    @Volatile private var lastShot: SessionShot? = null
 
     private val steamReadOnSleep = SteamReadOnSleep(STEAM_READ_BUDGET_MS)
 
@@ -122,9 +123,14 @@ class LockScreenArtManager @Inject constructor(
                     )
                 }
                 val details = inGame.detailsOf(session, game)
-                if (!showInGame(game, composer.compose(game, details, shot = null))) return@coroutineScope
-                val shot = inGame.shotOf(session, sleptAt, game.layout)
-                if (shot != null) showInGame(game, composer.compose(game, details, shot))
+                val earlier = lastShot?.takeIf { it.belongsTo(session) }?.bitmap
+                if (!showInGame(game, composer.compose(game, details, shot = earlier))) return@coroutineScope
+                val fresh = inGame.shotOf(session, sleptAt, game.layout)
+                if (fresh != null) {
+                    lastShot = SessionShot(session.gameId, session.startTime, fresh)
+                    showInGame(game, composer.compose(game, details, fresh))
+                }
+                val shot = fresh ?: earlier
                 if (steamRead.await()) showInGame(game, composer.compose(game, inGame.detailsOf(session, game), shot))
             }
         } finally {

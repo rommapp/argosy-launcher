@@ -58,6 +58,7 @@ import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.common.OverlayKind
 import com.nendo.argosy.ui.common.OverlayRequest
 import com.nendo.argosy.ui.common.editIn
+import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.overlayAlignment
 import com.nendo.argosy.ui.common.placeOverlays
 import com.nendo.argosy.ui.components.launch.LaunchStatusLine
@@ -90,6 +91,9 @@ import com.nendo.argosy.data.platform.PlatformWeightRegistry
 import com.nendo.argosy.data.preferences.EffectiveLibretroSettingsResolver
 import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.DsScreenLayoutPreferencesRepository
+import com.nendo.argosy.data.preferences.DsScreenLayouts
+import com.nendo.argosy.data.preferences.step
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -231,6 +235,7 @@ open class LibretroActivity : ComponentActivity() {
     @Inject lateinit var preferencesRepository: UserPreferencesRepository
     @Inject lateinit var builtinPreferencesRepository: BuiltinEmulatorPreferencesRepository
     @Inject lateinit var displayPreferencesRepository: DisplayPreferencesRepository
+    @Inject lateinit var dsScreenLayoutPreferences: DsScreenLayoutPreferencesRepository
     @Inject lateinit var syncPreferencesRepository: SyncPreferencesRepository
     @Inject lateinit var touchLayoutRepository: com.nendo.argosy.data.repository.TouchLayoutRepository
     @Inject lateinit var inputConfigRepository: InputConfigRepository
@@ -478,6 +483,7 @@ open class LibretroActivity : ComponentActivity() {
     private var corePath: String = ""
     private var resolvedCoreId: String? = null
     private var dualScreenOutput: DualScreenOutput? = null
+    private var dsScreenLayouts = DsScreenLayouts()
     private var secondScreen: SecondScreenPresentation? = null
 
     private var isGamepadConnectedState by mutableStateOf(false)
@@ -725,6 +731,9 @@ open class LibretroActivity : ComponentActivity() {
 
         corePath = intent.getStringExtra(EXTRA_CORE_PATH)!!
         resolvedCoreId = resolveCoreIdFromPath(corePath)
+        if (DsScreenLayoutOptions.appliesTo(resolvedCoreId)) {
+            dsScreenLayouts = kotlinx.coroutines.runBlocking { dsScreenLayoutPreferences.layouts.first() }
+        }
         if (!isHwCore) {
             com.nendo.argosy.DualScreenManagerHolder.instance?.registerLiveMoveHost(liveMoveHost)
         }
@@ -1279,7 +1288,7 @@ open class LibretroActivity : ComponentActivity() {
                 rumbleEventsEnabled = settings.rumbleEnabled
                 motionSensorsEnabled = settings.motionEnabled
                 coreAccelerometerScale = CoreSensorUnits.accelerometerScale(coreName)
-                variables = coreVariablesFromIntent()
+                variables = launchCoreVariables()
                 preferVulkan = intent.getBooleanExtra(EXTRA_PREFER_VULKAN, false)
                 vulkanDriver = vulkanDriverFromIntent()
             }
@@ -1299,6 +1308,41 @@ open class LibretroActivity : ComponentActivity() {
                 severity = NotificationSeverity.INFO,
                 title = NotificationText.Res(R.string.ingame_libretro_sun_level, listOf(sunLevel, SunLevel.MAX)),
                 key = SUN_LEVEL_NOTICE_KEY
+            )
+        )
+    }
+
+    private fun dsScreenOrientation() = DsScreenLayoutOptions.orientationOf(currentOrientationState)
+
+    private fun dsScreenLayoutVariables(): Map<String, String> =
+        DsScreenLayoutOptions.variablesFor(resolvedCoreId, dsScreenLayouts.layoutFor(dsScreenOrientation()))
+
+    private fun launchCoreVariables(): Array<Variable> {
+        val launched = coreVariablesFromIntent()
+        if (splitOutputForCurrentDisplays() != null) return launched
+        val layout = dsScreenLayoutVariables()
+        if (layout.isEmpty()) return launched
+        val kept = launched.filterNot { it.key in layout }
+        return (kept + layout.map { (key, value) -> Variable(key, value) }).toTypedArray()
+    }
+
+    private fun applyDsScreenLayout() {
+        if (dualScreenOutput != null || !::retroView.isInitialized) return
+        dsScreenLayoutVariables().forEach { (key, value) -> retroView.updateVariables(Variable(key, value)) }
+    }
+
+    private fun stepDsScreenLayout() {
+        if (!DsScreenLayoutOptions.appliesTo(resolvedCoreId) || dualScreenOutput != null) return
+        val orientation = dsScreenOrientation()
+        val next = dsScreenLayouts.layoutFor(orientation).step()
+        dsScreenLayouts = dsScreenLayouts.with(orientation, next)
+        applyDsScreenLayout()
+        lifecycleScope.launch(Dispatchers.IO) { dsScreenLayoutPreferences.setLayout(orientation, next) }
+        inGameNotices.show(
+            InGameNotice(
+                severity = NotificationSeverity.INFO,
+                title = NotificationText.Res(R.string.ingame_libretro_ds_screen_layout, listOf(getString(next.labelRes))),
+                key = DS_SCREEN_LAYOUT_NOTICE_KEY
             )
         )
     }
@@ -1430,6 +1474,7 @@ open class LibretroActivity : ComponentActivity() {
             onSpeedrunResetTimer = { speedrunTimer.resetRun() },
             onStepSunLevel = ::stepSunLevel,
             onRecenterGyroAim = { gyroAim.recenter() },
+            onNextScreenLayout = ::stepDsScreenLayout,
             quickSave = ::quickSaveOffMain,
             quickLoad = { onResult -> loadStateOffMain(saveStateManager::performQuickLoad, onResult) },
             onHotkeyFired = { deferredCoreKeys.clear() }
@@ -2341,8 +2386,10 @@ open class LibretroActivity : ComponentActivity() {
         val held = splitHeldCoreOptions()
         val rendererKey = (GraphicsBackendRegistry.forCore(coreId) as? GraphicsBackend.CoreOption)?.optionKey
         val launchedRenderer = rendererKey?.let { key -> coreVariablesFromIntent().firstOrNull { it.key == key }?.value }
+        val argosyOwned = DsScreenLayoutOptions.hiddenKeys(coreId)
         return manifest.options.filter { def ->
-            def.appliesWith { key -> launchedRenderer.takeIf { key == rendererKey } }
+            def.key !in argosyOwned &&
+                def.appliesWith { key -> launchedRenderer.takeIf { key == rendererKey } }
         }.map { def ->
             val gameOverride = if (perGame) gameCoreOptionOverrides[def.key] else null
             val globalOverride = coreOptionOverrides[def.key]
@@ -2364,11 +2411,13 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun splitHeldCoreOptions(): Map<String, String> = dualScreenOutput?.coreOptions.orEmpty()
 
+    private fun heldCoreOptions(): Map<String, String> = dualScreenOutput?.coreOptions ?: dsScreenLayoutVariables()
+
     private fun cycleCoreOption(optionKey: String, direction: Int) =
         cycleCoreOption(optionKey, direction, emptyList())
 
     private fun cycleCoreOption(optionKey: String, direction: Int, explicitValues: List<String>) {
-        if (optionKey in splitHeldCoreOptions()) return
+        if (optionKey in heldCoreOptions()) return
         val coreId = resolvedCoreId ?: return
         val def = CoreOptionManifestRegistry.getManifest(coreId)
             ?.options?.firstOrNull { it.key == optionKey } ?: return
@@ -2418,7 +2467,7 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private fun resetCoreOption(optionKey: String) {
-        if (optionKey in splitHeldCoreOptions()) return
+        if (optionKey in heldCoreOptions()) return
         val coreId = resolvedCoreId ?: return
         val def = CoreOptionManifestRegistry.getManifest(coreId)
             ?.options?.firstOrNull { it.key == optionKey } ?: return
@@ -2448,7 +2497,7 @@ open class LibretroActivity : ComponentActivity() {
         if (gameId == -1L) return
         val coreId = resolvedCoreId
         val manifest = coreId?.let { CoreOptionManifestRegistry.getManifest(it) }
-        val held = splitHeldCoreOptions()
+        val held = heldCoreOptions()
         val effective = manifest?.options?.map { def ->
             val gameOverride = if (enabled) gameCoreOptionOverrides[def.key] else null
             val stored = gameOverride ?: coreOptionOverrides[def.key]
@@ -4135,14 +4184,11 @@ open class LibretroActivity : ComponentActivity() {
      * set alongside them rather than left to whatever the user last chose.
      */
     private fun setUpSecondScreen() {
-        val output = DualScreenOutput.forCore(resolvedCoreId)
-            ?.takeIf {
-                !isDockedDark() &&
-                    !com.nendo.argosy.util.DesktopMode.isActive(this) &&
-                    secondScreenDisplay() != null
-            }
+        val output = splitOutputForCurrentDisplays()
         if (output == null) {
+            val wasSplit = dualScreenOutput != null
             clearScreenSplit()
+            if (wasSplit) applyDsScreenLayout()
             return
         }
 
@@ -4159,6 +4205,14 @@ open class LibretroActivity : ComponentActivity() {
         retroView.secondaryAspectRatio = output.secondaryAspect
         applyMatchedScreens(output, secondScreenDisplay())
     }
+
+    private fun splitOutputForCurrentDisplays(): DualScreenOutput? =
+        DualScreenOutput.forCore(resolvedCoreId)
+            ?.takeIf {
+                !isDockedDark() &&
+                    !com.nendo.argosy.util.DesktopMode.isActive(this) &&
+                    secondScreenDisplay() != null
+            }
 
     private fun applyMatchedScreens(output: DualScreenOutput, secondDisplay: android.view.Display?) {
         val panels = KnownPanels.forModel()
@@ -4390,12 +4444,14 @@ open class LibretroActivity : ComponentActivity() {
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        val previousOrientation = currentOrientationState
         currentOrientationState = newConfig.orientation
         currentRotationState = windowManager.defaultDisplay.rotation
         val displayId = currentDisplayId()
         if (displayId != hostDisplayId) onMovedToDisplay(displayId)
         splitColumn?.let { applyPortraitSplit(it) }
         splitRow?.let { applySidePanelSplit(it) }
+        if (newConfig.orientation != previousOrientation) applyDsScreenLayout()
     }
 
     private fun refreshMappingsForDeviceChange() {
@@ -4783,6 +4839,7 @@ open class LibretroActivity : ComponentActivity() {
 
         private const val CORE_INPUT_PULSE_MS = 50L
         private const val SUN_LEVEL_NOTICE_KEY = "sun-level"
+        private const val DS_SCREEN_LAYOUT_NOTICE_KEY = "ds-screen-layout"
         private const val DOLPHIN_WAIT_FOR_SHADERS = "dolphin_wait_for_shaders"
         private const val ENABLED_VALUE = "enabled"
 

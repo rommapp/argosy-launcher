@@ -2139,6 +2139,18 @@
     <string name="settings_hotkeys_action_sun_brighter">धूप बढ़ाएँ</string>
     <string name="settings_hotkeys_action_sun_dimmer">धूप घटाएँ</string>
     <string name="settings_hotkeys_action_recenter_gyro_aim">जायरो निशाना बीच में करें</string>
+    <string name="settings_hotkeys_action_next_screen_layout">अगला स्क्रीन लेआउट</string>
+    <string name="settings_platform_section_ds_layout">स्क्रीन लेआउट</string>
+    <string name="settings_platform_ds_layout_upright_title">सीधा</string>
+    <string name="settings_platform_ds_layout_sideways_title">आड़ा</string>
+    <string name="settings_ds_screen_layout_top_bottom">ऊपर/नीचे</string>
+    <string name="settings_ds_screen_layout_bottom_top">नीचे/ऊपर</string>
+    <string name="settings_ds_screen_layout_side_by_side">अगल-बगल</string>
+    <string name="settings_ds_screen_layout_side_by_side_swapped">अगल-बगल (अदला-बदली)</string>
+    <string name="settings_ds_screen_layout_top_only">केवल ऊपर</string>
+    <string name="settings_ds_screen_layout_bottom_only">केवल नीचे</string>
+    <string name="settings_ds_screen_layout_hybrid_top">हाइब्रिड (ऊपर बड़ा)</string>
+    <string name="settings_ds_screen_layout_hybrid_bottom">हाइब्रिड (नीचे बड़ा)</string>
 
     <!-- ===== Input mapping modal (Settings > components > InputMappingModal) ===== -->
 

@@ -153,6 +153,7 @@ class SettingsViewModel @Inject constructor(
     val controlsDelegate: ControlsSettingsDelegate,
     val installerDelegate: com.nendo.argosy.ui.screens.settings.delegates.ManagedInstallerSettingsDelegate,
     val argosyKeyboardDelegate: com.nendo.argosy.ui.screens.settings.delegates.ArgosyKeyboardSettingsDelegate,
+    val dsScreenLayoutDelegate: com.nendo.argosy.ui.screens.settings.delegates.DsScreenLayoutSettingsDelegate,
     val performanceProfilesDelegate: com.nendo.argosy.ui.screens.settings.delegates.PerformanceProfilesSettingsDelegate,
     val soundsDelegate: SoundSettingsDelegate,
     val ambientAudioDelegate: AmbientAudioSettingsDelegate,
@@ -373,6 +374,7 @@ class SettingsViewModel @Inject constructor(
         controlsDelegate.observeNavAvailability(viewModelScope)
         installerDelegate.observeJobs(viewModelScope)
         argosyKeyboardDelegate.observeSize(viewModelScope)
+        dsScreenLayoutDelegate.observe(viewModelScope)
         performanceProfilesDelegate.start(viewModelScope)
         viewModelScope.launch {
             appsRepository.packageChanges.collect { packageName ->
@@ -1344,6 +1346,12 @@ class SettingsViewModel @Inject constructor(
         argosyKeyboardDelegate.setSize(viewModelScope, size)
     fun cycleSystemKeyboardSize(direction: Int = 1) =
         argosyKeyboardDelegate.cycleSize(viewModelScope, direction)
+    fun selectDsScreenLayout(
+        orientation: com.nendo.argosy.data.preferences.DsScreenOrientation,
+        layout: com.nendo.argosy.data.preferences.DsScreenLayout
+    ) = dsScreenLayoutDelegate.select(viewModelScope, orientation, layout)
+    fun cycleDsScreenLayout(orientation: com.nendo.argosy.data.preferences.DsScreenOrientation, direction: Int) =
+        dsScreenLayoutDelegate.cycle(viewModelScope, orientation, direction)
     fun setIconPack(packageName: String?) = displayDelegate.setIconPack(viewModelScope, packageName)
     fun cycleIconPack(direction: Int) = displayDelegate.cycleIconPack(viewModelScope, direction)
 

@@ -2149,6 +2149,18 @@
     <string name="settings_hotkeys_action_sun_brighter">Sonnenlicht heller</string>
     <string name="settings_hotkeys_action_sun_dimmer">Sonnenlicht dunkler</string>
     <string name="settings_hotkeys_action_recenter_gyro_aim">Gyro-Zielen zentrieren</string>
+    <string name="settings_hotkeys_action_next_screen_layout">Nächstes Bildschirmlayout</string>
+    <string name="settings_platform_section_ds_layout">Bildschirmlayout</string>
+    <string name="settings_platform_ds_layout_upright_title">Hochformat</string>
+    <string name="settings_platform_ds_layout_sideways_title">Querformat</string>
+    <string name="settings_ds_screen_layout_top_bottom">Oben/Unten</string>
+    <string name="settings_ds_screen_layout_bottom_top">Unten/Oben</string>
+    <string name="settings_ds_screen_layout_side_by_side">Nebeneinander</string>
+    <string name="settings_ds_screen_layout_side_by_side_swapped">Nebeneinander (getauscht)</string>
+    <string name="settings_ds_screen_layout_top_only">Nur oben</string>
+    <string name="settings_ds_screen_layout_bottom_only">Nur unten</string>
+    <string name="settings_ds_screen_layout_hybrid_top">Hybrid (oben groß)</string>
+    <string name="settings_ds_screen_layout_hybrid_bottom">Hybrid (unten groß)</string>
 
     <!-- ===== Input mapping modal (Settings > components > InputMappingModal) ===== -->
 

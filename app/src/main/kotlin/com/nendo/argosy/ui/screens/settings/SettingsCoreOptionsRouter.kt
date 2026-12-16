@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.settings
 
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.local.entity.CoreOptionOverrideEntity
+import com.nendo.argosy.libretro.DsScreenLayoutOptions
 import com.nendo.argosy.libretro.GraphicsBackendRegistry
 import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.libretro.coreoptions.CoreOptionManifestRegistry
@@ -261,7 +262,10 @@ private suspend fun loadOptionsForCore(
     } else {
         GraphicsBackendRegistry.withoutVulkan(coreId, current)
     }
-    val items = manifest.options.filter { def -> def.appliesWith(launched::get) }.map { def ->
+    val argosyOwned = DsScreenLayoutOptions.hiddenKeys(coreId)
+    val items = manifest.options.filter { def ->
+        def.key !in argosyOwned && def.appliesWith(launched::get)
+    }.map { def ->
         val overrideValue = overrides[def.key]
         CoreOptionViewItem(
             key = def.key,

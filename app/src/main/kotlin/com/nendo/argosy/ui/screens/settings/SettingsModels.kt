@@ -623,6 +623,20 @@ data class ArgosyKeyboardSettingsState(
         com.nendo.argosy.data.preferences.SystemKeyboardSize.COMFORT
 )
 
+data class DsScreenLayoutSettingsState(
+    val upright: com.nendo.argosy.data.preferences.DsScreenLayout =
+        com.nendo.argosy.data.preferences.DsScreenLayouts().upright,
+    val sideways: com.nendo.argosy.data.preferences.DsScreenLayout =
+        com.nendo.argosy.data.preferences.DsScreenLayouts().sideways
+) {
+    fun layoutFor(
+        orientation: com.nendo.argosy.data.preferences.DsScreenOrientation
+    ): com.nendo.argosy.data.preferences.DsScreenLayout = when (orientation) {
+        com.nendo.argosy.data.preferences.DsScreenOrientation.UPRIGHT -> upright
+        com.nendo.argosy.data.preferences.DsScreenOrientation.SIDEWAYS -> sideways
+    }
+}
+
 data class PerformanceProfileRow(
     val id: String,
     val name: String,
@@ -2327,6 +2341,7 @@ data class SettingsUiState(
     val controls: ControlsState = ControlsState(),
     val managedInstallers: ManagedInstallersState = ManagedInstallersState(),
     val argosyKeyboard: ArgosyKeyboardSettingsState = ArgosyKeyboardSettingsState(),
+    val dsScreenLayout: DsScreenLayoutSettingsState = DsScreenLayoutSettingsState(),
     val performanceProfiles: PerformanceProfilesState = PerformanceProfilesState(),
     val sounds: SoundState = SoundState(),
     val ambientAudio: AmbientAudioState = AmbientAudioState(),

@@ -77,7 +77,8 @@ private val HOTKEY_ACTIONS = listOf(
     HotkeyAction.SPEEDRUN_RESET_TIMER,
     HotkeyAction.SUN_BRIGHTER,
     HotkeyAction.SUN_DIMMER,
-    HotkeyAction.RECENTER_GYRO_AIM
+    HotkeyAction.RECENTER_GYRO_AIM,
+    HotkeyAction.NEXT_SCREEN_LAYOUT
 )
 
 private val HOLD_DELAY_CYCLE = listOf(0L, 1000L, 2000L, 3000L)
@@ -727,6 +728,7 @@ private fun getActionDisplayName(action: HotkeyAction): String {
         HotkeyAction.SUN_BRIGHTER -> stringResource(R.string.settings_hotkeys_action_sun_brighter)
         HotkeyAction.SUN_DIMMER -> stringResource(R.string.settings_hotkeys_action_sun_dimmer)
         HotkeyAction.RECENTER_GYRO_AIM -> stringResource(R.string.settings_hotkeys_action_recenter_gyro_aim)
+        HotkeyAction.NEXT_SCREEN_LAYOUT -> stringResource(R.string.settings_hotkeys_action_next_screen_layout)
     }
 }
 

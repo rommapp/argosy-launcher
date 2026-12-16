@@ -2198,6 +2198,18 @@
     <string name="settings_hotkeys_action_sun_brighter">Ensoleillement +</string>
     <string name="settings_hotkeys_action_sun_dimmer">Ensoleillement -</string>
     <string name="settings_hotkeys_action_recenter_gyro_aim">Recentrer la visée gyroscopique</string>
+    <string name="settings_hotkeys_action_next_screen_layout">Disposition d\'écran suivante</string>
+    <string name="settings_platform_section_ds_layout">Disposition des écrans</string>
+    <string name="settings_platform_ds_layout_upright_title">Portrait</string>
+    <string name="settings_platform_ds_layout_sideways_title">Paysage</string>
+    <string name="settings_ds_screen_layout_top_bottom">Haut/Bas</string>
+    <string name="settings_ds_screen_layout_bottom_top">Bas/Haut</string>
+    <string name="settings_ds_screen_layout_side_by_side">Côte à côte</string>
+    <string name="settings_ds_screen_layout_side_by_side_swapped">Côte à côte (inversé)</string>
+    <string name="settings_ds_screen_layout_top_only">Haut seulement</string>
+    <string name="settings_ds_screen_layout_bottom_only">Bas seulement</string>
+    <string name="settings_ds_screen_layout_hybrid_top">Hybride (haut agrandi)</string>
+    <string name="settings_ds_screen_layout_hybrid_bottom">Hybride (bas agrandi)</string>
 
     <!-- ===== Fenetre de mappage des entrees ===== -->
 

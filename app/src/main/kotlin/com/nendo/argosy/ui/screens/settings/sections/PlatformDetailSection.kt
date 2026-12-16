@@ -64,6 +64,9 @@ import com.nendo.argosy.ui.screens.settings.PerformanceProfilesState
 import com.nendo.argosy.ui.screens.settings.components.VariantPickerModal
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.data.preferences.DsScreenLayout
+import com.nendo.argosy.data.preferences.DsScreenOrientation
+import com.nendo.argosy.libretro.DsScreenLayoutOptions
 import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.libretro.NetplaySupportLevel
 import com.nendo.argosy.ui.primitives.ActionButton
@@ -128,6 +131,22 @@ internal sealed class PlatformDetailItem(
         R.string.settings_platform_core_options_title,
         { it.isBuiltin && !it.isAndroid }
     )
+    data object DsLayoutUpright : Row(
+        "ds_layout_upright",
+        "ds_layout",
+        R.string.settings_platform_ds_layout_upright_title,
+        { it.showDsScreenLayout && !it.isAndroid }
+    ) {
+        override val keywordsRes: Int? get() = R.string.settings_platform_section_ds_layout
+    }
+    data object DsLayoutSideways : Row(
+        "ds_layout_sideways",
+        "ds_layout",
+        R.string.settings_platform_ds_layout_sideways_title,
+        { it.showDsScreenLayout && !it.isAndroid }
+    ) {
+        override val keywordsRes: Int? get() = R.string.settings_platform_section_ds_layout
+    }
     data object EmulatorOptions : Row(
         "emulator_options",
         "emulator",
@@ -210,6 +229,13 @@ internal sealed class PlatformDetailItem(
                 Header("header_emulator", "emulator", R.string.settings_platform_section_emulator, { !it.isAndroid }),
                 Emulator, Core, Extension, DisplayTarget, PerformanceProfile, LegacyMode, LaunchArgs, EmulatorOptions,
                 PeanutsBuildFolder, BuiltinVideo, BuiltinControls, BuiltinSaves, BuiltinCoreOptions,
+                Header(
+                    "header_ds_layout",
+                    "ds_layout",
+                    R.string.settings_platform_section_ds_layout,
+                    { it.showDsScreenLayout && !it.isAndroid }
+                ),
+                DsLayoutUpright, DsLayoutSideways,
                 Header("header_platform", "platform", R.string.settings_platform_section_platform),
                 InfoItem("info_platform_stats", "platform"),
                 ScanFiles, ScanApps, ClearArtCache,
@@ -249,6 +275,7 @@ internal data class PlatformDetailVisibility(
     val showDecompressNsw: Boolean = false,
     val showEmulatorOptions: Boolean = false,
     val showPeanutsBuildFolder: Boolean = false,
+    val showDsScreenLayout: Boolean = false,
     val serverConfigured: Boolean = false,
     val serverOnline: Boolean = false,
     val isServerRow: Boolean = false,
@@ -305,8 +332,16 @@ internal data class PlatformDetailVisibility(
                 config.effectiveEmulatorId
                     ?.takeIf { it != EmulatorRegistry.BUILTIN_ID }
                     ?.let { com.nendo.argosy.data.emulator.config.EmulatorConfigRegistry.specFor(it) } != null,
-            showPeanutsBuildFolder = showsPeanutsBuildFolder(config)
+            showPeanutsBuildFolder = showsPeanutsBuildFolder(config),
+            showDsScreenLayout = showsDsScreenLayout(config)
         )
+
+        private fun showsDsScreenLayout(config: PlatformEmulatorConfig): Boolean =
+            config.effectiveEmulatorId == EmulatorRegistry.BUILTIN_ID &&
+                DsScreenLayoutOptions.appliesTo(
+                    config.selectedCore
+                        ?: LibretroCoreRegistry.getDefaultCoreForPlatform(config.platform.slug)?.coreId
+                )
 
         private fun showsPeanutsBuildFolder(config: PlatformEmulatorConfig): Boolean =
             com.nendo.argosy.data.platform.PlatformDefinitions.getCanonicalSlug(config.platform.slug) ==
@@ -324,6 +359,7 @@ internal fun createPlatformDetailLayout() = SettingsLayout<PlatformDetailItem, P
     sectionTitleRes = {
         when (it) {
             "emulator" -> R.string.settings_platform_section_emulator
+            "ds_layout" -> R.string.settings_platform_section_ds_layout
             "platform" -> R.string.settings_platform_section_platform
             "bios" -> R.string.settings_platform_section_bios
             "sync" -> R.string.settings_platform_section_sync
@@ -618,6 +654,20 @@ fun PlatformDetailSection(
                     title = stringResource(item.labelRes),
                     isFocused = isFocused(item),
                     onClick = { openFrom(item) { viewModel.navigateToCoreOptionsForPlatform() } }
+                )
+                is PlatformDetailItem.DsLayoutUpright -> DsScreenLayoutPreference(
+                    title = stringResource(item.labelRes),
+                    layout = uiState.dsScreenLayout.upright,
+                    isFocused = isFocused(item),
+                    pickerRequestToken = pickerToken(item),
+                    onSelect = { viewModel.selectDsScreenLayout(DsScreenOrientation.UPRIGHT, it) }
+                )
+                is PlatformDetailItem.DsLayoutSideways -> DsScreenLayoutPreference(
+                    title = stringResource(item.labelRes),
+                    layout = uiState.dsScreenLayout.sideways,
+                    isFocused = isFocused(item),
+                    pickerRequestToken = pickerToken(item),
+                    onSelect = { viewModel.selectDsScreenLayout(DsScreenOrientation.SIDEWAYS, it) }
                 )
 
                 is PlatformDetailItem.InfoItem -> {
@@ -1142,6 +1192,25 @@ internal fun platformProfileLabel(id: String?, profiles: PerformanceProfilesStat
     com.nendo.argosy.data.model.PerformanceProfile.STOCK_ID ->
         stringResource(R.string.settings_platform_performance_profile_stock)
     else -> profiles.profile(id)?.name ?: stringResource(R.string.settings_platform_performance_profile_unavailable)
+}
+
+@Composable
+private fun DsScreenLayoutPreference(
+    title: String,
+    layout: DsScreenLayout,
+    isFocused: Boolean,
+    pickerRequestToken: Int,
+    onSelect: (DsScreenLayout) -> Unit
+) {
+    CyclePreference(
+        title = title,
+        value = stringResource(layout.labelRes),
+        isFocused = isFocused,
+        options = DsScreenLayout.entries.map { stringResource(it.labelRes) },
+        selectedIndex = layout.ordinal,
+        onSelect = { onSelect(DsScreenLayout.entries[it]) },
+        pickerRequestToken = pickerRequestToken
+    )
 }
 
 @Composable

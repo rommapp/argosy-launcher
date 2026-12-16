@@ -21,7 +21,8 @@ enum class HotkeyAction {
     SPEEDRUN_RESET_TIMER,
     SUN_BRIGHTER,
     SUN_DIMMER,
-    RECENTER_GYRO_AIM
+    RECENTER_GYRO_AIM,
+    NEXT_SCREEN_LAYOUT
 }
 
 enum class HotkeyScopeType { GLOBAL, PLATFORM, CORE }

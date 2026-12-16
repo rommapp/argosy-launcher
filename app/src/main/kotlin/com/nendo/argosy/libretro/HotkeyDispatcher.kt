@@ -34,6 +34,7 @@ class HotkeyDispatcher(
     private val onSpeedrunResetTimer: () -> Unit,
     private val onStepSunLevel: (Int) -> Unit,
     private val onRecenterGyroAim: () -> Unit,
+    private val onNextScreenLayout: () -> Unit,
     private val quickSave: (screenshot: Bitmap?, onResult: (Boolean) -> Unit) -> Unit,
     private val quickLoad: (onResult: (Boolean) -> Unit) -> Unit
 ) {
@@ -193,6 +194,11 @@ class HotkeyDispatcher(
             }
             HotkeyAction.RECENTER_GYRO_AIM -> {
                 onRecenterGyroAim()
+                hotkeyManager.clearState()
+                return true
+            }
+            HotkeyAction.NEXT_SCREEN_LAYOUT -> {
+                onNextScreenLayout()
                 hotkeyManager.clearState()
                 return true
             }

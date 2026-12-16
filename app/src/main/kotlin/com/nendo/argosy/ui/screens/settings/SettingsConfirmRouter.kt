@@ -1788,6 +1788,14 @@ private fun routePlatformDetailConfirm(vm: SettingsViewModel, state: SettingsUiS
             vm.requestEnumPicker(PlatformDetailItem.PerformanceProfile.key)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
+        PlatformDetailItem.DsLayoutUpright -> {
+            vm.requestEnumPicker(PlatformDetailItem.DsLayoutUpright.key)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        PlatformDetailItem.DsLayoutSideways -> {
+            vm.requestEnumPicker(PlatformDetailItem.DsLayoutSideways.key)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
         PlatformDetailItem.DownloadDefaults -> {
             vm.openPlatformDownloadDefaults(config.platform.slug)
             return InputResult.handled(SoundType.OPEN_MODAL)

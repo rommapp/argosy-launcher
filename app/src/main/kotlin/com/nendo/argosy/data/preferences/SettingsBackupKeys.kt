@@ -196,7 +196,9 @@ object SettingsBackupKeys {
         SettingsBackupKey("builtin_black_frame_insertion", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("builtin_skip_duplicate_frames", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("builtin_force_software_timing", SettingsBackupType.BOOLEAN),
-        SettingsBackupKey("builtin_frames_enabled", SettingsBackupType.BOOLEAN)
+        SettingsBackupKey("builtin_frames_enabled", SettingsBackupType.BOOLEAN),
+        SettingsBackupKey("ds_screen_layout_upright", SettingsBackupType.STRING),
+        SettingsBackupKey("ds_screen_layout_sideways", SettingsBackupType.STRING)
     )
 
     private val BUILTIN_AUDIO = listOf(

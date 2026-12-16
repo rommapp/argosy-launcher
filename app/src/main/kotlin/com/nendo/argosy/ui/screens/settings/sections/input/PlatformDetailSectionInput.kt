@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.settings.sections.input
 
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.emulator.BiosFolderSource
+import com.nendo.argosy.data.preferences.DsScreenOrientation
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -147,6 +148,14 @@ internal class PlatformDetailSectionInput(
             }
             PlatformDetailItem.PerformanceProfile -> {
                 viewModel.cyclePlatformPerformanceProfile(config.platform.slug, direction)
+                InputResult.HANDLED
+            }
+            PlatformDetailItem.DsLayoutUpright -> {
+                viewModel.cycleDsScreenLayout(DsScreenOrientation.UPRIGHT, direction)
+                InputResult.HANDLED
+            }
+            PlatformDetailItem.DsLayoutSideways -> {
+                viewModel.cycleDsScreenLayout(DsScreenOrientation.SIDEWAYS, direction)
                 InputResult.HANDLED
             }
             else -> InputResult.UNHANDLED

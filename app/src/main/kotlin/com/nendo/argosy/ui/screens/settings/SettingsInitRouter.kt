@@ -73,6 +73,10 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
         }
     }.launchIn(vm.viewModelScope)
 
+    vm.dsScreenLayoutDelegate.state.onEach { layouts ->
+        vm._uiState.update { it.copy(dsScreenLayout = layouts) }
+    }.launchIn(vm.viewModelScope)
+
     vm.performanceProfilesDelegate.state.onEach { performance ->
         vm._uiState.update { state ->
             val updated = state.copy(performanceProfiles = performance)

@@ -19,6 +19,7 @@ import com.nendo.argosy.ui.screens.settings.sections.CoreOptionsSection
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysSection
 import com.nendo.argosy.ui.screens.settings.sections.DriversSection
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorOptionsSection
+import com.nendo.argosy.ui.screens.settings.sections.CustomEmulatorsSection
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorsSection
 import com.nendo.argosy.ui.screens.settings.sections.FrameSection
 import com.nendo.argosy.ui.screens.settings.sections.GameButtonsSection
@@ -116,6 +117,7 @@ internal fun SettingsSectionContent(
             viewModel = viewModel,
             onLaunchSavePathPicker = onLaunchSavePathPicker
         )
+        SettingsSection.CUSTOM_EMULATORS -> CustomEmulatorsSection(uiState, viewModel)
         SettingsSection.PLATFORM_DETAIL -> PlatformDetailSection(
             uiState = uiState,
             viewModel = viewModel,

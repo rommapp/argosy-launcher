@@ -62,6 +62,15 @@ fun realFsFal(): FileAccessLayer = mockk<FileAccessLayer>(relaxed = true).also {
     every { fal.copyDirectory(any(), any()) } answers {
         File(firstArg<String>()).copyRecursively(File(secondArg<String>()), overwrite = true)
     }
+    every { fal.move(any(), any()) } answers {
+        runCatching {
+            java.nio.file.Files.move(
+                File(firstArg<String>()).toPath(),
+                File(secondArg<String>()).toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            )
+        }.isSuccess
+    }
     every { fal.listFiles(any()) } answers { directListing(firstArg()) }
     every { fal.listFilesUnion(any()) } answers { directListing(firstArg()) ?: emptyList() }
     every { fal.isListable(any()) } answers { File(firstArg<String>()).list() != null }

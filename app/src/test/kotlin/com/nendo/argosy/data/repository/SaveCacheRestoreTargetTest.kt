@@ -91,6 +91,7 @@ class SaveCacheRestoreTargetTest {
             saveUnitResolver = saveUnitResolver,
             gciSaveHandler = GciSaveHandler(context, fal, archiver),
             sigilSaveHandler = sigil,
+            emulatorResolver = mockk(relaxed = true),
             connectionManager = com.nendo.argosy.data.sync.fixtures.legacyServer(),
         )
     }

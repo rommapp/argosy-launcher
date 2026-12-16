@@ -1373,13 +1373,66 @@ object EmulatorRegistry {
     private val emulatorMap = emulators.associateBy { it.id }
     private val packageMap = emulators.associateBy { it.packageName }
 
-    fun getAll(): List<EmulatorDef> = emulators
+    private class Merged(
+        val source: CustomEmulatorOverlay?,
+        val allEmulators: List<EmulatorDef>,
+        val emulatorMap: Map<String, EmulatorDef>,
+        val packageMap: Map<String, EmulatorDef>
+    )
 
-    fun getById(id: String): EmulatorDef? = emulatorMap[id]
+    @Volatile
+    private var merged: Merged? = null
 
-    fun getByPackage(packageName: String): EmulatorDef? = packageMap[packageName]
+    private fun merged(): Merged {
+        val source = CustomEmulatorOverlays.current
+        merged?.takeIf { it.source === source }?.let { return it }
+        return Merged(
+            source = source,
+            allEmulators = emulators + source?.emulators.orEmpty().filterNot { emulatorMap.containsKey(it.id) },
+            emulatorMap = source?.emulatorsById.orEmpty() + emulatorMap,
+            packageMap = source?.emulatorsByPackage.orEmpty() + packageMap
+        ).also { merged = it }
+    }
 
-    fun isKnownPackage(packageName: String): Boolean = packageMap.containsKey(packageName)
+    internal fun familiesFor(overlay: CustomEmulatorOverlay?): List<EmulatorFamily> =
+        if (overlay == null) emulatorFamilies else emulatorFamilies + overlay.families
+
+    @Volatile
+    private var detectedVariantPackages: Map<String, String> = emptyMap()
+
+    fun setDetectedVariantPackages(packages: Map<String, String>) {
+        detectedVariantPackages = packages
+    }
+
+    fun getPackageForId(id: String): String? =
+        getById(id)?.packageName ?: detectedVariantPackages[id]
+
+    fun isBuiltinId(id: String): Boolean = emulatorMap.containsKey(id)
+
+    fun isBuiltinPackage(packageName: String): Boolean = packageMap.containsKey(packageName)
+
+    fun isCustom(id: String): Boolean {
+        if (isBuiltinId(id)) return false
+        val source = CustomEmulatorOverlays.current ?: return false
+        return id in source.customIds || familyBaseIdFor(id, familiesFor(source)) in source.customIds
+    }
+
+    fun builtinPackages(): Set<String> = packageMap.keys
+
+    fun builtinFamilyPatterns(): List<String> = emulatorFamilies.flatMap { it.packagePatterns }
+
+    fun builtinFamilyForPackage(packageName: String): EmulatorFamily? =
+        emulatorFamilies.find { matchesFamily(packageName, it) }
+
+    fun builtinFamilyBaseIds(): Set<String> = emulatorFamilies.map { it.baseId }.toSet()
+
+    fun getAll(): List<EmulatorDef> = merged().allEmulators
+
+    fun getById(id: String): EmulatorDef? = merged().emulatorMap[id]
+
+    fun getByPackage(packageName: String): EmulatorDef? = merged().packageMap[packageName]
+
+    fun isKnownPackage(packageName: String): Boolean = merged().packageMap.containsKey(packageName)
 
     fun isAdHoc(def: EmulatorDef): Boolean = def.id.startsWith(ADHOC_ID_PREFIX)
 
@@ -1403,13 +1456,18 @@ object EmulatorRegistry {
     )
 
     fun getAlternatives(packageName: String): List<EmulatorDef> =
-        emulators.filter { it.packageName == packageName }
+        getAll().filter { it.packageName == packageName }
 
-    fun getUpdateCheckable(): List<EmulatorDef> = emulators.filter { it.releaseSource != null }
+    fun getUpdateCheckable(): List<EmulatorDef> = getAll().filter { it.releaseSource != null }
 
     fun getForPlatform(platformId: String): List<EmulatorDef> {
         val canonical = PlatformDefinitions.getCanonicalSlug(platformId)
-        return emulators.filter { canonical in it.supportedPlatforms }
+        return getAll().filter { canonical in it.supportedPlatforms }
+    }
+
+    fun getCustomForPlatform(platformId: String): List<EmulatorDef> {
+        val canonical = PlatformDefinitions.getCanonicalSlug(platformId)
+        return CustomEmulatorOverlays.current?.emulators?.filter { canonical in it.supportedPlatforms }.orEmpty()
     }
 
     fun getRecommendedEmulators(): Map<String, List<String>> = recommendedEmulators
@@ -2350,7 +2408,7 @@ object EmulatorRegistry {
         )
     )
 
-    fun getEmulatorFamilies(): List<EmulatorFamily> = emulatorFamilies
+    fun getEmulatorFamilies(): List<EmulatorFamily> = familiesFor(CustomEmulatorOverlays.current)
 
     private val platformExtensionOptions: Map<String, List<ExtensionOption>> = emptyMap()
 
@@ -2367,9 +2425,7 @@ object EmulatorRegistry {
     private val genericPackageSegments = setOf("android", "app", "apk", "release", "main")
 
     private fun matchesPattern(packageName: String, pattern: String): Boolean {
-        val regex = pattern
-            .replace(".", "\\.")
-            .replace("*", ".*")
+        val regex = pattern.split("*").joinToString(".*") { Regex.escape(it) }
         return packageName.matches(Regex(regex))
     }
 
@@ -2378,7 +2434,7 @@ object EmulatorRegistry {
     }
 
     fun findFamilyForPackage(packageName: String): EmulatorFamily? {
-        return emulatorFamilies.find { matchesFamily(packageName, it) }
+        return getEmulatorFamilies().find { matchesFamily(packageName, it) }
     }
 
     /**
@@ -2387,8 +2443,10 @@ object EmulatorRegistry {
      * Variant ids are the base id joined to the package, and base ids contain underscores of their
      * own, so the split has to come from the family list rather than from the shape of the string.
      */
-    fun familyBaseIdFor(emulatorId: String): String =
-        emulatorFamilies
+    fun familyBaseIdFor(emulatorId: String): String = familyBaseIdFor(emulatorId, getEmulatorFamilies())
+
+    private fun familyBaseIdFor(emulatorId: String, families: List<EmulatorFamily>): String =
+        families
             .map { it.baseId }
             .filter { emulatorId == it || emulatorId.startsWith(it + "_") }
             .maxByOrNull { it.length }

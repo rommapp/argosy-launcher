@@ -1,0 +1,155 @@
+# Custom Emulator Definitions
+
+Argosy loads user-defined emulator profiles from:
+
+```
+<external storage>/Argosy/emulators/*.json
+```
+
+Argosy reads the folder when it starts, when Settings opens, when **Settings > Platforms >
+Custom Emulators > Reload** runs, and after the app picker writes a template. It needs the
+**All files access** (Manage Storage) permission to read the folder; without it the folder
+looks empty.
+
+**Settings > Platforms > Custom Emulators** lists every file in the folder with its status:
+the emulators it loaded, or each error with the file, the JSON field and the reason. An error
+that names a platform also shows on that platform's **Storage & Sync** page.
+
+The JSON Schema in [`custom-emulator.schema.json`](custom-emulator.schema.json) describes
+`schemaVersion` 1. Point an editor at it to get completion and checks while writing a file:
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/rommapp/argosy-launcher/main/docs/custom-emulator.schema.json",
+  "schemaVersion": 1,
+  "id": "custom-wiiu-fractal"
+}
+```
+
+Argosy ignores `$schema`. The in-app check is the authority; the schema cannot express every
+rule below (built-in ids and packages change between releases).
+
+## Creating a Template In-App
+
+1. Open **Settings > Platforms > [Platform] > Emulator > Other app...**, or **Game Details >
+   Emulator > Other app...** for one game.
+2. Check **Save as a custom emulator** at the top of the app picker.
+3. Select the installed emulator app.
+
+Argosy writes `<id>.json` under `Argosy/emulators/`, selects the emulator, and shows a notice
+with the relative file path. A template is written to a temporary file first and replaces the
+target only once complete. User-picked **Save Path** and **State Path** overrides are stored in
+Argosy's `emulator_save_config` table; paths in the JSON are fallback defaults.
+
+## What a User File May Do
+
+Files in shared storage can only **add** emulators. Argosy refuses, with an error per rule:
+
+- An `id` that does not start with `custom-`, or that matches a built-in emulator id, a built-in
+  save or state config key (for example `retroarch_psp`, `dolphin_wii`, `pokedaisy_3ds`), a Sigil
+  layout key, any `<builtinId>_<platform>` shape, any `<familyBaseId>_` prefix, or an `adhoc_`
+  prefix.
+- A `packageName` a built-in emulator, built-in family or built-in save package prefix owns.
+- A `packagePatterns` entry (or family pattern) without two fixed leading name parts (`*` and
+  `org.*` are refused), or one that overlaps a built-in package, family pattern or save package
+  prefix. Custom families and patterns are consulted after every built-in one.
+- A save or state path containing `..`, or outside `{extStorage}/...`, `{anyStorage}/...` or
+  `/storage/...`. Inside `Android/data/` only the emulator's own folder is allowed (write it as
+  `{package}`). Paths into `/data`, Argosy's own folders, or another app's data are refused.
+- The `xbox_udata` save handler, which needs root and a built-in emulator.
+- A save handler on a platform it does not serve (see the table below).
+- The same `id` in two files: the first file in name order keeps it, the second gets an error
+  naming both files.
+- A file over 256 KiB, or a `schemaVersion` other than the integer `1`.
+
+## File Layout
+
+- Individual files (one emulator per file) or bundle files (`{ "schemaVersion": 1, "emulators": [ ... ] }`, optional `families`) are both supported.
+- Files load in filename order. A bad file or entry is skipped; the others still load.
+
+## Schema Fields (`schemaVersion: 1`)
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `schemaVersion` | Yes | The integer `1`. |
+| `id` | Yes | `^custom-[a-z0-9_-]+$`, at most 50 characters. |
+| `displayName` | Yes | Label shown in emulator pickers (1-64 chars). |
+| `platforms` | Yes | Non-empty array of canonical platform slugs (e.g. `["wiiu"]`, `["gc", "wii"]`). A singular `platform` string is accepted in place of the array. |
+| `packageName` | Yes | Android `applicationId`, not owned by a built-in emulator. |
+| `packagePatterns` | No | Wildcard patterns (e.g. `["org.fractal.emu.*"]`) matching forks/nightlies; two fixed leading name parts. |
+| `drawsBothScreens` | No | Boolean for dual-screen emulators (default `false`). |
+| `downloadUrl` | No | Optional URL shown in Downloadable when the APK is not installed. |
+| `releaseSource` | No | Update check. `type` is `github` (`repo`), `gitea` (`baseUrl`, `repo`), `gitlab` (`baseUrl`, `projectPath`), or `release_feed` (`latestUrl`). |
+| `launch` | No | `type` (`file_uri`, `custom` (default), `custom_scheme`, `retroarch`, `vita3k`, `peanuts`, `scummvm`), `action` (default `ACTION_VIEW`), `activity`, `uriType` (`file_provider` \| `document_uri` \| `file_path`), `mimeType`, `extraRomKey`, `extraRomAsString`, `launchMethod` (`intent` \| `shell`), `extras` (string/bool map). `custom_scheme` requires `scheme` and `authority`, and accepts `pathPrefix`. |
+| `saves` | No | `handler`, optional `defaultRelativePath` / `defaultPaths` (supports `{extStorage}`, `{anyStorage}`, `{package}`), `extensions` (for `sram_file` and `n64_gamedata`), `savesBesideRom`. |
+| `platformSaves` | No | Optional map of `platformSlug -> saves` for multi-platform emulators. |
+| `states` | No | Optional flat-directory save-state config: `handler` (`none`, `retroarch_state`, `drastic_dss`, `melonds_mln`, `pizzaboy_state`, `ppsspp_ppst`, `duckstation_sav`, `azahar_cst`, `custom`), plus `pattern` (`suffix_number` \| `name_and_slot` \| `serial_and_slot`), `extension`, `separator`, `autoSlotSuffix`, `maxSlots`, optional `defaultRelativePath`/`defaultPaths` (same path rules as `saves`). |
+| `families` | No | Bundle files only. Each entry needs `baseId` (same rules as `id`), `displayNamePrefix`, `packagePatterns`, and `platforms` (or `platform`). Optional: `drawsBothScreens`, `downloadUrl`, `launch`. |
+
+### `saves.handler` Values
+
+| Handler | Platforms |
+| --- | --- |
+| `none` | any |
+| `sram_file` | `nes`, `snes`, `satellaview`, `n64`, `gb`, `gbc`, `vb`, `gba`, `pokemini`, `nds`, `dsi`, `sg1000`, `sms`, `genesis`, `32x`, `gg`, `lynx`, `tg16`, `supergrafx`, `ngp`, `ngpc`, `wonderswan`, `wsc` |
+| `wiiu_mlc` | `wiiu` |
+| `gc_gci` | `gc` |
+| `wii_nand` | `wii` |
+| `switch_yuzu`, `switch_ryujinx`, `switch_peanuts` | `switch`, `switch2` |
+| `3ds_sdmc` | `3ds` |
+| `ps2_memcard` | `ps2` |
+| `psp_savedata` | `psp` |
+| `ps3_savedata` | `ps3` |
+| `vita_folder` | `vita` |
+| `xbox360_content` | `xbox360` |
+| `n64_gamedata` | `n64` |
+| `dreamcast_vmu` | `dreamcast` |
+| `xbox_udata` | refused in user files |
+
+## Examples
+
+### Wii U (`wiiu_mlc`)
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/rommapp/argosy-launcher/main/docs/custom-emulator.schema.json",
+  "schemaVersion": 1,
+  "id": "custom-wiiu-fractal",
+  "displayName": "Fractal",
+  "platforms": ["wiiu"],
+  "packageName": "dev.dfd.fractal",
+  "packagePatterns": ["dev.dfd.fractal.*"],
+  "launch": {
+    "action": "android.intent.action.VIEW",
+    "activity": "dev.dfd.fractal.emulation.EmulationActivity",
+    "uriType": "file_provider"
+  },
+  "saves": {
+    "handler": "wiiu_mlc",
+    "defaultPaths": [
+      "{extStorage}/Android/data/{package}/files/mlc01/usr/save/00050000",
+      "{anyStorage}/Fractal/mlc01/usr/save/00050000"
+    ]
+  }
+}
+```
+
+### 3DS Fork with Title-ID Save States (`azahar_cst`)
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "custom-3ds-azahar-rf",
+  "displayName": "Azahar RF",
+  "platforms": ["3ds"],
+  "packageName": "io.example.azahar.rf",
+  "launch": {
+    "action": "android.intent.action.MAIN",
+    "activity": "org.citra.citra_emu.activities.EmulationActivity",
+    "uriType": "file_path",
+    "extraRomKey": "SelectedGame"
+  },
+  "saves": { "handler": "3ds_sdmc" },
+  "states": { "handler": "azahar_cst" }
+}
+```

@@ -201,6 +201,7 @@ internal fun routeApplySectionEntry(vm: SettingsViewModel, section: SettingsSect
         }
         SettingsSection.LAUNCH_TARGETS -> routeEnterLaunchTargets(vm)
         SettingsSection.MANAGED_INSTALLERS -> vm.openManagedInstallers()
+        SettingsSection.CUSTOM_EMULATORS -> vm.reloadCustomEmulators()
         else -> {}
     }
 }

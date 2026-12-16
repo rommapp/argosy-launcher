@@ -98,6 +98,12 @@ interface FileAccessLayer {
     fun copyFile(source: String, dest: String): Boolean
     fun copyDirectory(source: String, dest: String): Boolean
 
+    /**
+     * Moves the file at [source] onto [dest], replacing any file there. Atomic where both paths
+     * sit on one volume that supports it. False leaves [dest] as it was.
+     */
+    fun move(source: String, dest: String): Boolean
+
     // Walk
     fun walk(path: String): Sequence<FileInfo>
 

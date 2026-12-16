@@ -271,6 +271,9 @@ internal fun GameDetailModals(
             intro = stringResource(R.string.gamedetail_app_picker_intro),
             apps = pickerState.appPickerApps,
             focusIndex = pickerState.appPickerFocusIndex,
+            showCreateProfileToggle = true,
+            createCustomProfile = pickerState.appPickerSaveAsCustom,
+            onToggleCreateProfile = viewModel.pickerModalDelegate::toggleAppPickerSaveAsCustom,
             onItemTap = viewModel.pickerModalDelegate::focusAppPickerRow,
             onConfirm = viewModel.pickerModalDelegate::confirmAppPickerSelection,
             onDismiss = viewModel.pickerModalDelegate::dismissAppPicker

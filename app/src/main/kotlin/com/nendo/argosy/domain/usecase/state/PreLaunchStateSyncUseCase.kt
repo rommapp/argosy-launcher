@@ -170,7 +170,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
                 when (
                     syncSlot(
                         serverState, localByRommId, localBySlot, channelName, api, game, gameId,
-                        emulatorId, coreId, coreVersion, runningCore
+                        emulatorId, packageToResolve, coreId, coreVersion, runningCore
                     )
                 ) {
                     SlotOutcome.DOWNLOADED -> downloadedCount++
@@ -200,6 +200,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
         game: GameEntity,
         gameId: Long,
         emulatorId: String,
+        emulatorPackage: String,
         coreId: String?,
         coreVersion: String?,
         runningCore: String?
@@ -258,7 +259,9 @@ class PreLaunchStateSyncUseCase @Inject constructor(
         return when (result) {
             is StateCacheManager.StateCloudResult.Success -> {
                 Log.d(TAG, "Downloaded state ${serverState.fileName} for ${game.title}")
-                materializeToLiveDir(serverState.id, game.localPath, game.platformSlug, emulatorId, coreId, coreVersion)
+                materializeToLiveDir(
+                    serverState.id, game.localPath, game.platformSlug, emulatorId, emulatorPackage, coreId, coreVersion
+                )
                 SlotOutcome.DOWNLOADED
             }
             is StateCacheManager.StateCloudResult.OtherCoreFormat -> {
@@ -295,6 +298,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
         romPath: String?,
         platformSlug: String,
         emulatorId: String,
+        emulatorPackage: String,
         coreId: String?,
         coreVersion: String?
     ) {
@@ -315,7 +319,8 @@ class PreLaunchStateSyncUseCase @Inject constructor(
             platformId = platformSlug,
             romPath = romPath,
             currentCoreId = coreId,
-            currentCoreVersion = coreVersion
+            currentCoreVersion = coreVersion,
+            emulatorPackage = emulatorPackage
         )) {
             is RestoreStateResult.Success ->
                 Log.d(TAG, "Restored downloaded state slot ${cached.slotNumber} to live dir")

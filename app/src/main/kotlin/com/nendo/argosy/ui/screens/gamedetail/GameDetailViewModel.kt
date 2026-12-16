@@ -593,7 +593,19 @@ class GameDetailViewModel @Inject constructor(
             is PickerSelection.OtherApp -> {
                 val gameId = currentGameId
                 val game = gameRepository.getById(gameId) ?: return
-                configureEmulatorUseCase.setAdHocForGame(gameId, game.platformId, selection.app.packageName, selection.app.displayName)
+                if (selection.saveAsCustom) {
+                    val installed = pickerModalDelegate.saveAppAsCustomEmulator(game.platformSlug, selection.app)
+                    if (installed != null) {
+                        configureEmulatorUseCase.setForGame(gameId, game.platformId, game.platformSlug, installed)
+                    }
+                } else {
+                    configureEmulatorUseCase.setAdHocForGame(
+                        gameId,
+                        game.platformId,
+                        selection.app.packageName,
+                        selection.app.displayName
+                    )
+                }
                 loadGame(gameId)
                 perGameSettingsDelegate.refresh(gameId)
             }

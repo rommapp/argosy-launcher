@@ -4,6 +4,7 @@ import android.content.Context
 import com.nendo.argosy.R
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.StateSupportResolver
+import com.nendo.argosy.data.emulator.packageForEmulator
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.domain.model.UnifiedStateEntry
@@ -159,9 +160,11 @@ class SaveChannelStatesDelegate @Inject constructor(
                 )
                 return@launch
             }
-            val emulatorId = emulatorResolver.getEmulatorIdForGame(currentGameId, game.platformId, game.platformSlug)
+            val resolvedPackage = emulatorResolver.getEmulatorPackageForGame(currentGameId, game.platformId, game.platformSlug)
+            val emulatorId = resolvedPackage?.let { emulatorResolver.resolveEmulatorId(it) }
                 ?: state.emulatorId
                 ?: return@launch
+            val emulatorPackage = emulatorResolver.packageForEmulator(emulatorId, resolvedPackage)
 
             val result = restoreStateUseCase(
                 cacheId = cacheId,
@@ -170,7 +173,8 @@ class SaveChannelStatesDelegate @Inject constructor(
                 romPath = romPath,
                 currentCoreId = state.currentCoreId,
                 currentCoreVersion = state.currentCoreVersion,
-                forceRestore = forceRestore
+                forceRestore = forceRestore,
+                emulatorPackage = emulatorPackage
             )
 
             when (result) {

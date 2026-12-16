@@ -1548,10 +1548,11 @@ class GameLauncher @Inject constructor(
 
         if (emulator.launchAction == Intent.ACTION_VIEW) {
             val bindsDocument = config.defaultDataBinding == RomBindingFormat.DOCUMENT_URI
-            val document = if (!bindsDocument) null else if (config.documentInRomFolderTree) {
-                getRomFolderTreeDocumentUri(romFile)
-            } else {
-                getDocumentUri(romFile)
+            val document = when {
+                !bindsDocument -> null
+                documentUri != null -> documentUri
+                config.documentInRomFolderTree -> getRomFolderTreeDocumentUri(romFile)
+                else -> getDocumentUri(romFile)
             }
             val notGranted = config.defaultDataBinding == RomBindingFormat.ABSOLUTE_PATH || document != null
             val uri = when {

@@ -17,12 +17,22 @@ import java.io.File
  */
 class XboxSaveHandler(
     private val context: Context,
-    fal: FileAccessLayer,
+    private val fal: FileAccessLayer,
     saveArchiver: SaveArchiver
 ) : FolderSaveHandler(context, fal, saveArchiver, PLATFORM_SLUG, TAG) {
 
     override fun resolveBasePath(config: SavePathConfig, basePathOverride: String?): String? =
-        super.resolveBasePath(config, null)
+        udataPath(config, null)
+
+    internal fun udataPath(config: SavePathConfig, emulatorPackage: String?): String? {
+        val resolvedPaths = SavePathRegistry.resolvePathWithPackage(
+            config,
+            emulatorPackage,
+            externalStorageRoots = fal.externalStorageRoots()
+        )
+        return resolvedPaths.firstOrNull { fal.exists(it) && fal.isDirectory(it) }
+            ?: resolvedPaths.firstOrNull()
+    }
 
     override fun findSaveFolderBySaveId(basePath: String, saveId: String): String? {
         val staged = stagingDir(saveId)
@@ -46,7 +56,7 @@ class XboxSaveHandler(
         context: SaveContext
     ): PreparedSave? = withContext(Dispatchers.IO) {
         val saveId = context.saveId ?: return@withContext null
-        val basePath = resolveBasePath(context.config, context.basePathOverride)
+        val basePath = udataPath(context.config, context.emulatorPackage)
             ?: return@withContext null
 
         if (!stage(basePath, saveId, File(localPath))) {
@@ -56,13 +66,21 @@ class XboxSaveHandler(
         super.prepareForUpload(localPath, context)
     }
 
-    override fun unpackArchive(tempFile: File, targetFolder: File, saveId: String?): Boolean {
-        if (!super.unpackArchive(tempFile, targetFolder, saveId)) return false
+    override val placesWithEmulatorPackage: Boolean = true
+
+    override fun unpackArchive(
+        tempFile: File,
+        targetFolder: File,
+        saveId: String?,
+        config: SavePathConfig?,
+        emulatorPackage: String?
+    ): Boolean {
+        if (!super.unpackArchive(tempFile, targetFolder, saveId, config, emulatorPackage)) return false
         val id = saveId ?: run {
             Logger.error(TAG, "unpackArchive: no save id, cannot place the save in hakuX")
             return false
         }
-        return writeBack(targetFolder, id)
+        return writeBack(targetFolder, id, config, emulatorPackage)
     }
 
     private fun stage(udataPath: String, saveId: String, destination: File): Boolean {
@@ -91,9 +109,14 @@ class XboxSaveHandler(
         }
     }
 
-    private fun writeBack(staged: File, saveId: String): Boolean {
-        val config = SavePathRegistry.getConfigForPlatform(EMULATOR_ID, PLATFORM_SLUG)
-        val udataPath = config?.let { resolveBasePath(it, null) } ?: run {
+    private fun writeBack(
+        staged: File,
+        saveId: String,
+        config: SavePathConfig?,
+        emulatorPackage: String?
+    ): Boolean {
+        val resolved = config ?: SavePathRegistry.getConfigForPlatform(EMULATOR_ID, PLATFORM_SLUG)
+        val udataPath = resolved?.let { udataPath(it, emulatorPackage) } ?: run {
             Logger.error(TAG, "writeBack: no hakuX save path configured")
             return false
         }

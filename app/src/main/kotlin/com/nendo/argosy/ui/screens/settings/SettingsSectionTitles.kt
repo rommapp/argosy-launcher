@@ -57,6 +57,7 @@ internal fun settingsSectionTitle(
     SettingsSection.NAVIGATION -> stringResource(R.string.settings_shell_header_navigation)
     SettingsSection.MANAGED_INSTALLERS -> stringResource(R.string.settings_shell_header_installers)
     SettingsSection.PLATFORMS -> stringResource(R.string.settings_shell_header_platforms)
+    SettingsSection.CUSTOM_EMULATORS -> stringResource(R.string.settings_shell_header_custom_emulators)
     SettingsSection.BUILTIN_EMULATOR -> stringResource(R.string.settings_shell_header_builtin_emulator)
     SettingsSection.PLATFORM_DETAIL ->
         uiState.emulators.platforms.getOrNull(uiState.platformDetail.platformIndex)?.platform?.name

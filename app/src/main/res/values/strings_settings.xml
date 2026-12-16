@@ -4544,6 +4544,9 @@
     <!-- Subtitle prefix on an installed emulator row with no pending update. The installed
          version, if known, is appended after a dash by code, not part of this string. -->
     <string name="settings_emulator_picker_installed_label">Installed</string>
+    <!-- Subtitle prefix on an installed emulator added as a custom emulator. The installed
+         version, if known, is appended after a dash by code, not part of this string. -->
+    <string name="settings_emulator_picker_installed_custom_label">Installed · Custom</string>
     <!-- Subtitle on the built-in emulator row. %1$s is the libretro core it runs for this
          platform (an upstream name, never translated), %2$s the date and time that core build was
          published. "build" is a noun: the compiled release of the core. -->
@@ -4776,6 +4779,116 @@
     <string name="settings_app_picker_intro">Argosy has no known emulator installed for this platform. Pick any app to launch games with; you can tune how Argosy calls it via Launch Args afterwards.</string>
     <!-- Shown when the device has no other app capable of being launched. -->
     <string name="settings_app_picker_empty">No launchable apps found.</string>
+    <!-- Checkbox label in the app picker modal. "Save" is a verb: keep the chosen app as a custom emulator. -->
+    <string name="settings_app_picker_create_profile_title">Save as a custom emulator</string>
+    <!-- Subtitle under the custom emulator checkbox. %1$s is a folder path such as Argosy/emulators; keep it as is. "Saves" is a noun: the game's save data. -->
+    <string name="settings_app_picker_create_profile_subtitle">Creates a file in %1$s so Argosy can launch this app and find its saves</string>
+    <!-- Notice subtitle after a custom emulator file was written or found. %1$s is the file path relative to shared storage, such as Argosy/emulators/custom-gba-app.json; keep it as is. -->
+    <string name="settings_app_picker_profile_saved_subtitle">Saved to %1$s</string>
+    <!-- Toast title shown after creating a new custom emulator JSON template. -->
+    <string name="settings_app_picker_profile_created_title">Custom emulator profile created</string>
+    <!-- Toast title shown when an existing custom emulator JSON file for the chosen app was loaded. -->
+    <string name="settings_app_picker_profile_exists_title">Custom emulator profile loaded</string>
+    <!-- Toast title shown when creating a custom emulator JSON template failed. -->
+    <string name="settings_app_picker_profile_error_title">Could not create custom profile</string>
+    <!-- Toast subtitle shown when the Argosy/emulators folder could not be created. %1$s is the folder path relative to shared storage. -->
+    <string name="settings_app_picker_profile_err_create_dir">Could not create folder: %1$s</string>
+    <!-- Toast subtitle shown when writing a custom emulator file failed. %1$s is the file path relative to shared storage. -->
+    <string name="settings_app_picker_profile_err_write_file">Could not write file: %1$s</string>
+    <!-- Toast subtitle shown when selecting an app that already belongs to a built-in emulator. %1$s is the built-in emulator's display name, such as Dolphin. -->
+    <string name="settings_app_picker_profile_err_builtin_conflict">%1$s is already a built-in emulator</string>
+    <!-- Toast subtitle shown when a newly written or existing custom emulator file failed validation. %1$s is the file path relative to shared storage. -->
+    <string name="settings_app_picker_profile_err_validation">Profile failed validation: %1$s</string>
+    <!-- Title of the non-crashing warning row in Platform Detail > Storage & Sync when a user emulator JSON fails validation. -->
+    <string name="settings_platform_custom_emulator_warning_title">Custom emulator config error</string>
+    <!-- Count value shown beside the custom emulator config warning row. %1$d is the number of invalid entries or files. -->
+    <plurals name="settings_platform_custom_emulator_warning_count">
+        <item quantity="one">%1$d issue</item>
+        <item quantity="other">%1$d issues</item>
+    </plurals>
+    <!-- Validation error when the custom emulator folder cannot be read. %1$s is the folder path. -->
+    <string name="settings_custom_emulator_err_unreadable_dir">%1$s: cannot read folder</string>
+    <!-- Validation error when a custom emulator JSON file cannot be read. %1$s is the file name. -->
+    <string name="settings_custom_emulator_err_unreadable_file">%1$s: cannot read file</string>
+    <!-- Validation error when a custom emulator file has broken JSON syntax. %1$s is the file name. -->
+    <string name="settings_custom_emulator_err_invalid_json">%1$s: invalid JSON syntax</string>
+    <!-- Validation error when a custom emulator file has a missing or unsupported schemaVersion. %1$s is the file name, %2$s is the expected version number. -->
+    <string name="settings_custom_emulator_err_schema_version">%1$s: unsupported schemaVersion (expected %2$s)</string>
+    <!-- Validation error when a JSON array or object entry has the wrong shape. %1$s is the file name, %2$s is the JSON field path. -->
+    <string name="settings_custom_emulator_err_structure">%1$s: invalid JSON entry (%2$s)</string>
+    <!-- Validation error when the emulator id field is missing or malformed. %1$s is the file name. "custom-" is a literal id prefix; keep it as is. -->
+    <string name="settings_custom_emulator_err_invalid_id">%1$s: id must start with custom- and use only a-z, 0-9, - and _</string>
+    <!-- Validation error when a custom emulator id is one Argosy already uses. %1$s is the file name, %2$s is the id. -->
+    <string name="settings_custom_emulator_err_reserved_id">%1$s: id %2$s is reserved by a built-in emulator</string>
+    <!-- Validation error when two custom emulator files define the same id. %1$s is the file name, %2$s is the id, %3$s is the file that already defines it. -->
+    <string name="settings_custom_emulator_err_duplicate_id">%1$s: id %2$s is already defined in %3$s</string>
+    <!-- Validation error when a custom emulator file is over the size limit. %1$s is the file name. -->
+    <string name="settings_custom_emulator_err_file_too_large">%1$s: file is larger than 256 KB</string>
+    <!-- Validation error when a packagePatterns entry is malformed or too broad. %1$s is the file name, %2$s is the JSON field and pattern. -->
+    <string name="settings_custom_emulator_err_package_pattern">%1$s: package pattern must start with two fixed name parts (%2$s)</string>
+    <!-- Validation error when a package pattern overlaps a built-in emulator. %1$s is the file name, %2$s is the built-in emulator's display name. -->
+    <string name="settings_custom_emulator_err_pattern_conflict">%1$s: package pattern overlaps built-in emulator %2$s</string>
+    <!-- Validation error when a save or state folder points outside shared storage. %1$s is the file name, %2$s is the JSON field and path. -->
+    <string name="settings_custom_emulator_err_path">%1$s: folder must be in shared storage, in the app\'s own Android/data folder, and free of .. (%2$s)</string>
+    <!-- Validation error when a save handler can only be used by a built-in emulator. %1$s is the file name, %2$s is the JSON field and handler. -->
+    <string name="settings_custom_emulator_err_handler_builtin">%1$s: this save handler needs a built-in emulator (%2$s)</string>
+    <!-- Validation error when displayName is missing or too long. %1$s is the file name. -->
+    <string name="settings_custom_emulator_err_display_name">%1$s: invalid or missing displayName</string>
+    <!-- Validation error when the platforms array is missing or empty. %1$s is the file name. -->
+    <string name="settings_custom_emulator_err_platforms">%1$s: missing platforms</string>
+    <!-- Validation error when a platform slug is not recognized. %1$s is the file name, %2$s is the unrecognized platform slug. -->
+    <string name="settings_custom_emulator_err_unknown_platform">%1$s: unknown platform (%2$s)</string>
+    <!-- Validation error when packageName is missing or malformed. %1$s is the file name. -->
+    <string name="settings_custom_emulator_err_package_name">%1$s: invalid or missing packageName</string>
+    <!-- Validation error when a custom emulator names a package a built-in emulator owns. %1$s is the file name, %2$s is the built-in emulator's display name. -->
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: packageName belongs to built-in emulator %2$s</string>
+    <!-- Validation error in the launch section of a custom emulator JSON. %1$s is the file name, %2$s is the invalid JSON field. -->
+    <string name="settings_custom_emulator_err_launch">%1$s: invalid launch setting (%2$s)</string>
+    <!-- Validation error in the saves section of a custom emulator JSON. "Save" is a noun: game save data. %1$s is the file name, %2$s is the invalid JSON field. -->
+    <string name="settings_custom_emulator_err_saves">%1$s: invalid save setting (%2$s)</string>
+    <!-- Validation error in the states section of a custom emulator JSON. "State" is a noun: emulator save-state snapshot. %1$s is the file name, %2$s is the invalid JSON field. -->
+    <string name="settings_custom_emulator_err_states">%1$s: invalid state setting (%2$s)</string>
+    <!-- Validation error in the releaseSource section of a custom emulator JSON. %1$s is the file name, %2$s is the invalid JSON field. -->
+    <string name="settings_custom_emulator_err_release_source">%1$s: invalid releaseSource (%2$s)</string>
+
+    <!-- ===== Custom Emulators (Settings > Platforms > Custom Emulators) ===== -->
+
+    <!-- Settings header for the screen listing custom emulator files. -->
+    <string name="settings_shell_header_custom_emulators">Custom Emulators</string>
+    <!-- Row title in Settings > Platforms that opens the custom emulator list. -->
+    <string name="settings_emulators_custom_title">Custom Emulators</string>
+    <!-- Row subtitle when no custom emulator files are loaded. -->
+    <string name="settings_emulators_custom_none">Add apps Argosy does not know yet</string>
+    <!-- Row subtitle with the number of custom emulators loaded. -->
+    <plurals name="settings_emulators_custom_loaded">
+        <item quantity="one">%1$d loaded</item>
+        <item quantity="other">%1$d loaded</item>
+    </plurals>
+    <!-- Row subtitle with the number of problems found in custom emulator files. -->
+    <plurals name="settings_emulators_custom_problems">
+        <item quantity="one">%1$d problem found</item>
+        <item quantity="other">%1$d problems found</item>
+    </plurals>
+    <!-- Action row that reads the custom emulator folder again. -->
+    <string name="settings_custom_emulators_reload_title">Reload</string>
+    <!-- Subtitle under the reload row. %1$s is a folder path such as Argosy/emulators; keep it as is. -->
+    <string name="settings_custom_emulators_reload_subtitle">Read the files in %1$s again</string>
+    <!-- Title of the row shown when the custom emulator folder holds no files. -->
+    <string name="settings_custom_emulators_empty_title">No custom emulators yet</string>
+    <!-- Subtitle of the empty row. %1$s is a folder path such as Argosy/emulators; keep it as is. .json is a file extension; keep it as is. -->
+    <string name="settings_custom_emulators_empty_subtitle">Put .json files in %1$s on shared storage, then reload</string>
+    <!-- Status beside a custom emulator file with nothing loaded from it. -->
+    <string name="settings_custom_emulators_file_not_loaded">Not loaded</string>
+    <!-- Status beside a custom emulator file that loaded. %1$d is the number of emulators it added. -->
+    <plurals name="settings_custom_emulators_file_loaded">
+        <item quantity="one">%1$d loaded</item>
+        <item quantity="other">%1$d loaded</item>
+    </plurals>
+    <!-- Status beside a file that loaded only in part. %1$d is the number loaded, %2$d the number of problems; the quantity follows %2$d. -->
+    <plurals name="settings_custom_emulators_file_partial">
+        <item quantity="one">%1$d loaded, %2$d problem</item>
+        <item quantity="other">%1$d loaded, %2$d problems</item>
+    </plurals>
 
     <!-- ===== Controller order modal (Settings > components > ControllerOrderModal) ===== -->
 

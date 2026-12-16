@@ -3,6 +3,7 @@ package com.nendo.argosy.data.sync.platform
 import android.content.Context
 import com.nendo.argosy.data.emulator.BuiltinSaveBase
 import com.nendo.argosy.data.emulator.CartFeatureScanner
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.BananaNative
 import com.nendo.argosy.data.emulator.NativeBuildApp
@@ -412,10 +413,14 @@ class SigilSaveHandler @Inject constructor(
                 platformSlug
             }
 
+        fun layoutPlatformKey(platformSlug: String): String = PlatformDefinitions.getCanonicalSlug(platformSlug)
+
+        fun isBuiltinLayoutEmulator(emulatorId: String): Boolean = LAYOUTS.values.any { emulatorId in it }
+
         fun layoutFor(emulatorId: String, platformSlug: String): String? {
-            val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)
-            val platform = if (canonical == "n3ds") "3ds" else canonical
+            val platform = layoutPlatformKey(platformSlug)
             return LAYOUTS[platform]?.get(emulatorId)
+                ?: CustomEmulatorOverlays.current?.sigilLayouts?.get(platform to emulatorId)
         }
 
         /**

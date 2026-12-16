@@ -166,7 +166,7 @@ class StateCacheManager @Inject constructor(
             }
             emulatorId == EmulatorRegistry.BUILTIN_ID -> listOf(libretroStatePathResolver.liveStateBaseDir(gameId).absolutePath)
             userStateOverride != null -> listOf(userStateOverride)
-            else -> StatePathRegistry.resolvePath(config, platformId)
+            else -> StatePathRegistry.resolvePath(config, platformId, emulatorPackage, emulatorId)
         }
         Log.d(TAG, "Searching ${statePaths.size} paths: $statePaths")
 
@@ -762,6 +762,7 @@ class StateCacheManager @Inject constructor(
         romPath: String? = null,
         gameId: Long? = null,
         cachedFile: File? = null,
+        emulatorPackage: String? = null,
     ): String? {
         if (emulatorId == EmulatorRegistry.BUILTIN_ID && gameId != null) {
             val baseDir = libretroStatePathResolver.liveStateBaseDir(gameId)
@@ -793,7 +794,7 @@ class StateCacheManager @Inject constructor(
             )
             retroArchPathResolver.resolveStateDirectories(req)
         } else {
-            StatePathRegistry.resolvePath(config, platformId)
+            StatePathRegistry.resolvePath(config, platformId, emulatorPackage, emulatorId)
         }
         val baseDir = paths.firstOrNull { File(it).exists() } ?: paths.firstOrNull() ?: return null
         return "$baseDir/$fileName"
@@ -902,7 +903,7 @@ class StateCacheManager @Inject constructor(
         serials: Set<String>,
         gameId: Long? = null,
     ): Boolean = withContext(Dispatchers.IO) {
-        val files = autoResumeStateFiles(emulatorId, romPath, platformSlug, coreId, serials, gameId)
+        val files = autoResumeStateFiles(emulatorId, romPath, platformSlug, coreId, serials, gameId, emulatorPackage)
             ?: return@withContext false
         deleteLiveStates(files, romPath, emulatorId)
     }
@@ -971,6 +972,7 @@ class StateCacheManager @Inject constructor(
         coreId: String?,
         serials: Set<String>,
         gameId: Long?,
+        emulatorPackage: String? = null,
     ): List<File>? {
         val config = StatePathRegistry.getConfig(emulatorId)
         if (config == null) {
@@ -1001,7 +1003,7 @@ class StateCacheManager @Inject constructor(
             userStateOverride != null -> listOf(userStateOverride)
             emulatorId == EmulatorRegistry.BUILTIN_ID && gameId != null ->
                 listOf(libretroStatePathResolver.liveStateBaseDir(gameId).absolutePath)
-            else -> StatePathRegistry.resolvePath(config, platformSlug)
+            else -> StatePathRegistry.resolvePath(config, platformSlug, emulatorPackage, emulatorId)
         }
 
         val fileNames = romBaseNames.flatMap { romBaseName ->

@@ -11,6 +11,23 @@ import javax.inject.Singleton
 
 data class SessionEmulator(val packageName: String, val emulatorId: String)
 
+/**
+ * The package [emulatorId] runs as: [launchPackage] when it resolves to [emulatorId], else the
+ * package the registry knows for [emulatorId].
+ */
+fun EmulatorResolver.packageForEmulator(emulatorId: String, launchPackage: String?): String? =
+    launchPackage?.takeIf { resolveEmulatorId(it) == emulatorId } ?: EmulatorRegistry.getPackageForId(emulatorId)
+
+/**
+ * [packageForEmulator] against the package the game launches with.
+ */
+suspend fun EmulatorResolver.packageForEmulator(
+    gameId: Long,
+    platformId: Long,
+    platformSlug: String,
+    emulatorId: String
+): String? = packageForEmulator(emulatorId, getEmulatorPackageForGame(gameId, platformId, platformSlug))
+
 @Singleton
 class EmulatorResolver @Inject constructor(
     private val emulatorDetector: EmulatorDetector,

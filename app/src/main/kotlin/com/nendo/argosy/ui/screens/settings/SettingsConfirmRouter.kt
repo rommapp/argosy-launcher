@@ -104,6 +104,9 @@ import com.nendo.argosy.ui.screens.settings.sections.navigationMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.displaysMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.screensMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorsItem
+import com.nendo.argosy.ui.screens.settings.sections.CustomEmulatorsItem
+import com.nendo.argosy.ui.screens.settings.sections.customEmulatorsItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.customEmulatorsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.createEmulatorsLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.emulatorsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.emulatorsMaxFocusIndex
@@ -309,6 +312,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         }
         SettingsSection.NAVIGATION -> routeNavigationConfirm(vm, state)
         SettingsSection.PLATFORMS -> routeEmulatorsConfirm(vm, state)
+        SettingsSection.CUSTOM_EMULATORS -> routeCustomEmulatorsConfirm(vm, state)
         SettingsSection.BUILTIN_EMULATOR -> routeBuiltinEmulatorConfirm(vm, state)
         SettingsSection.PLATFORM_DETAIL -> routePlatformDetailConfirm(vm, state)
         SettingsSection.EMULATOR_OPTIONS -> routeEmulatorOptionsConfirm(vm, state)
@@ -445,6 +449,17 @@ private fun routeMissingRomsConfirm(vm: SettingsViewModel, state: SettingsUiStat
         MissingRomItem.Empty, null -> InputResult.handled(SoundType.SILENT)
     }
 }
+
+private fun routeCustomEmulatorsConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult =
+    when (customEmulatorsItemAtFocusIndex(state.focusedIndex, state.customEmulators)) {
+        CustomEmulatorsItem.Reload -> if (state.customEmulators.reloading) {
+            InputResult.handled(SoundType.SILENT)
+        } else {
+            vm.reloadCustomEmulators()
+            InputResult.handled(SoundType.SELECT)
+        }
+        else -> InputResult.handled(SoundType.SILENT)
+    }
 
 private fun routeInstallersConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val installers = state.managedInstallers
@@ -1373,6 +1388,7 @@ private fun routeEmulatorsConfirm(vm: SettingsViewModel, state: SettingsUiState)
             return InputResult.handled(SoundType.TOGGLE)
         }
         EmulatorsItem.CheckForUpdates -> vm.forceCheckEmulatorUpdates()
+        EmulatorsItem.CustomEmulators -> vm.navigateToSection(SettingsSection.CUSTOM_EMULATORS)
         is EmulatorsItem.PlatformItem -> vm.navigateToPlatformDetail(item.index)
         else -> {}
     }
@@ -1740,6 +1756,7 @@ private fun computeMaxFocusIndex(
     SettingsSection.PERFORMANCE_PROFILE_EDITOR -> performanceEditorMaxFocusIndex(state.performanceProfiles.editor)
     SettingsSection.GAME_OVERLAY -> gameOverlayMaxFocusIndex(state)
     SettingsSection.PLATFORMS -> emulatorsMaxFocusIndex(state.emulators.platforms)
+    SettingsSection.CUSTOM_EMULATORS -> customEmulatorsMaxFocusIndex(state.customEmulators)
     SettingsSection.BUILTIN_EMULATOR -> builtinEmulatorMaxFocusIndex(state)
     SettingsSection.PLATFORM_DETAIL -> platformDetailMaxFocusIndex(state)
     SettingsSection.EMULATOR_OPTIONS ->

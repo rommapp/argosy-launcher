@@ -22,6 +22,8 @@ data class SavePathConfig(
     private val supported: Boolean = true,
     val requiresRoot: Boolean = false
 ) {
+    internal val savesSupported: Boolean get() = supported
+
     val isUsable: Boolean
         get() = supported && (!requiresRoot || RootShell.isAvailable)
 }
@@ -1017,8 +1019,18 @@ object SavePathRegistry {
         "come.nanodata.armsx2" to "armsx2"
     )
 
+    fun isBuiltinConfigKey(key: String): Boolean = configs.containsKey(key)
+
+    fun builtinSavePackages(): Set<String> = packageToConfigId.keys
+
+    fun builtinSavePackagePrefixes(): Set<String> = packagePrefixToConfigId.keys
+
+    private fun lookupConfig(key: String, current: CustomEmulatorOverlay?): SavePathConfig? =
+        configs[key] ?: current?.saveConfigs?.get(key)
+
     fun getConfig(emulatorId: String): SavePathConfig? {
-        val config = configs[emulatorId] ?: familyFallbackConfig(emulatorId) ?: return null
+        val current = CustomEmulatorOverlays.current
+        val config = lookupConfig(emulatorId, current) ?: familyFallbackConfig(emulatorId, current) ?: return null
         return if (config.isUsable) config else null
     }
 
@@ -1027,9 +1039,15 @@ object SavePathRegistry {
         return getConfig(configId)
     }
 
-    fun resolveConfigIdForPackage(packageName: String): String? {
-        return packageToConfigId[packageName]
+    fun builtinConfigIdForPackage(packageName: String): String? =
+        packageToConfigId[packageName]
             ?: packagePrefixToConfigId.entries.firstOrNull { packageName.startsWith(it.key) }?.value
+
+    fun resolveConfigIdForPackage(packageName: String): String? {
+        val current = CustomEmulatorOverlays.current
+        return builtinConfigIdForPackage(packageName)
+            ?: current?.savePackages?.get(packageName)
+            ?: current?.savePackagePatterns?.firstOrNull { (regex, _) -> regex.matches(packageName) }?.second
     }
 
     /**
@@ -1049,8 +1067,10 @@ object SavePathRegistry {
 
     private val ANDROID_DATA_PACKAGE = Regex("/Android/data/([^/]+)")
 
-    fun getConfigIncludingUnsupported(emulatorId: String): SavePathConfig? =
-        configs[emulatorId] ?: familyFallbackConfig(emulatorId)
+    fun getConfigIncludingUnsupported(emulatorId: String): SavePathConfig? {
+        val current = CustomEmulatorOverlays.current
+        return lookupConfig(emulatorId, current) ?: familyFallbackConfig(emulatorId, current)
+    }
 
     fun getConfigIncludingUnsupportedByPackage(packageName: String): SavePathConfig? {
         val configId = resolveConfigIdForPackage(packageName) ?: return null
@@ -1063,24 +1083,32 @@ object SavePathRegistry {
             ?: getConfigIncludingUnsupported(emulatorId))?.emulatorId ?: emulatorId
 
     /** Family-variant ids are `<baseId>_<package>` (EmulatorRegistry.createDefFromFamily); recover the base config. */
-    private fun familyBaseIdFor(emulatorId: String): String? =
-        EmulatorRegistry.getEmulatorFamilies()
+    private fun familyBaseIdFor(emulatorId: String, current: CustomEmulatorOverlay?): String? =
+        EmulatorRegistry.familiesFor(current)
             .filter { emulatorId.length > it.baseId.length + 1 && emulatorId.startsWith(it.baseId + "_") }
             .maxByOrNull { it.baseId.length }
             ?.baseId
 
-    private fun familyFallbackConfig(emulatorId: String): SavePathConfig? =
-        familyBaseIdFor(emulatorId)?.let { configs[it] }
+    private fun familyFallbackConfig(emulatorId: String, current: CustomEmulatorOverlay?): SavePathConfig? =
+        familyBaseIdFor(emulatorId, current)?.let { lookupConfig(it, current) }
 
-    fun getConfigForPlatform(emulatorId: String, platformSlug: String): SavePathConfig? {
+    fun getConfigForPlatform(emulatorId: String, platformSlug: String): SavePathConfig? =
+        lookupForPlatform(emulatorId, platformSlug)?.takeIf { it.isUsable }
+
+    internal fun getConfigForPlatformIncludingUnsupported(emulatorId: String, platformSlug: String): SavePathConfig? =
+        lookupForPlatform(emulatorId, platformSlug)
+
+    private fun lookupForPlatform(emulatorId: String, platformSlug: String): SavePathConfig? {
+        val current = CustomEmulatorOverlays.current
         val canonicalSlug = PlatformDefinitions.getCanonicalSlug(platformSlug)
-        val config = configs["${emulatorId}_$canonicalSlug"]
-            ?: configs["${emulatorId}_$platformSlug"]
-            ?: configs[emulatorId]
-            ?: familyBaseIdFor(emulatorId)?.let { base ->
-                configs["${base}_$canonicalSlug"] ?: configs["${base}_$platformSlug"] ?: configs[base]
+        return lookupConfig("${emulatorId}_$canonicalSlug", current)
+            ?: lookupConfig("${emulatorId}_$platformSlug", current)
+            ?: lookupConfig(emulatorId, current)
+            ?: familyBaseIdFor(emulatorId, current)?.let { base ->
+                lookupConfig("${base}_$canonicalSlug", current)
+                    ?: lookupConfig("${base}_$platformSlug", current)
+                    ?: lookupConfig(base, current)
             }
-        return config?.takeIf { it.isUsable }
     }
 
     fun getConfigForPlatformByPackage(packageName: String, platformSlug: String): SavePathConfig? {
@@ -1097,14 +1125,20 @@ object SavePathRegistry {
             !config.usesSharedMemoryCard &&
             PlatformDefinitions.getCanonicalSlug(platformSlug) != "psx"
 
-    fun getAllConfigs(): Map<String, SavePathConfig> = configs.filterValues { it.isUsable }
+    fun getAllConfigs(): Map<String, SavePathConfig> =
+        (CustomEmulatorOverlays.current?.saveConfigs.orEmpty() + configs).filterValues { it.isUsable }
 
     fun canSyncWithSettings(
         emulatorId: String,
-        saveSyncEnabled: Boolean
+        saveSyncEnabled: Boolean,
+        platformSlug: String? = null
     ): Boolean {
         if (!saveSyncEnabled) return false
-        return getConfig(emulatorId) != null
+        return if (platformSlug != null) {
+            getConfigForPlatform(emulatorId, platformSlug) != null
+        } else {
+            getConfig(emulatorId) != null
+        }
     }
 
     fun getRetroArchCore(platformId: String): String? {
@@ -1171,9 +1205,10 @@ object SavePathRegistry {
 
         val packageName = if (config.usesPackageTemplate) {
             EmulatorRegistry.getById(config.emulatorId)?.packageName
+                ?: CustomEmulatorOverlays.current?.saveConfigPackages?.get(config.emulatorId)
         } else null
 
-        val paths = config.defaultPaths.flatMap { path ->
+        val paths =config.defaultPaths.flatMap { path ->
             expandPath(
                 path,
                 packageName = packageName,
@@ -1226,7 +1261,9 @@ object SavePathRegistry {
         builtinSavesDir: String? = null
     ): List<String> {
         val packageName = if (config.usesPackageTemplate) {
-            emulatorPackage ?: EmulatorRegistry.getById(config.emulatorId)?.packageName
+            emulatorPackage
+                ?: EmulatorRegistry.getById(config.emulatorId)?.packageName
+                ?: CustomEmulatorOverlays.current?.saveConfigPackages?.get(config.emulatorId)
         } else null
 
         return config.defaultPaths.flatMap { path ->

@@ -31,6 +31,7 @@ import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
 import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.ui.common.resolve
 import com.nendo.argosy.ui.common.sourceLabelsWhereShared
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -244,6 +245,7 @@ internal sealed class PlatformDetailItem(
                 BiosDownload, BiosFolder, BiosInstall, BiosCopy,
                 Header("header_sync", "sync", R.string.settings_platform_section_sync),
                 SyncToggle, SyncNow, SkipFullSync, DownloadDefaults, CombineContent, DecompressNsw,
+                InfoItem("info_custom_emulator_warnings", "sync", { it.hasCustomEmulatorWarnings && !it.isAndroid }),
                 InfoItem("info_package_path", "sync", { it.showSavePath && !it.isBuiltin && !it.isRetroArch }),
                 RomPath, SavePath, MemoryCard, StatePath,
                 RemoveFiles
@@ -279,6 +281,7 @@ internal data class PlatformDetailVisibility(
     val serverConfigured: Boolean = false,
     val serverOnline: Boolean = false,
     val isServerRow: Boolean = false,
+    val hasCustomEmulatorWarnings: Boolean = false,
     /**
      * Installed apps, not rom files. Nothing on this platform is downloaded, emulated or stored
      * by us, so the emulator, BIOS and storage rows have nothing to act on and an emulator
@@ -295,11 +298,13 @@ internal data class PlatformDetailVisibility(
             detail: PlatformDetailState,
             syncEnabled: Boolean,
             memcardCount: Int,
-            serverStatus: ConnectionStatus
+            serverStatus: ConnectionStatus,
+            hasCustomEmulatorWarnings: Boolean = false
         ) = PlatformDetailVisibility(
             serverConfigured = serverStatus != ConnectionStatus.NOT_CONFIGURED,
             serverOnline = serverStatus == ConnectionStatus.ONLINE,
             isServerRow = config.platform.id > 0,
+            hasCustomEmulatorWarnings = hasCustomEmulatorWarnings,
             showCore = config.showCoreSelection,
             showExtension = config.showExtensionSelection,
             showDisplayTarget = config.showDisplayTargetOption,
@@ -375,12 +380,14 @@ internal fun platformDetailVisibilityOf(
     detail: PlatformDetailState
 ): PlatformDetailVisibility {
     val storageConfig = state.storage.platformConfigs.find { it.platformId == config.platform.id }
+    val hasWarnings = state.customEmulators.warningsFor(config.platform.slug).isNotEmpty()
     return PlatformDetailVisibility.from(
         config,
         detail,
         storageConfig?.syncEnabled ?: true,
         storageConfig?.folderMemcardCount ?: -1,
-        state.server.connectionStatus
+        state.server.connectionStatus,
+        hasCustomEmulatorWarnings = hasWarnings
     ).copy(showPerformanceProfile = state.performanceProfiles.available && state.performanceProfiles.tuningEnabled)
 }
 
@@ -435,9 +442,18 @@ fun PlatformDetailSection(
     }
 
     val storageConfig = uiState.storage.platformConfigs.find { it.platformId == config.platform.id }
+    val platformWarnings = remember(uiState.customEmulators.warnings, config.platform.slug) {
+        uiState.customEmulators.warningsFor(config.platform.slug)
+    }
     val profiles = uiState.performanceProfiles
     val visibility = remember(
-        config, detail, storageConfig, uiState.server.connectionStatus, profiles.available, profiles.tuningEnabled
+        config,
+        detail,
+        storageConfig,
+        uiState.server.connectionStatus,
+        profiles.available,
+        profiles.tuningEnabled,
+        platformWarnings
     ) {
         platformDetailVisibilityOf(uiState, config, detail)
     }
@@ -743,6 +759,22 @@ fun PlatformDetailSection(
                                     )
                                 }
                             }
+                        }
+                        "info_custom_emulator_warnings" -> {
+                            val context = LocalContext.current
+                            val warningSubtitle = remember(platformWarnings, context) {
+                                platformWarnings.joinToString("\n") { it.text.resolve(context) }
+                            }
+                            InfoPreference(
+                                title = stringResource(R.string.settings_platform_custom_emulator_warning_title),
+                                value = pluralStringResource(
+                                    R.plurals.settings_platform_custom_emulator_warning_count,
+                                    platformWarnings.size,
+                                    platformWarnings.size
+                                ),
+                                isFocused = false,
+                                subtitle = warningSubtitle
+                            )
                         }
                         "info_package_path" -> {
                             val access = detail.packagePathAccess
@@ -1144,6 +1176,7 @@ fun PlatformDetailSection(
         if (emulators.showAppPickerModal && emulators.appPickerModalState != null) {
             com.nendo.argosy.ui.screens.settings.components.AppPickerModal(
                 state = emulators.appPickerModalState,
+                onToggleCreateProfile = { viewModel.toggleAppPickerCreateProfile() },
                 onItemTap = { index ->
                     viewModel.moveAppPickerFocus(index - emulators.appPickerModalState.focusIndex)
                 },

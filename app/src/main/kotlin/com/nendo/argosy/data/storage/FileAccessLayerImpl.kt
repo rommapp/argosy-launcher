@@ -378,6 +378,37 @@ class FileAccessLayerImpl @Inject constructor(
         }
     }
 
+    override fun move(source: String, dest: String): Boolean {
+        if (isRestrictedPath(source) || isRestrictedPath(dest)) {
+            return copyFile(source, dest) && delete(source)
+        }
+        val from = File(source).toPath()
+        val to = File(dest).toPath()
+        return try {
+            java.nio.file.Files.move(
+                from,
+                to,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            )
+            true
+        } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+            moveReplacing(from, to, source, dest)
+        } catch (e: Exception) {
+            Logger.error(TAG, "move: direct move failed | source=$source, dest=$dest", e)
+            false
+        }
+    }
+
+    private fun moveReplacing(from: java.nio.file.Path, to: java.nio.file.Path, source: String, dest: String): Boolean =
+        try {
+            java.nio.file.Files.move(from, to, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            true
+        } catch (e: Exception) {
+            Logger.error(TAG, "move: replacing move failed | source=$source, dest=$dest", e)
+            false
+        }
+
     override fun walk(path: String): Sequence<FileInfo> {
         if (androidDataAccessor.reaches(path)) {
             return androidDataAccessor.walk(path).map { it.toPlainFileInfo() }

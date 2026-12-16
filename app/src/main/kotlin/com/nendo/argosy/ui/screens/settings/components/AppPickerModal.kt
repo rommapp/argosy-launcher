@@ -20,8 +20,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import coil.compose.SubcomposeAsyncImage
 import com.nendo.argosy.R
+import com.nendo.argosy.data.emulator.definitions.CustomEmulatorRepository
 import com.nendo.argosy.data.platform.LaunchableApp
 import com.nendo.argosy.ui.coil.AppIconData
+import com.nendo.argosy.ui.components.ArgosyCheckState
+import com.nendo.argosy.ui.components.ArgosyCheckbox
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.primitives.OptionItem
@@ -34,6 +37,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyType
 @Composable
 fun AppPickerModal(
     state: AppPickerModalState,
+    onToggleCreateProfile: () -> Unit = {},
     onItemTap: (Int) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
@@ -43,6 +47,9 @@ fun AppPickerModal(
         intro = stringResource(R.string.settings_app_picker_intro),
         apps = state.apps,
         focusIndex = state.focusIndex,
+        showCreateProfileToggle = true,
+        createCustomProfile = state.createCustomProfile,
+        onToggleCreateProfile = onToggleCreateProfile,
         onItemTap = onItemTap,
         onConfirm = onConfirm,
         onDismiss = onDismiss
@@ -55,6 +62,9 @@ fun AppPickerModal(
     intro: String,
     apps: List<LaunchableApp>,
     focusIndex: Int,
+    showCreateProfileToggle: Boolean = false,
+    createCustomProfile: Boolean = false,
+    onToggleCreateProfile: () -> Unit = {},
     onItemTap: (Int) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
@@ -63,10 +73,12 @@ fun AppPickerModal(
     val type = LocalArgosyType.current
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
+    val appFocusOffset = if (showCreateProfileToggle) 1 else 0
 
-    LaunchedEffect(focusIndex) {
-        if (apps.isNotEmpty()) {
-            listState.animateScrollToItemCentered(focusIndex.coerceIn(0, apps.size - 1), reduced)
+    LaunchedEffect(focusIndex, appFocusOffset) {
+        val listIndex = focusIndex - appFocusOffset
+        if (apps.isNotEmpty() && listIndex >= 0) {
+            listState.animateScrollToItemCentered(listIndex.coerceIn(0, apps.size - 1), reduced)
         }
     }
 
@@ -77,6 +89,23 @@ fun AppPickerModal(
         baseWidth = Dimens.modalWidthXl,
         onDismiss = onDismiss
     ) {
+        if (showCreateProfileToggle) {
+            OptionItem(
+                label = stringResource(R.string.settings_app_picker_create_profile_title),
+                subtext = stringResource(
+                    R.string.settings_app_picker_create_profile_subtitle,
+                    CustomEmulatorRepository.RELATIVE_DIR
+                ),
+                isFocused = focusIndex == 0,
+                leading = {
+                    ArgosyCheckbox(
+                        state = if (createCustomProfile) ArgosyCheckState.CHECKED else ArgosyCheckState.UNCHECKED
+                    )
+                },
+                onClick = onToggleCreateProfile
+            )
+        }
+
         if (apps.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -103,13 +132,14 @@ fun AppPickerModal(
                     key = { idx -> apps[idx].packageName }
                 ) { index ->
                     val app = apps[index]
+                    val rowFocusIndex = index + appFocusOffset
                     OptionItem(
                         label = app.displayName,
                         subtext = app.packageName,
-                        isFocused = index == focusIndex,
+                        isFocused = rowFocusIndex == focusIndex,
                         leading = { AppIcon(app = app, modifier = Modifier.size(Dimens.iconLg)) },
                         onClick = {
-                            onItemTap(index)
+                            onItemTap(rowFocusIndex)
                             onConfirm()
                         }
                     )

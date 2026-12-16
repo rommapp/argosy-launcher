@@ -143,6 +143,7 @@ enum class SettingsSection {
     AMBIENT_LED,
     NAVIGATION,
     PLATFORMS,
+    CUSTOM_EMULATORS,
     BUILTIN_EMULATOR,
     BUILTIN_VIDEO,
     BUILTIN_CONTROLS,
@@ -836,12 +837,43 @@ data class EmulatorUpdateModal(
     val state: UpdateModalState = UpdateModalState.Fetching
 )
 
+data class CustomEmulatorWarningUi(
+    val text: com.nendo.argosy.ui.common.DisplayText,
+    val platformSlugs: Set<String> = emptySet()
+)
+
+data class CustomEmulatorFileUi(
+    val fileName: String,
+    val loadedCount: Int,
+    val errors: List<com.nendo.argosy.ui.common.DisplayText>
+)
+
+/**
+ * The custom emulator folder as last loaded. [warnings] holds only errors that name a platform;
+ * [folderErrors] and every file error show in the Custom Emulators screen.
+ */
+data class CustomEmulatorsState(
+    val files: List<CustomEmulatorFileUi> = emptyList(),
+    val folderErrors: List<com.nendo.argosy.ui.common.DisplayText> = emptyList(),
+    val warnings: List<CustomEmulatorWarningUi> = emptyList(),
+    val reloading: Boolean = false
+) {
+    val loadedCount: Int get() = files.sumOf { it.loadedCount }
+    val errorCount: Int get() = folderErrors.size + files.sumOf { it.errors.size }
+
+    fun warningsFor(platformSlug: String): List<CustomEmulatorWarningUi> {
+        val canonical = com.nendo.argosy.data.platform.PlatformDefinitions.getCanonicalSlug(platformSlug)
+        return warnings.filter { canonical in it.platformSlugs }
+    }
+}
+
 data class AppPickerModalState(
     val platformId: Long,
     val platformName: String,
     val platformSlug: String,
     val apps: List<com.nendo.argosy.data.platform.LaunchableApp> = emptyList(),
-    val focusIndex: Int = 0
+    val focusIndex: Int = 0,
+    val createCustomProfile: Boolean = false
 )
 
 data class LaunchArgsModalState(
@@ -2340,6 +2372,7 @@ data class SettingsUiState(
     val launchTargets: LaunchTargetsState = LaunchTargetsState(),
     val controls: ControlsState = ControlsState(),
     val managedInstallers: ManagedInstallersState = ManagedInstallersState(),
+    val customEmulators: CustomEmulatorsState = CustomEmulatorsState(),
     val argosyKeyboard: ArgosyKeyboardSettingsState = ArgosyKeyboardSettingsState(),
     val dsScreenLayout: DsScreenLayoutSettingsState = DsScreenLayoutSettingsState(),
     val performanceProfiles: PerformanceProfilesState = PerformanceProfilesState(),

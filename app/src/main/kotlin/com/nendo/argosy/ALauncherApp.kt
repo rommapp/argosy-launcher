@@ -224,6 +224,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var emulatorDetector: com.nendo.argosy.data.emulator.EmulatorDetector
 
     @Inject
+    lateinit var customEmulatorRepository: com.nendo.argosy.data.emulator.definitions.CustomEmulatorRepository
+
+    @Inject
     lateinit var gameNativeStoreSync: GameNativeStoreSync
 
     @Inject
@@ -274,6 +277,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             return
         }
         clearForegroundFromEarlierProcess()
+        val customEmulatorsLoaded = appScope.launch { customEmulatorRepository.reload() }
         appScope.launch { com.nendo.argosy.util.RootShell.isAvailable }
         appScope.launch { socialSyncCoordinator.discardQueueWithoutSocialAccount() }
         appScope.launch { variantFileCleanup.runOnce() }
@@ -336,6 +340,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             compatCoreCache.evictStale()
         }
         appScope.launch {
+            customEmulatorsLoaded.join()
             coreCrashController.runBootDetection()
             playSessionTracker.checkOrphanedSession()
         }
@@ -346,6 +351,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
                 .collect(imageCacheManager::holdForPlay)
         }
         appScope.launch {
+            customEmulatorsLoaded.join()
             accountSwitchCoordinator.resumeIfInterrupted()
             localHistoryRepair.run()
         }

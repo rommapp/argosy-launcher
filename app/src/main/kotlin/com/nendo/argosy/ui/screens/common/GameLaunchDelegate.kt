@@ -442,7 +442,7 @@ class GameLaunchDelegate @Inject constructor(
                 }
                 val prefs = syncPreferencesRepository.preferences.first()
                 val canSync = resolvedVariantId == null && game.isServerBacked && emulatorId != null &&
-                    SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)
+                    SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled, game.platformSlug)
                 android.util.Log.d("GameLaunchDelegate", "launchGame: emulatorPackage=$emulatorPackage, emulatorId=$emulatorId, canSync=$canSync")
 
                 if (canSync && !emulatorSetUpOrPlayAnyway(ticket, emulatorId, game.localPath)) {

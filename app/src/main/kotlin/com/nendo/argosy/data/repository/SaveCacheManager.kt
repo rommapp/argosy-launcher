@@ -3,6 +3,8 @@ package com.nendo.argosy.data.repository
 import android.content.Context
 import android.util.Log
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.packageForEmulator
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PendingSyncQueueDao
@@ -66,6 +68,7 @@ class SaveCacheManager @Inject constructor(
     private val saveUnitResolver: SaveUnitResolver,
     private val gciSaveHandler: GciSaveHandler,
     private val sigilSaveHandler: SigilSaveHandler,
+    private val emulatorResolver: EmulatorResolver,
     private val connectionManager: dagger.Lazy<RomMConnectionManager>
 ) {
     private val TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
@@ -861,7 +864,25 @@ class SaveCacheManager @Inject constructor(
                     preserveRoots -> saveArchiver.unzipToFolder(cacheFile, targetFile).also { placed ->
                         if (placed) folderHandler?.ensureContainerPrepared(targetFile)
                     }
-                    folderHandler != null -> folderHandler.placeArchive(cacheFile, targetFile, game?.saveId ?: game?.titleId)
+                    folderHandler != null && game != null -> {
+                        val emulatorPackage = if (folderHandler.placesWithEmulatorPackage) {
+                            emulatorResolver.packageForEmulator(
+                                game.id,
+                                game.platformId,
+                                game.platformSlug,
+                                targetEmulatorId
+                            )
+                        } else {
+                            null
+                        }
+                        folderHandler.placeArchive(
+                            cacheFile,
+                            targetFile,
+                            game.saveId ?: game.titleId,
+                            SavePathRegistry.getConfigForPlatform(targetEmulatorId, game.platformSlug),
+                            emulatorPackage
+                        )
+                    }
                     else -> saveArchiver.unzipSingleFolder(cacheFile, targetFile)
                 }
                 Log.d(TAG, "[RESTORE] unzip returned=$ok | post-restore listing of $targetPath: ${restoreListing(targetPath)}")

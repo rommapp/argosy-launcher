@@ -183,11 +183,13 @@ internal fun routeOpenAppPickerModal(vm: SettingsViewModel, platformId: Long) {
                 platformName = config.platform.name,
                 platformSlug = config.platform.slug,
                 apps = apps,
-                focusIndex = 0
+                focusIndex = appPickerInitialFocus(apps.size)
             )
         )
     }
 }
+
+internal fun appPickerInitialFocus(appCount: Int): Int = if (appCount > 0) 1 else 0
 
 internal fun routeCloseAppPickerModal(vm: SettingsViewModel) {
     vm.emulatorDelegate.dismissAppPickerModal()
@@ -197,10 +199,27 @@ internal fun routeMoveAppPickerFocus(vm: SettingsViewModel, delta: Int) {
     vm.emulatorDelegate.moveAppPickerFocus(delta)
 }
 
+internal fun routeToggleAppPickerCreateProfile(vm: SettingsViewModel) {
+    vm.emulatorDelegate.toggleAppPickerCreateProfile()
+}
+
 internal fun routeConfirmAppPickerSelection(vm: SettingsViewModel) {
     val modal = vm._uiState.value.emulators.appPickerModalState ?: return
-    val selected = modal.apps.getOrNull(modal.focusIndex) ?: return
+    if (modal.focusIndex == 0) {
+        vm.emulatorDelegate.toggleAppPickerCreateProfile()
+        return
+    }
+    val selected = modal.apps.getOrNull(modal.focusIndex - 1) ?: return
     vm.viewModelScope.launch {
+        if (modal.createCustomProfile) {
+            val installed = vm.customEmulatorProfiles.create(modal.platformSlug, selected)
+            vm.emulatorDelegate.dismissAppPickerModal()
+            if (installed != null) {
+                vm.configureEmulatorUseCase.setForPlatform(modal.platformId, modal.platformSlug, installed)
+            }
+            vm.loadSettings()
+            return@launch
+        }
         vm.configureEmulatorUseCase.setAdHocForPlatform(
             platformId = modal.platformId,
             packageName = selected.packageName,

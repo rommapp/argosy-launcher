@@ -483,7 +483,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.PLATFORM_DETAIL ->
         SettingsSearchSource.Provided(SettingsSection.PLATFORM_DETAIL, SettingsSearchProvider.ENABLED_PLATFORM_ROWS)
     SettingsSection.EMULATOR_OPTIONS -> SettingsSearchSource.NotSearchable(SettingsSection.EMULATOR_OPTIONS)
-    SettingsSection.SOCIAL -> SettingsSearchSource.Rows(
+    SettingsSection.CUSTOM_EMULATORS -> SettingsSearchSource.NotSearchable(SettingsSection.CUSTOM_EMULATORS)
+    SettingsSection.SOCIAL ->SettingsSearchSource.Rows(
         section = SettingsSection.SOCIAL,
         path = listOf(R.string.settings_search_crumb_social),
         layout = socialLayout,

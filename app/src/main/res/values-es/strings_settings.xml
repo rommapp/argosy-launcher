@@ -2537,6 +2537,73 @@
     <string name="settings_app_picker_title">Seleccionar app - %1$s</string>
     <string name="settings_app_picker_intro">Argosy no tiene ningún emulador conocido instalado para esta plataforma. Elige cualquier app para iniciar los juegos; después puedes ajustar cómo Argosy la invoca desde Argumentos de inicio.</string>
     <string name="settings_app_picker_empty">No se encontraron apps que se puedan iniciar.</string>
+    <string name="settings_emulator_picker_installed_custom_label">Instalado · Personalizado</string>
+    <string name="settings_app_picker_create_profile_title">Guardar como emulador personalizado</string>
+    <string name="settings_app_picker_create_profile_subtitle">Crea un archivo en %1$s para que Argosy pueda abrir esta app y encontrar sus partidas guardadas</string>
+    <string name="settings_app_picker_profile_saved_subtitle">Guardado en %1$s</string>
+    <string name="settings_app_picker_profile_created_title">Perfil de emulador personalizado creado</string>
+    <string name="settings_app_picker_profile_exists_title">Perfil de emulador personalizado cargado</string>
+    <string name="settings_app_picker_profile_error_title">No se pudo crear el perfil personalizado</string>
+    <string name="settings_app_picker_profile_err_create_dir">No se pudo crear la carpeta: %1$s</string>
+    <string name="settings_app_picker_profile_err_write_file">No se pudo escribir el archivo: %1$s</string>
+    <string name="settings_app_picker_profile_err_builtin_conflict">%1$s ya es un emulador integrado</string>
+    <string name="settings_app_picker_profile_err_validation">Error de validación del perfil: %1$s</string>
+    <string name="settings_custom_emulator_err_unreadable_dir">%1$s: no se puede leer la carpeta</string>
+    <string name="settings_custom_emulator_err_unreadable_file">%1$s: no se puede leer el archivo</string>
+    <string name="settings_custom_emulator_err_invalid_json">%1$s: sintaxis JSON no válida</string>
+    <string name="settings_custom_emulator_err_schema_version">%1$s: schemaVersion no compatible (se esperaba %2$s)</string>
+    <string name="settings_custom_emulator_err_structure">%1$s: entrada JSON no válida (%2$s)</string>
+    <string name="settings_custom_emulator_err_invalid_id">%1$s: el id debe empezar por custom- y usar solo a-z, 0-9, - y _</string>
+    <string name="settings_custom_emulator_err_reserved_id">%1$s: el id %2$s está reservado para un emulador integrado</string>
+    <string name="settings_custom_emulator_err_duplicate_id">%1$s: el id %2$s ya está definido en %3$s</string>
+    <string name="settings_custom_emulator_err_file_too_large">%1$s: el archivo supera los 256 KB</string>
+    <string name="settings_custom_emulator_err_package_pattern">%1$s: el patrón de paquete debe empezar con dos partes fijas del nombre (%2$s)</string>
+    <string name="settings_custom_emulator_err_pattern_conflict">%1$s: el patrón de paquete coincide con el emulador integrado %2$s</string>
+    <string name="settings_custom_emulator_err_path">%1$s: la carpeta debe estar en el almacenamiento compartido o en la carpeta Android/data de la propia app, sin .. (%2$s)</string>
+    <string name="settings_custom_emulator_err_handler_builtin">%1$s: este gestor de partidas guardadas necesita un emulador integrado (%2$s)</string>
+    <string name="settings_custom_emulator_err_display_name">%1$s: displayName no válido o faltante</string>
+    <string name="settings_custom_emulator_err_platforms">%1$s: falta platforms</string>
+    <string name="settings_custom_emulator_err_unknown_platform">%1$s: plataforma desconocida (%2$s)</string>
+    <string name="settings_custom_emulator_err_package_name">%1$s: packageName faltante o no válido</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: packageName pertenece al emulador integrado %2$s</string>
+    <string name="settings_custom_emulator_err_launch">%1$s: ajuste de inicio no válido (%2$s)</string>
+    <string name="settings_custom_emulator_err_saves">%1$s: ajuste de guardado no válido (%2$s)</string>
+    <string name="settings_custom_emulator_err_states">%1$s: ajuste de estado no válido (%2$s)</string>
+    <string name="settings_custom_emulator_err_release_source">%1$s: releaseSource no válido (%2$s)</string>
+    <string name="settings_shell_header_custom_emulators">Emuladores personalizados</string>
+    <string name="settings_emulators_custom_title">Emuladores personalizados</string>
+    <string name="settings_emulators_custom_none">Añade apps que Argosy aún no conoce</string>
+    <plurals name="settings_emulators_custom_loaded">
+        <item quantity="one">%1$d cargado</item>
+        <item quantity="many">%1$d cargados</item>
+        <item quantity="other">%1$d cargados</item>
+    </plurals>
+    <plurals name="settings_emulators_custom_problems">
+        <item quantity="one">%1$d problema encontrado</item>
+        <item quantity="many">%1$d problemas encontrados</item>
+        <item quantity="other">%1$d problemas encontrados</item>
+    </plurals>
+    <string name="settings_custom_emulators_reload_title">Recargar</string>
+    <string name="settings_custom_emulators_reload_subtitle">Volver a leer los archivos de %1$s</string>
+    <string name="settings_custom_emulators_empty_title">Aún no hay emuladores personalizados</string>
+    <string name="settings_custom_emulators_empty_subtitle">Pon archivos .json en %1$s del almacenamiento compartido y recarga</string>
+    <string name="settings_custom_emulators_file_not_loaded">No cargado</string>
+    <plurals name="settings_custom_emulators_file_loaded">
+        <item quantity="one">%1$d cargado</item>
+        <item quantity="many">%1$d cargados</item>
+        <item quantity="other">%1$d cargados</item>
+    </plurals>
+    <plurals name="settings_custom_emulators_file_partial">
+        <item quantity="one">%1$d cargados, %2$d problema</item>
+        <item quantity="many">%1$d cargados, %2$d problemas</item>
+        <item quantity="other">%1$d cargados, %2$d problemas</item>
+    </plurals>
+    <string name="settings_platform_custom_emulator_warning_title">Error de configuración de emulador personalizado</string>
+    <plurals name="settings_platform_custom_emulator_warning_count">
+        <item quantity="one">%1$d problema</item>
+        <item quantity="many">%1$d problemas</item>
+        <item quantity="other">%1$d problemas</item>
+    </plurals>
 
     <!-- ===== Controller order modal (Settings > components > ControllerOrderModal) ===== -->
 

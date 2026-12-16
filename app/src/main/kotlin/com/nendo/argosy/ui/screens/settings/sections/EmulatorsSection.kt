@@ -22,6 +22,7 @@ import com.nendo.argosy.ui.common.sourceLabelsWhereShared
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.screens.settings.PlatformEmulatorConfig
+import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.EmulatorPickerPopup
@@ -39,6 +40,8 @@ internal sealed class EmulatorsItem(
     data object CloseOnSessionEnd : EmulatorsItem("close_on_session_end", "platforms")
 
     data object CheckForUpdates : EmulatorsItem("check_updates", "platforms")
+
+    data object CustomEmulators : EmulatorsItem("custom_emulators", "platforms")
 
     class SectionHeader(key: String, section: String, val titleRes: Int) : EmulatorsItem(
         key = key, section = section
@@ -64,6 +67,7 @@ internal sealed class EmulatorsItem(
                 add(SectionHeader("header_active", "platforms", R.string.settings_emulators_section_active))
                 add(CloseOnSessionEnd)
                 add(CheckForUpdates)
+                add(CustomEmulators)
                 active.forEach { add(item(it)) }
                 if (disabled.isNotEmpty()) {
                     add(SectionHeader("header_disabled", "disabled", R.string.settings_emulators_section_disabled))
@@ -182,6 +186,30 @@ fun EmulatorsSection(
                         isFocused = isFocused(item),
                         onClick = { viewModel.forceCheckEmulatorUpdates() }
                     )
+
+                    EmulatorsItem.CustomEmulators -> {
+                        val custom = uiState.customEmulators
+                        ActionPreference(
+                            title = stringResource(R.string.settings_emulators_custom_title),
+                            subtitle = when {
+                                custom.errorCount > 0 -> pluralStringResource(
+                                    R.plurals.settings_emulators_custom_problems,
+                                    custom.errorCount,
+                                    custom.errorCount
+                                )
+                                custom.loadedCount > 0 -> pluralStringResource(
+                                    R.plurals.settings_emulators_custom_loaded,
+                                    custom.loadedCount,
+                                    custom.loadedCount
+                                )
+                                else -> stringResource(R.string.settings_emulators_custom_none)
+                            },
+                            isFocused = isFocused(item),
+                            onClick = {
+                                openFrom(item) { viewModel.navigateToSection(SettingsSection.CUSTOM_EMULATORS) }
+                            }
+                        )
+                    }
 
                     is EmulatorsItem.PlatformItem -> {
                         val config = item.config

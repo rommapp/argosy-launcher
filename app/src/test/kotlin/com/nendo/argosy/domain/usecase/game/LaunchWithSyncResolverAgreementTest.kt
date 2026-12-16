@@ -62,7 +62,7 @@ class LaunchWithSyncResolverAgreementTest {
     @Before
     fun setUp() {
         mockkObject(SavePathRegistry)
-        every { SavePathRegistry.canSyncWithSettings(any(), any()) } returns true
+        every { SavePathRegistry.canSyncWithSettings(any(), any(), any()) } returns true
 
         every { preferencesRepository.preferences } returns MutableStateFlow(SyncPreferences(saveSyncEnabled = true))
         coEvery { gameDao.getById(GAME_ID) } returns game

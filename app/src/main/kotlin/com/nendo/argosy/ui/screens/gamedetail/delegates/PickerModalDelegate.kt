@@ -17,6 +17,8 @@ import com.nendo.argosy.data.model.visibleWithCollapsed
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.ui.common.BuiltinCoreSummary
 import com.nendo.argosy.ui.common.BuiltinCoreSummaryLoader
+import com.nendo.argosy.ui.common.CustomEmulatorProfileCreator
+import com.nendo.argosy.ui.screens.settings.appPickerInitialFocus
 import com.nendo.argosy.ui.input.InputDispatcher.Companion.computeWrappedIndex
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.core.input.SoundType
@@ -85,7 +87,8 @@ data class PickerModalState(
 
     val showAppPicker: Boolean = false,
     val appPickerApps: List<LaunchableApp> = emptyList(),
-    val appPickerFocusIndex: Int = 0
+    val appPickerFocusIndex: Int = 0,
+    val appPickerSaveAsCustom: Boolean = false
 ) {
     val hasAnyPickerOpen: Boolean
         get() = showEmulatorPicker || showCorePicker || showSteamLauncherPicker ||
@@ -99,7 +102,7 @@ data class PickerModalState(
 
 sealed class PickerSelection {
     data class Emulator(val emulator: InstalledEmulator?) : PickerSelection()
-    data class OtherApp(val app: LaunchableApp) : PickerSelection()
+    data class OtherApp(val app: LaunchableApp, val saveAsCustom: Boolean = false) : PickerSelection()
     data class Core(val coreId: String?) : PickerSelection()
     data class SteamLauncher(val launcher: com.nendo.argosy.data.launcher.SteamLauncher?) : PickerSelection()
     data class Disc(val discPath: String) : PickerSelection()
@@ -111,7 +114,8 @@ class PickerModalDelegate @Inject constructor(
     private val emulatorDetector: EmulatorDetector,
     private val soundManager: SoundFeedbackManager,
     private val builtinCoreSummaryLoader: BuiltinCoreSummaryLoader,
-    private val installedAppResolver: InstalledAppResolver
+    private val installedAppResolver: InstalledAppResolver,
+    private val customEmulatorProfiles: CustomEmulatorProfileCreator
 ) {
     private val _state = MutableStateFlow(PickerModalState())
     val state: StateFlow<PickerModalState> = _state.asStateFlow()
@@ -300,7 +304,8 @@ class PickerModalDelegate @Inject constructor(
                 showEmulatorPicker = false,
                 showAppPicker = true,
                 appPickerApps = apps,
-                appPickerFocusIndex = 0
+                appPickerFocusIndex = appPickerInitialFocus(apps.size),
+                appPickerSaveAsCustom = false
             )
         }
         soundManager.play(SoundType.OPEN_MODAL)
@@ -308,24 +313,35 @@ class PickerModalDelegate @Inject constructor(
 
     fun moveAppPickerFocus(delta: Int) {
         _state.update { state ->
-            if (state.appPickerApps.isEmpty()) return@update state
-            val newIndex = computeWrappedIndex(state.appPickerFocusIndex, delta, state.appPickerApps.size - 1, menuWrapMode)
+            val newIndex = computeWrappedIndex(state.appPickerFocusIndex, delta, state.appPickerApps.size, menuWrapMode)
             state.copy(appPickerFocusIndex = newIndex)
         }
     }
 
     fun focusAppPickerRow(index: Int) {
         _state.update { state ->
-            if (index !in state.appPickerApps.indices) state else state.copy(appPickerFocusIndex = index)
+            if (index !in 0..state.appPickerApps.size) state else state.copy(appPickerFocusIndex = index)
         }
+    }
+
+    fun toggleAppPickerSaveAsCustom() {
+        _state.update { it.copy(appPickerSaveAsCustom = !it.appPickerSaveAsCustom) }
+        soundManager.play(SoundType.TOGGLE)
     }
 
     fun confirmAppPickerSelection() {
         val state = _state.value
-        val app = state.appPickerApps.getOrNull(state.appPickerFocusIndex) ?: return
-        _selection.value = PickerSelection.OtherApp(app)
+        if (state.appPickerFocusIndex == 0) {
+            toggleAppPickerSaveAsCustom()
+            return
+        }
+        val app = state.appPickerApps.getOrNull(state.appPickerFocusIndex - 1) ?: return
+        _selection.value = PickerSelection.OtherApp(app, state.appPickerSaveAsCustom)
         _state.update { it.copy(showAppPicker = false) }
     }
+
+    suspend fun saveAppAsCustomEmulator(platformSlug: String, app: LaunchableApp): InstalledEmulator? =
+        customEmulatorProfiles.create(platformSlug, app)
 
     fun dismissAppPicker() {
         _state.update { it.copy(showAppPicker = false, showEmulatorPicker = true) }

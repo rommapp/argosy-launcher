@@ -136,13 +136,13 @@ class SessionEndCoordinator @Inject constructor(
 
         try {
             val prefs = syncPreferencesRepository.preferences.first()
-            if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)) {
+            val game = gameRepository.getById(session.gameId)
+            if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled, game?.platformSlug)) {
                 playSessionTracker.endSession()
                 stopEmulatorAfterSession(session)
                 return
             }
 
-            val game = gameRepository.getById(session.gameId)
             val gameTitle = game?.title ?: "Game"
             val emulatorName = EmulatorRegistry.getById(emulatorId)?.displayName
 

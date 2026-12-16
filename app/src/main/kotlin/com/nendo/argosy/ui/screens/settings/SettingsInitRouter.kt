@@ -62,6 +62,8 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
         vm._uiState.update { it.copy(managedInstallers = installers) }
     }.launchIn(vm.viewModelScope)
 
+    routeObserveCustomEmulators(vm)
+
     vm.argosyKeyboardDelegate.state.onEach { keyboard ->
         vm._uiState.update { state ->
             val updated = state.copy(argosyKeyboard = keyboard)
@@ -478,9 +480,10 @@ internal fun routeObserveModalResetSignal(vm: SettingsViewModel) {
     }.launchIn(vm.viewModelScope)
 }
 
-internal fun routeLoadSettings(vm: SettingsViewModel) {
+internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
     vm.viewModelScope.launch {
         val prefs = vm.preferencesRepository.preferences.first()
+        vm.customEmulatorRepository.reload()
         val installedEmulators = vm.emulatorDetector.detectEmulators()
         val platforms = vm.platformRepository.observeAllPlatforms().first()
 
@@ -497,8 +500,11 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             val isUserConfigured = defaultConfig != null
 
             val recommended = EmulatorRegistry.getRecommendedEmulators()[canonicalSlug] ?: emptyList()
-            val downloadable = recommended
-                .mapNotNull { EmulatorRegistry.getById(it) }
+            val downloadable = (
+                recommended.mapNotNull { EmulatorRegistry.getById(it) } +
+                    EmulatorRegistry.getCustomForPlatform(canonicalSlug)
+                )
+                .distinctBy { it.id }
                 .filter { it.packageName !in installedPackages && it.downloadUrl != null }
 
             val rawSelectedEmulatorDef = defaultConfig?.packageName?.let { vm.emulatorDetector.getByPackage(it) }
@@ -1112,4 +1118,3 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
         vm.permissionsDelegate.refreshPermissions()
         vm.biosDelegate.init(vm.viewModelScope)
     }
-}

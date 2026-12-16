@@ -103,6 +103,7 @@ class EmulatorDetector @Inject constructor(
             return
         }
 
+        val variantPackages = mutableMapOf<String, String>()
         for (packageInfo in allPackages) {
             val packageName = packageInfo.packageName
             if (packageName in detectedPackages) continue
@@ -110,10 +111,12 @@ class EmulatorDetector @Inject constructor(
             val family = EmulatorRegistry.findFamilyForPackage(packageName)
             if (family != null) {
                 val def = EmulatorRegistry.createDefFromFamily(family, packageName)
+                variantPackages[def.id] = def.packageName
                 installed.add(createInstalledEmulator(def, packageInfo))
                 detectedPackages.add(packageName)
             }
         }
+        EmulatorRegistry.setDetectedVariantPackages(variantPackages)
     }
 
     private fun resolveEmulatorVariant(def: EmulatorDef, packageInfo: PackageInfo): EmulatorDef {

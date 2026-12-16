@@ -70,6 +70,54 @@ class WiiUFolderHandlerTest {
     }
 
     @Test
+    fun `parent directories above category resolve down to the category folder`() {
+        val title = cemuSave(File(base, lowId))
+        val saveRoot = base.parentFile!!
+        val mlcRoot = File(tempDir, "mlc01")
+
+        assertEquals(title.path, handler.constructSavePath(saveRoot.path, splitId))
+        assertEquals(title.path, handler.constructSavePath(mlcRoot.path, splitId))
+        assertEquals(title.path, handler.constructSavePath(tempDir.path, splitId))
+        assertEquals(title.path, handler.findSaveFolderBySaveId(saveRoot.path, splitId))
+        assertEquals(title.path, handler.findSaveFolderBySaveId(mlcRoot.path, splitId))
+        assertEquals(title.path, handler.findSaveFolderBySaveId(tempDir.path, splitId))
+    }
+
+    @Test
+    fun `a usr save root without mlc01 resolves down to its category folder`() {
+        val root = File(tempDir, "portable").apply { mkdirs() }
+        val title = cemuSave(File(root, "usr/save/00050000/$lowId"))
+
+        assertEquals(title.path, handler.constructSavePath(root.path, splitId))
+        assertEquals(title.path, handler.findSaveFolderBySaveId(root.path, splitId))
+    }
+
+    @Test
+    fun `a category folder directly under the root wins over a deeper one`() {
+        val root = File(tempDir, "both").apply { mkdirs() }
+        File(root, "mlc01/usr/save/00050000").mkdirs()
+        File(root, "00050000").mkdirs()
+
+        assertEquals("${root.path}/00050000/$lowId", handler.constructSavePath(root.path, splitId))
+    }
+
+    @Test
+    fun `a root with no category folder yet keeps the title folder under the root`() {
+        val root = File(tempDir, "fresh").apply { mkdirs() }
+
+        assertEquals("${root.path}/$lowId", handler.constructSavePath(root.path, splitId))
+        assertNull(handler.findSaveFolderBySaveId(root.path, splitId))
+    }
+
+    @Test
+    fun `a trailing slash on a deeper root resolves the same category`() {
+        val title = cemuSave(File(base, lowId))
+        val mlcRoot = File(tempDir, "mlc01")
+
+        assertEquals(title.path, handler.constructSavePath("${mlcRoot.path}/", splitId))
+    }
+
+    @Test
     fun `a demo id resolves under its own category beside the base`() {
         val demo = cemuSave(File(base.parentFile, "00050002/$lowId"))
 

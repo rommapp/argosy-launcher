@@ -164,20 +164,34 @@ class SigilSharedContainerRouteTest {
     fun `a whole card downloaded for a game on the shared card restores through Sigil, never written raw`() = runTest {
         located(shared = listOf("Mcd001.ps2"), own = emptyList())
         val sigil = spyk(handler)
-        coEvery { sigil.restoreInto(any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
+        coEvery { sigil.restoreInto(any(), any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
         val download = File(tempDir, "download.ps2").apply { writeBytes(SERVER_CARD) }
 
-        val restored = sigil.restore(GAME_ID, download, BUILTIN)
+        val restored = sigil.restore(GAME_ID, download, BUILTIN, null)
 
         assertEquals(SigilRestore.Restored(hardcoreMarker = false), restored)
         coVerify(exactly = 1) {
             sigil.restoreInto(
                 match { it.layout == "pcsx2" && it.root == memcards.absolutePath },
                 GAME_ID,
-                match { it is SaveBytes.Stored && it.file.readBytes().contentEquals(SERVER_CARD) }
+                match { it is SaveBytes.Stored && it.file.readBytes().contentEquals(SERVER_CARD) },
+                any()
             )
         }
         assertTrue(File(memcards, "Mcd001.ps2").readBytes().contentEquals(WHOLE_CARD))
+    }
+
+    @Test
+    fun `a downloaded unit reaches the anchored restore under the name the server stored it as`() = runTest {
+        located(shared = listOf("Mcd001.ps2"), own = emptyList())
+        val sigil = spyk(handler)
+        coEvery { sigil.restoreInto(any(), any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
+        val download = File(tempDir, "download.ps2").apply { writeBytes(SERVER_CARD) }
+        val serverName = "$ROM_STEM [2026-12-16_10-00-00-000].ps2"
+
+        sigil.restore(GAME_ID, download, BUILTIN, serverName)
+
+        coVerify(exactly = 1) { sigil.restoreInto(any(), GAME_ID, any(), serverName) }
     }
 
     @Test
@@ -187,7 +201,7 @@ class SigilSharedContainerRouteTest {
 
             assertNull(handler.route(GAME_ID, BUILTIN))
             assertEquals(SigilCollect.NotRouted, handler.collect(GAME_ID, BUILTIN))
-            assertEquals(SigilRestore.NotRouted, handler.restore(GAME_ID, File(tempDir, "download.ps2"), BUILTIN))
+            assertEquals(SigilRestore.NotRouted, handler.restore(GAME_ID, File(tempDir, "download.ps2"), BUILTIN, "download.ps2"))
         }
     }
 

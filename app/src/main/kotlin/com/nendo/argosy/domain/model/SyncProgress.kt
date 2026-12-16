@@ -42,6 +42,7 @@ sealed class SyncProgress {
         val gameId: Long,
         val gameName: String,
         val tempFilePath: String,
+        val unitName: String?,
         val emulatorId: String,
         val targetPath: String,
         val isFolderBased: Boolean,

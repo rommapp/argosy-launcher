@@ -95,7 +95,12 @@ data class SaveContext(
      * destination themselves must prefer it over the packaged default, or a restore lands where
      * the next discovery pass will not look for it.
      */
-    val basePathOverride: String? = null
+    val basePathOverride: String? = null,
+    /**
+     * The file name the server stored the downloaded save under, as RomM reports it. Null when
+     * the save did not come from the server or its name is unknown.
+     */
+    val unitName: String? = null
 )
 
 /**

@@ -950,12 +950,13 @@ class SigilSaveHandler @Inject constructor(
     suspend fun restore(
         gameId: Long,
         unitFile: File,
-        emulatorId: String? = null
+        emulatorId: String? = null,
+        unitName: String?
     ): SigilRestore = withContext(Dispatchers.IO) {
         val target = restoreTarget(gameId, emulatorId) ?: return@withContext SigilRestore.NotRouted
         val unit = SaveBytes.Stored(unitFile)
-        if (target.anchored) return@withContext restoreInto(target.route, gameId, unit)
-        when (val placed = place(target.route, gameId, unit, anchor = false)) {
+        if (target.anchored) return@withContext restoreInto(target.route, gameId, unit, unitName)
+        when (val placed = place(target.route, gameId, unit, anchor = false, unitName = unitName)) {
             is SigilRestore.Refused -> {
                 Logger.warn(TAG, "[SaveSync] SIGIL | game $gameId: ${target.route.layout} refused the save in its own form, placing it as it came | ${placed.reason}")
                 SigilRestore.NotRouted
@@ -987,7 +988,7 @@ class SigilSaveHandler @Inject constructor(
         }
         val route = resolveRoute(gameId, emulatorId, allowGeneric = false) ?: return@withContext SigilRestore.NotRouted
         if (!placesFile(route, game, saveFile)) return@withContext SigilRestore.NotRouted
-        place(route, gameId, SaveBytes.Stored(saveFile), anchor = false)
+        place(route, gameId, SaveBytes.Stored(saveFile), anchor = false, unitName = saveFile.name)
     }
 
     private fun placesFile(route: SigilRoute, game: GameEntity, file: File): Boolean =
@@ -998,10 +999,16 @@ class SigilSaveHandler @Inject constructor(
      * Restores [unit] under [route], overwriting what is there, and stores the sync state the
      * restore produced for that root. Only this game's entries of a shared container change.
      */
-    suspend fun restoreInto(route: SigilRoute, gameId: Long, unit: SaveBytes): SigilRestore =
-        place(route, gameId, unit, anchor = true)
+    suspend fun restoreInto(route: SigilRoute, gameId: Long, unit: SaveBytes, unitName: String?): SigilRestore =
+        place(route, gameId, unit, anchor = true, unitName = unitName)
 
-    private suspend fun place(route: SigilRoute, gameId: Long, unit: SaveBytes, anchor: Boolean): SigilRestore =
+    private suspend fun place(
+        route: SigilRoute,
+        gameId: Long,
+        unit: SaveBytes,
+        anchor: Boolean,
+        unitName: String?
+    ): SigilRestore =
         withContext(Dispatchers.IO) {
             val game = gameDao.getById(gameId)?.let { withSaveId(route, it) }
                 ?: return@withContext SigilRestore.NotRouted
@@ -1012,7 +1019,7 @@ class SigilSaveHandler @Inject constructor(
                 return@withContext SigilRestore.Refused(SAVE_ACCESS_NOT_PREPARED)
             }
             try {
-                restore(route, game, unit, anchor)
+                restore(route, game, unit, anchor, unitName)
             } catch (e: SigilException) {
                 SigilRestore.Refused(describe(e), e.code)
             }
@@ -1112,7 +1119,13 @@ class SigilSaveHandler @Inject constructor(
         return true
     }
 
-    private suspend fun restore(route: SigilRoute, game: GameEntity, unit: SaveBytes, anchor: Boolean): SigilRestore {
+    private suspend fun restore(
+        route: SigilRoute,
+        game: GameEntity,
+        unit: SaveBytes,
+        anchor: Boolean,
+        unitName: String?
+    ): SigilRestore {
         val ids = titleIdCandidates(game)
         val stateKey = stateKey(route, game)
         val sigilGame = identity(game, ids)
@@ -1121,13 +1134,13 @@ class SigilSaveHandler @Inject constructor(
             unit = bytes, game = sigilGame, core = route.layout, contentPath = contentName(route, game),
             saveRoot = route.sigilRoot, options = route.options, gameIds = ids, state = state,
             unmanaged = true, overwriteLocal = true, profile = route.profile,
-            fileAccess = route.accessThrough(fileAccess.whole)
+            fileAccess = route.accessThrough(fileAccess.whole), unitName = unitName
         )
         fun fromFile(file: File) = Sigil.restoreFrom(
             unitFile = file, game = sigilGame, core = route.layout, contentPath = contentName(route, game),
             saveRoot = route.sigilRoot, options = route.options, gameIds = ids, state = state,
             unmanaged = true, overwriteLocal = true, profile = route.profile,
-            fileAccess = route.accessThrough(fileAccess)
+            fileAccess = route.accessThrough(fileAccess), unitName = unitName
         )
         val small = unit.size < ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES
         val result = when (unit) {
@@ -1259,7 +1272,7 @@ class SigilSaveHandler @Inject constructor(
         }
 
     override suspend fun extractDownload(tempFile: File, context: SaveContext): ExtractResult =
-        when (val restored = restore(context.gameId, tempFile, context.emulatorId)) {
+        when (val restored = restore(context.gameId, tempFile, context.emulatorId, context.unitName)) {
             is SigilRestore.Restored -> ExtractResult(true, route(context.gameId, context.emulatorId)?.root)
             is SigilRestore.Refused -> ExtractResult(false, null, restored.reason)
             SigilRestore.NotRouted -> ExtractResult(false, null, "no Sigil layout for ${context.emulatorId}")

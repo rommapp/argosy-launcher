@@ -777,11 +777,11 @@ class SaveCacheManager @Inject constructor(
     private suspend fun restoreUnlessNative(entity: SaveCacheEntity, cacheFile: File, emulatorId: String?): SigilRestore {
         if (entity.saveFormat == SaveCacheEntity.FORMAT_NATIVE) return SigilRestore.NotRouted
         if (entity.saveFormat != SaveCacheEntity.FORMAT_NEUTRAL) {
-            return sigilSaveHandler.restore(entity.gameId, cacheFile, emulatorId)
+            return sigilSaveHandler.restore(entity.gameId, cacheFile, emulatorId, cacheFile.name)
         }
         val unrouted = SigilRestore.Refused("cache ${entity.id} holds a Sigil unit and no Sigil layout covers this emulator now")
         val route = sigilSaveHandler.localRoute(entity.gameId, emulatorId) ?: return unrouted
-        val restored = sigilSaveHandler.restoreInto(route, entity.gameId, SaveBytes.Stored(cacheFile))
+        val restored = sigilSaveHandler.restoreInto(route, entity.gameId, SaveBytes.Stored(cacheFile), cacheFile.name)
         return if (restored == SigilRestore.NotRouted) unrouted else restored
     }
 
@@ -818,7 +818,7 @@ class SaveCacheManager @Inject constructor(
         try {
             val sigilRestore = restoreUnlessNative(entity, cacheFile, targetEmulatorId).let { routed ->
                 if (routed == SigilRestore.NotRouted && isSigilRouteRoot(entity.gameId, targetEmulatorId, targetPath)) {
-                    sigilSaveHandler.restore(entity.gameId, cacheFile, targetEmulatorId)
+                    sigilSaveHandler.restore(entity.gameId, cacheFile, targetEmulatorId, cacheFile.name)
                 } else {
                     routed
                 }

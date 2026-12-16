@@ -82,7 +82,7 @@ class SaveSyncConflictResolver @Inject constructor(
                         ?.takeIf { it.usesGciFormat }
                     var placedPath = resolution.targetPath
                     val sigilRestore = game?.let {
-                        saveHandlerRegistry.sigil.restore(it.id, tempFile, resolution.emulatorId)
+                        saveHandlerRegistry.sigil.restore(it.id, tempFile, resolution.emulatorId, resolution.unitName)
                     } ?: SigilRestore.NotRouted
                     if (sigilRestore is SigilRestore.Refused) {
                         return@withContext SaveSyncResult.Error("Failed to place save: ${sigilRestore.reason}")

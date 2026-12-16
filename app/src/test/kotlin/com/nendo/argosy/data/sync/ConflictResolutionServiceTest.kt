@@ -140,7 +140,7 @@ class ConflictResolutionServiceTest {
     @Test
     fun `a download that needs a hardcore decision leaves the conflict open`() = runTest {
         coEvery { saveSyncRepository.downloadSave(any(), any(), any(), any(), any()) } returns SaveSyncResult.NeedsHardcoreResolution(
-            tempFilePath = "/tmp/x", gameId = 1L, gameName = "Game", emulatorId = "retroarch",
+            tempFilePath = "/tmp/x", unitName = null, gameId = 1L, gameName = "Game", emulatorId = "retroarch",
             targetPath = "/saves/x.srm", isFolderBased = false, channelName = "autosave"
         )
 

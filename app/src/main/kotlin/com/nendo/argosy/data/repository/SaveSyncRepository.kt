@@ -50,6 +50,7 @@ sealed class SaveSyncResult {
     ) : SaveSyncResult()
     data class NeedsHardcoreResolution(
         val tempFilePath: String,
+        val unitName: String?,
         val gameId: Long,
         val gameName: String,
         val emulatorId: String,

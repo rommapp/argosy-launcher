@@ -171,7 +171,7 @@ class SigilCollectRootTest {
         every { fal.prepareSaveAccess(*anyVararg()) } returns false
         val route = handler.route(GAME_ID, BUILTIN)!!
 
-        val restored = handler.restoreInto(route, GAME_ID, com.nendo.argosy.data.sync.SaveBytes.Stored(unit))
+        val restored = handler.restoreInto(route, GAME_ID, com.nendo.argosy.data.sync.SaveBytes.Stored(unit), null)
 
         assertEquals(SigilRestore.Refused(SAVE_ACCESS_NOT_PREPARED), restored)
         assertTrue("the root was written to: ${root.list()?.toList()}", root.list().isNullOrEmpty())

@@ -504,6 +504,7 @@ class SaveDownloader @Inject constructor(
                     tempZipFile = null
                     return@withContext SaveSyncResult.NeedsHardcoreResolution(
                         tempFilePath = tempPath,
+                        unitName = serverSave.fileName,
                         gameId = gameId,
                         gameName = game.title,
                         emulatorId = resolvedEmulatorId,
@@ -544,9 +545,10 @@ class SaveDownloader @Inject constructor(
                     emulatorId = resolvedEmulatorId,
                     localSavePath = targetPath,
                     coreName = preferredCore,
-                    basePathOverride = overrideBaseFor(config, game.platformSlug, emulatorPackage)
+                    basePathOverride = overrideBaseFor(config, game.platformSlug, emulatorPackage),
+                    unitName = serverSave.fileName
                 )
-                val handler = if (sigilRoot != null) sigilSaveHandler else client.getHandler(config, game.platformSlug, resolvedEmulatorId)
+                val handler =if (sigilRoot != null) sigilSaveHandler else client.getHandler(config, game.platformSlug, resolvedEmulatorId)
                 val result = handler.extractDownload(tempZipFile, saveContext)
                 if (!result.success) {
                     Logger.error(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Extraction failed | error=${result.error}")
@@ -653,6 +655,7 @@ class SaveDownloader @Inject constructor(
                         tempGciFile.copyTo(heldFile, overwrite = true)
                         return@withContext SaveSyncResult.NeedsHardcoreResolution(
                             tempFilePath = heldFile.absolutePath,
+                            unitName = serverSave.fileName,
                             gameId = gameId,
                             gameName = game.title,
                             emulatorId = resolvedEmulatorId,
@@ -712,6 +715,7 @@ class SaveDownloader @Inject constructor(
                         tempSaveFile = null
                         return@withContext SaveSyncResult.NeedsHardcoreResolution(
                             tempFilePath = tempPath,
+                            unitName = serverSave.fileName,
                             gameId = gameId,
                             gameName = game.title,
                             emulatorId = resolvedEmulatorId,
@@ -726,7 +730,7 @@ class SaveDownloader @Inject constructor(
                         return@withContext SaveSyncResult.Error("Failed to backup existing save before overwrite")
                     }
 
-                    val sigilRestore = sigilSaveHandler.restore(gameId, tempSaveFile!!, resolvedEmulatorId)
+                    val sigilRestore = sigilSaveHandler.restore(gameId, tempSaveFile!!, resolvedEmulatorId, serverSave.fileName)
                     val sigilPlaced = sigilRestore is SigilRestore.Restored || sigilRestore is SigilRestore.Refused
                     val bundleResult = if (sigilPlaced) {
                         null

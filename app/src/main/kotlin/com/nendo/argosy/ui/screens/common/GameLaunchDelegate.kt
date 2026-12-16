@@ -509,6 +509,7 @@ class GameLaunchDelegate @Inject constructor(
                 if (hardcoreConflictInfo != null && hardcoreConflictChoice != null) {
                     val resolution = SaveSyncResult.NeedsHardcoreResolution(
                         tempFilePath = hardcoreConflictInfo!!.tempFilePath,
+                        unitName = hardcoreConflictInfo!!.unitName,
                         gameId = hardcoreConflictInfo!!.gameId,
                         gameName = hardcoreConflictInfo!!.gameName,
                         emulatorId = hardcoreConflictInfo!!.emulatorId,

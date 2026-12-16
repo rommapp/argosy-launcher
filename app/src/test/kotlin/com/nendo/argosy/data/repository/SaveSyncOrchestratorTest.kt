@@ -720,6 +720,7 @@ class SaveSyncOrchestratorTest {
         coEvery { mockApiClient.downloadSave(any(), any(), any(), any(), any(), any()) } returns
             SaveSyncResult.NeedsHardcoreResolution(
                 tempFilePath = "/tmp/save",
+                unitName = null,
                 gameId = 1L,
                 gameName = testGame.title,
                 emulatorId = "yuzu",

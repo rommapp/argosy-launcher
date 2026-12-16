@@ -14,6 +14,7 @@ class LaunchPhaseTest {
         gameId = 1L,
         gameName = "Game",
         tempFilePath = "/tmp/save",
+        unitName = null,
         emulatorId = "emulator",
         targetPath = "/save",
         isFolderBased = false,

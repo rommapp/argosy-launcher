@@ -223,7 +223,8 @@ class CrossEmulatorSaveMigrator @Inject constructor(
                 } ?: return placeSameShapeOrRefuse(migration)
             }
         }
-        return when (val restored = sigilSaveHandler.restoreInto(migration.target, gameId, unit)) {
+        val unitName = (prepared as? SigilCollect.Found)?.takeIf { it.bytes != null }?.artifact
+        return when (val restored = sigilSaveHandler.restoreInto(migration.target, gameId, unit, unitName)) {
             is SigilRestore.Restored -> {
                 saveCacheManager.recordPlacement(active, migration.target.root, migration.targetEmulatorId, migration.launch.secureSaves)
                 Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | placed cache id=${active.id} for ${migration.targetEmulatorId}")

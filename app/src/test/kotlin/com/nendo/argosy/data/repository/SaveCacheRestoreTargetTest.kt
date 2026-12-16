@@ -71,7 +71,7 @@ class SaveCacheRestoreTargetTest {
         coEvery { sigil.saveWithin(any(), any(), any()) } returns null
         coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.NotRouted
         coEvery { sigil.collectHashes(any(), any(), any()) } returns SigilCollect.NotRouted
-        coEvery { sigil.restore(any(), any(), any()) } returns SigilRestore.NotRouted
+        coEvery { sigil.restore(any(), any(), any(), any()) } returns SigilRestore.NotRouted
 
         val fal = realFsFal()
         archiver = SaveArchiver(mockk<AndroidDataAccessor>(relaxed = true), fal)
@@ -123,12 +123,12 @@ class SaveCacheRestoreTargetTest {
         cachedRow(SaveCacheEntity.FORMAT_NEUTRAL)
         val route = SigilRoute("pcsx_rearmed", File(tempDir, "builtin/saves").absolutePath, null, null, libretro = true)
         coEvery { sigil.localRoute(GAME_ID, TARGET) } returns route
-        coEvery { sigil.restoreInto(route, GAME_ID, any()) } returns SigilRestore.Restored(hardcoreMarker = false)
+        coEvery { sigil.restoreInto(route, GAME_ID, any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
         val target = route.root
 
         assertTrue(manager.restoreSave(ROW_ID, target, TARGET))
 
-        coVerify(exactly = 1) { sigil.restoreInto(route, GAME_ID, any()) }
+        coVerify(exactly = 1) { sigil.restoreInto(route, GAME_ID, any(), File(CACHE_PATH).name) }
         coVerify(exactly = 1) { ownership.record(target, TARGET, any(), GAME_ID, any()) }
         coVerify(exactly = 0) { ownership.record(target, SOURCE, any(), any(), any()) }
     }
@@ -178,11 +178,13 @@ class SaveCacheRestoreTargetTest {
         val root = File(tempDir, "builtin/memcards")
         coEvery { sigil.localRoute(GAME_ID, TARGET) } returns
             SigilRoute("pcsx2", root.absolutePath, null, null, libretro = true)
-        coEvery { sigil.restore(GAME_ID, any(), TARGET) } returns SigilRestore.Restored(hardcoreMarker = false)
+        coEvery { sigil.restore(GAME_ID, any(), TARGET, any()) } returns SigilRestore.Restored(hardcoreMarker = false)
 
         assertTrue(manager.restoreSave(ROW_ID, root.absolutePath, TARGET))
 
-        coVerify(exactly = 1) { sigil.restore(GAME_ID, File(tempDir, "save_cache/$CACHE_PATH"), TARGET) }
+        coVerify(exactly = 1) {
+            sigil.restore(GAME_ID, File(tempDir, "save_cache/$CACHE_PATH"), TARGET, File(CACHE_PATH).name)
+        }
         assertFalse(root.exists())
     }
 

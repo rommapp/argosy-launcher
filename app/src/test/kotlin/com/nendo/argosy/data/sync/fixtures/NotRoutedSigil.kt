@@ -16,8 +16,8 @@ fun notRoutedSigil(): SigilSaveHandler = mockk<SigilSaveHandler>(relaxed = true)
     coEvery { sigil.saveWithin(any(), any(), any()) } returns null
     coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.NotRouted
     coEvery { sigil.collectHashes(any(), any(), any()) } returns SigilCollect.NotRouted
-    coEvery { sigil.restore(any(), any(), any()) } returns SigilRestore.NotRouted
-    coEvery { sigil.restoreInto(any(), any(), any()) } returns SigilRestore.NotRouted
+    coEvery { sigil.restore(any(), any(), any(), any()) } returns SigilRestore.NotRouted
+    coEvery { sigil.restoreInto(any(), any(), any(), any()) } returns SigilRestore.NotRouted
     coEvery { sigil.probe(any(), any()) } returns SigilProbe.Absent
     coEvery { sigil.convertNative(any(), any(), any()) } returns SigilCollect.NotRouted
 }

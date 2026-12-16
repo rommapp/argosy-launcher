@@ -342,6 +342,7 @@ class LaunchWithSyncUseCase @Inject constructor(
                             gameId = downloadResult.gameId,
                             gameName = downloadResult.gameName,
                             tempFilePath = downloadResult.tempFilePath,
+                            unitName = downloadResult.unitName,
                             emulatorId = downloadResult.emulatorId,
                             targetPath = downloadResult.targetPath,
                             isFolderBased = downloadResult.isFolderBased,

@@ -86,7 +86,7 @@ class SaveCacheFormatTest {
     private fun notRouted() {
         coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.NotRouted
         coEvery { sigil.collectHashes(any(), any(), any()) } returns SigilCollect.NotRouted
-        coEvery { sigil.restore(any(), any(), any()) } returns SigilRestore.NotRouted
+        coEvery { sigil.restore(any(), any(), any(), any()) } returns SigilRestore.NotRouted
     }
 
     private fun routed() {
@@ -95,9 +95,9 @@ class SaveCacheFormatTest {
         }
         coEvery { sigil.collectHashes(any(), any(), any()) } returns
             SigilCollect.Found(null, 3L, "backup.ram", "unit-hash", "unit-identity")
-        coEvery { sigil.restore(any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
+        coEvery { sigil.restore(any(), any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
         coEvery { sigil.localRoute(any(), any()) } returns LOCAL_ROUTE
-        coEvery { sigil.restoreInto(any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
+        coEvery { sigil.restoreInto(any(), any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
     }
 
     private suspend fun cacheLiveSave(): SaveCacheEntity {
@@ -128,7 +128,7 @@ class SaveCacheFormatTest {
 
         manager.restoreSave(ROW_ID, target.absolutePath, "retroarch")
 
-        coVerify(exactly = 0) { sigil.restore(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restore(any(), any(), any(), any()) }
         assertArrayEquals(File(tempDir, "save_cache/${row.cachePath}").readBytes(), target.readBytes())
     }
 
@@ -141,7 +141,7 @@ class SaveCacheFormatTest {
 
         assertEquals(false, manager.restoreSave(ROW_ID, target.absolutePath, "retroarch"))
         assertTrue(!target.exists())
-        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
     }
 
     @Test
@@ -151,16 +151,16 @@ class SaveCacheFormatTest {
 
         assertTrue(manager.restoreSave(ROW_ID, File(tempDir, "restored/backup.ram").absolutePath, "retroarch"))
 
-        coVerify(exactly = 1) { sigil.restoreInto(LOCAL_ROUTE, GAME_ID, any()) }
+        coVerify(exactly = 1) { sigil.restoreInto(LOCAL_ROUTE, GAME_ID, any(), any()) }
     }
 
     @Test
     fun `a neutral cache restores on a server without save units`() = runTest {
         routed()
         val row = cacheLiveSave()
-        coEvery { sigil.restore(any(), any(), any()) } returns SigilRestore.NotRouted
+        coEvery { sigil.restore(any(), any(), any(), any()) } returns SigilRestore.NotRouted
         val unit = slot<SaveBytes>()
-        coEvery { sigil.restoreInto(LOCAL_ROUTE, GAME_ID, capture(unit)) } returns SigilRestore.Restored(hardcoreMarker = false)
+        coEvery { sigil.restoreInto(LOCAL_ROUTE, GAME_ID, capture(unit), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
 
         assertTrue(manager.restoreSave(ROW_ID, File(tempDir, "restored/backup.ram").absolutePath, "retroarch"))
         assertEquals(SigilRestore.Restored(hardcoreMarker = false), manager.restoreThroughSigil(row))
@@ -168,7 +168,7 @@ class SaveCacheFormatTest {
         val placed = unit.captured as SaveBytes.Stored
         assertEquals(File(tempDir, "save_cache/${row.cachePath}"), placed.file)
         assertArrayEquals(byteArrayOf(4, 5, 6), placed.file.readBytes())
-        coVerify(exactly = 0) { sigil.restore(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restore(any(), any(), any(), any()) }
     }
 
     @Test
@@ -177,7 +177,7 @@ class SaveCacheFormatTest {
         routed()
 
         assertEquals(SigilRestore.NotRouted, manager.restoreThroughSigil(row))
-        coVerify(exactly = 0) { sigil.restore(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restore(any(), any(), any(), any()) }
     }
 
     @Test

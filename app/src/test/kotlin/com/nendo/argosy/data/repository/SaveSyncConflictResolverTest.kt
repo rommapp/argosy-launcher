@@ -229,16 +229,19 @@ class SaveSyncConflictResolverTest {
         coEvery { gciSaveHandler.extractDownload(any(), any()) } returns
             com.nendo.argosy.data.sync.platform.ExtractResult(success = true, targetPath = placed)
         val held = File.createTempFile("held", ".gci").apply { writeBytes(byteArrayOf(1)) }
+        val serverName = "01-GZLE-DATA [2026-12-16_10-00-00-000].gci"
 
         val result = resolver.resolveHardcoreConflict(
             SaveSyncResult.NeedsHardcoreResolution(
-                tempFilePath = held.absolutePath, gameId = 2L, gameName = "Zelda", emulatorId = "dolphin",
+                tempFilePath = held.absolutePath, unitName = serverName, gameId = 2L, gameName = "Zelda", emulatorId = "dolphin",
                 targetPath = "/GC/USA/Card A/old.gci", isFolderBased = false, channelName = null
             ),
             HardcoreResolutionChoice.DOWNGRADE_TO_CASUAL
         )
 
         assertTrue("Expected success, got $result", result is SaveSyncResult.Success)
+        val sigil = saveHandlerRegistry.sigil
+        io.mockk.coVerify(exactly = 1) { sigil.restore(2L, any(), "dolphin", serverName) }
         io.mockk.coVerify { gciSaveHandler.extractDownload(any(), any()) }
         io.mockk.coVerify { mockCacheManager.cacheCurrentSave(2L, "dolphin", placed, null, any(), any(), any(), any(), any(), any(), any(), any(), any()) }
         io.mockk.coVerify(exactly = 0) { saveArchiver.copyFileToPath(any(), any()) }
@@ -252,7 +255,7 @@ class SaveSyncConflictResolverTest {
 
         val result = resolver.resolveHardcoreConflict(
             SaveSyncResult.NeedsHardcoreResolution(
-                tempFilePath = held.absolutePath, gameId = 2L, gameName = "Zelda", emulatorId = "dolphin",
+                tempFilePath = held.absolutePath, unitName = null, gameId = 2L, gameName = "Zelda", emulatorId = "dolphin",
                 targetPath = "/GC/USA/Card A/old.gci", isFolderBased = false, channelName = null
             ),
             HardcoreResolutionChoice.DOWNGRADE_TO_CASUAL
@@ -283,7 +286,7 @@ class SaveSyncConflictResolverTest {
 
         val result = resolver.resolveHardcoreConflict(
             SaveSyncResult.NeedsHardcoreResolution(
-                tempFilePath = held.absolutePath, gameId = 2L, gameName = "Zelda", emulatorId = "dolphin",
+                tempFilePath = held.absolutePath, unitName = null, gameId = 2L, gameName = "Zelda", emulatorId = "dolphin",
                 targetPath = "/GC/USA/Card A/old.gci", isFolderBased = false, channelName = null
             ),
             HardcoreResolutionChoice.DOWNGRADE_TO_CASUAL

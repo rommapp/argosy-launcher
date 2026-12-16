@@ -46,7 +46,7 @@ class MediaLibraryViewModel @Inject constructor(
     private val gradientExtractionDelegate: GradientExtractionDelegate,
     resolveMediaPlayTarget: ResolveMediaPlayTargetUseCase,
     private val quickNavigation: com.nendo.argosy.data.preferences.QuickNavigationSource,
-    preferencesRepository: com.nendo.argosy.data.preferences.UserPreferencesRepository
+    displayPreferencesRepository: com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 ) : ViewModel() {
 
     private val companionOwner = com.nendo.argosy.ui.dualscreen.SlotOwner.of("media.library", this)
@@ -80,10 +80,10 @@ class MediaLibraryViewModel @Inject constructor(
         observeFocusForCompanion()
         availabilityVerifier.verifyOnOpen()
         viewModelScope.launch {
-            preferencesRepository.preferences.collect { prefs ->
+            displayPreferencesRepository.preferences.collect { prefs ->
                 _backdropSettings.value = MediaBackdropSettings(
-                    saturation = prefs.display.backgroundSaturation,
-                    opacity = prefs.display.backgroundOpacity
+                    saturation = prefs.backgroundSaturation,
+                    opacity = prefs.backgroundOpacity
                 )
             }
         }

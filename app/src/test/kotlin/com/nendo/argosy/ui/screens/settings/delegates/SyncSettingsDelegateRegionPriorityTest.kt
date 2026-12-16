@@ -1,7 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
 import com.nendo.argosy.data.preferences.SyncFilterPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.ui.screens.settings.SyncSettingsState
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -15,11 +15,12 @@ import org.junit.Test
 class SyncSettingsDelegateRegionPriorityTest {
 
     private val known = SyncFilterPreferences.ALL_KNOWN_REGIONS
-    private val preferences: UserPreferencesRepository = mockk(relaxed = true)
+    private val preferences: SyncPreferencesRepository = mockk(relaxed = true)
 
     private fun delegate(): SyncSettingsDelegate = SyncSettingsDelegate(
         application = mockk(relaxed = true),
-        preferencesRepository = preferences,
+        syncPreferences = preferences,
+        builtinEmulatorPreferences = mockk(relaxed = true),
         saveSyncRepository = mockk(relaxed = true),
         saveCacheRepository = mockk(relaxed = true),
         stateCacheManager = mockk(relaxed = true),

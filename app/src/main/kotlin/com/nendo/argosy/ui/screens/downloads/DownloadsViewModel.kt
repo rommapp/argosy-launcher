@@ -12,7 +12,7 @@ import com.nendo.argosy.data.download.MediaDownloadManager
 import com.nendo.argosy.data.download.MediaDownloadProgress
 import com.nendo.argosy.data.download.MediaDownloadState
 import com.nendo.argosy.data.download.QueuedMediaDownload
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -183,7 +183,7 @@ data class DownloadsUiState(
 @HiltViewModel
 class DownloadsViewModel @Inject constructor(
     private val downloadManager: DownloadManager,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val storagePreferencesRepository: StoragePreferencesRepository,
     private val mediaDownloadManager: MediaDownloadManager
 ) : ViewModel() {
 
@@ -198,7 +198,7 @@ class DownloadsViewModel @Inject constructor(
         viewModelScope.launch {
             combine(
                 downloadManager.state,
-                preferencesRepository.preferences.map { it.storage.maxConcurrentDownloads },
+                storagePreferencesRepository.preferences.map { it.maxConcurrentDownloads },
                 _mediaDownloads
             ) { downloadState, maxActive, mediaItems ->
                 MergedSources(downloadState, maxActive, mediaItems)

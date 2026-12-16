@@ -2,7 +2,7 @@ package com.nendo.argosy.data.remote.github
 
 import android.util.Log
 import com.nendo.argosy.BuildConfig
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -105,7 +105,7 @@ data class VersionInfo(
 
 @Singleton
 class UpdateRepository @Inject constructor(
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val appPreferencesRepository: AppPreferencesRepository
 ) {
 
     companion object {
@@ -262,7 +262,7 @@ class UpdateRepository @Inject constructor(
 
     suspend fun listReleases(page: Int): Result<ReleasePage> {
         return try {
-            val betaEnabled = userPreferencesRepository.userPreferences.first().app.betaUpdatesEnabled
+            val betaEnabled = appPreferencesRepository.preferences.first().betaUpdatesEnabled
             val response = api.getReleases(perPage = RELEASES_PER_PAGE, page = page)
             if (!response.isSuccessful) {
                 return Result.failure(Exception("GitHub API returned ${response.code()}"))

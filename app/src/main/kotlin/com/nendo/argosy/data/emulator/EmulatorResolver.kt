@@ -3,7 +3,7 @@ package com.nendo.argosy.data.emulator
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.platform.InstalledAppResolver
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.libretro.LibretroCoreManager
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
@@ -15,7 +15,7 @@ data class SessionEmulator(val packageName: String, val emulatorId: String)
 class EmulatorResolver @Inject constructor(
     private val emulatorDetector: EmulatorDetector,
     private val emulatorConfigDao: EmulatorConfigDao,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val builtinPreferences: BuiltinEmulatorPreferencesRepository,
     private val libretroCoreMgr: LibretroCoreManager,
     private val installedAppResolver: InstalledAppResolver
 ) {
@@ -65,7 +65,7 @@ class EmulatorResolver @Inject constructor(
             emulatorDetector.detectEmulators()
         }
 
-        val builtinEnabled = userPreferencesRepository.userPreferences.first().builtinLibretroEnabled
+        val builtinEnabled = builtinPreferences.isBuiltinLibretroEnabled().first()
 
         var installedPackages = emulatorDetector.installedEmulators.value
             .map { it.def.packageName }
@@ -143,7 +143,7 @@ class EmulatorResolver @Inject constructor(
      * state paths key on. Used where a configured package resolves to no known emulator.
      */
     suspend fun getPreferredEmulatorId(platformSlug: String): String? {
-        val builtinEnabled = userPreferencesRepository.userPreferences.first().builtinLibretroEnabled
+        val builtinEnabled = builtinPreferences.isBuiltinLibretroEnabled().first()
         val def = emulatorDetector.getPreferredEmulator(platformSlug, builtinEnabled)?.def ?: return null
         return canonicalEmulatorId(def)
     }

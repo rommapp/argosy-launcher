@@ -1,7 +1,7 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.CustomGridLayout
 import com.nendo.argosy.domain.model.HomeLayoutSettings
@@ -18,7 +18,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class HomeLayoutWriter @Inject constructor(
-    private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
     private val customGridShapeStore: CustomGridShapeStore,
     private val homeTileRepository: HomeTileRepository,
     private val syncPreferencesRepository: SyncPreferencesRepository
@@ -48,7 +48,7 @@ class HomeLayoutWriter @Inject constructor(
      * stored custom grid, keeping its stored page count and scroll arrangement.
      */
     suspend fun writeCustomGrid(edited: CustomGridConfig) = writeLock.withLock {
-        val stored = preferencesRepository.userPreferences.first().display.homeLayout
+        val stored = displayPreferencesRepository.preferences.first().homeLayout
         val previous = stored.customGrid
         val merged = previous.copy(
             columns = edited.columns,
@@ -64,7 +64,7 @@ class HomeLayoutWriter @Inject constructor(
     }
 
     private suspend fun store(previous: CustomGridConfig, settled: HomeLayoutSettings) {
-        preferencesRepository.setHomeLayout(settled)
+        displayPreferencesRepository.setHomeLayout(settled)
         if (!shapeChanged(previous, settled.customGrid)) return
         val from = arrangedFrom(previous) ?: return
         val to = customGridShapeStore.layoutFor(settled.customGrid)

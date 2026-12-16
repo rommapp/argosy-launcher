@@ -12,8 +12,7 @@ import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.SyncPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
@@ -25,6 +24,7 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -41,7 +41,7 @@ class SyncSaveOnSessionEndUseCaseTest {
         }
     }
     private val emulatorConfigDao = mockk<EmulatorConfigDao>(relaxed = true)
-    private val preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true)
+    private val preferencesRepository = mockk<SyncPreferencesRepository>(relaxed = true)
     private val romMRepository = mockk<RomMRepository>(relaxed = true)
     private val fileAccessLayer = mockk<FileAccessLayer>(relaxed = true)
     private val saveCacheManager = mockk<com.nendo.argosy.data.repository.SaveCacheManager>(relaxed = true)
@@ -68,11 +68,11 @@ class SyncSaveOnSessionEndUseCaseTest {
         emulatorResolver = EmulatorResolver(
             emulatorDetector = emulatorDetector,
             emulatorConfigDao = emulatorConfigDao,
-            userPreferencesRepository = preferencesRepository,
+            builtinPreferences = mockk(relaxed = true) { every { isBuiltinLibretroEnabled() } returns flowOf(true) },
             libretroCoreMgr = mockk(relaxed = true),
             installedAppResolver = mockk(relaxed = true) { every { isAppInstalled(any()) } returns false }
         ),
-        preferencesRepository = preferencesRepository,
+        syncPreferencesRepository = preferencesRepository,
         romMRepository = romMRepository,
         fileAccessLayer = fileAccessLayer,
         saveCacheManager = saveCacheManager
@@ -80,7 +80,7 @@ class SyncSaveOnSessionEndUseCaseTest {
 
     @Before
     fun setUp() {
-        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(sync = SyncPreferences(saveSyncEnabled = true)))
+        every { preferencesRepository.preferences } returns MutableStateFlow(SyncPreferences(saveSyncEnabled = true))
         coEvery { gameDao.getById(GAME_ID) } returns game
         coEvery { romMRepository.isConnected() } returns true
         coEvery { emulatorConfigDao.getByGameId(GAME_ID) } returns EmulatorConfigEntity(
@@ -181,7 +181,7 @@ class SyncSaveOnSessionEndUseCaseTest {
 
     @Test
     fun `states are left alone with save sync off`() = runTest {
-        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(sync = SyncPreferences(saveSyncEnabled = false)))
+        every { preferencesRepository.preferences } returns MutableStateFlow(SyncPreferences(saveSyncEnabled = false))
 
         assertEquals(
             SyncSaveOnSessionEndUseCase.Result.NotConfigured,

@@ -11,7 +11,7 @@ import com.nendo.argosy.data.music.BgmPlaylistRepository
 import com.nendo.argosy.data.music.MusicDirectoryManager
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.data.preferences.DownloadDefaults
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.model.FilePickerRow
@@ -50,7 +50,7 @@ class FilePickerFlowUseCase @Inject constructor(
     private val gameDao: GameDao,
     private val gameFileDao: GameFileDao,
     private val romMRepository: RomMRepository,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val downloadGameUseCase: DownloadGameUseCase,
     private val downloadManager: com.nendo.argosy.data.download.DownloadManager,
     private val bgmPlaylistRepository: BgmPlaylistRepository,
@@ -110,7 +110,7 @@ class FilePickerFlowUseCase @Inject constructor(
         val rommId = game.rommId ?: return null
         val dbRows = adoptBaseFile(game, gameFileDao.getFilesForGame(gameId))
         val gameFolder = gameFolderOf(game)
-        val defaults = preferencesRepository.getEffectiveDownloadDefaults(game.platformSlug)
+        val defaults = syncPreferencesRepository.getEffectiveDownloadDefaults(game.platformSlug)
 
         val includesUncategorised = DownloadDefaults.includesUncategorised(defaults, game.platformSlug)
         val preselectedFiles = mutableSetOf<Long>()

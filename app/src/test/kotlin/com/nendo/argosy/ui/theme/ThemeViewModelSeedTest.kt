@@ -40,6 +40,7 @@ class ThemeViewModelSeedTest {
             every { it.latest } returns latest
             every { it.userPreferences } returns emptyFlow()
         },
+        displayPreferences = mockk(relaxed = true),
         ambientLedManager = mockk<AmbientLedManager>(relaxed = true),
         connectedControllerTracker = mockk<ConnectedControllerTracker>().also {
             every { it.connectedControllerIds } returns MutableStateFlow(emptySet())

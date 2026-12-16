@@ -5,8 +5,6 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.preferences.SyncPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
@@ -45,7 +43,6 @@ class SaveCacheManagerCachingTest {
     private val pendingSyncQueueDao = mockk<com.nendo.argosy.data.local.dao.PendingSyncQueueDao>(relaxed = true)
     private val gameDao = mockk<GameDao>(relaxed = true)
     private val ownershipTracker = mockk<com.nendo.argosy.data.sync.SaveOwnershipTracker>(relaxed = true)
-    private val preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true)
     private val syncPreferencesRepository = mockk<com.nendo.argosy.data.preferences.SyncPreferencesRepository>(relaxed = true)
     private val savePathResolver = mockk<com.nendo.argosy.data.sync.SavePathResolver>(relaxed = true)
     private val saveHandlerRegistry = mockk<PlatformSaveHandlerRegistry>(relaxed = true)
@@ -57,7 +54,7 @@ class SaveCacheManagerCachingTest {
         tempDir = createTempDirectory("save_cache_caching").toFile()
         every { context.filesDir } returns tempDir
         every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences())
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences())
         every { saveHandlerRegistry.getFolderHandler(any()) } returns null
         coEvery { saveCacheDao.getByGameAndHash(any(), any(), any()) } returns null
         coEvery { saveCacheDao.insert(any()) } returns 1L
@@ -77,7 +74,6 @@ class SaveCacheManagerCachingTest {
             saveSyncDao = saveSyncDao,
             pendingSyncQueueDao = pendingSyncQueueDao,
             gameDao = gameDao,
-            preferencesRepository = preferencesRepository,
             syncPreferencesRepository = syncPreferencesRepository,
             savePathResolver = savePathResolver,
             saveArchiver = archiver,
@@ -369,7 +365,7 @@ class SaveCacheManagerCachingTest {
             row(1, isActive = true), row(2, dirty = true), row(3, hardcore = true),
             row(6).copy(rommSaveId = 60L), row(4), row(5)
         )
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences(sync = SyncPreferences(saveCacheLimit = 1)))
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences(saveCacheLimit = 1))
         coEvery { gameDao.getById(1L) } returns serverBackedGame()
         coEvery { saveCacheDao.getByGameAndOwner(1L, any()) } returns oldest + row(7) + row(8)
         coEvery { saveCacheDao.getOldestUnlockedForOwnerExcluding(1L, any(), any()) } returns oldest
@@ -391,7 +387,7 @@ class SaveCacheManagerCachingTest {
         val newest = (11L..15L).map { row(it, 10 * day + it) }
         val dayOne = listOf(row(1, day + 10), row(2, day + 20), row(3, day + 30))
         val dayTwo = listOf(row(4, 2 * day + 10), row(5, 2 * day + 20))
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences(sync = SyncPreferences(saveCacheLimit = 1)))
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences(saveCacheLimit = 1))
         coEvery { gameDao.getById(2L) } returns localGame()
         coEvery { saveCacheDao.getByGameAndOwner(2L, any()) } returns dayOne + dayTwo + newest
         coEvery { saveCacheDao.getOldestUnlockedForOwnerExcluding(2L, any(), any()) } returns dayOne + dayTwo

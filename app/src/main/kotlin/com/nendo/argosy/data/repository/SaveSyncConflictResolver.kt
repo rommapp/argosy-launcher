@@ -7,7 +7,6 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.ConflictInfo
 import com.nendo.argosy.data.sync.LiveSavePath
@@ -31,7 +30,6 @@ class SaveSyncConflictResolver @Inject constructor(
     private val gameDao: GameDao,
     private val saveArchiver: SaveArchiver,
     private val savePathResolver: SavePathResolver,
-    private val userPreferencesRepository: UserPreferencesRepository,
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val saveCacheManager: dagger.Lazy<SaveCacheManager>,
     private val apiClient: dagger.Lazy<SaveSyncApiClient>,

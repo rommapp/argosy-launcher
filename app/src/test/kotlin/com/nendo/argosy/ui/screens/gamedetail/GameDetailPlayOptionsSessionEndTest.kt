@@ -39,6 +39,11 @@ class GameDetailPlayOptionsSessionEndTest {
     private val activeSaveRepository =
         mockk<com.nendo.argosy.data.repository.ActiveSaveRepository>(relaxed = true)
     private val preferences = mockk<com.nendo.argosy.data.preferences.UserPreferencesRepository>(relaxed = true)
+    private val controlsPreferences =
+        mockk<com.nendo.argosy.data.preferences.ControlsPreferencesRepository>(relaxed = true)
+    private val syncPreferences = mockk<com.nendo.argosy.data.preferences.SyncPreferencesRepository>(relaxed = true)
+    private val builtinPreferences =
+        mockk<com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository>(relaxed = true)
     private val saveChannelDelegate =
         mockk<com.nendo.argosy.ui.common.savechannel.SaveChannelDelegate>(relaxed = true)
     private val saveManagement =
@@ -78,6 +83,9 @@ class GameDetailPlayOptionsSessionEndTest {
         every { gameLaunchDelegate.variantPickerState } returns MutableStateFlow(null)
         every { gameLaunchDelegate.isSessionEndBusy } returns false
         every { preferences.userPreferences } returns flowOf(UserPreferences())
+        every { controlsPreferences.preferences } returns flowOf(com.nendo.argosy.data.preferences.ControlsPreferences())
+        every { syncPreferences.preferences } returns flowOf(com.nendo.argosy.data.preferences.SyncPreferences())
+        every { builtinPreferences.isBuiltinLibretroEnabled() } returns flowOf(true)
         every { saveManagement.saveChannelDelegate } returns saveChannelDelegate
         every { saveChannelDelegate.state } returns MutableStateFlow(
             com.nendo.argosy.ui.common.savechannel.SaveChannelState()
@@ -270,6 +278,9 @@ class GameDetailPlayOptionsSessionEndTest {
         collectionModalDelegate = collectionModalDelegate,
         imageCacheManager = mockk(relaxed = true),
         preferencesRepository = preferences,
+        controlsPreferencesRepository = controlsPreferences,
+        syncPreferencesRepository = syncPreferences,
+        builtinEmulatorPreferencesRepository = builtinPreferences,
         gameUpdateBus = com.nendo.argosy.core.event.GameUpdateBus(),
         repairImageCacheUseCase = mockk(relaxed = true),
         modalResetSignal = com.nendo.argosy.ui.ModalResetSignal(),

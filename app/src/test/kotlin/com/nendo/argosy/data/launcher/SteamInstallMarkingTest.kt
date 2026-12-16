@@ -9,9 +9,8 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.LocalPlatformIds
 import com.nendo.argosy.data.preferences.StoragePreferences
 import com.nendo.argosy.data.preferences.StoragePreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMSteamRecords
 import com.nendo.argosy.data.repository.AppsRepository
 import io.mockk.coEvery
@@ -92,9 +91,8 @@ class SteamInstallMarkingTest {
     private suspend fun scan(dirs: Map<GameNativeSyncFolder, String>): GameNativeStoreSync.ScanSummary {
         val storagePrefs = mockk<StoragePreferencesRepository>(relaxed = true)
         every { storagePrefs.preferences } returns flowOf(StoragePreferences(gameNativeSyncDirs = dirs))
-        val userPrefs = mockk<UserPreferencesRepository>(relaxed = true)
-        every { userPrefs.userPreferences } returns flowOf(UserPreferences())
         val syncPrefs = mockk<SyncPreferencesRepository>(relaxed = true)
+        every { syncPrefs.preferences } returns flowOf(SyncPreferences())
         coEvery { syncPrefs.getRommUserId() } answers { currentOwnerUserId }
         val context = mockk<Context>(relaxed = true)
         every { context.packageManager.getPackageInfo(any<String>(), any<Int>()) } answers {
@@ -110,7 +108,6 @@ class SteamInstallMarkingTest {
             platformDao = mockk(relaxed = true),
             imageCacheManager = mockk(relaxed = true),
             storagePrefs = storagePrefs,
-            preferencesRepository = userPrefs,
             syncPreferencesRepository = syncPrefs,
             steamLibraryRepair = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),

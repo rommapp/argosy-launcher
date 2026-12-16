@@ -6,6 +6,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.preferences.GridDensity
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
 import com.nendo.argosy.data.repository.GameRepository
@@ -143,6 +144,7 @@ class SearchViewModel @Inject constructor(
     private val gameRepository: GameRepository,
     private val platformRepository: PlatformRepository,
     private val preferencesRepository: UserPreferencesRepository,
+    private val appPreferencesRepository: AppPreferencesRepository,
     private val downloadFileStatusRepository: DownloadFileStatusRepository,
     private val gameNavigationContext: GameNavigationContext,
     private val gameActions: GameActionsDelegate,
@@ -441,7 +443,7 @@ class SearchViewModel @Inject constructor(
     private fun rememberQuery() {
         val query = _uiState.value.query
         if (query.length < MIN_QUERY_LENGTH) return
-        viewModelScope.launch { preferencesRepository.addLibraryRecentSearch(query) }
+        viewModelScope.launch { appPreferencesRepository.addLibraryRecentSearch(query) }
     }
 
     private fun openGame(gameId: Long, group: List<SearchResultUi.Game>, onGameSelect: (Long) -> Unit) {

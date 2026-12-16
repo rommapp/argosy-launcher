@@ -2,7 +2,7 @@ package com.nendo.argosy.ui.deeplink
 
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.GameRepository
@@ -33,7 +33,7 @@ sealed interface DeepLinkLaunch {
 class DeepLinkLaunchCoordinator @Inject constructor(
     private val resolveDeepLinkGame: ResolveDeepLinkGameUseCase,
     private val romMRepository: RomMRepository,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val gameRepository: GameRepository
 ) {
     suspend fun resolve(request: DeepLinkRequest): DeepLinkLaunch {
@@ -57,7 +57,7 @@ class DeepLinkLaunchCoordinator @Inject constructor(
     suspend fun awaitConnectionIfSyncing(gameId: Long) {
         if (romMRepository.isConnected()) return
         if (!romMRepository.serverState.value.isConfigured) return
-        if (!preferencesRepository.userPreferences.first().sync.saveSyncEnabled) return
+        if (!syncPreferencesRepository.preferences.first().saveSyncEnabled) return
         if (gameRepository.getById(gameId)?.isServerBacked != true) return
 
         val connected = withTimeoutOrNull(CONNECT_TIMEOUT_MS) {

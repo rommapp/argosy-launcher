@@ -52,7 +52,7 @@ class DownloadGameUseCaseTest {
         gameFileDao = mockk(relaxed = true)
         val syncPreferencesRepository = mockk<SyncPreferencesRepository>(relaxed = true)
         coEvery { syncPreferencesRepository.getRommUserId() } returns OWNER_ID
-        useCase = DownloadGameUseCase(gameDao, gameDiscDao, gameFileDao, romMRepository, downloadManager, emulatorConfigDao, downloadQueueDao, gameRepository, mockk(relaxed = true), syncPreferencesRepository)
+        useCase = DownloadGameUseCase(gameDao, gameDiscDao, gameFileDao, romMRepository, downloadManager, emulatorConfigDao, downloadQueueDao, gameRepository, syncPreferencesRepository)
     }
 
     @Test

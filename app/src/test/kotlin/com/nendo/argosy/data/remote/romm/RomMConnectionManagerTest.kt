@@ -2,8 +2,7 @@ package com.nendo.argosy.data.remote.romm
 
 import android.content.Context
 import com.nendo.argosy.data.preferences.SyncPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.BiosRepository
 import com.nendo.argosy.data.repository.RomMAccountRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
@@ -31,13 +30,13 @@ class RomMConnectionManagerTest {
     private val api: RomMApi = mockk(relaxed = true)
     private val heartbeats = AtomicInteger()
 
-    private val preferences: UserPreferencesRepository = mockk(relaxed = true)
+    private val preferences: SyncPreferencesRepository = mockk(relaxed = true)
     private val apiFactory: RomMApiFactory = mockk()
     private val createdUrls = mutableListOf<String>()
 
     private fun manager(
         serverVersion: String = "5.4.0",
-        stored: UserPreferences = UserPreferences(),
+        stored: SyncPreferences = SyncPreferences(),
         reachable: Boolean = true,
         rememberedSnapshots: Boolean? = null,
         snapshots: Boolean = false
@@ -77,7 +76,7 @@ class RomMConnectionManagerTest {
             mockk<android.net.ConnectivityManager>(relaxed = true)
         return RomMConnectionManager(
             context = context,
-            userPreferencesRepository = preferences,
+            syncPreferencesRepository = preferences,
             saveSyncRepository = dagger.Lazy { saveSyncRepository },
             biosRepository = biosRepository,
             rommAccountRepository = dagger.Lazy { accountRepository },
@@ -88,13 +87,11 @@ class RomMConnectionManagerTest {
         )
     }
 
-    private fun storedAccount() = UserPreferences(
-        sync = SyncPreferences(
-            rommBaseUrl = "http://romm.local/",
-            rommToken = "token",
-            rommDeviceId = "device-1",
-            rommUserId = 1L
-        )
+    private fun storedAccount() = SyncPreferences(
+        rommBaseUrl = "http://romm.local/",
+        rommToken = "token",
+        rommDeviceId = "device-1",
+        rommUserId = 1L
     )
 
     @Test

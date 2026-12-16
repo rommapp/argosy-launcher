@@ -5,6 +5,7 @@ import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.model.GameButtonSlot
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.model.GameButtons
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.ui.input.CapturingInputHandler
 import com.nendo.argosy.ui.input.InputHandler
@@ -50,7 +51,8 @@ data class GameButtonOverridesState(
 class GameButtonOverridesController(
     private val view: GameButtonView,
     private val scope: CoroutineScope,
-    private val preferences: UserPreferencesRepository
+    private val preferences: UserPreferencesRepository,
+    private val controlsPreferences: ControlsPreferencesRepository
 ) {
     private val _state = MutableStateFlow<GameButtonOverridesState?>(null)
     val state: StateFlow<GameButtonOverridesState?> = _state.asStateFlow()
@@ -80,7 +82,7 @@ class GameButtonOverridesController(
         if (choice != state.overrideOf(state.slot)) {
             val next = state.buttons.withOverride(view, state.slot, choice) ?: return false
             _state.update { it?.copy(buttons = next) }
-            scope.launch { preferences.setGameButtons(next) }
+            scope.launch { controlsPreferences.setGameButtons(next) }
         }
         closePicker()
         return true

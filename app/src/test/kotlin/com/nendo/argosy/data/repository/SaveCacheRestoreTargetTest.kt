@@ -8,9 +8,8 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
@@ -49,7 +48,6 @@ class SaveCacheRestoreTargetTest {
     private val saveCacheDao = mockk<SaveCacheDao>(relaxed = true)
     private val saveSyncDao = mockk<SaveSyncDao>(relaxed = true)
     private val gameDao = mockk<GameDao>(relaxed = true)
-    private val preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true)
     private val syncPreferencesRepository = mockk<SyncPreferencesRepository>(relaxed = true)
     private val saveHandlerRegistry = mockk<PlatformSaveHandlerRegistry>(relaxed = true)
     private val saveUnitResolver = mockk<SaveUnitResolver>(relaxed = true)
@@ -61,7 +59,7 @@ class SaveCacheRestoreTargetTest {
         tempDir = createTempDirectory("save_cache_restore_target").toFile()
         every { context.filesDir } returns tempDir
         every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences())
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences())
         every { saveHandlerRegistry.getFolderHandler(any()) } returns null
         coEvery { syncPreferencesRepository.isSecureSaves() } returns true
         coEvery { syncPreferencesRepository.getRommUserId() } returns OWNER
@@ -83,7 +81,6 @@ class SaveCacheRestoreTargetTest {
             saveSyncDao = saveSyncDao,
             pendingSyncQueueDao = mockk(relaxed = true),
             gameDao = gameDao,
-            preferencesRepository = preferencesRepository,
             syncPreferencesRepository = syncPreferencesRepository,
             savePathResolver = mockk(relaxed = true),
             saveArchiver = archiver,

@@ -12,7 +12,8 @@ import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.SavePathValidator
 import com.nendo.argosy.data.emulator.SessionEndResult
 import com.nendo.argosy.data.emulator.background.KeepAlivePolicy
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.util.SafeCoroutineScope
@@ -36,7 +37,8 @@ class SessionEndCoordinator @Inject constructor(
     private val application: Application,
     private val playSessionTracker: PlaySessionTracker,
     private val emulatorResolver: EmulatorResolver,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val appPreferencesRepository: AppPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val gameRepository: GameRepository,
     private val savePathValidator: SavePathValidator,
     private val gameLauncher: GameLauncher,
@@ -94,7 +96,7 @@ class SessionEndCoordinator @Inject constructor(
             ?.let { EmulatorRegistry.getById(it) }
             ?: return false
         return emulator.launchConfig.requiresEmulatorKill ||
-            preferencesRepository.preferences.first().app.closeEmulatorOnSessionEnd
+            appPreferencesRepository.preferences.first().closeEmulatorOnSessionEnd
     }
 
     private fun stopEmulatorAfterSession(session: ActiveSession) {
@@ -133,8 +135,8 @@ class SessionEndCoordinator @Inject constructor(
         }
 
         try {
-            val prefs = preferencesRepository.preferences.first()
-            if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.sync.saveSyncEnabled)) {
+            val prefs = syncPreferencesRepository.preferences.first()
+            if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)) {
                 playSessionTracker.endSession()
                 stopEmulatorAfterSession(session)
                 return
@@ -220,7 +222,7 @@ class SessionEndCoordinator @Inject constructor(
                 { dismissBlockedOverlay(session) }
             } else null,
             onDisableSync = {
-                scope.launch { preferencesRepository.setSaveSyncEnabled(false) }
+                scope.launch { syncPreferencesRepository.setSaveSyncEnabled(false) }
                 dismissBlockedOverlay(session)
             },
             onSkip = { dismissBlockedOverlay(session) }

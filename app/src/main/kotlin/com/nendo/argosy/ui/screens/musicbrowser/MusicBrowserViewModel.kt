@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.BgmPlaylistEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMMusicFacet
 import com.nendo.argosy.data.remote.romm.RomMMusicTrack
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -62,7 +62,7 @@ class MusicBrowserViewModel @Inject constructor(
     private val getLocalGameCovers: GetLocalGameCoversUseCase,
     private val playlistCoordinator: BgmPlaylistCoordinator,
     private val ambientAudioManager: AmbientAudioManager,
-    private val preferencesRepository: UserPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MusicBrowserState())
@@ -488,7 +488,7 @@ class MusicBrowserViewModel @Inject constructor(
                         postNotice(context.getString(R.string.media_music_notice_preview_failed))
                         return@launch
                     }
-                    val authToken = preferencesRepository.userPreferences.first().sync.rommToken
+                    val authToken = syncPreferencesRepository.preferences.first().rommToken
                     val headers = romMRepository.mediaAuthHeaders(url, authToken)
                     player.setDataSource(context, Uri.parse(url), headers)
                 }

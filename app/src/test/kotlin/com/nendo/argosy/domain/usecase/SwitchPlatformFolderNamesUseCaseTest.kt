@@ -5,7 +5,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.PlatformFolderResolver
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.storage.GamePathRewriter
 import io.mockk.coEvery
@@ -28,7 +28,7 @@ class SwitchPlatformFolderNamesUseCaseTest {
     val tempFolder = TemporaryFolder()
 
     private lateinit var base: File
-    private lateinit var preferences: UserPreferencesRepository
+    private lateinit var preferences: StoragePreferencesRepository
     private lateinit var useCase: SwitchPlatformFolderNamesUseCase
     private val platforms = mutableListOf<PlatformEntity>()
     private val games = mutableListOf<GameEntity>()

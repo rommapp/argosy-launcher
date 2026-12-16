@@ -11,6 +11,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.LocalPlatformIds
 import com.nendo.argosy.data.preferences.GridDensity
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.playstore.PlayStoreService
 import com.nendo.argosy.data.repository.AppListFilter
@@ -101,6 +102,7 @@ sealed class AppsEvent {
 class AppsViewModel @Inject constructor(
     private val appsRepository: AppsRepository,
     private val preferencesRepository: UserPreferencesRepository,
+    private val appPreferencesRepository: AppPreferencesRepository,
     private val soundManager: SoundFeedbackManager,
     private val gameRepository: GameRepository,
     private val playStoreService: PlayStoreService,
@@ -157,8 +159,8 @@ class AppsViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
-            val prefs = preferencesRepository.preferences.first()
-            visibleSystemApps = prefs.app.visibleSystemApps
+            val prefs = appPreferencesRepository.preferences.first()
+            visibleSystemApps = prefs.visibleSystemApps
             val allApps = appsRepository.getInstalledApps(includeSystemApps = true)
             systemInventory = allApps.filter { it.isSystemApp }
 
@@ -167,8 +169,8 @@ class AppsViewModel @Inject constructor(
                 .toSet()
 
             val listed = allApps.filter { app -> AppListFilter.isListed(app, visibleSystemApps) }
-            val (games, others) = AppListFilter.ordered(listed, prefs.app.appOrder).partition { app ->
-                isInGamesGroup(app.packageName, app.declaresGameCategory, prefs.app.gameApps, prefs.app.nonGameApps)
+            val (games, others) = AppListFilter.ordered(listed, prefs.appOrder).partition { app ->
+                isInGamesGroup(app.packageName, app.declaresGameCategory, prefs.gameApps, prefs.nonGameApps)
             }
             val apps = (games + others).map { app ->
                 app.toUi(
@@ -225,7 +227,7 @@ class AppsViewModel @Inject constructor(
         val entry = _uiState.value.systemPicker?.apps?.getOrNull(index) ?: return
         viewModelScope.launch {
             val listed = if (entry.isListed) visibleSystemApps - entry.packageName else visibleSystemApps + entry.packageName
-            preferencesRepository.setVisibleSystemApps(listed)
+            appPreferencesRepository.setVisibleSystemApps(listed)
             visibleSystemApps = listed
             _uiState.update { state ->
                 state.copy(systemPicker = state.systemPicker?.copy(apps = systemEntries(), focusIndex = index))
@@ -381,7 +383,7 @@ class AppsViewModel @Inject constructor(
 
     private fun toggleSecondaryHomeStatus(packageName: String) {
         viewModelScope.launch {
-            val pinned = preferencesRepository.toggleDockPin(packageName)
+            val pinned = appPreferencesRepository.toggleDockPin(packageName)
             soundManager.play(if (pinned) SoundType.FAVORITE else SoundType.UNFAVORITE)
         }
     }
@@ -415,7 +417,7 @@ class AppsViewModel @Inject constructor(
         val saved = committed ?: return
         val overrides = groupOverrides(saved.apps, saved.gameCount)
         viewModelScope.launch {
-            preferencesRepository.setAppArrangement(
+            appPreferencesRepository.setAppArrangement(
                 order = saved.apps.map { it.packageName },
                 gameApps = overrides.gameApps,
                 nonGameApps = overrides.nonGameApps
@@ -544,7 +546,7 @@ class AppsViewModel @Inject constructor(
         val intent = appsRepository.getLaunchIntent(packageName) ?: return
         viewModelScope.launch {
             if (pinnedScreenKey != null) {
-                preferencesRepository.setAppDisplayTarget(packageName, pinnedScreenKey)
+                appPreferencesRepository.setAppDisplayTarget(packageName, pinnedScreenKey)
             }
             val prefs = preferencesRepository.preferences.first()
             val options = displayAffinityHelper.getAppLaunchOptions(

@@ -16,7 +16,6 @@ import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.emulator.SwitchTitleIds
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.isProvenAbsent
@@ -57,7 +56,6 @@ class SaveCacheManager @Inject constructor(
     private val saveSyncDao: SaveSyncDao,
     private val pendingSyncQueueDao: PendingSyncQueueDao,
     private val gameDao: GameDao,
-    private val preferencesRepository: UserPreferencesRepository,
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val savePathResolver: SavePathResolver,
     private val saveArchiver: SaveArchiver,
@@ -1300,8 +1298,8 @@ class SaveCacheManager @Inject constructor(
             pruneLargeCaches(gameId, owned)
             return@withContext
         }
-        val prefs = preferencesRepository.userPreferences.first()
-        val limit = prefs.sync.saveCacheLimit
+        val prefs = syncPreferencesRepository.preferences.first()
+        val limit = prefs.saveCacheLimit
         val serverBacked = isServerBacked(gameId)
 
         val caches = owned.filter { it.rommSaveId == null }

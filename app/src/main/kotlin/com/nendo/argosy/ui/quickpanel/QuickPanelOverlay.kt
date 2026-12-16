@@ -36,10 +36,12 @@ import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.music.analysis.TrackAnalysisStore
+import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.NowPlayingPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.ui.audio.AmbientMusicSwitch
-import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.hardware.AmbientLedManager
@@ -151,6 +153,8 @@ class QuickPanelOverlay @Inject constructor(
     private val controllerTracker: ConnectedControllerTracker,
     private val ambientAudioManager: AmbientAudioManager,
     private val controlsPreferences: ControlsPreferencesRepository,
+    private val displayPreferences: DisplayPreferencesRepository,
+    private val syncPreferences: SyncPreferencesRepository,
     private val nowPlayingPreferences: NowPlayingPreferencesRepository,
     private val ambientMusicSwitch: AmbientMusicSwitch,
     private val musicLibrary: com.nendo.argosy.data.music.library.MusicLibrary,
@@ -244,14 +248,17 @@ class QuickPanelOverlay @Inject constructor(
     ) {
         private val owner = ComposeWindowOwner()
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        private val prefs: StateFlow<UserPreferences> =
-            preferencesRepository.userPreferences.stateIn(scope, SharingStarted.Eagerly, UserPreferences())
+        private val prefs: StateFlow<ControlsPreferences> =
+            controlsPreferences.preferences.stateIn(scope, SharingStarted.Eagerly, ControlsPreferences())
         private val dispatcher = InputDispatcher(hapticManager, soundManager)
         private val footerHost = FooterHostController()
-        private val friends = QuickFriendsController(socialRepository, preferencesRepository, scope)
+        private val friends = QuickFriendsController(socialRepository, syncPreferences, scope)
         private val connections = QuickConnectionsController(radioController, scope)
         private val settings = QuickSettingsController(
             preferencesRepository = preferencesRepository,
+            displayPreferencesRepository = displayPreferences,
+            controlsPreferencesRepository = controlsPreferences,
+            syncPreferencesRepository = syncPreferences,
             activeControllerProfiles = activeControllerProfiles,
             brightnessController = brightnessController,
             volumeController = volumeController,
@@ -269,7 +276,7 @@ class QuickPanelOverlay @Inject constructor(
             quickFriends = friends,
             power = QuickPowerController(powerActions, scope),
             activity = QuickActivityController(downloadManager, syncQueueManager, activityHistory, scope),
-            wrapMode = { prefs.value.controls.menuWrapMode },
+            wrapMode = { prefs.value.menuWrapMode },
             scope = scope,
             overlayLive = overlayLive
         )
@@ -280,14 +287,14 @@ class QuickPanelOverlay @Inject constructor(
             controller = friends,
             showQuayPass = { settings.state.value.isSocialLinked },
             quayPassEnabled = { settings.state.value.quayPassEnabled },
-            wrapMode = { prefs.value.controls.menuWrapMode },
+            wrapMode = { prefs.value.menuWrapMode },
             onToggleQuayPass = { settings.toggleQuayPass() },
             onOpenProfile = null,
             onEditAvatar = null
         )
         private val connectionsHandler = QuickConnectionsInputHandler(
             controller = connections,
-            wrapMode = { prefs.value.controls.menuWrapMode }
+            wrapMode = { prefs.value.menuWrapMode }
         )
         private val router = QuickSettingsInputRouter(
             panelHandler = settings.createInputHandler(onDismiss = ::hide, onOpenDeviceAccess = null, onOpenRoute = null),
@@ -359,7 +366,9 @@ class QuickPanelOverlay @Inject constructor(
         private fun PanelContent() {
             val preferences by prefs.collectAsState()
             val activePad by controllerTracker.activePad.collectAsState()
-            val glyphs = remember(preferences, activePad) { preferences.buttonGlyphs(activePad) }
+            val glyphs = remember(preferences, activePad) {
+                preferences.buttonGlyphs(activePad)
+            }
             val state by settings.state.collectAsState()
             val page by settings.page.collectAsState()
             val focusIndex by settings.focusIndex.collectAsState()
@@ -469,7 +478,7 @@ class QuickPanelOverlay @Inject constructor(
 
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
                 if (event.action != KeyEvent.ACTION_DOWN || exiting || !shown.value) return true
-                val gamepadEvent = prefs.value.controls.controllerProfiles.forDevice(event.deviceId)
+                val gamepadEvent = prefs.value.controllerProfiles.forDevice(event.deviceId)
                     .gamepadEventFor(event.keyCode)
                     ?: return super.dispatchKeyEvent(event)
                 if (gamepadEvent == GamepadEvent.Back && event.repeatCount > 0) return true
@@ -493,6 +502,7 @@ class QuickPanelOverlay @Inject constructor(
             )
             ThemeViewModel::class.java -> ThemeViewModel(
                 preferencesRepository = preferencesRepository,
+                displayPreferences = displayPreferences,
                 ambientLedManager = ambientLedManager,
                 connectedControllerTracker = controllerTracker
             )

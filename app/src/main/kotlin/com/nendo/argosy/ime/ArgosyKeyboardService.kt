@@ -30,7 +30,9 @@ import com.nendo.argosy.data.preferences.SystemKeyboardPreferencesRepository
 import com.nendo.argosy.data.preferences.SystemKeyboardSize
 import com.nendo.argosy.data.preferences.step
 import com.nendo.argosy.ui.components.keyboard.placement
-import com.nendo.argosy.data.preferences.UserPreferences
+import com.nendo.argosy.data.preferences.ControlsPreferences
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.hardware.ComposeWindowOwner
@@ -73,6 +75,8 @@ class ArgosyKeyboardService : InputMethodService() {
     @Inject lateinit var systemKeyboards: SystemKeyboards
     @Inject lateinit var keyboardPreferences: SystemKeyboardPreferencesRepository
     @Inject lateinit var preferencesRepository: UserPreferencesRepository
+    @Inject lateinit var controlsPreferencesRepository: ControlsPreferencesRepository
+    @Inject lateinit var displayPreferencesRepository: DisplayPreferencesRepository
     @Inject lateinit var hapticManager: HapticFeedbackManager
     @Inject lateinit var soundManager: SoundFeedbackManager
     @Inject lateinit var ambientLedManager: AmbientLedManager
@@ -101,7 +105,7 @@ class ArgosyKeyboardService : InputMethodService() {
         dispatch(GamepadEvent.LongConfirm)
     }
 
-    private lateinit var prefs: StateFlow<UserPreferences>
+    private lateinit var prefs: StateFlow<ControlsPreferences>
     private lateinit var size: StateFlow<SystemKeyboardSize>
     private lateinit var dispatcher: InputDispatcher
     private lateinit var theme: ThemeViewModel
@@ -109,7 +113,7 @@ class ArgosyKeyboardService : InputMethodService() {
     override fun onCreate() {
         super.onCreate()
         owner.start()
-        prefs = preferencesRepository.userPreferences.stateIn(scope, SharingStarted.Eagerly, UserPreferences())
+        prefs = controlsPreferencesRepository.preferences.stateIn(scope, SharingStarted.Eagerly, ControlsPreferences())
         size = keyboardPreferences.size.stateIn(scope, SharingStarted.Eagerly, SystemKeyboardSize.COMFORT)
         dispatcher = InputDispatcher(hapticManager, soundManager)
         theme = ViewModelProvider(owner.viewModelStore, ThemeFactory())[ThemeViewModel::class.java]
@@ -214,7 +218,7 @@ class ArgosyKeyboardService : InputMethodService() {
 
     private fun handleKey(event: KeyEvent): Boolean {
         if (!isInputViewShown || session.value == null) return false
-        val mapped = prefs.value.controls.controllerProfiles.forDevice(event.deviceId).gamepadEventFor(event.keyCode)
+        val mapped = prefs.value.controllerProfiles.forDevice(event.deviceId).gamepadEventFor(event.keyCode)
             ?: return false
         if (mapped == GamepadEvent.Confirm) return handleConfirm(event)
         if (event.action == KeyEvent.ACTION_DOWN) dispatch(mapped, isRepeat = event.repeatCount > 0)
@@ -320,7 +324,9 @@ class ArgosyKeyboardService : InputMethodService() {
         val chosenSize by size.collectAsState()
         val preferences by prefs.collectAsState()
         val activePad by controllerTracker.activePad.collectAsState()
-        val glyphs = remember(preferences, activePad) { preferences.buttonGlyphs(activePad) }
+        val glyphs = remember(preferences, activePad) {
+            preferences.buttonGlyphs(activePad)
+        }
         val open = current ?: return
         ALauncherTheme(viewModel = theme) {
             CompositionLocalProvider(
@@ -390,7 +396,7 @@ class ArgosyKeyboardService : InputMethodService() {
     private inner class ThemeFactory : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            ThemeViewModel(preferencesRepository, ambientLedManager, controllerTracker) as T
+            ThemeViewModel(preferencesRepository, displayPreferencesRepository, ambientLedManager, controllerTracker) as T
     }
 
     private companion object {

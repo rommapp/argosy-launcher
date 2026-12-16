@@ -7,7 +7,7 @@ import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -21,7 +21,7 @@ import org.junit.Test
 
 class Ps2StandalonePinTest {
 
-    private lateinit var preferences: UserPreferencesRepository
+    private lateinit var preferences: BuiltinEmulatorPreferencesRepository
     private lateinit var platformDao: PlatformDao
     private lateinit var emulatorConfigDao: EmulatorConfigDao
     private lateinit var detector: EmulatorDetector

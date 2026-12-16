@@ -118,7 +118,8 @@ class GameLaunchDelegateTest {
         tracker: LaunchProgressTracker,
         router: GameStartRouter,
         background: BackgroundGameLaunch = backgroundGameLaunch(),
-        preferences: com.nendo.argosy.data.preferences.UserPreferencesRepository = mockk(relaxed = true),
+        preferences: com.nendo.argosy.data.preferences.SyncPreferencesRepository = mockk(relaxed = true),
+        builtinPreferences: com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository = mockk(relaxed = true),
         variants: com.nendo.argosy.data.emulator.VariantResolver = mockk(relaxed = true),
         fileAccess: com.nendo.argosy.data.storage.FileAccessLayer = mockk(relaxed = true)
     ) = GameLaunchDelegate(
@@ -126,7 +127,8 @@ class GameLaunchDelegateTest {
         application = mockk(relaxed = true),
         gameRepository = gameRepository,
         emulatorResolver = emulatorResolver,
-        preferencesRepository = preferences,
+        syncPreferencesRepository = preferences,
+        builtinEmulatorPreferencesRepository = builtinPreferences,
         launchGameUseCase = launchGameUseCase,
         launchWithSyncUseCase = mockk(relaxed = true),
         playSessionTracker = playSessionTracker,
@@ -660,11 +662,9 @@ class GameLaunchDelegateTest {
         router(),
         preferences = mockk(relaxed = true) {
             every { preferences } returns kotlinx.coroutines.flow.flowOf(
-                com.nendo.argosy.data.preferences.UserPreferences(
-                    sync = com.nendo.argosy.data.preferences.SyncPreferences(
-                        saveSyncEnabled = saveSyncEnabled,
-                        secureSaves = false
-                    )
+                com.nendo.argosy.data.preferences.SyncPreferences(
+                    saveSyncEnabled = saveSyncEnabled,
+                    secureSaves = false
                 )
             )
         },

@@ -69,7 +69,7 @@ class GameRepositoryOwnershipTest {
             platformDao = platformDao,
             romMRepository = mockk(relaxed = true),
             overlayWriter = mockk(relaxed = true),
-            preferencesRepository = mockk(relaxed = true),
+            storagePreferencesRepository = mockk(relaxed = true),
             fileAccessLayer = mockk(relaxed = true),
             volumeHealth = mockk(relaxed = true),
             attributionRepository = mockk(relaxed = true),

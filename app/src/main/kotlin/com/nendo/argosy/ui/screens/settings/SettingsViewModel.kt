@@ -30,6 +30,10 @@ import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.github.UpdateRepository
 import com.nendo.argosy.data.remote.jellyfin.JellyfinConnectionManager
 import com.nendo.argosy.data.remote.jellyfin.JellyfinSignInCallbacks
@@ -110,6 +114,10 @@ private const val AMBIENT_LIBRARY_WIDE = -1L
 class SettingsViewModel @Inject constructor(
     @ApplicationContext internal val context: Context,
     internal val preferencesRepository: UserPreferencesRepository,
+    internal val displayPreferences: DisplayPreferencesRepository,
+    internal val syncPreferences: SyncPreferencesRepository,
+    internal val appPreferences: AppPreferencesRepository,
+    internal val storagePreferences: StoragePreferencesRepository,
     internal val hapticManager: HapticFeedbackManager,
     internal val platformRepository: PlatformRepository,
     private val reorderPlatforms: com.nendo.argosy.domain.usecase.platform.ReorderPlatformsUseCase,
@@ -531,8 +539,8 @@ class SettingsViewModel @Inject constructor(
                 }
             }
 
-            val globalDefaults = preferencesRepository.getGlobalDownloadDefaults()
-            val overrides = preferencesRepository.getDownloadPlatformOverrides(platformSlug)
+            val globalDefaults = syncPreferences.getGlobalDownloadDefaults()
+            val overrides = syncPreferences.getDownloadPlatformOverrides(platformSlug)
 
             _uiState.update { it.copy(
                 platformDetail = it.platformDetail.copy(
@@ -2002,7 +2010,7 @@ class SettingsViewModel @Inject constructor(
             st.copy(platformDetail = st.platformDetail.copy(downloadOverrides = overrides))
         }
         viewModelScope.launch {
-            preferencesRepository.setDownloadCategoryPlatformOverride(slug, categoryKey, include)
+            syncPreferences.setDownloadCategoryPlatformOverride(slug, categoryKey, include)
         }
     }
 
@@ -2035,7 +2043,7 @@ class SettingsViewModel @Inject constructor(
             st.copy(platformDetail = st.platformDetail.copy(downloadOverrides = emptyMap()))
         }
         viewModelScope.launch {
-            keys.forEach { preferencesRepository.setDownloadCategoryPlatformOverride(slug, it, null) }
+            keys.forEach { syncPreferences.setDownloadCategoryPlatformOverride(slug, it, null) }
         }
     }
 
@@ -2731,8 +2739,8 @@ class SettingsViewModel @Inject constructor(
         socialRepository.connectionState.onEach { state ->
             when (state) {
                 is SocialConnectionState.Disconnected -> {
-                    val prefs = preferencesRepository.userPreferences.first()
-                    if (prefs.isSocialLinked) {
+                    val sync = syncPreferences.preferences.first()
+                    if (sync.socialSessionToken != null) {
                         _uiState.update { it.copy(social = it.social.copy(
                             authStatus = SocialAuthStatus.CONNECTING
                         )) }
@@ -2748,24 +2756,24 @@ class SettingsViewModel @Inject constructor(
                     )) }
                 }
                 is SocialConnectionState.Connected -> {
-                    val prefs = preferencesRepository.userPreferences.first()
+                    val sync = syncPreferences.preferences.first()
                     _uiState.update { it.copy(social = SocialState(
                         authStatus = SocialAuthStatus.CONNECTED,
                         username = state.user.username,
                         displayName = state.user.displayName,
                         avatarColor = state.user.avatarColor,
-                        avatarDoodle = prefs.sync.socialAvatarDoodle,
-                        avatarUseDoodle = prefs.sync.socialAvatarUseDoodle,
-                        onlineStatusEnabled = prefs.sync.socialOnlineStatusEnabled,
-                        showNowPlaying = prefs.sync.socialShowNowPlaying,
-                        notifyFriendOnline = prefs.sync.socialNotifyFriendOnline,
-                        notifyFriendPlaying = prefs.sync.socialNotifyFriendPlaying,
-                        suppressNotificationsInGame = prefs.sync.socialSuppressNotificationsInGame,
+                        avatarDoodle = sync.socialAvatarDoodle,
+                        avatarUseDoodle = sync.socialAvatarUseDoodle,
+                        onlineStatusEnabled = sync.socialOnlineStatusEnabled,
+                        showNowPlaying = sync.socialShowNowPlaying,
+                        notifyFriendOnline = sync.socialNotifyFriendOnline,
+                        notifyFriendPlaying = sync.socialNotifyFriendPlaying,
+                        suppressNotificationsInGame = sync.socialSuppressNotificationsInGame,
                         discordLinked = socialRepository.discordLinked.value,
                         discordUsername = socialRepository.discordUsername.value,
-                        discordRichPresenceEnabled = prefs.sync.discordRichPresenceEnabled,
+                        discordRichPresenceEnabled = sync.discordRichPresenceEnabled,
                         discordPresenceState = discordPresenceManager.state.value,
-                        quayPassEnabled = prefs.sync.quayPassEnabled
+                        quayPassEnabled = sync.quayPassEnabled
                     )) }
                 }
                 is SocialConnectionState.AwaitingAuth -> {
@@ -2797,8 +2805,8 @@ class SettingsViewModel @Inject constructor(
             )) }
         }.launchIn(viewModelScope)
 
-        preferencesRepository.userPreferences
-            .map { it.sync.quayPassEnabled }
+        syncPreferences.preferences
+            .map { it.quayPassEnabled }
             .distinctUntilChanged()
             .onEach { enabled ->
                 _uiState.update { it.copy(social = it.social.copy(
@@ -2931,14 +2939,14 @@ class SettingsViewModel @Inject constructor(
 
     private fun observeAvatarPreferences() {
         viewModelScope.launch {
-            preferencesRepository.userPreferences.collect { prefs ->
+            syncPreferences.preferences.collect { sync ->
                 _uiState.update {
-                    if (it.social.avatarDoodle == prefs.sync.socialAvatarDoodle &&
-                        it.social.avatarUseDoodle == prefs.sync.socialAvatarUseDoodle
+                    if (it.social.avatarDoodle == sync.socialAvatarDoodle &&
+                        it.social.avatarUseDoodle == sync.socialAvatarUseDoodle
                     ) it
                     else it.copy(social = it.social.copy(
-                        avatarDoodle = prefs.sync.socialAvatarDoodle,
-                        avatarUseDoodle = prefs.sync.socialAvatarUseDoodle
+                        avatarDoodle = sync.socialAvatarDoodle,
+                        avatarUseDoodle = sync.socialAvatarUseDoodle
                     ))
                 }
             }
@@ -2947,7 +2955,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setSocialAvatarUseDoodle(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialAvatarUseDoodle(enabled)
+            syncPreferences.setSocialAvatarUseDoodle(enabled)
             _uiState.update { it.copy(social = it.social.copy(avatarUseDoodle = enabled)) }
         }
     }
@@ -2958,7 +2966,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setSocialOnlineStatus(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialOnlineStatusEnabled(enabled)
+            syncPreferences.setSocialOnlineStatusEnabled(enabled)
             _uiState.update { it.copy(social = it.social.copy(
                 onlineStatusEnabled = enabled
             )) }
@@ -3097,7 +3105,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setSocialShowNowPlaying(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialShowNowPlaying(enabled)
+            syncPreferences.setSocialShowNowPlaying(enabled)
             _uiState.update { it.copy(social = it.social.copy(
                 showNowPlaying = enabled
             )) }
@@ -3106,7 +3114,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setSocialNotifyFriendOnline(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialNotifyFriendOnline(enabled)
+            syncPreferences.setSocialNotifyFriendOnline(enabled)
             _uiState.update { it.copy(social = it.social.copy(
                 notifyFriendOnline = enabled
             )) }
@@ -3115,7 +3123,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setSocialNotifyFriendPlaying(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialNotifyFriendPlaying(enabled)
+            syncPreferences.setSocialNotifyFriendPlaying(enabled)
             _uiState.update { it.copy(social = it.social.copy(
                 notifyFriendPlaying = enabled
             )) }
@@ -3124,7 +3132,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setSocialSuppressNotificationsInGame(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialSuppressNotificationsInGame(enabled)
+            syncPreferences.setSocialSuppressNotificationsInGame(enabled)
             _uiState.update { it.copy(social = it.social.copy(
                 suppressNotificationsInGame = enabled
             )) }
@@ -3133,7 +3141,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setQuayPassEnabled(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setQuayPassEnabled(enabled)
+            syncPreferences.setQuayPassEnabled(enabled)
         }
     }
 
@@ -3147,13 +3155,13 @@ class SettingsViewModel @Inject constructor(
 
     fun onBlePermissionResult(granted: Boolean) {
         if (granted) {
-            viewModelScope.launch { preferencesRepository.setQuayPassEnabled(true) }
+            viewModelScope.launch { syncPreferences.setQuayPassEnabled(true) }
         }
     }
 
     fun setDiscordRichPresence(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setDiscordRichPresenceEnabled(enabled)
+            syncPreferences.setDiscordRichPresenceEnabled(enabled)
             _uiState.update { it.copy(social = it.social.copy(
                 discordRichPresenceEnabled = enabled
             )) }

@@ -13,8 +13,6 @@ import com.nendo.argosy.data.local.entity.SyncPriority
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.sync.SaveClaim
 import com.nendo.argosy.data.sync.SaveLookup
@@ -45,7 +43,6 @@ class SaveSyncOrchestratorTest {
     private lateinit var gameDao: GameDao
     private lateinit var emulatorResolver: EmulatorResolver
     private lateinit var savePathResolver: SavePathResolver
-    private lateinit var userPreferencesRepository: UserPreferencesRepository
     private lateinit var syncPreferencesRepository: SyncPreferencesRepository
     private lateinit var syncQueueManager: SyncQueueManager
     private lateinit var mockApiClient: SaveSyncApiClient
@@ -78,7 +75,6 @@ class SaveSyncOrchestratorTest {
         gameDao = mockk(relaxed = true)
         emulatorResolver = mockk(relaxed = true)
         savePathResolver = mockk(relaxed = true)
-        userPreferencesRepository = mockk(relaxed = true)
         syncPreferencesRepository = mockk(relaxed = true)
         syncQueueManager = SyncQueueManager()
         mockApiClient = mockk(relaxed = true)
@@ -93,8 +89,8 @@ class SaveSyncOrchestratorTest {
             savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
         } returns SaveLookup.Absent
 
-        val prefs = UserPreferences(sync = SyncPreferences(saveSyncEnabled = true))
-        every { userPreferencesRepository.preferences } returns MutableStateFlow(prefs)
+        val prefs = SyncPreferences(saveSyncEnabled = true)
+        every { syncPreferencesRepository.preferences } returns MutableStateFlow(prefs)
 
         coEvery { gameDao.getById(1L) } returns testGame
 
@@ -108,7 +104,6 @@ class SaveSyncOrchestratorTest {
             gameDao = gameDao,
             emulatorResolver = emulatorResolver,
             savePathResolver = savePathResolver,
-            userPreferencesRepository = userPreferencesRepository,
             syncPreferencesRepository = syncPreferencesRepository,
             syncQueueManager = syncQueueManager,
             apiClient = apiClient,
@@ -319,8 +314,8 @@ class SaveSyncOrchestratorTest {
 
     @Test
     fun `syncSavesForNewDownload save sync disabled skips entirely`() = runTest {
-        val disabledPrefs = UserPreferences(sync = SyncPreferences(saveSyncEnabled = false))
-        every { userPreferencesRepository.preferences } returns MutableStateFlow(disabledPrefs)
+        val disabledPrefs = SyncPreferences(saveSyncEnabled = false)
+        every { syncPreferencesRepository.preferences } returns MutableStateFlow(disabledPrefs)
 
         orchestrator.syncSavesForNewDownload(1L, 200L, "yuzu")
 

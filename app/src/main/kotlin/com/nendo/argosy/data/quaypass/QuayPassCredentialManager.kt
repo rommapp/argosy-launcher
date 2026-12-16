@@ -8,7 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nendo.argosy.BuildConfig
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +40,7 @@ import javax.inject.Singleton
 class QuayPassCredentialManager @Inject constructor(
     private val keystore: QuayPassKeystore,
     private val fingerprint: ClientFingerprint,
-    private val userPrefs: UserPreferencesRepository,
+    private val syncPrefs: SyncPreferencesRepository,
     private val dataStore: DataStore<Preferences>
 ) {
 
@@ -202,7 +202,7 @@ class QuayPassCredentialManager @Inject constructor(
     }
 
     private suspend fun currentKeyAlias(): String =
-        QuayPassKeystore.aliasFor(userPrefs.userPreferences.first().sync.rommUserId)
+        QuayPassKeystore.aliasFor(syncPrefs.preferences.first().rommUserId)
 
     private suspend fun isInstallOwnedBy(socialUserId: String?, alias: String): Boolean {
         val state = dataStore.data.first()
@@ -310,8 +310,8 @@ class QuayPassCredentialManager @Inject constructor(
         refresh: Boolean,
         allowReRegister: Boolean = true
     ): StoredCredential? {
-        val identity = userPrefs.userPreferences.first()
-        val sessionToken = identity.sync.socialSessionToken ?: return null
+        val identity = syncPrefs.preferences.first()
+        val sessionToken = identity.socialSessionToken ?: return null
         val req = IssueCredentialRequest(clientInstallId = installId)
         return try {
             val resp = if (refresh) api.refreshCredential(bearerHeader(sessionToken), req)
@@ -339,8 +339,8 @@ class QuayPassCredentialManager @Inject constructor(
                     discardInstall()
                     val newId = registerNewInstall(
                         sessionToken,
-                        identity.sync.socialUserId,
-                        QuayPassKeystore.aliasFor(identity.sync.rommUserId)
+                        identity.socialUserId,
+                        QuayPassKeystore.aliasFor(identity.rommUserId)
                     ) ?: return null
                     fetchCredential(newId, refresh = false, allowReRegister = false)
                 } else {

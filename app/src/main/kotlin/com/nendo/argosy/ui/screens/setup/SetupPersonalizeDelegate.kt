@@ -6,6 +6,7 @@ import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
 import com.nendo.argosy.data.preferences.BackdropPreset
 import com.nendo.argosy.data.preferences.BoxArtShape
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -44,6 +45,7 @@ data class SetupPersonalizeState(
  */
 class SetupPersonalizeDelegate @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
     private val controllerTracker: ConnectedControllerTracker,
     private val activeControllerProfiles: ActiveControllerProfiles
 ) {
@@ -117,30 +119,30 @@ class SetupPersonalizeDelegate @Inject constructor(
     fun setBackdrop(choice: BackdropPreset?) {
         val next = choice?.let { _state.value.look.backdrop.withPreset(it) }
         scope.launch {
-            if (next != null) preferencesRepository.setBackdropPreset(next.preset, next.edgeStyle, next.vertexIcons)
-            preferencesRepository.setBackdropEnabled(next != null)
+            if (next != null) displayPreferencesRepository.setBackdropPreset(next.preset, next.edgeStyle, next.vertexIcons)
+            displayPreferencesRepository.setBackdropEnabled(next != null)
         }
     }
 
     fun setThemeMode(mode: ThemeMode) {
-        scope.launch { preferencesRepository.setThemeMode(mode) }
+        scope.launch { displayPreferencesRepository.setThemeMode(mode) }
     }
 
     fun setAccent(color: Int?) {
-        scope.launch { preferencesRepository.setPrimaryColor(color) }
+        scope.launch { displayPreferencesRepository.setPrimaryColor(color) }
     }
 
     fun setHomeLayout(kind: HomeLayoutKind) {
         val settings = _state.value.look.homeLayout.copy(selected = kind)
-        scope.launch { preferencesRepository.setHomeLayout(settings) }
+        scope.launch { displayPreferencesRepository.setHomeLayout(settings) }
     }
 
     fun setLibraryLayout(layout: LibraryLayout) {
-        scope.launch { preferencesRepository.setLibraryLayout(layout) }
+        scope.launch { displayPreferencesRepository.setLibraryLayout(layout) }
     }
 
     fun setBoxArtShape(shape: BoxArtShape) {
-        scope.launch { preferencesRepository.setBoxArtShape(shape) }
+        scope.launch { displayPreferencesRepository.setBoxArtShape(shape) }
     }
 
     /**

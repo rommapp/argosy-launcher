@@ -5,7 +5,7 @@ import kotlinx.coroutines.CancellationException
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.PlatformSystem
 import com.nendo.argosy.data.local.entity.getDisplayName
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
 import com.nendo.argosy.data.repository.GamePlayActivityCalculator
 import com.nendo.argosy.data.repository.GameRepository
@@ -126,7 +126,7 @@ class HomeColumnsDelegate @Inject constructor(
     private val gameRepository: GameRepository,
     private val platformRepository: PlatformRepository,
     private val playStatsRepository: PlayStatsRepository,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
     private val downloadFileStatusRepository: DownloadFileStatusRepository,
     private val getPinnedCollectionsUseCase: GetPinnedCollectionsUseCase,
     private val getGamesForPinnedCollectionUseCase: GetGamesForPinnedCollectionUseCase,
@@ -418,7 +418,7 @@ class HomeColumnsDelegate @Inject constructor(
     }
 
     private suspend fun sourceReader(): ColumnSourceReader =
-        ColumnSourceReader(preferencesRepository.userPreferences.first().display.installedOnlyHome, Instant.now())
+        ColumnSourceReader(displayPreferencesRepository.preferences.first().installedOnlyHome, Instant.now())
 
     private inner class ColumnSourceReader(private val installedOnly: Boolean, private val now: Instant) {
         private val zone = ZoneId.systemDefault()

@@ -14,8 +14,11 @@ import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.InstalledAppResolver
 import com.nendo.argosy.data.platform.PlatformFolderResolver
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferences
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.BiosRepository
 import com.nendo.argosy.libretro.LibretroCoreManager
 import com.nendo.argosy.libretro.coreoptions.CoreOptionResolver
@@ -57,7 +60,9 @@ class GameLauncherTest {
     private lateinit var m3uManager: M3uManager
     private lateinit var libretroCoreMgr: LibretroCoreManager
     private lateinit var biosRepository: BiosRepository
-    private lateinit var userPreferencesRepository: UserPreferencesRepository
+    private lateinit var builtinPreferences: BuiltinEmulatorPreferencesRepository
+    private lateinit var syncPreferencesRepository: SyncPreferencesRepository
+    private lateinit var storagePreferencesRepository: StoragePreferencesRepository
     private lateinit var coreOptionResolver: CoreOptionResolver
     private lateinit var coreSystemDataManager: CoreSystemDataManager
     private lateinit var gameFileDao: GameFileDao
@@ -101,7 +106,9 @@ class GameLauncherTest {
         m3uManager = mockk(relaxed = true)
         libretroCoreMgr = mockk(relaxed = true)
         biosRepository = mockk(relaxed = true)
-        userPreferencesRepository = mockk(relaxed = true)
+        builtinPreferences = mockk(relaxed = true)
+        syncPreferencesRepository = mockk(relaxed = true)
+        storagePreferencesRepository = mockk(relaxed = true)
         coreOptionResolver = mockk(relaxed = true)
         coreSystemDataManager = mockk(relaxed = true)
         gameFileDao = mockk(relaxed = true)
@@ -114,8 +121,10 @@ class GameLauncherTest {
         every { libretroSavePathResolver.liveSaveBaseDir(any(), any(), any()) } returns
             java.io.File("/data/data/com.nendo.argosy/files/libretro/saves")
 
-        every { userPreferencesRepository.userPreferences } returns flowOf(UserPreferences())
-        every { userPreferencesRepository.getBuiltinCoreSelections() } returns flowOf(emptyMap())
+        every { builtinPreferences.isBuiltinLibretroEnabled() } returns flowOf(true)
+        every { builtinPreferences.getBuiltinCoreSelections() } returns flowOf(emptyMap())
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences())
+        every { storagePreferencesRepository.preferences } returns flowOf(StoragePreferences())
         every { emulatorDetector.installedEmulators } returns mockk {
             every { value } returns emptyList()
         }
@@ -124,7 +133,7 @@ class GameLauncherTest {
             context = context,
             platformDao = platformDao,
             gameDao = gameDao,
-            preferencesRepository = userPreferencesRepository
+            storagePreferencesRepository = storagePreferencesRepository
         )
 
         launcher = GameLauncher(
@@ -140,7 +149,7 @@ class GameLauncherTest {
             emulatorDetector = emulatorDetector,
             builtinCoreResolver = BuiltinCoreResolver(
                 emulatorConfigDao,
-                userPreferencesRepository,
+                builtinPreferences,
                 mockk(relaxed = true),
                 kotlin.io.path.createTempDirectory("system").toFile().also {
                     java.io.File(it, "scph5501.bin").writeBytes(byteArrayOf(0))
@@ -149,7 +158,8 @@ class GameLauncherTest {
             m3uManager = m3uManager,
             libretroCoreMgr = libretroCoreMgr,
             biosRepository = biosRepository,
-            userPreferencesRepository = userPreferencesRepository,
+            syncPreferencesRepository = syncPreferencesRepository,
+            builtinPreferences = builtinPreferences,
             coreOptionResolver = coreOptionResolver,
             builtinGraphicsResolver = mockk(relaxed = true),
             coreSystemDataManager = coreSystemDataManager,
@@ -176,7 +186,7 @@ class GameLauncherTest {
             emulatorResolver = EmulatorResolver(
                 emulatorDetector = emulatorDetector,
                 emulatorConfigDao = emulatorConfigDao,
-                userPreferencesRepository = userPreferencesRepository,
+                builtinPreferences = builtinPreferences,
                 libretroCoreMgr = libretroCoreMgr,
                 installedAppResolver = installedAppResolver
             ),
@@ -1171,9 +1181,7 @@ class GameLauncherTest {
         coEvery { gameDao.getById(1L) } returns game
         coEvery { variantResolver.getVariantOptions(game) } returns null
 
-        every { userPreferencesRepository.userPreferences } returns flowOf(
-            UserPreferences(builtinLibretroEnabled = false)
-        )
+        every { builtinPreferences.isBuiltinLibretroEnabled() } returns flowOf(false)
 
         val builtinDef = EmulatorRegistry.getByPackage(EmulatorRegistry.BUILTIN_PACKAGE)!!
         coEvery { emulatorConfigDao.getByGameId(1L) } returns createConfig(
@@ -1224,9 +1232,7 @@ class GameLauncherTest {
         coEvery { gameDao.getById(1L) } returns game
         coEvery { variantResolver.getVariantOptions(game) } returns null
 
-        every { userPreferencesRepository.userPreferences } returns flowOf(
-            UserPreferences(builtinLibretroEnabled = false)
-        )
+        every { builtinPreferences.isBuiltinLibretroEnabled() } returns flowOf(false)
 
         val builtinDef = EmulatorRegistry.getByPackage(EmulatorRegistry.BUILTIN_PACKAGE)!!
         coEvery { emulatorConfigDao.getByGameId(1L) } returns null

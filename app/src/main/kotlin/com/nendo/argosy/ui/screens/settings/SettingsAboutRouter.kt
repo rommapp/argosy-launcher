@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 
 internal fun routeSetBetaUpdatesEnabled(vm: SettingsViewModel, enabled: Boolean) {
     vm.viewModelScope.launch {
-        vm.preferencesRepository.setBetaUpdatesEnabled(enabled)
+        vm.appPreferences.setBetaUpdatesEnabled(enabled)
         vm._uiState.update { it.copy(betaUpdatesEnabled = enabled) }
     }
 }
@@ -38,7 +38,7 @@ internal fun routeSetBetaUpdatesEnabled(vm: SettingsViewModel, enabled: Boolean)
  */
 internal fun routeSetAppLanguage(vm: SettingsViewModel, tag: String) {
     vm.viewModelScope.launch {
-        vm.preferencesRepository.setAppLanguage(tag)
+        vm.appPreferences.setAppLanguage(tag)
         com.nendo.argosy.data.preferences.SessionStateStore(vm.context).setAppLanguage(tag)
         vm._uiState.update { it.copy(appLanguage = AppLanguage.fromString(tag)) }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
@@ -104,7 +104,7 @@ internal fun routeImportSettingsFrom(vm: SettingsViewModel, path: String) {
             is SettingsImportResult.Success -> {
                 val restoredServerFolderNames = vm.preferencesRepository.userPreferences.first().storage.platformFoldersFromServer
                 if (restoredServerFolderNames != serverFolderNames) {
-                    vm.preferencesRepository.setPlatformFoldersFromServer(serverFolderNames)
+                    vm.storagePreferences.setPlatformFoldersFromServer(serverFolderNames)
                     vm.storageDelegate.requestPlatformFolderNames(vm.viewModelScope, restoredServerFolderNames)
                 }
                 vm.loadSettings()
@@ -129,8 +129,8 @@ private fun importSubtitle(result: SettingsImportResult.Success): NotificationTe
 
 internal fun routeSetFileLoggingPath(vm: SettingsViewModel, path: String) {
     vm.viewModelScope.launch {
-        vm.preferencesRepository.setFileLoggingPath(path)
-        vm.preferencesRepository.setFileLoggingEnabled(true)
+        vm.appPreferences.setFileLoggingPath(path)
+        vm.appPreferences.setFileLoggingEnabled(true)
     }
     vm._uiState.update { it.copy(fileLoggingEnabled = true, fileLoggingPath = path) }
 }
@@ -140,7 +140,7 @@ internal fun routeToggleFileLogging(vm: SettingsViewModel, enabled: Boolean) {
         vm.openLogFolderPicker()
     } else {
         vm.viewModelScope.launch {
-            vm.preferencesRepository.setFileLoggingEnabled(enabled)
+            vm.appPreferences.setFileLoggingEnabled(enabled)
         }
         vm._uiState.update { it.copy(fileLoggingEnabled = enabled) }
     }
@@ -148,21 +148,21 @@ internal fun routeToggleFileLogging(vm: SettingsViewModel, enabled: Boolean) {
 
 internal fun routeSetFileLogLevel(vm: SettingsViewModel, level: LogLevel) {
     vm.viewModelScope.launch {
-        vm.preferencesRepository.setFileLogLevel(level)
+        vm.appPreferences.setFileLogLevel(level)
     }
     vm._uiState.update { it.copy(fileLogLevel = level) }
 }
 
 internal fun routeSetSaveDebugLoggingEnabled(vm: SettingsViewModel, enabled: Boolean) {
     vm.viewModelScope.launch {
-        vm.preferencesRepository.setSaveDebugLoggingEnabled(enabled)
+        vm.syncPreferences.setSaveDebugLoggingEnabled(enabled)
     }
     vm._uiState.update { it.copy(saveDebugLoggingEnabled = enabled) }
 }
 
 internal fun routeSetDebugUpdateChecksEnabled(vm: SettingsViewModel, enabled: Boolean) {
     vm.viewModelScope.launch {
-        vm.preferencesRepository.setDebugUpdateChecksEnabled(enabled)
+        vm.appPreferences.setDebugUpdateChecksEnabled(enabled)
         vm._uiState.update { it.copy(debugUpdateChecksEnabled = enabled) }
     }
 }

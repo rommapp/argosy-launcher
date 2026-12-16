@@ -10,8 +10,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
 import com.nendo.argosy.core.storage.StorageVolume
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.FilePickerMode
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.FileInfo
 import com.nendo.argosy.data.storage.StorageVolumeDetector
@@ -41,7 +41,7 @@ class FileBrowserViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val volumeDetector: StorageVolumeDetector,
     private val fileAccessLayer: FileAccessLayer,
-    private val preferencesRepository: UserPreferencesRepository
+    private val displayPreferencesRepository: DisplayPreferencesRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(FileBrowserState())
@@ -113,7 +113,7 @@ class FileBrowserViewModel @Inject constructor(
         startPath = initialPath
         if (_state.value.volumes.isNotEmpty()) openStart()
         viewModelScope.launch {
-            val chosen = preferencesRepository.userPreferences.first().display.filePicker
+            val chosen = displayPreferencesRepository.preferences.first().filePicker
             if (FilePickerMode.resolve(chosen, context.isTelevision()) == FilePickerMode.SYSTEM) {
                 _state.update { it.copy(systemPickerOnly = true) }
                 _systemPickerRequests.emit(Unit)

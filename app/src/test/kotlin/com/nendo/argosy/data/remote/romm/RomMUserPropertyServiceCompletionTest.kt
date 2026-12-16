@@ -50,7 +50,7 @@ class RomMUserPropertyServiceCompletionTest {
             pendingSyncQueueDao = pendingSyncQueueDao,
             imageCacheManager = mockk(relaxed = true),
             syncCoordinator = Lazy { syncCoordinator },
-            userPreferencesRepository = mockk(relaxed = true),
+            syncPreferencesRepository = mockk(relaxed = true),
             gameFileSync = mockk(relaxed = true),
             gameFileDao = mockk(relaxed = true),
             siblingGroupRepository = mockk(relaxed = true),

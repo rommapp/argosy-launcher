@@ -6,7 +6,7 @@ import com.nendo.argosy.data.local.entity.MediaItemEntity
 import com.nendo.argosy.data.local.entity.MediaItemType
 import com.nendo.argosy.data.media.MediaAvailability
 import com.nendo.argosy.data.media.MediaAvailabilityVerifier
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.repository.MediaRepository
 import com.nendo.argosy.data.repository.MediaTransferProgress
 import com.nendo.argosy.domain.model.MediaPlayTarget
@@ -93,7 +93,7 @@ data class HomeMediaState(
 class HomeMediaDelegate @Inject constructor(
     @ApplicationContext private val context: Context,
     private val mediaRepository: MediaRepository,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
     private val availabilityVerifier: MediaAvailabilityVerifier,
     private val gradientExtractionDelegate: GradientExtractionDelegate,
     private val resolveMediaPlayTarget: ResolveMediaPlayTargetUseCase
@@ -115,12 +115,12 @@ class HomeMediaDelegate @Inject constructor(
             }
         }
         scope.launch {
-            preferencesRepository.userPreferences.collect { prefs ->
+            displayPreferencesRepository.preferences.collect { prefs ->
                 _state.update {
                     it.copy(
-                        showNextUp = prefs.display.homeLayout.rails.showNextUp,
-                        showContinueWatching = prefs.display.homeLayout.rails.showContinueWatching,
-                        showLibraries = prefs.display.homeLayout.rails.showLibraries
+                        showNextUp = prefs.homeLayout.rails.showNextUp,
+                        showContinueWatching = prefs.homeLayout.rails.showContinueWatching,
+                        showLibraries = prefs.homeLayout.rails.showLibraries
                     )
                 }
             }

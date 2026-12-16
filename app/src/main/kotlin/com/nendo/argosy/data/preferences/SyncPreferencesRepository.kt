@@ -202,9 +202,14 @@ class SyncPreferencesRepository @Inject constructor(
 
     suspend fun getEffectiveDownloadDefaults(platformSlug: String): Map<String, Boolean> {
         val global = downloadCategoryDefaults.first()
-        val override = downloadCategoryPlatformOverrides.first()[platformSlug] ?: emptyMap()
-        return DownloadDefaults.resolve(global, override)
+        return DownloadDefaults.resolve(global, getDownloadPlatformOverrides(platformSlug))
     }
+
+    suspend fun getGlobalDownloadDefaults(): Map<String, Boolean> =
+        DownloadDefaults.FACTORY + downloadCategoryDefaults.first()
+
+    suspend fun getDownloadPlatformOverrides(platformSlug: String): Map<String, Boolean> =
+        downloadCategoryPlatformOverrides.first()[platformSlug] ?: emptyMap()
 
     /**
      * Whether the server last connected to supported snapshots, or null when [serverKey] is not

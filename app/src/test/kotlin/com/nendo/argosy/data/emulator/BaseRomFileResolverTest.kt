@@ -9,8 +9,7 @@ import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.PlatformFolderResolver
 import com.nendo.argosy.data.preferences.StoragePreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -49,9 +48,9 @@ class BaseRomFileResolverTest {
         coEvery { platformDao.getById(packages.id) } returns packages
         coEvery { platformDao.getAllPlatforms() } returns listOf(discs, packages)
 
-        val preferences = mockk<UserPreferencesRepository>()
-        every { preferences.userPreferences } returns
-            flowOf(UserPreferences(storage = StoragePreferences(romStoragePath = storageRoot.absolutePath)))
+        val preferences = mockk<StoragePreferencesRepository>()
+        every { preferences.preferences } returns
+            flowOf(StoragePreferences(romStoragePath = storageRoot.absolutePath))
 
         resolver = BaseRomFileResolver(
             gameDao = gameDao,

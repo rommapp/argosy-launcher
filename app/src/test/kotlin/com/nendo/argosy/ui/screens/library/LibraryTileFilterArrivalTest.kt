@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -286,6 +287,11 @@ class LibraryTileFilterArrivalTest {
         homeTileRepository = mockk(relaxed = true),
         customGridShapeStore = mockk(relaxed = true),
         syncPreferencesRepository = mockk(relaxed = true),
+        controlsPreferencesRepository = mockk(relaxed = true),
+        displayPreferencesRepository = mockk<com.nendo.argosy.data.preferences.DisplayPreferencesRepository>(relaxed = true).also { display ->
+            every { display.preferences } answers { preferences.userPreferences.map { it.display } }
+        },
+        appPreferencesRepository = mockk(relaxed = true),
         soundManager = mockk(relaxed = true),
         gameActions = mockk(relaxed = true),
         gameLaunchDelegate = gameLaunchDelegate,

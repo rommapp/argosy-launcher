@@ -88,6 +88,9 @@ import com.nendo.argosy.data.local.dao.CheatDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.platform.PlatformWeightRegistry
 import com.nendo.argosy.data.preferences.EffectiveLibretroSettingsResolver
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.InputConfigRepository
@@ -226,6 +229,9 @@ open class LibretroActivity : ComponentActivity() {
     @Inject lateinit var hapticManager: com.nendo.argosy.ui.input.HapticFeedbackManager
     @Inject lateinit var soundManager: com.nendo.argosy.ui.input.SoundFeedbackManager
     @Inject lateinit var preferencesRepository: UserPreferencesRepository
+    @Inject lateinit var builtinPreferencesRepository: BuiltinEmulatorPreferencesRepository
+    @Inject lateinit var displayPreferencesRepository: DisplayPreferencesRepository
+    @Inject lateinit var syncPreferencesRepository: SyncPreferencesRepository
     @Inject lateinit var touchLayoutRepository: com.nendo.argosy.data.repository.TouchLayoutRepository
     @Inject lateinit var inputConfigRepository: InputConfigRepository
     @Inject lateinit var connectedControllerTracker: ConnectedControllerTracker
@@ -350,9 +356,9 @@ open class LibretroActivity : ComponentActivity() {
     private fun requestMicrophoneOnFirstUse(granted: Boolean) {
         if (granted || isGuestJoinedSession || !MicrophoneCores.usesHostMicrophone(resolvedCoreId)) return
         lifecycleScope.launch {
-            val alreadyAsked = preferencesRepository.isBuiltinMicPermissionAsked().first()
+            val alreadyAsked = builtinPreferencesRepository.isBuiltinMicPermissionAsked().first()
             if (!MicrophoneCores.shouldRequest(resolvedCoreId, granted, alreadyAsked)) return@launch
-            preferencesRepository.setBuiltinMicPermissionAsked()
+            builtinPreferencesRepository.setBuiltinMicPermissionAsked()
             showNotice(NotificationSeverity.INFO, R.string.ingame_libretro_microphone_request_reason)
             microphonePermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
         }
@@ -607,6 +613,7 @@ open class LibretroActivity : ComponentActivity() {
             socialRepository = socialRepository,
             argosSocialService = argosSocialService,
             preferencesRepository = preferencesRepository,
+            syncPreferencesRepository = syncPreferencesRepository,
             scope = lifecycleScope,
             showNotice = { notice -> inGameNotices.show(notice) },
             onFastForwardRelease = { hotkeyDispatcher.releaseFastForward() },
@@ -669,7 +676,7 @@ open class LibretroActivity : ComponentActivity() {
             com.nendo.argosy.DualScreenManagerHolder.instance?.sessionQuickActions = null
         }
         val globalSettings = kotlinx.coroutines.runBlocking {
-            preferencesRepository.getBuiltinEmulatorSettings().first()
+            builtinPreferencesRepository.getBuiltinEmulatorSettings().first()
         }
         val settings = kotlinx.coroutines.runBlocking {
             effectiveLibretroSettingsResolver.getEffectiveSettings(platformId, platformSlug, globalSettings)
@@ -678,7 +685,7 @@ open class LibretroActivity : ComponentActivity() {
         var lastLockOrientation = globalSettings.touchControlsLockOrientation
         var lastShow = globalSettings.showTouchControlsWhenNoGamepad
         lifecycleScope.launch {
-            preferencesRepository.getBuiltinEmulatorSettings().collect {
+            builtinPreferencesRepository.getBuiltinEmulatorSettings().collect {
                 touchSettingsState = it
                 gyroAim.configure(it.gyroAimInvertX, it.gyroAimInvertY, it.gyroAimSensitivity)
                 if (it.touchControlsLockOrientation != lastLockOrientation) {
@@ -702,8 +709,8 @@ open class LibretroActivity : ComponentActivity() {
         }
         applyOrientationLock(globalSettings.touchControlsLockOrientation)
         lifecycleScope.launch {
-            preferencesRepository.userPreferences
-                .map { it.display.screenOrientation }
+            displayPreferencesRepository.preferences
+                .map { it.screenOrientation }
                 .distinctUntilChanged()
                 .collect { mode ->
                     screenOrientationMode = mode
@@ -808,7 +815,7 @@ open class LibretroActivity : ComponentActivity() {
             if (raRepository.isLoggedIn()) return@launch
             val game = withContext(Dispatchers.IO) { gameDao.getById(gameId) } ?: return@launch
             if (game.achievementCount <= 0) return@launch
-            if (!preferencesRepository.claimRaSignInNotice()) return@launch
+            if (!syncPreferencesRepository.claimRaSignInNotice()) return@launch
             showNotice(NotificationSeverity.INFO, R.string.ingame_ra_sign_in_notice)
         }
     }
@@ -1141,7 +1148,6 @@ open class LibretroActivity : ComponentActivity() {
             globalSettings = globalSettings,
             platformLibretroSettingsDao = platformLibretroSettingsDao,
             effectiveLibretroSettingsResolver = effectiveLibretroSettingsResolver,
-            preferencesRepository = preferencesRepository,
             frameRegistry = frameRegistry,
             scope = lifecycleScope,
             shaderRegistryProvider = { ShaderRegistry(this) },
@@ -1181,22 +1187,22 @@ open class LibretroActivity : ComponentActivity() {
                 .collect { videoSettings.framesSuppressed = it }
         }
         lifecycleScope.launch {
-            preferencesRepository.preferences
+            displayPreferencesRepository.preferences
                 .combine(connectedControllerTracker.connectedControllerIds) { prefs, connectedIds ->
                     prefs to isGripAutoControllerConnected(
-                        autoEnabled = prefs.display.gripReserveMode == com.nendo.argosy.data.preferences.GripReserveMode.AUTO,
-                        autoControllerIds = prefs.display.gripAutoControllers.controllerIds,
+                        autoEnabled = prefs.gripReserveMode == com.nendo.argosy.data.preferences.GripReserveMode.AUTO,
+                        autoControllerIds = prefs.gripAutoControllers.controllerIds,
                         connectedControllerIds = connectedIds
                     )
                 }
                 .collect { (prefs, autoConnected) ->
-                    gripAutoControllersState = prefs.display.gripAutoControllers
-                    if (prefs.display.gripReserveMode == gripReserveModeState &&
-                        prefs.display.gripReservePercent == gripReservePercentState &&
+                    gripAutoControllersState = prefs.gripAutoControllers
+                    if (prefs.gripReserveMode == gripReserveModeState &&
+                        prefs.gripReservePercent == gripReservePercentState &&
                         autoConnected == gripAutoControllerConnectedState
                     ) return@collect
-                    gripReserveModeState = prefs.display.gripReserveMode
-                    gripReservePercentState = prefs.display.gripReservePercent
+                    gripReserveModeState = prefs.gripReserveMode
+                    gripReservePercentState = prefs.gripReservePercent
                     gripAutoControllerConnectedState = autoConnected
                     splitColumn?.let { applyPortraitSplit(it) }
                 }
@@ -3399,8 +3405,8 @@ open class LibretroActivity : ComponentActivity() {
                 frame?.copy(frame.config ?: Bitmap.Config.ARGB_8888, false)
             },
             sourceStore = com.nendo.argosy.libretro.shader.ShaderSourceStore(
-                read = { preferencesRepository.getShaderSourcesJson().first() },
-                write = { json -> preferencesRepository.setShaderSourcesJson(json) }
+                read = { builtinPreferencesRepository.getShaderSourcesJson().first() },
+                write = { json -> builtinPreferencesRepository.setShaderSourcesJson(json) }
             ),
             canImportFiles = false,
             previewsGameFrame = true,
@@ -3465,9 +3471,9 @@ open class LibretroActivity : ComponentActivity() {
         videoSettings.persistFrameAdjustment()
         if (frameId != null) {
             lifecycleScope.launch {
-                val globalSettings = preferencesRepository.getBuiltinEmulatorSettings().first()
+                val globalSettings = builtinPreferencesRepository.getBuiltinEmulatorSettings().first()
                 if (!globalSettings.framesEnabled) {
-                    preferencesRepository.setBuiltinFramesEnabled(true)
+                    builtinPreferencesRepository.setBuiltinFramesEnabled(true)
                 }
             }
         }
@@ -3517,13 +3523,13 @@ open class LibretroActivity : ComponentActivity() {
                     touchSettingsState.gyroAimSensitivity,
                     action.direction
                 )
-                lifecycleScope.launch { preferencesRepository.setBuiltinGyroAimSensitivity(next) }
+                lifecycleScope.launch { builtinPreferencesRepository.setBuiltinGyroAimSensitivity(next) }
             }
             is InGameControlsAction.SetGyroAimInvertX -> {
-                lifecycleScope.launch { preferencesRepository.setBuiltinGyroAimInvertX(action.enabled) }
+                lifecycleScope.launch { builtinPreferencesRepository.setBuiltinGyroAimInvertX(action.enabled) }
             }
             is InGameControlsAction.SetGyroAimInvertY -> {
-                lifecycleScope.launch { preferencesRepository.setBuiltinGyroAimInvertY(action.enabled) }
+                lifecycleScope.launch { builtinPreferencesRepository.setBuiltinGyroAimInvertY(action.enabled) }
             }
             is InGameControlsAction.SetAnalogAsDpad -> {
                 videoSettings.currentAnalogAsDpad = action.enabled
@@ -3537,18 +3543,18 @@ open class LibretroActivity : ComponentActivity() {
                 val modes = com.nendo.argosy.data.preferences.GripReserveMode.entries
                 val current = modes.indexOf(gripReserveModeState).coerceAtLeast(0)
                 val next = modes[(current + action.direction).mod(modes.size)]
-                lifecycleScope.launch { preferencesRepository.setGripReserveMode(next) }
+                lifecycleScope.launch { displayPreferencesRepository.setGripReserveMode(next) }
             }
             is InGameControlsAction.AddGripAutoController -> {
                 lifecycleScope.launch {
-                    preferencesRepository.setGripAutoControllers(
+                    displayPreferencesRepository.setGripAutoControllers(
                         gripAutoControllersState.with(action.controllerId, action.name)
                     )
                 }
             }
             is InGameControlsAction.RemoveGripAutoController -> {
                 lifecycleScope.launch {
-                    preferencesRepository.setGripAutoControllers(
+                    displayPreferencesRepository.setGripAutoControllers(
                         gripAutoControllersState.without(action.controllerId)
                     )
                 }
@@ -3557,7 +3563,7 @@ open class LibretroActivity : ComponentActivity() {
                 val next = (gripReservePercentState + action.delta)
                     .coerceIn(GRIP_RESERVE_MIN_PERCENT, GRIP_RESERVE_MAX_PERCENT)
                 if (next != gripReservePercentState) {
-                    lifecycleScope.launch { preferencesRepository.setGripReservePercent(next) }
+                    lifecycleScope.launch { displayPreferencesRepository.setGripReservePercent(next) }
                 }
             }
             is InGameControlsAction.CycleControllerType ->
@@ -3570,26 +3576,26 @@ open class LibretroActivity : ComponentActivity() {
                 limitHotkeysToPlayer1 = action.enabled
                 inputConfig.hotkeyManager.setLimitToPlayer1(action.enabled)
                 lifecycleScope.launch {
-                    preferencesRepository.setBuiltinLimitHotkeysToPlayer1(action.enabled)
+                    builtinPreferencesRepository.setBuiltinLimitHotkeysToPlayer1(action.enabled)
                 }
             }
             is InGameControlsAction.SetFastForwardMode -> {
                 videoSettings.fastForwardMode = action.mode
                 lifecycleScope.launch {
-                    preferencesRepository.setBuiltinFastForwardMode(action.mode)
+                    builtinPreferencesRepository.setBuiltinFastForwardMode(action.mode)
                 }
             }
             is InGameControlsAction.SetSelectAsBack -> {
                 selectAsBack = action.mode
                 lifecycleScope.launch {
-                    preferencesRepository.setBuiltinSelectAsBack(action.mode)
+                    builtinPreferencesRepository.setBuiltinSelectAsBack(action.mode)
                 }
             }
             is InGameControlsAction.SetFastForwardPreservePitch -> {
                 videoSettings.fastForwardPreservePitch = action.enabled
                 audioController.setPitchPreservationEnabled(action.enabled)
                 lifecycleScope.launch {
-                    preferencesRepository.setBuiltinFastForwardPreservePitch(action.enabled)
+                    builtinPreferencesRepository.setBuiltinFastForwardPreservePitch(action.enabled)
                 }
             }
             InGameControlsAction.ShowControllerOrder -> openSeatScreen()
@@ -3597,16 +3603,16 @@ open class LibretroActivity : ComponentActivity() {
             InGameControlsAction.ShowGripSettings,
             InGameControlsAction.ShowHotkeys -> {}
             is InGameControlsAction.SetTouchEnabled -> {
-                lifecycleScope.launch { preferencesRepository.setTouchControlsShowWhenNoGamepad(action.enabled) }
+                lifecycleScope.launch { builtinPreferencesRepository.setTouchControlsShowWhenNoGamepad(action.enabled) }
             }
             is InGameControlsAction.SetTouchHaptic -> {
-                lifecycleScope.launch { preferencesRepository.setTouchControlsHaptic(action.enabled) }
+                lifecycleScope.launch { builtinPreferencesRepository.setTouchControlsHaptic(action.enabled) }
             }
             is InGameControlsAction.SetTouchLockOrientation -> {
-                lifecycleScope.launch { preferencesRepository.setTouchControlsLockOrientation(action.enabled) }
+                lifecycleScope.launch { builtinPreferencesRepository.setTouchControlsLockOrientation(action.enabled) }
             }
             is InGameControlsAction.SetTouchGenesis6Button -> {
-                lifecycleScope.launch { preferencesRepository.setTouchControlsGenesis6Button(action.enabled) }
+                lifecycleScope.launch { builtinPreferencesRepository.setTouchControlsGenesis6Button(action.enabled) }
             }
             is InGameControlsAction.SetOverlayEnabled -> {
                 lifecycleScope.launch { gameOverlayLayouts.edit(gameId) { it.copy(enabled = action.enabled) } }

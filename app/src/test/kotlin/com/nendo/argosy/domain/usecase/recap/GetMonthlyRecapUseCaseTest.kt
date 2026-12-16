@@ -5,8 +5,8 @@ import com.nendo.argosy.data.local.dao.GameArtDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.local.entity.GameEntity
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.ra.RAWebEarnedAchievement
 import com.nendo.argosy.data.remote.romm.RomMEarnedAchievement
 import com.nendo.argosy.data.remote.romm.RomMRAGameProgression
@@ -35,7 +35,7 @@ class GetMonthlyRecapUseCaseTest {
 
     private val playSessionDao: PlaySessionDao = mockk()
     private val metadataSource: RaMetadataSource = mockk()
-    private val preferencesRepository: UserPreferencesRepository = mockk()
+    private val preferencesRepository: SyncPreferencesRepository = mockk()
     private val gameDao: GameDao = mockk()
     private val gameArtDao: GameArtDao = mockk()
     private val achievementDao: AchievementDao = mockk()
@@ -89,9 +89,9 @@ class GetMonthlyRecapUseCaseTest {
     }
 
     private fun stubEmptyMonth() {
-        val preferences = mockk<UserPreferences>(relaxed = true)
-        every { preferences.sync.rommUserId } returns 7L
-        every { preferencesRepository.userPreferences } returns flowOf(preferences)
+        val preferences = mockk<SyncPreferences>(relaxed = true)
+        every { preferences.rommUserId } returns 7L
+        every { preferencesRepository.preferences } returns flowOf(preferences)
         coEvery { preferencesRepository.privateIgdbIds() } returns emptyList()
         coEvery { playSessionDao.getSessionsForOwnerInRange(any(), any(), any(), any()) } returns emptyList()
         coEvery { playSessionDao.getFirstPlayedPerGame(any()) } returns emptyList()

@@ -2,7 +2,8 @@ package com.nendo.argosy.ui.screens.gamedetail.delegates
 
 import android.content.Context
 import com.nendo.argosy.data.emulator.LaunchResult
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
 import com.nendo.argosy.domain.usecase.game.LaunchGameUseCase
@@ -50,7 +51,8 @@ class PlayOptionsDelegate @Inject constructor(
     private val raRepository: RetroAchievementsRepository,
     private val launchGameUseCase: LaunchGameUseCase,
     private val soundManager: SoundFeedbackManager,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val builtinEmulatorPreferencesRepository: BuiltinEmulatorPreferencesRepository,
     private val emulatorResolver: com.nendo.argosy.data.emulator.EmulatorResolver,
     private val stateSupportResolver: com.nendo.argosy.data.emulator.StateSupportResolver,
     private val stateCacheManager: com.nendo.argosy.data.repository.StateCacheManager
@@ -74,7 +76,7 @@ class PlayOptionsDelegate @Inject constructor(
             val hasCasualSaves = entries.any { !it.isHardcore }
             val hasHardcoreSave = entries.any { it.isHardcore }
             val isRALoggedIn = raRepository.isLoggedIn()
-            val secureSaves = userPreferencesRepository.preferences.first().sync.secureSaves
+            val secureSaves = syncPreferencesRepository.preferences.first().secureSaves
             val defaultToHardcore = isDefaultToHardcore()
             val game = gameRepository.getById(gameId)
             val statesAvailable = game != null && stateSupportResolver.supportsStates(
@@ -152,8 +154,8 @@ class PlayOptionsDelegate @Inject constructor(
         val game = gameRepository.getById(gameId) ?: return false
         if (game.achievementCount <= 0) return false
         if (!raRepository.isLoggedIn()) return false
-        if (!userPreferencesRepository.preferences.first().sync.secureSaves) return false
-        val pref = userPreferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore
+        if (!syncPreferencesRepository.preferences.first().secureSaves) return false
+        val pref = builtinEmulatorPreferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore
         if (pref != "ask") return false
         if (stateCacheManager.hasStatesForGame(gameId)) return false
         val isOnline = com.nendo.argosy.util.NetworkUtils.isOnline(context)
@@ -163,7 +165,7 @@ class PlayOptionsDelegate @Inject constructor(
     fun showFreshGameModeSelection(scope: CoroutineScope, gameId: Long) {
         scope.launch {
             val isOnline = com.nendo.argosy.util.NetworkUtils.isOnline(context)
-            val secureSaves = userPreferencesRepository.preferences.first().sync.secureSaves
+            val secureSaves = syncPreferencesRepository.preferences.first().secureSaves
             val newState = PlayOptionsState(
                 showPlayOptions = true,
                 hasCasualSaves = false,
@@ -178,5 +180,5 @@ class PlayOptionsDelegate @Inject constructor(
     }
 
     private suspend fun isDefaultToHardcore(): Boolean =
-        userPreferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore == "hardcore"
+        builtinEmulatorPreferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore == "hardcore"
 }

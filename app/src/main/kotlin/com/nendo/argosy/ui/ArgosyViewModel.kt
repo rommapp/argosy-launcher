@@ -31,6 +31,9 @@ import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.preferences.MenuWrapMode
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
@@ -167,6 +170,9 @@ data class NavRingState(
 class ArgosyViewModel @Inject constructor(
     private val application: Application,
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
+    private val controlsPreferencesRepository: ControlsPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val quickNavigationSource: com.nendo.argosy.data.preferences.QuickNavigationSource,
     val gamepadInputHandler: GamepadInputHandler,
     val hapticManager: HapticFeedbackManager,
@@ -331,8 +337,8 @@ class ArgosyViewModel @Inject constructor(
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    private fun ownedConflictCount() = preferencesRepository.userPreferences
-        .map { it.sync.rommUserId }
+    private fun ownedConflictCount() = syncPreferencesRepository.preferences
+        .map { it.rommUserId }
         .distinctUntilChanged()
         .flatMapLatest {
             pendingConflictDao.getOpenCountFlow(
@@ -375,12 +381,15 @@ class ArgosyViewModel @Inject constructor(
 
     private val _navFocusIndex = MutableStateFlow(0)
 
-    val quickFriends = QuickFriendsController(socialRepository, preferencesRepository, viewModelScope)
+    val quickFriends = QuickFriendsController(socialRepository, syncPreferencesRepository, viewModelScope)
 
     val quickConnections = QuickConnectionsController(radioController, viewModelScope)
 
     val quickSettings = QuickSettingsController(
         preferencesRepository = preferencesRepository,
+        displayPreferencesRepository = displayPreferencesRepository,
+        controlsPreferencesRepository = controlsPreferencesRepository,
+        syncPreferencesRepository = syncPreferencesRepository,
         activeControllerProfiles = activeControllerProfiles,
         brightnessController = brightnessController,
         volumeController = volumeController,
@@ -472,13 +481,13 @@ class ArgosyViewModel @Inject constructor(
 
     val navRingState: StateFlow<NavRingState> = combine(
         navAvailability.state,
-        preferencesRepository.userPreferences,
+        controlsPreferencesRepository.preferences,
         quickNavigationSource.enabled,
         navBarVisibility.raised
     ) { availability, prefs, quickNavigation, raised ->
         val pages = allDrawerItems.filter { availability.allows(it.route) }
         val ring = if (quickNavigation) {
-            NavRing.resolve(prefs.controls.navRingRoutes).mapNotNull { token ->
+            NavRing.resolve(prefs.navRingRoutes).mapNotNull { token ->
                 pages.firstOrNull { NavRing.token(it.route) == token }
             }
         } else {
@@ -487,8 +496,8 @@ class ArgosyViewModel @Inject constructor(
         NavRingState(
             destinations = ring,
             pages = pages,
-            isBarVisible = NavBarVisibility.isVisible(quickNavigation, prefs.controls.navBarAutoHide, raised),
-            isAlwaysVisible = NavBarVisibility.isAlwaysVisible(quickNavigation, prefs.controls.navBarAutoHide)
+            isBarVisible = NavBarVisibility.isVisible(quickNavigation, prefs.navBarAutoHide, raised),
+            isAlwaysVisible = NavBarVisibility.isAlwaysVisible(quickNavigation, prefs.navBarAutoHide)
         )
     }.stateIn(
         scope = viewModelScope,

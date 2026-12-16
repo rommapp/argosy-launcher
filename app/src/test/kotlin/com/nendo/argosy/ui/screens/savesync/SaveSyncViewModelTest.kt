@@ -7,8 +7,7 @@ import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.QuickNavigationSource
 import com.nendo.argosy.data.preferences.SyncPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.RomMCapabilities
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -54,7 +53,7 @@ class SaveSyncViewModelTest {
 
     private lateinit var syncQueueManager: SyncQueueManager
     private lateinit var gameRepository: GameRepository
-    private lateinit var preferencesRepository: UserPreferencesRepository
+    private lateinit var syncPreferencesRepository: SyncPreferencesRepository
     private lateinit var romMRepository: RomMRepository
     private lateinit var conflictResolutionService: ConflictResolutionService
     private lateinit var saveSyncRepository: SaveSyncRepository
@@ -68,7 +67,7 @@ class SaveSyncViewModelTest {
 
         syncQueueManager = mockk(relaxed = true)
         gameRepository = mockk(relaxed = true)
-        preferencesRepository = mockk(relaxed = true)
+        syncPreferencesRepository = mockk(relaxed = true)
         romMRepository = mockk(relaxed = true)
         conflictResolutionService = mockk(relaxed = true)
         saveSyncRepository = mockk(relaxed = true)
@@ -81,7 +80,7 @@ class SaveSyncViewModelTest {
         every { saveSyncRepository.observeSaveCountsByDevice(any()) } returns flowOf(emptyList())
         every { conflictResolutionService.observeOpenConflicts(any()) } returns flowOf(emptyList())
         every { syncQueueManager.state } returns MutableStateFlow(SyncQueueState())
-        every { preferencesRepository.preferences } returns flowOf(UserPreferences())
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences())
         every { romMRepository.connectionState } returns MutableStateFlow(
             ConnectionState.Connected("4.9.0", RomMCapabilities.from("4.9.0"))
         )
@@ -97,7 +96,7 @@ class SaveSyncViewModelTest {
     @Test
     fun `combine produces device card with connected = true when rommDeviceId set`() = runTest(testDispatcher) {
         val deviceId = "abcd-1234-5678-90ef"
-        every { preferencesRepository.preferences } returns flowOf(UserPreferences(sync = SyncPreferences(rommDeviceId = deviceId)))
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences(rommDeviceId = deviceId))
         val vm = build()
         backgroundScope.launch { vm.uiState.collect {} }
         advanceUntilIdle()
@@ -108,7 +107,7 @@ class SaveSyncViewModelTest {
 
     @Test
     fun `device card reports connected on older RomM without a device id`() = runTest(testDispatcher) {
-        every { preferencesRepository.preferences } returns flowOf(UserPreferences(sync = SyncPreferences(rommDeviceId = null)))
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences(rommDeviceId = null))
         every { romMRepository.connectionState } returns MutableStateFlow(
             ConnectionState.Connected("4.8.0", RomMCapabilities.from("4.8.0"))
         )
@@ -122,7 +121,7 @@ class SaveSyncViewModelTest {
 
     @Test
     fun `device card reports not connected when RomM is disconnected`() = runTest(testDispatcher) {
-        every { preferencesRepository.preferences } returns flowOf(UserPreferences(sync = SyncPreferences(rommDeviceId = "abc-12345678")))
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences(rommDeviceId = "abc-12345678"))
         every { romMRepository.connectionState } returns MutableStateFlow(ConnectionState.Disconnected)
         val vm = build()
         backgroundScope.launch { vm.uiState.collect {} }
@@ -412,7 +411,7 @@ class SaveSyncViewModelTest {
 
     @Test
     fun `other devices row starts collapsed below the first game and confirm toggles it`() = runTest(testDispatcher) {
-        every { preferencesRepository.preferences } returns flowOf(UserPreferences(sync = SyncPreferences(rommDeviceId = "this-device")))
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences(rommDeviceId = "this-device"))
         every { saveSyncRepository.observeSaveRows(any()) } returns flowOf(
             listOf(
                 SaveSyncEntity(
@@ -599,7 +598,7 @@ class SaveSyncViewModelTest {
     private fun build(): SaveSyncViewModel = SaveSyncViewModel(
         context = mockk<android.content.Context>(relaxed = true),
         syncQueueManager = syncQueueManager,
-        preferencesRepository = preferencesRepository,
+        syncPreferencesRepository = syncPreferencesRepository,
         romMRepository = romMRepository,
         conflictResolutionService = conflictResolutionService,
         saveSyncRepository = saveSyncRepository,

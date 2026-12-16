@@ -8,7 +8,8 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.metadata.LocalMetadataProgress
 import com.nendo.argosy.data.metadata.LocalMetadataService
 import com.nendo.argosy.data.permissions.PermissionGrant
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.setup.SetupCoreDownloads
 import com.nendo.argosy.data.setup.SetupStateRepository
 import com.nendo.argosy.domain.model.ArgosyPermission
@@ -76,7 +77,8 @@ private fun LocalMetadataProgress.toSetupScan(): SetupMetadataScan =
 @HiltViewModel
 class SetupViewModel @Inject constructor(
     private val application: Application,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
     private val setupStateRepository: SetupStateRepository,
     private val coreDownloads: SetupCoreDownloads,
     private val signIn: RommSignInDelegate,
@@ -177,8 +179,8 @@ class SetupViewModel @Inject constructor(
     private suspend fun openAtFirstMissingItem() {
         setupStateRepository.seedNewInstallHomeLayout()
         val facts = setupStateRepository.facts.first()
-        val prefs = preferencesRepository.userPreferences.first()
-        signIn.prefill(prefs.sync.rommBaseUrl, facts.librarySignedIn)
+        val prefs = syncPreferencesRepository.preferences.first()
+        signIn.prefill(prefs.rommBaseUrl, facts.librarySignedIn)
         if (facts.librarySignedIn) requestPlatforms()
         _core.update {
             it.copy(
@@ -244,7 +246,7 @@ class SetupViewModel @Inject constructor(
         viewModelScope.launch {
             combine(
                 DualScreenManagerHolder.instanceFlow.flatMapLatest { it?.isRolesSwapped ?: flowOf(false) },
-                preferencesRepository.userPreferences.map { it.display.screenLayouts }.distinctUntilChanged()
+                displayPreferencesRepository.preferences.map { it.screenLayouts }.distinctUntilChanged()
             ) { swapped, layouts -> swapped to layouts }
                 .distinctUntilChanged()
                 .drop(1)
@@ -266,14 +268,14 @@ class SetupViewModel @Inject constructor(
         _core.update { state ->
             state.copy(screens = screens.map { it.copy(role = next.roleFor(it.key) ?: it.role) })
         }
-        viewModelScope.launch { storeScreenLayout(preferencesRepository, screens, next) }
+        viewModelScope.launch { storeScreenLayout(displayPreferencesRepository, screens, next) }
         return InputResult.HANDLED
     }
 
     private fun showSavedSaveSyncAnswer(onlyWhenAnswered: Boolean) {
         viewModelScope.launch {
             if (onlyWhenAnswered && !setupStateRepository.facts.first().saveSyncAnswered) return@launch
-            val enabled = preferencesRepository.userPreferences.first().sync.saveSyncEnabled
+            val enabled = syncPreferencesRepository.preferences.first().saveSyncEnabled
             _core.update { it.copy(saveSyncOn = enabled) }
         }
     }

@@ -1,8 +1,7 @@
 package com.nendo.argosy.ui.dualscreen
 
 import com.nendo.argosy.data.preferences.AppPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.repository.AppsRepository
 import com.nendo.argosy.data.repository.InstalledApp
 import io.mockk.coEvery
@@ -30,27 +29,27 @@ import java.io.IOException
 class DockReorderCoordinatorTest {
     private class Fixture(
         scope: TestScope,
-        initialPreferences: Flow<UserPreferences>? = null,
+        initialPreferences: Flow<AppPreferences>? = null,
         installedFails: Boolean = false
     ) {
         val original = listOf("a", "missing", "b", "c")
-        val prefs = MutableStateFlow(UserPreferences(app = AppPreferences(secondaryHomeApps = original)))
+        val prefs = MutableStateFlow(AppPreferences(secondaryHomeApps = original))
         val packages = MutableStateFlow(0)
         var available = listOf("a", "b", "c", "d")
-        val repository = mockk<UserPreferencesRepository>()
+        val repository = mockk<AppPreferencesRepository>()
         val apps = mockk<AppsRepository>()
         var failures = 0
         val coordinator: DockReorderCoordinator
 
         init {
-            every { repository.userPreferences } returns (initialPreferences ?: prefs)
+            every { repository.preferences } returns (initialPreferences ?: prefs)
             every { apps.packageChanges } returns packages.map { "" }
             coEvery { apps.getInstalledApps(true) } coAnswers {
                 if (installedFails) throw IOException("package manager unavailable")
                 available.map { InstalledApp(it, it, false, false) }
             }
             coEvery { repository.reorderDockPins(any(), any()) } coAnswers {
-                prefs.value = prefs.value.copy(app = prefs.value.app.copy(secondaryHomeApps = secondArg()))
+                prefs.value = prefs.value.copy(secondaryHomeApps = secondArg())
                 true
             }
             coordinator = DockReorderCoordinator(scope.backgroundScope, repository, apps, { failures++ })
@@ -59,12 +58,12 @@ class DockReorderCoordinatorTest {
 
     @Test
     fun `dock waits for authoritative preferences before displaying pins`() = runTest(UnconfinedTestDispatcher()) {
-        val delayed = MutableSharedFlow<UserPreferences>()
+        val delayed = MutableSharedFlow<AppPreferences>()
         val fixture = Fixture(this, delayed)
 
         assertEquals(emptyList<String>(), fixture.coordinator.apps.value)
         assertNull(fixture.coordinator.begin("a", false))
-        delayed.emit(UserPreferences(app = AppPreferences(secondaryHomeApps = listOf("c", "b", "a"))))
+        delayed.emit(AppPreferences(secondaryHomeApps = listOf("c", "b", "a")))
         assertEquals(listOf("c", "b", "a"), fixture.coordinator.apps.value)
     }
 
@@ -83,9 +82,9 @@ class DockReorderCoordinatorTest {
         var attempted = false
         var token: Long? = null
         val preferences = flow {
-            emit(UserPreferences(app = AppPreferences(secondaryHomeApps = listOf("a", "b"))))
+            emit(AppPreferences(secondaryHomeApps = listOf("a", "b")))
             changed.await()
-            emit(UserPreferences(app = AppPreferences(secondaryHomeApps = listOf("a"))))
+            emit(AppPreferences(secondaryHomeApps = listOf("a")))
             assertEquals(listOf("a", "b"), fixture.coordinator.apps.value)
             token = fixture.coordinator.begin("a", false)
             attempted = true
@@ -116,7 +115,7 @@ class DockReorderCoordinatorTest {
         dock.target(saved, 2)
         dock.save(saved)
         assertNull(dock.session.value)
-        assertEquals(listOf("c", "missing", "b", "a"), fixture.prefs.value.app.secondaryHomeApps)
+        assertEquals(listOf("c", "missing", "b", "a"), fixture.prefs.value.secondaryHomeApps)
     }
 
     @Test
@@ -129,7 +128,7 @@ class DockReorderCoordinatorTest {
         dock.save(token)
 
         assertNull(dock.session.value)
-        assertEquals(fixture.original, fixture.prefs.value.app.secondaryHomeApps)
+        assertEquals(fixture.original, fixture.prefs.value.secondaryHomeApps)
         assertEquals(listOf("a", "b", "c"), dock.apps.value)
         assertEquals(1, fixture.failures)
     }
@@ -143,9 +142,7 @@ class DockReorderCoordinatorTest {
         val old = dock.begin("a", true)!!
         dock.target(old, 2)
         dock.save(old)
-        fixture.prefs.value = fixture.prefs.value.copy(
-            app = fixture.prefs.value.app.copy(secondaryHomeApps = fixture.original + "d")
-        )
+        fixture.prefs.value = fixture.prefs.value.copy(secondaryHomeApps = fixture.original + "d")
         val newer = dock.begin("b", false)!!
         result.complete(false)
 
@@ -165,12 +162,10 @@ class DockReorderCoordinatorTest {
 
         assertNull(dock.session.value)
         assertEquals(listOf("b", "c"), dock.apps.value)
-        assertEquals(fixture.original, fixture.prefs.value.app.secondaryHomeApps)
+        assertEquals(fixture.original, fixture.prefs.value.secondaryHomeApps)
         val next = dock.begin("b", true)!!
         dock.target(next, 1)
-        fixture.prefs.value = fixture.prefs.value.copy(
-            app = fixture.prefs.value.app.copy(secondaryHomeApps = fixture.original - "c")
-        )
+        fixture.prefs.value = fixture.prefs.value.copy(secondaryHomeApps = fixture.original - "c")
         assertNull(dock.session.value)
         coVerify(exactly = 0) { fixture.repository.reorderDockPins(any(), any()) }
     }

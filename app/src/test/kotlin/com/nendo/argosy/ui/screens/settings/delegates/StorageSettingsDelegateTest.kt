@@ -3,8 +3,9 @@ package com.nendo.argosy.ui.screens.settings.delegates
 import android.content.Context
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.platform.PlatformFolderResolver
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferences
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.repository.DatabaseAdminRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.PlatformRepository
@@ -40,7 +41,8 @@ class StorageSettingsDelegateTest {
     private val testDispatcher = StandardTestDispatcher()
     private val testScope = TestScope(testDispatcher)
 
-    private lateinit var preferencesRepository: UserPreferencesRepository
+    private lateinit var storagePreferences: StoragePreferencesRepository
+    private lateinit var displayPreferences: DisplayPreferencesRepository
     private lateinit var gameRepository: GameRepository
     private lateinit var platformRepository: PlatformRepository
     private lateinit var migrateStorageUseCase: MigrateStorageUseCase
@@ -55,7 +57,8 @@ class StorageSettingsDelegateTest {
     fun setup() {
         Dispatchers.setMain(testDispatcher)
 
-        preferencesRepository = mockk(relaxed = true)
+        storagePreferences = mockk(relaxed = true)
+        displayPreferences = mockk(relaxed = true)
         gameRepository = mockk(relaxed = true)
         platformRepository = mockk(relaxed = true)
         migrateStorageUseCase = mockk(relaxed = true)
@@ -71,7 +74,8 @@ class StorageSettingsDelegateTest {
     private fun delegateWith(context: Context, platformFolderResolver: PlatformFolderResolver) =
         StorageSettingsDelegate(
             context = context,
-            preferencesRepository = preferencesRepository,
+            storagePreferences = storagePreferences,
+            displayPreferences = displayPreferences,
             gameRepository = gameRepository,
             platformRepository = platformRepository,
             migrateStorageUseCase = migrateStorageUseCase,
@@ -105,11 +109,11 @@ class StorageSettingsDelegateTest {
     )
 
     private fun resolverWithoutGlobalPath(): PlatformFolderResolver {
-        val preferences = mockk<UserPreferences>(relaxed = true) {
-            every { storage.romStoragePath } returns null
+        val preferences = mockk<StoragePreferences>(relaxed = true) {
+            every { romStoragePath } returns null
         }
-        every { preferencesRepository.userPreferences } returns flowOf(preferences)
-        return PlatformFolderResolver(appContext, mockk(relaxed = true), mockk(relaxed = true), preferencesRepository)
+        every { storagePreferences.preferences } returns flowOf(preferences)
+        return PlatformFolderResolver(appContext, mockk(relaxed = true), mockk(relaxed = true), storagePreferences)
     }
 
     @Test
@@ -176,7 +180,7 @@ class StorageSettingsDelegateTest {
         advanceUntilIdle()
 
         assertEquals(100, delegate.state.value.instantDownloadThresholdMb)
-        coVerify { preferencesRepository.setInstantDownloadThresholdMb(100) }
+        coVerify { storagePreferences.setInstantDownloadThresholdMb(100) }
     }
 
     @Test
@@ -187,7 +191,7 @@ class StorageSettingsDelegateTest {
         advanceUntilIdle()
 
         assertEquals(250, delegate.state.value.instantDownloadThresholdMb)
-        coVerify { preferencesRepository.setInstantDownloadThresholdMb(250) }
+        coVerify { storagePreferences.setInstantDownloadThresholdMb(250) }
     }
 
     @Test
@@ -198,7 +202,7 @@ class StorageSettingsDelegateTest {
         advanceUntilIdle()
 
         assertEquals(500, delegate.state.value.instantDownloadThresholdMb)
-        coVerify { preferencesRepository.setInstantDownloadThresholdMb(500) }
+        coVerify { storagePreferences.setInstantDownloadThresholdMb(500) }
     }
 
     @Test
@@ -209,7 +213,7 @@ class StorageSettingsDelegateTest {
         advanceUntilIdle()
 
         assertEquals(50, delegate.state.value.instantDownloadThresholdMb)
-        coVerify { preferencesRepository.setInstantDownloadThresholdMb(50) }
+        coVerify { storagePreferences.setInstantDownloadThresholdMb(50) }
     }
 
     @Test
@@ -230,7 +234,7 @@ class StorageSettingsDelegateTest {
         advanceUntilIdle()
 
         assertFalse(delegate.state.value.allowRemoteInstalls)
-        coVerify(exactly = 1) { preferencesRepository.setAllowRemoteInstalls(false) }
+        coVerify(exactly = 1) { storagePreferences.setAllowRemoteInstalls(false) }
     }
 
     @Test
@@ -241,7 +245,7 @@ class StorageSettingsDelegateTest {
         advanceUntilIdle()
 
         assertTrue(delegate.state.value.allowRemoteInstalls)
-        coVerify(exactly = 1) { preferencesRepository.setAllowRemoteInstalls(true) }
+        coVerify(exactly = 1) { storagePreferences.setAllowRemoteInstalls(true) }
     }
 
     @Test
@@ -252,7 +256,7 @@ class StorageSettingsDelegateTest {
         advanceUntilIdle()
 
         assertFalse(delegate.state.value.autoStartDownloads)
-        coVerify(exactly = 1) { preferencesRepository.setAutoStartDownloads(false) }
+        coVerify(exactly = 1) { storagePreferences.setAutoStartDownloads(false) }
     }
 
     @Test
@@ -263,7 +267,7 @@ class StorageSettingsDelegateTest {
         advanceUntilIdle()
 
         assertTrue(delegate.state.value.autoStartDownloads)
-        coVerify(exactly = 1) { preferencesRepository.setAutoStartDownloads(true) }
+        coVerify(exactly = 1) { storagePreferences.setAutoStartDownloads(true) }
     }
 
     @Test

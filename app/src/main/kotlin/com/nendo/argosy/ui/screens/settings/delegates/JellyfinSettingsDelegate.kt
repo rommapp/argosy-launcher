@@ -20,7 +20,8 @@ import com.nendo.argosy.data.preferences.MediaDownloadQuality
 import com.nendo.argosy.data.preferences.MediaStreamingQuality
 import com.nendo.argosy.data.preferences.MediaSubtitleLanguage
 import com.nendo.argosy.data.preferences.MediaSubtitleMode
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.ui.screens.settings.JellyfinState
 import com.nendo.argosy.ui.screens.settings.MediaRelocationPrompt
 import com.nendo.argosy.util.Logger
@@ -67,7 +68,8 @@ data class JellyfinPasswordSignInRequest(
  * [onSignInFailed].
  */
 class JellyfinSettingsDelegate @Inject constructor(
-    private val preferencesRepository: UserPreferencesRepository,
+    private val jellyfinPreferences: JellyfinPreferencesRepository,
+    private val storagePreferences: StoragePreferencesRepository,
     private val mediaDirectoryManager: MediaDirectoryManager,
     private val mediaRepository: MediaRepository,
     private val mediaDownloadManager: MediaDownloadManager,
@@ -141,7 +143,7 @@ class JellyfinSettingsDelegate @Inject constructor(
             } finally {
                 resolvingAddress = false
             }
-            preferencesRepository.setJellyfinServerUrl(url)
+            jellyfinPreferences.setServerUrl(url)
             _state.update {
                 it.copy(
                     serverUrl = url,
@@ -467,14 +469,14 @@ class JellyfinSettingsDelegate @Inject constructor(
 
     fun setDownloadQuality(scope: CoroutineScope, quality: MediaDownloadQuality) {
         scope.launch {
-            preferencesRepository.setMediaDownloadQuality(quality)
+            jellyfinPreferences.setDownloadQuality(quality)
             _state.update { it.copy(downloadQuality = quality) }
         }
     }
 
     fun setStreamingQuality(scope: CoroutineScope, quality: MediaStreamingQuality) {
         scope.launch {
-            preferencesRepository.setMediaStreamingQuality(quality)
+            jellyfinPreferences.setStreamingQuality(quality)
             _state.update { it.copy(streamingQuality = quality) }
         }
     }
@@ -487,7 +489,7 @@ class JellyfinSettingsDelegate @Inject constructor(
 
     fun setAudioLanguage(scope: CoroutineScope, language: MediaAudioLanguage) {
         scope.launch {
-            preferencesRepository.setMediaAudioLanguage(language)
+            jellyfinPreferences.setAudioLanguage(language)
             _state.update { it.copy(audioLanguage = language) }
         }
     }
@@ -500,7 +502,7 @@ class JellyfinSettingsDelegate @Inject constructor(
 
     fun setSubtitleMode(scope: CoroutineScope, mode: MediaSubtitleMode) {
         scope.launch {
-            preferencesRepository.setMediaSubtitleMode(mode)
+            jellyfinPreferences.setSubtitleMode(mode)
             _state.update { it.copy(subtitleMode = mode) }
         }
     }
@@ -513,28 +515,28 @@ class JellyfinSettingsDelegate @Inject constructor(
 
     fun setSubtitleLanguage(scope: CoroutineScope, language: MediaSubtitleLanguage) {
         scope.launch {
-            preferencesRepository.setMediaSubtitleLanguage(language)
+            jellyfinPreferences.setSubtitleLanguage(language)
             _state.update { it.copy(subtitleLanguage = language) }
         }
     }
 
     fun setBurnInImageSubtitles(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setMediaBurnInImageSubtitles(enabled)
+            jellyfinPreferences.setBurnInImageSubtitles(enabled)
             _state.update { it.copy(burnInImageSubtitles = enabled) }
         }
     }
 
     fun setConfirmPlayerExit(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setMediaConfirmPlayerExit(enabled)
+            jellyfinPreferences.setConfirmPlayerExit(enabled)
             _state.update { it.copy(confirmPlayerExit = enabled) }
         }
     }
 
     fun setSharePresence(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setShareMediaPresence(enabled)
+            jellyfinPreferences.setShareMediaPresence(enabled)
             _state.update { it.copy(sharePresence = enabled) }
         }
     }
@@ -605,7 +607,7 @@ class JellyfinSettingsDelegate @Inject constructor(
                     }
                 }
             }
-            preferencesRepository.setMediaStoragePath(newPath)
+            storagePreferences.setMediaStoragePath(newPath)
             _state.update { it.copy(mediaDirPath = newPath) }
         }
     }

@@ -51,7 +51,6 @@ class StateCacheManagerOtherCoreDownloadTest {
             saveSyncDao = mockk(relaxed = true),
             pendingSyncQueueDao = mockk(relaxed = true),
             emulatorSaveConfigDao = mockk(relaxed = true),
-            preferencesRepository = mockk(relaxed = true),
             syncPreferencesRepository = syncPreferences,
             coreVersionExtractor = mockk(relaxed = true),
             retroArchConfigParser = mockk(relaxed = true),

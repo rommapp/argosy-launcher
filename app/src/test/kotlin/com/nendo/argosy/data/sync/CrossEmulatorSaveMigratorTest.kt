@@ -12,9 +12,8 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncOrchestrator
@@ -69,7 +68,6 @@ class CrossEmulatorSaveMigratorTest {
     private val sigil = mockk<SigilSaveHandler>(relaxed = true)
     private val orchestrator = mockk<SaveSyncOrchestrator>(relaxed = true)
     private val syncPreferences = mockk<SyncPreferencesRepository>(relaxed = true)
-    private val userPreferences = mockk<UserPreferencesRepository>(relaxed = true)
     private val savePathResolver = mockk<SavePathResolver>(relaxed = true)
     private val ownership = mockk<SaveOwnershipTracker>(relaxed = true)
     private val notifications = mockk<NotificationManager>(relaxed = true)
@@ -88,7 +86,7 @@ class CrossEmulatorSaveMigratorTest {
 
         every { context.filesDir } returns tempDir
         every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
-        every { userPreferences.userPreferences } returns flowOf(UserPreferences())
+        every { syncPreferences.preferences } returns flowOf(SyncPreferences())
         coEvery { gameDao.getById(GAME_ID) } returns GAME
         coEvery { syncPreferences.getRommUserId() } returns OWNER
         coEvery { syncPreferences.isSecureSaves() } returns true
@@ -118,7 +116,6 @@ class CrossEmulatorSaveMigratorTest {
             saveSyncDao = saveSyncDao,
             pendingSyncQueueDao = mockk(relaxed = true),
             gameDao = gameDao,
-            preferencesRepository = userPreferences,
             syncPreferencesRepository = syncPreferences,
             savePathResolver = savePathResolver,
             saveArchiver = archiver,

@@ -85,7 +85,6 @@ class SteamLibraryManager @Inject constructor(
     private val imageCacheManager: ImageCacheManager,
     private val steamRepository: dagger.Lazy<SteamRepository>,
     private val steamIgdbResolver: dagger.Lazy<com.nendo.argosy.data.repository.SteamIgdbResolver>,
-    private val preferencesRepository: com.nendo.argosy.data.preferences.UserPreferencesRepository,
     private val syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository,
     private val steamLibraryRepair: dagger.Lazy<SteamLibraryRepair>,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
@@ -521,7 +520,7 @@ class SteamLibraryManager @Inject constructor(
         }
         Log.d(TAG, "Enriching ${steamGames.size} incomplete games with Store API data")
 
-        val cacheScreenshots = preferencesRepository.userPreferences.first().sync.syncScreenshotsEnabled
+        val cacheScreenshots = syncPreferencesRepository.preferences.first().syncScreenshotsEnabled
 
         for (game in steamGames) {
             val steamAppId = game.steamAppId ?: continue

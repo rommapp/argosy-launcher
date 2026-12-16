@@ -2,10 +2,10 @@ package com.nendo.argosy.ui.screens.gamedetail.delegates
 
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
 import com.nendo.argosy.data.preferences.SyncPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
 import com.nendo.argosy.data.repository.StateCacheManager
@@ -30,7 +30,8 @@ class PlayOptionsModeSelectionTest {
     private val gameRepository = mockk<GameRepository>()
     private val unifiedSaves = mockk<GetUnifiedSavesUseCase>()
     private val raRepository = mockk<RetroAchievementsRepository>()
-    private val preferences = mockk<UserPreferencesRepository>()
+    private val syncPreferences = mockk<SyncPreferencesRepository>()
+    private val builtinPreferences = mockk<BuiltinEmulatorPreferencesRepository>()
     private val stateCacheManager = mockk<StateCacheManager>()
 
     private val delegate = PlayOptionsDelegate(
@@ -40,7 +41,8 @@ class PlayOptionsModeSelectionTest {
         raRepository = raRepository,
         launchGameUseCase = mockk(relaxed = true),
         soundManager = mockk(relaxed = true),
-        userPreferencesRepository = preferences,
+        syncPreferencesRepository = syncPreferences,
+        builtinEmulatorPreferencesRepository = builtinPreferences,
         emulatorResolver = mockk(relaxed = true),
         stateSupportResolver = mockk(relaxed = true),
         stateCacheManager = stateCacheManager
@@ -64,8 +66,8 @@ class PlayOptionsModeSelectionTest {
         every { NetworkUtils.isOnline(any()) } returns true
         coEvery { gameRepository.getById(gameId) } returns game(achievementCount = 30)
         coEvery { raRepository.isLoggedIn() } returns true
-        every { preferences.preferences } returns flowOf(UserPreferences(sync = SyncPreferences(secureSaves = true)))
-        every { preferences.getBuiltinEmulatorSettings() } returns
+        every { syncPreferences.preferences } returns flowOf(SyncPreferences(secureSaves = true))
+        every { builtinPreferences.getBuiltinEmulatorSettings() } returns
             flowOf(BuiltinEmulatorSettings(defaultToHardcore = "ask"))
         coEvery { unifiedSaves(gameId, any(), any()) } returns emptyList()
         coEvery { stateCacheManager.hasStatesForGame(gameId) } returns false

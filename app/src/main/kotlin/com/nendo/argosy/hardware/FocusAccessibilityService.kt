@@ -26,7 +26,7 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.background.BackgroundGames
 import com.nendo.argosy.libretro.slot.ResumedGameRouter
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.libretro.LibretroActivity
 import com.nendo.argosy.ui.quickpanel.QuickPanelOverlay
 import com.nendo.argosy.ui.screens.running.ResumeOverlay
@@ -52,7 +52,7 @@ import kotlin.coroutines.resume
 class FocusAccessibilityService : AccessibilityService() {
 
     @Inject lateinit var playSessionTracker: PlaySessionTracker
-    @Inject lateinit var preferencesRepository: UserPreferencesRepository
+    @Inject lateinit var controlsPreferencesRepository: ControlsPreferencesRepository
     @Inject lateinit var quickPanelOverlay: QuickPanelOverlay
     @Inject lateinit var resumeOverlay: ResumeOverlay
     @Inject lateinit var backgroundGames: BackgroundGames
@@ -137,21 +137,21 @@ class FocusAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         scope.launch {
-            preferencesRepository.userPreferences
-                .map { it.controls.quickPanelInEmulators }
+            controlsPreferencesRepository.preferences
+                .map { it.quickPanelInEmulators }
                 .distinctUntilChanged()
                 .collect { quickPanelEnabled = it }
         }
         scope.launch {
-            preferencesRepository.userPreferences
-                .map { it.controls.homeButtonInGames }
+            controlsPreferencesRepository.preferences
+                .map { it.homeButtonInGames }
                 .distinctUntilChanged()
                 .collect { homeButtonInGames = it }
         }
         scope.launch {
-            preferencesRepository.userPreferences
+            controlsPreferencesRepository.preferences
                 .map { prefs ->
-                    Triple(prefs.controls.systemHotkeysEnabled, prefs.controls.systemHomeCombo to prefs.controls.systemBackCombo, prefs.controls.controllerProfiles)
+                    Triple(prefs.systemHotkeysEnabled, prefs.systemHomeCombo to prefs.systemBackCombo, prefs.controllerProfiles)
                 }
                 .distinctUntilChanged()
                 .collect { (enabled, combos, profiles) ->

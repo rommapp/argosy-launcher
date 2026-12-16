@@ -50,7 +50,6 @@ class SaveSyncOrchestratorDiskCheckTest {
         gameDao = gameDao,
         emulatorResolver = mockk(relaxed = true),
         savePathResolver = savePathResolver,
-        userPreferencesRepository = mockk(relaxed = true),
         syncPreferencesRepository = mockk(relaxed = true),
         syncQueueManager = SyncQueueManager(),
         apiClient = { apiClient },

@@ -8,12 +8,14 @@ import com.nendo.argosy.data.local.dao.FirmwareDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.FirmwareEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferences
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -34,7 +36,7 @@ class BiosDistributeTargetsTest {
     private lateinit var platformDao: PlatformDao
     private lateinit var resolver: EmulatorResolver
     private lateinit var fal: FileAccessLayer
-    private lateinit var values: UserPreferences
+    private lateinit var builtinEnabled: MutableStateFlow<Boolean>
     private lateinit var repository: BiosRepository
     private val written = mutableMapOf<String, ByteArrayOutputStream>()
     private val bios = byteArrayOf(5, 5, 0, 1)
@@ -45,11 +47,13 @@ class BiosDistributeTargetsTest {
         val context = mockk<Context>(relaxed = true)
         every { context.filesDir } returns File(tempDir, "files").apply { mkdirs() }
 
-        values = mockk(relaxed = true)
-        every { values.storage.customBiosPath } returns null
-        every { values.builtinLibretroEnabled } returns true
-        val prefs = mockk<UserPreferencesRepository>(relaxed = true)
+        val values = mockk<StoragePreferences>(relaxed = true)
+        every { values.customBiosPath } returns null
+        val prefs = mockk<StoragePreferencesRepository>(relaxed = true)
         every { prefs.preferences } returns flowOf(values)
+        builtinEnabled = MutableStateFlow(true)
+        val builtinPrefs = mockk<BuiltinEmulatorPreferencesRepository>(relaxed = true)
+        every { builtinPrefs.isBuiltinLibretroEnabled() } returns builtinEnabled
 
         firmwareDao = mockk(relaxed = true)
         coEvery { firmwareDao.getPlatformSlugsWithDownloadedFirmware() } returns listOf("psx")
@@ -77,7 +81,8 @@ class BiosDistributeTargetsTest {
             context = context,
             firmwareDao = firmwareDao,
             platformDao = platformDao,
-            userPreferencesRepository = prefs,
+            storagePreferencesRepository = prefs,
+            builtinEmulatorPreferencesRepository = builtinPrefs,
             switchKeyManager = mockk(relaxed = true),
             attributionRepository = mockk(relaxed = true),
             fal = fal,
@@ -149,7 +154,7 @@ class BiosDistributeTargetsTest {
         launchesWith(null)
         assertEquals(mapOf("psx" to 1), result(EmulatorRegistry.BUILTIN_PACKAGE)?.platformResults)
 
-        every { values.builtinLibretroEnabled } returns false
+        builtinEnabled.value = false
         assertNull(result(EmulatorRegistry.BUILTIN_PACKAGE))
     }
 }

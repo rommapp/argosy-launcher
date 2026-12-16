@@ -24,7 +24,7 @@ import com.nendo.argosy.data.platform.InstalledAppResolver
 import com.nendo.argosy.data.platform.LocalPlatformIds
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.preferences.SyncFilterPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.BiosRepository
 import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
@@ -67,7 +67,7 @@ private val CHANGES_OVERLAP: Duration = Duration.ofHours(1)
 class RomMLibrarySyncService @Inject constructor(
     private val apiClient: RomMApiClient,
     private val connectionManager: RomMConnectionManager,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val database: ALauncherDatabase,
     private val gameDao: GameDao,
     private val homeTileDao: com.nendo.argosy.data.local.dao.HomeTileDao,
@@ -176,10 +176,10 @@ class RomMLibrarySyncService @Inject constructor(
 
     private suspend fun doSyncLibraryChanges(since: Instant): SyncResult {
         val currentApi = api ?: return SyncResult(0, 0, 0, 0, listOf("Not connected"))
-        val prefs = userPreferencesRepository.preferences.first()
-        val filters = prefs.sync.syncFilters
-        boxArtCacheEnabledForSync = prefs.sync.boxArtCacheEnabled
-        screenshotCacheEnabledForSync = prefs.sync.syncScreenshotsEnabled
+        val prefs = syncPreferencesRepository.preferences.first()
+        val filters = prefs.syncFilters
+        boxArtCacheEnabledForSync = prefs.boxArtCacheEnabled
+        screenshotCacheEnabledForSync = prefs.syncScreenshotsEnabled
         val scope = resolveSyncScope(currentApi)
         val syncStartedAt = Instant.now()
         val queryFrom = since.minus(CHANGES_OVERLAP)
@@ -244,9 +244,9 @@ class RomMLibrarySyncService @Inject constructor(
 
             androidGameScanner.get().relinkInstalledRommAndroidApps()
             playSessionDao.relinkOrphans(scope.ownerUserId)
-            userPreferencesRepository.setLastRommSyncTime(syncStartedAt)
+            syncPreferencesRepository.setLastRommSyncTime(syncStartedAt)
             if (romFailuresThisPass == 0) {
-                userPreferencesRepository.setRommChangesWatermark(syncStartedAt)
+                syncPreferencesRepository.setRommChangesWatermark(syncStartedAt)
             } else {
                 Logger.warn(TAG, "Changes pass kept its watermark: $romFailuresThisPass ROMs failed and will be fetched again")
             }
@@ -318,9 +318,9 @@ class RomMLibrarySyncService @Inject constructor(
                 return@withContext RomMResult.Error("Rom ${rom.id} has no file on the server and no library row")
             }
             syncMutex.withLock {
-                val prefs = userPreferencesRepository.preferences.first()
-                boxArtCacheEnabledForSync = prefs.sync.boxArtCacheEnabled
-                screenshotCacheEnabledForSync = prefs.sync.syncScreenshotsEnabled
+                val prefs = syncPreferencesRepository.preferences.first()
+                boxArtCacheEnabledForSync = prefs.boxArtCacheEnabled
+                screenshotCacheEnabledForSync = prefs.syncScreenshotsEnabled
                 try {
                     if (!ensurePlatformRow(currentApi, rom.platformId)) {
                         return@withLock RomMResult.Error("Platform ${rom.platformId} not found on the server")
@@ -361,10 +361,10 @@ class RomMLibrarySyncService @Inject constructor(
         platformDao.getById(platformId)
             ?: return SyncResult(0, 0, 0, 0, listOf("Platform not found locally"))
 
-        val prefs = userPreferencesRepository.preferences.first()
-        val filters = prefs.sync.syncFilters
-        boxArtCacheEnabledForSync = prefs.sync.boxArtCacheEnabled
-        screenshotCacheEnabledForSync = prefs.sync.syncScreenshotsEnabled
+        val prefs = syncPreferencesRepository.preferences.first()
+        val filters = prefs.syncFilters
+        boxArtCacheEnabledForSync = prefs.boxArtCacheEnabled
+        screenshotCacheEnabledForSync = prefs.syncScreenshotsEnabled
         val scope = resolveSyncScope(currentApi)
 
         _syncProgress.update {
@@ -526,7 +526,7 @@ class RomMLibrarySyncService @Inject constructor(
             val removed = processPostPlatformSync(currentApi, storageId, result, filters, scope)
 
             if (result.error == null) {
-                userPreferencesRepository.addSyncResumeCompletedPlatform(storageId)
+                syncPreferencesRepository.addSyncResumeCompletedPlatform(storageId)
             }
             updateRow(storageId) {
                 it.copy(
@@ -601,10 +601,10 @@ class RomMLibrarySyncService @Inject constructor(
         var gamesDeleted = 0
         var platformsResumed = 0
 
-        val prefs = userPreferencesRepository.preferences.first()
-        val filters = prefs.sync.syncFilters
-        boxArtCacheEnabledForSync = prefs.sync.boxArtCacheEnabled
-        screenshotCacheEnabledForSync = prefs.sync.syncScreenshotsEnabled
+        val prefs = syncPreferencesRepository.preferences.first()
+        val filters = prefs.syncFilters
+        boxArtCacheEnabledForSync = prefs.boxArtCacheEnabled
+        screenshotCacheEnabledForSync = prefs.syncScreenshotsEnabled
         val scope = resolveSyncScope(currentApi)
 
         _syncProgress.value = SyncProgress(isSyncing = true)
@@ -658,13 +658,13 @@ class RomMLibrarySyncService @Inject constructor(
             }
 
             val syncStartedAt = Instant.now()
-            val resumeGeneration = userPreferencesRepository.getSyncResumeGeneration()
+            val resumeGeneration = syncPreferencesRepository.getSyncResumeGeneration()
             val resuming = resumeGeneration != null &&
                 Duration.between(resumeGeneration, syncStartedAt) < Duration.ofHours(SYNC_RESUME_TTL_HOURS)
             val completedPlatformIds = if (resuming) {
-                userPreferencesRepository.getSyncResumeCompletedPlatformIds()
+                syncPreferencesRepository.getSyncResumeCompletedPlatformIds()
             } else {
-                userPreferencesRepository.startSyncGeneration(syncStartedAt)
+                syncPreferencesRepository.startSyncGeneration(syncStartedAt)
                 emptySet()
             }
 
@@ -715,7 +715,7 @@ class RomMLibrarySyncService @Inject constructor(
                 gamesDeleted += reconcileDeletedRoms(scope)
             }
 
-            userPreferencesRepository.clearSyncResume()
+            syncPreferencesRepository.clearSyncResume()
 
             val completeUnresumedPass = errors.isEmpty() && platformsResumed == 0 && !skipsPlatforms
             if (completeUnresumedPass) {
@@ -735,12 +735,12 @@ class RomMLibrarySyncService @Inject constructor(
             }
 
             val passFinishedAt = Instant.now()
-            userPreferencesRepository.setLastRommSyncTime(passFinishedAt)
+            syncPreferencesRepository.setLastRommSyncTime(passFinishedAt)
             if (!skipsPlatforms && romFailuresThisPass == 0) {
-                userPreferencesRepository.setRommChangesWatermark(passFinishedAt)
+                syncPreferencesRepository.setRommChangesWatermark(passFinishedAt)
             }
             if (errors.isEmpty()) {
-                userPreferencesRepository.setLastRommFullSyncTime(
+                syncPreferencesRepository.setLastRommFullSyncTime(
                     resumeGeneration.takeIf { resuming } ?: syncStartedAt
                 )
             }

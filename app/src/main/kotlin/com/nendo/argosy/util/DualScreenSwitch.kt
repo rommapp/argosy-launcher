@@ -1,8 +1,8 @@
 package com.nendo.argosy.util
 
 import android.content.Context
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.SessionStateStore
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 
 /**
  * Turns dual-screen mode on or off everywhere it is read: the stored preference, the live display
@@ -11,11 +11,11 @@ import com.nendo.argosy.data.preferences.UserPreferencesRepository
  */
 suspend fun applyDualScreenEnabled(
     context: Context,
-    preferencesRepository: UserPreferencesRepository,
+    displayPreferences: DisplayPreferencesRepository,
     displayAffinityHelper: DisplayAffinityHelper,
     enabled: Boolean
 ) {
-    preferencesRepository.setDualScreenEnabled(enabled)
+    displayPreferences.setDualScreenEnabled(enabled)
     displayAffinityHelper.dualScreenEnabled = enabled
     val sessionStore = SessionStateStore(context)
     sessionStore.setDualScreenEnabled(enabled)

@@ -7,9 +7,10 @@ import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.entity.DownloadQueueEntity
 import com.nendo.argosy.data.platform.PlatformFolderResolver
+import com.nendo.argosy.data.preferences.DisplayPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.StoragePreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.DownloadRequestKey
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -139,13 +140,15 @@ class DownloadManagerFailureReasonTest {
 
     private fun manager(): DownloadManager {
         val job = SupervisorJob().also { jobs += it }
-        val preferences = mockk<UserPreferencesRepository>()
-        every { preferences.userPreferences } returns flowOf(UserPreferences(
-            storage = StoragePreferences(
+        val preferences = mockk<StoragePreferencesRepository>()
+        every { preferences.preferences } returns flowOf(
+            StoragePreferences(
                 romStoragePath = destination.absolutePath, maxConcurrentDownloads = 1,
                 stageDownloadsInternally = false
             )
-        ))
+        )
+        val displayPreferences = mockk<DisplayPreferencesRepository>()
+        every { displayPreferences.preferences } returns flowOf(DisplayPreferences())
         val folders = mockk<PlatformFolderResolver>()
         coEvery { folders.storageBase() } returns destination
         coEvery { folders.downloadDirForGame(any(), any()) } returns destination
@@ -154,7 +157,7 @@ class DownloadManagerFailureReasonTest {
         every { thermal.thermalStatus } returns MutableStateFlow(ThermalStatus())
         return DownloadManager(
             gameDao, gameDiscDao, gameFileDao, dao, mockk(relaxed = true),
-            repository, preferences, mockk(relaxed = true), mockk(relaxed = true), dagger.Lazy { thermal },
+            repository, preferences, displayPreferences, mockk(relaxed = true), mockk(relaxed = true), dagger.Lazy { thermal },
             dagger.Lazy { mockk<MediaDownloadManager>(relaxed = true) }, mockk(relaxed = true),
             mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
             mockk(relaxed = true), mockk(relaxed = true), staging, folders,

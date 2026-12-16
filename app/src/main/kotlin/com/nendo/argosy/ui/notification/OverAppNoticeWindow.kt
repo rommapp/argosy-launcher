@@ -32,6 +32,7 @@ import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.ResolvedNotice
 import com.nendo.argosy.core.notification.severity
 import com.nendo.argosy.data.preferences.NoticeCorner
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.hardware.ComposeWindowOwner
@@ -70,6 +71,7 @@ class OverAppNoticeWindow @Inject constructor(
     @ApplicationContext private val context: Context,
     private val notificationManager: NotificationManager,
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferences: DisplayPreferencesRepository,
     private val ambientLedManager: AmbientLedManager,
     private val controllerTracker: ConnectedControllerTracker,
     private val gameOverlayWindow: dagger.Lazy<com.nendo.argosy.ui.overlay.GameOverlayWindow>
@@ -191,6 +193,7 @@ class OverAppNoticeWindow @Inject constructor(
         override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
             ThemeViewModel::class.java -> ThemeViewModel(
                 preferencesRepository = preferencesRepository,
+                displayPreferences = displayPreferences,
                 ambientLedManager = ambientLedManager,
                 connectedControllerTracker = controllerTracker
             )

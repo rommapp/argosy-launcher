@@ -16,7 +16,7 @@ class RomMRepositoryMediaAuthHeadersTest {
         userPropertyService = mockk(relaxed = true),
         achievementService = mockk(relaxed = true),
         galleryService = mockk(relaxed = true),
-        userPreferencesRepository = mockk(relaxed = true)
+        syncPreferencesRepository = mockk(relaxed = true)
     )
 
     private fun connectedTo(baseUrl: String) {

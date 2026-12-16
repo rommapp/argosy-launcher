@@ -8,7 +8,7 @@ import com.nendo.argosy.data.local.dao.SaveCountByDevice
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PendingConflictEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.RomMDevice
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -57,7 +57,7 @@ internal const val ACTIVITY_DEBOUNCE_MS = 150L
 class SaveSyncViewModel @Inject constructor(
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     private val syncQueueManager: SyncQueueManager,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val romMRepository: RomMRepository,
     private val conflictResolutionService: ConflictResolutionService,
     private val saveSyncRepository: SaveSyncRepository,
@@ -107,7 +107,7 @@ class SaveSyncViewModel @Inject constructor(
             ownedSaveRows(),
             ownedConflicts(),
             syncQueueManager.state,
-            preferencesRepository.preferences,
+            syncPreferencesRepository.preferences,
             _focusedRowKey,
             _attentionAction,
             romMRepository.connectionState,
@@ -122,7 +122,7 @@ class SaveSyncViewModel @Inject constructor(
         @Suppress("UNCHECKED_CAST")
         val conflicts = values[1] as List<PendingConflictEntity>
         val queueState = values[2] as com.nendo.argosy.data.sync.SyncQueueState
-        val prefs = values[3] as com.nendo.argosy.data.preferences.UserPreferences
+        val prefs = values[3] as com.nendo.argosy.data.preferences.SyncPreferences
         val focusedKey = values[4] as String?
         val attentionAction = values[5] as AttentionAction
         val connection = values[6] as ConnectionState
@@ -140,7 +140,7 @@ class SaveSyncViewModel @Inject constructor(
 
         val isConnected = connection is ConnectionState.Connected
         val serverVersion = (connection as? ConnectionState.Connected)?.version
-        val currentDeviceId = prefs.sync.rommDeviceId
+        val currentDeviceId = prefs.rommDeviceId
         val currentDevice = registeredDevices.firstOrNull { it.id == currentDeviceId }
         val countsById = deviceCounts.associateBy { it.deviceId }
         val currentSaveCount = countsById[currentDeviceId]?.saveCount ?: 0
@@ -244,7 +244,7 @@ class SaveSyncViewModel @Inject constructor(
                     platformDisplayName = game.platformSlug,
                     coverPath = artById[gameId]?.coverPath,
                     slots = entities
-                        .map { buildSaveSlotEntry(it, prefs.sync.rommDeviceId) }
+                        .map { buildSaveSlotEntry(it, prefs.rommDeviceId) }
                         .sortedByDescending { it.lastSyncedAt ?: Instant.MIN }
                 )
             }
@@ -508,18 +508,18 @@ class SaveSyncViewModel @Inject constructor(
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    private fun ownedConflicts() = preferencesRepository.preferences
-        .map { it.sync.rommUserId }
+    private fun ownedConflicts() = syncPreferencesRepository.preferences
+        .map { it.rommUserId }
         .distinctUntilChanged()
         .flatMapLatest { conflictResolutionService.observeOpenConflicts(it) }
 
-    private fun ownedSaveRows() = preferencesRepository.preferences
-        .map { it.sync.rommUserId }
+    private fun ownedSaveRows() = syncPreferencesRepository.preferences
+        .map { it.rommUserId }
         .distinctUntilChanged()
         .flatMapLatest { saveSyncRepository.observeSaveRows(it) }
 
-    private fun ownedDeviceCounts() = preferencesRepository.preferences
-        .map { it.sync.rommUserId }
+    private fun ownedDeviceCounts() = syncPreferencesRepository.preferences
+        .map { it.rommUserId }
         .distinctUntilChanged()
         .flatMapLatest { saveSyncRepository.observeSaveCountsByDevice(it) }
 

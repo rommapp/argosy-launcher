@@ -1,8 +1,7 @@
 package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.preferences.SyncPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.ra.RAWebAchievementProgress
 import com.nendo.argosy.data.remote.ra.RAWebAchievements
 import com.nendo.argosy.data.remote.ra.RAWebClient
@@ -45,8 +44,8 @@ class RaMetadataSourceTest {
     private val keyHealth = RAWebKeyHealth()
 
     private fun source(apiKey: String?, username: String? = "Player"): RaMetadataSource {
-        val prefs = mockk<UserPreferencesRepository> {
-            every { userPreferences } returns flowOf(UserPreferences(sync = SyncPreferences(raUsername = username, raWebApiKey = apiKey)))
+        val prefs = mockk<SyncPreferencesRepository> {
+            every { preferences } returns flowOf(SyncPreferences(raUsername = username, raWebApiKey = apiKey))
         }
         return RaMetadataSource(webClient, achievementService, raRepository, prefs, keyHealth)
     }
@@ -436,8 +435,8 @@ class RaMetadataSourceTest {
 
     @Test
     fun `comments without an RA sign-in ask for one and never call RetroAchievements`() = runTest {
-        val prefs = mockk<UserPreferencesRepository> {
-            every { userPreferences } returns flowOf(UserPreferences(sync = SyncPreferences(raUsername = null, raWebApiKey = "key-1234")))
+        val prefs = mockk<SyncPreferencesRepository> {
+            every { preferences } returns flowOf(SyncPreferences(raUsername = null, raWebApiKey = "key-1234"))
         }
         val source = RaMetadataSource(webClient, achievementService, raRepository, prefs, keyHealth)
 

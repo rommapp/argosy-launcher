@@ -6,7 +6,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.CollectionEntity
 import com.nendo.argosy.data.local.entity.CollectionGameEntity
 import com.nendo.argosy.data.local.entity.CollectionType
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.sync.SyncCoordinator
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +29,7 @@ private const val FAVORITES_COLLECTION_NAME = "Favorites"
 @Singleton
 class RomMCollectionSyncService @Inject constructor(
     private val connectionManager: RomMConnectionManager,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val gameDao: GameDao,
     private val collectionDao: CollectionDao,
     private val collectionMembershipDao: com.nendo.argosy.data.local.dao.CollectionMembershipDao,
@@ -118,8 +118,8 @@ class RomMCollectionSyncService @Inject constructor(
             if (mergedIds.isNotEmpty()) {
                 overlayWriter.setFavoritesByRommIds(mergedIds)
             }
-            parseTimestamp(result.updatedAt)?.let { userPreferencesRepository.setLastFavoritesSyncTime(it) }
-            userPreferencesRepository.setLastFavoritesCheckTime(Instant.now())
+            parseTimestamp(result.updatedAt)?.let { syncPreferencesRepository.setLastFavoritesSyncTime(it) }
+            syncPreferencesRepository.setLastFavoritesCheckTime(Instant.now())
 
             RomMResult.Success(Unit)
         } catch (e: Exception) {
@@ -149,7 +149,7 @@ class RomMCollectionSyncService @Inject constructor(
             }
             val result = updateFavoritesCollection(collection.id, currentIds.toList())
             if (result != null) {
-                parseTimestamp(result.updatedAt)?.let { userPreferencesRepository.setLastFavoritesSyncTime(it) }
+                parseTimestamp(result.updatedAt)?.let { syncPreferencesRepository.setLastFavoritesSyncTime(it) }
                 true
             } else {
                 false
@@ -171,8 +171,8 @@ class RomMCollectionSyncService @Inject constructor(
     }
 
     private suspend fun checkFavoritesLocked(): RomMResult<Unit> {
-        val prefs = userPreferencesRepository.preferences.first()
-        val lastCheck = prefs.sync.lastFavoritesCheck
+        val prefs = syncPreferencesRepository.preferences.first()
+        val lastCheck = prefs.lastFavoritesCheck
         if (lastCheck != null) {
             val elapsed = Duration.between(lastCheck, Instant.now())
             if (elapsed.seconds < FAVORITES_CHECK_DEBOUNCE_SECONDS) {
@@ -185,9 +185,9 @@ class RomMCollectionSyncService @Inject constructor(
                 ?: return RomMResult.Error("Failed to get favorites collection")
 
             val remoteUpdatedAt = parseTimestamp(collection.updatedAt)
-            val lastSync = prefs.sync.lastFavoritesSync
+            val lastSync = prefs.lastFavoritesSync
 
-            userPreferencesRepository.setLastFavoritesCheckTime(Instant.now())
+            syncPreferencesRepository.setLastFavoritesCheckTime(Instant.now())
 
             if (lastSync == null || remoteUpdatedAt == null) {
                 Logger.info(TAG, "refreshFavoritesIfNeeded: no comparison possible (lastSync=$lastSync, remoteUpdatedAt=$remoteUpdatedAt), delegating to syncFavorites")

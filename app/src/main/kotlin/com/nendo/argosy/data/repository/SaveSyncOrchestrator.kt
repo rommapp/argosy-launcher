@@ -14,7 +14,6 @@ import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.local.entity.SyncPriority
 import com.nendo.argosy.data.local.entity.SyncType
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveAccessNotices
 import com.nendo.argosy.data.sync.SaveClaim
@@ -52,7 +51,6 @@ class SaveSyncOrchestrator @Inject constructor(
     private val gameDao: GameDao,
     private val emulatorResolver: EmulatorResolver,
     private val savePathResolver: SavePathResolver,
-    private val userPreferencesRepository: UserPreferencesRepository,
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val syncQueueManager: SyncQueueManager,
     private val apiClient: dagger.Lazy<SaveSyncApiClient>,
@@ -674,8 +672,8 @@ class SaveSyncOrchestrator @Inject constructor(
     }
 
     suspend fun syncSavesForNewDownload(gameId: Long, rommId: Long, emulatorId: String) = withContext(Dispatchers.IO) {
-        val prefs = userPreferencesRepository.preferences.first()
-        if (!prefs.sync.saveSyncEnabled) return@withContext
+        val prefs = syncPreferencesRepository.preferences.first()
+        if (!prefs.saveSyncEnabled) return@withContext
 
         val client = apiClient.get()
         val serverSaves = try {
@@ -801,8 +799,8 @@ class SaveSyncOrchestrator @Inject constructor(
     }
 
     suspend fun forceSaveCheck(): ForceSaveCheckResult = withContext(Dispatchers.IO) {
-        val prefs = userPreferencesRepository.preferences.first()
-        if (!prefs.sync.saveSyncEnabled) return@withContext ForceSaveCheckResult(0, 0, "Save sync disabled")
+        val prefs = syncPreferencesRepository.preferences.first()
+        if (!prefs.saveSyncEnabled) return@withContext ForceSaveCheckResult(0, 0, "Save sync disabled")
 
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val client = apiClient.get()

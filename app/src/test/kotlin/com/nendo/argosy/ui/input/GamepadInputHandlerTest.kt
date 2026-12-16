@@ -4,7 +4,7 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import com.nendo.argosy.core.input.ConnectedControllerTracker
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.hardware.SystemHotkeyDetector
 import io.mockk.every
 import io.mockk.mockk
@@ -42,7 +42,7 @@ class GamepadInputHandlerTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
-        val preferences = mockk<UserPreferencesRepository>()
+        val preferences = mockk<ControlsPreferencesRepository>()
         every { preferences.preferences } returns emptyFlow()
         handler = GamepadInputHandler(preferences, tracker)
     }

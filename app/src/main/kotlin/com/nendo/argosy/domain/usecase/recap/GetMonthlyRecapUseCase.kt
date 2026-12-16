@@ -6,7 +6,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.local.dao.resolvedFor
 import com.nendo.argosy.data.local.entity.AchievementEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.MIN_DISPLAY_MS
 import com.nendo.argosy.data.repository.RaMetadataSource
 import com.nendo.argosy.data.repository.SteamAchievementsRepository
@@ -33,7 +33,7 @@ import javax.inject.Inject
 class GetMonthlyRecapUseCase @Inject constructor(
     private val playSessionDao: PlaySessionDao,
     private val metadataSource: RaMetadataSource,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val gameDao: GameDao,
     private val gameArtDao: GameArtDao,
     private val achievementDao: AchievementDao,
@@ -47,9 +47,9 @@ class GetMonthlyRecapUseCase @Inject constructor(
             launch { metadataSource.warmRomMProgression(window.end) }
             playSessionPullScheduler.pullForRecap()
         }
-        val owner = preferencesRepository.userPreferences.first().sync.rommUserId
+        val owner = syncPreferencesRepository.preferences.first().rommUserId
         val previousStart = RecapEligibility.monthWindow(month.minusMonths(1), zone).start
-        val hidden = preferencesRepository.privateIgdbIds()
+        val hidden = syncPreferencesRepository.privateIgdbIds()
         val sessions = playSessionDao.getSessionsForOwnerInRange(owner, previousStart, window.end, hidden)
         val firstPlayed = playSessionDao.getFirstPlayedPerGame(owner).associate { it.gameId to it.firstPlayed }
         val hiddenRaIds = privateRaIds(hidden)

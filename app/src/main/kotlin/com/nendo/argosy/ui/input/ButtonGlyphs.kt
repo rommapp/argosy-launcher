@@ -10,6 +10,7 @@ import com.nendo.argosy.core.input.ActivePad
 import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.DetectedLayout
+import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.ui.components.InputButton
 import kotlinx.coroutines.flow.Flow
@@ -100,8 +101,10 @@ fun ControllerProfile.buttonGlyphs(detected: DetectedLayout?): ButtonGlyphs {
     )
 }
 
-fun UserPreferences.buttonGlyphs(pad: ActivePad): ButtonGlyphs =
-    controls.controllerProfiles.forController(pad.controllerId).buttonGlyphs(pad.layout)
+fun UserPreferences.buttonGlyphs(pad: ActivePad): ButtonGlyphs = controls.buttonGlyphs(pad)
+
+fun ControlsPreferences.buttonGlyphs(pad: ActivePad): ButtonGlyphs =
+    controllerProfiles.forController(pad.controllerId).buttonGlyphs(pad.layout)
 
 /**
  * Supplies the button glyphs to [content] for a surface that is not hosted inside `ArgosyApp`.

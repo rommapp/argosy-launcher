@@ -75,8 +75,11 @@ class BiosSwitchInstallTest {
             context = context,
             firmwareDao = firmwareDao,
             platformDao = mockk(relaxed = true),
-            userPreferencesRepository = mockk(relaxed = true) {
+            storagePreferencesRepository = mockk(relaxed = true) {
                 every { preferences } returns flowOf(mockk(relaxed = true))
+            },
+            builtinEmulatorPreferencesRepository = mockk(relaxed = true) {
+                every { isBuiltinLibretroEnabled() } returns flowOf(false)
             },
             switchKeyManager = keys,
             attributionRepository = mockk(relaxed = true),

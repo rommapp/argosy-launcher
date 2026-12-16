@@ -2,7 +2,7 @@ package com.nendo.argosy.ui.components.friends
 
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.MenuWrapMode
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.PresenceStatus
 import com.nendo.argosy.data.social.SocialConnectionState
@@ -73,13 +73,13 @@ private data class QuickFriendsFocus(
 
 class QuickFriendsController(
     private val socialRepository: SocialRepository,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val scope: CoroutineScope
 ) {
     private val focus = MutableStateFlow(QuickFriendsFocus())
     private val modal = MutableStateFlow<FriendsModal>(FriendsModal.None)
-    private val appearOnline = preferencesRepository.userPreferences
-        .map { it.sync.socialOnlineStatusEnabled }
+    private val appearOnline = syncPreferencesRepository.preferences
+        .map { it.socialOnlineStatusEnabled }
         .distinctUntilChanged()
 
     val state: StateFlow<QuickFriendsState> = combine(
@@ -188,7 +188,7 @@ class QuickFriendsController(
     }
 
     fun setAppearOnline(enabled: Boolean) {
-        scope.launch { preferencesRepository.setSocialOnlineStatusEnabled(enabled) }
+        scope.launch { syncPreferencesRepository.setSocialOnlineStatusEnabled(enabled) }
     }
 
     fun toggleAppearOnline() = setAppearOnline(!state.value.appearOnline)

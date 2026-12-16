@@ -11,7 +11,8 @@ import com.nendo.argosy.data.emulator.PeanutsBuilds
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.background.BackgroundGameStore
 import com.nendo.argosy.data.emulator.background.BackgroundGames
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.LibraryPointerRepair
@@ -44,7 +45,8 @@ private const val TAG = "StartupMaintenance"
  */
 @Singleton
 class StartupMaintenanceCoordinator @Inject constructor(
-    private val preferencesRepository: UserPreferencesRepository,
+    private val storagePreferencesRepository: StoragePreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val gameRepository: GameRepository,
     private val romMRepository: RomMRepository,
     private val libretroMigrationUseCase: LibretroMigrationUseCase,
@@ -137,13 +139,13 @@ class StartupMaintenanceCoordinator @Inject constructor(
             val validated = gameRepository.validateLocalFiles()
             val discovered = gameRepository.discoverLocalFiles()
             if (validated != null && discovered != null) {
-                preferencesRepository.setLastIntegrityCheckTime(System.currentTimeMillis())
+                storagePreferencesRepository.setLastIntegrityCheckTime(System.currentTimeMillis())
             }
         },
         Step(
             key = "server_removed",
             label = R.string.ui_startup_status_scanning_roms,
-            isDue = { preferencesRepository.userPreferences.first().sync.syncFilters.deleteOrphans }
+            isDue = { syncPreferencesRepository.preferences.first().syncFilters.deleteOrphans }
         ) {
             romMRepository.pruneServerRemovedGames()
         },
@@ -157,9 +159,9 @@ class StartupMaintenanceCoordinator @Inject constructor(
     )
 
     private suspend fun isWeeklyIntegrityCheckDue(): Boolean {
-        val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.storage.weeklyIntegrityCheckEnabled) return false
-        val lastCheck = prefs.storage.lastIntegrityCheckTime ?: return true
+        val prefs = storagePreferencesRepository.preferences.first()
+        if (!prefs.weeklyIntegrityCheckEnabled) return false
+        val lastCheck = prefs.lastIntegrityCheckTime ?: return true
         return System.currentTimeMillis() - lastCheck >= WEEKLY_INTEGRITY_INTERVAL_MS
     }
 

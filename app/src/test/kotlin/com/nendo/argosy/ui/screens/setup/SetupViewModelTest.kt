@@ -20,6 +20,12 @@ import com.nendo.argosy.data.preferences.BackdropPreset
 import com.nendo.argosy.data.preferences.BackdropVertexIcon
 import com.nendo.argosy.data.preferences.MetadataProviderPreferencesRepository
 import com.nendo.argosy.data.repository.RAWebApiKeyRepository
+import com.nendo.argosy.data.preferences.ControlsPreferences
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
@@ -70,6 +76,9 @@ class SetupViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val application = mockk<Application>(relaxed = true)
     private val preferences = mockk<UserPreferencesRepository>(relaxed = true)
+    private val syncPreferences = mockk<SyncPreferencesRepository>(relaxed = true)
+    private val displayPreferences = mockk<DisplayPreferencesRepository>(relaxed = true)
+    private val controlsPreferences = mockk<ControlsPreferencesRepository>(relaxed = true)
     private val setupState = mockk<SetupStateRepository>(relaxed = true)
     private val registry = mockk<PermissionRegistry>(relaxed = true)
     private val romM = mockk<RomMRepository>(relaxed = true)
@@ -103,6 +112,9 @@ class SetupViewModelTest {
         every { certStore.certs } returns MutableStateFlow(emptyList())
         every { clientCertStore.info } returns MutableStateFlow(null)
         every { preferences.userPreferences } returns flowOf(UserPreferences())
+        every { syncPreferences.preferences } returns flowOf(SyncPreferences())
+        every { displayPreferences.preferences } returns flowOf(DisplayPreferences())
+        every { controlsPreferences.preferences } returns flowOf(ControlsPreferences())
         every { coreDownloads.progress } returns MutableStateFlow(CoreDownloadProgress())
         every { coreDownloads.missingCoreIds(any()) } returns emptyList()
         every { registry.snapshot(any()) } returns PermissionSnapshot()
@@ -139,17 +151,19 @@ class SetupViewModelTest {
         every { setupState.facts } returns facts
         return SetupViewModel(
             application = application,
-            preferencesRepository = preferences,
+            syncPreferencesRepository = syncPreferences,
+            displayPreferencesRepository = displayPreferences,
             setupStateRepository = setupState,
             coreDownloads = coreDownloads,
             signIn = RommSignInDelegate(application, romM, certStore, ClientCertDelegate(clientCertStore)),
             access = SetupAccessDelegate(application, registry, setupState).also { it.ioDispatcher = dispatcher },
-            folders = SetupFoldersDelegate(probe, preferences, setupState).also { it.ioDispatcher = dispatcher },
+            folders = SetupFoldersDelegate(probe, preferences, syncPreferences, setupState).also { it.ioDispatcher = dispatcher },
             platforms = SetupPlatformsDelegate(romM, platformRepository, coreDownloads).also { it.ioDispatcher = dispatcher },
             personalize = SetupPersonalizeDelegate(
                 preferences,
+                displayPreferences,
                 controllerTracker,
-                ActiveControllerProfiles(preferences, controllerTracker)
+                ActiveControllerProfiles(controlsPreferences, controllerTracker)
             ),
             providers = SetupProvidersDelegate(preferences, providerPrefs, verifier, raKeys)
                 .also { it.ioDispatcher = dispatcher },
@@ -369,7 +383,7 @@ class SetupViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) { setupState.answerSaveSync(false) }
-        coVerify(exactly = 0) { preferences.setSaveSyncEnabled(any()) }
+        coVerify(exactly = 0) { syncPreferences.setSaveSyncEnabled(any()) }
         assertEquals(SetupPage.METADATA_PROVIDERS, vm.currentState().page)
     }
 
@@ -455,7 +469,7 @@ class SetupViewModelTest {
     fun `right on the button icons picks letters and left at the first stops`() = runTest(dispatcher) {
         pads.value = listOf(mockk(relaxed = true))
         val edit = slot<(ControllerProfile) -> ControllerProfile>()
-        coEvery { preferences.editControllerProfile(any(), capture(edit)) } returns Unit
+        coEvery { controlsPreferences.editControllerProfile(any(), capture(edit)) } returns Unit
         val vm = viewModel(requiredMet.copy(saveSyncAnswered = true))
         advanceUntilIdle()
         vm.move(SetupMove.DOWN)
@@ -481,13 +495,13 @@ class SetupViewModelTest {
         vm.move(SetupMove.RIGHT)
         advanceUntilIdle()
         coVerify(exactly = 1) {
-            preferences.setBackdropPreset(BackdropPreset.DOTS, BackdropEdgeStyle.NONE, BackdropVertexIcon.NONE)
+            displayPreferences.setBackdropPreset(BackdropPreset.DOTS, BackdropEdgeStyle.NONE, BackdropVertexIcon.NONE)
         }
-        coVerify(exactly = 1) { preferences.setBackdropEnabled(true) }
+        coVerify(exactly = 1) { displayPreferences.setBackdropEnabled(true) }
 
         vm.setBackdrop(null)
         advanceUntilIdle()
-        coVerify(exactly = 1) { preferences.setBackdropEnabled(false) }
+        coVerify(exactly = 1) { displayPreferences.setBackdropEnabled(false) }
     }
 
     @Test
@@ -501,7 +515,7 @@ class SetupViewModelTest {
         advanceUntilIdle()
 
         coVerify(exactly = 1) { setupState.declineDefaultHome() }
-        coVerify(exactly = 0) { preferences.setDualScreenEnabled(any()) }
+        coVerify(exactly = 0) { displayPreferences.setDualScreenEnabled(any()) }
         assertEquals(SetupPage.CONTROLLER, vm.currentState().page)
         assertEquals(false, SetupPage.SCREENS in vm.currentState().plan)
     }

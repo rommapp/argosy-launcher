@@ -21,6 +21,7 @@ import com.nendo.argosy.data.preferences.PlatformIndicatorStyle
 import com.nendo.argosy.data.preferences.SystemIconPadding
 import com.nendo.argosy.data.preferences.SystemIconPosition
 import androidx.compose.ui.text.font.FontFamily
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.FontSlot
 import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.data.preferences.ThemeMode
@@ -86,6 +87,7 @@ data class ThemeState(
 @HiltViewModel
 class ThemeViewModel @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferences: DisplayPreferencesRepository,
     private val ambientLedManager: AmbientLedManager,
     private val connectedControllerTracker: ConnectedControllerTracker
 ) : ViewModel() {
@@ -165,13 +167,13 @@ class ThemeViewModel @Inject constructor(
     private suspend fun resolveFontFamily(slot: FontSlot, path: String?): FontFamily? {
         if (path == null) return null
         val family = CustomFontLoader.loadFamilyCached(path)
-        if (family == null) preferencesRepository.setCustomFont(slot, null, null)
+        if (family == null) displayPreferences.setCustomFont(slot, null, null)
         return family
     }
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch {
-            preferencesRepository.setThemeMode(mode)
+            displayPreferences.setThemeMode(mode)
         }
     }
 

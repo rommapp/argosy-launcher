@@ -154,6 +154,10 @@ class HomeViewModel @Inject constructor(
         com.nendo.argosy.domain.usecase.collection.PrepareCollectionQueueUseCase,
     private val homeTilePromptQueue: com.nendo.argosy.data.repository.HomeTilePromptQueue,
     private val syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository,
+    private val displayPreferencesRepository: com.nendo.argosy.data.preferences.DisplayPreferencesRepository,
+    private val appPreferencesRepository: com.nendo.argosy.data.preferences.AppPreferencesRepository,
+    private val controlsPreferencesRepository: com.nendo.argosy.data.preferences.ControlsPreferencesRepository,
+    private val jellyfinPreferencesRepository: com.nendo.argosy.data.preferences.JellyfinPreferencesRepository,
     private val socialRepository: com.nendo.argosy.data.social.SocialRepository,
     private val romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository,
     private val siblingChoice: com.nendo.argosy.ui.screens.common.SiblingChoiceDelegate,
@@ -1267,8 +1271,8 @@ class HomeViewModel @Inject constructor(
     private fun observeHomeTiles() {
         viewModelScope.launch {
             val owner = syncPreferencesRepository.getRommUserId()
-            val stored = preferencesRepository.preferences
-                .map { it.display.homeLayout.customGrid.gridKind }
+            val stored = displayPreferencesRepository.preferences
+                .map { it.homeLayout.customGrid.gridKind }
                 .distinctUntilChanged()
                 .flatMapLatest { kind -> homeTileRepository.observeTiles(owner, kind) }
                 .onEach { tiles ->
@@ -1276,8 +1280,8 @@ class HomeViewModel @Inject constructor(
                         HomeBootLog.mark("first tiles emission (${tiles.size} stored)")
                     }
                 }
-            val mediaSignedIn = preferencesRepository.preferences
-                .map { it.isJellyfinSignedIn }
+            val mediaSignedIn = jellyfinPreferencesRepository.preferences
+                .map { it.isSignedIn }
                 .distinctUntilChanged()
             combine(stored, mediaSignedIn) { tiles, signedIn -> shownHomeTiles(tiles, signedIn) }
                 .collectLatest { shown -> publishHomeTiles(shown) }
@@ -1732,9 +1736,9 @@ class HomeViewModel @Inject constructor(
     private fun persistLegacyLaneOrientation(portrait: Boolean) {
         if (!_uiState.value.customGrid.gridConfig.lanesOnShortEdge) return
         viewModelScope.launch {
-            val settings = preferencesRepository.userPreferences.first().display.homeLayout
+            val settings = displayPreferencesRepository.preferences.first().homeLayout
             if (!settings.customGrid.lanesOnShortEdge) return@launch
-            preferencesRepository.setHomeLayout(
+            displayPreferencesRepository.setHomeLayout(
                 settings.copy(customGrid = settings.customGrid.orientedTo(portrait))
             )
         }
@@ -1887,8 +1891,8 @@ class HomeViewModel @Inject constructor(
         val config = _uiState.value.customGrid.gridConfig
         if (!config.persistBlankPages || count <= config.pageCount) return
         viewModelScope.launch {
-            val settings = preferencesRepository.userPreferences.first().display.homeLayout
-            preferencesRepository.setHomeLayout(
+            val settings = displayPreferencesRepository.preferences.first().homeLayout
+            displayPreferencesRepository.setHomeLayout(
                 settings.copy(customGrid = settings.customGrid.copy(pageCount = count))
             )
         }
@@ -1902,8 +1906,8 @@ class HomeViewModel @Inject constructor(
         val config = _uiState.value.customGrid.gridConfig
         if (config.pageCount <= count) return
         viewModelScope.launch {
-            val settings = preferencesRepository.userPreferences.first().display.homeLayout
-            preferencesRepository.setHomeLayout(
+            val settings = displayPreferencesRepository.preferences.first().homeLayout
+            displayPreferencesRepository.setHomeLayout(
                 settings.copy(customGrid = settings.customGrid.copy(pageCount = count))
             )
         }
@@ -1982,7 +1986,7 @@ class HomeViewModel @Inject constructor(
 
     private suspend fun noteStillVideo(path: String) {
         if (!com.nendo.argosy.core.media.VideoFileTypes.isVideoContainer(path)) return
-        val reduceAnimations = preferencesRepository.preferences.first().display.reduceAnimations
+        val reduceAnimations = displayPreferencesRepository.preferences.first().reduceAnimations
         val animatorsEnabled = android.animation.ValueAnimator.areAnimatorsEnabled()
         if (!com.nendo.argosy.domain.model.isReducedMotion(reduceAnimations, animatorsEnabled)) return
         notificationManager.show(
@@ -2002,7 +2006,7 @@ class HomeViewModel @Inject constructor(
         val intent = appsRepository.getLaunchIntent(packageName) ?: return
         viewModelScope.launch {
             if (pinnedScreenKey != null) {
-                preferencesRepository.setAppDisplayTarget(packageName, pinnedScreenKey)
+                appPreferencesRepository.setAppDisplayTarget(packageName, pinnedScreenKey)
             }
             val prefs = preferencesRepository.preferences.first()
             val options = displayAffinityHelper.getAppLaunchOptions(
@@ -2268,7 +2272,14 @@ class HomeViewModel @Inject constructor(
 
     override fun advanceFocusGame() = customGrid.advanceFocusGame()
 
-    val gamesLayout by lazy { HomeGamesController(_uiState, viewModelScope, preferencesRepository, ::focusMoved) }
+    val gamesLayout by lazy { HomeGamesController(
+            _uiState,
+            viewModelScope,
+            preferencesRepository,
+            displayPreferencesRepository,
+            controlsPreferencesRepository,
+            ::focusMoved
+        ) }
     override fun moveGames(direction: GamesViewDirection) = gamesLayout.navigator.move(direction)
     override fun confirmGames() = gamesLayout.navigator.confirm()
     override fun backGames() = gamesLayout.navigator.back()

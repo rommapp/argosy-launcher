@@ -17,7 +17,6 @@ import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.quaypass.ble.OutboundProfile
 import com.nendo.argosy.data.quaypass.ble.QuayPassAdvertiser
@@ -49,7 +48,6 @@ import javax.inject.Singleton
 @Singleton
 class QuayPassService @Inject constructor(
     private val application: Application,
-    private val preferencesRepository: UserPreferencesRepository,
     private val credentialManager: QuayPassCredentialManager,
     private val orchestrator: QuayPassExchangeOrchestrator,
     private val socialService: ArgosSocialService,
@@ -105,8 +103,8 @@ class QuayPassService @Inject constructor(
         registerBluetoothStateReceiver()
 
         scope.launch {
-            preferencesRepository.userPreferences
-                .map { ServiceTrigger(it.sync.socialSessionToken, it.sync.socialUserId, it.sync.quayPassEnabled) }
+            syncPreferencesRepository.preferences
+                .map { ServiceTrigger(it.socialSessionToken, it.socialUserId, it.quayPassEnabled) }
                 .distinctUntilChanged()
                 .collect { trigger ->
                     val isLinked = trigger.sessionToken != null
@@ -146,13 +144,13 @@ class QuayPassService @Inject constructor(
         }
 
         scope.launch {
-            preferencesRepository.userPreferences
+            syncPreferencesRepository.preferences
                 .map {
                     ProfileSnapshot(
-                        it.sync.socialUsername,
-                        it.sync.socialDisplayName,
-                        it.sync.socialAvatarDoodle,
-                        it.sync.socialAvatarUseDoodle
+                        it.socialUsername,
+                        it.socialDisplayName,
+                        it.socialAvatarDoodle,
+                        it.socialAvatarUseDoodle
                     )
                 }
                 .distinctUntilChanged()
@@ -320,9 +318,9 @@ class QuayPassService @Inject constructor(
     }
 
     private suspend fun refreshOurBytes(): ByteArray? {
-        val prefs = preferencesRepository.userPreferences.first()
-        val username = prefs.sync.socialUsername ?: return null
-        val avatarRaster = buildAvatarRaster(prefs.sync.socialAvatarDoodle, prefs.sync.socialAvatarUseDoodle)
+        val prefs = syncPreferencesRepository.preferences.first()
+        val username = prefs.socialUsername ?: return null
+        val avatarRaster = buildAvatarRaster(prefs.socialAvatarDoodle, prefs.socialAvatarUseDoodle)
         val hiddenGameIds = syncPreferencesRepository.hiddenGameIds().first()
         val lastGame = cachedLastGame?.takeIf { game ->
             val igdbId = game.igdbId?.takeIf { it > 0 }?.toInt()
@@ -330,8 +328,8 @@ class QuayPassService @Inject constructor(
         }
         val profile = OutboundProfile(
             username = username,
-            displayName = prefs.sync.socialDisplayName,
-            greeting = prefs.sync.quayPassGreeting,
+            displayName = prefs.socialDisplayName,
+            greeting = prefs.quayPassGreeting,
             lastGameTitle = lastGame?.title,
             lastGamePlatform = lastGame?.platformSlug,
             lastGamePlaytimeMinutes = lastGame?.playTimeMinutes,

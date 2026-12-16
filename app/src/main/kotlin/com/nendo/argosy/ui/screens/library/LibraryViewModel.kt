@@ -133,6 +133,9 @@ class LibraryViewModel @Inject constructor(
     private val homeTileRepository: com.nendo.argosy.data.repository.HomeTileRepository,
     private val customGridShapeStore: CustomGridShapeStore,
     private val syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository,
+    private val displayPreferencesRepository: com.nendo.argosy.data.preferences.DisplayPreferencesRepository,
+    private val appPreferencesRepository: com.nendo.argosy.data.preferences.AppPreferencesRepository,
+    private val controlsPreferencesRepository: com.nendo.argosy.data.preferences.ControlsPreferencesRepository,
     private val soundManager: SoundFeedbackManager,
     private val gameActions: GameActionsDelegate,
     private val gameLaunchDelegate: GameLaunchDelegate,
@@ -186,7 +189,12 @@ class LibraryViewModel @Inject constructor(
     private var quickMenuOpenJob: Job? = null
     val gameOptions = GameOptionsController()
     val viewSettings = GamesViewSettingsController()
-    val buttonOverrides = GameButtonOverridesController(GameButtonView.LIBRARY, viewModelScope, preferencesRepository)
+    val buttonOverrides = GameButtonOverridesController(
+        GameButtonView.LIBRARY,
+        viewModelScope,
+        preferencesRepository,
+        controlsPreferencesRepository
+    )
     private var pendingInitialPlatformId: Long? = null
     private var pendingInitialSourceFilter: SourceFilter? = null
     private var pendingInitialTileFilters: LibraryLinkFilters? = null
@@ -264,14 +272,14 @@ class LibraryViewModel @Inject constructor(
     private fun applyLibraryDefaults() {
         viewModelScope.launch {
             libraryDefaultPlatformMigration.run()
-            val prefs = preferencesRepository.userPreferences.first()
-            val option = SortOption.entries.firstOrNull { it.name == prefs.display.libraryDefaultSort }
+            val prefs = displayPreferencesRepository.preferences.first()
+            val option = SortOption.entries.firstOrNull { it.name == prefs.libraryDefaultSort }
                 ?: SortOption.TITLE
             val remembered = filterMemory.filters
             val source = remembered?.source
-                ?: SourceFilter.entries.firstOrNull { it.name == prefs.display.libraryDefaultSource }
+                ?: SourceFilter.entries.firstOrNull { it.name == prefs.libraryDefaultSource }
                 ?: SourceFilter.ALL
-            val defaultPlatformId = prefs.display.libraryDefaultPlatformId
+            val defaultPlatformId = prefs.libraryDefaultPlatformId
                 ?.takeIf { !explicitDestinationRequested }
                 ?.let { platformRepository.getById(it) }
                 ?.id
@@ -289,7 +297,7 @@ class LibraryViewModel @Inject constructor(
                         else -> it.activeFilters.copy(
                             sort = ActiveSort(
                                 option = option,
-                                descending = prefs.display.libraryDefaultSortDescending
+                                descending = prefs.libraryDefaultSortDescending
                                     ?: option.defaultDescending
                             ),
                             source = if (explicitSourceRequested) {
@@ -297,8 +305,8 @@ class LibraryViewModel @Inject constructor(
                             } else {
                                 source
                             },
-                            regions = prefs.display.libraryDefaultRegions,
-                            players = prefs.display.libraryDefaultPlayers
+                            regions = prefs.libraryDefaultRegions,
+                            players = prefs.libraryDefaultPlayers
                         )
                     }
                 )
@@ -535,8 +543,8 @@ class LibraryViewModel @Inject constructor(
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private fun observeListDecorations() {
-        preferencesRepository.userPreferences
-            .map { it.display.libraryLayout == LibraryLayout.LIST || it.display.libraryDetailsPane }
+        displayPreferencesRepository.preferences
+            .map { it.libraryLayout == LibraryLayout.LIST || it.libraryDetailsPane }
             .distinctUntilChanged()
             .flatMapLatest { showsSaveState ->
                 if (showsSaveState) {
@@ -992,16 +1000,16 @@ class LibraryViewModel @Inject constructor(
         val current = _uiState.value.viewSettings
         viewModelScope.launch {
             if (settings.layout != current.layout) {
-                preferencesRepository.setLibraryLayout(if (settings.isList) LibraryLayout.LIST else LibraryLayout.GRID)
+                displayPreferencesRepository.setLibraryLayout(if (settings.isList) LibraryLayout.LIST else LibraryLayout.GRID)
             }
             if (settings.density != current.density) {
-                preferencesRepository.setGridDensity(settings.density.toGridDensity())
+                displayPreferencesRepository.setGridDensity(settings.density.toGridDensity())
             }
             if (settings.showTitles != current.showTitles) {
-                preferencesRepository.setLibraryShowTitles(settings.showTitles)
+                displayPreferencesRepository.setLibraryShowTitles(settings.showTitles)
             }
             if (settings.showPane != current.showPane) {
-                preferencesRepository.setLibraryDetailsPane(settings.showPane)
+                displayPreferencesRepository.setLibraryDetailsPane(settings.showPane)
             }
         }
     }
@@ -1414,7 +1422,7 @@ class LibraryViewModel @Inject constructor(
     fun applySearchQuery(query: String) {
         if (query.isBlank()) return
         viewModelScope.launch {
-            preferencesRepository.addLibraryRecentSearch(query)
+            appPreferencesRepository.addLibraryRecentSearch(query)
         }
         _uiState.update { it.copy(activeFilters = it.activeFilters.copy(searchQuery = query)) }
         loadGames()
@@ -1422,7 +1430,7 @@ class LibraryViewModel @Inject constructor(
 
     fun addGameToHomeGrid(gameId: Long) {
         viewModelScope.launch {
-            val config = preferencesRepository.userPreferences.first().display.homeLayout.customGrid
+            val config = displayPreferencesRepository.preferences.first().homeLayout.customGrid
             homeTileRepository.append(
                 ownerUserId = syncPreferencesRepository.getRommUserId(),
                 target = com.nendo.argosy.domain.model.HomeTileTargetRef.Game(gameId),

@@ -9,7 +9,7 @@ import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.StateCacheManager
@@ -68,7 +68,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
     private val emulatorConfigDao: EmulatorConfigDao,
     private val emulatorResolver: EmulatorResolver,
     private val coreVersionExtractor: CoreVersionExtractor,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val restoreStateUseCase: RestoreStateUseCase,
     private val stateSerialResolver: StateSerialResolver
 ) {
@@ -87,8 +87,8 @@ class PreLaunchStateSyncUseCase @Inject constructor(
     ): Result {
         Log.d(TAG, "Pre-launch state sync check for gameId=$gameId, emulator=$emulatorPackage")
 
-        val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.sync.saveSyncEnabled) {
+        val prefs = syncPreferencesRepository.preferences.first()
+        if (!prefs.saveSyncEnabled) {
             Log.d(TAG, "Save sync disabled, skipping pre-launch state sync")
             return Result.NotConfigured
         }

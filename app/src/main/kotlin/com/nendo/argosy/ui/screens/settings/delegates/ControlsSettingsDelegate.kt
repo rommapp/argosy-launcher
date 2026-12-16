@@ -6,6 +6,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.ActiveControllerProfile
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
 import com.nendo.argosy.data.preferences.ControlsPreferences
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.model.GameButtonGesture
@@ -14,7 +15,6 @@ import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.DetectedLayout
@@ -42,7 +42,7 @@ import javax.inject.Inject
 
 class ControlsSettingsDelegate @Inject constructor(
     private val application: Application,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val controlsPreferences: ControlsPreferencesRepository,
     private val hapticManager: HapticFeedbackManager,
     private val permissionHelper: PermissionHelper,
     private val controllerTracker: ConnectedControllerTracker,
@@ -93,7 +93,7 @@ class ControlsSettingsDelegate @Inject constructor(
 
     fun setHapticEnabled(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setHapticEnabled(enabled)
+            controlsPreferences.setHapticEnabled(enabled)
             _state.update { it.copy(hapticEnabled = enabled) }
         }
     }
@@ -101,7 +101,7 @@ class ControlsSettingsDelegate @Inject constructor(
     fun adjustVibrationStrength(scope: CoroutineScope, delta: Float) {
         scope.launch {
             val previous = _state.value.vibrationStrength
-            val strength = preferencesRepository.adjustHapticStrength(delta)
+            val strength = controlsPreferences.adjustHapticStrength(delta)
             hapticManager.setStrength(strength)
             _state.update { it.copy(vibrationStrength = strength) }
             if (strength != previous) {
@@ -149,21 +149,21 @@ class ControlsSettingsDelegate @Inject constructor(
 
     fun setQuickNavigation(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setQuickNavigation(enabled)
+            controlsPreferences.setQuickNavigation(enabled)
             _state.update { it.copy(quickNavigation = enabled) }
         }
     }
 
     fun setIgnoreControllerTouchpad(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setIgnoreControllerTouchpad(enabled)
+            controlsPreferences.setIgnoreControllerTouchpad(enabled)
             _state.update { it.copy(ignoreControllerTouchpad = enabled) }
         }
     }
 
     fun setNavBarAutoHide(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setNavBarAutoHide(enabled)
+            controlsPreferences.setNavBarAutoHide(enabled)
             _state.update { it.copy(navBarAutoHide = enabled) }
         }
     }
@@ -174,14 +174,14 @@ class ControlsSettingsDelegate @Inject constructor(
 
     fun setSelectLCombo(scope: CoroutineScope, value: String) {
         scope.launch {
-            preferencesRepository.setSelectLCombo(value)
+            controlsPreferences.setSelectLCombo(value)
             _state.update { it.copy(selectLCombo = value) }
         }
     }
 
     fun setSelectRCombo(scope: CoroutineScope, value: String) {
         scope.launch {
-            preferencesRepository.setSelectRCombo(value)
+            controlsPreferences.setSelectRCombo(value)
             _state.update { it.copy(selectRCombo = value) }
         }
     }
@@ -228,14 +228,14 @@ class ControlsSettingsDelegate @Inject constructor(
 
     fun setMenuWrapMode(scope: CoroutineScope, mode: MenuWrapMode) {
         scope.launch {
-            preferencesRepository.setMenuWrapMode(mode)
+            controlsPreferences.setMenuWrapMode(mode)
             _state.update { it.copy(menuWrapMode = mode) }
         }
     }
 
     fun setSelectSwapMode(scope: CoroutineScope, mode: SelectSwapMode) {
         scope.launch {
-            preferencesRepository.setSelectSwapMode(mode)
+            controlsPreferences.setSelectSwapMode(mode)
             _state.update { it.copy(selectSwapMode = mode) }
         }
     }
@@ -247,7 +247,7 @@ class ControlsSettingsDelegate @Inject constructor(
             accepted?.let { state.copy(gameButtons = it) } ?: state
         }
         val buttons = accepted ?: return false
-        scope.launch { preferencesRepository.setGameButtons(buttons) }
+        scope.launch { controlsPreferences.setGameButtons(buttons) }
         return true
     }
 
@@ -375,7 +375,7 @@ class ControlsSettingsDelegate @Inject constructor(
                 navRingFocusIndex = NavRing.rows(updated, state.navRingHidden).indexOf(token).coerceAtLeast(0)
             )
         }
-        committed?.let { order -> scope.launch { preferencesRepository.setNavRingRoutes(order) } }
+        committed?.let { order -> scope.launch { controlsPreferences.setNavRingRoutes(order) } }
     }
 
     fun toggleNavRingLift(scope: CoroutineScope) {
@@ -419,7 +419,7 @@ class ControlsSettingsDelegate @Inject constructor(
                 ?.let { NavRing.merge(it, state.navRingRoutes, state.navRingHidden) }
             if (reorder == null) state else state.copy(navRingReorder = null)
         }
-        committed?.let { order -> scope.launch { preferencesRepository.setNavRingRoutes(order) } }
+        committed?.let { order -> scope.launch { controlsPreferences.setNavRingRoutes(order) } }
     }
 
     fun cancelNavRingHold() {
@@ -470,11 +470,11 @@ class ControlsSettingsDelegate @Inject constructor(
     private suspend fun writeShortcutKey(shortcut: UiShortcut, keyCode: Int) {
         when (shortcut) {
             UiShortcut.OPEN_NAVIGATION -> {
-                preferencesRepository.setOpenNavigationKey(keyCode)
+                controlsPreferences.setOpenNavigationKey(keyCode)
                 _state.update { it.copy(openNavigationKey = keyCode) }
             }
             UiShortcut.OPEN_QUICK_PANEL -> {
-                preferencesRepository.setOpenQuickPanelKey(keyCode)
+                controlsPreferences.setOpenQuickPanelKey(keyCode)
                 _state.update { it.copy(openQuickPanelKey = keyCode) }
             }
         }
@@ -482,14 +482,14 @@ class ControlsSettingsDelegate @Inject constructor(
 
     fun setSystemHotkeysEnabled(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setSystemHotkeysEnabled(enabled)
+            controlsPreferences.setSystemHotkeysEnabled(enabled)
             _state.update { it.copy(systemHotkeysEnabled = enabled) }
         }
     }
 
     fun setHomeButtonInGames(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setHomeButtonInGames(enabled)
+            controlsPreferences.setHomeButtonInGames(enabled)
             _state.update { it.copy(homeButtonInGames = enabled) }
         }
     }
@@ -515,11 +515,11 @@ class ControlsSettingsDelegate @Inject constructor(
     private suspend fun writeSystemCombo(action: SystemHotkeyAction, keyCodes: List<Int>?) {
         when (action) {
             SystemHotkeyAction.HOME -> {
-                preferencesRepository.setSystemHomeCombo(keyCodes)
+                controlsPreferences.setSystemHomeCombo(keyCodes)
                 _state.update { it.copy(systemHomeCombo = keyCodes) }
             }
             SystemHotkeyAction.BACK -> {
-                preferencesRepository.setSystemBackCombo(keyCodes)
+                controlsPreferences.setSystemBackCombo(keyCodes)
                 _state.update { it.copy(systemBackCombo = keyCodes) }
             }
         }

@@ -4,9 +4,11 @@ import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.ActiveControllerProfile
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
-import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.data.preferences.DisplayPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.MenuWrapMode
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -42,10 +44,11 @@ import org.junit.Test
 class QuickSettingsRailFocusTest {
 
     private val boundary = InputResult.handled(SoundType.BOUNDARY)
+    private val displayPreferences = mockk<DisplayPreferencesRepository>(relaxed = true)
+    private val controlsPreferences = mockk<ControlsPreferencesRepository>(relaxed = true)
 
     private fun preferences(prefs: UserPreferences) = mockk<UserPreferencesRepository>(relaxed = true) {
         every { userPreferences } returns flowOf(prefs)
-        every { getBuiltinEmulatorSettings() } returns flowOf(BuiltinEmulatorSettings())
     }
 
     private fun TestScope.controller(
@@ -54,6 +57,9 @@ class QuickSettingsRailFocusTest {
     ): QuickSettingsController {
         val controller = QuickSettingsController(
             preferencesRepository = repository,
+            displayPreferencesRepository = displayPreferences,
+            controlsPreferencesRepository = controlsPreferences,
+            syncPreferencesRepository = mockk<SyncPreferencesRepository>(relaxed = true),
             activeControllerProfiles = mockk<ActiveControllerProfiles>(relaxed = true) {
                 every { active } returns flowOf(
                     ActiveControllerProfile(controllerId = null, profile = ControllerProfile(), saved = false)
@@ -143,7 +149,7 @@ class QuickSettingsRailFocusTest {
         controller.input().onRight()
         runCurrent()
 
-        coVerify { repository.setAmbientLedBrightness(45) }
+        coVerify { displayPreferences.setAmbientLedBrightness(45) }
         assertFalse(controller.railFocused.value)
     }
 
@@ -160,7 +166,7 @@ class QuickSettingsRailFocusTest {
         controller.input().onRight()
         runCurrent()
 
-        coVerify(exactly = 0) { repository.setAmbientLedBrightness(any()) }
+        coVerify(exactly = 0) { displayPreferences.setAmbientLedBrightness(any()) }
         assertTrue(controller.railFocused.value)
     }
 
@@ -173,7 +179,7 @@ class QuickSettingsRailFocusTest {
         controller.input().onRight()
         runCurrent()
 
-        coVerify(exactly = 0) { repository.setAmbientLedBrightness(any()) }
+        coVerify(exactly = 0) { displayPreferences.setAmbientLedBrightness(any()) }
         assertTrue(controller.railFocused.value)
     }
 
@@ -186,7 +192,7 @@ class QuickSettingsRailFocusTest {
         controller.input().onRight()
         runCurrent()
 
-        coVerify { repository.setThemeMode(ThemeMode.DARK) }
+        coVerify { displayPreferences.setThemeMode(ThemeMode.DARK) }
         assertFalse(controller.railFocused.value)
     }
 
@@ -199,7 +205,7 @@ class QuickSettingsRailFocusTest {
         controller.input().onRight()
         runCurrent()
 
-        coVerify(exactly = 0) { repository.setThemeMode(any()) }
+        coVerify(exactly = 0) { displayPreferences.setThemeMode(any()) }
         assertTrue(controller.railFocused.value)
     }
 
@@ -252,7 +258,7 @@ class QuickSettingsRailFocusTest {
         runCurrent()
 
         assertFalse(controller.railFocused.value)
-        coVerify(exactly = 0) { repository.setSoundEnabled(any()) }
+        coVerify(exactly = 0) { controlsPreferences.setSoundEnabled(any()) }
     }
 
     @Test

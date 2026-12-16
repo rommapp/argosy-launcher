@@ -16,7 +16,8 @@ import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.data.preferences.PersistedSession
 import com.nendo.argosy.data.preferences.SessionStateStore
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SessionPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
@@ -105,7 +106,8 @@ class PlaySessionTracker @Inject constructor(
     private val saveCacheManager: dagger.Lazy<SaveCacheManager>,
     private val saveSyncRepository: dagger.Lazy<SaveSyncRepository>,
     private val romMRepository: dagger.Lazy<RomMRepository>,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val sessionPreferences: SessionPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val permissionHelper: PermissionHelper,
     private val gameUpdateBus: GameUpdateBus,
     private val emulatorResolver: EmulatorResolver,
@@ -153,8 +155,8 @@ class PlaySessionTracker @Inject constructor(
 
     private suspend fun releaseSession(keepRecord: Boolean, startedAt: Instant?) {
         if (!keepRecord) {
-            preferencesRepository.clearActiveSession(startedAt)
-        } else if (!preferencesRepository.keepSessionForRetry(MAX_SESSION_RECOVERY_ATTEMPTS, startedAt)) {
+            sessionPreferences.clearActiveSession(startedAt)
+        } else if (!sessionPreferences.keepSessionForRetry(MAX_SESSION_RECOVERY_ATTEMPTS, startedAt)) {
             Logger.error(TAG, "[SaveSync] SESSION | Save capture failed $MAX_SESSION_RECOVERY_ATTEMPTS times; dropped the session record")
         }
         val newer = _activeSession.value
@@ -259,13 +261,13 @@ class PlaySessionTracker @Inject constructor(
         val (activePlayMs, standbyMs) = resolveActivePlayTime(orphaned.emulatorPackage, orphaned.startTime, endTime, totalMs)
         return try {
             val game = gameDao.getById(orphaned.gameId)
-            val prefs = preferencesRepository.userPreferences.first()
+            val prefs = syncPreferencesRepository.preferences.first()
             val deviceId = Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
             val recapFacts = sessionRecapFactsRecorder.factsFor(game, orphaned.emulatorPackage, orphaned.startTime, endTime)
             val sessionId = insertPlaySessionIfAbsent(
                 PlaySessionEntity(
-                    userId = prefs.sync.socialUserId,
-                    ownerUserId = prefs.sync.rommUserId,
+                    userId = prefs.socialUserId,
+                    ownerUserId = prefs.rommUserId,
                     gameId = orphaned.gameId,
                     igdbId = game?.igdbId,
                     gameTitle = game?.title ?: "Unknown",
@@ -334,7 +336,7 @@ class PlaySessionTracker @Inject constructor(
         }
         try {
             if (_activeSession.value != null) return
-            val orphaned = preferencesRepository.getPersistedSession() ?: run {
+            val orphaned = sessionPreferences.getPersistedSession() ?: run {
                 clearSessionAndBroadcast()
                 GameSessionService.stop(application)
                 return
@@ -451,7 +453,7 @@ class PlaySessionTracker @Inject constructor(
     }
 
     private suspend fun recoverOrphanedPlaySession(stopService: Boolean): Boolean? {
-        val orphaned = preferencesRepository.getPersistedSession() ?: return null
+        val orphaned = sessionPreferences.getPersistedSession() ?: return null
         if (orphaned.isStream) {
             releaseOrphanedStream(orphaned)
             return false
@@ -475,7 +477,7 @@ class PlaySessionTracker @Inject constructor(
     private suspend fun releaseOrphanedStream(orphaned: PersistedSession) {
         val outcome = orphaned.streamClaim?.let { streamClaimReleaser.get().release(it) }
         Logger.info(TAG, "[Stream] ORPHAN gameId=${orphaned.gameId} | Stream claim release outcome=$outcome, clearing the session")
-        preferencesRepository.clearActiveSession(orphaned.startTime)
+        sessionPreferences.clearActiveSession(orphaned.startTime)
     }
 
     /**
@@ -618,7 +620,7 @@ class PlaySessionTracker @Inject constructor(
                     return@withLock
                 }
 
-                preferencesRepository.persistActiveSession(
+                sessionPreferences.persistActiveSession(
                     gameId = gameId,
                     emulatorPackage = emulatorPackage,
                     startTime = startTime,
@@ -673,7 +675,7 @@ class PlaySessionTracker @Inject constructor(
         scope.launch {
             sessionServiceMutex.withLock {
                 if (_activeSession.value?.startTime != startTime) return@withLock
-                preferencesRepository.persistActiveSession(
+                sessionPreferences.persistActiveSession(
                     gameId = gameId,
                     emulatorPackage = StreamSessionManager.STREAM_PACKAGE,
                     startTime = startTime,
@@ -698,7 +700,7 @@ class PlaySessionTracker @Inject constructor(
     }
 
     private suspend fun clearStreamRecord(startedAt: Instant) {
-        sessionServiceMutex.withLock { preferencesRepository.clearActiveSession(startedAt) }
+        sessionServiceMutex.withLock { sessionPreferences.clearActiveSession(startedAt) }
     }
 
     /**
@@ -733,7 +735,7 @@ class PlaySessionTracker @Inject constructor(
                 }
                 Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | Hardcore claim updated | hardcore=$isHardcore, channel=$channelName")
 
-                preferencesRepository.persistActiveSession(
+                sessionPreferences.persistActiveSession(
                     gameId = gameId,
                     emulatorPackage = updated.emulatorPackage,
                     startTime = updated.startTime,
@@ -866,13 +868,13 @@ class PlaySessionTracker @Inject constructor(
             Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Session ended | duration=${sessionDuration.seconds}s, activePlayMs=$activePlayMs, standbyMs=$standbyMs, emulator=${session.emulatorPackage}")
             try {
                 val game = gameDao.getById(session.gameId)
-                val prefs = preferencesRepository.userPreferences.first()
+                val prefs = syncPreferencesRepository.preferences.first()
                 val deviceId = Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
                 val recapFacts = sessionRecapFactsRecorder.factsFor(game, session.emulatorPackage, session.startTime, endTime)
                 val sessionId = insertPlaySessionIfAbsent(
                     PlaySessionEntity(
-                        userId = prefs.sync.socialUserId,
-                        ownerUserId = prefs.sync.rommUserId,
+                        userId = prefs.socialUserId,
+                        ownerUserId = prefs.rommUserId,
                         gameId = session.gameId,
                         igdbId = game?.igdbId,
                         gameTitle = game?.title ?: "Unknown",

@@ -31,7 +31,7 @@ class RommMusicSourcePlaylistWriteTest {
             getLocalMusicTrackState = mockk(relaxed = true),
             gameDao = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
-            preferencesRepository = mockk(relaxed = true)
+            syncPreferencesRepository = mockk(relaxed = true)
         )
     }
 

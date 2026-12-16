@@ -4,7 +4,7 @@ import android.app.Application
 import android.provider.Settings
 import android.util.Log
 import com.nendo.argosy.BuildConfig
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +31,7 @@ import javax.inject.Singleton
 @Singleton
 class SocialAuthManager @Inject constructor(
     private val application: Application,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val moshi = Moshi.Builder().build()
@@ -188,7 +188,7 @@ class SocialAuthManager @Inject constructor(
 
                     _authState.value = AuthState.Authenticating
                     scope.launch {
-                        userPreferencesRepository.setSocialCredentials(
+                        syncPreferencesRepository.setSocialCredentials(
                             sessionToken = token,
                             userId = user.id,
                             username = user.username,
@@ -230,7 +230,7 @@ class SocialAuthManager @Inject constructor(
     suspend fun logout() {
         closePendingWebSocket()
         currentDeviceKey = null
-        userPreferencesRepository.clearSocialCredentials()
+        syncPreferencesRepository.clearSocialCredentials()
         _authState.value = AuthState.Idle
     }
 

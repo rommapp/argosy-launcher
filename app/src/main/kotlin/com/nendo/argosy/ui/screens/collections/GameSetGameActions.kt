@@ -9,6 +9,8 @@ import com.nendo.argosy.core.notification.showSuccess
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.preferences.LibraryLayout
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
@@ -115,6 +117,8 @@ class GameSetGameActions private constructor(
         val gameRepository: GameRepository,
         val downloadFileStatusRepository: DownloadFileStatusRepository,
         val preferencesRepository: UserPreferencesRepository,
+        val displayPreferencesRepository: DisplayPreferencesRepository,
+        val controlsPreferencesRepository: ControlsPreferencesRepository,
         val gameActions: GameActionsDelegate,
         val collectionModal: CollectionModalDelegate,
         val runningGameMenu: RunningGameMenu,
@@ -129,7 +133,12 @@ class GameSetGameActions private constructor(
 
     val viewSettings = GamesViewSettingsController()
 
-    val buttonOverrides = GameButtonOverridesController(GameButtonView.COLLECTIONS, scope, deps.preferencesRepository)
+    val buttonOverrides = GameButtonOverridesController(
+        GameButtonView.COLLECTIONS,
+        scope,
+        deps.preferencesRepository,
+        deps.controlsPreferencesRepository
+    )
 
     val runningGameMenu: RunningGameMenu get() = deps.runningGameMenu
 
@@ -189,8 +198,8 @@ class GameSetGameActions private constructor(
         val density = settings.density.toGridDensity()
         scope.launch {
             val current = deps.preferencesRepository.awaitLatest().display.gameSetView
-            if (layout != current.layout) deps.preferencesRepository.setGameSetLayout(layout)
-            if (density != current.density) deps.preferencesRepository.setGameSetDensity(density)
+            if (layout != current.layout) deps.displayPreferencesRepository.setGameSetLayout(layout)
+            if (density != current.density) deps.displayPreferencesRepository.setGameSetDensity(density)
         }
     }
 

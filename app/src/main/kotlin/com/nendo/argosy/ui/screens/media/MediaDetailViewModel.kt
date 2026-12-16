@@ -7,7 +7,7 @@ import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.media.MediaAvailabilityVerifier
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.repository.MediaRepository
 import com.nendo.argosy.domain.usecase.media.GetRelatedMediaUseCase
 import com.nendo.argosy.ui.detail.DetailZone
@@ -41,7 +41,7 @@ class MediaDetailViewModel @Inject constructor(
     private val availabilityVerifier: MediaAvailabilityVerifier,
     private val getRelatedMedia: GetRelatedMediaUseCase,
     private val gradientExtractionDelegate: com.nendo.argosy.ui.screens.common.GradientExtractionDelegate,
-    preferencesRepository: UserPreferencesRepository
+    displayPreferencesRepository: DisplayPreferencesRepository
 ) : ViewModel() {
 
     private val companionOwner = com.nendo.argosy.ui.dualscreen.SlotOwner.of("media.detail", this)
@@ -68,10 +68,10 @@ class MediaDetailViewModel @Inject constructor(
     init {
         observeGradients()
         viewModelScope.launch {
-            preferencesRepository.preferences.collect { prefs ->
+            displayPreferencesRepository.preferences.collect { prefs ->
                 _backdropSettings.value = MediaBackdropSettings(
-                    saturation = prefs.display.backgroundSaturation,
-                    opacity = prefs.display.backgroundOpacity
+                    saturation = prefs.backgroundSaturation,
+                    opacity = prefs.backgroundOpacity
                 )
             }
         }

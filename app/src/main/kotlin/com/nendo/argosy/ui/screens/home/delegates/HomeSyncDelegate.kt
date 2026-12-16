@@ -3,6 +3,9 @@ package com.nendo.argosy.ui.screens.home.delegates
 import androidx.compose.ui.graphics.toArgb
 import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -36,6 +39,9 @@ class HomeSyncDelegate @Inject constructor(
     private val romMRepository: RomMRepository,
     private val platformSyncQueue: PlatformSyncQueue,
     private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val appPreferencesRepository: AppPreferencesRepository,
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
     private val steamAuthManager: SteamAuthManager,
     private val playSessionPullScheduler: PlaySessionPullScheduler,
     private val setupStateRepository: SetupStateRepository
@@ -48,15 +54,15 @@ class HomeSyncDelegate @Inject constructor(
             romMRepository.initialize()
 
             if (romMRepository.isConnected()) {
-                val prefs = preferencesRepository.preferences.first()
-                val lastSync = prefs.sync.lastRommSync
+                val prefs = syncPreferencesRepository.preferences.first()
+                val lastSync = prefs.lastRommSync
                 val oneWeekAgo = Instant.now().minus(AUTO_SYNC_DAYS, ChronoUnit.DAYS)
                 val isStale = lastSync == null || lastSync.isBefore(oneWeekAgo)
 
                 if (isStale && !platformSyncQueue.isLibraryBusyNow()) {
                     platformSyncQueue.enqueueLibrary(
                         initializeFirst = true,
-                        changesSince = prefs.sync.rommChangesWatermark ?: lastSync,
+                        changesSince = prefs.rommChangesWatermark ?: lastSync,
                         onComplete = onSyncComplete
                     )
                 } else {
@@ -101,36 +107,36 @@ class HomeSyncDelegate @Inject constructor(
         val currentVersion = BuildConfig.VERSION_NAME
 
         if (lastSeenVersion == null) {
-            preferencesRepository.setLastSeenVersion(currentVersion)
-            Changelog.getEntry(currentVersion)?.let { preferencesRepository.setLastWhatsNewShown(it.version) }
+            appPreferencesRepository.setLastSeenVersion(currentVersion)
+            Changelog.getEntry(currentVersion)?.let { appPreferencesRepository.setLastWhatsNewShown(it.version) }
             return null
         }
         if (lastSeenVersion == currentVersion) return null
 
         val majorBefore = lastSeenVersion.substringBefore('.').toIntOrNull()
         if (majorBefore != null && majorBefore < 2 && prefs.display.primaryColor == null) {
-            preferencesRepository.setPrimaryColor(ColorTokens.Domain.legacyAccent.toArgb())
+            displayPreferencesRepository.setPrimaryColor(ColorTokens.Domain.legacyAccent.toArgb())
         }
         val entry = Changelog.entryToShow(currentVersion, lastSeenVersion, prefs.app.seenRelease.whatsNew)
         if (entry != null && entry.requiresActiveSteamAccount && steamAuthManager.getActiveAccount() == null) {
             return null
         }
-        preferencesRepository.setLastSeenVersion(currentVersion)
-        entry?.let { preferencesRepository.setLastWhatsNewShown(it.version) }
+        appPreferencesRepository.setLastSeenVersion(currentVersion)
+        entry?.let { appPreferencesRepository.setLastWhatsNewShown(it.version) }
         return entry
     }
 
     fun dismissChangelog(scope: CoroutineScope) {
         scope.launch {
-            preferencesRepository.setLastSeenVersion(BuildConfig.VERSION_NAME)
-            if (_state.value.inputTourOpen) preferencesRepository.setInputTourSeen()
+            appPreferencesRepository.setLastSeenVersion(BuildConfig.VERSION_NAME)
+            if (_state.value.inputTourOpen) appPreferencesRepository.setInputTourSeen()
             _state.update { it.copy(changelogEntry = null, inputTourOpen = false) }
         }
     }
 
     fun handleChangelogAction(scope: CoroutineScope, action: RequiredAction): RequiredAction {
         scope.launch {
-            preferencesRepository.setLastSeenVersion(BuildConfig.VERSION_NAME)
+            appPreferencesRepository.setLastSeenVersion(BuildConfig.VERSION_NAME)
             _state.update { it.copy(changelogEntry = null) }
         }
         return action

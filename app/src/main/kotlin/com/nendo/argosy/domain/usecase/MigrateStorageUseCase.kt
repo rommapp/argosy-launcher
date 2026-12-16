@@ -1,7 +1,7 @@
 package com.nendo.argosy.domain.usecase
 
 import android.util.Log
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.storage.GameFileRelocator
@@ -29,7 +29,7 @@ data class MigrationResult(
 class MigrateStorageUseCase @Inject constructor(
     private val gameRepository: GameRepository,
     private val platformRepository: PlatformRepository,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val storagePreferencesRepository: StoragePreferencesRepository,
     private val attributionRepository: StorageAttributionRepository,
     private val relocator: GameFileRelocator
 ) {
@@ -97,7 +97,7 @@ class MigrateStorageUseCase @Inject constructor(
 
         Log.d(TAG, "Migration: complete - migrated=$migrated, skipped=$skipped, failed=$failed")
 
-        preferencesRepository.setRomStoragePath(newPath)
+        storagePreferencesRepository.setRomStoragePath(newPath)
 
         attributionRepository.markDirty(StorageCategory.GAMES)
         MigrationResult(migrated, skipped, failed)

@@ -1,9 +1,8 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
 import com.nendo.argosy.data.preferences.DisplayPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,15 +16,18 @@ import org.junit.Test
 class DisplaySettingsRoleTest {
 
     private val stored = MutableStateFlow(
-        UserPreferences(display = DisplayPreferences(displayRoleOverride = DisplayRoleOverride.STANDARD))
+        DisplayPreferences(displayRoleOverride = DisplayRoleOverride.STANDARD)
     )
 
-    private val preferences = mockk<UserPreferencesRepository>(relaxed = true) {
+    private val preferences = mockk<DisplayPreferencesRepository>(relaxed = true) {
         every { preferences } returns stored
     }
 
     private val delegate = DisplaySettingsDelegate(
-        preferencesRepository = preferences,
+        displayPreferences = preferences,
+        controlsPreferences = mockk(relaxed = true),
+        appPreferences = mockk(relaxed = true),
+        builtinEmulatorPreferences = mockk(relaxed = true),
         gameRepository = mockk(relaxed = true),
         ledController = mockk(relaxed = true),
         screenCaptureManager = mockk(relaxed = true),
@@ -39,9 +41,7 @@ class DisplaySettingsRoleTest {
         runCurrent()
         assertEquals(DisplayRoleOverride.STANDARD, delegate.state.value.displayRoleOverride)
 
-        stored.value = stored.value.copy(
-            display = stored.value.display.copy(displayRoleOverride = DisplayRoleOverride.SWAPPED)
-        )
+        stored.value = stored.value.copy(displayRoleOverride = DisplayRoleOverride.SWAPPED)
         runCurrent()
 
         assertEquals(DisplayRoleOverride.SWAPPED, delegate.state.value.displayRoleOverride)

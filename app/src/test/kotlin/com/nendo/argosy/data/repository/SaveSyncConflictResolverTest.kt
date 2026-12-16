@@ -7,7 +7,6 @@ import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.model.GameSource
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMCapabilities
 import com.nendo.argosy.data.remote.romm.RomMDeviceSync
@@ -35,7 +34,6 @@ class SaveSyncConflictResolverTest {
     private lateinit var gameDao: GameDao
     private lateinit var saveArchiver: SaveArchiver
     private lateinit var savePathResolver: SavePathResolver
-    private lateinit var userPreferencesRepository: UserPreferencesRepository
     private lateinit var saveCacheManager: dagger.Lazy<SaveCacheManager>
     private lateinit var apiClient: dagger.Lazy<SaveSyncApiClient>
     private lateinit var fal: com.nendo.argosy.data.storage.FileAccessLayer
@@ -67,7 +65,6 @@ class SaveSyncConflictResolverTest {
         gameDao = mockk(relaxed = true)
         saveArchiver = mockk(relaxed = true)
         savePathResolver = mockk(relaxed = true)
-        userPreferencesRepository = mockk(relaxed = true)
         fal = mockk(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true }
         saveHandlerRegistry = mockk(relaxed = true)
         every { saveHandlerRegistry.sigil } returns com.nendo.argosy.data.sync.fixtures.notRoutedSigil()
@@ -95,7 +92,6 @@ class SaveSyncConflictResolverTest {
             gameDao = gameDao,
             saveArchiver = saveArchiver,
             savePathResolver = savePathResolver,
-            userPreferencesRepository = userPreferencesRepository,
             syncPreferencesRepository = mockk(relaxed = true),
             saveCacheManager = saveCacheManager,
             apiClient = apiClient,

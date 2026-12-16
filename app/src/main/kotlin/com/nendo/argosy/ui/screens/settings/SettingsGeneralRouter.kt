@@ -386,7 +386,7 @@ internal fun routeForceCheckEmulatorUpdates(vm: SettingsViewModel) {
 
 internal fun routeSetCloseEmulatorOnSessionEnd(vm: SettingsViewModel, enabled: Boolean) {
     vm._uiState.update { it.copy(emulators = it.emulators.copy(closeEmulatorOnSessionEnd = enabled)) }
-    vm.viewModelScope.launch { vm.preferencesRepository.setCloseEmulatorOnSessionEnd(enabled) }
+    vm.viewModelScope.launch { vm.appPreferences.setCloseEmulatorOnSessionEnd(enabled) }
 }
 
 internal fun routeSetPlatformEmulator(vm: SettingsViewModel, platformId: Long, platformSlug: String, emulator: InstalledEmulator?) {
@@ -483,7 +483,7 @@ internal fun routeSetDualScreenEnabled(vm: SettingsViewModel, enabled: Boolean) 
     vm.viewModelScope.launch {
         com.nendo.argosy.util.applyDualScreenEnabled(
             vm.context,
-            vm.preferencesRepository,
+            vm.displayPreferences,
             vm.displayAffinityHelper,
             enabled
         )
@@ -514,7 +514,7 @@ internal fun routeSetDisplayRoleOverride(
         if (dsm != null) {
             if (!dsm.applyDisplayRoleOverride(next)) return@launch
         } else {
-            vm.preferencesRepository.setDisplayRoleOverride(next)
+            vm.displayPreferences.setDisplayRoleOverride(next)
             com.nendo.argosy.data.preferences.SessionStateStore(vm.context)
                 .setDisplayRoleOverride(next.name)
         }

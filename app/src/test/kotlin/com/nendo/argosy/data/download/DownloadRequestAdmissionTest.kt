@@ -5,9 +5,10 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.DownloadQueueEntity
 import com.nendo.argosy.data.platform.PlatformFolderResolver
+import com.nendo.argosy.data.preferences.DisplayPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.StoragePreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -75,10 +76,12 @@ class DownloadRequestAdmissionTest {
     @After fun teardown() = Dispatchers.resetMain()
 
     private fun TestScope.manager(ownerUserId: Long? = null, autoStart: Boolean = false): DownloadManager {
-        val preferences = mockk<UserPreferencesRepository>()
-        every { preferences.userPreferences } returns flowOf(UserPreferences(
-            storage = StoragePreferences(autoStartDownloads = autoStart, romStoragePath = storage.root.absolutePath)
-        ))
+        val preferences = mockk<StoragePreferencesRepository>()
+        every { preferences.preferences } returns flowOf(
+            StoragePreferences(autoStartDownloads = autoStart, romStoragePath = storage.root.absolutePath)
+        )
+        val displayPreferences = mockk<DisplayPreferencesRepository>()
+        every { displayPreferences.preferences } returns flowOf(DisplayPreferences())
         val games = mockk<GameDao>(relaxed = true)
         coEvery { games.getById(any()) } returns null
         val platforms = mockk<PlatformDao>(relaxed = true)
@@ -90,7 +93,8 @@ class DownloadRequestAdmissionTest {
         return DownloadManager(
             gameDao = games, gameDiscDao = mockk(relaxed = true), gameFileDao = mockk(relaxed = true),
             downloadQueueDao = dao, platformDao = platforms, romMRepository = repository,
-            preferencesRepository = preferences, soundManager = mockk(relaxed = true),
+            storagePreferencesRepository = preferences, displayPreferencesRepository = displayPreferences,
+            soundManager = mockk(relaxed = true),
             m3uManager = mockk(relaxed = true), thermalManager = dagger.Lazy { mockk(relaxed = true) },
             mediaDownloadManager = dagger.Lazy { mockk(relaxed = true) },
             musicDirectoryManager = mockk(relaxed = true), attributionRepository = mockk(relaxed = true),

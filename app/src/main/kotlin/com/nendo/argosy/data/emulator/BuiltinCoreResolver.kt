@@ -5,7 +5,7 @@ import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.FirmwareDao
 import com.nendo.argosy.data.local.dao.getDownloadedForPlatformFamily
 import com.nendo.argosy.data.platform.PlatformDefinitions
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.util.AppPaths
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -30,17 +30,17 @@ import javax.inject.Singleton
 @Singleton
 class BuiltinCoreResolver(
     private val emulatorConfigDao: EmulatorConfigDao,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val builtinPreferences: BuiltinEmulatorPreferencesRepository,
     private val firmwareDao: FirmwareDao,
     private val systemDir: File
 ) {
     @Inject
     constructor(
         emulatorConfigDao: EmulatorConfigDao,
-        userPreferencesRepository: UserPreferencesRepository,
+        builtinPreferences: BuiltinEmulatorPreferencesRepository,
         firmwareDao: FirmwareDao,
         @ApplicationContext context: Context
-    ) : this(emulatorConfigDao, userPreferencesRepository, firmwareDao, AppPaths.libretroSystemDir(context.filesDir))
+    ) : this(emulatorConfigDao, builtinPreferences, firmwareDao, AppPaths.libretroSystemDir(context.filesDir))
 
     data class Resolution(
         val coreId: String?,
@@ -68,7 +68,7 @@ class BuiltinCoreResolver(
         }
         accept(emulatorConfigDao.getDefaultForPlatform(platformId)?.coreName)
             ?.let { return Resolution(it, rejected) }
-        accept(userPreferencesRepository.getBuiltinCoreSelections().first()[platformSlug])
+        accept(builtinPreferences.getBuiltinCoreSelections().first()[platformSlug])
             ?.let { return Resolution(it, rejected) }
 
         return Resolution(defaultCoreFor(platformSlug)?.coreId, rejected)

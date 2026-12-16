@@ -10,9 +10,9 @@ import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.SavePathValidator
 import com.nendo.argosy.data.emulator.SessionEndResult
 import com.nendo.argosy.data.preferences.AppPreferences
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.domain.model.SyncProgress
 import io.mockk.coEvery
@@ -56,14 +56,11 @@ class SessionEndCoordinatorTest {
 
     private val playSessionTracker: PlaySessionTracker = mockk(relaxed = true)
     private val emulatorResolver: EmulatorResolver = mockk(relaxed = true)
-    private val preferencesRepository: UserPreferencesRepository = mockk(relaxed = true)
+    private val appPreferencesRepository: AppPreferencesRepository = mockk(relaxed = true)
+    private val syncPreferencesRepository: SyncPreferencesRepository = mockk(relaxed = true)
     private val savePathValidator: SavePathValidator = mockk(relaxed = true)
-    private val preferences = MutableStateFlow(
-        UserPreferences(
-            sync = SyncPreferences(saveSyncEnabled = true),
-            app = AppPreferences(closeEmulatorOnSessionEnd = true)
-        )
-    )
+    private val syncPreferences = MutableStateFlow(SyncPreferences(saveSyncEnabled = true))
+    private val appPreferences = MutableStateFlow(AppPreferences(closeEmulatorOnSessionEnd = true))
     private val activeSession = MutableStateFlow<ActiveSession?>(session)
     private val gameLauncher: GameLauncher = mockk(relaxed = true)
     private val launchLive = MutableStateFlow(false)
@@ -82,7 +79,8 @@ class SessionEndCoordinatorTest {
         every { playSessionTracker.getSessionDuration() } returns Duration.ofMinutes(10)
         every { playSessionTracker.sawSaveActivity() } returns false
         coEvery { emulatorResolver.resolveEmulatorId(emulatorPackage) } returns emulatorId
-        every { preferencesRepository.preferences } returns preferences
+        every { syncPreferencesRepository.preferences } returns syncPreferences
+        every { appPreferencesRepository.preferences } returns appPreferences
         coEvery { savePathValidator.validateAccess(emulatorId, emulatorPackage) } returns SavePathValidator.Result.Valid
         coEvery { playSessionTracker.endSession() } returns SessionEndResult.Success
     }
@@ -98,7 +96,8 @@ class SessionEndCoordinatorTest {
         application = mockk(relaxed = true),
         playSessionTracker = playSessionTracker,
         emulatorResolver = emulatorResolver,
-        preferencesRepository = preferencesRepository,
+        appPreferencesRepository = appPreferencesRepository,
+        syncPreferencesRepository = syncPreferencesRepository,
         gameRepository = mockk(relaxed = true) { coEvery { getById(any()) } returns null },
         savePathValidator = savePathValidator,
         gameLauncher = gameLauncher,
@@ -182,7 +181,8 @@ class SessionEndCoordinatorTest {
         coEvery { emulatorResolver.resolveEmulatorId(emulatorPackage) } returns null
         coordinator.endClosedSession().join()
         coEvery { emulatorResolver.resolveEmulatorId(emulatorPackage) } returns emulatorId
-        preferences.value = UserPreferences(sync = SyncPreferences(saveSyncEnabled = false))
+        syncPreferences.value = SyncPreferences(saveSyncEnabled = false)
+        appPreferences.value = AppPreferences()
         coordinator.endClosedSession().join()
 
         coVerify(exactly = 2) { playSessionTracker.endSession() }
@@ -279,14 +279,10 @@ class SessionEndCoordinatorTest {
     fun `an external emulator leaving its screen stays in the background unless the user closes emulators`() = runTest {
         every { EmulatorRegistry.getById(emulatorId) } returns mockk(relaxed = true)
 
-        preferences.value = preferences.value.copy(
-            app = preferences.value.app.copy(closeEmulatorOnSessionEnd = false)
-        )
+        appPreferences.value = appPreferences.value.copy(closeEmulatorOnSessionEnd = false)
         assertFalse(coordinator().stopsAfterLeavingScreen(emulatorPackage))
 
-        preferences.value = preferences.value.copy(
-            app = preferences.value.app.copy(closeEmulatorOnSessionEnd = true)
-        )
+        appPreferences.value = appPreferences.value.copy(closeEmulatorOnSessionEnd = true)
         assertTrue(coordinator().stopsAfterLeavingScreen(emulatorPackage))
     }
 

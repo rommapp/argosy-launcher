@@ -4,7 +4,7 @@ import com.nendo.argosy.data.local.entity.GameScreenshotEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.data.model.ServerArt
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
@@ -19,7 +19,7 @@ class RomMRepository @Inject constructor(
     private val userPropertyService: RomMUserPropertyService,
     private val achievementService: RomMAchievementService,
     private val galleryService: RomMGalleryService,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository
 ) {
     val syncProgress: StateFlow<SyncProgress> get() = librarySyncService.syncProgress
 
@@ -46,9 +46,9 @@ class RomMRepository @Inject constructor(
     suspend fun initialize(reprobe: Boolean = false) {
         val connectedNow = connectionManager.initialize(reprobe)
         if (connectedNow && connectionManager.isConnected()) {
-            val prefs = userPreferencesRepository.preferences.first()
-            val hasRAAuth = !prefs.sync.raUsername.isNullOrBlank() && !prefs.sync.raToken.isNullOrBlank()
-            if (prefs.sync.rommToken != null && !hasRAAuth) {
+            val prefs = syncPreferencesRepository.preferences.first()
+            val hasRAAuth = !prefs.raUsername.isNullOrBlank() && !prefs.raToken.isNullOrBlank()
+            if (prefs.rommToken != null && !hasRAAuth) {
                 achievementService.refreshRAProgressionOnStartup()
             }
         }

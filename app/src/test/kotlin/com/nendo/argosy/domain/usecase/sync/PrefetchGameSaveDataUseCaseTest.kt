@@ -8,8 +8,6 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.model.GameSource
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
@@ -32,7 +30,6 @@ class PrefetchGameSaveDataUseCaseTest {
     private val gameDao: GameDao = mockk(relaxed = true)
     private val gameFileDao: GameFileDao = mockk(relaxed = true)
     private val gameDiscDao: GameDiscDao = mockk(relaxed = true)
-    private val preferencesRepository: UserPreferencesRepository = mockk(relaxed = true)
     private val activeSaveRepository: ActiveSaveRepository = mockk(relaxed = true)
     private val getUnifiedSaves: GetUnifiedSavesUseCase = mockk(relaxed = true)
     private val getUnifiedStates: GetUnifiedStatesUseCase = mockk(relaxed = true)
@@ -41,7 +38,7 @@ class PrefetchGameSaveDataUseCaseTest {
     private val syncPreferencesRepository: SyncPreferencesRepository = mockk(relaxed = true)
 
     private fun useCase() = PrefetchGameSaveDataUseCase(
-        gameDao, gameFileDao, gameDiscDao, preferencesRepository, activeSaveRepository,
+        gameDao, gameFileDao, gameDiscDao, activeSaveRepository,
         getUnifiedSaves, getUnifiedStates, saveSyncRepository, saveCacheDao, syncPreferencesRepository
     )
 
@@ -101,8 +98,8 @@ class PrefetchGameSaveDataUseCaseTest {
         downloadedFiles: Int = 0,
         downloadedDiscs: Int = 0
     ) {
-        every { preferencesRepository.userPreferences } returns
-            MutableStateFlow(UserPreferences(sync = SyncPreferences(saveSyncEnabled = syncEnabled)))
+        every { syncPreferencesRepository.preferences } returns
+            MutableStateFlow(SyncPreferences(saveSyncEnabled = syncEnabled))
         coEvery { gameDao.getById(GAME_ID) } returns game(rommId, localPath)
         coEvery { gameFileDao.getDownloadedCount(GAME_ID) } returns downloadedFiles
         coEvery { gameDiscDao.getDownloadedDiscCount(GAME_ID) } returns downloadedDiscs

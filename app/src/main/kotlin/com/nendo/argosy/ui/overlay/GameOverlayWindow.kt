@@ -30,6 +30,7 @@ import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.model.OverlayGroup
 import com.nendo.argosy.data.preferences.NoticeCorner
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.GameOverlayLayoutRepository
 import com.nendo.argosy.hardware.AmbientLedManager
@@ -80,6 +81,7 @@ class GameOverlayWindow @Inject constructor(
     private val hardwareStatsReader: HardwareStatsReader,
     private val frameProbe: GameFrameProbe,
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferences: DisplayPreferencesRepository,
     private val ambientLedManager: AmbientLedManager,
     private val controllerTracker: ConnectedControllerTracker
 ) {
@@ -357,6 +359,7 @@ class GameOverlayWindow @Inject constructor(
         override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
             ThemeViewModel::class.java -> ThemeViewModel(
                 preferencesRepository = preferencesRepository,
+                displayPreferences = displayPreferences,
                 ambientLedManager = ambientLedManager,
                 connectedControllerTracker = controllerTracker
             )

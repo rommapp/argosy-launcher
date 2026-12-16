@@ -14,8 +14,8 @@ import javax.inject.Singleton
  * emulation config preferences exposed by [BuiltinEmulatorPreferencesRepository].
  *
  * Exposes only the surface area the settings screens need for the built-in
- * libretro core. Theme, sound, and other launcher preferences remain on
- * [com.nendo.argosy.data.preferences.UserPreferencesRepository].
+ * libretro core. Theme, sound, and other launcher preferences remain on their
+ * area repositories, such as [com.nendo.argosy.data.preferences.DisplayPreferencesRepository].
  */
 @Singleton
 class LibretroSettingsRepository @Inject constructor(

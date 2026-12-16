@@ -18,7 +18,8 @@ import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.FirmwareEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMFirmware
 import com.nendo.argosy.data.remote.romm.RomMResult
@@ -122,7 +123,8 @@ class BiosRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val firmwareDao: FirmwareDao,
     private val platformDao: PlatformDao,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val storagePreferencesRepository: StoragePreferencesRepository,
+    private val builtinEmulatorPreferencesRepository: BuiltinEmulatorPreferencesRepository,
     private val switchKeyManager: SwitchKeyManager,
     private val attributionRepository: StorageAttributionRepository,
     private val fal: FileAccessLayer,
@@ -163,7 +165,7 @@ class BiosRepository @Inject constructor(
      */
     private suspend fun biosRootsArgosyWritesTo(): List<String> {
         val roots = mutableListOf(getInternalBiosDir().absolutePath)
-        val customPath = userPreferencesRepository.preferences.first().storage.customBiosPath ?: return roots
+        val customPath = storagePreferencesRepository.preferences.first().customBiosPath ?: return roots
 
         val customDir = resolveBiosDir(customPath)
         if (customDir.isDirectory && customDir.list() != null) {
@@ -175,7 +177,7 @@ class BiosRepository @Inject constructor(
     }
 
     private suspend fun getActiveBiosPlatformDir(platformSlug: String): File {
-        val customPath = userPreferencesRepository.preferences.first().storage.customBiosPath
+        val customPath = storagePreferencesRepository.preferences.first().customBiosPath
         val base = if (customPath != null) resolveBiosDir(customPath) else getInternalBiosDir()
         val dir = File(base, FileNames.sanitize(platformSlug))
         if (!dir.exists()) dir.mkdirs()
@@ -462,8 +464,8 @@ class BiosRepository @Inject constructor(
                 }
                 firmwareDao.updateLocalPath(current.id, targetFile.absolutePath, Instant.now())
             }
-            if (firmware.rommId in userPreferencesRepository.getSkippedFirmwareIds()) {
-                userPreferencesRepository.setFirmwareSkipped(firmware.rommId, skipped = false)
+            if (firmware.rommId in storagePreferencesRepository.getSkippedFirmwareIds()) {
+                storagePreferencesRepository.setFirmwareSkipped(firmware.rommId, skipped = false)
             }
             Logger.info(TAG, "Downloaded firmware: ${firmware.fileName}")
 
@@ -507,7 +509,7 @@ class BiosRepository @Inject constructor(
         onProgress: FirmwareBulkProgress? = null
     ): FirmwareDownloadSummary = withContext(Dispatchers.IO) {
         reconcileDownloadedFirmware()
-        val skipped = userPreferencesRepository.getSkippedFirmwareIds()
+        val skipped = storagePreferencesRepository.getSkippedFirmwareIds()
         val missing = firmwareDao.getSyncEnabledMissing().filterNot { it.rommId in skipped }
         if (missing.isEmpty()) return@withContext FirmwareDownloadSummary()
 
@@ -542,12 +544,12 @@ class BiosRepository @Inject constructor(
      */
     suspend fun platformDownloadTargets(platformSlug: String): List<FirmwareEntity> = withContext(Dispatchers.IO) {
         reconcileDownloadedFirmware()
-        val skipped = userPreferencesRepository.getSkippedFirmwareIds()
+        val skipped = storagePreferencesRepository.getSkippedFirmwareIds()
         val wanted = firmwareDao.getByPlatformSlug(platformSlug).filterNot { it.rommId in skipped }
         wanted.filter { it.localPath == null }.ifEmpty { wanted }
     }
 
-    suspend fun getSkippedFirmwareIds(): Set<Long> = userPreferencesRepository.getSkippedFirmwareIds()
+    suspend fun getSkippedFirmwareIds(): Set<Long> = storagePreferencesRepository.getSkippedFirmwareIds()
 
     /**
      * Deletes Argosy's downloaded copy of a firmware file and keeps bulk and platform downloads
@@ -571,7 +573,7 @@ class BiosRepository @Inject constructor(
             true
         }
         if (pruned) {
-            userPreferencesRepository.setFirmwareSkipped(rommId, skipped = true)
+            storagePreferencesRepository.setFirmwareSkipped(rommId, skipped = true)
             attributionRepository.markDirty(StorageCategory.BIOS)
         }
         pruned
@@ -676,8 +678,8 @@ class BiosRepository @Inject constructor(
             Logger.error(TAG, "Could not copy local firmware ${firmware.fileName}", e)
             return BiosDownloadResult.Error(e.message ?: "Copy failed")
         }
-        if (firmware.rommId in userPreferencesRepository.getSkippedFirmwareIds()) {
-            userPreferencesRepository.setFirmwareSkipped(firmware.rommId, skipped = false)
+        if (firmware.rommId in storagePreferencesRepository.getSkippedFirmwareIds()) {
+            storagePreferencesRepository.setFirmwareSkipped(firmware.rommId, skipped = false)
         }
         attributionRepository.markDirty(StorageCategory.BIOS)
         return BiosDownloadResult.Success(target.absolutePath)
@@ -689,7 +691,7 @@ class BiosRepository @Inject constructor(
         cleanupDisabledPlatformBios()
         reconcileDownloadedFirmware()
 
-        val skipped = userPreferencesRepository.getSkippedFirmwareIds()
+        val skipped = storagePreferencesRepository.getSkippedFirmwareIds()
         val all = firmwareDao.getSyncEnabledAll().filterNot { it.rommId in skipped }
         if (all.isEmpty()) return@withContext FirmwareDownloadSummary()
 
@@ -1138,7 +1140,7 @@ class BiosRepository @Inject constructor(
                 switchProdKeysPath()?.let { keys -> async { peanutsBios.install(keys) } }
             } else null
 
-            val builtinEnabled = userPreferencesRepository.preferences.first().builtinLibretroEnabled
+            val builtinEnabled = builtinEmulatorPreferencesRepository.isBuiltinLibretroEnabled().first()
             val customFolders = biosFolders.customFolders()
             val failures = mutableMapOf<String, MutableMap<String, DistributeFailure>>()
             val regularSlugs = platformSlugs.filter { it != "switch" }
@@ -1197,7 +1199,7 @@ class BiosRepository @Inject constructor(
     }
 
     suspend fun getStatusByPlatform(): List<BiosPlatformStatus> = withContext(Dispatchers.IO) {
-        val skipped = userPreferencesRepository.getSkippedFirmwareIds()
+        val skipped = storagePreferencesRepository.getSkippedFirmwareIds()
         val allFirmware = firmwareDao.observeAll().first().filterNot { it.rommId in skipped }
         val grouped = allFirmware.groupBy { it.platformSlug }
 
@@ -1248,8 +1250,7 @@ class BiosRepository @Inject constructor(
     }
 
     suspend fun migrateToCustomPath(newPath: String?): Boolean = withContext(Dispatchers.IO) {
-        val prefs = userPreferencesRepository.preferences.first()
-        val oldPath = prefs.storage.customBiosPath
+        val oldPath = storagePreferencesRepository.preferences.first().customBiosPath
         val internalDir = getInternalBiosDir()
 
         val oldBiosDir = if (oldPath != null) resolveBiosDir(oldPath) else null
@@ -1334,7 +1335,7 @@ class BiosRepository @Inject constructor(
             }
         }
 
-        userPreferencesRepository.setCustomBiosPath(newPath)
+        storagePreferencesRepository.setCustomBiosPath(newPath)
         attributionRepository.markDirty(StorageCategory.BIOS)
         true
     }

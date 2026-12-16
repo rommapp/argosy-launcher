@@ -3,8 +3,7 @@ package com.nendo.argosy.data.emulator
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.platform.InstalledAppResolver
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.libretro.LibretroCoreManager
 import io.mockk.coEvery
 import io.mockk.every
@@ -29,7 +28,7 @@ class EmulatorResolverTest {
 
     private lateinit var emulatorDetector: EmulatorDetector
     private lateinit var emulatorConfigDao: EmulatorConfigDao
-    private lateinit var userPreferencesRepository: UserPreferencesRepository
+    private lateinit var builtinPreferences: BuiltinEmulatorPreferencesRepository
     private lateinit var libretroCoreMgr: LibretroCoreManager
     private lateinit var installedAppResolver: InstalledAppResolver
 
@@ -44,11 +43,11 @@ class EmulatorResolverTest {
     fun setup() {
         emulatorDetector = mockk(relaxed = true)
         emulatorConfigDao = mockk(relaxed = true)
-        userPreferencesRepository = mockk(relaxed = true)
+        builtinPreferences = mockk(relaxed = true)
         libretroCoreMgr = mockk(relaxed = true)
         installedAppResolver = mockk(relaxed = true)
 
-        every { userPreferencesRepository.userPreferences } returns flowOf(UserPreferences())
+        every { builtinPreferences.isBuiltinLibretroEnabled() } returns flowOf(true)
         coEvery { emulatorConfigDao.getByGameId(any()) } returns null
         coEvery { emulatorConfigDao.getDefaultForPlatform(any()) } returns null
         every { emulatorDetector.getPreferredEmulator(any(), any()) } returns null
@@ -60,7 +59,7 @@ class EmulatorResolverTest {
         resolver = EmulatorResolver(
             emulatorDetector = emulatorDetector,
             emulatorConfigDao = emulatorConfigDao,
-            userPreferencesRepository = userPreferencesRepository,
+            builtinPreferences = builtinPreferences,
             libretroCoreMgr = libretroCoreMgr,
             installedAppResolver = installedAppResolver
         )
@@ -149,9 +148,7 @@ class EmulatorResolverTest {
     @Test
     fun `built-in binding is rejected when the built-in libretro toggle is off so saves never target the in-process core`() =
         runTest {
-            every { userPreferencesRepository.userPreferences } returns flowOf(
-                UserPreferences(builtinLibretroEnabled = false)
-            )
+            every { builtinPreferences.isBuiltinLibretroEnabled() } returns flowOf(false)
             coEvery { emulatorConfigDao.getByGameId(1L) } returns createConfig(
                 gameId = 1L,
                 packageName = EmulatorRegistry.BUILTIN_PACKAGE

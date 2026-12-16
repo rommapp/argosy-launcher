@@ -4,7 +4,7 @@ import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.FirmwareDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.local.entity.FirmwareEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -22,7 +22,7 @@ class BuiltinCoreResolverTest {
 
     private val platformId = 14L
     private val emulatorConfigDao = mockk<EmulatorConfigDao>()
-    private val preferences = mockk<UserPreferencesRepository>()
+    private val preferences = mockk<BuiltinEmulatorPreferencesRepository>()
     private val firmwareDao = mockk<FirmwareDao>()
 
     private fun resolver(

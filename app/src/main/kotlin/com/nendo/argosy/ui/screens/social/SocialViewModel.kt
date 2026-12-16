@@ -12,7 +12,6 @@ import com.nendo.argosy.data.emulator.LaunchResult
 import com.nendo.argosy.data.netplay.NetplayPreflightChecker
 import com.nendo.argosy.data.netplay.NetplayPreflightResult
 import com.nendo.argosy.data.preferences.QuickNavigationSource
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.social.CommunityFollow
 import com.nendo.argosy.data.social.FeedEventDto
@@ -192,7 +191,6 @@ sealed class SocialLaunchEvent {
 @HiltViewModel
 class SocialViewModel @Inject constructor(
     private val socialRepository: SocialRepository,
-    private val preferencesRepository: UserPreferencesRepository,
     private val syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository,
     private val gameRepository: GameRepository,
     private val netplayPreflightChecker: NetplayPreflightChecker,
@@ -395,14 +393,14 @@ class SocialViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            preferencesRepository.userPreferences.collect { prefs ->
+            syncPreferencesRepository.preferences.collect { prefs ->
                 _uiState.update {
                     it.copy(
-                        socialOnlineStatus = prefs.sync.socialOnlineStatusEnabled,
-                        socialShowNowPlaying = prefs.sync.socialShowNowPlaying,
-                        socialNotifyFriendOnline = prefs.sync.socialNotifyFriendOnline,
-                        socialNotifyFriendPlaying = prefs.sync.socialNotifyFriendPlaying,
-                        socialSuppressNotificationsInGame = prefs.sync.socialSuppressNotificationsInGame
+                        socialOnlineStatus = prefs.socialOnlineStatusEnabled,
+                        socialShowNowPlaying = prefs.socialShowNowPlaying,
+                        socialNotifyFriendOnline = prefs.socialNotifyFriendOnline,
+                        socialNotifyFriendPlaying = prefs.socialNotifyFriendPlaying,
+                        socialSuppressNotificationsInGame = prefs.socialSuppressNotificationsInGame
                     )
                 }
             }
@@ -730,31 +728,31 @@ class SocialViewModel @Inject constructor(
 
     fun setSocialOnlineStatus(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialOnlineStatusEnabled(enabled)
+            syncPreferencesRepository.setSocialOnlineStatusEnabled(enabled)
         }
     }
 
     fun setSocialShowNowPlaying(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialShowNowPlaying(enabled)
+            syncPreferencesRepository.setSocialShowNowPlaying(enabled)
         }
     }
 
     fun setSocialNotifyFriendOnline(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialNotifyFriendOnline(enabled)
+            syncPreferencesRepository.setSocialNotifyFriendOnline(enabled)
         }
     }
 
     fun setSocialNotifyFriendPlaying(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialNotifyFriendPlaying(enabled)
+            syncPreferencesRepository.setSocialNotifyFriendPlaying(enabled)
         }
     }
 
     fun setSocialSuppressNotificationsInGame(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialSuppressNotificationsInGame(enabled)
+            syncPreferencesRepository.setSocialSuppressNotificationsInGame(enabled)
         }
     }
 

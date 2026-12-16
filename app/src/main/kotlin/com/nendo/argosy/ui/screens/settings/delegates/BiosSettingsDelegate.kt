@@ -10,7 +10,7 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.emulator.GpuDriverManager
 import com.nendo.argosy.data.local.dao.FirmwareDao
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.repository.BiosDownloadResult
 import com.nendo.argosy.data.repository.BiosRepository
@@ -47,7 +47,7 @@ class BiosSettingsDelegate @Inject constructor(
     private val biosRepository: BiosRepository,
     private val firmwareDao: FirmwareDao,
     private val platformRepository: PlatformRepository,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val storagePreferences: StoragePreferencesRepository,
     private val gpuDriverManager: GpuDriverManager,
     private val localBiosImporter: LocalBiosImporter,
     private val notificationManager: NotificationManager
@@ -75,7 +75,7 @@ class BiosSettingsDelegate @Inject constructor(
     }
 
     suspend fun loadBiosState() {
-        val prefs = preferencesRepository.preferences.first()
+        val storage = storagePreferences.preferences.first()
         biosRepository.reconcileDownloadedFirmware()
         val allFirmware = firmwareDao.getAllFirmware()
         val skipped = biosRepository.getSkippedFirmwareIds()
@@ -120,7 +120,7 @@ class BiosSettingsDelegate @Inject constructor(
                 platformGroups = platformGroups,
                 totalFiles = totalFiles,
                 downloadedFiles = downloadedFiles,
-                customBiosPath = prefs.storage.customBiosPath
+                customBiosPath = storage.customBiosPath
             )
         }
     }

@@ -36,6 +36,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.core.input.forDevice
 import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.preferences.UserPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.hardware.ComposeWindowOwner
@@ -104,6 +105,7 @@ class ResumeOverlay @Inject constructor(
     @ApplicationContext private val context: Context,
     private val controllerFactory: RunningAppsController.Factory,
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferences: DisplayPreferencesRepository,
     private val ambientLedManager: AmbientLedManager,
     private val controllerTracker: ConnectedControllerTracker,
     private val hapticManager: HapticFeedbackManager,
@@ -400,6 +402,7 @@ class ResumeOverlay @Inject constructor(
         override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
             ThemeViewModel::class.java -> ThemeViewModel(
                 preferencesRepository = preferencesRepository,
+                displayPreferences = displayPreferences,
                 ambientLedManager = ambientLedManager,
                 connectedControllerTracker = controllerTracker
             )

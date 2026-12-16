@@ -156,7 +156,7 @@ private fun storePlatformTarget(
 private fun storeAppPin(vm: SettingsViewModel, entry: LaunchTargetAppEntry, screenKey: String?) {
     if (screenKey == entry.pinnedKey) return
     vm.viewModelScope.launch {
-        vm.preferencesRepository.setAppDisplayTarget(entry.packageName, screenKey)
+        vm.appPreferences.setAppDisplayTarget(entry.packageName, screenKey)
         routeLoadLaunchTargetEntries(vm, entry.key)
     }
 }

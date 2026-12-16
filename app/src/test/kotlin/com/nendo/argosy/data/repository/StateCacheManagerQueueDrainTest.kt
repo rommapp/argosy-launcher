@@ -73,7 +73,6 @@ class StateCacheManagerQueueDrainTest {
                 saveSyncDao = mockk(relaxed = true),
                 pendingSyncQueueDao = pendingSyncQueueDao,
                 emulatorSaveConfigDao = mockk(relaxed = true),
-                preferencesRepository = mockk(relaxed = true),
                 syncPreferencesRepository = mockk(relaxed = true) {
                     coEvery { getRommUserId() } returns null
                 },

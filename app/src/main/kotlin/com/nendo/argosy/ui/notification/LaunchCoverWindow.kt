@@ -42,6 +42,7 @@ import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.data.emulator.cover.SamplePoint
 import com.nendo.argosy.data.emulator.cover.coverSampleGrid
 import com.nendo.argosy.data.preferences.NoticeCorner
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.domain.model.LaunchProgress
 import com.nendo.argosy.hardware.AmbientLedManager
@@ -78,6 +79,7 @@ data class CoverArt(val coverPath: String?, val backdropPath: String?)
 class LaunchCoverWindow @Inject constructor(
     @ApplicationContext private val context: Context,
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferences: DisplayPreferencesRepository,
     private val ambientLedManager: AmbientLedManager,
     private val controllerTracker: ConnectedControllerTracker
 ) {
@@ -217,6 +219,7 @@ class LaunchCoverWindow @Inject constructor(
         override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
             ThemeViewModel::class.java -> ThemeViewModel(
                 preferencesRepository = preferencesRepository,
+                displayPreferences = displayPreferences,
                 ambientLedManager = ambientLedManager,
                 connectedControllerTracker = controllerTracker
             )

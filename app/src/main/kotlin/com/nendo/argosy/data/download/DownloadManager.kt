@@ -12,8 +12,9 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.data.music.MusicDirectoryManager
 import com.nendo.argosy.data.platform.PlatformFolderResolver
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.DownloadRequestKey
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -173,7 +174,8 @@ class DownloadManager internal constructor(
     private val downloadQueueDao: DownloadQueueDao,
     private val platformDao: PlatformDao,
     private val romMRepository: RomMRepository,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val storagePreferencesRepository: StoragePreferencesRepository,
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
     private val soundManager: AppEventFeedback,
     private val m3uManager: M3uManager,
     private val thermalManager: dagger.Lazy<DownloadThermalManager>,
@@ -197,7 +199,8 @@ class DownloadManager internal constructor(
         downloadQueueDao: DownloadQueueDao,
         platformDao: PlatformDao,
         romMRepository: RomMRepository,
-        preferencesRepository: UserPreferencesRepository,
+        storagePreferencesRepository: StoragePreferencesRepository,
+        displayPreferencesRepository: DisplayPreferencesRepository,
         soundManager: AppEventFeedback,
         m3uManager: M3uManager,
         thermalManager: dagger.Lazy<DownloadThermalManager>,
@@ -214,7 +217,7 @@ class DownloadManager internal constructor(
         @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context
     ) : this(
         gameDao, gameDiscDao, gameFileDao, downloadQueueDao, platformDao, romMRepository,
-        preferencesRepository, soundManager, m3uManager, thermalManager,
+        storagePreferencesRepository, displayPreferencesRepository, soundManager, m3uManager, thermalManager,
         mediaDownloadManager, musicDirectoryManager, attributionRepository, syncPreferencesRepository,
         homeTileRepository, homeTilePromptQueue, customGridShapeStore, extContentOrganizer,
         romStagingManager, platformFolderResolver,
@@ -242,7 +245,7 @@ class DownloadManager internal constructor(
      * is enforced once against the whole of what is running rather than once per queue.
      */
     suspend fun hasFreeDownloadSlot(): Boolean =
-        totalActiveDownloads() < preferencesRepository.userPreferences.first().storage.maxConcurrentDownloads
+        totalActiveDownloads() < storagePreferencesRepository.preferences.first().maxConcurrentDownloads
 
     fun onExternalSlotFreed() {
         scope.launch { processQueue() }
@@ -447,7 +450,7 @@ class DownloadManager internal constructor(
                 }
             }
 
-            if (!retainedDirect && expands && preferencesRepository.userPreferences.first().storage.stageDownloadsInternally) {
+            if (!retainedDirect && expands && storagePreferencesRepository.preferences.first().stageDownloadsInternally) {
                 val staged = planStaged(
                     progress, destinationDir, destinationFree,
                     remainingArchive, unpackedBytes, claimStaging
@@ -507,7 +510,7 @@ class DownloadManager internal constructor(
 
     private suspend fun isInstantDownload(expectedSizeBytes: Long): Boolean {
         if (expectedSizeBytes <= 0) return false
-        val thresholdMb = preferencesRepository.userPreferences.first().storage.instantDownloadThresholdMb
+        val thresholdMb = storagePreferencesRepository.preferences.first().instantDownloadThresholdMb
         val thresholdBytes = thresholdMb * 1024L * 1024L
         return expectedSizeBytes <= thresholdBytes
     }
@@ -653,8 +656,8 @@ class DownloadManager internal constructor(
      * mid-game - so that mode queues the offer for the home surface to raise when it is next shown.
      */
     private suspend fun addToCustomHomeGrid(gameId: Long) {
-        val prefs = preferencesRepository.userPreferences.first()
-        val customGrid = prefs.display.homeLayout.customGrid
+        val prefs = displayPreferencesRepository.preferences.first()
+        val customGrid = prefs.homeLayout.customGrid
         when (customGrid.autoAdd) {
             com.nendo.argosy.domain.model.HomeTileAutoAdd.OFF -> return
             com.nendo.argosy.domain.model.HomeTileAutoAdd.PROMPT -> homeTilePromptQueue.offer(gameId)
@@ -786,7 +789,7 @@ class DownloadManager internal constructor(
     }
 
     private suspend fun initialQueueState(startNow: Boolean): DownloadState =
-        if (startNow || preferencesRepository.userPreferences.first().storage.autoStartDownloads) {
+        if (startNow || storagePreferencesRepository.preferences.first().autoStartDownloads) {
             DownloadState.QUEUED
         } else {
             DownloadState.PAUSED
@@ -954,7 +957,7 @@ class DownloadManager internal constructor(
     }
 
     private suspend fun romFileFolderName(gameId: Long): String? {
-        if (!preferencesRepository.userPreferences.first().storage.folderNameFromRom) return null
+        if (!storagePreferencesRepository.preferences.first().folderNameFromRom) return null
         val game = gameDao.getById(gameId) ?: return null
         val baseFileName = gameFileDao.getFilesForGame(gameId)
             .firstOrNull { it.isLaunchTarget && it.fileName.contains('.') }
@@ -1151,7 +1154,7 @@ class DownloadManager internal constructor(
     private suspend fun processQueue() {
         admissionMutex.withLock {
             if (!romMRepository.isConnected()) return
-            val maxConcurrent = preferencesRepository.userPreferences.first().storage.maxConcurrentDownloads
+            val maxConcurrent = storagePreferencesRepository.preferences.first().maxConcurrentDownloads
             val slotsAvailable = (maxConcurrent - totalActiveDownloads()).coerceAtLeast(0)
             val nextItems = _state.value.queue
                 .filter { it.state == DownloadState.QUEUED && it.id !in stagingBlocked && !downloadJobs.containsKey(it.id) }

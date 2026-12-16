@@ -27,12 +27,12 @@ data class ActiveControllerProfile(
  */
 @Singleton
 class ActiveControllerProfiles @Inject constructor(
-    private val preferencesRepository: UserPreferencesRepository,
+    private val controlsPreferencesRepository: ControlsPreferencesRepository,
     private val controllerTracker: ConnectedControllerTracker
 ) {
     val active: Flow<ActiveControllerProfile> =
-        combine(preferencesRepository.userPreferences, controllerTracker.activeController) { prefs, pad ->
-            resolve(prefs.controls.controllerProfiles, pad?.controllerId)
+        combine(controlsPreferencesRepository.preferences, controllerTracker.activeController) { prefs, pad ->
+            resolve(prefs.controllerProfiles, pad?.controllerId)
         }.distinctUntilChanged()
 
     fun current(prefs: UserPreferences): ActiveControllerProfile =
@@ -50,11 +50,11 @@ class ActiveControllerProfiles @Inject constructor(
 
     suspend fun forgetActive() {
         val controllerId = activeControllerId() ?: return
-        preferencesRepository.forgetControllerProfile(controllerId)
+        controlsPreferencesRepository.forgetControllerProfile(controllerId)
     }
 
     private suspend fun edit(change: (ControllerProfile) -> ControllerProfile) =
-        preferencesRepository.editControllerProfile(activeControllerId(), change)
+        controlsPreferencesRepository.editControllerProfile(activeControllerId(), change)
 
     private fun activeControllerId(): String? = controllerTracker.activeController.value?.controllerId
 

@@ -420,13 +420,16 @@ fun moveFocus(delta: Int) {
 
 ### Preferences
 - New prefs do NOT go in `UserPreferencesRepository`. That file holds ZERO DataStore
-  keys - it is a pure aggregator that combines seven domain repos
-  (`displayPrefs`, `syncPrefs`, `controlsPrefs`, `storagePrefs`, `appPrefs`,
-  `builtinPrefs`, `sessionPrefs`) into one `UserPreferences` flow.
-- The chain is: DataStore key + default + getter/setter in the OWNING domain repo
-  under `data/preferences/` (e.g. `DisplayPreferencesRepository`,
-  `BuiltinEmulatorPreferencesRepository`) -> its own `Preferences` data class ->
-  the `UserPreferences` aggregation -> settings state -> consumption site.
+  keys and ZERO setters. It only combines the area repos into one `UserPreferences`
+  flow of area objects (`display`, `sync`, `controls`, `storage`, `app`, `jellyfin`,
+  `metadataProviders`, `builtinLibretroEnabled`) and exposes `latest`/`awaitLatest`.
+- A class that reads or writes one area injects that area's repository
+  (`DisplayPreferencesRepository`, `SyncPreferencesRepository`, ...) and collects its
+  `preferences` flow. Only a class that reads several areas in one snapshot, or needs
+  the synchronous `latest` seed, injects `UserPreferencesRepository`.
+- The chain is: DataStore key + default + getter/setter in the OWNING area repo
+  under `data/preferences/` -> its own `Preferences` data class (which reaches
+  `UserPreferences` automatically) -> settings state -> consumption site.
   Mirror the sibling key naming in the repo you are adding to; prefixes differ
   between repos.
 - Use `companion object { fun fromString() }` pattern for enum persistence

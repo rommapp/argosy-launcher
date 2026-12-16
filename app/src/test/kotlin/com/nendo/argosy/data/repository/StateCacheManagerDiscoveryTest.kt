@@ -15,7 +15,6 @@ import com.nendo.argosy.data.local.dao.StateCacheDao
 import com.nendo.argosy.data.local.dao.StateTombstoneDao
 import com.nendo.argosy.data.local.entity.EmulatorSaveConfigEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import com.nendo.argosy.data.sync.SyncPayloadCodec
 import com.nendo.argosy.libretro.LibretroStateSlots
@@ -63,7 +62,6 @@ class StateCacheManagerDiscoveryTest {
             saveSyncDao = mockk<SaveSyncDao>(relaxed = true),
             pendingSyncQueueDao = mockk<PendingSyncQueueDao>(relaxed = true),
             emulatorSaveConfigDao = emulatorSaveConfigDao,
-            preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true),
             syncPreferencesRepository = mockk<SyncPreferencesRepository>(relaxed = true),
             coreVersionExtractor = mockk<CoreVersionExtractor>(relaxed = true),
             retroArchConfigParser = mockk<RetroArchConfigParser>(relaxed = true),

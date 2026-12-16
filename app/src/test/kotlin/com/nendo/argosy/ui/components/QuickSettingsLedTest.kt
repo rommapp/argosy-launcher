@@ -4,9 +4,11 @@ import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.ActiveControllerProfile
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
-import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.data.preferences.DisplayPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.MenuWrapMode
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.SocialConnectionState
@@ -36,16 +38,20 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class QuickSettingsLedTest {
 
+    private val displayPreferences = mockk<DisplayPreferencesRepository>(relaxed = true)
+
     private fun preferences(enabled: Boolean, brightness: Int) = mockk<UserPreferencesRepository>(relaxed = true) {
         every { userPreferences } returns flowOf(
             UserPreferences(display = DisplayPreferences(ambientLedEnabled = enabled, ambientLedBrightness = brightness))
         )
-        every { getBuiltinEmulatorSettings() } returns flowOf(BuiltinEmulatorSettings())
     }
 
     private fun TestScope.controller(repository: UserPreferencesRepository, ledAvailable: Boolean = true) =
         QuickSettingsController(
             preferencesRepository = repository,
+            displayPreferencesRepository = displayPreferences,
+            controlsPreferencesRepository = mockk<ControlsPreferencesRepository>(relaxed = true),
+            syncPreferencesRepository = mockk<SyncPreferencesRepository>(relaxed = true),
             activeControllerProfiles = mockk<ActiveControllerProfiles>(relaxed = true) {
                 every { active } returns flowOf(
                     ActiveControllerProfile(controllerId = null, profile = ControllerProfile(), saved = false)
@@ -115,8 +121,8 @@ class QuickSettingsLedTest {
         input.onConfirm()
         runCurrent()
 
-        coVerify { repository.setAmbientLedBrightness(45) }
-        coVerify { repository.setAmbientLedEnabled(false) }
+        coVerify { displayPreferences.setAmbientLedBrightness(45) }
+        coVerify { displayPreferences.setAmbientLedEnabled(false) }
     }
 
     @Test
@@ -127,7 +133,7 @@ class QuickSettingsLedTest {
         input.onLeft()
         runCurrent()
 
-        coVerify { repository.setAmbientLedBrightness(4) }
+        coVerify { displayPreferences.setAmbientLedBrightness(4) }
     }
 
     @Test
@@ -139,6 +145,6 @@ class QuickSettingsLedTest {
         input.onRight()
         runCurrent()
 
-        coVerify(exactly = 0) { repository.setAmbientLedBrightness(any()) }
+        coVerify(exactly = 0) { displayPreferences.setAmbientLedBrightness(any()) }
     }
 }

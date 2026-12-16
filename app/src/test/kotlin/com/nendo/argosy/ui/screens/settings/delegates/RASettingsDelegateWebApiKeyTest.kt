@@ -25,7 +25,8 @@ class RASettingsDelegateWebApiKeyTest {
     private val clipboard: ClipboardTextReader = mockk()
     private val delegate = RASettingsDelegate(
         raRepository = mockk(),
-        prefsRepository = mockk(),
+        syncPreferences = mockk(),
+        builtinEmulatorPreferences = mockk(),
         libretroSettingsRepo = mockk(),
         webApiKeyRepository = keyRepository,
         keyHealth = com.nendo.argosy.data.repository.RAWebKeyHealth(),

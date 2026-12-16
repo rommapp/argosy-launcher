@@ -3,7 +3,7 @@ package com.nendo.argosy.data.sync
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveOwnershipDao
 import com.nendo.argosy.data.local.entity.SaveOwnershipEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
 import kotlinx.coroutines.flow.first
 import java.time.Instant
@@ -30,10 +30,10 @@ sealed interface SaveClaim {
 class SaveOwnershipTracker @Inject constructor(
     private val saveOwnershipDao: SaveOwnershipDao,
     private val gameDao: GameDao,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val sigilSaveHandler: dagger.Lazy<SigilSaveHandler>
 ) {
-    suspend fun signedInUserId(): Long? = userPreferencesRepository.preferences.first().sync.rommUserId
+    suspend fun signedInUserId(): Long? = syncPreferencesRepository.preferences.first().rommUserId
 
     suspend fun claim(savePath: String, emulatorId: String): SaveClaim {
         val record = saveOwnershipDao.get(savePath, emulatorId) ?: return SaveClaim.Unowned

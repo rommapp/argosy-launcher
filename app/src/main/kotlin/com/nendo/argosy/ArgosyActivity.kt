@@ -139,6 +139,8 @@ class ArgosyActivity : ComponentActivity() {
     @Inject lateinit var preferencesRepository: UserPreferencesRepository
     @Inject lateinit var syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository
     @Inject lateinit var displayPreferencesRepository: com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+    @Inject lateinit var appPreferencesRepository: com.nendo.argosy.data.preferences.AppPreferencesRepository
+    @Inject lateinit var sessionPreferencesRepository: com.nendo.argosy.data.preferences.SessionPreferencesRepository
     @Inject lateinit var homeTileRepository: com.nendo.argosy.data.repository.HomeTileRepository
     @Inject lateinit var homeTilePromptQueue: com.nendo.argosy.data.repository.HomeTilePromptQueue
     @Inject lateinit var appsRepository: com.nendo.argosy.data.repository.AppsRepository
@@ -312,6 +314,9 @@ class ArgosyActivity : ComponentActivity() {
                 sessionStateStore = sessionStateStore,
                 preferencesRepository = preferencesRepository,
                 syncPreferencesRepository = syncPreferencesRepository,
+                displayPreferencesRepository = displayPreferencesRepository,
+                appPreferencesRepository = appPreferencesRepository,
+                sessionPreferencesRepository = sessionPreferencesRepository,
                 homeTileRepository = homeTileRepository,
                 homeTilePromptQueue = homeTilePromptQueue,
                 appsRepository = appsRepository,

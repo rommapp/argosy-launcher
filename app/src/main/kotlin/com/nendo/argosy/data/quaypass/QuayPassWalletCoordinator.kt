@@ -1,6 +1,6 @@
 package com.nendo.argosy.data.quaypass
 
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +17,7 @@ import javax.inject.Singleton
 @Singleton
 class QuayPassWalletCoordinator @Inject constructor(
     private val socialService: ArgosSocialService,
-    private val preferencesRepository: UserPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -38,7 +38,7 @@ class QuayPassWalletCoordinator @Inject constructor(
             socialService.incomingMessages.collect { message ->
                 when (message) {
                     is ArgosSocialService.IncomingMessage.QuayPassBalance ->
-                        preferencesRepository.setQuayPassTicketBalance(message.balance)
+                        syncPreferencesRepository.setQuayPassTicketBalance(message.balance)
                     else -> Unit
                 }
             }
@@ -46,5 +46,5 @@ class QuayPassWalletCoordinator @Inject constructor(
     }
 
     private suspend fun isLinked(): Boolean =
-        preferencesRepository.userPreferences.first().isSocialLinked
+        syncPreferencesRepository.preferences.first().socialSessionToken != null
 }

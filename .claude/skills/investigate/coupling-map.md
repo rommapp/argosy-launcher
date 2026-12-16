@@ -143,7 +143,8 @@ Triggers: adding/changing a user-facing setting.
 
 Lockstep chain (15 links; the trap is the last):
 enum/model -> data-class field + default -> DataStore key -> read path -> write setter ->
-`UserPreferencesRepository` aggregation -> `SettingsModels.kt` UI state ->
+area `Preferences` data class (the setter lives on the area repo, never on
+`UserPreferencesRepository`) -> `SettingsModels.kt` UI state ->
 `SettingsInitRouter.kt` hydrate -> the owning delegate/router (sync toggles:
 `SyncSettingsDelegate.kt`; builtin: `SettingsBuiltinRouter.kt`; gamepad A-press
 routes through `SettingsConfirmRouter.kt`, NOT the section file) ->
@@ -215,7 +216,7 @@ Lockstep set:
 - `ui/input/InputDispatcher.kt` playFeedback -- implicit per-event default sounds;
   `InputHandler.kt` InputResult.handled(soundOverride).
 - `data/preferences/ControlsPreferencesRepository.kt` (sound_enabled/sound_volume/
-  sound_configs serialized string) + `UserPreferencesRepository.kt` aggregation.
+  sound_configs serialized string), injected directly where read.
 - Settings UI: `SoundSettingsDelegate.kt`, `SoundPickerPopup.kt`,
   `ui/screens/settings/sections/ThemeSoundsSection.kt` +
   `sections/input/ThemeSoundsSectionInput.kt` (sound rows moved out of InterfaceSection).

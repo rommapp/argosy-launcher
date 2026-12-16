@@ -3,8 +3,7 @@ package com.nendo.argosy.data.repository
 import android.content.Context
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SaveBytes
@@ -38,7 +37,6 @@ class SaveCacheFormatTest {
 
     private val context = mockk<Context>(relaxed = true)
     private val saveCacheDao = mockk<SaveCacheDao>(relaxed = true)
-    private val preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true)
     private val syncPreferencesRepository = mockk<com.nendo.argosy.data.preferences.SyncPreferencesRepository>(relaxed = true)
     private val saveHandlerRegistry = mockk<PlatformSaveHandlerRegistry>(relaxed = true)
     private val sigil = mockk<SigilSaveHandler>(relaxed = true)
@@ -49,7 +47,7 @@ class SaveCacheFormatTest {
         tempDir = createTempDirectory("save_cache_format").toFile()
         every { context.filesDir } returns tempDir
         every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences())
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences())
         every { saveHandlerRegistry.getFolderHandler(any()) } returns null
         coEvery { syncPreferencesRepository.isSecureSaves() } returns true
         coEvery { saveCacheDao.insert(capture(stored)) } returns ROW_ID
@@ -66,7 +64,6 @@ class SaveCacheFormatTest {
             saveSyncDao = mockk(relaxed = true),
             pendingSyncQueueDao = mockk(relaxed = true),
             gameDao = mockk(relaxed = true),
-            preferencesRepository = preferencesRepository,
             syncPreferencesRepository = syncPreferencesRepository,
             savePathResolver = mockk(relaxed = true),
             saveArchiver = archiver,

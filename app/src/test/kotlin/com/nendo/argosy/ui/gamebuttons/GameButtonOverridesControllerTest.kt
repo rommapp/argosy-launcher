@@ -7,6 +7,7 @@ import com.nendo.argosy.data.model.GameButtonGesture
 import com.nendo.argosy.data.model.GameButtonSlot
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.model.GameButtons
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.ui.input.InputResult
 import io.mockk.coVerify
@@ -29,10 +30,13 @@ class GameButtonOverridesControllerTest {
         every { gameButtons } returns GameButtons()
     }
 
+    private val controlsPreferences = mockk<ControlsPreferencesRepository>(relaxed = true)
+
     private val controller = GameButtonOverridesController(
         GameButtonView.LIBRARY,
         CoroutineScope(Dispatchers.Unconfined),
-        preferences
+        preferences,
+        controlsPreferences
     )
 
     private fun rowOf(slot: GameButtonSlot) = GameButtonSlot.ALL.indexOf(slot)
@@ -58,7 +62,7 @@ class GameButtonOverridesControllerTest {
         assertFalse(controller.state.value!!.picking)
         assertEquals(expected, controller.state.value!!.buttons)
         assertEquals(GameButtonAction.DETAILS, expected.actionFor(yPress, GameButtonView.HOME))
-        coVerify(exactly = 1) { preferences.setGameButtons(expected) }
+        coVerify(exactly = 1) { controlsPreferences.setGameButtons(expected) }
     }
 
     @Test
@@ -85,7 +89,7 @@ class GameButtonOverridesControllerTest {
 
         controller.input.onDown()
         assertEquals(GameButtonAction.OPTIONS, controller.state.value!!.let { it.choices[it.pickerIndex] })
-        coVerify(exactly = 0) { preferences.setGameButtons(any()) }
+        coVerify(exactly = 0) { controlsPreferences.setGameButtons(any()) }
     }
 
     @Test

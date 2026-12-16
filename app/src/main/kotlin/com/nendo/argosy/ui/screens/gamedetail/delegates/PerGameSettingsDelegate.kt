@@ -32,9 +32,10 @@ import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
 import com.nendo.argosy.data.preferences.MenuWrapMode
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.PerformanceProfileRepository
@@ -177,7 +178,8 @@ class PerGameSettingsDelegate @Inject constructor(
     private val emulatorSaveConfigRepository: EmulatorSaveConfigRepository,
     private val builtinSaveBase: com.nendo.argosy.data.emulator.BuiltinSaveBase,
     private val configureEmulatorUseCase: ConfigureEmulatorUseCase,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
+    private val builtinEmulatorPreferencesRepository: BuiltinEmulatorPreferencesRepository,
     private val gameRepository: GameRepository,
     private val saveHandlerRegistry: PlatformSaveHandlerRegistry,
     private val resolveGameEmulatorContext:
@@ -427,13 +429,13 @@ class PerGameSettingsDelegate @Inject constructor(
         if (emulatorDetector.installedEmulators.value.isEmpty()) {
             emulatorDetector.detectEmulators()
         }
-        val prefs = preferencesRepository.userPreferences.first()
+        val builtinLibretroEnabled = builtinEmulatorPreferencesRepository.isBuiltinLibretroEnabled().first()
 
         val gameConfig = emulatorConfigDao.getByGameId(gameId)
         val platformConfig = emulatorConfigDao.getDefaultForPlatform(game.platformId)
 
         val emulatorName = liveEmulatorName(gameConfig) ?: liveEmulatorName(platformConfig)
-            ?: emulatorDetector.getPreferredEmulator(game.platformSlug, prefs.builtinLibretroEnabled)?.def?.displayName
+            ?: emulatorDetector.getPreferredEmulator(game.platformSlug, builtinLibretroEnabled)?.def?.displayName
 
         val emulatorDef = emulatorResolver.resolveEmulatorForGame(gameId, game.platformId, game.platformSlug)
         val isBuiltIn = emulatorDef?.launchConfig is LaunchConfig.BuiltIn
@@ -503,7 +505,7 @@ class PerGameSettingsDelegate @Inject constructor(
             ?.let { raw -> EmulatorDisplayTarget.fromString(raw) }
         val inheritedDisplayTarget = EmulatorLaunchTargetResolver.resolvedTarget(
             stored = EmulatorDisplayTarget.fromString(emulatorConfigDao.getDisplayTargetForPlatform(game.platformId)),
-            gamesDefault = preferencesRepository.userPreferences.first().display.gamesDisplayTarget
+            gamesDefault = displayPreferencesRepository.preferences.first().gamesDisplayTarget
         )
 
         val extensionOptions = EmulatorRegistry.getExtensionOptionsForPlatform(game.platformSlug)
@@ -524,7 +526,7 @@ class PerGameSettingsDelegate @Inject constructor(
             builtinGraphicsResolver.resolveForGame(
                 game = game,
                 coreId = selectedCoreId,
-                globalDriver = preferencesRepository.getBuiltinEmulatorSettings().first().gpuDriver
+                globalDriver = builtinEmulatorPreferencesRepository.getBuiltinEmulatorSettings().first().gpuDriver
             )
         } else {
             null

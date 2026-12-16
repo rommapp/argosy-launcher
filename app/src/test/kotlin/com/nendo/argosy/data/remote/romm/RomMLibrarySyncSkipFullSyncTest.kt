@@ -9,8 +9,8 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.SyncFilterPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.GameUserOverlayWriter
 import com.nendo.argosy.data.repository.LocalRomFiles
@@ -40,7 +40,7 @@ class RomMLibrarySyncSkipFullSyncTest {
     private lateinit var gameDiscDao: GameDiscDao
     private lateinit var platformDao: PlatformDao
     private lateinit var gameRepository: GameRepository
-    private lateinit var preferencesRepository: UserPreferencesRepository
+    private lateinit var preferencesRepository: SyncPreferencesRepository
     private lateinit var siblingGroupRepository: SiblingGroupRepository
     private lateinit var siblingSplitRepair: SiblingSplitRepair
     private lateinit var service: RomMLibrarySyncService
@@ -105,11 +105,11 @@ class RomMLibrarySyncSkipFullSyncTest {
         val connectionManager = mockk<RomMConnectionManager>(relaxed = true)
         val overlayWriter = mockk<GameUserOverlayWriter>(relaxed = true)
         val visibilityService = mockk<RomMVisibilityService>(relaxed = true)
-        val preferences = mockk<UserPreferences>(relaxed = true)
+        val preferences = mockk<SyncPreferences>(relaxed = true)
 
         every { connectionManager.getApi() } returns api
-        every { preferences.sync.boxArtCacheEnabled } returns false
-        every { preferences.sync.syncFilters } returns SyncFilterPreferences(deleteOrphans = true)
+        every { preferences.boxArtCacheEnabled } returns false
+        every { preferences.syncFilters } returns SyncFilterPreferences(deleteOrphans = true)
         every { preferencesRepository.preferences } returns flowOf(preferences)
         coEvery { preferencesRepository.getSyncResumeGeneration() } returns null
         every {
@@ -146,7 +146,7 @@ class RomMLibrarySyncSkipFullSyncTest {
         service = RomMLibrarySyncService(
             apiClient = apiClient,
             connectionManager = connectionManager,
-            userPreferencesRepository = preferencesRepository,
+            syncPreferencesRepository = preferencesRepository,
             database = inlineTransactionDatabase(),
             gameDao = gameDao,
             homeTileDao = mockk(relaxed = true),

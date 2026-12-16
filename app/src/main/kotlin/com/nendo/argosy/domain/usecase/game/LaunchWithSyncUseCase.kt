@@ -8,7 +8,7 @@ import com.nendo.argosy.data.preferences.EffectiveLibretroSettingsResolver
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.emulator.TitleIdDownloadObserver
 import com.nendo.argosy.data.local.dao.GameDao
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.PreLaunchSyncResult
 import com.nendo.argosy.data.repository.SaveSyncRepository
@@ -40,7 +40,7 @@ class LaunchWithSyncUseCase @Inject constructor(
     private val activateSaveChannelUseCase:
         com.nendo.argosy.domain.usecase.savechannel.ActivateSaveChannelUseCase,
     private val emulatorResolver: EmulatorResolver,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val romMRepository: RomMRepository,
     private val saveSyncRepository: SaveSyncRepository,
     private val titleIdDownloadObserver: TitleIdDownloadObserver,
@@ -57,8 +57,8 @@ class LaunchWithSyncUseCase @Inject constructor(
 
     @Deprecated("Use invokeWithProgress instead", ReplaceWith("invokeWithProgress(gameId)"))
     fun invoke(gameId: Long): Flow<SyncState> = flow {
-        val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.sync.saveSyncEnabled) {
+        val prefs = syncPreferencesRepository.preferences.first()
+        if (!prefs.saveSyncEnabled) {
             emit(SyncState.Skipped)
             return@flow
         }
@@ -86,14 +86,14 @@ class LaunchWithSyncUseCase @Inject constructor(
             return@flow
         }
 
-        if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.sync.saveSyncEnabled)) {
+        if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)) {
             emit(SyncState.Skipped)
             return@flow
         }
 
         emit(SyncState.CheckingConnection)
 
-        val syncResult = saveSyncRepository.preLaunchSyncForGame(gameId, game.rommId, emulatorId, channelName = null, secureSaves = prefs.sync.secureSaves)
+        val syncResult = saveSyncRepository.preLaunchSyncForGame(gameId, game.rommId, emulatorId, channelName = null, secureSaves = prefs.secureSaves)
 
         when (syncResult) {
             is PreLaunchSyncResult.NoConnection, is PreLaunchSyncResult.TimedOut -> {
@@ -222,11 +222,11 @@ class LaunchWithSyncUseCase @Inject constructor(
             return@flow
         }
 
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         val game = gameDao.getById(gameId)
-        if (game != null) checkDiskLocally(game, channelName, prefs.sync.secureSaves)
+        if (game != null) checkDiskLocally(game, channelName, prefs.secureSaves)
 
-        if (!prefs.sync.saveSyncEnabled || game?.isServerBacked == false) {
+        if (!prefs.saveSyncEnabled || game?.isServerBacked == false) {
             emit(SyncProgress.Skipped)
             return@flow
         }
@@ -253,7 +253,7 @@ class LaunchWithSyncUseCase @Inject constructor(
             return@flow
         }
 
-        if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.sync.saveSyncEnabled)) {
+        if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)) {
             if (romMRepository.isReachable()) {
                 refreshMainSiblingInBackground(gameId)
                 withinConnectionBudget(gameId) { syncStatesQuietly(gameId, emulatorPackage, channelName) }
@@ -282,7 +282,7 @@ class LaunchWithSyncUseCase @Inject constructor(
         val syncResult = withinConnectionBudget(gameId) {
             coroutineScope {
                 val stateSync = async { syncStatesQuietly(gameId, emulatorPackage, channelName) }
-                val saveSync = saveSyncRepository.preLaunchSyncForGame(gameId, game.rommId, emulatorId, channelName, secureSaves = prefs.sync.secureSaves)
+                val saveSync = saveSyncRepository.preLaunchSyncForGame(gameId, game.rommId, emulatorId, channelName, secureSaves = prefs.secureSaves)
                 stateSync.await()
                 saveSync
             }

@@ -11,7 +11,7 @@ import com.nendo.argosy.core.input.ControllerProfiles
 import com.nendo.argosy.core.input.HomeKeys
 import com.nendo.argosy.core.input.forDevice
 import com.nendo.argosy.core.input.VirtualPad
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.hardware.SystemHotkeyDetector
 import com.nendo.argosy.util.SafeCoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -89,7 +89,7 @@ enum class HomePress { TAP, HOLD }
 
 @Singleton
 class GamepadInputHandler @Inject constructor(
-    preferencesRepository: UserPreferencesRepository,
+    controlsPreferencesRepository: ControlsPreferencesRepository,
     private val controllerTracker: ConnectedControllerTracker
 ) : RawInputInterceptor {
 
@@ -114,11 +114,11 @@ class GamepadInputHandler @Inject constructor(
 
     init {
         scope.launch {
-            preferencesRepository.preferences.collect { prefs ->
-                controllerProfiles = prefs.controls.controllerProfiles
-                selectModifier.comboMap = SelectModifier.comboMapFrom(prefs.controls.selectLCombo, prefs.controls.selectRCombo)
-                openNavigationKey = prefs.controls.openNavigationKey.takeIf(UiShortcutKeys::isBindable)
-                openQuickPanelKey = prefs.controls.openQuickPanelKey.takeIf(UiShortcutKeys::isBindable)
+            controlsPreferencesRepository.preferences.collect { prefs ->
+                controllerProfiles = prefs.controllerProfiles
+                selectModifier.comboMap = SelectModifier.comboMapFrom(prefs.selectLCombo, prefs.selectRCombo)
+                openNavigationKey = prefs.openNavigationKey.takeIf(UiShortcutKeys::isBindable)
+                openQuickPanelKey = prefs.openQuickPanelKey.takeIf(UiShortcutKeys::isBindable)
             }
         }
     }

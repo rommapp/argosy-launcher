@@ -1,7 +1,7 @@
 package com.nendo.argosy.ui.inputtour
 
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.ui.controls.ControlsGuideState
 import com.nendo.argosy.ui.screens.settings.delegates.PermissionsSettingsDelegate
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +18,7 @@ import javax.inject.Inject
  * writes or opens.
  */
 class InputTourDelegate @Inject constructor(
-    private val preferencesRepository: UserPreferencesRepository,
+    private val controlsPreferencesRepository: ControlsPreferencesRepository,
     private val activeControllerProfiles: ActiveControllerProfiles,
     private val permissions: PermissionsSettingsDelegate
 ) {
@@ -30,7 +30,7 @@ class InputTourDelegate @Inject constructor(
         }
 
         override fun writeQuickPanelInEmulators(enabled: Boolean) {
-            scope.launch { preferencesRepository.setQuickPanelInEmulators(enabled) }
+            scope.launch { controlsPreferencesRepository.setQuickPanelInEmulators(enabled) }
         }
 
         override fun openAccessibilitySettings() {
@@ -50,16 +50,16 @@ class InputTourDelegate @Inject constructor(
     fun bind(scope: CoroutineScope) {
         this.scope = scope
         scope.launch {
-            combine(preferencesRepository.userPreferences, activeControllerProfiles.active) { prefs, active ->
+            combine(controlsPreferencesRepository.preferences, activeControllerProfiles.active) { prefs, active ->
                 TourSettingsSnapshot(
                     guide = ControlsGuideState(
-                        buttons = prefs.controls.gameButtons,
-                        quickNavigation = prefs.controls.quickNavigation,
-                        selectLCombo = prefs.controls.selectLCombo,
-                        selectRCombo = prefs.controls.selectRCombo
+                        buttons = prefs.gameButtons,
+                        quickNavigation = prefs.quickNavigation,
+                        selectLCombo = prefs.selectLCombo,
+                        selectRCombo = prefs.selectRCombo
                     ),
                     buttonIcons = active.profile.buttonIcons,
-                    quickPanelInEmulators = prefs.controls.quickPanelInEmulators
+                    quickPanelInEmulators = prefs.quickPanelInEmulators
                 )
             }.distinctUntilChanged().collect { snapshot ->
                 tour.syncSettings(snapshot.guide, snapshot.buttonIcons, snapshot.quickPanelInEmulators)

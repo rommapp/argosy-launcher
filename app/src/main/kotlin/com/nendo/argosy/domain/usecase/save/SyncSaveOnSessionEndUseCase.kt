@@ -4,7 +4,7 @@ import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
@@ -21,7 +21,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
     private val gameDao: GameDao,
     private val activeSaveRepository: ActiveSaveRepository,
     private val emulatorResolver: EmulatorResolver,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val romMRepository: RomMRepository,
     private val fileAccessLayer: FileAccessLayer,
     private val saveCacheManager: SaveCacheManager,
@@ -49,8 +49,8 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
     }
 
     suspend fun canSync(gameId: Long, emulatorPackage: String): Boolean {
-        val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.sync.saveSyncEnabled) return false
+        val prefs = syncPreferencesRepository.preferences.first()
+        if (!prefs.saveSyncEnabled) return false
         if (!romMRepository.isConnected()) return false
 
         val game = gameDao.getById(gameId) ?: return false
@@ -58,7 +58,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
 
         val emulatorId = resolveSessionEmulatorId(game, emulatorPackage) ?: return false
 
-        return SavePathRegistry.canSyncWithSettings(emulatorId, prefs.sync.saveSyncEnabled)
+        return SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)
     }
 
     private suspend fun resolveSessionEmulatorId(game: GameEntity, emulatorPackage: String): String? =
@@ -75,7 +75,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
         isHardcore: Boolean = false,
         channelName: String? = null
     ): Result {
-        if (!preferencesRepository.userPreferences.first().sync.saveSyncEnabled) return Result.NotConfigured
+        if (!syncPreferencesRepository.preferences.first().saveSyncEnabled) return Result.NotConfigured
         val game = gameDao.getById(gameId) ?: return Result.Error("Game not found")
         if (game.rommId == null) return Result.NotConfigured
         val emulatorId = resolveSessionEmulatorId(game, emulatorPackage) ?: return Result.NotConfigured
@@ -103,8 +103,8 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
     ): Result {
         Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | Session end sync starting | emulatorPackage=$emulatorPackage, core=$coreName, sessionStart=$sessionStartTime, hardcore=$isHardcore")
 
-        val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.sync.saveSyncEnabled) {
+        val prefs = syncPreferencesRepository.preferences.first()
+        if (!prefs.saveSyncEnabled) {
             Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | Result=NOT_CONFIGURED | Save sync disabled in preferences")
             return Result.NotConfigured
         }

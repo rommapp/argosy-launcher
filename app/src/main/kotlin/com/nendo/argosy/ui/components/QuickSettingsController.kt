@@ -10,8 +10,11 @@ import com.nendo.argosy.ui.components.overlay.OverlayLiveInputs
 import com.nendo.argosy.ui.components.overlay.OverlayLiveSource
 import com.nendo.argosy.util.RootShell
 import com.nendo.argosy.data.preferences.ControlsPreferences
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.SocialConnectionState
@@ -119,6 +122,9 @@ private data class PageReadings(
  */
 class QuickSettingsController(
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
+    private val controlsPreferencesRepository: ControlsPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val activeControllerProfiles: ActiveControllerProfiles,
     brightnessController: BrightnessController,
     volumeController: VolumeController,
@@ -450,38 +456,38 @@ class QuickSettingsController(
     }
 
     fun setThemeMode(mode: ThemeMode) {
-        scope.launch { preferencesRepository.setThemeMode(mode) }
+        scope.launch { displayPreferencesRepository.setThemeMode(mode) }
     }
 
     fun setScreenOrientation(mode: ScreenOrientationMode) {
-        scope.launch { preferencesRepository.setScreenOrientation(mode) }
+        scope.launch { displayPreferencesRepository.setScreenOrientation(mode) }
     }
 
     fun setSoundEnabled(enabled: Boolean) {
         soundManager.setEnabled(enabled)
-        scope.launch { preferencesRepository.setSoundEnabled(enabled) }
+        scope.launch { controlsPreferencesRepository.setSoundEnabled(enabled) }
     }
 
     fun setHapticEnabled(enabled: Boolean) {
         hapticManager.setEnabled(enabled)
         if (enabled) hapticManager.vibrate(HapticPattern.TOGGLE_ON)
-        scope.launch { preferencesRepository.setHapticEnabled(enabled) }
+        scope.launch { controlsPreferencesRepository.setHapticEnabled(enabled) }
     }
 
     fun setVibrationStrength(strength: Float) {
         val coerced = strength.coerceIn(0f, 1f)
         hapticManager.setStrength(coerced)
         hapticManager.vibrate(HapticPattern.STRENGTH_PREVIEW)
-        scope.launch { preferencesRepository.setHapticStrength(coerced) }
+        scope.launch { controlsPreferencesRepository.setHapticStrength(coerced) }
     }
 
     fun setLedEnabled(enabled: Boolean) {
-        scope.launch { preferencesRepository.setAmbientLedEnabled(enabled) }
+        scope.launch { displayPreferencesRepository.setAmbientLedEnabled(enabled) }
     }
 
     fun setLedBrightness(fraction: Float) {
         val level = (fraction.coerceIn(0f, 1f) * LedBrightnessSteps.MAX).roundToInt()
-        scope.launch { preferencesRepository.setAmbientLedBrightness(level) }
+        scope.launch { displayPreferencesRepository.setAmbientLedBrightness(level) }
     }
 
     private fun stepLed(state: QuickSettingsState, delta: Int): InputResult {
@@ -489,7 +495,7 @@ class QuickSettingsController(
         val current = (state.ledBrightness * LedBrightnessSteps.MAX).roundToInt()
         val next = LedBrightnessSteps.step(current, delta)
         if (next == current) return InputResult.handled(SoundType.BOUNDARY)
-        scope.launch { preferencesRepository.setAmbientLedBrightness(next) }
+        scope.launch { displayPreferencesRepository.setAmbientLedBrightness(next) }
         return InputResult.HANDLED
     }
 
@@ -520,8 +526,8 @@ class QuickSettingsController(
 
     fun toggleQuayPass() {
         scope.launch {
-            val prefs = preferencesRepository.userPreferences.first()
-            preferencesRepository.setQuayPassEnabled(!prefs.sync.quayPassEnabled)
+            val prefs = syncPreferencesRepository.preferences.first()
+            syncPreferencesRepository.setQuayPassEnabled(!prefs.quayPassEnabled)
         }
     }
 
@@ -653,17 +659,17 @@ class QuickSettingsController(
         val current = state.value.primaryColor
         if (!enabled && current != null) lastCustomAccent = current
         val next = if (enabled) lastCustomAccent ?: AccentHue.colorAt(AccentHue.hueOf(null)) else null
-        scope.launch { preferencesRepository.setPrimaryColor(next) }
+        scope.launch { displayPreferencesRepository.setPrimaryColor(next) }
     }
 
     fun setAccentHue(fraction: Float) {
         if (state.value.primaryColor == null) return
-        scope.launch { preferencesRepository.setPrimaryColor(AccentHue.colorAt(fraction.coerceIn(0f, 1f) * 360f)) }
+        scope.launch { displayPreferencesRepository.setPrimaryColor(AccentHue.colorAt(fraction.coerceIn(0f, 1f) * 360f)) }
     }
 
     private fun stepAccent(state: QuickSettingsState, delta: Int): InputResult {
         val color = state.primaryColor ?: return InputResult.handled(SoundType.BOUNDARY)
-        scope.launch { preferencesRepository.setPrimaryColor(AccentHue.shifted(color, AccentHue.STEP * delta)) }
+        scope.launch { displayPreferencesRepository.setPrimaryColor(AccentHue.shifted(color, AccentHue.STEP * delta)) }
         return InputResult.HANDLED
     }
 
@@ -672,7 +678,7 @@ class QuickSettingsController(
         val atEdge = (delta < 0 && state.vibrationStrength <= 0f) || (delta > 0 && state.vibrationStrength >= 1f)
         if (atEdge) return InputResult.handled(SoundType.BOUNDARY)
         scope.launch {
-            val strength = preferencesRepository.adjustHapticStrength(ControlsPreferences.HAPTIC_STRENGTH_STEP * delta)
+            val strength = controlsPreferencesRepository.adjustHapticStrength(ControlsPreferences.HAPTIC_STRENGTH_STEP * delta)
             hapticManager.setStrength(strength)
             hapticManager.vibrate(HapticPattern.STRENGTH_PREVIEW)
         }

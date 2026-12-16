@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.local.entity.QuayPassEncounterEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.quaypass.QuayPassLedController
 import com.nendo.argosy.data.quaypass.QuayPassRepository
 import com.nendo.argosy.data.quaypass.QuayPassService
@@ -99,8 +98,7 @@ class QuayPassCheckInViewModel @Inject constructor(
     private val service: QuayPassService,
     private val socialRepository: SocialRepository,
     private val syncPreferencesRepository: SyncPreferencesRepository,
-    private val ledController: QuayPassLedController,
-    preferencesRepository: UserPreferencesRepository
+    private val ledController: QuayPassLedController
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(QuayPassCheckInUiState())
@@ -127,13 +125,13 @@ class QuayPassCheckInViewModel @Inject constructor(
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val ticketBalance: StateFlow<Int> =
-        preferencesRepository.userPreferences
-            .map { it.sync.quayPassTicketBalance }
+        syncPreferencesRepository.preferences
+            .map { it.quayPassTicketBalance }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     val greeting: StateFlow<String> =
-        preferencesRepository.userPreferences
-            .map { it.sync.quayPassGreeting ?: "" }
+        syncPreferencesRepository.preferences
+            .map { it.quayPassGreeting ?: "" }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
     val serviceState: StateFlow<QuayPassService.QuayPassRunState> = service.runState

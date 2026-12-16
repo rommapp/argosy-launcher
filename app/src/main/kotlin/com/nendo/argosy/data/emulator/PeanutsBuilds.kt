@@ -6,7 +6,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.platform.PlatformFolderResolver
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
@@ -38,7 +38,7 @@ class PeanutsBuilds @Inject constructor(
     private val emulatorResolver: EmulatorResolver,
     private val emulatorDetector: EmulatorDetector,
     private val emulatorConfigDao: EmulatorConfigDao,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val storagePreferencesRepository: StoragePreferencesRepository,
     private val playSessionTracker: dagger.Lazy<PlaySessionTracker>,
     private val fileAccessLayer: FileAccessLayer
 ) {
@@ -106,7 +106,7 @@ class PeanutsBuilds @Inject constructor(
      */
     suspend fun isBuiltForLaunch(game: GameEntity): Boolean = withContext(Dispatchers.IO) {
         val applicationId = peanutsApplicationId(game.titleId) ?: return@withContext false
-        val buildFolder = preferencesRepository.userPreferences.first().storage.peanutsBuildPath
+        val buildFolder = storagePreferencesRepository.preferences.first().peanutsBuildPath
         val hasPack = peanutsPackDirs(Environment.getExternalStorageDirectory().absolutePath, buildFolder, applicationId)
             .any(fileAccessLayer::isDirectory)
         hasPack && (
@@ -145,7 +145,7 @@ class PeanutsBuilds @Inject constructor(
         .filter { NativeBuildApp.isSwitchFamily(it.slug) }
 
     private suspend fun scanRoots(): List<File> {
-        val buildFolder = preferencesRepository.userPreferences.first().storage.peanutsBuildPath
+        val buildFolder = storagePreferencesRepository.preferences.first().peanutsBuildPath
         val romRoots = if (platformFolderResolver.storageBase() == null) {
             emptyList()
         } else {

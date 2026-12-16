@@ -9,7 +9,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.getByIdsChunked
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.preferences.AccountSwitchMarkerStore
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.DiscoveredState
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.StateCacheManager
@@ -42,7 +42,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
     private val gameDao: GameDao,
     private val activeSaveRepository: ActiveSaveRepository,
     private val coreVersionExtractor: CoreVersionExtractor,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val stateOwnershipTracker: StateOwnershipTracker,
     private val emulatorResolver: EmulatorResolver,
     private val accountSwitchMarkerStore: AccountSwitchMarkerStore,
@@ -65,7 +65,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
         emulatorPackage: String,
         queueUploads: Boolean
     ): StateSyncResult {
-        if (preferencesRepository.userPreferences.first().sync.secureSaves) return StateSyncResult.NotConfigured
+        if (syncPreferencesRepository.preferences.first().secureSaves) return StateSyncResult.NotConfigured
         if (accountSwitchMarkerStore.isSwitching()) {
             Log.i(TAG, "Account switch in progress, not adopting on-disk states")
             return StateSyncResult.NotConfigured
@@ -78,7 +78,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
      * reconcile that already sweeps saves the same way.
      */
     suspend fun adoptOffSessionStatesForDownloadedGames(): Int {
-        if (preferencesRepository.userPreferences.first().sync.secureSaves) return 0
+        if (syncPreferencesRepository.preferences.first().secureSaves) return 0
         var adopted = 0
         for (game in gameDao.getByIdsChunked(gameDao.getDownloadedRommGameIds())) {
             val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(
@@ -98,8 +98,8 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
         queueUploads: Boolean,
         skipKnownContent: Boolean
     ): StateSyncResult {
-        val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.sync.stateCacheEnabled) {
+        val prefs = syncPreferencesRepository.preferences.first()
+        if (!prefs.stateCacheEnabled) {
             Log.d(TAG, "State caching disabled")
             return StateSyncResult.NotConfigured
         }
@@ -224,10 +224,10 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
 
         Log.d(TAG, "Cached $cachedCount states for game $gameId")
 
-        val queuedCount = if (queueUploads && prefs.sync.saveSyncEnabled && game.rommId != null) {
+        val queuedCount = if (queueUploads && prefs.saveSyncEnabled && game.rommId != null) {
             queueStatesForUpload(gameId, game.rommId, emulatorId)
         } else {
-            Log.d(TAG, "State cloud sync skipped: queueUploads=$queueUploads, saveSyncEnabled=${prefs.sync.saveSyncEnabled}, rommId=${game.rommId}")
+            Log.d(TAG, "State cloud sync skipped: queueUploads=$queueUploads, saveSyncEnabled=${prefs.saveSyncEnabled}, rommId=${game.rommId}")
             0
         }
 

@@ -33,7 +33,8 @@ import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.dao.GameDiscDao
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.libretro.coreoptions.CoreOptionResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -136,7 +137,8 @@ class GameLauncher @Inject constructor(
     private val m3uManager: M3uManager,
     private val libretroCoreMgr: LibretroCoreManager,
     private val biosRepository: BiosRepository,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val builtinPreferences: BuiltinEmulatorPreferencesRepository,
     private val coreOptionResolver: CoreOptionResolver,
     private val builtinGraphicsResolver: BuiltinGraphicsResolver,
     private val coreSystemDataManager: CoreSystemDataManager,
@@ -673,7 +675,7 @@ class GameLauncher @Inject constructor(
                 Logger.warn(TAG, "launchSteamGame() failed: missing steamAppId")
             }
 
-        val ownerUserId = userPreferencesRepository.userPreferences.first().sync.rommUserId
+        val ownerUserId = syncPreferencesRepository.preferences.first().rommUserId
         var game = initialGame
         repeat(2) {
             val storedPackage = game.steamLauncher?.takeIf { it != GameEntity.LAUNCHER_UNSPECIFIED }
@@ -681,7 +683,7 @@ class GameLauncher @Inject constructor(
                 return LaunchResult.NoSteamLauncher(storedPackage, LaunchResult.NoSteamLauncher.Reason.UPDATING)
             }
             if (storedPackage != null && game.launcherSetManually && appsRepository.isPackageMissing(storedPackage)) {
-                if (userPreferencesRepository.userPreferences.first().sync.rommUserId != ownerUserId) return LaunchResult.Cancelled
+                if (syncPreferencesRepository.preferences.first().rommUserId != ownerUserId) return LaunchResult.Cancelled
                 if (gameDao.compareAndSetSteamLauncher(game.id, storedPackage, true, storedPackage, false, ownerUserId) == 0) {
                     game = gameDao.getById(game.id) ?: return LaunchResult.Cancelled
                     return@repeat
@@ -709,7 +711,7 @@ class GameLauncher @Inject constructor(
             if (storedPackage != null && replacement != null && replacement != storedPackage &&
                 !game.launcherSetManually && appsRepository.isPackageMissing(storedPackage)
             ) {
-                if (userPreferencesRepository.userPreferences.first().sync.rommUserId != ownerUserId) return LaunchResult.Cancelled
+                if (syncPreferencesRepository.preferences.first().rommUserId != ownerUserId) return LaunchResult.Cancelled
                 if (gameDao.compareAndSetSteamLauncher(game.id, storedPackage, false, replacement, false, ownerUserId) == 0) {
                     game = gameDao.getById(game.id) ?: return LaunchResult.Cancelled
                     return@repeat
@@ -722,7 +724,7 @@ class GameLauncher @Inject constructor(
                 SteamLaunchers.forPromptOption(answer)?.packageName ?: return LaunchResult.Cancelled
             } else candidates.single()
             val launcher = SteamLaunchers.getByPackage(chosenPackage) ?: return LaunchResult.Cancelled
-            if (userPreferencesRepository.userPreferences.first().sync.rommUserId != ownerUserId) return LaunchResult.Cancelled
+            if (syncPreferencesRepository.preferences.first().rommUserId != ownerUserId) return LaunchResult.Cancelled
             if (!runCatching { launcher.isInstalled(context) }.getOrDefault(false)) {
                 return LaunchResult.NoSteamLauncher(chosenPackage, LaunchResult.NoSteamLauncher.Reason.NO_REPORTED_REPLACEMENT)
             }
@@ -806,7 +808,7 @@ class GameLauncher @Inject constructor(
         )
 
         Logger.info(TAG, "[BuiltIn] Launching: rom=${romFile.name}, core=$coreName, romSize=${romFile.length()}b, coreVars=${resolvedVariables.size}")
-        val builtinSettings = userPreferencesRepository.getBuiltinEmulatorSettings().first()
+        val builtinSettings = builtinPreferences.getBuiltinEmulatorSettings().first()
         val graphics = builtinGraphicsResolver.resolve(
             gameId = game.id,
             platformId = game.platformId,

@@ -170,6 +170,11 @@ class LibraryListingTest {
             homeTileRepository = mockk(relaxed = true),
             customGridShapeStore = mockk(relaxed = true),
             syncPreferencesRepository = mockk(relaxed = true),
+            controlsPreferencesRepository = mockk(relaxed = true),
+            displayPreferencesRepository = mockk<com.nendo.argosy.data.preferences.DisplayPreferencesRepository>(relaxed = true).also {
+                every { it.preferences } returns flowOf(prefs.display)
+            },
+            appPreferencesRepository = mockk(relaxed = true),
             soundManager = mockk(relaxed = true),
             gameActions = mockk(relaxed = true),
             gameLaunchDelegate = gameLaunchDelegate,

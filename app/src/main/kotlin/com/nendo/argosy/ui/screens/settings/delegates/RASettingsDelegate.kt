@@ -3,7 +3,8 @@ package com.nendo.argosy.ui.screens.settings.delegates
 import android.content.Context
 import android.util.Log
 import com.nendo.argosy.R
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.RALoginResult
 import com.nendo.argosy.data.repository.RAWebApiKeyCheck
 import com.nendo.argosy.data.repository.RAWebApiKeyRepository
@@ -33,7 +34,8 @@ private const val TAG = "RASettingsDelegate"
 
 class RASettingsDelegate @Inject constructor(
     private val raRepository: RetroAchievementsRepository,
-    private val prefsRepository: UserPreferencesRepository,
+    private val syncPreferences: SyncPreferencesRepository,
+    private val builtinEmulatorPreferences: BuiltinEmulatorPreferencesRepository,
     private val libretroSettingsRepo: LibretroSettingsRepository,
     private val webApiKeyRepository: RAWebApiKeyRepository,
     private val keyHealth: RAWebKeyHealth,
@@ -50,18 +52,18 @@ class RASettingsDelegate @Inject constructor(
     fun initialize(scope: CoroutineScope) {
         scope.launch {
             val credentials = raRepository.getCredentials()
-            val prefs = prefsRepository.userPreferences.first()
-            val builtinPrefs = prefsRepository.getBuiltinEmulatorSettings().first()
+            val sync = syncPreferences.preferences.first()
+            val builtinPrefs = builtinEmulatorPreferences.getBuiltinEmulatorSettings().first()
             val canPush = raRepository.hasWritableRetroArchConfig()
             _state.update {
                 it.copy(
                     isLoggedIn = credentials != null,
                     username = credentials?.username,
-                    proxyEnabled = prefs.sync.raProxyEnabled,
-                    proxyAddress = prefs.sync.raProxyAddress,
+                    proxyEnabled = sync.raProxyEnabled,
+                    proxyAddress = sync.raProxyAddress,
                     canPushToRetroArch = canPush,
                     defaultToHardcore = builtinPrefs.defaultToHardcore
-                ).withStoredKey(prefs.sync.raWebApiKey?.takeIf { key -> key.isNotBlank() })
+                ).withStoredKey(sync.raWebApiKey?.takeIf { key -> key.isNotBlank() })
             }
         }
 
@@ -73,7 +75,7 @@ class RASettingsDelegate @Inject constructor(
 
         scope.launch {
             combine(
-                prefsRepository.userPreferences.map { it.sync.raWebApiKey },
+                syncPreferences.preferences.map { it.raWebApiKey },
                 keyHealth.rejectedKey
             ) { storedKey, rejectedKey -> RAWebKeyHealth.isRejected(storedKey, rejectedKey) }
                 .distinctUntilChanged()
@@ -123,12 +125,12 @@ class RASettingsDelegate @Inject constructor(
 
     fun setProxyEnabled(scope: CoroutineScope, enabled: Boolean) {
         _state.update { it.copy(proxyEnabled = enabled) }
-        scope.launch { prefsRepository.setRAProxy(enabled, _state.value.proxyAddress) }
+        scope.launch { syncPreferences.setRAProxy(enabled, _state.value.proxyAddress) }
     }
 
     fun setProxyAddress(scope: CoroutineScope, address: String) {
         _state.update { it.copy(proxyAddress = address) }
-        scope.launch { prefsRepository.setRAProxy(_state.value.proxyEnabled, address) }
+        scope.launch { syncPreferences.setRAProxy(_state.value.proxyEnabled, address) }
     }
 
     fun setDefaultToHardcore(scope: CoroutineScope, mode: String) {

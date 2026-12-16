@@ -9,6 +9,7 @@ import com.nendo.argosy.data.local.entity.toListItem
 import com.nendo.argosy.data.model.SortPartition
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.LibraryLayout
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.CollectionRepository
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
@@ -119,6 +120,7 @@ class GameSetBrowser private constructor(
         val imageCacheManager: ImageCacheManager,
         val downloadFileStatusRepository: DownloadFileStatusRepository,
         val preferencesRepository: UserPreferencesRepository,
+        val appPreferencesRepository: AppPreferencesRepository,
         val soundManager: SoundFeedbackManager,
         val filterMemory: LibraryFilterMemory,
         val modalResetSignal: ModalResetSignal
@@ -391,7 +393,7 @@ class GameSetBrowser private constructor(
 
     private fun applySearchQuery(query: String) {
         if (query.isBlank()) return
-        scope.launch { deps.preferencesRepository.addLibraryRecentSearch(query) }
+        scope.launch { deps.appPreferencesRepository.addLibraryRecentSearch(query) }
         updateSearchQuery(query)
     }
 

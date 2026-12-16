@@ -54,6 +54,7 @@ class GameSetBrowserTest {
         preferencesRepository = mockk(relaxed = true) {
             every { userPreferences } returns flowOf(UserPreferences())
         },
+        appPreferencesRepository = mockk(relaxed = true),
         soundManager = mockk(relaxed = true),
         filterMemory = filterMemory,
         modalResetSignal = com.nendo.argosy.ui.ModalResetSignal()

@@ -9,7 +9,6 @@ import com.nendo.argosy.data.local.dao.PlatformLibretroSettingsDao
 import com.nendo.argosy.data.local.entity.PlatformLibretroSettingsEntity
 import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
 import com.nendo.argosy.data.preferences.EffectiveLibretroSettingsResolver
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.libretro.frame.FrameRegistry
 import com.nendo.argosy.libretro.shader.CustomShaderLoader
 import com.nendo.argosy.libretro.shader.ShaderChainConfig
@@ -28,7 +27,6 @@ class VideoSettingsManager(
     private val globalSettings: BuiltinEmulatorSettings,
     private val platformLibretroSettingsDao: PlatformLibretroSettingsDao,
     private val effectiveLibretroSettingsResolver: EffectiveLibretroSettingsResolver,
-    private val preferencesRepository: UserPreferencesRepository,
     private val frameRegistry: FrameRegistry,
     private val scope: CoroutineScope,
     private val shaderRegistryProvider: () -> ShaderRegistry,

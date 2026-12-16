@@ -12,7 +12,8 @@ import com.nendo.argosy.data.emulator.LaunchResult
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.SessionEndResult
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.HardcoreResolutionChoice
 import com.nendo.argosy.data.repository.SaveCacheManager
@@ -111,7 +112,8 @@ class GameLaunchDelegate @Inject constructor(
     private val application: Application,
     private val gameRepository: GameRepository,
     private val emulatorResolver: EmulatorResolver,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val builtinEmulatorPreferencesRepository: BuiltinEmulatorPreferencesRepository,
     private val launchGameUseCase: LaunchGameUseCase,
     private val launchWithSyncUseCase: LaunchWithSyncUseCase,
     private val playSessionTracker: PlaySessionTracker,
@@ -194,7 +196,7 @@ class GameLaunchDelegate @Inject constructor(
     ): Boolean =
         emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE &&
             game.achievementCount > 0 &&
-            preferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore == "hardcore" &&
+            builtinEmulatorPreferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore == "hardcore" &&
             retroAchievementsRepository.isLoggedIn()
 
     val syncOverlayState: StateFlow<SyncOverlayState?> = sessionEndCoordinator.syncOverlayState
@@ -438,9 +440,9 @@ class GameLaunchDelegate @Inject constructor(
                     onLaunchFailed()
                     return@launch
                 }
-                val prefs = preferencesRepository.preferences.first()
+                val prefs = syncPreferencesRepository.preferences.first()
                 val canSync = resolvedVariantId == null && game.isServerBacked && emulatorId != null &&
-                    SavePathRegistry.canSyncWithSettings(emulatorId, prefs.sync.saveSyncEnabled)
+                    SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)
                 android.util.Log.d("GameLaunchDelegate", "launchGame: emulatorPackage=$emulatorPackage, emulatorId=$emulatorId, canSync=$canSync")
 
                 if (canSync && !emulatorSetUpOrPlayAnyway(ticket, emulatorId, game.localPath)) {
@@ -577,7 +579,7 @@ class GameLaunchDelegate @Inject constructor(
                 }
 
                 val launchMode = when {
-                    !prefs.sync.secureSaves -> overrideLaunchMode?.takeUnless { it.isHardcore }
+                    !prefs.secureSaves -> overrideLaunchMode?.takeUnless { it.isHardcore }
                     hardcoreConflictChoice == HardcoreConflictChoice.KEEP_HARDCORE -> LaunchMode.RESUME_HARDCORE
                     overrideLaunchMode != null -> overrideLaunchMode
                     isActiveSaveHardcore(gameId) -> LaunchMode.RESUME_HARDCORE

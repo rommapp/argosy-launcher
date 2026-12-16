@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.apps
 
 import androidx.lifecycle.ViewModelStore
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.AppsRepository
@@ -17,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -36,6 +38,7 @@ class AppsDockPinObservationTest {
     private val prefs = MutableStateFlow(UserPreferences())
     private val repository = mockk<AppsRepository>(relaxed = true)
     private val preferences = mockk<UserPreferencesRepository>(relaxed = true)
+    private val appPreferences = mockk<AppPreferencesRepository>(relaxed = true)
     private val games = mockk<GameRepository>(relaxed = true)
     private val app = InstalledApp("test.app", "App", isSystemApp = false)
 
@@ -45,9 +48,10 @@ class AppsDockPinObservationTest {
         packages.tryEmit("")
         every { repository.packageChanges } returns packages
         every { preferences.preferences } returns prefs
+        every { appPreferences.preferences } returns prefs.map { it.app }
         coEvery { repository.getInstalledApps(includeSystemApps = true) } returns listOf(app)
         coEvery { games.getBySource(GameSource.ANDROID_APP) } returns emptyList()
-        coEvery { preferences.toggleDockPin(app.packageName) } answers {
+        coEvery { appPreferences.toggleDockPin(app.packageName) } answers {
             prefs.value = prefs.value.copy(app = prefs.value.app.copy(secondaryHomeApps = listOf(app.packageName)))
             true
         }
@@ -62,6 +66,7 @@ class AppsDockPinObservationTest {
     private fun viewModel() = AppsViewModel(
         appsRepository = repository,
         preferencesRepository = preferences,
+        appPreferencesRepository = appPreferences,
         soundManager = mockk(relaxed = true),
         gameRepository = games,
         playStoreService = mockk(relaxed = true),

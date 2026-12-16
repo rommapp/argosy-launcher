@@ -121,6 +121,9 @@ class GameDetailViewModel @Inject constructor(
     private val collectionModalDelegate: CollectionModalDelegate,
     private val imageCacheManager: ImageCacheManager,
     private val preferencesRepository: com.nendo.argosy.data.preferences.UserPreferencesRepository,
+    private val controlsPreferencesRepository: com.nendo.argosy.data.preferences.ControlsPreferencesRepository,
+    private val syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository,
+    private val builtinEmulatorPreferencesRepository: com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository,
     private val gameUpdateBus: GameUpdateBus,
     private val repairImageCacheUseCase: RepairImageCacheUseCase,
     private val modalResetSignal: ModalResetSignal,
@@ -329,9 +332,9 @@ class GameDetailViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            preferencesRepository.userPreferences.collect { prefs ->
-                pickerModalDelegate.menuWrapMode = prefs.controls.menuWrapMode
-                perGameSettingsDelegate.menuWrapMode = prefs.controls.menuWrapMode
+            controlsPreferencesRepository.preferences.collect { prefs ->
+                pickerModalDelegate.menuWrapMode = prefs.menuWrapMode
+                perGameSettingsDelegate.menuWrapMode = prefs.menuWrapMode
             }
         }
 
@@ -1245,11 +1248,11 @@ class GameDetailViewModel @Inject constructor(
         if (!displayedGame.isSteamGame || displayedGame.id != gameId) return
         val refreshVersion = ++steamLauncherRefreshVersion
         viewModelScope.launch {
-            val ownerUserId = preferencesRepository.userPreferences.first().sync.rommUserId
+            val ownerUserId = syncPreferencesRepository.preferences.first().rommUserId
             val game = gameRepository.getById(gameId) ?: return@launch
             val candidates = steamLauncherCandidates(game)
             val pathExists = downloadFileStatusRepository.pathExists(game.localPath)
-            if (preferencesRepository.userPreferences.first().sync.rommUserId != ownerUserId) return@launch
+            if (syncPreferencesRepository.preferences.first().rommUserId != ownerUserId) return@launch
             _uiState.update { state ->
                 val currentGame = state.game ?: return@update state
                 if (refreshVersion != steamLauncherRefreshVersion || currentGameId != gameId || currentGame.id != gameId) {
@@ -2227,7 +2230,7 @@ class GameDetailViewModel @Inject constructor(
         val game = _uiState.value.game ?: return
         moreOptionsDelegate.reset()
         viewModelScope.launch {
-            val builtinEnabled = preferencesRepository.userPreferences.first().builtinLibretroEnabled
+            val builtinEnabled = builtinEmulatorPreferencesRepository.isBuiltinLibretroEnabled().first()
             pickerModalDelegate.showEmulatorPicker(
                 game.id,
                 game.platformId,
@@ -2707,7 +2710,7 @@ class GameDetailViewModel @Inject constructor(
 
     fun disableSaveSync() {
         viewModelScope.launch {
-            preferencesRepository.setSaveSyncEnabled(false)
+            syncPreferencesRepository.setSaveSyncEnabled(false)
             _uiState.update { it.copy(showPermissionModal = false) }
             playGame()
         }

@@ -10,7 +10,7 @@ import javax.inject.Singleton
 
 @Singleton
 class EffectiveLibretroSettingsResolver @Inject constructor(
-    private val preferencesRepository: UserPreferencesRepository,
+    private val builtinPreferences: BuiltinEmulatorPreferencesRepository,
     private val platformLibretroSettingsDao: PlatformLibretroSettingsDao,
     private val frameRegistry: FrameRegistry
 ) {
@@ -18,7 +18,7 @@ class EffectiveLibretroSettingsResolver @Inject constructor(
         platformId: Long,
         platformSlug: String
     ): BuiltinEmulatorSettings =
-        getEffectiveSettings(platformId, platformSlug, preferencesRepository.getBuiltinEmulatorSettings().first())
+        getEffectiveSettings(platformId, platformSlug, builtinPreferences.getBuiltinEmulatorSettings().first())
 
     /**
      * The effective settings over an already-read [global], so a caller holding the global

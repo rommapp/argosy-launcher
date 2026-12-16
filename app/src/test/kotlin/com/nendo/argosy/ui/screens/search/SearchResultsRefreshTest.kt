@@ -97,6 +97,7 @@ class SearchResultsRefreshTest {
             gameRepository = games,
             platformRepository = platforms,
             preferencesRepository = preferences,
+            appPreferencesRepository = mockk(relaxed = true),
             downloadFileStatusRepository = files,
             gameNavigationContext = mockk(relaxed = true),
             gameActions = mockk(relaxed = true),

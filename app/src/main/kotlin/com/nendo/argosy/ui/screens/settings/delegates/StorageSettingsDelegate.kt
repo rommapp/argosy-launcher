@@ -13,7 +13,8 @@ import com.nendo.argosy.ui.common.notificationType
 import com.nendo.argosy.ui.common.toNotificationText
 import com.nendo.argosy.data.emulator.PeanutsBuilds
 import com.nendo.argosy.data.platform.PlatformFolderResolver
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.repository.DatabaseAdminRepository
 import com.nendo.argosy.data.repository.HardResetBlocker
 import com.nendo.argosy.data.repository.PlatformRepository
@@ -56,7 +57,8 @@ private const val PLATFORM_PURGE_NOTIFICATION_KEY = "platform-purge"
 
 class StorageSettingsDelegate @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val storagePreferences: StoragePreferencesRepository,
+    private val displayPreferences: DisplayPreferencesRepository,
     private val gameRepository: GameRepository,
     private val platformRepository: PlatformRepository,
     private val migrateStorageUseCase: MigrateStorageUseCase,
@@ -123,7 +125,7 @@ class StorageSettingsDelegate @Inject constructor(
         scope.launch {
             val current = _state.value.maxConcurrentDownloads
             val next = if (current >= 5) 1 else current + 1
-            preferencesRepository.setMaxConcurrentDownloads(next)
+            storagePreferences.setMaxConcurrentDownloads(next)
             _state.update { it.copy(maxConcurrentDownloads = next) }
         }
     }
@@ -133,7 +135,7 @@ class StorageSettingsDelegate @Inject constructor(
             val current = _state.value.maxConcurrentDownloads
             val next = (current + delta).coerceIn(1, 5)
             if (next != current) {
-                preferencesRepository.setMaxConcurrentDownloads(next)
+                storagePreferences.setMaxConcurrentDownloads(next)
                 _state.update { it.copy(maxConcurrentDownloads = next) }
             }
         }
@@ -142,7 +144,7 @@ class StorageSettingsDelegate @Inject constructor(
     fun toggleAllowRemoteInstalls(scope: CoroutineScope) {
         scope.launch {
             val next = !_state.value.allowRemoteInstalls
-            preferencesRepository.setAllowRemoteInstalls(next)
+            storagePreferences.setAllowRemoteInstalls(next)
             _state.update { it.copy(allowRemoteInstalls = next) }
         }
     }
@@ -150,7 +152,7 @@ class StorageSettingsDelegate @Inject constructor(
     fun toggleAutoStartDownloads(scope: CoroutineScope) {
         scope.launch {
             val next = !_state.value.autoStartDownloads
-            preferencesRepository.setAutoStartDownloads(next)
+            storagePreferences.setAutoStartDownloads(next)
             _state.update { it.copy(autoStartDownloads = next) }
         }
     }
@@ -158,7 +160,7 @@ class StorageSettingsDelegate @Inject constructor(
     fun toggleStageDownloadsInternally(scope: CoroutineScope) {
         scope.launch {
             val next = !_state.value.stageDownloadsInternally
-            preferencesRepository.setStageDownloadsInternally(next)
+            storagePreferences.setStageDownloadsInternally(next)
             _state.update { it.copy(stageDownloadsInternally = next) }
         }
     }
@@ -166,7 +168,7 @@ class StorageSettingsDelegate @Inject constructor(
     fun toggleFolderNameFromRom(scope: CoroutineScope) {
         scope.launch {
             val next = !_state.value.folderNameFromRom
-            preferencesRepository.setFolderNameFromRom(next)
+            storagePreferences.setFolderNameFromRom(next)
             _state.update { it.copy(folderNameFromRom = next) }
         }
     }
@@ -234,7 +236,7 @@ class StorageSettingsDelegate @Inject constructor(
         scope.launch {
             val thresholds = listOf(50, 100, 250, 500)
             val next = cycleInList(_state.value.instantDownloadThresholdMb, thresholds, direction)
-            preferencesRepository.setInstantDownloadThresholdMb(next)
+            storagePreferences.setInstantDownloadThresholdMb(next)
             _state.update { it.copy(instantDownloadThresholdMb = next) }
         }
     }
@@ -302,7 +304,7 @@ class StorageSettingsDelegate @Inject constructor(
 
     private fun applyStoragePath(uriString: String, scope: CoroutineScope) {
         scope.launch {
-            preferencesRepository.setRomStoragePath(uriString)
+            storagePreferences.setRomStoragePath(uriString)
             val availableSpace = gameRepository.getAvailableStorageBytes()
             _state.update {
                 it.copy(
@@ -398,7 +400,7 @@ class StorageSettingsDelegate @Inject constructor(
 
     fun setRomStoragePath(scope: CoroutineScope, path: String) {
         scope.launch {
-            preferencesRepository.setRomStoragePath(path)
+            storagePreferences.setRomStoragePath(path)
             _state.update { it.copy(romStoragePath = path) }
         }
     }
@@ -554,7 +556,7 @@ class StorageSettingsDelegate @Inject constructor(
     fun setPeanutsBuildPath(scope: CoroutineScope, path: String?) {
         if (path != null && rejectIfPrivateAppPath(path)) return
         scope.launch {
-            preferencesRepository.setPeanutsBuildPath(path)
+            storagePreferences.setPeanutsBuildPath(path)
             _state.update { it.copy(peanutsBuildPath = path) }
             peanutsBuilds.refresh()
         }
@@ -984,7 +986,7 @@ class StorageSettingsDelegate @Inject constructor(
 
     fun toggleWeeklyIntegrityCheck(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setWeeklyIntegrityCheckEnabled(enabled)
+            storagePreferences.setWeeklyIntegrityCheckEnabled(enabled)
             _state.update { it.copy(weeklyIntegrityCheckEnabled = enabled) }
         }
     }
@@ -993,7 +995,7 @@ class StorageSettingsDelegate @Inject constructor(
         scope.launch {
             val current = _state.value.screenDimmerEnabled
             val next = !current
-            preferencesRepository.setScreenDimmerEnabled(next)
+            displayPreferences.setScreenDimmerEnabled(next)
             _state.update { it.copy(screenDimmerEnabled = next) }
         }
     }
@@ -1002,7 +1004,7 @@ class StorageSettingsDelegate @Inject constructor(
         scope.launch {
             val current = _state.value.screenDimmerTimeoutMinutes
             val next = if (current >= 5) 1 else current + 1
-            preferencesRepository.setScreenDimmerTimeoutMinutes(next)
+            displayPreferences.setScreenDimmerTimeoutMinutes(next)
             _state.update { it.copy(screenDimmerTimeoutMinutes = next) }
         }
     }
@@ -1011,7 +1013,7 @@ class StorageSettingsDelegate @Inject constructor(
         scope.launch {
             val levels = listOf(40, 50, 60, 70)
             val next = cycleInList(_state.value.screenDimmerLevel, levels)
-            preferencesRepository.setScreenDimmerLevel(next)
+            displayPreferences.setScreenDimmerLevel(next)
             _state.update { it.copy(screenDimmerLevel = next) }
         }
     }
@@ -1021,7 +1023,7 @@ class StorageSettingsDelegate @Inject constructor(
             val current = _state.value.screenDimmerTimeoutMinutes
             val next = (current + delta).coerceIn(1, 5)
             if (next != current) {
-                preferencesRepository.setScreenDimmerTimeoutMinutes(next)
+                displayPreferences.setScreenDimmerTimeoutMinutes(next)
                 _state.update { it.copy(screenDimmerTimeoutMinutes = next) }
             }
         }
@@ -1032,7 +1034,7 @@ class StorageSettingsDelegate @Inject constructor(
             val current = _state.value.screenDimmerLevel
             val next = (current + delta * 10).coerceIn(40, 70)
             if (next != current) {
-                preferencesRepository.setScreenDimmerLevel(next)
+                displayPreferences.setScreenDimmerLevel(next)
                 _state.update { it.copy(screenDimmerLevel = next) }
             }
         }

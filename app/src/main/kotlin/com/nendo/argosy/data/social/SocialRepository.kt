@@ -303,13 +303,13 @@ class SocialRepository @Inject constructor(
                     is ArgosSocialService.ConnectionState.Connected -> {
                         achievementSyncSuppressed = false
                         val prefs = preferencesRepository.userPreferences.first()
-                        if (prefs.socialUsername != null) {
+                        if (prefs.sync.socialUsername != null) {
                             _connectionState.value = SocialConnectionState.Connected(
                                 SocialUser(
-                                    id = prefs.socialUserId ?: "",
-                                    username = prefs.socialUsername,
-                                    displayName = prefs.socialDisplayName ?: prefs.socialUsername,
-                                    avatarColor = prefs.socialAvatarColor ?: "#6366f1"
+                                    id = prefs.sync.socialUserId ?: "",
+                                    username = prefs.sync.socialUsername,
+                                    displayName = prefs.sync.socialDisplayName ?: prefs.sync.socialUsername,
+                                    avatarColor = prefs.sync.socialAvatarColor ?: "#6366f1"
                                 )
                             )
                             syncPlaySessions()
@@ -658,7 +658,7 @@ class SocialRepository @Inject constructor(
     private fun attemptAutoConnect() {
         scope.launch {
             val prefs = preferencesRepository.userPreferences.first()
-            if (prefs.isSocialLinked && prefs.socialSessionToken != null) {
+            if (prefs.isSocialLinked && prefs.sync.socialSessionToken != null) {
                 Log.d(TAG, "Auto-connecting with stored session token")
                 connectService()
             }
@@ -667,7 +667,7 @@ class SocialRepository @Inject constructor(
 
     private suspend fun connectService() {
         val prefs = preferencesRepository.userPreferences.first()
-        val token = prefs.socialSessionToken
+        val token = prefs.sync.socialSessionToken
         Log.d(TAG, "connectService: hasToken=${token != null}")
         if (token == null) {
             Log.w(TAG, "connectService: No token available")
@@ -707,7 +707,7 @@ class SocialRepository @Inject constructor(
      */
     suspend fun resumeAfterAccountSwitch() {
         val prefs = preferencesRepository.userPreferences.first()
-        if (prefs.isSocialLinked && prefs.socialSessionToken != null) {
+        if (prefs.isSocialLinked && prefs.sync.socialSessionToken != null) {
             connectService()
         }
         quayPassService.get().releaseAccountSwitchHold()
@@ -874,8 +874,8 @@ class SocialRepository @Inject constructor(
      */
     suspend fun syncPlaySessions(): SyncResult {
         val prefs = preferencesRepository.userPreferences.first()
-        val ownerUserId = prefs.rommUserId
-        val sessions = playSessionDao.getUnsyncedForSocial(prefs.lastPlaySessionSync, ownerUserId)
+        val ownerUserId = prefs.sync.rommUserId
+        val sessions = playSessionDao.getUnsyncedForSocial(prefs.sync.lastPlaySessionSync, ownerUserId)
 
         scope.launch { playSessionBackfill.uploadThenPull() }
 
@@ -883,7 +883,7 @@ class SocialRepository @Inject constructor(
             return SyncResult.Success(0)
         }
 
-        if (prefs.socialUsername == null) {
+        if (prefs.sync.socialUsername == null) {
             preferencesRepository.setLastPlaySessionSyncTime(sessions.maxOf { it.endTime })
             Log.d(TAG, "Skipped ${sessions.size} play sessions with no social account")
             return SyncResult.Success(0)
@@ -1400,7 +1400,7 @@ class SocialRepository @Inject constructor(
         gameTitle: String,
         data: Map<String, Any?>
     ) {
-        if (preferencesRepository.userPreferences.first().socialUsername == null) {
+        if (preferencesRepository.userPreferences.first().sync.socialUsername == null) {
             Log.d(TAG, "Skipped feed event with no social account: $eventType for $gameTitle")
             return
         }
@@ -1591,8 +1591,8 @@ class SocialRepository @Inject constructor(
 
         scope.launch {
             val prefs = preferencesRepository.userPreferences.first()
-            if (!prefs.socialOnlineStatusEnabled) return@launch
-            if (prefs.socialSuppressNotificationsInGame && playSessionTracker.activeSession.value != null) return@launch
+            if (!prefs.sync.socialOnlineStatusEnabled) return@launch
+            if (prefs.sync.socialSuppressNotificationsInGame && playSessionTracker.activeSession.value != null) return@launch
 
             val wasOfflineOrAway = oldPresence == null ||
                 oldPresence == PresenceStatus.OFFLINE ||
@@ -1606,10 +1606,10 @@ class SocialRepository @Inject constructor(
                 (oldPresence != PresenceStatus.IN_GAME || oldGame?.title != newGame.title)
 
             when {
-                startedPlayingNewGame && prefs.socialNotifyFriendPlaying ->
+                startedPlayingNewGame && prefs.sync.socialNotifyFriendPlaying ->
                     newGame?.let { presenceNotices.get().friendStartedPlaying(friend, it) }
                 wasOfflineOrAway && isNowOnline && !startedPlayingNewGame && !suppressOnlineNotice &&
-                    prefs.socialNotifyFriendOnline ->
+                    prefs.sync.socialNotifyFriendOnline ->
                     presenceNotices.get().friendCameOnline(friend)
             }
         }

@@ -31,8 +31,8 @@ class RAApiProvider @Inject constructor(
 
     private suspend fun resolveBaseUrl(): String {
         val prefs = prefsRepository.userPreferences.first()
-        if (!prefs.raProxyEnabled) return RAApi.BASE_URL
-        return normalizeProxyBaseUrl(prefs.raProxyAddress) ?: RAApi.BASE_URL
+        if (!prefs.sync.raProxyEnabled) return RAApi.BASE_URL
+        return normalizeProxyBaseUrl(prefs.sync.raProxyAddress) ?: RAApi.BASE_URL
     }
 
     private fun normalizeProxyBaseUrl(raw: String): String? {

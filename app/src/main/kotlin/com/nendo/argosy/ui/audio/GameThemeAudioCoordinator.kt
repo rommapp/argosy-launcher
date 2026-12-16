@@ -55,7 +55,7 @@ class GameThemeAudioCoordinator @Inject constructor(
 
     private suspend fun resolveSource(gameId: Long): AmbientOverrideSource? {
         val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.gameDetailThemeEnabled || !prefs.ambientAudioEnabled) return null
+        if (!prefs.controls.gameDetailThemeEnabled || !prefs.controls.ambientAudioEnabled) return null
 
         val resolved = resolveGameTheme(gameId)
             ?: if (romMRepository.ensureSoundtrackFiles(gameId)) resolveGameTheme(gameId) else null
@@ -63,7 +63,7 @@ class GameThemeAudioCoordinator @Inject constructor(
         return when (val theme = resolved) {
             null -> null
             is GameThemeSource.Local -> AmbientOverrideSource.Local(theme.path, theme.title)
-            is GameThemeSource.Stream -> buildRemoteSource(theme, prefs.rommToken)
+            is GameThemeSource.Stream -> buildRemoteSource(theme, prefs.sync.rommToken)
                 ?.also { cacheStreamInBackground(theme) }
         }
     }

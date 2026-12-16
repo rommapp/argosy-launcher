@@ -34,7 +34,7 @@ class DockReorderCoordinator(
 
     init {
         scope.launch {
-            preferences.userPreferences.map { it.secondaryHomeApps }.distinctUntilChanged().collect { order ->
+            preferences.userPreferences.map { it.app.secondaryHomeApps }.distinctUntilChanged().collect { order ->
                 if (order != pins.value) editing.value = null
                 pins.value = order
             }

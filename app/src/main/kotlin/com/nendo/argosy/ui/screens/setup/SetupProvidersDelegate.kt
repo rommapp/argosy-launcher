@@ -46,9 +46,9 @@ class SetupProvidersDelegate @Inject constructor(
             val prefs = preferencesRepository.userPreferences.first()
             _state.update {
                 it.copy(
-                    igdbClientId = it.igdbClientId.ifEmpty { prefs.igdbClientId.orEmpty() },
-                    igdbSecret = it.igdbSecret.ifEmpty { prefs.igdbClientSecret.orEmpty() },
-                    raWebApiKey = it.raWebApiKey.ifEmpty { prefs.raWebApiKey.orEmpty() }
+                    igdbClientId = it.igdbClientId.ifEmpty { prefs.metadataProviders.igdbClientId.orEmpty() },
+                    igdbSecret = it.igdbSecret.ifEmpty { prefs.metadataProviders.igdbClientSecret.orEmpty() },
+                    raWebApiKey = it.raWebApiKey.ifEmpty { prefs.sync.raWebApiKey.orEmpty() }
                 )
             }
         }

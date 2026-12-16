@@ -138,20 +138,20 @@ class FocusAccessibilityService : AccessibilityService() {
         instance = this
         scope.launch {
             preferencesRepository.userPreferences
-                .map { it.quickPanelInEmulators }
+                .map { it.controls.quickPanelInEmulators }
                 .distinctUntilChanged()
                 .collect { quickPanelEnabled = it }
         }
         scope.launch {
             preferencesRepository.userPreferences
-                .map { it.homeButtonInGames }
+                .map { it.controls.homeButtonInGames }
                 .distinctUntilChanged()
                 .collect { homeButtonInGames = it }
         }
         scope.launch {
             preferencesRepository.userPreferences
                 .map { prefs ->
-                    Triple(prefs.systemHotkeysEnabled, prefs.systemHomeCombo to prefs.systemBackCombo, prefs.controllerProfiles)
+                    Triple(prefs.controls.systemHotkeysEnabled, prefs.controls.systemHomeCombo to prefs.controls.systemBackCombo, prefs.controls.controllerProfiles)
                 }
                 .distinctUntilChanged()
                 .collect { (enabled, combos, profiles) ->

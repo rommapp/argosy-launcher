@@ -703,7 +703,7 @@ open class LibretroActivity : ComponentActivity() {
         applyOrientationLock(globalSettings.touchControlsLockOrientation)
         lifecycleScope.launch {
             preferencesRepository.userPreferences
-                .map { it.screenOrientation }
+                .map { it.display.screenOrientation }
                 .distinctUntilChanged()
                 .collect { mode ->
                     screenOrientationMode = mode
@@ -816,7 +816,7 @@ open class LibretroActivity : ComponentActivity() {
     private fun initializeControllerNotices() {
         controllerNotices = InGameControllerNotices(
             host = controllerNoticeHost,
-            informational = launchPreferences.notificationsEnabled && launchPreferences.notifyControllers
+            informational = launchPreferences.app.notificationsEnabled && launchPreferences.app.notifyControllers
         )
         portResolver.addPortClaimedListener(seatClaimedListener)
         lifecycleScope.launch(Dispatchers.Main) {
@@ -935,7 +935,7 @@ open class LibretroActivity : ComponentActivity() {
         launchPreferences = kotlinx.coroutines.runBlocking {
             preferencesRepository.preferences.first()
         }
-        secureSavesEnabled = launchPreferences.secureSaves
+        secureSavesEnabled = launchPreferences.sync.secureSaves
         if (!secureSavesEnabled && launchMode.isHardcore) {
             launchMode = if (launchMode == LaunchMode.RESUME_HARDCORE) LaunchMode.RESUME else LaunchMode.NEW_CASUAL
         }
@@ -1039,7 +1039,7 @@ open class LibretroActivity : ComponentActivity() {
             saveCacheManager = saveCacheManager,
             diskJudge = activeSaveDiskJudge,
             secureSaves = secureSavesEnabled,
-            ownerUserId = launchPreferences.rommUserId,
+            ownerUserId = launchPreferences.sync.rommUserId,
             usesExternalMemcard = SaveStateManager.usesExternalMemcard(platformSlug),
             channelName = channelName,
             isVariant = variantFileId >= 0,
@@ -1114,7 +1114,7 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun initializeInputHandlers() {
         val inputPrefs = launchPreferences
-        menuWrapMode = inputPrefs.menuWrapMode
+        menuWrapMode = inputPrefs.controls.menuWrapMode
         lifecycleScope.launch {
             connectedControllerTracker.activePad.collect { pad ->
                 glyphs = inputPrefs.buttonGlyphs(pad)
@@ -1122,7 +1122,7 @@ open class LibretroActivity : ComponentActivity() {
         }
         connectedControllers = inputConfigRepository.observeConnectedControllers()
             .stateIn(lifecycleScope, SharingStarted.Eagerly, emptyList())
-        menuInputHandler = LibretroMenuInputHandler(inputPrefs.controllerProfiles)
+        menuInputHandler = LibretroMenuInputHandler(inputPrefs.controls.controllerProfiles)
         com.nendo.argosy.ui.input.applyFeedbackPreferences(inputPrefs, hapticManager, soundManager)
         gamepadInputBridge = LibretroGamepadInputHandler(
             menuInputHandler = menuInputHandler,
@@ -1184,19 +1184,19 @@ open class LibretroActivity : ComponentActivity() {
             preferencesRepository.preferences
                 .combine(connectedControllerTracker.connectedControllerIds) { prefs, connectedIds ->
                     prefs to isGripAutoControllerConnected(
-                        autoEnabled = prefs.gripReserveMode == com.nendo.argosy.data.preferences.GripReserveMode.AUTO,
-                        autoControllerIds = prefs.gripAutoControllers.controllerIds,
+                        autoEnabled = prefs.display.gripReserveMode == com.nendo.argosy.data.preferences.GripReserveMode.AUTO,
+                        autoControllerIds = prefs.display.gripAutoControllers.controllerIds,
                         connectedControllerIds = connectedIds
                     )
                 }
                 .collect { (prefs, autoConnected) ->
-                    gripAutoControllersState = prefs.gripAutoControllers
-                    if (prefs.gripReserveMode == gripReserveModeState &&
-                        prefs.gripReservePercent == gripReservePercentState &&
+                    gripAutoControllersState = prefs.display.gripAutoControllers
+                    if (prefs.display.gripReserveMode == gripReserveModeState &&
+                        prefs.display.gripReservePercent == gripReservePercentState &&
                         autoConnected == gripAutoControllerConnectedState
                     ) return@collect
-                    gripReserveModeState = prefs.gripReserveMode
-                    gripReservePercentState = prefs.gripReservePercent
+                    gripReserveModeState = prefs.display.gripReserveMode
+                    gripReservePercentState = prefs.display.gripReservePercent
                     gripAutoControllerConnectedState = autoConnected
                     splitColumn?.let { applyPortraitSplit(it) }
                 }
@@ -2070,7 +2070,7 @@ open class LibretroActivity : ComponentActivity() {
                 com.nendo.argosy.ui.common.OverlayPanelEffect(open = resumeOverlayOpen)
                 val overlayPlacements = placeOverlays(
                     listOfNotNull(
-                        OverlayRequest(OverlayKind.NOTICES, launchPreferences.noticeCorner),
+                        OverlayRequest(OverlayKind.NOTICES, launchPreferences.app.noticeCorner),
                         OverlayRequest(OverlayKind.LAUNCH_STATUS, NoticeCorner.BOTTOM_START)
                             .takeIf { launchStatus != null },
                         OverlayRequest(OverlayKind.SAVE_WRITTEN, NoticeCorner.BOTTOM_START)

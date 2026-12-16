@@ -28,8 +28,8 @@ class GenerateRecommendationsUseCase @Inject constructor(
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val currentWeekKey = getCurrentWeekKey()
 
-        var penalties = prefs.recommendationPenalties.toMutableMap()
-        val lastDecayWeek = prefs.lastPenaltyDecayWeek
+        var penalties = prefs.app.recommendationPenalties.toMutableMap()
+        val lastDecayWeek = prefs.app.lastPenaltyDecayWeek
 
         if (lastDecayWeek != null && lastDecayWeek != currentWeekKey) {
             val weeksPassed = calculateWeeksPassed(lastDecayWeek, currentWeekKey)

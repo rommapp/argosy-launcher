@@ -43,7 +43,7 @@ class QuayPassMessageSyncCoordinator @Inject constructor(
                 socialService.connectionState,
                 preferencesRepository.userPreferences
             ) { state, prefs ->
-                state to prefs.quayPassMessageSyncPending
+                state to prefs.sync.quayPassMessageSyncPending
             }
                 .distinctUntilChanged()
                 .collect { (state, pending) ->
@@ -58,7 +58,7 @@ class QuayPassMessageSyncCoordinator @Inject constructor(
     }
 
     private suspend fun flush() {
-        val message = preferencesRepository.userPreferences.first().quayPassGreeting.orEmpty()
+        val message = preferencesRepository.userPreferences.first().sync.quayPassGreeting.orEmpty()
         val sent = socialService.sendQuayPassMessage(message)
         if (sent) {
             preferencesRepository.setQuayPassMessageSyncPending(false)
@@ -70,12 +70,12 @@ class QuayPassMessageSyncCoordinator @Inject constructor(
 
     private suspend fun pull() {
         val prefs = preferencesRepository.userPreferences.first()
-        val token = prefs.socialSessionToken ?: return
+        val token = prefs.sync.socialSessionToken ?: return
         val me = authManager.fetchMe(token) ?: return
-        if (!prefs.quayPassMessageSyncPending) {
+        if (!prefs.sync.quayPassMessageSyncPending) {
             preferencesRepository.setQuayPassGreetingFromServer(me.user?.quayPassMessage.orEmpty())
         }
-        if (!prefs.quayPassAvatarSyncPending) {
+        if (!prefs.sync.quayPassAvatarSyncPending) {
             preferencesRepository.setSocialAvatarFromServer(me.user?.quayPassAvatar)
         }
     }

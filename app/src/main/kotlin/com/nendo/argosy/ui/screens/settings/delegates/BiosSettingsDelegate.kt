@@ -112,7 +112,7 @@ class BiosSettingsDelegate @Inject constructor(
                 platformGroups = platformGroups,
                 totalFiles = totalFiles,
                 downloadedFiles = downloadedFiles,
-                customBiosPath = prefs.customBiosPath
+                customBiosPath = prefs.storage.customBiosPath
             )
         }
     }

@@ -675,7 +675,7 @@ class SaveSyncOrchestrator @Inject constructor(
 
     suspend fun syncSavesForNewDownload(gameId: Long, rommId: Long, emulatorId: String) = withContext(Dispatchers.IO) {
         val prefs = userPreferencesRepository.preferences.first()
-        if (!prefs.saveSyncEnabled) return@withContext
+        if (!prefs.sync.saveSyncEnabled) return@withContext
 
         val client = apiClient.get()
         val serverSaves = try {
@@ -802,7 +802,7 @@ class SaveSyncOrchestrator @Inject constructor(
 
     suspend fun forceSaveCheck(): ForceSaveCheckResult = withContext(Dispatchers.IO) {
         val prefs = userPreferencesRepository.preferences.first()
-        if (!prefs.saveSyncEnabled) return@withContext ForceSaveCheckResult(0, 0, "Save sync disabled")
+        if (!prefs.sync.saveSyncEnabled) return@withContext ForceSaveCheckResult(0, 0, "Save sync disabled")
 
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val client = apiClient.get()

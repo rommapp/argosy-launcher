@@ -132,7 +132,7 @@ class RaMetadataSource @Inject constructor(
      */
     suspend fun achievementComments(raAchievementId: Long): AchievementComments {
         val prefs = preferencesRepository.userPreferences.first()
-        if (prefs.raUsername.isNullOrBlank()) return AchievementComments.NotSignedIn
+        if (prefs.sync.raUsername.isNullOrBlank()) return AchievementComments.NotSignedIn
         val credentials = webCredentials() ?: return AchievementComments.NeedsKey
         return when (val result = webClient.achievementComments(credentials, raAchievementId).recordedFor(credentials)) {
             is RAWebResult.Success -> AchievementComments.Loaded(
@@ -183,8 +183,8 @@ class RaMetadataSource @Inject constructor(
      */
     suspend fun webGameProgress(raGameId: Long, through: Instant): RAWebGameProgress? {
         val prefs = preferencesRepository.userPreferences.first()
-        val apiKey = prefs.raWebApiKey?.takeIf { it.isNotBlank() } ?: return null
-        val username = prefs.raUsername?.takeIf { it.isNotBlank() }
+        val apiKey = prefs.sync.raWebApiKey?.takeIf { it.isNotBlank() } ?: return null
+        val username = prefs.sync.raUsername?.takeIf { it.isNotBlank() }
         val answer = if (username != null) {
             webClient.gameProgress(RAWebCredentials(username, apiKey), raGameId, through)
         } else {
@@ -217,8 +217,8 @@ class RaMetadataSource @Inject constructor(
 
     private suspend fun webCredentials(): RAWebCredentials? {
         val prefs = preferencesRepository.userPreferences.first()
-        val username = prefs.raUsername?.takeIf { it.isNotBlank() } ?: return null
-        val apiKey = prefs.raWebApiKey?.takeIf { it.isNotBlank() } ?: return null
+        val username = prefs.sync.raUsername?.takeIf { it.isNotBlank() } ?: return null
+        val apiKey = prefs.sync.raWebApiKey?.takeIf { it.isNotBlank() } ?: return null
         return RAWebCredentials(username, apiKey)
     }
 

@@ -94,7 +94,7 @@ class SessionEndCoordinator @Inject constructor(
             ?.let { EmulatorRegistry.getById(it) }
             ?: return false
         return emulator.launchConfig.requiresEmulatorKill ||
-            preferencesRepository.preferences.first().closeEmulatorOnSessionEnd
+            preferencesRepository.preferences.first().app.closeEmulatorOnSessionEnd
     }
 
     private fun stopEmulatorAfterSession(session: ActiveSession) {
@@ -134,7 +134,7 @@ class SessionEndCoordinator @Inject constructor(
 
         try {
             val prefs = preferencesRepository.preferences.first()
-            if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)) {
+            if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.sync.saveSyncEnabled)) {
                 playSessionTracker.endSession()
                 stopEmulatorAfterSession(session)
                 return

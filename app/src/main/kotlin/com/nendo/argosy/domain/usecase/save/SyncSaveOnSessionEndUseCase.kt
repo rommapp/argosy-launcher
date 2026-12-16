@@ -50,7 +50,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
 
     suspend fun canSync(gameId: Long, emulatorPackage: String): Boolean {
         val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.saveSyncEnabled) return false
+        if (!prefs.sync.saveSyncEnabled) return false
         if (!romMRepository.isConnected()) return false
 
         val game = gameDao.getById(gameId) ?: return false
@@ -58,7 +58,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
 
         val emulatorId = resolveSessionEmulatorId(game, emulatorPackage) ?: return false
 
-        return SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)
+        return SavePathRegistry.canSyncWithSettings(emulatorId, prefs.sync.saveSyncEnabled)
     }
 
     private suspend fun resolveSessionEmulatorId(game: GameEntity, emulatorPackage: String): String? =
@@ -75,7 +75,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
         isHardcore: Boolean = false,
         channelName: String? = null
     ): Result {
-        if (!preferencesRepository.userPreferences.first().saveSyncEnabled) return Result.NotConfigured
+        if (!preferencesRepository.userPreferences.first().sync.saveSyncEnabled) return Result.NotConfigured
         val game = gameDao.getById(gameId) ?: return Result.Error("Game not found")
         if (game.rommId == null) return Result.NotConfigured
         val emulatorId = resolveSessionEmulatorId(game, emulatorPackage) ?: return Result.NotConfigured
@@ -104,7 +104,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
         Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | Session end sync starting | emulatorPackage=$emulatorPackage, core=$coreName, sessionStart=$sessionStartTime, hardcore=$isHardcore")
 
         val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.saveSyncEnabled) {
+        if (!prefs.sync.saveSyncEnabled) {
             Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | Result=NOT_CONFIGURED | Save sync disabled in preferences")
             return Result.NotConfigured
         }

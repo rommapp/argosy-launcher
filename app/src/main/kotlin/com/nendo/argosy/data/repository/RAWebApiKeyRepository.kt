@@ -17,12 +17,12 @@ class RAWebApiKeyRepository @Inject constructor(
     private val keyHealth: RAWebKeyHealth
 ) {
     suspend fun storedKey(): String? =
-        preferencesRepository.userPreferences.first().raWebApiKey?.takeIf { it.isNotBlank() }
+        preferencesRepository.userPreferences.first().sync.raWebApiKey?.takeIf { it.isNotBlank() }
 
     suspend fun validateAndSave(candidate: String): RAWebApiKeyCheck {
         val key = candidate.trim()
         if (key.isEmpty()) return RAWebApiKeyCheck.EMPTY
-        val username = preferencesRepository.userPreferences.first().raUsername?.takeIf { it.isNotBlank() }
+        val username = preferencesRepository.userPreferences.first().sync.raUsername?.takeIf { it.isNotBlank() }
         val result = if (username != null) {
             webClient.userSummary(RAWebCredentials(username, key))
         } else {

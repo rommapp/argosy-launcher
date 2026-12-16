@@ -347,7 +347,7 @@ class StreamPlayerActivity : ComponentActivity() {
             userPreferencesRepository.preferences
                 .combine(connectedControllerTracker.activePad) { prefs, activePad -> prefs to activePad }
                 .collectLatest { (prefs, activePad) ->
-                    controllerProfiles = prefs.controllerProfiles
+                    controllerProfiles = prefs.controls.controllerProfiles
                     glyphs = prefs.buttonGlyphs(activePad)
                 }
         }

@@ -140,10 +140,10 @@ class AppsViewModel @Inject constructor(
     private fun observePreferences() {
         viewModelScope.launch {
             preferencesRepository.preferences.collect { prefs ->
-                secondaryHomeApps = prefs.secondaryHomeApps
+                secondaryHomeApps = prefs.app.secondaryHomeApps
                 _uiState.update { state ->
                     state.copy(
-                        gridDensity = prefs.gridDensity,
+                        gridDensity = prefs.display.gridDensity,
                         apps = state.apps.map { app ->
                             app.copy(isOnSecondaryHome = app.packageName in secondaryHomeApps)
                         }
@@ -158,7 +158,7 @@ class AppsViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
 
             val prefs = preferencesRepository.preferences.first()
-            visibleSystemApps = prefs.visibleSystemApps
+            visibleSystemApps = prefs.app.visibleSystemApps
             val allApps = appsRepository.getInstalledApps(includeSystemApps = true)
             systemInventory = allApps.filter { it.isSystemApp }
 
@@ -167,8 +167,8 @@ class AppsViewModel @Inject constructor(
                 .toSet()
 
             val listed = allApps.filter { app -> AppListFilter.isListed(app, visibleSystemApps) }
-            val (games, others) = AppListFilter.ordered(listed, prefs.appOrder).partition { app ->
-                isInGamesGroup(app.packageName, app.declaresGameCategory, prefs.gameApps, prefs.nonGameApps)
+            val (games, others) = AppListFilter.ordered(listed, prefs.app.appOrder).partition { app ->
+                isInGamesGroup(app.packageName, app.declaresGameCategory, prefs.app.gameApps, prefs.app.nonGameApps)
             }
             val apps = (games + others).map { app ->
                 app.toUi(
@@ -548,10 +548,10 @@ class AppsViewModel @Inject constructor(
             }
             val prefs = preferencesRepository.preferences.first()
             val options = displayAffinityHelper.getAppLaunchOptions(
-                preferredScreenKey = pinnedScreenKey ?: prefs.appDisplayTargets[packageName],
+                preferredScreenKey = pinnedScreenKey ?: prefs.app.appDisplayTargets[packageName],
                 rolesSwapped = sessionStateStore.isRolesSwapped(),
                 occupiedDisplayId = DualScreenManagerHolder.instance?.emulatorDisplayId,
-                defaultTarget = prefs.appsDisplayTarget
+                defaultTarget = prefs.display.appsDisplayTarget
             )
             _events.emit(AppsEvent.Launch(intent, options))
         }

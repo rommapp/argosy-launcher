@@ -61,7 +61,7 @@ internal suspend fun storeScreenLayout(
     screens: List<ScreenAssignment>,
     layout: ScreenLayout
 ) {
-    val stored = preferencesRepository.userPreferences.first().screenLayouts
+    val stored = preferencesRepository.userPreferences.first().display.screenLayouts
     val setKey = ScreenLayouts.setKeyOf(screens.map { it.key })
     val known = stored.layoutFor(setKey)
     val pin = known?.navigationMenuPin ?: layout.navigationMenuPin

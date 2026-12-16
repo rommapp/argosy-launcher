@@ -43,7 +43,7 @@ class QuayPassAvatarSyncCoordinator @Inject constructor(
                 socialService.connectionState,
                 preferencesRepository.userPreferences
             ) { state, prefs ->
-                state to prefs.quayPassAvatarSyncPending
+                state to prefs.sync.quayPassAvatarSyncPending
             }
                 .distinctUntilChanged()
                 .collect { (state, pending) ->
@@ -54,7 +54,7 @@ class QuayPassAvatarSyncCoordinator @Inject constructor(
 
     private suspend fun flush() {
         val prefs = preferencesRepository.userPreferences.first()
-        val sparse = if (prefs.socialAvatarUseDoodle) prefs.socialAvatarDoodle.orEmpty() else ""
+        val sparse = if (prefs.sync.socialAvatarUseDoodle) prefs.sync.socialAvatarDoodle.orEmpty() else ""
         val raster = QuayPassRasterPng.fromSparseBase64(sparse.takeIf { it.isNotEmpty() }).orEmpty()
         val sent = socialService.sendQuayPassAvatar(sparse, raster)
         if (sent) {

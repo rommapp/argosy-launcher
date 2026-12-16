@@ -32,11 +32,11 @@ class ActiveControllerProfiles @Inject constructor(
 ) {
     val active: Flow<ActiveControllerProfile> =
         combine(preferencesRepository.userPreferences, controllerTracker.activeController) { prefs, pad ->
-            resolve(prefs.controllerProfiles, pad?.controllerId)
+            resolve(prefs.controls.controllerProfiles, pad?.controllerId)
         }.distinctUntilChanged()
 
     fun current(prefs: UserPreferences): ActiveControllerProfile =
-        resolve(prefs.controllerProfiles, activeControllerId())
+        resolve(prefs.controls.controllerProfiles, activeControllerId())
 
     suspend fun setControllerLayout(layout: String) = edit { it.copy(controllerLayout = layout) }
 

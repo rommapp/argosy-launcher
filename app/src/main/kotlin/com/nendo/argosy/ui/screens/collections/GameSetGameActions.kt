@@ -188,7 +188,7 @@ class GameSetGameActions private constructor(
         val layout = if (settings.isList) LibraryLayout.LIST else LibraryLayout.GRID
         val density = settings.density.toGridDensity()
         scope.launch {
-            val current = deps.preferencesRepository.awaitLatest().gameSetView
+            val current = deps.preferencesRepository.awaitLatest().display.gameSetView
             if (layout != current.layout) deps.preferencesRepository.setGameSetLayout(layout)
             if (density != current.density) deps.preferencesRepository.setGameSetDensity(density)
         }

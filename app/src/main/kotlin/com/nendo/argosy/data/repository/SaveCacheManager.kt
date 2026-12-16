@@ -1301,7 +1301,7 @@ class SaveCacheManager @Inject constructor(
             return@withContext
         }
         val prefs = preferencesRepository.userPreferences.first()
-        val limit = prefs.saveCacheLimit
+        val limit = prefs.sync.saveCacheLimit
         val serverBacked = isServerBacked(gameId)
 
         val caches = owned.filter { it.rommSaveId == null }

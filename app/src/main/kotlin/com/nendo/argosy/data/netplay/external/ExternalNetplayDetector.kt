@@ -53,7 +53,7 @@ class ExternalNetplayDetector @Inject constructor(
                 preferencesRepository.userPreferences
             ) { session, prefs ->
                 session?.emulatorPackage?.takeIf {
-                    prefs.isSocialLinked && prefs.socialOnlineStatusEnabled && prefs.socialShowNowPlaying
+                    prefs.isSocialLinked && prefs.sync.socialOnlineStatusEnabled && prefs.sync.socialShowNowPlaying
                 }
             }
                 .distinctUntilChanged()

@@ -88,7 +88,7 @@ class RetroAchievementsRepository @Inject constructor(
      * [AchievementEntity.NO_OWNER] on a device with no paired account.
      */
     suspend fun activeOwnerUserId(): Long =
-        prefsRepository.userPreferences.first().rommUserId ?: AchievementEntity.NO_OWNER
+        prefsRepository.userPreferences.first().sync.rommUserId ?: AchievementEntity.NO_OWNER
 
     /**
      * The achievement rows already on disk for [gameId] under the active account, points-first.
@@ -119,13 +119,13 @@ class RetroAchievementsRepository @Inject constructor(
 
     suspend fun isLoggedIn(): Boolean {
         val prefs = prefsRepository.userPreferences.first()
-        return !prefs.raUsername.isNullOrBlank() && !prefs.raToken.isNullOrBlank()
+        return !prefs.sync.raUsername.isNullOrBlank() && !prefs.sync.raToken.isNullOrBlank()
     }
 
     suspend fun getCredentials(): RACredentials? {
         val prefs = prefsRepository.userPreferences.first()
-        val username = prefs.raUsername ?: return null
-        val token = prefs.raToken ?: return null
+        val username = prefs.sync.raUsername ?: return null
+        val token = prefs.sync.raToken ?: return null
         return RACredentials(username, token)
     }
 
@@ -310,7 +310,7 @@ class RetroAchievementsRepository @Inject constructor(
             syncType = SyncType.ACHIEVEMENT,
             priority = SyncPriority.PROPERTY,
             payloadJson = payloadCodec.encode(payload),
-            ownerUserId = prefsRepository.preferences.first().rommUserId
+            ownerUserId = prefsRepository.preferences.first().sync.rommUserId
         )
         pendingSyncQueueDao.insert(entity)
         Logger.info(TAG, "Achievement $achievementRaId queued for later submission")

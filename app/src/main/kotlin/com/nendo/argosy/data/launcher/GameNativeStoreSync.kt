@@ -99,7 +99,7 @@ class GameNativeStoreSync @Inject constructor(
         storagePrefs.migrateLegacyGameNativeSyncDir()
         steamLibraryRepair.restoreSources()
         val dirs = storagePrefs.preferences.first().gameNativeSyncDirs
-        val cacheScreenshots = preferencesRepository.userPreferences.first().syncScreenshotsEnabled
+        val cacheScreenshots = preferencesRepository.userPreferences.first().sync.syncScreenshotsEnabled
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val results = linkedMapOf<GameNativeSyncFolder, StoreScanResult>()
         val droidDeckStores = linkedMapOf<StorePlatform, StoreScanResult>()

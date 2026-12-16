@@ -488,7 +488,7 @@ class MusicBrowserViewModel @Inject constructor(
                         postNotice(context.getString(R.string.media_music_notice_preview_failed))
                         return@launch
                     }
-                    val authToken = preferencesRepository.userPreferences.first().rommToken
+                    val authToken = preferencesRepository.userPreferences.first().sync.rommToken
                     val headers = romMRepository.mediaAuthHeaders(url, authToken)
                     player.setDataSource(context, Uri.parse(url), headers)
                 }

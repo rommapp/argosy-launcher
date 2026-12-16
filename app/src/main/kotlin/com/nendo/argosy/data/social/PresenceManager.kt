@@ -104,11 +104,11 @@ class PresenceManager @Inject constructor(
                 jellyfinPreferencesRepository.preferences
             ) { prefs, jellyfinPrefs ->
                 PresenceFlags(
-                    onlineStatusEnabled = prefs.socialOnlineStatusEnabled,
-                    showNowPlaying = prefs.socialShowNowPlaying,
+                    onlineStatusEnabled = prefs.sync.socialOnlineStatusEnabled,
+                    showNowPlaying = prefs.sync.socialShowNowPlaying,
                     shareMediaPresence = jellyfinPrefs.shareMediaPresence,
                     isSocialLinked = prefs.isSocialLinked,
-                    socialUserId = prefs.socialUserId,
+                    socialUserId = prefs.sync.socialUserId,
                     mediaOwnerId = jellyfinPrefs.userId
                 )
             }.distinctUntilChanged()

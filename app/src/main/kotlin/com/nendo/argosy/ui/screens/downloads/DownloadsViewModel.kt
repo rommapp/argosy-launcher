@@ -198,7 +198,7 @@ class DownloadsViewModel @Inject constructor(
         viewModelScope.launch {
             combine(
                 downloadManager.state,
-                preferencesRepository.preferences.map { it.maxConcurrentDownloads },
+                preferencesRepository.preferences.map { it.storage.maxConcurrentDownloads },
                 _mediaDownloads
             ) { downloadState, maxActive, mediaItems ->
                 MergedSources(downloadState, maxActive, mediaItems)

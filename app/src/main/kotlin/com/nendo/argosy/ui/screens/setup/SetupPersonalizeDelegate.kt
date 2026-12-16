@@ -84,18 +84,18 @@ class SetupPersonalizeDelegate @Inject constructor(
                 _state.update {
                     it.copy(
                         look = SetupLookState(
-                            themeMode = prefs.themeMode,
-                            primaryColor = prefs.primaryColor,
+                            themeMode = prefs.display.themeMode,
+                            primaryColor = prefs.display.primaryColor,
                             backdrop = prefs.toThemeState().surfaceBackdrop,
-                            homeLayout = prefs.homeLayout,
-                            libraryLayout = prefs.libraryLayout,
-                            boxArtShape = prefs.boxArtShape
+                            homeLayout = prefs.display.homeLayout,
+                            libraryLayout = prefs.display.libraryLayout,
+                            boxArtShape = prefs.display.boxArtShape
                         ),
                         controls = ControlsGuideState(
-                            buttons = prefs.gameButtons,
-                            quickNavigation = prefs.quickNavigation,
-                            selectLCombo = prefs.selectLCombo,
-                            selectRCombo = prefs.selectRCombo
+                            buttons = prefs.controls.gameButtons,
+                            quickNavigation = prefs.controls.quickNavigation,
+                            selectLCombo = prefs.controls.selectLCombo,
+                            selectRCombo = prefs.controls.selectRCombo
                         )
                     )
                 }

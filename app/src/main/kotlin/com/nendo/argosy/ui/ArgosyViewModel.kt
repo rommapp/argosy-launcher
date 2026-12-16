@@ -142,9 +142,9 @@ data class ScreenDimmerPreferences(
 )
 
 fun UserPreferences.toScreenDimmerPreferences() = ScreenDimmerPreferences(
-    enabled = screenDimmerEnabled,
-    timeoutMinutes = screenDimmerTimeoutMinutes,
-    level = screenDimmerLevel
+    enabled = display.screenDimmerEnabled,
+    timeoutMinutes = display.screenDimmerTimeoutMinutes,
+    level = display.screenDimmerLevel
 )
 
 data class DrawerItem(
@@ -332,7 +332,7 @@ class ArgosyViewModel @Inject constructor(
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private fun ownedConflictCount() = preferencesRepository.userPreferences
-        .map { it.rommUserId }
+        .map { it.sync.rommUserId }
         .distinctUntilChanged()
         .flatMapLatest {
             pendingConflictDao.getOpenCountFlow(
@@ -364,8 +364,8 @@ class ArgosyViewModel @Inject constructor(
             showStatusNetwork = prefs.statusBar.showNetwork,
             compactStatusBar = prefs.statusBar.compact,
             buttonGlyphs = prefs.buttonGlyphs(activePad),
-            menuWrapMode = prefs.menuWrapMode,
-            gameButtons = prefs.gameButtons
+            menuWrapMode = prefs.controls.menuWrapMode,
+            gameButtons = prefs.controls.gameButtons
         )
     }.stateIn(
         scope = viewModelScope,
@@ -436,8 +436,8 @@ class ArgosyViewModel @Inject constructor(
         DrawerState(
             serverState = serverState,
             localUser = (socialConnection as? SocialConnectionState.Connected)?.user,
-            localAvatarDoodle = userPrefs.socialAvatarDoodle.takeIf { userPrefs.socialAvatarUseDoodle },
-            rommUsername = userPrefs.rommUsername?.takeIf { it.isNotBlank() },
+            localAvatarDoodle = userPrefs.sync.socialAvatarDoodle.takeIf { userPrefs.sync.socialAvatarUseDoodle },
+            rommUsername = userPrefs.sync.rommUsername?.takeIf { it.isNotBlank() },
             rommAvatarUrl = rommAvatarUrl(userPrefs),
             downloadCount = downloadCount,
             saveSyncAttentionCount = saveSyncAttentionCount,
@@ -456,7 +456,7 @@ class ArgosyViewModel @Inject constructor(
         get() {
             val availability = navAvailability.state.value
             val pages = allDrawerItems.filter { availability.allows(it.route) }
-            val customGrid = preferencesRepository.latest?.homeLayout?.selected ==
+            val customGrid = preferencesRepository.latest?.display?.homeLayout?.selected ==
                 com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID
             if (!customGrid) return pages
             val afterHome = pages.indexOfFirst { it.route == Screen.Home.route } + 1
@@ -478,7 +478,7 @@ class ArgosyViewModel @Inject constructor(
     ) { availability, prefs, quickNavigation, raised ->
         val pages = allDrawerItems.filter { availability.allows(it.route) }
         val ring = if (quickNavigation) {
-            NavRing.resolve(prefs.navRingRoutes).mapNotNull { token ->
+            NavRing.resolve(prefs.controls.navRingRoutes).mapNotNull { token ->
                 pages.firstOrNull { NavRing.token(it.route) == token }
             }
         } else {
@@ -487,8 +487,8 @@ class ArgosyViewModel @Inject constructor(
         NavRingState(
             destinations = ring,
             pages = pages,
-            isBarVisible = NavBarVisibility.isVisible(quickNavigation, prefs.navBarAutoHide, raised),
-            isAlwaysVisible = NavBarVisibility.isAlwaysVisible(quickNavigation, prefs.navBarAutoHide)
+            isBarVisible = NavBarVisibility.isVisible(quickNavigation, prefs.controls.navBarAutoHide, raised),
+            isAlwaysVisible = NavBarVisibility.isAlwaysVisible(quickNavigation, prefs.controls.navBarAutoHide)
         )
     }.stateIn(
         scope = viewModelScope,
@@ -881,9 +881,9 @@ class ArgosyViewModel @Inject constructor(
 }
 
 internal fun rommAvatarUrl(prefs: UserPreferences): String? {
-    if (prefs.rommAvatarPath.isNullOrBlank()) return null
-    val baseUrl = prefs.rommBaseUrl?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() } ?: return null
-    val userId = prefs.rommUserId ?: return null
-    val revision = prefs.rommProfileUpdatedAt?.let { "?ts=${URLEncoder.encode(it, Charsets.UTF_8.name())}" }.orEmpty()
+    if (prefs.sync.rommAvatarPath.isNullOrBlank()) return null
+    val baseUrl = prefs.sync.rommBaseUrl?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() } ?: return null
+    val userId = prefs.sync.rommUserId ?: return null
+    val revision = prefs.sync.rommProfileUpdatedAt?.let { "?ts=${URLEncoder.encode(it, Charsets.UTF_8.name())}" }.orEmpty()
     return "$baseUrl/api/users/$userId/avatar$revision"
 }

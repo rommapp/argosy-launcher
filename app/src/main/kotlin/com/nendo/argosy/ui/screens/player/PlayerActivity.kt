@@ -316,7 +316,7 @@ class PlayerActivity : ComponentActivity() {
             userPreferencesRepository.preferences
                 .combine(connectedControllerTracker.activePad) { prefs, pad -> prefs to pad }
                 .collectLatest { (prefs, pad) ->
-                    controllerProfiles = prefs.controllerProfiles
+                    controllerProfiles = prefs.controls.controllerProfiles
                     glyphs = prefs.buttonGlyphs(pad)
                 }
         }

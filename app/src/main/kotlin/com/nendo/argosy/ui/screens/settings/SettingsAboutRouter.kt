@@ -99,10 +99,10 @@ internal fun routeConfirmImportSettings(vm: SettingsViewModel) {
 
 internal fun routeImportSettingsFrom(vm: SettingsViewModel, path: String) {
     vm.viewModelScope.launch {
-        val serverFolderNames = vm.preferencesRepository.userPreferences.first().platformFoldersFromServer
+        val serverFolderNames = vm.preferencesRepository.userPreferences.first().storage.platformFoldersFromServer
         when (val result = vm.settingsBackupRepository.importFromFile(path)) {
             is SettingsImportResult.Success -> {
-                val restoredServerFolderNames = vm.preferencesRepository.userPreferences.first().platformFoldersFromServer
+                val restoredServerFolderNames = vm.preferencesRepository.userPreferences.first().storage.platformFoldersFromServer
                 if (restoredServerFolderNames != serverFolderNames) {
                     vm.preferencesRepository.setPlatformFoldersFromServer(serverFolderNames)
                     vm.storageDelegate.requestPlatformFolderNames(vm.viewModelScope, restoredServerFolderNames)

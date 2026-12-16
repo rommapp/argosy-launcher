@@ -521,7 +521,7 @@ class SteamLibraryManager @Inject constructor(
         }
         Log.d(TAG, "Enriching ${steamGames.size} incomplete games with Store API data")
 
-        val cacheScreenshots = preferencesRepository.userPreferences.first().syncScreenshotsEnabled
+        val cacheScreenshots = preferencesRepository.userPreferences.first().sync.syncScreenshotsEnabled
 
         for (game in steamGames) {
             val steamAppId = game.steamAppId ?: continue

@@ -264,8 +264,8 @@ class PlaySessionTracker @Inject constructor(
             val recapFacts = sessionRecapFactsRecorder.factsFor(game, orphaned.emulatorPackage, orphaned.startTime, endTime)
             val sessionId = insertPlaySessionIfAbsent(
                 PlaySessionEntity(
-                    userId = prefs.socialUserId,
-                    ownerUserId = prefs.rommUserId,
+                    userId = prefs.sync.socialUserId,
+                    ownerUserId = prefs.sync.rommUserId,
                     gameId = orphaned.gameId,
                     igdbId = game?.igdbId,
                     gameTitle = game?.title ?: "Unknown",
@@ -871,8 +871,8 @@ class PlaySessionTracker @Inject constructor(
                 val recapFacts = sessionRecapFactsRecorder.factsFor(game, session.emulatorPackage, session.startTime, endTime)
                 val sessionId = insertPlaySessionIfAbsent(
                     PlaySessionEntity(
-                        userId = prefs.socialUserId,
-                        ownerUserId = prefs.rommUserId,
+                        userId = prefs.sync.socialUserId,
+                        ownerUserId = prefs.sync.rommUserId,
                         gameId = session.gameId,
                         igdbId = game?.igdbId,
                         gameTitle = game?.title ?: "Unknown",

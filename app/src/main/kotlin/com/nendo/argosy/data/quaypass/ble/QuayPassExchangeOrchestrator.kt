@@ -198,10 +198,10 @@ class QuayPassExchangeOrchestrator @Inject constructor(
     }
 
     private suspend fun localOwnerUserId(): Long? =
-        userPreferencesRepository.userPreferences.first().rommUserId
+        userPreferencesRepository.userPreferences.first().sync.rommUserId
 
     private suspend fun ourAccountUuid(): UUID? =
-        userPreferencesRepository.userPreferences.first().socialUserId
+        userPreferencesRepository.userPreferences.first().sync.socialUserId
             ?.let { runCatching { UUID.fromString(it) }.getOrNull() }
 
     private fun base64(bytes: ByteArray): String = Base64.getEncoder().encodeToString(bytes)

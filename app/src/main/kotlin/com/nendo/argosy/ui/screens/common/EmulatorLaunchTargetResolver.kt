@@ -46,7 +46,7 @@ class EmulatorLaunchTargetResolver @Inject constructor(
                 stored = EmulatorDisplayTarget.fromString(
                     emulatorConfigRepository.getEffectiveDisplayTarget(gameId)
                 ),
-                gamesDefault = preferencesRepository.userPreferences.first().gamesDisplayTarget,
+                gamesDefault = preferencesRepository.userPreferences.first().display.gamesDisplayTarget,
                 rolesSwapped = rolesSwapped
             )
         DualScreenManagerHolder.instance?.setEmulatorDisplay(placedOn(displayId, rolesSwapped))

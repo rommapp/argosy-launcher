@@ -165,7 +165,7 @@ class SecondaryHomeActivity :
                 if (!isInitialized) return@LaunchedEffect
                 dsm.preferencesRepository.userPreferences.collect { prefs ->
                     themeState.value = prefs.toThemeState()
-                    customFonts.value = resolveCustomFonts(prefs.displayFontPath, prefs.bodyFontPath)
+                    customFonts.value = resolveCustomFonts(prefs.display.displayFontPath, prefs.display.bodyFontPath)
                     statusBarItems.value = com.nendo.argosy.ui.components.statusBarItemsOf(prefs)
                 }
             }
@@ -797,7 +797,7 @@ class SecondaryHomeActivity :
         lifecycleScope.launch {
             dsm.preferencesRepository.userPreferences.collect { prefs ->
                 selectModifier.comboMap =
-                    SelectModifier.comboMapFrom(prefs.selectLCombo, prefs.selectRCombo)
+                    SelectModifier.comboMapFrom(prefs.controls.selectLCombo, prefs.controls.selectRCombo)
             }
         }
         dimWhileMediaIdle()

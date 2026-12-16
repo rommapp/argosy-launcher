@@ -79,7 +79,7 @@ class QuickFriendsController(
     private val focus = MutableStateFlow(QuickFriendsFocus())
     private val modal = MutableStateFlow<FriendsModal>(FriendsModal.None)
     private val appearOnline = preferencesRepository.userPreferences
-        .map { it.socialOnlineStatusEnabled }
+        .map { it.sync.socialOnlineStatusEnabled }
         .distinctUntilChanged()
 
     val state: StateFlow<QuickFriendsState> = combine(

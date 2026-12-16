@@ -75,7 +75,7 @@ class RommMusicSource @Inject constructor(
     override val catalogChanges: Flow<Unit> = index.revision.drop(1).map { }
 
     override suspend fun isConfigured(): Boolean =
-        !preferencesRepository.userPreferences.first().rommBaseUrl.isNullOrBlank()
+        !preferencesRepository.userPreferences.first().sync.rommBaseUrl.isNullOrBlank()
 
     private val albumsLock = Mutex()
     private var albumsMemo: AlbumsMemo? = null
@@ -164,7 +164,7 @@ class RommMusicSource @Inject constructor(
         if (!catalog.serverStatus.isUsable()) {
             return@withContext Result.failure(IOException("RomM playlists unavailable: ${catalog.serverStatus}"))
         }
-        val username = preferencesRepository.userPreferences.first().rommUsername?.takeIf { it.isNotBlank() }
+        val username = preferencesRepository.userPreferences.first().sync.rommUsername?.takeIf { it.isNotBlank() }
         Result.success(
             catalog.entries.mapNotNull { entry ->
                 val selection = entry.selection as? MusicSelection.ServerPlaylist ?: return@mapNotNull null
@@ -299,7 +299,7 @@ class RommMusicSource @Inject constructor(
     override suspend fun streamSource(track: MusicTrack): MusicTrackSource.Remote? {
         if (track.source != kind || track.id.startsWith(LOCAL_TRACK_PREFIX)) return null
         val url = musicLibrary.streamUrl(track.id) ?: return null
-        val token = preferencesRepository.userPreferences.first().rommToken
+        val token = preferencesRepository.userPreferences.first().sync.rommToken
         return MusicTrackSource.Remote(url, musicLibrary.authHeaders(url, token))
     }
 

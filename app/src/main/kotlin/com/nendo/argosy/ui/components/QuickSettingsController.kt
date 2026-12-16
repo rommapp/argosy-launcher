@@ -239,12 +239,12 @@ class QuickSettingsController(
     ) { (prefs, activeController), overlayUi, social, (deviceSettings, displayLevels, screens, hardwareStats), (powerState, activityState, tuningPanel) ->
         val controllerProfile = activeController.profile
         QuickSettingsState(
-            themeMode = prefs.themeMode,
-            screenOrientation = prefs.screenOrientation,
-            primaryColor = prefs.primaryColor,
-            soundEnabled = prefs.soundEnabled,
-            hapticEnabled = prefs.hapticEnabled,
-            vibrationStrength = prefs.hapticStrength,
+            themeMode = prefs.display.themeMode,
+            screenOrientation = prefs.display.screenOrientation,
+            primaryColor = prefs.display.primaryColor,
+            soundEnabled = prefs.controls.soundEnabled,
+            hapticEnabled = prefs.controls.hapticEnabled,
+            vibrationStrength = prefs.controls.hapticStrength,
             swapAB = controllerProfile.swapAB,
             swapXY = controllerProfile.swapXY,
             swapStartSelect = controllerProfile.swapStartSelect,
@@ -262,14 +262,14 @@ class QuickSettingsController(
             screenBrightness = displayLevels[DeviceLevelTarget.PRIMARY_BRIGHTNESS] ?: DEFAULT_BRIGHTNESS,
             secondaryBrightness = displayLevels[DeviceLevelTarget.SECONDARY_BRIGHTNESS],
             ledAvailable = ledController.isAvailable,
-            ledEnabled = prefs.ambientLedEnabled,
-            ledBrightness = prefs.ambientLedBrightness / LedBrightnessSteps.MAX.toFloat(),
+            ledEnabled = prefs.display.ambientLedEnabled,
+            ledBrightness = prefs.display.ambientLedBrightness / LedBrightnessSteps.MAX.toFloat(),
             isDualScreenActive = screens.active,
             isRolesSwapped = screens.rolesSwapped,
             overlay = overlayUi,
             isSocialLinked = prefs.isSocialLinked,
             isSocialConnected = social is SocialConnectionState.Connected,
-            quayPassEnabled = prefs.quayPassEnabled,
+            quayPassEnabled = prefs.sync.quayPassEnabled,
             hardwareStats = hardwareStats,
             powerRoute = powerState.route,
             powerSleepAvailable = powerState.sleepAvailable,
@@ -521,7 +521,7 @@ class QuickSettingsController(
     fun toggleQuayPass() {
         scope.launch {
             val prefs = preferencesRepository.userPreferences.first()
-            preferencesRepository.setQuayPassEnabled(!prefs.quayPassEnabled)
+            preferencesRepository.setQuayPassEnabled(!prefs.sync.quayPassEnabled)
         }
     }
 

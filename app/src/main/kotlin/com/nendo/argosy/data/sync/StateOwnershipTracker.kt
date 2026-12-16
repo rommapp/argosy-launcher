@@ -29,7 +29,7 @@ class StateOwnershipTracker @Inject constructor(
     private val stateOwnershipDao: StateOwnershipDao,
     private val userPreferencesRepository: UserPreferencesRepository
 ) {
-    suspend fun signedInUserId(): Long? = userPreferencesRepository.preferences.first().rommUserId
+    suspend fun signedInUserId(): Long? = userPreferencesRepository.preferences.first().sync.rommUserId
 
     suspend fun claim(statePath: String, emulatorId: String): StateClaim {
         val record = stateOwnershipDao.get(statePath, emulatorId) ?: return StateClaim.Unowned

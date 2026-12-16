@@ -73,7 +73,7 @@ private const val TAG = "ArgosyActivity"
 private const val AUDIO_FOCUS_WINDOW = "main"
 private val LAUNCH_EXTRA_KEYS = listOf("path", "romm_id", "game_id", "channel")
 internal fun shouldInitializeScreenCapture(prefs: UserPreferences): Boolean =
-    prefs.ambientLedEnabled && prefs.ambientLedScreenEnabled
+    prefs.display.ambientLedEnabled && prefs.display.ambientLedScreenEnabled
 
 internal enum class NonDefaultDisplayLaunch { RUN_HERE, YIELD, HAND_TO_COMPANION }
 
@@ -822,11 +822,11 @@ class ArgosyActivity : ComponentActivity() {
     private fun initCacheAndPreferences() {
         activityScope.launch {
             val prefs = preferencesRepository.preferences.first()
-            displayAffinityHelper.dualScreenEnabled = prefs.dualScreenEnabled
-            sessionStateStore.setDualScreenEnabled(prefs.dualScreenEnabled)
-            sessionStateStore.setSaveSyncEnabled(prefs.saveSyncEnabled)
+            displayAffinityHelper.dualScreenEnabled = prefs.display.dualScreenEnabled
+            sessionStateStore.setDualScreenEnabled(prefs.display.dualScreenEnabled)
+            sessionStateStore.setSaveSyncEnabled(prefs.sync.saveSyncEnabled)
             dualScreenManager.setDualScreenDevice(displayAffinityHelper.hasSecondaryDisplay)
-            imageCacheManager.setCustomCachePath(prefs.imageCachePath)
+            imageCacheManager.setCustomCachePath(prefs.sync.imageCachePath)
 
             if (imageCacheManager.needsLegacyCacheDirsMigration()) {
                 Log.i(TAG, "Migrating cover cache out of purgeable cacheDir to persistent storage")
@@ -860,7 +860,7 @@ class ArgosyActivity : ComponentActivity() {
                 if (validationResult.deletedFiles > 0 || validationResult.clearedPaths > 0) {
                     Log.i(TAG, "Cache validation: ${validationResult.deletedFiles} files deleted, ${validationResult.clearedPaths} paths cleared")
                 }
-                imageCacheManager.resumePendingArt(includeBoxFaces = prefs.boxArtCacheEnabled)
+                imageCacheManager.resumePendingArt(includeBoxFaces = prefs.sync.boxArtCacheEnabled)
             }
 
             if (shouldInitializeScreenCapture(prefs)) {
@@ -883,7 +883,7 @@ class ArgosyActivity : ComponentActivity() {
     }
 
     private suspend fun shouldOfferLiveWallpaper(prefs: UserPreferences): Boolean =
-        LockScreenScenes.canOffer(this, prefs.lockScreen.showsArt) &&
+        LockScreenScenes.canOffer(this, prefs.display.lockScreen.showsArt) &&
             !LockScreenScenes.isLiveActive(this) &&
             !displayPreferencesRepository.isLiveWallpaperOffered()
 

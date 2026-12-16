@@ -53,13 +53,13 @@ class InputTourDelegate @Inject constructor(
             combine(preferencesRepository.userPreferences, activeControllerProfiles.active) { prefs, active ->
                 TourSettingsSnapshot(
                     guide = ControlsGuideState(
-                        buttons = prefs.gameButtons,
-                        quickNavigation = prefs.quickNavigation,
-                        selectLCombo = prefs.selectLCombo,
-                        selectRCombo = prefs.selectRCombo
+                        buttons = prefs.controls.gameButtons,
+                        quickNavigation = prefs.controls.quickNavigation,
+                        selectLCombo = prefs.controls.selectLCombo,
+                        selectRCombo = prefs.controls.selectRCombo
                     ),
                     buttonIcons = active.profile.buttonIcons,
-                    quickPanelInEmulators = prefs.quickPanelInEmulators
+                    quickPanelInEmulators = prefs.controls.quickPanelInEmulators
                 )
             }.distinctUntilChanged().collect { snapshot ->
                 tour.syncSettings(snapshot.guide, snapshot.buttonIcons, snapshot.quickPanelInEmulators)

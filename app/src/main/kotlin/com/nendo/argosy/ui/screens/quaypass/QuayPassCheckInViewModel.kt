@@ -128,12 +128,12 @@ class QuayPassCheckInViewModel @Inject constructor(
 
     val ticketBalance: StateFlow<Int> =
         preferencesRepository.userPreferences
-            .map { it.quayPassTicketBalance }
+            .map { it.sync.quayPassTicketBalance }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     val greeting: StateFlow<String> =
         preferencesRepository.userPreferences
-            .map { it.quayPassGreeting ?: "" }
+            .map { it.sync.quayPassGreeting ?: "" }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
     val serviceState: StateFlow<QuayPassService.QuayPassRunState> = service.runState

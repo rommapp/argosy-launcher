@@ -398,11 +398,11 @@ class SocialViewModel @Inject constructor(
             preferencesRepository.userPreferences.collect { prefs ->
                 _uiState.update {
                     it.copy(
-                        socialOnlineStatus = prefs.socialOnlineStatusEnabled,
-                        socialShowNowPlaying = prefs.socialShowNowPlaying,
-                        socialNotifyFriendOnline = prefs.socialNotifyFriendOnline,
-                        socialNotifyFriendPlaying = prefs.socialNotifyFriendPlaying,
-                        socialSuppressNotificationsInGame = prefs.socialSuppressNotificationsInGame
+                        socialOnlineStatus = prefs.sync.socialOnlineStatusEnabled,
+                        socialShowNowPlaying = prefs.sync.socialShowNowPlaying,
+                        socialNotifyFriendOnline = prefs.sync.socialNotifyFriendOnline,
+                        socialNotifyFriendPlaying = prefs.sync.socialNotifyFriendPlaying,
+                        socialSuppressNotificationsInGame = prefs.sync.socialSuppressNotificationsInGame
                     )
                 }
             }

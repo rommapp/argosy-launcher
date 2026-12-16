@@ -177,9 +177,9 @@ class RomMLibrarySyncService @Inject constructor(
     private suspend fun doSyncLibraryChanges(since: Instant): SyncResult {
         val currentApi = api ?: return SyncResult(0, 0, 0, 0, listOf("Not connected"))
         val prefs = userPreferencesRepository.preferences.first()
-        val filters = prefs.syncFilters
-        boxArtCacheEnabledForSync = prefs.boxArtCacheEnabled
-        screenshotCacheEnabledForSync = prefs.syncScreenshotsEnabled
+        val filters = prefs.sync.syncFilters
+        boxArtCacheEnabledForSync = prefs.sync.boxArtCacheEnabled
+        screenshotCacheEnabledForSync = prefs.sync.syncScreenshotsEnabled
         val scope = resolveSyncScope(currentApi)
         val syncStartedAt = Instant.now()
         val queryFrom = since.minus(CHANGES_OVERLAP)
@@ -319,8 +319,8 @@ class RomMLibrarySyncService @Inject constructor(
             }
             syncMutex.withLock {
                 val prefs = userPreferencesRepository.preferences.first()
-                boxArtCacheEnabledForSync = prefs.boxArtCacheEnabled
-                screenshotCacheEnabledForSync = prefs.syncScreenshotsEnabled
+                boxArtCacheEnabledForSync = prefs.sync.boxArtCacheEnabled
+                screenshotCacheEnabledForSync = prefs.sync.syncScreenshotsEnabled
                 try {
                     if (!ensurePlatformRow(currentApi, rom.platformId)) {
                         return@withLock RomMResult.Error("Platform ${rom.platformId} not found on the server")
@@ -362,9 +362,9 @@ class RomMLibrarySyncService @Inject constructor(
             ?: return SyncResult(0, 0, 0, 0, listOf("Platform not found locally"))
 
         val prefs = userPreferencesRepository.preferences.first()
-        val filters = prefs.syncFilters
-        boxArtCacheEnabledForSync = prefs.boxArtCacheEnabled
-        screenshotCacheEnabledForSync = prefs.syncScreenshotsEnabled
+        val filters = prefs.sync.syncFilters
+        boxArtCacheEnabledForSync = prefs.sync.boxArtCacheEnabled
+        screenshotCacheEnabledForSync = prefs.sync.syncScreenshotsEnabled
         val scope = resolveSyncScope(currentApi)
 
         _syncProgress.update {
@@ -602,9 +602,9 @@ class RomMLibrarySyncService @Inject constructor(
         var platformsResumed = 0
 
         val prefs = userPreferencesRepository.preferences.first()
-        val filters = prefs.syncFilters
-        boxArtCacheEnabledForSync = prefs.boxArtCacheEnabled
-        screenshotCacheEnabledForSync = prefs.syncScreenshotsEnabled
+        val filters = prefs.sync.syncFilters
+        boxArtCacheEnabledForSync = prefs.sync.boxArtCacheEnabled
+        screenshotCacheEnabledForSync = prefs.sync.syncScreenshotsEnabled
         val scope = resolveSyncScope(currentApi)
 
         _syncProgress.value = SyncProgress(isSyncing = true)

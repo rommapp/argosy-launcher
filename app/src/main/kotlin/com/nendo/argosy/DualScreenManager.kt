@@ -208,7 +208,7 @@ class DualScreenManager(
     val panelMirroredToExternal: StateFlow<Boolean> =
         kotlinx.coroutines.flow.combine(
             preferencesRepository.userPreferences
-                .map { it.dualScreenEnabled }
+                .map { it.display.dualScreenEnabled }
                 .distinctUntilChanged(),
             screenEventTick
         ) { dualScreenEnabled, _ ->
@@ -358,7 +358,7 @@ class DualScreenManager(
         if (attached.isEmpty()) return null
         val keys = attached.map { it.key }
         val setKey = com.nendo.argosy.domain.model.ScreenLayouts.setKeyOf(keys)
-        val stored = preferencesRepository.userPreferences.first().screenLayouts
+        val stored = preferencesRepository.userPreferences.first().display.screenLayouts
         val known = stored.layoutFor(setKey)?.takeIf { stored -> attached.any { it.key == stored.primaryKey } }
         val layout = known ?: com.nendo.argosy.domain.model.ScreenLayout.defaultFor(
             attached.map {
@@ -1185,7 +1185,7 @@ class DualScreenManager(
         _presentationStyle
 
     private val _presentationBackgroundBlur =
-        MutableStateFlow(preferencesRepository.latest?.presentationBackgroundBlur ?: 0)
+        MutableStateFlow(preferencesRepository.latest?.display?.presentationBackgroundBlur ?: 0)
     val presentationBackgroundBlur: StateFlow<Int> = _presentationBackgroundBlur
 
     private val _selectSwapMode =
@@ -1496,10 +1496,10 @@ class DualScreenManager(
         preferencesObserverJob?.cancel()
         preferencesObserverJob = scope.launch {
             preferencesRepository.userPreferences.collect { prefs ->
-                menuWrapMode = prefs.menuWrapMode
-                _presentationStyle.value = prefs.presentationStyle
-                _presentationBackgroundBlur.value = prefs.presentationBackgroundBlur
-                _selectSwapMode.value = prefs.selectSwapMode
+                menuWrapMode = prefs.controls.menuWrapMode
+                _presentationStyle.value = prefs.display.presentationStyle
+                _presentationBackgroundBlur.value = prefs.display.presentationBackgroundBlur
+                _selectSwapMode.value = prefs.controls.selectSwapMode
             }
         }
     }
@@ -1575,7 +1575,7 @@ class DualScreenManager(
             var lastUserId: Long? = null
             var seeded = false
             preferencesRepository.userPreferences.collect { prefs ->
-                val userId = prefs.rommUserId
+                val userId = prefs.sync.rommUserId
                 if (!seeded) {
                     seeded = true
                     lastUserId = userId
@@ -1713,7 +1713,7 @@ class DualScreenManager(
      */
     val navigationMenuOnPresentation: StateFlow<Boolean> =
         kotlinx.coroutines.flow.combine(
-            preferencesRepository.userPreferences.map { it.screenLayouts }.distinctUntilChanged(),
+            preferencesRepository.userPreferences.map { it.display.screenLayouts }.distinctUntilChanged(),
             kotlinx.coroutines.flow.combine(_isRolesSwapped, appliedLayoutTick) { swapped, _ -> swapped },
             presentationShowsHints,
             _isDualScreenDevice,
@@ -1730,7 +1730,7 @@ class DualScreenManager(
 
     val dockOnPresentation: StateFlow<Boolean> =
         kotlinx.coroutines.flow.combine(
-            preferencesRepository.userPreferences.map { it.screenLayouts }.distinctUntilChanged(),
+            preferencesRepository.userPreferences.map { it.display.screenLayouts }.distinctUntilChanged(),
             kotlinx.coroutines.flow.combine(_isRolesSwapped, appliedLayoutTick) { swapped, _ -> swapped },
             presentationShowsHints,
             _isDualScreenDevice
@@ -2216,8 +2216,8 @@ class DualScreenManager(
         val prefs = preferencesRepository.preferences.first()
         return com.nendo.argosy.data.repository.AppListFilter.listedThenSystem(
             appsRepository.getInstalledApps(includeSystemApps = true),
-            prefs.visibleSystemApps,
-            prefs.appOrder
+            prefs.app.visibleSystemApps,
+            prefs.app.appOrder
         ).map { it.packageName to it.label }
     }
 
@@ -2689,10 +2689,10 @@ class DualScreenManager(
         scope.launch {
             val prefs = preferencesRepository.userPreferences.first()
             val options = displayAffinityHelper.getAppLaunchOptions(
-                preferredScreenKey = pinnedScreenKey ?: prefs.appDisplayTargets[packageName],
+                preferredScreenKey = pinnedScreenKey ?: prefs.app.appDisplayTargets[packageName],
                 rolesSwapped = sessionStateStore.isRolesSwapped(),
                 occupiedDisplayId = emulatorDisplayId,
-                defaultTarget = prefs.appsDisplayTarget
+                defaultTarget = prefs.display.appsDisplayTarget
             )
             if (options != null) activityContext.startActivity(intent, options)
             else activityContext.startActivity(intent)

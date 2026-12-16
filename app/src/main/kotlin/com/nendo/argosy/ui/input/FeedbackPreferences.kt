@@ -7,9 +7,9 @@ fun applyFeedbackPreferences(
     hapticManager: HapticFeedbackManager,
     soundManager: SoundFeedbackManager
 ) {
-    hapticManager.setEnabled(prefs.hapticEnabled)
-    hapticManager.setStrength(prefs.hapticStrength)
-    soundManager.setEnabled(prefs.soundEnabled)
-    soundManager.setVolume(prefs.soundVolume)
-    soundManager.setSoundConfigs(prefs.soundConfigs)
+    hapticManager.setEnabled(prefs.controls.hapticEnabled)
+    hapticManager.setStrength(prefs.controls.hapticStrength)
+    soundManager.setEnabled(prefs.controls.soundEnabled)
+    soundManager.setVolume(prefs.controls.soundVolume)
+    soundManager.setSoundConfigs(prefs.controls.soundConfigs)
 }

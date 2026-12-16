@@ -120,7 +120,7 @@ class BgmPlaylistCoordinator @Inject constructor(
     }
 
     private suspend fun importLegacySource() = withContext(Dispatchers.IO) {
-        val uri = preferencesRepository.preferences.first().ambientAudioUri ?: return@withContext
+        val uri = preferencesRepository.preferences.first().controls.ambientAudioUri ?: return@withContext
         if (uri == AmbientAudioManager.AMBIENT_SOURCE_PLAYLIST) return@withContext
         if (uri.startsWith("/")) {
             val file = File(uri)

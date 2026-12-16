@@ -202,7 +202,7 @@ class QuayPassCredentialManager @Inject constructor(
     }
 
     private suspend fun currentKeyAlias(): String =
-        QuayPassKeystore.aliasFor(userPrefs.userPreferences.first().rommUserId)
+        QuayPassKeystore.aliasFor(userPrefs.userPreferences.first().sync.rommUserId)
 
     private suspend fun isInstallOwnedBy(socialUserId: String?, alias: String): Boolean {
         val state = dataStore.data.first()
@@ -311,7 +311,7 @@ class QuayPassCredentialManager @Inject constructor(
         allowReRegister: Boolean = true
     ): StoredCredential? {
         val identity = userPrefs.userPreferences.first()
-        val sessionToken = identity.socialSessionToken ?: return null
+        val sessionToken = identity.sync.socialSessionToken ?: return null
         val req = IssueCredentialRequest(clientInstallId = installId)
         return try {
             val resp = if (refresh) api.refreshCredential(bearerHeader(sessionToken), req)
@@ -339,8 +339,8 @@ class QuayPassCredentialManager @Inject constructor(
                     discardInstall()
                     val newId = registerNewInstall(
                         sessionToken,
-                        identity.socialUserId,
-                        QuayPassKeystore.aliasFor(identity.rommUserId)
+                        identity.sync.socialUserId,
+                        QuayPassKeystore.aliasFor(identity.sync.rommUserId)
                     ) ?: return null
                     fetchCredential(newId, refresh = false, allowReRegister = false)
                 } else {

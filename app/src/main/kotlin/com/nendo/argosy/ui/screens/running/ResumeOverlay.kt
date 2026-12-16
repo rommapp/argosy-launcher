@@ -383,7 +383,7 @@ class ResumeOverlay @Inject constructor(
                     if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) close(this@Session)
                     return true
                 }
-                val gamepadEvent = prefs.value.controllerProfiles.forDevice(event.deviceId)
+                val gamepadEvent = prefs.value.controls.controllerProfiles.forDevice(event.deviceId)
                     .gamepadEventFor(event.keyCode)
                     ?: return super.dispatchKeyEvent(event)
                 if (gamepadEvent == GamepadEvent.Confirm) return onConfirmKey(event)

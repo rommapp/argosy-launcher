@@ -262,7 +262,7 @@ class UpdateRepository @Inject constructor(
 
     suspend fun listReleases(page: Int): Result<ReleasePage> {
         return try {
-            val betaEnabled = userPreferencesRepository.userPreferences.first().betaUpdatesEnabled
+            val betaEnabled = userPreferencesRepository.userPreferences.first().app.betaUpdatesEnabled
             val response = api.getReleases(perPage = RELEASES_PER_PAGE, page = page)
             if (!response.isSuccessful) {
                 return Result.failure(Exception("GitHub API returned ${response.code()}"))

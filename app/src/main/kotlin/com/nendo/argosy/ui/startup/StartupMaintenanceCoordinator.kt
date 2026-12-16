@@ -143,7 +143,7 @@ class StartupMaintenanceCoordinator @Inject constructor(
         Step(
             key = "server_removed",
             label = R.string.ui_startup_status_scanning_roms,
-            isDue = { preferencesRepository.userPreferences.first().syncFilters.deleteOrphans }
+            isDue = { preferencesRepository.userPreferences.first().sync.syncFilters.deleteOrphans }
         ) {
             romMRepository.pruneServerRemovedGames()
         },
@@ -158,8 +158,8 @@ class StartupMaintenanceCoordinator @Inject constructor(
 
     private suspend fun isWeeklyIntegrityCheckDue(): Boolean {
         val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.weeklyIntegrityCheckEnabled) return false
-        val lastCheck = prefs.lastIntegrityCheckTime ?: return true
+        if (!prefs.storage.weeklyIntegrityCheckEnabled) return false
+        val lastCheck = prefs.storage.lastIntegrityCheckTime ?: return true
         return System.currentTimeMillis() - lastCheck >= WEEKLY_INTEGRITY_INTERVAL_MS
     }
 

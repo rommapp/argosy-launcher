@@ -43,8 +43,8 @@ class SetupFoldersDelegate @Inject constructor(
                     folderChoicesFrom(
                         internalPath = probe.internalRomPath(),
                         sdCardPath = probe.sdCardRomPath(),
-                        savedRomPath = prefs.romStoragePath,
-                        savedCoverPath = prefs.imageCachePath
+                        savedRomPath = prefs.storage.romStoragePath,
+                        savedCoverPath = prefs.sync.imageCachePath
                     )
                 }
                 _state.update { if (it.loaded) it else choices }

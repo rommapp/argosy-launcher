@@ -172,7 +172,7 @@ class RomMCollectionSyncService @Inject constructor(
 
     private suspend fun checkFavoritesLocked(): RomMResult<Unit> {
         val prefs = userPreferencesRepository.preferences.first()
-        val lastCheck = prefs.lastFavoritesCheck
+        val lastCheck = prefs.sync.lastFavoritesCheck
         if (lastCheck != null) {
             val elapsed = Duration.between(lastCheck, Instant.now())
             if (elapsed.seconds < FAVORITES_CHECK_DEBOUNCE_SECONDS) {
@@ -185,7 +185,7 @@ class RomMCollectionSyncService @Inject constructor(
                 ?: return RomMResult.Error("Failed to get favorites collection")
 
             val remoteUpdatedAt = parseTimestamp(collection.updatedAt)
-            val lastSync = prefs.lastFavoritesSync
+            val lastSync = prefs.sync.lastFavoritesSync
 
             userPreferencesRepository.setLastFavoritesCheckTime(Instant.now())
 

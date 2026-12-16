@@ -50,7 +50,7 @@ class MetadataProvidersSettingsDelegate @Inject constructor(
     fun initialize(scope: CoroutineScope) {
         scope.launch {
             prefsRepository.userPreferences
-                .map { StoredProviders(it.igdbClientId, it.igdbClientSecret, it.hasheousEnabled, it.libretroThumbnailsEnabled) }
+                .map { StoredProviders(it.metadataProviders.igdbClientId, it.metadataProviders.igdbClientSecret, it.metadataProviders.hasheousEnabled, it.metadataProviders.libretroThumbnailsEnabled) }
                 .distinctUntilChanged()
                 .collect { stored -> _state.update { it.withStored(stored) } }
         }
@@ -73,7 +73,7 @@ class MetadataProvidersSettingsDelegate @Inject constructor(
         }
         scope.launch {
             prefsRepository.userPreferences
-                .map { !it.romStoragePath.isNullOrBlank() }
+                .map { !it.storage.romStoragePath.isNullOrBlank() }
                 .distinctUntilChanged()
                 .collect { set -> _state.update { it.copy(romFolderSet = set) } }
         }
@@ -107,8 +107,8 @@ class MetadataProvidersSettingsDelegate @Inject constructor(
         verifyJob?.cancel()
         verifyJob = scope.launch {
             val prefs = prefsRepository.userPreferences.first()
-            val clientId = prefs.igdbClientId?.trim().orEmpty()
-            val secret = prefs.igdbClientSecret?.trim().orEmpty()
+            val clientId = prefs.metadataProviders.igdbClientId?.trim().orEmpty()
+            val secret = prefs.metadataProviders.igdbClientSecret?.trim().orEmpty()
             if (clientId.isEmpty() || secret.isEmpty()) {
                 _state.update { it.copy(igdbStatus = IgdbConnectionStatus.NOT_SET_UP) }
                 return@launch
@@ -205,8 +205,8 @@ class MetadataProvidersSettingsDelegate @Inject constructor(
         scope.launch {
             val prefs = prefsRepository.userPreferences.first()
             when (field) {
-                IgdbCredentialField.CLIENT_ID -> providerPrefs.setIgdbCredentials(value, prefs.igdbClientSecret)
-                IgdbCredentialField.SECRET -> providerPrefs.setIgdbCredentials(prefs.igdbClientId, value)
+                IgdbCredentialField.CLIENT_ID -> providerPrefs.setIgdbCredentials(value, prefs.metadataProviders.igdbClientSecret)
+                IgdbCredentialField.SECRET -> providerPrefs.setIgdbCredentials(prefs.metadataProviders.igdbClientId, value)
             }
             verifyStored(scope)
         }

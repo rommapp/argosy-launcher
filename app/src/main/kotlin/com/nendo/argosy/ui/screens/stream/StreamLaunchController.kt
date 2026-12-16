@@ -58,7 +58,7 @@ class StreamLaunchController private constructor(
     val state: StateFlow<StreamLaunchUiState?> = _state.asStateFlow()
 
     val streamFirst: StateFlow<StreamFirstUi> = combine(
-        deps.preferences.userPreferences.map { it.notOnDeviceAction }.distinctUntilChanged(),
+        deps.preferences.userPreferences.map { it.sync.notOnDeviceAction }.distinctUntilChanged(),
         deps.configStore.availability
     ) { action, _ -> StreamFirstUi(action, deps.configStore.streamablePlatforms()) }
         .stateIn(scope, SharingStarted.Eagerly, StreamFirstUi())

@@ -48,7 +48,7 @@ class HomeLayoutWriter @Inject constructor(
      * stored custom grid, keeping its stored page count and scroll arrangement.
      */
     suspend fun writeCustomGrid(edited: CustomGridConfig) = writeLock.withLock {
-        val stored = preferencesRepository.userPreferences.first().homeLayout
+        val stored = preferencesRepository.userPreferences.first().display.homeLayout
         val previous = stored.customGrid
         val merged = previous.copy(
             columns = edited.columns,

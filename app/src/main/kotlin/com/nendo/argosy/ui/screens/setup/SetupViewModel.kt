@@ -178,7 +178,7 @@ class SetupViewModel @Inject constructor(
         setupStateRepository.seedNewInstallHomeLayout()
         val facts = setupStateRepository.facts.first()
         val prefs = preferencesRepository.userPreferences.first()
-        signIn.prefill(prefs.rommBaseUrl, facts.librarySignedIn)
+        signIn.prefill(prefs.sync.rommBaseUrl, facts.librarySignedIn)
         if (facts.librarySignedIn) requestPlatforms()
         _core.update {
             it.copy(
@@ -244,7 +244,7 @@ class SetupViewModel @Inject constructor(
         viewModelScope.launch {
             combine(
                 DualScreenManagerHolder.instanceFlow.flatMapLatest { it?.isRolesSwapped ?: flowOf(false) },
-                preferencesRepository.userPreferences.map { it.screenLayouts }.distinctUntilChanged()
+                preferencesRepository.userPreferences.map { it.display.screenLayouts }.distinctUntilChanged()
             ) { swapped, layouts -> swapped to layouts }
                 .distinctUntilChanged()
                 .drop(1)
@@ -273,7 +273,7 @@ class SetupViewModel @Inject constructor(
     private fun showSavedSaveSyncAnswer(onlyWhenAnswered: Boolean) {
         viewModelScope.launch {
             if (onlyWhenAnswered && !setupStateRepository.facts.first().saveSyncAnswered) return@launch
-            val enabled = preferencesRepository.userPreferences.first().saveSyncEnabled
+            val enabled = preferencesRepository.userPreferences.first().sync.saveSyncEnabled
             _core.update { it.copy(saveSyncOn = enabled) }
         }
     }

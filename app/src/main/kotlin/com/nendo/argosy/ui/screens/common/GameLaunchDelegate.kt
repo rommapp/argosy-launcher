@@ -440,7 +440,7 @@ class GameLaunchDelegate @Inject constructor(
                 }
                 val prefs = preferencesRepository.preferences.first()
                 val canSync = resolvedVariantId == null && game.isServerBacked && emulatorId != null &&
-                    SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)
+                    SavePathRegistry.canSyncWithSettings(emulatorId, prefs.sync.saveSyncEnabled)
                 android.util.Log.d("GameLaunchDelegate", "launchGame: emulatorPackage=$emulatorPackage, emulatorId=$emulatorId, canSync=$canSync")
 
                 if (canSync && !emulatorSetUpOrPlayAnyway(ticket, emulatorId, game.localPath)) {
@@ -577,7 +577,7 @@ class GameLaunchDelegate @Inject constructor(
                 }
 
                 val launchMode = when {
-                    !prefs.secureSaves -> overrideLaunchMode?.takeUnless { it.isHardcore }
+                    !prefs.sync.secureSaves -> overrideLaunchMode?.takeUnless { it.isHardcore }
                     hardcoreConflictChoice == HardcoreConflictChoice.KEEP_HARDCORE -> LaunchMode.RESUME_HARDCORE
                     overrideLaunchMode != null -> overrideLaunchMode
                     isActiveSaveHardcore(gameId) -> LaunchMode.RESUME_HARDCORE

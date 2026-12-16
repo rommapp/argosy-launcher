@@ -674,7 +674,7 @@ class GameLauncher @Inject constructor(
                 Logger.warn(TAG, "launchSteamGame() failed: missing steamAppId")
             }
 
-        val ownerUserId = userPreferencesRepository.userPreferences.first().rommUserId
+        val ownerUserId = userPreferencesRepository.userPreferences.first().sync.rommUserId
         var game = initialGame
         repeat(2) {
             val storedPackage = game.steamLauncher?.takeIf { it != GameEntity.LAUNCHER_UNSPECIFIED }
@@ -682,7 +682,7 @@ class GameLauncher @Inject constructor(
                 return LaunchResult.NoSteamLauncher(storedPackage, LaunchResult.NoSteamLauncher.Reason.UPDATING)
             }
             if (storedPackage != null && game.launcherSetManually && appsRepository.isPackageMissing(storedPackage)) {
-                if (userPreferencesRepository.userPreferences.first().rommUserId != ownerUserId) return LaunchResult.Cancelled
+                if (userPreferencesRepository.userPreferences.first().sync.rommUserId != ownerUserId) return LaunchResult.Cancelled
                 if (gameDao.compareAndSetSteamLauncher(game.id, storedPackage, true, storedPackage, false, ownerUserId) == 0) {
                     game = gameDao.getById(game.id) ?: return LaunchResult.Cancelled
                     return@repeat
@@ -710,7 +710,7 @@ class GameLauncher @Inject constructor(
             if (storedPackage != null && replacement != null && replacement != storedPackage &&
                 !game.launcherSetManually && appsRepository.isPackageMissing(storedPackage)
             ) {
-                if (userPreferencesRepository.userPreferences.first().rommUserId != ownerUserId) return LaunchResult.Cancelled
+                if (userPreferencesRepository.userPreferences.first().sync.rommUserId != ownerUserId) return LaunchResult.Cancelled
                 if (gameDao.compareAndSetSteamLauncher(game.id, storedPackage, false, replacement, false, ownerUserId) == 0) {
                     game = gameDao.getById(game.id) ?: return LaunchResult.Cancelled
                     return@repeat
@@ -723,7 +723,7 @@ class GameLauncher @Inject constructor(
                 SteamLaunchers.forPromptOption(answer)?.packageName ?: return LaunchResult.Cancelled
             } else candidates.single()
             val launcher = SteamLaunchers.getByPackage(chosenPackage) ?: return LaunchResult.Cancelled
-            if (userPreferencesRepository.userPreferences.first().rommUserId != ownerUserId) return LaunchResult.Cancelled
+            if (userPreferencesRepository.userPreferences.first().sync.rommUserId != ownerUserId) return LaunchResult.Cancelled
             if (!runCatching { launcher.isInstalled(context) }.getOrDefault(false)) {
                 return LaunchResult.NoSteamLauncher(chosenPackage, LaunchResult.NoSteamLauncher.Reason.NO_REPORTED_REPLACEMENT)
             }

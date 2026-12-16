@@ -150,17 +150,17 @@ class GameSetBrowser private constructor(
         scope.launch {
             deps.preferencesRepository.userPreferences.collect { prefs ->
                 partition.value = SortPartition(
-                    installedFirst = prefs.sortInstalledFirst,
-                    favoritesFirst = prefs.sortFavoritesFirst
+                    installedFirst = prefs.display.sortInstalledFirst,
+                    favoritesFirst = prefs.display.sortFavoritesFirst
                 )
                 _layout.update {
                     it.copy(
-                        libraryLayout = prefs.gameSetView.layout,
-                        gridDensity = prefs.gameSetView.density,
-                        boxArt3d = prefs.libraryBoxArt3d
+                        libraryLayout = prefs.display.gameSetView.layout,
+                        gridDensity = prefs.display.gameSetView.density,
+                        boxArt3d = prefs.display.libraryBoxArt3d
                     )
                 }
-                _filter.update { it.copy(panel = it.panel.copy(recentSearches = prefs.libraryRecentSearches)) }
+                _filter.update { it.copy(panel = it.panel.copy(recentSearches = prefs.app.libraryRecentSearches)) }
             }
         }
         scope.launch {

@@ -49,14 +49,14 @@ class HomeSyncDelegate @Inject constructor(
 
             if (romMRepository.isConnected()) {
                 val prefs = preferencesRepository.preferences.first()
-                val lastSync = prefs.lastRommSync
+                val lastSync = prefs.sync.lastRommSync
                 val oneWeekAgo = Instant.now().minus(AUTO_SYNC_DAYS, ChronoUnit.DAYS)
                 val isStale = lastSync == null || lastSync.isBefore(oneWeekAgo)
 
                 if (isStale && !platformSyncQueue.isLibraryBusyNow()) {
                     platformSyncQueue.enqueueLibrary(
                         initializeFirst = true,
-                        changesSince = prefs.rommChangesWatermark ?: lastSync,
+                        changesSince = prefs.sync.rommChangesWatermark ?: lastSync,
                         onComplete = onSyncComplete
                     )
                 } else {
@@ -87,7 +87,7 @@ class HomeSyncDelegate @Inject constructor(
         if (open.changelogEntry != null || open.inputTourOpen) return
         val prefs = preferencesRepository.preferences.first()
         val entry = takeReleaseEntry(prefs)
-        val tourSeen = prefs.seenRelease.inputTour
+        val tourSeen = prefs.app.seenRelease.inputTour
         val setupPending = !tourSeen && setupStateRepository.needsSetup.first()
         when (val popup = WhatsNew.pick(entry, tourSeen, setupPending)) {
             is WhatsNew.Release -> _state.update { it.copy(changelogEntry = popup.entry) }
@@ -97,7 +97,7 @@ class HomeSyncDelegate @Inject constructor(
     }
 
     private suspend fun takeReleaseEntry(prefs: UserPreferences): ChangelogEntry? {
-        val lastSeenVersion = prefs.seenRelease.version
+        val lastSeenVersion = prefs.app.seenRelease.version
         val currentVersion = BuildConfig.VERSION_NAME
 
         if (lastSeenVersion == null) {
@@ -108,10 +108,10 @@ class HomeSyncDelegate @Inject constructor(
         if (lastSeenVersion == currentVersion) return null
 
         val majorBefore = lastSeenVersion.substringBefore('.').toIntOrNull()
-        if (majorBefore != null && majorBefore < 2 && prefs.primaryColor == null) {
+        if (majorBefore != null && majorBefore < 2 && prefs.display.primaryColor == null) {
             preferencesRepository.setPrimaryColor(ColorTokens.Domain.legacyAccent.toArgb())
         }
-        val entry = Changelog.entryToShow(currentVersion, lastSeenVersion, prefs.seenRelease.whatsNew)
+        val entry = Changelog.entryToShow(currentVersion, lastSeenVersion, prefs.app.seenRelease.whatsNew)
         if (entry != null && entry.requiresActiveSteamAccount && steamAuthManager.getActiveAccount() == null) {
             return null
         }

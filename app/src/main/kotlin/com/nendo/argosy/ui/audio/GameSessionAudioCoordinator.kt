@@ -66,9 +66,9 @@ class GameSessionAudioCoordinator @Inject constructor(
             GameSessionAudio(
                 isBuiltIn = identity.isBuiltIn,
                 canDrawOverlays = isGranted(ArgosyPermission.DISPLAY_OVERLAY),
-                externalQuickPanelEnabled = prefs.quickPanelInEmulators && !identity.isStream,
+                externalQuickPanelEnabled = prefs.controls.quickPanelInEmulators && !identity.isStream,
                 accessibilityServiceEnabled = isGranted(ArgosyPermission.ACCESSIBILITY),
-                musicVolumePercent = prefs.ambientAudioGameVolume
+                musicVolumePercent = prefs.controls.ambientAudioGameVolume
             )
         }
     }

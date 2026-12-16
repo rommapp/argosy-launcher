@@ -115,10 +115,10 @@ class GamepadInputHandler @Inject constructor(
     init {
         scope.launch {
             preferencesRepository.preferences.collect { prefs ->
-                controllerProfiles = prefs.controllerProfiles
-                selectModifier.comboMap = SelectModifier.comboMapFrom(prefs.selectLCombo, prefs.selectRCombo)
-                openNavigationKey = prefs.openNavigationKey.takeIf(UiShortcutKeys::isBindable)
-                openQuickPanelKey = prefs.openQuickPanelKey.takeIf(UiShortcutKeys::isBindable)
+                controllerProfiles = prefs.controls.controllerProfiles
+                selectModifier.comboMap = SelectModifier.comboMapFrom(prefs.controls.selectLCombo, prefs.controls.selectRCombo)
+                openNavigationKey = prefs.controls.openNavigationKey.takeIf(UiShortcutKeys::isBindable)
+                openQuickPanelKey = prefs.controls.openQuickPanelKey.takeIf(UiShortcutKeys::isBindable)
             }
         }
     }

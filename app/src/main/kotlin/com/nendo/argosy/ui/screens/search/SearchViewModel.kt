@@ -184,7 +184,7 @@ class SearchViewModel @Inject constructor(
     private fun observeLanding() {
         viewModelScope.launch {
             preferencesRepository.preferences
-                .map { it.libraryRecentSearches to it.gridDensity }
+                .map { it.app.libraryRecentSearches to it.display.gridDensity }
                 .distinctUntilChanged()
                 .collect { (searches, density) ->
                     _uiState.update {

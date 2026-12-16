@@ -33,7 +33,7 @@ internal fun routeRefreshLaunchTargets(vm: SettingsViewModel) {
             val platformsSet = listedLaunchTargetPlatforms(vm).count {
                 (effective[it.id] ?: EmulatorDisplayTarget.DEFAULT) != EmulatorDisplayTarget.DEFAULT
             }
-            val appsSet = vm.preferencesRepository.userPreferences.first().appDisplayTargets.keys
+            val appsSet = vm.preferencesRepository.userPreferences.first().app.appDisplayTargets.keys
                 .count { isLaunchTargetApp(vm, it) }
             screens to platformsSet + appsSet
         }
@@ -219,9 +219,9 @@ private suspend fun readLaunchTargetInputs(vm: SettingsViewModel): LaunchTargetI
     }
     return LaunchTargetInputs(
         rolesSwapped = rolesSwapped,
-        gamesDefault = prefs.gamesDisplayTarget,
-        appsDefault = prefs.appsDisplayTarget,
-        appPins = prefs.appDisplayTargets,
+        gamesDefault = prefs.display.gamesDisplayTarget,
+        appsDefault = prefs.display.appsDisplayTarget,
+        appPins = prefs.app.appDisplayTargets,
         attached = attached
     )
 }

@@ -57,7 +57,7 @@ class DeepLinkLaunchCoordinator @Inject constructor(
     suspend fun awaitConnectionIfSyncing(gameId: Long) {
         if (romMRepository.isConnected()) return
         if (!romMRepository.serverState.value.isConfigured) return
-        if (!preferencesRepository.userPreferences.first().saveSyncEnabled) return
+        if (!preferencesRepository.userPreferences.first().sync.saveSyncEnabled) return
         if (gameRepository.getById(gameId)?.isServerBacked != true) return
 
         val connected = withTimeoutOrNull(CONNECT_TIMEOUT_MS) {

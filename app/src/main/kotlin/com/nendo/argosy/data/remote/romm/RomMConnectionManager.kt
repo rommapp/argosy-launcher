@@ -167,7 +167,7 @@ class RomMConnectionManager @Inject constructor(
     val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
 
     private val serverConfigured: Flow<Boolean> = combine(
-        userPreferencesRepository.preferences.map { !it.rommBaseUrl.isNullOrBlank() },
+        userPreferencesRepository.preferences.map { !it.sync.rommBaseUrl.isNullOrBlank() },
         flow { emitAll(rommAccountRepository.get().observeActiveAccount()) }
             .map { it?.addressCandidates().orEmpty().isNotEmpty() }
             .onStart { emit(false) }
@@ -315,8 +315,8 @@ class RomMConnectionManager @Inject constructor(
     private suspend fun storedConnection(): StoredConnection {
         val prefs = userPreferencesRepository.preferences.first()
         val candidates = rommAccountRepository.get().activeAddresses()
-            .ifEmpty { listOfNotNull(prefs.rommBaseUrl?.takeIf { it.isNotBlank() }) }
-        return StoredConnection(candidates, prefs.rommToken, prefs.rommDeviceId)
+            .ifEmpty { listOfNotNull(prefs.sync.rommBaseUrl?.takeIf { it.isNotBlank() }) }
+        return StoredConnection(candidates, prefs.sync.rommToken, prefs.sync.rommDeviceId)
     }
 
     /**
@@ -329,7 +329,7 @@ class RomMConnectionManager @Inject constructor(
     private suspend fun backfillIdentityIfMissing(token: String?) {
         if (token.isNullOrBlank()) return
         val stored = userPreferencesRepository.preferences.first()
-        if (stored.rommUserId != null) return
+        if (stored.sync.rommUserId != null) return
         val currentApi = api ?: return
         val user = fetchCurrentUser(currentApi) ?: return
         Logger.info(TAG, "backfillIdentityIfMissing: adopting user ${user.id} for an install with no stored identity")
@@ -463,8 +463,8 @@ class RomMConnectionManager @Inject constructor(
                 username = user.username,
                 baseUrl = newBaseUrl,
                 token = token,
-                deviceId = stored.rommDeviceId,
-                deviceClientVersion = stored.rommDeviceClientVersion
+                deviceId = stored.sync.rommDeviceId,
+                deviceClientVersion = stored.sync.rommDeviceClientVersion
             )
         }
     }
@@ -1000,8 +1000,8 @@ class RomMConnectionManager @Inject constructor(
         val clientVersion = BuildConfig.VERSION_NAME
 
         val prefs = userPreferencesRepository.preferences.first()
-        val existingDeviceId = prefs.rommDeviceId
-        val existingClientVersion = prefs.rommDeviceClientVersion
+        val existingDeviceId = prefs.sync.rommDeviceId
+        val existingClientVersion = prefs.sync.rommDeviceClientVersion
 
         if (trustStoredRegistration && existingDeviceId != null && existingClientVersion == clientVersion) {
             cachedDeviceId = existingDeviceId

@@ -337,7 +337,7 @@ class MediaDownloadManager @Inject constructor(
             hasTextSubtitles = text > 0,
             hasImageSubtitles = streams.size > text,
             burnsInImageSubtitles = preferencesRepository.userPreferences.first()
-                .mediaBurnInImageSubtitles,
+                .jellyfin.burnInImageSubtitles,
             anythingKnown = itemIds.any { mediaRepository.knownSourceFacts(it) != null }
         )
     }
@@ -349,7 +349,7 @@ class MediaDownloadManager @Inject constructor(
     }
 
     suspend fun defaultQuality(): MediaDownloadQuality =
-        preferencesRepository.userPreferences.first().mediaDownloadQuality
+        preferencesRepository.userPreferences.first().jellyfin.downloadQuality
 
     fun enqueue(itemId: String, quality: MediaDownloadQuality) = enqueueAll(listOf(itemId), quality)
 
@@ -1136,7 +1136,7 @@ class MediaDownloadManager @Inject constructor(
         val response = when (
             val result = apiClient.getPlaybackInfo(
                 item.itemId,
-                playbackRequest(userId, quality, prefs.mediaBurnInImageSubtitles, wantsTranscode)
+                playbackRequest(userId, quality, prefs.jellyfin.burnInImageSubtitles, wantsTranscode)
             )
         ) {
             is JellyfinResult.Success -> result.data
@@ -1166,7 +1166,7 @@ class MediaDownloadManager @Inject constructor(
             quality = quality,
             item = item,
             playSessionId = response.playSessionId,
-            burnIn = if (prefs.mediaBurnInImageSubtitles) burnInTarget(source) else null
+            burnIn = if (prefs.jellyfin.burnInImageSubtitles) burnInTarget(source) else null
         )
     }
 

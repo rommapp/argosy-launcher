@@ -26,9 +26,9 @@ class HomeTilePreloader @Inject constructor(
 ) {
     suspend fun preload(): HomeTilePreload {
         val prefs = preferencesRepository.awaitLatest()
-        if (prefs.homeLayout.selected != HomeLayoutKind.CUSTOM_GRID) return HomeTilePreload.NOT_CUSTOM_GRID
+        if (prefs.display.homeLayout.selected != HomeLayoutKind.CUSTOM_GRID) return HomeTilePreload.NOT_CUSTOM_GRID
         if (firstFrameCache.tiles != null) return HomeTilePreload.ALREADY_CACHED
-        val kind = prefs.homeLayout.customGrid.gridKind
+        val kind = prefs.display.homeLayout.customGrid.gridKind
         val stored = homeTileRepository.observeTiles(syncPreferencesRepository.getRommUserId(), kind).first()
         val shown = shownHomeTiles(stored, prefs.isJellyfinSignedIn)
         if (shown.isEmpty()) return HomeTilePreload.NO_TILES

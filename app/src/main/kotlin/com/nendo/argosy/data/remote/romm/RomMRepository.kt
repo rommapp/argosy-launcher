@@ -47,8 +47,8 @@ class RomMRepository @Inject constructor(
         val connectedNow = connectionManager.initialize(reprobe)
         if (connectedNow && connectionManager.isConnected()) {
             val prefs = userPreferencesRepository.preferences.first()
-            val hasRAAuth = !prefs.raUsername.isNullOrBlank() && !prefs.raToken.isNullOrBlank()
-            if (prefs.rommToken != null && !hasRAAuth) {
+            val hasRAAuth = !prefs.sync.raUsername.isNullOrBlank() && !prefs.sync.raToken.isNullOrBlank()
+            if (prefs.sync.rommToken != null && !hasRAAuth) {
                 achievementService.refreshRAProgressionOnStartup()
             }
         }

@@ -85,7 +85,7 @@ class HomeGamesController(
 
     fun writeSettings(settings: GamesViewSettings) {
         scope.launch {
-            val layout = preferences.userPreferences.first().homeLayout
+            val layout = preferences.userPreferences.first().display.homeLayout
             preferences.setHomeLayout(layout.copy(autoGrid = settings.toGamesLayoutConfig()))
         }
     }

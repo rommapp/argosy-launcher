@@ -63,7 +63,7 @@ class PrefetchGameSaveDataUseCase @Inject constructor(
         val previous = lastRunAt[gameId]
         if (previous != null && now - previous < THROTTLE_MS) return
 
-        if (!preferencesRepository.userPreferences.first().saveSyncEnabled) return
+        if (!preferencesRepository.userPreferences.first().sync.saveSyncEnabled) return
         val game = gameDao.getById(gameId) ?: return
         if (game.rommId == null || game.rommId <= 0L) return
         if (!isDownloaded(game)) return

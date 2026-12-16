@@ -82,8 +82,8 @@ class MediaLibraryViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.preferences.collect { prefs ->
                 _backdropSettings.value = MediaBackdropSettings(
-                    saturation = prefs.backgroundSaturation,
-                    opacity = prefs.backgroundOpacity
+                    saturation = prefs.display.backgroundSaturation,
+                    opacity = prefs.display.backgroundOpacity
                 )
             }
         }

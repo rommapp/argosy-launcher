@@ -107,7 +107,7 @@ class SyncSettingsDelegate @Inject constructor(
     fun observeSaveSync(scope: CoroutineScope) {
         scope.launch {
             preferencesRepository.preferences
-                .map { it.saveSyncEnabled }
+                .map { it.sync.saveSyncEnabled }
                 .distinctUntilChanged()
                 .collect { enabled -> _state.update { it.copy(saveSyncEnabled = enabled) } }
         }
@@ -140,21 +140,21 @@ class SyncSettingsDelegate @Inject constructor(
             _state.update {
                 it.copy(
                     downloadDefaults = downloadDefaults,
-                    syncFilters = prefs.syncFilters,
-                    regionPriority = prefs.regionPriority,
-                    secureSaves = prefs.secureSaves,
-                    stateCacheEnabled = prefs.stateCacheEnabled,
-                    saveCacheLimit = prefs.saveCacheLimit,
+                    syncFilters = prefs.sync.syncFilters,
+                    regionPriority = prefs.sync.regionPriority,
+                    secureSaves = prefs.sync.secureSaves,
+                    stateCacheEnabled = prefs.sync.stateCacheEnabled,
+                    saveCacheLimit = prefs.sync.saveCacheLimit,
                     hasStoragePermission = hasStoragePermission,
                     pendingUploadsCount = pendingCounts.pendingUploads,
-                    imageCachePath = prefs.imageCachePath,
+                    imageCachePath = prefs.sync.imageCachePath,
                     defaultImageCachePath = imageCacheManager.getDefaultCachePath(),
                     saveCacheCount = cacheCounts.saveCacheCount,
                     stateCacheCount = cacheCounts.stateCacheCount,
                     pathCacheCount = cacheCounts.pathCacheCount
                 )
             }
-            imageCacheManager.setCustomCachePath(prefs.imageCachePath)
+            imageCacheManager.setCustomCachePath(prefs.sync.imageCachePath)
         }
     }
 
@@ -938,7 +938,7 @@ class SyncSettingsDelegate @Inject constructor(
         scope.launch {
             try {
                 notificationManager.show(NotificationText.Res(R.string.notif_sync_settings_scan_scanning))
-                val secureSaves = preferencesRepository.userPreferences.first().secureSaves
+                val secureSaves = preferencesRepository.userPreferences.first().sync.secureSaves
                 val queued = saveSyncRepository.scanAndQueueLocalChanges(secureSaves)
                 if (queued > 0) {
                     notificationManager.show(

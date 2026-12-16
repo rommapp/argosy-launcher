@@ -58,7 +58,7 @@ class LaunchWithSyncUseCase @Inject constructor(
     @Deprecated("Use invokeWithProgress instead", ReplaceWith("invokeWithProgress(gameId)"))
     fun invoke(gameId: Long): Flow<SyncState> = flow {
         val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.saveSyncEnabled) {
+        if (!prefs.sync.saveSyncEnabled) {
             emit(SyncState.Skipped)
             return@flow
         }
@@ -86,14 +86,14 @@ class LaunchWithSyncUseCase @Inject constructor(
             return@flow
         }
 
-        if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)) {
+        if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.sync.saveSyncEnabled)) {
             emit(SyncState.Skipped)
             return@flow
         }
 
         emit(SyncState.CheckingConnection)
 
-        val syncResult = saveSyncRepository.preLaunchSyncForGame(gameId, game.rommId, emulatorId, channelName = null, secureSaves = prefs.secureSaves)
+        val syncResult = saveSyncRepository.preLaunchSyncForGame(gameId, game.rommId, emulatorId, channelName = null, secureSaves = prefs.sync.secureSaves)
 
         when (syncResult) {
             is PreLaunchSyncResult.NoConnection, is PreLaunchSyncResult.TimedOut -> {
@@ -224,9 +224,9 @@ class LaunchWithSyncUseCase @Inject constructor(
 
         val prefs = preferencesRepository.userPreferences.first()
         val game = gameDao.getById(gameId)
-        if (game != null) checkDiskLocally(game, channelName, prefs.secureSaves)
+        if (game != null) checkDiskLocally(game, channelName, prefs.sync.secureSaves)
 
-        if (!prefs.saveSyncEnabled || game?.isServerBacked == false) {
+        if (!prefs.sync.saveSyncEnabled || game?.isServerBacked == false) {
             emit(SyncProgress.Skipped)
             return@flow
         }
@@ -253,7 +253,7 @@ class LaunchWithSyncUseCase @Inject constructor(
             return@flow
         }
 
-        if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled)) {
+        if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.sync.saveSyncEnabled)) {
             if (romMRepository.isReachable()) {
                 refreshMainSiblingInBackground(gameId)
                 withinConnectionBudget(gameId) { syncStatesQuietly(gameId, emulatorPackage, channelName) }
@@ -282,7 +282,7 @@ class LaunchWithSyncUseCase @Inject constructor(
         val syncResult = withinConnectionBudget(gameId) {
             coroutineScope {
                 val stateSync = async { syncStatesQuietly(gameId, emulatorPackage, channelName) }
-                val saveSync = saveSyncRepository.preLaunchSyncForGame(gameId, game.rommId, emulatorId, channelName, secureSaves = prefs.secureSaves)
+                val saveSync = saveSyncRepository.preLaunchSyncForGame(gameId, game.rommId, emulatorId, channelName, secureSaves = prefs.sync.secureSaves)
                 stateSync.await()
                 saveSync
             }

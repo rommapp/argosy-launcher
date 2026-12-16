@@ -101,7 +101,7 @@ fun ControllerProfile.buttonGlyphs(detected: DetectedLayout?): ButtonGlyphs {
 }
 
 fun UserPreferences.buttonGlyphs(pad: ActivePad): ButtonGlyphs =
-    controllerProfiles.forController(pad.controllerId).buttonGlyphs(pad.layout)
+    controls.controllerProfiles.forController(pad.controllerId).buttonGlyphs(pad.layout)
 
 /**
  * Supplies the button glyphs to [content] for a surface that is not hosted inside `ArgosyApp`.

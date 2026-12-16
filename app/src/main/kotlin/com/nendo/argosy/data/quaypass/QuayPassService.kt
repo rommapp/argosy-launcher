@@ -106,7 +106,7 @@ class QuayPassService @Inject constructor(
 
         scope.launch {
             preferencesRepository.userPreferences
-                .map { ServiceTrigger(it.socialSessionToken, it.socialUserId, it.quayPassEnabled) }
+                .map { ServiceTrigger(it.sync.socialSessionToken, it.sync.socialUserId, it.sync.quayPassEnabled) }
                 .distinctUntilChanged()
                 .collect { trigger ->
                     val isLinked = trigger.sessionToken != null
@@ -149,10 +149,10 @@ class QuayPassService @Inject constructor(
             preferencesRepository.userPreferences
                 .map {
                     ProfileSnapshot(
-                        it.socialUsername,
-                        it.socialDisplayName,
-                        it.socialAvatarDoodle,
-                        it.socialAvatarUseDoodle
+                        it.sync.socialUsername,
+                        it.sync.socialDisplayName,
+                        it.sync.socialAvatarDoodle,
+                        it.sync.socialAvatarUseDoodle
                     )
                 }
                 .distinctUntilChanged()
@@ -321,8 +321,8 @@ class QuayPassService @Inject constructor(
 
     private suspend fun refreshOurBytes(): ByteArray? {
         val prefs = preferencesRepository.userPreferences.first()
-        val username = prefs.socialUsername ?: return null
-        val avatarRaster = buildAvatarRaster(prefs.socialAvatarDoodle, prefs.socialAvatarUseDoodle)
+        val username = prefs.sync.socialUsername ?: return null
+        val avatarRaster = buildAvatarRaster(prefs.sync.socialAvatarDoodle, prefs.sync.socialAvatarUseDoodle)
         val hiddenGameIds = syncPreferencesRepository.hiddenGameIds().first()
         val lastGame = cachedLastGame?.takeIf { game ->
             val igdbId = game.igdbId?.takeIf { it > 0 }?.toInt()
@@ -330,8 +330,8 @@ class QuayPassService @Inject constructor(
         }
         val profile = OutboundProfile(
             username = username,
-            displayName = prefs.socialDisplayName,
-            greeting = prefs.quayPassGreeting,
+            displayName = prefs.sync.socialDisplayName,
+            greeting = prefs.sync.quayPassGreeting,
             lastGameTitle = lastGame?.title,
             lastGamePlatform = lastGame?.platformSlug,
             lastGamePlaytimeMinutes = lastGame?.playTimeMinutes,

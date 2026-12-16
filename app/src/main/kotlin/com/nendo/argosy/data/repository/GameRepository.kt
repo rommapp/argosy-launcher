@@ -252,7 +252,7 @@ class GameRepository @Inject constructor(
     suspend fun romStorageVolumesReadable(): Boolean = withContext(Dispatchers.IO) {
         val roots = buildSet {
             add(legacyDownloadDir.absolutePath)
-            preferencesRepository.userPreferences.first().romStoragePath?.let { add(it) }
+            preferencesRepository.userPreferences.first().storage.romStoragePath?.let { add(it) }
             platformDao.getAllPlatforms().forEach { platform ->
                 platform.customRomPath?.let { add(it) }
             }

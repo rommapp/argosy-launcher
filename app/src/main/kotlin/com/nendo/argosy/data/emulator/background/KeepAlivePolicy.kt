@@ -29,7 +29,7 @@ class KeepAlivePolicy @Inject constructor(
     val isSupported: Boolean get() = RootShell.isAvailable
 
     private suspend fun keepsGamesAlive(): Boolean =
-        !preferencesRepository.preferences.first().closeEmulatorOnSessionEnd
+        !preferencesRepository.preferences.first().app.closeEmulatorOnSessionEnd
 
     /**
      * Never true for Argosy itself or an emulator that has to be stopped before every launch.

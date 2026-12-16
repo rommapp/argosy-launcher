@@ -330,8 +330,8 @@ class GameDetailViewModel @Inject constructor(
 
         viewModelScope.launch {
             preferencesRepository.userPreferences.collect { prefs ->
-                pickerModalDelegate.menuWrapMode = prefs.menuWrapMode
-                perGameSettingsDelegate.menuWrapMode = prefs.menuWrapMode
+                pickerModalDelegate.menuWrapMode = prefs.controls.menuWrapMode
+                perGameSettingsDelegate.menuWrapMode = prefs.controls.menuWrapMode
             }
         }
 
@@ -744,7 +744,7 @@ class GameDetailViewModel @Inject constructor(
 
             val emulatorId = emulatorResolver.getEmulatorIdForGame(gameId, game.platformId, game.platformSlug)
             val serverBacked = game.isServerBacked
-            val historyManageable = prefs.saveSyncEnabled || !serverBacked
+            val historyManageable = prefs.sync.saveSyncEnabled || !serverBacked
             val canManageSaves = historyManageable &&
                 downloadStatus == GameDownloadStatus.DOWNLOADED &&
                 emulatorId != null &&
@@ -834,7 +834,7 @@ class GameDetailViewModel @Inject constructor(
                     currentGameIndex = currentIndex,
                     isPrivate = isPrivate,
                     hasSocialAccount = hasSocial,
-                    syncScreenshotsEnabled = prefs.syncScreenshotsEnabled
+                    syncScreenshotsEnabled = prefs.sync.syncScreenshotsEnabled
                 )
             }
 
@@ -847,7 +847,7 @@ class GameDetailViewModel @Inject constructor(
             if (game.rommId != null) {
                 refreshUserPropsInBackground(gameId)
                 if (romMRepository.isVersionAtLeast(RomMCapabilities.SCREENSHOT_UPLOAD_MIN_VERSION)) {
-                    refreshGalleryScreenshotsInBackground(gameId, game.rommId, prefs.syncScreenshotsEnabled)
+                    refreshGalleryScreenshotsInBackground(gameId, game.rommId, prefs.sync.syncScreenshotsEnabled)
                 }
                 if (!game.isMultiDisc && (game.fileSizeBytes == null || game.fileSizeBytes == 0L)) {
                     downloadDelegate.refreshDownloadSizeInBackground(viewModelScope, game.rommId, gameId)
@@ -1245,11 +1245,11 @@ class GameDetailViewModel @Inject constructor(
         if (!displayedGame.isSteamGame || displayedGame.id != gameId) return
         val refreshVersion = ++steamLauncherRefreshVersion
         viewModelScope.launch {
-            val ownerUserId = preferencesRepository.userPreferences.first().rommUserId
+            val ownerUserId = preferencesRepository.userPreferences.first().sync.rommUserId
             val game = gameRepository.getById(gameId) ?: return@launch
             val candidates = steamLauncherCandidates(game)
             val pathExists = downloadFileStatusRepository.pathExists(game.localPath)
-            if (preferencesRepository.userPreferences.first().rommUserId != ownerUserId) return@launch
+            if (preferencesRepository.userPreferences.first().sync.rommUserId != ownerUserId) return@launch
             _uiState.update { state ->
                 val currentGame = state.game ?: return@update state
                 if (refreshVersion != steamLauncherRefreshVersion || currentGameId != gameId || currentGame.id != gameId) {

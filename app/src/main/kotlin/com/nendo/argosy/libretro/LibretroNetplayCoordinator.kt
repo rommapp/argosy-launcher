@@ -191,8 +191,8 @@ class LibretroNetplayCoordinator(
     }
 
     private fun applyHudHost(prefs: UserPreferences) {
-        hudHostUsername = prefs.socialDisplayName ?: prefs.socialUsername ?: ""
-        hudHostAvatarColor = prefs.socialAvatarColor
+        hudHostUsername = prefs.sync.socialDisplayName ?: prefs.sync.socialUsername ?: ""
+        hudHostAvatarColor = prefs.sync.socialAvatarColor
     }
 
     private fun observeSessionState(manager: NetplaySessionManager) {

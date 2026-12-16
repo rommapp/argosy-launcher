@@ -106,14 +106,14 @@ class AmbientLedManager @Inject constructor(
                 val wasEnabled = isEnabled
                 val oldBrightness = brightnessScalar
 
-                isEnabled = prefs.ambientLedEnabled
-                brightnessScalar = prefs.ambientLedBrightness / 100f
-                audioBrightnessEnabled = prefs.ambientLedAudioBrightness
-                audioColorsEnabled = prefs.ambientLedAudioColors
-                colorMode = prefs.ambientLedColorMode
-                coverArtEnabled = prefs.ambientLedCoverArtEnabled
-                transitionMs = prefs.ambientLedTransitionMs.toLong()
-                achievementFlashEnabled = prefs.ambientLedAchievementFlash
+                isEnabled = prefs.display.ambientLedEnabled
+                brightnessScalar = prefs.display.ambientLedBrightness / 100f
+                audioBrightnessEnabled = prefs.display.ambientLedAudioBrightness
+                audioColorsEnabled = prefs.display.ambientLedAudioColors
+                colorMode = prefs.display.ambientLedColorMode
+                coverArtEnabled = prefs.display.ambientLedCoverArtEnabled
+                transitionMs = prefs.display.ambientLedTransitionMs.toLong()
+                achievementFlashEnabled = prefs.display.ambientLedAchievementFlash
 
                 if (isEnabled && !wasEnabled) {
                     start()

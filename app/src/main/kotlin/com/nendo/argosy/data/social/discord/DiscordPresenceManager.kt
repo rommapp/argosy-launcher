@@ -112,7 +112,7 @@ class DiscordPresenceManager @Inject constructor(
             combine(
                 playSessionTracker.activeSession,
                 tokenHolder.token,
-                preferencesRepository.userPreferences.map { it.discordRichPresenceEnabled }.distinctUntilChanged()
+                preferencesRepository.userPreferences.map { it.sync.discordRichPresenceEnabled }.distinctUntilChanged()
             ) { session, token, enabled ->
                 Triple(session, token, enabled)
             }.collect { (session, token, enabled) ->

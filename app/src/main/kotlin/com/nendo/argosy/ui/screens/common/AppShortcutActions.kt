@@ -13,7 +13,7 @@ class AppShortcutActions @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository
 ) {
     suspend fun isPinned(packageName: String): Boolean =
-        packageName in preferencesRepository.preferences.first().secondaryHomeApps
+        packageName in preferencesRepository.preferences.first().app.secondaryHomeApps
 
     suspend fun togglePinned(packageName: String) {
         preferencesRepository.toggleDockPin(packageName)

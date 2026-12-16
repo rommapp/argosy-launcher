@@ -93,7 +93,7 @@ class PermissionsSettingsDelegate @Inject constructor(
             PermissionAvailability.CHECKING, PermissionAvailability.UNAVAILABLE -> return
             PermissionAvailability.MISSING -> grant(permission)
             PermissionAvailability.GRANTED -> target.launch {
-                val saveSyncEnabled = preferencesRepository.preferences.first().saveSyncEnabled
+                val saveSyncEnabled = preferencesRepository.preferences.first().sync.saveSyncEnabled
                 if (permission.syncRequired && saveSyncEnabled) {
                     _state.update { it.copy(saveSyncWarning = permission) }
                 } else {

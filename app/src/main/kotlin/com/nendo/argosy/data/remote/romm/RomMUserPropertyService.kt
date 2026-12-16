@@ -201,7 +201,7 @@ class RomMUserPropertyService @Inject constructor(
             ).distinct()
             val coverUrls = apiClient.buildCoverUrls(rom)
 
-            val boxArtEnabled = userPreferencesRepository.userPreferences.first().boxArtCacheEnabled
+            val boxArtEnabled = userPreferencesRepository.userPreferences.first().sync.boxArtCacheEnabled
             val boxBackUrls = if (boxArtEnabled) apiClient.buildBoxBackUrls(rom) else emptyList()
             val boxSpineUrls = if (boxArtEnabled) apiClient.buildBoxSpineUrls(rom) else emptyList()
             val logoUrls = apiClient.buildLogoUrls(rom)

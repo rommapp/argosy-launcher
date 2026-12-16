@@ -46,7 +46,7 @@ class RecapPreviewOverride @Inject constructor(
     override suspend fun recapFor(gameId: Long, gameTitle: String): LaunchRecap? = recapFor(gameId, gameTitle, Instant.now())
 
     suspend fun recapFor(gameId: Long, gameTitle: String, now: Instant): LaunchRecap? {
-        val owner = preferencesRepository.userPreferences.first().rommUserId
+        val owner = preferencesRepository.userPreferences.first().sync.rommUserId
         val session = playSessionDao.getLatestForGameAndOwner(gameId, owner)
         val lastSession = session?.let { RecapEligibility.lastSessionOf(it, now) }
         val raGameId = session?.raGameId ?: gameDao.getById(gameId)?.let { it.effectiveRaId ?: it.raId }

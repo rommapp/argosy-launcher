@@ -692,7 +692,7 @@ class StateCacheManager @Inject constructor(
     suspend fun pruneOldCaches(gameId: Long, ownerUserId: Long?) = withContext(Dispatchers.IO) {
         if (!isServerBacked(gameId)) return@withContext
         val prefs = preferencesRepository.userPreferences.first()
-        val limit = prefs.saveCacheLimit
+        val limit = prefs.sync.saveCacheLimit
 
         val totalCount = stateCacheDao.countByGameAndOwner(gameId, ownerUserId)
         if (totalCount <= limit) return@withContext

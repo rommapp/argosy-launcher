@@ -65,7 +65,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
         emulatorPackage: String,
         queueUploads: Boolean
     ): StateSyncResult {
-        if (preferencesRepository.userPreferences.first().secureSaves) return StateSyncResult.NotConfigured
+        if (preferencesRepository.userPreferences.first().sync.secureSaves) return StateSyncResult.NotConfigured
         if (accountSwitchMarkerStore.isSwitching()) {
             Log.i(TAG, "Account switch in progress, not adopting on-disk states")
             return StateSyncResult.NotConfigured
@@ -78,7 +78,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
      * reconcile that already sweeps saves the same way.
      */
     suspend fun adoptOffSessionStatesForDownloadedGames(): Int {
-        if (preferencesRepository.userPreferences.first().secureSaves) return 0
+        if (preferencesRepository.userPreferences.first().sync.secureSaves) return 0
         var adopted = 0
         for (game in gameDao.getByIdsChunked(gameDao.getDownloadedRommGameIds())) {
             val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(
@@ -99,7 +99,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
         skipKnownContent: Boolean
     ): StateSyncResult {
         val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.stateCacheEnabled) {
+        if (!prefs.sync.stateCacheEnabled) {
             Log.d(TAG, "State caching disabled")
             return StateSyncResult.NotConfigured
         }
@@ -224,10 +224,10 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
 
         Log.d(TAG, "Cached $cachedCount states for game $gameId")
 
-        val queuedCount = if (queueUploads && prefs.saveSyncEnabled && game.rommId != null) {
+        val queuedCount = if (queueUploads && prefs.sync.saveSyncEnabled && game.rommId != null) {
             queueStatesForUpload(gameId, game.rommId, emulatorId)
         } else {
-            Log.d(TAG, "State cloud sync skipped: queueUploads=$queueUploads, saveSyncEnabled=${prefs.saveSyncEnabled}, rommId=${game.rommId}")
+            Log.d(TAG, "State cloud sync skipped: queueUploads=$queueUploads, saveSyncEnabled=${prefs.sync.saveSyncEnabled}, rommId=${game.rommId}")
             0
         }
 

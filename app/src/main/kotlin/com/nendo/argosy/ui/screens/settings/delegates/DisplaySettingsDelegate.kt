@@ -1126,7 +1126,7 @@ class DisplaySettingsDelegate @Inject constructor(
 
     fun observeDisplayRole(scope: CoroutineScope) {
         scope.launch {
-            preferencesRepository.preferences.map { it.displayRoleOverride }.distinctUntilChanged().collect { role ->
+            preferencesRepository.preferences.map { it.display.displayRoleOverride }.distinctUntilChanged().collect { role ->
                 _state.update { it.copy(displayRoleOverride = role) }
             }
         }

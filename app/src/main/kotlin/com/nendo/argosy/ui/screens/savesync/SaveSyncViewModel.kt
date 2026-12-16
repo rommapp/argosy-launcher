@@ -140,7 +140,7 @@ class SaveSyncViewModel @Inject constructor(
 
         val isConnected = connection is ConnectionState.Connected
         val serverVersion = (connection as? ConnectionState.Connected)?.version
-        val currentDeviceId = prefs.rommDeviceId
+        val currentDeviceId = prefs.sync.rommDeviceId
         val currentDevice = registeredDevices.firstOrNull { it.id == currentDeviceId }
         val countsById = deviceCounts.associateBy { it.deviceId }
         val currentSaveCount = countsById[currentDeviceId]?.saveCount ?: 0
@@ -244,7 +244,7 @@ class SaveSyncViewModel @Inject constructor(
                     platformDisplayName = game.platformSlug,
                     coverPath = artById[gameId]?.coverPath,
                     slots = entities
-                        .map { buildSaveSlotEntry(it, prefs.rommDeviceId) }
+                        .map { buildSaveSlotEntry(it, prefs.sync.rommDeviceId) }
                         .sortedByDescending { it.lastSyncedAt ?: Instant.MIN }
                 )
             }
@@ -509,17 +509,17 @@ class SaveSyncViewModel @Inject constructor(
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private fun ownedConflicts() = preferencesRepository.preferences
-        .map { it.rommUserId }
+        .map { it.sync.rommUserId }
         .distinctUntilChanged()
         .flatMapLatest { conflictResolutionService.observeOpenConflicts(it) }
 
     private fun ownedSaveRows() = preferencesRepository.preferences
-        .map { it.rommUserId }
+        .map { it.sync.rommUserId }
         .distinctUntilChanged()
         .flatMapLatest { saveSyncRepository.observeSaveRows(it) }
 
     private fun ownedDeviceCounts() = preferencesRepository.preferences
-        .map { it.rommUserId }
+        .map { it.sync.rommUserId }
         .distinctUntilChanged()
         .flatMapLatest { saveSyncRepository.observeSaveCountsByDevice(it) }
 

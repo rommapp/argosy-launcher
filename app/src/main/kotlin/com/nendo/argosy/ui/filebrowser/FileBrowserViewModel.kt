@@ -113,7 +113,7 @@ class FileBrowserViewModel @Inject constructor(
         startPath = initialPath
         if (_state.value.volumes.isNotEmpty()) openStart()
         viewModelScope.launch {
-            val chosen = preferencesRepository.userPreferences.first().filePicker
+            val chosen = preferencesRepository.userPreferences.first().display.filePicker
             if (FilePickerMode.resolve(chosen, context.isTelevision()) == FilePickerMode.SYSTEM) {
                 _state.update { it.copy(systemPickerOnly = true) }
                 _systemPickerRequests.emit(Unit)

@@ -530,7 +530,7 @@ class HomeViewModel @Inject constructor(
             HomeBootLog.mark("restoreInitialState: no preferences yet")
             return base
         }
-        val grid = prefs.homeLayout.customGrid
+        val grid = prefs.display.homeLayout.customGrid
         val seeded = base.withLayoutFrom(prefs).copy(
             customGrid = base.customGrid.copy(
                 gridConfig = grid,
@@ -544,7 +544,7 @@ class HomeViewModel @Inject constructor(
         )
         val tiles = firstFrameCache.tiles?.takeIf { it.gridKind == grid.gridKind }
         HomeBootLog.mark(
-            "restoreInitialState layout=${prefs.homeLayout.selected} tile cache " +
+            "restoreInitialState layout=${prefs.display.homeLayout.selected} tile cache " +
                 if (tiles == null) "miss" else "hit (${tiles.tiles.size} tiles, ${tiles.pendingTileIds.size} pending)"
         )
         if (tiles == null) return seeded
@@ -570,20 +570,20 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun HomeUiState.withLayoutFrom(prefs: UserPreferences): HomeUiState = copy(
-        homeArtBlur = prefs.homeArtBlur,
-        backgroundSaturation = prefs.backgroundSaturation,
-        backgroundOpacity = prefs.backgroundOpacity,
-        useGameBackground = prefs.useGameBackground,
-        customBackgroundPath = prefs.customBackgroundPath,
-        homeBackgroundMode = prefs.homeBackgroundMode,
-        carouselConfig = prefs.homeLayout.carousel,
-        gamesConfig = prefs.homeLayout.autoGrid,
-        boxArt3d = prefs.homeLayout.boxArt3d,
-        installedOnlyHome = prefs.installedOnlyHome,
-        newBadgePlacement = prefs.newBadgePlacement,
-        columnsConfig = prefs.homeLayout.columns,
-        showRecommendationsRow = prefs.homeLayout.rails.showRecommendations,
-        layoutKind = prefs.homeLayout.selected
+        homeArtBlur = prefs.display.homeArtBlur,
+        backgroundSaturation = prefs.display.backgroundSaturation,
+        backgroundOpacity = prefs.display.backgroundOpacity,
+        useGameBackground = prefs.display.useGameBackground,
+        customBackgroundPath = prefs.display.customBackgroundPath,
+        homeBackgroundMode = prefs.display.homeBackgroundMode,
+        carouselConfig = prefs.display.homeLayout.carousel,
+        gamesConfig = prefs.display.homeLayout.autoGrid,
+        boxArt3d = prefs.display.homeLayout.boxArt3d,
+        installedOnlyHome = prefs.display.installedOnlyHome,
+        newBadgePlacement = prefs.display.newBadgePlacement,
+        columnsConfig = prefs.display.homeLayout.columns,
+        showRecommendationsRow = prefs.display.homeLayout.rails.showRecommendations,
+        layoutKind = prefs.display.homeLayout.selected
     )
 
     private fun saveCurrentState() {
@@ -879,8 +879,8 @@ class HomeViewModel @Inject constructor(
     private fun observeBackgroundSettings() {
         viewModelScope.launch {
             preferencesRepository.preferences.collect { prefs ->
-                currentBorderStyle = prefs.boxArtBorderStyle
-                gradientExtractionDelegate.updatePreferences(prefs.gradientPreset, prefs.boxArtBorderStyle)
+                currentBorderStyle = prefs.display.boxArtBorderStyle
+                gradientExtractionDelegate.updatePreferences(prefs.display.gradientPreset, prefs.display.boxArtBorderStyle)
 
                 val rowBefore = _uiState.value.currentRow
                 _uiState.update { before ->
@@ -892,12 +892,12 @@ class HomeViewModel @Inject constructor(
                     navigationDelegate.loadRow(viewModelScope, rowAfter) { loadRowContent(it) }
                     saveCurrentState()
                 }
-                val scrollAxis = prefs.homeLayout.customGrid.scrollAxis
+                val scrollAxis = prefs.display.homeLayout.customGrid.scrollAxis
                 val axisChanged = _uiState.value.customGrid.scrollAxis != scrollAxis
-                customGrid.applyConfig(prefs.homeLayout.customGrid)
+                customGrid.applyConfig(prefs.display.homeLayout.customGrid)
                 if (axisChanged) applyPageAudio()
 
-                val platformRowRule = prefs.homeLayout.showsEveryGame to prefs.homeLayout.gamesCountLimit
+                val platformRowRule = prefs.display.homeLayout.showsEveryGame to prefs.display.homeLayout.gamesCountLimit
                 if (lastPlatformRowRule != null && lastPlatformRowRule != platformRowRule) {
                     libraryDelegate.loadPlatforms()
                     refreshCurrentRowInternal()
@@ -905,9 +905,9 @@ class HomeViewModel @Inject constructor(
                 lastPlatformRowRule = platformRowRule
 
                 videoPreviewDelegate.updateFromPreferences(
-                    muteVideoPreview = prefs.videoWallpaperMuted,
-                    videoWallpaperEnabled = prefs.videoWallpaperEnabled,
-                    videoWallpaperDelaySeconds = prefs.videoWallpaperDelaySeconds
+                    muteVideoPreview = prefs.display.videoWallpaperMuted,
+                    videoWallpaperEnabled = prefs.display.videoWallpaperEnabled,
+                    videoWallpaperDelaySeconds = prefs.display.videoWallpaperDelaySeconds
                 )
 
                 libraryDelegate.extractGradientsForVisibleGames(
@@ -1268,7 +1268,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             val owner = syncPreferencesRepository.getRommUserId()
             val stored = preferencesRepository.preferences
-                .map { it.homeLayout.customGrid.gridKind }
+                .map { it.display.homeLayout.customGrid.gridKind }
                 .distinctUntilChanged()
                 .flatMapLatest { kind -> homeTileRepository.observeTiles(owner, kind) }
                 .onEach { tiles ->
@@ -1732,7 +1732,7 @@ class HomeViewModel @Inject constructor(
     private fun persistLegacyLaneOrientation(portrait: Boolean) {
         if (!_uiState.value.customGrid.gridConfig.lanesOnShortEdge) return
         viewModelScope.launch {
-            val settings = preferencesRepository.userPreferences.first().homeLayout
+            val settings = preferencesRepository.userPreferences.first().display.homeLayout
             if (!settings.customGrid.lanesOnShortEdge) return@launch
             preferencesRepository.setHomeLayout(
                 settings.copy(customGrid = settings.customGrid.orientedTo(portrait))
@@ -1887,7 +1887,7 @@ class HomeViewModel @Inject constructor(
         val config = _uiState.value.customGrid.gridConfig
         if (!config.persistBlankPages || count <= config.pageCount) return
         viewModelScope.launch {
-            val settings = preferencesRepository.userPreferences.first().homeLayout
+            val settings = preferencesRepository.userPreferences.first().display.homeLayout
             preferencesRepository.setHomeLayout(
                 settings.copy(customGrid = settings.customGrid.copy(pageCount = count))
             )
@@ -1902,7 +1902,7 @@ class HomeViewModel @Inject constructor(
         val config = _uiState.value.customGrid.gridConfig
         if (config.pageCount <= count) return
         viewModelScope.launch {
-            val settings = preferencesRepository.userPreferences.first().homeLayout
+            val settings = preferencesRepository.userPreferences.first().display.homeLayout
             preferencesRepository.setHomeLayout(
                 settings.copy(customGrid = settings.customGrid.copy(pageCount = count))
             )
@@ -1982,7 +1982,7 @@ class HomeViewModel @Inject constructor(
 
     private suspend fun noteStillVideo(path: String) {
         if (!com.nendo.argosy.core.media.VideoFileTypes.isVideoContainer(path)) return
-        val reduceAnimations = preferencesRepository.preferences.first().reduceAnimations
+        val reduceAnimations = preferencesRepository.preferences.first().display.reduceAnimations
         val animatorsEnabled = android.animation.ValueAnimator.areAnimatorsEnabled()
         if (!com.nendo.argosy.domain.model.isReducedMotion(reduceAnimations, animatorsEnabled)) return
         notificationManager.show(
@@ -2006,10 +2006,10 @@ class HomeViewModel @Inject constructor(
             }
             val prefs = preferencesRepository.preferences.first()
             val options = displayAffinityHelper.getAppLaunchOptions(
-                preferredScreenKey = pinnedScreenKey ?: prefs.appDisplayTargets[packageName],
+                preferredScreenKey = pinnedScreenKey ?: prefs.app.appDisplayTargets[packageName],
                 rolesSwapped = sessionStateStore.isRolesSwapped(),
                 occupiedDisplayId = DualScreenManagerHolder.instance?.emulatorDisplayId,
-                defaultTarget = prefs.appsDisplayTarget
+                defaultTarget = prefs.display.appsDisplayTarget
             )
             _events.emit(HomeEvent.LaunchIntent(intent, options))
         }

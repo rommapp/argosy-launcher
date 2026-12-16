@@ -88,7 +88,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
         Log.d(TAG, "Pre-launch state sync check for gameId=$gameId, emulator=$emulatorPackage")
 
         val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.saveSyncEnabled) {
+        if (!prefs.sync.saveSyncEnabled) {
             Log.d(TAG, "Save sync disabled, skipping pre-launch state sync")
             return Result.NotConfigured
         }

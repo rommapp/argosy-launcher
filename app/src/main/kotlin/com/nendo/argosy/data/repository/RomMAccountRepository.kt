@@ -244,16 +244,16 @@ class RomMAccountRepository @Inject constructor(
         }
         if (rommAccountDao.count() > 0) return
         val prefs = userPreferencesRepository.preferences.first()
-        val baseUrl = prefs.rommBaseUrl?.takeIf { it.isNotBlank() } ?: return
-        val token = prefs.rommToken?.takeIf { it.isNotBlank() } ?: return
-        val userId = prefs.rommUserId ?: return
+        val baseUrl = prefs.sync.rommBaseUrl?.takeIf { it.isNotBlank() } ?: return
+        val token = prefs.sync.rommToken?.takeIf { it.isNotBlank() } ?: return
+        val userId = prefs.sync.rommUserId ?: return
         onSignedIn(
             rommUserId = userId,
-            username = prefs.rommUsername.orEmpty(),
+            username = prefs.sync.rommUsername.orEmpty(),
             baseUrl = baseUrl,
             token = token,
-            deviceId = prefs.rommDeviceId,
-            deviceClientVersion = prefs.rommDeviceClientVersion
+            deviceId = prefs.sync.rommDeviceId,
+            deviceClientVersion = prefs.sync.rommDeviceClientVersion
         )
     }
 }

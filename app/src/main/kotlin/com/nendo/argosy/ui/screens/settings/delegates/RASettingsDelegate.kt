@@ -57,11 +57,11 @@ class RASettingsDelegate @Inject constructor(
                 it.copy(
                     isLoggedIn = credentials != null,
                     username = credentials?.username,
-                    proxyEnabled = prefs.raProxyEnabled,
-                    proxyAddress = prefs.raProxyAddress,
+                    proxyEnabled = prefs.sync.raProxyEnabled,
+                    proxyAddress = prefs.sync.raProxyAddress,
                     canPushToRetroArch = canPush,
                     defaultToHardcore = builtinPrefs.defaultToHardcore
-                ).withStoredKey(prefs.raWebApiKey?.takeIf { key -> key.isNotBlank() })
+                ).withStoredKey(prefs.sync.raWebApiKey?.takeIf { key -> key.isNotBlank() })
             }
         }
 
@@ -73,7 +73,7 @@ class RASettingsDelegate @Inject constructor(
 
         scope.launch {
             combine(
-                prefsRepository.userPreferences.map { it.raWebApiKey },
+                prefsRepository.userPreferences.map { it.sync.raWebApiKey },
                 keyHealth.rejectedKey
             ) { storedKey, rejectedKey -> RAWebKeyHealth.isRejected(storedKey, rejectedKey) }
                 .distinctUntilChanged()

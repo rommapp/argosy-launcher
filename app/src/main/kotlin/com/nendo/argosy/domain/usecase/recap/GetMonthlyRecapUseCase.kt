@@ -47,7 +47,7 @@ class GetMonthlyRecapUseCase @Inject constructor(
             launch { metadataSource.warmRomMProgression(window.end) }
             playSessionPullScheduler.pullForRecap()
         }
-        val owner = preferencesRepository.userPreferences.first().rommUserId
+        val owner = preferencesRepository.userPreferences.first().sync.rommUserId
         val previousStart = RecapEligibility.monthWindow(month.minusMonths(1), zone).start
         val hidden = preferencesRepository.privateIgdbIds()
         val sessions = playSessionDao.getSessionsForOwnerInRange(owner, previousStart, window.end, hidden)

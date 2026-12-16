@@ -26,15 +26,15 @@ class RecapGate @Inject constructor(
 ) {
     suspend fun preLaunchRecap(gameId: Long, now: Instant = Instant.now()): PreLaunchRecap? {
         val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.preLaunchRecapsEnabled) return null
-        val baseline = prefs.preLaunchRecapBaseline
+        if (!prefs.app.preLaunchRecapsEnabled) return null
+        val baseline = prefs.app.preLaunchRecapBaseline
             ?: now.also { preferencesRepository.setPreLaunchRecapBaseline(it) }
         val game = gameDao.getById(gameId) ?: return null
         return RecapEligibility.preLaunchRecapFor(
             gameRaId = game.effectiveRaId ?: game.raId,
-            lastSession = playSessionDao.getLatestForGameAndOwner(gameId, prefs.rommUserId),
+            lastSession = playSessionDao.getLatestForGameAndOwner(gameId, prefs.sync.rommUserId),
             now = now,
-            enabled = prefs.preLaunchRecapsEnabled,
+            enabled = prefs.app.preLaunchRecapsEnabled,
             notBefore = baseline,
             hasSteamAchievements = game.source == GameSource.STEAM && game.achievementCount > 0
         )
@@ -45,21 +45,21 @@ class RecapGate @Inject constructor(
         zone: ZoneId = ZoneId.systemDefault()
     ): YearMonth? {
         val prefs = preferencesRepository.userPreferences.first()
-        if (prefs.lastMonthlyRecapShown == null) {
+        if (prefs.app.lastMonthlyRecapShown == null) {
             preferencesRepository.setLastMonthlyRecapShown(RecapEligibility.digestMonthAt(now, zone))
             return null
         }
         val candidate = RecapEligibility.monthlyDigestDue(
             now = now,
             zone = zone,
-            lastShownMonth = prefs.lastMonthlyRecapShown,
+            lastShownMonth = prefs.app.lastMonthlyRecapShown,
             hadSessionsLastMonth = true,
-            enabled = prefs.monthlyRecapEnabled
+            enabled = prefs.app.monthlyRecapEnabled
         ) ?: return null
         playSessionPullScheduler.pullForRecap()
         val window = RecapEligibility.monthWindow(candidate, zone)
         val hadSessions = playSessionDao.hasSessionsForOwnerInRange(
-            prefs.rommUserId,
+            prefs.sync.rommUserId,
             window.start,
             window.end,
             preferencesRepository.privateIgdbIds()

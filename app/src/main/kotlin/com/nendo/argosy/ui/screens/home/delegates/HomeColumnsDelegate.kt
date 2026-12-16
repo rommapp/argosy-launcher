@@ -418,7 +418,7 @@ class HomeColumnsDelegate @Inject constructor(
     }
 
     private suspend fun sourceReader(): ColumnSourceReader =
-        ColumnSourceReader(preferencesRepository.userPreferences.first().installedOnlyHome, Instant.now())
+        ColumnSourceReader(preferencesRepository.userPreferences.first().display.installedOnlyHome, Instant.now())
 
     private inner class ColumnSourceReader(private val installedOnly: Boolean, private val now: Instant) {
         private val zone = ZoneId.systemDefault()

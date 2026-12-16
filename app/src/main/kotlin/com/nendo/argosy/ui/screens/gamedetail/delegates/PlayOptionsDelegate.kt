@@ -74,7 +74,7 @@ class PlayOptionsDelegate @Inject constructor(
             val hasCasualSaves = entries.any { !it.isHardcore }
             val hasHardcoreSave = entries.any { it.isHardcore }
             val isRALoggedIn = raRepository.isLoggedIn()
-            val secureSaves = userPreferencesRepository.preferences.first().secureSaves
+            val secureSaves = userPreferencesRepository.preferences.first().sync.secureSaves
             val defaultToHardcore = isDefaultToHardcore()
             val game = gameRepository.getById(gameId)
             val statesAvailable = game != null && stateSupportResolver.supportsStates(
@@ -152,7 +152,7 @@ class PlayOptionsDelegate @Inject constructor(
         val game = gameRepository.getById(gameId) ?: return false
         if (game.achievementCount <= 0) return false
         if (!raRepository.isLoggedIn()) return false
-        if (!userPreferencesRepository.preferences.first().secureSaves) return false
+        if (!userPreferencesRepository.preferences.first().sync.secureSaves) return false
         val pref = userPreferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore
         if (pref != "ask") return false
         if (stateCacheManager.hasStatesForGame(gameId)) return false
@@ -163,7 +163,7 @@ class PlayOptionsDelegate @Inject constructor(
     fun showFreshGameModeSelection(scope: CoroutineScope, gameId: Long) {
         scope.launch {
             val isOnline = com.nendo.argosy.util.NetworkUtils.isOnline(context)
-            val secureSaves = userPreferencesRepository.preferences.first().secureSaves
+            val secureSaves = userPreferencesRepository.preferences.first().sync.secureSaves
             val newState = PlayOptionsState(
                 showPlayOptions = true,
                 hasCasualSaves = false,

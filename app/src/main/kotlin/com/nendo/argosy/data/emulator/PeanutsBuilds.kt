@@ -106,7 +106,7 @@ class PeanutsBuilds @Inject constructor(
      */
     suspend fun isBuiltForLaunch(game: GameEntity): Boolean = withContext(Dispatchers.IO) {
         val applicationId = peanutsApplicationId(game.titleId) ?: return@withContext false
-        val buildFolder = preferencesRepository.userPreferences.first().peanutsBuildPath
+        val buildFolder = preferencesRepository.userPreferences.first().storage.peanutsBuildPath
         val hasPack = peanutsPackDirs(Environment.getExternalStorageDirectory().absolutePath, buildFolder, applicationId)
             .any(fileAccessLayer::isDirectory)
         hasPack && (
@@ -145,7 +145,7 @@ class PeanutsBuilds @Inject constructor(
         .filter { NativeBuildApp.isSwitchFamily(it.slug) }
 
     private suspend fun scanRoots(): List<File> {
-        val buildFolder = preferencesRepository.userPreferences.first().peanutsBuildPath
+        val buildFolder = preferencesRepository.userPreferences.first().storage.peanutsBuildPath
         val romRoots = if (platformFolderResolver.storageBase() == null) {
             emptyList()
         } else {

@@ -214,7 +214,7 @@ class ArgosyKeyboardService : InputMethodService() {
 
     private fun handleKey(event: KeyEvent): Boolean {
         if (!isInputViewShown || session.value == null) return false
-        val mapped = prefs.value.controllerProfiles.forDevice(event.deviceId).gamepadEventFor(event.keyCode)
+        val mapped = prefs.value.controls.controllerProfiles.forDevice(event.deviceId).gamepadEventFor(event.keyCode)
             ?: return false
         if (mapped == GamepadEvent.Confirm) return handleConfirm(event)
         if (event.action == KeyEvent.ACTION_DOWN) dispatch(mapped, isRepeat = event.repeatCount > 0)

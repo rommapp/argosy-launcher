@@ -24,7 +24,7 @@ class MonthlySessionSeeder @Inject constructor(
 ) {
 
     suspend fun seed(month: YearMonth): Int = withContext(Dispatchers.IO) {
-        val owner = preferencesRepository.userPreferences.first().rommUserId
+        val owner = preferencesRepository.userPreferences.first().sync.rommUserId
         val games = database.openHelper.readableDatabase.query(
             "SELECT id, title, platformSlug, igdbId FROM games WHERE localPath IS NOT NULL ORDER BY lastPlayed DESC LIMIT $GAME_COUNT"
         ).use { cursor ->

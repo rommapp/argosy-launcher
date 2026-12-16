@@ -30,12 +30,12 @@ class PlatformFolderResolver @Inject constructor(
     }
 
     suspend fun storageBase(): File? =
-        preferencesRepository.userPreferences.first().romStoragePath
+        preferencesRepository.userPreferences.first().storage.romStoragePath
             ?.takeIf { it.isNotBlank() }
             ?.let { File(it) }
 
     suspend fun usesServerFolderNames(): Boolean =
-        preferencesRepository.userPreferences.first().platformFoldersFromServer
+        preferencesRepository.userPreferences.first().storage.platformFoldersFromServer
 
     suspend fun downloadDirForPlatform(platformId: Long, fallbackSlug: String): File? {
         val base = storageBase() ?: return null

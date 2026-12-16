@@ -33,7 +33,7 @@ class SaveOwnershipTracker @Inject constructor(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val sigilSaveHandler: dagger.Lazy<SigilSaveHandler>
 ) {
-    suspend fun signedInUserId(): Long? = userPreferencesRepository.preferences.first().rommUserId
+    suspend fun signedInUserId(): Long? = userPreferencesRepository.preferences.first().sync.rommUserId
 
     suspend fun claim(savePath: String, emulatorId: String): SaveClaim {
         val record = saveOwnershipDao.get(savePath, emulatorId) ?: return SaveClaim.Unowned

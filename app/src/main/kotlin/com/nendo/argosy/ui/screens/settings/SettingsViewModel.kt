@@ -2721,18 +2721,18 @@ class SettingsViewModel @Inject constructor(
                         username = state.user.username,
                         displayName = state.user.displayName,
                         avatarColor = state.user.avatarColor,
-                        avatarDoodle = prefs.socialAvatarDoodle,
-                        avatarUseDoodle = prefs.socialAvatarUseDoodle,
-                        onlineStatusEnabled = prefs.socialOnlineStatusEnabled,
-                        showNowPlaying = prefs.socialShowNowPlaying,
-                        notifyFriendOnline = prefs.socialNotifyFriendOnline,
-                        notifyFriendPlaying = prefs.socialNotifyFriendPlaying,
-                        suppressNotificationsInGame = prefs.socialSuppressNotificationsInGame,
+                        avatarDoodle = prefs.sync.socialAvatarDoodle,
+                        avatarUseDoodle = prefs.sync.socialAvatarUseDoodle,
+                        onlineStatusEnabled = prefs.sync.socialOnlineStatusEnabled,
+                        showNowPlaying = prefs.sync.socialShowNowPlaying,
+                        notifyFriendOnline = prefs.sync.socialNotifyFriendOnline,
+                        notifyFriendPlaying = prefs.sync.socialNotifyFriendPlaying,
+                        suppressNotificationsInGame = prefs.sync.socialSuppressNotificationsInGame,
                         discordLinked = socialRepository.discordLinked.value,
                         discordUsername = socialRepository.discordUsername.value,
-                        discordRichPresenceEnabled = prefs.discordRichPresenceEnabled,
+                        discordRichPresenceEnabled = prefs.sync.discordRichPresenceEnabled,
                         discordPresenceState = discordPresenceManager.state.value,
-                        quayPassEnabled = prefs.quayPassEnabled
+                        quayPassEnabled = prefs.sync.quayPassEnabled
                     )) }
                 }
                 is SocialConnectionState.AwaitingAuth -> {
@@ -2765,7 +2765,7 @@ class SettingsViewModel @Inject constructor(
         }.launchIn(viewModelScope)
 
         preferencesRepository.userPreferences
-            .map { it.quayPassEnabled }
+            .map { it.sync.quayPassEnabled }
             .distinctUntilChanged()
             .onEach { enabled ->
                 _uiState.update { it.copy(social = it.social.copy(
@@ -2900,12 +2900,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.userPreferences.collect { prefs ->
                 _uiState.update {
-                    if (it.social.avatarDoodle == prefs.socialAvatarDoodle &&
-                        it.social.avatarUseDoodle == prefs.socialAvatarUseDoodle
+                    if (it.social.avatarDoodle == prefs.sync.socialAvatarDoodle &&
+                        it.social.avatarUseDoodle == prefs.sync.socialAvatarUseDoodle
                     ) it
                     else it.copy(social = it.social.copy(
-                        avatarDoodle = prefs.socialAvatarDoodle,
-                        avatarUseDoodle = prefs.socialAvatarUseDoodle
+                        avatarDoodle = prefs.sync.socialAvatarDoodle,
+                        avatarUseDoodle = prefs.sync.socialAvatarUseDoodle
                     ))
                 }
             }

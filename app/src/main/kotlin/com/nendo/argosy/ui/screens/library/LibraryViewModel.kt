@@ -265,13 +265,13 @@ class LibraryViewModel @Inject constructor(
         viewModelScope.launch {
             libraryDefaultPlatformMigration.run()
             val prefs = preferencesRepository.userPreferences.first()
-            val option = SortOption.entries.firstOrNull { it.name == prefs.libraryDefaultSort }
+            val option = SortOption.entries.firstOrNull { it.name == prefs.display.libraryDefaultSort }
                 ?: SortOption.TITLE
             val remembered = filterMemory.filters
             val source = remembered?.source
-                ?: SourceFilter.entries.firstOrNull { it.name == prefs.libraryDefaultSource }
+                ?: SourceFilter.entries.firstOrNull { it.name == prefs.display.libraryDefaultSource }
                 ?: SourceFilter.ALL
-            val defaultPlatformId = prefs.libraryDefaultPlatformId
+            val defaultPlatformId = prefs.display.libraryDefaultPlatformId
                 ?.takeIf { !explicitDestinationRequested }
                 ?.let { platformRepository.getById(it) }
                 ?.id
@@ -289,7 +289,7 @@ class LibraryViewModel @Inject constructor(
                         else -> it.activeFilters.copy(
                             sort = ActiveSort(
                                 option = option,
-                                descending = prefs.libraryDefaultSortDescending
+                                descending = prefs.display.libraryDefaultSortDescending
                                     ?: option.defaultDescending
                             ),
                             source = if (explicitSourceRequested) {
@@ -297,8 +297,8 @@ class LibraryViewModel @Inject constructor(
                             } else {
                                 source
                             },
-                            regions = prefs.libraryDefaultRegions,
-                            players = prefs.libraryDefaultPlayers
+                            regions = prefs.display.libraryDefaultRegions,
+                            players = prefs.display.libraryDefaultPlayers
                         )
                     }
                 )
@@ -506,25 +506,25 @@ class LibraryViewModel @Inject constructor(
     private fun observeGridDensity() {
         viewModelScope.launch {
             preferencesRepository.userPreferences.collectLatest { prefs ->
-                gradientExtractionDelegate.updatePreferences(prefs.gradientPreset, prefs.boxArtBorderStyle)
+                gradientExtractionDelegate.updatePreferences(prefs.display.gradientPreset, prefs.display.boxArtBorderStyle)
                 val partition = SortPartition(
-                    installedFirst = prefs.sortInstalledFirst,
-                    favoritesFirst = prefs.sortFavoritesFirst
+                    installedFirst = prefs.display.sortInstalledFirst,
+                    favoritesFirst = prefs.display.sortFavoritesFirst
                 )
                 val partitionChanged = partition != sortPartition
                 sortPartition = partition
                 if (partitionChanged) loadGames()
-                if (prefs.libraryLayout == LibraryLayout.LIST) masonryCells = emptyList()
-                val leftList = _uiState.value.isListLayout && prefs.libraryLayout == LibraryLayout.GRID
+                if (prefs.display.libraryLayout == LibraryLayout.LIST) masonryCells = emptyList()
+                val leftList = _uiState.value.isListLayout && prefs.display.libraryLayout == LibraryLayout.GRID
                 _uiState.update {
                     it.copy(
-                        gridDensity = prefs.gridDensity,
-                        libraryLayout = prefs.libraryLayout,
-                        boxArt3d = prefs.libraryBoxArt3d,
-                        showTitles = prefs.libraryShowTitles,
-                        showDetailsPane = prefs.libraryDetailsPane,
-                        recentSearches = prefs.libraryRecentSearches,
-                        isCustomGridHome = prefs.homeLayout.selected ==
+                        gridDensity = prefs.display.gridDensity,
+                        libraryLayout = prefs.display.libraryLayout,
+                        boxArt3d = prefs.display.libraryBoxArt3d,
+                        showTitles = prefs.display.libraryShowTitles,
+                        showDetailsPane = prefs.display.libraryDetailsPane,
+                        recentSearches = prefs.app.libraryRecentSearches,
+                        isCustomGridHome = prefs.display.homeLayout.selected ==
                             com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID
                     )
                 }
@@ -536,7 +536,7 @@ class LibraryViewModel @Inject constructor(
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private fun observeListDecorations() {
         preferencesRepository.userPreferences
-            .map { it.libraryLayout == LibraryLayout.LIST || it.libraryDetailsPane }
+            .map { it.display.libraryLayout == LibraryLayout.LIST || it.display.libraryDetailsPane }
             .distinctUntilChanged()
             .flatMapLatest { showsSaveState ->
                 if (showsSaveState) {
@@ -1422,7 +1422,7 @@ class LibraryViewModel @Inject constructor(
 
     fun addGameToHomeGrid(gameId: Long) {
         viewModelScope.launch {
-            val config = preferencesRepository.userPreferences.first().homeLayout.customGrid
+            val config = preferencesRepository.userPreferences.first().display.homeLayout.customGrid
             homeTileRepository.append(
                 ownerUserId = syncPreferencesRepository.getRommUserId(),
                 target = com.nendo.argosy.domain.model.HomeTileTargetRef.Game(gameId),

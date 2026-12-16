@@ -33,40 +33,40 @@ class MainActivityPreferencesObserver(
             preferencesRepository.preferences.collect { prefs ->
                 Logger.configure(
                     versionName = BuildConfig.VERSION_NAME,
-                    logDirectory = prefs.fileLoggingPath,
-                    enabled = prefs.fileLoggingEnabled,
-                    level = prefs.fileLogLevel
+                    logDirectory = prefs.app.fileLoggingPath,
+                    enabled = prefs.app.fileLoggingEnabled,
+                    level = prefs.app.fileLogLevel
                 )
                 SaveDebugLogger.configure(
                     versionName = BuildConfig.VERSION_NAME,
-                    logDirectory = prefs.fileLoggingPath,
-                    enabled = prefs.saveDebugLoggingEnabled
+                    logDirectory = prefs.app.fileLoggingPath,
+                    enabled = prefs.sync.saveDebugLoggingEnabled
                 )
-                ambientAudioManager.setEnabled(prefs.ambientAudioEnabled)
-                ambientAudioManager.setVolume(levelIn(prefs.ambientAudioVolume, VolumeLevels.AMBIENT_AUDIO))
-                ambientAudioManager.setShuffle(prefs.ambientAudioShuffle)
-                ambientAudioManager.setRepeat(prefs.ambientAudioRepeat)
-                ambientAudioManager.setPlayInBackground(prefs.ambientAudioPlayInBackground)
+                ambientAudioManager.setEnabled(prefs.controls.ambientAudioEnabled)
+                ambientAudioManager.setVolume(levelIn(prefs.controls.ambientAudioVolume, VolumeLevels.AMBIENT_AUDIO))
+                ambientAudioManager.setShuffle(prefs.controls.ambientAudioShuffle)
+                ambientAudioManager.setRepeat(prefs.controls.ambientAudioRepeat)
+                ambientAudioManager.setPlayInBackground(prefs.controls.ambientAudioPlayInBackground)
                 bgmPlaylistCoordinator.activate()
-                if (prefs.ambientAudioEnabled && hasWindowFocus()) {
+                if (prefs.controls.ambientAudioEnabled && hasWindowFocus()) {
                     ambientAudioManager.fadeIn()
                 }
 
-                if (prefs.primaryColor != previousPrimaryColor) {
-                    sessionStateStore.setPrimaryColor(prefs.primaryColor)
+                if (prefs.display.primaryColor != previousPrimaryColor) {
+                    sessionStateStore.setPrimaryColor(prefs.display.primaryColor)
                 }
-                previousPrimaryColor = prefs.primaryColor
+                previousPrimaryColor = prefs.display.primaryColor
 
-                if (prefs.dualScreenEnabled != previousDualScreenEnabled) {
-                    displayAffinityHelper.dualScreenEnabled = prefs.dualScreenEnabled
-                    sessionStateStore.setDualScreenEnabled(prefs.dualScreenEnabled)
+                if (prefs.display.dualScreenEnabled != previousDualScreenEnabled) {
+                    displayAffinityHelper.dualScreenEnabled = prefs.display.dualScreenEnabled
+                    sessionStateStore.setDualScreenEnabled(prefs.display.dualScreenEnabled)
                     onDualScreenChanged(displayAffinityHelper.hasSecondaryDisplay)
                     dualScreenManager.applyDualScreenEnabled(
-                        prefs.dualScreenEnabled,
+                        prefs.display.dualScreenEnabled,
                         isToggle = previousDualScreenEnabled != null
                     )
                 }
-                previousDualScreenEnabled = prefs.dualScreenEnabled
+                previousDualScreenEnabled = prefs.display.dualScreenEnabled
 
                 val wantScreenCapture = shouldInitializeScreenCapture(prefs)
                 if (previousWantScreenCapture != null && wantScreenCapture != previousWantScreenCapture) {
@@ -80,7 +80,7 @@ class MainActivityPreferencesObserver(
                 }
                 previousWantScreenCapture = wantScreenCapture
 
-                sessionStateStore.setSaveSyncEnabled(prefs.saveSyncEnabled)
+                sessionStateStore.setSaveSyncEnabled(prefs.sync.saveSyncEnabled)
             }
         }
     }

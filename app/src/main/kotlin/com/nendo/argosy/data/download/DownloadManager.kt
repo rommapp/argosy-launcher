@@ -242,7 +242,7 @@ class DownloadManager internal constructor(
      * is enforced once against the whole of what is running rather than once per queue.
      */
     suspend fun hasFreeDownloadSlot(): Boolean =
-        totalActiveDownloads() < preferencesRepository.userPreferences.first().maxConcurrentDownloads
+        totalActiveDownloads() < preferencesRepository.userPreferences.first().storage.maxConcurrentDownloads
 
     fun onExternalSlotFreed() {
         scope.launch { processQueue() }
@@ -447,7 +447,7 @@ class DownloadManager internal constructor(
                 }
             }
 
-            if (!retainedDirect && expands && preferencesRepository.userPreferences.first().stageDownloadsInternally) {
+            if (!retainedDirect && expands && preferencesRepository.userPreferences.first().storage.stageDownloadsInternally) {
                 val staged = planStaged(
                     progress, destinationDir, destinationFree,
                     remainingArchive, unpackedBytes, claimStaging
@@ -507,7 +507,7 @@ class DownloadManager internal constructor(
 
     private suspend fun isInstantDownload(expectedSizeBytes: Long): Boolean {
         if (expectedSizeBytes <= 0) return false
-        val thresholdMb = preferencesRepository.userPreferences.first().instantDownloadThresholdMb
+        val thresholdMb = preferencesRepository.userPreferences.first().storage.instantDownloadThresholdMb
         val thresholdBytes = thresholdMb * 1024L * 1024L
         return expectedSizeBytes <= thresholdBytes
     }
@@ -654,7 +654,7 @@ class DownloadManager internal constructor(
      */
     private suspend fun addToCustomHomeGrid(gameId: Long) {
         val prefs = preferencesRepository.userPreferences.first()
-        val customGrid = prefs.homeLayout.customGrid
+        val customGrid = prefs.display.homeLayout.customGrid
         when (customGrid.autoAdd) {
             com.nendo.argosy.domain.model.HomeTileAutoAdd.OFF -> return
             com.nendo.argosy.domain.model.HomeTileAutoAdd.PROMPT -> homeTilePromptQueue.offer(gameId)
@@ -786,7 +786,7 @@ class DownloadManager internal constructor(
     }
 
     private suspend fun initialQueueState(startNow: Boolean): DownloadState =
-        if (startNow || preferencesRepository.userPreferences.first().autoStartDownloads) {
+        if (startNow || preferencesRepository.userPreferences.first().storage.autoStartDownloads) {
             DownloadState.QUEUED
         } else {
             DownloadState.PAUSED
@@ -954,7 +954,7 @@ class DownloadManager internal constructor(
     }
 
     private suspend fun romFileFolderName(gameId: Long): String? {
-        if (!preferencesRepository.userPreferences.first().folderNameFromRom) return null
+        if (!preferencesRepository.userPreferences.first().storage.folderNameFromRom) return null
         val game = gameDao.getById(gameId) ?: return null
         val baseFileName = gameFileDao.getFilesForGame(gameId)
             .firstOrNull { it.isLaunchTarget && it.fileName.contains('.') }
@@ -1151,7 +1151,7 @@ class DownloadManager internal constructor(
     private suspend fun processQueue() {
         admissionMutex.withLock {
             if (!romMRepository.isConnected()) return
-            val maxConcurrent = preferencesRepository.userPreferences.first().maxConcurrentDownloads
+            val maxConcurrent = preferencesRepository.userPreferences.first().storage.maxConcurrentDownloads
             val slotsAvailable = (maxConcurrent - totalActiveDownloads()).coerceAtLeast(0)
             val nextItems = _state.value.queue
                 .filter { it.state == DownloadState.QUEUED && it.id !in stagingBlocked && !downloadJobs.containsKey(it.id) }

@@ -143,12 +143,12 @@ class JellyfinConnectionManager @Inject constructor(
      */
     suspend fun initialize(force: Boolean = false) {
         val prefs = userPreferencesRepository.preferences.first()
-        deviceId = prefs.jellyfinDeviceId ?: ensureDeviceId()
-        val server = prefs.jellyfinServerUrl
+        deviceId = prefs.jellyfin.deviceId ?: ensureDeviceId()
+        val server = prefs.jellyfin.serverUrl
         if (server.isNullOrBlank()) return
-        adoptStoredIdentity(server, prefs.jellyfinUserId)
+        adoptStoredIdentity(server, prefs.jellyfin.userId)
         registerNetworkCallback()
-        connect(server, prefs.jellyfinAccessToken, prefs.jellyfinUserId, force)
+        connect(server, prefs.jellyfin.accessToken, prefs.jellyfin.userId, force)
     }
 
     /**
@@ -178,10 +178,10 @@ class JellyfinConnectionManager @Inject constructor(
                 if (isConnected()) return
                 scope.launch {
                     val prefs = userPreferencesRepository.preferences.first()
-                    val server = prefs.jellyfinServerUrl
-                    if (server.isNullOrBlank() || prefs.jellyfinAccessToken.isNullOrBlank()) return@launch
+                    val server = prefs.jellyfin.serverUrl
+                    if (server.isNullOrBlank() || prefs.jellyfin.accessToken.isNullOrBlank()) return@launch
                     Logger.info(TAG, "network available, retrying the stored session")
-                    connect(server, prefs.jellyfinAccessToken, prefs.jellyfinUserId)
+                    connect(server, prefs.jellyfin.accessToken, prefs.jellyfin.userId)
                 }
             }
         })
@@ -532,7 +532,7 @@ class JellyfinConnectionManager @Inject constructor(
     @SuppressLint("HardwareIds")
     private suspend fun ensureDeviceId(): String {
         deviceId?.let { return it }
-        val stored = userPreferencesRepository.preferences.first().jellyfinDeviceId
+        val stored = userPreferencesRepository.preferences.first().jellyfin.deviceId
         if (!stored.isNullOrBlank()) {
             deviceId = stored
             return stored

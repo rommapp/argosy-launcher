@@ -172,8 +172,8 @@ class HomeLibraryDelegate @Inject constructor(
     private suspend fun runInitialLoad(): HomeRow {
         gameRepository.awaitStorageReady()
         val prefs = preferencesRepository.userPreferences.first()
-        val installedOnly = prefs.installedOnlyHome
-        val rowLimit = prefs.homeLayout.platformRowLimit
+        val installedOnly = prefs.display.installedOnlyHome
+        val rowLimit = prefs.display.homeLayout.platformRowLimit
 
         val systems = platformRepository.getPlatformSystemsWithGames()
         val platforms = systems.map { it.platform }.withoutOwnRowPlatforms()
@@ -334,7 +334,7 @@ class HomeLibraryDelegate @Inject constructor(
         if (discoverGamesIfNeeded(games)) {
             games = gameRepository.getFavorites()
         }
-        val installedOnly = preferencesRepository.userPreferences.first().installedOnlyHome
+        val installedOnly = preferencesRepository.userPreferences.first().display.installedOnlyHome
         if (installedOnly) {
             games = filterPlayable(games)
         }
@@ -344,7 +344,7 @@ class HomeLibraryDelegate @Inject constructor(
 
     suspend fun loadRecommendations() {
         val prefs = preferencesRepository.preferences.first()
-        val storedIds = prefs.recommendedGameIds
+        val storedIds = prefs.app.recommendedGameIds
 
         if (storedIds.isNotEmpty()) {
             val games = gameRepository.getListedByIds(storedIds)
@@ -390,7 +390,7 @@ class HomeLibraryDelegate @Inject constructor(
 
     suspend fun refreshRecommendationsIfNeeded() {
         val prefs = preferencesRepository.preferences.first()
-        val lastGen = prefs.lastRecommendationGeneration
+        val lastGen = prefs.app.lastRecommendationGeneration
 
         val shouldGenerate = if (lastGen == null) {
             true
@@ -415,8 +415,8 @@ class HomeLibraryDelegate @Inject constructor(
 
     suspend fun loadPlatforms() {
         val prefs = preferencesRepository.userPreferences.first()
-        val installedOnly = prefs.installedOnlyHome
-        val rowLimit = prefs.homeLayout.platformRowLimit
+        val installedOnly = prefs.display.installedOnlyHome
+        val rowLimit = prefs.display.homeLayout.platformRowLimit
         val systems = platformRepository.getPlatformSystemsWithGames()
         val platforms = systems.map { it.platform }.withoutOwnRowPlatforms()
         cachePlatformNames(systems)
@@ -444,13 +444,13 @@ class HomeLibraryDelegate @Inject constructor(
     suspend fun loadPlatformGames(platform: HomePlatformUi) {
         val generation = platformLoadGeneration.incrementAndGet()
         val prefs = preferencesRepository.userPreferences.first()
-        val showsEveryGame = prefs.homeLayout.showsEveryGame
+        val showsEveryGame = prefs.display.homeLayout.showsEveryGame
         platformGameLoader.load(
             platformId = platform.id,
             showsEveryGame = showsEveryGame,
-            installedOnly = prefs.installedOnlyHome,
+            installedOnly = prefs.display.installedOnlyHome,
             publishLeadingPage = _state.value.platformItemsFor != platform.id,
-            limit = prefs.homeLayout.platformRowLimit,
+            limit = prefs.display.homeLayout.platformRowLimit,
             toUi = { game, art -> game.toUi(art) },
             publish = { games, complete ->
                 publishPlatformItems(platform, games, complete, showsEveryGame, generation)
@@ -488,7 +488,7 @@ class HomeLibraryDelegate @Inject constructor(
         if (discoverGamesIfNeeded(games)) {
             games = getGamesForPinnedCollectionUseCase(pinned).first()
         }
-        val installedOnly = preferencesRepository.userPreferences.first().installedOnlyHome
+        val installedOnly = preferencesRepository.userPreferences.first().display.installedOnlyHome
         if (installedOnly) {
             games = filterPlayable(games)
         }
@@ -505,7 +505,7 @@ class HomeLibraryDelegate @Inject constructor(
         return when (currentRow) {
             HomeRow.Favorites -> {
                 var games = gameRepository.getFavorites()
-                val installedOnly = preferencesRepository.userPreferences.first().installedOnlyHome
+                val installedOnly = preferencesRepository.userPreferences.first().display.installedOnlyHome
                 if (installedOnly) {
                     games = filterPlayable(games)
                 }
@@ -552,15 +552,15 @@ class HomeLibraryDelegate @Inject constructor(
                 val prefs = preferencesRepository.userPreferences.first()
                 val games = gameRepository.getByPlatformSorted(
                     LocalPlatformIds.ANDROID,
-                    limit = prefs.homeLayout.platformRowLimit
-                ).let { if (prefs.installedOnlyHome) filterPlayable(it) else it }
+                    limit = prefs.display.homeLayout.platformRowLimit
+                ).let { if (prefs.display.installedOnlyHome) filterPlayable(it) else it }
                 val gameUis = games.toUis()
                 _state.update { it.copy(androidGames = gameUis) }
                 RefreshResult(gameUis.map { it.id }, isEmpty = gameUis.isEmpty())
             }
             HomeRow.Steam -> {
                 val prefs = preferencesRepository.userPreferences.first()
-                val gameUis = loadSteamRow(prefs.installedOnlyHome, prefs.homeLayout.platformRowLimit)
+                val gameUis = loadSteamRow(prefs.display.installedOnlyHome, prefs.display.homeLayout.platformRowLimit)
                 _state.update { it.copy(steamGames = gameUis) }
                 RefreshResult(gameUis.map { it.id }, isEmpty = gameUis.isEmpty())
             }
@@ -656,7 +656,7 @@ class HomeLibraryDelegate @Inject constructor(
 
     private suspend fun prefetchGamesForPinnedCollection(pinned: PinnedCollection) {
         var games = getGamesForPinnedCollectionUseCase(pinned).first()
-        val installedOnly = preferencesRepository.userPreferences.first().installedOnlyHome
+        val installedOnly = preferencesRepository.userPreferences.first().display.installedOnlyHome
         if (installedOnly) {
             games = filterPlayable(games)
         }
@@ -671,7 +671,7 @@ class HomeLibraryDelegate @Inject constructor(
 
     private suspend fun applyPenaltiesToDisplayed(displayedIds: List<Long>) {
         val prefs = preferencesRepository.preferences.first()
-        val penalties = prefs.recommendationPenalties.toMutableMap()
+        val penalties = prefs.app.recommendationPenalties.toMutableMap()
         var updated = false
 
         for (id in displayedIds) {
@@ -694,10 +694,10 @@ class HomeLibraryDelegate @Inject constructor(
         platformGameLoader.discoverStalePaths(games).isNotEmpty()
 
     private suspend fun installedOnlyHome(): Boolean =
-        preferencesRepository.userPreferences.first().installedOnlyHome
+        preferencesRepository.userPreferences.first().display.installedOnlyHome
 
     private suspend fun newlyAddedForRecents(threshold: Instant, installedOnly: Boolean): List<GameEntity> {
-        val limit = preferencesRepository.userPreferences.first().recentNewGamesLimit
+        val limit = preferencesRepository.userPreferences.first().display.recentNewGamesLimit
         val cap = RecentNewGamesLimit.capTo(limit, RECENT_GAMES_CANDIDATE_POOL)
         if (cap <= 0) return emptyList()
         return gameRepository.getNewlyAdded(threshold, installedOnly, cap)

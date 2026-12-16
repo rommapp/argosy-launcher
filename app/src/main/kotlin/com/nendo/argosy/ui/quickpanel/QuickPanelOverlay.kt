@@ -269,7 +269,7 @@ class QuickPanelOverlay @Inject constructor(
             quickFriends = friends,
             power = QuickPowerController(powerActions, scope),
             activity = QuickActivityController(downloadManager, syncQueueManager, activityHistory, scope),
-            wrapMode = { prefs.value.menuWrapMode },
+            wrapMode = { prefs.value.controls.menuWrapMode },
             scope = scope,
             overlayLive = overlayLive
         )
@@ -280,14 +280,14 @@ class QuickPanelOverlay @Inject constructor(
             controller = friends,
             showQuayPass = { settings.state.value.isSocialLinked },
             quayPassEnabled = { settings.state.value.quayPassEnabled },
-            wrapMode = { prefs.value.menuWrapMode },
+            wrapMode = { prefs.value.controls.menuWrapMode },
             onToggleQuayPass = { settings.toggleQuayPass() },
             onOpenProfile = null,
             onEditAvatar = null
         )
         private val connectionsHandler = QuickConnectionsInputHandler(
             controller = connections,
-            wrapMode = { prefs.value.menuWrapMode }
+            wrapMode = { prefs.value.controls.menuWrapMode }
         )
         private val router = QuickSettingsInputRouter(
             panelHandler = settings.createInputHandler(onDismiss = ::hide, onOpenDeviceAccess = null, onOpenRoute = null),
@@ -469,7 +469,7 @@ class QuickPanelOverlay @Inject constructor(
 
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
                 if (event.action != KeyEvent.ACTION_DOWN || exiting || !shown.value) return true
-                val gamepadEvent = prefs.value.controllerProfiles.forDevice(event.deviceId)
+                val gamepadEvent = prefs.value.controls.controllerProfiles.forDevice(event.deviceId)
                     .gamepadEventFor(event.keyCode)
                     ?: return super.dispatchKeyEvent(event)
                 if (gamepadEvent == GamepadEvent.Back && event.repeatCount > 0) return true

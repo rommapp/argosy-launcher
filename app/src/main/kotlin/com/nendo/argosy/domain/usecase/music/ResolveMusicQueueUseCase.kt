@@ -43,7 +43,7 @@ class ResolveMusicQueueUseCase @Inject constructor(
 
     private suspend fun serverPlaylistQueue(selection: MusicSelection.ServerPlaylist): List<MusicQueueTrack> {
         if (!musicLibrary.isConnected()) return emptyList()
-        val token = preferencesRepository.userPreferences.first().rommToken
+        val token = preferencesRepository.userPreferences.first().sync.rommToken
         val result = musicLibrary.getPlaylistTracks(selection.playlistId)
         if (result !is RomMResult.Success) return emptyList()
         return result.data.toQueue(token, fallbackGame = null, accounts = accountReader.current())
@@ -55,7 +55,7 @@ class ResolveMusicQueueUseCase @Inject constructor(
         val canStream = musicLibrary.isConnected() &&
             musicLibrary.capabilities().supportsMusicTrackRomFilter
         if (romId != null && canStream) {
-            val token = preferencesRepository.userPreferences.first().rommToken
+            val token = preferencesRepository.userPreferences.first().sync.rommToken
             val result = musicLibrary.getGameTracks(romId, BGM_MIN_DURATION_SECONDS)
             if (result is RomMResult.Success && result.data.isNotEmpty()) {
                 val ordered = result.data.sortedWith(

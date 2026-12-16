@@ -159,7 +159,7 @@ class BiosRepository @Inject constructor(
      */
     private suspend fun biosRootsArgosyWritesTo(): List<String> {
         val roots = mutableListOf(getInternalBiosDir().absolutePath)
-        val customPath = userPreferencesRepository.preferences.first().customBiosPath ?: return roots
+        val customPath = userPreferencesRepository.preferences.first().storage.customBiosPath ?: return roots
 
         val customDir = resolveBiosDir(customPath)
         if (customDir.isDirectory && customDir.list() != null) {
@@ -171,7 +171,7 @@ class BiosRepository @Inject constructor(
     }
 
     private suspend fun getActiveBiosPlatformDir(platformSlug: String): File {
-        val customPath = userPreferencesRepository.preferences.first().customBiosPath
+        val customPath = userPreferencesRepository.preferences.first().storage.customBiosPath
         val base = if (customPath != null) resolveBiosDir(customPath) else getInternalBiosDir()
         val dir = File(base, FileNames.sanitize(platformSlug))
         if (!dir.exists()) dir.mkdirs()
@@ -1114,7 +1114,7 @@ class BiosRepository @Inject constructor(
 
     suspend fun migrateToCustomPath(newPath: String?): Boolean = withContext(Dispatchers.IO) {
         val prefs = userPreferencesRepository.preferences.first()
-        val oldPath = prefs.customBiosPath
+        val oldPath = prefs.storage.customBiosPath
         val internalDir = getInternalBiosDir()
 
         val oldBiosDir = if (oldPath != null) resolveBiosDir(oldPath) else null

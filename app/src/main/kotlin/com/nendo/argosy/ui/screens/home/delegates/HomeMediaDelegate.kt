@@ -118,9 +118,9 @@ class HomeMediaDelegate @Inject constructor(
             preferencesRepository.userPreferences.collect { prefs ->
                 _state.update {
                     it.copy(
-                        showNextUp = prefs.homeLayout.rails.showNextUp,
-                        showContinueWatching = prefs.homeLayout.rails.showContinueWatching,
-                        showLibraries = prefs.homeLayout.rails.showLibraries
+                        showNextUp = prefs.display.homeLayout.rails.showNextUp,
+                        showContinueWatching = prefs.display.homeLayout.rails.showContinueWatching,
+                        showLibraries = prefs.display.homeLayout.rails.showLibraries
                     )
                 }
             }

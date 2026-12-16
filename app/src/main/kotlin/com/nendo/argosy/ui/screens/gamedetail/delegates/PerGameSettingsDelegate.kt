@@ -503,7 +503,7 @@ class PerGameSettingsDelegate @Inject constructor(
             ?.let { raw -> EmulatorDisplayTarget.fromString(raw) }
         val inheritedDisplayTarget = EmulatorLaunchTargetResolver.resolvedTarget(
             stored = EmulatorDisplayTarget.fromString(emulatorConfigDao.getDisplayTargetForPlatform(game.platformId)),
-            gamesDefault = preferencesRepository.userPreferences.first().gamesDisplayTarget
+            gamesDefault = preferencesRepository.userPreferences.first().display.gamesDisplayTarget
         )
 
         val extensionOptions = EmulatorRegistry.getExtensionOptionsForPlatform(game.platformSlug)

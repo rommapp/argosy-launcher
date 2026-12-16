@@ -26,6 +26,7 @@ val MusicGrouping.labelRes: Int
 val MusicSourceKind.labelRes: Int
     get() = when (this) {
         MusicSourceKind.NAVIDROME -> R.string.music_library_source_navidrome
+        MusicSourceKind.JELLYFIN -> R.string.music_library_source_jellyfin
         MusicSourceKind.ROMM -> R.string.music_library_source_romm
     }
 
@@ -34,6 +35,7 @@ val MusicSourceFilter.labelRes: Int
     get() = when (this) {
         MusicSourceFilter.ALL -> R.string.music_library_source_all
         MusicSourceFilter.NAVIDROME -> R.string.music_library_source_navidrome
+        MusicSourceFilter.JELLYFIN -> R.string.music_library_source_jellyfin
         MusicSourceFilter.ROMM -> R.string.music_library_source_romm
     }
 

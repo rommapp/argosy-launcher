@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.remote.jellyfin
 
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -159,6 +160,31 @@ class JellyfinApiClient @Inject constructor(
         callUnit("Failed to update favourite") {
             if (favorite) it.markFavorite(itemId, userId) else it.unmarkFavorite(itemId, userId)
         }
+
+    /**
+     * Records one finished listen. With [playedAt] set the server counts a play and files it at that
+     * time.
+     */
+    suspend fun markPlayedAt(itemId: String, userId: String, playedAt: Instant): JellyfinResult<Unit> =
+        callUnit("Failed to report the listen") { it.markPlayed(itemId, userId, playedAt.toString()) }
+
+    suspend fun getPlaylistItems(playlistId: String, userId: String): JellyfinResult<JellyfinItemsResponse> =
+        call("Failed to fetch playlist items") { it.getPlaylistItems(playlistId, userId, MUSIC_FIELDS) }
+
+    suspend fun createPlaylist(request: JellyfinCreatePlaylistRequest): JellyfinResult<JellyfinCreatePlaylistResult> =
+        call("Failed to create the playlist") { it.createPlaylist(request) }
+
+    suspend fun renamePlaylist(playlistId: String, name: String): JellyfinResult<Unit> =
+        callUnit("Failed to rename the playlist") { it.updatePlaylist(playlistId, JellyfinUpdatePlaylistRequest(name)) }
+
+    suspend fun addToPlaylist(playlistId: String, itemIds: List<String>, userId: String): JellyfinResult<Unit> =
+        callUnit("Failed to add to the playlist") { it.addToPlaylist(playlistId, itemIds.joinToString(","), userId) }
+
+    suspend fun removeFromPlaylist(playlistId: String, entryIds: List<String>): JellyfinResult<Unit> =
+        callUnit("Failed to remove from the playlist") { it.removeFromPlaylist(playlistId, entryIds.joinToString(",")) }
+
+    suspend fun deleteItem(itemId: String): JellyfinResult<Unit> =
+        callUnit("Failed to delete the item") { it.deleteItem(itemId) }
 
     suspend fun getMediaSegments(itemId: String): JellyfinResult<JellyfinMediaSegmentsResponse> {
         if (!getCapabilities().supportsMediaSegments) {
@@ -333,5 +359,7 @@ class JellyfinApiClient @Inject constructor(
          * episode sits in but none of the descriptive metadata.
          */
         const val RAIL_FIELDS = "SeriesId,ParentId,SortName"
+
+        const val MUSIC_FIELDS = "Genres,ChildCount"
     }
 }

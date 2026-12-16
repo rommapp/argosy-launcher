@@ -17,7 +17,8 @@ class MusicTrackIdentitiesTest {
         ownerKey = 7,
         rommServerKey = "romm.lan:8080",
         rommAccountKey = "7@romm.lan:8080",
-        navidromeAccountKey = "alice@nd.lan"
+        navidromeAccountKey = "alice@nd.lan",
+        jellyfinAccountKey = "u9@jf.lan:8096"
     )
 
     private fun track(
@@ -83,6 +84,22 @@ class MusicTrackIdentitiesTest {
         assertEquals("navidrome:album:al1", identity.albumKey)
         assertEquals("JPTO08831620", identity.isrc)
         assertEquals("YASUHIRO ABE", identity.artistCredit)
+        assertEquals(311, identity.durationSec)
+    }
+
+    @Test
+    fun `jellyfin tracks key on the item id under the jellyfin account`() {
+        val identity = MusicTrackIdentities.forLibraryTrack(
+            track(MusicSourceKind.JELLYFIN, "jellyfin:track:a1", "a1", albumId = "b2"),
+            accounts
+        )
+
+        assertEquals("jellyfin", identity.source)
+        assertEquals("u9@jf.lan:8096", identity.sourceAccountKey)
+        assertEquals("a1", identity.sourceTrackId)
+        assertEquals("jellyfin:track:a1", identity.trackKey)
+        assertEquals("jellyfin:album:b2", identity.albumKey)
+        assertNull(identity.romId)
         assertEquals(311, identity.durationSec)
     }
 

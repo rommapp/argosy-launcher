@@ -38,6 +38,8 @@
     <string name="music_library_separator">" &#183; "</string>
     <!-- Music server product name. Do not translate. -->
     <string name="music_library_source_navidrome" translatable="false">Navidrome</string>
+    <!-- Media server product name. Do not translate. -->
+    <string name="music_library_source_jellyfin" translatable="false">Jellyfin</string>
     <!-- Game server product name. Do not translate. -->
     <string name="music_library_source_romm" translatable="false">RomM</string>
     <!-- Source filter option that shows music from every connected server. -->

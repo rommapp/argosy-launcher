@@ -69,7 +69,7 @@ class MusicPlaylistsRepositoryTest {
         coEvery { romm.playlists() } returns Result.success(listOf(rommHalf))
         coEvery { orderDao.names(any()) } returns emptyList()
         coEvery { orderDao.get(any(), any()) } returns null
-        coEvery { accountReader.current() } returns MusicAccounts(7L, "", "", "")
+        coEvery { accountReader.current() } returns MusicAccounts(7L, "", "", "", "")
         return MusicPlaylistsRepository(registry, orderDao, accountReader)
     }
 
@@ -138,5 +138,26 @@ class MusicPlaylistsRepositoryTest {
 
         assertEquals(MusicPlaylistResult.NameTaken(existing), result)
         coVerify(exactly = 0) { romm.createPlaylist(any(), any()) }
+    }
+
+    @Test
+    fun `a jellyfin playlist of the same name is taken before any server is written`() = runTest {
+        val jellyfin = mockk<MusicLibrarySource>(relaxed = true)
+        val registry = mockk<MusicSourceRegistry>()
+        every { registry.all } returns listOf(jellyfin)
+        every { registry.of(MusicSourceKind.JELLYFIN) } returns jellyfin
+        every { jellyfin.kind } returns MusicSourceKind.JELLYFIN
+        coEvery { jellyfin.isConfigured() } returns true
+        coEvery { jellyfin.playlists() } returns Result.success(listOf(playlist("j1", MusicSourceKind.JELLYFIN, "Mix")))
+        coEvery { orderDao.names(any()) } returns emptyList()
+        coEvery { accountReader.current() } returns MusicAccounts(7L, "", "", "", "")
+        val repository = MusicPlaylistsRepository(registry, orderDao, accountReader)
+        val existing = repository.groups(MusicSourceFilter.ALL).single()
+        val song = rommTrack(12).copy(key = "jellyfin:track:a1", source = MusicSourceKind.JELLYFIN, id = "a1", romFileId = null)
+
+        val result = repository.create("MIX", listOf(song))
+
+        assertEquals(MusicPlaylistResult.NameTaken(existing), result)
+        coVerify(exactly = 0) { jellyfin.createPlaylist(any(), any()) }
     }
 }

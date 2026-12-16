@@ -11,7 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * Playlists merged across sources: the user's own playlists sharing a trimmed, case-insensitive
  * name form one group, and a track write lands on the half of its origin source. Order is the
- * Navidrome half then the RomM half until [move] stores a local order for the active account.
+ * Navidrome half, then the Jellyfin half, then the RomM half until [move] stores a local order for
+ * the active account.
  */
 interface MusicPlaylists {
     val changes: StateFlow<Int>

@@ -19,12 +19,14 @@ internal fun sharedGroupKey(playlist: MusicPlaylist): String = "$SHARED_PREFIX${
 
 internal fun MusicTrack.playlistTrackId(): String? = when (source) {
     MusicSourceKind.NAVIDROME -> id
+    MusicSourceKind.JELLYFIN -> id
     MusicSourceKind.ROMM -> romFileId?.toString()
 }
 
 private fun sourceRank(kind: MusicSourceKind): Int = when (kind) {
     MusicSourceKind.NAVIDROME -> 0
-    MusicSourceKind.ROMM -> 1
+    MusicSourceKind.JELLYFIN -> 1
+    MusicSourceKind.ROMM -> 2
 }
 
 internal fun mergePlaylistGroups(

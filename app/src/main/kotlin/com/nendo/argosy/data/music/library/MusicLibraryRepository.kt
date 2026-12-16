@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.dao.MusicListenDao
 import com.nendo.argosy.data.local.entity.MusicDownloadEntity
 import com.nendo.argosy.data.music.identity.MusicAccountReader
 import com.nendo.argosy.data.music.identity.MusicTrackIdentities
+import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
 import com.nendo.argosy.data.preferences.NavidromePreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.domain.model.MusicAlbum
@@ -62,6 +63,7 @@ class MusicLibraryRepository @Inject constructor(
     private val columnBuilder: MusicColumnBuilder,
     private val preferencesRepository: UserPreferencesRepository,
     private val navidromePreferences: NavidromePreferencesRepository,
+    private val jellyfinPreferences: JellyfinPreferencesRepository,
     private val accountReader: MusicAccountReader,
     private val musicPlaylists: MusicPlaylists,
     private val downloadScopes: MusicDownloadScopeReader
@@ -92,8 +94,11 @@ class MusicLibraryRepository @Inject constructor(
         combine(
             preferencesRepository.userPreferences,
             navidromePreferences.preferences.distinctUntilChanged(),
+            jellyfinPreferences.preferences
+                .map { Triple(it.serverUrl, it.userId, it.isSignedIn) }
+                .distinctUntilChanged(),
             changes
-        ) { _, _, _ -> Unit }
+        ) { _, _, _, _ -> Unit }
             .map {
                 snapshots.clear()
                 sources.all.filter { it.isConfigured() }.map { it.kind }.toSet()

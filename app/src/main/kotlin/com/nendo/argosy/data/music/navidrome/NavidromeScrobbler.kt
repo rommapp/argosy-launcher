@@ -3,6 +3,7 @@ package com.nendo.argosy.data.music.navidrome
 import com.nendo.argosy.data.local.dao.MusicListenDao
 import com.nendo.argosy.data.local.entity.MusicListenEntity
 import com.nendo.argosy.data.music.identity.MusicAccountReader
+import com.nendo.argosy.data.music.stats.MusicScrobbler
 import com.nendo.argosy.data.preferences.NavidromePreferencesRepository
 import com.nendo.argosy.data.remote.navidrome.NavidromeApiClient
 import com.nendo.argosy.data.remote.navidrome.NavidromeCredentials
@@ -36,7 +37,9 @@ class NavidromeScrobbler @Inject constructor(
     private val preferences: NavidromePreferencesRepository,
     private val listenDao: MusicListenDao,
     private val accountReader: MusicAccountReader
-) {
+) : MusicScrobbler {
+    override val source: MusicSourceKind = MusicSourceKind.NAVIDROME
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val flushLock = Mutex()
     private var lastReachableFlushAt = 0L
@@ -59,7 +62,7 @@ class NavidromeScrobbler @Inject constructor(
         }
     }
 
-    fun nowPlaying(sourceTrackId: String) {
+    override fun nowPlaying(sourceTrackId: String) {
         scope.launch {
             val credentials = credentials() ?: return@launch
             api.scrobble(credentials, sourceTrackId, submission = false, timeMs = null)
@@ -67,7 +70,7 @@ class NavidromeScrobbler @Inject constructor(
         }
     }
 
-    suspend fun submitCounted(ownerKey: Long, listenId: Long) {
+    override suspend fun submitCounted(ownerKey: Long, listenId: Long) {
         listenDao.markScrobblePending(ownerKey, listenId)
         flush()
     }
@@ -83,7 +86,7 @@ class NavidromeScrobbler @Inject constructor(
             var sent = 0
             var more = true
             while (more) {
-                val batch = listenDao.pendingScrobbles(ownerKey, MusicSourceKind.NAVIDROME.token, accountKey, FLUSH_BATCH)
+                val batch = listenDao.pendingScrobbles(ownerKey, source.token, accountKey, FLUSH_BATCH)
                 val accepted = batch.takeWhile { submit(credentials, it) }.size
                 sent += accepted
                 more = accepted == FLUSH_BATCH

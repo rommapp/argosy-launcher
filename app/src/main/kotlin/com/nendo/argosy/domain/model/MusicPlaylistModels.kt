@@ -2,8 +2,8 @@ package com.nendo.argosy.domain.model
 
 /**
  * One playlist row as the user sees it. An owned group joins the user's same-named playlists on
- * every server ([halves], Navidrome first); a shared group is a single playlist of another user.
- * [hasCustomOrder] is true when a local order replaces the default Navidrome-then-RomM order.
+ * every server ([halves] in Navidrome, Jellyfin, RomM order); a shared group is a single playlist of
+ * another user. [hasCustomOrder] is true when a local order replaces that default order.
  */
 data class MusicPlaylistGroup(
     val key: String,
@@ -20,6 +20,7 @@ data class MusicPlaylistGroup(
 
     val art: MusicArt?
         get() = halves.firstOrNull { it.source == MusicSourceKind.NAVIDROME && it.art != null }?.art
+            ?: halves.firstOrNull { it.source == MusicSourceKind.JELLYFIN && it.art != null }?.art
             ?: halves.firstOrNull { it.source == MusicSourceKind.ROMM && it.art != null }?.art
 }
 

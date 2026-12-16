@@ -102,7 +102,7 @@ class NavidromeScrobblerTest {
 
     private fun accounts(): MusicAccountReader {
         val reader = mockk<MusicAccountReader>()
-        coEvery { reader.current() } returns MusicAccounts(owner, "romm", "$owner@romm", account)
+        coEvery { reader.current() } returns MusicAccounts(owner, "romm", "$owner@romm", account, "")
         return reader
     }
 

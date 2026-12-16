@@ -147,6 +147,42 @@ interface JellyfinApi {
         @Query("userId") userId: String
     ): Response<Unit>
 
+    @GET("Playlists/{playlistId}/Items")
+    suspend fun getPlaylistItems(
+        @Path("playlistId") playlistId: String,
+        @Query("userId") userId: String,
+        @Query("fields") fields: String
+    ): Response<JellyfinItemsResponse>
+
+    @POST("Playlists")
+    suspend fun createPlaylist(
+        @Body body: JellyfinCreatePlaylistRequest
+    ): Response<JellyfinCreatePlaylistResult>
+
+    @POST("Playlists/{playlistId}")
+    suspend fun updatePlaylist(
+        @Path("playlistId") playlistId: String,
+        @Body body: JellyfinUpdatePlaylistRequest
+    ): Response<Unit>
+
+    @POST("Playlists/{playlistId}/Items")
+    suspend fun addToPlaylist(
+        @Path("playlistId") playlistId: String,
+        @Query("ids") ids: String,
+        @Query("userId") userId: String
+    ): Response<Unit>
+
+    @DELETE("Playlists/{playlistId}/Items")
+    suspend fun removeFromPlaylist(
+        @Path("playlistId") playlistId: String,
+        @Query("entryIds") entryIds: String
+    ): Response<Unit>
+
+    @DELETE("Items/{itemId}")
+    suspend fun deleteItem(
+        @Path("itemId") itemId: String
+    ): Response<Unit>
+
     @GET("MediaSegments/{itemId}")
     suspend fun getMediaSegments(
         @Path("itemId") itemId: String

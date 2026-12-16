@@ -2,6 +2,7 @@ package com.nendo.argosy.domain.model
 
 enum class MusicSourceKind(val token: String) {
     NAVIDROME("navidrome"),
+    JELLYFIN("jellyfin"),
     ROMM("romm");
 
     companion object {
@@ -12,11 +13,13 @@ enum class MusicSourceKind(val token: String) {
 enum class MusicSourceFilter(val token: String) {
     ALL("all"),
     NAVIDROME("navidrome"),
+    JELLYFIN("jellyfin"),
     ROMM("romm");
 
     fun admits(kind: MusicSourceKind): Boolean = when (this) {
         ALL -> true
         NAVIDROME -> kind == MusicSourceKind.NAVIDROME
+        JELLYFIN -> kind == MusicSourceKind.JELLYFIN
         ROMM -> kind == MusicSourceKind.ROMM
     }
 

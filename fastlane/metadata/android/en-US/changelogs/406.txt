@@ -1,0 +1,1 @@
+- Fix Steam sign-in stuck on connecting

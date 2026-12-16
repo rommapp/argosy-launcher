@@ -1,7 +1,6 @@
 package com.nendo.argosy.ui.theme
 
 import com.nendo.argosy.data.preferences.DisplayPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -69,7 +68,6 @@ class GripReserveFractionTest {
     @Test
     fun `the stored defaults agree with the constant the ui defaults from`() {
         assertEquals(GRIP_RESERVE_DEFAULT_PERCENT, DisplayPreferences().gripReservePercent)
-        assertEquals(GRIP_RESERVE_DEFAULT_PERCENT, UserPreferences().gripReservePercent)
     }
 
     @Test

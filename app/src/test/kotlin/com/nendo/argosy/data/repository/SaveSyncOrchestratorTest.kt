@@ -11,6 +11,7 @@ import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.local.entity.SyncType
 import com.nendo.argosy.data.local.entity.SyncPriority
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -92,7 +93,7 @@ class SaveSyncOrchestratorTest {
             savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
         } returns SaveLookup.Absent
 
-        val prefs = UserPreferences(saveSyncEnabled = true)
+        val prefs = UserPreferences(sync = SyncPreferences(saveSyncEnabled = true))
         every { userPreferencesRepository.preferences } returns MutableStateFlow(prefs)
 
         coEvery { gameDao.getById(1L) } returns testGame
@@ -318,7 +319,7 @@ class SaveSyncOrchestratorTest {
 
     @Test
     fun `syncSavesForNewDownload save sync disabled skips entirely`() = runTest {
-        val disabledPrefs = UserPreferences(saveSyncEnabled = false)
+        val disabledPrefs = UserPreferences(sync = SyncPreferences(saveSyncEnabled = false))
         every { userPreferencesRepository.preferences } returns MutableStateFlow(disabledPrefs)
 
         orchestrator.syncSavesForNewDownload(1L, 200L, "yuzu")

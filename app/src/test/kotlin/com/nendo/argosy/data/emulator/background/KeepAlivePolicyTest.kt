@@ -52,7 +52,7 @@ class KeepAlivePolicyTest {
     private fun policy(closeOnReturn: Boolean, root: Boolean, usageDeclined: Boolean = false): KeepAlivePolicy {
         every { RootShell.isAvailable } returns root
         val preferences = mockk<UserPreferencesRepository> {
-            every { this@mockk.preferences } returns flowOf(UserPreferences(closeEmulatorOnSessionEnd = closeOnReturn))
+            every { this@mockk.preferences } returns flowOf(UserPreferences(app = AppPreferences(closeEmulatorOnSessionEnd = closeOnReturn)))
         }
         val appPreferences = mockk<AppPreferencesRepository> {
             every { this@mockk.preferences } returns flowOf(AppPreferences(usageAccessDeclined = usageDeclined))

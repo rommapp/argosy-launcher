@@ -82,7 +82,7 @@ class BiosFirmwareSyncTest {
         every { context.filesDir } returns filesDir
         val prefs = mockk<UserPreferencesRepository>(relaxed = true)
         val values = mockk<UserPreferences>(relaxed = true)
-        every { values.customBiosPath } returns null
+        every { values.storage.customBiosPath } returns null
         every { prefs.preferences } returns flowOf(values)
         val api = mockk<RomMApi>()
         coEvery { api.downloadFirmware(any(), any(), any()) } answers {

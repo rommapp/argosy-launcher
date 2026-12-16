@@ -37,7 +37,7 @@ class PeanutsBuildsFlagTest {
 
     private fun peanutsBuilds(): PeanutsBuilds {
         buildFolder.newFile("game.nup")
-        val prefs = mockk<UserPreferences> { every { peanutsBuildPath } returns buildFolder.root.absolutePath }
+        val prefs = mockk<UserPreferences> { every { storage.peanutsBuildPath } returns buildFolder.root.absolutePath }
         coEvery { gameDao.getWithTitleIdOnPlatforms(listOf(switchPlatformId)) } returns listOf(switchGame())
         return PeanutsBuilds(
             switchContentReader = SwitchContentReader(

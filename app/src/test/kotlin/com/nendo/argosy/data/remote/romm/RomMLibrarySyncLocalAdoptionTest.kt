@@ -94,7 +94,7 @@ class RomMLibrarySyncLocalAdoptionTest {
         val preferences = mockk<UserPreferences>(relaxed = true)
 
         every { connectionManager.getApi() } returns mockk(relaxed = true)
-        every { preferences.boxArtCacheEnabled } returns false
+        every { preferences.sync.boxArtCacheEnabled } returns false
         every { preferencesRepository.preferences } returns flowOf(preferences)
         coEvery { apiClient.getRom(romId) } returns RomMResult.Success(rom())
         every { apiClient.buildMediaUrl(any()) } returns null

@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.UserPreferences
@@ -101,7 +102,7 @@ class PrefetchGameSaveDataUseCaseTest {
         downloadedDiscs: Int = 0
     ) {
         every { preferencesRepository.userPreferences } returns
-            MutableStateFlow(UserPreferences(saveSyncEnabled = syncEnabled))
+            MutableStateFlow(UserPreferences(sync = SyncPreferences(saveSyncEnabled = syncEnabled)))
         coEvery { gameDao.getById(GAME_ID) } returns game(rommId, localPath)
         coEvery { gameFileDao.getDownloadedCount(GAME_ID) } returns downloadedFiles
         coEvery { gameDiscDao.getDownloadedDiscCount(GAME_ID) } returns downloadedDiscs

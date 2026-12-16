@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -38,7 +39,7 @@ class HomeLayoutWriterTest {
 
     private fun stored(grid: CustomGridConfig) {
         every { preferences.userPreferences } returns flowOf(
-            UserPreferences(homeLayout = HomeLayoutSettings(customGrid = grid))
+            UserPreferences(display = DisplayPreferences(homeLayout = HomeLayoutSettings(customGrid = grid)))
         )
     }
 

@@ -10,7 +10,7 @@ class GameConfirmActionTest {
     fun `a device that never chose gets the default game buttons`() {
         assertEquals(GameConfirmAction.PLAY, GameConfirmAction.fromString(null))
         assertEquals(GameButtons(), ControlsPreferences().gameButtons)
-        assertEquals(GameButtons(), UserPreferences().gameButtons)
+        assertEquals(GameButtons(), UserPreferences().controls.gameButtons)
     }
 
     @Test

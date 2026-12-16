@@ -41,7 +41,7 @@ class BiosReconcileScopeTest {
 
         val prefs = mockk<UserPreferencesRepository>(relaxed = true)
         val values = mockk<UserPreferences>(relaxed = true)
-        every { values.customBiosPath } returns customBiosPath
+        every { values.storage.customBiosPath } returns customBiosPath
         every { prefs.preferences } returns flowOf(values)
 
         return BiosRepository(

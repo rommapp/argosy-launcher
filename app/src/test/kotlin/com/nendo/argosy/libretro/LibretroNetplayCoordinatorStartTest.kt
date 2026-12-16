@@ -1,5 +1,6 @@
 package com.nendo.argosy.libretro
 
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
@@ -22,7 +23,7 @@ class LibretroNetplayCoordinatorStartTest {
     @Test
     fun `start returns while preferences have not been read yet`() {
         val preferences = mockk<UserPreferencesRepository>(relaxed = true)
-        every { preferences.latest } returns UserPreferences(socialUsername = "host")
+        every { preferences.latest } returns UserPreferences(sync = SyncPreferences(socialUsername = "host"))
         every { preferences.userPreferences } returns flow { awaitCancellation() }
         val social = mockk<ArgosSocialService>(relaxed = true)
         every { social.connectionState } returns MutableStateFlow(ArgosSocialService.ConnectionState.Disconnected)

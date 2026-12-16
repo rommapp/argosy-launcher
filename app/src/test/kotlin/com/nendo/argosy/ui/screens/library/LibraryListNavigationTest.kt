@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.library
 import com.nendo.argosy.data.local.entity.GameListItem
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.LibraryLayout
+import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import io.mockk.every
 import io.mockk.mockk
@@ -62,7 +63,7 @@ class LibraryListNavigationTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.loaded(layout: LibraryLayout): LibraryViewModel {
-        every { preferences.userPreferences } returns flowOf(UserPreferences(libraryLayout = layout))
+        every { preferences.userPreferences } returns flowOf(UserPreferences(display = DisplayPreferences(libraryLayout = layout)))
         val viewModel = viewModel()
         advanceUntilIdle()
         return viewModel

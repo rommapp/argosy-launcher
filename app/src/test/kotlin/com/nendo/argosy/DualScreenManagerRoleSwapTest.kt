@@ -2,6 +2,7 @@ package com.nendo.argosy
 
 import com.nendo.argosy.core.event.AchievementUpdateBus
 import com.nendo.argosy.data.media.MediaPlaybackTracker
+import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.domain.model.PresentationStat
@@ -175,32 +176,34 @@ class DualScreenManagerRoleSwapTest {
         manager = newManager(scope = testScope)
         testScope.testScheduler.runCurrent()
         val initial = preferences.value
-        assertEquals(initial.presentationStyle, manager.presentationStyle.value)
-        assertEquals(initial.presentationBackgroundBlur, manager.presentationBackgroundBlur.value)
+        assertEquals(initial.display.presentationStyle, manager.presentationStyle.value)
+        assertEquals(initial.display.presentationBackgroundBlur, manager.presentationBackgroundBlur.value)
 
         testScope.cancel()
         val hidden = initial.copy(
-            presentationStyle = initial.presentationStyle.copy(hiddenStats = PresentationStat.entries.toSet()),
-            presentationBackgroundBlur = 80,
-            homeArtBlur = 20
+            display = initial.display.copy(
+                presentationStyle = initial.display.presentationStyle.copy(hiddenStats = PresentationStat.entries.toSet()),
+                presentationBackgroundBlur = 80,
+                homeArtBlur = 20
+            )
         )
         preferences.value = hidden
         testScope.testScheduler.runCurrent()
-        assertEquals(initial.presentationStyle, manager.presentationStyle.value)
-        assertEquals(initial.presentationBackgroundBlur, manager.presentationBackgroundBlur.value)
+        assertEquals(initial.display.presentationStyle, manager.presentationStyle.value)
+        assertEquals(initial.display.presentationBackgroundBlur, manager.presentationBackgroundBlur.value)
 
         val replacementScope = TestScope(testDispatcher)
         try {
             manager.rebind(mockk(relaxed = true), replacementScope)
             testScope.testScheduler.runCurrent()
             assertTrue(replacementScope.isActive)
-            assertEquals(hidden.presentationStyle, manager.presentationStyle.value)
+            assertEquals(hidden.display.presentationStyle, manager.presentationStyle.value)
             assertEquals(80, manager.presentationBackgroundBlur.value)
 
-            val shown = initial.copy(presentationBackgroundBlur = 0, homeArtBlur = 60)
+            val shown = initial.copy(display = initial.display.copy(presentationBackgroundBlur = 0, homeArtBlur = 60))
             preferences.value = shown
             testScope.testScheduler.runCurrent()
-            assertEquals(shown.presentationStyle, manager.presentationStyle.value)
+            assertEquals(shown.display.presentationStyle, manager.presentationStyle.value)
             assertEquals(0, manager.presentationBackgroundBlur.value)
         } finally {
             replacementScope.cancel()
@@ -1109,7 +1112,7 @@ class DualScreenManagerRoleSwapTest {
             layout
         )
         every { preferencesRepository.userPreferences } returns
-            kotlinx.coroutines.flow.flowOf(UserPreferences(screenLayouts = layouts))
+            kotlinx.coroutines.flow.flowOf(UserPreferences(display = DisplayPreferences(screenLayouts = layouts)))
         every { sessionStateStore.getDisplayRoleOverride() } returns override.name
         manager = newManager(attachedScreens = { screens })
         manager.setRolesSwapped(false)

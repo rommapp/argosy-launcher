@@ -106,7 +106,7 @@ class StorageSettingsDelegateTest {
 
     private fun resolverWithoutGlobalPath(): PlatformFolderResolver {
         val preferences = mockk<UserPreferences>(relaxed = true) {
-            every { romStoragePath } returns null
+            every { storage.romStoragePath } returns null
         }
         every { preferencesRepository.userPreferences } returns flowOf(preferences)
         return PlatformFolderResolver(appContext, mockk(relaxed = true), mockk(relaxed = true), preferencesRepository)

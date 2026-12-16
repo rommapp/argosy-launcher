@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.remote.romm
 
 import android.content.Context
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.BiosRepository
@@ -88,10 +89,12 @@ class RomMConnectionManagerTest {
     }
 
     private fun storedAccount() = UserPreferences(
-        rommBaseUrl = "http://romm.local/",
-        rommToken = "token",
-        rommDeviceId = "device-1",
-        rommUserId = 1L
+        sync = SyncPreferences(
+            rommBaseUrl = "http://romm.local/",
+            rommToken = "token",
+            rommDeviceId = "device-1",
+            rommUserId = 1L
+        )
     )
 
     @Test

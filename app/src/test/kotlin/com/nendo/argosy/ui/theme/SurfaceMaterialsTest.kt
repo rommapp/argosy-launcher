@@ -364,8 +364,10 @@ class SurfaceMaterialsTest {
     @Test
     fun storedMaterialAndStrengthReachTheThemeState() {
         val state = com.nendo.argosy.data.preferences.UserPreferences(
-            surfaceMaterial = SurfaceMaterial.GLASS,
-            surfaceMaterialStrength = 70
+            display = com.nendo.argosy.data.preferences.DisplayPreferences(
+                surfaceMaterial = SurfaceMaterial.GLASS,
+                surfaceMaterialStrength = 70
+            )
         ).toThemeState()
         assertEquals(SurfaceMaterial.GLASS, state.surfaceMaterial)
         assertEquals(70, state.surfaceMaterialStrength)

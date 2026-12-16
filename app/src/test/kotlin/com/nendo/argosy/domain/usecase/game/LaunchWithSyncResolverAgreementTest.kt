@@ -10,6 +10,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -63,7 +64,7 @@ class LaunchWithSyncResolverAgreementTest {
         mockkObject(SavePathRegistry)
         every { SavePathRegistry.canSyncWithSettings(any(), any()) } returns true
 
-        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(saveSyncEnabled = true))
+        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(sync = SyncPreferences(saveSyncEnabled = true)))
         coEvery { gameDao.getById(GAME_ID) } returns game
         coEvery { romMRepository.isConnected() } returns true
         coEvery { romMRepository.isReachable() } returns true

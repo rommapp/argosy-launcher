@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.entity.PendingConflictEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.QuickNavigationSource
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
@@ -96,7 +97,7 @@ class SaveSyncViewModelTest {
     @Test
     fun `combine produces device card with connected = true when rommDeviceId set`() = runTest(testDispatcher) {
         val deviceId = "abcd-1234-5678-90ef"
-        every { preferencesRepository.preferences } returns flowOf(UserPreferences(rommDeviceId = deviceId))
+        every { preferencesRepository.preferences } returns flowOf(UserPreferences(sync = SyncPreferences(rommDeviceId = deviceId)))
         val vm = build()
         backgroundScope.launch { vm.uiState.collect {} }
         advanceUntilIdle()
@@ -107,7 +108,7 @@ class SaveSyncViewModelTest {
 
     @Test
     fun `device card reports connected on older RomM without a device id`() = runTest(testDispatcher) {
-        every { preferencesRepository.preferences } returns flowOf(UserPreferences(rommDeviceId = null))
+        every { preferencesRepository.preferences } returns flowOf(UserPreferences(sync = SyncPreferences(rommDeviceId = null)))
         every { romMRepository.connectionState } returns MutableStateFlow(
             ConnectionState.Connected("4.8.0", RomMCapabilities.from("4.8.0"))
         )
@@ -121,7 +122,7 @@ class SaveSyncViewModelTest {
 
     @Test
     fun `device card reports not connected when RomM is disconnected`() = runTest(testDispatcher) {
-        every { preferencesRepository.preferences } returns flowOf(UserPreferences(rommDeviceId = "abc-12345678"))
+        every { preferencesRepository.preferences } returns flowOf(UserPreferences(sync = SyncPreferences(rommDeviceId = "abc-12345678")))
         every { romMRepository.connectionState } returns MutableStateFlow(ConnectionState.Disconnected)
         val vm = build()
         backgroundScope.launch { vm.uiState.collect {} }
@@ -411,7 +412,7 @@ class SaveSyncViewModelTest {
 
     @Test
     fun `other devices row starts collapsed below the first game and confirm toggles it`() = runTest(testDispatcher) {
-        every { preferencesRepository.preferences } returns flowOf(UserPreferences(rommDeviceId = "this-device"))
+        every { preferencesRepository.preferences } returns flowOf(UserPreferences(sync = SyncPreferences(rommDeviceId = "this-device")))
         every { saveSyncRepository.observeSaveRows(any()) } returns flowOf(
             listOf(
                 SaveSyncEntity(

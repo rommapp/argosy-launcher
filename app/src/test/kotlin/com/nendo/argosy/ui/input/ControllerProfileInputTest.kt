@@ -5,6 +5,7 @@ import com.nendo.argosy.core.input.ActivePad
 import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.ControllerProfiles
 import com.nendo.argosy.core.input.DetectedLayout
+import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -15,9 +16,11 @@ class ControllerProfileInputTest {
     private val xboxPadId = "11720:24577:xbox-pad"
 
     private val prefs = UserPreferences(
-        controllerProfiles = ControllerProfiles(
-            defaults = ControllerProfile(controllerLayout = "auto"),
-            saved = mapOf(xboxPadId to ControllerProfile(controllerLayout = "xbox", swapAB = true))
+        controls = ControlsPreferences(
+            controllerProfiles = ControllerProfiles(
+                defaults = ControllerProfile(controllerLayout = "auto"),
+                saved = mapOf(xboxPadId to ControllerProfile(controllerLayout = "xbox", swapAB = true))
+            )
         )
     )
 
@@ -35,9 +38,11 @@ class ControllerProfileInputTest {
     @Test
     fun `each pad keeps its own icon style`() {
         val styled = prefs.copy(
-            controllerProfiles = ControllerProfiles(
-                defaults = ControllerProfile(buttonIcons = ControllerProfile.ICONS_SHAPES),
-                saved = mapOf(xboxPadId to ControllerProfile(buttonIcons = ControllerProfile.ICONS_LETTERS))
+            controls = prefs.controls.copy(
+                controllerProfiles = ControllerProfiles(
+                    defaults = ControllerProfile(buttonIcons = ControllerProfile.ICONS_SHAPES),
+                    saved = mapOf(xboxPadId to ControllerProfile(buttonIcons = ControllerProfile.ICONS_LETTERS))
+                )
             )
         )
 
@@ -60,7 +65,7 @@ class ControllerProfileInputTest {
 
     @Test
     fun `each press reads through the swaps of the pad it came from`() {
-        val profiles = prefs.controllerProfiles
+        val profiles = prefs.controls.controllerProfiles
 
         assertEquals(GamepadEvent.Confirm, profiles.forController(nintendoPadId).gamepadEventFor(KeyEvent.KEYCODE_BUTTON_A))
         assertEquals(GamepadEvent.Back, profiles.forController(nintendoPadId).gamepadEventFor(KeyEvent.KEYCODE_BUTTON_B))

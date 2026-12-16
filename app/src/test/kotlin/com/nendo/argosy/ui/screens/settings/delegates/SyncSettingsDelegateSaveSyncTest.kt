@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.ui.screens.settings.SyncSettingsState
@@ -16,7 +17,7 @@ import org.junit.Test
 
 class SyncSettingsDelegateSaveSyncTest {
 
-    private val stored = MutableStateFlow(UserPreferences(saveSyncEnabled = true))
+    private val stored = MutableStateFlow(UserPreferences(sync = SyncPreferences(saveSyncEnabled = true)))
     private val repository: UserPreferencesRepository = mockk(relaxed = true)
 
     init {
@@ -46,7 +47,7 @@ class SyncSettingsDelegateSaveSyncTest {
         runCurrent()
         assertTrue(delegate.state.value.saveSyncEnabled)
 
-        stored.update { it.copy(saveSyncEnabled = false) }
+        stored.update { it.copy(sync = it.sync.copy(saveSyncEnabled = false)) }
         runCurrent()
 
         assertFalse(delegate.state.value.saveSyncEnabled)

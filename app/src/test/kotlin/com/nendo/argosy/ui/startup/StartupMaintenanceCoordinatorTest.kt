@@ -140,9 +140,9 @@ class StartupMaintenanceCoordinatorTest {
 
     private fun preferencesWith(deleteOrphans: Boolean, weeklyIntegrity: Boolean = false) {
         val preferences = mockk<UserPreferences>(relaxed = true)
-        every { preferences.syncFilters } returns SyncFilterPreferences(deleteOrphans = deleteOrphans)
-        every { preferences.weeklyIntegrityCheckEnabled } returns weeklyIntegrity
-        every { preferences.lastIntegrityCheckTime } returns null
+        every { preferences.sync.syncFilters } returns SyncFilterPreferences(deleteOrphans = deleteOrphans)
+        every { preferences.storage.weeklyIntegrityCheckEnabled } returns weeklyIntegrity
+        every { preferences.storage.lastIntegrityCheckTime } returns null
         every { preferencesRepository.userPreferences } returns flowOf(preferences)
     }
 

@@ -38,7 +38,7 @@ class BiosBuiltinPs2Test {
         every { context.filesDir } returns File(tempDir, "files").apply { mkdirs() }
         val prefs = mockk<UserPreferencesRepository>(relaxed = true)
         val values = mockk<UserPreferences>(relaxed = true)
-        every { values.customBiosPath } returns null
+        every { values.storage.customBiosPath } returns null
         every { prefs.preferences } returns flowOf(values)
         repository = BiosRepository(
             context = context,

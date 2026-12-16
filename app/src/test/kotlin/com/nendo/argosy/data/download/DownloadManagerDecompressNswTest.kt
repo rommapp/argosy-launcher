@@ -7,6 +7,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.PlatformFolderResolver
+import com.nendo.argosy.data.preferences.StoragePreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
@@ -75,7 +76,9 @@ class DownloadManagerDecompressNswTest {
         every { romMRepository.connectionState } returns MutableStateFlow(ConnectionState.Disconnected)
         val preferences = mockk<UserPreferencesRepository>(relaxed = true)
         every { preferences.userPreferences } returns flowOf(
-            UserPreferences(autoStartDownloads = false, romStoragePath = storageRoot.absolutePath)
+            UserPreferences(
+                storage = StoragePreferences(autoStartDownloads = false, romStoragePath = storageRoot.absolutePath)
+            )
         )
 
         manager = DownloadManager(

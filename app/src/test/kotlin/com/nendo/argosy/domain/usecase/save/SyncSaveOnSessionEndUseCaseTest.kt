@@ -11,6 +11,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -79,7 +80,7 @@ class SyncSaveOnSessionEndUseCaseTest {
 
     @Before
     fun setUp() {
-        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(saveSyncEnabled = true))
+        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(sync = SyncPreferences(saveSyncEnabled = true)))
         coEvery { gameDao.getById(GAME_ID) } returns game
         coEvery { romMRepository.isConnected() } returns true
         coEvery { emulatorConfigDao.getByGameId(GAME_ID) } returns EmulatorConfigEntity(
@@ -180,7 +181,7 @@ class SyncSaveOnSessionEndUseCaseTest {
 
     @Test
     fun `states are left alone with save sync off`() = runTest {
-        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(saveSyncEnabled = false))
+        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(sync = SyncPreferences(saveSyncEnabled = false)))
 
         assertEquals(
             SyncSaveOnSessionEndUseCase.Result.NotConfigured,

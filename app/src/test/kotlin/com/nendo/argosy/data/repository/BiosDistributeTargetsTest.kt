@@ -46,7 +46,7 @@ class BiosDistributeTargetsTest {
         every { context.filesDir } returns File(tempDir, "files").apply { mkdirs() }
 
         values = mockk(relaxed = true)
-        every { values.customBiosPath } returns null
+        every { values.storage.customBiosPath } returns null
         every { values.builtinLibretroEnabled } returns true
         val prefs = mockk<UserPreferencesRepository>(relaxed = true)
         every { prefs.preferences } returns flowOf(values)

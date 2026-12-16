@@ -5,6 +5,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.ActiveControllerProfile
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
 import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
+import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -37,7 +38,7 @@ class QuickSettingsLedTest {
 
     private fun preferences(enabled: Boolean, brightness: Int) = mockk<UserPreferencesRepository>(relaxed = true) {
         every { userPreferences } returns flowOf(
-            UserPreferences(ambientLedEnabled = enabled, ambientLedBrightness = brightness)
+            UserPreferences(display = DisplayPreferences(ambientLedEnabled = enabled, ambientLedBrightness = brightness))
         )
         every { getBuiltinEmulatorSettings() } returns flowOf(BuiltinEmulatorSettings())
     }

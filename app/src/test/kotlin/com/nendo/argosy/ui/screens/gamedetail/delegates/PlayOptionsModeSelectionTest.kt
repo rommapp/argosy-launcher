@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.gamedetail.delegates
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
@@ -63,7 +64,7 @@ class PlayOptionsModeSelectionTest {
         every { NetworkUtils.isOnline(any()) } returns true
         coEvery { gameRepository.getById(gameId) } returns game(achievementCount = 30)
         coEvery { raRepository.isLoggedIn() } returns true
-        every { preferences.preferences } returns flowOf(UserPreferences(secureSaves = true))
+        every { preferences.preferences } returns flowOf(UserPreferences(sync = SyncPreferences(secureSaves = true)))
         every { preferences.getBuiltinEmulatorSettings() } returns
             flowOf(BuiltinEmulatorSettings(defaultToHardcore = "ask"))
         coEvery { unifiedSaves(gameId, any(), any()) } returns emptyList()

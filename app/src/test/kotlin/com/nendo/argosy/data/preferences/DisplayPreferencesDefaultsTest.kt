@@ -62,24 +62,4 @@ class DisplayPreferencesDefaultsTest {
         repository.setHomeArtBlur(0)
         assertEquals(0, repository.preferences.first().homeArtBlur)
     }
-
-    @Test
-    fun `the aggregate defaults match the display defaults`() {
-        val display = DisplayPreferences()
-        val user = UserPreferences()
-
-        assertEquals(display.homeArtBlur, user.homeArtBlur)
-        assertEquals(display.backdropEnabled, user.backdropEnabled)
-        assertEquals(display.backdropPreset, user.backdropPreset)
-        assertEquals(display.backdropEdgeStyle, user.backdropEdgeStyle)
-        assertEquals(display.backdropMotion, user.backdropMotion)
-        assertEquals(display.surfaceMaterial, user.surfaceMaterial)
-        assertEquals(display.surfaceMaterialStrength, user.surfaceMaterialStrength)
-        assertEquals(display.boxArtBorderStyle, user.boxArtBorderStyle)
-        assertEquals(display.glassBorderTint, user.glassBorderTint)
-        assertEquals(display.boxArtOuterEffectThickness, user.boxArtOuterEffectThickness)
-        assertEquals(display.boxArtInnerEffect, user.boxArtInnerEffect)
-        assertEquals(display.boxArtInnerEffectThickness, user.boxArtInnerEffectThickness)
-        assertEquals(AppPreferences().closeEmulatorOnSessionEnd, user.closeEmulatorOnSessionEnd)
-    }
 }

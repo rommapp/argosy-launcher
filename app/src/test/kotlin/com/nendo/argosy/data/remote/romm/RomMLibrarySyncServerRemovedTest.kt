@@ -95,8 +95,8 @@ class RomMLibrarySyncServerRemovedTest {
         val preferences = mockk<UserPreferences>(relaxed = true)
 
         every { connectionManager.getApi() } returns api
-        every { preferences.boxArtCacheEnabled } returns false
-        every { preferences.syncFilters } returns SyncFilterPreferences(deleteOrphans = true)
+        every { preferences.sync.boxArtCacheEnabled } returns false
+        every { preferences.sync.syncFilters } returns SyncFilterPreferences(deleteOrphans = true)
         every { preferencesRepository.preferences } returns flowOf(preferences)
         every {
             apiClient.buildRomsQueryParams(any(), any(), any(), any(), any(), any(), any(), any())

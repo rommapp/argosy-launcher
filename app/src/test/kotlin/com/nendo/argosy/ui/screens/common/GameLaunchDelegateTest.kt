@@ -660,7 +660,12 @@ class GameLaunchDelegateTest {
         router(),
         preferences = mockk(relaxed = true) {
             every { preferences } returns kotlinx.coroutines.flow.flowOf(
-                com.nendo.argosy.data.preferences.UserPreferences(saveSyncEnabled = saveSyncEnabled, secureSaves = false)
+                com.nendo.argosy.data.preferences.UserPreferences(
+                    sync = com.nendo.argosy.data.preferences.SyncPreferences(
+                        saveSyncEnabled = saveSyncEnabled,
+                        secureSaves = false
+                    )
+                )
             )
         },
         variants = mockk { coEvery { resolveVariant(any()) } returns null },

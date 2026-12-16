@@ -48,7 +48,7 @@ class AppsDockPinObservationTest {
         coEvery { repository.getInstalledApps(includeSystemApps = true) } returns listOf(app)
         coEvery { games.getBySource(GameSource.ANDROID_APP) } returns emptyList()
         coEvery { preferences.toggleDockPin(app.packageName) } answers {
-            prefs.value = prefs.value.copy(secondaryHomeApps = listOf(app.packageName))
+            prefs.value = prefs.value.copy(app = prefs.value.app.copy(secondaryHomeApps = listOf(app.packageName)))
             true
         }
     }
@@ -88,7 +88,7 @@ class AppsDockPinObservationTest {
         )
         model.selectContextMenuItem(pinIndex)
         runCurrent()
-        assertEquals(listOf(app.packageName), prefs.value.secondaryHomeApps)
+        assertEquals(listOf(app.packageName), prefs.value.app.secondaryHomeApps)
         assertTrue(model.uiState.value.apps.single().isOnSecondaryHome)
 
         inventory.complete(listOf(app))
@@ -103,11 +103,11 @@ class AppsDockPinObservationTest {
         runCurrent()
         assertFalse(model.uiState.value.apps.single().isOnSecondaryHome)
 
-        prefs.value = prefs.value.copy(secondaryHomeApps = listOf(app.packageName))
+        prefs.value = prefs.value.copy(app = prefs.value.app.copy(secondaryHomeApps = listOf(app.packageName)))
         runCurrent()
         assertTrue(model.uiState.value.apps.single().isOnSecondaryHome)
 
-        prefs.value = prefs.value.copy(secondaryHomeApps = emptyList())
+        prefs.value = prefs.value.copy(app = prefs.value.app.copy(secondaryHomeApps = emptyList()))
         runCurrent()
         assertFalse(model.uiState.value.apps.single().isOnSecondaryHome)
     }

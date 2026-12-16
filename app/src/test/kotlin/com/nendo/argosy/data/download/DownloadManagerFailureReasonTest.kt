@@ -7,6 +7,7 @@ import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.entity.DownloadQueueEntity
 import com.nendo.argosy.data.platform.PlatformFolderResolver
+import com.nendo.argosy.data.preferences.StoragePreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
@@ -140,8 +141,10 @@ class DownloadManagerFailureReasonTest {
         val job = SupervisorJob().also { jobs += it }
         val preferences = mockk<UserPreferencesRepository>()
         every { preferences.userPreferences } returns flowOf(UserPreferences(
-            romStoragePath = destination.absolutePath, maxConcurrentDownloads = 1,
-            stageDownloadsInternally = false
+            storage = StoragePreferences(
+                romStoragePath = destination.absolutePath, maxConcurrentDownloads = 1,
+                stageDownloadsInternally = false
+            )
         ))
         val folders = mockk<PlatformFolderResolver>()
         coEvery { folders.storageBase() } returns destination

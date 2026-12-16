@@ -4,6 +4,8 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.AppPreferences
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.uploader.PlaySessionPullScheduler
@@ -37,7 +39,10 @@ class RecapGateTest {
 
     private fun gate(enabled: Boolean, baseline: Instant? = now.minus(Duration.ofDays(365))): RecapGate {
         every { preferencesRepository.userPreferences } returns flowOf(
-            UserPreferences(rommUserId = 7L, preLaunchRecapsEnabled = enabled, preLaunchRecapBaseline = baseline)
+            UserPreferences(
+                sync = SyncPreferences(rommUserId = 7L),
+                app = AppPreferences(preLaunchRecapsEnabled = enabled, preLaunchRecapBaseline = baseline)
+            )
         )
         coEvery { preferencesRepository.setPreLaunchRecapBaseline(any()) } returns Unit
         val game = mockk<GameEntity> {
@@ -97,7 +102,10 @@ class RecapGateTest {
         privateIds: List<Long> = emptyList()
     ): RecapGate {
         every { preferencesRepository.userPreferences } returns flowOf(
-            UserPreferences(rommUserId = 7L, monthlyRecapEnabled = enabled, lastMonthlyRecapShown = lastShown)
+            UserPreferences(
+                sync = SyncPreferences(rommUserId = 7L),
+                app = AppPreferences(monthlyRecapEnabled = enabled, lastMonthlyRecapShown = lastShown)
+            )
         )
         coEvery { preferencesRepository.setLastMonthlyRecapShown(any()) } returns Unit
         coEvery { preferencesRepository.privateIgdbIds() } returns privateIds

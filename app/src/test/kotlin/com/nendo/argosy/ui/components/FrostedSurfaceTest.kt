@@ -19,10 +19,11 @@ class FrostedSurfaceTest {
 
     @Test
     fun `compact status bar follows its preference and adds no content of its own`() {
-        val compact = com.nendo.argosy.data.preferences.StatusBarPreferences(compact = true)
-        val prefs = com.nendo.argosy.data.preferences.UserPreferences(statusBar = compact)
+        val prefs = com.nendo.argosy.data.preferences.UserPreferences(
+            display = com.nendo.argosy.data.preferences.DisplayPreferences(compactStatusBar = true)
+        )
         assertTrue(statusBarItemsOf(prefs).compact)
-        assertFalse(statusBarItemsOf(prefs.copy(statusBar = compact.copy(compact = false))).compact)
+        assertFalse(statusBarItemsOf(prefs.copy(display = prefs.display.copy(compactStatusBar = false))).compact)
         val hidden = StatusBarItems(clock = false, battery = false, network = false, compact = true)
         assertFalse(hasStatusBarContent(hidden, scrapingArtwork = false))
     }

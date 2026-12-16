@@ -9,6 +9,7 @@ import com.nendo.argosy.data.local.entity.DownloadQueueEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.RomPathOwnerRow
 import com.nendo.argosy.data.platform.PlatformFolderResolver
+import com.nendo.argosy.data.preferences.StoragePreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
@@ -180,8 +181,10 @@ class DownloadManagerTransferLifecycleTest {
         val job = SupervisorJob().also { jobs += it }
         val preferences = mockk<UserPreferencesRepository>()
         every { preferences.userPreferences } returns flowOf(UserPreferences(
-            romStoragePath = destination.absolutePath, maxConcurrentDownloads = maxConcurrentDownloads,
-            stageDownloadsInternally = stageDownloadsInternally
+            storage = StoragePreferences(
+                romStoragePath = destination.absolutePath, maxConcurrentDownloads = maxConcurrentDownloads,
+                stageDownloadsInternally = stageDownloadsInternally
+            )
         ))
         val folders = mockk<PlatformFolderResolver>()
         coEvery { folders.storageBase() } returns destination

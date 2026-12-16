@@ -6,6 +6,7 @@ import com.nendo.argosy.data.emulator.StateSerialResolver
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApi
@@ -55,7 +56,7 @@ class PreLaunchOtherCoreFallbackTest {
             every { platformSlug } returns "nes"
             every { localPath } returns null
         }
-        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(saveSyncEnabled = true))
+        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(sync = SyncPreferences(saveSyncEnabled = true)))
         coEvery { saveSyncRepository.getApi() } returns api
         coEvery { gameDao.getById(GAME_ID) } returns game
         coEvery { emulatorConfigDao.getByGameId(any()) } returns null

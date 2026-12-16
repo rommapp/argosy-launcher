@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.library
 
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.PlatformSystem
+import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.model.ActiveSort
@@ -82,7 +83,7 @@ class LibraryTileFilterArrivalTest {
         )
         coEvery { platformRepository.getById(SNES_ID) } returns platform(SNES_ID, SNES_NAME)
         every { preferences.userPreferences } returns flowOf(
-            UserPreferences(libraryDefaultPlatformId = SNES_ID)
+            UserPreferences(display = DisplayPreferences(libraryDefaultPlatformId = SNES_ID))
         )
     }
 
@@ -166,8 +167,10 @@ class LibraryTileFilterArrivalTest {
     fun `the configured default region and players reach the filters`() = runTest(dispatcher) {
         every { preferences.userPreferences } returns flowOf(
             UserPreferences(
-                libraryDefaultRegions = setOf("Japan", "USA"),
-                libraryDefaultPlayers = PlayerCountBucket.TWO
+                display = DisplayPreferences(
+                    libraryDefaultRegions = setOf("Japan", "USA"),
+                    libraryDefaultPlayers = PlayerCountBucket.TWO
+                )
             )
         )
         val viewModel = viewModel()
@@ -182,7 +185,7 @@ class LibraryTileFilterArrivalTest {
 
     @Test
     fun `a default platform that no longer exists applies no platform filter`() = runTest(dispatcher) {
-        every { preferences.userPreferences } returns flowOf(UserPreferences(libraryDefaultPlatformId = 404L))
+        every { preferences.userPreferences } returns flowOf(UserPreferences(display = DisplayPreferences(libraryDefaultPlatformId = 404L)))
         coEvery { platformRepository.getById(404L) } returns null
         val viewModel = viewModel()
 
@@ -225,7 +228,7 @@ class LibraryTileFilterArrivalTest {
     private fun playableByDefault() {
         every { gameRepository.observePlayableList() } returns flowOf(emptyList())
         every { preferences.userPreferences } returns flowOf(
-            UserPreferences(libraryDefaultSource = SourceFilter.PLAYABLE.name)
+            UserPreferences(display = DisplayPreferences(libraryDefaultSource = SourceFilter.PLAYABLE.name))
         )
     }
 

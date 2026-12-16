@@ -90,7 +90,7 @@ class GetMonthlyRecapUseCaseTest {
 
     private fun stubEmptyMonth() {
         val preferences = mockk<UserPreferences>(relaxed = true)
-        every { preferences.rommUserId } returns 7L
+        every { preferences.sync.rommUserId } returns 7L
         every { preferencesRepository.userPreferences } returns flowOf(preferences)
         coEvery { preferencesRepository.privateIgdbIds() } returns emptyList()
         coEvery { playSessionDao.getSessionsForOwnerInRange(any(), any(), any(), any()) } returns emptyList()

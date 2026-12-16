@@ -3,6 +3,7 @@ package com.nendo.argosy.core.input
 import android.view.MotionEvent
 import com.nendo.argosy.data.emulator.ActiveSession
 import com.nendo.argosy.data.emulator.PlaySessionTracker
+import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.streaming.StreamSessionManager
@@ -139,7 +140,7 @@ class ControllerPointerGuardTest {
     @Test
     fun `guarding follows the session and the touchpad setting together`() = runTest {
         val session = MutableStateFlow<ActiveSession?>(null)
-        val prefs = MutableStateFlow(UserPreferences(ignoreControllerTouchpad = true))
+        val prefs = MutableStateFlow(UserPreferences(controls = ControlsPreferences(ignoreControllerTouchpad = true)))
         val tracker = mockk<PlaySessionTracker> { every { activeSession } returns session }
         val repository = mockk<UserPreferencesRepository> { every { userPreferences } returns prefs }
         val guarding = controllerTouchpadGuarding(tracker, repository)
@@ -147,7 +148,7 @@ class ControllerPointerGuardTest {
         assertFalse(guarding.first())
         session.value = ActiveSession(gameId = 1L, startTime = Instant.EPOCH, emulatorPackage = "org.ppsspp.ppsspp")
         assertTrue(guarding.first())
-        prefs.value = UserPreferences(ignoreControllerTouchpad = false)
+        prefs.value = UserPreferences(controls = ControlsPreferences(ignoreControllerTouchpad = false))
         assertFalse(guarding.first())
     }
 
@@ -156,7 +157,7 @@ class ControllerPointerGuardTest {
         val session = MutableStateFlow<ActiveSession?>(
             ActiveSession(gameId = 1L, startTime = Instant.EPOCH, emulatorPackage = StreamSessionManager.STREAM_PACKAGE)
         )
-        val prefs = MutableStateFlow(UserPreferences(ignoreControllerTouchpad = true))
+        val prefs = MutableStateFlow(UserPreferences(controls = ControlsPreferences(ignoreControllerTouchpad = true)))
         val tracker = mockk<PlaySessionTracker> { every { activeSession } returns session }
         val repository = mockk<UserPreferencesRepository> { every { userPreferences } returns prefs }
 

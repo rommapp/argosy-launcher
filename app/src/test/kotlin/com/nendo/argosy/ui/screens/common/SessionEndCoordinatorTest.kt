@@ -9,6 +9,8 @@ import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.SavePathValidator
 import com.nendo.argosy.data.emulator.SessionEndResult
+import com.nendo.argosy.data.preferences.AppPreferences
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.sync.SaveLookup
@@ -56,7 +58,12 @@ class SessionEndCoordinatorTest {
     private val emulatorResolver: EmulatorResolver = mockk(relaxed = true)
     private val preferencesRepository: UserPreferencesRepository = mockk(relaxed = true)
     private val savePathValidator: SavePathValidator = mockk(relaxed = true)
-    private val preferences = MutableStateFlow(UserPreferences(saveSyncEnabled = true, closeEmulatorOnSessionEnd = true))
+    private val preferences = MutableStateFlow(
+        UserPreferences(
+            sync = SyncPreferences(saveSyncEnabled = true),
+            app = AppPreferences(closeEmulatorOnSessionEnd = true)
+        )
+    )
     private val activeSession = MutableStateFlow<ActiveSession?>(session)
     private val gameLauncher: GameLauncher = mockk(relaxed = true)
     private val launchLive = MutableStateFlow(false)
@@ -175,7 +182,7 @@ class SessionEndCoordinatorTest {
         coEvery { emulatorResolver.resolveEmulatorId(emulatorPackage) } returns null
         coordinator.endClosedSession().join()
         coEvery { emulatorResolver.resolveEmulatorId(emulatorPackage) } returns emulatorId
-        preferences.value = UserPreferences(saveSyncEnabled = false)
+        preferences.value = UserPreferences(sync = SyncPreferences(saveSyncEnabled = false))
         coordinator.endClosedSession().join()
 
         coVerify(exactly = 2) { playSessionTracker.endSession() }
@@ -272,10 +279,14 @@ class SessionEndCoordinatorTest {
     fun `an external emulator leaving its screen stays in the background unless the user closes emulators`() = runTest {
         every { EmulatorRegistry.getById(emulatorId) } returns mockk(relaxed = true)
 
-        preferences.value = preferences.value.copy(closeEmulatorOnSessionEnd = false)
+        preferences.value = preferences.value.copy(
+            app = preferences.value.app.copy(closeEmulatorOnSessionEnd = false)
+        )
         assertFalse(coordinator().stopsAfterLeavingScreen(emulatorPackage))
 
-        preferences.value = preferences.value.copy(closeEmulatorOnSessionEnd = true)
+        preferences.value = preferences.value.copy(
+            app = preferences.value.app.copy(closeEmulatorOnSessionEnd = true)
+        )
         assertTrue(coordinator().stopsAfterLeavingScreen(emulatorPackage))
     }
 

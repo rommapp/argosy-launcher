@@ -8,6 +8,7 @@ import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.model.GameButtons
 import com.nendo.argosy.data.preferences.LibraryLayout
+import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.input.InputHandler
@@ -77,7 +78,7 @@ class LibraryJumpListTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun TestScope.loaded(layout: LibraryLayout): Pair<LibraryViewModel, InputHandler> {
-        every { preferences.userPreferences } returns flowOf(UserPreferences(libraryLayout = layout))
+        every { preferences.userPreferences } returns flowOf(UserPreferences(display = DisplayPreferences(libraryLayout = layout)))
         val viewModel = viewModel()
         viewModel.setInitialSourceFilter(SourceFilter.ALL)
         advanceUntilIdle()

@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.entity.PendingSyncQueueEntity
 import com.nendo.argosy.data.local.entity.SyncPriority
 import com.nendo.argosy.data.local.entity.SyncStatus
 import com.nendo.argosy.data.local.entity.SyncType
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.ra.RAAchievementPatch
@@ -51,7 +52,7 @@ class RetroAchievementsRepositoryOfflineTest {
 
     @Before
     fun setUp() {
-        val prefs = UserPreferences(rommUserId = 7L, raUsername = "player", raToken = "token")
+        val prefs = UserPreferences(sync = SyncPreferences(rommUserId = 7L, raUsername = "player", raToken = "token"))
         every { prefsRepository.userPreferences } returns flowOf(prefs)
         every { prefsRepository.preferences } returns flowOf(prefs)
         coEvery { apiProvider.api() } returns api

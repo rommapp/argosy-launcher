@@ -124,7 +124,7 @@ class LibraryListingTest {
             games,
             filters,
             LibraryFilterIds(),
-            SortPartition(prefs.sortInstalledFirst, prefs.sortFavoritesFirst)
+            SortPartition(prefs.display.sortInstalledFirst, prefs.display.sortFavoritesFirst)
         ) { it.toTestUi() }
 
         assertEquals(setOf("RPG"), filters.genres)

@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.dao.StateCacheDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import io.mockk.coEvery
@@ -94,7 +95,7 @@ class StateCacheManagerLocalHistoryTest {
     @Test
     fun `a local game's states are never trimmed to the cache limit`() = runTest {
         libraryGame(rommId = null)
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences(saveCacheLimit = 1))
+        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences(sync = SyncPreferences(saveCacheLimit = 1)))
         coEvery { stateCacheDao.countByGameAndOwner(GAME_ID, null) } returns 20
 
         manager.pruneOldCaches(GAME_ID, null)
@@ -106,7 +107,7 @@ class StateCacheManagerLocalHistoryTest {
     @Test
     fun `a server-backed game's states are trimmed to the cache limit as before`() = runTest {
         libraryGame(rommId = 40L)
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences(saveCacheLimit = 1))
+        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences(sync = SyncPreferences(saveCacheLimit = 1)))
         coEvery { stateCacheDao.countByGameAndOwner(GAME_ID, 3L) } returns 7
         coEvery { stateCacheDao.countLockedByGameAndOwner(GAME_ID, 3L) } returns 0
         coEvery { stateCacheDao.getOldestUnlockedForOwner(GAME_ID, 3L, 4) } returns listOf(state)

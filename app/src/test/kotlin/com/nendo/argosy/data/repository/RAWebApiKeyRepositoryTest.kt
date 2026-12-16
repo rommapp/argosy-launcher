@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.ra.RAWebClient
@@ -21,7 +22,7 @@ class RAWebApiKeyRepositoryTest {
 
     private val webClient: RAWebClient = mockk(relaxed = true)
     private val prefs: UserPreferencesRepository = mockk(relaxed = true) {
-        every { userPreferences } returns flowOf(UserPreferences(raUsername = "Player"))
+        every { userPreferences } returns flowOf(UserPreferences(sync = SyncPreferences(raUsername = "Player")))
     }
     private val keyHealth = RAWebKeyHealth()
     private val repository = RAWebApiKeyRepository(prefs, webClient, keyHealth)

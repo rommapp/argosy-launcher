@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.theme
 
 import com.nendo.argosy.core.input.ConnectedControllerTracker
+import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.data.preferences.UserPreferences
@@ -47,7 +48,9 @@ class ThemeViewModelSeedTest {
 
     @Test
     fun `the first theme state is the stored one when preferences are already read`() {
-        val stored = UserPreferences(themeMode = ThemeMode.DARK, uiScaleStep = UiScaleStep.LARGE)
+        val stored = UserPreferences(
+            display = DisplayPreferences(themeMode = ThemeMode.DARK, uiScaleStep = UiScaleStep.LARGE)
+        )
 
         assertEquals(stored.toThemeState(), viewModel(stored).themeState.value)
     }
@@ -64,7 +67,7 @@ class ThemeViewModelSeedTest {
 
     @Test
     fun `a custom font not loaded yet in this process is not seeded`() {
-        val stored = UserPreferences(displayFontPath = "/fonts/display-unloaded.ttf")
+        val stored = UserPreferences(display = DisplayPreferences(displayFontPath = "/fonts/display-unloaded.ttf"))
 
         assertEquals(CustomFontFamilies(), viewModel(stored).customFonts.value)
         assertNull(CustomFontLoader.loadedFamilies("/fonts/display-unloaded.ttf", null))

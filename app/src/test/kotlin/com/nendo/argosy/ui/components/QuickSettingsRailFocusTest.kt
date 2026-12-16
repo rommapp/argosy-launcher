@@ -5,6 +5,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.ActiveControllerProfile
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
 import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
+import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UserPreferences
@@ -135,7 +136,7 @@ class QuickSettingsRailFocusTest {
 
     @Test
     fun `Right on a slider below its last value steps it and stays on the row`() = runTest {
-        val repository = preferences(UserPreferences(ambientLedEnabled = true, ambientLedBrightness = 40))
+        val repository = preferences(UserPreferences(display = DisplayPreferences(ambientLedEnabled = true, ambientLedBrightness = 40)))
         val controller = controller(repository)
         controller.focusItem(QuickSettingsItem.Led)
 
@@ -149,7 +150,9 @@ class QuickSettingsRailFocusTest {
     @Test
     fun `Right on a slider at its last value moves to the rail`() = runTest {
         val repository = preferences(
-            UserPreferences(ambientLedEnabled = true, ambientLedBrightness = LedBrightnessSteps.MAX)
+            UserPreferences(
+                display = DisplayPreferences(ambientLedEnabled = true, ambientLedBrightness = LedBrightnessSteps.MAX)
+            )
         )
         val controller = controller(repository)
         controller.focusItem(QuickSettingsItem.Led)
@@ -163,7 +166,7 @@ class QuickSettingsRailFocusTest {
 
     @Test
     fun `Right on a switched slider that is off moves to the rail`() = runTest {
-        val repository = preferences(UserPreferences(ambientLedEnabled = false, ambientLedBrightness = 40))
+        val repository = preferences(UserPreferences(display = DisplayPreferences(ambientLedEnabled = false, ambientLedBrightness = 40)))
         val controller = controller(repository)
         controller.focusItem(QuickSettingsItem.Led)
 
@@ -176,7 +179,7 @@ class QuickSettingsRailFocusTest {
 
     @Test
     fun `Right on a pill below its last option moves the pill and stays on the row`() = runTest {
-        val repository = preferences(UserPreferences(themeMode = ThemeMode.LIGHT))
+        val repository = preferences(UserPreferences(display = DisplayPreferences(themeMode = ThemeMode.LIGHT)))
         val controller = controller(repository)
         controller.focusItem(QuickSettingsItem.Theme)
 
@@ -189,7 +192,7 @@ class QuickSettingsRailFocusTest {
 
     @Test
     fun `Right on a pill at its last option moves to the rail`() = runTest {
-        val repository = preferences(UserPreferences(themeMode = QUICK_THEME_ORDER.last()))
+        val repository = preferences(UserPreferences(display = DisplayPreferences(themeMode = QUICK_THEME_ORDER.last())))
         val controller = controller(repository)
         controller.focusItem(QuickSettingsItem.Theme)
 
@@ -202,7 +205,7 @@ class QuickSettingsRailFocusTest {
 
     @Test
     fun `Left on a pill at its first option stays on the row`() = runTest {
-        val repository = preferences(UserPreferences(themeMode = QUICK_THEME_ORDER.first()))
+        val repository = preferences(UserPreferences(display = DisplayPreferences(themeMode = QUICK_THEME_ORDER.first())))
         val controller = controller(repository)
         controller.focusItem(QuickSettingsItem.Theme)
 
@@ -213,7 +216,7 @@ class QuickSettingsRailFocusTest {
 
     @Test
     fun `a held Right at the last value stays on the row`() = runTest {
-        val controller = controller(preferences(UserPreferences(themeMode = QUICK_THEME_ORDER.last())))
+        val controller = controller(preferences(UserPreferences(display = DisplayPreferences(themeMode = QUICK_THEME_ORDER.last()))))
         controller.focusItem(QuickSettingsItem.Theme)
 
         InputDispatcher.currentIsRepeat = true

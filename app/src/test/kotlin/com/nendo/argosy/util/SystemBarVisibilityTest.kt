@@ -1,6 +1,7 @@
 package com.nendo.argosy.util
 
 import androidx.core.view.WindowInsetsCompat.Type
+import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -10,7 +11,7 @@ class SystemBarVisibilityTest {
     private val topBars = Type.statusBars() or Type.captionBar()
 
     private fun launcher(hideStatus: Boolean, hideNavigation: Boolean) = SystemBarVisibility.forLauncher(
-        UserPreferences(hideSystemStatusBar = hideStatus, hideSystemNavigationBar = hideNavigation)
+        UserPreferences(display = DisplayPreferences(hideSystemStatusBar = hideStatus, hideSystemNavigationBar = hideNavigation))
     )
 
     @Test
@@ -43,7 +44,7 @@ class SystemBarVisibilityTest {
 
     @Test
     fun `a held status bar stays hidden over a preference that shows it and leaves navigation alone`() {
-        val prefs = UserPreferences(hideSystemStatusBar = false, hideSystemNavigationBar = false)
+        val prefs = UserPreferences(display = DisplayPreferences(hideSystemStatusBar = false, hideSystemNavigationBar = false))
         val held = SystemBarVisibility.forLauncher(prefs, statusHeldHidden = true)
         assertEquals(topBars, held.hiddenTypes)
         assertEquals(Type.navigationBars(), held.shownTypes)

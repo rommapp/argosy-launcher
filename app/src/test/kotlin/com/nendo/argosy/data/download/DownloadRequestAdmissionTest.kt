@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.DownloadQueueEntity
 import com.nendo.argosy.data.platform.PlatformFolderResolver
+import com.nendo.argosy.data.preferences.StoragePreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
@@ -76,7 +77,7 @@ class DownloadRequestAdmissionTest {
     private fun TestScope.manager(ownerUserId: Long? = null, autoStart: Boolean = false): DownloadManager {
         val preferences = mockk<UserPreferencesRepository>()
         every { preferences.userPreferences } returns flowOf(UserPreferences(
-            autoStartDownloads = autoStart, romStoragePath = storage.root.absolutePath
+            storage = StoragePreferences(autoStartDownloads = autoStart, romStoragePath = storage.root.absolutePath)
         ))
         val games = mockk<GameDao>(relaxed = true)
         coEvery { games.getById(any()) } returns null

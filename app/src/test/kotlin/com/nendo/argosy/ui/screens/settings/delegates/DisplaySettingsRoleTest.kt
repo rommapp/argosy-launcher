@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
+import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -15,7 +16,9 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class DisplaySettingsRoleTest {
 
-    private val stored = MutableStateFlow(UserPreferences(displayRoleOverride = DisplayRoleOverride.STANDARD))
+    private val stored = MutableStateFlow(
+        UserPreferences(display = DisplayPreferences(displayRoleOverride = DisplayRoleOverride.STANDARD))
+    )
 
     private val preferences = mockk<UserPreferencesRepository>(relaxed = true) {
         every { preferences } returns stored
@@ -36,7 +39,9 @@ class DisplaySettingsRoleTest {
         runCurrent()
         assertEquals(DisplayRoleOverride.STANDARD, delegate.state.value.displayRoleOverride)
 
-        stored.value = stored.value.copy(displayRoleOverride = DisplayRoleOverride.SWAPPED)
+        stored.value = stored.value.copy(
+            display = stored.value.display.copy(displayRoleOverride = DisplayRoleOverride.SWAPPED)
+        )
         runCurrent()
 
         assertEquals(DisplayRoleOverride.SWAPPED, delegate.state.value.displayRoleOverride)

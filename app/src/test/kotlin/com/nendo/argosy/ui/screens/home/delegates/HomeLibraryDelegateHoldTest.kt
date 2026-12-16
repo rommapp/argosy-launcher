@@ -5,6 +5,7 @@ import com.nendo.argosy.data.emulator.LaunchProgressTracker
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.RecentNewGamesLimit
+import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
@@ -300,7 +301,7 @@ class HomeLibraryDelegateHoldTest {
 
     @Test
     fun `the new-games limit caps how many newly added games join the row`() = runTest {
-        prefs = UserPreferences(recentNewGamesLimit = 3)
+        prefs = UserPreferences(display = DisplayPreferences(recentNewGamesLimit = 3))
         val delegate = observing(LaunchProgressTracker(backgroundScope))
         newlyAdded = newGames(8)
 
@@ -311,7 +312,7 @@ class HomeLibraryDelegateHoldTest {
 
     @Test
     fun `a new-games limit of zero keeps newly added games out of the row`() = runTest {
-        prefs = UserPreferences(recentNewGamesLimit = 0)
+        prefs = UserPreferences(display = DisplayPreferences(recentNewGamesLimit = 0))
         val delegate = observing(LaunchProgressTracker(backgroundScope))
         newlyAdded = newGames(8)
 
@@ -322,7 +323,7 @@ class HomeLibraryDelegateHoldTest {
 
     @Test
     fun `the All new-games limit lets every newly added game join the row`() = runTest {
-        prefs = UserPreferences(recentNewGamesLimit = RecentNewGamesLimit.ALL)
+        prefs = UserPreferences(display = DisplayPreferences(recentNewGamesLimit = RecentNewGamesLimit.ALL))
         val delegate = observing(LaunchProgressTracker(backgroundScope))
         newlyAdded = newGames(8)
 

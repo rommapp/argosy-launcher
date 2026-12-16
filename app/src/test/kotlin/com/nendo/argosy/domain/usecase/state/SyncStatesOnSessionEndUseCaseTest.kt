@@ -11,6 +11,7 @@ import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.preferences.AccountSwitchMarkerStore
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.DiscoveredState
@@ -49,7 +50,7 @@ class SyncStatesOnSessionEndUseCaseTest {
     private val accountSwitchMarkerStore = mockk<AccountSwitchMarkerStore>()
     private val serialResolver = mockk<StateSerialResolver>()
     private val fileAccessLayer = mockk<com.nendo.argosy.data.storage.FileAccessLayer>(relaxed = true)
-    private val preferences = MutableStateFlow(UserPreferences(secureSaves = false))
+    private val preferences = MutableStateFlow(UserPreferences(sync = SyncPreferences(secureSaves = false)))
 
     private val file = File("slot1.state1")
     private val existing = StateCacheEntity(
@@ -226,7 +227,7 @@ class SyncStatesOnSessionEndUseCaseTest {
 
     @Test
     fun `nothing is adopted while Secure Saves is on`() = runTest {
-        preferences.value = UserPreferences(secureSaves = true)
+        preferences.value = UserPreferences(sync = SyncPreferences(secureSaves = true))
 
         val result = useCase.adoptOffSessionStates(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
 

@@ -538,6 +538,7 @@ class ArgosyActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!triggerAxisKeyEmitter.admitKey(event)) return true
         if (!dualScreenManager.claimInput(event)) return true
         if (gamepadInputHandler.releaseIfRemoved(event.deviceId)) return true
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {

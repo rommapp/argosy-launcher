@@ -259,6 +259,7 @@ class PlayerActivity : ComponentActivity() {
      */
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!triggerAxisKeyEmitter.admitKey(event)) return true
         val dsm = DualScreenManagerHolder.instance
         if (dsm != null && !dsm.claimInput(event)) return true
         connectedControllerTracker.noteInput(event)

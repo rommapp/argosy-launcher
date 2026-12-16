@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.dao.GameArtDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.data.platform.LocalPlatformIds
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.data.remote.steam.SteamBrowseAssets
 import com.nendo.argosy.data.remote.steam.SteamStoreBrowseApi
 import com.nendo.argosy.util.Logger
@@ -30,6 +31,7 @@ class SteamLibraryRepair @Inject constructor(
             .baseUrl(STEAM_WEB_API)
             .client(
                 OkHttpClient.Builder()
+                    .withPinnedHostTrust()
                     .connectTimeout(20, TimeUnit.SECONDS)
                     .readTimeout(20, TimeUnit.SECONDS)
                     .build()

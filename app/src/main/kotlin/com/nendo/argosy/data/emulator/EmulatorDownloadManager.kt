@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.os.Build
 import android.util.Log
 import androidx.core.content.FileProvider
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.data.update.AppInstaller
@@ -51,6 +52,7 @@ class EmulatorDownloadManager @Inject constructor(
     val downloadProgress: StateFlow<EmulatorDownloadProgress?> = _downloadProgress.asStateFlow()
 
     private val client = OkHttpClient.Builder()
+        .withPinnedHostTrust()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true)

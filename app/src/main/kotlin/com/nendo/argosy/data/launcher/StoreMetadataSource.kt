@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.launcher
 
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.data.remote.steam.SteamStoreApi
 import com.nendo.argosy.data.remote.steam.SteamStoreSearchApi
 import com.nendo.argosy.util.Logger
@@ -32,6 +33,7 @@ data class StoreGameMetadata(
 class StoreMetadataSource @Inject constructor() {
     private val httpClient by lazy {
         OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .build()

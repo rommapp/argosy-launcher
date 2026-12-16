@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.remote.github
 
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.util.Logger
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +49,7 @@ class GitHubReleaseClient @Inject constructor() {
         .baseUrl(API_BASE)
         .client(
             OkHttpClient.Builder()
+                .withPinnedHostTrust()
                 .connectTimeout(30, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
                 .build()

@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.remote.playstore
 
 import android.util.Log
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -40,6 +41,7 @@ class PlayStoreService @Inject constructor() {
 
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .followRedirects(true)

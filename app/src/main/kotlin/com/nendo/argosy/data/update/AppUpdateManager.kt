@@ -10,6 +10,7 @@ import com.nendo.argosy.data.model.AppUpdateRelease
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.remote.github.UpdateRepository
 import com.nendo.argosy.data.remote.github.UpdateState
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -57,6 +58,7 @@ class AppUpdateManager @Inject constructor(
     private val installedVersion: String = BuildConfig.VERSION_NAME
     private val httpClient by lazy {
         OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .build()

@@ -14,6 +14,7 @@ import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.LocalPlatformIds
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.data.remote.steam.SteamAppData
 import com.nendo.argosy.data.remote.steam.SteamStoreApi
 import com.squareup.moshi.Moshi
@@ -57,6 +58,7 @@ class SteamRepository @Inject constructor(
         val moshi = Moshi.Builder().build()
 
         val client = OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .build()

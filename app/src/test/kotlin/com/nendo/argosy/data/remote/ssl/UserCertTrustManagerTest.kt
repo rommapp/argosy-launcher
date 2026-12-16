@@ -1,6 +1,5 @@
 package com.nendo.argosy.data.remote.ssl
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -8,18 +7,14 @@ import java.io.File
 
 class UserCertTrustManagerTest {
 
-    private fun pinnedDomainsInConfig(): Set<String> {
+    private fun networkSecurityConfig(): String {
         val roots = listOf(File("src/main/res/xml"), File("app/src/main/res/xml"))
-        val config = roots.map { File(it, "network_security_config.xml") }.first { it.isFile }
-        return Regex("<domain[^>]*>([^<]+)</domain>")
-            .findAll(config.readText())
-            .map { it.groupValues[1].trim() }
-            .toSet()
+        return roots.map { File(it, "network_security_config.xml") }.first { it.isFile }.readText()
     }
 
     @Test
-    fun `the imported-cert deny list matches the network security config`() {
-        assertEquals(pinnedDomainsInConfig(), UserCertTrustManager.SYSTEM_TRUST_DOMAINS)
+    fun `the network security config has no domain-specific config`() {
+        assertFalse(networkSecurityConfig().contains("<domain-config"))
     }
 
     @Test
@@ -37,8 +32,18 @@ class UserCertTrustManagerTest {
     }
 
     @Test
+    fun `pinned hosts take system trust only and self-hosted servers do not`() {
+        assertTrue(PinnedHostTrust.isSystemTrustOnly("store.steampowered.com"))
+        assertTrue(PinnedHostTrust.isSystemTrustOnly("argosy.dev"))
+        assertFalse(PinnedHostTrust.isSystemTrustOnly("romm.home.lan"))
+        assertFalse(PinnedHostTrust.isSystemTrustOnly("cmp1-tyo3.steamserver.net"))
+        assertFalse(PinnedHostTrust.isSystemTrustOnly(null))
+    }
+
+    @Test
     fun `a host that only ends with a pinned name is not pinned`() {
         assertTrue(UserCertTrustManager.acceptsImportedCertFor("notgithub.com"))
+        assertFalse(PinnedHostTrust.isSystemTrustOnly("notgithub.com"))
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.titledb
 
 import com.nendo.argosy.BuildConfig
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.util.Logger
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +24,7 @@ class TitleDbService @Inject constructor(
 
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .build()

@@ -12,6 +12,7 @@ import com.nendo.argosy.data.local.entity.ManagedInstallerEntity
 import com.nendo.argosy.data.remote.github.GitHubAsset
 import com.nendo.argosy.data.remote.github.GitHubReleaseClient
 import com.nendo.argosy.data.remote.github.ReleaseLookup
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.data.update.AppInstaller
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
@@ -69,6 +70,7 @@ class ManagedInstallerManager @Inject constructor(
     val job: StateFlow<InstallerJob?> = _job.asStateFlow()
 
     private val client = OkHttpClient.Builder()
+        .withPinnedHostTrust()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true)

@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.metadata
 
 import com.nendo.argosy.BuildConfig
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -16,6 +17,7 @@ internal object MetadataHttp {
 
     val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .addInterceptor { chain ->

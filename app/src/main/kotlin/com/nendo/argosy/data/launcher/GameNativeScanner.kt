@@ -3,6 +3,7 @@ package com.nendo.argosy.data.launcher
 import android.content.Context
 import android.os.Environment
 import android.util.Log
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.data.remote.steam.SteamStoreSearchApi
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.squareup.moshi.Moshi
@@ -26,6 +27,7 @@ object GameNativeScanner {
     private fun createApi(): SteamStoreSearchApi {
         val moshi = Moshi.Builder().build()
         val client = OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .build()

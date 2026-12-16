@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.steam
 
 import android.util.Log
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.data.repository.SteamAchievementsRepository
 import com.nendo.argosy.data.steam.achievements.SteamAchievementReader
 import com.nendo.argosy.data.steam.cloud.SteamCloudReader
@@ -125,6 +126,7 @@ class JavaSteamClientDriver @Inject constructor(
             )
         }
         val httpClient = OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)

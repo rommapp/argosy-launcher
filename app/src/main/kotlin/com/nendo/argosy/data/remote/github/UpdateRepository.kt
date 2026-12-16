@@ -3,6 +3,7 @@ package com.nendo.argosy.data.remote.github
 import android.util.Log
 import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -165,6 +166,7 @@ class UpdateRepository @Inject constructor(
         val moshi = Moshi.Builder().build()
 
         val client = OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .build()

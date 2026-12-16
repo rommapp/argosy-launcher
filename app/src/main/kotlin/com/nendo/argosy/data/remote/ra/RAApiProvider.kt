@@ -2,6 +2,7 @@ package com.nendo.argosy.data.remote.ra
 
 import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.flow.first
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -45,6 +46,7 @@ class RAApiProvider @Inject constructor(
         val moshi = Moshi.Builder().build()
 
         val client = OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .addInterceptor { chain ->

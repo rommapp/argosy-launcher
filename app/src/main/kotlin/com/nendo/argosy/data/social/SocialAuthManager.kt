@@ -5,6 +5,7 @@ import android.provider.Settings
 import android.util.Log
 import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,6 +56,7 @@ class SocialAuthManager @Inject constructor(
         }
 
         OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .addInterceptor(loggingInterceptor)
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)

@@ -1,41 +1,25 @@
 package com.nendo.argosy.data.remote.ssl
 
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import okhttp3.OkHttpClient
 import java.net.Socket
-import java.security.KeyStore
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLEngine
 import javax.net.ssl.SSLSocket
-import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509ExtendedTrustManager
 import javax.net.ssl.X509TrustManager
 
 object UserCertTrustManager {
-
-    /**
-     * Hosts that never accept an imported certificate. Mirrors the domain-config entries in
-     * res/xml/network_security_config.xml, which pin these hosts to system trust anchors.
-     */
-    val SYSTEM_TRUST_DOMAINS: Set<String> = setOf(
-        "buildbot.libretro.com",
-        "github.com",
-        "githubusercontent.com",
-        "argosy.dev",
-        "retroachievements.org",
-        "steampowered.com",
-        "steamcommunity.com",
-        "steamstatic.com"
-    )
 
     fun OkHttpClient.Builder.withUserCertTrust(
         store: UserCertStore? = null,
         clientCerts: ClientCertStore? = null,
         scope: ClientCertScope = ClientCertScope.ByHost
     ): OkHttpClient.Builder {
-        if (store == null && clientCerts == null) return this
-        val platform = platformTrustManager() ?: return this
+        if (store == null && clientCerts == null) return withPinnedHostTrust()
+        val platform = PinnedHostTrust.trustManager() ?: return this
         val trustManager = ImportedForUserHosts(platform) { store?.trustManager() }
         if (clientCerts == null) {
             val sslContext = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trustManager), null) }
@@ -50,19 +34,7 @@ object UserCertTrustManager {
     }
 
     fun acceptsImportedCertFor(host: String?): Boolean =
-        !host.isNullOrBlank() && SYSTEM_TRUST_DOMAINS.none { domain ->
-            host.equals(domain, ignoreCase = true) || host.endsWith(".$domain", ignoreCase = true)
-        }
-
-    private fun platformTrustManager(): X509ExtendedTrustManager? = try {
-        TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
-            .apply { init(null as KeyStore?) }
-            .trustManagers
-            .filterIsInstance<X509ExtendedTrustManager>()
-            .firstOrNull()
-    } catch (e: Exception) {
-        null
-    }
+        !host.isNullOrBlank() && !PinnedHostTrust.isSystemTrustOnly(host)
 
     private class ImportedForUserHosts(
         private val platform: X509ExtendedTrustManager,

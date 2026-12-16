@@ -1,16 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <!--
-      The base config stays permissive for the server the user points the app at: a self-hosted
-      RomM or Jellyfin is commonly plain HTTP on a LAN, or fronted by a certificate signed by a CA
-      the user installed themselves. That address is unknown at build time, so it can only be
-      covered by the default.
+      Permissive for the server the user points the app at: a self-hosted RomM or Jellyfin is
+      commonly plain HTTP on a LAN, or fronted by a certificate signed by a CA the user installed.
 
-      The domains below are fixed in the app and never self-hosted. They deliver executable code
-      (libretro cores are dlopen'd) or carry the app's own credentials, so they take system trust
-      anchors and no cleartext regardless of what the base config allows. Removing an entry
-      re-opens that host to a user-installed CA. UserCertTrustManager.SYSTEM_TRUST_DOMAINS keeps
-      the same list for certificates imported inside the app, and a unit test holds the two equal.
+      The fixed hosts that deliver executable code or carry the app's own credentials take system
+      trust anchors only through PinnedHostTrust, not a domain-config here. Any domain-config makes
+      Android reject the hostname-less trust check that JavaSteam's WebSocket client performs, for
+      every host, which leaves Steam sign-in on TCP alone.
     -->
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
@@ -18,18 +15,4 @@
             <certificates src="user" />
         </trust-anchors>
     </base-config>
-
-    <domain-config cleartextTrafficPermitted="false">
-        <domain includeSubdomains="true">buildbot.libretro.com</domain>
-        <domain includeSubdomains="true">github.com</domain>
-        <domain includeSubdomains="true">githubusercontent.com</domain>
-        <domain includeSubdomains="true">argosy.dev</domain>
-        <domain includeSubdomains="true">retroachievements.org</domain>
-        <domain includeSubdomains="true">steampowered.com</domain>
-        <domain includeSubdomains="true">steamcommunity.com</domain>
-        <domain includeSubdomains="true">steamstatic.com</domain>
-        <trust-anchors>
-            <certificates src="system" />
-        </trust-anchors>
-    </domain-config>
 </network-security-config>

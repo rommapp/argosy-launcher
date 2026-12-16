@@ -4,6 +4,7 @@ import com.nendo.argosy.data.emulator.config.ConfigPatchers
 import com.nendo.argosy.data.emulator.config.EdenConfigSpec
 import com.nendo.argosy.data.emulator.config.EmulatorEditLocks
 import com.nendo.argosy.data.emulator.savepath.IniSections
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,7 @@ class GpuDriverManager @Inject constructor(
     private val editLocks: EmulatorEditLocks
 ) {
     private val okHttpClient = OkHttpClient.Builder()
+        .withPinnedHostTrust()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true)

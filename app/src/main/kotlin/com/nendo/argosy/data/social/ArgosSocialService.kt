@@ -6,6 +6,7 @@ import android.provider.Settings
 import android.util.Log
 import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.netplay.external.ExternalNetplay
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -109,6 +110,7 @@ class ArgosSocialService @Inject constructor(
         }
 
         OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .addInterceptor(loggingInterceptor)
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.SECONDS)

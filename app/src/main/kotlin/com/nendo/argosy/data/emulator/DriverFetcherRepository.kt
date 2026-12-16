@@ -5,6 +5,7 @@ import android.os.Environment
 import com.nendo.argosy.data.remote.github.GitHubApi
 import com.nendo.argosy.data.remote.github.GitHubAsset
 import com.nendo.argosy.data.remote.github.GitHubRelease
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.util.Logger
@@ -84,6 +85,7 @@ class DriverFetcherRepository @Inject constructor(
 
     private val httpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            .withPinnedHostTrust()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
             .followRedirects(true)

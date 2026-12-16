@@ -36,7 +36,7 @@ internal class SteamServerListProvider(
         val response = JSONObject(body).getJSONObject("response")
         val tcp = records(response.optJSONArray("serverlist"), ProtocolTypes.TCP)
         val webSocket = records(response.optJSONArray("serverlist_websockets"), ProtocolTypes.WEB_SOCKET)
-        return (0 until maxOf(tcp.size, webSocket.size)).flatMap { listOfNotNull(tcp.getOrNull(it), webSocket.getOrNull(it)) }
+        return webSocket + tcp
     }
 
     private fun records(addresses: JSONArray?, protocol: ProtocolTypes): List<ServerRecord> {

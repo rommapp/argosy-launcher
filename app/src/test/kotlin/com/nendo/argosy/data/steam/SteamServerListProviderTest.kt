@@ -32,16 +32,17 @@ class SteamServerListProviderTest {
         provider.fetchServerList().map { "${it.protocolTypes.single()} ${it.host}:${it.port}" }
 
     @Test
-    fun `tcp and websocket servers alternate, tcp first`() {
+    fun `every websocket server comes before any tcp one`() {
         answer(
             """{"response":{"serverlist":["127.0.0.1:27017","127.0.0.2:27018","127.0.0.3:27019"],
-               "serverlist_websockets":["127.0.0.4:443"],"result":1}}"""
+               "serverlist_websockets":["127.0.0.4:443","127.0.0.5:443"],"result":1}}"""
         )
 
         assertEquals(
             listOf(
-                "TCP 127.0.0.1:27017",
                 "WEB_SOCKET 127.0.0.4:443",
+                "WEB_SOCKET 127.0.0.5:443",
+                "TCP 127.0.0.1:27017",
                 "TCP 127.0.0.2:27018",
                 "TCP 127.0.0.3:27019"
             ),
@@ -82,7 +83,7 @@ class SteamServerListProviderTest {
 
         val candidate = SmartCMServerList(configuration).getNextServerCandidate(types)
 
-        assertEquals("127.0.0.1:27017", candidate?.let { "${it.host}:${it.port}" })
-        assertEquals(EnumSet.of(ProtocolTypes.TCP), candidate?.protocolTypes)
+        assertEquals("127.0.0.4:443", candidate?.let { "${it.host}:${it.port}" })
+        assertEquals(EnumSet.of(ProtocolTypes.WEB_SOCKET), candidate?.protocolTypes)
     }
 }

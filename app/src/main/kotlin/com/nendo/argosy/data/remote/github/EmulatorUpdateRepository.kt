@@ -9,6 +9,7 @@ import com.nendo.argosy.data.local.dao.EmulatorUpdateDao
 import com.nendo.argosy.data.local.entity.EmulatorUpdateEntity
 import com.nendo.argosy.data.remote.gitea.GiteaApi
 import com.nendo.argosy.data.remote.gitlab.GitLabApi
+import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -128,6 +129,7 @@ class EmulatorUpdateRepository @Inject constructor(
     private val moshi = Moshi.Builder().build()
 
     private val httpClient = OkHttpClient.Builder()
+        .withPinnedHostTrust()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .build()

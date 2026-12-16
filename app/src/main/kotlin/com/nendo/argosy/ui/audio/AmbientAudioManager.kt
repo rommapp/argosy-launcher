@@ -3,7 +3,10 @@ package com.nendo.argosy.ui.audio
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.audiofx.LoudnessEnhancer
@@ -293,6 +296,47 @@ class AmbientAudioManager @Inject constructor(
 
     fun keepsPlayingAsleep(): Boolean =
         playInBackground && context.getSystemService(PowerManager::class.java)?.isInteractive == false
+
+    private var pausedForSleep = false
+
+    private val sleepReceiver = object : BroadcastReceiver() {
+        override fun onReceive(receiverContext: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> onDeviceAsleep()
+                Intent.ACTION_USER_PRESENT -> onDeviceUnlocked()
+            }
+        }
+    }
+
+    init {
+        context.registerReceiver(
+            sleepReceiver,
+            IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_USER_PRESENT) }
+        )
+    }
+
+    /**
+     * Stops the music when the device sleeps unless play in background is on, whatever screen is
+     * in front, a game included.
+     */
+    fun onDeviceAsleep() {
+        if (playInBackground || !playing || gate.suspended || gate.userPaused) return
+        pausedForSleep = true
+        markHeldForLaunch()
+        gate.suspended = true
+        fadeOut()
+        Log.d(TAG, "paused for sleep")
+    }
+
+    /**
+     * Brings back music [onDeviceAsleep] stopped once the device is unlocked, when it was playing
+     * through a game; launcher music waits for launcher input as after any other suspend.
+     */
+    fun onDeviceUnlocked() {
+        if (!pausedForSleep) return
+        pausedForSleep = false
+        if (keepsPlayingThroughGame()) resumeFromSuspend()
+    }
 
     private val focusedLauncherWindows = mutableSetOf<String>()
     private var focusLossFade: Job? = null

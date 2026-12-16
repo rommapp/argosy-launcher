@@ -38,34 +38,46 @@ enum class CustomUriType(val token: String) {
     }
 }
 
+private val SRAM_FILE_PLATFORMS = setOf(
+    "nes", "snes", "satellaview", "n64", "gb", "gbc", "vb", "gba", "pokemini", "nds", "dsi",
+    "sg1000", "sms", "genesis", "32x", "gg", "lynx", "tg16", "supergrafx", "ngp", "ngpc",
+    "wonderswan", "wsc"
+)
+private val SWITCH_PLATFORMS = setOf("switch", "switch2")
+
+/**
+ * A save layout a custom definition can name. [platforms] are the canonical platform slugs the
+ * layout is valid for, empty for [NONE]. [requiresBuiltin] layouts are refused in user files.
+ */
 enum class CustomSaveHandler(
     val token: String,
-    val sigilLayout: String? = null
+    val platforms: Set<String>,
+    val sigilLayout: String? = null,
+    val requiresBuiltin: Boolean = false
 ) {
-    NONE("none"),
-    SRAM_FILE("sram_file"),
-    WIIU_MLC("wiiu_mlc", sigilLayout = "cemu"),
-    GC_GCI("gc_gci", sigilLayout = "dolphin_standalone"),
-    WII_NAND("wii_nand", sigilLayout = "dolphin_standalone"),
-    SWITCH_YUZU("switch_yuzu", sigilLayout = "yuzu"),
-    SWITCH_RYUJINX("switch_ryujinx", sigilLayout = "ryujinx"),
-    SWITCH_PEANUTS("switch_peanuts", sigilLayout = "peanuts"),
-    N3DS_SDMC("3ds_sdmc", sigilLayout = "azahar"),
-    PS2_MEMCARD("ps2_memcard", sigilLayout = "pcsx2_standalone"),
-    PSP_SAVEDATA("psp_savedata", sigilLayout = "ppsspp_standalone"),
-    PS3_SAVEDATA("ps3_savedata", sigilLayout = "armsx3"),
-    VITA_FOLDER("vita_folder", sigilLayout = "vita3k"),
-    XBOX360_CONTENT("xbox360_content"),
-    XBOX_UDATA("xbox_udata"),
-    N64_GAMEDATA("n64_gamedata"),
-    DREAMCAST_VMU("dreamcast_vmu", sigilLayout = "flycast_standalone");
+    NONE("none", emptySet()),
+    SRAM_FILE("sram_file", SRAM_FILE_PLATFORMS),
+    WIIU_MLC("wiiu_mlc", setOf("wiiu"), sigilLayout = "cemu"),
+    GC_GCI("gc_gci", setOf("gc"), sigilLayout = "dolphin_standalone"),
+    WII_NAND("wii_nand", setOf("wii"), sigilLayout = "dolphin_standalone"),
+    SWITCH_YUZU("switch_yuzu", SWITCH_PLATFORMS, sigilLayout = "yuzu"),
+    SWITCH_RYUJINX("switch_ryujinx", SWITCH_PLATFORMS, sigilLayout = "ryujinx"),
+    SWITCH_PEANUTS("switch_peanuts", SWITCH_PLATFORMS, sigilLayout = "peanuts"),
+    N3DS_SDMC("3ds_sdmc", setOf("3ds"), sigilLayout = "azahar"),
+    PS2_MEMCARD("ps2_memcard", setOf("ps2"), sigilLayout = "pcsx2_standalone"),
+    PSP_SAVEDATA("psp_savedata", setOf("psp"), sigilLayout = "ppsspp_standalone"),
+    PS3_SAVEDATA("ps3_savedata", setOf("ps3"), sigilLayout = "armsx3"),
+    VITA_FOLDER("vita_folder", setOf("vita"), sigilLayout = "vita3k"),
+    XBOX360_CONTENT("xbox360_content", setOf("xbox360")),
+    XBOX_UDATA("xbox_udata", setOf("xbox"), requiresBuiltin = true),
+    N64_GAMEDATA("n64_gamedata", setOf("n64")),
+    DREAMCAST_VMU("dreamcast_vmu", setOf("dreamcast"), sigilLayout = "flycast_standalone");
+
+    fun isValidFor(platformSlug: String): Boolean = this == NONE || platformSlug in platforms
 
     companion object {
         fun fromToken(token: String): CustomSaveHandler? =
             entries.firstOrNull { it.token.equals(token, ignoreCase = true) }
-
-        fun defaultForPlatform(platformSlug: String): CustomSaveHandler =
-            EmulatorTemplateGenerator.defaultSaveSpec(platformSlug).handler
     }
 }
 
@@ -118,15 +130,12 @@ data class LaunchDefinition(
             authority = authority.orEmpty(),
             pathPrefix = pathPrefix
         )
-        CustomLaunchType.RETROARCH -> LaunchConfig.RetroArch(
-            activityClass = activity ?: "com.retroarch.browser.retroactivity.RetroActivityFuture"
-        )
-        CustomLaunchType.VITA3K -> LaunchConfig.Vita3K(
-            activityClass = activity ?: "org.vita3k.emulator.Emulator"
-        )
-        CustomLaunchType.PEANUTS -> LaunchConfig.Peanuts(
-            activityClass = activity ?: LaunchConfig.Peanuts().activityClass
-        )
+        CustomLaunchType.RETROARCH -> activity?.let { LaunchConfig.RetroArch(activityClass = it) }
+            ?: LaunchConfig.RetroArch()
+        CustomLaunchType.VITA3K -> activity?.let { LaunchConfig.Vita3K(activityClass = it) }
+            ?: LaunchConfig.Vita3K()
+        CustomLaunchType.PEANUTS -> activity?.let { LaunchConfig.Peanuts(activityClass = it) }
+            ?: LaunchConfig.Peanuts()
         CustomLaunchType.SCUMMVM -> LaunchConfig.ScummVM
         CustomLaunchType.CUSTOM -> toCustomLaunchConfig()
     }
@@ -400,34 +409,69 @@ data class EmulatorFamilyDefinition(
 enum class DefinitionErrorCode {
     UNREADABLE_DIRECTORY,
     UNREADABLE_FILE,
+    FILE_TOO_LARGE,
     INVALID_JSON,
     UNSUPPORTED_SCHEMA_VERSION,
     INVALID_STRUCTURE,
     INVALID_ID,
+    RESERVED_ID,
+    DUPLICATE_ID,
     INVALID_DISPLAY_NAME,
     INVALID_PLATFORMS,
     UNKNOWN_PLATFORM,
     INVALID_PACKAGE_NAME,
     BUILTIN_PACKAGE_CONFLICT,
+    INVALID_PACKAGE_PATTERN,
+    BUILTIN_PATTERN_CONFLICT,
     INVALID_LAUNCH,
     INVALID_SAVES,
+    INVALID_PATH,
+    HANDLER_NEEDS_BUILTIN,
     INVALID_STATES,
     INVALID_RELEASE_SOURCE
 }
 
+/**
+ * [detail] is the JSON field path or offending value the message names. [otherFileName] is the
+ * file that already defines the id of a [DefinitionErrorCode.DUPLICATE_ID]. Empty
+ * [platformSlugs] means the error names no platform and shows only in the validator.
+ */
 data class DefinitionLoadError(
     val fileName: String,
     val code: DefinitionErrorCode,
     val detail: String? = null,
-    val platformSlugs: Set<String> = emptySet()
+    val platformSlugs: Set<String> = emptySet(),
+    val otherFileName: String? = null
 )
 
 data class ParsedDefinitionFile(
     val emulators: List<EmulatorDefinition>,
     val families: List<EmulatorFamilyDefinition>,
-    val errors: List<DefinitionLoadError>,
-    val isBundle: Boolean = false
+    val errors: List<DefinitionLoadError>
 )
+
+/**
+ * One file in the custom emulator folder: the ids it added and every error it raised.
+ */
+data class DefinitionFileReport(
+    val fileName: String,
+    val loadedIds: List<String>,
+    val errors: List<DefinitionLoadError>
+)
+
+data class DefinitionLoadResult(
+    val definitions: List<EmulatorDefinition>,
+    val families: List<EmulatorFamilyDefinition>,
+    val files: List<DefinitionFileReport>,
+    val folderErrors: List<DefinitionLoadError> = emptyList()
+) {
+    val errors: List<DefinitionLoadError>
+        get() = folderErrors + files.flatMap { it.errors }
+
+    companion object {
+        val EMPTY = DefinitionLoadResult(emptyList(), emptyList(), emptyList())
+    }
+}
 
 internal fun normalizeDefinitionPath(raw: String): String {
     val trimmed = raw.trim().trimEnd('/')

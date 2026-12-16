@@ -4,6 +4,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMRomFile
 import com.nendo.argosy.util.DiscSheets
+import com.nendo.argosy.util.runCatchingCancellable
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,7 +17,7 @@ import javax.inject.Singleton
 class SnapshotFileResolver @Inject constructor() {
     suspend fun launchedFile(api: RomMApi, game: GameEntity): RomMRomFile? {
         val rommId = game.rommId ?: return null
-        val files = runCatching { api.getRom(rommId) }.getOrNull()?.body()?.files.orEmpty()
+        val files = runCatchingCancellable { api.getRom(rommId) }.getOrNull()?.body()?.files.orEmpty()
         if (files.isEmpty()) return null
         val launched = game.localPath?.let { File(it).name }
         files.firstOrNull { it.fileName == launched }?.let { return it }

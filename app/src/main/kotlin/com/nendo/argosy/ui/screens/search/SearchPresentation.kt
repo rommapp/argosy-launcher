@@ -12,8 +12,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.GroupHeader
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +32,7 @@ import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -101,16 +102,15 @@ fun SearchPresentation(
                     )
                 )
                 state.isSearching -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    BusyIndicator()
                 }
                 else -> PresentationMessage(stringResource(R.string.library_search_presentation_no_results, state.query))
             }
         }
         if (state.isLanding && state.covers.isNotEmpty()) {
-            Text(
-                text = stringResource(R.string.library_search_presentation_heading_recently_played),
-                style = MaterialTheme.typography.labelMedium,
-                color = LocalArgosyTheme.current.textDim,
+            GroupHeader(
+                title = stringResource(R.string.library_search_presentation_heading_recently_played),
+                inset = false,
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(start = Dimens.spacingXl, top = Dimens.spacingXl)
@@ -170,15 +170,15 @@ private fun FocusedCaption(game: SearchResultUi.Game?, modifier: Modifier = Modi
     ) {
         Text(
             text = game?.title.orEmpty(),
-            style = MaterialTheme.typography.headlineSmall,
+            style = LocalArgosyType.current.sectionTitle,
             color = theme.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Text(
             text = game?.card?.platformDisplayName.orEmpty(),
-            style = MaterialTheme.typography.titleSmall,
-            color = theme.textDim,
+            style = LocalArgosyType.current.fact,
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -190,8 +190,8 @@ private fun PresentationMessage(message: String) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(
             text = message,
-            style = MaterialTheme.typography.titleMedium,
-            color = LocalArgosyTheme.current.textDim
+            style = LocalArgosyType.current.body,
+            color = LocalArgosyTheme.current.textSecondary
         )
     }
 }

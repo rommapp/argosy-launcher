@@ -1,16 +1,13 @@
 package com.nendo.argosy.ui.components.recap
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -25,6 +22,7 @@ import com.nendo.argosy.data.model.PlayDay
 import com.nendo.argosy.ui.common.ChartPalette
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -32,8 +30,9 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * [month] as a weekday-headed grid, one square per day shaded by its play in [days], with a ring
- * on the day at [busiestIndex] into [days]. Slots outside the month draw near the background.
+ * [month] as a weekday-headed grid, one square per day shaded by its play in [days] on the accent
+ * in three strengths, the day at [busiestIndex] at full strength. Slots outside the month draw
+ * near the background.
  * Weeks start on the default locale's first day.
  */
 @Composable
@@ -53,18 +52,18 @@ fun MonthPlayGrid(
     val weeks = remember(month, firstDayOfWeek) {
         MonthGridLayout.slots(month, firstDayOfWeek).chunked(MonthGridLayout.DAYS_IN_WEEK)
     }
-    val levels = ComponentDefaults.PlayTimeChart.calendarLevels
+    val levels = RECAP_CALENDAR_STRENGTHS
     val indexByDate = remember(days) { days.indices.associateBy { days[it].date } }
     val dayLevels = remember(days) {
         val max = days.maxOfOrNull { it.activeMs } ?: 0L
         days.map { ChartPalette.levelOf(it.activeMs, max, levels) }
     }
-    val accent = remember(theme.isDark) { ChartPalette.series(theme.isDark).first() }
-    val track = MaterialTheme.colorScheme.onSurface.copy(alpha = ComponentDefaults.UnlockRecap.calendarEmptyFillAlpha)
-    val outside = MaterialTheme.colorScheme.onSurface.copy(alpha = ComponentDefaults.UnlockRecap.calendarOutsideFillAlpha)
+    val accent = theme.accent
+    val track = theme.textPrimary.copy(alpha = ComponentDefaults.UnlockRecap.calendarEmptyFillAlpha)
+    val outside = theme.textPrimary.copy(alpha = ComponentDefaults.UnlockRecap.calendarOutsideFillAlpha)
     val gap = ComponentDefaults.UnlockRecap.calendarGapDp.dp
-    val shape = RoundedCornerShape(Dimens.radiusSm)
-    val textStyle = MaterialTheme.typography.labelLarge
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
+    val textStyle = LocalArgosyType.current.caption
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
@@ -72,7 +71,7 @@ fun MonthPlayGrid(
                 Text(
                     text = label,
                     style = textStyle,
-                    color = theme.textDim,
+                    color = theme.textFaint,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     modifier = Modifier.width(cellSize)
@@ -83,14 +82,17 @@ fun MonthPlayGrid(
             Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                 week.forEach { day ->
                     val index = day?.let { indexByDate[month.atDay(it)] }
-                    val level = index?.let { dayLevels[it] } ?: 0
+                    val level = when {
+                        index == null -> 0
+                        index == busiestIndex -> levels
+                        else -> dayLevels[index]
+                    }
                     DayCell(
                         fill = if (day == null) {
                             outside
                         } else {
                             ChartPalette.sequential(track, accent, level, levels, ComponentDefaults.PlayTimeChart.calendarRampFloor)
                         },
-                        ringColor = accent.takeIf { index != null && index == busiestIndex },
                         size = cellSize,
                         shape = shape
                     )
@@ -100,19 +102,14 @@ fun MonthPlayGrid(
     }
 }
 
+private const val RECAP_CALENDAR_STRENGTHS = 3
+
 @Composable
-private fun DayCell(fill: Color, ringColor: Color?, size: Dp, shape: Shape) {
+private fun DayCell(fill: Color, size: Dp, shape: Shape) {
     Box(
         modifier = Modifier
             .size(size)
-            .then(if (ringColor != null) Modifier.border(Dimens.borderMedium, ringColor, shape) else Modifier)
-    ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .padding(if (ringColor != null) ComponentDefaults.UnlockRecap.calendarRingInsetDp.dp else 0.dp)
-                .clip(shape)
-                .background(fill)
-        )
-    }
+            .clip(shape)
+            .background(fill)
+    )
 }

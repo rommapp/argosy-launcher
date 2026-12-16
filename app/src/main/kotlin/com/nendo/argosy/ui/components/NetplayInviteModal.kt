@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +57,7 @@ fun NetplayInviteModal(
             ActionButton(
                 label = stringResource(R.string.ui_netplay_invite_dismiss),
                 onClick = onDismiss,
+                icon = Icons.Default.Close,
                 focused = focusedButton == 0,
                 modifier = Modifier.weight(1f)
             )
@@ -61,6 +65,7 @@ fun NetplayInviteModal(
             ActionButton(
                 label = stringResource(R.string.ui_netplay_invite_join),
                 onClick = onJoin,
+                icon = Icons.Default.GroupAdd,
                 focused = focusedButton == 1,
                 primary = true,
                 modifier = Modifier.weight(1f)

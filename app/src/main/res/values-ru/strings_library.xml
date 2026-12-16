@@ -87,7 +87,6 @@
     <string name="library_filter_hint_select">Выбрать</string>
     <string name="library_filter_hint_close_options">Закрыть</string>
 
-    <string name="library_footer_hint_switch_platform">Сменить платформу</string>
     <string name="library_footer_hint_jump_section">К разделу</string>
     <string name="library_footer_hint_rail_jump">Перейти</string>
     <string name="library_footer_hint_rail_back">Назад</string>
@@ -95,13 +94,11 @@
     <string name="library_footer_hint_unhide">Показать</string>
     <string name="library_footer_hint_unfavorite">Убрать из избранного</string>
     <string name="library_footer_hint_favorite">В избранное</string>
-    <string name="library_footer_hint_filter">Фильтр</string>
     <string name="library_footer_hint_swap_screens">Поменять экраны</string>
     <string name="library_footer_hint_details_hold_quick_menu">Детали, удерживайте для быстрого меню</string>
     <string name="library_footer_hint_quick_menu">Быстрое меню</string>
     <string name="library_footer_hint_quick_menu_hold_swap_screens">Быстрое меню, удерживайте, чтобы поменять экраны</string>
 
-    <string name="library_quickmenu_title">БЫСТРЫЕ ДЕЙСТВИЯ</string>
     <string name="library_quickmenu_install">Установить</string>
     <string name="library_quickmenu_play">Играть</string>
     <string name="library_quickmenu_download">Скачать</string>
@@ -175,6 +172,13 @@
     <string name="library_apps_menu_hide">Скрыть</string>
     <string name="library_apps_menu_reorder">Изменение порядка приложений</string>
     <string name="library_apps_menu_uninstall">Удалить приложение</string>
+    <string name="library_apps_group_games">Games</string>
+    <string name="library_apps_group_apps">Apps</string>
+    <string name="library_apps_header_system_apps">System Apps</string>
+    <string name="library_apps_system_title">System Apps</string>
+    <string name="library_apps_system_empty">No system apps found</string>
+    <string name="library_apps_hint_add_to_home">Add to Home</string>
+    <string name="library_apps_hint_remove_from_home">Remove from Home</string>
 
     <string name="library_search_placeholder_games_and_media">Поиск игр и медиа...</string>
     <string name="library_search_placeholder_games">Поиск игр...</string>
@@ -201,9 +205,6 @@
     <string name="library_search_history_heading">Недавние запросы</string>
     <string name="library_search_result_kind_series">Сериал</string>
     <string name="library_search_result_kind_movie">Фильм</string>
-    <string name="library_search_hint_group_jump">Игры / Медиа</string>
-    <string name="library_search_hint_select">Выбрать</string>
-    <string name="library_search_hint_back">Назад/Очистить</string>
     <plurals name="library_search_result_count">
         <item quantity="one">%d результат</item>
         <item quantity="few">%d результата</item>
@@ -213,6 +214,7 @@
 
     <string name="library_showcase_all_games">Все игры</string>
     <string name="library_showcase_fact_achievements">Достижения</string>
+    <string name="library_showcase_fact_achievements_count">%1$s / %2$s</string>
     <string name="library_showcase_fact_downloaded">Загружено</string>
     <string name="library_showcase_fact_games">Игры</string>
     <string name="library_showcase_fact_installed">Установлено</string>

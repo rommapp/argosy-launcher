@@ -7,21 +7,25 @@ import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.RootShell
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
  * The game screen at the moment a save was written, kept per game until it travels with that save.
- * Captured silently through Argosy's accessibility service, else through the vendor root shell,
- * else not at all.
+ * A built-in game hands over its own frame. An external emulator's window is captured on its own
+ * through the root shell, and has no picture without root.
  */
 @Singleton
 class SaveScreenshotCapture @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     private val dir: File get() = File(context.filesDir, DIR).apply { mkdirs() }
+    private val captureLock = Mutex()
 
     fun fileFor(gameId: Long): File = File(dir, "$gameId$EXTENSION")
 
@@ -33,13 +37,26 @@ class SaveScreenshotCapture @Inject constructor(
             it.isFile && it.length() > 0 && System.currentTimeMillis() - it.lastModified() <= maxAgeMs
         }
 
-    suspend fun capture(gameId: Long, displayId: Int): Boolean = withContext(Dispatchers.IO) {
-        val bitmap = FocusAccessibilityService.instance?.captureDisplay(displayId) ?: rootCapture(displayId)
-        if (bitmap == null) {
-            Logger.debug(TAG, "No screenshot for game $gameId: no silent capture route on display $displayId")
-            return@withContext false
+    /**
+     * Stores a picture of [emulatorPackage]'s window for [gameId]'s save, preferring its window on
+     * [displayId]. False without root or when the emulator is not on screen.
+     */
+    suspend fun capture(gameId: Long, emulatorPackage: String, displayId: Int): Boolean = withContext(Dispatchers.IO) {
+        captureLock.withLock {
+            val bitmap = windowCapture(emulatorPackage, displayId)
+            if (bitmap == null) {
+                Logger.debug(TAG, "No screenshot for game $gameId: no picture of $emulatorPackage")
+                return@withLock false
+            }
+            store(gameId, bitmap).also { bitmap.recycle() }
         }
-        store(gameId, bitmap).also { bitmap.recycle() }
+    }
+
+    /**
+     * Drops the picture waiting for [gameId]'s next save, so an older one never travels with it.
+     */
+    suspend fun discard(gameId: Long) {
+        withContext(Dispatchers.IO) { captureLock.withLock { fileFor(gameId).delete() } }
     }
 
     fun store(gameId: Long, frame: Bitmap): Boolean {
@@ -101,15 +118,21 @@ class SaveScreenshotCapture @Inject constructor(
         files.sortedByDescending { it.lastModified() }.drop(MAX_SNAPSHOT_THUMBS).forEach { it.delete() }
     }
 
-    private fun rootCapture(displayId: Int): Bitmap? {
+    private fun windowCapture(emulatorPackage: String, displayId: Int): Bitmap? {
         if (!RootShell.isAvailable) return null
-        val shot = File(context.cacheDir, ROOT_SHOT).apply { delete() }
-        val result = RootShell.run(
-            context,
-            "screencap -d $displayId -p ${RootShell.quote(shot.absolutePath)} && chmod 644 ${RootShell.quote(shot.absolutePath)}"
-        )
-        if (result?.succeeded != true || !shot.canRead()) return null
-        return BitmapFactory.decodeFile(shot.absolutePath).also { shot.delete() }
+        val shot = File(context.cacheDir, WINDOW_SHOT)
+        return try {
+            shot.writeBytes(ByteArray(0))
+            val result = RootShell.run(
+                context, windowScript(context.applicationInfo.sourceDir, emulatorPackage, displayId, shot.absolutePath)
+            )
+            if (result?.succeeded == true) BitmapFactory.decodeFile(shot.absolutePath) else null
+        } catch (e: IOException) {
+            Logger.warn(TAG, "Window capture file unusable: ${e.message}")
+            null
+        } finally {
+            shot.delete()
+        }
     }
 
     private fun scale(bitmap: Bitmap): Bitmap {
@@ -118,16 +141,20 @@ class SaveScreenshotCapture @Inject constructor(
         return Bitmap.createScaledBitmap(bitmap, MAX_WIDTH, height, true)
     }
 
-    private companion object {
-        const val TAG = "SaveScreenshot"
-        const val DIR = "save_screenshots"
-        const val SNAPSHOT_DIR = "snapshot_thumbs"
-        const val MAX_SNAPSHOT_THUMBS = 500
-        const val EXTENSION = ".jpg"
-        const val TEMP_SUFFIX = ".tmp"
-        const val ROOT_SHOT = "save_screenshot_root.png"
-        const val MAX_WIDTH = 640
-        const val JPEG_QUALITY = 85
-        const val MAX_AGE_MS = 6 * 60 * 60 * 1000L
+    internal companion object {
+        private const val TAG = "SaveScreenshot"
+        private const val DIR = "save_screenshots"
+        private const val SNAPSHOT_DIR = "snapshot_thumbs"
+        private const val MAX_SNAPSHOT_THUMBS = 500
+        private const val EXTENSION = ".jpg"
+        private const val TEMP_SUFFIX = ".tmp"
+        private const val WINDOW_SHOT = "save_window_capture.jpg"
+        private const val MAX_WIDTH = 640
+        private const val JPEG_QUALITY = 85
+        private const val MAX_AGE_MS = 6 * 60 * 60 * 1000L
+
+        fun windowScript(apk: String, emulatorPackage: String, displayId: Int, target: String): String =
+            "app_process -Djava.class.path=${RootShell.quote(apk)} /system/bin ${AppWindowCaptureMain::class.java.name} " +
+                "${RootShell.quote(emulatorPackage)} $displayId ${RootShell.quote(target)}"
     }
 }

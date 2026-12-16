@@ -9,6 +9,7 @@ class ShareSegmentsTest {
 
     private val series = listOf(Color.Red, Color.Green, Color.Blue, Color.Yellow)
     private val others = Color.Gray
+    private val both: (String, String) -> String = { first, second -> "$first / $second" }
 
     private fun build(entries: List<ShareEntry>, limit: Int) = buildShareSegments(
         entries = entries,
@@ -21,9 +22,9 @@ class ShareSegmentsTest {
     )
 
     private val month = listOf(
-        ShareEntry("A", 500L, badge = "New"),
+        ShareEntry("A", 500L, detail = "New"),
         ShareEntry("B", 200L),
-        ShareEntry("C", 150L, badge = "New"),
+        ShareEntry("C", 150L, detail = "New"),
         ShareEntry("D", 100L),
         ShareEntry("E", 50L)
     )
@@ -46,10 +47,10 @@ class ShareSegmentsTest {
     }
 
     @Test
-    fun `new badges ride on their games and never on others`() {
+    fun `a detail rides on its own row and never on others`() {
         val segments = build(month, limit = 3)
 
-        assertEquals(listOf("New", null, "New", null), segments.map { it.badge })
+        assertEquals(listOf("New", null, "New", null), segments.map { it.detail })
     }
 
     @Test
@@ -73,10 +74,14 @@ class ShareSegmentsTest {
     }
 
     @Test
-    fun `platform glyphs pass through on named segments only`() {
-        val segments = build(listOf(ShareEntry("SNES", 10L, platformSlug = "snes"), ShareEntry("GB", 5L)), limit = 1)
+    fun `a device in hand that shares its name carries both facts`() {
+        assertEquals("This device / Dec 7", shareEntryDetail("This device", "Dec 7", both))
+    }
 
-        assertEquals("snes", segments.first().platformSlug)
-        assertNull(segments.last().platformSlug)
+    @Test
+    fun `a device row carries only the facts that apply`() {
+        assertEquals("This device", shareEntryDetail("This device", null, both))
+        assertEquals("Dec 7", shareEntryDetail(null, "Dec 7", both))
+        assertNull(shareEntryDetail(null, null, both))
     }
 }

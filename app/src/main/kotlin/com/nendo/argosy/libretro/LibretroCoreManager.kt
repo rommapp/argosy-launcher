@@ -242,7 +242,7 @@ class LibretroCoreManager @Inject constructor(
                     countingInput.use { input ->
                         ZipInputStream(input).use { zip ->
                             val entry = zip.nextEntry
-                            if (entry != null && entry.name == coreInfo.fileName) {
+                            if (entry != null && entry.name == coreInfo.archiveEntryName) {
                                 partFile.outputStream().use { output ->
                                     zip.copyTo(output)
                                 }
@@ -253,7 +253,7 @@ class LibretroCoreManager @Inject constructor(
                                     )
                                 }
                             } else {
-                                throw IllegalStateException("Expected ${coreInfo.fileName} in zip, got ${entry?.name}")
+                                throw IllegalStateException("Expected ${coreInfo.archiveEntryName} in zip, got ${entry?.name}")
                             }
                             if (target.sha256 != null) {
                                 val drain = ByteArray(DRAIN_BUFFER_BYTES)

@@ -17,7 +17,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.MusicPlaylistGroup
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -128,7 +128,7 @@ private fun PickerNote(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(vertical = Dimens.spacingMd)
     )
 }

@@ -62,7 +62,6 @@ import kotlin.math.roundToInt
 private const val RAIL_ALPHA = 0.45f
 private const val SKELETON_ALPHA = 0.5f
 private const val SKELETON_DOTS = 3
-private val LabelFocus = FocusIndicators(stripe = true)
 
 internal class SaveTimelineGraphActions(
     val onTapNode: (lane: Int, position: Int) -> Unit,
@@ -74,7 +73,7 @@ internal class SaveTimelineGraphActions(
 
 @Composable
 internal fun saveTimelineLaneColors(): List<Color> {
-    val accent = LocalArgosyTheme.current.focusAccent
+    val accent = LocalArgosyTheme.current.accent
     return remember(accent) {
         val hsl = FloatArray(3)
         androidx.core.graphics.ColorUtils.colorToHSL(accent.toArgb(), hsl)
@@ -375,7 +374,7 @@ private fun LaneLabel(
         modifier = Modifier
             .fillMaxWidth()
             .height(Dimens.saveTimelineLaneHeight)
-            .argosyFocusIndicators(focused = isFocused, indicators = LabelFocus, stripeColor = color)
+            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow)
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically,
@@ -391,7 +390,7 @@ private fun LaneLabel(
             Text(
                 text = lane.tile.label,
                 style = MaterialTheme.typography.titleSmall,
-                color = if (isFocused) theme.textPrimary else theme.textDim,
+                color = if (isFocused) theme.textPrimary else theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -399,7 +398,7 @@ private fun LaneLabel(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

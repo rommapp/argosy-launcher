@@ -179,7 +179,14 @@ data class JellyfinItem(
     @Json(name = "MediaStreams") val mediaStreams: List<JellyfinMediaStream>? = null,
     @Json(name = "Chapters") val chapters: List<JellyfinChapter>? = null,
     @Json(name = "Trickplay") val trickplay: Map<String, Map<String, JellyfinTrickplayInfo>>? = null,
-    @Json(name = "ProviderIds") val providerIds: Map<String, String>? = null
+    @Json(name = "ProviderIds") val providerIds: Map<String, String>? = null,
+    @Json(name = "Album") val album: String? = null,
+    @Json(name = "AlbumId") val albumId: String? = null,
+    @Json(name = "AlbumArtist") val albumArtist: String? = null,
+    @Json(name = "AlbumArtists") val albumArtists: List<JellyfinNameId>? = null,
+    @Json(name = "ArtistItems") val artistItems: List<JellyfinNameId>? = null,
+    @Json(name = "AlbumPrimaryImageTag") val albumPrimaryImageTag: String? = null,
+    @Json(name = "PlaylistItemId") val playlistItemId: String? = null
 ) {
     val primaryImageTag: String? get() = imageTags?.get(IMAGE_TYPE_PRIMARY)
     val thumbImageTag: String? get() = imageTags?.get(IMAGE_TYPE_THUMB)
@@ -410,6 +417,31 @@ data class JellyfinMediaSegment(
     @Json(name = "StartTicks") val startTicks: Long = 0,
     @Json(name = "EndTicks") val endTicks: Long = 0
 )
+
+@JsonClass(generateAdapter = true)
+data class JellyfinCreatePlaylistRequest(
+    @Json(name = "Name") val name: String,
+    @Json(name = "Ids") val ids: List<String>,
+    @Json(name = "UserId") val userId: String,
+    @Json(name = "MediaType") val mediaType: String = MEDIA_TYPE_AUDIO
+)
+
+@JsonClass(generateAdapter = true)
+data class JellyfinCreatePlaylistResult(
+    @Json(name = "Id") val id: String
+)
+
+@JsonClass(generateAdapter = true)
+data class JellyfinUpdatePlaylistRequest(
+    @Json(name = "Name") val name: String
+)
+
+const val MEDIA_TYPE_AUDIO = "Audio"
+const val ITEM_TYPE_AUDIO = "Audio"
+const val ITEM_TYPE_MUSIC_ALBUM = "MusicAlbum"
+const val ITEM_TYPE_MUSIC_ARTIST = "MusicArtist"
+const val ITEM_TYPE_PLAYLIST = "Playlist"
+const val COLLECTION_TYPE_MUSIC = "music"
 
 data class JellyfinSyncProgress(
     val isSyncing: Boolean = false,

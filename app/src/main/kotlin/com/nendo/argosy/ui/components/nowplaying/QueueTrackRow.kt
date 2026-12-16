@@ -29,8 +29,6 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val MS_PER_SECOND = 1000L
 
-private val PlayingRowStripe = FocusIndicators(stripe = true)
-
 @Composable
 fun QueueTrackRow(
     number: Int,
@@ -49,13 +47,6 @@ fun QueueTrackRow(
             .heightIn(min = Dimens.menuRowHeight)
             .clip(shape)
             .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
-            .argosyFocusIndicators(
-                focused = false,
-                selected = isCurrent,
-                indicators = PlayingRowStripe,
-                stripeColor = theme.focusAccent,
-                stripeWidth = Dimens.borderMedium
-            )
             .clickableNoFocus(onClick = onClick)
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
         verticalAlignment = Alignment.CenterVertically
@@ -72,7 +63,7 @@ fun QueueTrackRow(
                 Text(
                     text = number.toString(),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1
                 )
             }
@@ -90,7 +81,7 @@ fun QueueTrackRow(
                 Text(
                     text = detail,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -101,7 +92,7 @@ fun QueueTrackRow(
             Text(
                 text = formatPlaybackTime(seconds * MS_PER_SECOND),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1
             )
         }

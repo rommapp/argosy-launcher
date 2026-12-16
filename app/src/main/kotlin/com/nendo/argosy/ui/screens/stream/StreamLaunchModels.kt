@@ -53,7 +53,8 @@ data class StreamLaunchUiState(
     val saveIndex: Int = 0,
     val showsStatePicker: Boolean = false,
     val showsSavePicker: Boolean = false,
-    val focusIndex: Int = 0
+    val focusIndex: Int = 0,
+    val openPicker: StreamLaunchRow? = null
 ) {
     val rows: List<StreamLaunchRow>
         get() = when (val current = step) {

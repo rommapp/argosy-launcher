@@ -7,7 +7,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The library pass for physical RomM games that carry a Steam app id. They land in
+ * The library pass for RomM games without a file that carry a Steam app id. They land in
  * `romm_steam_games`, never in `games`, and run whatever the platform sync toggles say.
  */
 @Singleton
@@ -17,8 +17,9 @@ class RomMSteamLibrarySync @Inject constructor(
 ) {
     /**
      * Mirrors the server's Steam records into [ownerUserId]'s `romm_steam_games` rows, one per
-     * Steam app id, and returns every physical game the listing held. Returns null and changes
-     * nothing when the server lacks physical games or any page of the listing fails.
+     * Steam app id with a physical game first, and returns every game without a file the listing
+     * held. Returns null and changes nothing when the server lacks physical games or any page of
+     * the listing fails.
      */
     suspend fun pull(api: RomMApi, ownerUserId: Long): List<RomMRom>? {
         if (!apiClient.getCapabilities().supportsPhysicalGames) {
@@ -26,7 +27,7 @@ class RomMSteamLibrarySync @Inject constructor(
             return null
         }
         val listed = fetchAll(api) ?: return null
-        val records = listed.filter { it.steamId != null }.distinctBy { it.steamId }
+        val records = listed.filter { it.steamId != null }.sortedByDescending { it.isPhysical }.distinctBy { it.steamId }
         val stored = steamGameDao.getAll(ownerUserId).associateBy { it.rommId }
         for (rom in records) {
             val appId = rom.steamId ?: continue
@@ -58,7 +59,7 @@ class RomMSteamLibrarySync @Inject constructor(
                 return null
             }
             val page = response.body() ?: return null
-            roms += page.items.filter { it.isPhysical }
+            roms += page.items.filter { it.isListingOnly }
             if (page.items.size < PAGE_SIZE) break
             val total = page.total
             offset += page.items.size

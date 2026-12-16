@@ -33,6 +33,10 @@
     <string name="setup_controller_xbox_detail">Подтверждение снизу</string>
     <string name="setup_controller_nintendo">Раскладка Nintendo</string>
     <string name="setup_controller_nintendo_detail">Подтверждение справа</string>
+    <string name="setup_controller_icons_label">Значки кнопок</string>
+    <string name="setup_controller_icons_position">Положение</string>
+    <string name="setup_controller_icons_letters">Буквы</string>
+    <string name="setup_controller_icons_shapes">Фигуры</string>
 
     <string name="setup_check_title">Проверьте кнопки</string>
     <string name="setup_check_purpose">Запустите проверку, чтобы убедиться, что каждая кнопка срабатывает там, где вы ожидаете, и поменяйте местами те, что не совпадают.</string>
@@ -66,6 +70,11 @@
     <string name="setup_look_theme_system">Как в системе</string>
     <string name="setup_look_accent_label">Акцентный цвет</string>
     <string name="setup_look_accent_default_desc">Акцентный цвет по умолчанию</string>
+    <string name="setup_look_backdrop_label">Фон экрана</string>
+    <string name="setup_look_backdrop_cover_glow">Свечение обложки</string>
+    <string name="setup_look_backdrop_dots">Точки</string>
+    <string name="setup_look_backdrop_hex">Соты</string>
+    <string name="setup_look_backdrop_off">Выкл</string>
     <string name="setup_look_library_layout_label">Вид</string>
     <string name="setup_look_library_grid">Сетка</string>
     <string name="setup_look_library_list">Список</string>
@@ -84,6 +93,5 @@
     </plurals>
 
     <string name="settings_navigation_check_buttons_title">Проверить кнопки</string>
-    <string name="settings_navigation_check_buttons_subtitle">Нажимайте кнопки, чтобы увидеть, куда они попадают</string>
     <string name="settings_navigation_check_buttons_done">Готово</string>
 </resources>

@@ -3,7 +3,7 @@ package com.nendo.argosy.data.netplay.external
 import android.app.Application
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PlaySessionTracker
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.RootShell
 import kotlinx.coroutines.CoroutineScope
@@ -32,7 +32,7 @@ import javax.inject.Singleton
 class ExternalNetplayDetector @Inject constructor(
     private val application: Application,
     private val playSessionTracker: PlaySessionTracker,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val retroArchLobby: RetroArchLobby
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -50,10 +50,10 @@ class ExternalNetplayDetector @Inject constructor(
         scope.launch {
             combine(
                 playSessionTracker.activeSession,
-                preferencesRepository.userPreferences
+                syncPreferencesRepository.preferences
             ) { session, prefs ->
                 session?.emulatorPackage?.takeIf {
-                    prefs.isSocialLinked && prefs.socialOnlineStatusEnabled && prefs.socialShowNowPlaying
+                    prefs.socialSessionToken != null && prefs.socialOnlineStatusEnabled && prefs.socialShowNowPlaying
                 }
             }
                 .distinctUntilChanged()

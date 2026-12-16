@@ -1,14 +1,14 @@
 package com.nendo.argosy.data.repository
 
-import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.packageForEmulator
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.ConflictInfo
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
@@ -31,7 +31,6 @@ class SaveSyncConflictResolver @Inject constructor(
     private val gameDao: GameDao,
     private val saveArchiver: SaveArchiver,
     private val savePathResolver: SavePathResolver,
-    private val userPreferencesRepository: UserPreferencesRepository,
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val saveCacheManager: dagger.Lazy<SaveCacheManager>,
     private val apiClient: dagger.Lazy<SaveSyncApiClient>,
@@ -72,7 +71,9 @@ class SaveSyncConflictResolver @Inject constructor(
                 HardcoreResolutionChoice.DOWNGRADE_TO_CASUAL -> {
                     Logger.info(TAG, "[SaveSync] RESOLVE gameId=${resolution.gameId} | DOWNGRADE_TO_CASUAL | Applying server save")
 
-                    fal.prepareSaveAccess(resolution.targetPath)
+                    if (!fal.prepareSaveAccess(resolution.targetPath)) {
+                        return@withContext SaveSyncResult.Error(SAVE_ACCESS_NOT_PREPARED)
+                    }
                     if (!saveCacheManager.get().protectBeforeOverwrite(resolution.gameId, resolution.emulatorId, resolution.targetPath)) {
                         return@withContext SaveSyncResult.Error("Failed to backup existing save before overwrite")
                     }
@@ -82,7 +83,7 @@ class SaveSyncConflictResolver @Inject constructor(
                         ?.takeIf { it.usesGciFormat }
                     var placedPath = resolution.targetPath
                     val sigilRestore = game?.let {
-                        saveHandlerRegistry.sigil.restore(it.id, tempFile, resolution.emulatorId)
+                        saveHandlerRegistry.sigil.restore(it.id, tempFile, resolution.emulatorId, resolution.unitName)
                     } ?: SigilRestore.NotRouted
                     if (sigilRestore is SigilRestore.Refused) {
                         return@withContext SaveSyncResult.Error("Failed to place save: ${sigilRestore.reason}")
@@ -110,14 +111,12 @@ class SaveSyncConflictResolver @Inject constructor(
                     } else if (resolution.isFolderBased) {
                         val folderHandler = game?.platformSlug?.let { saveHandlerRegistry.getFolderHandler(it) }
                         val unzipSuccess = if (folderHandler != null && game != null) {
-                            val selectedPackage = emulatorResolver.getEmulatorPackageForGame(
+                            val emulatorPackage = emulatorResolver.packageForEmulator(
                                 game.id,
                                 game.platformId,
-                                game.platformSlug
+                                game.platformSlug,
+                                resolution.emulatorId
                             )
-                            val emulatorPackage = selectedPackage
-                                ?.takeIf { emulatorResolver.resolveEmulatorId(it) == resolution.emulatorId }
-                                ?: EmulatorRegistry.getPackageForId(resolution.emulatorId)
                             folderHandler.placeArchive(
                                 tempFile,
                                 targetFile,

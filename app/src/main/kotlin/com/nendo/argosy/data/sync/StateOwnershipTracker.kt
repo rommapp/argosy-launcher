@@ -2,7 +2,7 @@ package com.nendo.argosy.data.sync
 
 import com.nendo.argosy.data.local.dao.StateOwnershipDao
 import com.nendo.argosy.data.local.entity.StateOwnershipEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import kotlinx.coroutines.flow.first
 import java.time.Instant
 import javax.inject.Inject
@@ -27,9 +27,9 @@ sealed interface StateClaim {
 @Singleton
 class StateOwnershipTracker @Inject constructor(
     private val stateOwnershipDao: StateOwnershipDao,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository
 ) {
-    suspend fun signedInUserId(): Long? = userPreferencesRepository.preferences.first().rommUserId
+    suspend fun signedInUserId(): Long? = syncPreferencesRepository.preferences.first().rommUserId
 
     suspend fun claim(statePath: String, emulatorId: String): StateClaim {
         val record = stateOwnershipDao.get(statePath, emulatorId) ?: return StateClaim.Unowned

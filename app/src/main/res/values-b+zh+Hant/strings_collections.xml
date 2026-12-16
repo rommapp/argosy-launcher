@@ -21,10 +21,6 @@
     <string name="collections_options_download_all">全部下載 (%1$d)</string>
     <string name="collections_options_rename">重新命名合輯</string>
     <string name="collections_options_delete">刪除合輯</string>
-    <string name="collections_options_remove_game">移除「%1$s」</string>
-    <string name="collections_options_move_to_display">移至顯示器 %1$d</string>
-    <string name="collections_options_close_game">關閉遊戲</string>
-    <string name="collections_options_remove_game_fallback">遊戲</string>
 
     <string name="collections_delete_dialog_title">刪除合輯</string>
     <string name="collections_delete_dialog_message">確定要刪除「%1$s」嗎？此操作只會移除合輯，不會刪除其中的遊戲。</string>
@@ -59,18 +55,8 @@
 
     <string name="collections_detail_loading">載入中&#8230;</string>
     <string name="collections_detail_keyboard_submit">搜尋</string>
-    <string name="collections_detail_hint_navigate">移動</string>
-    <string name="collections_detail_hint_open">開啟</string>
-    <string name="collections_detail_hint_back">返回</string>
-    <string name="collections_detail_hint_unpin">取消釘選</string>
-    <string name="collections_detail_hint_pin">釘選</string>
-    <string name="collections_detail_hint_jump">跳至</string>
     <string name="collections_detail_hint_swap_screens">交換螢幕</string>
-    <string name="collections_detail_hint_open_hold_options">開啟，長按查看選項</string>
-    <string name="collections_detail_hint_options">選項</string>
-    <string name="collections_detail_hint_options_hold_swap_screens">選項，長按交換螢幕</string>
     <string name="collections_detail_hint_hold_swap_screens">長按交換螢幕</string>
-    <string name="collections_detail_hint_filter">篩選</string>
     <string name="collections_detail_active_filters_label">篩選：</string>
     <string name="collections_detail_empty_filtered_title">沒有符合篩選條件的遊戲</string>
     <string name="collections_detail_empty_filtered_body">篩選條件：%1$s</string>
@@ -94,7 +80,6 @@
     <string name="collections_browser_hint_search">搜尋</string>
     <string name="collections_browser_hint_unpin">取消釘選</string>
     <string name="collections_browser_hint_pin">釘選</string>
-    <string name="collections_browser_hint_jump">跳至</string>
     <string name="collections_browser_hint_refreshing">重新整理中&#8230;</string>
     <string name="collections_browser_hint_refresh">重新整理</string>
     <string name="collections_browser_back_description">返回</string>
@@ -113,21 +98,11 @@
 
     <string name="collections_category_loading">載入中&#8230;</string>
     <string name="collections_category_keyboard_submit">搜尋</string>
-    <string name="collections_category_hint_navigate">移動</string>
-    <string name="collections_category_hint_open">開啟</string>
-    <string name="collections_category_hint_back">返回</string>
-    <string name="collections_category_hint_unpin">取消釘選</string>
-    <string name="collections_category_hint_pin">釘選</string>
-    <string name="collections_category_hint_jump">跳至</string>
-    <string name="collections_category_hint_filter">篩選</string>
     <string name="collections_category_active_filters_label">篩選：</string>
     <string name="collections_category_empty_filtered_title">沒有符合篩選條件的遊戲</string>
     <string name="collections_category_empty_filtered_body">篩選條件：%1$s</string>
     <string name="collections_category_empty_filtered_hint">變更篩選</string>
     <string name="collections_category_hint_swap_screens">交換螢幕</string>
-    <string name="collections_category_hint_open_hold_options">開啟，長按查看選項</string>
-    <string name="collections_category_hint_options">選項</string>
-    <string name="collections_category_hint_options_hold_swap_screens">選項，長按交換螢幕</string>
     <string name="collections_category_hint_hold_swap_screens">長按交換螢幕</string>
     <string name="collections_category_downloadall_confirm_title">下載全部遊戲？</string>
     <plurals name="collections_category_downloadall_confirm_message">
@@ -159,7 +134,6 @@
     <string name="downloads_hint_remove">移除</string>
     <string name="downloads_hint_cancel">取消</string>
     <string name="downloads_hint_clear_finished">清除已完成</string>
-    <string name="downloads_hint_start_all">全部開始</string>
     <string name="downloads_hint_back">返回</string>
     <string name="downloads_failed_dialog_title">下載失敗</string>
     <string name="downloads_failed_dialog_message">「%1$s」下載失敗，您要如何處理？</string>
@@ -196,6 +170,13 @@
     <string name="downloads_action_retry">重試</string>
     <string name="downloads_action_clear_finished">清除已完成</string>
     <string name="downloads_action_start_all">全部開始</string>
+    <string name="downloads_action_free_space">釋放空間</string>
+    <string name="downloads_row_cancel_cd">取消下載</string>
+    <string name="downloads_row_remove_cd">從清單中移除</string>
+    <string name="downloads_cancel_dialog_title">取消下載</string>
+    <string name="downloads_cancel_dialog_message">取消「%1$s」並捨棄已下載的%2$s？</string>
+    <string name="downloads_cancel_dialog_confirm">取消下載</string>
+    <string name="downloads_cancel_dialog_keep">保留</string>
 
 
     <plurals name="downloads_group_progress">
@@ -203,9 +184,14 @@
     </plurals>
 
     <string name="touchlayout_editor_title">自訂觸控操作</string>
+    <string name="touchlayout_editor_platform_picker_title">平台</string>
     <string name="touchlayout_editor_orientation_portrait">直向</string>
     <string name="touchlayout_editor_orientation_landscape">橫向</string>
     <string name="touchlayout_editor_close">關閉</string>
     <string name="collections_cell_installed">已安裝 %1$d</string>
     <string name="collections_cell_achievements">%1$d/%2$d</string>
+    <string name="collections_options_pin">釘選</string>
+    <string name="collections_options_unpin">取消釘選</string>
+    <string name="collections_detail_header_button">合輯</string>
+    <string name="collections_category_header_button">分類</string>
 </resources>

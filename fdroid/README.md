@@ -30,7 +30,7 @@ The first build entry must be a tag that contains the Maven Central JavaSteam sw
 
 ## Review risks to expect
 
-- The built-in emulator downloads libretro cores from the libretro buildbot (armGBA from its
+- The built-in emulator downloads libretro cores from the libretro buildbot (arqGBA from its
   author's GitHub releases) at runtime, and managed installers download emulator APKs. Reviewers
   may ask for this to be declared or limited.
 - Anti-features declared: `NonFreeNet` (Steam, RetroAchievements, the argosy.dev social backend)

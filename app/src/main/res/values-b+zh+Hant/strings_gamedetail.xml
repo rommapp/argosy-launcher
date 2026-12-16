@@ -49,7 +49,6 @@
     <string name="gamedetail_menu_options_compact_description">選項</string>
     <string name="gamedetail_menu_options_row_description">選項</string>
 
-    <string name="gamedetail_footer_prev_next_game">上/下一款遊戲</string>
     <string name="gamedetail_footer_section_scroll">捲動</string>
 
     <string name="gamedetail_footer_play_syncing">同步中...</string>
@@ -139,6 +138,9 @@
     <plurals name="gamedetail_achievement_list_points">
         <item quantity="other">%1$d分</item>
     </plurals>
+    <string name="gamedetail_achievement_list_player_share">已獲得的玩家比例</string>
+    <string name="gamedetail_achievement_hidden_title">隱藏成就</string>
+    <string name="gamedetail_achievement_hidden_hint">選擇以顯示內容</string>
     <string name="gamedetail_achievement_list_footer_navigate">移動</string>
     <string name="gamedetail_achievement_list_footer_back">返回</string>
     <string name="gamedetail_achievement_list_footer_comments">留言</string>
@@ -195,20 +197,10 @@
     <string name="gamedetail_more_options_title_id_missing">未偵測到</string>
     <string name="gamedetail_more_options_select_disc">選擇光碟</string>
     <string name="gamedetail_more_options_select_variant">選擇版本</string>
-    <string name="gamedetail_more_options_active_variant">目前版本</string>
     <string name="gamedetail_more_options_files">檔案</string>
-    <string name="gamedetail_more_options_refresh_data">重新整理遊戲資料</string>
-    <string name="gamedetail_more_options_add_to_collection">加入合輯</string>
     <string name="gamedetail_more_options_artwork">美術圖</string>
-    <string name="gamedetail_more_options_uninstall">解除安裝</string>
     <string name="gamedetail_more_options_unlink_from_launcher">取消與%1$s的連結</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">啟動程式</string>
-    <string name="gamedetail_more_options_delete_download">刪除下載</string>
-    <string name="gamedetail_more_options_delete_local_game">刪除遊戲</string>
-    <string name="gamedetail_more_options_remove_from_library">從遊戲庫中移除</string>
-    <string name="gamedetail_more_options_remove_original">移除原始檔案</string>
-    <string name="gamedetail_more_options_show">顯示</string>
-    <string name="gamedetail_more_options_hide">隱藏</string>
 
     <string name="gamedetail_ratings_status_title">評分與狀態</string>
     <string name="gamedetail_ratings_status_footer_navigate">移動</string>
@@ -304,7 +296,6 @@
     <string name="gamedetail_variant_picker_subtitle">選擇要啟動的版本</string>
     <string name="gamedetail_variant_picker_original">預設（原版）</string>
 
-    <string name="gamedetail_art_picker_footer_slot">圖片類型</string>
     <string name="gamedetail_art_picker_footer_search">搜尋</string>
     <string name="gamedetail_art_picker_footer_from_file">從檔案選擇</string>
     <string name="gamedetail_art_picker_search_placeholder">搜尋美術圖...</string>
@@ -328,7 +319,6 @@
     <string name="gamedetail_file_picker_select_all">全選</string>
     <string name="gamedetail_file_picker_cancel">取消</string>
     <string name="gamedetail_file_picker_footer_toggle">切換</string>
-    <string name="gamedetail_file_picker_footer_jump_group">跳至群組</string>
     <string name="gamedetail_file_picker_footer_confirm">確認</string>
     <string name="gamedetail_file_picker_expand_description">展開</string>
     <string name="gamedetail_file_picker_collapse_description">收合</string>
@@ -504,6 +494,8 @@
     <string name="reviews_editor_visibility_friends">好友</string>
     <string name="reviews_editor_visibility_public">所有人</string>
     <string name="reviews_editor_body_placeholder">說說印象最深的地方。留空則只發布推薦與否。</string>
+    <string name="reviews_editor_body_keyboard_label">你的評論</string>
+    <string name="reviews_editor_body_keyboard_submit">完成</string>
     <plurals name="reviews_editor_chars_left">
         <item quantity="other">還可輸入 %d 個字元</item>
     </plurals>
@@ -535,6 +527,16 @@
     <string name="gamedetail_per_game_gpu_driver_install_failed">無法安裝 %1$s</string>
     <string name="gamedetail_per_game_gpu_driver_label">GPU 驅動程式</string>
     <string name="gamedetail_per_game_gpu_driver_inherit">繼承（%1$s）</string>
+    <string name="gamedetail_per_game_profile_label">效能設定檔</string>
+    <string name="gamedetail_per_game_profile_inherit">繼承（%1$s）</string>
+    <string name="gamedetail_per_game_profile_picker_inherit">繼承</string>
+    <string name="gamedetail_per_game_profile_stock">原廠</string>
+    <string name="gamedetail_per_game_profile_unavailable">此裝置無法使用</string>
+    <string name="gamedetail_per_game_profile_no_change">不變更</string>
+    <string name="gamedetail_per_game_profile_from_core">%1$s，來自核心：%2$s</string>
+    <string name="gamedetail_per_game_profile_from_emulator">%1$s，來自模擬器：%2$s</string>
+    <string name="gamedetail_per_game_profile_from_platform">%1$s，來自平台：%2$s</string>
+    <string name="gamedetail_per_game_profile_from_default">%1$s，預設</string>
     <string name="gamedetail_per_game_gpu_driver_system">系統驅動程式</string>
     <string name="gamedetail_per_game_gpu_driver_missing">找不到驅動程式（正在使用系統驅動程式）</string>
     <string name="gamedetail_per_game_gpu_driver_reason_core">%1$s 不支援</string>
@@ -578,4 +580,19 @@
     <string name="gamedetail_steam_backups_delete_failed">無法刪除備份。請再試一次。</string>
     <string name="gamedetail_steam_backups_hint_delete">刪除</string>
     <string name="gamedetail_steam_backups_delete_description">刪除備份</string>
+    <string name="gamedetail_rail_overview">總覽</string>
+    <string name="gamedetail_overview_favorited">已收藏</string>
+    <string name="gamedetail_overview_not_downloaded">未下載</string>
+    <string name="gamedetail_overview_no_metadata">未比對到中繼資料</string>
+    <string name="gamedetail_overview_match">比對</string>
+    <string name="gamedetail_overview_play_achievements">成就</string>
+    <string name="gamedetail_overview_not_played">尚未遊玩</string>
+    <string name="gamedetail_achievements_filter_all">全部 %1$d</string>
+    <string name="gamedetail_achievements_filter_unlocked">已解鎖 %1$d</string>
+    <string name="gamedetail_achievements_filter_locked">未解鎖 %1$d</string>
+    <string name="gamedetail_more_options_start_options">啟動選項</string>
+    <string name="gamedetail_more_options_sync_saves">同步存檔</string>
+    <string name="gamedetail_more_options_visible_to_friends">對好友顯示</string>
+    <string name="gamedetail_more_options_value_on">開</string>
+    <string name="gamedetail_more_options_value_off">關</string>
 </resources>

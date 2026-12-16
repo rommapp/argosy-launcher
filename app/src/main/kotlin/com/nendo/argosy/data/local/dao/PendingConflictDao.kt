@@ -41,6 +41,9 @@ interface PendingConflictDao {
         ownerUserId: Long
     ): PendingConflictEntity?
 
+    @Query("SELECT * FROM pending_conflicts WHERE gameId = :gameId AND ownerUserId IN (:owners)")
+    suspend fun getByGame(gameId: Long, owners: List<Long>): List<PendingConflictEntity>
+
     @Query("UPDATE pending_conflicts SET dismissed = 1 WHERE id = :id")
     suspend fun dismiss(id: Long)
 

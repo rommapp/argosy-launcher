@@ -50,7 +50,7 @@ private fun monthBreakdown(uiState: MusicStatsUiState): PresentationSlot.Breakdo
         ).joinToString(separator)
     }
     val artists = uiState.month.shelves.firstOrNull { it.kind == MusicStatsShelfKind.ARTISTS }?.artists.orEmpty()
-    val accent: Color = LocalArgosyTheme.current.focusAccent
+    val accent: Color = LocalArgosyTheme.current.accent
     val context = LocalContext.current
     val rows = remember(artists, accent, context) {
         val top = artists.maxOfOrNull { it.listenedMs }?.takeIf { it > 0 } ?: 1L

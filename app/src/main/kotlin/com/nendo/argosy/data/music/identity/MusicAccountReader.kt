@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.music.identity
 
+import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
 import com.nendo.argosy.data.preferences.NavidromePreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import kotlinx.coroutines.flow.first
@@ -17,24 +18,28 @@ data class MusicAccounts(
     val ownerKey: Long,
     val rommServerKey: String,
     val rommAccountKey: String,
-    val navidromeAccountKey: String
+    val navidromeAccountKey: String,
+    val jellyfinAccountKey: String
 )
 
 @Singleton
 class MusicAccountReader @Inject constructor(
     private val syncPreferences: SyncPreferencesRepository,
-    private val navidromePreferences: NavidromePreferencesRepository
+    private val navidromePreferences: NavidromePreferencesRepository,
+    private val jellyfinPreferences: JellyfinPreferencesRepository
 ) {
     suspend fun current(): MusicAccounts {
         val sync = syncPreferences.preferences.first()
         val navidrome = navidromePreferences.preferences.first()
+        val jellyfin = jellyfinPreferences.preferences.first()
         val rommServer = serverKey(sync.rommBaseUrl)
         val ownerKey = sync.rommUserId ?: NO_ACCOUNT
         return MusicAccounts(
             ownerKey = ownerKey,
             rommServerKey = rommServer,
             rommAccountKey = "$ownerKey@$rommServer",
-            navidromeAccountKey = "${navidrome.username.orEmpty()}@${serverKey(navidrome.serverUrl)}"
+            navidromeAccountKey = "${navidrome.username.orEmpty()}@${serverKey(navidrome.serverUrl)}",
+            jellyfinAccountKey = "${jellyfin.userId.orEmpty()}@${serverKey(jellyfin.serverUrl)}"
         )
     }
 

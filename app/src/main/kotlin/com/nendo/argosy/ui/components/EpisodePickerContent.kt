@@ -14,9 +14,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.Download
@@ -31,6 +34,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
@@ -93,7 +97,7 @@ fun ColumnScope.EpisodePickerContent(
             )
         },
         style = MaterialTheme.typography.bodySmall,
-        color = theme.textDim,
+        color = theme.textSecondary,
         modifier = Modifier.padding(vertical = Dimens.spacingSm)
     )
     if (state.quickActions.isNotEmpty()) {
@@ -103,11 +107,11 @@ fun ColumnScope.EpisodePickerContent(
         ) {
             state.quickActions.forEachIndexed { index, action ->
                 val focusIndex = rows.size + index
-                EpisodePickerActionButton(
+                ActionButton(
                     label = action.label,
-                    isPrimary = false,
-                    isEnabled = action.enabled,
-                    isFocused = state.focusedIndex == focusIndex,
+                    icon = Icons.Default.DoneAll,
+                    enabled = action.enabled,
+                    focused = state.focusedIndex == focusIndex,
                     onClick = { onPressAt(focusIndex) },
                     modifier = Modifier.weight(1f)
                 )
@@ -118,19 +122,19 @@ fun ColumnScope.EpisodePickerContent(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        EpisodePickerActionButton(
+        ActionButton(
             label = cancelLabel,
-            isPrimary = false,
-            isEnabled = true,
-            isFocused = state.isCancelFocused,
+            icon = Icons.Default.Close,
+            focused = state.isCancelFocused,
             onClick = onCancel,
             modifier = Modifier.weight(1f)
         )
-        EpisodePickerActionButton(
+        ActionButton(
             label = confirmLabel,
-            isPrimary = state.hasSelection,
-            isEnabled = state.hasSelection,
-            isFocused = state.isConfirmFocused,
+            icon = Icons.Default.Check,
+            primary = true,
+            enabled = state.hasSelection,
+            focused = state.isConfirmFocused,
             onClick = onCommit,
             modifier = Modifier.weight(1f)
         )
@@ -156,7 +160,7 @@ private fun EpisodePickerRowView(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (row.isHeader) theme.surfaceRaised else theme.surfaceElevated)
+            .background(if (row.isHeader) theme.surfaceRaised else theme.surfaceOverlay)
             .argosyFocusIndicators(
                 focused = isFocused,
                 indicators = FocusIndicators.ListRow,
@@ -176,7 +180,7 @@ private fun EpisodePickerRowView(
                 else -> Icons.Default.CheckBoxOutlineBlank
             },
             contentDescription = null,
-            tint = if (row.isLocked) theme.accentInk else theme.textDim,
+            tint = if (row.isLocked) theme.accentInk else theme.textSecondary,
             modifier = Modifier.size(Dimens.iconSm)
         )
         Column(modifier = Modifier.weight(1f)) {
@@ -187,7 +191,7 @@ private fun EpisodePickerRowView(
                 } else {
                     MaterialTheme.typography.bodyMedium
                 },
-                color = if (row.isLocked) theme.textMute else theme.textPrimary,
+                color = if (row.isLocked) theme.textFaint else theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -195,7 +199,7 @@ private fun EpisodePickerRowView(
                 Text(
                     text = supporting,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -205,51 +209,9 @@ private fun EpisodePickerRowView(
             Icon(
                 imageVector = Icons.Outlined.Download,
                 contentDescription = null,
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }
-    }
-}
-
-/**
- * One of the chooser's end actions, as a surface a finger can press.
- */
-@Composable
-private fun EpisodePickerActionButton(
-    label: String,
-    isPrimary: Boolean,
-    isEnabled: Boolean,
-    isFocused: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .background(theme.surfaceElevated)
-            .argosyFocusIndicators(
-                focused = isFocused,
-                indicators = FocusIndicators.Button,
-                shape = shape
-            )
-            .clickableNoFocus(enabled = isEnabled, onClick = onClick)
-            .padding(vertical = Dimens.spacingSm),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = when {
-                !isEnabled -> theme.textMute
-                isFocused -> theme.textPrimary
-                isPrimary -> theme.focusAccent
-                else -> theme.textDim
-            },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }

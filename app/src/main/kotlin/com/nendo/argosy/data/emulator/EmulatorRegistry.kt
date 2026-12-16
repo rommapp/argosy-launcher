@@ -3,6 +3,7 @@ package com.nendo.argosy.data.emulator
 import android.content.Intent
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.libretro.LibretroCoreRegistry
+import java.io.File
 
 sealed class ReleaseSource {
     data class GitHub(val repo: String) : ReleaseSource()
@@ -151,7 +152,12 @@ sealed class LaunchConfig {
         // applied when no per-(platform, emulator) override exists. Needed for
         // emulators (e.g. MelonDualDS) that require Intent.setData() with a
         // FileProvider URI alongside their custom action+extras.
-        override val defaultDataBinding: RomBindingFormat? = null
+        override val defaultDataBinding: RomBindingFormat? = null,
+        /**
+         * With [RomBindingFormat.DOCUMENT_URI], names the ROM through a document tree rooted at its
+         * own folder, for an emulator that reads its ROMs through a folder grant the user gave it.
+         */
+        val documentInRomFolderTree: Boolean = false
     ) : LaunchConfig() {
         override val defaultIntentFlags: Int =
             Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -187,6 +193,16 @@ sealed class LaunchConfig {
                     extras = "None",
                     clipData = "None"
                 )
+                action == Intent.ACTION_VIEW && defaultDataBinding == RomBindingFormat.ABSOLUTE_PATH -> BindingDefaults(
+                    data = "Absolute path",
+                    extras = "None",
+                    clipData = "None"
+                )
+                action == Intent.ACTION_VIEW && defaultDataBinding == RomBindingFormat.DOCUMENT_URI -> BindingDefaults(
+                    data = "Document URI (SAF)",
+                    extras = "None",
+                    clipData = "None"
+                )
                 action == Intent.ACTION_VIEW -> BindingDefaults(
                     data = "FileProvider URI",
                     extras = "None",
@@ -197,6 +213,7 @@ sealed class LaunchConfig {
                     val hasFileUri = intentExtras.values.any { it is ExtraValue.FileUri }
                     val hasFileUriString = intentExtras.values.any { it is ExtraValue.FileUriString }
                     val hasPathFromBuild = intentExtras.values.any { it is ExtraValue.PathFromBuild }
+                    val hasPathOrTitle = intentExtras.values.any { it is ExtraValue.PathOrInstalledTitle }
                     val hasFilePath = intentExtras.values.any { it is ExtraValue.FilePath }
                     val hasAbsPath = useAbsolutePath
 
@@ -205,6 +222,7 @@ sealed class LaunchConfig {
                         hasFileUri -> "FileProvider URI"
                         hasFileUriString -> "FileProvider URI (string)"
                         hasPathFromBuild -> "Absolute path (FileProvider URI on older builds)"
+                        hasPathOrTitle -> "Absolute path (title id for installed packages)"
                         hasFilePath || hasAbsPath -> "Absolute path"
                         else -> "None"
                     }
@@ -214,6 +232,7 @@ sealed class LaunchConfig {
                                 it.value is ExtraValue.FileUri ||
                                 it.value is ExtraValue.FileUriString ||
                                 it.value is ExtraValue.PathFromBuild ||
+                                it.value is ExtraValue.PathOrInstalledTitle ||
                                 it.value is ExtraValue.DocumentUri
                         }
                         .map { it.key }
@@ -347,9 +366,36 @@ sealed class ExtraValue {
      * [minBuild], and a FileProvider URI string below it or when the build cannot be read.
      */
     data class PathFromBuild(val minBuild: Int) : ExtraValue()
+
+    /**
+     * The ROM's absolute path. A PSN package (a .pkg, or a folder holding one) whose game has a
+     * title id is sent as that title id under [titleIdKey] instead, naming the game the emulator
+     * installed from the package.
+     */
+    data class PathOrInstalledTitle(val titleIdKey: String) : ExtraValue()
 }
 
 private val BUILD_NUMBER = Regex("""^\d+\.\d+-(\d+)""")
+
+private const val PSN_PACKAGE_EXTENSION = "pkg"
+
+internal fun isPsnPackage(romFile: File): Boolean =
+    romFile.extension.equals(PSN_PACKAGE_EXTENSION, ignoreCase = true) ||
+        (romFile.isDirectory && romFile.listFiles()?.any { it.extension.equals(PSN_PACKAGE_EXTENSION, ignoreCase = true) } == true)
+
+internal fun pathOrInstalledTitle(
+    key: String,
+    extra: ExtraValue.PathOrInstalledTitle,
+    romFile: File,
+    titleId: String?
+): ResolvedExtra.StringExtra {
+    val installedTitle = titleId?.trim()?.takeIf { it.isNotEmpty() && isPsnPackage(romFile) }
+    return if (installedTitle != null) {
+        ResolvedExtra.StringExtra(extra.titleIdKey, installedTitle)
+    } else {
+        ResolvedExtra.StringExtra(key, romFile.absolutePath)
+    }
+}
 
 fun buildNumberOf(versionName: String?): Int? =
     versionName?.let { BUILD_NUMBER.find(it)?.groupValues?.get(1)?.toIntOrNull() }
@@ -377,6 +423,8 @@ object EmulatorRegistry {
 
     const val BUILTIN_PACKAGE = "argosy.builtin.libretro"
     const val BUILTIN_ID = "argosy"
+    const val JOEY64_ID = "joey64"
+    const val SUPER_ZSNES_ID = "super_zsnes"
 
     /** Id older builds sent for the built-in emulator; server rows written by them still carry it. */
     const val LEGACY_BUILTIN_ID = "builtin"
@@ -411,7 +459,8 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
-                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "zx", "pc9800",
+                "naomi", "atomiswave", "cannonball",
+                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
             ),
@@ -434,7 +483,8 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
-                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "zx", "pc9800",
+                "naomi", "atomiswave", "cannonball",
+                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
             ),
@@ -456,7 +506,8 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
-                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "zx", "pc9800",
+                "naomi", "atomiswave", "cannonball",
+                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
             ),
@@ -499,6 +550,16 @@ object EmulatorRegistry {
             downloadUrl = "https://play.google.com/store/apps/details?id=com.m64.fx.plus.emulate"
         ),
         EmulatorDef(
+            id = JOEY64_ID,
+            packageName = "com.joeysretro.joey64",
+            displayName = "Joey64",
+            supportedPlatforms = setOf("n64"),
+            launchAction = Intent.ACTION_VIEW,
+            launchConfig = LaunchConfig.FileUri,
+            downloadUrl = "https://github.com/JoeysRetroHandhelds/Joey64/releases",
+            releaseSource = ReleaseSource.GitHub("JoeysRetroHandhelds/Joey64")
+        ),
+        EmulatorDef(
             id = "picpic",
             packageName = "com.sa_moo_rai.picpic",
             displayName = "PicPic",
@@ -516,7 +577,8 @@ object EmulatorRegistry {
             supportedPlatforms = setOf("pico8"),
             launchAction = Intent.ACTION_VIEW,
             launchConfig = LaunchConfig.Custom(
-                activityClass = "com.godot.game.GodotAppLauncher"
+                activityClass = "com.godot.game.GodotAppLauncher",
+                defaultDataBinding = RomBindingFormat.ABSOLUTE_PATH
             ),
             downloadUrl = "https://github.com/Macs75/pico8-android/releases",
             releaseSource = ReleaseSource.GitHub("Macs75/pico8-android")
@@ -886,10 +948,15 @@ object EmulatorRegistry {
             downloadUrl = "https://play.google.com/store/apps/details?id=com.pixelrespawn.linkboy"
         ),
         EmulatorDef(
-            id = "super_zsnes",
+            id = SUPER_ZSNES_ID,
             packageName = "com.zsnes.superzsnes",
             displayName = "SUPER ZSNES",
             supportedPlatforms = setOf("snes", "sfc"),
+            launchConfig = LaunchConfig.Custom(
+                activityClass = "com.unity3d.player.UnityPlayerActivity",
+                defaultDataBinding = RomBindingFormat.DOCUMENT_URI,
+                documentInRomFolderTree = true
+            ),
             downloadUrl = "https://play.google.com/store/apps/details?id=com.zsnes.superzsnes"
         ),
 
@@ -1241,7 +1308,7 @@ object EmulatorRegistry {
             launchAction = Intent.ACTION_MAIN,
             launchConfig = LaunchConfig.Custom(
                 activityClass = "com.armsx2.BootSplashActivity",
-                intentExtras = mapOf("path" to ExtraValue.FilePath)
+                intentExtras = mapOf("path" to ExtraValue.PathOrInstalledTitle("title_id"))
             ),
             downloadUrl = "https://github.com/ARMSX2/ARMSX3/releases",
             releaseSource = ReleaseSource.GitHub("ARMSX2/ARMSX3")
@@ -1254,7 +1321,7 @@ object EmulatorRegistry {
             launchAction = Intent.ACTION_MAIN,
             launchConfig = LaunchConfig.Custom(
                 activityClass = "com.armsx2.BootSplashActivity",
-                intentExtras = mapOf("path" to ExtraValue.FilePath)
+                intentExtras = mapOf("path" to ExtraValue.PathOrInstalledTitle("title_id"))
             ),
             downloadUrl = "https://play.google.com/store/apps/details?id=com.armsx3.play"
         ),
@@ -1306,17 +1373,29 @@ object EmulatorRegistry {
     private val emulatorMap = emulators.associateBy { it.id }
     private val packageMap = emulators.associateBy { it.packageName }
 
-    private data class UserOverlay(
+    private class Merged(
+        val source: CustomEmulatorOverlay?,
         val allEmulators: List<EmulatorDef>,
         val emulatorMap: Map<String, EmulatorDef>,
-        val packageMap: Map<String, EmulatorDef>,
-        val userDefinedIds: Set<String>,
-        val userEmulators: List<EmulatorDef>,
-        val allFamilies: List<EmulatorFamily>
+        val packageMap: Map<String, EmulatorDef>
     )
 
     @Volatile
-    private var overlay: UserOverlay? = null
+    private var merged: Merged? = null
+
+    private fun merged(): Merged {
+        val source = CustomEmulatorOverlays.current
+        merged?.takeIf { it.source === source }?.let { return it }
+        return Merged(
+            source = source,
+            allEmulators = emulators + source?.emulators.orEmpty().filterNot { emulatorMap.containsKey(it.id) },
+            emulatorMap = source?.emulatorsById.orEmpty() + emulatorMap,
+            packageMap = source?.emulatorsByPackage.orEmpty() + packageMap
+        ).also { merged = it }
+    }
+
+    internal fun familiesFor(overlay: CustomEmulatorOverlay?): List<EmulatorFamily> =
+        if (overlay == null) emulatorFamilies else emulatorFamilies + overlay.families
 
     @Volatile
     private var detectedVariantPackages: Map<String, String> = emptyMap()
@@ -1333,62 +1412,27 @@ object EmulatorRegistry {
     fun isBuiltinPackage(packageName: String): Boolean = packageMap.containsKey(packageName)
 
     fun isCustom(id: String): Boolean {
-        val current = overlay ?: return false
-        if (id in current.userDefinedIds) return true
         if (isBuiltinId(id)) return false
-        return familyBaseIdFor(id) in current.userDefinedIds
+        val source = CustomEmulatorOverlays.current ?: return false
+        return id in source.customIds || familyBaseIdFor(id, familiesFor(source)) in source.customIds
     }
 
-    fun setUserOverlay(
-        customEmulators: List<EmulatorDef>,
-        customFamilies: List<EmulatorFamily> = emptyList()
-    ) {
-        if (customEmulators.isEmpty() && customFamilies.isEmpty()) {
-            overlay = null
-            return
-        }
-        val byId = customEmulators.associateBy { it.id }
-        val mergedList = emulators.map { byId[it.id] ?: it } +
-            customEmulators.filterNot { emulatorMap.containsKey(it.id) }
-        val mergedIdMap = mergedList.associateBy { it.id }
-        val mergedPackageMap = buildMap<String, EmulatorDef> {
-            for (def in mergedList) {
-                if (def.id !in byId) {
-                    put(def.packageName, def)
-                }
-            }
-            for (def in mergedList) {
-                if (def.id in byId) {
-                    put(def.packageName, def)
-                }
-            }
-        }
-        val familyByBase = customFamilies.associateBy { it.baseId }
-        val mergedFamilies = customFamilies +
-            emulatorFamilies.filterNot { it.baseId in familyByBase }
-        overlay = UserOverlay(
-            allEmulators = mergedList,
-            emulatorMap = mergedIdMap,
-            packageMap = mergedPackageMap,
-            userDefinedIds = byId.keys,
-            userEmulators = customEmulators,
-            allFamilies = mergedFamilies
-        )
-    }
+    fun builtinPackages(): Set<String> = packageMap.keys
 
-    fun clearUserOverlay() {
-        overlay = null
-    }
+    fun builtinFamilyPatterns(): List<String> = emulatorFamilies.flatMap { it.packagePatterns }
 
-    fun getAll(): List<EmulatorDef> = overlay?.allEmulators ?: emulators
+    fun builtinFamilyForPackage(packageName: String): EmulatorFamily? =
+        emulatorFamilies.find { matchesFamily(packageName, it) }
 
-    fun getById(id: String): EmulatorDef? = (overlay?.emulatorMap ?: emulatorMap)[id]
+    fun builtinFamilyBaseIds(): Set<String> = emulatorFamilies.map { it.baseId }.toSet()
 
-    fun getByPackage(packageName: String): EmulatorDef? =
-        (overlay?.packageMap ?: packageMap)[packageName]
+    fun getAll(): List<EmulatorDef> = merged().allEmulators
 
-    fun isKnownPackage(packageName: String): Boolean =
-        (overlay?.packageMap ?: packageMap).containsKey(packageName)
+    fun getById(id: String): EmulatorDef? = merged().emulatorMap[id]
+
+    fun getByPackage(packageName: String): EmulatorDef? = merged().packageMap[packageName]
+
+    fun isKnownPackage(packageName: String): Boolean = merged().packageMap.containsKey(packageName)
 
     fun isAdHoc(def: EmulatorDef): Boolean = def.id.startsWith(ADHOC_ID_PREFIX)
 
@@ -1423,7 +1467,7 @@ object EmulatorRegistry {
 
     fun getCustomForPlatform(platformId: String): List<EmulatorDef> {
         val canonical = PlatformDefinitions.getCanonicalSlug(platformId)
-        return overlay?.userEmulators?.filter { canonical in it.supportedPlatforms }.orEmpty()
+        return CustomEmulatorOverlays.current?.emulators?.filter { canonical in it.supportedPlatforms }.orEmpty()
     }
 
     fun getRecommendedEmulators(): Map<String, List<String>> = recommendedEmulators
@@ -1436,7 +1480,7 @@ object EmulatorRegistry {
         ),
         "vita" to listOf("vita3k-zx", "vita3k", "vita3k-plus"),
         "n64" to listOf(
-            BUILTIN_ID, "mupen64plus_fz", "mupen64plus_fz_pro", "retroarch", "retroarch_64", "retroarch_32"
+            BUILTIN_ID, JOEY64_ID, "mupen64plus_fz", "mupen64plus_fz_pro", "retroarch", "retroarch_64", "retroarch_32"
         ),
         "nds" to listOf(BUILTIN_ID, "drastic", "seedlessds", "melonds", "melondualds", "pizza_boy_ds", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
         "3ds" to listOf(
@@ -1452,7 +1496,7 @@ object EmulatorRegistry {
         "gb" to listOf(BUILTIN_ID, "pizza_boy_gb_pro", "pizza_boy_gb", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
         "gbc" to listOf(BUILTIN_ID, "pizza_boy_gb_pro", "pizza_boy_gb", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
         "nes" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
-        "snes" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "snes" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32", SUPER_ZSNES_ID),
         "genesis" to listOf(BUILTIN_ID, "md_emu", "retroarch", "retroarch_64", "retroarch_32"),
         "sms" to listOf(BUILTIN_ID, "md_emu", "retroarch", "retroarch_64", "retroarch_32"),
         "sg1000" to listOf(BUILTIN_ID, "md_emu", "retroarch", "retroarch_64", "retroarch_32"),
@@ -1471,8 +1515,13 @@ object EmulatorRegistry {
         "cps3" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
         "model2" to listOf("retroarch", "retroarch_64", "retroarch_32"),
         "model3" to listOf("retroarch", "retroarch_64", "retroarch_32"),
+        "naomi" to listOf(BUILTIN_ID, "flycast", "retroarch", "retroarch_64", "retroarch_32"),
+        "atomiswave" to listOf(BUILTIN_ID, "flycast", "retroarch", "retroarch_64", "retroarch_32"),
+        "cannonball" to listOf("retroarch", "retroarch_64", "retroarch_32"),
         "neogeo" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
         "dos" to listOf(BUILTIN_ID, "magic_dosbox", "dosbox_turbo"),
+        "win3x" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "win9x" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "scummvm" to listOf(BUILTIN_ID, "scummvm", "retroarch", "retroarch_64", "retroarch_32"),
         "ps3" to listOf("armsx3", "armsx3_play", "aps3e"),
         "atari2600" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
@@ -1527,6 +1576,9 @@ object EmulatorRegistry {
         "saturn" to "yabasanshiro",
         "dreamcast" to "flycast",
         "dc" to "flycast",
+        "naomi" to "flycast",
+        "atomiswave" to "flycast",
+        "cannonball" to "cannonball",
         "tg16" to "mednafen_pce_fast",
         "tgcd" to "mednafen_pce_fast",
         "pcfx" to "mednafen_pcfx",
@@ -1549,6 +1601,8 @@ object EmulatorRegistry {
         "model2" to "mamearcade",
         "model3" to "supermodel",
         "dos" to "dosbox_pure",
+        "win3x" to "dosbox_pure",
+        "win9x" to "dosbox_pure",
         "msx" to "bluemsx",
         "msx2" to "bluemsx",
         "wonderswan" to "mednafen_wswan",
@@ -1571,9 +1625,9 @@ object EmulatorRegistry {
         "gc" to listOf("dolphin"),
         "ngc" to listOf("dolphin"),
         "wii" to listOf("dolphin"),
-        "gb" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba", "mesen2"),
-        "gbc" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba", "mesen2"),
-        "gba" to listOf("mgba", "vbam", "gpsp", "armgba", "mesen2", "skyemu"),
+        "gb" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba", "mesen2", "gba_ds"),
+        "gbc" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba", "mesen2", "gba_ds"),
+        "gba" to listOf("mgba", "vbam", "gpsp", "armgba", "mesen2", "skyemu", "gba_ds"),
         "nds" to listOf("melondsds", "melonds", "desmume", "noods", "skyemu"),
         "3ds" to listOf("citra", "panda3ds", "citra2018"),
         "ps2" to listOf("pcsx2", "play", "armsx2"),
@@ -1592,6 +1646,9 @@ object EmulatorRegistry {
         "saturn" to listOf("yabasanshiro", "yabause", "mednafen_saturn", "ymir"),
         "dreamcast" to listOf("flycast"),
         "dc" to listOf("flycast"),
+        "naomi" to listOf("flycast"),
+        "atomiswave" to listOf("flycast"),
+        "cannonball" to listOf("cannonball"),
         "tg16" to listOf("mednafen_pce", "geargrafx", "mesen2"),
         "tgcd" to listOf("mednafen_pce", "geargrafx", "mesen2"),
         "pcfx" to listOf("mednafen_pcfx"),
@@ -1617,6 +1674,8 @@ object EmulatorRegistry {
         "amstradcpc" to listOf("cap32", "crocods"),
         "dos" to listOf("dosbox_pure", "dosbox_core", "dosbox_svn"),
         "windows" to listOf("dosbox_pure", "dosbox_core"),
+        "win3x" to listOf("dosbox_pure", "dosbox_core"),
+        "win9x" to listOf("dosbox_pure", "dosbox_core"),
         "c128" to listOf("vice_x128"),
         "plus4" to listOf("vice_xplus4"),
         "cpet" to listOf("vice_xpet"),
@@ -1670,7 +1729,8 @@ object EmulatorRegistry {
             RetroArchCore("gearboy", "Gearboy"),
             RetroArchCore("tgbdual", "TGB Dual"),
             RetroArchCore("armgba", "armGBA"),
-            RetroArchCore("mesen2", "MesenCE")
+            RetroArchCore("mesen2", "MesenCE"),
+            RetroArchCore("gba_ds", "GBA DS")
         ),
         "gbc" to listOf(
             RetroArchCore("gambatte", "Gambatte"),
@@ -1679,7 +1739,8 @@ object EmulatorRegistry {
             RetroArchCore("gearboy", "Gearboy"),
             RetroArchCore("tgbdual", "TGB Dual"),
             RetroArchCore("armgba", "armGBA"),
-            RetroArchCore("mesen2", "MesenCE")
+            RetroArchCore("mesen2", "MesenCE"),
+            RetroArchCore("gba_ds", "GBA DS")
         ),
         "gba" to listOf(
             RetroArchCore("mgba", "mGBA"),
@@ -1688,7 +1749,8 @@ object EmulatorRegistry {
             RetroArchCore("gpsp", "gpSP"),
             RetroArchCore("armgba", "armGBA"),
             RetroArchCore("mesen2", "MesenCE"),
-            RetroArchCore("skyemu", "SkyEmu")
+            RetroArchCore("skyemu", "SkyEmu"),
+            RetroArchCore("gba_ds", "GBA DS")
         ),
         "nds" to listOf(
             RetroArchCore("melondsds", "melonDS DS"),
@@ -1774,6 +1836,15 @@ object EmulatorRegistry {
         "dc" to listOf(
             RetroArchCore("flycast", "Flycast")
         ),
+        "naomi" to listOf(
+            RetroArchCore("flycast", "Flycast")
+        ),
+        "atomiswave" to listOf(
+            RetroArchCore("flycast", "Flycast")
+        ),
+        "cannonball" to listOf(
+            RetroArchCore("cannonball", "Cannonball")
+        ),
         "tg16" to listOf(
             RetroArchCore("mednafen_pce_fast", "Beetle PCE Fast"),
             RetroArchCore("mednafen_pce", "Beetle PCE"),
@@ -1838,6 +1909,14 @@ object EmulatorRegistry {
             RetroArchCore("crocods", "CrocoDS")
         ),
         "windows" to listOf(
+            RetroArchCore("dosbox_pure", "DOSBox-pure"),
+            RetroArchCore("dosbox_core", "DOSBox-core")
+        ),
+        "win3x" to listOf(
+            RetroArchCore("dosbox_pure", "DOSBox-pure"),
+            RetroArchCore("dosbox_core", "DOSBox-core")
+        ),
+        "win9x" to listOf(
             RetroArchCore("dosbox_pure", "DOSBox-pure"),
             RetroArchCore("dosbox_core", "DOSBox-core")
         ),
@@ -2011,6 +2090,7 @@ object EmulatorRegistry {
         "parallel_n64" to "ParaLLEl N64",
         "tgbdual" to "TGB Dual",
         "armgba" to "armGBA",
+        "gba_ds" to "GBA DS",
         "vba_next" to "VBA Next",
         "vbam" to "VBA-M",
         "desmume2015" to "DeSmuME 2015",
@@ -2038,6 +2118,7 @@ object EmulatorRegistry {
         "fbalpha2012_cps2" to "FB Alpha 2012 CPS-2",
         "fbalpha2012_cps3" to "FB Alpha 2012 CPS-3",
         "supermodel" to "Supermodel",
+        "cannonball" to "Cannonball",
         "mamearcade" to "MAME",
         "mame2003_plus" to "MAME 2003-Plus",
         "mame2010" to "MAME 2010 (0.139)",
@@ -2064,6 +2145,14 @@ object EmulatorRegistry {
     fun getRetroArchSaveDirName(coreId: String): String =
         retroArchSaveDirByCore[coreId] ?: coreId
 
+    private val retroArchSideloadedCores = setOf("gba_ds")
+
+    /**
+     * Whether RetroArch's core downloader lacks [coreId], so the player installs it from
+     * RetroArch's downloads folder through Load Core > Install or Restore a Core.
+     */
+    fun isSideloadedRetroArchCore(coreId: String): Boolean = coreId in retroArchSideloadedCores
+
     private val retroArchCoresWithoutSaveSync = setOf(
         "mesen2", "skyemu", "noods", "panda3ds", "citra2018", "ymir", "geolith",
         "pcsx2", "play", "armsx2", "rpcs3", "vita3k", "cemu", "xenia_edge"
@@ -2079,16 +2168,20 @@ object EmulatorRegistry {
 
     /**
      * Server-side save emulator label: for libretro hosts (built-in + RetroArch) the libretro core
-     * slug, matching RomM's EmulatorJS naming. Other emulators keep their own id.
+     * slug, matching RomM's EmulatorJS naming. Joey64 runs a Mupen64Plus-Next fork that reads and
+     * writes that core's saves, so it shares the core's label. Other emulators keep their own id.
      */
     fun toServerEmulator(emulatorId: String, coreId: String?): String {
+        if (emulatorId == JOEY64_ID) return MUPEN64PLUS_NEXT
         if (emulatorId !in libretroHostEmulators) return emulatorId
         val core = coreId ?: return emulatorId
         return when (core) {
-            "mupen64plus_next_gles2", "mupen64plus_next_gles3" -> "mupen64plus_next"
+            "mupen64plus_next_gles2", "mupen64plus_next_gles3" -> MUPEN64PLUS_NEXT
             else -> core
         }
     }
+
+    private const val MUPEN64PLUS_NEXT = "mupen64plus_next"
 
     private val emulatorFamilies = listOf(
         EmulatorFamily(
@@ -2131,7 +2224,12 @@ object EmulatorRegistry {
         EmulatorFamily(
             baseId = "azahar",
             displayNamePrefix = "Azahar",
-            packagePatterns = listOf("org.azahar_emu.*", "io.github.lime3ds.*", "io.github.azahar_emu.*"),
+            packagePatterns = listOf(
+                "org.azahar_emu.*",
+                "io.github.lime3ds.*",
+                "io.github.azahar_emu.*",
+                "io.github.rfandango.azahar*"
+            ),
             supportedPlatforms = setOf("3ds"),
             launchConfig = LaunchConfig.Custom(
                 activityClass = "org.citra.citra_emu.activities.EmulationActivity",
@@ -2299,7 +2397,8 @@ object EmulatorRegistry {
                 "msx", "msx2", "coleco",
                 "wonderswan", "wsc", "pokemini", "gameandwatch",
                 "arcade", "fbneo", "mame", "cps1", "cps2", "cps3", "model2", "model3", "supergrafx",
-                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "zx", "pc9800",
+                "naomi", "atomiswave", "cannonball",
+                "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
                 "ti83", "j2me", "intellivision", "megaduck", "cdi"
             ),
@@ -2309,7 +2408,7 @@ object EmulatorRegistry {
         )
     )
 
-    fun getEmulatorFamilies(): List<EmulatorFamily> = overlay?.allFamilies ?: emulatorFamilies
+    fun getEmulatorFamilies(): List<EmulatorFamily> = familiesFor(CustomEmulatorOverlays.current)
 
     private val platformExtensionOptions: Map<String, List<ExtensionOption>> = emptyMap()
 
@@ -2344,8 +2443,10 @@ object EmulatorRegistry {
      * Variant ids are the base id joined to the package, and base ids contain underscores of their
      * own, so the split has to come from the family list rather than from the shape of the string.
      */
-    fun familyBaseIdFor(emulatorId: String): String =
-        getEmulatorFamilies()
+    fun familyBaseIdFor(emulatorId: String): String = familyBaseIdFor(emulatorId, getEmulatorFamilies())
+
+    private fun familyBaseIdFor(emulatorId: String, families: List<EmulatorFamily>): String =
+        families
             .map { it.baseId }
             .filter { emulatorId == it || emulatorId.startsWith(it + "_") }
             .maxByOrNull { it.length }

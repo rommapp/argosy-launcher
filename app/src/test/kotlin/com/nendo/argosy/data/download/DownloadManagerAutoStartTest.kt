@@ -5,8 +5,10 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.DownloadQueueEntity
 import com.nendo.argosy.data.platform.PlatformFolderResolver
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferences
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import io.mockk.coEvery
@@ -46,7 +48,8 @@ class DownloadManagerAutoStartTest {
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var downloadQueueDao: DownloadQueueDao
     private lateinit var romMRepository: RomMRepository
-    private lateinit var preferencesRepository: UserPreferencesRepository
+    private lateinit var storagePreferencesRepository: StoragePreferencesRepository
+    private lateinit var displayPreferencesRepository: DisplayPreferencesRepository
     private lateinit var mediaDownloadManager: MediaDownloadManager
     private val inserted = slot<DownloadQueueEntity>()
     private val rows = linkedMapOf<Long, DownloadQueueEntity>()
@@ -63,7 +66,8 @@ class DownloadManagerAutoStartTest {
         managerScope = CoroutineScope(testDispatcher + SupervisorJob())
         downloadQueueDao = mockk(relaxed = true)
         romMRepository = mockk(relaxed = true)
-        preferencesRepository = mockk(relaxed = true)
+        storagePreferencesRepository = mockk(relaxed = true)
+        displayPreferencesRepository = mockk(relaxed = true)
         mediaDownloadManager = mockk(relaxed = true)
         every { romMRepository.isConnected() } returns false
         every { romMRepository.connectionState } returns MutableStateFlow(ConnectionState.Disconnected)
@@ -110,12 +114,13 @@ class DownloadManagerAutoStartTest {
     }
 
     private fun manager(autoStart: Boolean): DownloadManager {
-        every { preferencesRepository.userPreferences } returns flowOf(
-            UserPreferences(
+        every { storagePreferencesRepository.preferences } returns flowOf(
+            StoragePreferences(
                 autoStartDownloads = autoStart,
                 romStoragePath = storage.root.absolutePath
             )
         )
+        every { displayPreferencesRepository.preferences } returns flowOf(DisplayPreferences())
         val gameDao = mockk<GameDao>(relaxed = true)
         coEvery { gameDao.getById(any()) } returns null
         val platformDao = mockk<PlatformDao>(relaxed = true)
@@ -126,7 +131,8 @@ class DownloadManagerAutoStartTest {
             downloadQueueDao = downloadQueueDao,
             platformDao = platformDao,
             romMRepository = romMRepository,
-            preferencesRepository = preferencesRepository,
+            storagePreferencesRepository = storagePreferencesRepository,
+            displayPreferencesRepository = displayPreferencesRepository,
             soundManager = mockk(relaxed = true),
             m3uManager = mockk(relaxed = true),
             thermalManager = dagger.Lazy { mockk(relaxed = true) },
@@ -143,7 +149,7 @@ class DownloadManagerAutoStartTest {
                 context = mockk(relaxed = true),
                 platformDao = platformDao,
                 gameDao = gameDao,
-                preferencesRepository = preferencesRepository
+                storagePreferencesRepository = storagePreferencesRepository
             ),
             scope = managerScope
         )

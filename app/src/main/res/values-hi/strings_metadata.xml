@@ -54,7 +54,6 @@
     <string name="settings_missing_empty_title">कोई गेम गुम नहीं है</string>
     <string name="settings_missing_empty_subtitle">इस डिवाइस के हर गेम की फ़ाइल मौजूद है</string>
     <string name="settings_missing_find_all_title">सभी को इस डिवाइस पर ढूँढें</string>
-    <string name="settings_missing_find_all_subtitle">इस डिवाइस के स्टोरेज में ये फ़ाइलें ढूँढता है</string>
     <plurals name="settings_missing_searching">
         <item quantity="one">%d फ़ाइल देखी गई...</item>
         <item quantity="other">%d फ़ाइलें देखी गईं...</item>

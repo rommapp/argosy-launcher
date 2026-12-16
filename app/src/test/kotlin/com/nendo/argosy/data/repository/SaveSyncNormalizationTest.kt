@@ -231,6 +231,29 @@ class SaveSyncNormalizationTest {
     }
 
     @Test
+    fun `an archived save is not a named slot, whatever it is named after`() {
+        for (name in listOf("0014f200 [2026-12-11_14-13-06-447].zip", "Pokemon - Crystal Version (USA) [2026-12-11_13-42-59-137].srm")) {
+            assertNull(resolveServerChannelName(serverSave(name), "Animal Crossing - Happy Home Designer"))
+        }
+    }
+
+    @Test
+    fun `a stamped save keeps the slot the server sent`() {
+        assertEquals(
+            "checkpoint",
+            resolveServerChannelName(serverSave("checkpoint [2026-12-11_14-13-06-447].srm", slot = "checkpoint"), "Super Metroid")
+        )
+    }
+
+    @Test
+    fun `a stamped state or Steam Cloud backup is not an archived save`() {
+        assertFalse(SaveSyncApiClient.isArchivedSave(serverSave("Super Mario World (USA).state [2026-12-11_14-13-06].zip")))
+        assertFalse(
+            SaveSyncApiClient.isArchivedSave(serverSave("steam-cloud-582010 [2026-12-11_14-13-06].zip").copy(emulator = "steam-cloud"))
+        )
+    }
+
+    @Test
     fun `a timestamped archive is not a named slot`() {
         assertNull(
             resolveServerChannelName(serverSave("2024-01-15_14-30-00.srm"), "Super Metroid")

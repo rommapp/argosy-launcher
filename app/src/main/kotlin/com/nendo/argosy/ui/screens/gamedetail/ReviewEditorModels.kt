@@ -9,12 +9,9 @@ enum class ReviewEditorSection { VERDICT, VISIBILITY, BODY, SUBMIT, DELETE }
 enum class ReviewEditorAction { TOGGLE, OPEN_KEYBOARD, SUBMIT, DELETE }
 
 /**
- * A draft review as the editor holds it, on either surface. The transitions below are the whole
- * of the editor's behaviour, so the single-screen view model and DualScreenManager route their
- * input through the same rules instead of each keeping a copy.
- *
- * [keyboardRequest] is a counter, not a flag: the text field raises the keyboard whenever it
- * changes, so two A presses in a row both work.
+ * A draft review as the editor holds it. The transitions below are the whole of the editor's
+ * behaviour. [keyboardOpen] keeps the Argosy keyboard open on the review text until it closes
+ * itself or the review is sent.
  */
 data class ReviewEditorState(
     val igdbId: Int,
@@ -30,7 +27,7 @@ data class ReviewEditorState(
     val showDiscardConfirm: Boolean = false,
     val showDeleteConfirm: Boolean = false,
     val confirmFocusIndex: Int = 0,
-    val keyboardRequest: Int = 0
+    val keyboardOpen: Boolean = false
 ) {
     val isEditing: Boolean get() = existing != null
 
@@ -121,10 +118,17 @@ fun ReviewEditorState.withBody(text: String): ReviewEditorState =
     if (hasConfirm || isSubmitting) this else copy(body = text, section = ReviewEditorSection.BODY)
 
 fun ReviewEditorState.requestingKeyboard(): ReviewEditorState =
-    if (hasConfirm) this else copy(section = ReviewEditorSection.BODY, keyboardRequest = keyboardRequest + 1)
+    if (hasConfirm) this else copy(section = ReviewEditorSection.BODY, keyboardOpen = true)
 
-fun ReviewEditorState.submitting(): ReviewEditorState =
-    copy(isSubmitting = true, showDeleteConfirm = false, showDiscardConfirm = false, confirmFocusIndex = 0)
+fun ReviewEditorState.closingKeyboard(): ReviewEditorState = copy(keyboardOpen = false)
+
+fun ReviewEditorState.submitting(): ReviewEditorState = copy(
+    isSubmitting = true,
+    showDeleteConfirm = false,
+    showDiscardConfirm = false,
+    confirmFocusIndex = 0,
+    keyboardOpen = false
+)
 
 fun ReviewEditorState.settled(): ReviewEditorState = copy(isSubmitting = false)
 

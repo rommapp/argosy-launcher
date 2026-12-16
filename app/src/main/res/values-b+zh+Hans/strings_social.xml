@@ -119,6 +119,8 @@
     <string name="social_posteditor_screen_title">发布动态</string>
     <string name="social_posteditor_body_counter">%1$d/%2$d</string>
     <string name="social_posteditor_body_placeholder">在想些什么？</string>
+    <string name="social_posteditor_body_keyboard_label">你的动态</string>
+    <string name="social_posteditor_body_keyboard_submit">完成</string>
     <string name="social_posteditor_doodle_remove_desc">移除涂鸦</string>
     <string name="social_posteditor_doodle_remove_label">移除</string>
     <string name="social_posteditor_doodle_add_desc">添加涂鸦</string>
@@ -279,6 +281,8 @@
     <string name="social_eventdetail_no_comments_landscape">还没有评论</string>
     <string name="social_eventdetail_comment_input_placeholder">添加评论...</string>
     <string name="social_eventdetail_comment_send_desc">发送</string>
+    <string name="social_eventdetail_comment_keyboard_label">评论</string>
+    <string name="social_eventdetail_comment_keyboard_submit">发送</string>
     <string name="social_eventdetail_likes_desc">点赞</string>
 
     <string name="social_eventdetail_desc_started_playing">首次游玩</string>

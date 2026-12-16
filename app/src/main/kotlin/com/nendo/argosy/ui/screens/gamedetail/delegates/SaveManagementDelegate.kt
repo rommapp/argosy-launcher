@@ -24,6 +24,9 @@ import com.nendo.argosy.ui.screens.gamedetail.components.SaveSyncStatus
 import com.nendo.argosy.ui.screens.gamedetail.components.mapSaveSyncStatus
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -44,6 +47,21 @@ class SaveManagementDelegate @Inject constructor(
     private val coreVersionExtractor: com.nendo.argosy.data.emulator.CoreVersionExtractor,
     val saveChannelDelegate: SaveChannelDelegate
 ) {
+
+    /**
+     * The status of [gameId]'s active save, read again each time one of its sync records changes.
+     * Nothing while the game has no sync record.
+     */
+    suspend fun observeSaveStatusInfo(gameId: Long, emulatorId: String): Flow<SaveStatusInfo?> =
+        saveSyncRepository.observeSaveRowsForGame(gameId).filter { it.isNotEmpty() }.map {
+            loadSaveStatusInfo(
+                gameId = gameId,
+                emulatorId = emulatorId,
+                activeChannel = activeSaveRepository.getActiveChannel(gameId),
+                activeSaveTimestamp = activeSaveRepository.getActiveRow(gameId)?.cachedAt?.toEpochMilli(),
+                includeServer = false
+            )
+        }
 
     suspend fun loadSaveStatusInfo(
         gameId: Long,
@@ -78,11 +96,15 @@ class SaveManagementDelegate @Inject constructor(
             null
         }
 
+        val activeInChannel = activeSaveRepository.getActiveRow(gameId)?.takeIf {
+            com.nendo.argosy.data.repository.SaveSyncApiClient.namedChannelOrNull(it.channelName) == namedChannel
+        }
         val effectiveTimestamp = activeSaveTimestamp
+            ?: activeInChannel?.cachedAt?.toEpochMilli()
             ?: cacheTimestamp?.toEpochMilli()
             ?: serverTimestamp?.toEpochMilli()
 
-        if (activeSaveTimestamp == null && newestCached != null) {
+        if (activeSaveTimestamp == null && activeInChannel == null && newestCached != null) {
             activeSaveRepository.activateCache(gameId, newestCached.id)
         }
 
@@ -133,7 +155,7 @@ class SaveManagementDelegate @Inject constructor(
             } else {
                 computeEffectiveSavePath(emulatorId, game.platformSlug, emulatorPackage, coreName)
             }
-            val stateCoreId = coreVersionExtractor.getCoreIdForEmulator(emulatorId, game.platformSlug)
+            val stateCoreId = coreVersionExtractor.getCoreIdForEmulator(emulatorId, game)
             saveChannelDelegate.show(
                 scope = scope,
                 gameId = gameId,

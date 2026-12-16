@@ -8,7 +8,7 @@ import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.platform.PlatformDefinitions
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.libretro.LibretroCoreManager
 import com.nendo.argosy.libretro.LibretroCoreRegistry
 import kotlinx.coroutines.flow.first
@@ -17,7 +17,7 @@ import javax.inject.Inject
 private const val TAG = "LibretroMigration"
 
 class LibretroMigrationUseCase @Inject constructor(
-    private val preferencesRepository: UserPreferencesRepository,
+    private val builtinEmulatorPreferencesRepository: BuiltinEmulatorPreferencesRepository,
     private val platformDao: PlatformDao,
     private val emulatorConfigDao: EmulatorConfigDao,
     private val coreManager: LibretroCoreManager,
@@ -30,11 +30,11 @@ class LibretroMigrationUseCase @Inject constructor(
      * games yet is never pinned, and a scan that returns nothing leaves the pin for the next start.
      */
     suspend fun pinExistingPs2Emulator() {
-        if (preferencesRepository.isPs2StandalonePinDone().first()) return
+        if (builtinEmulatorPreferencesRepository.isPs2StandalonePinDone().first()) return
         val pinned = pinExistingEmulators(setOf(PS2_SLUG)) { slug ->
             emulatorDetector.getPreferredEmulator(slug, builtinEnabled = false)?.def
         }
-        if (pinned) preferencesRepository.setPs2StandalonePinDone()
+        if (pinned) builtinEmulatorPreferencesRepository.setPs2StandalonePinDone()
     }
 
     /**
@@ -42,9 +42,9 @@ class LibretroMigrationUseCase @Inject constructor(
      * built-in core led its recommendations, under the same rules as [pinExistingPs2Emulator].
      */
     suspend fun pinExistingBuiltinPriorityEmulators() {
-        if (preferencesRepository.isBuiltinPriorityPinDone().first()) return
+        if (builtinEmulatorPreferencesRepository.isBuiltinPriorityPinDone().first()) return
         val pinned = pinExistingEmulators(BUILTIN_PRIORITY_SLUGS, ::emulatorBeforeBuiltinPriority)
-        if (pinned) preferencesRepository.setBuiltinPriorityPinDone()
+        if (pinned) builtinEmulatorPreferencesRepository.setBuiltinPriorityPinDone()
     }
 
     private fun emulatorBeforeBuiltinPriority(slug: String): EmulatorDef? {
@@ -93,7 +93,7 @@ class LibretroMigrationUseCase @Inject constructor(
     }
 
     suspend fun runMigrationIfNeeded(): MigrationResult {
-        if (preferencesRepository.isBuiltinMigrationComplete().first()) {
+        if (builtinEmulatorPreferencesRepository.isBuiltinMigrationComplete().first()) {
             Log.d(TAG, "Migration already complete, skipping")
             return MigrationResult.AlreadyComplete
         }
@@ -103,7 +103,7 @@ class LibretroMigrationUseCase @Inject constructor(
         val platformsWithGames = platformDao.getSyncEnabledPlatforms()
         if (platformsWithGames.isEmpty()) {
             Log.d(TAG, "No sync-enabled platforms, marking migration complete")
-            preferencesRepository.setBuiltinMigrationComplete()
+            builtinEmulatorPreferencesRepository.setBuiltinMigrationComplete()
             return MigrationResult.NoPlatforms
         }
 
@@ -114,7 +114,7 @@ class LibretroMigrationUseCase @Inject constructor(
 
         if (supportedPlatformSlugs.isEmpty()) {
             Log.d(TAG, "No supported platforms found, marking migration complete")
-            preferencesRepository.setBuiltinMigrationComplete()
+            builtinEmulatorPreferencesRepository.setBuiltinMigrationComplete()
             return MigrationResult.NoSupportedPlatforms
         }
 
@@ -166,7 +166,7 @@ class LibretroMigrationUseCase @Inject constructor(
             }
         }
 
-        preferencesRepository.setBuiltinMigrationComplete()
+        builtinEmulatorPreferencesRepository.setBuiltinMigrationComplete()
 
         Log.i(TAG, "Migration complete: downloaded ${downloadedCores.size} cores, " +
             "failed ${failedCores.size}, set $platformsSetToBuiltin platforms to built-in")
@@ -181,7 +181,7 @@ class LibretroMigrationUseCase @Inject constructor(
     suspend fun cleanupRemovedCores() {
         for (coreId in REMOVED_CORE_IDS) {
             emulatorConfigDao.clearCoreName(coreId)
-            preferencesRepository.removeBuiltinCoreSelectionsByCore(coreId)
+            builtinEmulatorPreferencesRepository.removeBuiltinCoreSelectionsByCore(coreId)
         }
     }
 

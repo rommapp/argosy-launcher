@@ -17,7 +17,6 @@ import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.quaypass.ble.OutboundProfile
 import com.nendo.argosy.data.quaypass.ble.QuayPassAdvertiser
@@ -49,7 +48,6 @@ import javax.inject.Singleton
 @Singleton
 class QuayPassService @Inject constructor(
     private val application: Application,
-    private val preferencesRepository: UserPreferencesRepository,
     private val credentialManager: QuayPassCredentialManager,
     private val orchestrator: QuayPassExchangeOrchestrator,
     private val socialService: ArgosSocialService,
@@ -105,7 +103,7 @@ class QuayPassService @Inject constructor(
         registerBluetoothStateReceiver()
 
         scope.launch {
-            preferencesRepository.userPreferences
+            syncPreferencesRepository.preferences
                 .map { ServiceTrigger(it.socialSessionToken, it.socialUserId, it.quayPassEnabled) }
                 .distinctUntilChanged()
                 .collect { trigger ->
@@ -146,7 +144,7 @@ class QuayPassService @Inject constructor(
         }
 
         scope.launch {
-            preferencesRepository.userPreferences
+            syncPreferencesRepository.preferences
                 .map {
                     ProfileSnapshot(
                         it.socialUsername,
@@ -320,7 +318,7 @@ class QuayPassService @Inject constructor(
     }
 
     private suspend fun refreshOurBytes(): ByteArray? {
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         val username = prefs.socialUsername ?: return null
         val avatarRaster = buildAvatarRaster(prefs.socialAvatarDoodle, prefs.socialAvatarUseDoodle)
         val hiddenGameIds = syncPreferencesRepository.hiddenGameIds().first()

@@ -45,15 +45,11 @@ internal fun HomeTileTargetRef.showsGameCover(): Boolean = when (this) {
     else -> false
 }
 
-enum class CustomTileMenuAction {
-    EDIT_HOME;
-
-    @get:StringRes
-    val labelRes: Int
-        get() = when (this) {
-            EDIT_HOME -> R.string.home_tile_menu_edit_home
-        }
-}
+/**
+ * The tile menu's own rows. [OPEN_ALL] opens the full list behind a card-stack row and is first;
+ * [EDIT_HOME] is always last.
+ */
+enum class CustomTileMenuAction { OPEN_ALL, EDIT_HOME }
 
 /**
  * A folder opened over the grid. [autoMembers] holds an auto-folder's matching games as tiles, and is
@@ -203,7 +199,7 @@ data class PageChooserState(
  * What a page shows behind its tiles and what it does about sound. Held per page rather than per
  * position, so an arrangement keeps its look when the pages around it move.
  *
- * [blurPercent] null follows the launcher's background blur; [dimPercent] null draws no dim.
+ * [blurPercent] null draws the default page blur; [dimPercent] null draws no dim.
  */
 data class GridPageSettings(
     val backgroundKind: PageBackgroundKind = PageBackgroundKind.NONE,
@@ -219,6 +215,9 @@ data class GridPageSettings(
 
     val dimAlpha: Float
         get() = (dimPercent ?: 0).coerceIn(0, PAGE_LOOK_PERCENT_MAX) / PAGE_LOOK_PERCENT_MAX.toFloat()
+
+    val backdropBlurPercent: Int
+        get() = blurPercent ?: ComponentDefaults.Background.blur
 
     /**
      * Whether the launcher's own music should stand aside while this page is shown.
@@ -1049,10 +1048,20 @@ data class CustomGridState(
         }
 
     /**
+     * How many games the focused tile's card stack holds, zero for a tile that draws no stack.
+     */
+    val focusedStackGameCount: Int
+        get() = focusedTile?.let { libraryStackSizes[it.id] } ?: 0
+
+    /**
      * The rows the hold menu lists after its screen rows. Empty while the menu lists hidden tiles.
      */
     val menuActions: List<CustomTileMenuAction>
-        get() = if (menuListsHidden) emptyList() else listOf(CustomTileMenuAction.EDIT_HOME)
+        get() = when {
+            menuListsHidden -> emptyList()
+            focusedStackGameCount > 0 -> listOf(CustomTileMenuAction.OPEN_ALL, CustomTileMenuAction.EDIT_HOME)
+            else -> listOf(CustomTileMenuAction.EDIT_HOME)
+        }
 
     val menuEntryCount: Int
         get() = if (menuListsHidden) hiddenTiles.size else menuScreens.size + menuActions.size

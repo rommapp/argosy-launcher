@@ -23,8 +23,8 @@ import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -44,13 +44,12 @@ import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.screens.media.MediaDownloadOption
 import com.nendo.argosy.ui.screens.media.MediaDownloadPrompt
 import com.nendo.argosy.ui.screens.media.MediaDownloadStep
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -157,25 +156,25 @@ fun MediaDownloadModalContent(
 ) {
     val content = prompt ?: return
     val theme = LocalArgosyTheme.current
-    val warningColor = LocalLauncherTheme.current.semanticColors.warning
+    val warningColor = LocalArgosyTheme.current.statusWarning
 
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
 
-    ModalScaffold(visible = true, onDismiss = onDismiss, modifier = modifier) {
+    Overlay(visible = true, onDismiss = onDismiss, modifier = modifier) {
         Column(
             modifier = Modifier
-                .heightIn(max = screenHeight - (Dimens.footerHeight + Dimens.spacingLg) * 2)
+                .heightIn(max = screenHeight - Dimens.spacingLg * 2)
                 .padding(Dimens.spacingLg)
         ) {
             Text(
                 text = content.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = LocalArgosyType.current.row,
                 color = theme.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             content.subtitle?.let {
-                Text(text = it, style = MaterialTheme.typography.bodySmall, color = theme.textMute)
+                Text(text = it, style = LocalArgosyType.current.caption, color = theme.textFaint)
             }
             content.note?.let {
                 Spacer(Modifier.height(Dimens.spacingSm))
@@ -186,13 +185,13 @@ fun MediaDownloadModalContent(
                     Icon(
                         imageVector = Icons.Default.Subtitles,
                         contentDescription = null,
-                        tint = theme.textDim,
+                        tint = theme.textSecondary,
                         modifier = Modifier.size(Dimens.iconXs)
                     )
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim,
+                        style = LocalArgosyType.current.caption,
+                        color = theme.textSecondary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -212,7 +211,7 @@ fun MediaDownloadModalContent(
                     )
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = LocalArgosyType.current.caption,
                         color = warningColor
                     )
                 }
@@ -268,16 +267,16 @@ private fun MediaDownloadOptionRow(
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val background by animateColorAsState(
         targetValue = if (focused) {
-            theme.focusAccent.copy(alpha = 0.2f).compositeOver(theme.surfaceElevated)
+            theme.accent.copy(alpha = 0.2f).compositeOver(theme.surfaceOverlay)
         } else {
-            theme.surfaceElevated
+            theme.surfaceOverlay
         },
         animationSpec = Motion.focusColorSpec,
         label = "media-download-option-bg"
     )
     val labelColor by animateColorAsState(
         targetValue = when {
-            !option.enabled -> theme.textMute
+            !option.enabled -> theme.textFaint
             focused -> theme.focusLabel
             else -> theme.textPrimary
         },
@@ -292,7 +291,7 @@ private fun MediaDownloadOptionRow(
             .background(background)
             .border(
                 width = Dimens.borderThin,
-                color = if (focused) theme.focusAccent else theme.hairlineLow,
+                color = if (focused) theme.accent else theme.hairlineLow,
                 shape = shape
             )
             .clickableNoFocus(enabled = option.enabled, onClick = onClick)
@@ -314,15 +313,15 @@ private fun MediaDownloadOptionRow(
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = option.label,
-                style = MaterialTheme.typography.titleSmall,
+                style = LocalArgosyType.current.body,
                 color = labelColor,
                 maxLines = 1
             )
             option.supporting?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    style = LocalArgosyType.current.caption,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

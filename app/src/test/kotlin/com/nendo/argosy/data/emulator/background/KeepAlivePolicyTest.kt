@@ -6,8 +6,6 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.preferences.AppPreferences
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.util.PermissionHelper
 import com.nendo.argosy.util.RootShell
 import io.mockk.every
@@ -51,13 +49,12 @@ class KeepAlivePolicyTest {
 
     private fun policy(closeOnReturn: Boolean, root: Boolean, usageDeclined: Boolean = false): KeepAlivePolicy {
         every { RootShell.isAvailable } returns root
-        val preferences = mockk<UserPreferencesRepository> {
-            every { this@mockk.preferences } returns flowOf(UserPreferences(closeEmulatorOnSessionEnd = closeOnReturn))
-        }
         val appPreferences = mockk<AppPreferencesRepository> {
-            every { this@mockk.preferences } returns flowOf(AppPreferences(usageAccessDeclined = usageDeclined))
+            every { this@mockk.preferences } returns flowOf(
+                AppPreferences(closeEmulatorOnSessionEnd = closeOnReturn, usageAccessDeclined = usageDeclined)
+            )
         }
-        return KeepAlivePolicy(application, preferences, emulatorResolver, permissionHelper, appPreferences)
+        return KeepAlivePolicy(application, emulatorResolver, permissionHelper, appPreferences)
     }
 
     @Test

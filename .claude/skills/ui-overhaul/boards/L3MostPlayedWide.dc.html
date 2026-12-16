@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>L3 menu, Most played, conformed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.tab{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;font-size:15px;font-weight:600;color:rgba(242,243,245,0.85)}
+.tab i{width:14px;height:14px;border-radius:4px;background:#5B6272}
+.tab.on{background:#1D2029;font-weight:700;color:#F2F3F5}
+.tab.on i{background:#C9CEDA}
+.r{display:flex;align-items:center;gap:12px;height:58px;padding:0 14px 0 10px;border-radius:10px;background:#14161C}
+.r .n{width:20px;text-align:right;font-family:'Victor Mono',monospace;font-size:13px;font-weight:400;color:rgba(242,243,245,0.7)}
+.r .t{flex:none;width:32px;height:42px;border-radius:5px}
+.r .m{flex-grow:1;display:flex;flex-direction:column;gap:7px}
+.r .nm{font-size:16px;font-weight:600}
+.r .bar{height:4px;border-radius:2px;background:#2B2F3B}
+.r .v{width:76px;text-align:right;font-size:15px;font-weight:700}
+.lab{font-size:13px;font-weight:600;color:rgba(242,243,245,0.85)}
+.fact{font-family:'Victor Mono',monospace;font-size:13px;font-weight:400;color:rgba(242,243,245,0.85)}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: linear-gradient(135deg, #10131B 0%, #07080A 100%); color: #F2F3F5; font-family: 'Hanken Grotesk', system-ui, sans-serif">
+
+<div style="position: absolute; left: 40px; right: 40px; top: 20px; display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; align-items: center; gap: 4px">
+<span class="tab"><i></i>Search</span>
+<span class="tab"><i></i>Random</span>
+<span class="tab on"><i></i>Most played</span>
+<span class="tab"><i></i>Top new</span>
+<span class="tab"><i></i>Recent</span>
+<span class="tab"><i></i>Favorites</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 9px 16px; border-radius: 999px; background: #101218; font-size: 14px; font-weight: 600">
+<span>8:14</span>
+<span style="color: rgba(242,243,245,0.85)">80%</span>
+</div>
+</div>
+
+<div style="position: absolute; left: 40px; top: 84px; width: 680px; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; align-items: center; gap: 16px; height: 50px; padding: 0 16px; border-radius: 10px; background: #14161C; margin-bottom: 6px">
+<span style="font-size: 16px; font-weight: 600; flex-grow: 1">Ranked by</span>
+<span style="font-size: 15px; font-weight: 700">All time</span>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#C9CEDA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l4 4 4-4"></path></svg>
+</div>
+<div class="r" style="background: #343A48"><span class="n" style="color: #F2F3F5">1</span><span class="t" style="background: #2F5A6B"></span><div class="m"><span class="nm" style="font-weight: 700">Pier Jam Skater 2</span><div class="bar"><div style="width: 100%; height: 4px; border-radius: 2px; background: {{accent}}"></div></div></div><span class="v">2h 42m</span></div>
+<div class="r"><span class="n">2</span><span class="t" style="background: #1B2A3A"></span><div class="m"><span class="nm">Coastline 2006</span><div class="bar"><div style="width: 81%; height: 4px; border-radius: 2px; background: {{accent}}"></div></div></div><span class="v">2h 12m</span></div>
+<div class="r"><span class="n">3</span><span class="t" style="background: #7A2F3B"></span><div class="m"><span class="nm">Zero Vector GX</span><div class="bar"><div style="width: 79%; height: 4px; border-radius: 2px; background: {{accent}}"></div></div></div><span class="v">2h 8m</span></div>
+<div class="r"><span class="n">4</span><span class="t" style="background: #3A2440"></span><div class="m"><span class="nm">Ashen Meridian</span><div class="bar"><div style="width: 55%; height: 4px; border-radius: 2px; background: {{accent}}"></div></div></div><span class="v">1h 29m</span></div>
+<div class="r"><span class="n">5</span><span class="t" style="background: #E3B26A"></span><div class="m"><span class="nm">Hollow Tide</span><div class="bar"><div style="width: 52%; height: 4px; border-radius: 2px; background: {{accent}}"></div></div></div><span class="v">1h 25m</span></div>
+<div class="r"><span class="n">6</span><span class="t" style="background: #2F4E8A"></span><div class="m"><span class="nm">Brawl Circuit</span><div class="bar"><div style="width: 13%; height: 4px; border-radius: 2px; background: {{accent}}"></div></div></div><span class="v">21m</span></div>
+<div class="r"><span class="n">7</span><span class="t" style="background: #5A6B2F"></span><div class="m"><span class="nm">Kart Meridian</span><div class="bar"><div style="width: 7%; height: 4px; border-radius: 2px; background: {{accent}}"></div></div></div><span class="v">12m</span></div>
+<div class="r"><span class="n">8</span><span class="t" style="background: #C9862F"></span><div class="m"><span class="nm">Emberfall: Ocarina of Dusk 3D</span><div class="bar"><div style="width: 7%; height: 4px; border-radius: 2px; background: {{accent}}"></div></div></div><span class="v">12m</span></div>
+</div>
+<div style="position: absolute; left: 0; bottom: 0; width: 740px; height: 70px; background: linear-gradient(0deg, #08090C 10%, rgba(8,9,12,0) 100%)"></div>
+
+<div style="position: absolute; left: 752px; top: 84px; width: 488px; height: 596px; box-sizing: border-box; padding: 24px; border-radius: 14px; background: #101218; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; gap: 18px">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 10px">
+<span class="fact">PS1 · 2000 · Sport · Not downloaded</span>
+<h2 style="margin: 0; font-size: 32px; line-height: 1.06; font-weight: 700; letter-spacing: -0.01em">Pier Jam Skater 2</h2>
+</div>
+<div aria-hidden="true" style="flex: none; width: 96px; height: 128px; border-radius: 8px; background: #2F5A6B"></div>
+</div>
+
+<div style="display: flex; margin-top: 6px">
+<div style="display: flex; flex-direction: column; gap: 4px; padding-right: 24px"><span class="lab">Total</span><span style="font-size: 26px; font-weight: 700">2h 42m</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 0 24px; border-left: 1px solid rgba(255,255,255,0.14)"><span class="lab">Sessions</span><span style="font-size: 26px; font-weight: 700">50</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding-left: 24px; border-left: 1px solid rgba(255,255,255,0.14)"><span class="lab">Last played</span><span style="font-size: 26px; font-weight: 700">1w ago</span></div>
+</div>
+
+<div style="display: flex; align-items: flex-end; gap: 6px; height: 110px; margin-top: 10px">
+<div style="flex: 1; height: 2px; background: #2B2F3B"></div>
+<div style="flex: 1; height: 2px; background: #2B2F3B"></div>
+<div style="flex: 1; height: 14px; border-radius: 3px 3px 0 0; background: #2B2F3B"></div>
+<div style="flex: 1; height: 2px; background: #2B2F3B"></div>
+<div style="flex: 1; height: 2px; background: #2B2F3B"></div>
+<div style="flex: 1; height: 2px; background: #2B2F3B"></div>
+<div style="flex: 1; height: 8px; border-radius: 3px 3px 0 0; background: #2B2F3B"></div>
+<div style="flex: 1; height: 110px; border-radius: 3px 3px 0 0; background: {{accent}}"></div>
+<div style="flex: 1; height: 6px; border-radius: 3px 3px 0 0; background: #2B2F3B"></div>
+<div style="flex: 1; height: 2px; background: #2B2F3B"></div>
+<div style="flex: 1; height: 2px; background: #2B2F3B"></div>
+<div style="flex: 1; height: 2px; background: #2B2F3B"></div>
+</div>
+<span class="fact">Busiest week · Nov 2 · 1h 46m</span>
+
+<div style="margin-top: auto; display: flex; justify-content: flex-end; gap: 8px">
+<span style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 14px; border-radius: 10px; background: #1D2029; font-size: 15px; font-weight: 700">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18"><circle cx="9" cy="3" r="2.6" fill="#F2F3F5"></circle><circle cx="15" cy="9" r="2.6" fill="#F2F3F5" opacity="0.3"></circle><circle cx="3" cy="9" r="2.6" fill="#F2F3F5" opacity="0.3"></circle><circle cx="9" cy="15" r="2.6" fill="#F2F3F5" opacity="0.3"></circle></svg>
+Details
+</span>
+<span style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 10px; background: {{accent}}; color: #05221B; font-size: 15px; font-weight: 700">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18"><circle cx="9" cy="3" r="2.6" fill="#05221B" opacity="0.3"></circle><circle cx="15" cy="9" r="2.6" fill="#05221B" opacity="0.3"></circle><circle cx="3" cy="9" r="2.6" fill="#05221B" opacity="0.3"></circle><circle cx="9" cy="15" r="2.6" fill="#05221B"></circle></svg>
+Download
+</span>
+</div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

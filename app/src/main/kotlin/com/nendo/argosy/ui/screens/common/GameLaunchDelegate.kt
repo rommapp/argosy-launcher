@@ -12,7 +12,8 @@ import com.nendo.argosy.data.emulator.LaunchResult
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.SessionEndResult
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.HardcoreResolutionChoice
 import com.nendo.argosy.data.repository.SaveCacheManager
@@ -111,7 +112,8 @@ class GameLaunchDelegate @Inject constructor(
     private val application: Application,
     private val gameRepository: GameRepository,
     private val emulatorResolver: EmulatorResolver,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val builtinEmulatorPreferencesRepository: BuiltinEmulatorPreferencesRepository,
     private val launchGameUseCase: LaunchGameUseCase,
     private val launchWithSyncUseCase: LaunchWithSyncUseCase,
     private val playSessionTracker: PlaySessionTracker,
@@ -133,7 +135,9 @@ class GameLaunchDelegate @Inject constructor(
     private val preLaunchRecapStep: PreLaunchRecapStep,
     private val backgroundGameLaunch: BackgroundGameLaunch,
     private val permissionWatch: com.nendo.argosy.data.permissions.PermissionWatch,
-    private val romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository
+    private val romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository,
+    private val gameScreenMemory: GameScreenMemory,
+    private val fileAccess: com.nendo.argosy.data.storage.FileAccessLayer
 ) {
     companion object {
         private const val EMULATOR_KILL_DELAY_MS = 500L
@@ -192,7 +196,7 @@ class GameLaunchDelegate @Inject constructor(
     ): Boolean =
         emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE &&
             game.achievementCount > 0 &&
-            preferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore == "hardcore" &&
+            builtinEmulatorPreferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore == "hardcore" &&
             retroAchievementsRepository.isLoggedIn()
 
     val syncOverlayState: StateFlow<SyncOverlayState?> = sessionEndCoordinator.syncOverlayState
@@ -220,6 +224,24 @@ class GameLaunchDelegate @Inject constructor(
     val isSessionEndBusy: Boolean get() = isSyncing || isSessionEnding
 
     private var _onLaunchFailed: (() -> Unit)? = null
+
+    private suspend fun emulatorSetUpOrPlayAnyway(
+        ticket: LaunchProgressTracker.Ticket,
+        emulatorId: String?,
+        romPath: String?
+    ): Boolean {
+        val missing = withContext(Dispatchers.IO) {
+            com.nendo.argosy.data.emulator.EmulatorSetupCheck.missing(emulatorId, romPath, fileAccess)
+        } ?: return true
+        val emulatorName = emulatorId?.let { EmulatorRegistry.getById(it)?.displayName } ?: return true
+        val question = LaunchStep.EmulatorSetup(
+            kind = missing.question,
+            emulatorName = emulatorName,
+            folder = missing.folder,
+            options = listOf(LaunchPromptOption.START_GAME)
+        )
+        return ticket.askEmulatorSetup(question)
+    }
 
     private suspend fun emulatorClearedForLaunch(
         ticket: LaunchProgressTracker.Ticket,
@@ -288,6 +310,8 @@ class GameLaunchDelegate @Inject constructor(
         playSessionTracker.pendingSessionConflict.first { it == null }
         return result
     }
+
+    suspend fun rememberScreen(gameId: Long, displayId: Int) = gameScreenMemory.remember(gameId, displayId)
 
     fun launchGame(
         scope: CoroutineScope,
@@ -380,6 +404,7 @@ class GameLaunchDelegate @Inject constructor(
                 }
 
                 if (canResume) {
+                    playSessionTracker.onGameReturned()
                     val result = launchGameUseCase(gameId, discId, forResume = true, variantFileId = resolvedVariantId, allowVariantPrompt = false, prefetchedGame = game, sessionAtWindow = true)
                     dispatchPrimaryLaunchResult(result, ticket, channelName, discId, overrideLaunchMode, origin, start, onLaunchFailed)
                     return@launch
@@ -415,10 +440,15 @@ class GameLaunchDelegate @Inject constructor(
                     onLaunchFailed()
                     return@launch
                 }
-                val prefs = preferencesRepository.preferences.first()
+                val prefs = syncPreferencesRepository.preferences.first()
                 val canSync = resolvedVariantId == null && game.isServerBacked && emulatorId != null &&
                     SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled, game.platformSlug)
                 android.util.Log.d("GameLaunchDelegate", "launchGame: emulatorPackage=$emulatorPackage, emulatorId=$emulatorId, canSync=$canSync")
+
+                if (canSync && !emulatorSetUpOrPlayAnyway(ticket, emulatorId, game.localPath)) {
+                    onLaunchFailed()
+                    return@launch
+                }
 
                 if (canSync) {
                     ticket.step(LaunchStep.Save(SyncProgress.PreLaunch.CheckingSave(channelName)))
@@ -479,6 +509,7 @@ class GameLaunchDelegate @Inject constructor(
                 if (hardcoreConflictInfo != null && hardcoreConflictChoice != null) {
                     val resolution = SaveSyncResult.NeedsHardcoreResolution(
                         tempFilePath = hardcoreConflictInfo!!.tempFilePath,
+                        unitName = hardcoreConflictInfo!!.unitName,
                         gameId = hardcoreConflictInfo!!.gameId,
                         gameName = hardcoreConflictInfo!!.gameName,
                         emulatorId = hardcoreConflictInfo!!.emulatorId,

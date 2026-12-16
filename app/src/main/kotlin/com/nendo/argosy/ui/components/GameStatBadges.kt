@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.util.formatTimeToBeat
@@ -53,16 +53,16 @@ internal fun gameStatBadges(
         add(StatBadge(Icons.Default.Public, ratingColor, "${rating.toInt()}%"))
     }
     if (userRating > 0) {
-        add(StatBadge(Icons.Default.Star, ALauncherColors.StarGold, "$userRating/10"))
+        add(StatBadge(Icons.Default.Star, ColorTokens.Domain.ratingStar, "$userRating/10"))
     }
     if (userDifficulty > 0) {
-        add(StatBadge(Icons.Default.Whatshot, ALauncherColors.DifficultyRed, "$userDifficulty/10"))
+        add(StatBadge(Icons.Default.Whatshot, ColorTokens.Domain.difficulty, "$userDifficulty/10"))
     }
     if (achievementCount > 0) {
         add(
             StatBadge(
                 Icons.Filled.EmojiEvents,
-                ALauncherColors.TrophyAmber,
+                ColorTokens.Domain.trophyAmber,
                 "$earnedAchievementCount/$achievementCount"
             )
         )

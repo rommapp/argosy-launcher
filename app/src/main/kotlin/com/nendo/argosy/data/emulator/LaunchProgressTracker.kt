@@ -103,6 +103,13 @@ class LaunchProgressTracker internal constructor(
             awaitAnswer(question)
 
         /**
+         * Shows what [question]'s emulator still needs set up before saves sync. True when the
+         * player starts the game anyway, false when they cancel the launch.
+         */
+        suspend fun askEmulatorSetup(question: LaunchStep.EmulatorSetup): Boolean =
+            awaitAnswer(question) == LaunchPromptOption.START_GAME
+
+        /**
          * Shows [recap] until the player starts the game or cancels the launch. True when they
          * start it.
          */

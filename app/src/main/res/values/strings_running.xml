@@ -29,9 +29,9 @@
          one. %1$d is the number drawn on that display. Verb: to move. -->
     <string name="running_menu_move_to_display">Move to Display %1$d</string>
 
-    <!-- Footer hint for the button that stops the focused app. Verb: to close an app. -->
+    <!-- Corner hint for the button that stops the focused app. Verb: to close an app. -->
     <string name="running_hint_close">Close</string>
-    <!-- Footer hint for the button that stops every app in the list. Verb: to close all apps. -->
+    <!-- Menu entry that stops every app in the list. Verb: to close all apps. -->
     <string name="running_hint_close_all">Close All</string>
 
     <!-- Title of the prompt before stopping an emulator that still holds a game. %1$s is the
@@ -100,9 +100,6 @@
     <!-- Footer hint for the button that opens the music queue under the player card. Noun: the
          list of tracks queued to play. -->
     <string name="running_player_hint_queue">Queue</string>
-    <!-- Footer hint for the trigger buttons that skip to the previous or next music track. Noun:
-         a music track. -->
-    <string name="running_player_hint_track">Track</string>
     <!-- Heading over the music queue panel under the player card. %1$d is the position of the
          playing track, %2$d the number of tracks. Running order is the order the tracks play in. -->
     <string name="running_player_queue_header">Running order · %1$d of %2$d</string>

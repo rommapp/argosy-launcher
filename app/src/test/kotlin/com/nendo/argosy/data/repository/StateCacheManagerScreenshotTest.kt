@@ -27,7 +27,6 @@ class StateCacheManagerScreenshotTest {
         saveSyncDao = mockk(relaxed = true),
         pendingSyncQueueDao = mockk(relaxed = true),
         emulatorSaveConfigDao = mockk(relaxed = true),
-        preferencesRepository = mockk(relaxed = true),
         syncPreferencesRepository = mockk(relaxed = true),
         coreVersionExtractor = mockk(relaxed = true),
         retroArchConfigParser = mockk(relaxed = true),

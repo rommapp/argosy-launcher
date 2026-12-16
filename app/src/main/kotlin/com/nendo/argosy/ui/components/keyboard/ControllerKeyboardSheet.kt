@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -51,17 +50,17 @@ fun ControllerKeyboardSheet(
     onCaretTap: (Int) -> Unit,
     modifier: Modifier = Modifier,
     onPasteTap: () -> Unit = {},
-    accessory: (@Composable () -> Unit)? = null
+    accessory: (@Composable () -> Unit)? = null,
+    onDockedHeight: (Int) -> Unit = ControllerKeyboard::reportDockedHeight
 ) {
-    val scale = LocalUiScale.current.scale
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val windowWidth = maxWidth
         val windowHeight = maxHeight
-        val sizing = remember(windowWidth, windowHeight, placement, scale) {
+        val sizing = remember(windowWidth, windowHeight, placement) {
             keyboardSizing(
-                windowWidthDp = windowWidth.value / scale,
-                windowHeightDp = windowHeight.value / scale,
-                forceFull = placement == KeyboardPlacement.FULL_SCREEN
+                windowWidthDp = windowWidth.value,
+                windowHeightDp = windowHeight.value,
+                requested = placement
             )
         }
         val full = sizing.placement == KeyboardPlacement.FULL_SCREEN
@@ -84,39 +83,37 @@ fun ControllerKeyboardSheet(
             KeyboardSurface(
                 state = state,
                 sizing = sizing,
-                scale = scale,
                 onKeyTap = onKeyTap,
                 onKeyLongPress = onKeyLongPress,
                 onAccentTap = onAccentTap,
                 onCaretTap = onCaretTap,
-                onPasteTap = onPasteTap
+                onPasteTap = onPasteTap,
+                onDockedHeight = onDockedHeight
             )
         }
     }
 }
 
-private fun Float.scaledDp(scale: Float): Dp = (this * scale).dp
-
 @Composable
 private fun KeyboardSurface(
     state: KeyboardUiState,
     sizing: KeyboardSizing,
-    scale: Float,
     onKeyTap: (KeyPosition) -> Unit,
     onKeyLongPress: (KeyPosition) -> Unit,
     onAccentTap: (Int) -> Unit,
     onCaretTap: (Int) -> Unit,
-    onPasteTap: () -> Unit
+    onPasteTap: () -> Unit,
+    onDockedHeight: (Int) -> Unit
 ) {
     val theme = LocalArgosyTheme.current
     val full = sizing.placement == KeyboardPlacement.FULL_SCREEN
-    val padding = sizing.paddingDp.scaledDp(scale)
-    val gap = sizing.gapDp.scaledDp(scale)
-    val sheetWidth = sizing.sheetWidthDp.scaledDp(scale)
+    val padding = sizing.paddingDp.dp
+    val gap = sizing.gapDp.dp
+    val sheetWidth = sizing.sheetWidthDp.dp
     val shape = if (full) {
         RectangleShape
     } else {
-        RoundedCornerShape(topStart = Dimens.radiusPanel, topEnd = Dimens.radiusPanel)
+        RoundedCornerShape(topStart = Dimens.radiusContainer, topEnd = Dimens.radiusContainer)
     }
     val hairline = theme.hairlineLow
     val hairlineWidth = Dimens.borderThin
@@ -131,7 +128,7 @@ private fun KeyboardSurface(
     Column(
         modifier = Modifier
             .width(sheetWidth)
-            .onSizeChanged { ControllerKeyboard.reportDockedHeight(if (full) 0 else it.height) }
+            .onSizeChanged { onDockedHeight(if (full) 0 else it.height) }
             .then(if (full) Modifier.fillMaxHeight() else Modifier)
             .clip(shape)
             .background(theme.surfaceBase)
@@ -143,14 +140,14 @@ private fun KeyboardSurface(
             state = state,
             compact = sizing.compact,
             multiline = full,
-            height = sizing.echoHeightDp.scaledDp(scale),
+            height = sizing.echoHeightDp.dp,
             onCaretTap = onCaretTap,
             onPasteTap = onPasteTap
         )
         KeyboardGrid(
             state = state,
             width = sheetWidth - padding * 2,
-            keyHeight = sizing.keyHeightDp.scaledDp(scale),
+            keyHeight = sizing.keyHeightDp.dp,
             gap = gap,
             onKeyTap = onKeyTap,
             onKeyLongPress = onKeyLongPress,

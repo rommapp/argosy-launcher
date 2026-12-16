@@ -124,8 +124,8 @@ fun PinchedWaveProgress(
     }
     val playedPath = remember { Path() }
     val restPath = remember { Path() }
-    val playedColor = theme.focusAccent
-    val restColor = theme.textDim.copy(alpha = Defaults.restAlpha)
+    val playedColor = theme.accent
+    val restColor = theme.textSecondary.copy(alpha = Defaults.restAlpha)
 
     Canvas(
         modifier = modifier
@@ -145,7 +145,7 @@ fun PinchedWaveProgress(
         val thumbX = start + (end - start) * clamped
         val shown = realAlpha.value
         if (envelope != null && shown > 0f) {
-            drawEnvelope(envelope, start, end, thumbX, playedColor, theme.textDim, shown * Defaults.waveBarAlpha)
+            drawEnvelope(envelope, start, end, thumbX, playedColor, theme.textSecondary, shown * Defaults.waveBarAlpha)
         }
         traceWave(restPath, wave, from = thumbX, to = end, thumbX = thumbX)
         drawPath(restPath, restColor, style = Stroke(Defaults.restStrokeDp.dp.toPx(), cap = StrokeCap.Round))
@@ -175,8 +175,8 @@ fun NowPlayingProgress(
             durationMs = durationMs
         )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = formatPlaybackTime(positionMs), style = timeStyle, color = theme.textDim)
-            Text(text = formatPlaybackTime(durationMs), style = timeStyle, color = theme.textDim)
+            Text(text = formatPlaybackTime(positionMs), style = timeStyle, color = theme.textSecondary)
+            Text(text = formatPlaybackTime(durationMs), style = timeStyle, color = theme.textSecondary)
         }
     }
 }

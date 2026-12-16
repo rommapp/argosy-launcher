@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lockscreen_session_minutes">%1$d मिनट</string>
+    <string name="lockscreen_session_hours">%1$d घंटे</string>
+    <string name="lockscreen_session_hours_minutes">%1$d घंटे %2$d मिनट</string>
+    <string name="lockscreen_fact_first_time">पहली बार खेल रहे हैं</string>
+    <plurals name="lockscreen_fact_back_after_weeks">
+        <item quantity="one">%1$d हफ़्ते बाद वापसी</item>
+        <item quantity="other">%1$d हफ़्तों बाद वापसी</item>
+    </plurals>
+    <plurals name="lockscreen_fact_passed_hours">
+        <item quantity="one">%1$d घंटा पूरा</item>
+        <item quantity="other">%1$d घंटे पूरे</item>
+    </plurals>
+    <string name="lockscreen_fact_longest_session">अब तक का सबसे लंबा सेशन</string>
+    <plurals name="lockscreen_fact_days_in_a_row">
+        <item quantity="one">लगातार %1$d दिन</item>
+        <item quantity="other">लगातार %1$d दिन</item>
+    </plurals>
+</resources>

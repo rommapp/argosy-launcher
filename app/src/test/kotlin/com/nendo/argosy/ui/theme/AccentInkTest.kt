@@ -55,14 +55,14 @@ class AccentInkTest {
             lerp(destructiveRed, Color.White, ComponentDefaults.Launcher.focusLabelLightenRatio),
             dark.focusLabelFor(destructiveRed, DEEP_NAVY)
         )
-        assertEquals(dark.focusLabel, dark.focusLabelFor(dark.focusAccent, DEEP_NAVY))
+        assertEquals(dark.focusLabel, dark.focusLabelFor(dark.accent, DEEP_NAVY))
     }
 
     @Test
     fun `a light theme darkens the destructive red until it reads on its focused ground`() {
         val light = argosyThemeTokens(isDark = false)
         val destructiveRed = ColorTokens.Domain.difficulty
-        val ground = destructiveRed.copy(alpha = 0.2f).compositeOver(light.surfaceElevated)
+        val ground = destructiveRed.copy(alpha = 0.2f).compositeOver(light.surfaceOverlay)
 
         assertTrue(contrastRatio(light.focusLabelFor(destructiveRed, ground), ground) >= target)
     }

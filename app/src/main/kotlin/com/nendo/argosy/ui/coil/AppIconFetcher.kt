@@ -11,6 +11,7 @@ import coil.decode.DataSource
 import coil.fetch.DrawableResult
 import coil.fetch.FetchResult
 import coil.fetch.Fetcher
+import coil.key.Keyer
 import coil.request.Options
 import com.nendo.argosy.data.iconpack.IconPackRepository
 
@@ -77,4 +78,8 @@ class AppIconFetcher(
             imageLoader: ImageLoader
         ): Fetcher = AppIconFetcher(data, packageManager, iconPacks)
     }
+}
+
+class AppIconKeyer(private val iconPacks: IconPackRepository) : Keyer<AppIconData> {
+    override fun key(data: AppIconData, options: Options): String = iconPacks.iconCacheKey(data.packageName)
 }

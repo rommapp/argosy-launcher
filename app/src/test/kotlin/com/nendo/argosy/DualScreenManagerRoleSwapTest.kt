@@ -2,6 +2,7 @@ package com.nendo.argosy
 
 import com.nendo.argosy.core.event.AchievementUpdateBus
 import com.nendo.argosy.data.media.MediaPlaybackTracker
+import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.domain.model.PresentationStat
@@ -35,6 +36,14 @@ class DualScreenManagerRoleSwapTest {
     private lateinit var sessionStateStore: com.nendo.argosy.data.preferences.SessionStateStore
     private lateinit var preferencesRepository:
         com.nendo.argosy.data.preferences.UserPreferencesRepository
+    private lateinit var displayPreferencesRepository:
+        com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+    private lateinit var syncPreferencesRepository:
+        com.nendo.argosy.data.preferences.SyncPreferencesRepository
+    private lateinit var appPreferencesRepository:
+        com.nendo.argosy.data.preferences.AppPreferencesRepository
+    private lateinit var sessionPreferencesRepository:
+        com.nendo.argosy.data.preferences.SessionPreferencesRepository
     private lateinit var manager: DualScreenManager
     private lateinit var appContext: android.content.Context
     private lateinit var hostContext: android.content.Context
@@ -47,6 +56,16 @@ class DualScreenManagerRoleSwapTest {
         preferencesRepository = mockk(relaxed = true) {
             every { userPreferences } returns kotlinx.coroutines.flow.emptyFlow()
         }
+        displayPreferencesRepository = mockk(relaxed = true) {
+            every { preferences } returns kotlinx.coroutines.flow.emptyFlow()
+        }
+        syncPreferencesRepository = mockk(relaxed = true) {
+            every { preferences } returns kotlinx.coroutines.flow.emptyFlow()
+        }
+        appPreferencesRepository = mockk(relaxed = true) {
+            every { preferences } returns kotlinx.coroutines.flow.emptyFlow()
+        }
+        sessionPreferencesRepository = mockk(relaxed = true)
         every { sessionStateStore.hasActiveSession() } returns false
         appContext = mockk(relaxed = true) {
             every { getSystemService(android.app.KeyguardManager::class.java) } returns
@@ -175,32 +194,34 @@ class DualScreenManagerRoleSwapTest {
         manager = newManager(scope = testScope)
         testScope.testScheduler.runCurrent()
         val initial = preferences.value
-        assertEquals(initial.presentationStyle, manager.presentationStyle.value)
-        assertEquals(initial.presentationBackgroundBlur, manager.presentationBackgroundBlur.value)
+        assertEquals(initial.display.presentationStyle, manager.presentationStyle.value)
+        assertEquals(initial.display.presentationBackgroundBlur, manager.presentationBackgroundBlur.value)
 
         testScope.cancel()
         val hidden = initial.copy(
-            presentationStyle = initial.presentationStyle.copy(hiddenStats = PresentationStat.entries.toSet()),
-            presentationBackgroundBlur = 80,
-            backgroundBlur = 20
+            display = initial.display.copy(
+                presentationStyle = initial.display.presentationStyle.copy(hiddenStats = PresentationStat.entries.toSet()),
+                presentationBackgroundBlur = 80,
+                homeArtBlur = 20
+            )
         )
         preferences.value = hidden
         testScope.testScheduler.runCurrent()
-        assertEquals(initial.presentationStyle, manager.presentationStyle.value)
-        assertEquals(initial.presentationBackgroundBlur, manager.presentationBackgroundBlur.value)
+        assertEquals(initial.display.presentationStyle, manager.presentationStyle.value)
+        assertEquals(initial.display.presentationBackgroundBlur, manager.presentationBackgroundBlur.value)
 
         val replacementScope = TestScope(testDispatcher)
         try {
             manager.rebind(mockk(relaxed = true), replacementScope)
             testScope.testScheduler.runCurrent()
             assertTrue(replacementScope.isActive)
-            assertEquals(hidden.presentationStyle, manager.presentationStyle.value)
+            assertEquals(hidden.display.presentationStyle, manager.presentationStyle.value)
             assertEquals(80, manager.presentationBackgroundBlur.value)
 
-            val shown = initial.copy(presentationBackgroundBlur = 0, backgroundBlur = 60)
+            val shown = initial.copy(display = initial.display.copy(presentationBackgroundBlur = 0, homeArtBlur = 60))
             preferences.value = shown
             testScope.testScheduler.runCurrent()
-            assertEquals(shown.presentationStyle, manager.presentationStyle.value)
+            assertEquals(shown.display.presentationStyle, manager.presentationStyle.value)
             assertEquals(0, manager.presentationBackgroundBlur.value)
         } finally {
             replacementScope.cancel()
@@ -476,6 +497,26 @@ class DualScreenManagerRoleSwapTest {
     }
 
     @Test
+    fun `a single-screen launcher focus holds the session and ends it when the hold runs out`() {
+        val launch = launcherFocusedDuringLaunch(liveAtStart = false, dualScreen = false)
+        val onExpired = slot<suspend () -> Unit>()
+        every { launch.sessionTracker.holdWhileAway(capture(onExpired)) } returns Unit
+
+        manager.onLauncherWindowFocused(launch.activity)
+        testScope.testScheduler.runCurrent()
+
+        verify(exactly = 1) { launch.sessionTracker.holdWhileAway(any()) }
+        verify(exactly = 0) { launch.sessionEnd.endClosedSession() }
+        verify(exactly = 0) { sessionStateStore.clearSession() }
+
+        testScope.backgroundScope.launch { onExpired.captured() }
+        testScope.testScheduler.runCurrent()
+
+        verify(exactly = 1) { launch.sessionEnd.endClosedSession() }
+        verify(exactly = 1) { sessionStateStore.clearSession() }
+    }
+
+    @Test
     fun `a launch going live while a focus check settles leaves the new session running`() {
         val launch = launcherFocusedDuringLaunch(liveAtStart = false, emulatorOnScreen = listOf(true, false))
 
@@ -609,8 +650,32 @@ class DualScreenManagerRoleSwapTest {
         testScope.testScheduler.runCurrent()
 
         io.mockk.coVerify(exactly = 1) {
-            preferencesRepository.setDisplayRoleOverride(DisplayRoleOverride.STANDARD)
+            displayPreferencesRepository.setDisplayRoleOverride(DisplayRoleOverride.STANDARD)
         }
+    }
+
+    @Test
+    fun `a role override chosen right after a swap is refused and stores nothing`() {
+        manager.setRolesSwapped(false)
+        manager.swapRoles()
+        assertTrue(manager.isRolesSwapped.value)
+        io.mockk.clearMocks(sessionStateStore, answers = false)
+
+        assertEquals(false, manager.applyDisplayRoleOverride(DisplayRoleOverride.STANDARD))
+
+        assertTrue(manager.isRolesSwapped.value)
+        verify(exactly = 0) { sessionStateStore.setDisplayRoleOverride(any()) }
+    }
+
+    @Test
+    fun `a swap right after a role override that swapped is refused`() {
+        manager.setRolesSwapped(false)
+        every { sessionStateStore.getDisplayRoleOverride() } returns DisplayRoleOverride.SWAPPED.name
+
+        assertTrue(manager.applyDisplayRoleOverride(DisplayRoleOverride.SWAPPED))
+        manager.swapRoles()
+
+        assertTrue(manager.isRolesSwapped.value)
     }
 
     @Test
@@ -632,24 +697,6 @@ class DualScreenManagerRoleSwapTest {
     }
 
     @Test
-    fun `hiding an app just before the activity is destroyed still toggles its visibility`() {
-        val appShortcutActions = mockk<com.nendo.argosy.ui.screens.common.AppShortcutActions>(relaxed = true)
-        manager = newManager(scope = testScope.backgroundScope, appShortcutActions = appShortcutActions)
-        val activityScope = bindToActivityScope()
-
-        manager.runAppMenuRow(
-            APP_PACKAGE,
-            com.nendo.argosy.ui.components.AppMenuRow.Action(
-                com.nendo.argosy.ui.components.AppContextMenuItem.TOGGLE_VISIBILITY
-            )
-        )
-        activityScope.cancel()
-        testScope.testScheduler.runCurrent()
-
-        io.mockk.coVerify(exactly = 1) { appShortcutActions.toggleHidden(APP_PACKAGE) }
-    }
-
-    @Test
     fun `opening an app on a chosen screen just before the activity is destroyed still records that screen`() {
         val appsRepository = mockk<com.nendo.argosy.data.repository.AppsRepository>(relaxed = true)
         manager = newManager(scope = testScope.backgroundScope, appsRepository = appsRepository)
@@ -667,7 +714,7 @@ class DualScreenManagerRoleSwapTest {
         testScope.testScheduler.runCurrent()
 
         io.mockk.coVerify(exactly = 1) {
-            preferencesRepository.setAppDisplayTarget(APP_PACKAGE, LOWER_SCREEN.key)
+            appPreferencesRepository.setAppDisplayTarget(APP_PACKAGE, LOWER_SCREEN.key)
         }
     }
 
@@ -742,12 +789,14 @@ class DualScreenManagerRoleSwapTest {
         val activity: android.app.Activity,
         val focused: MutableStateFlow<Boolean>,
         val live: MutableStateFlow<Boolean>,
-        val sessionEnd: com.nendo.argosy.ui.screens.common.SessionEndCoordinator
+        val sessionEnd: com.nendo.argosy.ui.screens.common.SessionEndCoordinator,
+        val sessionTracker: com.nendo.argosy.data.emulator.PlaySessionTracker
     )
 
     private fun launcherFocusedDuringLaunch(
         liveAtStart: Boolean,
-        emulatorOnScreen: List<Boolean> = emptyList()
+        emulatorOnScreen: List<Boolean> = emptyList(),
+        dualScreen: Boolean = true
     ): LaunchFocusFixture {
         val live = MutableStateFlow(liveAtStart)
         val permissionHelper = mockk<com.nendo.argosy.util.PermissionHelper>(relaxed = true)
@@ -776,15 +825,19 @@ class DualScreenManagerRoleSwapTest {
             every { window.decorView.display.displayId } returns PRIMARY_DISPLAY
             every { hasWindowFocus() } answers { focused.value }
         }
+        val displays = mockk<com.nendo.argosy.util.DisplayAffinityHelper>(relaxed = true) {
+            every { hasSecondaryDisplay } returns dualScreen
+        }
         manager = newManager(
             scope = testScope.backgroundScope,
             playSessionTracker = sessionTracker,
             sessionEndCoordinator = sessionEnd,
             launchProgressTracker = launchTracker,
-            permissionHelper = permissionHelper
+            permissionHelper = permissionHelper,
+            displayAffinityHelper = displays
         )
         testScope.testScheduler.runCurrent()
-        return LaunchFocusFixture(activity, focused, live, sessionEnd)
+        return LaunchFocusFixture(activity, focused, live, sessionEnd, sessionTracker)
     }
 
     private fun sessionOnLowerScreen(
@@ -805,6 +858,10 @@ class DualScreenManagerRoleSwapTest {
         val tracker = mockk<com.nendo.argosy.data.emulator.PlaySessionTracker>(relaxed = true)
         every { preferencesRepository.userPreferences } returns
             kotlinx.coroutines.flow.flowOf(UserPreferences())
+        every { displayPreferencesRepository.preferences } returns
+            kotlinx.coroutines.flow.flowOf(DisplayPreferences())
+        every { syncPreferencesRepository.preferences } returns
+            kotlinx.coroutines.flow.flowOf(UserPreferences().sync)
         every { sessionStateStore.hasActiveSession() } returns true
         every { sessionStateStore.getDisplayRoleOverride() } returns DisplayRoleOverride.STANDARD.name
         manager = newManager(
@@ -830,7 +887,7 @@ class DualScreenManagerRoleSwapTest {
 
         assertTrue(manager.isRolesSwapped.value)
         verify(exactly = 0) { sessionStateStore.setDisplayRoleOverride(any()) }
-        io.mockk.coVerify(exactly = 0) { preferencesRepository.setDisplayRoleOverride(any()) }
+        io.mockk.coVerify(exactly = 0) { displayPreferencesRepository.setDisplayRoleOverride(any()) }
     }
 
     @Test
@@ -843,7 +900,7 @@ class DualScreenManagerRoleSwapTest {
 
         assertEquals(false, manager.isRolesSwapped.value)
         verify(exactly = 0) { sessionStateStore.setDisplayRoleOverride(any()) }
-        io.mockk.coVerify(exactly = 0) { preferencesRepository.setDisplayRoleOverride(any()) }
+        io.mockk.coVerify(exactly = 0) { displayPreferencesRepository.setDisplayRoleOverride(any()) }
     }
 
     @Test
@@ -1077,7 +1134,11 @@ class DualScreenManagerRoleSwapTest {
             layout
         )
         every { preferencesRepository.userPreferences } returns
-            kotlinx.coroutines.flow.flowOf(UserPreferences(screenLayouts = layouts))
+            kotlinx.coroutines.flow.flowOf(UserPreferences(display = DisplayPreferences(screenLayouts = layouts)))
+        every { displayPreferencesRepository.preferences } returns
+            kotlinx.coroutines.flow.flowOf(DisplayPreferences(screenLayouts = layouts))
+        every { syncPreferencesRepository.preferences } returns
+            kotlinx.coroutines.flow.flowOf(UserPreferences().sync)
         every { sessionStateStore.getDisplayRoleOverride() } returns override.name
         manager = newManager(attachedScreens = { screens })
         manager.setRolesSwapped(false)
@@ -1136,7 +1197,7 @@ class DualScreenManagerRoleSwapTest {
         platformSyncQueue = mockk(relaxed = true),
         sessionEndCoordinator = sessionEndCoordinator,
         saveCacheManager = mockk(relaxed = true),
-        raRepository = mockk(relaxed = true),
+        gameAchievements = mockk(relaxed = true),
         raTileContentRepository = mockk(relaxed = true),
         achievementUpdateBus = AchievementUpdateBus(),
         displayAffinityHelper = displayAffinityHelper,
@@ -1149,7 +1210,10 @@ class DualScreenManagerRoleSwapTest {
         resolveGameEmulatorContext = mockk(relaxed = true),
         hapticManager = mockk(relaxed = true),
         soundManager = mockk(relaxed = true),
-        syncPreferencesRepository = mockk(relaxed = true),
+        syncPreferencesRepository = syncPreferencesRepository,
+        displayPreferencesRepository = displayPreferencesRepository,
+        appPreferencesRepository = appPreferencesRepository,
+        sessionPreferencesRepository = sessionPreferencesRepository,
         homeTileRepository = mockk(relaxed = true),
         homeTilePromptQueue = mockk(relaxed = true),
         appsRepository = appsRepository,

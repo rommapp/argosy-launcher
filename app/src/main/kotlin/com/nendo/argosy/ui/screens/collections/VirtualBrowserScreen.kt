@@ -28,7 +28,7 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.nendo.argosy.ui.primitives.IconActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,6 +61,8 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
+import com.nendo.argosy.ui.primitives.ArgosyTextField
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
 import androidx.compose.ui.graphics.compositeOver
@@ -220,17 +222,12 @@ fun VirtualBrowserScreen(
                 } else {
                     emptyList()
                 }
-                val jumpHint = if (uiState.sectionLabels.size > 1) {
-                    listOf(InputButton.LT_RT to stringResource(R.string.collections_browser_hint_jump))
-                } else {
-                    emptyList()
-                }
                 val refreshHint = listOf(
                     InputButton.START to stringResource(
                         if (uiState.isRefreshing) R.string.collections_browser_hint_refreshing else R.string.collections_browser_hint_refresh
                     )
                 )
-                baseHints + pinHint + jumpHint + refreshHint
+                baseHints + pinHint + refreshHint
             }
             FooterHints(
                 hints = hints,
@@ -255,7 +252,7 @@ fun VirtualBrowserScreen(
                 Box(
                     modifier = Modifier
                         .size(96.dp)
-                        .clip(RoundedCornerShape(Dimens.radiusLg))
+                        .clip(RoundedCornerShape(Dimens.radiusContainer))
                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)),
                     contentAlignment = Alignment.Center
                 ) {
@@ -291,34 +288,32 @@ private fun VirtualBrowserHeader(
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.collections_browser_back_description),
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        IconActionButton(
+            icon = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.collections_browser_back_description),
+            onClick = onBack,
+            focused = false
+        )
 
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
 
         if (isSearchActive) {
-            CollectionSearchField(
-                query = searchQuery,
-                placeholder = stringResource(R.string.collections_browser_search_placeholder, title),
-                isFocused = isSearchStopFocused,
-                focusRequester = searchFieldFocus,
-                onQueryChange = onSearchChange,
-                onFieldFocused = onSearchFieldFocused,
-                onTap = onSearchOpen,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(onClick = onSearchClose) {
-                Icon(
-                    Icons.Default.Close,
-                    contentDescription = stringResource(R.string.collections_browser_close_search_description),
-                    tint = MaterialTheme.colorScheme.onSurface
+            ControllerKeyboardTapTarget(onTap = onSearchOpen, modifier = Modifier.weight(1f)) {
+                ArgosyTextField(
+                    value = searchQuery,
+                    onValueChange = onSearchChange,
+                    focused = isSearchStopFocused,
+                    placeholder = stringResource(R.string.collections_browser_search_placeholder, title),
+                    focusRequester = searchFieldFocus,
+                    onFocusChanged = { if (it.isFocused) onSearchFieldFocused() }
                 )
             }
+            IconActionButton(
+                icon = Icons.Default.Close,
+                contentDescription = stringResource(R.string.collections_browser_close_search_description),
+                onClick = onSearchClose,
+                focused = false
+            )
         } else {
             Column(modifier = Modifier.weight(1f)) {
                 Text(

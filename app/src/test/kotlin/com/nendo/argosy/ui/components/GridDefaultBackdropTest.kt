@@ -53,6 +53,21 @@ class GridDefaultBackdropTest {
     }
 
     @Test
+    fun `a backdrop with no blur of its own draws the default page blur of forty`() {
+        val unset = ownFile.copy(blurPercent = null)
+
+        assertEquals(40, unset.backdropBlurPercent)
+        assertEquals(40, unset.withDefaultBackdrop(shared.copy(blurPercent = null)).backdropBlurPercent)
+    }
+
+    @Test
+    fun `a backdrop's own blur wins over the default page blur`() {
+        assertEquals(10, ownFile.backdropBlurPercent)
+        assertEquals(0, ownFile.copy(blurPercent = 0).backdropBlurPercent)
+        assertEquals(25, GridPageSettings().withDefaultBackdrop(shared.copy(blurPercent = 25)).backdropBlurPercent)
+    }
+
+    @Test
     fun `a page with no backdrop and nothing shared stays bare`() {
         val bare = GridPageSettings(dimPercent = 30)
 

@@ -1,6 +1,6 @@
 package com.nendo.argosy.data.repository
 
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.ra.RAWebClient
 import com.nendo.argosy.data.remote.ra.RAWebCompletionEntry
 import com.nendo.argosy.data.remote.ra.RAWebCredentials
@@ -53,7 +53,7 @@ class RaMetadataSource @Inject constructor(
     private val webClient: RAWebClient,
     private val achievementService: RomMAchievementService,
     private val raRepository: RetroAchievementsRepository,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val keyHealth: RAWebKeyHealth
 ) {
 
@@ -131,7 +131,7 @@ class RaMetadataSource @Inject constructor(
      * through the web API key, so there is no fallback source.
      */
     suspend fun achievementComments(raAchievementId: Long): AchievementComments {
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         if (prefs.raUsername.isNullOrBlank()) return AchievementComments.NotSignedIn
         val credentials = webCredentials() ?: return AchievementComments.NeedsKey
         return when (val result = webClient.achievementComments(credentials, raAchievementId).recordedFor(credentials)) {
@@ -182,7 +182,7 @@ class RaMetadataSource @Inject constructor(
      * the call fails.
      */
     suspend fun webGameProgress(raGameId: Long, through: Instant): RAWebGameProgress? {
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         val apiKey = prefs.raWebApiKey?.takeIf { it.isNotBlank() } ?: return null
         val username = prefs.raUsername?.takeIf { it.isNotBlank() }
         val answer = if (username != null) {
@@ -216,7 +216,7 @@ class RaMetadataSource @Inject constructor(
     }
 
     private suspend fun webCredentials(): RAWebCredentials? {
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         val username = prefs.raUsername?.takeIf { it.isNotBlank() } ?: return null
         val apiKey = prefs.raWebApiKey?.takeIf { it.isNotBlank() } ?: return null
         return RAWebCredentials(username, apiKey)

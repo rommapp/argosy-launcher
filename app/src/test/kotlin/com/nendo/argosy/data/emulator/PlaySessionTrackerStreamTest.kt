@@ -3,8 +3,9 @@ package com.nendo.argosy.data.emulator
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.preferences.PersistedSession
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SessionPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.streaming.StreamClaim
 import com.nendo.argosy.data.streaming.StreamClaimReleaser
 import com.nendo.argosy.data.streaming.StreamReleaseOutcome
@@ -33,7 +34,8 @@ class PlaySessionTrackerStreamTest {
 
     private val gameDao: GameDao = mockk(relaxed = true)
     private val playSessionDao: PlaySessionDao = mockk(relaxed = true)
-    private val preferencesRepository: UserPreferencesRepository = mockk(relaxed = true)
+    private val sessionPreferences: SessionPreferencesRepository = mockk(relaxed = true)
+    private val syncPreferences: SyncPreferencesRepository = mockk(relaxed = true)
     private val permissionHelper: PermissionHelper = mockk(relaxed = true)
     private val sessionSaveFinalizer: SessionSaveFinalizer = mockk(relaxed = true)
     private val stateSync: SyncStatesOnSessionEndUseCase = mockk(relaxed = true)
@@ -51,8 +53,8 @@ class PlaySessionTrackerStreamTest {
     @Before
     fun setup() {
         coEvery { gameDao.getById(any()) } returns null
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences())
-        coEvery { preferencesRepository.getPersistedSession() } returns null
+        every { syncPreferences.preferences } returns flowOf(SyncPreferences())
+        coEvery { sessionPreferences.getPersistedSession() } returns null
         coEvery { releaser.release(any()) } returns StreamReleaseOutcome.RELEASED
     }
 
@@ -71,7 +73,8 @@ class PlaySessionTrackerStreamTest {
         saveCacheManager = lazyMock(),
         saveSyncRepository = lazyMock(),
         romMRepository = lazyMock(),
-        preferencesRepository = preferencesRepository,
+        sessionPreferences = sessionPreferences,
+        syncPreferencesRepository = syncPreferences,
         permissionHelper = permissionHelper,
         gameUpdateBus = mockk(relaxed = true),
         emulatorResolver = mockk(relaxed = true),
@@ -91,19 +94,20 @@ class PlaySessionTrackerStreamTest {
 
     private fun assertNoLocalSessionWork() {
         coVerify(exactly = 0) { sessionSaveFinalizer.finalize(any()) }
+        coVerify(exactly = 0) { sessionSaveFinalizer.finalizeStates(any()) }
         coVerify(exactly = 0) { playSessionDao.insert(any()) }
         coVerify(exactly = 0) { stateSync.invoke(any(), any(), any()) }
     }
 
     @Test
     fun `an orphaned stream releases its claim, records nothing and clears the session`() = runTest {
-        coEvery { preferencesRepository.getPersistedSession() } returns persistedStream
+        coEvery { sessionPreferences.getPersistedSession() } returns persistedStream
         val tracker = tracker()
 
         tracker.checkOrphanedSession()
 
         coVerify(exactly = 1) { releaser.release(claim) }
-        coVerify(exactly = 1) { preferencesRepository.clearActiveSession(persistedStream.startTime) }
+        coVerify(exactly = 1) { sessionPreferences.clearActiveSession(persistedStream.startTime) }
         verify(exactly = 0) { permissionHelper.isPackageOnScreenOrRecent(any(), any(), any()) }
         assertNull(tracker.activeSession.value)
         assertNoLocalSessionWork()
@@ -111,40 +115,40 @@ class PlaySessionTrackerStreamTest {
 
     @Test
     fun `an orphaned stream RomM already ended is cleared the same way`() = runTest {
-        coEvery { preferencesRepository.getPersistedSession() } returns persistedStream
+        coEvery { sessionPreferences.getPersistedSession() } returns persistedStream
         coEvery { releaser.release(claim) } returns StreamReleaseOutcome.ALREADY_ENDED
 
         tracker().checkOrphanedSession()
 
-        coVerify(exactly = 1) { preferencesRepository.clearActiveSession(persistedStream.startTime) }
+        coVerify(exactly = 1) { sessionPreferences.clearActiveSession(persistedStream.startTime) }
         assertNoLocalSessionWork()
     }
 
     @Test
     fun `an orphaned stream whose release fails is still cleared`() = runTest {
-        coEvery { preferencesRepository.getPersistedSession() } returns persistedStream
+        coEvery { sessionPreferences.getPersistedSession() } returns persistedStream
         coEvery { releaser.release(claim) } returns StreamReleaseOutcome.FAILED
 
         tracker().checkOrphanedSession()
 
-        coVerify(exactly = 1) { preferencesRepository.clearActiveSession(persistedStream.startTime) }
+        coVerify(exactly = 1) { sessionPreferences.clearActiveSession(persistedStream.startTime) }
         assertNoLocalSessionWork()
     }
 
     @Test
     fun `an orphaned stream with no stored claim is cleared without a release`() = runTest {
-        coEvery { preferencesRepository.getPersistedSession() } returns persistedStream.copy(streamClaim = null)
+        coEvery { sessionPreferences.getPersistedSession() } returns persistedStream.copy(streamClaim = null)
 
         tracker().checkOrphanedSession()
 
         coVerify(exactly = 0) { releaser.release(any()) }
-        coVerify(exactly = 1) { preferencesRepository.clearActiveSession(persistedStream.startTime) }
+        coVerify(exactly = 1) { sessionPreferences.clearActiveSession(persistedStream.startTime) }
         assertNoLocalSessionWork()
     }
 
     @Test
     fun `a session end that finds only a persisted stream releases it and reports skipped`() = runTest {
-        coEvery { preferencesRepository.getPersistedSession() } returns persistedStream
+        coEvery { sessionPreferences.getPersistedSession() } returns persistedStream
 
         val result = tracker().endSession(stopService = false)
 
@@ -162,7 +166,7 @@ class PlaySessionTrackerStreamTest {
         assertTrue(started?.isStream == true)
         assertEquals(claim, started?.streamClaim)
         coVerify(timeout = TIMEOUT_MS) {
-            preferencesRepository.persistActiveSession(
+            sessionPreferences.persistActiveSession(
                 gameId = gameId,
                 emulatorPackage = StreamSessionManager.STREAM_PACKAGE,
                 startTime = started!!.startTime,
@@ -179,7 +183,7 @@ class PlaySessionTrackerStreamTest {
         tracker.endStreamSession(claim)
 
         assertNull(tracker.activeSession.value)
-        coVerify(timeout = TIMEOUT_MS) { preferencesRepository.clearActiveSession(started!!.startTime) }
+        coVerify(timeout = TIMEOUT_MS) { sessionPreferences.clearActiveSession(started!!.startTime) }
         assertNoLocalSessionWork()
     }
 
@@ -203,7 +207,7 @@ class PlaySessionTrackerStreamTest {
 
         assertEquals(SessionEndResult.Skipped, result)
         assertNull(tracker.activeSession.value)
-        coVerify(exactly = 1) { preferencesRepository.clearActiveSession(startTime) }
+        coVerify(exactly = 1) { sessionPreferences.clearActiveSession(startTime) }
         coVerify(exactly = 0) { releaser.release(any()) }
         assertNoLocalSessionWork()
     }

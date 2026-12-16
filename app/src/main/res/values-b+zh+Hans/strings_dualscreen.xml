@@ -15,6 +15,10 @@
     <string name="dual_dashboard_rail_trophies">成就</string>
     <string name="dual_dashboard_rail_manual">说明书</string>
     <string name="dual_dashboard_rail_guide">攻略</string>
+    <string name="dual_dashboard_rail_device">Device</string>
+    <string name="dual_dashboard_device_screen">Screen %1$d</string>
+    <string name="dual_dashboard_device_brightness">Brightness</string>
+    <string name="dual_dashboard_device_volume">Volume</string>
     <string name="dual_dashboard_rail_cheats">金手指</string>
     <string name="dual_dashboard_rail_settings">设置</string>
     <string name="dual_dashboard_rail_quit">退出</string>
@@ -116,22 +120,18 @@
     <string name="dual_home_hint_carousel_collections">合集</string>
     <string name="dual_home_hint_carousel_library">游戏库</string>
 
-    <string name="dual_detail_hint_game_section">分区</string>
     <string name="dual_detail_hint_game_open">打开</string>
     <string name="dual_detail_hint_game_back">返回</string>
 
-    <string name="dual_detail_hint_media_grid_library">媒体库</string>
     <string name="dual_detail_hint_media_grid_resume">继续观看</string>
     <string name="dual_detail_hint_media_grid_options">选项</string>
     <string name="dual_detail_hint_media_grid_play">播放</string>
     <string name="dual_detail_hint_media_grid_back">返回</string>
 
-    <string name="dual_detail_hint_media_info_title">上一部/下一部</string>
     <string name="dual_detail_hint_media_info_season">季</string>
     <string name="dual_detail_hint_media_info_watch">观看</string>
     <string name="dual_detail_hint_media_info_back">返回</string>
 
-    <string name="dual_detail_hint_default_section">分区</string>
     <string name="dual_detail_hint_default_favorite">收藏</string>
     <string name="dual_detail_hint_default_options">选项</string>
     <string name="dual_detail_hint_default_play">开始</string>
@@ -447,7 +447,5 @@
     <string name="dual_showcase_running_in">正在 %1$s 中运行</string>
     <string name="dual_showcase_saving">正在保存</string>
     <string name="dual_showcase_running_with_time">已运行 %1$s</string>
-    <string name="dual_showcase_journey_header">你的旅程</string>
-    <string name="dual_showcase_journey_main">主线 %1$s</string>
     <string name="dual_showcase_completionist">全收集 %1$s</string>
 </resources>

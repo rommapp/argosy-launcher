@@ -2,16 +2,21 @@ package com.nendo.argosy.core.input
 
 /**
  * How one pad reads: [controllerLayout] is a Controller Layout token ("auto", "nintendo", "xbox"),
- * and the swaps are the same three the navigation settings expose.
+ * the swaps are the same three the navigation settings expose, and [buttonIcons] is one of the
+ * `ICONS_` tokens.
  */
 data class ControllerProfile(
     val controllerLayout: String = LAYOUT_AUTO,
     val swapAB: Boolean = false,
     val swapXY: Boolean = false,
-    val swapStartSelect: Boolean = false
+    val swapStartSelect: Boolean = false,
+    val buttonIcons: String = ICONS_POSITION
 ) {
     companion object {
         const val LAYOUT_AUTO = "auto"
+        const val ICONS_POSITION = "position"
+        const val ICONS_LETTERS = "letters"
+        const val ICONS_SHAPES = "shapes"
     }
 }
 

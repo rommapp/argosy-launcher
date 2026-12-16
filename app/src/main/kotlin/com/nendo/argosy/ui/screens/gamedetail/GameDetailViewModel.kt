@@ -30,14 +30,13 @@ import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CONFIRM_BUTTON
 import com.nendo.argosy.ui.components.TextEntryRow
-import com.nendo.argosy.ui.screens.gamedetail.components.MenuItem
-import com.nendo.argosy.ui.screens.gamedetail.components.MenuLayoutState
-import com.nendo.argosy.ui.screens.gamedetail.components.menuLayout
-import com.nendo.argosy.ui.screens.gamedetail.components.unlockedFirst
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusEvent
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusInfo
 import com.nendo.argosy.domain.usecase.cache.RepairImageCacheUseCase
 import com.nendo.argosy.domain.usecase.game.ConfigureEmulatorUseCase
+import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.gameoptions.GameOptionsController
+import com.nendo.argosy.ui.detail.DetailZone
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -103,6 +102,7 @@ class GameDetailViewModel @Inject constructor(
     private val emulatorConfigDao: EmulatorConfigDao,
     private val emulatorDetector: EmulatorDetector,
     private val emulatorResolver: EmulatorResolver,
+    private val retroArchSideloadCores: com.nendo.argosy.data.emulator.RetroArchSideloadCores,
     private val stateSupportResolver: com.nendo.argosy.data.emulator.StateSupportResolver,
     private val prefetchGameSaveDataUseCase:
         com.nendo.argosy.domain.usecase.sync.PrefetchGameSaveDataUseCase,
@@ -121,6 +121,9 @@ class GameDetailViewModel @Inject constructor(
     private val collectionModalDelegate: CollectionModalDelegate,
     private val imageCacheManager: ImageCacheManager,
     private val preferencesRepository: com.nendo.argosy.data.preferences.UserPreferencesRepository,
+    private val controlsPreferencesRepository: com.nendo.argosy.data.preferences.ControlsPreferencesRepository,
+    private val syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository,
+    private val builtinEmulatorPreferencesRepository: com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository,
     private val gameUpdateBus: GameUpdateBus,
     private val repairImageCacheUseCase: RepairImageCacheUseCase,
     private val modalResetSignal: ModalResetSignal,
@@ -214,6 +217,7 @@ class GameDetailViewModel @Inject constructor(
     private var gameFilesObserverJob: kotlinx.coroutines.Job? = null
     private var gameEntityObserverJob: kotlinx.coroutines.Job? = null
     private var activeSaveObserverJob: kotlinx.coroutines.Job? = null
+    private var saveStatusObserverJob: kotlinx.coroutines.Job? = null
 
     val saveChannelDelegate get() = saveManagement.saveChannelDelegate
 
@@ -243,7 +247,7 @@ class GameDetailViewModel @Inject constructor(
     }
 
     private fun routeSnapshotInput(press: (InputHandler) -> InputResult): InputResult? =
-        if (saveManagement.saveChannelDelegate.state.value.isSnapshotSavesView) {
+        if (saveManagement.saveChannelDelegate.state.value.let { it.gameId == currentGameId && it.isSnapshotSavesView }) {
             press(snapshotInput).takeIf { it.handled }
         } else {
             null
@@ -256,6 +260,7 @@ class GameDetailViewModel @Inject constructor(
         releaseCompanionSlot()
         imageCacheManager.resumeBackgroundCaching()
         gameThemeAudio.exit(currentGameId)
+        saveManagement.saveChannelDelegate.closeFor(currentGameId)
     }
 
     fun repairBackgroundImage(gameId: Long, failedPath: String) {
@@ -294,11 +299,7 @@ class GameDetailViewModel @Inject constructor(
             ) { _, streamable ->
                 streamable?.let { (gameId, platformSlug) -> streamLauncher.offerFor(gameId, platformSlug) }
             }.distinctUntilChanged().collect { offer ->
-                _uiState.update { state ->
-                    val next = state.copy(stream = offer)
-                    val maxIndex = menuLayout.maxFocusIndex(next.menuLayoutState)
-                    if (next.menuFocusIndex > maxIndex) next.copy(menuFocusIndex = maxIndex) else next
-                }
+                _uiState.update { it.copy(stream = offer) }
             }
         }
 
@@ -331,16 +332,15 @@ class GameDetailViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            preferencesRepository.userPreferences.collect { prefs ->
+            controlsPreferencesRepository.preferences.collect { prefs ->
                 pickerModalDelegate.menuWrapMode = prefs.menuWrapMode
-                moreOptionsDelegate.menuWrapMode = prefs.menuWrapMode
                 perGameSettingsDelegate.menuWrapMode = prefs.menuWrapMode
             }
         }
 
         viewModelScope.launch {
             saveManagement.saveChannelDelegate.state.collect { saveState ->
-                _uiState.update { it.copy(saveChannel = saveState) }
+                _uiState.update { it.copy(saveChannel = it.saveChannel.ownedBy(currentGameId, saveState)) }
             }
         }
         viewModelScope.launch {
@@ -468,7 +468,6 @@ class GameDetailViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         showMoreOptions = moState.showMoreOptions,
-                        moreOptionsFocusIndex = moState.moreOptionsFocusIndex,
                         launchDisplayIndex = moState.launchDisplayIndex
                     )
                 }
@@ -594,7 +593,19 @@ class GameDetailViewModel @Inject constructor(
             is PickerSelection.OtherApp -> {
                 val gameId = currentGameId
                 val game = gameRepository.getById(gameId) ?: return
-                configureEmulatorUseCase.setAdHocForGame(gameId, game.platformId, selection.app.packageName, selection.app.displayName)
+                if (selection.saveAsCustom) {
+                    val installed = pickerModalDelegate.saveAppAsCustomEmulator(game.platformSlug, selection.app)
+                    if (installed != null) {
+                        configureEmulatorUseCase.setForGame(gameId, game.platformId, game.platformSlug, installed)
+                    }
+                } else {
+                    configureEmulatorUseCase.setAdHocForGame(
+                        gameId,
+                        game.platformId,
+                        selection.app.packageName,
+                        selection.app.displayName
+                    )
+                }
                 loadGame(gameId)
                 perGameSettingsDelegate.refresh(gameId)
             }
@@ -602,6 +613,11 @@ class GameDetailViewModel @Inject constructor(
                 configureEmulatorUseCase.setCoreForGame(currentGameId, selection.coreId)
                 loadGame(currentGameId)
                 perGameSettingsDelegate.refresh(currentGameId)
+                val game = gameRepository.getById(currentGameId) ?: return
+                val emulator = emulatorResolver.resolveEmulatorForGame(currentGameId, game.platformId, game.platformSlug)
+                if (emulator?.launchConfig is LaunchConfig.RetroArch) {
+                    retroArchSideloadCores.stageIfSideloaded(emulator.packageName, selection.coreId)
+                }
             }
             is PickerSelection.SteamLauncher -> {
                 val launcher = selection.launcher
@@ -637,7 +653,11 @@ class GameDetailViewModel @Inject constructor(
     }
 
     fun loadGame(gameId: Long) {
-        if (gameId != currentGameId) downloadDelegate.reset()
+        if (gameId != currentGameId) {
+            downloadDelegate.reset()
+            saveManagement.saveChannelDelegate.closeFor(currentGameId)
+            _uiState.update { it.copy(revealedAchievementKeys = emptySet()) }
+        }
         steamLauncherRefreshVersion++
         currentGameId = gameId
         pageLoadTime = System.currentTimeMillis()
@@ -734,12 +754,12 @@ class GameDetailViewModel @Inject constructor(
             }
             val currentIndex = gameNavigationContext.getIndex(gameId)
 
-            achievementDelegate.loadCached(gameId, game.rommId != null || game.effectiveRaId != null)
+            achievementDelegate.loadCached(gameId)
             val cachedAchievements = achievementDelegate.achievements.value
 
             val emulatorId = emulatorResolver.getEmulatorIdForGame(gameId, game.platformId, game.platformSlug)
             val serverBacked = game.isServerBacked
-            val historyManageable = prefs.saveSyncEnabled || !serverBacked
+            val historyManageable = prefs.sync.saveSyncEnabled || !serverBacked
             val canManageSaves = historyManageable &&
                 downloadStatus == GameDownloadStatus.DOWNLOADED &&
                 emulatorId != null &&
@@ -756,7 +776,7 @@ class GameDetailViewModel @Inject constructor(
                 )
 
             val activeSave = activeSaveRepository.getActiveRow(gameId)
-            val activeSaveChannel = activeSave?.channelName
+            val activeSaveChannel = activeSaveRepository.getActiveChannel(gameId)
             val saveStatusInfo = if (canManageSaves) {
                 saveManagement.loadSaveStatusInfo(
                     gameId,
@@ -829,18 +849,20 @@ class GameDetailViewModel @Inject constructor(
                     currentGameIndex = currentIndex,
                     isPrivate = isPrivate,
                     hasSocialAccount = hasSocial,
-                    syncScreenshotsEnabled = prefs.syncScreenshotsEnabled
+                    syncScreenshotsEnabled = prefs.sync.syncScreenshotsEnabled
                 )
             }
 
-            if (game.rommId != null || game.effectiveRaId != null || RAConsoleIds.isSupported(game.platformSlug)) {
+            if (game.rommId != null || game.effectiveRaId != null || game.source == GameSource.STEAM ||
+                RAConsoleIds.isSupported(game.platformSlug)
+            ) {
                 refreshAchievementsInBackground(game.rommId, gameId)
             }
 
             if (game.rommId != null) {
                 refreshUserPropsInBackground(gameId)
                 if (romMRepository.isVersionAtLeast(RomMCapabilities.SCREENSHOT_UPLOAD_MIN_VERSION)) {
-                    refreshGalleryScreenshotsInBackground(gameId, game.rommId, prefs.syncScreenshotsEnabled)
+                    refreshGalleryScreenshotsInBackground(gameId, game.rommId, prefs.sync.syncScreenshotsEnabled)
                 }
                 if (!game.isMultiDisc && (game.fileSizeBytes == null || game.fileSizeBytes == 0L)) {
                     downloadDelegate.refreshDownloadSizeInBackground(viewModelScope, game.rommId, gameId)
@@ -857,6 +879,7 @@ class GameDetailViewModel @Inject constructor(
             observeGameFiles(gameId, game.platformSlug, game.localPath)
             observeGameEntity(gameId)
             observeActiveSave(gameId)
+            observeSaveStatus(gameId, emulatorId.takeIf { canManageSaves })
             refreshGameMusic(gameId)
         }
     }
@@ -990,7 +1013,7 @@ class GameDetailViewModel @Inject constructor(
         activeSaveObserverJob?.cancel()
         activeSaveObserverJob = viewModelScope.launch {
             activeSaveRepository.observeActiveRow(gameId).collect { activeSave ->
-                val newChannel = activeSave?.channelName
+                val newChannel = activeSaveRepository.getActiveChannel(gameId)
                 val newTimestamp = activeSave?.cachedAt?.toEpochMilli()
                 _uiState.update { state ->
                     val oldTimestamp = state.saveStatusInfo?.activeSaveTimestamp
@@ -1006,6 +1029,16 @@ class GameDetailViewModel @Inject constructor(
                         else -> state
                     }
                 }
+            }
+        }
+    }
+
+    private fun observeSaveStatus(gameId: Long, emulatorId: String?) {
+        saveStatusObserverJob?.cancel()
+        if (emulatorId == null) return
+        saveStatusObserverJob = viewModelScope.launch {
+            saveManagement.observeSaveStatusInfo(gameId, emulatorId).collect { fresh ->
+                if (fresh != null) _uiState.update { it.copy(saveStatusInfo = fresh) }
             }
         }
     }
@@ -1120,12 +1153,12 @@ class GameDetailViewModel @Inject constructor(
         }
     }
 
-    fun promptOrDownload() {
+    fun promptOrDownload(ignoresEarlyPress: Boolean = true) {
         siblingChoice.requestDownload(viewModelScope, currentGameId) { chosenGameId ->
             if (chosenGameId == currentGameId) {
-                promptOrDownloadCurrent(debounceFrom = pageLoadTime)
+                promptOrDownloadCurrent(debounceFrom = if (ignoresEarlyPress) pageLoadTime else 0L)
             } else {
-                _uiState.update { it.copy(menuFocusIndex = 0) }
+                _uiState.update { it.copy(requestedFocus = DetailFocus()) }
                 loadGame(chosenGameId)
                 promptOrDownloadCurrent(debounceFrom = 0L)
             }
@@ -1148,7 +1181,7 @@ class GameDetailViewModel @Inject constructor(
     private fun showActiveVariantChooser() {
         toggleMoreOptions()
         siblingChoice.openActiveVariant(viewModelScope, currentGameId) { shownGameId ->
-            _uiState.update { it.copy(menuFocusIndex = 0) }
+            _uiState.update { it.copy(requestedFocus = DetailFocus()) }
             loadGame(shownGameId)
         }
     }
@@ -1227,11 +1260,11 @@ class GameDetailViewModel @Inject constructor(
         if (!displayedGame.isSteamGame || displayedGame.id != gameId) return
         val refreshVersion = ++steamLauncherRefreshVersion
         viewModelScope.launch {
-            val ownerUserId = preferencesRepository.userPreferences.first().rommUserId
+            val ownerUserId = syncPreferencesRepository.preferences.first().rommUserId
             val game = gameRepository.getById(gameId) ?: return@launch
             val candidates = steamLauncherCandidates(game)
             val pathExists = downloadFileStatusRepository.pathExists(game.localPath)
-            if (preferencesRepository.userPreferences.first().rommUserId != ownerUserId) return@launch
+            if (syncPreferencesRepository.preferences.first().rommUserId != ownerUserId) return@launch
             _uiState.update { state ->
                 val currentGame = state.game ?: return@update state
                 if (refreshVersion != steamLauncherRefreshVersion || currentGameId != gameId || currentGame.id != gameId) {
@@ -1254,7 +1287,12 @@ class GameDetailViewModel @Inject constructor(
 
     // --- Play/Launch ---
 
-    fun primaryAction(origin: LaunchOrigin = LaunchOrigin.INTERNAL) {
+    /**
+     * Runs the page's main button: play, install, resume or download. [requestedElsewhere] marks a
+     * press made on another screen that opened this page to carry it out. Such a download starts
+     * however recently the page loaded, where one pressed on the page itself is ignored at first.
+     */
+    fun primaryAction(origin: LaunchOrigin = LaunchOrigin.INTERNAL, requestedElsewhere: Boolean = false) {
         val now = System.currentTimeMillis()
         if (now - lastActionTime < actionDebounceMs) return
         lastActionTime = now
@@ -1276,7 +1314,7 @@ class GameDetailViewModel @Inject constructor(
                 if (game != null && game.isSteamGame) {
                     linkSteamLauncher()
                 } else {
-                    promptOrDownload()
+                    promptOrDownload(ignoresEarlyPress = !requestedElsewhere)
                 }
             }
             GameDownloadStatus.PAUSED, GameDownloadStatus.WAITING_FOR_STORAGE ->
@@ -1286,11 +1324,16 @@ class GameDetailViewModel @Inject constructor(
         }
     }
 
-    fun playGame(discId: Long? = null, origin: LaunchOrigin = LaunchOrigin.INTERNAL) {
+    fun playGame(
+        discId: Long? = null,
+        origin: LaunchOrigin = LaunchOrigin.INTERNAL,
+        displayId: Int? = null
+    ) {
         if (origin != LaunchOrigin.INTERNAL) pendingLaunchOrigin = origin
 
         viewModelScope.launch {
             val currentGame = _uiState.value.game ?: return@launch
+            if (displayId != null) gameLaunchDelegate.rememberScreen(currentGameId, displayId)
 
             if (currentGame.isBuiltInEmulator) {
                 if (playOptionsDelegate.shouldShowModeSelection(currentGameId)) {
@@ -1299,7 +1342,7 @@ class GameDetailViewModel @Inject constructor(
                 }
             }
 
-            val callbacks = makeLaunchCallbacks()
+            val callbacks = makeLaunchCallbacks(overrideDisplayId = displayId)
             gameLaunchDelegate.launchGame(
                 scope = viewModelScope,
                 gameId = currentGameId,
@@ -1412,11 +1455,28 @@ class GameDetailViewModel @Inject constructor(
 
     // --- More Options delegate forwarding ---
 
+    val moreOptions: GameOptionsController get() = moreOptionsDelegate.options
+
     fun toggleMoreOptions() {
         val opening = !_uiState.value.showMoreOptions
         val targets = if (opening) launchDisplayTargets() else emptyList()
         _uiState.update { it.copy(launchDisplayNumbers = targets.map { target -> target.number }) }
         moreOptionsDelegate.toggleMoreOptions()
+    }
+
+    fun closeMoreOptions() {
+        if (_uiState.value.showMoreOptions) toggleMoreOptions()
+    }
+
+    fun runMoreOption(
+        row: GameOptionRow,
+        onBack: () -> Unit,
+        onNavigateToPlatformSettings: (Long) -> Unit
+    ): InputResult {
+        val action = row.moreOptionAction()
+        if (action == null || !row.isEnabled) return InputResult.handled(SoundType.SILENT)
+        handleMoreOptionAction(action, onBack, onNavigateToPlatformSettings)
+        return InputResult.HANDLED
     }
 
     private fun showLaunchDisplayNumbers(show: Boolean) {
@@ -1428,45 +1488,12 @@ class GameDetailViewModel @Inject constructor(
         }
     }
 
-    private fun moreOptionsContext(): MoreOptionsContext {
-        val state = _uiState.value
-        return MoreOptionsContext(
-            isDownloaded = state.downloadStatus == GameDownloadStatus.DOWNLOADED,
-            playableWithoutFile = state.playableWithoutFile,
-            isRommGame = state.game?.isRommGame == true,
-            isLocalOnly = state.game?.isLocalOnly == true,
-            isAndroidApp = state.game?.isAndroidApp == true,
-            isSteamGame = state.game?.isSteamGame == true,
-            canRemoveFromLibrary = state.game?.canRemoveFromLibrary == true,
-            canManageSaves = state.game?.canManageSaves == true,
-            canManageStates = state.game?.canManageStates == true,
-            hasSteamBackups = steamBackupsDelegate.state.value.isAvailable,
-            isMultiDisc = state.game?.isMultiDisc == true,
-            hasVariants = state.hasVariants,
-            hasSiblingGroup = state.hasSiblingGroup,
-            hasUpdates = state.updateFiles.isNotEmpty() || state.dlcFiles.isNotEmpty(),
-            hasManageableFiles = state.hasManageableFiles,
-            platformSlug = state.game?.platformSlug,
-            launchDisplayCount = state.launchDisplayNumbers.size,
-            offersDownload = state.stream?.leads == true,
-            hasMusic = state.hasGameMusic,
-            canRemoveOriginal = state.canRemoveOriginal
-        )
-    }
-
     private fun launchDisplayTargets(): List<com.nendo.argosy.util.AttachedScreen> =
         com.nendo.argosy.DualScreenManagerHolder.instance?.focusableDisplays().orEmpty()
 
-    fun moveDocumentFocus(delta: Int) {
-        val documents = _uiState.value.documents
-        if (documents.isEmpty()) return
-        val next = (_uiState.value.documentFocusIndex + delta).mod(documents.size)
-        _uiState.update { it.copy(documentFocusIndex = next) }
-    }
-
-    fun openFocusedDocument() {
+    private fun openFocusedDocument() {
         val state = _uiState.value
-        state.documents.getOrNull(state.documentFocusIndex)?.let { openDocument(it) }
+        state.documents.getOrNull(state.detailFocus.index)?.let { openDocument(it) }
     }
 
     fun openDocument(document: GameDocument) {
@@ -1486,9 +1513,6 @@ class GameDetailViewModel @Inject constructor(
     fun toggleDocumentHighlightAt(pageLine: Int) = documentReaderController.toggleHighlightAt(pageLine)
 
     fun cycleDocumentHighlightColor(firstLine: Int) = documentReaderController.cycleHighlightColor(firstLine)
-
-    private fun isLaunchDisplayRowFocused(): Boolean =
-        moreOptionsDelegate.resolveOptionAction(moreOptionsContext()) == MoreOptionAction.LaunchOnDisplay
 
     fun cycleLaunchDisplay(delta: Int) {
         moreOptionsDelegate.cycleLaunchDisplay(delta, _uiState.value.launchDisplayNumbers.size)
@@ -1510,10 +1534,6 @@ class GameDetailViewModel @Inject constructor(
         )
     }
 
-    fun moveOptionsFocus(delta: Int) {
-        moreOptionsDelegate.moveOptionsFocus(delta, moreOptionsContext())
-    }
-
     fun handleMoreOptionAction(
         action: MoreOptionAction,
         onBack: () -> Unit,
@@ -1521,6 +1541,35 @@ class GameDetailViewModel @Inject constructor(
     ) {
         val isAndroidApp = _uiState.value.game?.isAndroidApp == true
         when (action) {
+            MoreOptionAction.Resume -> {
+                toggleMoreOptions()
+                primaryAction()
+            }
+            is MoreOptionAction.MoveToDisplay -> {
+                moveRunningGame(action.slot)
+                toggleMoreOptions()
+            }
+            MoreOptionAction.CloseGame -> {
+                requestCloseRunningGame()
+                toggleMoreOptions()
+            }
+            MoreOptionAction.Stream -> {
+                toggleMoreOptions()
+                openStream()
+            }
+            MoreOptionAction.StartOptions -> {
+                toggleMoreOptions()
+                showPlayOptions()
+            }
+            MoreOptionAction.SyncSaves -> {
+                toggleMoreOptions()
+                syncSavesNow()
+            }
+            MoreOptionAction.VisibleToFriends -> togglePrivacy()
+            MoreOptionAction.PerGameSettings -> {
+                toggleMoreOptions()
+                showPerGameSettings()
+            }
             MoreOptionAction.Download -> {
                 toggleMoreOptions()
                 promptOrDownload()
@@ -1552,10 +1601,7 @@ class GameDetailViewModel @Inject constructor(
             MoreOptionAction.RefreshTitleId -> refreshTitleId()
             MoreOptionAction.MatchGame -> {
                 toggleMoreOptions()
-                val gameId = currentGameId
-                metadataMatchDelegate.open(viewModelScope, gameId, _uiState.value.game?.title.orEmpty()) {
-                    viewModelScope.launch { loadGame(gameId) }
-                }
+                openMetadataMatch()
             }
             MoreOptionAction.SpeedrunSplits -> {
                 toggleMoreOptions()
@@ -1608,19 +1654,6 @@ class GameDetailViewModel @Inject constructor(
                     }
                 }
             }
-        }
-    }
-
-    fun confirmOptionSelection(
-        onBack: () -> Unit,
-        onNavigateToPlatformSettings: (Long) -> Unit = {}
-    ) {
-        val state = _uiState.value
-        val action = moreOptionsDelegate.resolveOptionAction(moreOptionsContext())
-        if (action != null) {
-            handleMoreOptionAction(action, onBack, onNavigateToPlatformSettings)
-        } else {
-            toggleMoreOptions()
         }
     }
 
@@ -1906,6 +1939,14 @@ class GameDetailViewModel @Inject constructor(
         viewModelScope.launch { perGameSettingsDelegate.applyGpuDriverEntry(currentGameId, entry) }
     }
 
+    fun openPerGameProfilePicker() = perGameSettingsDelegate.openProfilePicker()
+
+    fun dismissPerGameProfilePicker() = perGameSettingsDelegate.dismissProfilePicker()
+
+    fun selectPerGameProfile(index: Int) {
+        viewModelScope.launch { perGameSettingsDelegate.selectProfile(currentGameId, index) }
+    }
+
     fun openPerGameMemcardPicker() = perGameSettingsDelegate.openMemcardPicker()
 
     fun dismissPerGameMemcardPicker() = perGameSettingsDelegate.dismissMemcardPicker()
@@ -1940,6 +1981,7 @@ class GameDetailViewModel @Inject constructor(
             PerGameSettingsRow.EXTENSION -> cyclePerGameExtension(1)
             PerGameSettingsRow.BACKEND -> cyclePerGameBackend(1)
             PerGameSettingsRow.GPU_DRIVER -> openPerGameGpuDriverPicker()
+            PerGameSettingsRow.PERFORMANCE_PROFILE -> openPerGameProfilePicker()
             PerGameSettingsRow.PLATFORM_SETTINGS -> {
                 dismissPerGameSettings()
                 _uiState.value.game?.platformId?.let(onNavigateToPlatformSettings)
@@ -2200,7 +2242,7 @@ class GameDetailViewModel @Inject constructor(
         val game = _uiState.value.game ?: return
         moreOptionsDelegate.reset()
         viewModelScope.launch {
-            val builtinEnabled = preferencesRepository.userPreferences.first().builtinLibretroEnabled
+            val builtinEnabled = builtinEmulatorPreferencesRepository.isBuiltinLibretroEnabled().first()
             pickerModalDelegate.showEmulatorPicker(
                 game.id,
                 game.platformId,
@@ -2360,63 +2402,103 @@ class GameDetailViewModel @Inject constructor(
 
     fun showLaunchError(message: NotificationText) = notificationManager.showError(message)
 
-    // --- Navigation ---
+    fun setNarrowLayout(narrow: Boolean) {
+        _uiState.update { if (it.isNarrowLayout == narrow) it else it.copy(isNarrowLayout = narrow) }
+    }
 
-    fun navigateToPreviousGame() {
-        gameNavigationContext.getPreviousGameId(currentGameId)?.let { prevId ->
-            _uiState.update { it.copy(menuFocusIndex = 0) }
-            loadGame(prevId)
+    fun setOverviewButtonsStacked(stacked: Boolean) {
+        _uiState.update { if (it.overviewButtonsStacked == stacked) it else it.copy(overviewButtonsStacked = stacked) }
+    }
+
+    /**
+     * Moves focus one d-pad press. False when the press moved nothing.
+     */
+    fun moveDetailFocus(dx: Int, dy: Int): Boolean {
+        val before = _uiState.value
+        val next = before.detailFocus.moved(dx, dy, before.detailLayout)
+        if (next != null) applyDetailFocus(next)
+        val reached = next ?: before.detailFocus
+        val atReviewsEnd = reached.section == DetailSection.REVIEWS && reached.zone == DetailZone.SECTION &&
+            reached.index >= before.reviewRowCount - 1
+        if (dy > 0 && atReviewsEnd) {
+            before.reviewPage?.let { socialRepository.loadMoreGameReviews(it.igdbId) }
         }
+        return next != null
     }
 
-    fun navigateToNextGame() {
-        gameNavigationContext.getNextGameId(currentGameId)?.let { nextId ->
-            _uiState.update { it.copy(menuFocusIndex = 0) }
-            loadGame(nextId)
-        }
+    fun stepDetailRail(delta: Int): Boolean {
+        val state = _uiState.value
+        val next = state.detailFocus.steppedAlongRail(delta, state.detailLayout) ?: return false
+        applyDetailFocus(next)
+        return true
     }
 
-    // --- Menu ---
-
-    private fun menuLayoutState(): MenuLayoutState {
-        return _uiState.value.menuLayoutState
+    fun focusDetailRail(section: DetailSection) {
+        applyDetailFocus(_uiState.value.detailLayout.railFocus(section))
     }
 
-    fun moveMenuFocus(delta: Int) {
-        val maxIndex = menuLayout.maxFocusIndex(menuLayoutState())
+    /**
+     * A tap on stop [index] of [section]: focus moves there and the stop runs.
+     */
+    fun tapDetailStop(section: DetailSection, index: Int, onNavigateToGame: (Long) -> Unit) {
+        val layout = _uiState.value.detailLayout
+        applyDetailFocus(DetailFocus(section, DetailZone.SECTION, index).within(layout))
+        confirmDetailFocus(onNavigateToGame)
+    }
+
+    private fun leaveDetailSection(): Boolean {
+        val state = _uiState.value
+        val next = state.detailFocus.steppedOut(state.detailLayout) ?: return false
+        applyDetailFocus(next)
+        return true
+    }
+
+    private fun applyDetailFocus(next: DetailFocus) {
+        val previous = _uiState.value.detailFocus.section
+        _uiState.update { it.copy(requestedFocus = next, achievementEntryFocusRaId = null) }
+        if (next.section == DetailSection.REVIEWS && previous != DetailSection.REVIEWS) requestReviews()
+    }
+
+    fun setAchievementFilter(filter: AchievementFilter) {
         _uiState.update { state ->
-            val newIndex = (state.menuFocusIndex + delta).coerceIn(0, maxIndex)
-            state.copy(menuFocusIndex = newIndex)
+            if (state.achievementFilter == filter) state else state.copy(achievementFilter = filter)
         }
     }
 
-    fun setMenuFocusIndex(index: Int) {
-        val maxIndex = menuLayout.maxFocusIndex(menuLayoutState())
-        _uiState.update { state ->
-            state.copy(menuFocusIndex = index.coerceIn(0, maxIndex))
+    fun confirmDetailFocus(onNavigateToGame: (Long) -> Unit) {
+        val state = _uiState.value
+        val focus = state.detailFocus
+        if (focus.zone == DetailZone.RAIL) {
+            moveDetailFocus(1, 0)
+            return
+        }
+        when (focus.section) {
+            DetailSection.OVERVIEW -> when (state.detailLayout.overviewStop(focus)) {
+                OverviewStop.PLAY -> primaryAction()
+                OverviewStop.FAVORITE -> toggleFavorite()
+                OverviewStop.OPTIONS -> toggleMoreOptions()
+                OverviewStop.MATCH -> openMetadataMatch()
+                OverviewStop.DESCRIPTION, null -> Unit
+            }
+            DetailSection.SCREENSHOTS -> openScreenshotViewer(focus.index)
+            DetailSection.ACHIEVEMENTS -> {
+                val row = focus.achievementRow
+                if (row == null) {
+                    setAchievementFilter(AchievementFilter.entries[focus.index])
+                } else {
+                    openAchievement(row)
+                }
+            }
+            DetailSection.DOCUMENTS -> openFocusedDocument()
+            DetailSection.REVIEWS -> confirmReviewListSelection()
+            DetailSection.RELATED -> state.relatedGames.getOrNull(focus.index)?.id?.let(onNavigateToGame)
         }
     }
 
-    fun executeMenuAction() {
-        val state = menuLayoutState()
-        when (val item = menuLayout.itemAtFocusIndex(_uiState.value.menuFocusIndex, state)) {
-            MenuItem.Play -> primaryAction()
-            MenuItem.Stream -> openStream()
-            is MenuItem.MoveToDisplay -> moveRunningGame(item.slot)
-            MenuItem.Saves -> syncSavesNow()
-            MenuItem.Favorite -> toggleFavorite()
-            MenuItem.Privacy -> togglePrivacy()
-            MenuItem.PerGameSettings -> showPerGameSettings()
-            MenuItem.Options -> toggleMoreOptions()
-            MenuItem.Details -> {}
-            MenuItem.Description -> {}
-            MenuItem.Screenshots -> openScreenshotViewer()
-            MenuItem.Documents -> openFocusedDocument()
-            MenuItem.Reviews -> showReviewList()
-            MenuItem.Achievements -> showAchievementList()
-            MenuItem.RelatedGames -> {}
-            MenuItem.CloseGame -> requestCloseRunningGame()
-            null -> {}
+    private fun openMetadataMatch() {
+        val gameId = currentGameId
+        metadataMatchDelegate.open(viewModelScope, gameId, _uiState.value.game?.title.orEmpty()) {
+            viewModelScope.launch { loadGame(gameId) }
         }
     }
 
@@ -2429,22 +2511,17 @@ class GameDetailViewModel @Inject constructor(
 
     private fun applyRunningMark(mark: com.nendo.argosy.ui.common.RunningGameUi?) {
         _uiState.update { state ->
-            val next = state.copy(
+            state.copy(
                 running = mark,
                 runningMoveTargets = if (mark == null) emptyList() else state.runningMoveTargets
             )
-            val maxIndex = menuLayout.maxFocusIndex(next.menuLayoutState)
-            if (next.menuFocusIndex > maxIndex) next.copy(menuFocusIndex = maxIndex) else next
         }
         moveTargetsJob?.cancel()
         if (mark == null) return
         moveTargetsJob = viewModelScope.launch {
             val targets = runningGameMenu.moveTargets(mark)
             _uiState.update { state ->
-                if (state.running?.taskId != mark.taskId) return@update state
-                val next = state.copy(runningMoveTargets = targets)
-                val maxIndex = menuLayout.maxFocusIndex(next.menuLayoutState)
-                if (next.menuFocusIndex > maxIndex) next.copy(menuFocusIndex = maxIndex) else next
+                if (state.running?.taskId != mark.taskId) state else state.copy(runningMoveTargets = targets)
             }
         }
     }
@@ -2463,7 +2540,7 @@ class GameDetailViewModel @Inject constructor(
     }
 
     private fun loadRelatedGames(game: com.nendo.argosy.data.local.entity.GameEntity) {
-        _uiState.update { it.copy(relatedGames = emptyList(), relatedFocusIndex = 0) }
+        _uiState.update { it.copy(relatedGames = emptyList()) }
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val related = getRelatedGamesUseCase(game)
             val platformNames = related.map { it.platformId }.distinct()
@@ -2476,7 +2553,7 @@ class GameDetailViewModel @Inject constructor(
                     ?.let { mapped.copy(gradientColors = it) } ?: mapped
             }
             if (currentGameId == game.id) {
-                _uiState.update { it.copy(relatedGames = ui, relatedFocusIndex = 0) }
+                _uiState.update { it.copy(relatedGames = ui) }
             }
             val requests = related.map {
                 com.nendo.argosy.ui.screens.common.GameGradientRequest(it.id, art[it.id]?.coverPath)
@@ -2487,72 +2564,14 @@ class GameDetailViewModel @Inject constructor(
         }
     }
 
-    fun moveRelatedFocus(delta: Int) {
-        _uiState.update { state ->
-            if (state.relatedGames.isEmpty()) state
-            else state.copy(relatedFocusIndex = (state.relatedFocusIndex + delta).coerceIn(0, state.relatedGames.size - 1))
-        }
-    }
-
-    fun setRelatedFocusIndex(index: Int) {
-        _uiState.update { state ->
-            if (state.relatedGames.isEmpty()) state
-            else state.copy(relatedFocusIndex = index.coerceIn(0, state.relatedGames.size - 1))
-        }
-    }
-
-    fun focusedRelatedGameId(): Long? =
-        _uiState.value.let { it.relatedGames.getOrNull(it.relatedFocusIndex)?.id }
-
-    // --- Achievements ---
-
-    fun showReviewList() {
+    private fun requestReviews() {
         val igdbId = _uiState.value.game?.igdbId?.toInt() ?: return
         socialRepository.requestGameReviews(igdbId)
-        _uiState.update { it.copy(showReviewList = true, reviewListFocusIndex = 0) }
     }
 
-    fun hideReviewList() {
-        _uiState.update { it.copy(showReviewList = false, reviewListFocusIndex = 0) }
-    }
-
-    /**
-     * Reaching the end of the list asks for the next public page. The friends block and the
-     * caller's own review sit above it and never grow, so only the tail can load more.
-     */
-    fun moveReviewListFocus(delta: Int) {
+    private fun confirmReviewListSelection() {
         val state = _uiState.value
-        val count = reviewListEntryCount(state)
-        if (count == 0) return
-        _uiState.update { current ->
-            current.copy(reviewListFocusIndex = (current.reviewListFocusIndex + delta).coerceIn(0, count - 1))
-        }
-        val page = state.reviewPage ?: return
-        if (delta > 0 && _uiState.value.reviewListFocusIndex >= count - 1) {
-            socialRepository.loadMoreGameReviews(page.igdbId)
-        }
-    }
-
-    private fun reviewListEntryCount(state: GameDetailUiState): Int {
-        val writeRow = if (state.reviewListHasWriteRow) 1 else 0
-        val page = state.reviewPage ?: return writeRow
-        return writeRow + (if (page.myReview != null) 1 else 0) + page.friends.size + page.public.size
-    }
-
-    fun tapReviewListEntry(index: Int) {
-        val count = reviewListEntryCount(_uiState.value)
-        if (count == 0) return
-        _uiState.update { it.copy(reviewListFocusIndex = index.coerceIn(0, count - 1)) }
-        confirmReviewListSelection()
-    }
-
-    /**
-     * Only the first row can be acted on: it is either the reader's own review or the row that
-     * stands in for it. Every other card belongs to someone else.
-     */
-    fun confirmReviewListSelection() {
-        val state = _uiState.value
-        if (state.reviewListFocusIndex != 0) return
+        if (state.detailFocus.index != 0) return
         if (state.reviewListHasWriteRow || state.reviewPage?.myReview != null) openReviewEditor()
     }
 
@@ -2600,6 +2619,8 @@ class GameDetailViewModel @Inject constructor(
 
     fun requestReviewEditorKeyboard() = updateReviewEditor { it.requestingKeyboard() }
 
+    fun closeReviewEditorKeyboard() = updateReviewEditor { it.closingKeyboard() }
+
     fun submitReview() {
         val editor = _uiState.value.reviewEditor ?: return
         if (editor.hasConfirm || !editor.canSubmit) return
@@ -2644,48 +2665,29 @@ class GameDetailViewModel @Inject constructor(
         }
     }
 
-    fun showAchievementList() {
-        _uiState.update {
-            it.copy(showAchievementList = true, achievementListFocusIndex = 0, achievementEntryFocusRaId = null)
-        }
-    }
-
     /**
-     * Opens the achievement list on arrival from another screen, focused on [achievementRaId] once
-     * the game's achievements are known, or on the first row when it is zero. Runs once per screen.
-     * Comments stay closed until a row is chosen.
+     * Opens the Achievements section on arrival from another screen, focused on [achievementRaId]
+     * once the game's achievements are known, or on the first row when it is zero. Runs once per
+     * screen. Comments stay closed until a row is chosen.
      */
     fun openAchievementsOnEntry(achievementRaId: Long) {
         if (achievementEntryHandled) return
         achievementEntryHandled = true
         _uiState.update {
             it.copy(
-                showAchievementList = true,
-                achievementListFocusIndex = 0,
+                requestedFocus = DetailFocus(DetailSection.ACHIEVEMENTS, DetailZone.SECTION, ACHIEVEMENT_FILTER_STOPS),
+                achievementFilter = AchievementFilter.ALL,
                 achievementEntryFocusRaId = achievementRaId
             ).withAchievementEntryFocus(achievementDelegate.achievements.value)
         }
     }
 
-    fun hideAchievementList() {
-        achievementComments.close()
-        _uiState.update {
-            it.copy(showAchievementList = false, achievementListFocusIndex = 0, achievementEntryFocusRaId = null)
-        }
-    }
-
-    fun openAchievementComments(index: Int = _uiState.value.achievementListFocusIndex) {
-        val achievement = _uiState.value.game?.achievements?.unlockedFirst()?.getOrNull(index) ?: return
-        _uiState.update { it.copy(achievementListFocusIndex = index) }
-        achievementComments.open(achievement)
-    }
-
-    fun moveAchievementListFocus(delta: Int) {
-        val achievements = _uiState.value.game?.achievements ?: return
-        if (achievements.isEmpty()) return
-        _uiState.update { state ->
-            val newIndex = (state.achievementListFocusIndex + delta).coerceIn(0, achievements.size - 1)
-            state.copy(achievementListFocusIndex = newIndex)
+    private fun openAchievement(row: Int) {
+        val achievement = _uiState.value.achievementRows.getOrNull(row) ?: return
+        if (achievement.isConcealed) {
+            _uiState.update { it.copy(revealedAchievementKeys = it.revealedAchievementKeys + achievement.key) }
+        } else {
+            achievementComments.open(achievement)
         }
     }
 
@@ -2720,7 +2722,7 @@ class GameDetailViewModel @Inject constructor(
 
     fun disableSaveSync() {
         viewModelScope.launch {
-            preferencesRepository.setSaveSyncEnabled(false)
+            syncPreferencesRepository.setSaveSyncEnabled(false)
             _uiState.update { it.copy(showPermissionModal = false) }
             playGame()
         }
@@ -2777,19 +2779,13 @@ class GameDetailViewModel @Inject constructor(
         screenshotDelegate.reset()
         siblingChoice.reset()
         achievementComments.close()
+        if (!heldForTimeline) saveManagement.saveChannelDelegate.closeFor(currentGameId)
         _uiState.update {
             it.copy(
                 showPermissionModal = false,
                 showAddToCollectionModal = false,
                 showCreateCollectionDialog = false,
-                showAchievementList = false,
-                achievementEntryFocusRaId = null,
-                saveChannel = it.saveChannel.copy(
-                    isVisible = false,
-                    showRestoreConfirmation = false,
-                    showRenameDialog = false,
-                    showDeleteConfirmation = false
-                )
+                achievementEntryFocusRaId = null
             )
         }
     }
@@ -2798,18 +2794,20 @@ class GameDetailViewModel @Inject constructor(
 
     fun createInputHandler(
         onBack: () -> Unit,
-        onNavigateToPlatformSettings: (Long) -> Unit = {},
-        onSnapUp: () -> Boolean = { false },
-        onSnapDown: () -> Boolean = { false },
+        onScrollDescription: (direction: Int) -> Boolean = { false },
         onScrollContent: (direction: Int) -> Boolean = { false },
-        onSectionLeft: () -> Unit = {},
-        onSectionRight: () -> Unit = {},
-        onPrevGame: () -> Unit = {},
-        onNextGame: () -> Unit = {},
-        isInScreenshotsSection: () -> Boolean = { false },
         onNavigateToGame: (Long) -> Unit = {}
     ): InputHandler = object : InputHandler {
-        private fun vertical(direction: Int, onBase: () -> Boolean): InputResult {
+        private fun moved(moved: Boolean): InputResult =
+            if (moved) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+
+        private fun moveVertically(direction: Int): Boolean {
+            val state = _uiState.value
+            val onDescription = state.detailLayout.overviewStop(state.detailFocus) == OverviewStop.DESCRIPTION
+            return (onDescription && onScrollDescription(direction)) || moveDetailFocus(0, direction)
+        }
+
+        private fun vertical(direction: Int, onBase: () -> InputResult): InputResult {
             routeSnapshotInput { if (direction < 0) it.onUp() else it.onDown() }?.let { return it }
             val state = _uiState.value
             val saveState = state.saveChannel
@@ -2845,20 +2843,21 @@ class GameDetailViewModel @Inject constructor(
                 }
                 state.showRatingsStatusMenu -> { changeRatingsStatusFocus(direction); InputResult.HANDLED }
                 state.showPlayOptions -> { movePlayOptionsFocus(direction); InputResult.HANDLED }
-                state.showMoreOptions -> { moveOptionsFocus(direction); InputResult.HANDLED }
-                state.showAchievementList -> { moveAchievementListFocus(direction); InputResult.HANDLED }
-                state.showReviewList -> { moveReviewListFocus(direction); InputResult.HANDLED }
-                else -> if (onBase()) InputResult.HANDLED else InputResult.UNHANDLED
+                state.showMoreOptions -> InputResult.HANDLED
+                else -> onBase()
             }
         }
 
-        override fun onUp(): InputResult = vertical(-1, onSnapUp)
+        private fun scrolled(direction: Int): InputResult =
+            if (onScrollContent(direction)) InputResult.HANDLED else InputResult.UNHANDLED
 
-        override fun onDown(): InputResult = vertical(1, onSnapDown)
+        override fun onUp(): InputResult = vertical(-1) { moved(moveVertically(-1)) }
 
-        override fun onRightStickUp(): InputResult = vertical(-1) { onScrollContent(-1) }
+        override fun onDown(): InputResult = vertical(1) { moved(moveVertically(1)) }
 
-        override fun onRightStickDown(): InputResult = vertical(1) { onScrollContent(1) }
+        override fun onRightStickUp(): InputResult = vertical(-1) { scrolled(-1) }
+
+        override fun onRightStickDown(): InputResult = vertical(1) { scrolled(1) }
 
         override fun onLeft(): InputResult {
             routeSnapshotInput { it.onLeft() }?.let { return it }
@@ -2884,7 +2883,6 @@ class GameDetailViewModel @Inject constructor(
                 state.showRatingPicker -> { changeRatingValue(-1); return InputResult.HANDLED }
                 state.showPermissionModal -> return InputResult.HANDLED
                 state.showStatusPicker -> return InputResult.HANDLED
-                state.showAchievementList -> return InputResult.HANDLED
                 state.showExtractionFailedPrompt -> { moveExtractionPromptFocus(-1); return InputResult.HANDLED }
                 pickerState.showFilePicker -> {
                     if (!pickerModalDelegate.moveFilePickerButtonFocus(-1)) {
@@ -2892,12 +2890,9 @@ class GameDetailViewModel @Inject constructor(
                     }
                     return InputResult.HANDLED
                 }
-                state.showMoreOptions -> {
-                    if (isLaunchDisplayRowFocused()) cycleLaunchDisplay(-1)
-                    return InputResult.HANDLED
-                }
+                state.showMoreOptions -> return InputResult.HANDLED
                 state.showAddToCollectionModal || state.showRatingsStatusMenu || state.showPlayOptions || pickerState.hasAnyPickerOpen || state.showMissingDiscPrompt -> return InputResult.HANDLED
-                else -> { onSectionLeft(); return InputResult.HANDLED }
+                else -> return moved(moveDetailFocus(-1, 0))
             }
         }
 
@@ -2925,7 +2920,6 @@ class GameDetailViewModel @Inject constructor(
                 state.showRatingPicker -> { changeRatingValue(1); return InputResult.HANDLED }
                 state.showPermissionModal -> return InputResult.HANDLED
                 state.showStatusPicker -> return InputResult.HANDLED
-                state.showAchievementList -> return InputResult.HANDLED
                 state.showExtractionFailedPrompt -> { moveExtractionPromptFocus(1); return InputResult.HANDLED }
                 pickerState.showFilePicker -> {
                     if (!pickerModalDelegate.moveFilePickerButtonFocus(1)) {
@@ -2933,12 +2927,9 @@ class GameDetailViewModel @Inject constructor(
                     }
                     return InputResult.HANDLED
                 }
-                state.showMoreOptions -> {
-                    if (isLaunchDisplayRowFocused()) cycleLaunchDisplay(1)
-                    return InputResult.HANDLED
-                }
+                state.showMoreOptions -> return InputResult.HANDLED
                 state.showAddToCollectionModal || state.showRatingsStatusMenu || state.showPlayOptions || pickerState.hasAnyPickerOpen || state.showMissingDiscPrompt -> return InputResult.HANDLED
-                else -> { onSectionRight(); return InputResult.HANDLED }
+                else -> return moved(moveDetailFocus(1, 0))
             }
         }
 
@@ -2959,9 +2950,9 @@ class GameDetailViewModel @Inject constructor(
                 }
                 return InputResult.HANDLED
             }
-            if (state.showPermissionModal || state.showAchievementList) return InputResult.HANDLED
+            if (state.showPermissionModal) return InputResult.HANDLED
             if (saveState.showRestoreConfirmation || state.showScreenshotViewer || state.showRatingPicker || state.showStatusPicker || state.showAddToCollectionModal || state.showRatingsStatusMenu || state.showPlayOptions || state.showMoreOptions || pickerState.hasAnyPickerOpen || state.showMissingDiscPrompt || state.showExtractionFailedPrompt) return InputResult.HANDLED
-            onPrevGame(); return InputResult.HANDLED
+            return if (stepDetailRail(-1)) InputResult.handled(SoundType.SECTION_CHANGE) else moved(false)
         }
 
         override fun onNextSection(): InputResult {
@@ -2983,9 +2974,9 @@ class GameDetailViewModel @Inject constructor(
                 }
                 return InputResult.HANDLED
             }
-            if (state.showPermissionModal || state.showAchievementList) return InputResult.HANDLED
+            if (state.showPermissionModal) return InputResult.HANDLED
             if (saveState.showRestoreConfirmation || state.showScreenshotViewer || state.showRatingPicker || state.showStatusPicker || state.showAddToCollectionModal || state.showRatingsStatusMenu || state.showPlayOptions || state.showMoreOptions || pickerState.hasAnyPickerOpen || state.showMissingDiscPrompt || state.showExtractionFailedPrompt) return InputResult.HANDLED
-            onNextGame(); return InputResult.HANDLED
+            return if (stepDetailRail(1)) InputResult.handled(SoundType.SECTION_CHANGE) else moved(false)
         }
 
         override fun onConfirm(): InputResult {
@@ -3007,8 +2998,6 @@ class GameDetailViewModel @Inject constructor(
                 saveState.isVisible -> confirmSaveCacheSelection()
                 state.isViewerOnVideo -> toggleViewerVideoPlayback()
                 state.showScreenshotViewer -> closeScreenshotViewer()
-                state.showAchievementList -> openAchievementComments()
-                state.showReviewList -> confirmReviewListSelection()
                 state.showPermissionModal -> return InputResult.HANDLED
                 state.showRatingPicker -> confirmRating()
                 state.showStatusPicker -> confirmStatus()
@@ -3025,10 +3014,8 @@ class GameDetailViewModel @Inject constructor(
                 state.showAddToCollectionModal -> confirmCollectionSelection()
                 state.showRatingsStatusMenu -> confirmRatingsStatusSelection()
                 state.showPlayOptions -> confirmPlayOptionSelection()
-                state.showMoreOptions -> confirmOptionSelection(onBack, onNavigateToPlatformSettings)
-                menuLayout.itemAtFocusIndex(state.menuFocusIndex, menuLayoutState()) == MenuItem.RelatedGames ->
-                    focusedRelatedGameId()?.let(onNavigateToGame)
-                else -> executeMenuAction()
+                state.showMoreOptions -> Unit
+                else -> confirmDetailFocus(onNavigateToGame)
             }
             return InputResult.HANDLED
         }
@@ -3052,8 +3039,6 @@ class GameDetailViewModel @Inject constructor(
                 saveState.showScreenshotPreview -> dismissScreenshotPreview()
                 saveState.isVisible -> dismissSaveCacheDialog()
                 state.showScreenshotViewer -> closeScreenshotViewer()
-                state.showAchievementList -> hideAchievementList()
-                state.showReviewList -> hideReviewList()
                 state.showRatingPicker -> dismissRatingPicker()
                 state.showStatusPicker -> dismissStatusPicker()
                 state.showMissingDiscPrompt -> dismissMissingDiscPrompt()
@@ -3071,7 +3056,7 @@ class GameDetailViewModel @Inject constructor(
                 state.showRatingsStatusMenu -> dismissRatingsStatusMenu()
                 state.showPlayOptions -> dismissPlayOptions()
                 state.showMoreOptions -> toggleMoreOptions()
-                else -> onBack()
+                else -> if (!leaveDetailSection()) onBack()
             }
             return InputResult.HANDLED
         }
@@ -3117,7 +3102,10 @@ class GameDetailViewModel @Inject constructor(
             if (saveState.isVisible && !saveState.showRestoreConfirmation && !saveState.showRenameDialog && !saveState.showDeleteConfirmation && !saveState.showMigrateConfirmation && !saveState.showDeleteLegacyConfirmation) {
                 saveChannelSecondaryAction(); return InputResult.HANDLED
             }
-            toggleFavorite(); return InputResult.HANDLED
+            if (hasOpenModal()) return InputResult.HANDLED
+            if (state.downloadStatus == GameDownloadStatus.DOWNLOADED && state.game?.isBuiltInEmulator == true) { showPlayOptions(); return InputResult.HANDLED }
+            if (state.hasSocialAccount && state.game?.igdbId != null) { togglePrivacy(); return InputResult.HANDLED }
+            return InputResult.UNHANDLED
         }
 
         override fun onContextMenu(): InputResult {
@@ -3137,9 +3125,8 @@ class GameDetailViewModel @Inject constructor(
                 if (!state.isViewerOnVideo) setCurrentScreenshotAsBackground()
                 return InputResult.HANDLED
             }
-            if (state.downloadStatus == GameDownloadStatus.DOWNLOADED && state.game?.isBuiltInEmulator == true) { showPlayOptions(); return InputResult.HANDLED }
-            if (state.hasSocialAccount && state.game?.igdbId != null) { togglePrivacy(); return InputResult.HANDLED }
-            return InputResult.UNHANDLED
+            if (!hasOpenModal()) toggleFavorite()
+            return InputResult.HANDLED
         }
 
         override fun onSelect(): InputResult {

@@ -14,8 +14,11 @@ import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.InstalledAppResolver
 import com.nendo.argosy.data.platform.PlatformFolderResolver
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferences
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.BiosRepository
 import com.nendo.argosy.libretro.LibretroCoreManager
 import com.nendo.argosy.libretro.coreoptions.CoreOptionResolver
@@ -36,6 +39,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 import java.util.UUID
 
 class GameLauncherTest {
@@ -56,7 +60,9 @@ class GameLauncherTest {
     private lateinit var m3uManager: M3uManager
     private lateinit var libretroCoreMgr: LibretroCoreManager
     private lateinit var biosRepository: BiosRepository
-    private lateinit var userPreferencesRepository: UserPreferencesRepository
+    private lateinit var builtinPreferences: BuiltinEmulatorPreferencesRepository
+    private lateinit var syncPreferencesRepository: SyncPreferencesRepository
+    private lateinit var storagePreferencesRepository: StoragePreferencesRepository
     private lateinit var coreOptionResolver: CoreOptionResolver
     private lateinit var coreSystemDataManager: CoreSystemDataManager
     private lateinit var gameFileDao: GameFileDao
@@ -100,7 +106,9 @@ class GameLauncherTest {
         m3uManager = mockk(relaxed = true)
         libretroCoreMgr = mockk(relaxed = true)
         biosRepository = mockk(relaxed = true)
-        userPreferencesRepository = mockk(relaxed = true)
+        builtinPreferences = mockk(relaxed = true)
+        syncPreferencesRepository = mockk(relaxed = true)
+        storagePreferencesRepository = mockk(relaxed = true)
         coreOptionResolver = mockk(relaxed = true)
         coreSystemDataManager = mockk(relaxed = true)
         gameFileDao = mockk(relaxed = true)
@@ -113,8 +121,10 @@ class GameLauncherTest {
         every { libretroSavePathResolver.liveSaveBaseDir(any(), any(), any()) } returns
             java.io.File("/data/data/com.nendo.argosy/files/libretro/saves")
 
-        every { userPreferencesRepository.userPreferences } returns flowOf(UserPreferences())
-        every { userPreferencesRepository.getBuiltinCoreSelections() } returns flowOf(emptyMap())
+        every { builtinPreferences.isBuiltinLibretroEnabled() } returns flowOf(true)
+        every { builtinPreferences.getBuiltinCoreSelections() } returns flowOf(emptyMap())
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences())
+        every { storagePreferencesRepository.preferences } returns flowOf(StoragePreferences())
         every { emulatorDetector.installedEmulators } returns mockk {
             every { value } returns emptyList()
         }
@@ -123,7 +133,7 @@ class GameLauncherTest {
             context = context,
             platformDao = platformDao,
             gameDao = gameDao,
-            preferencesRepository = userPreferencesRepository
+            storagePreferencesRepository = storagePreferencesRepository
         )
 
         launcher = GameLauncher(
@@ -139,7 +149,7 @@ class GameLauncherTest {
             emulatorDetector = emulatorDetector,
             builtinCoreResolver = BuiltinCoreResolver(
                 emulatorConfigDao,
-                userPreferencesRepository,
+                builtinPreferences,
                 mockk(relaxed = true),
                 kotlin.io.path.createTempDirectory("system").toFile().also {
                     java.io.File(it, "scph5501.bin").writeBytes(byteArrayOf(0))
@@ -148,7 +158,8 @@ class GameLauncherTest {
             m3uManager = m3uManager,
             libretroCoreMgr = libretroCoreMgr,
             biosRepository = biosRepository,
-            userPreferencesRepository = userPreferencesRepository,
+            syncPreferencesRepository = syncPreferencesRepository,
+            builtinPreferences = builtinPreferences,
             coreOptionResolver = coreOptionResolver,
             builtinGraphicsResolver = mockk(relaxed = true),
             coreSystemDataManager = coreSystemDataManager,
@@ -175,7 +186,7 @@ class GameLauncherTest {
             emulatorResolver = EmulatorResolver(
                 emulatorDetector = emulatorDetector,
                 emulatorConfigDao = emulatorConfigDao,
-                userPreferencesRepository = userPreferencesRepository,
+                builtinPreferences = builtinPreferences,
                 libretroCoreMgr = libretroCoreMgr,
                 installedAppResolver = installedAppResolver
             ),
@@ -184,8 +195,7 @@ class GameLauncherTest {
             },
             emulatorEditLocks = com.nendo.argosy.data.emulator.config.EmulatorEditLocks(),
             peanutsBuilds = dagger.Lazy { peanutsBuilds },
-            steamSaveBackups = dagger.Lazy { mockk(relaxed = true) },
-            retroArchConfigParser = mockk(relaxed = true)
+            steamSaveBackups = dagger.Lazy { mockk(relaxed = true) }
         )
     }
 
@@ -889,6 +899,48 @@ class GameLauncherTest {
         }
     }
 
+    private val armsx3Extra = ExtraValue.PathOrInstalledTitle("title_id")
+
+    @Test
+    fun `a psn package launches its installed game by title id, not by the package path`() {
+        val pkg = File(romFile("pkg"))
+
+        assertEquals(
+            ResolvedExtra.StringExtra("title_id", "NPUB30096"),
+            pathOrInstalledTitle("path", armsx3Extra, pkg, "NPUB30096")
+        )
+    }
+
+    @Test
+    fun `a folder holding a psn package launches its installed game by title id`() {
+        val folder = tempFolder.newFolder("Hard Corps Uprising")
+        File(folder, "EP0001-NPUB30096_00-HARDCORPS000000.pkg").writeBytes(byteArrayOf(0x7F))
+        File(folder, "NPUB30096.rap").writeBytes(byteArrayOf(1))
+
+        assertEquals(
+            ResolvedExtra.StringExtra("title_id", "NPUB30096"),
+            pathOrInstalledTitle("path", armsx3Extra, folder, " NPUB30096 ")
+        )
+    }
+
+    @Test
+    fun `a package with no known title id, and any disc game, launch by path`() {
+        val pkg = File(romFile("pkg"))
+        val iso = File(romFile("iso"))
+
+        assertEquals(ResolvedExtra.StringExtra("path", pkg.absolutePath), pathOrInstalledTitle("path", armsx3Extra, pkg, null))
+        assertEquals(ResolvedExtra.StringExtra("path", pkg.absolutePath), pathOrInstalledTitle("path", armsx3Extra, pkg, " "))
+        assertEquals(ResolvedExtra.StringExtra("path", iso.absolutePath), pathOrInstalledTitle("path", armsx3Extra, iso, "BLUS30001"))
+    }
+
+    @Test
+    fun `both armsx3 builds launch installed packages by title id`() {
+        listOf("armsx3", "armsx3_play").forEach { id ->
+            val extras = (EmulatorRegistry.getById(id)!!.launchConfig as LaunchConfig.Custom).intentExtras
+            assertEquals(id, armsx3Extra, extras["path"])
+        }
+    }
+
     @Test
     fun `build numbers are read from duckstation version names`() {
         assertEquals(12482, buildNumberOf("0.1-12482-g2764526f7"))
@@ -916,6 +968,73 @@ class GameLauncherTest {
         launcher.launch(1L)
 
         verify(exactly = 0) { FileProvider.getUriForFile(any(), any(), any<java.io.File>()) }
+    }
+
+    private val superZsnes = EmulatorRegistry.getById(EmulatorRegistry.SUPER_ZSNES_ID)!!
+    private val superZsnesConfig = superZsnes.launchConfig as LaunchConfig.Custom
+    private val snesRom = File("/storage/emulated/0/Games/snes/Zelda (USA).sfc")
+
+    private fun customCommand(config: LaunchConfig.Custom): EffectiveLaunchCommand =
+        launcher.commandForCustom(superZsnes.copy(launchConfig = config), snesRom, "snes", config, forResume = false)!!
+
+    @Test
+    fun `super zsnes opens the rom through a document tree rooted at its folder, with no grant or clip data`() {
+        mockkStatic(android.provider.DocumentsContract::class)
+        try {
+            val tree = mockk<Uri>()
+            val document = mockk<Uri>()
+            every {
+                android.provider.DocumentsContract.buildTreeDocumentUri(
+                    "com.android.externalstorage.documents", "primary:Games/snes"
+                )
+            } returns tree
+            every {
+                android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, "primary:Games/snes/Zelda (USA).sfc")
+            } returns document
+
+            val command = customCommand(superZsnesConfig)
+
+            assertEquals(document, command.dataUri)
+            assertEquals(emptyList<Uri>(), command.grantReadUriTo)
+            assertEquals(null, command.clipDataUri)
+            verify(exactly = 0) { FileProvider.getUriForFile(any(), any(), any<java.io.File>()) }
+            verify(exactly = 0) { android.provider.DocumentsContract.buildDocumentUri(any(), any()) }
+        } finally {
+            io.mockk.unmockkStatic(android.provider.DocumentsContract::class)
+        }
+    }
+
+    @Test
+    fun `a view launch on the file provider default still grants its uri and carries it as clip data`() {
+        val fileProviderUri = FileProvider.getUriForFile(context, "com.nendo.argosy.fileprovider", snesRom)
+
+        val command = customCommand(LaunchConfig.Custom(activityClass = superZsnesConfig.activityClass))
+
+        assertEquals(fileProviderUri, command.dataUri)
+        assertEquals(listOf(fileProviderUri), command.grantReadUriTo)
+        assertEquals(fileProviderUri, command.clipDataUri)
+    }
+
+    @Test
+    fun `a view launch bound to the absolute path grants nothing and carries no clip data`() {
+        mockkStatic(Uri::class)
+        try {
+            val pathUri = mockk<Uri>()
+            every { Uri.parse(snesRom.absolutePath) } returns pathUri
+
+            val command = customCommand(
+                LaunchConfig.Custom(
+                    activityClass = superZsnesConfig.activityClass,
+                    defaultDataBinding = RomBindingFormat.ABSOLUTE_PATH
+                )
+            )
+
+            assertEquals(pathUri, command.dataUri)
+            assertEquals(emptyList<Uri>(), command.grantReadUriTo)
+            assertEquals(null, command.clipDataUri)
+        } finally {
+            io.mockk.unmockkStatic(Uri::class)
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -1062,9 +1181,7 @@ class GameLauncherTest {
         coEvery { gameDao.getById(1L) } returns game
         coEvery { variantResolver.getVariantOptions(game) } returns null
 
-        every { userPreferencesRepository.userPreferences } returns flowOf(
-            UserPreferences(builtinLibretroEnabled = false)
-        )
+        every { builtinPreferences.isBuiltinLibretroEnabled() } returns flowOf(false)
 
         val builtinDef = EmulatorRegistry.getByPackage(EmulatorRegistry.BUILTIN_PACKAGE)!!
         coEvery { emulatorConfigDao.getByGameId(1L) } returns createConfig(
@@ -1115,9 +1232,7 @@ class GameLauncherTest {
         coEvery { gameDao.getById(1L) } returns game
         coEvery { variantResolver.getVariantOptions(game) } returns null
 
-        every { userPreferencesRepository.userPreferences } returns flowOf(
-            UserPreferences(builtinLibretroEnabled = false)
-        )
+        every { builtinPreferences.isBuiltinLibretroEnabled() } returns flowOf(false)
 
         val builtinDef = EmulatorRegistry.getByPackage(EmulatorRegistry.BUILTIN_PACKAGE)!!
         coEvery { emulatorConfigDao.getByGameId(1L) } returns null

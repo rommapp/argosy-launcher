@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ingame_settings_back_description">Atrás</string>
     <string name="ingame_netplay_quality_excellent">Excelente</string>
     <string name="ingame_netplay_quality_good">Buena</string>
     <string name="ingame_netplay_quality_fair">Aceptable</string>
@@ -95,6 +96,13 @@
     <string name="ingame_raconnect_hardcore">Modo Hardcore</string>
     <string name="ingame_raconnect_casual">Modo Casual</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements no disponible</string>
+    <string name="ingame_ra_unlock_unlocked">Logro</string>
+    <string name="ingame_ra_unlock_hardcore">Hardcore</string>
+    <plurals name="ingame_ra_unlock_points">
+        <item quantity="one">%d pt</item>
+        <item quantity="many">%d pts</item>
+        <item quantity="other">%d pts</item>
+    </plurals>
     <string name="ingame_raconnect_earned">%1$d/%2$d obtenidos</string>
 
     <string name="ingame_hotkey_quicksave_netplay_title">Estados apagados</string>
@@ -214,14 +222,6 @@
     <string name="ingame_settings_tab_controls">Controles</string>
     <string name="ingame_settings_tab_core_options">Opciones del núcleo</string>
 
-    <string name="ingame_settings_footer_tab">Pestaña</string>
-    <string name="ingame_settings_footer_video_adjust">Ajustar</string>
-    <string name="ingame_settings_footer_video_select">Seleccionar</string>
-    <string name="ingame_settings_footer_controls_adjust">Ajustar</string>
-    <string name="ingame_settings_footer_controls_select">Seleccionar</string>
-    <string name="ingame_settings_footer_core_options_adjust">Ajustar</string>
-    <string name="ingame_settings_footer_core_options_select">Seleccionar</string>
-    <string name="ingame_settings_footer_back">Atrás</string>
 
     <string name="ingame_settings_header_controllers">Mandos</string>
     <string name="ingame_settings_header_sticks">Sticks analógicos</string>
@@ -280,16 +280,6 @@
     <string name="ingame_settings_touch_genesis6_title">Modo de 6 botones Genesis</string>
     <string name="ingame_settings_touch_genesis6_subtitle">Mostrar los seis botones frontales para Genesis / Mega Drive</string>
 
-    <string name="ingame_settings_hud_header">Barra de estado</string>
-    <string name="ingame_settings_hud_enabled_title">Mostrar barra de estado</string>
-    <string name="ingame_settings_hud_enabled_subtitle">Un pequeño indicador fijado en una esquina mientras juegas</string>
-    <string name="ingame_settings_hud_corner_title">Esquina</string>
-    <string name="ingame_settings_hud_battery_title">Batería</string>
-    <string name="ingame_settings_hud_clock_title">Reloj</string>
-    <string name="ingame_settings_hud_playtime_title">Tiempo de sesión</string>
-    <string name="ingame_settings_hud_fps_title">FPS</string>
-    <string name="ingame_settings_hud_fps_subtitle">Oculto durante el avance rápido</string>
-    <string name="ingame_settings_hud_last_save_title">Último estado guardado</string>
 
     <string name="ingame_coreoptions_per_game_title">Ajustes específicos del juego</string>
     <string name="ingame_coreoptions_per_game_subtitle_on">Los cambios se aplican solo a este juego</string>
@@ -306,15 +296,10 @@
     <string name="ingame_frame_footer_cancel">Cancelar</string>
     <string name="ingame_frame_adjust_title">Ajustar pantalla</string>
     <string name="ingame_frame_footer_move">Mover</string>
-    <string name="ingame_frame_footer_zoom">Zoom</string>
     <string name="ingame_frame_footer_adjust">Ajustar</string>
     <string name="ingame_frame_footer_reset">Restablecer</string>
     <string name="ingame_frame_footer_done">Listo</string>
 
-    <string name="ingame_shader_footer_picker_browse">Explorar</string>
-    <string name="ingame_shader_footer_picker_select">Seleccionar</string>
-    <string name="ingame_shader_footer_picker_cancel">Cancelar</string>
-    <string name="ingame_shader_footer_shader">Shader</string>
     <string name="ingame_shader_footer_reorder">Reordenar</string>
     <string name="ingame_shader_footer_move">Mover</string>
     <string name="ingame_shader_footer_cancel">Cancelar</string>
@@ -346,7 +331,6 @@
     <string name="ingame_cheats_footer_filter">Filtrar</string>
     <string name="ingame_cheats_footer_adjust">Ajustar</string>
     <string name="ingame_cheats_footer_reset">Restablecer</string>
-    <string name="ingame_cheats_footer_tab">Pestaña</string>
     <string name="ingame_cheats_footer_back">Atrás</string>
 
     <string name="ingame_cheats_loading">Analizando memoria...</string>
@@ -451,6 +435,7 @@
 
     <string name="ingame_libretro_disc_swap_inserted">%1$s insertado</string>
     <string name="ingame_libretro_sun_level">Luz solar %1$d/%2$d</string>
+    <string name="ingame_libretro_ds_screen_layout">Diseño de pantalla: %1$s</string>
     <string name="ingame_libretro_microphone_request_reason">Los juegos de DS pueden usar el micrófono. Permítelo aquí y funcionará desde el próximo inicio.</string>
     <string name="ingame_libretro_disc_swap_fallback_name">Disco %1$d</string>
 
@@ -686,4 +671,5 @@
     <string name="ingame_controller_offer_body">Pulsa %1$s para unirte</string>
     <string name="ingame_controller_battery_low_title">Batería baja</string>
     <string name="ingame_controller_badge_player">J%1$d</string>
+    <string name="ingame_settings_overlay_header">Superposición</string>
 </resources>

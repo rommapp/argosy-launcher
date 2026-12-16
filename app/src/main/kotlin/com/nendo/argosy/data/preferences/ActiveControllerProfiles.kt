@@ -21,22 +21,22 @@ data class ActiveControllerProfile(
 )
 
 /**
- * Reads and edits the Controller Layout and button swaps of the pad that last sent input, or the
- * defaults while no pad has. Every settings row, quick settings toggle and setup choice for those
- * values reads and writes through here.
+ * Reads and edits the Controller Layout, button swaps and button icons of the pad that last sent
+ * input, or the defaults while no pad has. Every settings row, quick settings toggle and setup
+ * choice for those values reads and writes through here.
  */
 @Singleton
 class ActiveControllerProfiles @Inject constructor(
-    private val preferencesRepository: UserPreferencesRepository,
+    private val controlsPreferencesRepository: ControlsPreferencesRepository,
     private val controllerTracker: ConnectedControllerTracker
 ) {
     val active: Flow<ActiveControllerProfile> =
-        combine(preferencesRepository.userPreferences, controllerTracker.activeController) { prefs, pad ->
+        combine(controlsPreferencesRepository.preferences, controllerTracker.activeController) { prefs, pad ->
             resolve(prefs.controllerProfiles, pad?.controllerId)
         }.distinctUntilChanged()
 
     fun current(prefs: UserPreferences): ActiveControllerProfile =
-        resolve(prefs.controllerProfiles, activeControllerId())
+        resolve(prefs.controls.controllerProfiles, activeControllerId())
 
     suspend fun setControllerLayout(layout: String) = edit { it.copy(controllerLayout = layout) }
 
@@ -46,13 +46,15 @@ class ActiveControllerProfiles @Inject constructor(
 
     suspend fun setSwapStartSelect(enabled: Boolean) = edit { it.copy(swapStartSelect = enabled) }
 
+    suspend fun setButtonIcons(icons: String) = edit { it.copy(buttonIcons = icons) }
+
     suspend fun forgetActive() {
         val controllerId = activeControllerId() ?: return
-        preferencesRepository.forgetControllerProfile(controllerId)
+        controlsPreferencesRepository.forgetControllerProfile(controllerId)
     }
 
     private suspend fun edit(change: (ControllerProfile) -> ControllerProfile) =
-        preferencesRepository.editControllerProfile(activeControllerId(), change)
+        controlsPreferencesRepository.editControllerProfile(activeControllerId(), change)
 
     private fun activeControllerId(): String? = controllerTracker.activeController.value?.controllerId
 

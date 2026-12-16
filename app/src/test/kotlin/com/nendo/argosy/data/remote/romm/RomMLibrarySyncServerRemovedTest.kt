@@ -12,8 +12,8 @@ import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.SyncFilterPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.GameUserOverlayWriter
 import com.nendo.argosy.data.repository.LocalRomFiles
@@ -91,8 +91,8 @@ class RomMLibrarySyncServerRemovedTest {
         platformDao = mockk(relaxed = true)
         val connectionManager = mockk<RomMConnectionManager>(relaxed = true)
         val overlayWriter = mockk<GameUserOverlayWriter>(relaxed = true)
-        val preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true)
-        val preferences = mockk<UserPreferences>(relaxed = true)
+        val preferencesRepository = mockk<SyncPreferencesRepository>(relaxed = true)
+        val preferences = mockk<SyncPreferences>(relaxed = true)
 
         every { connectionManager.getApi() } returns api
         every { preferences.boxArtCacheEnabled } returns false
@@ -122,7 +122,7 @@ class RomMLibrarySyncServerRemovedTest {
         service = RomMLibrarySyncService(
             apiClient = apiClient,
             connectionManager = connectionManager,
-            userPreferencesRepository = preferencesRepository,
+            syncPreferencesRepository = preferencesRepository,
             database = inlineTransactionDatabase(),
             gameDao = gameDao,
             homeTileDao = mockk(relaxed = true),

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_guide_group_moving">移动</string>
+    <string name="controls_guide_group_games">选中游戏时</string>
+    <string name="controls_guide_group_menus">菜单</string>
+    <string name="controls_guide_job_change_section">切换分区</string>
+    <string name="controls_guide_job_change_page">切换页面</string>
+    <string name="controls_guide_job_jump_list">在列表中跳转</string>
+    <string name="controls_guide_job_move">移动</string>
+    <string name="controls_guide_job_back">返回</string>
+    <string name="controls_guide_job_quick_menu">快捷菜单</string>
+    <string name="controls_guide_job_quick_panel">快捷面板</string>
+    <string name="controls_guide_job_navigation">导航菜单</string>
+    <string name="controls_guide_job_swap_screens">交换屏幕</string>
+    <string name="controls_guide_hold">长按</string>
+    <string name="controls_guide_combo_join">+</string>
+    <string name="controls_guide_remote_arrows">方向键</string>
+    <string name="controls_guide_remote_ok">OK</string>
+    <string name="controls_guide_remote_hold_ok">长按OK</string>
+    <string name="controls_guide_remote_back">返回</string>
+    <string name="controls_guide_remote_hold_back">长按返回</string>
+    <string name="controls_guide_remote_left_edge">在最左侧按左</string>
+    <string name="controls_guide_view_title">界面</string>
+    <string name="controls_guide_view_home">主页</string>
+    <string name="controls_guide_view_library">游戏库</string>
+    <string name="controls_guide_view_collections">合集</string>
+    <string name="controls_guide_change_title">更改手柄按键</string>    <string name="settings_navigation_controls_title">操作说明</string>    <string name="settings_shell_header_controls">操作说明</string>
+    <string name="settings_search_crumb_controls">操作说明</string>
+    <string name="setup_controls_title">你的操作方式</string>
+    <string name="setup_controls_purpose">每个按键的作用。以后可以在设置中再次查看。</string>
+    <string name="setup_controls_button_next">下一步</string>
+    <string name="ui_changelog_highlight_redesign">所有界面焕然一新</string>
+    <string name="ui_changelog_highlight_game_buttons">选择每个按键对游戏执行的操作</string>
+    <string name="ui_changelog_highlight_button_icons">按键图标可显示为位置、字母或形状</string>
+    <string name="ui_changelog_highlight_controls_page">屏幕上的按键提示更少。“操作说明”会列出每个按键的作用</string>
+    <string name="ui_changelog_offer_see_controls">查看操作说明</string>
+    <string name="ui_changelog_offer_close">关闭</string>
+</resources>

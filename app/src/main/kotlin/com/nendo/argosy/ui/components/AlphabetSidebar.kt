@@ -45,7 +45,7 @@ fun AlphabetSidebar(
     modifier: Modifier = Modifier,
     focusedLetter: String? = null,
     topPadding: Dp = Dimens.headerHeightLg,
-    bottomPadding: Dp = Dimens.footerHeight
+    bottomPadding: Dp = 0.dp
 ) {
     val listState = rememberLazyListState()
     val anchorLetter = focusedLetter ?: currentLetter
@@ -94,7 +94,7 @@ fun AlphabetSidebar(
                         .argosyFocusIndicators(
                             focused = letter == focusedLetter,
                             indicators = FocusIndicators.Pill,
-                            shape = RoundedCornerShape(Dimens.radiusSm)
+                            shape = RoundedCornerShape(Dimens.radiusSmall)
                         )
                         .graphicsLayer { scaleX = scale; scaleY = scale }
                         .touchOnly { onLetterClick(letter) }

@@ -12,9 +12,7 @@ import com.nendo.argosy.data.local.entity.MusicGameContextTagEntity
 import com.nendo.argosy.data.local.entity.MusicListenArtistEntity
 import com.nendo.argosy.data.local.entity.MusicListenEntity
 import com.nendo.argosy.data.music.identity.MusicAccountReader
-import com.nendo.argosy.data.music.navidrome.NavidromeScrobbler
 import com.nendo.argosy.domain.model.MusicQueueTrack
-import com.nendo.argosy.domain.model.MusicSourceKind
 import com.nendo.argosy.domain.model.MusicTrackIdentity
 import com.nendo.argosy.domain.music.CreditSplitter
 import com.nendo.argosy.domain.music.RecordingKey
@@ -48,7 +46,7 @@ class MusicListenRecorder @Inject constructor(
     private val contextDao: MusicGameContextDao,
     private val gameDao: GameDao,
     private val accountReader: MusicAccountReader,
-    private val scrobbler: NavidromeScrobbler,
+    private val scrobblers: MusicScrobblers,
     private val sessionTracker: dagger.Lazy<PlaySessionTracker>
 ) {
     private sealed interface Event {
@@ -253,7 +251,7 @@ class MusicListenRecorder @Inject constructor(
             )
         }
         listen.rowId = listenDao.insertWithArtists(row, artists)
-        if (identity.source == MusicSourceKind.NAVIDROME.token) scrobbler.nowPlaying(identity.sourceTrackId)
+        scrobblers.of(identity.source)?.nowPlaying(identity.sourceTrackId)
     }
 
     private suspend fun persist(listen: OpenListen, wallMs: Long, reason: MusicListenEndReason?) {
@@ -273,9 +271,7 @@ class MusicListenRecorder @Inject constructor(
             endReason = reason?.token,
             contextId = listen.contextId
         )
-        if (becameCounted && listen.identity.source == MusicSourceKind.NAVIDROME.token) {
-            scrobbler.submitCounted(listen.ownerKey, id)
-        }
+        if (becameCounted) scrobblers.of(listen.identity.source)?.submitCounted(listen.ownerKey, id)
     }
 
     private suspend fun attachContext(listen: OpenListen) {

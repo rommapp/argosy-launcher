@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.local.entity.QuayPassEncounterEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.quaypass.QuayPassLedController
 import com.nendo.argosy.data.quaypass.QuayPassRepository
 import com.nendo.argosy.data.quaypass.QuayPassService
@@ -14,6 +13,7 @@ import com.nendo.argosy.data.social.QuayPassCheckin
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -48,7 +48,16 @@ data class CheckInCard(
     val isBlocked: Boolean,
     val requestSent: Boolean,
     val requestReceived: Boolean
-)
+) {
+    val action: CheckInAction?
+        get() = when {
+            accountId == null || isBlocked || isFriend || requestSent -> null
+            requestReceived -> CheckInAction.ACCEPT
+            else -> CheckInAction.ADD_FRIEND
+        }
+}
+
+enum class CheckInAction { ACCEPT, ADD_FRIEND }
 
 data class ArrivalPopup(
     val name: String,
@@ -56,8 +65,24 @@ data class ArrivalPopup(
     val avatarPngBase64: String?
 )
 
+internal fun checkInGridStep(index: Int, dx: Int, dy: Int, count: Int, columns: Int): Int? {
+    if (index !in 0 until count || columns < 1) return null
+    if (dx != 0) {
+        val target = index + dx
+        return target.takeIf { it in 0 until count && it / columns == index / columns }
+    }
+    val target = index + dy * columns
+    return when {
+        target < 0 -> null
+        target < count -> target
+        index / columns < (count - 1) / columns -> count - 1
+        else -> null
+    }
+}
+
 data class QuayPassCheckInUiState(
     val focusedIndex: Int = 0,
+    val greetingFocused: Boolean = false,
     val pendingArrivals: List<String> = emptyList(),
     val revealedArrivals: Set<String> = emptySet(),
     val rushedArrivals: Set<String> = emptySet(),
@@ -73,8 +98,7 @@ class QuayPassCheckInViewModel @Inject constructor(
     private val service: QuayPassService,
     private val socialRepository: SocialRepository,
     private val syncPreferencesRepository: SyncPreferencesRepository,
-    private val ledController: QuayPassLedController,
-    preferencesRepository: UserPreferencesRepository
+    private val ledController: QuayPassLedController
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(QuayPassCheckInUiState())
@@ -101,12 +125,12 @@ class QuayPassCheckInViewModel @Inject constructor(
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val ticketBalance: StateFlow<Int> =
-        preferencesRepository.userPreferences
+        syncPreferencesRepository.preferences
             .map { it.quayPassTicketBalance }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     val greeting: StateFlow<String> =
-        preferencesRepository.userPreferences
+        syncPreferencesRepository.preferences
             .map { it.quayPassGreeting ?: "" }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
@@ -197,15 +221,39 @@ class QuayPassCheckInViewModel @Inject constructor(
     }
 
     fun createInputHandler(onExit: () -> Unit): InputHandler = object : InputHandler {
-        override fun onUp(): InputResult =
-            if (moveFocus(-1)) InputResult.HANDLED else InputResult.UNHANDLED
+        override fun onUp(): InputResult {
+            if (_uiState.value.greetingFocused) return InputResult.HANDLED
+            if (!stepGrid(dx = 0, dy = -1)) _uiState.update { it.copy(greetingFocused = true) }
+            return InputResult.HANDLED
+        }
 
-        override fun onDown(): InputResult =
-            if (moveFocus(1)) InputResult.HANDLED else InputResult.UNHANDLED
+        override fun onDown(): InputResult {
+            if (_uiState.value.greetingFocused) {
+                if (cards.value.isNotEmpty()) _uiState.update { it.copy(greetingFocused = false) }
+                return InputResult.HANDLED
+            }
+            stepGrid(dx = 0, dy = 1)
+            return InputResult.HANDLED
+        }
 
-        override fun onConfirm(): InputResult =
-            if (activateCard(_uiState.value.focusedIndex)) InputResult.HANDLED
-            else InputResult.UNHANDLED
+        override fun onLeft(): InputResult {
+            if (_uiState.value.greetingFocused) return InputResult.UNHANDLED
+            return if (stepGrid(dx = -1, dy = 0)) InputResult.HANDLED else InputResult.UNHANDLED
+        }
+
+        override fun onRight(): InputResult {
+            if (!_uiState.value.greetingFocused) stepGrid(dx = 1, dy = 0)
+            return InputResult.HANDLED
+        }
+
+        override fun onConfirm(): InputResult {
+            val state = _uiState.value
+            if (state.greetingFocused) {
+                if (!state.arrivalSequenceRunning) openGreetingEditor()
+                return InputResult.HANDLED
+            }
+            return if (activateCard(state.focusedIndex)) InputResult.HANDLED else InputResult.UNHANDLED
+        }
 
         override fun onSecondaryAction(): InputResult {
             if (!_uiState.value.arrivalSequenceRunning) openGreetingEditor()
@@ -222,16 +270,21 @@ class QuayPassCheckInViewModel @Inject constructor(
 
     fun dismissGreetingEditor() = _uiState.update { it.copy(showGreetingEditor = false) }
 
-    fun moveFocus(delta: Int): Boolean {
-        val count = cards.value.size
-        if (count == 0) return false
-        _uiState.update { it.copy(focusedIndex = (it.focusedIndex + delta).mod(count)) }
+    private fun stepGrid(dx: Int, dy: Int): Boolean {
+        val target = checkInGridStep(
+            index = _uiState.value.focusedIndex,
+            dx = dx,
+            dy = dy,
+            count = cards.value.size,
+            columns = ComponentDefaults.CheckIn.columns
+        ) ?: return false
+        _uiState.update { it.copy(focusedIndex = target) }
         return true
     }
 
     fun onCardTapped(index: Int) {
         if (index in cards.value.indices) {
-            _uiState.update { it.copy(focusedIndex = index) }
+            _uiState.update { it.copy(focusedIndex = index, greetingFocused = false) }
         }
         activateCard(index)
     }
@@ -243,22 +296,22 @@ class QuayPassCheckInViewModel @Inject constructor(
         }
         val card = cards.value.getOrNull(index) ?: return false
         val accountId = card.accountId ?: return false
-        return when {
-            card.isBlocked || card.isFriend || card.requestSent -> false
-            card.requestReceived -> {
+        return when (card.action) {
+            null -> false
+            CheckInAction.ACCEPT -> {
                 socialRepository.acceptFriend(accountId)
                 socialRepository.requestQuayPassCheckins()
                 true
             }
-            socialRepository.isConnected() -> {
-                if (socialRepository.sendFriendRequest(accountId)) {
-                    sessionSentAccountIds.update { it + accountId }
-                }
-                true
-            }
-            else -> {
-                viewModelScope.launch {
-                    syncPreferencesRepository.addQuayPassPendingFriendRequest(accountId)
+            CheckInAction.ADD_FRIEND -> {
+                if (socialRepository.isConnected()) {
+                    if (socialRepository.sendFriendRequest(accountId)) {
+                        sessionSentAccountIds.update { it + accountId }
+                    }
+                } else {
+                    viewModelScope.launch {
+                        syncPreferencesRepository.addQuayPassPendingFriendRequest(accountId)
+                    }
                 }
                 true
             }

@@ -26,7 +26,9 @@ data class GameDownloadIndicator(
     val isExtracting: Boolean = false,
     val isPaused: Boolean = false,
     val isQueued: Boolean = false,
-    val progress: Float = 0f
+    val progress: Float = 0f,
+    val isStalled: Boolean = false,
+    val needsAttention: Boolean = false
 ) {
     /**
      * Whether work is moving right now. Paused is not active: nothing is progressing, and a cover
@@ -39,6 +41,8 @@ data class GameDownloadIndicator(
      * because a paused transfer still has bytes on disk worth showing - it is stilled, not gone.
      */
     val isShown: Boolean get() = isActive || isPaused
+
+    val hasMark: Boolean get() = isShown || needsAttention
 
     companion object {
         val NONE = GameDownloadIndicator()
@@ -296,8 +300,7 @@ data class AppBarLaunchMenu(
     val label: String,
     val rows: List<com.nendo.argosy.ui.components.AppMenuRow>,
     val focusIndex: Int = 0,
-    val isPinned: Boolean = false,
-    val isHidden: Boolean = false
+    val isPinned: Boolean = false
 )
 
 data class HomeUiState(
@@ -331,13 +334,18 @@ data class HomeUiState(
     val showNextUpRow: Boolean = true,
     val showContinueWatchingRow: Boolean = false,
     val showMediaLibraryRows: Boolean = true,
+    val showRecommendationsRow: Boolean = true,
     val mediaResumePrompt: com.nendo.argosy.ui.screens.media.MediaResumePrompt? = null,
     val currentRow: HomeRow = HomeRow.Continue,
     val carouselConfig: com.nendo.argosy.domain.model.CarouselConfig =
         com.nendo.argosy.domain.model.CarouselConfig(),
+    val carouselRow: com.nendo.argosy.ui.screens.home.carousel.CarouselFocusRow =
+        com.nendo.argosy.ui.screens.home.carousel.CarouselFocusRow.COVERS,
     val friendsActivity: Map<Int, List<com.nendo.argosy.data.social.FriendActivity>> = emptyMap(),
-    val autoGridConfig: com.nendo.argosy.domain.model.AutoGridConfig =
-        com.nendo.argosy.domain.model.AutoGridConfig(),
+    val gamesConfig: com.nendo.argosy.domain.model.GamesLayoutConfig =
+        com.nendo.argosy.domain.model.GamesLayoutConfig(),
+    val gamesFocus: com.nendo.argosy.ui.gamesview.GamesViewFocus =
+        com.nendo.argosy.ui.gamesview.GamesViewFocus(),
     val boxArt3d: Boolean = false,
     val installedOnlyHome: Boolean = false,
     val newBadgePlacement: com.nendo.argosy.data.preferences.NewBadgePlacement =
@@ -366,7 +374,6 @@ data class HomeUiState(
     val serverState: com.nendo.argosy.data.remote.romm.ServerState =
         com.nendo.argosy.data.remote.romm.ServerState.NOT_CONFIGURED,
     val showGameMenu: Boolean = false,
-    val gameMenuFocusIndex: Int = 0,
     val gameMenuDisplays: List<com.nendo.argosy.ui.components.AppLaunchTarget> = emptyList(),
     val gameMenuHasSiblingGroup: Boolean = false,
     val gameMenuStream: com.nendo.argosy.ui.screens.stream.StreamOffer? = null,
@@ -378,7 +385,7 @@ data class HomeUiState(
     val collectionModalFocusIndex: Int = 0,
     val showCreateCollectionDialog: Boolean = false,
     val repairedCoverPaths: Map<Long, String> = emptyMap(),
-    val backgroundBlur: Int = 0,
+    val homeArtBlur: Int = 0,
     val backgroundSaturation: Int = 100,
     val backgroundOpacity: Int = 100,
     val useGameBackground: Boolean = true,
@@ -390,6 +397,9 @@ data class HomeUiState(
     val memcardPickerState: com.nendo.argosy.ui.screens.common.MemcardPickerState? = null,
     val memcardPickerFocusIndex: Int = 0,
     val changelogEntry: com.nendo.argosy.domain.model.ChangelogEntry? = null,
+    val changelogFocus: com.nendo.argosy.ui.components.ChangelogButton =
+        com.nendo.argosy.ui.components.ChangelogButton.OFFER,
+    val inputTourOpen: Boolean = false,
     val videoPreviewPhase: com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase =
         com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase.IDLE,
     val videoPreviewClip: com.nendo.argosy.ui.components.GameVideoClip? = null,
@@ -434,7 +444,7 @@ data class HomeUiState(
     private fun fixedRow(kind: HomeSectionKind): HomeRow? = when (kind) {
         HomeSectionKind.CONTINUE -> HomeRow.Continue.takeIf { recentGames.isNotEmpty() }
         HomeSectionKind.RECOMMENDATIONS ->
-            HomeRow.Recommendations.takeIf { recommendedGames.isNotEmpty() }
+            HomeRow.Recommendations.takeIf { recommendationsShown.isNotEmpty() }
         HomeSectionKind.FAVORITES -> HomeRow.Favorites.takeIf { hasFavorites }
         HomeSectionKind.ANDROID -> HomeRow.Android.takeIf { androidGames.isNotEmpty() }
         HomeSectionKind.STEAM -> HomeRow.Steam.takeIf { steamGames.isNotEmpty() }
@@ -482,7 +492,20 @@ data class HomeUiState(
      * Being signed out removes it instead, since offering a media row to someone with no media
      * server is advertising a feature they have not asked for.
      */
-    private fun showsMediaRow(enabled: Boolean): Boolean = enabled && isMediaSignedIn
+    private fun showsMediaRow(enabled: Boolean): Boolean = enabled && isMediaSignedIn && !isGamesLayout
+
+    private val isGamesLayout: Boolean
+        get() = layoutKind == com.nendo.argosy.domain.model.HomeLayoutKind.AUTO_GRID
+
+    private val recommendationsShown: List<HomeGameUi>
+        get() = if (showRecommendationsRow) recommendedGames else emptyList()
+
+    /**
+     * The door under the cursor as the Games layout shows it. Built once per state.
+     */
+    val gamesSet: com.nendo.argosy.ui.screens.home.games.HomeGamesSet by lazy {
+        com.nendo.argosy.ui.screens.home.games.homeGamesSet(rowItems, gamesConfig.count)
+    }
 
     /**
      * The titles among the favourites, which is nothing at all without a media account. Marking a
@@ -490,7 +513,7 @@ data class HomeUiState(
      * signed in; the flags are not lost while it is not, they simply have nobody to belong to.
      */
     val favoriteMediaShown: List<HomeMediaUi>
-        get() = if (isMediaSignedIn) favoriteMedia else emptyList()
+        get() = if (isMediaSignedIn && !isGamesLayout) favoriteMedia else emptyList()
 
     /**
      * Whether the Favorites row stands. Either kind alone is enough: a library of favourite shows
@@ -547,6 +570,9 @@ data class HomeUiState(
         game?.igdbId?.let { friendsActivity[it.toInt()] }.orEmpty()
 
     val currentItems: List<HomeRowItem>
+        get() = if (isGamesLayout) gamesSet.items else rowItems
+
+    private val rowItems: List<HomeRowItem>
         get() = when (currentRow) {
             HomeRow.Favorites -> {
                 if (!hasFavorites) emptyList()
@@ -562,10 +588,7 @@ data class HomeUiState(
                         HomeRowItem.ViewAll(sourceFilter = "PLAYABLE")
                 else -> continueGames.map { HomeRowItem.Game(it) }
             }
-            HomeRow.Recommendations -> {
-                if (recommendedGames.isEmpty()) emptyList()
-                else recommendedGames.map { HomeRowItem.Game(it) }
-            }
+            HomeRow.Recommendations -> recommendationsShown.map { HomeRowItem.Game(it) }
             HomeRow.Android -> {
                 if (androidGames.isEmpty()) emptyList()
                 else androidGames.map { HomeRowItem.Game(it) } + HomeRowItem.ViewAll(
@@ -963,8 +986,7 @@ data class HomeUiState(
             kind = kind,
             gameIds = ids,
             games = tileGames,
-            position = customGrid.libraryStackPosition(tile.id),
-            paletteGame = coverGameOf(tile)
+            position = customGrid.libraryStackPosition(tile.id)
         )
     }
 
@@ -1098,6 +1120,18 @@ sealed class HomeEvent {
  */
 fun HomeUiState.movedTo(row: HomeRow): HomeUiState =
     if (row == currentRow) this else copy(currentRow = row, focusedGameIndex = 0)
+
+/**
+ * Moves the cursor to the first row on offer when the row it was on was offered in [before] and is
+ * not offered here. A row that was not yet offered in [before], such as one restored before its
+ * games load, is left alone.
+ */
+fun HomeUiState.leavingWithdrawnRow(before: HomeUiState): HomeUiState =
+    if (currentRow != before.currentRow || currentRow !in before.availableRows || holdsCurrentRow) {
+        this
+    } else {
+        movedTo(availableRows.firstOrNull() ?: HomeRow.Continue)
+    }
 
 fun HomeUiState.withDockApps(apps: List<String>): HomeUiState {
     val packageName = homeApps.getOrNull(appBarIndex)

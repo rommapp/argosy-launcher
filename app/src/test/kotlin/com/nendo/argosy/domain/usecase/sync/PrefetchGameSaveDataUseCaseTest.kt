@@ -5,10 +5,9 @@ import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.model.GameSource
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
@@ -31,7 +30,6 @@ class PrefetchGameSaveDataUseCaseTest {
     private val gameDao: GameDao = mockk(relaxed = true)
     private val gameFileDao: GameFileDao = mockk(relaxed = true)
     private val gameDiscDao: GameDiscDao = mockk(relaxed = true)
-    private val preferencesRepository: UserPreferencesRepository = mockk(relaxed = true)
     private val activeSaveRepository: ActiveSaveRepository = mockk(relaxed = true)
     private val getUnifiedSaves: GetUnifiedSavesUseCase = mockk(relaxed = true)
     private val getUnifiedStates: GetUnifiedStatesUseCase = mockk(relaxed = true)
@@ -40,7 +38,7 @@ class PrefetchGameSaveDataUseCaseTest {
     private val syncPreferencesRepository: SyncPreferencesRepository = mockk(relaxed = true)
 
     private fun useCase() = PrefetchGameSaveDataUseCase(
-        gameDao, gameFileDao, gameDiscDao, preferencesRepository, activeSaveRepository,
+        gameDao, gameFileDao, gameDiscDao, activeSaveRepository,
         getUnifiedSaves, getUnifiedStates, saveSyncRepository, saveCacheDao, syncPreferencesRepository
     )
 
@@ -56,6 +54,21 @@ class PrefetchGameSaveDataUseCaseTest {
         useCase()(GAME_ID)
 
         coVerify(exactly = 0) { saveSyncRepository.downloadAndCacheSave(77L, any(), any(), any()) }
+        coVerify(exactly = 1) { saveSyncRepository.downloadAndCacheSave(78L, GAME_ID, "primary", activate = false) }
+    }
+
+    @Test
+    fun `a server save in no slot is left for the sync that knows its channel`() = runTest {
+        arrange()
+        val unslotted = serverEntry(79L).also {
+            every { it.isArchival } returns true
+            every { it.channelName } returns null
+        }
+        coEvery { getUnifiedSaves(GAME_ID, true, any()) } returns listOf(unslotted, serverEntry(78L))
+
+        useCase()(GAME_ID)
+
+        coVerify(exactly = 0) { saveSyncRepository.downloadAndCacheSave(79L, any(), any(), any()) }
         coVerify(exactly = 1) { saveSyncRepository.downloadAndCacheSave(78L, GAME_ID, "primary", activate = false) }
     }
 
@@ -85,8 +98,8 @@ class PrefetchGameSaveDataUseCaseTest {
         downloadedFiles: Int = 0,
         downloadedDiscs: Int = 0
     ) {
-        every { preferencesRepository.userPreferences } returns
-            MutableStateFlow(UserPreferences(saveSyncEnabled = syncEnabled))
+        every { syncPreferencesRepository.preferences } returns
+            MutableStateFlow(SyncPreferences(saveSyncEnabled = syncEnabled))
         coEvery { gameDao.getById(GAME_ID) } returns game(rommId, localPath)
         coEvery { gameFileDao.getDownloadedCount(GAME_ID) } returns downloadedFiles
         coEvery { gameDiscDao.getDownloadedDiscCount(GAME_ID) } returns downloadedDiscs

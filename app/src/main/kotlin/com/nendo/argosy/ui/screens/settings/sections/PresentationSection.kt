@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +40,7 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 internal val PRESENTATION_MENU_STATS: List<PresentationStat> = listOf(
     PresentationStat.DEVELOPER,
@@ -152,8 +152,7 @@ internal fun adjustPresentationItem(
             .coerceIn(PRESENTATION_SCRIM_MIN, PRESENTATION_SCRIM_MAX)
     )
     PresentationItem.Art -> style.copy(art = stepEnum(style.art, direction))
-    is PresentationItem.Stat -> style.withStat(item.stat, shown = direction > 0)
-    PresentationItem.BackgroundBlur, is PresentationItem.Header -> null
+    PresentationItem.BackgroundBlur, is PresentationItem.Stat, is PresentationItem.Header -> null
 }
 
 private inline fun <reified T : Enum<T>> stepEnum(current: T, direction: Int): T {
@@ -163,7 +162,6 @@ private inline fun <reified T : Enum<T>> stepEnum(current: T, direction: Int): T
 
 internal fun presentationLayoutLabelRes(layout: PresentationLayout): Int = when (layout) {
     PresentationLayout.CINEMATIC -> R.string.settings_presentation_layout_cinematic
-    PresentationLayout.JOURNAL -> R.string.settings_presentation_layout_journal
     PresentationLayout.LOGO -> R.string.settings_presentation_layout_logo
 }
 
@@ -235,8 +233,8 @@ fun PresentationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) 
         when (item) {
             is PresentationItem.Header -> Text(
                 text = stringResource(item.titleRes).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = LocalArgosyTheme.current.accentInk,
+                style = LocalArgosyType.current.groupHeader,
+                color = LocalArgosyTheme.current.textSecondary,
                 modifier = Modifier.padding(vertical = Dimens.spacingXs)
             )
 

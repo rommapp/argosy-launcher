@@ -21,11 +21,9 @@ import com.nendo.argosy.core.input.forDevice
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputResult
-import com.nendo.argosy.ui.input.LocalABIconsSwapped
-import com.nendo.argosy.ui.input.LocalSwapStartSelect
-import com.nendo.argosy.ui.input.LocalXYIconsSwapped
-import com.nendo.argosy.ui.input.ButtonGlyphSwaps
-import com.nendo.argosy.ui.input.buttonGlyphSwaps
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.buttonGlyphs
 import com.nendo.argosy.ui.input.gamepadEventFor
 import com.nendo.argosy.ui.theme.ALauncherTheme
 import com.nendo.argosy.util.DisplayAffinityHelper
@@ -98,7 +96,7 @@ class PlayerActivity : ComponentActivity() {
 
     @Volatile
     private var controllerProfiles = ControllerProfiles()
-    private var glyphSwaps by mutableStateOf(ButtonGlyphSwaps(ab = false, xy = false, startSelect = false))
+    private var glyphs by mutableStateOf(ButtonGlyphs())
     private var wasStopped = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -121,11 +119,7 @@ class PlayerActivity : ComponentActivity() {
 
         setContent {
             ALauncherTheme {
-                CompositionLocalProvider(
-                    LocalABIconsSwapped provides glyphSwaps.ab,
-                    LocalXYIconsSwapped provides glyphSwaps.xy,
-                    LocalSwapStartSelect provides glyphSwaps.startSelect
-                ) {
+                CompositionLocalProvider(LocalButtonGlyphs provides glyphs) {
                     PlayerScreen(viewModel)
                 }
             }
@@ -265,6 +259,7 @@ class PlayerActivity : ComponentActivity() {
      */
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!triggerAxisKeyEmitter.admitKey(event)) return true
         val dsm = DualScreenManagerHolder.instance
         if (dsm != null && !dsm.claimInput(event)) return true
         connectedControllerTracker.noteInput(event)
@@ -310,6 +305,9 @@ class PlayerActivity : ComponentActivity() {
         GamepadEvent.RightStickRight -> inputHandler.onRightStickRight()
         GamepadEvent.LongConfirm -> inputHandler.onLongConfirm()
         GamepadEvent.LongSelect -> inputHandler.onLongSelect()
+        GamepadEvent.LongSecondaryAction -> inputHandler.onLongSecondaryAction()
+        GamepadEvent.LongContextMenu -> inputHandler.onLongContextMenu()
+        GamepadEvent.LongBack -> inputHandler.onLongBack()
         GamepadEvent.Home -> InputResult.UNHANDLED
     }
 
@@ -318,8 +316,8 @@ class PlayerActivity : ComponentActivity() {
             userPreferencesRepository.preferences
                 .combine(connectedControllerTracker.activePad) { prefs, pad -> prefs to pad }
                 .collectLatest { (prefs, pad) ->
-                    controllerProfiles = prefs.controllerProfiles
-                    glyphSwaps = prefs.buttonGlyphSwaps(pad)
+                    controllerProfiles = prefs.controls.controllerProfiles
+                    glyphs = prefs.buttonGlyphs(pad)
                 }
         }
     }

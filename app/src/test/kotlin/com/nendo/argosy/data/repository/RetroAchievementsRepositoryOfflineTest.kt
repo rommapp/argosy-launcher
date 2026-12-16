@@ -5,8 +5,8 @@ import com.nendo.argosy.data.local.entity.PendingSyncQueueEntity
 import com.nendo.argosy.data.local.entity.SyncPriority
 import com.nendo.argosy.data.local.entity.SyncStatus
 import com.nendo.argosy.data.local.entity.SyncType
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.ra.RAAchievementPatch
 import com.nendo.argosy.data.remote.ra.RAApi
 import com.nendo.argosy.data.remote.ra.RAApiProvider
@@ -35,7 +35,7 @@ import java.time.Instant
 class RetroAchievementsRepositoryOfflineTest {
 
     private val pendingSyncQueueDao = mockk<PendingSyncQueueDao>(relaxed = true)
-    private val prefsRepository = mockk<UserPreferencesRepository>(relaxed = true)
+    private val prefsRepository = mockk<SyncPreferencesRepository>(relaxed = true)
     private val api = mockk<RAApi>()
     private val apiProvider = mockk<RAApiProvider>()
     private val patchCacheStore = mockk<RAPatchCacheStore>(relaxed = true)
@@ -51,8 +51,7 @@ class RetroAchievementsRepositoryOfflineTest {
 
     @Before
     fun setUp() {
-        val prefs = UserPreferences(rommUserId = 7L, raUsername = "player", raToken = "token")
-        every { prefsRepository.userPreferences } returns flowOf(prefs)
+        val prefs = SyncPreferences(rommUserId = 7L, raUsername = "player", raToken = "token")
         every { prefsRepository.preferences } returns flowOf(prefs)
         coEvery { apiProvider.api() } returns api
         repository = RetroAchievementsRepository(
@@ -60,7 +59,7 @@ class RetroAchievementsRepositoryOfflineTest {
             pendingSyncQueueDao = pendingSyncQueueDao,
             achievementDao = mockk(relaxed = true),
             gameDao = mockk(relaxed = true),
-            prefsRepository = prefsRepository,
+            syncPreferencesRepository = prefsRepository,
             payloadCodec = payloadCodec,
             retroArchConfigParser = mockk(relaxed = true),
             richPresenceCapture = mockk(relaxed = true),

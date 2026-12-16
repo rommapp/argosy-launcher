@@ -3,7 +3,7 @@
     <!-- Option in the music column options that opens the listening history screen. Noun phrase. -->
     <string name="music_stats_entry_option">Your listening</string>
     <!-- Button in the music screen header that opens the listening history screen. Noun phrase. -->
-    <string name="music_stats_entry_header">Your listening</string>
+    <string name="music_stats_entry_header">Your Listening</string>
     <!-- Heading of the listening history screen. Noun phrase. -->
     <string name="music_stats_title">Your listening</string>
     <!-- Content description of the arrow that leaves the listening history screen. -->
@@ -69,8 +69,6 @@
     <string name="music_stats_games_empty_title">No music with games yet</string>
     <!-- Body shown when no music was heard while playing a game. -->
     <string name="music_stats_games_empty_message">Play music while you play a game and it shows up here by game, platform, genre and series.</string>
-    <!-- Footer hint: switch between the screen's tabs. Noun, plural. -->
-    <string name="music_stats_footer_views">Views</string>
     <!-- Footer hint: play the focused row or item. Verb. -->
     <string name="music_stats_footer_play">Play</string>
     <!-- Footer hint: open play and shuffle options. Noun, plural. -->

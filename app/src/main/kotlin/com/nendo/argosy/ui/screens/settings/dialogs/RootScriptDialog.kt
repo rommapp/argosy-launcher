@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,8 +33,12 @@ import com.nendo.argosy.data.model.RootScriptResult
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.RestartAlt
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.screens.settings.RootScriptDialogState
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -126,7 +130,7 @@ fun RootScriptDialog(
 
     ModalInputEffect(active = true, handler = inputHandler)
 
-    ModalScaffold(
+    Overlay(
         visible = true,
         onDismiss = { if (state !is RootScriptDialogState.Running) onDismiss() },
         maxWidth = Dimens.modalWidthLg
@@ -159,11 +163,13 @@ fun RootScriptDialog(
                 ) {
                     ActionButton(
                         label = stringResource(R.string.settings_root_script_backup_cancel_button),
+                        icon = Icons.Default.Close,
                         onClick = onDismiss,
                         focused = state.focusIndex == RootScriptDialogState.ConfirmBackup.CANCEL_FOCUS
                     )
                     ActionButton(
                         label = stringResource(R.string.settings_root_script_backup_continue_button),
+                        icon = Icons.AutoMirrored.Filled.ArrowForward,
                         onClick = onConfirmBackup,
                         primary = true,
                         focused = state.focusIndex == RootScriptDialogState.ConfirmBackup.CONTINUE_FOCUS
@@ -181,6 +187,7 @@ fun RootScriptDialog(
                 ) {
                     ActionButton(
                         label = stringResource(R.string.settings_systemize_dialog_close_button),
+                        icon = Icons.Default.Close,
                         onClick = onDismiss,
                         primary = !state.offersReboot,
                         focused = state.focusIndex != REBOOT_FOCUS_INDEX || !state.offersReboot
@@ -188,6 +195,7 @@ fun RootScriptDialog(
                     if (state.offersReboot) {
                         ActionButton(
                             label = stringResource(R.string.settings_root_script_dialog_reboot_button),
+                            icon = Icons.Default.RestartAlt,
                             onClick = onReboot,
                             primary = true,
                             focused = state.focusIndex == REBOOT_FOCUS_INDEX
@@ -236,7 +244,7 @@ private fun RunningContent() {
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CircularProgressIndicator(color = theme.focusAccent)
+        BusyIndicator()
         Text(
             text = stringResource(R.string.settings_root_script_dialog_running),
             style = MaterialTheme.typography.titleMedium,
@@ -290,7 +298,7 @@ private fun RanContent(result: RootScriptResult.Ran) {
                     text = line,
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
         }
@@ -314,7 +322,7 @@ private fun WrittenContent(result: RootScriptResult.Written) {
         Text(
             text = stringResource(R.string.settings_systemize_dialog_detected_device, result.vendor.deviceLabel),
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         Text(
             text = result.scriptPath,
@@ -342,7 +350,7 @@ private fun WrittenContent(result: RootScriptResult.Written) {
             Text(
                 text = stringResource(R.string.settings_systemize_dialog_success_footnote),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
     }
@@ -368,13 +376,13 @@ private fun ErrorContent(result: RootScriptResult.Error) {
         Text(
             text = result.message,
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         if (!result.duringRun) {
             Text(
                 text = stringResource(R.string.settings_systemize_dialog_error_hint),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
     }

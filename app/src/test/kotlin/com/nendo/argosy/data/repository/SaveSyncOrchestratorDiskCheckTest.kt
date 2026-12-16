@@ -50,7 +50,6 @@ class SaveSyncOrchestratorDiskCheckTest {
         gameDao = gameDao,
         emulatorResolver = mockk(relaxed = true),
         savePathResolver = savePathResolver,
-        userPreferencesRepository = mockk(relaxed = true),
         syncPreferencesRepository = mockk(relaxed = true),
         syncQueueManager = SyncQueueManager(),
         apiClient = { apiClient },
@@ -97,6 +96,8 @@ class SaveSyncOrchestratorDiskCheckTest {
             savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
         } returns SaveLookup.Found(savePath)
         coEvery { saveCacheManager.calculateLocalSaveHash(savePath, gameId, emulatorId) } returns "disk"
+        coEvery { saveCacheManager.probeLocalSave(savePath, gameId, emulatorId) } returns
+            SaveCacheManager.LocalSaveProbe.Present("disk")
         coEvery { saveCacheManager.cacheAsRollback(any(), any(), any()) } returns SaveCacheManager.CacheResult.Created(0L, ROLLBACK_ID)
         coEvery { saveCacheManager.restoreSave(any(), any(), any()) } returns true
         coEvery { apiClient.clearSavesBeforeRestore(any(), any(), any(), any(), any(), any()) } returns true
@@ -116,6 +117,17 @@ class SaveSyncOrchestratorDiskCheckTest {
             apiClient.clearSavesBeforeRestore(savePath, "snes", any(), any(), gameId, emulatorId)
             saveCacheManager.restoreSave(active.id, savePath, emulatorId)
         }
+    }
+
+    @Test
+    fun `a game with no ROM file is checked when Peanuts can run it and left alone when nothing can`() = runTest {
+        val game = gameDao.getById(gameId)!!
+        coEvery { gameDao.getById(gameId) } returns game.copy(localPath = null)
+        check(secureSaves = true)
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+
+        coEvery { gameDao.getById(gameId) } returns game.copy(localPath = null, playableInPeanuts = true)
+        assertEquals(SaveSyncOrchestrator.DiskCheck.Restored, check(secureSaves = true))
     }
 
     @Test
@@ -292,7 +304,60 @@ class SaveSyncOrchestratorDiskCheckTest {
         coVerify(exactly = 1) { saveCacheManager.restoreSave(active.id, savePath, emulatorId) }
     }
 
+    private fun foundSaveRoot(probe: SaveCacheManager.LocalSaveProbe, clean: Boolean = true) {
+        coEvery {
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveLookup.Found(SAVE_ROOT)
+        coEvery { saveCacheManager.probeLocalSave(SAVE_ROOT, gameId, emulatorId) } returns probe
+        coEvery { sigil.isRootWithoutUnclaimedSaves(gameId, emulatorId, SAVE_ROOT) } returns clean
+    }
+
+    @Test
+    fun `a save root without this game's save gets the active version`() = runTest {
+        foundSaveRoot(SaveCacheManager.LocalSaveProbe.Absent)
+
+        assertEquals(SaveSyncOrchestrator.DiskCheck.Restored, check(secureSaves = true))
+        assertEquals(SaveSyncOrchestrator.DiskCheck.Restored, check(secureSaves = false))
+        coVerify(exactly = 2) { saveCacheManager.restoreSave(active.id, SAVE_ROOT, emulatorId) }
+        coVerify(exactly = 0) { saveCacheManager.cacheAsRollback(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a save root without this game's save and no active version is left alone`() = runTest {
+        foundSaveRoot(SaveCacheManager.LocalSaveProbe.Absent)
+        coEvery { activeSaveRepository.getActiveRow(gameId) } returns null
+
+        assertEquals(SaveSyncOrchestrator.DiskCheck.Untouched, check(secureSaves = true))
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a save root whose save cannot be read is never written to`() = runTest {
+        foundSaveRoot(SaveCacheManager.LocalSaveProbe.Unreadable)
+
+        assertEquals(SaveSyncOrchestrator.DiskCheck.Untouched, check(secureSaves = true))
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a save root with saves that may be this game's is never written to`() = runTest {
+        foundSaveRoot(SaveCacheManager.LocalSaveProbe.Absent, clean = false)
+
+        assertEquals(SaveSyncOrchestrator.DiskCheck.Untouched, check(secureSaves = true))
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a save root without this game's save and no emulator user places nothing`() = runTest {
+        foundSaveRoot(SaveCacheManager.LocalSaveProbe.Absent)
+        coEvery { sigil.lacksEmulatorUser(gameId, emulatorId) } returns true
+
+        assertEquals(SaveSyncOrchestrator.DiskCheck.NoEmulatorUser, check(secureSaves = true))
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+    }
+
     private companion object {
+        const val SAVE_ROOT = "/data/user/0/com.nendo.argosy/files/libretro/saves"
         const val ROLLBACK_ID = 99L
     }
 }

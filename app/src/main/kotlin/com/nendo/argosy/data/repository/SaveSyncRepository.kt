@@ -22,6 +22,7 @@ import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -49,6 +50,7 @@ sealed class SaveSyncResult {
     ) : SaveSyncResult()
     data class NeedsHardcoreResolution(
         val tempFilePath: String,
+        val unitName: String?,
         val gameId: Long,
         val gameName: String,
         val emulatorId: String,
@@ -128,7 +130,8 @@ class SaveSyncRepository @Inject constructor(
     private val negotiateInventory: NegotiateInventory,
     private val saveRecoveryGate: com.nendo.argosy.data.sync.SaveRecoveryGate,
     private val snapshotRouter: dagger.Lazy<com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter>,
-    private val liveSavePath: LiveSavePath
+    private val liveSavePath: LiveSavePath,
+    private val stuckUploadRepair: dagger.Lazy<com.nendo.argosy.data.sync.StuckUploadRepair>
 ) {
     private val PRE_LAUNCH_TAG = "SaveSyncRepository"
     val syncQueueState: StateFlow<SyncQueueState> = entityManager.syncQueueState
@@ -247,6 +250,9 @@ class SaveSyncRepository @Inject constructor(
         saveSyncDao.getByGame(gameId, syncPreferencesRepository.getRommUserId())
     }
 
+    suspend fun observeSaveRowsForGame(gameId: Long): Flow<List<SaveSyncEntity>> =
+        saveSyncDao.observeByGame(gameId, syncPreferencesRepository.getRommUserId()).distinctUntilChanged()
+
     suspend fun checkForAllServerUpdates(): List<SaveSyncEntity> =
         apiClient.checkForAllServerUpdates()
 
@@ -273,6 +279,19 @@ class SaveSyncRepository @Inject constructor(
         uploadedCacheId: Long? = null
     ): SaveSyncResult = uploadMutexes.computeIfAbsent(gameId to channelName) { Mutex() }.withLock {
         apiClient.uploadSave(gameId, emulatorId, channelName, forceOverwrite, isHardcore, uploadedCacheId)
+    }
+
+    /**
+     * Sends a game's states to its channel when no save goes with them. Null on a server without
+     * snapshots, where states upload on their own.
+     */
+    suspend fun uploadStates(
+        gameId: Long,
+        emulatorId: String,
+        channelName: String?,
+        isHardcore: Boolean
+    ): SaveSyncResult? = uploadMutexes.computeIfAbsent(gameId to channelName) { Mutex() }.withLock {
+        snapshotRouter.get().uploadStates(gameId, emulatorId, channelName, isHardcore)
     }
 
     suspend fun approveHardcoreDowngrade(gameId: Long, emulatorId: String, channelName: String?): SaveSyncResult =
@@ -335,10 +354,14 @@ class SaveSyncRepository @Inject constructor(
         channelName: String? = null
     ) = orchestrator.queueUpload(gameId, emulatorId, localPath, channelName)
 
+    suspend fun markUploadPending(gameId: Long, emulatorId: String, channelName: String?) =
+        orchestrator.markUploadPending(gameId, emulatorId, channelName)
+
     suspend fun scanAndQueueLocalChanges(secureSaves: Boolean): Int = orchestrator.scanAndQueueLocalChanges(secureSaves)
 
-
     suspend fun downloadPendingServerSaves(): Int = orchestrator.downloadPendingServerSaves()
+
+    suspend fun repairStuckUploads(): Int = stuckUploadRepair.get().run()
 
     suspend fun forceSaveCheck(): SaveSyncOrchestrator.ForceSaveCheckResult = orchestrator.forceSaveCheck()
 

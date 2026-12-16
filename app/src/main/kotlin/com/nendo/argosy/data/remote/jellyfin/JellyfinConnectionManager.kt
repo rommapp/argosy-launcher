@@ -7,7 +7,7 @@ import android.net.Network
 import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
 import com.nendo.argosy.data.remote.ssl.isClientCertificateRejection
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -96,7 +96,7 @@ data class JellyfinSignInCallbacks(
 @Singleton
 class JellyfinConnectionManager @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val jellyfinPreferencesRepository: JellyfinPreferencesRepository,
     private val apiFactory: JellyfinApiFactory,
     private val serverDiscovery: JellyfinServerDiscovery
 ) {
@@ -142,13 +142,13 @@ class JellyfinConnectionManager @Inject constructor(
      * the user their sign-in.
      */
     suspend fun initialize(force: Boolean = false) {
-        val prefs = userPreferencesRepository.preferences.first()
-        deviceId = prefs.jellyfinDeviceId ?: ensureDeviceId()
-        val server = prefs.jellyfinServerUrl
+        val prefs = jellyfinPreferencesRepository.preferences.first()
+        deviceId = prefs.deviceId ?: ensureDeviceId()
+        val server = prefs.serverUrl
         if (server.isNullOrBlank()) return
-        adoptStoredIdentity(server, prefs.jellyfinUserId)
+        adoptStoredIdentity(server, prefs.userId)
         registerNetworkCallback()
-        connect(server, prefs.jellyfinAccessToken, prefs.jellyfinUserId, force)
+        connect(server, prefs.accessToken, prefs.userId, force)
     }
 
     /**
@@ -177,11 +177,11 @@ class JellyfinConnectionManager @Inject constructor(
             override fun onAvailable(network: Network) {
                 if (isConnected()) return
                 scope.launch {
-                    val prefs = userPreferencesRepository.preferences.first()
-                    val server = prefs.jellyfinServerUrl
-                    if (server.isNullOrBlank() || prefs.jellyfinAccessToken.isNullOrBlank()) return@launch
+                    val prefs = jellyfinPreferencesRepository.preferences.first()
+                    val server = prefs.serverUrl
+                    if (server.isNullOrBlank() || prefs.accessToken.isNullOrBlank()) return@launch
                     Logger.info(TAG, "network available, retrying the stored session")
-                    connect(server, prefs.jellyfinAccessToken, prefs.jellyfinUserId)
+                    connect(server, prefs.accessToken, prefs.userId)
                 }
             }
         })
@@ -311,7 +311,7 @@ class JellyfinConnectionManager @Inject constructor(
             _connectionState.value = JellyfinConnectionState.Disconnected
             _quickConnectState.value = JellyfinQuickConnectState.Idle
         }
-        userPreferencesRepository.clearJellyfinCredentials()
+        jellyfinPreferencesRepository.clearCredentials()
     }
 
     fun clearQuickConnectState() {
@@ -354,8 +354,8 @@ class JellyfinConnectionManager @Inject constructor(
         val token = auth.accessToken.orEmpty()
         val signedInUser = auth.user
             ?: return failQuickConnect(callbacks, "The server did not identify the signed-in user")
-        userPreferencesRepository.setJellyfinServerUrl(normalizedUrl)
-        userPreferencesRepository.setJellyfinCredentials(token, signedInUser.id, signedInUser.name)
+        jellyfinPreferencesRepository.setServerUrl(normalizedUrl)
+        jellyfinPreferencesRepository.setCredentials(token, signedInUser.id, signedInUser.name)
         connect(normalizedUrl, token, signedInUser.id)
         callbacks.onSignedIn(signedInUser.name)
         Logger.info(TAG, "signed in as ${signedInUser.id}")
@@ -532,14 +532,14 @@ class JellyfinConnectionManager @Inject constructor(
     @SuppressLint("HardwareIds")
     private suspend fun ensureDeviceId(): String {
         deviceId?.let { return it }
-        val stored = userPreferencesRepository.preferences.first().jellyfinDeviceId
+        val stored = jellyfinPreferencesRepository.preferences.first().deviceId
         if (!stored.isNullOrBlank()) {
             deviceId = stored
             return stored
         }
         val androidId = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
         val generated = if (!androidId.isNullOrBlank()) "argosy-$androidId" else "argosy-${UUID.randomUUID()}"
-        userPreferencesRepository.setJellyfinDeviceId(generated)
+        jellyfinPreferencesRepository.setDeviceId(generated)
         deviceId = generated
         return generated
     }

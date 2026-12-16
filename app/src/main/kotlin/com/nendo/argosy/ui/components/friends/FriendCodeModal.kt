@@ -30,13 +30,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.NestedModal
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.QrCodeWithOverlay
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.core.input.SoundType
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 
 @Composable
 fun FriendCodeModal(
@@ -67,7 +67,7 @@ fun FriendCodeModal(
 
     com.nendo.argosy.ui.input.ModalInputEffect(active = true, handler = inputHandler, inputDispatcher = inputDispatcher)
 
-    NestedModal(
+    Modal(centered = true,
         title = stringResource(R.string.ui_friend_code_title),
         onDismiss = onDismiss,
         footerHints = listOf(

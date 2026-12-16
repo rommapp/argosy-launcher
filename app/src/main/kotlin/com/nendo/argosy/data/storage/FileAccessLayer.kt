@@ -5,6 +5,8 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 
+const val SAVE_ACCESS_NOT_PREPARED = "save folder access could not be prepared"
+
 /**
  * Positional access to one file. A container reader needs a few kilobytes from scattered
  * offsets of a file that runs to gigabytes, which neither [FileAccessLayer.readBytes] nor
@@ -75,6 +77,13 @@ interface FileAccessLayer {
     // Read/Write
     fun readBytes(path: String): ByteArray?
     fun writeBytes(path: String, data: ByteArray): Boolean
+
+    /**
+     * Writes what [open] returns as the whole file at [path], through the tiers [writeBytes] tries.
+     * On the direct and Android/data tiers a failed write leaves the file as it was. [open] is
+     * called once for each tier tried, and every stream it returns is closed here.
+     */
+    fun writeFrom(path: String, open: () -> InputStream): Boolean
     fun getInputStream(path: String): InputStream?
     fun getOutputStream(path: String): OutputStream?
 
@@ -88,6 +97,12 @@ interface FileAccessLayer {
     // Copy
     fun copyFile(source: String, dest: String): Boolean
     fun copyDirectory(source: String, dest: String): Boolean
+
+    /**
+     * Moves the file at [source] onto [dest], replacing any file there. Atomic where both paths
+     * sit on one volume that supports it. False leaves [dest] as it was.
+     */
+    fun move(source: String, dest: String): Boolean
 
     // Walk
     fun walk(path: String): Sequence<FileInfo>
@@ -109,15 +124,28 @@ interface FileAccessLayer {
     fun getTransformedFile(path: String): File
 
     /**
+     * The file at [path] to watch for another app's writes. Differs from [getTransformedFile] only
+     * where that answers with a copy and the real file is reachable.
+     */
+    fun getLiveFile(path: String): File = getTransformedFile(path)
+
+    /**
      * Makes the folders holding [paths] readable and writable before a save operation touches
-     * them. False when a mirrored copy of Android/data could not be refreshed and holds stale
-     * bytes, and a caller about to overwrite a save stops there.
+     * them, through a root copy where the device has a root route. False when a mirrored copy of
+     * Android/data could not be refreshed and holds stale bytes, and a caller about to overwrite a
+     * save stops there.
      */
     fun prepareSaveAccess(vararg paths: String?): Boolean
 
     /**
+     * [prepareSaveAccess] for folders that hold something other than saves: save states, BIOS
+     * files, emulator settings. Opens the folders without moving them onto a root copy.
+     */
+    fun prepareFolderAccess(vararg paths: String?): Boolean = prepareSaveAccess(*paths)
+
+    /**
      * Carries what an operation wrote under [paths] out to the real folders, where the device
-     * keeps a mirrored copy of Android/data, and reports whether every write landed. True and a
+     * keeps a mirrored copy of them, and reports whether every write landed. True and a
      * no-op everywhere else. Every save operation, and anything else that writes into another
      * app's Android/data, calls this once it has finished writing and fails the operation on false.
      */

@@ -10,6 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "..");
 const TOKENS_PATH = path.join(REPO, "design-system-docs/tokens.json");
 const KOTLIN_OUT = path.join(REPO, "app/src/main/kotlin/com/nendo/argosy/ui/theme/generated");
+const PLAIN_KOTLIN_OUT = path.join(REPO, "app/src/main/kotlin/com/nendo/argosy/util/generated");
 
 const HEADER_KT = `// AUTO-GENERATED. DO NOT EDIT.
 // Source: design-system-docs/tokens.json
@@ -63,14 +64,26 @@ function colorToCss(value) {
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/_/g, "-").toLowerCase();
 const pascal = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// ---------- Kotlin emitters ----------
+const SCHEME_SLOTS = ["primary", "onAccent", "base", "raised", "overlay", "sunken", "onSurface", "outline", "outlineVariant"];
+const STATUS_SLOTS = ["good", "warning", "critical", "info"];
+
+function validateScheme(scheme) {
+  for (const mode of ["dark", "light"]) {
+    const slots = Object.keys(scheme[mode]);
+    const missing = SCHEME_SLOTS.filter((slot) => !slots.includes(slot));
+    const unknown = slots.filter((slot) => !SCHEME_SLOTS.includes(slot));
+    if (missing.length > 0) throw new Error(`color.scheme.${mode} is missing ${missing.join(", ")}`);
+    if (unknown.length > 0) throw new Error(`color.scheme.${mode} has unknown slots ${unknown.join(", ")}`);
+  }
+}
 
 function emitColorTokens(color) {
+  validateScheme(color.scheme);
+
   const out = [HEADER_KT, `@file:Suppress("unused")`, ``, `package com.nendo.argosy.ui.theme.generated`, ``, `import androidx.compose.ui.graphics.Color`, ``];
 
   out.push(`object ColorTokens {`);
 
-  // Scheme
   out.push(`    object Scheme {`);
   for (const mode of ["dark", "light"]) {
     out.push(`        object ${pascal(mode)} {`);
@@ -91,7 +104,28 @@ function emitColorTokens(color) {
   out.push(`    }`);
   out.push(``);
 
-  // Semantic
+  out.push(`    object Text {`);
+  for (const [slot, value] of Object.entries(color.text)) {
+    if (typeof value !== "number" || value < 0 || value > 1) {
+      throw new Error(`color.text.${slot} must be an opacity from 0 to 1`);
+    }
+    out.push(`        const val ${slot} = ${value}f`);
+  }
+  out.push(`    }`);
+  out.push(``);
+
+  out.push(`    object Status {`);
+  for (const mode of ["dark", "light"]) {
+    out.push(`        object ${pascal(mode)} {`);
+    for (const slot of STATUS_SLOTS) {
+      if (!(slot in color.status[mode])) throw new Error(`color.status.${mode}.${slot} is missing`);
+      out.push(`            val ${slot} = ${colorToKotlin(color.status[mode][slot])}`);
+    }
+    out.push(`        }`);
+  }
+  out.push(`    }`);
+  out.push(``);
+
   out.push(`    object Semantic {`);
   for (const mode of ["dark", "light"]) {
     out.push(`        object ${pascal(mode)} {`);
@@ -180,13 +214,7 @@ function emitDimensionTokens(dimension) {
     out.push(`    }`);
     out.push(``);
   }
-
-  out.push(`    object UiScale {`);
-  out.push(`        const val min = ${dimension.uiScale.min}`);
-  out.push(`        const val max = ${dimension.uiScale.max}`);
-  out.push(`        const val default = ${dimension.uiScale.default}`);
-  out.push(`        const val step = ${dimension.uiScale.step}`);
-  out.push(`    }`);
+  out.pop();
 
   out.push(`}`);
   out.push(``);
@@ -194,25 +222,77 @@ function emitDimensionTokens(dimension) {
   return out.join("\n");
 }
 
+const TYPE_STEPS = ["hero", "screenTitle", "sectionTitle", "row", "body", "fact", "caption"];
+const TYPE_NAMED_STYLES = [...TYPE_STEPS, "groupHeader"];
+const MATERIAL_TYPE_SLOTS = [
+  "displayLarge", "displayMedium", "displaySmall",
+  "headlineLarge", "headlineMedium", "headlineSmall",
+  "titleLarge", "titleMedium", "titleSmall",
+  "bodyLarge", "bodyMedium", "bodySmall",
+  "labelLarge", "labelMedium", "labelSmall",
+];
+const BUNDLED_TYPEFACES = { Sans: "ArgosyFonts.Sans", Mono: "ArgosyFonts.Mono" };
+const SYSTEM_TYPEFACES = ["SansSerif", "Serif", "Monospace", "Cursive"];
+const TYPE_WEIGHTS = [400, 600, 700];
+const TYPE_MIN_FONT_SIZE = 12;
+
+function typefaceToKotlin(name, family) {
+  if (family in BUNDLED_TYPEFACES) return BUNDLED_TYPEFACES[family];
+  if (SYSTEM_TYPEFACES.includes(family)) return `FontFamily.${family}`;
+  throw new Error(`typography.${name}: unknown fontFamily ${family}`);
+}
+
+function validateTypography(typography) {
+  for (const required of [...TYPE_NAMED_STYLES, ...MATERIAL_TYPE_SLOTS]) {
+    if (!(required in typography)) throw new Error(`typography.${required} is missing`);
+  }
+  for (const [name, style] of Object.entries(typography)) {
+    if (style.fontSize < TYPE_MIN_FONT_SIZE) {
+      throw new Error(`typography.${name}: fontSize ${style.fontSize} is below ${TYPE_MIN_FONT_SIZE}`);
+    }
+    if (!TYPE_WEIGHTS.includes(style.fontWeight)) {
+      throw new Error(`typography.${name}: fontWeight ${style.fontWeight} is not one of ${TYPE_WEIGHTS.join(", ")}`);
+    }
+  }
+  for (const slot of MATERIAL_TYPE_SLOTS) {
+    const style = typography[slot];
+    if (!TYPE_STEPS.includes(style.step)) {
+      throw new Error(`typography.${slot}: step must be one of ${TYPE_STEPS.join(", ")}`);
+    }
+    const step = typography[style.step];
+    if (style.fontSize !== step.fontSize || style.lineHeight !== step.lineHeight) {
+      throw new Error(`typography.${slot}: fontSize and lineHeight must equal step ${style.step}`);
+    }
+  }
+}
+
 function emitTypographyTokens(typography) {
+  validateTypography(typography);
+
+  const families = Object.values(typography).map((style) => style.fontFamily || "SansSerif");
+  const imports = [`import androidx.compose.material3.Typography`, `import androidx.compose.ui.text.TextStyle`];
+  if (families.some((family) => SYSTEM_TYPEFACES.includes(family))) {
+    imports.push(`import androidx.compose.ui.text.font.FontFamily`);
+  }
+  imports.push(`import androidx.compose.ui.text.font.FontWeight`, `import androidx.compose.ui.unit.sp`);
+  if (families.some((family) => family in BUNDLED_TYPEFACES)) {
+    imports.push(`import com.nendo.argosy.ui.theme.ArgosyFonts`);
+  }
+
   const out = [
     HEADER_KT,
     `@file:Suppress("unused")`,
     ``,
     `package com.nendo.argosy.ui.theme.generated`,
     ``,
-    `import androidx.compose.material3.Typography`,
-    `import androidx.compose.ui.text.TextStyle`,
-    `import androidx.compose.ui.text.font.FontFamily`,
-    `import androidx.compose.ui.text.font.FontWeight`,
-    `import androidx.compose.ui.unit.sp`,
+    ...imports,
     ``,
     `object TypographyTokens {`,
   ];
 
   for (const [name, style] of Object.entries(typography)) {
     const lines = [];
-    lines.push(`        fontFamily = FontFamily.${style.fontFamily || "SansSerif"}`);
+    lines.push(`        fontFamily = ${typefaceToKotlin(name, style.fontFamily || "SansSerif")}`);
     lines.push(`        fontWeight = FontWeight(${style.fontWeight})`);
     lines.push(`        fontSize = ${style.fontSize}.sp`);
     lines.push(`        lineHeight = ${style.lineHeight}.sp`);
@@ -222,18 +302,17 @@ function emitTypographyTokens(typography) {
         : `${style.letterSpacing}.sp`;
       lines.push(`        letterSpacing = ${ls}`);
     }
+    if (style.fontFeatureSettings !== undefined) {
+      lines.push(`        fontFeatureSettings = ${JSON.stringify(style.fontFeatureSettings)}`);
+    }
     out.push(`    val ${name}: TextStyle = TextStyle(`);
-    out.push(lines.map(l => l).join(",\n"));
+    out.push(lines.join(",\n"));
     out.push(`    )`);
     out.push(``);
   }
 
   out.push(`    val Material3: Typography = Typography(`);
-  const styleNames = Object.keys(typography);
-  for (let i = 0; i < styleNames.length; i++) {
-    const sep = i < styleNames.length - 1 ? "," : "";
-    out.push(`        ${styleNames[i]} = ${styleNames[i]}${sep}`);
-  }
+  out.push(MATERIAL_TYPE_SLOTS.map((slot) => `        ${slot} = ${slot}`).join(",\n"));
   out.push(`    )`);
   out.push(`}`);
   out.push(``);
@@ -277,6 +356,24 @@ function emitMotionTokens(motion) {
   out.push(`    }`);
   out.push(``);
 
+  out.push(`}`);
+  out.push(``);
+
+  return out.join("\n");
+}
+
+function emitMotionDurations(motion) {
+  const out = [
+    HEADER_KT,
+    `@file:Suppress("unused")`,
+    ``,
+    `package com.nendo.argosy.util.generated`,
+    ``,
+    `object MotionDurations {`,
+  ];
+  for (const [name, ms] of Object.entries(motion.tween)) {
+    out.push(`    const val ${name}Ms = ${ms}`);
+  }
   out.push(`}`);
   out.push(``);
 
@@ -392,7 +489,9 @@ function emitComponentDefaults(components, enums) {
   function isFloatField(field) {
     const f = field.toLowerCase();
     return f.includes("alpha") || f.includes("scale") || f.includes("saturation")
-        || f.includes("ratio") || f.includes("percent") || f.includes("rpm");
+        || f.includes("ratio") || f.includes("percent") || f.includes("rpm")
+        || f.includes("lightness") || f.includes("shade") || f.includes("energy")
+        || f.includes("decay") || f.endsWith("mm");
   }
 
   function renderValue(field, value) {
@@ -457,6 +556,7 @@ async function main() {
   const tokens = JSON.parse(raw);
 
   await fs.mkdir(KOTLIN_OUT, { recursive: true });
+  await fs.mkdir(PLAIN_KOTLIN_OUT, { recursive: true });
 
   const writes = [
     [path.join(KOTLIN_OUT, "ColorTokens.kt"),       emitColorTokens(tokens.color)],
@@ -465,6 +565,7 @@ async function main() {
     [path.join(KOTLIN_OUT, "MotionTokens.kt"),      emitMotionTokens(tokens.motion)],
     [path.join(KOTLIN_OUT, "InputTokens.kt"),       emitInputTokens(tokens.input)],
     [path.join(KOTLIN_OUT, "ComponentDefaults.kt"), emitComponentDefaults(tokens.components, tokens.enums)],
+    [path.join(PLAIN_KOTLIN_OUT, "MotionDurations.kt"), emitMotionDurations(tokens.motion)],
   ];
 
   for (const [outPath, content] of writes) {

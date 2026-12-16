@@ -20,7 +20,8 @@ data class BiosRequirement(
  * it: the built-in core host and RetroArch. [supports] is true for every platform on either.
  * [actsUnprompted] is true for every platform on the built-in host alone, whose [defaultPaths]
  * are empty and whose directory BiosRepository.getLibretroSystemDir resolves at runtime.
- * RetroArch declares [defaultPaths], and automatic distribution and cleanup skip it.
+ * RetroArch declares [defaultPaths], so cleanup never touches it and Distribute writes to it only
+ * for the platforms that launch with it.
  */
 data class BiosPathConfig(
     val emulatorId: String,
@@ -187,17 +188,29 @@ object BiosPathRegistry {
     fun getBuiltinMandatoryBios(platformSlug: String): List<List<String>>? =
         builtinMandatoryBios[PlatformDefinitions.getCanonicalSlug(platformSlug)]
 
-    /**
-     * Firmware that belongs in a subdirectory of the system directory rather than at its root,
-     * keyed by file name because the content hash cannot identify it. A MAME romset is a zip of
-     * ROM files: repacking it changes the archive's MD5 while leaving every ROM inside correct, so
-     * an MD5 row would only ever match the one repack we happened to hash. The name is the stable
-     * identifier - MAME resolves a set by archive name, and refuses any other spelling.
-     */
     private val nestedBiosPaths: Map<String, String> = mapOf(
         "cdimono1.zip" to "same_cdi/bios/cdimono1.zip",
         "cdimono2.zip" to "same_cdi/bios/cdimono2.zip",
-        "cdibios.zip" to "same_cdi/bios/cdibios.zip"
+        "cdibios.zip" to "same_cdi/bios/cdibios.zip",
+        "naomi.zip" to "dc/naomi.zip",
+        "naomi2.zip" to "dc/naomi2.zip",
+        "hod2bios.zip" to "dc/hod2bios.zip",
+        "f355dlx.zip" to "dc/f355dlx.zip",
+        "f355bios.zip" to "dc/f355bios.zip",
+        "airlbios.zip" to "dc/airlbios.zip",
+        "awbios.zip" to "dc/awbios.zip",
+        "neocd_f.rom" to "neocd/neocd_f.rom",
+        "neocd_sf.rom" to "neocd/neocd_sf.rom",
+        "front-sp1.bin" to "neocd/front-sp1.bin",
+        "neocd_t.rom" to "neocd/neocd_t.rom",
+        "neocd_st.rom" to "neocd/neocd_st.rom",
+        "top-sp1.bin" to "neocd/top-sp1.bin",
+        "neocd_z.rom" to "neocd/neocd_z.rom",
+        "neocd_sz.rom" to "neocd/neocd_sz.rom",
+        "neocd.bin" to "neocd/neocd.bin",
+        "ng-lo.rom" to "neocd/ng-lo.rom",
+        "000-lo.lo" to "neocd/000-lo.lo",
+        "uni-bioscd.rom" to "neocd/uni-bioscd.rom"
     )
 
     fun getNestedBiosPath(fileName: String): String? = nestedBiosPaths[fileName.lowercase()]

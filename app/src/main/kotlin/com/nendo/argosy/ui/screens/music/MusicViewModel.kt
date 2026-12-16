@@ -35,7 +35,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -98,6 +97,13 @@ class MusicViewModel @Inject constructor(
         state = _uiState,
         playlistActions = playlistActions,
         onPlaybackStarted = { _playbackStarted.trySend(Unit) }
+    )
+
+    val search = MusicSearchDelegate(
+        librarySearch = MusicLibrarySearch(library),
+        scope = viewModelScope,
+        state = _uiState,
+        onOpenHit = ::openSearchHit
     )
 
     init {
@@ -312,14 +318,60 @@ class MusicViewModel @Inject constructor(
         }
     }
 
+    private fun openSearchHit(hit: MusicSearchHit) {
+        val grouping = hit.kind.grouping
+        search.close()
+        pendingRestore = MusicBrowserPosition(grouping, hit.column.key, openColumnKey = hit.column.key)
+        if (_uiState.value.grouping == grouping) {
+            reloads.update { it + 1 }
+        } else {
+            selectGrouping(grouping)
+        }
+    }
+
+    /**
+     * Moves focus between the columns, the tab row and the header. False when [delta] has
+     * nowhere to go from the zone that holds focus.
+     */
+    fun moveZone(delta: Int): Boolean {
+        val state = _uiState.value
+        if (!state.showsChrome) return false
+        val zones = MusicZone.entries
+        val target = state.zone.ordinal - delta
+        if (target !in zones.indices) return false
+        _uiState.update { it.copy(zone = zones[target]) }
+        return true
+    }
+
+    fun focusColumns() = _uiState.update { it.copy(zone = MusicZone.COLUMNS) }
+
+    fun moveHeaderButton(delta: Int): Boolean {
+        val buttons = MusicHeaderButton.entries
+        val target = _uiState.value.headerButton.ordinal + delta
+        if (target !in buttons.indices) return false
+        _uiState.update { it.copy(headerButton = buttons[target]) }
+        return true
+    }
+
+    fun stepGrouping(delta: Int): Boolean {
+        val entries = MusicGrouping.entries
+        val target = _uiState.value.grouping.ordinal + delta
+        if (target !in entries.indices) return false
+        selectGrouping(entries[target])
+        return true
+    }
+
     fun cycleGrouping(delta: Int) {
         val entries = MusicGrouping.entries
-        val next = selection.updateAndGet { current ->
-            current?.copy(grouping = entries[(current.grouping.ordinal + delta).mod(entries.size)])
-        }?.grouping ?: return
+        selectGrouping(entries[(_uiState.value.grouping.ordinal + delta).mod(entries.size)])
+    }
+
+    fun selectGrouping(grouping: MusicGrouping) {
+        val previous = selection.getAndUpdate { current -> current?.copy(grouping = grouping) } ?: return
+        if (previous.grouping == grouping) return
         _uiState.update {
             it.copy(
-                grouping = next,
+                grouping = grouping,
                 page = null,
                 position = 0,
                 contents = null,
@@ -328,7 +380,7 @@ class MusicViewModel @Inject constructor(
                 loadFailed = false
             )
         }
-        viewModelScope.launch { preferences.setGrouping(next) }
+        viewModelScope.launch { preferences.setGrouping(grouping) }
     }
 
     fun confirmFilter() {
@@ -442,8 +494,32 @@ class MusicViewModel @Inject constructor(
         }
     }
 
+    fun moveContentsAction(delta: Int): Boolean {
+        val focused = _uiState.value.contents?.actionFocus ?: return false
+        val actions = MusicContentsAction.entries
+        val target = focused.ordinal + delta
+        if (target !in actions.indices) return false
+        _uiState.update { s -> s.copy(contents = s.contents?.copy(actionFocus = actions[target])) }
+        return true
+    }
+
+    fun confirmContentsAction(action: MusicContentsAction) {
+        val contents = _uiState.value.contents ?: return
+        _uiState.update { s -> s.copy(contents = s.contents?.copy(actionFocus = action)) }
+        actions.playColumn(contents.column, shuffle = action == MusicContentsAction.SHUFFLE)
+    }
+
     fun moveTrack(delta: Int): Boolean {
         val contents = _uiState.value.contents ?: return false
+        if (contents.actionFocus != null) {
+            if (delta < 0) return false
+            _uiState.update { s -> s.copy(contents = s.contents?.copy(actionFocus = null)) }
+            return true
+        }
+        if (delta < 0 && contents.trackIndex == 0 && contents.showsActions) {
+            _uiState.update { s -> s.copy(contents = s.contents?.copy(actionFocus = MusicContentsAction.PLAY)) }
+            return true
+        }
         if (contents.tracks.size < 2) return false
         _uiState.update { s ->
             val current = s.contents ?: return@update s
@@ -455,7 +531,7 @@ class MusicViewModel @Inject constructor(
     fun playTrackAt(index: Int) {
         val contents = _uiState.value.contents ?: return
         if (index !in contents.tracks.indices) return
-        _uiState.update { s -> s.copy(contents = s.contents?.copy(trackIndex = index)) }
+        _uiState.update { s -> s.copy(contents = s.contents?.copy(trackIndex = index, actionFocus = null)) }
         val album = contents.focusedAlbum
         actions.playTracks(
             sourceId = album?.key ?: contents.column.key,

@@ -29,6 +29,7 @@ class HotkeyDispatcherTest {
         retroView: GLRetroView = mockk(relaxed = true),
         sunSteps: MutableList<Int> = mutableListOf(),
         recenters: MutableList<Unit> = mutableListOf(),
+        layoutSteps: MutableList<Unit> = mutableListOf(),
         quickSaves: MutableList<QuickSaveRequest> = mutableListOf(),
         quickSaveSucceeds: Boolean? = true,
         quickLoads: MutableList<Unit> = mutableListOf(),
@@ -58,6 +59,7 @@ class HotkeyDispatcherTest {
             onSpeedrunResetTimer = {},
             onStepSunLevel = { sunSteps.add(it) },
             onRecenterGyroAim = { recenters.add(Unit) },
+            onNextScreenLayout = { layoutSteps.add(Unit) },
             quickSave = { screenshot, onResult ->
                 val request = QuickSaveRequest(screenshot, onResult)
                 quickSaves.add(request)
@@ -91,6 +93,14 @@ class HotkeyDispatcherTest {
         val dispatcher = build(false, null, recenters = recenters)
         dispatcher.dispatch(config(HotkeyAction.RECENTER_GYRO_AIM))
         assertEquals(1, recenters.size)
+    }
+
+    @Test
+    fun nextScreenLayoutHotkeyStepsTheLayoutOnce() {
+        val steps = mutableListOf<Unit>()
+        val dispatcher = build(false, null, layoutSteps = steps)
+        assertEquals(true, dispatcher.dispatch(config(HotkeyAction.NEXT_SCREEN_LAYOUT)))
+        assertEquals(1, steps.size)
     }
 
     private fun config(action: HotkeyAction) = HotkeyManager.HotkeyConfig(

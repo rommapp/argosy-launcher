@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +35,7 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val SUBTITLE_OFF_ROW = 0
@@ -110,8 +110,8 @@ private fun QualityOverlay(
                 ) {
                     Text(
                         text = stringResource(wheel.titleRes),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = theme.textDim,
+                        style = LocalArgosyType.current.caption,
+                        color = theme.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -134,11 +134,11 @@ private fun QualityOverlay(
         ) {
             Text(
                 text = stringResource(R.string.media_player_overlay_quality_apply_button),
-                style = MaterialTheme.typography.labelLarge,
+                style = LocalArgosyType.current.body,
                 color = theme.accentInk,
                 modifier = Modifier
                     .clip(RoundedCornerShape(Dimens.radiusControl))
-                    .background(theme.surfaceElevated)
+                    .background(theme.surfaceOverlay)
                     .clickableNoFocus(onClick = onApply)
                     .padding(horizontal = Dimens.buttonPaddingH, vertical = Dimens.buttonPaddingV)
             )
@@ -236,8 +236,8 @@ private fun SubtitleTrackOverlay(
         if (state.subtitleNotice != null) {
             Text(
                 text = state.subtitleNotice,
-                style = MaterialTheme.typography.bodySmall,
-                color = theme.destructive,
+                style = LocalArgosyType.current.caption,
+                color = theme.statusCritical,
                 modifier = Modifier.padding(top = Dimens.spacingSm)
             )
         }
@@ -312,7 +312,7 @@ private fun OverlayRow(
             .fillMaxWidth()
             .heightIn(min = Dimens.menuRowHeight)
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .background(theme.surfaceOverlay)
             .argosyFocusIndicators(
                 focused = focused,
                 indicators = FocusIndicators.ListRow,
@@ -326,7 +326,7 @@ private fun OverlayRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.titleSmall,
+                style = LocalArgosyType.current.row,
                 color = tint,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -334,8 +334,8 @@ private fun OverlayRow(
             if (supporting != null) {
                 Text(
                     text = supporting,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    style = LocalArgosyType.current.caption,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

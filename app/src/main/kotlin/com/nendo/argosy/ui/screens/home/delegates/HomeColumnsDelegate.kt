@@ -5,7 +5,7 @@ import kotlinx.coroutines.CancellationException
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.PlatformSystem
 import com.nendo.argosy.data.local.entity.getDisplayName
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
 import com.nendo.argosy.data.repository.GamePlayActivityCalculator
 import com.nendo.argosy.data.repository.GameRepository
@@ -14,6 +14,7 @@ import com.nendo.argosy.data.repository.PlayStatsRepository
 import com.nendo.argosy.data.social.FriendActivity
 import com.nendo.argosy.domain.model.ColumnsConfig
 import com.nendo.argosy.domain.model.CompletionStatus
+import com.nendo.argosy.domain.model.GamesLayoutCount
 import com.nendo.argosy.domain.model.HomeColumn
 import com.nendo.argosy.domain.model.HomeColumnLabel
 import com.nendo.argosy.domain.model.HomeColumnSources
@@ -31,6 +32,7 @@ import com.nendo.argosy.domain.usecase.collection.GetPinnedCollectionsUseCase
 import com.nendo.argosy.domain.usecase.home.ALMOST_THERE_MAX_REMAINING_SEC
 import com.nendo.argosy.domain.usecase.home.BuildHomeColumnsUseCase
 import com.nendo.argosy.domain.usecase.home.HOME_COLUMN_MAX_GAMES
+import com.nendo.argosy.domain.usecase.home.homeColumnFetchesInFull
 import com.nendo.argosy.ui.screens.home.ColumnsGameProgress
 import com.nendo.argosy.ui.screens.home.ColumnsState
 import com.nendo.argosy.ui.screens.home.HomeColumnUi
@@ -99,6 +101,13 @@ private data class ResolvedGameSources(
 
 private typealias FullColumnSources = (HomeColumnSources) -> HomeColumnSources
 
+private data class ColumnInputs(
+    val games: ColumnGameSources,
+    val friendActivity: Map<Int, List<FriendActivity>>,
+    val recommendedIds: List<Long>,
+    val fullColumns: Map<String, FullColumnSources>
+)
+
 private const val TAG = "HomeColumns"
 
 private data class ProgressKey(val gameId: Long, val lastPlayedAt: Long?)
@@ -109,15 +118,15 @@ private data class ColumnMediaRows(
 )
 
 /**
- * Owns the Columns loop and its cursor. Columns load [HOME_COLUMN_MAX_GAMES] games; with every game
- * shown, a column fetches in full once focus settles on it. A library change forgets those fetches
+ * Owns the Columns loop and its cursor. Columns load [HOME_COLUMN_MAX_GAMES] games; with a count
+ * above that, a column fetches in full once focus settles on it. A library change forgets those fetches
  * except the focused column's, which fetches again so the cursor keeps its place.
  */
 class HomeColumnsDelegate @Inject constructor(
     private val gameRepository: GameRepository,
     private val platformRepository: PlatformRepository,
     private val playStatsRepository: PlayStatsRepository,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
     private val downloadFileStatusRepository: DownloadFileStatusRepository,
     private val getPinnedCollectionsUseCase: GetPinnedCollectionsUseCase,
     private val getGamesForPinnedCollectionUseCase: GetGamesForPinnedCollectionUseCase,
@@ -133,7 +142,7 @@ class HomeColumnsDelegate @Inject constructor(
     private var settlingColumnId: String? = null
     private var scope: CoroutineScope? = null
     private var read: () -> ColumnsState = { ColumnsState() }
-    private var showsAllGames: () -> Boolean = { false }
+    private var gamesCount: () -> GamesLayoutCount = { ColumnsConfig().count }
     private var write: ((ColumnsState) -> ColumnsState) -> Unit = {}
 
     fun refresh() {
@@ -149,7 +158,7 @@ class HomeColumnsDelegate @Inject constructor(
     ) {
         this.scope = scope
         read = { state.value.columns }
-        showsAllGames = { state.value.columnsConfig.showAllGames }
+        gamesCount = { state.value.columnsConfig.count }
         write = { transform -> update { it.copy(columns = transform(it.columns)) } }
         forgetFullColumns(keep = null)
 
@@ -176,14 +185,15 @@ class HomeColumnsDelegate @Inject constructor(
         val friendActivity = combine(active, state.map { it.friendsActivity }.distinctUntilChanged()) { on, activity ->
             if (on) activity else emptyMap()
         }.distinctUntilChanged()
+        val recommendedIds = state.map { home ->
+            if (home.layoutKind == HomeLayoutKind.COLUMNS) home.recommendedGames.map { it.id } else emptyList()
+        }.distinctUntilChanged()
         val media = state.map { mediaRows(it) }.distinctUntilChanged()
 
-        combine(gameSources, friendActivity, fullColumns) { games, activity, full ->
-            games?.let { Triple(it, activity, full) }
+        combine(gameSources, friendActivity, recommendedIds, fullColumns) { games, activity, recommended, full ->
+            games?.let { ColumnInputs(it, activity, recommended, full) }
         }
-            .mapLatest { loaded ->
-                loaded?.let { (games, activity, full) -> resolve(games, activity, full) }
-            }
+            .mapLatest { inputs -> inputs?.let { resolve(it) } }
             .filterNotNull()
             .let { resolved ->
                 combine(resolved, media, config) { games, rows, columns -> columnsFor(games, rows, columns) }
@@ -248,7 +258,7 @@ class HomeColumnsDelegate @Inject constructor(
     }
 
     private fun requestFullColumn(column: HomeColumnUi) {
-        if (!showsAllGames()) return
+        if (!homeColumnFetchesInFull(gamesCount())) return
         if (column.id in fullColumns.value || fullFetches[column.id]?.isActive == true) return
         fetchFullColumn(column)
     }
@@ -404,11 +414,11 @@ class HomeColumnsDelegate @Inject constructor(
                 full
             }
         }
-        HomeColumnTheme.FRIENDS_PLAYING -> null
+        HomeColumnTheme.RECOMMENDATIONS, HomeColumnTheme.FRIENDS_PLAYING -> null
     }
 
     private suspend fun sourceReader(): ColumnSourceReader =
-        ColumnSourceReader(preferencesRepository.userPreferences.first().installedOnlyHome, Instant.now())
+        ColumnSourceReader(displayPreferencesRepository.preferences.first().installedOnlyHome, Instant.now())
 
     private inner class ColumnSourceReader(private val installedOnly: Boolean, private val now: Instant) {
         private val zone = ZoneId.systemDefault()
@@ -464,22 +474,26 @@ class HomeColumnsDelegate @Inject constructor(
             .mapNotNull { (id, ms) -> games[id]?.let { HomePlayedGame(it, ms) } }
     }
 
-    private suspend fun resolve(
-        loaded: ColumnGameSources,
-        activity: Map<Int, List<FriendActivity>>,
-        full: Map<String, FullColumnSources>
-    ): ResolvedGameSources {
-        val friends = friendsPlaying(activity)
-        val games = loaded.copy(sources = full.values.fold(loaded.sources) { sources, apply -> apply(sources) })
+    private suspend fun resolve(inputs: ColumnInputs): ResolvedGameSources {
+        val friends = friendsPlaying(inputs.friendActivity)
+        val loaded = inputs.games.sources.copy(recommended = recommended(inputs.recommendedIds))
+        val full = inputs.fullColumns
+        val games = inputs.games.copy(sources = full.values.fold(loaded) { sources, apply -> apply(sources) })
         val sources = games.sources
         val ids = (
-            sources.recent + sources.playItAgain + sources.almostThere + sources.newlyAdded +
+            sources.recent + sources.recommended + sources.playItAgain + sources.almostThere + sources.newlyAdded +
                 sources.gatheringDust + sources.favorites + friends.map { it.game } +
                 sources.pinnedCollections.flatMap { it.games } +
                 sources.genrePlay.map { it.game } +
                 sources.platforms.flatMap { it.games }
             ).map { it.id }.distinct()
         return ResolvedGameSources(games, friends, libraryDelegate.resolveTileGames(ids), full.keys)
+    }
+
+    private suspend fun recommended(ids: List<Long>): List<GameEntity> {
+        if (ids.isEmpty()) return emptyList()
+        val byId = gameRepository.getListedByIds(ids).associateBy { it.id }
+        return ids.mapNotNull { byId[it] }
     }
 
     private suspend fun friendsPlaying(activity: Map<Int, List<FriendActivity>>): List<HomeFriendsPlayingGame> {
@@ -554,6 +568,7 @@ class HomeColumnsDelegate @Inject constructor(
             HomeColumnTheme.FAVORITES -> games.favoriteCount
             HomeColumnTheme.PINNED_COLLECTION ->
                 label.subject?.let { games.collectionCounts[it] } ?: items.size
+            HomeColumnTheme.RECOMMENDATIONS,
             HomeColumnTheme.PLAY_IT_AGAIN,
             HomeColumnTheme.ALMOST_THERE,
             HomeColumnTheme.JUST_ADDED,

@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.setup.components
 
 import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.vector.ImageVector
 
 enum class SetupDirection { FORWARD, BACK }
 
@@ -42,6 +43,7 @@ data class SetupStepLead(
  */
 data class SetupAction(
     @StringRes val label: Int,
+    val icon: ImageVector,
     val primary: Boolean = false,
     val focused: Boolean = false,
     val hiddenWhenDocked: Boolean = false,

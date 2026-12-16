@@ -12,14 +12,16 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncOrchestrator
 import com.nendo.argosy.data.storage.AndroidDataAccessor
+import com.nendo.argosy.data.sync.fixtures.contents
 import com.nendo.argosy.data.sync.fixtures.realFsFal
+import com.nendo.argosy.data.sync.fixtures.sigilHashes
+import com.nendo.argosy.data.sync.fixtures.sigilUnit
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.SigilCollect
@@ -66,7 +68,6 @@ class CrossEmulatorSaveMigratorTest {
     private val sigil = mockk<SigilSaveHandler>(relaxed = true)
     private val orchestrator = mockk<SaveSyncOrchestrator>(relaxed = true)
     private val syncPreferences = mockk<SyncPreferencesRepository>(relaxed = true)
-    private val userPreferences = mockk<UserPreferencesRepository>(relaxed = true)
     private val savePathResolver = mockk<SavePathResolver>(relaxed = true)
     private val ownership = mockk<SaveOwnershipTracker>(relaxed = true)
     private val notifications = mockk<NotificationManager>(relaxed = true)
@@ -85,7 +86,7 @@ class CrossEmulatorSaveMigratorTest {
 
         every { context.filesDir } returns tempDir
         every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
-        every { userPreferences.userPreferences } returns flowOf(UserPreferences())
+        every { syncPreferences.preferences } returns flowOf(SyncPreferences())
         coEvery { gameDao.getById(GAME_ID) } returns GAME
         coEvery { syncPreferences.getRommUserId() } returns OWNER
         coEvery { syncPreferences.isSecureSaves() } returns true
@@ -97,7 +98,8 @@ class CrossEmulatorSaveMigratorTest {
         coEvery { ownership.recordedHash(any(), any()) } returns null
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
         coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
-        coEvery { sigil.restoreInto(any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
+        coEvery { sigil.saveWithin(any(), any(), any()) } returns null
+        coEvery { sigil.restoreInto(any(), any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
         coEvery { orchestrator.lookupSystemSave(any(), any(), any()) } answers {
             SaveLookup.Found(if (secondArg<String>() == BUILTIN) builtinRoot.absolutePath else standaloneRoot.absolutePath)
         }
@@ -114,7 +116,6 @@ class CrossEmulatorSaveMigratorTest {
             saveSyncDao = saveSyncDao,
             pendingSyncQueueDao = mockk(relaxed = true),
             gameDao = gameDao,
-            preferencesRepository = userPreferences,
             syncPreferencesRepository = syncPreferences,
             savePathResolver = savePathResolver,
             saveArchiver = archiver,
@@ -128,6 +129,7 @@ class CrossEmulatorSaveMigratorTest {
             gciSaveHandler = GciSaveHandler(context, fal, archiver),
             sigilSaveHandler = sigil,
             emulatorResolver = emulatorResolver,
+            connectionManager = com.nendo.argosy.data.sync.fixtures.legacyServer(),
         )
         migrator = CrossEmulatorSaveMigrator(
             gameDao = gameDao,
@@ -188,8 +190,8 @@ class CrossEmulatorSaveMigratorTest {
     }
 
     private fun targetHolds(emulatorId: String, anchored: Boolean, changed: Boolean) {
-        val unit = SigilCollect.Found(TARGET_UNIT, "ULUS10336.zip", "target-hash", "target-identity", root = routeOf(emulatorId).root)
-        coEvery { sigil.probe(routeOf(emulatorId), GAME_ID) } returns SigilProbe.Found(unit, anchored, changed)
+        val unit = sigilUnit(TARGET_UNIT, "ULUS10336.zip", "target-hash", "target-identity", root = routeOf(emulatorId).root)
+        coEvery { sigil.probe(routeOf(emulatorId), GAME_ID) } returns SigilProbe.Found(sigilHashes(unit), anchored, changed)
         coEvery { sigil.collect(GAME_ID, emulatorId, any()) } returns unit
     }
 
@@ -230,12 +232,12 @@ class CrossEmulatorSaveMigratorTest {
         launching(BUILTIN)
         val active = activeRow(from = STANDALONE, format = SaveCacheEntity.FORMAT_NEUTRAL)
         targetEmpty(BUILTIN)
-        val unit = slot<ByteArray>()
-        coEvery { sigil.restoreInto(builtinRoute, GAME_ID, capture(unit)) } returns SigilRestore.Restored(false)
+        val unit = slot<SaveBytes>()
+        coEvery { sigil.restoreInto(builtinRoute, GAME_ID, capture(unit), any()) } returns SigilRestore.Restored(false)
 
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Placed, migrator.migrateBeforeLaunch(GAME_ID))
 
-        assertArrayEquals(NEUTRAL_UNIT, unit.captured)
+        assertArrayEquals(NEUTRAL_UNIT, unit.captured.contents())
         coVerify(exactly = 1) { ownership.record(builtinRoot.absolutePath, BUILTIN, active.contentHash, GAME_ID, "autosave") }
         coVerify(exactly = 0) { ownership.record(any(), STANDALONE, any(), any(), any()) }
         coVerify(exactly = 0) { sigil.convertNative(any(), any(), any()) }
@@ -249,7 +251,7 @@ class CrossEmulatorSaveMigratorTest {
         coEvery { activeSaveRepository.getActiveChannel(GAME_ID) } returns null
         coEvery { saveCacheDao.getMostRecentNonRollback(GAME_ID, OWNER) } returns newest
         targetEmpty(BUILTIN)
-        coEvery { sigil.restoreInto(builtinRoute, GAME_ID, any()) } returns SigilRestore.Restored(false)
+        coEvery { sigil.restoreInto(builtinRoute, GAME_ID, any(), any()) } returns SigilRestore.Restored(false)
 
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Placed, migrator.migrateBeforeLaunch(GAME_ID))
     }
@@ -264,7 +266,7 @@ class CrossEmulatorSaveMigratorTest {
 
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Untouched, migrator.migrateBeforeLaunch(GAME_ID))
         coVerify(exactly = 0) { saveCacheDao.getMostRecentNonRollback(any(), any()) }
-        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
     }
 
     @Test
@@ -275,15 +277,15 @@ class CrossEmulatorSaveMigratorTest {
         targetEmpty(STANDALONE)
         val files = slot<Map<String, ByteArray>>()
         coEvery { sigil.convertNative(builtinRoute, GAME_ID, capture(files)) } returns
-            SigilCollect.Found(CONVERTED_UNIT, "ULUS10336.zip", "converted-hash", "converted-identity")
-        val unit = slot<ByteArray>()
-        coEvery { sigil.restoreInto(standaloneRoute, GAME_ID, capture(unit)) } returns SigilRestore.Restored(false)
+            sigilUnit(CONVERTED_UNIT,"ULUS10336.zip", "converted-hash", "converted-identity")
+        val unit = slot<SaveBytes>()
+        coEvery { sigil.restoreInto(standaloneRoute, GAME_ID, capture(unit), any()) } returns SigilRestore.Restored(false)
 
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Placed, migrator.migrateBeforeLaunch(GAME_ID))
 
         assertEquals(folder.keys, files.captured.keys)
         folder.forEach { (name, bytes) -> assertArrayEquals(bytes, files.captured[name]) }
-        assertArrayEquals(CONVERTED_UNIT, unit.captured)
+        assertArrayEquals(CONVERTED_UNIT, unit.captured.contents())
         coVerify(exactly = 1) { ownership.record(standaloneRoot.absolutePath, STANDALONE, any(), GAME_ID, any()) }
     }
 
@@ -305,11 +307,11 @@ class CrossEmulatorSaveMigratorTest {
         activeRow(from = BUILTIN, format = SaveCacheEntity.FORMAT_NATIVE, bytes = zip, name = "save.zip")
         targetEmpty(STANDALONE)
         coEvery { sigil.convertNative(any(), any(), any()) } returns SigilCollect.Absent
-        val unit = slot<ByteArray>()
-        coEvery { sigil.restoreInto(standaloneRoute, GAME_ID, capture(unit)) } returns SigilRestore.Restored(false)
+        val unit = slot<SaveBytes>()
+        coEvery { sigil.restoreInto(standaloneRoute, GAME_ID, capture(unit), any()) } returns SigilRestore.Restored(false)
 
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Placed, migrator.migrateBeforeLaunch(GAME_ID))
-        assertArrayEquals(zip, unit.captured)
+        assertArrayEquals(zip, unit.captured.contents())
     }
 
     @Test
@@ -322,7 +324,7 @@ class CrossEmulatorSaveMigratorTest {
         coEvery { sigil.convertNative(any(), any(), any()) } returns SigilCollect.Absent
 
         assertTrue(migrator.migrateBeforeLaunch(GAME_ID) is CrossEmulatorSaveMigrator.Outcome.Refused)
-        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
     }
 
     @Test
@@ -332,7 +334,7 @@ class CrossEmulatorSaveMigratorTest {
         targetEmpty(STANDALONE)
         val files = slot<Map<String, ByteArray>>()
         coEvery { sigil.convertNative(builtinRoute, GAME_ID, capture(files)) } returns
-            SigilCollect.Found(CONVERTED_UNIT, "Game.srm", "converted-hash", "converted-identity")
+            sigilUnit(CONVERTED_UNIT,"Game.srm", "converted-hash", "converted-identity")
 
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Placed, migrator.migrateBeforeLaunch(GAME_ID))
 
@@ -346,7 +348,7 @@ class CrossEmulatorSaveMigratorTest {
         activeRow(from = BUILTIN, format = SaveCacheEntity.FORMAT_NATIVE, bytes = byteArrayOf(9), name = "Game.srm")
         targetEmpty(STANDALONE)
         coEvery { sigil.convertNative(any(), any(), any()) } returns
-            SigilCollect.Found(CONVERTED_UNIT, "Game.srm", "converted-hash", "converted-identity")
+            sigilUnit(CONVERTED_UNIT,"Game.srm", "converted-hash", "converted-identity")
         val ownedPaths = mutableListOf<String>()
         coEvery { ownership.record(capture(ownedPaths), any(), any(), any(), any()) } returns Unit
         val syncRows = mutableListOf<SaveSyncEntity>()
@@ -374,7 +376,7 @@ class CrossEmulatorSaveMigratorTest {
             migrator.migrateBeforeLaunch(GAME_ID)
         )
         coVerify(exactly = 0) { sigil.convertNative(any(), any(), any()) }
-        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
     }
 
     @Test
@@ -389,7 +391,7 @@ class CrossEmulatorSaveMigratorTest {
         assertEquals(BUILTIN, rollbacks().single().emulatorId)
         coVerifyOrder {
             saveCacheDao.insert(match { it.isRollback })
-            sigil.restoreInto(builtinRoute, GAME_ID, any())
+            sigil.restoreInto(builtinRoute, GAME_ID, any(), any())
         }
     }
 
@@ -404,7 +406,7 @@ class CrossEmulatorSaveMigratorTest {
             CrossEmulatorSaveMigrator.Outcome.Refused(CrossEmulatorSaveMigrator.Refusal.BACKUP_FAILED),
             migrator.migrateBeforeLaunch(GAME_ID)
         )
-        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
         refusedWith(R.string.sync_migration_refused_backup_failed)
     }
 
@@ -418,7 +420,7 @@ class CrossEmulatorSaveMigratorTest {
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Placed, migrator.migrateBeforeLaunch(GAME_ID))
 
         assertEquals(1, rollbacks().size)
-        coVerify(exactly = 1) { sigil.restoreInto(builtinRoute, GAME_ID, any()) }
+        coVerify(exactly = 1) { sigil.restoreInto(builtinRoute, GAME_ID, any(), any()) }
     }
 
     @Test
@@ -446,7 +448,7 @@ class CrossEmulatorSaveMigratorTest {
 
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Adopted, migrator.migrateBeforeLaunch(GAME_ID))
 
-        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
         assertTrue(rollbacks().isEmpty())
         val adopted = inserted.single()
         assertEquals(BUILTIN, adopted.emulatorId)
@@ -464,7 +466,7 @@ class CrossEmulatorSaveMigratorTest {
 
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Adopted, migrator.migrateBeforeLaunch(GAME_ID))
 
-        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
         assertEquals(STANDALONE, inserted.single().emulatorId)
     }
 
@@ -499,7 +501,7 @@ class CrossEmulatorSaveMigratorTest {
             )
         }
         assertTrue(inserted.isEmpty())
-        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
         coVerify(exactly = 0) { activeSaveRepository.activateCache(any(), any()) }
         coVerify(exactly = 0) { saveCacheDao.setActiveRow(any(), any(), any()) }
         refusedWith(R.string.sync_migration_refused_unreadable)
@@ -522,7 +524,7 @@ class CrossEmulatorSaveMigratorTest {
         activeRow(from = STANDALONE, format = SaveCacheEntity.FORMAT_NEUTRAL)
         targetEmpty(BUILTIN)
         for ((code, expected) in cases) {
-            coEvery { sigil.restoreInto(builtinRoute, GAME_ID, any()) } returns SigilRestore.Refused("refused", code)
+            coEvery { sigil.restoreInto(builtinRoute, GAME_ID, any(), any()) } returns SigilRestore.Refused("refused", code)
 
             assertEquals(CrossEmulatorSaveMigrator.Outcome.Refused(expected.first), migrator.migrateBeforeLaunch(GAME_ID))
             refusedWith(expected.second)
@@ -544,7 +546,7 @@ class CrossEmulatorSaveMigratorTest {
 
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Placed, migrator.migrateBeforeLaunch(GAME_ID))
 
-        coVerify(exactly = 1) { sigil.restoreInto(builtinRoute, GAME_ID, any()) }
+        coVerify(exactly = 1) { sigil.restoreInto(builtinRoute, GAME_ID, any(), any()) }
         assertArrayEquals(byteArrayOf(42), otherGame.readBytes())
         assertEquals(before, builtinRoot.walkTopDown().filter { it.isFile }.map { it.path }.toSet())
     }
@@ -570,7 +572,7 @@ class CrossEmulatorSaveMigratorTest {
             coVerify(exactly = 1) { orchestrator.reconcileDisk(GAME, BUILTIN, "autosave", active, secure, OWNER, null) }
         }
         coVerify(exactly = 0) { sigil.probe(any(), any()) }
-        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
         noNotice()
     }
 
@@ -621,13 +623,13 @@ class CrossEmulatorSaveMigratorTest {
         coEvery { sigil.probe(retroArchGeneric, GAME_ID) } returns SigilProbe.Absent
         activeRow(from = BUILTIN, format = SaveCacheEntity.FORMAT_NATIVE, bytes = byteArrayOf(9, 8, 7), name = "Game.srm")
         coEvery { sigil.convertNative(builtinGeneric, GAME_ID, any()) } returns
-            SigilCollect.Found(byteArrayOf(9, 8, 7), "Game.srm", "converted-hash", "converted-identity")
-        val unit = slot<ByteArray>()
-        coEvery { sigil.restoreInto(retroArchGeneric, GAME_ID, capture(unit)) } returns SigilRestore.Restored(false)
+            sigilUnit(byteArrayOf(9, 8, 7),"Game.srm", "converted-hash", "converted-identity")
+        val unit = slot<SaveBytes>()
+        coEvery { sigil.restoreInto(retroArchGeneric, GAME_ID, capture(unit), any()) } returns SigilRestore.Restored(false)
 
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Placed, migrator.migrateBeforeLaunch(GAME_ID))
 
-        assertArrayEquals(byteArrayOf(9, 8, 7), unit.captured)
+        assertArrayEquals(byteArrayOf(9, 8, 7), unit.captured.contents())
         coVerify(exactly = 0) { orchestrator.reconcileDisk(any(), any(), any(), any(), any(), any(), any()) }
         noNotice()
     }
@@ -643,7 +645,7 @@ class CrossEmulatorSaveMigratorTest {
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Placed, migrator.migrateBeforeLaunch(GAME_ID))
 
         coVerify(exactly = 0) { sigil.probe(any(), any()) }
-        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
         coVerify(exactly = 1) { orchestrator.reconcileDisk(GAME, BUILTIN, any(), any(), any(), any(), null) }
     }
 
@@ -653,8 +655,8 @@ class CrossEmulatorSaveMigratorTest {
         val active = activeRow(from = BUILTIN, format = SaveCacheEntity.FORMAT_NATIVE, bytes = byteArrayOf(9), name = "Game.srm")
         targetEmpty(STANDALONE)
         coEvery { sigil.convertNative(any(), any(), any()) } returns
-            SigilCollect.Found(CONVERTED_UNIT, "Game.srm", "converted-hash", "converted-identity")
-        coEvery { sigil.restoreInto(standaloneRoute, GAME_ID, any()) } returns
+            sigilUnit(CONVERTED_UNIT,"Game.srm", "converted-hash", "converted-identity")
+        coEvery { sigil.restoreInto(standaloneRoute, GAME_ID, any(), any()) } returns
             SigilRestore.Refused("unsupported", SigilException.UNSUPPORTED_FORMAT)
         legacyPlacement(SaveSyncOrchestrator.DiskCheck.Restored)
 
@@ -702,7 +704,7 @@ class CrossEmulatorSaveMigratorTest {
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Untouched, migrator.migrateBeforeLaunch(GAME_ID))
 
         coVerify(exactly = 0) { sigil.localRoute(any(), any()) }
-        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
     }
 
     @Test
@@ -729,7 +731,7 @@ class CrossEmulatorSaveMigratorTest {
     fun `a target already holding the active save is not written again`() = runTest {
         launching(BUILTIN)
         val active = activeRow(from = STANDALONE, format = SaveCacheEntity.FORMAT_NEUTRAL)
-        val unit = SigilCollect.Found(TARGET_UNIT, "ULUS10336.zip", "target-hash", "active-identity")
+        val unit = sigilHashes(sigilUnit(TARGET_UNIT, "ULUS10336.zip", "target-hash", "active-identity"))
         coEvery { sigil.probe(builtinRoute, GAME_ID) } returns SigilProbe.Found(unit, anchored = false, changed = true)
         assertEquals(CrossEmulatorSaveMigrator.Outcome.AlreadyPlaced, migrator.migrateBeforeLaunch(GAME_ID))
 
@@ -737,7 +739,7 @@ class CrossEmulatorSaveMigratorTest {
         coEvery { ownership.recordedHash(builtinRoot.absolutePath, BUILTIN) } returns active.contentHash
         assertEquals(CrossEmulatorSaveMigrator.Outcome.AlreadyPlaced, migrator.migrateBeforeLaunch(GAME_ID))
 
-        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any()) }
+        coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
         assertTrue(inserted.isEmpty())
     }
 

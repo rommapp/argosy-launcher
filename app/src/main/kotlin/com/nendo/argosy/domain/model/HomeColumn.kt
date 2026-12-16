@@ -11,6 +11,7 @@ enum class HomeColumnKind { THEME, PLATFORM, MEDIA }
  */
 enum class HomeColumnTheme {
     CONTINUE,
+    RECOMMENDATIONS,
     PLAY_IT_AGAIN,
     ALMOST_THERE,
     FRIENDS_PLAYING,
@@ -94,6 +95,7 @@ data class HomeMediaRow(
  */
 data class HomeColumnSources(
     val recent: List<GameEntity> = emptyList(),
+    val recommended: List<GameEntity> = emptyList(),
     val playItAgain: List<GameEntity> = emptyList(),
     val almostThere: List<GameEntity> = emptyList(),
     val friendsPlaying: List<HomeFriendsPlayingGame> = emptyList(),

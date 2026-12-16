@@ -10,8 +10,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -27,15 +28,12 @@ import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.dualscreen.selectSwapModeState
-import com.nendo.argosy.ui.input.ButtonGlyphSwaps
-import com.nendo.argosy.ui.input.LocalABIconsSwapped
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
-import com.nendo.argosy.ui.input.LocalSwapStartSelect
-import com.nendo.argosy.ui.input.LocalXYIconsSwapped
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 /**
@@ -61,13 +59,6 @@ private fun ButtonCheckFocus.toggleTitleRes(): Int = when (this) {
     ButtonCheckFocus.SWAP_XY -> R.string.setup_check_toggle_swap_xy
     else -> R.string.setup_check_toggle_swap_start_select
 }
-
-@Composable
-fun currentGlyphSwaps(): ButtonGlyphSwaps = ButtonGlyphSwaps(
-    ab = LocalABIconsSwapped.current,
-    xy = LocalXYIconsSwapped.current,
-    startSelect = LocalSwapStartSelect.current,
-)
 
 private fun MotionEvent.padAxes(): PadAxes = PadAxes(
     leftX = getAxisValue(MotionEvent.AXIS_X),
@@ -129,8 +120,8 @@ fun ButtonCheckLastPress(lastPress: InputButton?, testing: Boolean, modifier: Mo
         if (testing) {
             Text(
                 text = stringResource(R.string.setup_check_status_idle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                style = LocalArgosyType.current.body,
+                color = theme.textSecondary,
                 modifier = modifier,
             )
         }
@@ -143,14 +134,14 @@ fun ButtonCheckLastPress(lastPress: InputButton?, testing: Boolean, modifier: Mo
     ) {
         Text(
             text = stringResource(R.string.setup_check_status_last_label),
-            style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            style = LocalArgosyType.current.body,
+            color = theme.textSecondary,
         )
         InputGlyph(button = lastPress, size = Dimens.iconMd, tint = theme.textPrimary)
         lastPress.checkActionRes(swapMode)?.let { action ->
             Text(
                 text = stringResource(action),
-                style = MaterialTheme.typography.bodyMedium,
+                style = LocalArgosyType.current.body,
                 color = theme.textPrimary,
             )
         }
@@ -222,7 +213,7 @@ fun ButtonCheckPanel(
             if (state.testing) {
                 Text(
                     text = stringResource(R.string.setup_check_testing_hint),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = LocalArgosyType.current.caption,
                     color = theme.accentInk,
                 )
             }
@@ -236,12 +227,14 @@ fun ButtonCheckPanel(
                 if (backLabel != null && state.showsBack) {
                     ActionButton(
                         label = stringResource(backLabel),
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
                         focused = state.focus == ButtonCheckFocus.BACK,
                         onClick = { onExit(ButtonCheckExit.BACK) },
                     )
                 }
                 ActionButton(
                     label = stringResource(continueLabel),
+                    icon = Icons.AutoMirrored.Filled.ArrowForward,
                     focused = state.focus == ButtonCheckFocus.CONTINUE,
                     primary = true,
                     onClick = { onExit(ButtonCheckExit.CONTINUE) },

@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.input
 
+import android.os.SystemClock
 import android.view.InputDevice
 import android.view.InputEvent
 import android.view.KeyEvent
@@ -10,7 +11,7 @@ import com.nendo.argosy.core.input.ControllerProfiles
 import com.nendo.argosy.core.input.HomeKeys
 import com.nendo.argosy.core.input.forDevice
 import com.nendo.argosy.core.input.VirtualPad
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.hardware.SystemHotkeyDetector
 import com.nendo.argosy.util.SafeCoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -47,7 +48,8 @@ interface RawInputInterceptor {
 data class GamepadInput(
     val event: GamepadEvent,
     val isRepeat: Boolean = false,
-    val signature: InputSignature? = null
+    val signature: InputSignature? = null,
+    val confirmSource: ConfirmSource = ConfirmSource.GAMEPAD
 )
 
 sealed interface GamepadEvent {
@@ -74,6 +76,9 @@ sealed interface GamepadEvent {
     data object Home : GamepadEvent
     data object LongConfirm : GamepadEvent
     data object LongSelect : GamepadEvent
+    data object LongSecondaryAction : GamepadEvent
+    data object LongContextMenu : GamepadEvent
+    data object LongBack : GamepadEvent
 }
 
 /**
@@ -84,7 +89,7 @@ enum class HomePress { TAP, HOLD }
 
 @Singleton
 class GamepadInputHandler @Inject constructor(
-    preferencesRepository: UserPreferencesRepository,
+    controlsPreferencesRepository: ControlsPreferencesRepository,
     private val controllerTracker: ConnectedControllerTracker
 ) : RawInputInterceptor {
 
@@ -109,7 +114,7 @@ class GamepadInputHandler @Inject constructor(
 
     init {
         scope.launch {
-            preferencesRepository.preferences.collect { prefs ->
+            controlsPreferencesRepository.preferences.collect { prefs ->
                 controllerProfiles = prefs.controllerProfiles
                 selectModifier.comboMap = SelectModifier.comboMapFrom(prefs.selectLCombo, prefs.selectRCombo)
                 openNavigationKey = prefs.openNavigationKey.takeIf(UiShortcutKeys::isBindable)
@@ -143,8 +148,7 @@ class GamepadInputHandler @Inject constructor(
         emitWithDebounce(event, isRepeat)
     }
 
-    private val lastInputTimes = mutableMapOf<GamepadEvent, Long>()
-    private val inputDebounceMs = 140L
+    private val pressSpacing = PressSpacing()
     private var inputBlockedUntil = 0L
 
     fun blockInputFor(durationMs: Long) {
@@ -201,8 +205,12 @@ class GamepadInputHandler @Inject constructor(
     private var confirmDownTime = 0L
     private var confirmFired = false
     private var confirmDeferred = false
+    private var confirmSource = ConfirmSource.GAMEPAD
     private var confirmDeferJob: Job? = null
     private var selectHoldJob: Job? = null
+    private var faceHeld: GamepadEvent? = null
+    private var faceHoldFired = false
+    private var faceHoldJob: Job? = null
     private var backPressClaimed = false
     private var backDeferred = false
     private var backDeferJob: Job? = null
@@ -362,13 +370,15 @@ class GamepadInputHandler @Inject constructor(
                 confirmDownTime = System.currentTimeMillis()
                 confirmFired = false
                 confirmDeferred = true
+                val source = confirmSourceOf(event.keyCode)
+                confirmSource = source
                 confirmDeferJob?.cancel()
                 confirmDeferJob = scope.launch {
                     delay(longPressThresholdMs)
                     if (confirmDeferred && !confirmFired) {
                         confirmFired = true
                         confirmDeferred = false
-                        emitWithDebounce(GamepadEvent.LongConfirm)
+                        emitWithDebounce(GamepadEvent.LongConfirm, confirmSource = source)
                     }
                 }
                 return true
@@ -383,10 +393,11 @@ class GamepadInputHandler @Inject constructor(
             if (confirmDeferred && !confirmFired) {
                 confirmFired = true
                 confirmDeferred = false
-                emitWithDebounce(GamepadEvent.Confirm)
+                emitWithDebounce(GamepadEvent.Confirm, confirmSource = confirmSource)
             }
             return true
         }
+        if (handleFaceHold(event, gamepadEvent)) return true
 
         val isRepeat = event.repeatCount > 0
         val holdArmed = gamepadEvent == GamepadEvent.Select &&
@@ -402,7 +413,7 @@ class GamepadInputHandler @Inject constructor(
         }
 
         val signature = InputSignature.of(event)
-        emitWithDebounce(emitted, isRepeat, signature)
+        emitWithDebounce(emitted, isRepeat, signature, pressedAtMs = event.eventTime)
         return true
     }
 
@@ -501,6 +512,46 @@ class GamepadInputHandler @Inject constructor(
         homeDeferred = false
     }
 
+    private fun handleFaceHold(event: KeyEvent, gamepadEvent: GamepadEvent): Boolean {
+        val longEvent = when (gamepadEvent) {
+            GamepadEvent.SecondaryAction -> GamepadEvent.LongSecondaryAction
+            GamepadEvent.ContextMenu -> GamepadEvent.LongContextMenu
+            GamepadEvent.Back -> GamepadEvent.LongBack
+            else -> return false
+        }
+        return when (event.action) {
+            KeyEvent.ACTION_DOWN -> when {
+                event.repeatCount > 0 -> faceHeld == gamepadEvent
+                shortcutGate?.faceHoldArmed(gamepadEvent) != true -> false
+                else -> {
+                    faceHoldJob?.cancel()
+                    faceHeld = gamepadEvent
+                    faceHoldFired = false
+                    faceHoldJob = scope.launch {
+                        delay(longPressThresholdMs)
+                        if (faceHeld == gamepadEvent && !faceHoldFired) {
+                            faceHoldFired = true
+                            emitWithDebounce(longEvent)
+                        }
+                    }
+                    true
+                }
+            }
+            KeyEvent.ACTION_UP -> {
+                if (faceHeld != gamepadEvent) {
+                    false
+                } else {
+                    faceHoldJob?.cancel()
+                    val shortPress = !faceHoldFired
+                    faceHeld = null
+                    if (shortPress) emitWithDebounce(gamepadEvent)
+                    true
+                }
+            }
+            else -> faceHeld == gamepadEvent
+        }
+    }
+
     private fun trackSelectHold(action: Int, isRepeat: Boolean, holdArmed: Boolean) {
         if (action == KeyEvent.ACTION_UP) {
             selectHoldJob?.cancel()
@@ -518,14 +569,13 @@ class GamepadInputHandler @Inject constructor(
     private fun emitWithDebounce(
         event: GamepadEvent,
         isRepeat: Boolean = false,
-        signature: InputSignature? = null
+        signature: InputSignature? = null,
+        confirmSource: ConfirmSource = ConfirmSource.GAMEPAD,
+        pressedAtMs: Long = SystemClock.uptimeMillis()
     ) {
-        val currentTime = System.currentTimeMillis()
-        if (currentTime < inputBlockedUntil) return
-        val lastTime = lastInputTimes[event] ?: 0L
-        if (currentTime - lastTime < inputDebounceMs) return
-        lastInputTimes[event] = currentTime
-        _events.tryEmit(GamepadInput(event, isRepeat, signature))
+        if (System.currentTimeMillis() < inputBlockedUntil) return
+        if (!pressSpacing.accept(event, isRepeat, pressedAtMs)) return
+        _events.tryEmit(GamepadInput(event, isRepeat, signature, confirmSource))
     }
 
     override fun mapKeyToEvent(keyCode: Int, deviceId: Int): GamepadEvent? =

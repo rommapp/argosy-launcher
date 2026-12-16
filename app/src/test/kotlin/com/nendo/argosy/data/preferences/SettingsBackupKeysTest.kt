@@ -37,14 +37,15 @@ class SettingsBackupKeysTest {
 
     private val syncWatermarksAndResume = setOf(
         "last_romm_sync", "romm_changes_watermark", "last_romm_full_sync","last_favorites_sync", "last_favorites_check", "last_negotiate_at",
-        "last_state_validation", "sync_resume_completed", "sync_resume_generation",
+        "last_state_validation", "sync_resume_completed", "sync_resume_generation", "saves_too_large",
         "social_last_play_session_sync", "emulator_update_last_check",
         "romm_play_session_last_upload", "romm_play_session_last_pull"
     )
 
     private val oneShotAndVersionMarkers = setOf(
         "builtin_migration_v2", "builtin_ps2_standalone_pin_done", "builtin_priority_pin_done", "first_run_complete", "save_sync_local_rekey_done",
-        "save_path_cache_purged", "per_account_prefs_adopted_by", "last_seen_version",
+        "save_path_cache_purged", "per_account_prefs_adopted_by", "last_seen_version", "last_whats_new_shown",
+        "input_tour_seen",
         "last_integrity_check_time", "romm_play_session_backfill_done",
         "sibling_split_repair_finished", "sibling_pick_seeded_owners", "sibling_full_pass_done",
         "variant_file_cleanup_done", "sibling_config_carry_over_done", "save_migration_notices_shown",
@@ -70,7 +71,7 @@ class SettingsBackupKeysTest {
         "custom_bios_path", "custom_background_path", "builtin_custom_save_path",
         "builtin_custom_state_path", "font_body_path", "font_body_name", "font_display_path",
         "font_display_name", "gamenative_sync_dir", "peanuts_build_path", "file_logging_path",
-        "ambient_audio_uri", "steam_install_volume"
+        "ambient_audio_uri", "steam_install_volume", "emulator_bios_folders"
     )
 
     private val hardwareAndUnit = setOf(
@@ -79,7 +80,7 @@ class SettingsBackupKeysTest {
         "ambient_led_custom_color", "ambient_led_custom_color_hue", "ambient_led_enabled",
         "ambient_led_screen_enabled", "ambient_led_transition_ms", "display_role_override",
         "dual_screen_enabled", "dual_screen_input_focus", "screen_dimmer_enabled",
-        "screen_dimmer_level", "screen_dimmer_timeout_minutes", "lid_sleep_enabled", "ui_scale", "reduce_animations",
+        "screen_dimmer_level", "screen_dimmer_timeout_minutes", "lid_sleep_enabled", "ui_scale_step", "reduce_animations",
         "builtin_architecture_override", "builtin_gpu_driver", "grip_auto_controllers", "controller_profiles",
         "screen_layouts", "screen_layouts_unreadable", "lock_screen_art_applied", "live_wallpaper_offered", "home_app_available",
         "games_display_target", "apps_display_target", "performance_saved_mode",

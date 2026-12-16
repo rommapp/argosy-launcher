@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,8 +44,8 @@ import com.nendo.argosy.ui.components.PermissionRow
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.ModalActionButton
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -155,7 +159,7 @@ fun PermissionSheetHost(controller: PermissionSheetController) {
     }
     ModalInputEffect(active = shown != null, handler = handler)
 
-    ModalScaffold(visible = shown != null, onDismiss = { controller.answer(false) }) {
+    Overlay(visible = shown != null, onDismiss = { controller.answer(false) }) {
         if (shown != null) {
             PermissionNeedsSheet(
                 request = shown,
@@ -194,7 +198,7 @@ private fun PermissionNeedsSheet(
                 if (isSync) R.string.permissions_sheet_sync_body else R.string.permissions_sheet_launch_body
             ),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         Spacer(Modifier.height(Dimens.spacingMd))
         LazyColumn(
@@ -217,18 +221,16 @@ private fun PermissionNeedsSheet(
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End)
         ) {
             if (isSync) {
-                ModalActionButton(
+                ActionButton(
                     label = stringResource(R.string.permissions_sheet_sync_cancel),
-                    tint = theme.focusAccent,
-                    restLabelColor = theme.textPrimary,
+                    icon = Icons.Default.Close,
                     focused = focusedTarget == SheetTarget.Cancel,
                     onClick = { onActivate(SheetTarget.Cancel) }
                 )
             }
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(primaryLabelRes(isSync, firstMissing)),
-                tint = theme.focusAccent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Check,
                 focused = focusedTarget == SheetTarget.Primary,
                 onClick = { onActivate(SheetTarget.Primary) }
             )
@@ -272,16 +274,15 @@ private fun PermissionSheetRow(
                 Text(
                     text = stringResource(loss),
                     style = MaterialTheme.typography.bodySmall,
-                    color = LocalArgosyTheme.current.textDim,
+                    color = LocalArgosyTheme.current.textSecondary,
                     modifier = Modifier.padding(horizontal = Dimens.spacingMd)
                 )
             }
         }
         if (availability == PermissionAvailability.MISSING) {
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(R.string.permissions_sheet_row_allow),
-                tint = LocalArgosyTheme.current.focusAccent,
-                restLabelColor = LocalArgosyTheme.current.textPrimary,
+                icon = Icons.Default.Security,
                 focused = allowFocused,
                 onClick = onAllow
             )

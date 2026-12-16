@@ -48,14 +48,12 @@ class PresentationSectionTest {
     }
 
     @Test
-    fun `left turns a stat off and right turns it on`() {
+    fun `a stat switch takes no left or right adjustment`() {
         val item = PresentationItem.Stat(PresentationStat.PLAY_TIME)
         val off = PresentationStyle(hiddenStats = setOf(PresentationStat.PLAY_TIME))
 
-        val on = adjustPresentationItem(off, item, 1)
-        assertTrue(on!!.shows(PresentationStat.PLAY_TIME))
-        assertFalse(adjustPresentationItem(on, item, -1)!!.shows(PresentationStat.PLAY_TIME))
-        assertTrue(adjustPresentationItem(on, item, 1)!!.shows(PresentationStat.PLAY_TIME))
+        assertNull(adjustPresentationItem(off, item, 1))
+        assertNull(adjustPresentationItem(PresentationStyle(), item, -1))
     }
 
     @Test
@@ -92,21 +90,18 @@ class PresentationSectionTest {
         val last = PresentationStyle(layout = PresentationLayout.LOGO)
 
         assertEquals(PresentationLayout.CINEMATIC, adjustPresentationItem(first, PresentationItem.Layout, -1)?.layout)
-        assertEquals(PresentationLayout.JOURNAL, adjustPresentationItem(first, PresentationItem.Layout, 1)?.layout)
+        assertEquals(PresentationLayout.LOGO, adjustPresentationItem(first, PresentationItem.Layout, 1)?.layout)
+        assertEquals(PresentationLayout.CINEMATIC, adjustPresentationItem(last, PresentationItem.Layout, -1)?.layout)
         assertEquals(PresentationLayout.LOGO, adjustPresentationItem(last, PresentationItem.Layout, 1)?.layout)
     }
 
     @Test
     fun `each layout shows only the rows it draws`() {
         val cinematic = presentationSectionItems(PresentationLayout.CINEMATIC)
-        val journal = presentationSectionItems(PresentationLayout.JOURNAL)
         val logo = presentationSectionItems(PresentationLayout.LOGO)
 
         assertTrue(PresentationItem.Art in cinematic)
         assertTrue(cinematic.any { it is PresentationItem.Stat })
-
-        assertFalse(PresentationItem.Art in journal)
-        assertTrue(journal.any { it is PresentationItem.Stat })
 
         assertFalse(PresentationItem.Art in logo)
         assertFalse(logo.any { it is PresentationItem.Stat })

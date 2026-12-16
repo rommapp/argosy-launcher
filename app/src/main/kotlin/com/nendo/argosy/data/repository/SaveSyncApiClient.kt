@@ -25,7 +25,7 @@ import com.nendo.argosy.data.sync.platform.PlatformSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.SaveContext
 import com.nendo.argosy.data.sync.platform.SwitchSaveHandler
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.sync.steam.SteamSaveBackupUploader
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +49,6 @@ class SaveSyncApiClient @Inject constructor(
     private val builtinCoreResolver: BuiltinCoreResolver,
     private val gameDao: GameDao,
     private val savePathResolver: SavePathResolver,
-    private val userPreferencesRepository: UserPreferencesRepository,
     private val fal: FileAccessLayer,
     private val switchSaveHandler: SwitchSaveHandler,
     private val gciSaveHandler: GciSaveHandler,
@@ -414,7 +413,8 @@ class SaveSyncApiClient @Inject constructor(
         } else {
             fal.delete(targetPath)
         }
-        if (!deleted || fal.exists(targetPath)) {
+        val carriedOut = fal.commitSaveAccess(targetPath)
+        if (!deleted || !carriedOut || fal.exists(targetPath)) {
             Logger.error(TAG, "clearSaveAtPath: Failed to delete $targetPath")
             return@withContext false
         }
@@ -695,9 +695,18 @@ class SaveSyncApiClient @Inject constructor(
          * slot the user never made. Every site that files a server save under a channel uses this.
          */
         internal fun resolveServerChannelName(save: RomMSave, romBaseName: String?): String? {
-            if (isLatestSlot(save, romBaseName)) return null
+            if (isLatestSlot(save, romBaseName) || isArchivedSave(save)) return null
             return save.slot ?: parseServerChannelNameForSync(save.fileName, romBaseName)
         }
+
+        internal fun isArchivedSave(save: RomMSave): Boolean {
+            if (save.slot != null || save.emulator == SteamSaveBackupUploader.STEAM_CLOUD_EMULATOR) return false
+            val stem = File(save.fileName).nameWithoutExtension
+            return isStampedName(stem) && !STATE_FILE_PATTERN.containsMatchIn(stem.substringBeforeLast(" ["))
+        }
+
+        internal fun isStampedName(name: String): Boolean =
+            " [" in name && ROMM_TIMESTAMP_TAG.matches("[" + name.substringAfterLast(" ["))
 
         internal fun selectLatestServerSave(
             serverSaves: List<RomMSave>,

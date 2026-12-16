@@ -23,4 +23,5 @@ val SortOption.labelRes: Int
         SortOption.PLAY_TIME -> R.string.sort_play_time
         SortOption.LAST_PLAYED -> R.string.sort_last_played
         SortOption.RECENTLY_ADDED -> R.string.sort_recently_added
+        SortOption.LOCAL_AND_RECENT -> R.string.sort_local_and_recent
     }

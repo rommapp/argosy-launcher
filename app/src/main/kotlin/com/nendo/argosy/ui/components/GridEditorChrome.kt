@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.primitives.ArgosyTrackSlider
-import com.nendo.argosy.ui.primitives.EnumValueControl
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.primitives.StepperControl
@@ -55,6 +54,7 @@ import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.primitives.segmentedInlineWidth
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.backdrop.LocalSurfaceBackdrop
@@ -65,6 +65,8 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 internal val EditorFocusIndicators = FocusIndicators(fill = true, ring = true)
+
+private val EditorCardFocusIndicators = FocusIndicators(fill = true)
 
 /**
  * The editor's zoom levels as a pill. [focused] marks the pill as holding the d-pad; [scrolling] names
@@ -184,7 +186,7 @@ private fun EditorEmptyStrip(modifier: Modifier) {
         Text(
             text = stringResource(R.string.home_editor_strip_empty),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }
@@ -245,7 +247,7 @@ private fun EditorCardView(
         holdMs = holdMs
     )
     val progress = maxOf(localProgress, mirroredProgress)
-    val ringColor = theme.destructive
+    val ringColor = theme.statusCritical
     val ringStroke = ComponentDefaults.GridEditor.holdRingStrokeDp.dp
     val cornerRadius = Dimens.radiusControl
     val currentOnPress by rememberUpdatedState(onPress)
@@ -274,8 +276,8 @@ private fun EditorCardView(
             .height(ComponentDefaults.GridEditor.cardHeightDp.dp)
             .alpha(alpha)
             .clip(shape)
-            .surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceElevated)
-            .argosyFocusIndicators(focused = focused, indicators = EditorFocusIndicators, shape = shape)
+            .surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceOverlay)
+            .argosyFocusIndicators(focused = focused, indicators = EditorCardFocusIndicators, shape = shape)
             .drawWithContent {
                 drawContent()
                 if (progress <= 0f) return@drawWithContent
@@ -301,9 +303,9 @@ private fun EditorCardView(
             .padding(Dimens.spacingSm)
     ) {
         Text(
-            text = stringResource(card.labelRes),
-            style = MaterialTheme.typography.labelMedium,
-            color = if (destructive != null) theme.destructive else theme.textDim,
+            text = stringResource(card.labelRes).uppercase(),
+            style = LocalArgosyType.current.groupHeader,
+            color = if (destructive != null) theme.statusCritical else theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -326,14 +328,13 @@ private fun EditorCardValue(
             val value = card.display?.text()
                 ?: stringResource(card.options[card.selected.coerceIn(0, card.options.lastIndex)])
             if (showsAffordances) {
-                EnumValueControl(
-                    value = value,
+                StepperControl(
+                    display = value,
                     focused = focused,
-                    onPrev = { onStep(-1) },
-                    onNext = { onStep(1) },
-                    onOpen = onActivate,
-                    selectedIndex = card.selected,
-                    optionCount = card.options.size
+                    onDecrement = { onStep(-1) },
+                    onIncrement = { onStep(1) },
+                    numericValue = card.selected,
+                    modifier = Modifier.clickableNoFocus(onClick = onActivate)
                 )
             } else {
                 EditorValueText(value, focused)
@@ -403,7 +404,7 @@ private fun EditorDetailText(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )

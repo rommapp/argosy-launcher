@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.cache.GradientExtractionConfig
 import com.nendo.argosy.data.cache.GradientPreset
+import com.nendo.argosy.data.model.GameButtonGesture
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.InstalledEmulator
 import com.nendo.argosy.data.emulator.SavePathRegistry
@@ -62,8 +63,21 @@ internal fun routePushSection(vm: SettingsViewModel, section: SettingsSection, e
  * opened.
  */
 internal fun routeStartAtSection(vm: SettingsViewModel, section: SettingsSection) {
+    val parent = settingsRailParentOf(section)
+    if (parent != null) {
+        routeStartAtSection(vm, parent.section)
+        routeNavigateToSection(vm, section)
+        return
+    }
     vm._uiState.update {
-        it.copy(backStack = emptyList(), currentSection = section, focusedIndex = 0)
+        it.copy(
+            backStack = emptyList(),
+            currentSection = section,
+            focusedIndex = 0,
+            railEntry = settingsRailEntryFor(section) ?: it.railEntry,
+            railFocused = false,
+            openedAtSection = true
+        )
     }
     routeApplySectionEntry(vm, section)
 }
@@ -118,7 +132,7 @@ private fun routeReresolveParentFocus(
  * Work a section needs done when it is left, as opposed to when its parent is re-entered.
  * Pops only -- re-entering the parent from somewhere else must not run any of it.
  */
-private fun routeApplySectionExit(vm: SettingsViewModel, section: SettingsSection) {
+internal fun routeApplySectionExit(vm: SettingsViewModel, section: SettingsSection) {
     when (section) {
         SettingsSection.SHADER_STACK -> routeFlushShaderChain(vm)
         SettingsSection.STEAM_SETTINGS -> vm.cancelSteamQrAuth()
@@ -139,7 +153,7 @@ internal fun routeNavigateToSection(vm: SettingsViewModel, section: SettingsSect
     routeApplySectionEntry(vm, section)
 }
 
-private fun routeApplySectionEntry(vm: SettingsViewModel, section: SettingsSection) {
+internal fun routeApplySectionEntry(vm: SettingsViewModel, section: SettingsSection) {
     when (section) {
         SettingsSection.ACCOUNTS -> {
             vm.accountsDelegate.resetRowActionFocus()
@@ -187,6 +201,7 @@ private fun routeApplySectionEntry(vm: SettingsViewModel, section: SettingsSecti
         }
         SettingsSection.LAUNCH_TARGETS -> routeEnterLaunchTargets(vm)
         SettingsSection.MANAGED_INSTALLERS -> vm.openManagedInstallers()
+        SettingsSection.CUSTOM_EMULATORS -> vm.reloadCustomEmulators()
         else -> {}
     }
 }
@@ -198,6 +213,15 @@ internal fun routeNavigateToBoxArt(vm: SettingsViewModel) {
 
 internal fun routeNavigateToControllerGrip(vm: SettingsViewModel) {
     routePushSection(vm, SettingsSection.CONTROLLER_GRIP)
+}
+
+internal fun routeNavigateToGameButtons(vm: SettingsViewModel) {
+    vm.controlsDelegate.setGameButtonsGesture(GameButtonGesture.PRESS)
+    routePushSection(vm, SettingsSection.GAME_BUTTONS)
+}
+
+internal fun routeNavigateToControls(vm: SettingsViewModel) {
+    routePushSection(vm, SettingsSection.CONTROLS)
 }
 
 internal fun routeNavigateToHomeScreen(vm: SettingsViewModel) {
@@ -363,7 +387,7 @@ internal fun routeForceCheckEmulatorUpdates(vm: SettingsViewModel) {
 
 internal fun routeSetCloseEmulatorOnSessionEnd(vm: SettingsViewModel, enabled: Boolean) {
     vm._uiState.update { it.copy(emulators = it.emulators.copy(closeEmulatorOnSessionEnd = enabled)) }
-    vm.viewModelScope.launch { vm.preferencesRepository.setCloseEmulatorOnSessionEnd(enabled) }
+    vm.viewModelScope.launch { vm.appPreferences.setCloseEmulatorOnSessionEnd(enabled) }
 }
 
 internal fun routeSetPlatformEmulator(vm: SettingsViewModel, platformId: Long, platformSlug: String, emulator: InstalledEmulator?) {
@@ -375,15 +399,6 @@ internal fun routeSetPlatformEmulator(vm: SettingsViewModel, platformId: Long, p
 
 // --- Display & Theme ---
 
-internal fun routeAdjustUiScale(vm: SettingsViewModel, delta: Int) {
-    val current = vm.uiState.value.display.uiScale
-    val wouldBe = (current + delta).coerceIn(50, 150)
-    if (wouldBe == current && delta != 0) {
-        vm.hapticManager.vibrate(HapticPattern.BOUNDARY_HIT)
-    }
-    vm.displayDelegate.adjustUiScale(vm.viewModelScope, delta)
-}
-
 internal fun routeAdjustGripReservePercent(vm: SettingsViewModel, delta: Int) {
     val current = vm.uiState.value.display.gripReservePercent
     val wouldBe = (current + delta).coerceIn(GRIP_RESERVE_MIN_PERCENT, GRIP_RESERVE_MAX_PERCENT)
@@ -393,13 +408,13 @@ internal fun routeAdjustGripReservePercent(vm: SettingsViewModel, delta: Int) {
     vm.displayDelegate.adjustGripReservePercent(vm.viewModelScope, delta)
 }
 
-internal fun routeAdjustBackgroundBlur(vm: SettingsViewModel, delta: Int) {
-    val current = vm.uiState.value.display.backgroundBlur
+internal fun routeAdjustHomeArtBlur(vm: SettingsViewModel, delta: Int) {
+    val current = vm.uiState.value.display.homeArtBlur
     val wouldBe = (current + delta).coerceIn(0, 100)
     if (wouldBe == current && delta != 0) {
         vm.hapticManager.vibrate(HapticPattern.BOUNDARY_HIT)
     }
-    vm.displayDelegate.adjustBackgroundBlur(vm.viewModelScope, delta)
+    vm.displayDelegate.adjustHomeArtBlur(vm.viewModelScope, delta)
 }
 
 internal fun routeAdjustPresentationBackgroundBlur(vm: SettingsViewModel, delta: Int) {
@@ -437,12 +452,6 @@ internal fun routeAdjustHomeLayoutField(vm: SettingsViewModel, field: HomeLayout
     vm.setHomeLayout(adjustHomeLayoutField(settings, field, direction))
 }
 
-internal fun routeCycleBackgroundBlur(vm: SettingsViewModel) {
-    val current = vm._uiState.value.display.backgroundBlur
-    val next = if (current >= 100) 0 else current + 10
-    vm.displayDelegate.adjustBackgroundBlur(vm.viewModelScope, next - current)
-}
-
 internal fun routeCycleBackgroundSaturation(vm: SettingsViewModel) {
     val current = vm._uiState.value.display.backgroundSaturation
     val next = if (current >= 100) 0 else current + 10
@@ -475,7 +484,7 @@ internal fun routeSetDualScreenEnabled(vm: SettingsViewModel, enabled: Boolean) 
     vm.viewModelScope.launch {
         com.nendo.argosy.util.applyDualScreenEnabled(
             vm.context,
-            vm.preferencesRepository,
+            vm.displayPreferences,
             vm.displayAffinityHelper,
             enabled
         )
@@ -502,15 +511,15 @@ internal fun routeSetDisplayRoleOverride(
     next: com.nendo.argosy.data.preferences.DisplayRoleOverride
 ) {
     vm.viewModelScope.launch {
-        vm.displayDelegate.updateState(vm._uiState.value.display.copy(displayRoleOverride = next))
         val dsm = com.nendo.argosy.DualScreenManagerHolder.instance
         if (dsm != null) {
-            dsm.applyDisplayRoleOverride(next)
+            if (!dsm.applyDisplayRoleOverride(next)) return@launch
         } else {
-            vm.preferencesRepository.setDisplayRoleOverride(next)
+            vm.displayPreferences.setDisplayRoleOverride(next)
             com.nendo.argosy.data.preferences.SessionStateStore(vm.context)
                 .setDisplayRoleOverride(next.name)
         }
+        vm.displayDelegate.updateState(vm._uiState.value.display.copy(displayRoleOverride = next))
         routeRefreshLaunchTargets(vm)
     }
 }

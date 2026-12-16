@@ -19,7 +19,6 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -32,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 @Composable
 fun MediaMessageState(
@@ -49,12 +49,12 @@ fun MediaMessageState(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = theme.textMute,
+            tint = theme.textFaint,
             modifier = Modifier.size(Dimens.iconXl)
         )
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = LocalArgosyType.current.row,
             color = theme.textPrimary,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = Dimens.spacingMd)
@@ -62,8 +62,8 @@ fun MediaMessageState(
         if (message != null) {
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                style = LocalArgosyType.current.body,
+                color = theme.textSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = Dimens.spacingSm)
             )
@@ -114,7 +114,7 @@ fun MediaLibrarySkeleton(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .width(Dimens.mediaPosterWidth)
                     .height(Dimens.mediaPosterHeight)
-                    .clip(RoundedCornerShape(Dimens.radiusMd))
+                    .clip(RoundedCornerShape(Dimens.radiusControl))
                     .background(theme.surfaceRaised)
             )
         }
@@ -132,7 +132,7 @@ fun MediaDetailSkeleton(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .width(Dimens.mediaPosterWidth)
                 .height(Dimens.mediaPosterHeight)
-                .clip(RoundedCornerShape(Dimens.radiusMd))
+                .clip(RoundedCornerShape(Dimens.radiusControl))
                 .background(theme.surfaceRaised)
         )
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
@@ -141,7 +141,7 @@ fun MediaDetailSkeleton(modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(Dimens.menuRowHeight)
-                        .clip(RoundedCornerShape(Dimens.radiusSm))
+                        .clip(RoundedCornerShape(Dimens.radiusSmall))
                         .background(theme.surfaceRaised)
                 )
             }

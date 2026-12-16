@@ -1,9 +1,9 @@
 package com.nendo.argosy.data.emulator.definitions
 
 import android.content.Intent
+import com.nendo.argosy.data.emulator.BananaNative
 import com.nendo.argosy.data.emulator.EmulatorDef
 import com.nendo.argosy.data.emulator.EmulatorRegistry
-import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import org.json.JSONArray
@@ -30,10 +30,34 @@ object EmulatorTemplateGenerator {
         "retroarch_32"
     )
     private val CARTRIDGE_SAVE_PATHS = listOf("{extStorage}/Android/data/{package}/files/saves")
+    private val CARTRIDGE_SAVE_EXTENSIONS = listOf("sav", "srm")
 
-    /**
-     * Builds a portable v1 JSON profile pre-populated for [platformSlug] and [packageName].
-     */
+    internal val BUILTIN_SAVE_HANDLERS: Map<String, CustomSaveHandler> = buildMap {
+        listOf("cemu", "cemu_dualscreen").forEach { put(it, CustomSaveHandler.WIIU_MLC) }
+        listOf("dolphin", "dolphin_mmjr").forEach { put(it, CustomSaveHandler.GC_GCI) }
+        listOf("dolphin_wii", "dolphin_mmjr_wii").forEach { put(it, CustomSaveHandler.WII_NAND) }
+        listOf("yuzu", "eden", "eden_duo", "citron", "sudachi", "lemon")
+            .forEach { put(it, CustomSaveHandler.SWITCH_YUZU) }
+        listOf("ryujinx", "kenjinx").forEach { put(it, CustomSaveHandler.SWITCH_RYUJINX) }
+        listOf("peanuts", BananaNative.EMULATOR_ID).forEach { put(it, CustomSaveHandler.SWITCH_PEANUTS) }
+        listOf("azahar", "citra", "citra_mmj", "lime3ds", "borked3ds")
+            .forEach { put(it, CustomSaveHandler.N3DS_SDMC) }
+        listOf("nethersx2", "aethersx2", "pcsx2", "armsx2_refresh", "armsx2")
+            .forEach { put(it, CustomSaveHandler.PS2_MEMCARD) }
+        listOf("ppsspp", "ppsspp_gold").forEach { put(it, CustomSaveHandler.PSP_SAVEDATA) }
+        listOf("aps3e", "armsx3", "armsx3_play").forEach { put(it, CustomSaveHandler.PS3_SAVEDATA) }
+        listOf("vita3k", "vita3k-zx", "vita3k-plus").forEach { put(it, CustomSaveHandler.VITA_FOLDER) }
+        listOf("xendroid", "xendroid-plus", "ax360e", "ax360e_free")
+            .forEach { put(it, CustomSaveHandler.XBOX360_CONTENT) }
+        listOf("mupen64plus_fz", "mupen64plus_fz_pro", "m64pro_fzx_plus")
+            .forEach { put(it, CustomSaveHandler.N64_GAMEDATA) }
+        put("flycast", CustomSaveHandler.DREAMCAST_VMU)
+        listOf(
+            "drastic", "melonds", "melondualds", "pizza_boy_ds", "pizza_boy_gba", "pizza_boy_gba_pro",
+            "pizza_boy_gb", "pizza_boy_gb_pro", "md_emu", "pokedaisy"
+        ).forEach { put(it, CustomSaveHandler.SRAM_FILE) }
+    }
+
     fun generate(
         platformSlug: String,
         packageName: String,
@@ -57,7 +81,10 @@ object EmulatorTemplateGenerator {
         val root = JSONObject().apply {
             put("schemaVersion", EmulatorDefinitionLoader.SUPPORTED_SCHEMA_VERSION)
             put("id", id)
-            put("displayName", displayName.trim().take(64).ifEmpty { packageName })
+            put(
+                "displayName",
+                displayName.trim().take(EmulatorDefinitionLoader.MAX_DISPLAY_NAME_LENGTH).ifEmpty { packageName }
+            )
             put("platforms", JSONArray().put(canonical))
             put("packageName", packageName)
             put("launch", launchObj)
@@ -152,19 +179,25 @@ object EmulatorTemplateGenerator {
 
     internal fun defaultSaveSpec(platformSlug: String): SaveSpecDefinition {
         val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)
-        val emulator = defaultExternalEmulator(canonical)
-            ?: return fileSaveSpec(CARTRIDGE_SAVE_PATHS, listOf("sav", "srm"))
-        val config = SavePathRegistry.getConfigForPlatformIncludingUnsupported(emulator.id, canonical)
-        if (config == null || !config.savesSupported || config.usesInternalStorage) {
-            return SaveSpecDefinition(CustomSaveHandler.NONE)
-        }
-        val handler = handlerFor(canonical, config)
-        if (handler == CustomSaveHandler.NONE) return SaveSpecDefinition(CustomSaveHandler.NONE)
-        if (config.requiresRoot && handler != CustomSaveHandler.XBOX_UDATA) {
-            return SaveSpecDefinition(CustomSaveHandler.NONE)
-        }
+        return candidateEmulators(canonical).firstNotNullOfOrNull { builtinSaveSpec(it, canonical) }
+            ?: cartridgeSaveSpec(canonical)
+    }
+
+    private fun candidateEmulators(canonical: String): List<EmulatorDef> {
+        val recommended = EmulatorRegistry.getRecommendedEmulators()[canonical]
+        val ids = recommended ?: EmulatorRegistry.getAll()
+            .filter { EmulatorRegistry.isBuiltinId(it.id) && canonical in it.supportedPlatforms }
+            .map { it.id }
+        return ids.filterNot { it in NON_APP_EMULATORS }.mapNotNull { EmulatorRegistry.getById(it) }
+    }
+
+    private fun builtinSaveSpec(emulator: EmulatorDef, canonical: String): SaveSpecDefinition? {
+        val config = SavePathRegistry.getConfigForPlatformIncludingUnsupported(emulator.id, canonical) ?: return null
+        val handler = BUILTIN_SAVE_HANDLERS[config.emulatorId] ?: return null
+        if (!handler.isValidFor(canonical) || handler.requiresBuiltin) return null
+        if (!config.savesSupported || config.usesInternalStorage || config.requiresRoot) return null
         val paths = templatePaths(emulator.packageName, config.defaultPaths)
-        if (paths.isEmpty()) return SaveSpecDefinition(CustomSaveHandler.NONE)
+        if (paths.isEmpty()) return null
         val extensions = when (handler) {
             CustomSaveHandler.SRAM_FILE, CustomSaveHandler.N64_GAMEDATA -> config.saveExtensions
             else -> null
@@ -177,65 +210,27 @@ object EmulatorTemplateGenerator {
         )
     }
 
-    private fun defaultExternalEmulator(canonical: String): EmulatorDef? {
-        val recommended = EmulatorRegistry.getRecommendedEmulators()[canonical]
-        if (recommended != null) {
-            return recommended.firstOrNull { it !in NON_APP_EMULATORS }
-                ?.let { EmulatorRegistry.getById(it) }
+    private fun cartridgeSaveSpec(canonical: String): SaveSpecDefinition =
+        if (CustomSaveHandler.SRAM_FILE.isValidFor(canonical)) {
+            SaveSpecDefinition(
+                handler = CustomSaveHandler.SRAM_FILE,
+                defaultPaths = CARTRIDGE_SAVE_PATHS,
+                extensions = CARTRIDGE_SAVE_EXTENSIONS
+            )
+        } else {
+            SaveSpecDefinition(CustomSaveHandler.NONE)
         }
-        return EmulatorRegistry.getAll().firstOrNull {
-            EmulatorRegistry.isBuiltinId(it.id) &&
-                canonical in it.supportedPlatforms &&
-                it.id !in NON_APP_EMULATORS
-        }
-    }
-
-    private fun handlerFor(platform: String, config: SavePathConfig): CustomSaveHandler = when {
-        config.usesGciFormat -> CustomSaveHandler.GC_GCI
-        config.usesGameIdSubfolder -> CustomSaveHandler.N64_GAMEDATA
-        config.usesSharedMemoryCard && "bin" in config.saveExtensions -> CustomSaveHandler.DREAMCAST_VMU
-        config.usesFolderBasedSaves -> folderHandler(platform, config)
-        else -> CustomSaveHandler.SRAM_FILE
-    }
-
-    private fun folderHandler(platform: String, config: SavePathConfig): CustomSaveHandler = when (platform) {
-        "wiiu" -> CustomSaveHandler.WIIU_MLC
-        "wii" -> CustomSaveHandler.WII_NAND
-        "switch", "switch2" -> switchHandler(config)
-        "3ds" -> CustomSaveHandler.N3DS_SDMC
-        "ps2" -> CustomSaveHandler.PS2_MEMCARD
-        "psp" -> CustomSaveHandler.PSP_SAVEDATA
-        "ps3" -> CustomSaveHandler.PS3_SAVEDATA
-        "vita" -> CustomSaveHandler.VITA_FOLDER
-        "xbox360" -> CustomSaveHandler.XBOX360_CONTENT
-        "xbox" -> CustomSaveHandler.XBOX_UDATA
-        else -> CustomSaveHandler.NONE
-    }
-
-    private fun switchHandler(config: SavePathConfig): CustomSaveHandler = when {
-        config.defaultPaths.any { "bis/user/save" in it } -> CustomSaveHandler.SWITCH_RYUJINX
-        config.defaultPaths.any { it.endsWith("/saves") } -> CustomSaveHandler.SWITCH_PEANUTS
-        else -> CustomSaveHandler.SWITCH_YUZU
-    }
 
     private fun templatePaths(packageName: String, paths: List<String>): List<String> {
         val ownData = "/Android/data/$packageName/"
-        val ownPrivate = "/data/data/$packageName/"
         return paths.mapNotNull { path ->
             when {
                 "{package}" in path -> path
                 ownData in path -> path.replace(packageName, "{package}")
-                ownPrivate in path -> path.replace(packageName, "{package}")
                 else -> null
             }
         }.distinct()
     }
-
-    private fun fileSaveSpec(paths: List<String>, extensions: List<String>) = SaveSpecDefinition(
-        handler = CustomSaveHandler.SRAM_FILE,
-        defaultPaths = paths,
-        extensions = extensions
-    )
 
     private fun buildSavesJson(spec: SaveSpecDefinition): JSONObject = JSONObject().apply {
         put("handler", spec.handler.token)

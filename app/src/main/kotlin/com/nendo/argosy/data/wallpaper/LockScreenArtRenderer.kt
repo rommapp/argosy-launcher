@@ -2,12 +2,13 @@ package com.nendo.argosy.data.wallpaper
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import kotlin.math.ceil
 
-private const val COVER_ASPECT = 2f / 3f
+internal const val COVER_ASPECT = 2f / 3f
 private const val LANDSCAPE_ROWS = 3
 private const val PORTRAIT_ROWS = 5
 private const val TILE_GAP_FRACTION = 0.02f
@@ -16,7 +17,32 @@ private const val STRIP_EXTRA_TILES = 3
 private const val SECONDS_PER_TILE = 14f
 private val ROW_SPEEDS = listOf(1f, 0.8f, 1.15f, 0.9f, 1.05f)
 
-internal data class MosaicGrid(val rows: Int, val columns: Int, val tileWidth: Int, val tileHeight: Int, val gap: Int)
+internal data class MosaicGrid(val rows: Int, val columns: Int, val tileWidth: Int, val tileHeight: Int, val gap: Int) {
+    val step = tileWidth + gap
+    val tilesPerRow = columns + STRIP_EXTRA_TILES
+}
+
+internal class MosaicRow(val strip: Bitmap, val top: Float, val pixelsPerSecond: Float)
+
+internal class MosaicPicture(
+    private val grid: MosaicGrid,
+    private val rows: List<MosaicRow>,
+    override val moves: Boolean
+) : LibraryPicture {
+    private val stripPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+    override fun draw(canvas: Canvas, seconds: Float) {
+        val period = (grid.tilesPerRow * grid.step).toFloat()
+        for (row in rows) {
+            var x = if (moves) -((seconds * row.pixelsPerSecond) % period) else 0f
+            while (x < canvas.width) {
+                canvas.drawBitmap(row.strip, x, row.top, stripPaint)
+                x += period
+            }
+        }
+        canvas.drawColor(Color.argb(MOSAIC_DIM_ALPHA, 0, 0, 0))
+    }
+}
 
 internal object LockScreenArtRenderer {
 
@@ -29,29 +55,21 @@ internal object LockScreenArtRenderer {
         return MosaicGrid(rows, columns, tileWidth, tileHeight, gap)
     }
 
-    fun hero(source: Bitmap, width: Int, height: Int): Bitmap {
-        val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        Canvas(output).drawBitmap(source, centerCrop(source, width.toFloat() / height), Rect(0, 0, width, height), paint())
-        return output
+    fun plan(width: Int, height: Int, moves: Boolean): LibraryPlan {
+        val grid = grid(width, height)
+        return LibraryPlan(List(grid.rows * grid.tilesPerRow) { grid.tileHeight }) { covers ->
+            MosaicPicture(grid, strips(grid, covers), moves)
+        }
     }
 
-    fun stripTileCount(width: Int, height: Int): Int {
-        val grid = grid(width, height)
-        return grid.rows * (grid.columns + STRIP_EXTRA_TILES)
-    }
-
-    fun scrollingMosaic(covers: List<Bitmap>, width: Int, height: Int): LockScreenScene.Mosaic? {
-        if (covers.isEmpty()) return null
-        val grid = grid(width, height)
-        val perRow = grid.columns + STRIP_EXTRA_TILES
-        val step = grid.tileWidth + grid.gap
-        val paint = paint()
-        val rows = (0 until grid.rows).map { row ->
-            val strip = Bitmap.createBitmap(perRow * step, grid.tileHeight, Bitmap.Config.ARGB_8888)
+    private fun strips(grid: MosaicGrid, covers: List<Bitmap>): List<MosaicRow> {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        return (0 until grid.rows).map { row ->
+            val strip = Bitmap.createBitmap(grid.tilesPerRow * grid.step, grid.tileHeight, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(strip)
-            for (column in 0 until perRow) {
-                val cover = covers[(row * perRow + column) % covers.size]
-                val left = column * step.toFloat()
+            for (column in 0 until grid.tilesPerRow) {
+                val cover = covers[(row * grid.tilesPerRow + column) % covers.size]
+                val left = column * grid.step.toFloat()
                 canvas.drawBitmap(
                     cover,
                     centerCrop(cover, COVER_ASPECT),
@@ -62,16 +80,12 @@ internal object LockScreenArtRenderer {
             MosaicRow(
                 strip = strip,
                 top = grid.gap + row * (grid.tileHeight + grid.gap).toFloat(),
-                period = (perRow * step).toFloat(),
-                pixelsPerSecond = step / SECONDS_PER_TILE * ROW_SPEEDS[row % ROW_SPEEDS.size]
+                pixelsPerSecond = grid.step / SECONDS_PER_TILE * ROW_SPEEDS[row % ROW_SPEEDS.size]
             )
         }
-        return LockScreenScene.Mosaic(rows, MOSAIC_DIM_ALPHA)
     }
 
-    private fun paint() = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-
-    private fun centerCrop(source: Bitmap, targetAspect: Float): Rect {
+    fun centerCrop(source: Bitmap, targetAspect: Float): Rect {
         val sourceAspect = source.width.toFloat() / source.height
         return if (sourceAspect > targetAspect) {
             val cropWidth = (source.height * targetAspect).toInt()

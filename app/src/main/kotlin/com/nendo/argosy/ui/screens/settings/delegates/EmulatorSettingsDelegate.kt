@@ -80,7 +80,8 @@ class EmulatorSettingsDelegate @Inject constructor(
     private val emulatorUpdateRepository: EmulatorUpdateRepository,
     private val saveHandlerRegistry: PlatformSaveHandlerRegistry,
     private val savePathAuthority: com.nendo.argosy.data.emulator.savepath.SavePathAuthority,
-    private val builtinCoreSummaryLoader: BuiltinCoreSummaryLoader
+    private val builtinCoreSummaryLoader: BuiltinCoreSummaryLoader,
+    private val retroArchSideloadCores: com.nendo.argosy.data.emulator.RetroArchSideloadCores
 ) {
     companion object {
         private const val TAG = "EmulatorSettingsDelegate"
@@ -356,6 +357,10 @@ class EmulatorSettingsDelegate @Inject constructor(
             val nextCore = config.availableCores[nextIndex]
             configureEmulatorUseCase.setCoreForPlatform(config.platform.id, nextCore.id)
             onLoadSettings()
+            val retroArchPackage = config.effectiveEmulatorPackage
+            if (config.effectiveEmulatorIsRetroArch && retroArchPackage != null) {
+                retroArchSideloadCores.stageIfSideloaded(retroArchPackage, nextCore.id)
+            }
         }
     }
 

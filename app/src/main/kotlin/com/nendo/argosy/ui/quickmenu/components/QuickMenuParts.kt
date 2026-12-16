@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -46,7 +47,7 @@ import coil.request.ImageRequest
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.stackedScreenshotBackdrop
-import com.nendo.argosy.ui.components.gamelist.DownloadStateMark
+import com.nendo.argosy.ui.components.gamelist.GameDownloadMark
 import com.nendo.argosy.ui.quickmenu.FavoritesSort
 import com.nendo.argosy.ui.quickmenu.MostPlayedRange
 import com.nendo.argosy.ui.quickmenu.QuickMenuGameUi
@@ -56,7 +57,8 @@ import com.nendo.argosy.ui.quickmenu.TopNewReason
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.progressColor
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 private val QuickMenuTokens = ComponentDefaults.QuickMenu
@@ -67,23 +69,23 @@ enum class ChipTone { NEUTRAL, ACCENT, SUCCESS, RUNNING }
 @Composable
 fun QuickMenuChip(text: String, tone: ChipTone = ChipTone.NEUTRAL, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
-    val semantic = LocalLauncherTheme.current.semanticColors
+    val semantic = LocalArgosyTheme.current
     val tint = when (tone) {
         ChipTone.NEUTRAL -> null
-        ChipTone.ACCENT -> theme.focusAccent
-        ChipTone.SUCCESS -> semantic.success
-        ChipTone.RUNNING -> semantic.progress
+        ChipTone.ACCENT -> theme.accent
+        ChipTone.SUCCESS -> semantic.statusGood
+        ChipTone.RUNNING -> semantic.progressColor
     }
     val ink = if (tone == ChipTone.ACCENT) theme.accentInk else tint
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall,
+        style = LocalArgosyType.current.caption,
         color = ink ?: theme.textPrimary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
-            .background(tint?.copy(alpha = QuickMenuTokens.chipTintAlpha) ?: theme.surfaceElevated)
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
+            .background(tint?.copy(alpha = QuickMenuTokens.chipTintAlpha) ?: theme.surfaceOverlay)
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
     )
 }
@@ -130,7 +132,7 @@ fun QuickMenuBackdrop(path: String?, isScreenshot: Boolean, modifier: Modifier =
  */
 @Composable
 fun QuickMenuCover(path: String?, title: String, modifier: Modifier = Modifier, showTitle: Boolean = true) {
-    val shape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     if (path == null) {
         Box(
             modifier = modifier
@@ -164,15 +166,15 @@ fun QuickMenuCover(path: String?, title: String, modifier: Modifier = Modifier, 
 
 @Composable
 fun NotDownloadedMark(game: QuickMenuGameUi, indicator: GameDownloadIndicator, size: Dp = Dimens.iconSm) {
-    if (indicator.isShown || game.needsInstall) {
-        DownloadStateMark(indicator = indicator, isDownloaded = false, needsInstall = game.needsInstall)
+    if (indicator.hasMark || game.needsInstall) {
+        GameDownloadMark(indicator = indicator, isDownloaded = false, needsInstall = game.needsInstall)
         return
     }
     if (game.isDownloaded) return
     Icon(
         imageVector = Icons.Default.CloudDownload,
         contentDescription = stringResource(R.string.ui_quick_menu_row_not_downloaded_cd),
-        tint = LocalArgosyTheme.current.textDim,
+        tint = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.size(size)
     )
 }
@@ -194,7 +196,7 @@ fun TileNotDownloadedMark(game: QuickMenuGameUi, indicator: GameDownloadIndicato
 
 @Composable
 fun PlayStrip(weeks: List<Long>, busiestWeek: Int?, modifier: Modifier = Modifier) {
-    val accent = LocalArgosyTheme.current.focusAccent
+    val accent = LocalArgosyTheme.current.accent
     val peak = weeks.maxOrNull()?.coerceAtLeast(1L) ?: 1L
     Row(
         modifier = modifier.height(QuickMenuTokens.playStripHeightDp.dp),
@@ -206,8 +208,9 @@ fun PlayStrip(weeks: List<Long>, busiestWeek: Int?, modifier: Modifier = Modifie
             Box(
                 modifier = Modifier
                     .weight(1f)
+                    .heightIn(min = QuickMenuTokens.playStripStubDp.dp)
                     .fillMaxHeight((minutes.toFloat() / peak).coerceIn(0f, 1f))
-                    .clip(RoundedCornerShape(topStart = Dimens.radiusSm, topEnd = Dimens.radiusSm))
+                    .clip(RoundedCornerShape(topStart = Dimens.radiusSmall, topEnd = Dimens.radiusSmall))
                     .background(color)
             )
         }
@@ -217,9 +220,15 @@ fun PlayStrip(weeks: List<Long>, busiestWeek: Int?, modifier: Modifier = Modifie
 @Composable
 fun StatBlock(value: String, label: String, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
-    Column(modifier = modifier) {
-        Text(text = value, style = MaterialTheme.typography.headlineSmall, color = theme.textPrimary, maxLines = 1)
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = theme.textDim, maxLines = 1)
+    val type = LocalArgosyType.current
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+        Text(text = label, style = type.fact, color = theme.textSecondary, maxLines = 1)
+        Text(
+            text = value,
+            style = type.screenTitle.copy(fontFeatureSettings = "tnum"),
+            color = theme.textPrimary,
+            maxLines = 1
+        )
     }
 }
 
@@ -234,7 +243,7 @@ fun SectionEmpty(message: String, modifier: Modifier = Modifier) {
         Text(
             text = message,
             style = MaterialTheme.typography.bodyLarge,
-            color = LocalArgosyTheme.current.textDim,
+            color = LocalArgosyTheme.current.textSecondary,
             textAlign = TextAlign.Center
         )
     }

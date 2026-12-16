@@ -1,0 +1,10 @@
+- Large UI Scale now reaches 140%
+- Screens rearrange at larger scales instead of cutting text off
+- Dual-screen top screen follows UI Scale
+- Columns shows the current column's name at the top
+- Carousel platform tabs stay clear of the status bar
+- Bigger NEW badge
+- Fix Android apps list flickering when moving through it
+- Fix Settings crashing with two platforms of the same kind
+- Fix social feed showing the event type twice
+- Fix Home editor cards hidden behind the button hints

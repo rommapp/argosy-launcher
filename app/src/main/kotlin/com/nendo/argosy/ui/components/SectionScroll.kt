@@ -27,13 +27,8 @@ import kotlin.math.abs
 private const val FAR_JUMP_VIEWPORTS = 2
 
 @Composable
-private fun footerOverlapPx(): Int {
-    val footerVisible = LocalFooterHostVisible.current && LocalFooterHost.current.isBarVisible
-    val density = LocalDensity.current
-    val footerPx = with(density) { Dimens.footerClearance.roundToPx() }
-    val navBarPx = with(density) { LocalNavBarClearance.current.roundToPx() }
-    return (if (footerVisible) footerPx else 0) + navBarPx
-}
+private fun footerOverlapPx(): Int =
+    with(LocalDensity.current) { LocalNavBarClearance.current.roundToPx() }
 
 private fun farJumpSnapIndex(index: Int, visibleCount: Int, first: Int, last: Int): Int? {
     val near = visibleCount.coerceAtLeast(1) * FAR_JUMP_VIEWPORTS
@@ -172,7 +167,8 @@ suspend fun LazyGridState.scrollToItemCentered(
     animate: Boolean,
     topInsetPx: Int = 0,
     bottomInsetPx: Int = 0,
-    snapFarJumps: Boolean = false
+    snapFarJumps: Boolean = false,
+    horizontal: Boolean = false
 ) = centerOnItem(
     index = index,
     animate = animate,
@@ -182,7 +178,9 @@ suspend fun LazyGridState.scrollToItemCentered(
     totalItems = { layoutInfo.totalItemsCount },
     canScroll = { canScrollForward || canScrollBackward },
     viewportHeight = { layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset },
-    visibleHeights = { layoutInfo.visibleItemsInfo.map { it.index to it.size.height } },
+    visibleHeights = {
+        layoutInfo.visibleItemsInfo.map { it.index to if (horizontal) it.size.width else it.size.height }
+    },
     snapNear = { snapNearFarItem(index) },
     scrollTo = { offset, animated ->
         if (animated) animateScrollToItem(index, offset) else scrollToItem(index, offset)
@@ -251,13 +249,12 @@ fun FocusedScroll(
 
     LaunchedEffect(focusedIndex, footerPx) {
         if (focusedIndex < 0) return@LaunchedEffect
+        if (listState.layoutInfo.visibleItemsInfo.isEmpty()) {
+            snapshotFlow { listState.layoutInfo.visibleItemsInfo.isNotEmpty() }.first { it }
+        }
         val layoutInfo = listState.layoutInfo
         val visibleItems = layoutInfo.visibleItemsInfo
 
-        if (visibleItems.isEmpty()) {
-            listState.scrollToItem(focusedIndex)
-            return@LaunchedEffect
-        }
         if (!listState.canScrollForward && !listState.canScrollBackward) {
             return@LaunchedEffect
         }
@@ -378,19 +375,6 @@ private suspend fun LazyListState.keepFocusedVisible(
 private fun LazyGridState.focusedItem(index: Int): LazyGridItemInfo? =
     layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
 
-/**
- * Keeps the focused cell of a grid inside the band the user can actually see.
- *
- * [topInset] and [bottomInset] describe the chrome drawn OVER the grid - a header, a footer - which
- * a lazy grid knows nothing about: its own content padding only holds the ends of the list clear,
- * and scrolling to an item parks that item against the container edge, underneath whatever overlaps
- * it. The correction is measured from the laid-out item rather than requested as a scroll offset, so
- * it lands the same way whether the grid is at the top of the list, the bottom, or anywhere between,
- * and it moves the grid no further than it takes to clear the chrome.
- *
- * The caller is expected to reserve the same insets as content padding; the ends of the list scroll
- * under the chrome otherwise.
- */
 @Composable
 fun GridFocusedScroll(
     gridState: LazyGridState,
@@ -425,14 +409,8 @@ fun GridFocusedScroll(
 
         val safeTop = layoutInfo.viewportStartOffset + topInsetPx
         val safeBottom = layoutInfo.viewportEndOffset - bottomInsetPx
-        val itemTop = item.offset.y
-        val itemBottom = itemTop + item.size.height
-
-        val delta = when {
-            itemTop < safeTop -> itemTop - safeTop
-            itemBottom > safeBottom -> minOf(itemBottom - safeBottom, itemTop - safeTop)
-            else -> 0
-        }
+        val itemCenter = item.offset.y + item.size.height / 2
+        val delta = itemCenter - (safeTop + safeBottom) / 2
         if (delta == 0) return@LaunchedEffect
 
         if (instant) {
@@ -459,6 +437,7 @@ fun SectionFocusedScroll(
     val footerPx = footerOverlapPx() + with(LocalDensity.current) { bottomInset.roundToPx() }
 
     LaunchedEffect(focusedIndex, footerPx) {
+        if (focusedIndex < 0) return@LaunchedEffect
         val jumped = abs(focusedIndex - previousFocusIndex) > 1
         previousFocusIndex = focusedIndex
 
@@ -498,9 +477,7 @@ fun SectionFocusedScroll(
 
         val lastFocusable = sections.lastOrNull()?.focusEndIndex
         if (lastFocusable != null && focusedIndex >= lastFocusable && lastListIndex >= 0) {
-            val lastItem = visibleItems.find { it.index == lastListIndex }
-            val bottomAlignOffset = if (lastItem != null) lastItem.size - viewportHeight else 0
-            scroll(lastListIndex, bottomAlignOffset)
+            scroll(lastListIndex, 0)
             if (listState.layoutInfo.visibleItemsInfo.none { it.index == listIndex }) {
                 scroll(listIndex, 0)
             }

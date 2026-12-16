@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Login
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,17 +38,19 @@ import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.components.SegmentedPreference
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.screens.settings.JellyfinState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.JellyfinConfigForm
 import com.nendo.argosy.ui.screens.settings.components.JellyfinSignInForm
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.util.formatClockDateTime
 import com.nendo.argosy.ui.screens.settings.components.ClientCertificatePreference
 import com.nendo.argosy.data.remote.ssl.ClientCertTarget
@@ -233,7 +234,7 @@ private fun syncLibrarySubtitle(
     jellyfin: JellyfinState,
     progress: JellyfinSyncProgress,
     context: Context
-): String = when {
+): String? = when {
     jellyfin.isSyncingLibrary && progress.currentLibrary.isNotBlank() && progress.librariesTotal > 0 ->
         context.getString(
             R.string.settings_jellyfin_sync_progress,
@@ -248,7 +249,7 @@ private fun syncLibrarySubtitle(
         R.string.settings_jellyfin_sync_last,
         formatClockDateTime(context, jellyfin.lastLibrarySync.toEpochMilli())
     )
-    else -> context.getString(R.string.settings_jellyfin_sync_subtitle)
+    else -> null
 }
 
 private fun subtitleModeSubtitleRes(mode: MediaSubtitleMode): Int = when (mode) {
@@ -286,30 +287,29 @@ fun JellyfinSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
  */
 @Composable
 private fun QuickConnectCodePanel(code: String) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f),
-                RoundedCornerShape(Dimens.radiusMd)
-            )
+            .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
         Text(
             text = stringResource(R.string.settings_jellyfin_quick_connect_label),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = type.body,
+            color = theme.textSecondary
         )
         Text(
             text = code,
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = type.screenTitle,
+            color = theme.accentInk
         )
         Text(
             text = stringResource(R.string.settings_jellyfin_quick_connect_message),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            style = type.caption,
+            color = theme.textSecondary
         )
     }
 }
@@ -318,8 +318,8 @@ private fun QuickConnectCodePanel(code: String) {
 private fun SignInErrorPanel(message: String) {
     Text(
         text = message,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.error,
+        style = LocalArgosyType.current.caption,
+        color = LocalArgosyTheme.current.statusCritical,
         modifier = Modifier.padding(horizontal = Dimens.spacingMd)
     )
 }
@@ -352,7 +352,7 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
                 if (item.key != "jellyfinServerHeader") {
                     Spacer(modifier = Modifier.height(Dimens.spacingSm))
                 }
-                SectionHeader(stringResource(item.titleRes))
+                GroupHeader(stringResource(item.titleRes))
             }
 
             is JellyfinItem.MediaServer -> NavigationPreference(
@@ -410,7 +410,7 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
                     isFocused = isFocused(item),
                     isEnabled = jellyfin.isSignedIn && !jellyfin.isSyncingLibrary,
                     iconTint = if (jellyfin.librarySyncError != null && !jellyfin.isSyncingLibrary) {
-                        MaterialTheme.colorScheme.error
+                        LocalArgosyTheme.current.statusCritical
                     } else {
                         null
                     },
@@ -433,8 +433,6 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
                 value = stringResource(jellyfin.audioLanguage.labelRes),
                 subtitle = stringResource(R.string.settings_jellyfin_audio_language_subtitle),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleJellyfinAudioLanguage(1) },
-                onPrev = { viewModel.cycleJellyfinAudioLanguage(-1) },
                 options = MediaAudioLanguage.entries.map { stringResource(it.labelRes) },
                 onSelect = { viewModel.setJellyfinAudioLanguage(MediaAudioLanguage.entries[it]) },
                 pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
@@ -445,8 +443,6 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
                 value = stringResource(jellyfin.subtitleMode.labelRes),
                 subtitle = stringResource(subtitleModeSubtitleRes(jellyfin.subtitleMode)),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleJellyfinSubtitleMode(1) },
-                onPrev = { viewModel.cycleJellyfinSubtitleMode(-1) },
                 options = MediaSubtitleMode.entries.map { stringResource(it.labelRes) },
                 onSelect = { viewModel.setJellyfinSubtitleMode(MediaSubtitleMode.entries[it]) },
                 pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
@@ -456,8 +452,6 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
                 title = stringResource(item.labelRes),
                 value = stringResource(jellyfin.subtitleLanguage.labelRes),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleJellyfinSubtitleLanguage(1) },
-                onPrev = { viewModel.cycleJellyfinSubtitleLanguage(-1) },
                 options = MediaSubtitleLanguage.entries.map { stringResource(it.labelRes) },
                 onSelect = { viewModel.setJellyfinSubtitleLanguage(MediaSubtitleLanguage.entries[it]) },
                 pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
@@ -477,11 +471,6 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
 
             is JellyfinItem.ConfirmPlayerExit -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = if (jellyfin.confirmPlayerExit) {
-                    stringResource(R.string.settings_jellyfin_confirm_exit_subtitle_on)
-                } else {
-                    stringResource(R.string.settings_jellyfin_confirm_exit_subtitle_off)
-                },
                 isEnabled = jellyfin.confirmPlayerExit,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.setJellyfinConfirmPlayerExit(it) }
@@ -492,8 +481,6 @@ private fun JellyfinContent(uiState: SettingsUiState, viewModel: SettingsViewMod
                 value = stringResource(jellyfin.downloadQuality.labelRes),
                 subtitle = stringResource(downloadQualitySubtitleRes(jellyfin.downloadQuality)),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleJellyfinDownloadQuality(1) },
-                onPrev = { viewModel.cycleJellyfinDownloadQuality(-1) },
                 options = MediaDownloadQuality.entries.map { stringResource(it.labelRes) },
                 onSelect = { viewModel.setJellyfinDownloadQuality(MediaDownloadQuality.entries[it]) },
                 pickerRequestToken = if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0

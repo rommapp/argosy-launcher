@@ -3,7 +3,7 @@ package com.nendo.argosy.data.emulator
 import android.content.Context
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlatformLibretroSettingsDao
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.libretro.LibretroStateSlots
 import com.nendo.argosy.util.AppPaths
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -31,12 +31,12 @@ class LibretroStatePathResolver @Inject constructor(
     @ApplicationContext private val context: Context,
     private val gameDao: GameDao,
     private val platformLibretroSettingsDao: PlatformLibretroSettingsDao,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val builtinPreferences: BuiltinEmulatorPreferencesRepository,
 ) {
     suspend fun liveStateBaseDir(gameId: Long): File {
         val platformId = gameDao.getById(gameId)?.platformId
         val platformOverride = platformId?.let { platformLibretroSettingsDao.getByPlatformId(it)?.statePath }
-        val custom = userPreferencesRepository.getBuiltinEmulatorSettings().first().customStatePath
+        val custom = builtinPreferences.getBuiltinEmulatorSettings().first().customStatePath
         return liveStateBaseDir(platformOverride, custom)
     }
 

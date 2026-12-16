@@ -24,12 +24,14 @@ import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
 import io.mockk.verify
 import io.mockk.verifyOrder
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
@@ -83,9 +85,10 @@ class LaunchHandoffTest {
 
     private val cover: ExternalLaunchCover = mockk(relaxed = true)
     private val heroOrigins = LaunchHeroOrigins()
+    private val ownArt = mutableMapOf<Long, String>()
 
     private fun handoff(tracker: LaunchProgressTracker, router: GameStartRouter) =
-        LaunchHandoff(tracker, soundManager, router, playSessionTracker, cover, heroOrigins, holdMs)
+        LaunchHandoff(tracker, soundManager, router, playSessionTracker, cover, heroOrigins, holdMs, ownArt::get)
 
     private fun verifyNoSessionStarted() {
         verify(exactly = 0) {
@@ -155,19 +158,61 @@ class LaunchHandoffTest {
         launch { handoff(tracker, router(backgroundScope)).handOff(ticket, target, GameStart(gameId), session) }
         runCurrent()
         assertTrue(tracker.progress.value!!.heldByGame)
-        verify(exactly = 0) { cover.begin(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { cover.begin(any(), any(), any(), any()) }
 
         advanceTimeBy(holdMs)
         runCurrent()
-        verifyOrder {
+        coVerifyOrder {
             cover.begin(gameId, "Game", session.emulatorPackage, null)
             manager.startGame(any())
         }
     }
 
     @Test
+    fun `an external emulator opens only once its cover is on screen`() = runTest {
+        every { cover.canCover() } returns true
+        coEvery { cover.begin(any(), any(), any(), any()) } coAnswers { delay(300) }
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+
+        launch {
+            handoff(tracker, router(backgroundScope))
+                .handOff(ticket, intentFor("org.citra.emu.ui.EmulationActivity"), GameStart(gameId), session)
+        }
+        advanceTimeBy(holdMs + 299)
+        runCurrent()
+        verify(exactly = 0) { manager.startGame(any()) }
+
+        advanceTimeBy(1)
+        runCurrent()
+        verify(exactly = 1) { manager.startGame(any()) }
+    }
+
+    @Test
+    fun `a launch whose scope dies while its cover comes up takes the cover down and opens nothing`() = runTest {
+        every { cover.canCover() } returns true
+        coEvery { cover.begin(any(), any(), any(), any()) } coAnswers { delay(300) }
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+
+        val job = launch {
+            handoff(tracker, router(backgroundScope))
+                .handOff(ticket, intentFor("org.citra.emu.ui.EmulationActivity"), GameStart(gameId), session)
+        }
+        advanceTimeBy(holdMs + 100)
+        job.cancel()
+        runCurrent()
+
+        assertNull(tracker.progress.value)
+        verify(exactly = 1) { cover.cancel() }
+        verify(exactly = 0) { manager.startGame(any()) }
+        verifyNoSessionStarted()
+    }
+
+    @Test
     fun `the art a Home launch grew carries to the cover`() = runTest {
         every { cover.canCover() } returns true
+        ownArt[gameId] = "/art/own.webp"
         heroOrigins.engage(LaunchHeroTakeover(heroOrigin(gameId), handedOff = true))
         val tracker = LaunchProgressTracker(backgroundScope)
         val ticket = tracker.begin(gameId, "Game")!!
@@ -179,7 +224,7 @@ class LaunchHandoffTest {
         advanceTimeBy(holdMs)
         runCurrent()
 
-        verify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, "/art/hero.webp") }
+        coVerify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, "/art/hero.webp") }
     }
 
     @Test
@@ -196,7 +241,38 @@ class LaunchHandoffTest {
         advanceTimeBy(holdMs)
         runCurrent()
 
-        verify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, null) }
+        coVerify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, null) }
+    }
+
+    @Test
+    fun `a launch that grew no art carries the game's own to the cover`() = runTest {
+        every { cover.canCover() } returns true
+        ownArt[gameId] = "/art/own.webp"
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+
+        launch {
+            handoff(tracker, router(backgroundScope))
+                .handOff(ticket, intentFor("org.citra.emu.ui.EmulationActivity"), GameStart(gameId), session)
+        }
+        advanceTimeBy(holdMs)
+        runCurrent()
+
+        coVerify(exactly = 1) { cover.begin(gameId, "Game", session.emulatorPackage, "/art/own.webp") }
+    }
+
+    @Test
+    fun `a built-in game screen receives the game's own art when none grew`() = runTest {
+        ownArt[gameId] = "/art/own.webp"
+        val target = intentFor(LibretroActivity::class.java.name)
+        val tracker = LaunchProgressTracker(backgroundScope)
+        val ticket = tracker.begin(gameId, "Game")!!
+
+        launch { handoff(tracker, router(backgroundScope)).handOff(ticket, target, GameStart(gameId), null) }
+        advanceTimeBy(holdMs)
+        runCurrent()
+
+        verify(exactly = 1) { target.putExtra(LibretroActivity.EXTRA_LAUNCH_BACKDROP, "/art/own.webp") }
     }
 
     @Test
@@ -227,7 +303,7 @@ class LaunchHandoffTest {
         assertFalse(launchingFor(intentFor("org.citra.emu.ui.EmulationActivity"))!!.heldByGame)
         advanceTimeBy(holdMs)
         runCurrent()
-        verify(exactly = 0) { cover.begin(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { cover.begin(any(), any(), any(), any()) }
     }
 
     @Test

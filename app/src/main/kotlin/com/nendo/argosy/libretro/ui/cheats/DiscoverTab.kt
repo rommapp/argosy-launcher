@@ -103,13 +103,13 @@ private fun ErrorView(message: String) {
         ) {
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error
+                style = com.nendo.argosy.ui.theme.LocalArgosyType.current.body,
+                color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.statusCritical
             )
             Text(
                 text = stringResource(R.string.ingame_cheats_discover_ram_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
+                color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
             )
         }
     }
@@ -145,8 +145,8 @@ private fun ActionsView(
             ) {
                 Text(
                     text = stringResource(R.string.ingame_cheats_discover_snapshot_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = com.nendo.argosy.ui.theme.LocalArgosyType.current.body,
+                    color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
                 )
             }
         } else if (canCompare) {
@@ -191,14 +191,14 @@ private fun ActionsView(
                         candidateCount,
                         candidateCount
                     ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
+                    color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
                 )
                 if (narrowError != null) {
                     Text(
                         text = narrowError,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
+                        style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
+                        color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.statusCritical
                     )
                 }
             }
@@ -215,8 +215,8 @@ private fun ActionsView(
                     } else {
                         stringResource(R.string.ingame_cheats_discover_hint_pick)
                     },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = com.nendo.argosy.ui.theme.LocalArgosyType.current.body,
+                    color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
                 )
             }
         } else {
@@ -229,9 +229,9 @@ private fun ActionsView(
             ) {
                 Text(
                     text = stringResource(R.string.ingame_cheats_discover_waiting_message),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = com.nendo.argosy.ui.theme.LocalArgosyType.current.body,
                     textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
                 )
                 Spacer(Modifier.height(Dimens.spacingMd))
                 Text(
@@ -240,8 +240,8 @@ private fun ActionsView(
                         candidateCount,
                         candidateCount
                     ),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    style = com.nendo.argosy.ui.theme.LocalArgosyType.current.row,
+                    color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accentInk
                 )
             }
 
@@ -290,20 +290,20 @@ private fun ResultsView(
                     candidateCount,
                     candidateCount
                 ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
+                color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
             )
             if (narrowError != null) {
                 Text(
                     text = narrowError,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error
+                    style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
+                    color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.statusCritical
                 )
             } else {
                 Text(
                     text = stringResource(R.string.ingame_cheats_discover_results_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary
+                    style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
+                    color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accentInk
                 )
             }
         }
@@ -319,8 +319,8 @@ private fun ResultsView(
             ) {
                 Text(
                     text = stringResource(R.string.ingame_cheats_discover_results_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = com.nendo.argosy.ui.theme.LocalArgosyType.current.body,
+                    color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
                 )
             }
         } else {

@@ -10,7 +10,7 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.emulator.GpuDriverManager
 import com.nendo.argosy.data.local.dao.FirmwareDao
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.repository.BiosDownloadResult
 import com.nendo.argosy.data.repository.BiosRepository
@@ -24,8 +24,13 @@ import com.nendo.argosy.ui.screens.settings.BiosFirmwareItem
 import com.nendo.argosy.ui.screens.settings.BiosPlatformGroup
 import com.nendo.argosy.ui.screens.settings.BiosState
 import com.nendo.argosy.ui.screens.settings.DistributeResultItem
+import com.nendo.argosy.ui.screens.settings.EmulatorBiosFolderEditor
+import com.nendo.argosy.ui.screens.settings.EmulatorBiosFolderPick
 import com.nendo.argosy.ui.screens.settings.GpuDriverInfo
 import com.nendo.argosy.ui.screens.settings.PlatformDistributeResult
+import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
+import com.nendo.argosy.ui.components.TEXT_ENTRY_CONFIRM_BUTTON
+import com.nendo.argosy.ui.components.TextEntryRow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,7 +47,7 @@ class BiosSettingsDelegate @Inject constructor(
     private val biosRepository: BiosRepository,
     private val firmwareDao: FirmwareDao,
     private val platformRepository: PlatformRepository,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val storagePreferences: StoragePreferencesRepository,
     private val gpuDriverManager: GpuDriverManager,
     private val localBiosImporter: LocalBiosImporter,
     private val notificationManager: NotificationManager
@@ -56,6 +61,9 @@ class BiosSettingsDelegate @Inject constructor(
     private val _launchGpuDriverFilePicker = MutableSharedFlow<Unit>()
     val launchGpuDriverFilePicker: SharedFlow<Unit> = _launchGpuDriverFilePicker.asSharedFlow()
 
+    private val _launchEmulatorFolderPicker = MutableSharedFlow<EmulatorBiosFolderPick>()
+    val launchEmulatorFolderPicker: SharedFlow<EmulatorBiosFolderPick> = _launchEmulatorFolderPicker.asSharedFlow()
+
     fun updateState(newState: BiosState) {
         _state.value = newState
     }
@@ -67,7 +75,7 @@ class BiosSettingsDelegate @Inject constructor(
     }
 
     suspend fun loadBiosState() {
-        val prefs = preferencesRepository.preferences.first()
+        val storage = storagePreferences.preferences.first()
         biosRepository.reconcileDownloadedFirmware()
         val allFirmware = firmwareDao.getAllFirmware()
         val skipped = biosRepository.getSkippedFirmwareIds()
@@ -112,7 +120,7 @@ class BiosSettingsDelegate @Inject constructor(
                 platformGroups = platformGroups,
                 totalFiles = totalFiles,
                 downloadedFiles = downloadedFiles,
-                customBiosPath = prefs.customBiosPath
+                customBiosPath = storage.customBiosPath
             )
         }
     }
@@ -398,9 +406,9 @@ class BiosSettingsDelegate @Inject constructor(
         }
         scope.launch {
             _state.update { it.copy(isDistributing = true) }
-            val copied = biosRepository.installBiosForPlatform(platformSlug, emulatorId)
+            val result = biosRepository.installBiosForPlatform(platformSlug, emulatorId)
             val platformName = platformRepository.getAllPlatforms().find { it.slug == platformSlug }?.name ?: platformSlug
-            val failure = BiosRepository.DistributeFailure.INSTALL_FAILED.takeIf { copied == 0 }
+            val failure = result.failure
             val item = DistributeResultItem(
                 emulatorId = emulatorId,
                 emulatorName = EmulatorRegistry.getById(emulatorId)?.displayName ?: emulatorId,
@@ -408,7 +416,7 @@ class BiosSettingsDelegate @Inject constructor(
                     PlatformDistributeResult(
                         platformSlug = platformSlug,
                         platformName = platformName,
-                        filesCopied = copied,
+                        filesCopied = result.copied,
                         failureRes = failure?.labelRes,
                         isNextStep = failure?.isNextStep ?: false
                     )
@@ -436,6 +444,68 @@ class BiosSettingsDelegate @Inject constructor(
     fun openFolderPicker(scope: CoroutineScope) {
         scope.launch {
             _launchFolderPicker.emit(Unit)
+        }
+    }
+
+    fun openEmulatorFolderPicker(scope: CoroutineScope, pick: EmulatorBiosFolderPick) {
+        scope.launch { _launchEmulatorFolderPicker.emit(pick) }
+    }
+
+    fun setEmulatorFolder(scope: CoroutineScope, emulatorId: String, path: String?, onApplied: () -> Unit) {
+        scope.launch {
+            biosRepository.setEmulatorBiosFolder(emulatorId, path)
+            onApplied()
+        }
+    }
+
+    fun openEmulatorFolderEditor(emulatorId: String, emulatorName: String, currentPath: String?) {
+        _state.update {
+            it.copy(emulatorFolderEditor = EmulatorBiosFolderEditor(emulatorId, emulatorName, currentPath.orEmpty()))
+        }
+    }
+
+    fun closeEmulatorFolderEditor() {
+        _state.update { it.copy(emulatorFolderEditor = null) }
+    }
+
+    fun setEmulatorFolderEditorText(text: String) {
+        updateFolderEditor { it.copy(text = text) }
+    }
+
+    fun moveEmulatorFolderEditorRow(row: TextEntryRow) {
+        updateFolderEditor { it.copy(focus = it.focus.copy(row = row)) }
+    }
+
+    fun moveEmulatorFolderEditorButton(delta: Int) {
+        updateFolderEditor { editor ->
+            if (editor.focus.row != TextEntryRow.BUTTONS) return@updateFolderEditor editor
+            val next = (editor.focus.buttonIndex + delta).coerceIn(TEXT_ENTRY_CANCEL_BUTTON, TEXT_ENTRY_CONFIRM_BUTTON)
+            editor.copy(focus = editor.focus.copy(buttonIndex = next))
+        }
+    }
+
+    fun confirmEmulatorFolderEditor(scope: CoroutineScope, onApplied: () -> Unit) {
+        val editor = _state.value.emulatorFolderEditor ?: return
+        when {
+            editor.focus.row == TextEntryRow.FIELD -> updateFolderEditor { it.copy(focus = it.focus.requestKeyboard()) }
+            editor.focus.buttonIndex == TEXT_ENTRY_CANCEL_BUTTON -> closeEmulatorFolderEditor()
+            else -> submitEmulatorFolderEditor(scope, onApplied)
+        }
+    }
+
+    fun submitEmulatorFolderEditor(scope: CoroutineScope, onApplied: () -> Unit) {
+        val editor = _state.value.emulatorFolderEditor ?: return
+        if (!editor.isValid) return
+        setEmulatorFolder(scope, editor.emulatorId, editor.text.trim()) {
+            closeEmulatorFolderEditor()
+            onApplied()
+        }
+    }
+
+    private fun updateFolderEditor(transform: (EmulatorBiosFolderEditor) -> EmulatorBiosFolderEditor) {
+        _state.update { state ->
+            val editor = state.emulatorFolderEditor ?: return@update state
+            state.copy(emulatorFolderEditor = transform(editor))
         }
     }
 

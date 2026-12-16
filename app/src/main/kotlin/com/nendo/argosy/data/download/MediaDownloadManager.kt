@@ -19,8 +19,8 @@ import com.nendo.argosy.data.media.MediaAvailabilityVerifier
 import com.nendo.argosy.data.media.MediaDirectoryManager
 import com.nendo.argosy.data.media.MediaSubtitleSidecars
 import com.nendo.argosy.data.media.subtitleDeliveryFor
+import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
 import com.nendo.argosy.data.preferences.MediaDownloadQuality
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.preferences.alreadySatisfiedBy
 import com.nendo.argosy.data.remote.jellyfin.JellyfinApiClient
 import com.nendo.argosy.data.remote.jellyfin.JellyfinDeviceProfile
@@ -192,7 +192,7 @@ class MediaDownloadManager @Inject constructor(
     private val fileAccessLayer: FileAccessLayer,
     private val storageAttribution: StorageAttributionRepository,
     private val availabilityVerifier: MediaAvailabilityVerifier,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val jellyfinPreferencesRepository: JellyfinPreferencesRepository,
     private val notificationManager: NotificationManager,
     private val downloadManager: dagger.Lazy<DownloadManager>,
     private val thermalManager: dagger.Lazy<DownloadThermalManager>
@@ -336,8 +336,8 @@ class MediaDownloadManager @Inject constructor(
         return MediaSubtitleOutlook(
             hasTextSubtitles = text > 0,
             hasImageSubtitles = streams.size > text,
-            burnsInImageSubtitles = preferencesRepository.userPreferences.first()
-                .mediaBurnInImageSubtitles,
+            burnsInImageSubtitles = jellyfinPreferencesRepository.preferences.first()
+                .burnInImageSubtitles,
             anythingKnown = itemIds.any { mediaRepository.knownSourceFacts(it) != null }
         )
     }
@@ -349,7 +349,7 @@ class MediaDownloadManager @Inject constructor(
     }
 
     suspend fun defaultQuality(): MediaDownloadQuality =
-        preferencesRepository.userPreferences.first().mediaDownloadQuality
+        jellyfinPreferencesRepository.preferences.first().downloadQuality
 
     fun enqueue(itemId: String, quality: MediaDownloadQuality) = enqueueAll(listOf(itemId), quality)
 
@@ -1130,13 +1130,13 @@ class MediaDownloadManager @Inject constructor(
      */
     private suspend fun negotiate(item: MediaItemEntity, quality: MediaDownloadQuality): MediaFetchPlan? {
         val userId = apiClient.currentUserId() ?: mediaRepository.currentUserId() ?: return null
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = jellyfinPreferencesRepository.preferences.first()
         val wantsTranscode = quality != MediaDownloadQuality.ORIGINAL
 
         val response = when (
             val result = apiClient.getPlaybackInfo(
                 item.itemId,
-                playbackRequest(userId, quality, prefs.mediaBurnInImageSubtitles, wantsTranscode)
+                playbackRequest(userId, quality, prefs.burnInImageSubtitles, wantsTranscode)
             )
         ) {
             is JellyfinResult.Success -> result.data
@@ -1166,7 +1166,7 @@ class MediaDownloadManager @Inject constructor(
             quality = quality,
             item = item,
             playSessionId = response.playSessionId,
-            burnIn = if (prefs.mediaBurnInImageSubtitles) burnInTarget(source) else null
+            burnIn = if (prefs.burnInImageSubtitles) burnInTarget(source) else null
         )
     }
 

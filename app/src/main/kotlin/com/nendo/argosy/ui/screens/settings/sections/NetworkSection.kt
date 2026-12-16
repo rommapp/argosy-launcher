@@ -11,13 +11,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,7 +72,7 @@ import com.nendo.argosy.ui.components.preferenceSecondaryColor
 import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -324,7 +327,7 @@ private fun NetworkRow(
             subtitle = null,
             isFocused = isFocused,
             icon = if (state.discovering) Icons.Default.Bluetooth else Icons.Default.Add,
-            iconTint = LocalArgosyTheme.current.focusAccent.takeUnless { state.discovering },
+            iconTint = LocalArgosyTheme.current.accent.takeUnless { state.discovering },
             leading = { icon -> SearchPulseIcon(active = state.discovering) { icon() } },
             trailingContent = actionSlot,
             onClick = onClick
@@ -386,6 +389,7 @@ private fun RowActionSlot(
     ) {
         val forgetRes = forgetLabelOf(action)
         val pressRes = pressLabelOf(action)
+        val pressIcon = pressIconOf(action)
         when {
             forgetRes != null -> ForgetHoldButton(
                 label = stringResource(forgetRes),
@@ -393,8 +397,9 @@ private fun RowActionSlot(
                 onHoldStart = { input.focusRow(row) },
                 onConfirmed = { input.forget(row) }
             )
-            pressRes != null -> PreferenceTrailingButton(
+            pressRes != null && pressIcon != null -> PreferenceTrailingButton(
                 label = stringResource(pressRes),
+                icon = pressIcon,
                 isFocused = true,
                 onClick = { input.tapRow(row) }
             )
@@ -422,6 +427,15 @@ private fun pressLabelOf(action: ConnectionsRowAction): Int? = when (action) {
     ConnectionsRowAction.FORGET_NETWORK, ConnectionsRowAction.FORGET_DEVICE -> null
 }
 
+private fun pressIconOf(action: ConnectionsRowAction): ImageVector? = when (action) {
+    ConnectionsRowAction.JOIN -> Icons.Default.Wifi
+    ConnectionsRowAction.JOIN_OUTSIDE -> Icons.AutoMirrored.Filled.OpenInNew
+    ConnectionsRowAction.RETRY_JOIN, ConnectionsRowAction.RETRY_PAIR -> Icons.Default.Refresh
+    ConnectionsRowAction.PAIR -> Icons.Default.Bluetooth
+    ConnectionsRowAction.STOP_SEARCH -> Icons.Default.Close
+    ConnectionsRowAction.FORGET_NETWORK, ConnectionsRowAction.FORGET_DEVICE -> null
+}
+
 @StringRes
 private fun forgetLabelOf(action: ConnectionsRowAction): Int? = when (action) {
     ConnectionsRowAction.FORGET_NETWORK -> R.string.settings_network_forget
@@ -434,7 +448,7 @@ private fun GroupTitle(row: QuickConnectionsRow, list: ConnectionsList) {
     val titleRes = networkGroupTitleRes(row, list) ?: return
     Column {
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
-        SectionHeader(stringResource(titleRes))
+        GroupHeader(stringResource(titleRes))
     }
 }
 

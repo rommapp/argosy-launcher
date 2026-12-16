@@ -20,7 +20,9 @@ fun realFsFal(): FileAccessLayer = mockk<FileAccessLayer>(relaxed = true).also {
     every { fal.deleteRecursively(any()) } answers { File(firstArg<String>()).deleteRecursively() }
     every { fal.getTransformedFile(any()) } answers { File(firstArg<String>()) }
     every { fal.isRestrictedPath(any()) } returns false
+    every { fal.getLiveFile(any()) } answers { File(firstArg<String>()) }
     every { fal.prepareSaveAccess(*anyVararg()) } returns true
+    every { fal.prepareFolderAccess(*anyVararg()) } returns true
     every { fal.commitSaveAccess(*anyVararg()) } returns true
     every { fal.getInputStream(any()) } answers {
         val f = File(firstArg<String>())
@@ -41,6 +43,15 @@ fun realFsFal(): FileAccessLayer = mockk<FileAccessLayer>(relaxed = true).also {
         f.writeBytes(secondArg())
         true
     }
+    every { fal.writeFrom(any(), any()) } answers {
+        val f = File(firstArg<String>())
+        f.parentFile?.mkdirs()
+        secondArg<() -> java.io.InputStream>().invoke().use { input -> f.outputStream().use { input.copyTo(it) } }
+        true
+    }
+    every { fal.openSeekable(any(), any()) } answers {
+        com.nendo.argosy.data.storage.RandomAccessSeekableFile.open(File(firstArg<String>()), secondArg())
+    }
     every { fal.copyFile(any(), any()) } answers {
         val src = File(firstArg<String>())
         val dst = File(secondArg<String>())
@@ -50,6 +61,15 @@ fun realFsFal(): FileAccessLayer = mockk<FileAccessLayer>(relaxed = true).also {
     }
     every { fal.copyDirectory(any(), any()) } answers {
         File(firstArg<String>()).copyRecursively(File(secondArg<String>()), overwrite = true)
+    }
+    every { fal.move(any(), any()) } answers {
+        runCatching {
+            java.nio.file.Files.move(
+                File(firstArg<String>()).toPath(),
+                File(secondArg<String>()).toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            )
+        }.isSuccess
     }
     every { fal.listFiles(any()) } answers { directListing(firstArg()) }
     every { fal.listFilesUnion(any()) } answers { directListing(firstArg()) ?: emptyList() }

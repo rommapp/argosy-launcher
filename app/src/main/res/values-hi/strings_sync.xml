@@ -34,6 +34,8 @@
     <string name="sync_blocked_access_denied_switch_detail">आपका डिवाइस %1$s के सेव डेटा तक पहुंच रोक रहा है। %2$s में एक बाहरी सेव पाथ सेट करें (Android/data के बाहर), फिर वही पाथ Argosy में सेट करें।</string>
     <string name="sync_blocked_save_damaged_title">सेव पढ़ा नहीं जा सका</string>
     <string name="sync_blocked_save_damaged_detail">Argosy %1$s की सामग्री नहीं पढ़ सकता, इसलिए इस सेशन का सेव सिंक नहीं हुआ।</string>
+    <string name="sync_blocked_save_id_missing_title">टाइटल ID नहीं मिली</string>
+    <string name="sync_blocked_save_id_missing_detail">Argosy को गेम की फ़ाइल में टाइटल ID नहीं मिली, इसलिए इस सेशन का सेव सिंक नहीं हुआ।</string>
     <string name="sync_blocked_access_denied_emulator_fallback">एमुलेटर</string>
     <string name="sync_blocked_access_denied_configure_fallback">एमुलेटर</string>
 
@@ -85,6 +87,8 @@
     <string name="sync_session_save_queued">इस डिवाइस पर सेव हो गई। अभी तक अपलोड नहीं हुई।</string>
     <string name="sync_session_save_queued_orphan">इस डिवाइस पर सेव हो गई। अभी तक अपलोड नहीं हुई।</string>
     <string name="sync_session_save_not_kept">यह सेव बैकअप नहीं हो सकी।</string>
+    <string name="sync_save_too_large_title">%1$s का सेव सिंक नहीं हो सका</string>
+    <string name="sync_save_too_large_subtitle">यह सर्वर की स्वीकृत सीमा से बड़ा है। सेव इसी डिवाइस पर रहेगा।</string>
     <string name="sync_migration_refused_title">%1$s का सेव नहीं ले जाया जा सका</string>
     <string name="sync_migration_refused_no_route">Argosy इन दोनों एमुलेटर के बीच सेव नहीं बदल सकता</string>
     <string name="sync_migration_refused_unreadable">एमुलेटर का सेव फ़ोल्डर पढ़ा नहीं जा सकता</string>

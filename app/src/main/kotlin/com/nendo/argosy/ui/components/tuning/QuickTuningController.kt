@@ -5,6 +5,7 @@ import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.hardware.PerformanceTuningControls
 import com.nendo.argosy.hardware.SaveTargets
 import com.nendo.argosy.hardware.TuningPanel
+import com.nendo.argosy.ui.components.QuickAutoUi
 import com.nendo.argosy.ui.components.QuickProfileChoice
 import com.nendo.argosy.ui.components.QuickTuningSource
 import com.nendo.argosy.ui.components.QuickTuningUi
@@ -48,8 +49,19 @@ internal fun TuningPanel.toQuickUi(): QuickTuningUi {
         cpuLimits = cpuLimitRows(live.cpuMaxKhz, steps),
         gpuLimit = gpuLimitRow(live.gpuMaxHz, steps),
         choices = listOf(QuickProfileChoice(PerformanceProfile.STOCK_ID, null, stock.cpuMaxKhz, stock.gpuMaxHz)) +
-            profiles.map { QuickProfileChoice(it.id, it.name, it.cpuMaxKhz, it.gpuMaxHz) },
-        canUpdate = activeProfile?.profile != null
+            profiles.map { QuickProfileChoice(it.id, it.name, it.cpuMaxKhz, it.gpuMaxHz, it.autoTargetFps) },
+        canUpdate = activeProfile?.profile != null,
+        auto = auto?.let {
+            QuickAutoUi(
+                enabled = it.enabled,
+                targetFps = it.targetFps,
+                targets = it.targets,
+                holding = it.status.holding,
+                fps = it.status.fps,
+                cpuKhz = it.status.cpuKhz,
+                gpuHz = it.status.gpuHz
+            )
+        }
     )
 }
 
@@ -135,6 +147,25 @@ class QuickTuningController(
         val limits = tuning.limits.withLimitStepped(row, delta) ?: return false
         writeLimits(tuning, limits)
         return true
+    }
+
+    fun setAuto(enabled: Boolean) {
+        scope.launch { controls.setAuto(enabled) }
+    }
+
+    /**
+     * Moves the Auto target [delta] places along [tuning]'s targets. False when Auto is off or the
+     * target already sits at that end.
+     */
+    fun stepAutoTarget(tuning: QuickTuningUi, delta: Int): Boolean {
+        val auto = tuning.auto?.takeIf { it.enabled } ?: return false
+        val next = auto.targets.getOrNull(auto.targets.indexOf(auto.targetFps) + delta) ?: return false
+        scope.launch { controls.setAutoTarget(next) }
+        return true
+    }
+
+    fun setAutoTarget(fps: Int) {
+        scope.launch { controls.setAutoTarget(fps) }
     }
 
     fun setLimitFraction(tuning: QuickTuningUi, row: Int, fraction: Float) {

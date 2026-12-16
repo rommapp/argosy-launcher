@@ -63,6 +63,14 @@ class StorageCachesDelegate @Inject constructor(
         _state.update { it.copy(pendingClear = null) }
     }
 
+    /**
+     * Records whether the screen draws its rows in two columns, which decides how the d-pad
+     * travels between them.
+     */
+    fun setTwoColumns(twoColumns: Boolean) {
+        _state.update { if (it.twoColumns == twoColumns) it else it.copy(twoColumns = twoColumns) }
+    }
+
     /** Runs the pending clear on IO; [onCleared] fires on success with the completed target. */
     fun confirmClear(scope: CoroutineScope, onCleared: (CachesClearTarget) -> Unit = {}) {
         val target = _state.value.pendingClear ?: return

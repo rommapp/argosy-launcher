@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,25 +26,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.LaunchRecap
 import com.nendo.argosy.domain.model.RecapLastSession
-import com.nendo.argosy.ui.common.recapTierColor
-import com.nendo.argosy.ui.common.recapTierLabelRes
-import com.nendo.argosy.ui.common.recapTypeLabelRes
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LaunchCancelButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.GlassPanel
-import com.nendo.argosy.ui.primitives.RuledSectionHeader
+import com.nendo.argosy.ui.primitives.OverlayPanel
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.motionDuration
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -82,9 +80,11 @@ fun LaunchRecapCard(
             if (spotlight != null) {
                 if (!short) {
                     Spacer(modifier = Modifier.height(Dimens.spacingLg))
-                    RuledSectionHeader(
+                    GroupHeader(
                         title = stringResource(R.string.ui_launch_recap_unlocks_section),
                         modifier = Modifier.padding(horizontal = Dimens.spacingLg),
+                        ruled = true,
+                        inset = false,
                         trailing = { SectionCount(recap.unlocks.size) }
                     )
                 }
@@ -113,7 +113,7 @@ fun LaunchRecapCompactCard(
     onStart: () -> Unit,
     onCancel: () -> Unit
 ) {
-    GlassPanel(
+    OverlayPanel(
         modifier = Modifier
             .padding(Dimens.spacingLg)
             .widthIn(max = ComponentDefaults.UnlockRecap.cardMaxWidthDp.dp)
@@ -157,7 +157,7 @@ private fun MetaLine(session: RecapLastSession, unlockCount: Int?) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -176,7 +176,7 @@ private fun PresenceBlock(session: RecapLastSession, short: Boolean, horizontalI
         Text(
             text = stringResource(R.string.ui_launch_recap_presence_eyebrow),
             style = MaterialTheme.typography.labelMedium,
-            color = theme.textMute
+            color = theme.textFaint
         )
         Spacer(modifier = Modifier.height(Dimens.spacingXs))
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
@@ -203,7 +203,7 @@ private fun SectionCount(count: Int) {
     Text(
         text = count.toString(),
         style = MaterialTheme.typography.titleSmall,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1
     )
 }
@@ -215,14 +215,15 @@ private fun RecapActions(onStart: () -> Unit, onCancel: () -> Unit) {
         label = stringResource(R.string.ui_launch_recap_start),
         onClick = onStart,
         primary = true,
-        glyph = InputButton.A
+        glyph = InputButton.A,
+        icon = Icons.Default.PlayArrow
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGame: Boolean) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val fadeMs = motionDuration(Motion.durationContent)
     val descriptionLines = if (short) SHORT_LINES else DESCRIPTION_LINES
     AnimatedContent(
@@ -242,8 +243,8 @@ internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGa
             shown.gameLine(showGame)?.let { gameTitle ->
                 Text(
                     text = gameTitle,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = theme.textDim,
+                    style = type.body,
+                    color = theme.textFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center
@@ -252,7 +253,7 @@ internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGa
             }
             Text(
                 text = unlock.title.orEmpty(),
-                style = MaterialTheme.typography.titleMedium,
+                style = type.sectionTitle.copy(fontWeight = FontWeight.Bold),
                 color = theme.textPrimary,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
@@ -261,25 +262,22 @@ internal fun UnlockDetailPanel(spotlight: RecapSpotlight, short: Boolean, showGa
             Spacer(modifier = Modifier.height(Dimens.spacingXs))
             Text(
                 text = unlock.description.orEmpty(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                style = type.body,
+                color = theme.textSecondary,
                 textAlign = TextAlign.Center,
                 minLines = descriptionLines,
                 maxLines = descriptionLines,
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                unlock.points?.let { points ->
-                    RecapChip(pluralStringResource(R.plurals.ui_launch_recap_points, points, points))
-                }
-                RecapChip(stringResource(unlock.recapTierLabelRes), color = unlock.recapTierColor)
-                unlock.recapTypeLabelRes?.let { RecapChip(stringResource(it)) }
-            }
+            Text(
+                text = unlockFactLine(unlock),
+                style = type.fact,
+                color = theme.textSecondary,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

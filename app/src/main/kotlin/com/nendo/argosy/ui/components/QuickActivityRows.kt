@@ -39,7 +39,6 @@ import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.core.notification.resolve
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.util.formatClockTime
 
 @Composable
@@ -135,7 +134,7 @@ private fun ActivityLinkRow(
     val enabled = onClick != null
     QuickRowFrame(isFocused = isFocused, onClick = onClick, enabled = enabled, twoLine = true) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RowIcon(icon = icon, tint = if (isFocused && enabled) LocalArgosyTheme.current.accentInk else LocalArgosyTheme.current.textDim)
+            RowIcon(icon = icon, tint = if (isFocused && enabled) LocalArgosyTheme.current.accentInk else LocalArgosyTheme.current.textSecondary)
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
             Column(modifier = Modifier.weight(1f)) { content() }
         }
@@ -197,7 +196,7 @@ private fun RecentLine(entry: ActivityEntry) {
             Text(
                 text = formatClockTime(LocalContext.current, entry.atMillis),
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1
             )
         }
@@ -209,7 +208,7 @@ private fun SecondaryText(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -231,7 +230,7 @@ private fun ActivityEntry.icon(): ImageVector = when {
 
 @Composable
 private fun ActivityEntry.tint(): Color = when (latest.type) {
-    NotificationType.ERROR -> LocalArgosyTheme.current.destructive
-    NotificationType.WARNING -> LocalLauncherTheme.current.semanticColors.warning
-    else -> LocalArgosyTheme.current.textDim
+    NotificationType.ERROR -> LocalArgosyTheme.current.statusCritical
+    NotificationType.WARNING -> LocalArgosyTheme.current.statusWarning
+    else -> LocalArgosyTheme.current.textSecondary
 }

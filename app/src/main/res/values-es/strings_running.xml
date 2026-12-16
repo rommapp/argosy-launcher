@@ -33,7 +33,6 @@
     <string name="running_notice_game_stopped">Juego detenido</string>
     <string name="running_player_show_queue">Mostrar la cola</string>
     <string name="running_player_hint_queue">Cola</string>
-    <string name="running_player_hint_track">Pista</string>
     <string name="running_player_queue_header">Orden de pistas · %1$d de %2$d</string>
     <string name="running_player_queue_playing">Sonando ahora</string>
 </resources>

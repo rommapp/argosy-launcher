@@ -79,10 +79,10 @@ class RomMSteamRecords @Inject constructor(
     ) {
         when (val found = lookup(api, appId)) {
             Lookup.Failed -> Unit
-            is Lookup.Found -> if (found.rom.isPhysical) {
+            is Lookup.Found -> if (found.rom.isListingOnly) {
                 record(ownerUserId, found.rom, appId)
             } else {
-                Logger.warn(TAG, "ensure: rom ${found.rom.id} carries Steam app $appId but is not a physical game")
+                Logger.warn(TAG, "ensure: rom ${found.rom.id} carries Steam app $appId but has files")
             }
             Lookup.Missing -> {
                 val platformId = winPlatform.id() ?: return

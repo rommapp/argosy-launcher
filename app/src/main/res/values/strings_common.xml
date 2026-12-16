@@ -151,15 +151,6 @@
     <string name="ui_save_channel_footer_delete_state">Delete</string>
     <!-- Footer hint on a save state held only on the server. Verb: fetches it. -->
     <string name="ui_save_channel_footer_download_state">Download</string>
-    <!-- Footer hint on the saves tab. Noun, plural: the shoulder button turns to the states
-         tab. -->
-    <string name="ui_save_channel_footer_tab_states">States</string>
-    <!-- Footer hint on the states tab. Noun, plural: the shoulder button turns back to the
-         saves tab. -->
-    <string name="ui_save_channel_footer_tab_saves">Saves</string>
-    <!-- Footer hint when a game has no states at all. Verb: fetches the game's saves from the
-         server. -->
-    <string name="ui_save_channel_footer_sync">Sync</string>
 
     <!-- Heading of the confirmation before a save is put back in play. Rendered in caps in
          English; use whatever casing is normal for a heading in your language. -->
@@ -445,6 +436,8 @@
     <string name="ui_keyboard_key_backspace">Backspace</string>
     <!-- The key that types a space character. -->
     <string name="ui_keyboard_key_space">Space</string>
+    <!-- The Return key that starts a new line inside the typed text. It does not go back and does not submit. -->
+    <string name="ui_keyboard_key_return">New line</string>
     <!-- The key that switches to the page of punctuation and symbols. -->
     <string name="ui_keyboard_key_symbols">Symbols</string>
     <!-- The key that switches back from the symbols page to the letters page. -->
@@ -455,6 +448,18 @@
     <string name="ui_keyboard_paste">Paste</string>
     <!-- Default label of the key that finishes typing and submits the text. Verb, as in "I am done". -->
     <string name="ui_keyboard_key_enter_default">Done</string>
+    <!-- Label of the key that finishes typing in another app's field whose action opens a page or address. Verb. -->
+    <string name="ui_keyboard_key_enter_go">Go</string>
+    <!-- Label of the key that finishes typing in another app's search field. Verb. -->
+    <string name="ui_keyboard_key_enter_search">Search</string>
+    <!-- Label of the key that finishes typing in another app's message field. Verb. -->
+    <string name="ui_keyboard_key_enter_send">Send</string>
+    <!-- Label of the key that moves to the next field in another app. -->
+    <string name="ui_keyboard_key_enter_next">Next</string>
+    <!-- Label of the key that moves to the previous field in another app. -->
+    <string name="ui_keyboard_key_enter_previous">Previous</string>
+    <!-- Name of Argosy's keyboard in Android's list of keyboards. Argosy is the app name and stays untranslated. -->
+    <string name="ime_argosy_keyboard_label">Argosy Keyboard</string>
     <!-- Spoken instead of a password's characters. %d is how many characters have been typed. -->
     <plurals name="ui_keyboard_password_announce">
         <item quantity="one">%d character</item>
@@ -512,6 +517,110 @@
     <string name="ui_changelog_action_resync_library">Resync Library</string>
     <!-- One of those things. Verb phrase: empty Argosy's cached files. -->
     <string name="ui_changelog_action_clear_cache">Clear Cache</string>
+
+    <!-- ===== Input tour (ui/inputtour) ===== -->
+
+    <!-- Small heading above every card. %1$s is the version number the tour arrived with. -->
+    <string name="input_tour_eyebrow">New in %1$s</string>
+    <!-- Card position beside that heading. %1$d is this card, %2$d the number of cards. The first
+         card, the introduction, has no number. -->
+    <string name="input_tour_counter">%1$d / %2$d</string>
+    <!-- Spoken name of a page dot. %1$d is the card it opens, %2$d the number of cards. -->
+    <string name="input_tour_page_desc">Card %1$d of %2$d</string>
+    <!-- Title of the first card. "Controls" is a plural noun: the buttons and sticks of a gamepad.
+         "Unified" means they now work the same way on every screen of the app. -->
+    <string name="input_tour_intro_title">Unified Controls</string>
+    <!-- First paragraph of that card. %1$s and %2$s are each a button icon drawn inside the text,
+         never a word: %1$s is the confirm button, %2$s the back button. Keep both placeholders.
+         "Shoulders" are the two bumper buttons on top of the gamepad, "triggers" the two under them;
+         "sections" are the parts of a screen, such as each platform; "lists" are long lists of games. -->
+    <string name="input_tour_intro_actions">Every button follows one action model across Argosy. %1$s selects and %2$s goes back. The shoulders step through sections and the triggers jump through lists, on every screen.</string>
+    <!-- The same paragraph while the Quick Navigation setting is on. %1$s and %2$s are each a button
+         icon drawn inside the text, never a word: %1$s is the confirm button, %2$s the back button.
+         "Change page" means move a whole screenful of a list at a time. -->
+    <string name="input_tour_intro_actions_quick_nav">Every button follows one action model across Argosy. %1$s selects and %2$s goes back. The shoulders change page and the triggers step through sections.</string>
+    <!-- Second paragraph of that card. "Gamepad buttons" means the controller's buttons; use the same
+         term as the Gamepad Buttons settings page. "Mapped" means assigning an action to a button.
+         Home, Library and Collections are names of screens in the app. -->
+    <string name="input_tour_intro_buttons">Gamepad buttons can be mapped globally, or with view-specific actions for Home, Library and Collections.</string>
+    <!-- Title of the card about the four face buttons and Select. -->
+    <string name="input_tour_face_title">Face Buttons</string>
+    <!-- Callout on the drawing. Verb: return to the previous screen, not the rear of something. -->
+    <string name="input_tour_face_back">Back</string>
+    <!-- What holding that button opens: the side panel of quick settings. -->
+    <string name="input_tour_face_hold_back">Quick Panel</string>
+    <!-- Word before a button icon: keep the button pressed down. -->
+    <string name="input_tour_hold">Hold</string>
+    <!-- Joins two button icons pressed together. -->
+    <string name="input_tour_combo_join">+</string>
+    <!-- Title of the card about the two shoulder buttons. -->
+    <string name="input_tour_shoulders_title">Shoulders</string>
+    <string name="input_tour_shoulders_previous">Previous Section</string>
+    <string name="input_tour_shoulders_next">Next Section</string>
+    <!-- Shoulders card while the Quick Navigation setting is on. "Page" is one screenful of a
+         long list, not a page of a book or a website. -->
+    <string name="input_tour_shoulders_previous_page">Previous Page</string>
+    <!-- Shoulders card while the Quick Navigation setting is on. "Page" is one screenful of a
+         long list, not a page of a book or a website. -->
+    <string name="input_tour_shoulders_next_page">Next Page</string>
+    <!-- Title of the card about the two triggers. -->
+    <string name="input_tour_triggers_title">Triggers</string>
+    <!-- Move up a long list by a whole letter of titles. -->
+    <string name="input_tour_triggers_back">Jump Back</string>
+    <!-- Move down a long list by a whole letter of titles. -->
+    <string name="input_tour_triggers_ahead">Jump Ahead</string>
+    <!-- Triggers card while the Quick Navigation setting is on: move to the previous part of the
+         screen, such as the previous platform. -->
+    <string name="input_tour_triggers_previous_section">Previous Section</string>
+    <!-- Triggers card while the Quick Navigation setting is on: move to the next part of the
+         screen, such as the next platform. -->
+    <string name="input_tour_triggers_next_section">Next Section</string>
+    <!-- Triggers card while the Quick Navigation setting is on, beside the right stick icon:
+         pushing the stick up or down moves a long list by a whole letter of titles. -->
+    <string name="input_tour_triggers_stick_jump">Jump Back / Jump Ahead</string>
+    <!-- Title of the card about the quick menu of games. -->
+    <string name="input_tour_menu_title">Quick Menu</string>
+    <!-- Callout beside a button icon. Verb: this button opens the quick menu. Not "unlocked" or
+         "not closed". -->
+    <string name="input_tour_menu_open">Open</string>
+    <!-- Callout: move to the next or previous tab (a page of the menu), not a browser tab. -->
+    <string name="input_tour_menu_change_tab">Change Tab</string>
+    <!-- Title of the card about the quick panel of settings. -->
+    <string name="input_tour_panel_title">Quick Panel</string>
+    <!-- Callout beside a button icon. Verb: this button opens the quick panel. Not "unlocked" or
+         "not closed". -->
+    <string name="input_tour_panel_open">Open</string>
+    <!-- Toggle row title under the quick panel preview, followed by "Hold" and the system Back key
+         icon. Whether the quick panel opens on top of standalone emulator apps, as opposed to the
+         emulator built into Argosy. "Over" means drawn on top of, not "finished". -->
+    <string name="input_tour_panel_over_emulators">Over Other Emulators</string>
+    <!-- Second line of that row when it is on but Android's accessibility service for Argosy is
+         switched off. Shown as a warning. -->
+    <string name="input_tour_panel_service_off">Accessibility service is off. Turn it on in Permissions</string>
+    <!-- Choice on the Face Buttons card: show what the buttons do on every screen that has no
+         setting of its own. -->
+    <string name="input_tour_view_everywhere">Everywhere</string>
+    <!-- Choice on the Face Buttons card: the Home screen. -->
+    <string name="input_tour_view_home">Home</string>
+    <!-- Choice on the Face Buttons card: the Library screen of all games. -->
+    <string name="input_tour_view_library">Library</string>
+    <!-- Choice on the Face Buttons card: the Collections screen, groups of games the player made. -->
+    <string name="input_tour_view_collections">Collections</string>
+    <!-- Icon style: a dot marks where the button sits on the pad. -->
+    <string name="input_tour_icons_positions">Positions</string>
+    <!-- Icon style: the letter printed on the button. -->
+    <string name="input_tour_icons_letters">Letters</string>
+    <!-- Icon style: cross, circle, square and triangle. -->
+    <string name="input_tour_icons_shapes">Shapes</string>
+    <!-- Footer button. Verb: go to the previous card. -->
+    <string name="input_tour_back">Back</string>
+    <!-- Footer button. Go to the next card. -->
+    <string name="input_tour_next">Next</string>
+    <!-- Footer button on the last card. Verb: close the tour. -->
+    <string name="input_tour_done">Done</string>
+    <!-- Footer button on the last card, the Quick Panel card: opens the Controls page in
+         Settings. -->
+    <string name="input_tour_controls">Controls</string>
 
     <!-- Heading of the prompt shown when a save changed on both this device and the server while
          Argosy was syncing in the background. -->
@@ -659,17 +768,18 @@
 
     <!-- Heading of the menu that opens over a tile on the curated home grid. Noun, singular,
          rendered in caps in English. -->
-    <string name="ui_custom_tile_menu_header">TILE</string>
+    <string name="ui_custom_tile_menu_header">Tile</string>
+    <string name="ui_custom_tile_menu_close">Close</string>
 
     <!-- Heading of the modal that puts a game into one of the user's collections. Rendered in
          caps in English. -->
-    <string name="ui_add_to_collection_title">ADD TO COLLECTION</string>
+    <string name="ui_add_to_collection_title">Add to Collection</string>
+    <string name="ui_add_to_collection_close">Close</string>
     <!-- Shown in that modal when the user has made no collections. -->
     <string name="ui_add_to_collection_empty">No collections yet</string>
     <!-- Row at the end of that list. Verb phrase. -->
     <string name="ui_add_to_collection_create">Create New Collection</string>
     <!-- Icon description on the tick beside a collection the game is already in. -->
-    <string name="ui_add_to_collection_member">In collection</string>
 
     <!-- Row of the prompt that links a Steam game to the launcher app that has it installed.
          Verb phrase: records the game as present without fetching anything. -->
@@ -679,12 +789,6 @@
 
     <!-- Heading of the dial that sets a direction. Noun. -->
     <string name="ui_direction_ring_title">Direction</string>
-    <!-- Hint beside that dial. Verb: the directions turn it. -->
-    <string name="ui_direction_ring_rotate">Rotate</string>
-    <!-- Hint beside that dial. Verb: keeps the angle the dial is on. -->
-    <string name="ui_direction_ring_set">Set</string>
-    <!-- Hint beside that dial. Verb: leaves the angle as it was. -->
-    <string name="ui_direction_ring_cancel">Cancel</string>
 
     <!-- Heading of the prompt shown when an emulator core crashed last session. -->
     <string name="ui_core_crash_title">Core Crashed</string>
@@ -944,6 +1048,10 @@
     <string name="ui_add_friend_code_placeholder">ABC123</string>
     <!-- Shown under the field when the typed code is the wrong length. -->
     <string name="ui_add_friend_error_length">Code must be 6 characters</string>
+    <!-- Label above the text on the on-screen controller keyboard while typing a friend's code. Noun phrase. -->
+    <string name="ui_add_friend_keyboard_label">Friend code</string>
+    <!-- Enter key of the on-screen controller keyboard on the friend code. Verb: sends the typed code. -->
+    <string name="ui_add_friend_keyboard_submit">Submit</string>
 
     <!-- Stands in for the game's title while joining a netplay session, when the title is not
          known. Adjective. -->
@@ -1079,18 +1187,21 @@
     <!-- Button on the image cache row. Verb: puts the folder back to Argosy's own. -->
     <string name="ui_image_cache_reset">Reset</string>
 
-    <!-- Settings row: where a carousel row sits vertically. Noun phrase. -->
-    <string name="ui_home_layout_row_alignment">Row Position</string>
-    <!-- Settings row: where along a carousel the focused card sits. Noun phrase. -->
-    <string name="ui_home_layout_focus_position">Focus Anchor</string>
-    <!-- Settings row: whether a carousel runs the other way. Noun phrase. -->
-    <string name="ui_home_layout_inverted">Reverse Order</string>
-    <!-- Settings row: how big an unfocused card is. Noun phrase. -->
-    <string name="ui_home_layout_resting_scale">Resting Size</string>
-    <!-- Settings row: whether the focused card pushes the cards beside it aside. Verb phrase. -->
-    <string name="ui_home_layout_neighbour_push">Push Neighbours</string>
+    <!-- Settings row: how much the carousel says about the focused game beside its covers. Noun
+         phrase. -->
+    <string name="ui_home_layout_carousel_data_level">Game Info</string>
+    <!-- Value of that row: review score, own score and achievements only. Noun, plural. -->
+    <string name="ui_home_layout_carousel_data_ratings">Ratings</string>
+    <!-- Value of that row: the ratings, plus time played and when the game was last played.
+         "Play" is the noun for play history here, not the verb. -->
+    <string name="ui_home_layout_carousel_data_ratings_and_play">Ratings and Play</string>
     <!-- Settings row: whether a card shows which platform its game is for. Noun phrase. -->
     <string name="ui_home_layout_platform_badge">Platform Badge</string>
+    <!-- Settings row: how many games each row of the carousel home layout holds. Noun phrase,
+         followed by a number or All. -->
+    <string name="ui_home_layout_carousel_count">Games per Row</string>
+    <!-- Value of the Games per Row row: every game of the row. -->
+    <string name="ui_home_layout_carousel_count_all">All</string>
     <!-- Settings row: which way the automatic grid moves. Noun phrase. -->
     <string name="ui_home_layout_scroll_axis">Scroll Direction</string>
     <!-- Settings row: whether a card shows its game's name. Verb phrase. -->
@@ -1114,6 +1225,11 @@
     <string name="ui_home_layout_rail_next_up">Next Up</string>
     <!-- Second line under that row. -->
     <string name="ui_home_layout_rail_next_up_subtitle">A row of the next episode of each show you are watching</string>
+    <!-- Settings row: whether the home screen shows its row of recommended games. Noun naming the
+         row; matches home_breadcrumb_recommendations. -->
+    <string name="ui_home_layout_rail_recommendations">Picks</string>
+    <!-- Second line under that row. -->
+    <string name="ui_home_layout_rail_recommendations_subtitle">A row of games picked from your library</string>
     <!-- Settings row: how many columns the Columns home layout shows across the screen. Noun
          phrase. -->
     <string name="ui_home_layout_columns_count">Columns on Screen</string>
@@ -1123,13 +1239,16 @@
     <string name="ui_home_layout_columns_info_band">Info Band</string>
     <!-- Second line under that row. -->
     <string name="ui_home_layout_columns_info_band_subtitle">Title, facts and recent play of the focused game below the columns</string>
-    <!-- Settings row: whether each column holds all of its games. Verb phrase. -->
-    <string name="ui_home_layout_columns_show_all_games">Show Every Game</string>
-    <!-- Second line under that row. -->
-    <string name="ui_home_layout_columns_show_all_games_subtitle">Each column holds all of its games instead of a short list</string>
+    <!-- Settings row: how many games each column of the Columns home layout holds. Noun phrase,
+         followed by a number or All. -->
+    <string name="ui_home_layout_columns_games_count">Games per Column</string>
+    <!-- Value of the Games per Column row: every game of the column. -->
+    <string name="ui_home_layout_columns_games_count_all">All</string>
     <!-- Settings row: whether the Columns home layout shows its Continue column. Noun phrase;
          "Continue" matches home_columns_theme_continue. -->
     <string name="ui_home_layout_columns_theme_continue">Continue Column</string>
+    <!-- Settings row: whether the Picks column of recommended games shows. Noun phrase. -->
+    <string name="ui_home_layout_columns_theme_recommendations">Picks Column</string>
     <!-- Settings row: whether the Play it again column shows. Noun phrase. -->
     <string name="ui_home_layout_columns_theme_play_it_again">Play It Again Column</string>
     <!-- Settings row: whether the Almost there column shows. Noun phrase. -->
@@ -1158,16 +1277,6 @@
     <string name="ui_home_layout_kind_custom_grid">Custom Grid</string>
     <!-- Name of the home layout that shows games as side-by-side vertical columns. Plural noun. -->
     <string name="ui_home_layout_kind_columns">Columns</string>
-    <!-- Value of the row position setting: rows sit at the top. -->
-    <string name="ui_home_layout_alignment_top">Top</string>
-    <!-- Value of the row position setting: rows sit in the middle. -->
-    <string name="ui_home_layout_alignment_center">Center</string>
-    <!-- Value of the row position setting: rows sit at the bottom. -->
-    <string name="ui_home_layout_alignment_bottom">Bottom</string>
-    <!-- Value of the focus anchor setting: the focused card sits at the start of the row. -->
-    <string name="ui_home_layout_focus_leading">Leading</string>
-    <!-- Value of the focus anchor setting: the focused card sits in the middle of the row. -->
-    <string name="ui_home_layout_focus_center">Center</string>
     <!-- Value of the scroll direction setting: the grid moves up and down. -->
     <string name="ui_home_layout_axis_vertical">Vertical</string>
     <!-- Value of the scroll direction setting: the grid moves left and right. -->
@@ -1230,11 +1339,79 @@
     <string name="ui_quick_settings_refresh_auto">Auto</string>
     <!-- Refresh rate option. %1$d is a rate in hertz, such as 120. Keep the unit abbreviation. -->
     <string name="ui_quick_settings_refresh_hz">%1$d Hz</string>
-    <!-- Row of the Performance page: shows frame rate, battery and clock over games played
-         in Argosy's own emulator. Noun phrase. -->
-    <string name="ui_quick_settings_hud">Stats overlay</string>
-    <!-- Second line of that row: where the overlay appears. Prepositional phrase. -->
-    <string name="ui_quick_settings_hud_description">In built-in games</string>
+    <!-- Game overlay settings, shown in the quick panel, Settings and the in-game settings.
+         Toggle: a small readout of battery, clock and performance drawn over every game. -->
+    <string name="overlay_setting_enabled">Game overlay</string>
+    <!-- Choice between a one-line overlay and one that adds CPU, GPU and frame meters. -->
+    <string name="overlay_setting_detail">Detail</string>
+    <string name="overlay_setting_detail_compact">Compact</string>
+    <string name="overlay_setting_detail_expanded">Expanded</string>
+    <!-- Look of an overlay group that is not against a screen wall: one capsule, or a
+         separate small box per reading. -->
+    <string name="overlay_setting_style">Style</string>
+    <string name="overlay_setting_style_pill">Pill</string>
+    <string name="overlay_setting_style_chips">Chips</string>
+    <!-- Toggle: lets the overlay be moved by dragging it on the touch screen. -->
+    <string name="overlay_setting_draggable">Drag to move</string>
+    <string name="overlay_setting_battery">Battery</string>
+    <string name="overlay_setting_clock">Clock</string>
+    <!-- Toggle: how long the current play session has run. -->
+    <string name="overlay_setting_session_time">Session time</string>
+    <!-- Toggle: how long ago the game last wrote its save file. -->
+    <string name="overlay_setting_last_save">Last save</string>
+    <string name="overlay_setting_fps">FPS</string>
+    <string name="overlay_setting_cpu_gpu">CPU and GPU</string>
+    <!-- Toggle: a bar per frame, green when on time and red when late. -->
+    <string name="overlay_setting_frame_pacing">Frame pacing</string>
+    <!-- Action: keep the edits made to this game's own overlay layout. "Save" is a verb. -->
+    <string name="overlay_setting_save_per_game">Save changes</string>
+    <!-- Action: delete this game's own overlay layout and use the shared one again. -->
+    <string name="overlay_setting_clear_per_game">Clear per-game layout</string>
+    <!-- Row that opens the page for laying out the game overlay. -->
+    <string name="overlay_page_customize">Customize overlay</string>
+    <!-- Title of the page for laying out the game overlay. -->
+    <string name="overlay_page_title">Game overlay</string>
+    <!-- Choice of which games the overlay page's edits apply to. -->
+    <string name="overlay_page_applies_to">Applies to</string>
+    <string name="overlay_page_scope_all">All games</string>
+    <string name="overlay_page_scope_this">This game</string>
+    <!-- Section headers of the overlay page. -->
+    <string name="overlay_page_section_look">Look</string>
+    <string name="overlay_page_section_position">Position</string>
+    <string name="overlay_page_section_readouts">Readouts</string>
+    <!-- Overlay group holding battery, clock, session time, FPS and last save. -->
+    <string name="overlay_page_group_stats">Stats</string>
+    <!-- Overlay group holding the CPU, GPU and frame pacing meters. -->
+    <string name="overlay_page_group_performance">Performance</string>
+    <!-- Places an overlay group can stand. A wall place sits flat against the screen's side
+         edge; the others float in a corner. -->
+    <string name="overlay_place_left_wall_top">Left wall, top</string>
+    <string name="overlay_place_top_left">Top left</string>
+    <string name="overlay_place_top_right">Top right</string>
+    <string name="overlay_place_right_wall_top">Right wall, top</string>
+    <string name="overlay_place_right_wall_bottom">Right wall, bottom</string>
+    <string name="overlay_place_bottom_right">Bottom right</string>
+    <string name="overlay_place_bottom_left">Bottom left</string>
+    <string name="overlay_place_left_wall_bottom">Left wall, bottom</string>
+    <!-- Readout chip value while the game has not written a save this session. -->
+    <string name="overlay_page_chip_none_yet">None yet</string>
+    <!-- Battery readout chip value. %1$d is a percentage, such as 80. -->
+    <string name="overlay_page_chip_percent">%1$d%%</string>
+    <!-- Frame pacing readout chip value. -->
+    <string name="overlay_page_chip_pacing">Pacing</string>
+    <string name="overlay_page_chip_empty" translatable="false">--</string>
+    <!-- Name of the focused readout when it needs root access. %1$s is the readout name. -->
+    <string name="overlay_page_caption_needs_root">%1$s (needs root)</string>
+    <!-- Confirmation before deleting this game's own overlay layout. -->
+    <string name="overlay_page_clear_title">Clear per-game layout?</string>
+    <string name="overlay_page_clear_message">This game goes back to the layout shared by all games.</string>
+    <string name="overlay_page_clear_confirm">Clear</string>
+    <!-- Label of the frame pacing meter in the game overlay. -->
+    <string name="ui_game_overlay_pacing_label">Frame pacing</string>
+    <!-- Frame time the game is pacing to. %1$.1f is milliseconds, such as 16.7. -->
+    <string name="ui_game_overlay_pacing_target">%1$.1f ms</string>
+    <!-- Battery charge in the game overlay beside the battery icon. %1$d is a percentage, such as 80. -->
+    <string name="ui_game_overlay_battery_percent">%1$d%%</string>
     <!-- Notice at the top of the Performance page when Argosy cannot change the device's
          performance and fan settings. Full sentence. -->
     <string name="ui_quick_settings_device_access_notice">Argosy needs permission to change these.</string>
@@ -1258,9 +1435,9 @@
     <string name="ui_quick_settings_theme_light">Light</string>
     <!-- Theme option on a narrow segment: always dark. Adjective. -->
     <string name="ui_quick_settings_theme_dark">Dark</string>
-    <!-- Theme option on a narrow segment: follow the device's light or dark setting
-         automatically. Keep very short. -->
-    <string name="ui_quick_settings_theme_system">Auto</string>
+    <!-- Theme option on a narrow segment: follow the device's light or dark setting. Same word as
+         settings_theme_mode_system. -->
+    <string name="ui_quick_settings_theme_system">System</string>
     <string name="ui_quick_settings_orientation">Orientation</string>
     <string name="ui_quick_settings_orientation_auto">Auto</string>
     <string name="ui_quick_settings_orientation_landscape">Landscape</string>
@@ -1520,6 +1697,25 @@
     <string name="ui_quick_settings_tuning_summary">%1$s GHz &#183; GPU %2$d MHz</string>
     <!-- Summary of the built-in Stock profile in the profile chooser: no clock is limited. -->
     <string name="ui_quick_settings_tuning_stock_summary">Every limit at its top</string>
+    <!-- Profile chooser summary for a profile that turns on automatic tuning. %1$d is frames per second. -->
+    <string name="ui_quick_settings_tuning_auto_summary">Auto, target %1$d fps</string>
+    <!-- Switch label: automatic performance tuning that lowers clocks while holding a frame rate. Adjective, not "automobile". -->
+    <string name="ui_quick_settings_auto">Auto</string>
+    <string name="ui_quick_settings_auto_description">Holds a frame rate at the lowest clocks</string>
+    <!-- Label of the frame rate automatic tuning aims for. Noun. -->
+    <string name="ui_quick_settings_auto_target">Target</string>
+    <!-- %1$d is a frame rate, e.g. "60 fps". -->
+    <string name="ui_quick_settings_auto_target_fps">%1$d fps</string>
+    <!-- %1$d is the frame rate the running game measures now -->
+    <string name="ui_quick_settings_auto_current_fps">Now %1$d fps</string>
+    <!-- Automatic tuning has settled and keeps the game at this frame rate. -->
+    <string name="ui_quick_settings_auto_holding">Holding %1$d fps</string>
+    <!-- Automatic tuning is still changing clocks; %1$d is the frame rate it measures now. -->
+    <string name="ui_quick_settings_auto_adjusting">Adjusting at %1$d fps</string>
+    <!-- Automatic tuning has not measured any frames from the game yet. -->
+    <string name="ui_quick_settings_auto_waiting">Waiting for the game</string>
+    <!-- Row label. Noun: what automatic tuning is doing right now; the readout sits on the line below. -->
+    <string name="ui_quick_settings_auto_status">Status</string>
     <!-- Title. "Save" is a verb: keep the edited performance limits, not a game save. -->
     <string name="ui_quick_settings_tuning_save_title">Save changes</string>
     <!-- %1$s is the profile's name. -->
@@ -1641,6 +1837,30 @@
     <string name="ui_quick_settings_music_playlist_owner">by %1$s</string>
     <!-- Description of the marker on the list row that is currently playing. -->
     <string name="ui_quick_settings_music_now_playing">Now playing</string>
+    <!-- Music page row that opens the view for adding music to the play queue. Verb phrase. -->
+    <string name="ui_quick_settings_music_add_tracks_row">Add Tracks</string>
+    <!-- Heading of the view for adding music to the play queue. Verb phrase. -->
+    <string name="ui_quick_settings_music_add_tracks_title">Add Tracks</string>
+    <!-- Button in the Add Tracks view that opens the Music screen. Verb phrase; Music is the screen name. -->
+    <string name="ui_quick_settings_music_open_music">Open Music</string>
+    <!-- Placeholder inside the search box of the Add Tracks view. Verb phrase. -->
+    <string name="ui_quick_settings_music_search_music">Search music</string>
+    <!-- Group heading over recently played music in the Add Tracks view. -->
+    <string name="ui_quick_settings_music_recent">Recent</string>
+    <!-- Group heading over search results in the Add Tracks view. Noun, plural. -->
+    <string name="ui_quick_settings_music_results">Results</string>
+    <!-- Search result filter in the Add Tracks view: every kind of result. -->
+    <string name="ui_quick_settings_music_kind_all">All</string>
+    <!-- Search result filter in the Add Tracks view. Noun, plural. -->
+    <string name="ui_quick_settings_music_kind_albums">Albums</string>
+    <!-- Search result filter in the Add Tracks view. Noun, plural. -->
+    <string name="ui_quick_settings_music_kind_artists">Artists</string>
+    <!-- Search result filter in the Add Tracks view. Noun, plural. -->
+    <string name="ui_quick_settings_music_kind_playlists">Playlists</string>
+    <!-- Shown in the Add Tracks view when a search finds nothing. -->
+    <string name="ui_quick_settings_music_no_results">No results</string>
+    <!-- Music page group heading over the list of queued songs. -->
+    <string name="ui_quick_settings_music_up_next_header">Up Next</string>
     <!-- Description of the back arrow at the top of a music list. Verb. -->
     <string name="ui_quick_settings_music_back">Back</string>
     <!-- Number of songs in a playlist or soundtrack. -->
@@ -1813,6 +2033,14 @@
     <string name="ui_launch_overlay_makeroom_saving">Saving</string>
     <!-- Status once the chosen game has closed. Past tense: the game is now closed. -->
     <string name="ui_launch_overlay_makeroom_closed">Closed</string>
+    <!-- Title of the note shown before launch when an emulator still needs its game folder picked inside it before saves can sync. %1$s is the emulator's name; leave it untranslated. -->
+    <string name="ui_launch_overlay_setup_folder_title">Set Up %1$s for Save Sync</string>
+    <!-- Body of that note. %1$s is the emulator's name, %2$s the game folder, such as Games/snes. "Game > Load > Pick Folder" names menus inside the emulator, which is in English; keep it as is. -->
+    <string name="ui_launch_overlay_setup_folder_message">%1$s can only save beside games in a folder it was given. In %1$s, open Game > Load > Pick Folder and choose %2$s. Until then, this game\'s saves don\'t sync.</string>
+    <!-- Choice that starts the game anyway. -->
+    <string name="ui_launch_overlay_setup_folder_play_label">Play Now</string>
+    <!-- Second line under that choice. -->
+    <string name="ui_launch_overlay_setup_folder_play_subtitle">Saves sync once the folder is picked</string>
     <!-- Choice that closes the running emulator and starts the chosen game. -->
     <string name="ui_launch_overlay_running_close_label">Close and Launch</string>
     <!-- Second line under that choice. -->
@@ -2051,7 +2279,7 @@
     <!-- Label under when the focused most-played game was last played. -->
     <string name="ui_quick_menu_preview_last_played">Last played</string>
     <!-- Caption under the weekly play strip. %1$s is the week's first day, %2$s the time played that week. -->
-    <string name="ui_quick_menu_preview_busiest_week">Busiest week %1$s, %2$s</string>
+    <string name="ui_quick_menu_preview_busiest_week">Busiest week · %1$s · %2$s</string>
     <!-- Chip on the focused game when it is on the device. Adjective. -->
     <string name="ui_quick_menu_preview_installed">Installed</string>
     <!-- Chip on the focused game when it is not on the device yet. -->
@@ -2189,7 +2417,7 @@
     <!-- Why a game ranks in top new when nothing has been played yet. -->
     <string name="ui_quick_menu_top_new_reason_top_rated">Top rated in your library</string>
     <!-- Game actions menu row that hides the game from top new, or brings it back. -->
-    <string name="ui_quick_menu_actions_not_interested">Not interested</string>
+    <string name="ui_quick_menu_actions_not_interested">Not Interested</string>
 
     <!-- File browser (ui/filebrowser) -->
 
@@ -2215,6 +2443,15 @@
     <string name="ui_file_browser_error_unreadable">Cannot access directory</string>
     <!-- Shown when a folder holds nothing. Adjective phrase describing the folder. -->
     <string name="ui_file_browser_empty_folder">Empty folder</string>
+    <!-- Row under the storage list. Opens Android's own file picker instead of this browser. -->
+    <string name="ui_file_browser_system_picker">System picker</string>
+    <!-- Shown when the device has no app that answers Android's file picker request. -->
+    <string name="ui_file_browser_system_picker_unavailable">This device has no system file picker</string>
+    <!-- Shown when the system picker returned a folder from a cloud or app provider, which has no
+         path on the device. -->
+    <string name="ui_file_browser_system_folder_unsupported">Choose a folder on this device\'s storage or SD card</string>
+    <!-- Shown when the file chosen in the system picker could not be read. -->
+    <string name="ui_file_browser_system_file_unreadable">That file can\'t be read</string>
     <!-- Row pinned at the top of the browser's list. Verb phrase: takes the folder currently
          open as the answer. -->
     <string name="ui_file_browser_action_use_folder">Use this folder</string>
@@ -2577,6 +2814,14 @@
     <string name="gamelist_row_cd_download_paused">Download paused</string>
     <!-- Screen reader label for the mark showing the game is waiting to download. -->
     <string name="gamelist_row_cd_download_queued">Download queued</string>
+    <!-- Screen reader labels for the download mark on a cover or a row. -->
+    <string name="ui_download_mark_downloading">Downloading</string>
+    <!-- The download is waiting on the network or the server and will carry on by itself. -->
+    <string name="ui_download_mark_stalled">Download waiting</string>
+    <string name="ui_download_mark_extracting">Extracting</string>
+    <!-- The download failed or has no room, and waits for the player. -->
+    <string name="ui_download_mark_needs_attention">Download needs attention</string>
+    <string name="ui_download_mark_percent" translatable="false">%1$d%%</string>
     <!-- Screen reader label for the mark showing an Android game is downloaded but not installed. -->
     <string name="gamelist_row_cd_needs_install">Ready to install</string>
     <!-- Screen reader label: the game's saves match the server. -->

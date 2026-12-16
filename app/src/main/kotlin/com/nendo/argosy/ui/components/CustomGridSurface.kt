@@ -116,7 +116,12 @@ fun CustomGridSurface(
                     .fillMaxWidth()
                     .weight(1f)
             )
-            CustomGridFooterBand()
+            val hiddenCount = state.hiddenTiles.size
+            if (hiddenCount > 0 && !state.isEditing && state.activePicker == null) {
+                CustomGridFooterBand {
+                    CustomGridHiddenMarker(count = hiddenCount, onClick = onHiddenTilesTap)
+                }
+            }
         }
         return
     }
@@ -240,7 +245,7 @@ private fun CustomGridHiddenMarker(
     enabled: Boolean = true
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     Row(
         modifier = modifier
             .clip(shape)
@@ -253,13 +258,13 @@ private fun CustomGridHiddenMarker(
         Icon(
             imageVector = Icons.Outlined.VisibilityOff,
             contentDescription = null,
-            tint = theme.textDim,
+            tint = theme.textSecondary,
             modifier = Modifier.size(Dimens.iconSm)
         )
         Text(
             text = pluralStringResource(R.plurals.ui_custom_grid_hidden_count, count, count),
             style = MaterialTheme.typography.labelSmall,
-            color = theme.textDim
+            color = theme.textSecondary
         )
     }
 }

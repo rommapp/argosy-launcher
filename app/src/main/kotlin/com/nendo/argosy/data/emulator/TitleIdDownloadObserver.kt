@@ -2,8 +2,6 @@ package com.nendo.argosy.data.emulator
 
 import com.nendo.argosy.data.download.DownloadManager
 import com.nendo.argosy.data.local.dao.GameDao
-import com.nendo.argosy.data.local.dao.GameDiscDao
-import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,10 +26,7 @@ sealed interface TitleIdRecheck {
 class TitleIdDownloadObserver @Inject constructor(
     private val downloadManager: DownloadManager,
     private val gameDao: GameDao,
-    private val gameDiscDao: GameDiscDao,
-    private val titleIdExtractor: TitleIdExtractor,
-    private val emulatorResolver: EmulatorResolver,
-    private val baseRomFileResolver: BaseRomFileResolver,
+    private val titleIdReader: TitleIdReader,
     private val cartFeatureScanner: CartFeatureScanner
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, "TitleIdDownloadObserver")
@@ -79,13 +74,7 @@ class TitleIdDownloadObserver @Inject constructor(
             return
         }
 
-        val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(
-            event.gameId,
-            game.platformId,
-            game.platformSlug
-        )
-
-        extractAndStoreTitleId(event.gameId, romFile, game.platformSlug, emulatorPackage)
+        titleIdReader.readInto(game, romFile)
     }
 
     suspend fun extractTitleIdForGame(gameId: Long): Boolean {
@@ -100,15 +89,8 @@ class TitleIdDownloadObserver @Inject constructor(
             return true
         }
 
-        val romFile = resolveGameFile(game) ?: return false
-
-        val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(
-            gameId,
-            game.platformId,
-            game.platformSlug
-        )
-
-        return extractAndStoreTitleId(gameId, romFile, game.platformSlug, emulatorPackage) != null
+        val romFile = titleIdReader.gameFile(game) ?: return false
+        return titleIdReader.readInto(game, romFile) != null
     }
 
     /**
@@ -124,46 +106,8 @@ class TitleIdDownloadObserver @Inject constructor(
             return TitleIdRecheck.Unsupported
         }
 
-        val romFile = resolveGameFile(game) ?: return TitleIdRecheck.NoFile
-
-        val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(
-            gameId,
-            game.platformId,
-            game.platformSlug
-        )
-
-        val titleId = extractAndStoreTitleId(gameId, romFile, game.platformSlug, emulatorPackage)
-            ?: return TitleIdRecheck.NotFound(romFile.name)
+        val romFile = titleIdReader.gameFile(game) ?: return TitleIdRecheck.NoFile
+        val titleId = titleIdReader.readInto(game, romFile) ?: return TitleIdRecheck.NotFound(romFile.name)
         return TitleIdRecheck.Found(titleId, game.titleId?.takeIf { it != titleId })
-    }
-
-    private suspend fun resolveGameFile(game: GameEntity): File? {
-        if (game.isMultiDisc) return firstDiscOnDisk(game.id)
-        val recorded = File(game.localPath ?: return null)
-        if (!recorded.exists()) return null
-        return baseRomFileResolver.resolve(game, recorded).takeIf { it.exists() }
-    }
-
-    private suspend fun firstDiscOnDisk(gameId: Long): File? {
-        val firstDisc = gameDiscDao.getDiscsForGame(gameId).minByOrNull { it.discNumber } ?: return null
-        return firstDisc.localPath?.let(::File)
-            ?.takeIf { it.isFile && !it.extension.equals("m3u", ignoreCase = true) }
-    }
-
-    private suspend fun extractAndStoreTitleId(
-        gameId: Long,
-        romFile: File,
-        platformSlug: String,
-        emulatorPackage: String?
-    ): String? {
-        val result = titleIdExtractor.extractTitleIdWithSource(romFile, platformSlug, emulatorPackage)
-        if (result == null) {
-            Logger.debug(TAG, "No title ID extracted for game $gameId from ${romFile.name}")
-            return null
-        }
-
-        Logger.info(TAG, "Extracted title ID for game $gameId: ${result.titleId} (saveId=${result.saveId}, fromBinary=${result.fromBinary})")
-        gameDao.setTitleAndSaveIdWithLock(gameId, result.titleId, result.saveId, result.fromBinary)
-        return result.titleId
     }
 }

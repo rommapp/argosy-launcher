@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.emulator
 
 import android.util.Log
+import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.storage.StoragePathUtils
 import java.io.File
 import javax.inject.Inject
@@ -15,7 +16,9 @@ sealed class VersionValidationResult {
 }
 
 @Singleton
-class CoreVersionExtractor @Inject constructor() {
+class CoreVersionExtractor @Inject constructor(
+    private val retroArchCores: RetroArchCoreResolver
+) {
 
     private val primaryRoot: String get() = StoragePathUtils.primaryExternalRoot
 
@@ -91,14 +94,12 @@ class CoreVersionExtractor @Inject constructor() {
         }
     }
 
-    fun getCoreIdForEmulator(emulatorId: String, platformId: String): String? {
-        return when {
-            emulatorId.startsWith("retroarch") -> {
-                EmulatorRegistry.getRetroArchCorePatterns()[platformId]?.firstOrNull()
-            }
-            else -> emulatorId
-        }
-    }
+    /**
+     * The core id a state of [game] under [emulatorId] is filed by: the core RetroArch runs the
+     * game with, or the emulator id itself for every other emulator.
+     */
+    suspend fun getCoreIdForEmulator(emulatorId: String, game: GameEntity): String? =
+        if (emulatorId.startsWith("retroarch")) retroArchCores.coreFor(game) else emulatorId
 
     fun getEmulatorVersion(emulatorId: String, packageName: String?): String? {
         return when {

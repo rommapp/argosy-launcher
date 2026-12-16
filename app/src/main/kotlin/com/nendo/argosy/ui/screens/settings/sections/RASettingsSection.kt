@@ -27,8 +27,6 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,18 +37,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.remote.ra.RAHardcorePolicy
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.components.keyboard.KeyboardFieldType
@@ -58,14 +55,15 @@ import com.nendo.argosy.ui.screens.settings.RASettingsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.settingsRowItem
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 private const val RA_LOGIN_USERNAME_FIELD = 0
 private const val RA_LOGIN_PASSWORD_FIELD = 1
@@ -188,6 +186,8 @@ private fun RALoggedInContent(
     val logoutIndex = raFocusIndexOf(RAItem.Logout, layoutState)
     val webApiKeyIndex = raFocusIndexOf(RAItem.WebApiKey, layoutState)
     val playModeIndex = raFocusIndexOf(RAItem.PlayMode, layoutState)
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     LazyColumn(
         state = listState,
         modifier = Modifier
@@ -199,37 +199,34 @@ private fun RALoggedInContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        RoundedCornerShape(Dimens.radiusMd)
-                    )
+                    .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
                     .padding(Dimens.spacingMd),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = Icons.Default.EmojiEvents,
                     contentDescription = null,
-                    tint = ALauncherColors.StarGold,
-                    modifier = Modifier.size(32.dp)
+                    tint = ColorTokens.Domain.ratingStar,
+                    modifier = Modifier.size(Dimens.iconLg)
                 )
                 Spacer(modifier = Modifier.width(Dimens.spacingMd))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.settings_ra_logged_in_label),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = type.caption,
+                        color = theme.textSecondary
                     )
                     Text(
                         text = raState.username ?: stringResource(R.string.settings_ra_username_unknown),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = ALauncherColors.StarGold
+                        style = type.sectionTitle,
+                        color = ColorTokens.Domain.ratingStar
                     )
                 }
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
                     contentDescription = stringResource(R.string.settings_ra_connected_icon_description),
-                    tint = Color(0xFF4CAF50),
-                    modifier = Modifier.size(24.dp)
+                    tint = theme.statusGood,
+                    modifier = Modifier.size(Dimens.iconMd)
                 )
             }
         }
@@ -237,16 +234,13 @@ private fun RALoggedInContent(
         if (raState.pendingAchievementsCount > 0) {
             item {
                 Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                SectionHeader(stringResource(R.string.settings_ra_section_pending_sync))
+                GroupHeader(stringResource(R.string.settings_ra_section_pending_sync))
             }
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            LocalLauncherTheme.current.semanticColors.warningContainer.copy(alpha = 0.3f),
-                            RoundedCornerShape(Dimens.radiusMd)
-                        )
+                        .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
                         .padding(Dimens.spacingMd),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -256,8 +250,8 @@ private fun RALoggedInContent(
                             raState.pendingAchievementsCount,
                             raState.pendingAchievementsCount
                         ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        style = type.body,
+                        color = theme.textPrimary
                     )
                 }
             }
@@ -265,7 +259,7 @@ private fun RALoggedInContent(
 
         item {
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
-            SectionHeader(stringResource(R.string.settings_ra_section_account))
+            GroupHeader(stringResource(R.string.settings_ra_section_account))
         }
         settingsRowItem(focusIndex = logoutIndex) {
             ActionPreference(
@@ -275,7 +269,6 @@ private fun RALoggedInContent(
                 } else {
                     stringResource(RAItem.Logout.labelRes)
                 },
-                subtitle = stringResource(R.string.settings_ra_logout_subtitle),
                 isFocused = focusedIndex == logoutIndex,
                 onClick = { viewModel.logoutFromRA() }
             )
@@ -316,8 +309,6 @@ private fun RALoggedInContent(
                     title = stringResource(RAItem.PlayMode.labelRes),
                     value = currentLabel,
                     isFocused = focusedIndex == playModeIndex,
-                    onClick = { viewModel.cycleRADefaultMode(1) },
-                    onPrev = { viewModel.cycleRADefaultMode(-1) },
                     options = cycleOptions,
                     onSelect = { index ->
                         val nextToken = tokenOptions.getOrNull(index) ?: "ask"
@@ -333,7 +324,7 @@ private fun RALoggedInContent(
         if (raState.canPushToRetroArch) {
             item {
                 Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                SectionHeader(stringResource(R.string.settings_ra_section_retroarch))
+                GroupHeader(stringResource(R.string.settings_ra_section_retroarch))
             }
             val pushIndex = raFocusIndexOf(RAItem.PushToRetroArch, layoutState)
             settingsRowItem(focusIndex = pushIndex) {
@@ -380,29 +371,27 @@ private fun RALoggedOutContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                        RoundedCornerShape(Dimens.radiusMd)
-                    )
+                    .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
                     .padding(Dimens.spacingMd),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = Icons.Default.EmojiEvents,
                     contentDescription = null,
-                    tint = ALauncherColors.StarGold.copy(alpha = 0.6f),
-                    modifier = Modifier.size(32.dp)
+                    tint = ColorTokens.Domain.ratingStar.copy(alpha = 0.6f),
+                    modifier = Modifier.size(Dimens.iconLg)
                 )
                 Spacer(modifier = Modifier.width(Dimens.spacingMd))
                 Column {
                     Text(
                         text = stringResource(R.string.settings_ra_intro_title),
-                        style = MaterialTheme.typography.titleMedium
+                        style = LocalArgosyType.current.sectionTitle,
+                        color = LocalArgosyTheme.current.textPrimary
                     )
                     Text(
                         text = stringResource(R.string.settings_ra_intro_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = LocalArgosyType.current.caption,
+                        color = LocalArgosyTheme.current.textSecondary
                     )
                 }
             }
@@ -415,7 +404,6 @@ private fun RALoggedOutContent(
             ActionPreference(
                 icon = Icons.AutoMirrored.Filled.Login,
                 title = stringResource(RAItem.Login.labelRes),
-                subtitle = stringResource(R.string.settings_ra_login_row_subtitle),
                 isFocused = focusedIndex == loginIndex,
                 onClick = { viewModel.showRALoginForm() }
             )
@@ -435,7 +423,7 @@ private fun LazyListScope.raProxyItems(
     val proxyFieldIndex = raFocusIndexOf(RAItem.ProxyField, layoutState)
     item {
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
-        SectionHeader(stringResource(R.string.settings_ra_section_offline_proxy))
+        GroupHeader(stringResource(R.string.settings_ra_section_offline_proxy))
     }
     settingsRowItem(focusIndex = proxyToggleIndex) {
         SwitchPreference(
@@ -448,7 +436,6 @@ private fun LazyListScope.raProxyItems(
     }
     if (raState.proxyEnabled) {
         settingsRowItem(focusIndex = proxyFieldIndex) {
-            val inputShape = RoundedCornerShape(Dimens.radiusMd)
             var keyboardOpen by remember { mutableStateOf(false) }
             LaunchedEffect(raState.focusField) {
                 if (raState.focusField == proxyFieldIndex) {
@@ -471,22 +458,14 @@ private fun LazyListScope.raProxyItems(
                 onTap = { viewModel.raDelegate.setFocusField(proxyFieldIndex) },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                OutlinedTextField(
+                ArgosyTextField(
                     value = raState.proxyAddress,
                     onValueChange = { viewModel.setRAProxyAddress(it) },
-                    label = { Text(stringResource(R.string.settings_ra_proxy_address_label)) },
-                    placeholder = { Text("127.0.0.1:8080") },
-                    singleLine = true,
+                    focused = focusedIndex == proxyFieldIndex,
+                    label = stringResource(R.string.settings_ra_proxy_address_label),
+                    placeholder = "127.0.0.1:8080",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                    shape = inputShape,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onFocusChanged { if (it.isFocused) keyboardOpen = false }
-                        .then(
-                            if (focusedIndex == proxyFieldIndex)
-                                Modifier.background(LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f), inputShape)
-                            else Modifier
-                        )
+                    onFocusChanged = { if (it.isFocused) keyboardOpen = false }
                 )
             }
         }
@@ -499,7 +478,6 @@ private fun RALoginForm(
     focusedIndex: Int,
     viewModel: SettingsViewModel
 ) {
-    val inputShape = RoundedCornerShape(Dimens.radiusMd)
     var keyboardField by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(raState.focusField) {
@@ -540,24 +518,21 @@ private fun RALoginForm(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    ALauncherColors.StarGold.copy(alpha = 0.1f),
-                    RoundedCornerShape(Dimens.radiusMd)
-                )
+                .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
                 .padding(Dimens.spacingMd),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = Icons.Default.EmojiEvents,
                 contentDescription = null,
-                tint = ALauncherColors.StarGold,
-                modifier = Modifier.size(24.dp)
+                tint = ColorTokens.Domain.ratingStar,
+                modifier = Modifier.size(Dimens.iconMd)
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
             Text(
                 text = stringResource(R.string.settings_ra_login_form_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = ALauncherColors.StarGold
+                style = LocalArgosyType.current.sectionTitle,
+                color = ColorTokens.Domain.ratingStar
             )
         }
 
@@ -570,23 +545,13 @@ private fun RALoginForm(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            OutlinedTextField(
+            ArgosyTextField(
                 value = raState.loginUsername,
                 onValueChange = { viewModel.setRALoginUsername(it) },
-                label = { Text(stringResource(R.string.settings_ra_login_username_label)) },
-                leadingIcon = {
-                    Icon(Icons.Default.Person, contentDescription = null)
-                },
-                singleLine = true,
-                shape = inputShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { if (it.isFocused) keyboardField = null }
-                    .then(
-                        if (focusedIndex == RA_LOGIN_USERNAME_FIELD)
-                            Modifier.background(LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f), inputShape)
-                        else Modifier
-                    )
+                focused = focusedIndex == RA_LOGIN_USERNAME_FIELD,
+                label = stringResource(R.string.settings_ra_login_username_label),
+                leadingIcon = Icons.Default.Person,
+                onFocusChanged = { if (it.isFocused) keyboardField = null }
             )
         }
 
@@ -597,30 +562,22 @@ private fun RALoginForm(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            OutlinedTextField(
+            ArgosyTextField(
                 value = raState.loginPassword,
                 onValueChange = { viewModel.setRALoginPassword(it) },
-                label = { Text(stringResource(R.string.settings_ra_login_password_label)) },
-                singleLine = true,
+                focused = focusedIndex == RA_LOGIN_PASSWORD_FIELD,
+                label = stringResource(R.string.settings_ra_login_password_label),
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                shape = inputShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { if (it.isFocused) keyboardField = null }
-                    .then(
-                        if (focusedIndex == RA_LOGIN_PASSWORD_FIELD)
-                            Modifier.background(LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f), inputShape)
-                        else Modifier
-                    )
+                onFocusChanged = { if (it.isFocused) keyboardField = null }
             )
         }
 
         if (raState.loginError != null) {
             Text(
                 text = raState.loginError,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
+                color = LocalArgosyTheme.current.statusCritical,
+                style = LocalArgosyType.current.caption,
                 modifier = Modifier.padding(start = Dimens.spacingSm)
             )
         }
@@ -633,14 +590,12 @@ private fun RALoginForm(
             } else {
                 stringResource(R.string.settings_ra_login_submit_title)
             },
-            subtitle = stringResource(R.string.settings_ra_login_submit_subtitle),
             isFocused = focusedIndex == 2,
             onClick = { viewModel.loginToRA() }
         )
 
         ActionPreference(
             title = stringResource(R.string.settings_ra_login_cancel_title),
-            subtitle = stringResource(R.string.settings_ra_login_cancel_subtitle),
             isFocused = focusedIndex == 3,
             onClick = { viewModel.hideRALoginForm() }
         )

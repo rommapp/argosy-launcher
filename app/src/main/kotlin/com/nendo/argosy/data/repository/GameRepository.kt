@@ -43,7 +43,7 @@ import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.ResolvedGameArt
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.VariantCategory
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.storage.RomPathOwners
@@ -91,7 +91,7 @@ class GameRepository @Inject constructor(
     private val platformDao: PlatformDao,
     private val romMRepository: RomMRepository,
     private val overlayWriter: GameUserOverlayWriter,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val storagePreferencesRepository: StoragePreferencesRepository,
     private val fileAccessLayer: com.nendo.argosy.data.storage.FileAccessLayer,
     private val volumeHealth: StorageVolumeHealth,
     private val attributionRepository: StorageAttributionRepository,
@@ -252,7 +252,7 @@ class GameRepository @Inject constructor(
     suspend fun romStorageVolumesReadable(): Boolean = withContext(Dispatchers.IO) {
         val roots = buildSet {
             add(legacyDownloadDir.absolutePath)
-            preferencesRepository.userPreferences.first().romStoragePath?.let { add(it) }
+            storagePreferencesRepository.preferences.first().romStoragePath?.let { add(it) }
             platformDao.getAllPlatforms().forEach { platform ->
                 platform.customRomPath?.let { add(it) }
             }

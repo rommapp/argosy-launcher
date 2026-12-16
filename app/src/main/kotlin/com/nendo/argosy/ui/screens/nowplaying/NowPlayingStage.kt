@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.MusicRepeatMode
 import com.nendo.argosy.ui.audio.AmbientPlaybackState
-import com.nendo.argosy.ui.components.FooterHint
+import com.nendo.argosy.ui.components.HintCluster
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.nowplaying.DiscArt
 import com.nendo.argosy.ui.components.nowplaying.NowPlayingProgress
@@ -98,7 +98,7 @@ fun NowPlayingStage(state: NowPlayingStageState) {
                 Text(
                     text = artist,
                     style = MaterialTheme.typography.headlineSmall,
-                    color = LocalArgosyTheme.current.textDim,
+                    color = LocalArgosyTheme.current.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -145,7 +145,7 @@ private fun StateIcon(icon: ImageVector, active: Boolean) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = if (active) theme.textPrimary else theme.textDim,
+            tint = if (active) theme.textPrimary else theme.textSecondary,
             modifier = Modifier.size(Dimens.iconSm)
         )
         Box(
@@ -153,7 +153,7 @@ private fun StateIcon(icon: ImageVector, active: Boolean) {
                 .padding(top = Dimens.spacingXs)
                 .size(Dimens.spacingXs)
                 .clip(CircleShape)
-                .background(if (active) theme.focusAccent else Color.Transparent)
+                .background(if (active) theme.accent else Color.Transparent)
         )
     }
 }
@@ -168,7 +168,7 @@ private fun StagePositionLine(playback: AmbientPlaybackState) {
     Text(
         text = listOfNotNull(position, upNext).joinToString(stringResource(R.string.now_playing_stage_separator)),
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(bottom = Dimens.spacingXs)
@@ -177,19 +177,16 @@ private fun StagePositionLine(playback: AmbientPlaybackState) {
 
 @Composable
 private fun StageHintLine(hints: List<NowPlayingStageHint>) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        hints.forEach { hint ->
+    HintCluster(
+        hints = hints.map { hint ->
             val (button, label) = when (hint) {
-                NowPlayingStageHint.SKIP_SECONDS -> InputButton.LB_RB to R.string.now_playing_stage_hint_skip
-                NowPlayingStageHint.TRACK -> InputButton.LT_RT to R.string.now_playing_stage_hint_track
+                NowPlayingStageHint.SKIP_SECONDS -> InputButton.RB to R.string.now_playing_stage_hint_skip
+                NowPlayingStageHint.TRACK -> InputButton.RT to R.string.now_playing_stage_hint_track
                 NowPlayingStageHint.QUEUE -> InputButton.X to R.string.now_playing_stage_hint_queue
                 NowPlayingStageHint.STYLE -> InputButton.SELECT to R.string.now_playing_stage_hint_style
                 NowPlayingStageHint.SWAP_SCREENS -> InputButton.SELECT to R.string.now_playing_stage_hint_swap
             }
-            FooterHint(button = button, action = stringResource(label))
+            button to stringResource(label)
         }
-    }
+    )
 }

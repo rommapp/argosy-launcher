@@ -31,8 +31,17 @@
     <!-- ===== ShaderStackSection ===== -->
 
     <string name="settings_shell_shaderstack_tab_label">%1$d. %2$s</string>
+    <string name="settings_shell_shaderstack_title">Custom Shaders</string>
+    <string name="settings_shell_shaderstack_scope_global">Global</string>
+    <string name="settings_shell_shaderstack_back_desc">Back</string>
+    <string name="settings_shell_shaderstack_add_tab">Add Shader</string>
+    <string name="settings_shell_shaderstack_option_move_left">Move Left</string>
+    <string name="settings_shell_shaderstack_option_move_right">Move Right</string>
+    <string name="settings_shell_shaderstack_option_remove">Remove</string>
+    <string name="settings_shell_shaderstack_hint_reset">Reset</string>
     <string name="settings_shell_shaderstack_preview_desc">Предпросмотр шейдера</string>
     <string name="settings_shell_shaderstack_no_preview">Нет предпросмотра</string>
+    <string name="settings_shell_shaderstack_preview_failed">Шейдер не удалось скомпилировать, предпросмотр недоступен</string>
     <string name="settings_shell_shaderstack_empty">В цепочке нет шейдеров</string>
     <string name="settings_shell_shaderstack_no_params">Нет настраиваемых параметров</string>
 
@@ -70,7 +79,6 @@
         <item quantity="many">Обновить все %d ядер</item>
         <item quantity="other">Обновить все %d ядра</item>
     </plurals>
-    <string name="settings_shell_coremanagement_update_all_subtitle">Скачать последнюю сборку каждого ядра, отмеченного для обновления</string>
     <string name="settings_shell_coremanagement_update_all_starting">Запуск&#8230;</string>
     <string name="settings_shell_coremanagement_update_all_progress">Обновление %1$s (%2$d из %3$d)</string>
     <plurals name="settings_shell_coremanagement_update_all_failed">
@@ -93,11 +101,6 @@
     <string name="settings_shell_builtinvideo_state_trailing_custom_platform">(свой для этой платформы)</string>
     <string name="settings_shell_builtinvideo_state_trailing_from_global">(из общих)</string>
 
-    <!-- ===== SettingsFooter.kt (standalone, unused default footer) ===== -->
-
-    <string name="settings_shell_footer_standalone_navigate">Навигация</string>
-    <string name="settings_shell_footer_standalone_select">Выбрать</string>
-    <string name="settings_shell_footer_standalone_back">Назад</string>
 
     <!-- ===== SettingsScreen: section header titles ===== -->
 
@@ -120,6 +123,8 @@
     <string name="settings_shell_header_interface">ИНТЕРФЕЙС</string>
     <string name="settings_shell_header_box_art">ОБЛОЖКИ</string>
     <string name="settings_shell_header_controller_grip">ХВАТ КОНТРОЛЛЕРА</string>
+    <string name="settings_shell_header_game_overlay">ИГРОВОЙ ОВЕРЛЕЙ</string>
+    <string name="settings_shell_header_game_buttons">КНОПКИ КОНТРОЛЛЕРА</string>
     <string name="settings_shell_header_home_screen">ГЛАВНЫЙ ЭКРАН</string>
     <string name="settings_shell_header_presentation">ПРЕЗЕНТАЦИЯ</string>
     <string name="settings_shell_header_library_view">БИБЛИОТЕКА</string>
@@ -356,9 +361,6 @@
 
     <string name="settings_shell_footer_navigate">Навигация</string>
     <string name="settings_shell_footer_navigate_vertical">Навигация</string>
-    <string name="settings_shell_footer_preview_shape">Форма превью</string>
-    <string name="settings_shell_footer_preview_game">Игра превью</string>
-    <string name="settings_shell_footer_shader">Шейдер</string>
     <string name="settings_shell_footer_reorder">Порядок</string>
     <string name="settings_shell_footer_adjust_shaderstack">Настроить</string>
     <string name="settings_shell_footer_reset_shaderstack">Сбросить</string>
@@ -367,13 +369,11 @@
     <string name="settings_shell_footer_add_shaderstack">Добавить</string>
     <string name="settings_shell_footer_shaderstack_move">Переместить</string>
     <string name="settings_shell_footer_shaderstack_cancel">Отмена</string>
-    <string name="settings_shell_footer_platform_builtin">Платформа</string>
     <string name="settings_shell_footer_reset_to_default_builtinvideo">Сбросить по умолчанию</string>
     <string name="settings_shell_footer_reset_to_default_storage">Сбросить по умолчанию</string>
     <string name="settings_shell_footer_reset_to_default_thememusic">Сбросить по умолчанию</string>
     <string name="settings_shell_footer_sample">Пример</string>
     <string name="settings_shell_footer_reset_to_default_themesounds">Сбросить по умолчанию</string>
-    <string name="settings_shell_footer_platform_coreoptions">Платформа</string>
     <string name="settings_shell_footer_reset_to_default_coreoptions">Сбросить по умолчанию</string>
     <string name="settings_shell_footer_force_sync">Синхронизировать</string>
     <string name="settings_shell_footer_folders_scan">Папки / Сканировать</string>
@@ -381,20 +381,16 @@
     <string name="settings_shell_footer_refresh">Обновить</string>
     <string name="settings_shell_footer_sort">Сортировка</string>
     <string name="settings_shell_footer_category">Категория</string>
-    <string name="settings_shell_footer_main_group">Раздел</string>
     <string name="settings_shell_footer_delete">Удалить</string>
     <string name="settings_shell_footer_adjust_platformdetail">Настроить</string>
     <string name="settings_shell_footer_update_emulator">Обновить эмулятор</string>
     <string name="settings_shell_footer_reset_platformdetail">Сбросить</string>
-    <string name="settings_shell_footer_launch_targets_screen">Экран</string>
     <string name="settings_shell_footer_launch_targets_reset">Сбросить</string>
     <string name="settings_shell_footer_network_forget">Удерживайте, чтобы забыть</string>
-    <string name="settings_shell_footer_network_group">Раздел</string>
     <string name="settings_shell_footer_toggle_label">Переключить</string>
     <string name="settings_shell_footer_open_label">Открыть</string>
     <string name="settings_shell_footer_select_label">Выбрать</string>
     <string name="settings_shell_footer_select_default">Выбрать</string>
-    <string name="settings_shell_footer_display">Экран</string>
     <string name="settings_shell_footer_enable">Включить</string>
     <string name="settings_shell_footer_platforms_reorder">Изменить порядок</string>
     <string name="settings_shell_footer_platforms_move">Переместить</string>
@@ -404,7 +400,6 @@
     <string name="settings_shell_footer_reset_builtincontrols_override">Сбросить</string>
     <string name="settings_shell_footer_reset_builtinsaves_override">Сбросить</string>
     <string name="settings_shell_footer_back">Назад</string>
-    <string name="settings_shell_footer_local_only_location">Место</string>
     <string name="settings_shell_footer_unassign_shortcut">Снять</string>
     <string name="settings_shell_footer_reset_system_combo">Сбросить</string>
 

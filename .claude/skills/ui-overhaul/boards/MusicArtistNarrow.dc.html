@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music, artist page, narrow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.hd{display:flex;align-items:baseline;gap:10px;height:26px;font-size:14px;font-weight:700}
+.hd .n{font-family:'Victor Mono',monospace;font-size:13px;font-weight:400;color:rgba(242,243,245,0.7)}
+.trk{display:flex;align-items:center;gap:12px;height:52px;box-sizing:border-box;padding:0 6px;border-radius:10px}
+.trk .cv{width:40px;height:40px;flex:none;border-radius:6px}
+.trk .t{font-size:15px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk .s{font-size:13px;line-height:17px;color:rgba(242,243,245,0.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk .d{font-family:'Victor Mono',monospace;font-size:13px;color:rgba(242,243,245,0.7)}
+.alb .cv{width:108px;height:108px;border-radius:6px}
+.alb .nm{font-size:14px;line-height:18px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:108px}
+.alb .sub{font-size:13px;line-height:17px;color:rgba(242,243,245,0.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:108px}
+.sim{display:flex;flex-direction:column;align-items:center;gap:6px;width:84px}
+.sim .ph{width:64px;height:64px;border-radius:50%}
+.sim .nm{font-size:13px;line-height:17px;font-weight:600;width:84px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 18px 0 14px;border-radius:10px;font-size:15px;font-weight:700;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 960px; height: 720px; position: relative; overflow: hidden; background: #08090C; color: #F2F3F5; font-family: 'Hanken Grotesk', system-ui, sans-serif">
+
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 600px; height: 720px; overflow: hidden; background: linear-gradient(135deg, #5A4A3A 0%, #2A2A3A 60%, #14161C 100%)">
+<div style="position: absolute; left: 236px; top: 40px; width: 230px; height: 230px; border-radius: 50%; background: #C8A888"></div>
+<div style="position: absolute; left: 136px; top: 250px; width: 430px; height: 520px; border-radius: 180px 180px 0 0; background: #2E3440"></div>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(to right, rgba(8,9,12,0.78) 0%, rgba(8,9,12,0.3) 38%, rgba(8,9,12,0.85) 54%, #08090C 60%)"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 420px; background: linear-gradient(to top, #08090C 30%, rgba(8,9,12,0) 100%)"></div>
+
+<div style="position: absolute; left: 28px; top: 60px; width: 500px">
+<div style="font-size: 13px; font-weight: 600; color: {{accent}}">Artist</div>
+<h1 style="margin: 6px 0 0 0; font-size: 48px; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em">Yasunori Mitsuda</h1>
+<div style="font-family: 'Victor Mono', monospace; font-size: 14px; line-height: 20px; margin-top: 8px; color: rgba(242,243,245,0.85)">6 albums · 142 tracks · 7h 12m</div>
+<p style="margin: 12px 0 0 0; font-size: 15px; line-height: 22px; color: rgba(242,243,245,0.85); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden">Japanese composer and musician, best known for his work on role-playing game scores of the 1990s. His writing draws on Celtic and other folk traditions, and he founded his own studio and label in 2001.</p>
+<div style="display: flex; gap: 8px; margin-top: 18px">
+<div class="btn" style="background: #343A48"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#F2F3F5"><path d="M8,5.14V19.14L19,12.14L8,5.14Z"></path></svg>Play</div>
+<div class="btn" style="background: rgba(242,243,245,0.08); font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#F2F3F5"><path d="M14.83,13.41L13.42,14.82L16.55,17.95L14.5,20H20V14.5L17.96,16.54L14.83,13.41M14.5,4L16.54,6.04L4,18.59L5.41,20L17.96,7.46L20,9.5V4M10.59,9.17L5.41,4L4,5.41L9.17,10.58L10.59,9.17Z"></path></svg>Shuffle</div>
+</div>
+</div>
+
+<div style="position: absolute; left: 22px; top: 400px; width: 512px">
+<div class="hd" style="padding: 0 6px">Top Songs</div>
+<div class="trk"><div class="cv" style="background: linear-gradient(160deg, #7A5AC8, #2E3A8A)"></div><div style="flex: 1 1 0; min-width: 0"><div class="t">Corridors of Time</div><div class="s">Chrono Trigger · Super Nintendo</div></div><span class="d">3:05</span></div>
+<div class="trk"><div class="cv" style="background: linear-gradient(160deg, #2E6A8A, #14263A)"></div><div style="flex: 1 1 0; min-width: 0"><div class="t">Scars of Time</div><div class="s">Chrono Cross · PlayStation</div></div><span class="d">2:29</span></div>
+<div class="trk"><div class="cv" style="background: linear-gradient(160deg, #7A5AC8, #2E3A8A)"></div><div style="flex: 1 1 0; min-width: 0"><div class="t">Schala's Theme</div><div class="s">Chrono Trigger · Super Nintendo</div></div><span class="d">2:48</span></div>
+<div class="trk"><div class="cv" style="background: linear-gradient(160deg, #3A7A5A, #143A2A)"></div><div style="flex: 1 1 0; min-width: 0"><div class="t">Bonds of Sea and Fire</div><div class="s">Xenogears · PlayStation</div></div><span class="d">3:21</span></div>
+<div class="trk"><div class="cv" style="background: linear-gradient(160deg, #6A3A7A, #2A1430)"></div><div style="flex: 1 1 0; min-width: 0"><div class="t">Radical Dreamers</div><div class="s">Chrono Trigger Orchestral · 2019</div></div><span class="d">4:10</span></div>
+</div>
+
+<div style="position: absolute; left: 580px; top: 60px; width: 352px">
+<div class="hd">Albums<span class="n">6</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, 108px); gap: 14px 14px; margin-top: 4px">
+<div class="alb"><div class="cv" style="background: linear-gradient(160deg, #7A5AC8, #2E3A8A)"></div><div class="nm">Chrono Trigger</div><div class="sub">Super Nintendo · 1995</div></div>
+<div class="alb"><div class="cv" style="background: linear-gradient(160deg, #2E6A8A, #14263A)"></div><div class="nm">Chrono Cross</div><div class="sub">PlayStation · 1999</div></div>
+<div class="alb"><div class="cv" style="background: linear-gradient(160deg, #3A7A5A, #143A2A)"></div><div class="nm">Xenogears</div><div class="sub">PlayStation · 1998</div></div>
+<div class="alb"><div class="cv" style="background: linear-gradient(160deg, #6A3A7A, #2A1430)"></div><div class="nm">Chrono Trigger Orchestral</div><div class="sub">2019</div></div>
+<div class="alb"><div class="cv" style="background: linear-gradient(160deg, #8A5A2E, #3A2414)"></div><div class="nm">Creid</div><div class="sub">1998</div></div>
+<div class="alb"><div class="cv" style="background: linear-gradient(160deg, #3A4A8A, #14203A)"></div><div class="nm">Kirite</div><div class="sub">2005</div></div>
+</div>
+
+<div class="hd" style="margin-top: 22px">In Your Library</div>
+<div style="display: flex; gap: 5px; margin-top: 8px">
+<div class="sim"><div class="ph" style="background: linear-gradient(160deg, #C8743A, #7A2E2E)"></div><div class="nm">Nobuo Uematsu</div></div>
+<div class="sim"><div class="ph" style="background: linear-gradient(160deg, #8A6A2E, #3A2A14)"></div><div class="nm">Hiroki Kikuta</div></div>
+<div class="sim"><div class="ph" style="background: linear-gradient(160deg, #8A3A5A, #3A1B3A)"></div><div class="nm">Yuzo Koshiro</div></div>
+<div class="sim"><div class="ph" style="background: linear-gradient(160deg, #2E7A6A, #1B3A4A)"></div><div class="nm">Yoko Shimomura</div></div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

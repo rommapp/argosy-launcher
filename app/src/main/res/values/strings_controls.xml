@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Group title on the Controls page: the buttons that move between things on screen. -->
+    <string name="controls_guide_group_moving">Moving around</string>
+    <!-- Group title on the Controls page: what the buttons do while a game is highlighted. -->
+    <string name="controls_guide_group_games">On a game</string>
+    <!-- Group title on the Controls page: the buttons that open menus. Plural noun. -->
+    <string name="controls_guide_group_menus">Menus</string>
+    <!-- Something the player can do, shown beside pictures of the buttons that do it. Changes to
+         the section before or after this one, such as another row or platform. Verb phrase. -->
+    <string name="controls_guide_job_change_section">Change section</string>
+    <!-- As above: changes to another main page, such as from Library to Home. Verb phrase. -->
+    <string name="controls_guide_job_change_page">Change page</string>
+    <!-- As above: jumps up or down through a long list. Verb phrase. -->
+    <string name="controls_guide_job_jump_list">Jump in a list</string>
+    <!-- As above: the d-pad moves the highlight on screen. Verb. -->
+    <string name="controls_guide_job_move">Move</string>
+    <!-- As above: goes back to the previous screen. -->
+    <string name="controls_guide_job_back">Back</string>
+    <!-- As above: opens the quick menu, a list of recent and favorite games. Noun. -->
+    <string name="controls_guide_job_quick_menu">Quick menu</string>
+    <!-- As above: opens the quick panel, the side panel with volume, brightness and friends. Noun. -->
+    <string name="controls_guide_job_quick_panel">Quick panel</string>
+    <!-- As above: opens the navigation menu that lists Argosy's main pages. Noun. -->
+    <string name="controls_guide_job_navigation">Navigation menu</string>
+    <!-- As above, on devices with two screens: exchanges what the two screens show. Verb. -->
+    <string name="controls_guide_job_swap_screens">Swap screens</string>
+    <!-- Small word in front of a button picture: keep this button pressed down. Verb. -->
+    <string name="controls_guide_hold">Hold</string>
+    <!-- Sign between two button pictures that are pressed together. -->
+    <string name="controls_guide_combo_join">+</string>
+
+    <!-- Key of a TV remote, listed beside what it does: the four direction keys. Noun. -->
+    <string name="controls_guide_remote_arrows">Arrows</string>
+    <!-- TV remote key: the center key that confirms. Leave it as printed on remotes. -->
+    <string name="controls_guide_remote_ok">OK</string>
+    <!-- TV remote: pressing the OK key and keeping it down. Verb. -->
+    <string name="controls_guide_remote_hold_ok">Hold OK</string>
+    <!-- TV remote key that goes back. Noun. -->
+    <string name="controls_guide_remote_back">Back</string>
+    <!-- TV remote: pressing the Back key and keeping it down. Verb. -->
+    <string name="controls_guide_remote_hold_back">Hold Back</string>
+    <!-- TV remote: pressing the left direction key while the leftmost item is highlighted. -->
+    <string name="controls_guide_remote_left_edge">Left at the edge</string>
+
+    <!-- Row label on the Controls page: which screen the buttons below are shown for. Noun. -->
+    <string name="controls_guide_view_title">Screen</string>
+    <!-- Choice for that row: the Home screen. Noun. -->
+    <string name="controls_guide_view_home">Home</string>
+    <!-- Choice for that row: the game library. Noun. -->
+    <string name="controls_guide_view_library">Library</string>
+    <!-- Choice for that row: the player's game collections. Plural noun. -->
+    <string name="controls_guide_view_collections">Collections</string>
+    <!-- Row at the bottom of the Controls page that opens the Gamepad Buttons settings. Verb. -->
+    <string name="controls_guide_change_title">Change Gamepad Buttons</string>
+    <!-- Settings row that opens the page showing what every button does. Plural noun. -->
+    <string name="settings_navigation_controls_title">Controls</string>    <!-- Title at the top of that page. Plural noun. -->
+    <string name="settings_shell_header_controls">Controls</string>
+    <!-- Location shown under a settings search result that comes from that page. Plural noun. -->
+    <string name="settings_search_crumb_controls">Controls</string>
+
+    <!-- First-run setup page title: what the controller's buttons do. -->
+    <string name="setup_controls_title">Your controls</string>
+    <!-- Sentence under that title. "Settings" is Argosy's settings screen. -->
+    <string name="setup_controls_purpose">What each button does. You can find this again in Settings.</string>
+    <!-- Button that moves to the next setup page. -->
+    <string name="setup_controls_button_next">Next</string>
+
+    <!-- Line in the What's New popup shown once after an update. -->
+    <string name="ui_changelog_highlight_redesign">New look on every screen</string>
+    <!-- Line in the What's New popup: a new setting. Verb phrase. -->
+    <string name="ui_changelog_highlight_game_buttons">Choose what each button does to a game</string>
+    <!-- Line in the What's New popup: a new setting for how button pictures are drawn. -->
+    <string name="ui_changelog_highlight_button_icons">Show button icons as positions, letters or shapes</string>
+    <!-- Line in the What's New popup. "Controls" is the page opened by the button below it. -->
+    <string name="ui_changelog_highlight_controls_page">Fewer button hints on screen. Controls shows what every button does</string>
+    <!-- Button in the What's New popup that opens the Controls page. Verb phrase. -->
+    <string name="ui_changelog_offer_see_controls">See Controls</string>
+    <!-- Button in the What's New popup that closes it. Verb. -->
+    <string name="ui_changelog_offer_close">Close</string>
+</resources>

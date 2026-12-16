@@ -1,0 +1,4 @@
+- Fix Wii and 3DS saves not syncing when the save ID is missing
+- Fix Wii saves not restoring at launch in the built-in emulator
+- Fix battery showing 100% at startup
+- Fix Control Screen setting showing the wrong screen

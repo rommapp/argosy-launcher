@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ingame_settings_back_description">वापस</string>
     <string name="ingame_netplay_quality_excellent">उत्कृष्ट</string>
     <string name="ingame_netplay_quality_good">अच्छा</string>
     <string name="ingame_netplay_quality_fair">ठीक-ठाक</string>
@@ -93,6 +94,12 @@
     <string name="ingame_raconnect_hardcore">हार्डकोर मोड</string>
     <string name="ingame_raconnect_casual">कैज़ुअल मोड</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements उपलब्ध नहीं</string>
+    <string name="ingame_ra_unlock_unlocked">अनलॉक</string>
+    <string name="ingame_ra_unlock_hardcore">हार्डकोर</string>
+    <plurals name="ingame_ra_unlock_points">
+        <item quantity="one">%d अंक</item>
+        <item quantity="other">%d अंक</item>
+    </plurals>
     <string name="ingame_raconnect_earned">%1$d/%2$d अर्जित</string>
 
     <string name="ingame_hotkey_quicksave_netplay_title">सेव स्टेट बंद</string>
@@ -211,14 +218,6 @@
     <string name="ingame_settings_tab_controls">कंट्रोल्स</string>
     <string name="ingame_settings_tab_core_options">कोर विकल्प</string>
 
-    <string name="ingame_settings_footer_tab">टैब</string>
-    <string name="ingame_settings_footer_video_adjust">बदलें</string>
-    <string name="ingame_settings_footer_video_select">चुनें</string>
-    <string name="ingame_settings_footer_controls_adjust">बदलें</string>
-    <string name="ingame_settings_footer_controls_select">चुनें</string>
-    <string name="ingame_settings_footer_core_options_adjust">बदलें</string>
-    <string name="ingame_settings_footer_core_options_select">चुनें</string>
-    <string name="ingame_settings_footer_back">वापस</string>
 
     <string name="ingame_settings_header_controllers">कंट्रोलर</string>
     <string name="ingame_settings_header_sticks">एनालॉग स्टिक</string>
@@ -276,16 +275,6 @@
     <string name="ingame_settings_touch_genesis6_title">Genesis 6-बटन मोड</string>
     <string name="ingame_settings_touch_genesis6_subtitle">Genesis / Mega Drive के लिए छह फेस बटन दिखाएं</string>
 
-    <string name="ingame_settings_hud_header">स्टेटस बार</string>
-    <string name="ingame_settings_hud_enabled_title">स्टेटस बार दिखाएं</string>
-    <string name="ingame_settings_hud_enabled_subtitle">खेलते समय कोने में लगा एक छोटा रीडआउट</string>
-    <string name="ingame_settings_hud_corner_title">कोना</string>
-    <string name="ingame_settings_hud_battery_title">बैटरी</string>
-    <string name="ingame_settings_hud_clock_title">घड़ी</string>
-    <string name="ingame_settings_hud_playtime_title">सेशन समय</string>
-    <string name="ingame_settings_hud_fps_title">FPS</string>
-    <string name="ingame_settings_hud_fps_subtitle">फास्ट-फॉरवर्ड के दौरान छिपा रहता है</string>
-    <string name="ingame_settings_hud_last_save_title">आखिरी सेव स्टेट</string>
 
     <string name="ingame_coreoptions_per_game_title">गेम-विशिष्ट सेटिंग्स</string>
     <string name="ingame_coreoptions_per_game_subtitle_on">बदलाव केवल इस गेम पर लागू होते हैं</string>
@@ -302,15 +291,10 @@
     <string name="ingame_frame_footer_cancel">रद्द करें</string>
     <string name="ingame_frame_adjust_title">स्क्रीन समायोजित करें</string>
     <string name="ingame_frame_footer_move">हिलाएँ</string>
-    <string name="ingame_frame_footer_zoom">ज़ूम</string>
     <string name="ingame_frame_footer_adjust">समायोजित करें</string>
     <string name="ingame_frame_footer_reset">रीसेट करें</string>
     <string name="ingame_frame_footer_done">पूर्ण</string>
 
-    <string name="ingame_shader_footer_picker_browse">ब्राउज़ करें</string>
-    <string name="ingame_shader_footer_picker_select">चुनें</string>
-    <string name="ingame_shader_footer_picker_cancel">रद्द करें</string>
-    <string name="ingame_shader_footer_shader">शेडर</string>
     <string name="ingame_shader_footer_reorder">क्रम बदलें</string>
     <string name="ingame_shader_footer_move">खिसकाएँ</string>
     <string name="ingame_shader_footer_cancel">रद्द करें</string>
@@ -342,7 +326,6 @@
     <string name="ingame_cheats_footer_filter">फ़िल्टर</string>
     <string name="ingame_cheats_footer_adjust">बदलें</string>
     <string name="ingame_cheats_footer_reset">रीसेट</string>
-    <string name="ingame_cheats_footer_tab">टैब</string>
     <string name="ingame_cheats_footer_back">वापस</string>
 
     <string name="ingame_cheats_loading">मेमोरी स्कैन हो रही है...</string>
@@ -441,6 +424,7 @@
 
     <string name="ingame_libretro_disc_swap_inserted">%1$s डाला गया</string>
     <string name="ingame_libretro_sun_level">धूप %1$d/%2$d</string>
+    <string name="ingame_libretro_ds_screen_layout">स्क्रीन लेआउट: %1$s</string>
     <string name="ingame_libretro_microphone_request_reason">DS गेम माइक्रोफ़ोन का उपयोग कर सकते हैं। यहाँ अनुमति दें, यह अगली बार गेम शुरू होने से काम करेगा।</string>
     <string name="ingame_libretro_disc_swap_fallback_name">डिस्क %1$d</string>
 
@@ -672,4 +656,5 @@
     <string name="ingame_controller_offer_body">जुड़ने के लिए %1$s दबाएँ</string>
     <string name="ingame_controller_battery_low_title">पैड बैटरी कम</string>
     <string name="ingame_controller_badge_player">P%1$d</string>
+    <string name="ingame_settings_overlay_header">ओवरले</string>
 </resources>

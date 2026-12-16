@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.gamedetail
 
 import com.nendo.argosy.core.game.AchievementUi
 import com.nendo.argosy.data.preferences.UserPreferences
+import com.nendo.argosy.ui.detail.DetailZone
 import com.nendo.argosy.ui.screens.gamedetail.delegates.MoreOptionsState
 import io.mockk.every
 import io.mockk.mockk
@@ -17,9 +18,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -38,42 +37,54 @@ class GameDetailAchievementEntryTest {
     )
 
     @Test
-    fun `the entry focus lands on the row the list draws the achievement in`() {
-        val pending = GameDetailUiState(showAchievementList = true, achievementEntryFocusRaId = LOCKED_THIRD)
+    fun `the entry focus lands on the row the section draws the achievement in`() {
+        val pending = GameDetailUiState(achievementEntryFocusRaId = LOCKED_THIRD)
 
         val focused = pending.withAchievementEntryFocus(stored)
 
-        assertEquals(3, focused.achievementListFocusIndex)
+        assertEquals(3, focused.requestedFocus.achievementRow)
         assertNull(focused.achievementEntryFocusRaId)
     }
 
     @Test
     fun `an unlocked achievement is found among the unlocked rows`() {
-        val pending = GameDetailUiState(showAchievementList = true, achievementEntryFocusRaId = UNLOCKED_FOURTH)
+        val pending = GameDetailUiState(achievementEntryFocusRaId = UNLOCKED_FOURTH)
 
-        assertEquals(1, pending.withAchievementEntryFocus(stored).achievementListFocusIndex)
+        assertEquals(1, pending.withAchievementEntryFocus(stored).requestedFocus.achievementRow)
     }
 
     @Test
-    fun `an achievement the list does not hold focuses the first row`() {
-        val pending = GameDetailUiState(showAchievementList = true, achievementEntryFocusRaId = 99L)
+    fun `an achievement the section does not hold focuses the first row`() {
+        val pending = GameDetailUiState(achievementEntryFocusRaId = 99L)
 
         val focused = pending.withAchievementEntryFocus(stored)
 
-        assertEquals(0, focused.achievementListFocusIndex)
+        assertEquals(0, focused.requestedFocus.achievementRow)
         assertNull(focused.achievementEntryFocusRaId)
     }
 
     @Test
+    fun `the entry focus lists every achievement`() {
+        val pending = GameDetailUiState(
+            achievementFilter = AchievementFilter.LOCKED,
+            achievementEntryFocusRaId = UNLOCKED_FOURTH
+        )
+
+        assertEquals(AchievementFilter.ALL, pending.withAchievementEntryFocus(stored).achievementFilter)
+    }
+
+    @Test
     fun `the request waits while no achievements are known`() {
-        val pending = GameDetailUiState(showAchievementList = true, achievementEntryFocusRaId = LOCKED_THIRD)
+        val pending = GameDetailUiState(achievementEntryFocusRaId = LOCKED_THIRD)
 
         assertEquals(pending, pending.withAchievementEntryFocus(emptyList()))
     }
 
     @Test
     fun `no request leaves the focus alone`() {
-        val browsing = GameDetailUiState(showAchievementList = true, achievementListFocusIndex = 2)
+        val browsing = GameDetailUiState(
+            requestedFocus = DetailFocus(DetailSection.ACHIEVEMENTS, DetailZone.SECTION, 5)
+        )
 
         assertEquals(browsing, browsing.withAchievementEntryFocus(stored))
     }
@@ -94,20 +105,20 @@ class GameDetailAchievementEntryTest {
     }
 
     @Test
-    fun `arriving from a tile opens the list on the achievement once it loads, with comments closed`() =
+    fun `arriving from a tile opens the section on the achievement once it loads, with comments closed`() =
         runTest(dispatcher) {
             val viewModel = harness.viewModel()
             advanceUntilIdle()
 
             viewModel.openAchievementsOnEntry(LOCKED_THIRD)
             advanceUntilIdle()
-            assertTrue(viewModel.uiState.value.showAchievementList)
+            assertEquals(DetailSection.ACHIEVEMENTS, viewModel.uiState.value.requestedFocus.section)
             assertEquals(LOCKED_THIRD, viewModel.uiState.value.achievementEntryFocusRaId)
 
             achievements.value = stored
             advanceUntilIdle()
 
-            assertEquals(3, viewModel.uiState.value.achievementListFocusIndex)
+            assertEquals(3, viewModel.uiState.value.requestedFocus.achievementRow)
             assertNull(viewModel.uiState.value.achievementEntryFocusRaId)
             assertNull(viewModel.achievementComments.state.value)
         }
@@ -121,49 +132,49 @@ class GameDetailAchievementEntryTest {
 
             viewModel.openAchievementsOnEntry(UNLOCKED_SECOND)
 
-            assertTrue(viewModel.uiState.value.showAchievementList)
-            assertEquals(0, viewModel.uiState.value.achievementListFocusIndex)
+            assertEquals(DetailSection.ACHIEVEMENTS, viewModel.uiState.value.requestedFocus.section)
+            assertEquals(0, viewModel.uiState.value.requestedFocus.achievementRow)
             assertNull(viewModel.achievementComments.state.value)
         }
 
     @Test
-    fun `the first row request opens the list on the first row`() = runTest(dispatcher) {
+    fun `the first row request opens the section on the first row`() = runTest(dispatcher) {
         achievements.value = stored
         val viewModel = harness.viewModel()
         advanceUntilIdle()
 
         viewModel.openAchievementsOnEntry(com.nendo.argosy.ui.navigation.Screen.GameDetail.ACHIEVEMENTS_FIRST_ROW)
 
-        assertTrue(viewModel.uiState.value.showAchievementList)
-        assertEquals(0, viewModel.uiState.value.achievementListFocusIndex)
+        assertEquals(DetailSection.ACHIEVEMENTS, viewModel.uiState.value.requestedFocus.section)
+        assertEquals(0, viewModel.uiState.value.requestedFocus.achievementRow)
     }
 
     @Test
-    fun `returning to the screen does not reopen a list the user closed`() = runTest(dispatcher) {
+    fun `returning to the screen does not reopen a section the user left`() = runTest(dispatcher) {
         achievements.value = stored
         val viewModel = harness.viewModel()
         advanceUntilIdle()
 
         viewModel.openAchievementsOnEntry(LOCKED_THIRD)
-        viewModel.hideAchievementList()
+        viewModel.focusDetailRail(DetailSection.OVERVIEW)
         viewModel.openAchievementsOnEntry(LOCKED_THIRD)
 
-        assertFalse(viewModel.uiState.value.showAchievementList)
+        assertEquals(DetailSection.OVERVIEW, viewModel.uiState.value.requestedFocus.section)
         assertNull(viewModel.uiState.value.achievementEntryFocusRaId)
     }
 
     @Test
-    fun `closing the list before achievements load drops the pending focus`() = runTest(dispatcher) {
+    fun `leaving the section before achievements load drops the pending focus`() = runTest(dispatcher) {
         val viewModel = harness.viewModel()
         advanceUntilIdle()
 
         viewModel.openAchievementsOnEntry(LOCKED_THIRD)
-        viewModel.hideAchievementList()
+        viewModel.focusDetailRail(DetailSection.OVERVIEW)
         achievements.value = stored
         advanceUntilIdle()
 
-        assertFalse(viewModel.uiState.value.showAchievementList)
-        assertEquals(0, viewModel.uiState.value.achievementListFocusIndex)
+        assertEquals(DetailSection.OVERVIEW, viewModel.uiState.value.requestedFocus.section)
+        assertNull(viewModel.uiState.value.achievementEntryFocusRaId)
     }
 
     private fun achievement(raId: Long, unlocked: Boolean) = AchievementUi(
@@ -177,14 +188,28 @@ class GameDetailAchievementEntryTest {
     )
 }
 
-private class GameDetailViewModelHarness(private val achievements: MutableStateFlow<List<AchievementUi>>) {
+internal class GameDetailViewModelHarness(private val achievements: MutableStateFlow<List<AchievementUi>>) {
+    val gameRepository = mockk<com.nendo.argosy.data.repository.GameRepository>(relaxed = true)
     private val gameLaunchDelegate =
         mockk<com.nendo.argosy.ui.screens.common.GameLaunchDelegate>(relaxed = true)
     private val playOptionsDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.PlayOptionsDelegate>(relaxed = true)
     private val preferences = mockk<com.nendo.argosy.data.preferences.UserPreferencesRepository>(relaxed = true)
-    private val saveChannelDelegate =
-        mockk<com.nendo.argosy.ui.common.savechannel.SaveChannelDelegate>(relaxed = true)
+    private val controlsPreferences =
+        mockk<com.nendo.argosy.data.preferences.ControlsPreferencesRepository>(relaxed = true)
+    private val syncPreferences = mockk<com.nendo.argosy.data.preferences.SyncPreferencesRepository>(relaxed = true)
+    private val builtinPreferences =
+        mockk<com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository>(relaxed = true)
+    val saveChannelDelegate = com.nendo.argosy.ui.common.savechannel.SaveChannelDelegate(
+        holder = com.nendo.argosy.ui.common.savechannel.SaveChannelStateHolder(),
+        savesDelegate = mockk(relaxed = true),
+        statesDelegate = mockk(relaxed = true),
+        snapshotDelegate = mockk(relaxed = true),
+        saveSyncRepository = mockk(relaxed = true),
+        activeSaveRepository = mockk(relaxed = true),
+        soundManager = mockk(relaxed = true)
+    )
+    val modalResetSignal = com.nendo.argosy.ui.ModalResetSignal()
     private val saveManagement =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.SaveManagementDelegate>(relaxed = true)
     private val playSessionTracker = mockk<com.nendo.argosy.data.emulator.PlaySessionTracker>(relaxed = true)
@@ -192,7 +217,7 @@ private class GameDetailViewModelHarness(private val achievements: MutableStateF
         mockk<com.nendo.argosy.ui.screens.common.CollectionModalDelegate>(relaxed = true)
     private val pickerModalDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.PickerModalDelegate>(relaxed = true)
-    private val downloadDelegate =
+    val downloadDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.DownloadDelegate>(relaxed = true)
     private val screenshotDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.ScreenshotDelegate>(relaxed = true)
@@ -208,7 +233,7 @@ private class GameDetailViewModelHarness(private val achievements: MutableStateF
     private val gradientExtractionDelegate =
         mockk<com.nendo.argosy.ui.screens.common.GradientExtractionDelegate>(relaxed = true)
     private val appsRepository = mockk<com.nendo.argosy.data.repository.AppsRepository>(relaxed = true)
-    private val siblingChoice = mockk<com.nendo.argosy.ui.screens.common.SiblingChoiceDelegate>(relaxed = true)
+    val siblingChoice = mockk<com.nendo.argosy.ui.screens.common.SiblingChoiceDelegate>(relaxed = true)
 
     fun stub() {
         every { gameLaunchDelegate.syncOverlayState } returns MutableStateFlow(null)
@@ -217,11 +242,10 @@ private class GameDetailViewModelHarness(private val achievements: MutableStateF
         every { gameLaunchDelegate.variantPickerState } returns MutableStateFlow(null)
         every { gameLaunchDelegate.isSessionEndBusy } returns false
         every { preferences.userPreferences } returns flowOf(UserPreferences())
+        every { controlsPreferences.preferences } returns flowOf(com.nendo.argosy.data.preferences.ControlsPreferences())
+        every { syncPreferences.preferences } returns flowOf(com.nendo.argosy.data.preferences.SyncPreferences())
+        every { builtinPreferences.isBuiltinLibretroEnabled() } returns flowOf(true)
         every { saveManagement.saveChannelDelegate } returns saveChannelDelegate
-        every { saveChannelDelegate.state } returns MutableStateFlow(
-            com.nendo.argosy.ui.common.savechannel.SaveChannelState()
-        )
-        every { saveChannelDelegate.saveStatusEvents } returns MutableSharedFlow()
         every { playSessionTracker.activeSession } returns MutableStateFlow(null)
         every { collectionModalDelegate.state } returns MutableStateFlow(
             com.nendo.argosy.ui.screens.common.CollectionModalDelegate.State()
@@ -267,13 +291,16 @@ private class GameDetailViewModelHarness(private val achievements: MutableStateF
         gameFileDao = mockk(relaxed = true),
         platformRepository = mockk(relaxed = true),
         emulatorConfigDao = mockk(relaxed = true),
-        emulatorDetector = mockk(relaxed = true),
+        emulatorDetector = mockk(relaxed = true) {
+            every { installedEmulators } returns MutableStateFlow(emptyList())
+        },
         emulatorResolver = mockk(relaxed = true),
+        retroArchSideloadCores = mockk(relaxed = true),
         stateSupportResolver = mockk(relaxed = true),
         prefetchGameSaveDataUseCase = mockk(relaxed = true),
         builtinCoreResolver = mockk(relaxed = true),
         notificationManager = mockk(relaxed = true),
-        gameRepository = mockk(relaxed = true),
+        gameRepository = gameRepository,
         activeSaveRepository = mockk(relaxed = true),
         gameNavigationContext = mockk(relaxed = true),
         configureEmulatorUseCase = mockk(relaxed = true),
@@ -286,9 +313,12 @@ private class GameDetailViewModelHarness(private val achievements: MutableStateF
         collectionModalDelegate = collectionModalDelegate,
         imageCacheManager = mockk(relaxed = true),
         preferencesRepository = preferences,
+        controlsPreferencesRepository = controlsPreferences,
+        syncPreferencesRepository = syncPreferences,
+        builtinEmulatorPreferencesRepository = builtinPreferences,
         gameUpdateBus = com.nendo.argosy.core.event.GameUpdateBus(),
         repairImageCacheUseCase = mockk(relaxed = true),
-        modalResetSignal = com.nendo.argosy.ui.ModalResetSignal(),
+        modalResetSignal = modalResetSignal,
         titleIdDownloadObserver = mockk(relaxed = true),
         gameDocumentLoader = mockk(relaxed = true),
         documentHighlightStore = mockk(relaxed = true),

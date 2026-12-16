@@ -3,8 +3,10 @@ package com.nendo.argosy.ui.components
 import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.data.preferences.ActiveControllerProfile
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
-import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.MenuWrapMode
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.SocialConnectionState
@@ -82,8 +84,10 @@ class QuickSettingsRootAccessTest {
         val controller = QuickSettingsController(
             preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true) {
                 every { userPreferences } returns flowOf(UserPreferences())
-                every { getBuiltinEmulatorSettings() } returns flowOf(BuiltinEmulatorSettings())
             },
+            displayPreferencesRepository = mockk<DisplayPreferencesRepository>(relaxed = true),
+            controlsPreferencesRepository = mockk<ControlsPreferencesRepository>(relaxed = true),
+            syncPreferencesRepository = mockk<SyncPreferencesRepository>(relaxed = true),
             activeControllerProfiles = mockk<ActiveControllerProfiles>(relaxed = true) {
                 every { active } returns flowOf(
                     ActiveControllerProfile(controllerId = null, profile = ControllerProfile(), saved = false)
@@ -98,6 +102,8 @@ class QuickSettingsRootAccessTest {
             performanceResolver = mockk<DevicePerformanceResolver> { every { resolve() } returns backend },
             performanceStore = store,
             tuningControls = com.nendo.argosy.hardware.PerformanceTuningControls.Unavailable,
+            overlayLayouts = overlayLayoutsOf(),
+            overlayCanDrag = true,
             refreshController = mockk(relaxed = true),
             hardwareStatsReader = mockk(relaxed = true),
             ledController = mockk(relaxed = true),

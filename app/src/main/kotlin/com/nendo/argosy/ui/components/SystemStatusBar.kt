@@ -79,7 +79,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.TypographyTokens
 import com.nendo.argosy.util.formatClockTime
 import kotlinx.coroutines.delay
@@ -89,24 +88,27 @@ data class BatteryState(
     val isCharging: Boolean = false
 )
 
+private fun Intent.toBatteryState(): BatteryState? =
+    toBatterySample()?.let { BatteryState(level = it.level, isCharging = it.charging) }
+
 @Composable
 fun rememberBatteryState(): State<BatteryState> {
     val context = LocalContext.current
-    val batteryState = remember { mutableStateOf(BatteryState()) }
+    val batteryState = remember {
+        val current = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        mutableStateOf(current?.toBatteryState() ?: BatteryState())
+    }
 
     DisposableEffect(context) {
-        fun publish(intent: Intent) {
-            val sample = intent.toBatterySample() ?: return
-            batteryState.value = BatteryState(level = sample.level, isCharging = sample.charging)
-        }
-
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, intent: Intent) {
-                publish(intent)
+                intent.toBatteryState()?.let { batteryState.value = it }
             }
         }
 
-        context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { publish(it) }
+        context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            ?.toBatteryState()
+            ?.let { batteryState.value = it }
 
         onDispose {
             context.unregisterReceiver(receiver)
@@ -229,13 +231,6 @@ fun ProvideStatusBarItems(
     androidx.compose.runtime.CompositionLocalProvider(LocalStatusBarItems provides items, content = content)
 }
 
-/**
- * [scrim] backs the bar with a plate so it reads over artwork. Turn it off on a flat surface,
- * where the plate has nothing to separate the bar from and only shows as a panel of its own.
- * [allowWrap] places network and battery below the clock when network status is shown.
- * [reservesCorners] marks the bar as fixed chrome in those corners while it draws: corner overlays
- * there sit below it.
- */
 @Composable
 fun SystemStatusBar(
     modifier: Modifier = Modifier,
@@ -269,12 +264,15 @@ fun SystemStatusBar(
         .then(if (scrim) Modifier.heightIn(min = frostedVisualChromeHeight).frostedSurface() else Modifier)
         .padding(
             horizontal = if (scrim) {
-                ComponentDefaults.FrostedSurface.statusPaddingHorizontalDp.dp * LocalUiScale.current.scale
+                ComponentDefaults.FrostedSurface.statusPaddingHorizontalDp.dp
             } else ComponentDefaults.OverlayLegibility.scrimPaddingHorizDp.dp,
             vertical = if (scrim) Dimens.spacingSm else ComponentDefaults.OverlayLegibility.scrimPaddingVertDp.dp
         )
     val openNowPlaying = LocalOpenNowPlaying.current
-    val content: @Composable (Modifier, Modifier, Modifier) -> Unit = { clockModifier, itemModifier, segmentModifier ->
+    val stacked = allowWrap && (shown.network || shown.battery)
+    val smallFontSize = ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp *
+        ComponentDefaults.FrostedSurface.statusBatteryFontSizeRatio
+    val content: @Composable (Modifier) -> Unit = { segmentModifier ->
         if (openNowPlaying != null) {
             NowPlayingPillSegment(
                 onOpen = openNowPlaying,
@@ -282,26 +280,25 @@ fun SystemStatusBar(
                 textStyle = chromeTextStyle(
                     MaterialTheme.typography.titleMedium,
                     TypographyTokens.titleMedium,
-                    ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp *
-                        ComponentDefaults.FrostedSurface.statusBatteryFontSizeRatio
+                    smallFontSize
                 ),
                 modifier = segmentModifier,
-                showsLabel = showsNowPlayingLabel && !shown.compact
+                showsLabel = showsNowPlayingLabel && !shown.compact,
+                glyphSize = if (stacked) Dimens.iconXs else Dimens.iconSm
             )
         }
 
         if (isScrapingArtwork) {
-            ArtworkScrapeIndicator(color = effectiveColor, modifier = itemModifier)
+            ArtworkScrapeIndicator(color = effectiveColor)
         }
 
         if (shown.clock) {
             Text(
                 text = formatClockTime(LocalContext.current, currentTime.longValue),
-                modifier = clockModifier,
                 style = chromeTextStyle(
                     MaterialTheme.typography.titleMedium,
                     TypographyTokens.titleMedium,
-                    ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp
+                    if (stacked) smallFontSize else ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp
                 ),
                 color = effectiveColor,
                 maxLines = 1,
@@ -336,7 +333,7 @@ fun SystemStatusBar(
             }
         }
     }
-    if (allowWrap && shown.network) {
+    if (stacked) {
         Column(
             modifier = statusModifier,
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -346,7 +343,7 @@ fun SystemStatusBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                 ) {
-                    content(Modifier.weight(1f, fill = false), Modifier, Modifier.weight(1f, fill = false))
+                    content(Modifier.weight(1f, fill = false))
                 }
             }
             indicators(Modifier)
@@ -357,7 +354,7 @@ fun SystemStatusBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
-            content(Modifier.weight(1f, fill = false), Modifier, Modifier.weight(1f, fill = false))
+            content(Modifier.weight(1f, fill = false))
             indicators(Modifier)
         }
     }
@@ -372,14 +369,14 @@ private fun RunningSlotStrip(running: RunningGamesUi, onOpen: () -> Unit) {
     val strip = ComponentDefaults.RunningStrip
     val unitShape = RoundedCornerShape(strip.unitRadiusDp.dp)
     val unitGap = strip.unitGapDp.dp
-    val loaded = theme.focusAccent.copy(alpha = strip.loadedAlpha)
+    val loaded = theme.accent.copy(alpha = strip.loadedAlpha)
     val external = theme.textPrimary.copy(alpha = strip.externalAlpha)
     val description = stringResource(R.string.ui_status_bar_running_desc)
     val highlighted = LocalHighlightedRunningGame.current
     val ring = theme.textPrimary.takeIf { highlighted != null }
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .clickableNoFocus(onClick = onOpen)
             .semantics { contentDescription = description }
             .padding(horizontal = Dimens.spacingXs, vertical = Dimens.borderMedium),
@@ -390,14 +387,14 @@ private fun RunningSlotStrip(running: RunningGamesUi, onOpen: () -> Unit) {
             val picked = unit.gameId != null && unit.gameId == highlighted
             StripUnit(
                 width = strip.unitWidthDp.dp * unit.weight + unitGap * (unit.weight - 1),
-                color = if (picked) theme.focusAccent else loaded,
+                color = if (picked) theme.accent else loaded,
                 shape = unitShape,
-                closingBase = theme.surfaceElevated.takeIf { unit.isClosing },
+                closingBase = theme.surfaceOverlay.takeIf { unit.isClosing },
                 ring = ring.takeIf { picked }
             )
         }
         repeat(running.freeUnits) {
-            StripUnit(width = strip.unitWidthDp.dp, color = theme.surfaceElevated, shape = unitShape)
+            StripUnit(width = strip.unitWidthDp.dp, color = theme.surfaceOverlay, shape = unitShape)
         }
         running.outsidePoolUnits.forEachIndexed { index, unit ->
             if (index == 0 && (running.slotUnits.isNotEmpty() || running.freeUnits > 0)) {
@@ -408,7 +405,7 @@ private fun RunningSlotStrip(running: RunningGamesUi, onOpen: () -> Unit) {
                 width = strip.unitWidthDp.dp,
                 color = if (picked) theme.textPrimary else external,
                 shape = unitShape,
-                closingBase = theme.surfaceElevated.takeIf { unit.isClosing },
+                closingBase = theme.surfaceOverlay.takeIf { unit.isClosing },
                 ring = ring.takeIf { picked }
             )
         }
@@ -518,7 +515,7 @@ private fun BatteryIndicator(
             level = level,
             isCharging = isCharging,
             color = color,
-            modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.radiusLg)
+            modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.radiusContainer)
         )
         if (showsPercent) {
             Text(

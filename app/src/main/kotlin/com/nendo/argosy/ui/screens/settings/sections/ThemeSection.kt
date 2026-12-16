@@ -31,6 +31,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.colorIntToHue
@@ -49,9 +50,6 @@ internal sealed class ThemeItem(val key: String, val section: String) {
 
     data object Mode : Row("theme", "appearance", R.string.settings_theme_mode_title)
     data object AccentColor : Row("accentColor", "appearance", R.string.settings_theme_accent_color_title)
-    data object AccentFooter : Row("accentFooter", "appearance", R.string.settings_theme_accent_footer_title)
-    data object SecondaryColor :
-        Row("secondaryColor", "appearance", R.string.settings_theme_secondary_color_title)
     data object TintBleed : Row("tintBleed", "appearance", R.string.settings_theme_tint_bleed_title)
 
     data object Material : Row("surfaceMaterial", "surfaces", R.string.settings_theme_material_title)
@@ -75,7 +73,7 @@ internal sealed class ThemeItem(val key: String, val section: String) {
         val ALL: List<ThemeItem>
             get() = listOf(
                 AppearanceHeader,
-                Mode, AccentColor, AccentFooter, SecondaryColor, TintBleed,
+                Mode, AccentColor, TintBleed,
                 SurfacesSpacer, SurfacesHeader,
                 Material, MaterialStrength,
                 IdentitySpacer, IdentityHeader,
@@ -128,7 +126,6 @@ fun ThemeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val display = uiState.display
     val context = LocalContext.current
     val currentHue = display.primaryColor?.let { colorIntToHue(it) }
-    val secondaryHue = display.secondaryColor?.let { colorIntToHue(it) }
 
     val visibleItems = remember { themeLayout.visibleItems(Unit) }
     val sections = remember(context) { themeLayout.buildSections(Unit, context) }
@@ -154,7 +151,11 @@ fun ThemeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
-            is ThemeItem.Header -> ThemeSectionHeader(stringResource(item.titleRes))
+            is ThemeItem.Header -> GroupHeader(
+                title = stringResource(item.titleRes),
+                modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                inset = false
+            )
             is ThemeItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
             is ThemeItem.Mode -> SegmentedPreference(
@@ -177,28 +178,6 @@ fun ThemeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                         viewModel.resetToDefaultColor()
                     }
                 }
-            )
-
-            is ThemeItem.SecondaryColor -> HueSliderPreference(
-                title = stringResource(item.labelRes),
-                currentHue = secondaryHue,
-                isFocused = isFocused(item),
-                readableOnTheme = true,
-                onHueChange = { hue ->
-                    if (hue != null) {
-                        viewModel.setSecondaryColor(hueToColorInt(hue))
-                    } else {
-                        viewModel.resetToDefaultSecondaryColor()
-                    }
-                }
-            )
-
-            is ThemeItem.AccentFooter -> SwitchPreference(
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_theme_accent_footer_subtitle),
-                isEnabled = display.useAccentColorFooter,
-                isFocused = isFocused(item),
-                onToggle = { viewModel.setUseAccentColorFooter(it) }
             )
 
             is ThemeItem.TintBleed -> SliderPreference(
@@ -277,7 +256,7 @@ private fun IconPackRow(
     val subtitle = if (display.iconPacks.isEmpty()) {
         stringResource(R.string.settings_theme_icon_pack_subtitle_none)
     } else {
-        stringResource(R.string.settings_theme_icon_pack_subtitle)
+        null
     }
     CyclePreference(
         title = title,
@@ -285,7 +264,6 @@ private fun IconPackRow(
         value = labels[display.selectedIconPackIndex],
         isFocused = isFocused,
         onClick = { onCycle(1) },
-        onPrev = { onCycle(-1) },
         options = labels.takeIf { it.size > 1 },
         onSelect = { index -> onSelect(display.iconPackOptions.getOrNull(index)) },
         pickerRequestToken = if (uiState.enumPickerKey == ThemeItem.IconPack.key) uiState.enumPickerToken else 0
@@ -302,12 +280,3 @@ private fun fontsSubtitle(
     return listOf(displayFont ?: fallback, bodyFont ?: fallback).distinct().joinToString(" / ")
 }
 
-@Composable
-private fun ThemeSectionHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
-    )
-}

@@ -19,7 +19,7 @@ import com.nendo.argosy.data.media.MediaPlaybackTracker
 import com.nendo.argosy.data.netplay.external.ExternalNetplay
 import com.nendo.argosy.data.netplay.external.ExternalNetplayDetector
 import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,7 +36,7 @@ class PresenceManager @Inject constructor(
     private val socialRepository: SocialRepository,
     private val playSessionTracker: PlaySessionTracker,
     private val mediaPlaybackTracker: MediaPlaybackTracker,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val jellyfinPreferencesRepository: JellyfinPreferencesRepository,
     private val gameDao: GameDao,
     private val mediaItemDao: MediaItemDao,
@@ -100,14 +100,14 @@ class PresenceManager @Inject constructor(
     private fun observePresenceChanges() {
         scope.launch {
             val flags = combine(
-                preferencesRepository.userPreferences,
+                syncPreferencesRepository.preferences,
                 jellyfinPreferencesRepository.preferences
             ) { prefs, jellyfinPrefs ->
                 PresenceFlags(
                     onlineStatusEnabled = prefs.socialOnlineStatusEnabled,
                     showNowPlaying = prefs.socialShowNowPlaying,
                     shareMediaPresence = jellyfinPrefs.shareMediaPresence,
-                    isSocialLinked = prefs.isSocialLinked,
+                    isSocialLinked = prefs.socialSessionToken != null,
                     socialUserId = prefs.socialUserId,
                     mediaOwnerId = jellyfinPrefs.userId
                 )

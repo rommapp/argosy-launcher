@@ -161,9 +161,39 @@ class HomeColumnsInputTest {
     }
 
     @Test
-    fun `the bumpers do not jump runs`() {
+    fun `the bumpers jump runs`() {
         val (handler, actions) = handler {
-            every { appBarIsDrawn() } returns false
+            every { rowsFollowTriggers() } returns false
+            every { quickNavigation() } returns false
+            every { jumpColumnRun(any()) } returns true
+        }
+
+        assertTrue(handler.onPrevSection().handled)
+        assertTrue(handler.onNextSection().handled)
+
+        verify(exactly = 1) { actions.jumpColumnRun(-1) }
+        verify(exactly = 1) { actions.jumpColumnRun(1) }
+        verify(exactly = 0) { actions.previousRow() }
+        verify(exactly = 0) { actions.nextRow() }
+    }
+
+    @Test
+    fun `the bumpers do not jump runs under quick navigation`() {
+        val (handler, actions) = handler {
+            every { rowsFollowTriggers() } returns false
+            every { quickNavigation() } returns true
+        }
+
+        handler.onNextSection()
+
+        verify(exactly = 0) { actions.jumpColumnRun(any()) }
+        verify(exactly = 0) { actions.nextRow() }
+    }
+
+    @Test
+    fun `the bumpers do not jump runs while the rows follow the triggers`() {
+        val (handler, actions) = handler {
+            every { rowsFollowTriggers() } returns true
             every { quickNavigation() } returns false
         }
 
@@ -183,16 +213,33 @@ class HomeColumnsInputTest {
     }
 
     @Test
-    fun `details opens the focused game with its column as the context`() {
+    fun `a held confirm opens the focused game's details with its column as the context`() {
         var opened: Long? = null
         val actions = mockk<HomeInputActions>(relaxed = true)
         every { actions.uiState } returns MutableStateFlow(columnsState)
         val handler = HomeInputHandler(actions, true, { opened = it }, {}, {})
 
-        handler.onContextMenu()
+        handler.onLongConfirm()
 
         assertEquals(42L, opened)
         verify(exactly = 1) { actions.setNavigationContext(listOf(42L)) }
+        verify(exactly = 0) { actions.activateGame(any()) }
+    }
+
+    @Test
+    fun `the face buttons run their game bindings on the focused column game`() {
+        var opened: Long? = null
+        val actions = mockk<HomeInputActions>(relaxed = true)
+        every { actions.uiState } returns MutableStateFlow(columnsState)
+        val handler = HomeInputHandler(actions, true, { opened = it }, {}, {})
+        val focused = checkNotNull(columnsState.focusedGame)
+
+        assertTrue(handler.onContextMenu().handled)
+        verify(exactly = 1) { actions.toggleFavoriteGame(focused.id) }
+        assertEquals(null, opened)
+
+        assertTrue(handler.onSecondaryAction().handled)
+        assertEquals(focused.id, opened)
     }
 
     private val takeoverPhases = listOf(VideoPreviewPhase.EXPANDED, VideoPreviewPhase.INFO)
@@ -240,7 +287,6 @@ class HomeColumnsInputTest {
                 verify(exactly = 0) { actions.jumpColumnRun(any()) }
                 verify(exactly = 0) { actions.resetColumnsFocus() }
                 verify(exactly = 0) { actions.focusAppBar() }
-                verify(exactly = 0) { actions.toggleFavorite(any()) }
                 verify(exactly = 0) { actions.toggleGameMenu() }
                 verify(exactly = 0) { actions.pressSelect(any()) }
                 verify(exactly = 0) { actions.activateGame(any()) }

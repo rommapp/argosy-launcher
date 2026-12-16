@@ -267,8 +267,7 @@ class FeatureTileContentBuilderTest {
             kind = com.nendo.argosy.ui.components.LibraryStackKind.LIBRARY_LINK,
             gameIds = listOf(TRACKED_GAME_ID, LATEST_GAME_ID),
             games = tileGames,
-            position = 1,
-            paletteGame = null
+            position = 1
         )
         val content = com.nendo.argosy.ui.common.featureTileContentFor(
             target = HomeTileTargetRef.Feature(FeatureTileKind.LIBRARY_LINK),

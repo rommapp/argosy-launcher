@@ -16,12 +16,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +39,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.zxing.BarcodeFormat
@@ -47,8 +47,13 @@ import com.google.zxing.qrcode.QRCodeWriter
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
+import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -59,6 +64,7 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 private const val SOCIAL_LINK_HOST = "argosy.dev"
 
@@ -192,7 +198,10 @@ fun SocialSection(
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) { item ->
                     when (item) {
-                        is SocialItem.Header -> SectionHeader(stringResource(item.titleRes))
+                        is SocialItem.Header -> GroupHeader(
+                            title = stringResource(item.titleRes),
+                            modifier = Modifier.padding(top = Dimens.spacingMd, bottom = Dimens.spacingXs)
+                        )
 
                         is SocialItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingLg))
 
@@ -206,18 +215,12 @@ fun SocialSection(
 
                         is SocialItem.EditAvatar -> ActionPreference(
                             title = stringResource(item.labelRes),
-                            subtitle = stringResource(R.string.settings_social_edit_avatar_subtitle),
                             isFocused = isFocused(item),
                             onClick = { viewModel.openAvatarEditor() }
                         )
 
                         is SocialItem.UseDoodleAvatar -> SwitchPreference(
                             title = stringResource(item.labelRes),
-                            subtitle = if (social.avatarUseDoodle) {
-                                stringResource(R.string.settings_social_use_doodle_subtitle_on)
-                            } else {
-                                stringResource(R.string.settings_social_use_doodle_subtitle_off)
-                            },
                             isEnabled = social.avatarUseDoodle,
                             isFocused = isFocused(item),
                             onToggle = { viewModel.setSocialAvatarUseDoodle(it) }
@@ -225,11 +228,6 @@ fun SocialSection(
 
                         is SocialItem.OnlineStatus -> SwitchPreference(
                             title = stringResource(item.labelRes),
-                            subtitle = if (social.onlineStatusEnabled) {
-                                stringResource(R.string.settings_social_online_status_subtitle_on)
-                            } else {
-                                stringResource(R.string.settings_social_online_status_subtitle_off)
-                            },
                             isEnabled = social.onlineStatusEnabled,
                             isFocused = isFocused(item),
                             onToggle = { viewModel.setSocialOnlineStatus(it) }
@@ -239,10 +237,8 @@ fun SocialSection(
                             title = stringResource(item.labelRes),
                             subtitle = if (!social.onlineStatusEnabled) {
                                 stringResource(R.string.settings_social_now_playing_subtitle_locked)
-                            } else if (social.showNowPlaying) {
-                                stringResource(R.string.settings_social_now_playing_subtitle_on)
                             } else {
-                                stringResource(R.string.settings_social_now_playing_subtitle_off)
+                                null
                             },
                             isEnabled = social.showNowPlaying && social.onlineStatusEnabled,
                             isFocused = isFocused(item),
@@ -253,10 +249,8 @@ fun SocialSection(
                             title = stringResource(item.labelRes),
                             subtitle = if (!social.onlineStatusEnabled) {
                                 stringResource(R.string.settings_social_notify_online_subtitle_locked)
-                            } else if (social.notifyFriendOnline) {
-                                stringResource(R.string.settings_social_notify_online_subtitle_on)
                             } else {
-                                stringResource(R.string.settings_social_notify_online_subtitle_off)
+                                null
                             },
                             isEnabled = social.notifyFriendOnline && social.onlineStatusEnabled,
                             isFocused = isFocused(item),
@@ -267,10 +261,8 @@ fun SocialSection(
                             title = stringResource(item.labelRes),
                             subtitle = if (!social.onlineStatusEnabled) {
                                 stringResource(R.string.settings_social_notify_playing_subtitle_locked)
-                            } else if (social.notifyFriendPlaying) {
-                                stringResource(R.string.settings_social_notify_playing_subtitle_on)
                             } else {
-                                stringResource(R.string.settings_social_notify_playing_subtitle_off)
+                                null
                             },
                             isEnabled = social.notifyFriendPlaying && social.onlineStatusEnabled,
                             isFocused = isFocused(item),
@@ -311,7 +303,6 @@ fun SocialSection(
 
                         is SocialItem.Unlink -> ActionPreference(
                             title = stringResource(item.labelRes),
-                            subtitle = stringResource(R.string.settings_social_unlink_subtitle),
                             isFocused = isFocused(item),
                             isDangerous = true,
                             onClick = { viewModel.logoutSocial() }
@@ -377,26 +368,28 @@ private fun NotLinkedContent(
     isFocused: Boolean,
     onStartAuth: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .background(rowRestFill())
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = stringResource(R.string.settings_social_not_linked_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = type.sectionTitle,
+            color = theme.textPrimary
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
         Text(
             text = stringResource(R.string.settings_social_not_linked_message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = type.body,
+            color = theme.textSecondary,
             textAlign = TextAlign.Center
         )
 
@@ -404,6 +397,7 @@ private fun NotLinkedContent(
 
         ActionButton(
             label = stringResource(R.string.settings_social_not_linked_action),
+            icon = Icons.AutoMirrored.Filled.Login,
             onClick = onStartAuth,
             focused = isFocused,
             primary = true
@@ -419,17 +413,14 @@ private fun ConnectingContent() {
             .padding(Dimens.spacingXl),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(48.dp),
-            color = MaterialTheme.colorScheme.primary
-        )
+        BusyIndicator(modifier = Modifier.size(Dimens.iconXl))
 
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
         Text(
             text = stringResource(R.string.settings_social_connecting),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
+            style = LocalArgosyType.current.body,
+            color = LocalArgosyTheme.current.textPrimary
         )
     }
 }
@@ -441,11 +432,13 @@ private fun AwaitingAuthContent(
     isFocused: Boolean,
     onCancel: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .background(rowRestFill())
             .padding(Dimens.spacingLg),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -468,8 +461,8 @@ private fun AwaitingAuthContent(
         ) {
             Text(
                 text = stringResource(R.string.settings_social_qr_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = type.sectionTitle,
+                color = theme.textPrimary,
                 textAlign = TextAlign.Center
             )
 
@@ -479,20 +472,22 @@ private fun AwaitingAuthContent(
                 Text(
                     text = buildAnnotatedString {
                         append(stringResource(R.string.settings_social_qr_visit_prefix))
+                        append(" ")
                         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
                             append(SOCIAL_LINK_HOST)
                         }
+                        append(" ")
                         append(stringResource(R.string.settings_social_qr_visit_suffix))
                     },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = type.body,
+                    color = theme.textSecondary,
                     textAlign = TextAlign.Center
                 )
 
                 Text(
                     text = loginCode,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = LocalArgosyTheme.current.accentInk,
+                    style = type.screenTitle,
+                    color = theme.accentInk,
                     letterSpacing = 2.sp
                 )
             }
@@ -501,6 +496,7 @@ private fun AwaitingAuthContent(
 
             ActionButton(
                 label = stringResource(R.string.settings_social_qr_cancel),
+                icon = Icons.Default.Close,
                 onClick = onCancel,
                 focused = isFocused
             )
@@ -514,26 +510,28 @@ private fun ErrorContent(
     isFocused: Boolean,
     onRetry: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
+            .background(rowRestFill())
             .padding(Dimens.spacingLg),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = stringResource(R.string.settings_social_error_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.error
+            style = type.sectionTitle,
+            color = theme.statusCritical
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
 
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = type.body,
+            color = theme.textPrimary,
             textAlign = TextAlign.Center
         )
 
@@ -541,6 +539,7 @@ private fun ErrorContent(
 
         ActionButton(
             label = stringResource(R.string.settings_social_error_retry),
+            icon = Icons.Default.Refresh,
             onClick = onRetry,
             focused = isFocused,
             primary = true
@@ -607,20 +606,6 @@ private fun generateQrCode(content: String, size: Int): Bitmap? {
 }
 
 @Composable
-private fun SectionHeader(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(
-            start = Dimens.spacingSm,
-            top = Dimens.spacingMd,
-            bottom = Dimens.spacingXs
-        )
-    )
-}
-
-@Composable
 private fun AccountInfoCard(
     username: String,
     displayName: String?,
@@ -628,25 +613,10 @@ private fun AccountInfoCard(
     avatarDoodle: String?,
     isFocused: Boolean
 ) {
-    val backgroundColor = if (isFocused) {
-        LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
-            .compositeOver(MaterialTheme.colorScheme.surface)
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-    val contentColor = if (isFocused) {
-        LocalArgosyTheme.current.focusLabel
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(backgroundColor)
-            .padding(Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically
+    ArgosyRow(
+        focused = isFocused,
+        restFill = true,
+        minHeight = Dimens.settingsItemMinHeight
     ) {
         com.nendo.argosy.ui.components.friends.SocialAvatar(
             displayName = displayName ?: username,
@@ -654,22 +624,11 @@ private fun AccountInfoCard(
             size = Dimens.avatarMd,
             avatarDoodle = avatarDoodle
         )
-
-        Spacer(modifier = Modifier.width(Dimens.spacingMd))
-
-        Column {
-            Text(
-                text = stringResource(R.string.settings_social_account_handle, username),
-                style = MaterialTheme.typography.titleMedium,
-                color = contentColor
-            )
-            displayName?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = contentColor.copy(alpha = 0.7f)
-                )
-            }
-        }
+        RowText(
+            label = stringResource(R.string.settings_social_account_handle, username),
+            supporting = displayName,
+            focused = isFocused,
+            modifier = Modifier.weight(1f)
+        )
     }
 }

@@ -15,6 +15,8 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <cmath>
+
 #include "videolayout.h"
 #include "log.h"
 
@@ -329,6 +331,23 @@ void VideoLayout::updateTextureCoordinates() {
     textureCoordinates[6] = u1;  textureCoordinates[7] = v0;
     textureCoordinates[8] = u0;  textureCoordinates[9] = v1;
     textureCoordinates[10] = u1; textureCoordinates[11] = v1;
+
+    fillQuadCoordinates(frameCoordinates, hwCropLeft, hwCropTop, 1.0F - hwCropRight, 1.0F - hwCropBottom);
+    fillQuadCoordinates(cropCoordinates, cropLeft, cropTop, 1.0F - cropRight, 1.0F - cropBottom);
+}
+
+void VideoLayout::fillQuadCoordinates(std::array<float, 12>& target, float u0, float v0, float u1, float v1) {
+    target = { u0, v0, u0, v1, u1, v0, u1, v0, u0, v1, u1, v1 };
+}
+
+int VideoLayout::getRotationQuarterTurns() const {
+    long turns = std::lround(rotation / (static_cast<float>(M_PI) / 2.0F));
+    return static_cast<int>(((turns % 4) + 4) % 4);
+}
+
+float VideoLayout::getRotatedAspectRatio() const {
+    if (!rotationSwapsAspect || aspectRatio <= 0.0F) return aspectRatio;
+    return 1.0F / aspectRatio;
 }
 
 }

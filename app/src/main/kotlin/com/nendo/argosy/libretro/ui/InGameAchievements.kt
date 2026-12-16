@@ -127,17 +127,18 @@ fun InGameAchievements(
                     modifier = Modifier.size(Dimens.iconMd)
                 )
                 Spacer(modifier = Modifier.width(Dimens.spacingSm))
+                val theme = com.nendo.argosy.ui.theme.LocalArgosyTheme.current
+                val type = com.nendo.argosy.ui.theme.LocalArgosyType.current
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.ingame_achievements_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        style = type.sectionTitle,
+                        color = theme.textPrimary
                     )
                     Text(
                         text = gameName,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = type.body,
+                        color = theme.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -148,8 +149,8 @@ fun InGameAchievements(
                         unlockedCount,
                         achievements.size
                     ),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    style = type.fact,
+                    color = theme.textSecondary
                 )
             }
 

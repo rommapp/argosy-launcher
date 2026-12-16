@@ -4,7 +4,6 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
-import com.nendo.argosy.ui.screens.settings.sections.input.toggleLeftRight
 
 class QuickFriendsInputHandler(
     private val controller: QuickFriendsController,
@@ -36,9 +35,6 @@ class QuickFriendsInputHandler(
 
     private fun horizontal(delta: Int): InputResult = when (focusedRow()) {
         QuickFriendsRow.Actions -> controller.moveAction(delta)
-        QuickFriendsRow.QuayPass -> toggleLeftRight(delta, quayPassEnabled()) { onToggleQuayPass() }
-        QuickFriendsRow.AppearOnline ->
-            toggleLeftRight(delta, controller.state.value.appearOnline) { controller.toggleAppearOnline() }
         else -> InputResult.UNHANDLED
     }
 

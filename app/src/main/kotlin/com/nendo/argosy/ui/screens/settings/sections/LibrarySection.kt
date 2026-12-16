@@ -15,13 +15,14 @@ import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.LibraryLayout
-import com.nendo.argosy.data.preferences.LibraryListStyle
 import com.nendo.argosy.domain.model.PlayerCountBucket
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.MultiSelectPreference
 import com.nendo.argosy.ui.components.SegmentedPreference
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.gamesview.GamesViewDensity
+import com.nendo.argosy.ui.screens.library.toGridDensity
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
@@ -67,12 +68,6 @@ internal sealed class LibraryItem(
     ) : LibraryItem(key, section, visibleWhen), SearchableSetting
 
     data object LayoutItem : Row("libraryLayout", "layout", R.string.settings_library_layout_title)
-    data object ListStyleItem : Row(
-        key = "libraryListStyle",
-        section = "layout",
-        labelRes = R.string.settings_library_list_style_title,
-        visibleWhen = { it.libraryLayout == LibraryLayout.LIST }
-    )
     data object GridDensityItem : Row(
         key = "libraryGridDensity",
         section = "layout",
@@ -105,7 +100,6 @@ internal sealed class LibraryItem(
             get() = listOf(
                 Header("libraryLayoutHeader", "layout", R.string.settings_library_section_layout),
                 LayoutItem,
-                ListStyleItem,
                 GridDensityItem,
                 BoxArtItem,
                 Header("libraryDefaultsHeader", "defaults", R.string.settings_library_section_defaults),
@@ -181,10 +175,12 @@ private fun libraryLayoutLabelRes(layout: LibraryLayout): Int = when (layout) {
     LibraryLayout.LIST -> R.string.settings_library_layout_list
 }
 
+internal val LIBRARY_GRID_DENSITIES: List<GridDensity> = GamesViewDensity.entries.map { it.toGridDensity() }
+
 private fun gridDensityLabelRes(density: GridDensity): Int = when (density) {
-    GridDensity.COMPACT -> R.string.settings_library_grid_density_compact
-    GridDensity.NORMAL -> R.string.settings_library_grid_density_normal
-    GridDensity.SPACIOUS -> R.string.settings_library_grid_density_spacious
+    GridDensity.SPACIOUS -> R.string.settings_library_grid_density_large
+    GridDensity.NORMAL -> R.string.settings_library_grid_density_medium
+    GridDensity.COMPACT -> R.string.settings_library_grid_density_small
 }
 
 internal fun librarySourceKeys(): List<String> = listOf(LIBRARY_SOURCE_ALL, "PLAYABLE", "FAVORITES")
@@ -242,7 +238,7 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     ) { item ->
         when (item) {
             is LibraryItem.Header ->
-                com.nendo.argosy.ui.screens.settings.components.SectionHeader(
+                com.nendo.argosy.ui.primitives.GroupHeader(
                     stringResource(item.titleRes)
                 )
 
@@ -254,23 +250,12 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 onSelect = { viewModel.setLibraryLayout(LibraryLayout.entries[it]) }
             )
 
-            is LibraryItem.ListStyleItem -> SegmentedPreference(
-                title = stringResource(item.labelRes),
-                options = listOf(
-                    stringResource(R.string.settings_library_list_style_compact),
-                    stringResource(R.string.settings_library_list_style_relaxed)
-                ),
-                selectedIndex = LibraryListStyle.entries.indexOf(display.libraryListStyle),
-                isFocused = isFocused(item),
-                onSelect = { viewModel.setLibraryListStyle(LibraryListStyle.entries[it]) }
-            )
-
             is LibraryItem.GridDensityItem -> SegmentedPreference(
                 title = stringResource(item.labelRes),
-                options = GridDensity.entries.map { d -> stringResource(gridDensityLabelRes(d)) },
-                selectedIndex = GridDensity.entries.indexOf(display.gridDensity),
+                options = LIBRARY_GRID_DENSITIES.map { d -> stringResource(gridDensityLabelRes(d)) },
+                selectedIndex = LIBRARY_GRID_DENSITIES.indexOf(display.gridDensity),
                 isFocused = isFocused(item),
-                onSelect = { viewModel.setGridDensity(GridDensity.entries[it]) }
+                onSelect = { viewModel.setGridDensity(LIBRARY_GRID_DENSITIES[it]) }
             )
 
             is LibraryItem.BoxArtItem -> SegmentedPreference(
@@ -289,8 +274,6 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 title = stringResource(item.labelRes),
                 value = librarySortLabel(context, sortOption, sortDescending),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleLibraryDefaultSort(1) },
-                onPrev = { viewModel.cycleLibraryDefaultSort(-1) },
                 options = librarySortOptions(context),
                 onSelect = { viewModel.setLibraryDefaultSortIndex(it) },
                 pickerRequestToken = pickerToken(item)
@@ -298,7 +281,6 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is LibraryItem.InstalledFirst -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_library_installed_first_subtitle),
                 isEnabled = display.sortInstalledFirst,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.setSortInstalledFirst(!display.sortInstalledFirst) }
@@ -306,7 +288,6 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is LibraryItem.FavoritesFirst -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_library_favorites_first_subtitle),
                 isEnabled = display.sortFavoritesFirst,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.setSortFavoritesFirst(!display.sortFavoritesFirst) }
@@ -316,8 +297,6 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 title = stringResource(item.labelRes),
                 value = platformLabels[platformIndex],
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleLibraryDefaultPlatform(1, platformTokens) },
-                onPrev = { viewModel.cycleLibraryDefaultPlatform(-1, platformTokens) },
                 options = platformLabels,
                 onSelect = { viewModel.setLibraryDefaultPlatform(platformTokens[it]) },
                 pickerRequestToken = pickerToken(item)
@@ -348,8 +327,6 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 title = stringResource(item.labelRes),
                 value = stringResource(libraryPlayersLabelRes(display.libraryDefaultPlayers)),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleLibraryDefaultPlayers(1) },
-                onPrev = { viewModel.cycleLibraryDefaultPlayers(-1) },
                 options = remember(context) {
                     playerTokens.map { context.getString(libraryPlayersLabelRes(it)) }
                 },

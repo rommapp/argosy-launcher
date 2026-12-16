@@ -18,6 +18,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import com.nendo.argosy.data.preferences.SystemKeyboardPreferencesRepository
+import com.nendo.argosy.data.preferences.SystemKeyboardSize
+import com.nendo.argosy.data.preferences.step
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.input.ModalPresenceEffect
@@ -25,12 +28,15 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface ControllerKeyboardEntryPoint {
     fun keyboardLayouts(): KeyboardLayoutRepository
+    fun keyboardPreferences(): SystemKeyboardPreferencesRepository
 }
 
 private object KeyboardLayoutMemory {
@@ -49,7 +55,49 @@ fun ControllerKeyboardHost(routeInput: ((InputHandler?) -> Unit)? = null) {
     DisposableEffect(Unit) {
         onDispose { ControllerKeyboard.reportDockedHeight(0) }
     }
-    val request = current.request
+    val context = LocalContext.current
+    val preferences = remember(context) {
+        EntryPointAccessors.fromApplication(context.applicationContext, ControllerKeyboardEntryPoint::class.java)
+            .keyboardPreferences()
+    }
+    val size by preferences.size.collectAsState(initial = SystemKeyboardSize.COMFORT)
+    val scope = rememberCoroutineScope()
+    ControllerKeyboardPanel(
+        request = current.request,
+        props = current.props,
+        placement = size.placement,
+        onDismiss = { ControllerKeyboard.dismissActive() },
+        onHandOff = { ControllerKeyboard.close(current.request.owner) },
+        routeInput = routeInput,
+        onCycleSize = { scope.launch { preferences.setSize(size.step()) } }
+    )
+}
+
+/**
+ * The text and caret a field reports for itself. Each new [generation] moves the keyboard onto
+ * them, even when they equal an earlier report.
+ */
+data class KeyboardFieldState(val text: String, val caret: Int, val generation: Long)
+
+/**
+ * One keyboard session for a window that owns it, outside [ControllerKeyboard]. [onEdit] gets the
+ * text and caret after each edit, [onCaretMove] each caret move, and [field] moves the keyboard
+ * onto the field's own text and caret.
+ */
+@Composable
+fun ControllerKeyboardPanel(
+    request: ControllerKeyboardRequest,
+    props: ControllerKeyboardLiveProps,
+    placement: KeyboardPlacement,
+    onDismiss: () -> Unit,
+    onHandOff: () -> Unit,
+    routeInput: ((InputHandler?) -> Unit)? = null,
+    field: KeyboardFieldState? = null,
+    onEdit: ((text: String, caret: Int) -> Unit)? = null,
+    onCaretMove: ((Int) -> Unit)? = null,
+    onCycleSize: (() -> Unit)? = null,
+    onDockedHeight: (Int) -> Unit = ControllerKeyboard::reportDockedHeight
+) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val repository = remember(context) {
@@ -60,6 +108,8 @@ fun ControllerKeyboardHost(routeInput: ((InputHandler?) -> Unit)? = null) {
     val clipboard = remember(context) { context.getSystemService(ClipboardManager::class.java) }
     var engine by remember(request) { mutableStateOf<KeyboardEngine?>(null) }
     var choices by remember(request) { mutableStateOf<List<KeyboardLayoutChoice>>(emptyList()) }
+    val currentOnEdit by rememberUpdatedState(onEdit)
+    val currentOnCaretMove by rememberUpdatedState(onCaretMove)
 
     LaunchedEffect(request) {
         val fallbackTag = configuration.locales[0]?.toLanguageTag() ?: "en"
@@ -77,7 +127,8 @@ fun ControllerKeyboardHost(routeInput: ((InputHandler?) -> Unit)? = null) {
         val layout = repository.layout(choice.layoutId)
             ?: repository.layout(KeyboardLayout.QWERTY_LAYOUT_ID)
             ?: return@LaunchedEffect
-        engine = KeyboardEngine(
+        var built: KeyboardEngine? = null
+        built = KeyboardEngine(
             layout = layout,
             session = KeyboardSession(
                 label = request.label,
@@ -85,24 +136,41 @@ fun ControllerKeyboardHost(routeInput: ((InputHandler?) -> Unit)? = null) {
                 languageLabel = languageDisplayName(choice.languageTag),
                 initialText = request.initialText,
                 placeholder = request.placeholder,
-                error = current.props.error,
+                error = props.error,
                 fieldType = request.fieldType,
-                canSubmit = current.props.canSubmit,
-                enabled = current.props.enabled,
-                maxLength = request.maxLength
+                canSubmit = props.canSubmit,
+                enabled = props.enabled,
+                maxLength = request.maxLength,
+                multiLine = request.multiLine
             ),
             doubleTapTimeoutMs = ViewConfiguration.getDoubleTapTimeout().toLong(),
-            onTextChange = request.onTextChange,
+            onTextChange = { text ->
+                request.onTextChange(text)
+                built?.let { currentOnEdit?.invoke(text, it.state.value.caret) }
+            },
             readClipboard = { clipboard.firstText(context) }
         )
+        engine = built
     }
 
     val keyboard = engine ?: return
 
-    LaunchedEffect(keyboard, current.props) {
-        keyboard.updateSession(current.props.error, current.props.canSubmit, current.props.enabled)
-        keyboard.setFocusOutside(current.props.focusOutside)
-        current.props.text?.let(keyboard::syncText)
+    LaunchedEffect(keyboard, props) {
+        keyboard.updateSession(props.error, props.canSubmit, props.enabled)
+        keyboard.setFocusOutside(props.focusOutside)
+        props.text?.let(keyboard::syncText)
+    }
+
+    LaunchedEffect(keyboard, field?.generation) {
+        val reported = field ?: return@LaunchedEffect
+        keyboard.syncText(reported.text)
+        keyboard.setCaret(reported.caret)
+    }
+
+    LaunchedEffect(keyboard) {
+        keyboard.state.map { it.caret }.distinctUntilChanged().collect { caret ->
+            currentOnCaretMove?.invoke(caret)
+        }
     }
 
     val cycleLayout: () -> KeyboardFeedback = {
@@ -114,7 +182,7 @@ fun ControllerKeyboardHost(routeInput: ((InputHandler?) -> Unit)? = null) {
             val next = choices[(index + 1).mod(choices.size)]
             if (next.layoutId == SYSTEM_KEYBOARD_CHOICE_ID) {
                 request.onSystemKeyboard?.invoke()
-                ControllerKeyboard.close(request.owner)
+                onHandOff()
             } else scope.launch {
                 repository.layout(next.layoutId)?.let { layout ->
                     KeyboardLayoutMemory.lastLayoutId = next.layoutId
@@ -127,7 +195,7 @@ fun ControllerKeyboardHost(routeInput: ((InputHandler?) -> Unit)? = null) {
     val onFeedback: (KeyboardFeedback) -> Unit = { feedback ->
         when (feedback) {
             KeyboardFeedback.SUBMITTED -> request.onSubmit()
-            KeyboardFeedback.CLOSED -> ControllerKeyboard.dismissActive()
+            KeyboardFeedback.CLOSED -> onDismiss()
             KeyboardFeedback.LAYOUT_REQUESTED -> cycleLayout()
             else -> Unit
         }
@@ -138,8 +206,24 @@ fun ControllerKeyboardHost(routeInput: ((InputHandler?) -> Unit)? = null) {
         clipboard?.addPrimaryClipChangedListener(listener)
         onDispose { clipboard?.removePrimaryClipChangedListener(listener) }
     }
-    val handler = remember(keyboard) {
-        ControllerKeyboardInputHandler(keyboard, onFeedback, cycleLayout, request.onTopEdge)
+    val currentOnFeedback by rememberUpdatedState(onFeedback)
+    DisposableEffect(keyboard) {
+        val host = Any()
+        ControllerKeyboard.attachPhysicalKeys(host) { keyCode, unicodeChar ->
+            keyboard.typeKey(keyCode, unicodeChar)?.also { currentOnFeedback(it) } != null
+        }
+        onDispose { ControllerKeyboard.detachPhysicalKeys(host) }
+    }
+    val currentOnCycleSize by rememberUpdatedState(onCycleSize)
+    val cyclesSize = onCycleSize != null
+    val handler = remember(keyboard, cyclesSize) {
+        ControllerKeyboardInputHandler(
+            keyboard,
+            onFeedback,
+            cycleLayout,
+            request.onTopEdge,
+            onCycleSize = if (cyclesSize) ({ currentOnCycleSize?.invoke() }) else null
+        )
     }
     if (routeInput != null) {
         val currentRouteInput by rememberUpdatedState(routeInput)
@@ -155,15 +239,16 @@ fun ControllerKeyboardHost(routeInput: ((InputHandler?) -> Unit)? = null) {
     val state by keyboard.state.collectAsState()
     ControllerKeyboardSheet(
         state = state,
-        placement = KeyboardPlacement.DOCKED,
+        placement = placement,
         onKeyTap = { position -> onFeedback(keyboard.tapKey(position)) },
         onKeyLongPress = { position -> onFeedback(keyboard.longTapKey(position)) },
         onAccentTap = { index -> onFeedback(keyboard.tapAccent(index)) },
-        onDismissTap = { ControllerKeyboard.dismissActive() },
+        onDismissTap = onDismiss,
         onCaretTap = { index -> keyboard.setCaret(index) },
         onPasteTap = { onFeedback(keyboard.pasteClipboard()) },
         modifier = Modifier.fillMaxSize(),
-        accessory = request.accessory
+        accessory = request.accessory,
+        onDockedHeight = onDockedHeight
     )
 }
 

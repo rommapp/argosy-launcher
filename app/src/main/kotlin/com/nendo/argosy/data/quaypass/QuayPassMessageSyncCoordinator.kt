@@ -1,7 +1,7 @@
 package com.nendo.argosy.data.quaypass
 
 import android.util.Log
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.social.SocialAuthManager
 import kotlinx.coroutines.CoroutineScope
@@ -28,7 +28,7 @@ import javax.inject.Singleton
 class QuayPassMessageSyncCoordinator @Inject constructor(
     private val socialService: ArgosSocialService,
     private val authManager: SocialAuthManager,
-    private val preferencesRepository: UserPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -41,7 +41,7 @@ class QuayPassMessageSyncCoordinator @Inject constructor(
         scope.launch {
             combine(
                 socialService.connectionState,
-                preferencesRepository.userPreferences
+                syncPreferencesRepository.preferences
             ) { state, prefs ->
                 state to prefs.quayPassMessageSyncPending
             }
@@ -58,10 +58,10 @@ class QuayPassMessageSyncCoordinator @Inject constructor(
     }
 
     private suspend fun flush() {
-        val message = preferencesRepository.userPreferences.first().quayPassGreeting.orEmpty()
+        val message = syncPreferencesRepository.preferences.first().quayPassGreeting.orEmpty()
         val sent = socialService.sendQuayPassMessage(message)
         if (sent) {
-            preferencesRepository.setQuayPassMessageSyncPending(false)
+            syncPreferencesRepository.setQuayPassMessageSyncPending(false)
             Log.i(TAG, "QuayPass message synced to server")
         } else {
             Log.w(TAG, "Failed to send QuayPass message; will retry on next connect")
@@ -69,14 +69,14 @@ class QuayPassMessageSyncCoordinator @Inject constructor(
     }
 
     private suspend fun pull() {
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         val token = prefs.socialSessionToken ?: return
         val me = authManager.fetchMe(token) ?: return
         if (!prefs.quayPassMessageSyncPending) {
-            preferencesRepository.setQuayPassGreetingFromServer(me.user?.quayPassMessage.orEmpty())
+            syncPreferencesRepository.setQuayPassGreetingFromServer(me.user?.quayPassMessage.orEmpty())
         }
         if (!prefs.quayPassAvatarSyncPending) {
-            preferencesRepository.setSocialAvatarFromServer(me.user?.quayPassAvatar)
+            syncPreferencesRepository.setSocialAvatarFromServer(me.user?.quayPassAvatar)
         }
     }
 

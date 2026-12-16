@@ -4,7 +4,7 @@ import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.FirmwareDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.local.entity.FirmwareEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -22,7 +22,7 @@ class BuiltinCoreResolverTest {
 
     private val platformId = 14L
     private val emulatorConfigDao = mockk<EmulatorConfigDao>()
-    private val preferences = mockk<UserPreferencesRepository>()
+    private val preferences = mockk<BuiltinEmulatorPreferencesRepository>()
     private val firmwareDao = mockk<FirmwareDao>()
 
     private fun resolver(
@@ -31,7 +31,9 @@ class BuiltinCoreResolverTest {
         library: List<FirmwareEntity> = emptyList()
     ): BuiltinCoreResolver {
         val systemDir = tempFolder.newFolder()
-        biosFiles.forEach { java.io.File(systemDir, it).writeBytes(byteArrayOf(0)) }
+        biosFiles.forEach { name ->
+            java.io.File(systemDir, name).apply { parentFile?.mkdirs() }.writeBytes(byteArrayOf(0))
+        }
         coEvery { emulatorConfigDao.getByGameId(any()) } returns gameCore?.let {
             EmulatorConfigEntity(platformId = null, gameId = 1L, packageName = null, displayName = null, coreName = it)
         }
@@ -117,6 +119,24 @@ class BuiltinCoreResolverTest {
             "mednafen_psx_hw",
             resolver(gameCore = "mednafen_psx_hw").resolveCoreId(1L, platformId, "psx")
         )
+    }
+
+    @Test
+    fun `Neo Geo CD runs on NeoCD once its BIOS is in the neocd folder`() = runTest {
+        assertEquals("neocd", resolver("neocd/neocd_z.rom").resolveCoreId(1L, platformId, "neogeocd"))
+        assertEquals("neocd", resolver("neocd/uni-bioscd.rom").resolveCoreId(1L, platformId, "neogeocd"))
+    }
+
+    @Test
+    fun `Neo Geo CD falls back to FBNeo without a NeoCD BIOS where NeoCD reads it`() = runTest {
+        assertEquals("fbneo", resolver().resolveCoreId(1L, platformId, "neogeocd"))
+        assertEquals("fbneo", resolver("neocd_z.rom").resolveCoreId(1L, platformId, "neogeocd"))
+    }
+
+    @Test
+    fun `a downloaded NeoCD BIOS not yet copied picks NeoCD`() = runTest {
+        val library = listOf(libraryFirmware("uni-bioscd.rom", md5 = null, platformSlug = "neogeocd"))
+        assertEquals("neocd", resolver(library = library).resolveCoreId(1L, platformId, "neogeocd"))
     }
 
     @Test

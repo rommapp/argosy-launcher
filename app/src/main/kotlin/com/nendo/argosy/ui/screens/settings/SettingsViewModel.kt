@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.ui.common.GradientColorExtractor
 import com.nendo.argosy.ui.common.toHomeGameUi
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.buttonGlyphs
 import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.ui.screens.home.toCompanionDetail
 import com.nendo.argosy.data.cache.ImageCacheManager
@@ -16,6 +18,8 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.InstalledEmulator
 import com.nendo.argosy.data.emulator.RetroArchConfigParser
 import com.nendo.argosy.data.repository.CoreOptionsRepository
+import com.nendo.argosy.data.repository.GameOverlayLayoutRepository
+import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.repository.EmulatorConfigRepository
 import com.nendo.argosy.data.repository.LibretroSettingsRepository
 import com.nendo.argosy.data.repository.PlatformRepository
@@ -26,6 +30,10 @@ import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.github.UpdateRepository
 import com.nendo.argosy.data.remote.jellyfin.JellyfinConnectionManager
 import com.nendo.argosy.data.remote.jellyfin.JellyfinSignInCallbacks
@@ -106,10 +114,15 @@ private const val AMBIENT_LIBRARY_WIDE = -1L
 class SettingsViewModel @Inject constructor(
     @ApplicationContext internal val context: Context,
     internal val preferencesRepository: UserPreferencesRepository,
+    internal val displayPreferences: DisplayPreferencesRepository,
+    internal val syncPreferences: SyncPreferencesRepository,
+    internal val appPreferences: AppPreferencesRepository,
+    internal val storagePreferences: StoragePreferencesRepository,
     internal val hapticManager: HapticFeedbackManager,
     internal val platformRepository: PlatformRepository,
     private val reorderPlatforms: com.nendo.argosy.domain.usecase.platform.ReorderPlatformsUseCase,
     internal val libretroSettingsRepo: LibretroSettingsRepository,
+    internal val overlayLayoutRepository: GameOverlayLayoutRepository,
     internal val touchLayoutRepository: com.nendo.argosy.data.repository.TouchLayoutRepository,
     internal val launchArgsRepo: com.nendo.argosy.data.repository.LaunchArgsRepository,
     internal val keepAlivePolicy: com.nendo.argosy.data.emulator.background.KeepAlivePolicy,
@@ -118,6 +131,7 @@ class SettingsViewModel @Inject constructor(
     internal val emulatorConfigRepo: EmulatorConfigRepository,
     internal val emulatorDetector: EmulatorDetector,
     internal val customEmulatorRepository: com.nendo.argosy.data.emulator.definitions.CustomEmulatorRepository,
+    internal val customEmulatorProfiles: com.nendo.argosy.ui.common.CustomEmulatorProfileCreator,
     internal val builtinCoreResolver: BuiltinCoreResolver,
     internal val romMRepository: RomMRepository,
     internal val notificationManager: NotificationManager,
@@ -140,6 +154,8 @@ class SettingsViewModel @Inject constructor(
     val displayDelegate: DisplaySettingsDelegate,
     val controlsDelegate: ControlsSettingsDelegate,
     val installerDelegate: com.nendo.argosy.ui.screens.settings.delegates.ManagedInstallerSettingsDelegate,
+    val argosyKeyboardDelegate: com.nendo.argosy.ui.screens.settings.delegates.ArgosyKeyboardSettingsDelegate,
+    val dsScreenLayoutDelegate: com.nendo.argosy.ui.screens.settings.delegates.DsScreenLayoutSettingsDelegate,
     val performanceProfilesDelegate: com.nendo.argosy.ui.screens.settings.delegates.PerformanceProfilesSettingsDelegate,
     val soundsDelegate: SoundSettingsDelegate,
     val ambientAudioDelegate: AmbientAudioSettingsDelegate,
@@ -179,7 +195,7 @@ class SettingsViewModel @Inject constructor(
     internal val coreOptionsRepo: CoreOptionsRepository,
     internal val vulkanDriverRepository: com.nendo.argosy.data.emulator.VulkanDriverRepository,
     private val playStatsRepo: com.nendo.argosy.data.repository.PlayStatsRepository,
-    private val biosRepository: com.nendo.argosy.data.repository.BiosRepository,
+    internal val biosRepository: com.nendo.argosy.data.repository.BiosRepository,
     private val savePathValidator: com.nendo.argosy.data.emulator.SavePathValidator,
     internal val jellyfinConnectionManager: JellyfinConnectionManager,
     internal val streamingConfigStore: com.nendo.argosy.data.streaming.StreamingConfigStore,
@@ -352,12 +368,15 @@ class SettingsViewModel @Inject constructor(
         missingRomsDelegate.initialize(viewModelScope)
         displayDelegate.loadPreviewGame(viewModelScope)
         displayDelegate.observeScreenCapturePermission(viewModelScope)
+        displayDelegate.observeDisplayRole(viewModelScope)
         permissionsDelegate.observeLockScreenArt(viewModelScope)
         permissionsDelegate.observePrivilegedAccess(viewModelScope)
         routeStartControllerDetectionPolling(this)
         controlsDelegate.observeActiveControllerProfile(viewModelScope)
         controlsDelegate.observeNavAvailability(viewModelScope)
         installerDelegate.observeJobs(viewModelScope)
+        argosyKeyboardDelegate.observeSize(viewModelScope)
+        dsScreenLayoutDelegate.observe(viewModelScope)
         performanceProfilesDelegate.start(viewModelScope)
         viewModelScope.launch {
             appsRepository.packageChanges.collect { packageName ->
@@ -524,8 +543,8 @@ class SettingsViewModel @Inject constructor(
                 }
             }
 
-            val globalDefaults = preferencesRepository.getGlobalDownloadDefaults()
-            val overrides = preferencesRepository.getDownloadPlatformOverrides(platformSlug)
+            val globalDefaults = syncPreferences.getGlobalDownloadDefaults()
+            val overrides = syncPreferences.getDownloadPlatformOverrides(platformSlug)
 
             _uiState.update { it.copy(
                 platformDetail = it.platformDetail.copy(
@@ -773,13 +792,13 @@ class SettingsViewModel @Inject constructor(
     fun setBuiltinFramesEnabled(enabled: Boolean) = routeSetBuiltinFramesEnabled(this, enabled)
     fun setBuiltinLibretroEnabled(enabled: Boolean) = routeSetBuiltinLibretroEnabled(this, enabled)
     fun setIngameMenuTwoColumn(enabled: Boolean) = routeSetIngameMenuTwoColumn(this, enabled)
-    fun setHudEnabled(enabled: Boolean) = routeSetHudEnabled(this, enabled)
-    fun setHudCorner(corner: String) = routeSetHudCorner(this, corner)
-    fun setHudShowBattery(enabled: Boolean) = routeSetHudShowBattery(this, enabled)
-    fun setHudShowClock(enabled: Boolean) = routeSetHudShowClock(this, enabled)
-    fun setHudShowPlaytime(enabled: Boolean) = routeSetHudShowPlaytime(this, enabled)
-    fun setHudShowFps(enabled: Boolean) = routeSetHudShowFps(this, enabled)
-    fun setHudShowLastSave(enabled: Boolean) = routeSetHudShowLastSave(this, enabled)
+    fun editOverlay(transform: (GameOverlayLayout) -> GameOverlayLayout) = routeEditOverlay(this, transform)
+    fun navigateToGameOverlay() = routeNavigateToGameOverlay(this)
+    fun focusOverlayEditor(focus: com.nendo.argosy.ui.common.OverlayPageFocus) = routeFocusOverlayEditor(this, focus)
+    fun runOverlayCommand(command: com.nendo.argosy.ui.common.OverlayPageCommand?) {
+        routeRunOverlayCommand(this, command)
+    }
+    fun tapOverlayMap(place: com.nendo.argosy.ui.common.OverlayPlace) = routeOverlayMapTap(this, place)
     fun setBuiltinFilter(value: String) = routeSetBuiltinFilter(this, value)
     fun setBuiltinAspectRatio(value: String) = routeSetBuiltinAspectRatio(this, value)
     fun setBuiltinPortraitPosition(value: String) = routeSetBuiltinPortraitPosition(this, value)
@@ -829,6 +848,7 @@ class SettingsViewModel @Inject constructor(
     fun moveAppPickerFocus(delta: Int) = routeMoveAppPickerFocus(this, delta)
     fun toggleAppPickerCreateProfile() = routeToggleAppPickerCreateProfile(this)
     fun confirmAppPickerSelection() = routeConfirmAppPickerSelection(this)
+    fun reloadCustomEmulators() = routeReloadCustomEmulators(this)
     fun setBuiltinRumbleEnabled(enabled: Boolean) = routeSetBuiltinRumbleEnabled(this, enabled)
     fun setBuiltinMotionEnabled(enabled: Boolean) = routeSetBuiltinMotionEnabled(this, enabled)
     fun setBuiltinGyroAimInvertX(enabled: Boolean) = routeSetBuiltinGyroAimInvertX(this, enabled)
@@ -867,6 +887,9 @@ class SettingsViewModel @Inject constructor(
     val activeController: StateFlow<com.nendo.argosy.core.input.ActiveController?> =
         connectedControllerTracker.activeController
     fun holdActiveController(held: Boolean) = connectedControllerTracker.holdActiveController(held)
+
+    internal fun buttonGlyphs(): ButtonGlyphs =
+        preferencesRepository.latest?.buttonGlyphs(connectedControllerTracker.activePad.value) ?: ButtonGlyphs()
 
     suspend fun getControllerMapping(
         controller: com.nendo.argosy.data.repository.ControllerInfo,
@@ -972,24 +995,6 @@ class SettingsViewModel @Inject constructor(
     fun requestCustomFrameRemoval(frameId: String) = routeRequestCustomFrameRemoval(this, frameId)
     fun confirmCustomFrameRemoval() = routeConfirmCustomFrameRemoval(this)
     fun cancelCustomFrameRemoval() = routeCancelCustomFrameRemoval(this)
-
-    fun addShaderToStack(id: String, name: String) = shaderChainManager.addShaderToStack(id, name)
-    fun removeShaderFromStack() = shaderChainManager.removeShaderFromStack()
-    fun liftShader() = shaderChainManager.liftShader()
-    fun moveHeldShader(delta: Int) = shaderChainManager.moveHeldShader(delta)
-    fun dropShader() = shaderChainManager.dropShader()
-    fun cancelShaderLift() = shaderChainManager.cancelShaderLift()
-    fun selectShaderInStack(index: Int) = shaderChainManager.selectShaderInStack(index)
-    fun cycleShaderTab(direction: Int) = shaderChainManager.cycleShaderTab(direction)
-    fun showShaderPicker() = shaderChainManager.showShaderPicker()
-    fun dismissShaderPicker() = shaderChainManager.dismissShaderPicker()
-    fun setShaderPickerFocusIndex(index: Int) = shaderChainManager.setShaderPickerFocusIndex(index)
-    fun moveShaderPickerFocus(delta: Int) = shaderChainManager.moveShaderPickerFocus(delta)
-    fun jumpShaderPickerSection(direction: Int) = shaderChainManager.jumpShaderPickerSection(direction)
-    fun confirmShaderPickerSelection() = shaderChainManager.confirmShaderPickerSelection()
-    fun moveShaderParamFocus(delta: Int) = shaderChainManager.moveShaderParamFocus(delta)
-    fun adjustShaderParam(direction: Int) = shaderChainManager.adjustShaderParam(direction)
-    fun resetShaderParam() = shaderChainManager.resetShaderParam()
 
     fun cycleBuiltinFilter(direction: Int) = routeCycleBuiltinFilter(this, direction)
     fun cycleBuiltinAspectRatio(direction: Int) = routeCycleBuiltinAspectRatio(this, direction)
@@ -1124,6 +1129,16 @@ class SettingsViewModel @Inject constructor(
 
     fun touchFocusRow(index: Int) = routeTouchFocus(this, index)
 
+    fun selectRailEntry(entry: SettingsRailEntry) = routeRailTap(this, entry)
+
+    fun focusRail() = routeRailFocus(this)
+
+    fun focusRows() {
+        routeRailEnterRows(this)
+    }
+
+    fun settleRail() = routeRailSettle(this)
+
     fun enterTouchMode() {
         _uiState.update { if (it.isTouchMode) it else it.copy(isTouchMode = true) }
     }
@@ -1135,6 +1150,8 @@ class SettingsViewModel @Inject constructor(
     fun requestEnumPicker(key: String) {
         _uiState.update { it.copy(enumPickerKey = key, enumPickerToken = it.enumPickerToken + 1) }
     }
+
+    fun requestFocusedEnumPicker() = requestEnumPicker(FOCUSED_ROW_ENUM_PICKER_KEY)
 
     fun moveFocusWrapped(delta: Int, maxIndex: Int): Boolean {
         var moved = false
@@ -1218,9 +1235,6 @@ class SettingsViewModel @Inject constructor(
     fun setPrimaryColor(color: Int?) = displayDelegate.setPrimaryColor(viewModelScope, color)
     fun adjustHue(delta: Float) = displayDelegate.adjustHue(viewModelScope, delta)
     fun resetToDefaultColor() = displayDelegate.resetToDefaultColor(viewModelScope)
-    fun setSecondaryColor(color: Int?) = displayDelegate.setSecondaryColor(viewModelScope, color)
-    fun adjustSecondaryHue(delta: Float) = displayDelegate.adjustSecondaryHue(viewModelScope, delta)
-    fun resetToDefaultSecondaryColor() = displayDelegate.resetToDefaultSecondaryColor(viewModelScope)
     fun adjustSurfaceTintBleed(delta: Int) = displayDelegate.adjustSurfaceTintBleed(viewModelScope, delta)
     fun cycleSurfaceTintBleed() = displayDelegate.cycleSurfaceTintBleed(viewModelScope)
     fun setSurfaceMaterial(material: com.nendo.argosy.data.preferences.SurfaceMaterial) =
@@ -1253,26 +1267,23 @@ class SettingsViewModel @Inject constructor(
     fun setLibraryLayout(layout: com.nendo.argosy.data.preferences.LibraryLayout) =
         displayDelegate.setLibraryLayout(viewModelScope, layout)
 
-    fun setLibraryListStyle(style: com.nendo.argosy.data.preferences.LibraryListStyle) =
-        displayDelegate.setLibraryListStyle(viewModelScope, style)
-
     fun setLibraryBoxArt3d(enabled: Boolean) = displayDelegate.setLibraryBoxArt3d(viewModelScope, enabled)
 
     fun setHomeBoxArt3d(enabled: Boolean) =
         setHomeLayout(uiState.value.display.homeLayout.copy(boxArt3d = enabled))
 
-    fun setUiScale(scale: Int) = displayDelegate.setUiScale(viewModelScope, scale)
+    fun setUiScaleStep(step: com.nendo.argosy.data.preferences.UiScaleStep) =
+        displayDelegate.setUiScaleStep(viewModelScope, step)
+    fun cycleUiScaleStep(direction: Int = 1) =
+        displayDelegate.cycleUiScaleStep(viewModelScope, direction)
 
     fun setReduceAnimations(enabled: Boolean) = displayDelegate.setReduceAnimations(viewModelScope, enabled)
 
-    fun adjustUiScale(delta: Int) = routeAdjustUiScale(this, delta)
-
     fun adjustGripReservePercent(delta: Int) = routeAdjustGripReservePercent(this, delta)
 
-    fun adjustBackgroundBlur(delta: Int) = routeAdjustBackgroundBlur(this, delta)
+    fun adjustHomeArtBlur(delta: Int) = routeAdjustHomeArtBlur(this, delta)
     fun adjustBackgroundSaturation(delta: Int) = routeAdjustBackgroundSaturation(this, delta)
     fun adjustBackgroundOpacity(delta: Int) = routeAdjustBackgroundOpacity(this, delta)
-    fun cycleBackgroundBlur() = routeCycleBackgroundBlur(this)
     fun cycleBackgroundSaturation() = routeCycleBackgroundSaturation(this)
     fun cycleBackgroundOpacity() = routeCycleBackgroundOpacity(this)
 
@@ -1285,8 +1296,6 @@ class SettingsViewModel @Inject constructor(
     fun setPresentationStyle(style: com.nendo.argosy.domain.model.PresentationStyle) =
         displayDelegate.setPresentationStyle(viewModelScope, style)
     fun adjustPresentationBackgroundBlur(delta: Int) = routeAdjustPresentationBackgroundBlur(this, delta)
-    fun setUseAccentColorFooter(use: Boolean) = displayDelegate.setUseAccentColorFooter(viewModelScope, use)
-    fun setCompactFooter(enabled: Boolean) = displayDelegate.setCompactFooter(viewModelScope, enabled)
     fun setHideSystemNavigationBar(hide: Boolean) =
         displayDelegate.setHideSystemNavigationBar(viewModelScope, hide)
     fun setHideSystemStatusBar(hide: Boolean) = displayDelegate.setHideSystemStatusBar(viewModelScope, hide)
@@ -1294,6 +1303,10 @@ class SettingsViewModel @Inject constructor(
         displayDelegate.setScreenOrientation(viewModelScope, mode)
     fun cycleScreenOrientation(direction: Int = 1) =
         displayDelegate.cycleScreenOrientation(viewModelScope, direction)
+    fun setFilePicker(mode: com.nendo.argosy.data.preferences.FilePickerMode) =
+        displayDelegate.setFilePicker(viewModelScope, mode)
+    fun cycleFilePicker(direction: Int = 1) =
+        displayDelegate.cycleFilePicker(viewModelScope, direction)
     fun setQuickPanelInEmulators(enabled: Boolean) {
         permissionsDelegate.refreshPermissions()
         displayDelegate.setQuickPanelInEmulators(
@@ -1308,6 +1321,10 @@ class SettingsViewModel @Inject constructor(
         permissionsDelegate.openAccessibilitySettings()
     }
     fun setLockScreenArt(enabled: Boolean) = displayDelegate.setLockScreenArt(viewModelScope, enabled)
+    fun setLockScreenStyle(style: com.nendo.argosy.data.preferences.LockScreenStyle) =
+        displayDelegate.setLockScreenStyle(viewModelScope, style)
+    fun cycleLockScreenStyle(direction: Int = 1) =
+        displayDelegate.cycleLockScreenStyle(viewModelScope, direction)
     fun setPreLaunchRecaps(enabled: Boolean) = displayDelegate.setPreLaunchRecaps(viewModelScope, enabled)
     fun setMonthlyRecap(enabled: Boolean) = displayDelegate.setMonthlyRecap(viewModelScope, enabled)
     fun setNotificationsEnabled(enabled: Boolean) =
@@ -1327,6 +1344,18 @@ class SettingsViewModel @Inject constructor(
     fun setHomeAppAvailable(available: Boolean) =
         displayDelegate.setHomeAppAvailable(viewModelScope, available)
     fun refreshDefaultHome() = displayDelegate.refreshDefaultHome(viewModelScope)
+    fun refreshArgosyKeyboard() = argosyKeyboardDelegate.refreshStatus(viewModelScope)
+    fun activateArgosyKeyboard() = argosyKeyboardDelegate.activate(viewModelScope)
+    fun setSystemKeyboardSize(size: com.nendo.argosy.data.preferences.SystemKeyboardSize) =
+        argosyKeyboardDelegate.setSize(viewModelScope, size)
+    fun cycleSystemKeyboardSize(direction: Int = 1) =
+        argosyKeyboardDelegate.cycleSize(viewModelScope, direction)
+    fun selectDsScreenLayout(
+        orientation: com.nendo.argosy.data.preferences.DsScreenOrientation,
+        layout: com.nendo.argosy.data.preferences.DsScreenLayout
+    ) = dsScreenLayoutDelegate.select(viewModelScope, orientation, layout)
+    fun cycleDsScreenLayout(orientation: com.nendo.argosy.data.preferences.DsScreenOrientation, direction: Int) =
+        dsScreenLayoutDelegate.cycle(viewModelScope, orientation, direction)
     fun setIconPack(packageName: String?) = displayDelegate.setIconPack(viewModelScope, packageName)
     fun cycleIconPack(direction: Int) = displayDelegate.cycleIconPack(viewModelScope, direction)
 
@@ -1347,6 +1376,10 @@ class SettingsViewModel @Inject constructor(
 
     fun navigateToBoxArt() = routeNavigateToBoxArt(this)
     fun navigateToControllerGrip() = routeNavigateToControllerGrip(this)
+    fun navigateToGameButtons() = routeNavigateToGameButtons(this)
+    fun navigateToControls() = routeNavigateToControls(this)
+    fun setControlsGuideView(view: com.nendo.argosy.data.model.GameButtonView) =
+        controlsDelegate.setControlsGuideView(view)
 
     fun navigateToHomeScreen() = routeNavigateToHomeScreen(this)
     fun navigateToAmbientLed() = routeNavigateToAmbientLed(this)
@@ -1376,6 +1409,7 @@ class SettingsViewModel @Inject constructor(
     fun refreshPlaySessionsFromRomm() = playTimeDelegate.refreshFromRomm(viewModelScope)
     fun setPlayTimeScrub(scrub: PlayTimeScrub, index: Int) = playTimeDelegate.setScrub(scrub, index)
     fun setPlayTimeEngagedFigure(figure: PlayTimeFigure?) = playTimeDelegate.setEngagedFigure(figure)
+    fun setPlayTimeTab(tab: PlayTimeTab) = playTimeDelegate.setTab(tab)
 
     fun scrubPlayTime(scrub: PlayTimeScrub, direction: Int, step: Int = 1) {
         val playTime = _uiState.value.playTime
@@ -1482,25 +1516,17 @@ class SettingsViewModel @Inject constructor(
     fun setStoragePlatformHighlightedCategory(index: Int) =
         storagePlatformGamesDelegate.setHighlightedCategory(index)
 
-    fun onStoragePlatformCoverTap(gameIndex: Int, gameId: Long) {
+    fun setStoragePlatformFocusZone(zone: StoragePlatformFocusZone) =
+        storagePlatformGamesDelegate.setFocusZone(zone)
+
+    fun onStoragePlatformGameTap(gameIndex: Int) {
         setFocusIndex(gameIndex)
-        storagePlatformGamesDelegate.setHighlightedCategory(0)
-        storagePlatformGamesDelegate.requestDeleteConfirm(gameId)
+        storagePlatformGamesDelegate.setFocusZone(StoragePlatformFocusZone.DETAIL)
     }
 
-    fun onStoragePlatformCategoryTap(
-        gameIndex: Int,
-        categoryIndex: Int,
-        gameId: Long,
-        bucket: com.nendo.argosy.domain.usecase.storage.GameStorageBucket
-    ) {
-        setFocusIndex(gameIndex)
-        storagePlatformGamesDelegate.setHighlightedCategory(categoryIndex)
-        if (bucket == com.nendo.argosy.domain.usecase.storage.GameStorageBucket.BASE) {
-            storagePlatformGamesDelegate.requestDeleteConfirm(gameId)
-        } else {
-            storagePlatformGamesDelegate.requestCategoryDeleteConfirm(gameId, bucket)
-        }
+    fun onStoragePlatformDetailTap(stopIndex: Int) {
+        storagePlatformGamesDelegate.setFocusZone(StoragePlatformFocusZone.DETAIL)
+        storagePlatformGamesDelegate.setHighlightedCategory(stopIndex)
     }
 
     fun requestStoragePlatformCategoryDelete(
@@ -1739,6 +1765,7 @@ class SettingsViewModel @Inject constructor(
     fun setSwapAB(enabled: Boolean) = controlsDelegate.setSwapAB(viewModelScope, enabled)
     fun setSwapXY(enabled: Boolean) = controlsDelegate.setSwapXY(viewModelScope, enabled)
     fun setControllerLayout(layout: String) = controlsDelegate.setControllerLayout(viewModelScope, layout)
+    fun setButtonIcons(icons: String) = controlsDelegate.setButtonIcons(viewModelScope, icons)
     fun refreshDetectedLayout() = controlsDelegate.refreshDetectedLayout()
     fun setSwapStartSelect(enabled: Boolean) = controlsDelegate.setSwapStartSelect(viewModelScope, enabled)
     fun forgetActiveController() = controlsDelegate.forgetActiveController(viewModelScope)
@@ -1750,6 +1777,15 @@ class SettingsViewModel @Inject constructor(
     fun setSelectRCombo(value: String) = controlsDelegate.setSelectRCombo(viewModelScope, value)
     fun setMenuWrapMode(mode: com.nendo.argosy.data.preferences.MenuWrapMode) = controlsDelegate.setMenuWrapMode(viewModelScope, mode)
     fun setSelectSwapMode(mode: com.nendo.argosy.data.preferences.SelectSwapMode) = controlsDelegate.setSelectSwapMode(viewModelScope, mode)
+    fun setGameButtonsGesture(gesture: com.nendo.argosy.data.model.GameButtonGesture) =
+        controlsDelegate.setGameButtonsGesture(gesture)
+    fun openGameButtonsPicker(slot: com.nendo.argosy.data.model.GameButtonSlot) =
+        controlsDelegate.openGameButtonsPicker(slot)
+    fun closeGameButtonsPicker() = controlsDelegate.closeGameButtonsPicker()
+    fun moveGameButtonsPickerFocus(delta: Int) = controlsDelegate.moveGameButtonsPickerFocus(delta)
+    fun pickGameButtonAction(action: com.nendo.argosy.data.model.GameButtonAction): Boolean =
+        controlsDelegate.pickGameButtonAction(viewModelScope, action)
+    fun confirmGameButtonsPicker(): Boolean = controlsDelegate.confirmGameButtonsPicker(viewModelScope)
     fun startShortcutCapture(shortcut: com.nendo.argosy.ui.input.UiShortcut) = controlsDelegate.startShortcutCapture(shortcut)
     fun cancelShortcutCapture() = controlsDelegate.cancelShortcutCapture()
     fun openButtonCheck() {
@@ -1817,6 +1853,14 @@ class SettingsViewModel @Inject constructor(
         performanceProfilesDelegate.cycleDefault(viewModelScope, direction)
     fun selectPerformanceDefault(index: Int) =
         performanceProfilesDelegate.selectDefault(viewModelScope, index)
+    fun selectPlatformPerformanceProfile(platformSlug: String, index: Int) =
+        performanceProfilesDelegate.selectPlatformProfile(viewModelScope, platformSlug, index)
+    fun cyclePlatformPerformanceProfile(platformSlug: String, direction: Int) {
+        val state = performanceProfilesDelegate.state.value
+        val choices = state.tierChoices
+        val current = choices.indexOf(state.platformProfileIds[platformSlug]).coerceAtLeast(0)
+        selectPlatformPerformanceProfile(platformSlug, (current + direction).mod(choices.size))
+    }
     fun openPerformanceProfileOptions(profileId: String) = performanceProfilesDelegate.openOptions(profileId)
     fun closePerformanceProfileOptions() = performanceProfilesDelegate.closeOptions()
     fun movePerformanceProfileOptionsFocus(delta: Int) = performanceProfilesDelegate.moveOptionsFocus(delta)
@@ -1978,7 +2022,7 @@ class SettingsViewModel @Inject constructor(
             st.copy(platformDetail = st.platformDetail.copy(downloadOverrides = overrides))
         }
         viewModelScope.launch {
-            preferencesRepository.setDownloadCategoryPlatformOverride(slug, categoryKey, include)
+            syncPreferences.setDownloadCategoryPlatformOverride(slug, categoryKey, include)
         }
     }
 
@@ -2011,7 +2055,7 @@ class SettingsViewModel @Inject constructor(
             st.copy(platformDetail = st.platformDetail.copy(downloadOverrides = emptyMap()))
         }
         viewModelScope.launch {
-            keys.forEach { preferencesRepository.setDownloadCategoryPlatformOverride(slug, it, null) }
+            keys.forEach { syncPreferences.setDownloadCategoryPlatformOverride(slug, it, null) }
         }
     }
 
@@ -2641,6 +2685,39 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    val launchEmulatorBiosFolderPicker: SharedFlow<EmulatorBiosFolderPick> = biosDelegate.launchEmulatorFolderPicker
+
+    fun openEmulatorBiosFolderPicker(config: PlatformEmulatorConfig) {
+        val emulatorId = config.biosEmulatorId ?: return
+        val folder = config.biosFolder ?: return
+        biosDelegate.openEmulatorFolderPicker(
+            viewModelScope,
+            EmulatorBiosFolderPick(emulatorId, config.biosEmulatorName ?: emulatorId, folder.path)
+        )
+    }
+
+    fun setEmulatorBiosFolder(emulatorId: String, path: String?) =
+        biosDelegate.setEmulatorFolder(viewModelScope, emulatorId, path) { loadSettings() }
+
+    fun resetEmulatorBiosFolder(config: PlatformEmulatorConfig) {
+        val emulatorId = config.biosEmulatorId ?: return
+        if (config.biosFolder?.source != com.nendo.argosy.data.emulator.BiosFolderSource.CUSTOM) return
+        setEmulatorBiosFolder(emulatorId, null)
+    }
+
+    fun openEmulatorBiosFolderEditor(config: PlatformEmulatorConfig) {
+        val emulatorId = config.biosEmulatorId ?: return
+        val folder = config.biosFolder ?: return
+        biosDelegate.openEmulatorFolderEditor(emulatorId, config.biosEmulatorName ?: emulatorId, folder.path)
+    }
+
+    fun closeEmulatorBiosFolderEditor() = biosDelegate.closeEmulatorFolderEditor()
+    fun setEmulatorBiosFolderText(text: String) = biosDelegate.setEmulatorFolderEditorText(text)
+    fun moveEmulatorBiosFolderEditorRow(row: TextEntryRow) = biosDelegate.moveEmulatorFolderEditorRow(row)
+    fun moveEmulatorBiosFolderEditorButton(delta: Int) = biosDelegate.moveEmulatorFolderEditorButton(delta)
+    fun confirmEmulatorBiosFolderEditor() = biosDelegate.confirmEmulatorFolderEditor(viewModelScope) { loadSettings() }
+    fun submitEmulatorBiosFolderEditor() = biosDelegate.submitEmulatorFolderEditor(viewModelScope) { loadSettings() }
+
     fun resetBiosToDefault() = biosDelegate.resetBiosToDefault(viewModelScope)
     fun moveBiosActionFocus(delta: Int) = biosDelegate.moveActionFocus(delta)
 
@@ -2674,8 +2751,8 @@ class SettingsViewModel @Inject constructor(
         socialRepository.connectionState.onEach { state ->
             when (state) {
                 is SocialConnectionState.Disconnected -> {
-                    val prefs = preferencesRepository.userPreferences.first()
-                    if (prefs.isSocialLinked) {
+                    val sync = syncPreferences.preferences.first()
+                    if (sync.socialSessionToken != null) {
                         _uiState.update { it.copy(social = it.social.copy(
                             authStatus = SocialAuthStatus.CONNECTING
                         )) }
@@ -2691,24 +2768,24 @@ class SettingsViewModel @Inject constructor(
                     )) }
                 }
                 is SocialConnectionState.Connected -> {
-                    val prefs = preferencesRepository.userPreferences.first()
+                    val sync = syncPreferences.preferences.first()
                     _uiState.update { it.copy(social = SocialState(
                         authStatus = SocialAuthStatus.CONNECTED,
                         username = state.user.username,
                         displayName = state.user.displayName,
                         avatarColor = state.user.avatarColor,
-                        avatarDoodle = prefs.socialAvatarDoodle,
-                        avatarUseDoodle = prefs.socialAvatarUseDoodle,
-                        onlineStatusEnabled = prefs.socialOnlineStatusEnabled,
-                        showNowPlaying = prefs.socialShowNowPlaying,
-                        notifyFriendOnline = prefs.socialNotifyFriendOnline,
-                        notifyFriendPlaying = prefs.socialNotifyFriendPlaying,
-                        suppressNotificationsInGame = prefs.socialSuppressNotificationsInGame,
+                        avatarDoodle = sync.socialAvatarDoodle,
+                        avatarUseDoodle = sync.socialAvatarUseDoodle,
+                        onlineStatusEnabled = sync.socialOnlineStatusEnabled,
+                        showNowPlaying = sync.socialShowNowPlaying,
+                        notifyFriendOnline = sync.socialNotifyFriendOnline,
+                        notifyFriendPlaying = sync.socialNotifyFriendPlaying,
+                        suppressNotificationsInGame = sync.socialSuppressNotificationsInGame,
                         discordLinked = socialRepository.discordLinked.value,
                         discordUsername = socialRepository.discordUsername.value,
-                        discordRichPresenceEnabled = prefs.discordRichPresenceEnabled,
+                        discordRichPresenceEnabled = sync.discordRichPresenceEnabled,
                         discordPresenceState = discordPresenceManager.state.value,
-                        quayPassEnabled = prefs.quayPassEnabled
+                        quayPassEnabled = sync.quayPassEnabled
                     )) }
                 }
                 is SocialConnectionState.AwaitingAuth -> {
@@ -2740,7 +2817,7 @@ class SettingsViewModel @Inject constructor(
             )) }
         }.launchIn(viewModelScope)
 
-        preferencesRepository.userPreferences
+        syncPreferences.preferences
             .map { it.quayPassEnabled }
             .distinctUntilChanged()
             .onEach { enabled ->
@@ -2874,14 +2951,14 @@ class SettingsViewModel @Inject constructor(
 
     private fun observeAvatarPreferences() {
         viewModelScope.launch {
-            preferencesRepository.userPreferences.collect { prefs ->
+            syncPreferences.preferences.collect { sync ->
                 _uiState.update {
-                    if (it.social.avatarDoodle == prefs.socialAvatarDoodle &&
-                        it.social.avatarUseDoodle == prefs.socialAvatarUseDoodle
+                    if (it.social.avatarDoodle == sync.socialAvatarDoodle &&
+                        it.social.avatarUseDoodle == sync.socialAvatarUseDoodle
                     ) it
                     else it.copy(social = it.social.copy(
-                        avatarDoodle = prefs.socialAvatarDoodle,
-                        avatarUseDoodle = prefs.socialAvatarUseDoodle
+                        avatarDoodle = sync.socialAvatarDoodle,
+                        avatarUseDoodle = sync.socialAvatarUseDoodle
                     ))
                 }
             }
@@ -2890,7 +2967,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setSocialAvatarUseDoodle(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialAvatarUseDoodle(enabled)
+            syncPreferences.setSocialAvatarUseDoodle(enabled)
             _uiState.update { it.copy(social = it.social.copy(avatarUseDoodle = enabled)) }
         }
     }
@@ -2901,7 +2978,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setSocialOnlineStatus(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialOnlineStatusEnabled(enabled)
+            syncPreferences.setSocialOnlineStatusEnabled(enabled)
             _uiState.update { it.copy(social = it.social.copy(
                 onlineStatusEnabled = enabled
             )) }
@@ -3040,7 +3117,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setSocialShowNowPlaying(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialShowNowPlaying(enabled)
+            syncPreferences.setSocialShowNowPlaying(enabled)
             _uiState.update { it.copy(social = it.social.copy(
                 showNowPlaying = enabled
             )) }
@@ -3049,7 +3126,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setSocialNotifyFriendOnline(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialNotifyFriendOnline(enabled)
+            syncPreferences.setSocialNotifyFriendOnline(enabled)
             _uiState.update { it.copy(social = it.social.copy(
                 notifyFriendOnline = enabled
             )) }
@@ -3058,7 +3135,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setSocialNotifyFriendPlaying(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialNotifyFriendPlaying(enabled)
+            syncPreferences.setSocialNotifyFriendPlaying(enabled)
             _uiState.update { it.copy(social = it.social.copy(
                 notifyFriendPlaying = enabled
             )) }
@@ -3067,7 +3144,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setSocialSuppressNotificationsInGame(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setSocialSuppressNotificationsInGame(enabled)
+            syncPreferences.setSocialSuppressNotificationsInGame(enabled)
             _uiState.update { it.copy(social = it.social.copy(
                 suppressNotificationsInGame = enabled
             )) }
@@ -3076,7 +3153,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setQuayPassEnabled(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setQuayPassEnabled(enabled)
+            syncPreferences.setQuayPassEnabled(enabled)
         }
     }
 
@@ -3090,13 +3167,13 @@ class SettingsViewModel @Inject constructor(
 
     fun onBlePermissionResult(granted: Boolean) {
         if (granted) {
-            viewModelScope.launch { preferencesRepository.setQuayPassEnabled(true) }
+            viewModelScope.launch { syncPreferences.setQuayPassEnabled(true) }
         }
     }
 
     fun setDiscordRichPresence(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setDiscordRichPresenceEnabled(enabled)
+            syncPreferences.setDiscordRichPresenceEnabled(enabled)
             _uiState.update { it.copy(social = it.social.copy(
                 discordRichPresenceEnabled = enabled
             )) }

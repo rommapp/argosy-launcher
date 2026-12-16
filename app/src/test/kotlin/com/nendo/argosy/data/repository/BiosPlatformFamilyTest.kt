@@ -4,8 +4,9 @@ import android.content.Context
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.local.dao.FirmwareDao
 import com.nendo.argosy.data.local.entity.FirmwareEntity
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferences
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -34,19 +35,24 @@ class BiosPlatformFamilyTest {
         firmwareDao = mockk(relaxed = true)
         val context = mockk<Context>(relaxed = true)
         every { context.filesDir } returns File(tempDir, "files").apply { mkdirs() }
-        val prefs = mockk<UserPreferencesRepository>(relaxed = true)
-        val values = mockk<UserPreferences>(relaxed = true)
+        val prefs = mockk<StoragePreferencesRepository>(relaxed = true)
+        val values = mockk<StoragePreferences>(relaxed = true)
         every { values.customBiosPath } returns null
         every { prefs.preferences } returns flowOf(values)
+        val builtinPrefs = mockk<BuiltinEmulatorPreferencesRepository>(relaxed = true)
+        every { builtinPrefs.isBuiltinLibretroEnabled() } returns flowOf(false)
         repository = BiosRepository(
             context = context,
             firmwareDao = firmwareDao,
             platformDao = mockk(relaxed = true),
-            userPreferencesRepository = prefs,
+            storagePreferencesRepository = prefs,
+            builtinEmulatorPreferencesRepository = builtinPrefs,
             switchKeyManager = mockk(relaxed = true),
             attributionRepository = mockk(relaxed = true),
             fal = mockk(relaxed = true),
-            peanutsBios = mockk(relaxed = true)
+            peanutsBios = mockk(relaxed = true),
+            emulatorResolver = mockk(relaxed = true),
+            biosFolders = biosFoldersOf()
         )
     }
 
@@ -130,7 +136,7 @@ class BiosPlatformFamilyTest {
         val copied = repository.distributeBiosToEmulator("neogeocd", EmulatorRegistry.BUILTIN_PACKAGE)
 
         assertEquals(1, copied)
-        assertTrue(systemFile("neocd.bin").isFile)
+        assertTrue(systemFile("neocd/neocd.bin").isFile)
         assertFalse(systemFile("neogeo.zip").exists())
     }
 

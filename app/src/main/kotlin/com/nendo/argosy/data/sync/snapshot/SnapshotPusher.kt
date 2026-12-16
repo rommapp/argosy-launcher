@@ -3,6 +3,7 @@ package com.nendo.argosy.data.sync.snapshot
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.remote.romm.RomMSnapshotConflict
+import com.nendo.argosy.util.runCatchingCancellable
 import com.squareup.moshi.Moshi
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -76,7 +77,7 @@ class SnapshotPusher @Inject constructor(moshi: Moshi) {
         val parts = buildList {
             add(MultipartBody.Part.createFormData(MANIFEST_PART, null, manifest.toString().toRequestBody(JSON)))
             if (save != null) {
-                add(MultipartBody.Part.createFormData(SAVE_PART, save.name, save.data.toRequestBody(OCTET_STREAM)))
+                add(MultipartBody.Part.createFormData(SAVE_PART, save.name, save.bytes.requestBody(OCTET_STREAM)))
             }
             screenshot?.takeIf { it.isFile }?.let {
                 add(MultipartBody.Part.createFormData(SAVE_SCREENSHOT_PART, it.name, it.asRequestBody(JPEG)))
@@ -89,7 +90,7 @@ class SnapshotPusher @Inject constructor(moshi: Moshi) {
                 }
             }
         }
-        val response = runCatching { api.pushSnapshot(deviceId, parts) }.getOrElse {
+        val response = runCatchingCancellable { api.pushSnapshot(deviceId, parts) }.getOrElse {
             return Attempt(PushOutcome.Failed("push failed: ${it.message}", SnapshotFailure.OFFLINE))
         }
         val body = if (response.isSuccessful) response.body()?.string() else response.errorBody()?.string()

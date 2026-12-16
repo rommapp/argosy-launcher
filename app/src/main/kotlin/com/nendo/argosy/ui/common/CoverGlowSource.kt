@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.common
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -12,7 +13,6 @@ import com.nendo.argosy.ui.components.CoverGlowPalette
 import com.nendo.argosy.ui.components.coverGlowPalette
 import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.util.SafeCoroutineScope
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -29,48 +29,55 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 
-private class CoverGlowFocus(val gameId: Long, val hasCover: Boolean)
+private class CoverGlowFocus(val reporter: Any, val gameId: Long, val hasCover: Boolean)
 
 /**
- * The cover colours every cover glow draws, taken from the game most recently focused on any
- * screen. One instance serves the whole process, so both displays of a dual-screen device draw the
- * same colours. Empty until a focused game yields colours, and empty again for a focused game with
- * no cover; empty selects the theme fallback.
+ * The cover colours every cover glow draws, taken from the game most recently focused on a screen
+ * that is still open. One instance serves the whole process, and both displays of a dual-screen
+ * device draw the same colours. Empty while no open screen has focused a game, and for a focused
+ * game with no cover; empty selects the theme colour.
  */
 @Singleton
 class CoverGlowSource @Inject constructor(
     private val gradientExtractionDelegate: GradientExtractionDelegate
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.Default, "CoverGlowSource")
-    private val focused = MutableStateFlow<CoverGlowFocus?>(null)
+    private val focused = MutableStateFlow<List<CoverGlowFocus>>(emptyList())
 
     val seeds: StateFlow<List<Color>> =
-        combine(focused, gradientExtractionDelegate.gradients) { focus, gradients ->
-            focus?.let { it to gradients[it.gameId] }
+        combine(focused, gradientExtractionDelegate.gradients) { open, gradients ->
+            open.lastOrNull()?.let { it to gradients[it.gameId] }
         }
             .runningFold(emptyList<Color>()) { held, step ->
-                step?.let { (focus, gradient) -> nextCoverGlowSeeds(held, gradient, focus.hasCover) } ?: held
+                step?.let { (focus, gradient) -> nextCoverGlowSeeds(held, gradient, focus.hasCover) }.orEmpty()
             }
             .distinctUntilChanged()
             .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /**
-     * Makes [gameId] the game the glow follows, and asks the shared gradient cache for its colours
-     * when they are not loaded yet.
+     * Makes [gameId] the game the glow follows until [reporter] focuses another or is released, and
+     * asks the shared gradient cache for its colours when they are not loaded yet.
      */
-    fun focus(gameId: Long, coverPath: String?) {
-        focused.value = CoverGlowFocus(gameId, hasCover = coverPath != null)
+    fun focus(reporter: Any, gameId: Long, coverPath: String?) {
+        focused.update { open ->
+            open.filterNot { it.reporter === reporter } + CoverGlowFocus(reporter, gameId, hasCover = coverPath != null)
+        }
         if (gradientExtractionDelegate.hasGradient(gameId)) return
         gradientExtractionDelegate.loadPersistedGradientsForGames(scope, listOf(gameId))
         gradientExtractionDelegate.extractForGame(scope, gameId, coverPath)
     }
+
+    /**
+     * Drops the game [reporter] focused. The glow returns to the game focused before it on a screen
+     * still open, or to the theme colour when there is none.
+     */
+    fun release(reporter: Any) {
+        focused.update { open -> open.filterNot { it.reporter === reporter } }
+    }
 }
 
-/**
- * The seed colours to show next. A sampled pair replaces [held]; a game with no cover to sample
- * yields none, which selects the theme fallback; a cover still being sampled keeps [held].
- */
 internal fun nextCoverGlowSeeds(
     held: List<Color>,
     gradient: Pair<Color, Color>?,
@@ -94,22 +101,26 @@ fun coverGlowSource(context: Context): CoverGlowSource =
         .coverGlowSource()
 
 /**
- * Tells the shared cover glow which game this screen has focused. Null leaves the colours as they
- * are.
+ * Tells the shared cover glow which game this screen has focused. Null keeps the last game this
+ * screen focused. The glow lets go of it once the screen leaves.
  */
 @Composable
 fun ReportCoverGlowFocus(gameId: Long?, coverPath: String?) {
     val source = LocalCoverGlowSource.current ?: return
+    val reporter = remember { Any() }
+    DisposableEffect(source, reporter) {
+        onDispose { source.release(reporter) }
+    }
     LaunchedEffect(source, gameId, coverPath) {
-        if (gameId != null) source.focus(gameId, coverPath)
+        if (gameId != null) source.focus(reporter, gameId, coverPath)
     }
 }
 
 @Composable
 fun rememberCoverGlowPalette(): CoverGlowPalette {
     val seeds by (LocalCoverGlowSource.current?.seeds ?: NoSeeds).collectAsState()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
-    val fallback = LocalArgosyTheme.current.focusAccent
+    val isDarkTheme = LocalArgosyTheme.current.isDark
+    val fallback = LocalArgosyTheme.current.accent
     return remember(seeds, fallback, isDarkTheme) {
         coverGlowPalette(seeds = seeds, fallback = fallback, isDarkTheme = isDarkTheme)
     }

@@ -9,8 +9,8 @@
     <!-- Second line of that row when a server is set but no account is signed in. -->
     <string name="settings_navidrome_main_subtitle_signed_out">Not signed in</string>
 
-    <!-- Screen title of the Navidrome settings page. Product name in caps, never translated. -->
-    <string name="settings_navidrome_header" translatable="false">NAVIDROME</string>
+    <!-- Screen title of the Navidrome settings page. Product name, never translated. -->
+    <string name="settings_navidrome_header" translatable="false">Navidrome</string>
     <!-- Breadcrumb for search results inside the Navidrome page. Product name. -->
     <string name="settings_navidrome_search_crumb" translatable="false">Navidrome</string>
 
@@ -52,12 +52,8 @@
     <string name="settings_navidrome_config_keyboard_submit">Save</string>
     <!-- Row that saves the address. Verb. -->
     <string name="settings_navidrome_config_save_title">Save</string>
-    <!-- Second line of that row. -->
-    <string name="settings_navidrome_config_save_subtitle">Use this address for your music library</string>
     <!-- Row that leaves the address form without saving. Verb. -->
     <string name="settings_navidrome_config_cancel_title">Cancel</string>
-    <!-- Second line of that row. -->
-    <string name="settings_navidrome_config_cancel_subtitle">Return to Navidrome settings</string>
     <!-- Error under the address field when it is empty. -->
     <string name="settings_navidrome_config_error_empty">Enter a server address</string>
 
@@ -73,12 +69,8 @@
     <string name="settings_navidrome_signin_submit_title">Sign In</string>
     <!-- Same row while the server is answering. -->
     <string name="settings_navidrome_signin_submitting_title">Signing In...</string>
-    <!-- Second line of the submit row. -->
-    <string name="settings_navidrome_signin_submit_subtitle">Use this account for your music library</string>
     <!-- Row that leaves the sign-in form. Verb. -->
     <string name="settings_navidrome_signin_cancel_title">Cancel</string>
-    <!-- Second line of that row. -->
-    <string name="settings_navidrome_signin_cancel_subtitle">Return to Navidrome settings</string>
     <!-- Error when either field is empty. -->
     <string name="settings_navidrome_signin_error_empty">Enter your username and password</string>
     <!-- Error when the server refused the sign-in without saying why. -->

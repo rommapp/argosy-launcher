@@ -29,7 +29,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.RomMConfigForm
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
@@ -191,7 +191,7 @@ private fun RomMContent(uiState: SettingsUiState, viewModel: SettingsViewModel) 
                 if (item.key != "serverHeader") {
                     Spacer(modifier = Modifier.height(Dimens.spacingSm))
                 }
-                SectionHeader(stringResource(item.titleRes))
+                GroupHeader(stringResource(item.titleRes))
             }
 
             is RomMItem.RomManager -> NavigationPreference(
@@ -220,8 +220,7 @@ private fun RomMContent(uiState: SettingsUiState, viewModel: SettingsViewModel) 
                     stringResource(item.labelRes)
                 },
                 subtitle = uiState.server.rommUsername.takeIf { it.isNotBlank() }
-                    ?.let { stringResource(R.string.settings_romm_sign_out_signed_in_as, it) }
-                    ?: stringResource(R.string.settings_romm_sign_out_subtitle),
+                    ?.let { stringResource(R.string.settings_romm_sign_out_signed_in_as, it) },
                 isFocused = isFocused(item),
                 isEnabled = !uiState.server.rommSigningOut,
                 isDangerous = true,

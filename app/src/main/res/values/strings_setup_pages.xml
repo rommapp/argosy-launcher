@@ -65,6 +65,14 @@
     <string name="setup_controller_nintendo">Nintendo layout</string>
     <!-- Describes the Nintendo layout: the confirm button sits on the right of the diamond. -->
     <string name="setup_controller_nintendo_detail">Confirm on the right</string>
+    <!-- Label over the choice of how the four face buttons are drawn on screen. Noun phrase. -->
+    <string name="setup_controller_icons_label">Button icons</string>
+    <!-- Button icon style: a diamond of dots with the button's place filled in. Noun. -->
+    <string name="setup_controller_icons_position">Position</string>
+    <!-- Button icon style: the letters A, B, X and Y. Noun, plural. -->
+    <string name="setup_controller_icons_letters">Letters</string>
+    <!-- Button icon style: cross, circle, square and triangle. Noun, plural. -->
+    <string name="setup_controller_icons_shapes">Shapes</string>
 
     <!-- ===== Button check ===== -->
 
@@ -121,6 +129,16 @@
     <string name="setup_look_accent_label">Accent color</string>
     <!-- Accessibility description of the swatch that keeps Argosy's default accent colour. -->
     <string name="setup_look_accent_default_desc">Default accent color</string>
+    <!-- Label over the choice of what is drawn behind every screen. Noun. -->
+    <string name="setup_look_backdrop_label">Backdrop</string>
+    <!-- Backdrop choice: soft moving lights in the colors of the focused game's cover. -->
+    <string name="setup_look_backdrop_cover_glow">Cover glow</string>
+    <!-- Backdrop choice: a pattern of dots. -->
+    <string name="setup_look_backdrop_dots">Dots</string>
+    <!-- Backdrop choice: a pattern of hexagons. -->
+    <string name="setup_look_backdrop_hex">Hex</string>
+    <!-- Backdrop choice: a plain background. -->
+    <string name="setup_look_backdrop_off">Off</string>
     <!-- Label over the grid or list choice for the library. -->
     <string name="setup_look_library_layout_label">Layout</string>
     <string name="setup_look_library_grid">Grid</string>
@@ -146,8 +164,7 @@
     <!-- ===== Settings: button check ===== -->
 
     <!-- Settings row that opens the controller button check. Verb phrase. -->
-    <string name="settings_navigation_check_buttons_title">Check buttons</string>
-    <string name="settings_navigation_check_buttons_subtitle">Press each button to see where it lands</string>
+    <string name="settings_navigation_check_buttons_title">Check Buttons</string>
     <!-- Button that closes the button check in Settings. -->
     <string name="settings_navigation_check_buttons_done">Done</string>
 </resources>

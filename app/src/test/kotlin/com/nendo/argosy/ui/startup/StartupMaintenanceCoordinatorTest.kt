@@ -10,9 +10,11 @@ import com.nendo.argosy.data.emulator.background.BackgroundGames
 import com.nendo.argosy.data.emulator.background.RunningApp
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Instant
+import com.nendo.argosy.data.preferences.StoragePreferences
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.preferences.SyncFilterPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.LibraryPointerRepair
@@ -34,7 +36,8 @@ import org.junit.Test
 
 class StartupMaintenanceCoordinatorTest {
 
-    private lateinit var preferencesRepository: UserPreferencesRepository
+    private lateinit var storagePreferencesRepository: StoragePreferencesRepository
+    private lateinit var syncPreferencesRepository: SyncPreferencesRepository
     private lateinit var gameRepository: GameRepository
     private lateinit var romMRepository: RomMRepository
     private lateinit var libretroMigrationUseCase: LibretroMigrationUseCase
@@ -49,19 +52,22 @@ class StartupMaintenanceCoordinatorTest {
 
     @Before
     fun setup() {
-        preferencesRepository = mockk(relaxed = true)
+        storagePreferencesRepository = mockk(relaxed = true)
+        syncPreferencesRepository = mockk(relaxed = true)
         gameRepository = mockk(relaxed = true)
         romMRepository = mockk(relaxed = true)
         libretroMigrationUseCase = mockk(relaxed = true)
         notificationManager = mockk(relaxed = true)
         libraryPointerRepair = mockk(relaxed = true)
-        every { preferencesRepository.userPreferences } returns flow { throw IllegalStateException("prefs unreadable") }
+        every { storagePreferencesRepository.preferences } returns flow { throw IllegalStateException("prefs unreadable") }
+        every { syncPreferencesRepository.preferences } returns flow { throw IllegalStateException("prefs unreadable") }
         every { romMRepository.isConnected() } returns true
         coEvery { libretroMigrationUseCase.runMigrationIfNeeded() } returns MigrationResult.AlreadyComplete
     }
 
     private fun coordinator() = StartupMaintenanceCoordinator(
-        preferencesRepository,
+        storagePreferencesRepository,
+        syncPreferencesRepository,
         gameRepository,
         romMRepository,
         libretroMigrationUseCase,
@@ -139,11 +145,13 @@ class StartupMaintenanceCoordinatorTest {
     }
 
     private fun preferencesWith(deleteOrphans: Boolean, weeklyIntegrity: Boolean = false) {
-        val preferences = mockk<UserPreferences>(relaxed = true)
-        every { preferences.syncFilters } returns SyncFilterPreferences(deleteOrphans = deleteOrphans)
-        every { preferences.weeklyIntegrityCheckEnabled } returns weeklyIntegrity
-        every { preferences.lastIntegrityCheckTime } returns null
-        every { preferencesRepository.userPreferences } returns flowOf(preferences)
+        val sync = mockk<SyncPreferences>(relaxed = true)
+        every { sync.syncFilters } returns SyncFilterPreferences(deleteOrphans = deleteOrphans)
+        val storage = mockk<StoragePreferences>(relaxed = true)
+        every { storage.weeklyIntegrityCheckEnabled } returns weeklyIntegrity
+        every { storage.lastIntegrityCheckTime } returns null
+        every { syncPreferencesRepository.preferences } returns flowOf(sync)
+        every { storagePreferencesRepository.preferences } returns flowOf(storage)
     }
 
     @Test

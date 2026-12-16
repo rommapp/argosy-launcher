@@ -27,7 +27,6 @@ import com.nendo.argosy.data.local.entity.SyncType
 import com.nendo.argosy.data.sync.SaveStatePayload
 import com.nendo.argosy.data.sync.targetsRomOf
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMDeleteSavesRequest
 import com.nendo.argosy.data.remote.romm.RomMDeleteStatesRequest
@@ -73,7 +72,6 @@ class StateCacheManager @Inject constructor(
     private val saveSyncDao: SaveSyncDao,
     private val pendingSyncQueueDao: PendingSyncQueueDao,
     private val emulatorSaveConfigDao: EmulatorSaveConfigDao,
-    private val preferencesRepository: UserPreferencesRepository,
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val coreVersionExtractor: CoreVersionExtractor,
     private val retroArchConfigParser: RetroArchConfigParser,
@@ -691,7 +689,7 @@ class StateCacheManager @Inject constructor(
      */
     suspend fun pruneOldCaches(gameId: Long, ownerUserId: Long?) = withContext(Dispatchers.IO) {
         if (!isServerBacked(gameId)) return@withContext
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         val limit = prefs.saveCacheLimit
 
         val totalCount = stateCacheDao.countByGameAndOwner(gameId, ownerUserId)

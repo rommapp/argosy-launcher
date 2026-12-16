@@ -31,6 +31,7 @@ class GameDetailCompanionDetailTest {
             coverPath = "/cover.png",
             backgroundPath = "/background.png",
             boxSpinePath = "/spine.png",
+            box3dPath = "/box3d.png",
             developer = "Studio",
             releaseYear = 1995,
             players = "1-2",
@@ -57,6 +58,7 @@ class GameDetailCompanionDetailTest {
                 backdropUrl = "/background.png",
                 backdropIsScreenshotOrArt = true,
                 spineUrl = "/spine.png",
+                box3dUrl = "/box3d.png",
                 isGameTitle = true,
                 gameId = 42,
                 stats = CompanionGameStats(

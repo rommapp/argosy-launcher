@@ -63,4 +63,32 @@ class SwitchFirmwareFilesTest {
         assertNull(SwitchFirmwareFiles.prodKeys(listOf(row(70, "prod.keys", downloaded = false))))
         assertEquals(70L, SwitchFirmwareFiles.prodKeys(listOf(row(69, "title.keys"), row(70, "prod.keys")))?.rommId)
     }
+
+    @Test
+    fun `a firmware zip is installed ahead of loose NCAs`() {
+        val rows = listOf(row(1, "a.nca"), row(2, "Firmware 20.1.1.zip"), row(3, "b.nca"))
+
+        assertEquals(
+            SwitchFirmwareSource.Archive("/bios/switch/Firmware 20.1.1.zip"),
+            SwitchFirmwareFiles.firmwareSource(rows)
+        )
+    }
+
+    @Test
+    fun `loose NCAs are the firmware when no zip is downloaded`() {
+        val rows = listOf(row(1, "a.nca"), row(2, "prod.keys"), row(3, "b.cnmt.NCA"))
+
+        assertEquals(
+            SwitchFirmwareSource.LooseNcas(listOf("/bios/switch/a.nca", "/bios/switch/b.cnmt.NCA")),
+            SwitchFirmwareFiles.firmwareSource(rows)
+        )
+    }
+
+    @Test
+    fun `loose NCAs are not firmware until every one is downloaded`() {
+        val rows = listOf(row(1, "a.nca"), row(2, "b.nca", downloaded = false))
+
+        assertNull(SwitchFirmwareFiles.firmwareSource(rows))
+        assertNull(SwitchFirmwareFiles.firmwareSource(listOf(row(3, "prod.keys"))))
+    }
 }

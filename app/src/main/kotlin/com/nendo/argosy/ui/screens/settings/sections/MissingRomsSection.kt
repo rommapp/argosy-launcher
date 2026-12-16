@@ -25,7 +25,7 @@ import com.nendo.argosy.ui.components.InfoPreference
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.settings.MissingRomAction
 import com.nendo.argosy.ui.screens.settings.MissingRomsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -140,7 +140,7 @@ fun MissingRomsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 }
 
 @Composable
-private fun findAllSubtitle(state: MissingRomsState): String {
+private fun findAllSubtitle(state: MissingRomsState): String? {
     val found = state.lastFound
     return when {
         state.searching && state.searchingGameId == null -> pluralStringResource(
@@ -154,7 +154,7 @@ private fun findAllSubtitle(state: MissingRomsState): String {
             found,
             state.lastSearched
         )
-        else -> stringResource(R.string.settings_missing_find_all_subtitle)
+        else -> null
     }
 }
 

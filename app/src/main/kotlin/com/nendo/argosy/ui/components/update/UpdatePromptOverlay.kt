@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +32,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -40,10 +45,10 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.markdown.ReleaseNotesBody
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.util.verticalEdgeFade
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -92,12 +97,12 @@ fun UpdatePromptOverlay(idle: Boolean) {
     var lastShown by remember { mutableStateOf<UpdatePromptState?>(null) }
     SideEffect { open?.let { lastShown = it } }
 
-    ModalScaffold(
+    Overlay(
         visible = open != null,
         onDismiss = { controller.activate(UpdatePromptAction.LATER) },
         maxWidth = Dimens.modalWidthLg
     ) {
-        val shown = open ?: lastShown ?: return@ModalScaffold
+        val shown = open ?: lastShown ?: return@Overlay
         UpdatePromptContent(
             state = shown,
             onAction = { action ->
@@ -146,7 +151,7 @@ private fun UpdatePromptContent(
             Text(
                 text = release.name,
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
         Column(
@@ -155,7 +160,7 @@ private fun UpdatePromptContent(
                 .fillMaxHeight(NOTES_HEIGHT_FRACTION)
                 .clip(panelShape)
                 .border(width = Dimens.borderThin, color = theme.hairlineLow, shape = panelShape)
-                .verticalEdgeFade(scroll, fadeHeight = Dimens.spacingMd)
+                .scrollEdgeFade(scroll, length =Dimens.spacingMd)
                 .padding(Dimens.spacingMd)
                 .verticalScroll(scroll)
         ) {
@@ -163,7 +168,7 @@ private fun UpdatePromptContent(
                 Text(
                     text = stringResource(R.string.update_prompt_notes_empty),
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             } else {
                 ReleaseNotesBody(body = release.notes)
@@ -178,7 +183,7 @@ private fun UpdatePromptContent(
             Text(
                 text = status,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (state.failed) MaterialTheme.colorScheme.error else theme.textDim
+                color = if (state.failed) MaterialTheme.colorScheme.error else theme.textSecondary
             )
         }
         Row(
@@ -189,6 +194,7 @@ private fun UpdatePromptContent(
             UpdatePromptAction.entries.forEach { action ->
                 ActionButton(
                     label = stringResource(action.labelRes),
+                    icon = action.icon,
                     onClick = { onAction(action) },
                     focused = state.focusedAction == action,
                     primary = action == UpdatePromptAction.INSTALL,
@@ -204,4 +210,11 @@ private val UpdatePromptAction.labelRes: Int
         UpdatePromptAction.INSTALL -> R.string.update_prompt_action_install
         UpdatePromptAction.SKIP -> R.string.update_prompt_action_skip
         UpdatePromptAction.LATER -> R.string.update_prompt_action_later
+    }
+
+private val UpdatePromptAction.icon: ImageVector
+    get() = when (this) {
+        UpdatePromptAction.INSTALL -> Icons.Default.SystemUpdate
+        UpdatePromptAction.SKIP -> Icons.AutoMirrored.Filled.ArrowForward
+        UpdatePromptAction.LATER -> Icons.Default.Close
     }

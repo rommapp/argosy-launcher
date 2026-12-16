@@ -28,6 +28,8 @@
     <string name="sync_blocked_access_denied_switch_detail">Ihr Gerät blockiert den Zugriff auf die Spielstanddaten von %1$s. Legen Sie in %2$s einen externen Speicherpfad fest (außerhalb von Android/data) und stellen Sie denselben Pfad dann in Argosy ein.</string>
     <string name="sync_blocked_save_damaged_title">Spielstand nicht lesbar</string>
     <string name="sync_blocked_save_damaged_detail">Argosy kann den Inhalt von %1$s nicht lesen, daher wurde der Spielstand dieser Sitzung nicht synchronisiert.</string>
+    <string name="sync_blocked_save_id_missing_title">Titel-ID nicht gefunden</string>
+    <string name="sync_blocked_save_id_missing_detail">Argosy hat in der Spieldatei keine Titel-ID gefunden, daher wurde der Spielstand dieser Sitzung nicht synchronisiert.</string>
     <string name="sync_blocked_access_denied_emulator_fallback">Emulator</string>
     <string name="sync_blocked_access_denied_configure_fallback">den Emulator</string>
 
@@ -70,6 +72,8 @@
     <string name="sync_session_save_queued">Auf diesem Gerät gespeichert. Noch nicht hochgeladen.</string>
     <string name="sync_session_save_queued_orphan">Auf diesem Gerät gespeichert. Noch nicht hochgeladen.</string>
     <string name="sync_session_save_not_kept">Dieser Spielstand konnte nicht gesichert werden.</string>
+    <string name="sync_save_too_large_title">Spielstand für %1$s konnte nicht synchronisiert werden</string>
+    <string name="sync_save_too_large_subtitle">Er ist größer, als der Server annimmt. Der Spielstand bleibt auf diesem Gerät.</string>
     <string name="sync_migration_refused_title">Spielstand für %1$s konnte nicht übertragen werden</string>
     <string name="sync_migration_refused_no_route">Argosy kann Spielstände zwischen diesen beiden Emulatoren nicht umwandeln</string>
     <string name="sync_migration_refused_unreadable">Der Speicherordner des Emulators ist nicht lesbar</string>

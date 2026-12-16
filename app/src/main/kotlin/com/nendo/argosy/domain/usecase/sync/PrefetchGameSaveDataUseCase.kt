@@ -8,7 +8,6 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.domain.usecase.state.GetUnifiedStatesUseCase
@@ -40,7 +39,6 @@ class PrefetchGameSaveDataUseCase @Inject constructor(
     private val gameDao: GameDao,
     private val gameFileDao: GameFileDao,
     private val gameDiscDao: GameDiscDao,
-    private val preferencesRepository: UserPreferencesRepository,
     private val activeSaveRepository: ActiveSaveRepository,
     private val getUnifiedSavesUseCase: GetUnifiedSavesUseCase,
     private val getUnifiedStatesUseCase: GetUnifiedStatesUseCase,
@@ -63,7 +61,7 @@ class PrefetchGameSaveDataUseCase @Inject constructor(
         val previous = lastRunAt[gameId]
         if (previous != null && now - previous < THROTTLE_MS) return
 
-        if (!preferencesRepository.userPreferences.first().saveSyncEnabled) return
+        if (!syncPreferencesRepository.preferences.first().saveSyncEnabled) return
         val game = gameDao.getById(gameId) ?: return
         if (game.rommId == null || game.rommId <= 0L) return
         if (!isDownloaded(game)) return
@@ -91,7 +89,7 @@ class PrefetchGameSaveDataUseCase @Inject constructor(
     private suspend fun prefetchSaves(gameId: Long) {
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val serverOnly = getUnifiedSavesUseCase(gameId, expandHistory = true)
-            .filter { it.source == UnifiedSaveEntry.Source.SERVER && it.serverSaveId != null }
+            .filter { it.source == UnifiedSaveEntry.Source.SERVER && it.serverSaveId != null && !it.isArchival }
             .filterNot { entry -> entry.serverContentHash?.let { isCached(gameId, ownerUserId, it) } == true }
         if (serverOnly.isEmpty()) return
 

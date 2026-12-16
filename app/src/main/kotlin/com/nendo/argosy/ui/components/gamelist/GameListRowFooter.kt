@@ -47,7 +47,7 @@ import com.nendo.argosy.domain.model.RatingTier
 import com.nendo.argosy.ui.common.GameListDetails
 import com.nendo.argosy.ui.common.genreShortLabelRes
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.formatPlayTime
@@ -142,7 +142,7 @@ internal fun RatingGroup(details: GameListDetails) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         rating?.let {
-            val tierColor = RatingTier.of(it).color(LocalLauncherTheme.current.isDarkTheme)
+            val tierColor = RatingTier.of(it).color(LocalArgosyTheme.current.isDark)
             RatingStat(
                 icon = Icons.Default.Public,
                 tint = tierColor,
@@ -201,7 +201,7 @@ internal fun ProgressStats(details: GameListDetails) {
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        details.completion?.let { CompletionBar(progress = it, isDark = LocalLauncherTheme.current.isDarkTheme) }
+        details.completion?.let { CompletionBar(progress = it, isDark = LocalArgosyTheme.current.isDark) }
         timeValue?.let {
             Text(
                 text = it,

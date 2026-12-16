@@ -93,31 +93,4 @@ void ES3Utils::deleteFramebuffer(std::unique_ptr<ES3Utils::Framebuffer> data) {
     }
 }
 
-std::unique_ptr<ES3Utils::Framebuffers> ES3Utils::buildShaderPasses(
-    unsigned int width,
-    unsigned int height,
-    const libretrodroid::ShaderManager::Chain &shaders
-) {
-    auto result = std::make_unique<std::vector<std::unique_ptr<ES3Utils::Framebuffer>>>();
-    auto passes = shaders.passes;
-
-    for (int i = 0; i < passes.size() - 1; ++i) {
-        auto pass = passes[i];
-        unsigned int passWidth = std::lround(width * pass.scale);
-        unsigned int passHeight = std::lround(height * pass.scale);
-
-        std::unique_ptr<ES3Utils::Framebuffer> data = ES3Utils::createFramebuffer(
-            passWidth,
-            passHeight,
-            pass.linear,
-            false,
-            false,
-            false
-        );
-        result->push_back(std::move(data));
-    }
-
-    return result;
-}
-
 } //namespace libretrodroid

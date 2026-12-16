@@ -1,13 +1,16 @@
 package com.nendo.argosy.ui.screens.savesync
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,30 +22,39 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.Save
+import androidx.annotation.StringRes
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.nendo.argosy.ui.theme.ArgosyThemeTokens
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.CloudSync
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.pluralStringResource
@@ -55,25 +67,69 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.repository.SaveSyncApiClient
+import com.nendo.argosy.data.sync.SyncDirection
+import com.nendo.argosy.ui.common.groupedStringResource
 import com.nendo.argosy.ui.common.icon
 import com.nendo.argosy.ui.common.rememberFileImageModel
-import com.nendo.argosy.ui.components.FooterHints
+import com.nendo.argosy.ui.common.savechannel.SaveHistoryNode
+import com.nendo.argosy.ui.common.savechannel.saveHistoryNodeLines
+import com.nendo.argosy.ui.components.FocusedScroll
+import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
+import androidx.compose.ui.draw.clipToBounds
+import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.primitives.OverlayTier
+import com.nendo.argosy.ui.components.pageCardFill
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
-import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.components.withNavBarClearance
+import com.nendo.argosy.ui.input.InputHandler
+import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
+import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
-import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusInfo
-import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusRow
-import com.nendo.argosy.ui.screens.gamedetail.components.mapSaveSyncStatus
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Sync
+import com.nendo.argosy.data.platform.PlatformDefinitions
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.IconActionButton
+import com.nendo.argosy.ui.primitives.RowChevron
+import com.nendo.argosy.ui.primitives.RowChevronDirection
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.rowIconTint
+import com.nendo.argosy.ui.primitives.rowLabelColor
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.LocalBoxArtStyle
+import com.nendo.argosy.ui.theme.generated.DimensionTokens
+import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.data.sync.SyncDirection
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import com.nendo.argosy.util.formatRelativeTimeVerbose
+import com.nendo.argosy.util.formatSaveTimestamp
+import com.nendo.argosy.util.formatSaveSize
+import com.nendo.argosy.ui.components.SegmentedPreference
+import com.nendo.argosy.ui.primitives.EnumHost
+import com.nendo.argosy.domain.model.UnifiedSaveEntry
+import java.time.Instant
+
+private const val THIS_DEVICE_KEY = "this"
+private const val WEB_DEVICE_KEY = "web"
+private const val LIST_WEIGHT = 0.6f
+private const val PANE_WEIGHT = 0.4f
+private val PANE_MIN_WIDTH = DimensionTokens.Layout.saveOverviewPaneMinWidth.dp
+private val COVER_WIDTH = DimensionTokens.Layout.saveOverviewCoverWidth.dp
+private val SAVE_DETAIL_DRAWER_WIDTH = DimensionTokens.Layout.saveOverviewDetailDrawerWidth.dp
 
 @Composable
 fun SaveSyncScreen(
@@ -101,916 +157,967 @@ fun SaveSyncScreen(
     val uiState by viewModel.uiState.collectAsState()
     val focusedKey = uiState.focusedRow?.key
     val forceCheck by viewModel.forceCheckStatus.collectAsState()
+    val saveDetail by viewModel.saveDetail.collectAsState()
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
+    val focusedListIndex = uiState.focusedListIndex
 
     LaunchedEffect(
-        uiState.focusedIndex,
+        focusedListIndex,
         uiState.attentionRows.size,
         uiState.inProgressRows.size,
-        uiState.gameRows.size
+        uiState.waitingRows.size,
+        uiState.settledRows.size
     ) {
-        if (uiState.allRows.isEmpty()) return@LaunchedEffect
         if (listState.layoutInfo.totalItemsCount == 0) return@LaunchedEffect
-
-        if (uiState.focusedIndex == 0) {
+        if (focusedListIndex == null) {
             if (reduced) listState.scrollToItem(0) else listState.animateScrollToItem(0)
             return@LaunchedEffect
         }
-
-        listState.animateScrollToItemCentered(uiState.lazyIndexForFocused(), reduced)
+        listState.animateScrollToItemCentered(focusedListIndex, reduced)
     }
 
     SaveSyncPresentation(viewModel)
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingLg, bottom = withNavBarClearance(Dimens.footerHeight + Dimens.spacingLg)),
-            verticalArrangement = Arrangement.spacedBy(Dimens.radiusLg)
-        ) {
-            item { ThisDeviceRow(uiState.deviceCard) }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingLg)
+    ) {
+        SaveSyncHeader(
+            state = uiState,
+            forceCheck = forceCheck,
+            scanFocused = focusedKey == ScanRow.key,
+            devicesFocused = focusedKey == OtherDevicesRow.key,
+            onOpenDevices = viewModel::toggleOtherDevices,
+            onBack = onBack,
+            onScan = viewModel::forceSaveCheck,
+            onDismissResult = viewModel::dismissForceCheckStatus
+        )
+        uiState.accessNotice?.let { notice -> AccessNotice(notice) }
+        Spacer(modifier = Modifier.height(Dimens.spacingSm))
 
-            if (uiState.otherDevices.isNotEmpty()) {
-                item {
-                    OtherDevicesCard(
-                        devices = uiState.otherDevices,
-                        expanded = uiState.otherDevicesExpanded,
-                        isFocused = focusedKey == OtherDevicesRow.key,
-                        onToggle = { viewModel.toggleOtherDevices() }
-                    )
-                }
-            }
-
-            uiState.accessNotice?.let { notice ->
-                item { AccessNoticeCard(notice) }
-            }
-
-            if (uiState.isEmpty && !uiState.isLoading) {
-                item { EmptyState(isConnected = uiState.deviceCard.isConnected) }
-            }
-
-            if (uiState.attentionRows.isNotEmpty()) {
-                item { SectionHeader(stringResource(R.string.savesync_section_attention)) }
-                itemsIndexed(uiState.attentionRows, key = { _, row -> row.key }) { _, row ->
-                    AttentionRowCard(
-                        row = row,
-                        isFocused = row.key == focusedKey,
-                        selectedAction = uiState.attentionAction,
-                        onActionClick = { action ->
-                            viewModel.setAttentionAction(action)
-                            viewModel.resolveFocusedAttention(action, row.key)
+        if (uiState.isEmpty && uiState.isLoading) {
+            CenteredState { BusyIndicator() }
+        } else if (uiState.isEmpty) {
+            CenteredState { EmptyState(isConnected = uiState.deviceCard.isConnected) }
+        } else BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val showsPane = maxWidth >= PANE_MIN_WIDTH
+            LaunchedEffect(showsPane) { viewModel.setPaneVisible(showsPane) }
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
+            ) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(LIST_WEIGHT).fillMaxHeight().scrollEdgeFade(listState),
+                    contentPadding = PaddingValues(bottom = withNavBarClearance(Dimens.spacingLg)),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+                ) {
+                    if (uiState.attentionRows.isNotEmpty()) {
+                        item(key = "header:attention") {
+                            SectionHeader(R.string.savesync_group_conflict, uiState.attentionRows.size)
                         }
-                    )
-                }
-            }
+                        itemsIndexed(uiState.attentionRows, key = { _, row -> row.key }) { _, row ->
+                            AttentionRowItem(
+                                row = row,
+                                isFocused = row.key == focusedKey,
+                                selectedAction = uiState.attentionAction,
+                                onActionClick = { action ->
+                                    viewModel.setAttentionAction(action)
+                                    viewModel.resolveFocusedAttention(action, row.key)
+                                }
+                            )
+                        }
+                    }
 
-            if (uiState.inProgressRows.isNotEmpty()) {
-                item { SectionHeader(stringResource(R.string.savesync_section_in_progress)) }
-                itemsIndexed(uiState.inProgressRows, key = { _, row -> row.key }) { _, row ->
-                    InProgressRowCard(
-                        row = row,
-                        isFocused = row.key == focusedKey
-                    )
-                }
-            }
+                    if (uiState.inProgressRows.isNotEmpty()) {
+                        item(key = "header:progress") {
+                            SectionHeader(R.string.savesync_group_in_progress, uiState.inProgressRows.size)
+                        }
+                        itemsIndexed(uiState.inProgressRows, key = { _, row -> row.key }) { _, row ->
+                            InProgressRowItem(row = row, isFocused = row.key == focusedKey)
+                        }
+                    }
 
-            if (uiState.gameRows.isNotEmpty()) {
-                item { SectionHeader(stringResource(R.string.savesync_section_games)) }
-                itemsIndexed(uiState.gameRows, key = { _, row -> row.key }) { _, row ->
-                    Box(modifier = Modifier.clickableNoFocus { viewModel.tapGameRow(row, onNavigateToGame) }) {
-                        GameSaveRowCard(
-                            row = row,
-                            isFocused = row.key == focusedKey
+                    val waitingRows = uiState.waitingRows
+                    if (waitingRows.isNotEmpty()) {
+                        item(key = "header:waiting") {
+                            SectionHeader(R.string.savesync_group_waiting, waitingRows.size)
+                        }
+                        itemsIndexed(waitingRows, key = { _, row -> row.key }) { _, row ->
+                            GameSaveRowItem(
+                                row = row,
+                                summary = summarizeGameSaves(row.slots, uiState.conflictsFor(row.gameId)),
+                                isFocused = row.key == focusedKey,
+                                onClick = { viewModel.tapGameRow(row, onNavigateToGame) }
+                            )
+                        }
+                    }
+
+                    val settledRows = uiState.settledRows
+                    if (settledRows.isNotEmpty()) {
+                        item(key = "header:games") {
+                            SectionHeader(
+                                if (uiState.settledGamesSynced) {
+                                    R.string.savesync_group_synced
+                                } else {
+                                    R.string.savesync_group_games
+                                },
+                                settledRows.size
+                            )
+                        }
+                        itemsIndexed(settledRows, key = { _, row -> row.key }) { _, row ->
+                            GameSaveRowItem(
+                                row = row,
+                                summary = summarizeGameSaves(row.slots, uiState.conflictsFor(row.gameId)),
+                                isFocused = row.key == focusedKey,
+                                onClick = { viewModel.tapGameRow(row, onNavigateToGame) }
+                            )
+                        }
+                    }
+                }
+                if (showsPane) {
+                    SaveDetailPane(
+                        row = uiState.focusedRow,
+                        attentionAction = uiState.attentionAction,
+                        detail = saveDetail,
+                        onSelectPlaythrough = viewModel::selectPlaythrough,
+                        modifier = Modifier.weight(PANE_WEIGHT)
+                    )
+                } else if (saveDetail.isFocused) {
+                    Overlay(
+                        onDismiss = viewModel::closeDetail,
+                        tier = OverlayTier.Drawer,
+                        maxWidth = SAVE_DETAIL_DRAWER_WIDTH,
+                        fillHeight = true
+                    ) {
+                        SaveDetailPane(
+                            row = uiState.focusedRow,
+                            attentionAction = uiState.attentionAction,
+                            detail = saveDetail,
+                            onSelectPlaythrough = viewModel::selectPlaythrough,
+                            framed = false,
+                            modifier = Modifier.padding(Dimens.spacingLg)
                         )
                     }
                 }
             }
-
-            if (uiState.deviceCard.isConnected) {
-                item {
-                    ForceSaveCheckCard(
-                        state = forceCheck,
-                        onClick = { viewModel.forceSaveCheck() },
-                        onDismiss = { viewModel.dismissForceCheckStatus() }
-                    )
-                }
-            }
         }
+    }
 
-        FooterHints(
-            hints = buildFooterHints(uiState),
-            onHintClick = { button ->
-                when (button) {
-                    InputButton.A -> { inputHandler.onConfirm() }
-                    InputButton.Y -> { inputHandler.onSecondaryAction() }
-                    InputButton.B -> { inputHandler.onBack() }
-                    else -> Unit
-                }
-            }
+    if (uiState.otherDevicesExpanded) {
+        DevicesModal(
+            thisDevice = uiState.deviceCard,
+            others = uiState.otherDevices,
+            onClose = viewModel::toggleOtherDevices
         )
     }
 }
 
-private fun SaveSyncUiState.lazyIndexForFocused(): Int {
-    if (focusedRow == OtherDevicesRow) return 1
-    val devicesItems = if (devicesRow != null) 1 else 0
-    val contentIndex = focusedIndex - devicesItems
-    var lazyIndex = 1 + devicesItems + if (accessNotice != null) 1 else 0
-    val attn = attentionRows.size
-    val prog = inProgressRows.size
-    if (contentIndex < attn) return lazyIndex + 1 + contentIndex
-    if (attn > 0) lazyIndex += 1 + attn
-    val progIdx = contentIndex - attn
-    if (progIdx < prog) return lazyIndex + 1 + progIdx
-    if (prog > 0) lazyIndex += 1 + prog
-    return lazyIndex + 1 + (contentIndex - attn - prog)
-}
-
 @Composable
-private fun buildFooterHints(state: SaveSyncUiState): List<Pair<InputButton, String>> {
-    val navigateLabel = stringResource(R.string.savesync_footer_navigate)
-    val chooseLabel = stringResource(R.string.savesync_footer_choose)
-    val confirmLabel = state.attentionAction.confirmLabel()
-    val openGameLabel = stringResource(R.string.savesync_footer_open_game)
-    val scanLabel = stringResource(R.string.savesync_footer_scan_server)
-    val backLabel = stringResource(R.string.savesync_footer_back)
-    val devicesToggleLabel = stringResource(
-        if (state.otherDevicesExpanded) R.string.savesync_footer_hide_devices else R.string.savesync_footer_show_devices
+private fun SectionHeader(titleRes: Int, count: Int) {
+    GroupHeader(
+        title = stringResource(R.string.savesync_group_counted, stringResource(titleRes), count),
+        modifier = Modifier.padding(top = Dimens.spacingSm, bottom = Dimens.spacingXs),
+        ruled = true
     )
-    return buildList {
-        if (state.allRows.isNotEmpty()) {
-            add(InputButton.DPAD_VERTICAL to navigateLabel)
-        }
-        when (val focused = state.focusedRow) {
-            is AttentionRow -> {
-                add(InputButton.DPAD_HORIZONTAL to chooseLabel)
-                add(InputButton.A to confirmLabel)
-            }
-            is GameSaveRow -> add(InputButton.A to openGameLabel)
-            OtherDevicesRow -> add(InputButton.A to devicesToggleLabel)
-            else -> Unit
-        }
-        if (state.deviceCard.isConnected) {
-            add(InputButton.Y to scanLabel)
-        }
-        add(InputButton.B to backLabel)
-    }
 }
 
 @Composable
-private fun AttentionAction.confirmLabel(): String = stringResource(
-    when (this) {
-        AttentionAction.KEEP_LOCAL -> R.string.savesync_footer_confirm_keep_local
-        AttentionAction.KEEP_SERVER -> R.string.savesync_footer_confirm_keep_server
-        AttentionAction.SKIP -> R.string.savesync_footer_confirm_skip
-    }
-)
+private fun CenteredState(content: @Composable () -> Unit) {
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+}
 
 @Composable
-private fun ThisDeviceRow(card: ThisDeviceCard) {
-    val accent = if (card.isConnected) LocalArgosyTheme.current.accentInk else MaterialTheme.colorScheme.error
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.radiusLg),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
+private fun SaveSyncHeader(
+    state: SaveSyncUiState,
+    forceCheck: ForceSaveCheckUiState,
+    scanFocused: Boolean,
+    devicesFocused: Boolean,
+    onOpenDevices: () -> Unit,
+    onBack: () -> Unit,
+    onScan: () -> Unit,
+    onDismissResult: () -> Unit
+) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val running = forceCheck is ForceSaveCheckUiState.Running
+    val idle = forceCheck == ForceSaveCheckUiState.Idle
+    val hasResult = forceCheck is ForceSaveCheckUiState.Complete || forceCheck is ForceSaveCheckUiState.Failed
+    val syncedGames = state.gameRows.count { summarizeGameSaves(it.slots).state == GameSaveState.SYNCED }
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingMd),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
-            Icon(
-                painter = card.kind.icon,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(Dimens.iconLg)
+            IconActionButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.savesync_footer_back),
+                onClick = onBack
             )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = card.deviceName ?: stringResource(R.string.savesync_device_not_connected),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+            Text(
+                text = stringResource(R.string.savesync_screen_title),
+                style = type.screenTitle,
+                color = theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (state.scanRow != null) {
+                ActionButton(
+                    label = stringResource(R.string.savesync_action_scan),
+                    onClick = onScan,
+                    focused = scanFocused,
+                    enabled = !running,
+                    glyph = InputButton.Y,
+                    icon = Icons.Default.CloudSync,
+                    raised = true
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            ) {
+                if (idle) VerdictMark(state.verdict)
+                Text(
+                    text = verdictText(state, forceCheck),
+                    style = type.body,
+                    fontWeight = if (idle) FontWeight.Bold else FontWeight.Normal,
+                    color = if (forceCheck is ForceSaveCheckUiState.Failed) theme.statusCritical else theme.textPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .then(if (hasResult) Modifier.clickableNoFocus(onClick = onDismissResult) else Modifier)
+                )
+                if (idle && syncedGames > 0 && state.verdict != SaveSyncVerdict.UP_TO_DATE) {
                     Text(
-                        text = stringResource(R.string.savesync_device_this_label),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        text = stringResource(R.string.savesync_verdict_synced_count, syncedGames),
+                        style = type.fact,
+                        color = theme.textSecondary,
+                        maxLines = 1
                     )
-                    card.deviceIdShort?.let { id ->
-                        Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                        DeviceIdPill(id)
-                    }
                 }
             }
-            VersionsColumn(card.client, card.clientVersion, card.isConnected, card.serverVersion)
-            if (card.isConnected) {
-                SaveCountChip(card.saveCount)
+            DevicesPill(
+                state = state,
+                focused = devicesFocused,
+                onOpen = onOpenDevices,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+        }
+    }
+}
+
+@Composable
+private fun VerdictMark(verdict: SaveSyncVerdict) {
+    val theme = LocalArgosyTheme.current
+    val icon = when (verdict) {
+        SaveSyncVerdict.CONFLICTS -> Icons.Default.Warning
+        SaveSyncVerdict.SYNCING -> Icons.Default.Sync
+        SaveSyncVerdict.WAITING -> Icons.Default.Schedule
+        SaveSyncVerdict.UP_TO_DATE -> Icons.Default.CheckCircle
+        SaveSyncVerdict.NOT_CONNECTED -> Icons.Default.CloudOff
+        SaveSyncVerdict.LOADING -> return
+    }
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = when (verdict) {
+            SaveSyncVerdict.CONFLICTS -> theme.statusWarning
+            SaveSyncVerdict.UP_TO_DATE -> theme.statusGood
+            else -> theme.textSecondary
+        },
+        modifier = Modifier.size(Dimens.iconSm)
+    )
+}
+
+@Composable
+private fun verdictText(state: SaveSyncUiState, forceCheck: ForceSaveCheckUiState): String = when (forceCheck) {
+    ForceSaveCheckUiState.Running -> stringResource(R.string.savesync_force_check_running)
+    is ForceSaveCheckUiState.Complete -> when {
+        forceCheck.message != null -> forceCheck.message
+        forceCheck.queued == 0 -> pluralStringResource(
+            R.plurals.savesync_force_check_up_to_date,
+            forceCheck.inspected,
+            forceCheck.inspected
+        )
+        else -> pluralStringResource(
+            R.plurals.savesync_force_check_queued,
+            forceCheck.queued,
+            forceCheck.queued,
+            forceCheck.inspected,
+            forceCheck.downloaded
+        )
+    }
+    is ForceSaveCheckUiState.Failed -> stringResource(R.string.savesync_force_check_failed, forceCheck.message)
+    ForceSaveCheckUiState.Idle -> when (state.verdict) {
+        SaveSyncVerdict.NOT_CONNECTED -> stringResource(R.string.savesync_device_not_connected)
+        SaveSyncVerdict.CONFLICTS -> state.attentionRows.size.let { conflicts ->
+            pluralStringResource(R.plurals.savesync_verdict_conflicts, conflicts, conflicts)
+        }
+        SaveSyncVerdict.SYNCING -> stringResource(R.string.savesync_verdict_syncing)
+        SaveSyncVerdict.LOADING -> ""
+        SaveSyncVerdict.WAITING -> waitingLine(state.waitingSaves)
+        SaveSyncVerdict.UP_TO_DATE -> stringResource(R.string.savesync_verdict_up_to_date)
+    }
+}
+
+@Composable
+private fun waitingLine(waiting: Int): String =
+    pluralStringResource(R.plurals.savesync_row_waiting, waiting, waiting)
+
+@Composable
+private fun joined(parts: List<String>): String {
+    var line = ""
+    parts.forEach { part ->
+        line = if (line.isEmpty()) part else stringResource(R.string.savesync_devices_joined, line, part)
+    }
+    return line
+}
+
+@Composable
+private fun DevicesPill(state: SaveSyncUiState, focused: Boolean, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val thisName = state.deviceCard.deviceName
+    if (thisName == null && state.otherDevices.isEmpty()) return
+    val context = LocalContext.current
+    val group = remember(state.otherDevices) { saveSyncDeviceGroup(state.otherDevices) }
+    val parts = mutableListOf<String>()
+    if (thisName != null) parts.add(stringResource(R.string.savesync_devices_this, thisName))
+    group.named.forEach { device ->
+        val time = device.latestSyncAt?.let { formatRelativeTimeVerbose(context, it) }
+        parts.add(
+            if (time != null) stringResource(R.string.savesync_devices_other, device.deviceName, time)
+            else device.deviceName
+        )
+    }
+    if (group.more > 0) parts.add(stringResource(R.string.savesync_devices_more, group.more))
+    val openable = state.devicesRow != null
+    val active = focused && openable
+    val theme = LocalArgosyTheme.current
+    val shape = RoundedCornerShape(Dimens.radiusPill)
+    Text(
+        text = joined(parts),
+        style = LocalArgosyType.current.fact,
+        color = if (active) rowLabelColor(true) else theme.textSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+            .background(theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha), shape)
+            .argosyFocusIndicators(focused = active, indicators = FocusIndicators.Pill, shape = shape)
+            .clip(shape)
+            .then(if (openable) Modifier.clickableNoFocus(onClick = onOpen) else Modifier)
+            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
+    )
+}
+
+@Composable
+private fun DevicesModal(thisDevice: ThisDeviceCard, others: List<DeviceSummary>, onClose: () -> Unit) {
+    val rowCount = others.size + 1
+    var focusedIndex by remember { mutableIntStateOf(0) }
+    val currentRowCount by rememberUpdatedState(rowCount)
+    val currentOnClose by rememberUpdatedState(onClose)
+    val inputHandler = remember {
+        object : InputHandler {
+            override fun onUp(): InputResult {
+                focusedIndex = (focusedIndex - 1).mod(currentRowCount)
+                return InputResult.HANDLED
+            }
+
+            override fun onDown(): InputResult {
+                focusedIndex = (focusedIndex + 1).mod(currentRowCount)
+                return InputResult.HANDLED
+            }
+
+            override fun onConfirm(): InputResult {
+                currentOnClose()
+                return InputResult.handled(SoundType.CLOSE_MODAL)
+            }
+
+            override fun onBack(): InputResult {
+                currentOnClose()
+                return InputResult.handled(SoundType.CLOSE_MODAL)
+            }
+
+            override fun onLeft(): InputResult = InputResult.HANDLED
+            override fun onRight(): InputResult = InputResult.HANDLED
+            override fun onMenu(): InputResult = InputResult.HANDLED
+            override fun onSecondaryAction(): InputResult = InputResult.HANDLED
+            override fun onContextMenu(): InputResult = InputResult.HANDLED
+            override fun onPrevSection(): InputResult = InputResult.HANDLED
+            override fun onNextSection(): InputResult = InputResult.HANDLED
+            override fun onPrevTrigger(): InputResult = InputResult.HANDLED
+            override fun onNextTrigger(): InputResult = InputResult.HANDLED
+            override fun onSelect(): InputResult = InputResult.HANDLED
+            override fun onLeftStickClick(): InputResult = InputResult.HANDLED
+            override fun onRightStickClick(): InputResult = InputResult.HANDLED
+            override fun onLongConfirm(): InputResult = InputResult.HANDLED
+            override fun onLongSelect(): InputResult = InputResult.HANDLED
+        }
+    }
+    ModalInputEffect(active = true, handler = inputHandler)
+
+    val listState = rememberLazyListState()
+    FocusedScroll(listState = listState, focusedIndex = focusedIndex)
+    val context = LocalContext.current
+
+    Modal(title = stringResource(R.string.savesync_devices_modal_title), onDismiss = onClose) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+        ) {
+            item(key = THIS_DEVICE_KEY) {
+                DeviceRow(
+                    name = thisDevice.deviceName ?: stringResource(R.string.savesync_device_not_connected),
+                    detail = stringResource(R.string.savesync_device_this_label),
+                    saveCount = thisDevice.saveCount,
+                    kindIcon = thisDevice.kind.icon,
+                    focused = focusedIndex == 0
+                )
+            }
+            itemsIndexed(others, key = { _, device -> device.deviceId ?: WEB_DEVICE_KEY }) { index, device ->
+                DeviceRow(
+                    name = device.deviceName,
+                    detail = device.latestSyncAt?.let { formatRelativeTimeVerbose(context, it) },
+                    saveCount = device.saveCount,
+                    kindIcon = device.kind.icon,
+                    focused = focusedIndex == index + 1
+                )
             }
         }
     }
 }
 
 @Composable
-private fun clientLabel(client: String?, clientVersion: String?): String? =
-    client?.takeIf { it.isNotBlank() }?.let { name ->
-        val displayName = name.replaceFirstChar { it.titlecase() }
-        val version = clientVersion?.takeIf { it.isNotBlank() }
-        if (version == null) {
-            displayName
-        } else {
-            stringResource(R.string.savesync_device_client_versioned, displayName, version)
-        }
-    }
-
-@Composable
-private fun VersionsColumn(
-    client: String?,
-    clientVersion: String?,
-    connected: Boolean,
-    serverVersion: String?
-) {
-    val fadedColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-    val serverLabel = when {
-        connected && !serverVersion.isNullOrBlank() ->
-            stringResource(R.string.savesync_device_server_versioned, serverVersion)
-        connected -> stringResource(R.string.savesync_device_server_connected)
-        else -> stringResource(R.string.savesync_device_server_offline)
-    }
-    Column(horizontalAlignment = Alignment.End) {
-        clientLabel(client, clientVersion)?.let { label ->
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = fadedColor,
-                maxLines = 1
-            )
-        }
+private fun DeviceRow(name: String, detail: String?, saveCount: Int, kindIcon: Painter, focused: Boolean) {
+    ArgosyRow(focused = focused, minHeight = Dimens.menuRowHeightLg) {
+        Icon(
+            painter = kindIcon,
+            contentDescription = null,
+            tint = rowIconTint(focused),
+            modifier = Modifier.size(Dimens.iconMd)
+        )
+        RowText(
+            label = name,
+            supporting = detail,
+            focused = focused,
+            labelMaxLines = 1,
+            supportingMaxLines = 1,
+            modifier = Modifier.weight(1f)
+        )
         Text(
-            text = serverLabel,
-            style = MaterialTheme.typography.labelMedium,
-            color = fadedColor,
+            text = groupedStringResource(R.string.savesync_device_saves, saveCount),
+            style = LocalArgosyType.current.fact,
+            color = LocalArgosyTheme.current.textSecondary,
             maxLines = 1
         )
     }
 }
 
 @Composable
-private fun DeviceIdPill(deviceIdShort: String) {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
-            .background(color.copy(alpha = 0.12f))
-            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
-    ) {
-        Text(
-            text = stringResource(R.string.savesync_device_id_pill, deviceIdShort),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = color
-        )
-    }
-}
-
-@Composable
-private fun SaveCountChip(saveCount: Int) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = saveCount.toString(),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = LocalArgosyTheme.current.accentInk
-        )
-        Text(
-            text = pluralStringResource(R.plurals.savesync_device_save_count_unit, saveCount),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun OtherDevicesCard(
-    devices: List<DeviceSummary>,
-    expanded: Boolean,
-    isFocused: Boolean,
-    onToggle: () -> Unit
-) {
-    val borderColor = if (isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusLg)),
-        shape = RoundedCornerShape(Dimens.radiusLg),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickableNoFocus(onClick = onToggle)
-                .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingMd),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-        ) {
-            Text(
-                text = stringResource(R.string.savesync_other_devices_heading),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            if (!expanded) {
-                val kinds = remember(devices) { devices.map { it.kind }.distinct() }
-                kinds.forEach { kind ->
-                    Icon(
-                        painter = kind.icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(Dimens.iconSm)
-                    )
-                }
-            }
-            Text(
-                text = devices.size.toString(),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = LocalArgosyTheme.current.accentInk
-            )
-            Icon(
-                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(Dimens.iconMd)
-            )
-        }
-        if (expanded) {
-            Column(
-                modifier = Modifier.padding(
-                    start = Dimens.spacingLg,
-                    end = Dimens.spacingLg,
-                    bottom = Dimens.spacingMd
-                ),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-            ) {
-                devices.forEach { device -> OtherDeviceRow(device) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun OtherDeviceRow(device: DeviceSummary) {
-    val context = LocalContext.current
-    val client = clientLabel(device.client, device.clientVersion)
-    val lastSync = device.latestSyncAt?.let { formatRelativeTimeVerbose(context, it) }
-    val meta = when {
-        client != null && lastSync != null -> stringResource(R.string.savesync_other_device_meta, client, lastSync)
-        else -> client ?: lastSync
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
+private fun AccessNotice(notice: SaveAccessNoticeUi) {
+    ArgosyRow(focused = false, minHeight = Dimens.menuRowHeightLg) {
         Icon(
-            painter = device.kind.icon,
+            imageVector = Icons.Default.Warning,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = LocalArgosyTheme.current.statusWarning,
             modifier = Modifier.size(Dimens.iconMd)
         )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = device.deviceName,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            meta?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        Text(
-            text = device.saveCount.toString(),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = LocalArgosyTheme.current.accentInk
+        RowText(
+            label = pluralStringResource(R.plurals.savesync_access_notice_title, notice.count, notice.count),
+            supporting = notice.emulatorNames.joinToString(", "),
+            labelMaxLines = 1,
+            supportingMaxLines = 1,
+            modifier = Modifier.weight(1f)
         )
     }
-}
-
-@Composable
-private fun AccessNoticeCard(notice: SaveAccessNoticeUi) {
-    val warningColor = LocalLauncherTheme.current.semanticColors.warning
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.radiusLg),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.spacingMd),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Warning,
-                contentDescription = null,
-                tint = warningColor,
-                modifier = Modifier.size(Dimens.iconMd)
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.savesync_access_notice_title,
-                        notice.count,
-                        notice.count
-                    ),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = notice.emulatorNames.joinToString(", "),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SectionHeader(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(top = Dimens.spacingSm, bottom = Dimens.spacingXs)
-    )
 }
 
 @Composable
 private fun EmptyState(isConnected: Boolean) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = Dimens.spacingXl * 2),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = if (isConnected) Icons.Default.CloudSync else Icons.Default.CloudOff,
-                contentDescription = null,
-                modifier = Modifier.size(Dimens.iconXl),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacingMd))
-            Text(
-                text = if (isConnected) {
-                    stringResource(R.string.savesync_empty_title_connected)
-                } else {
-                    stringResource(R.string.savesync_empty_title_disconnected)
-                },
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacingSm))
-            Text(
-                text = if (isConnected) {
-                    stringResource(R.string.savesync_empty_message_connected)
-                } else {
-                    stringResource(R.string.savesync_empty_message_disconnected)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-            )
-        }
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(
+            imageVector = if (isConnected) Icons.Default.CloudSync else Icons.Default.CloudOff,
+            contentDescription = null,
+            modifier = Modifier.size(Dimens.iconXl),
+            tint = theme.textFaint
+        )
+        Spacer(modifier = Modifier.height(Dimens.spacingMd))
+        Text(
+            text = stringResource(
+                if (isConnected) R.string.savesync_empty_title_connected
+                else R.string.savesync_empty_title_disconnected
+            ),
+            style = type.sectionTitle,
+            color = theme.textPrimary
+        )
+        Spacer(modifier = Modifier.height(Dimens.spacingSm))
+        Text(
+            text = stringResource(
+                if (isConnected) R.string.savesync_empty_message_connected
+                else R.string.savesync_empty_message_disconnected
+            ),
+            style = type.body,
+            color = theme.textSecondary
+        )
     }
 }
 
 @Composable
-private fun AttentionRowCard(
+private fun RowTitle(title: String, platformSlug: String, focused: Boolean) {
+    val platform = remember(platformSlug) { PlatformDefinitions.getBySlug(platformSlug)?.shortName }
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+        GameTitle(
+            title = title,
+            titleStyle = LocalArgosyType.current.row,
+            titleColor = rowLabelColor(focused),
+            modifier = Modifier.weight(1f, fill = false).alignBy(LastBaseline)
+        )
+        if (platform != null) RowFact(platform, modifier = Modifier.alignBy(LastBaseline))
+    }
+}
+
+@Composable
+private fun FactPill(text: String, modifier: Modifier = Modifier) {
+    val theme = LocalArgosyTheme.current
+    Text(
+        text = text,
+        style = LocalArgosyType.current.fact,
+        color = theme.textSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+            .background(theme.surfaceSunken, RoundedCornerShape(Dimens.radiusPill))
+            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
+    )
+}
+
+@Composable
+private fun RowLine(text: String) {
+    Text(
+        text = text,
+        style = LocalArgosyType.current.body,
+        color = LocalArgosyTheme.current.textSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+}
+
+@Composable
+private fun RowFact(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = LocalArgosyType.current.fact,
+        color = LocalArgosyTheme.current.textSecondary,
+        maxLines = 1,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun relativeTime(instant: Instant?): String? =
+    instant?.let { formatRelativeTimeVerbose(LocalContext.current, it) }
+
+@Composable
+private fun conflictSides(row: AttentionRow): String {
+    val unknown = stringResource(R.string.savesync_conflict_time_unknown)
+    val local = stringResource(R.string.savesync_conflict_this, relativeTime(row.localTime) ?: unknown)
+    val server = stringResource(
+        R.string.savesync_conflict_other,
+        row.serverDeviceName ?: stringResource(R.string.savesync_conflict_side_server),
+        relativeTime(row.serverTime) ?: unknown
+    )
+    return joined(if (row.isLocalNewer) listOf(local, server) else listOf(server, local))
+}
+
+@Composable
+private fun AttentionRowItem(
     row: AttentionRow,
     isFocused: Boolean,
     selectedAction: AttentionAction,
     onActionClick: (AttentionAction) -> Unit
 ) {
-    val borderColor = if (isFocused) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surfaceVariant
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusLg)),
-        shape = RoundedCornerShape(Dimens.radiusLg),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
+    val choices: @Composable ColumnScope.() -> Unit = {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.spacingMd),
-            verticalAlignment = Alignment.Top
+            modifier = Modifier.fillMaxWidth().padding(top = Dimens.spacingSm),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            CoverThumbnail(coverPath = row.coverPath, size = Dimens.saveSyncAttentionCover)
-            Spacer(modifier = Modifier.width(Dimens.spacingMd))
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Warning,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(Dimens.iconSm)
-                    )
-                    Spacer(modifier = Modifier.width(Dimens.spacingXs))
-                    Text(
-                        text = row.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Text(
-                    text = row.channelDisplay,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                )
-                Spacer(modifier = Modifier.height(Dimens.spacingSm))
-                ConflictSide(
-                    icon = Icons.Default.PhoneAndroid,
-                    label = stringResource(R.string.savesync_conflict_side_local),
-                    time = row.localTime,
-                    device = stringResource(R.string.savesync_conflict_device_this),
-                    isNewer = row.isLocalNewer
-                )
-                Spacer(modifier = Modifier.height(Dimens.spacingXs))
-                ConflictSide(
-                    icon = Icons.Default.Cloud,
-                    label = stringResource(R.string.savesync_conflict_side_server),
-                    time = row.serverTime,
-                    device = row.serverDeviceName
-                        ?: stringResource(R.string.savesync_conflict_device_other),
-                    isNewer = !row.isLocalNewer
-                )
-                Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-                ) {
-                    ActionButton(
-                        label = stringResource(R.string.savesync_attention_button_keep_local),
-                        isSelected = isFocused && selectedAction == AttentionAction.KEEP_LOCAL,
-                        onClick = { onActionClick(AttentionAction.KEEP_LOCAL) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ActionButton(
-                        label = stringResource(R.string.savesync_attention_button_keep_server),
-                        isSelected = isFocused && selectedAction == AttentionAction.KEEP_SERVER,
-                        onClick = { onActionClick(AttentionAction.KEEP_SERVER) },
-                        modifier = Modifier.weight(1f)
-                    )
-                    ActionButton(
-                        label = stringResource(R.string.savesync_attention_button_skip),
-                        isSelected = isFocused && selectedAction == AttentionAction.SKIP,
-                        onClick = { onActionClick(AttentionAction.SKIP) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
+            ActionButton(
+                label = stringResource(R.string.savesync_attention_button_keep_local),
+                icon = Icons.Default.PhoneAndroid,
+                focused = isFocused && selectedAction == AttentionAction.KEEP_LOCAL,
+                onClick = { onActionClick(AttentionAction.KEEP_LOCAL) }
+            )
+            ActionButton(
+                label = stringResource(R.string.savesync_attention_button_keep_server),
+                icon = Icons.Default.Cloud,
+                focused = isFocused && selectedAction == AttentionAction.KEEP_SERVER,
+                onClick = { onActionClick(AttentionAction.KEEP_SERVER) }
+            )
+            ActionButton(
+                label = stringResource(R.string.savesync_attention_button_skip),
+                icon = Icons.AutoMirrored.Filled.ArrowForward,
+                focused = isFocused && selectedAction == AttentionAction.SKIP,
+                onClick = { onActionClick(AttentionAction.SKIP) }
+            )
         }
+    }
+    ArgosyRow(focused = isFocused, restFill = true, minHeight = Dimens.menuRowHeightLg, below = choices) {
+        GameCover(coverPath = row.coverPath)
+        Column(modifier = Modifier.weight(1f)) {
+            RowTitle(title = row.title, platformSlug = row.platformDisplayName, focused = isFocused)
+            RowLine(stringResource(R.string.savesync_row_conflict))
+        }
+        StateMark(GameSaveState.CONFLICT)
+        FactPill(conflictSides(row))
     }
 }
 
 @Composable
-private fun ConflictSide(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    time: java.time.Instant?,
-    device: String,
-    isNewer: Boolean
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun InProgressRowItem(row: InProgressRow, isFocused: Boolean) {
+    val progress: @Composable ColumnScope.() -> Unit = {
+        Spacer(modifier = Modifier.height(Dimens.spacingXs))
+        ArgosyProgressBar(progress = row.progress.coerceIn(0f, 1f), modifier = Modifier.fillMaxWidth())
+    }
+    ArgosyRow(
+        focused = isFocused,
+        restFill = true,
+        minHeight = Dimens.menuRowHeightLg,
+        below = if (row.progress > 0f) progress else null
+    ) {
+        GameCover(coverPath = row.coverPath)
+        Column(modifier = Modifier.weight(1f)) {
+            RowTitle(title = row.title, platformSlug = row.platformDisplayName, focused = isFocused)
+            RowLine(row.statusLabel)
+        }
         Icon(
-            imageVector = icon,
+            imageVector = if (row.direction == SyncDirection.UPLOAD) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = LocalArgosyTheme.current.textSecondary,
             modifier = Modifier.size(Dimens.iconSm)
         )
-        Spacer(modifier = Modifier.width(Dimens.spacingXs))
-        val timeText = time?.let { formatRelativeTimeVerbose(LocalContext.current, it) }
-            ?: stringResource(R.string.savesync_conflict_time_unknown)
-        Text(
-            text = stringResource(
-                R.string.savesync_conflict_side_summary,
-                label,
-                timeText,
-                device
-            ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        if (isNewer) {
-            Spacer(modifier = Modifier.width(Dimens.spacingXs))
-            Text(
-                text = stringResource(R.string.savesync_conflict_newer_badge),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = LocalArgosyTheme.current.accentInk
-            )
+    }
+}
+
+@Composable
+private fun stateLine(summary: GameSaveSummary): String {
+    val time = relativeTime(summary.newestAt)
+    return when (summary.state) {
+        GameSaveState.CONFLICT -> stringResource(R.string.savesync_row_conflict)
+        GameSaveState.NONE -> stringResource(R.string.savesync_row_none)
+        GameSaveState.WAITING_UPLOAD -> waitingLine(summary.waiting)
+        GameSaveState.SERVER_NEWER -> stringResource(R.string.savesync_row_server_newer)
+        GameSaveState.SYNCED -> when {
+            time == null -> stringResource(R.string.savesync_slot_synced)
+            summary.lastWriteThisDevice -> stringResource(R.string.savesync_row_last_saved_this, time)
+            summary.lastDeviceName != null ->
+                stringResource(R.string.savesync_row_last_saved_device, summary.lastDeviceName, time)
+            else -> stringResource(R.string.savesync_row_last_saved, time)
         }
     }
 }
 
 @Composable
-private fun ActionButton(
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+private fun StateMark(state: GameSaveState) {
+    val theme = LocalArgosyTheme.current
+    val icon = when (state) {
+        GameSaveState.CONFLICT -> Icons.Default.Warning
+        GameSaveState.WAITING_UPLOAD, GameSaveState.SERVER_NEWER -> Icons.Default.Schedule
+        GameSaveState.SYNCED, GameSaveState.NONE -> return
+    }
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = if (state == GameSaveState.CONFLICT) theme.statusWarning else theme.textSecondary,
+        modifier = Modifier.size(Dimens.iconSm)
+    )
+}
+
+@Composable
+private fun GameSaveRowItem(
+    row: GameSaveRow,
+    summary: GameSaveSummary,
+    isFocused: Boolean,
+    onClick: () -> Unit
 ) {
-    val containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
-    val contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-    val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusSm))
-            .background(containerColor)
-            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusSm))
-            .clickableNoFocus(onClick = onClick)
-            .padding(vertical = Dimens.spacingSm, horizontal = Dimens.spacingMd),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = contentColor
-        )
-    }
-}
-
-@Composable
-private fun InProgressRowCard(row: InProgressRow, isFocused: Boolean) {
-    val borderColor = if (isFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusLg)),
-        shape = RoundedCornerShape(Dimens.radiusLg),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.spacingMd),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            CoverThumbnail(coverPath = row.coverPath)
-            Spacer(modifier = Modifier.width(Dimens.spacingMd))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = row.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = if (row.direction == SyncDirection.UPLOAD) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
-                        contentDescription = null,
-                        tint = LocalArgosyTheme.current.accentInk,
-                        modifier = Modifier.size(Dimens.iconSm)
-                    )
-                    Spacer(modifier = Modifier.width(Dimens.spacingXs))
-                    Text(
-                        text = row.statusLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                if (row.progress > 0f) {
-                    Spacer(modifier = Modifier.height(Dimens.spacingXs))
-                    ArgosyProgressBar(progress = row.progress.coerceIn(0f, 1f))
-                }
-            }
+    ArgosyRow(focused = isFocused, restFill = true, minHeight = Dimens.menuRowHeightLg, onClick = onClick) {
+        GameCover(coverPath = row.coverPath)
+        Column(modifier = Modifier.weight(1f)) {
+            RowTitle(title = row.title, platformSlug = row.platformDisplayName, focused = isFocused)
+            RowLine(stateLine(summary))
+        }
+        StateMark(summary.state)
+        when (gameRowTrailingFact(summary)) {
+            GameRowTrailingFact.PLAYTHROUGHS ->
+                RowFact(stringResource(R.string.savesync_row_playthroughs, summary.playthroughs))
+            GameRowTrailingFact.THIS_DEVICE_HAS_IT ->
+                RowFact(stringResource(R.string.savesync_row_this_device_has_it))
+            GameRowTrailingFact.NONE -> Unit
         }
     }
 }
 
 @Composable
-private fun GameSaveRowCard(row: GameSaveRow, isFocused: Boolean) {
-    val borderColor = if (isFocused) {
-        MaterialTheme.colorScheme.primary
+private fun playthroughName(channelName: String?, channelDisplay: String): String =
+    if (channelName != null && SaveSyncApiClient.isAutosaveChannel(channelName)) {
+        stringResource(R.string.savesync_playthrough_main)
     } else {
-        MaterialTheme.colorScheme.surfaceVariant
+        channelDisplay
     }
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(width = Dimens.borderMedium, color = borderColor, shape = RoundedCornerShape(Dimens.radiusLg)),
-        shape = RoundedCornerShape(Dimens.radiusLg),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Dimens.spacingMd),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            CoverThumbnail(coverPath = row.coverPath)
-            Spacer(modifier = Modifier.width(Dimens.spacingMd))
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = row.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    if (row.isJustSynced) {
-                        Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                        JustSyncedPill()
-                    }
-                }
-                Text(
-                    text = row.platformDisplayName,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                )
-                row.slots.forEach { slot ->
-                    Spacer(modifier = Modifier.height(Dimens.spacingXs))
-                    SaveSlotLines(slot)
-                }
-            }
-        }
+
+private enum class PaneStatus(val icon: ImageVector, @StringRes val label: Int) {
+    SYNCED(Icons.Default.CloudDone, R.string.savesync_pane_fact_synced),
+    LOCAL_ONLY(Icons.Default.Save, R.string.savesync_pane_fact_this_device_only);
+
+    fun tint(theme: ArgosyThemeTokens): Color = when (this) {
+        SYNCED -> theme.statusGood
+        LOCAL_ONLY -> theme.textPrimary
     }
 }
 
+private class PaneEntry(
+    val key: String,
+    val title: String,
+    val facts: List<String>,
+    val current: Boolean,
+    val status: PaneStatus? = null
+)
+
+private fun UnifiedSaveEntry.paneKey(): String = when {
+    localCacheId != null -> "cache:$localCacheId"
+    serverSaveId != null -> "server:$serverSaveId"
+    else -> "time:${timestamp.toEpochMilli()}"
+}
+
 @Composable
-private fun SaveSlotLines(slot: SaveSlotEntry) {
-    val savedAt = slot.savedAt
-    SaveStatusRow(
-        status = SaveStatusInfo(
-            status = mapSaveSyncStatus(slot.syncStatus),
-            channelName = slot.channelDisplay,
-            activeSaveTimestamp = savedAt?.toEpochMilli(),
-            lastSyncTime = savedAt
-        )
-    )
-    val deviceText = when {
-        slot.isLastSyncThisDevice ->
-            stringResource(R.string.savesync_game_last_write_this_device)
-        slot.lastSyncDeviceName != null ->
-            stringResource(R.string.savesync_game_last_write_device, slot.lastSyncDeviceName)
-        else -> stringResource(R.string.savesync_game_last_write_unknown)
-    }
-    val lastWriteText = savedAt?.let {
-        stringResource(
-            R.string.savesync_game_last_write_time,
-            deviceText,
-            formatRelativeTimeVerbose(LocalContext.current, it)
-        )
-    } ?: deviceText
-    Text(
-        text = lastWriteText,
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+private fun historyEntry(entry: UnifiedSaveEntry, current: Boolean): PaneEntry = PaneEntry(
+    key = entry.paneKey(),
+    title = formatSaveTimestamp(LocalContext.current, entry.timestamp.toEpochMilli()),
+    facts = listOf(formatSaveSize(entry.size)),
+    current = current,
+    status = if (entry.source == UnifiedSaveEntry.Source.LOCAL) PaneStatus.LOCAL_ONLY else PaneStatus.SYNCED
+)
+
+
+@Composable
+private fun paneEntry(
+    key: String,
+    time: Instant?,
+    device: String?,
+    playthrough: String,
+    state: String?,
+    current: Boolean
+): PaneEntry {
+    val clock = time?.let { formatSaveTimestamp(LocalContext.current, it.toEpochMilli()) }
+    return PaneEntry(
+        key = key,
+        title = clock ?: playthrough,
+        facts = listOfNotNull(device, playthrough.takeIf { clock != null }, state),
+        current = current
     )
 }
 
 @Composable
-private fun CoverThumbnail(coverPath: String?, size: androidx.compose.ui.unit.Dp = Dimens.saveSyncRowCover) {
-    val model = rememberFileImageModel(coverPath)
-    if (model != null) {
-        AsyncImage(
-            model = model,
-            contentDescription = null,
-            modifier = Modifier
-                .size(size)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
-        )
+private fun slotEntry(slot: SaveSlotEntry, current: Boolean): PaneEntry = paneEntry(
+    key = "slot:${slot.saveSyncId}",
+    time = slot.savedAt,
+    device = if (slot.isLastSyncThisDevice) {
+        stringResource(R.string.savesync_pane_fact_this_device)
     } else {
-        Box(
-            modifier = Modifier
-                .size(size)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
-        ) {
-            Icon(
-                imageVector = Icons.Default.CloudSync,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .size(size / 2)
-            )
-        }
-    }
-}
-
-@Composable
-private fun JustSyncedPill() = Pill(
-    text = stringResource(R.string.savesync_game_pill_just_synced),
-    color = LocalArgosyTheme.current.accentInk
+        slot.lastSyncDeviceName?.takeIf { it.isNotBlank() }
+    },
+    playthrough = playthroughName(slot.channelName, slot.channelDisplay),
+    state = when (summarizeGameSaves(listOf(slot)).state) {
+        GameSaveState.SYNCED -> stringResource(R.string.savesync_pane_fact_synced)
+        GameSaveState.WAITING_UPLOAD -> stringResource(R.string.savesync_pane_fact_waiting)
+        GameSaveState.SERVER_NEWER -> stringResource(R.string.savesync_pane_fact_server_newer)
+        GameSaveState.CONFLICT, GameSaveState.NONE -> null
+    },
+    current = current
 )
 
 @Composable
-private fun Pill(text: String, color: androidx.compose.ui.graphics.Color) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
-            .background(color.copy(alpha = 0.15f))
-            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
+private fun conflictEntries(row: AttentionRow, action: AttentionAction): List<PaneEntry> {
+    val playthrough = playthroughName(row.channelName, row.channelDisplay)
+    val kept = stringResource(R.string.savesync_pane_fact_kept)
+    val keepsLocal = action == AttentionAction.KEEP_LOCAL
+    val keepsServer = action == AttentionAction.KEEP_SERVER
+    val local = paneEntry(
+        key = "conflict:${row.conflictId}:local",
+        time = row.localTime,
+        device = stringResource(R.string.savesync_pane_fact_this_device),
+        playthrough = playthrough,
+        state = kept.takeIf { keepsLocal },
+        current = keepsLocal
+    )
+    val server = paneEntry(
+        key = "conflict:${row.conflictId}:server",
+        time = row.serverTime,
+        device = row.serverDeviceName ?: stringResource(R.string.savesync_conflict_side_server),
+        playthrough = playthrough,
+        state = kept.takeIf { keepsServer },
+        current = keepsServer
+    )
+    return if (row.isLocalNewer) listOf(local, server) else listOf(server, local)
+}
+
+@Composable
+private fun SaveDetailPane(
+    row: SaveSyncRow?,
+    attentionAction: AttentionAction,
+    detail: SaveDetailUi,
+    onSelectPlaythrough: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    framed: Boolean = true
+) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val heading = when (row) {
+        is GameSaveRow -> row.title to row.platformDisplayName
+        is AttentionRow -> row.title to row.platformDisplayName
+        is InProgressRow -> row.title to row.platformDisplayName
+        OtherDevicesRow, ScanRow, null -> null
+    }
+    if (heading == null) {
+        Spacer(modifier = modifier)
+        return
+    }
+    val (title, platformSlug) = heading
+    val platform = remember(platformSlug) { PlatformDefinitions.getBySlug(platformSlug)?.name }
+    val playthrough = (row as? GameSaveRow)?.slots?.getOrNull(detail.playthroughIndex)
+    val entries = when (row) {
+        is GameSaveRow -> when {
+            playthrough == null -> emptyList()
+            detail.history.isEmpty() -> listOf(slotEntry(playthrough, current = true))
+            else -> detail.history.mapIndexed { index, entry -> historyEntry(entry, current = index == 0) }
+        }
+        is AttentionRow -> conflictEntries(row, attentionAction)
+        else -> emptyList()
+    }
+    Column(
+        modifier = modifier
+            .then(if (framed) Modifier.background(pageCardFill(), RoundedCornerShape(Dimens.radiusContainer)) else Modifier)
+            .padding(if (framed) Dimens.spacingLg else 0.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = color
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+            if (platform != null) RowFact(platform)
+            GameTitle(title = title, titleStyle = type.sectionTitle, titleColor = theme.textPrimary, maxLines = 2)
+        }
+        if (row is GameSaveRow && hasPlaythroughChoice(row)) {
+            SegmentedPreference(
+                title = stringResource(R.string.savesync_detail_playthrough),
+                options = row.slots.map { playthroughName(it.channelName, it.channelDisplay) },
+                selectedIndex = detail.playthroughIndex,
+                isFocused = detail.playthroughFocused,
+                onSelect = onSelectPlaythrough,
+                alwaysStacked = true,
+                pickerRequestToken = detail.pickerRequest,
+                host = EnumHost.Narrow
+            )
+        }
+        val historyState = rememberLazyListState()
+        val reduced = reducedMotion()
+        LaunchedEffect(row?.key, detail.playthroughIndex) { historyState.scrollToItem(0) }
+        LaunchedEffect(detail.focusedEntry) {
+            detail.focusedEntry?.let { historyState.animateScrollToItemCentered(it, reduced) }
+        }
+        LazyColumn(
+            state = historyState,
+            modifier = Modifier.weight(1f, fill = false).scrollEdgeFade(historyState)
+        ) {
+            itemsIndexed(entries, key = { _, entry -> entry.key }) { index, entry ->
+                PaneNode(index = index, count = entries.size, entry = entry, focused = row is GameSaveRow && detail.focusedEntry == index)
+            }
+        }
+        if (row is InProgressRow) RowLine(row.statusLabel)
     }
 }
 
 @Composable
-private fun ForceSaveCheckCard(
-    state: ForceSaveCheckUiState,
-    onClick: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    val running = state is ForceSaveCheckUiState.Running
-    Card(
+private fun PaneNode(index: Int, count: Int, entry: PaneEntry, focused: Boolean) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickableNoFocus(enabled = !running) { if (state is ForceSaveCheckUiState.Complete || state is ForceSaveCheckUiState.Failed) onDismiss() else onClick() },
-        shape = RoundedCornerShape(Dimens.radiusLg),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
+            .clipToBounds()
+            .padding(horizontal = Dimens.spacingXs, vertical = Dimens.spacingXs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(Dimens.spacingLg),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Refresh,
-                contentDescription = null,
-                tint = LocalArgosyTheme.current.accentInk,
-                modifier = Modifier.size(Dimens.iconLg)
+        SaveHistoryNode(lines = saveHistoryNodeLines(index, count), current = entry.current)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = entry.title,
+                style = type.body,
+                fontWeight = FontWeight.Bold,
+                color = theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            Column(modifier = Modifier.weight(1f)) {
+            if (entry.facts.isNotEmpty()) {
                 Text(
-                    text = stringResource(R.string.savesync_force_check_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(Dimens.spacingXs))
-                val subtitle = when (state) {
-                    ForceSaveCheckUiState.Idle ->
-                        stringResource(R.string.savesync_force_check_idle)
-                    ForceSaveCheckUiState.Running ->
-                        stringResource(R.string.savesync_force_check_running)
-                    is ForceSaveCheckUiState.Complete -> when {
-                        state.message != null -> state.message
-                        state.queued == 0 -> pluralStringResource(
-                            R.plurals.savesync_force_check_up_to_date,
-                            state.inspected,
-                            state.inspected
-                        )
-                        else -> pluralStringResource(
-                            R.plurals.savesync_force_check_queued,
-                            state.queued,
-                            state.queued,
-                            state.inspected,
-                            state.downloaded
-                        )
-                    }
-                    is ForceSaveCheckUiState.Failed ->
-                        stringResource(R.string.savesync_force_check_failed, state.message)
-                }
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = joined(entry.facts),
+                    style = type.body,
+                    color = theme.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+        }
+        entry.status?.let { status ->
+            Icon(
+                imageVector = status.icon,
+                contentDescription = stringResource(status.label),
+                tint = status.tint(theme),
+                modifier = Modifier.size(Dimens.iconSm)
+            )
+        }
+    }
+}
+
+@Composable
+private fun GameCover(coverPath: String?) {
+    val theme = LocalArgosyTheme.current
+    val model = rememberFileImageModel(coverPath)
+    Box(
+        modifier = Modifier
+            .width(COVER_WIDTH)
+            .aspectRatio(LocalBoxArtStyle.current.aspectRatio)
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
+            .background(theme.surfaceSunken),
+        contentAlignment = Alignment.Center
+    ) {
+        if (model != null) {
+            AsyncImage(
+                model = model,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Default.CloudSync,
+                contentDescription = null,
+                tint = theme.textFaint,
+                modifier = Modifier.size(Dimens.iconSm)
+            )
         }
     }
 }

@@ -44,7 +44,7 @@ import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.LaunchCancelButton
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -107,7 +107,7 @@ fun CalmLaunchContent(
                             .height(artHeight)
                             .aspectRatio(BoxArtShape.TALL.aspectRatio, matchHeightConstraintsFirst = true)
                             .launchBreathGlow(artColor, progress.gameId)
-                            .clip(RoundedCornerShape(Dimens.radiusLg))
+                            .clip(RoundedCornerShape(Dimens.radiusContainer))
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                     )
                     if (title != null) Spacer(Modifier.height(gap))
@@ -132,7 +132,7 @@ fun CalmLaunchContent(
                         Text(
                             text = stringResource(line),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = LocalLauncherTheme.current.semanticColors.warning,
+                            color = LocalArgosyTheme.current.statusWarning,
                             textAlign = TextAlign.Center
                         )
                     }

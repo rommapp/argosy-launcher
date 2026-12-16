@@ -25,10 +25,6 @@
     <string name="collections_options_download_all">Tout télécharger (%1$d)</string>
     <string name="collections_options_rename">Renommer la collection</string>
     <string name="collections_options_delete">Supprimer la collection</string>
-    <string name="collections_options_remove_game">Retirer \"%1$s\"</string>
-    <string name="collections_options_move_to_display">Déplacer vers l\'écran %1$d</string>
-    <string name="collections_options_close_game">Fermer le jeu</string>
-    <string name="collections_options_remove_game_fallback">Jeu</string>
 
     <string name="collections_delete_dialog_title">Supprimer la collection</string>
     <string name="collections_delete_dialog_message">Voulez-vous vraiment supprimer \"%1$s\" ? La collection sera supprimée, mais pas les jeux qu\'elle contient.</string>
@@ -63,18 +59,8 @@
 
     <string name="collections_detail_loading">Chargement…</string>
     <string name="collections_detail_keyboard_submit">Rechercher</string>
-    <string name="collections_detail_hint_navigate">Naviguer</string>
-    <string name="collections_detail_hint_open">Ouvrir</string>
-    <string name="collections_detail_hint_back">Retour</string>
-    <string name="collections_detail_hint_unpin">Désépingler</string>
-    <string name="collections_detail_hint_pin">Épingler</string>
-    <string name="collections_detail_hint_jump">Aller à</string>
     <string name="collections_detail_hint_swap_screens">Inverser les écrans</string>
-    <string name="collections_detail_hint_open_hold_options">Ouvrir, maintenir pour les options</string>
-    <string name="collections_detail_hint_options">Options</string>
-    <string name="collections_detail_hint_options_hold_swap_screens">Options, maintenir pour inverser les écrans</string>
     <string name="collections_detail_hint_hold_swap_screens">Maintenir pour inverser les écrans</string>
-    <string name="collections_detail_hint_filter">Filtrer</string>
     <string name="collections_detail_active_filters_label">Filtres :</string>
     <string name="collections_detail_empty_filtered_title">Aucun jeu ne correspond à ces filtres</string>
     <string name="collections_detail_empty_filtered_body">Filtré par %1$s</string>
@@ -100,7 +86,6 @@
     <string name="collections_browser_hint_search">Rechercher</string>
     <string name="collections_browser_hint_unpin">Désépingler</string>
     <string name="collections_browser_hint_pin">Épingler</string>
-    <string name="collections_browser_hint_jump">Aller à</string>
     <string name="collections_browser_hint_refreshing">Actualisation…</string>
     <string name="collections_browser_hint_refresh">Actualiser</string>
     <string name="collections_browser_back_description">Retour</string>
@@ -123,21 +108,11 @@
 
     <string name="collections_category_loading">Chargement…</string>
     <string name="collections_category_keyboard_submit">Rechercher</string>
-    <string name="collections_category_hint_navigate">Naviguer</string>
-    <string name="collections_category_hint_open">Ouvrir</string>
-    <string name="collections_category_hint_back">Retour</string>
-    <string name="collections_category_hint_unpin">Désépingler</string>
-    <string name="collections_category_hint_pin">Épingler</string>
-    <string name="collections_category_hint_jump">Aller à</string>
-    <string name="collections_category_hint_filter">Filtrer</string>
     <string name="collections_category_active_filters_label">Filtres :</string>
     <string name="collections_category_empty_filtered_title">Aucun jeu ne correspond à ces filtres</string>
     <string name="collections_category_empty_filtered_body">Filtré par %1$s</string>
     <string name="collections_category_empty_filtered_hint">Modifier les filtres</string>
     <string name="collections_category_hint_swap_screens">Inverser les écrans</string>
-    <string name="collections_category_hint_open_hold_options">Ouvrir, maintenir pour les options</string>
-    <string name="collections_category_hint_options">Options</string>
-    <string name="collections_category_hint_options_hold_swap_screens">Options, maintenir pour inverser les écrans</string>
     <string name="collections_category_hint_hold_swap_screens">Maintenir pour inverser les écrans</string>
     <string name="collections_category_downloadall_confirm_title">Télécharger tous les jeux ?</string>
     <plurals name="collections_category_downloadall_confirm_message">
@@ -175,7 +150,6 @@
     <string name="downloads_hint_remove">Retirer</string>
     <string name="downloads_hint_cancel">Annuler</string>
     <string name="downloads_hint_clear_finished">Effacer les terminés</string>
-    <string name="downloads_hint_start_all">Tout démarrer</string>
     <string name="downloads_hint_back">Retour</string>
     <string name="downloads_failed_dialog_title">Échec du téléchargement</string>
     <string name="downloads_failed_dialog_message">Le téléchargement de \"%1$s\" a échoué. Que voulez-vous faire ?</string>
@@ -212,6 +186,13 @@
     <string name="downloads_action_retry">Réessayer</string>
     <string name="downloads_action_clear_finished">Effacer les terminés</string>
     <string name="downloads_action_start_all">Tout démarrer</string>
+    <string name="downloads_action_free_space">Libérer de l\'espace</string>
+    <string name="downloads_row_cancel_cd">Annuler le téléchargement</string>
+    <string name="downloads_row_remove_cd">Retirer de la liste</string>
+    <string name="downloads_cancel_dialog_title">Annuler le téléchargement</string>
+    <string name="downloads_cancel_dialog_message">Annuler \"%1$s\" et supprimer les %2$s déjà téléchargés ?</string>
+    <string name="downloads_cancel_dialog_confirm">Annuler le téléchargement</string>
+    <string name="downloads_cancel_dialog_keep">Conserver</string>
 
 
     <plurals name="downloads_group_progress">
@@ -221,9 +202,14 @@
     </plurals>
 
     <string name="touchlayout_editor_title">Personnaliser les commandes tactiles</string>
+    <string name="touchlayout_editor_platform_picker_title">Plateforme</string>
     <string name="touchlayout_editor_orientation_portrait">Portrait</string>
     <string name="touchlayout_editor_orientation_landscape">Paysage</string>
     <string name="touchlayout_editor_close">Fermer</string>
     <string name="collections_cell_installed">%1$d installés</string>
     <string name="collections_cell_achievements">%1$d/%2$d</string>
+    <string name="collections_options_pin">Épingler</string>
+    <string name="collections_options_unpin">Désépingler</string>
+    <string name="collections_detail_header_button">Collection</string>
+    <string name="collections_category_header_button">Catégorie</string>
 </resources>

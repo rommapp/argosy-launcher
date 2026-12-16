@@ -20,7 +20,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.filled.Refresh
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +51,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.libretro.scanner.MemoryMatch
 import com.nendo.argosy.libretro.scanner.MemoryScanner
 import com.nendo.argosy.libretro.scanner.NarrowResult
-import com.nendo.argosy.ui.components.FooterBar
+import com.nendo.argosy.ui.components.HintClusterRow
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -349,7 +350,6 @@ fun CheatsScreen(
     val hintFilter = stringResource(R.string.ingame_cheats_footer_filter)
     val hintAdjust = stringResource(R.string.ingame_cheats_footer_adjust)
     val hintReset = stringResource(R.string.ingame_cheats_footer_reset)
-    val hintTab = stringResource(R.string.ingame_cheats_footer_tab)
     val hintBack = stringResource(R.string.ingame_cheats_footer_back)
 
     fun buildFooterHints(): List<Pair<InputButton, String>> = buildList {
@@ -360,16 +360,16 @@ fun CheatsScreen(
                 } else if (contentFocusIndex == 0) {
                     add(InputButton.A to hintSearch)
                     if (searchQuery.isNotEmpty()) {
-                        add(InputButton.X to hintClearSearch)
+                        add(InputButton.Y to hintClearSearch)
                     }
                 } else {
                     add(InputButton.A to hintToggle)
                     if (displayCheats.getOrNull(contentFocusIndex - 1) != null) {
-                        add(InputButton.X to hintEdit)
+                        add(InputButton.Y to hintEdit)
                     }
                 }
                 if (hasMultipleVariants && !needsVariantSelection) {
-                    add(InputButton.Y to hintVersion)
+                    add(InputButton.X to hintVersion)
                 }
             }
             CheatsTab.DISCOVER -> {
@@ -393,13 +393,18 @@ fun CheatsScreen(
                     }
                     inWaiting -> Unit
                 }
-                if (hasSnapshot) {
-                    add(InputButton.X to hintReset)
-                }
             }
         }
-        add(InputButton.LB_RB to hintTab)
         add(InputButton.B to hintBack)
+    }
+
+    fun resetDiscover() {
+        scanner.reset()
+        refreshScannerState()
+        showingResults = false
+        valueSearchText = ""
+        ramError = null
+        contentFocusIndex = getDiscoverFocusableIndices().firstOrNull() ?: 0
     }
 
     LaunchedEffect(Unit) {
@@ -571,12 +576,28 @@ fun CheatsScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize().focusProperties { canFocus = false }) {
-        TabHeader(
-            currentTab = currentTab,
-            onTabSelect = ::setTab,
-            modifier = Modifier.fillMaxWidth()
-        )
-        HorizontalDivider()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(end = Dimens.spacingMd),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TabHeader(
+                currentTab = currentTab,
+                onTabSelect = ::setTab,
+                modifier = Modifier.weight(1f)
+            )
+            if (currentTab == CheatsTab.DISCOVER && hasSnapshot) {
+                com.nendo.argosy.ui.primitives.ActionButton(
+                    label = hintReset,
+                    icon = Icons.Default.Refresh,
+                    glyph = InputButton.Y,
+                    enabled = !isLoading,
+                    onClick = { resetDiscover() }
+                )
+            }
+        }
+        HorizontalDivider(color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.hairlineLow)
         Box(modifier = Modifier.weight(1f).fillMaxWidth().focusProperties { canFocus = false }) {
             TabContent(
                 tab = currentTab,
@@ -609,10 +630,10 @@ fun CheatsScreen(
                 LoadingOverlay()
             }
         }
-        FooterBar(
+        HintClusterRow(
             hints = buildFooterHints(),
             onHintClick = { button ->
-                if (isLoading) return@FooterBar
+                if (isLoading) return@HintClusterRow
                 when (button) {
                     InputButton.B -> {
                         if (currentTab == CheatsTab.DISCOVER && showingResults) {
@@ -622,7 +643,7 @@ fun CheatsScreen(
                             onDismiss()
                         }
                     }
-                    InputButton.X -> {
+                    InputButton.Y -> {
                         when (currentTab) {
                             CheatsTab.CHEATS -> {
                                 if (contentFocusIndex == 0) {
@@ -635,14 +656,7 @@ fun CheatsScreen(
                                     }
                                 }
                             }
-                            CheatsTab.DISCOVER -> {
-                                scanner.reset()
-                                refreshScannerState()
-                                showingResults = false
-                                valueSearchText = ""
-                                ramError = null
-                                contentFocusIndex = getDiscoverFocusableIndices().firstOrNull() ?: 0
-                            }
+                            CheatsTab.DISCOVER -> resetDiscover()
                         }
                     }
                     InputButton.A -> {
@@ -661,7 +675,7 @@ fun CheatsScreen(
                             CheatsTab.DISCOVER -> handleDiscoverAction(contentFocusIndex)
                         }
                     }
-                    InputButton.Y -> {
+                    InputButton.X -> {
                         if (currentTab == CheatsTab.CHEATS && hasMultipleVariants && !needsVariantSelection) {
                             variantFocusIndex = variants.indexOfFirst {
                                 it.region == selectedVariant?.first && it.version == selectedVariant?.second
@@ -750,7 +764,7 @@ private fun LoadingOverlay() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f))
+            .background(com.nendo.argosy.ui.theme.LocalArgosyTheme.current.surfaceOverlay.copy(alpha = 0.8f))
             .focusProperties { canFocus = false },
         contentAlignment = Alignment.Center
     ) {
@@ -758,15 +772,13 @@ private fun LoadingOverlay() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
-            CircularProgressIndicator(
+            BusyIndicator(
                 modifier = Modifier.size(32.dp),
-                color = MaterialTheme.colorScheme.primary,
-                strokeWidth = 3.dp
             )
             Text(
                 text = stringResource(R.string.ingame_cheats_loading),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                style = com.nendo.argosy.ui.theme.LocalArgosyType.current.body,
+                color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textPrimary
             )
         }
     }
@@ -806,11 +818,11 @@ private fun TabIndicator(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
+            style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
             color = if (isSelected) {
-                MaterialTheme.colorScheme.primary
+                com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accentInk
             } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
+                com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary
             },
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
         )
@@ -820,7 +832,7 @@ private fun TabIndicator(
                 .width(32.dp)
                 .height(2.dp)
                 .background(
-                    if (isSelected) MaterialTheme.colorScheme.primary
+                    if (isSelected) com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accentInk
                     else Color.Transparent,
                     RoundedCornerShape(1.dp)
                 )
@@ -908,14 +920,14 @@ private fun VariantPicker(
     ) {
         Text(
             text = stringResource(R.string.ingame_cheats_variant_picker_title),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = com.nendo.argosy.ui.theme.LocalArgosyType.current.row,
+            color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textPrimary,
             modifier = Modifier.padding(bottom = Dimens.spacingXs)
         )
         Text(
             text = stringResource(R.string.ingame_cheats_variant_picker_message),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
+            color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.textSecondary,
             modifier = Modifier.padding(bottom = Dimens.spacingMd)
         )
         LazyColumn(
@@ -943,48 +955,24 @@ private fun VariantSelectorModal(
     onSelect: (CheatVariantInfo) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val isDarkTheme = isSystemInDarkTheme()
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(overlayColor)
-            .clickableNoFocus(onClick = onDismiss),
-        contentAlignment = Alignment.Center
+    com.nendo.argosy.ui.components.Modal(
+        title = stringResource(R.string.ingame_cheats_variant_modal_title),
+        onDismiss = onDismiss
     ) {
-        Surface(
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
             modifier = Modifier
-                .widthIn(max = 400.dp)
-                .padding(Dimens.spacingLg)
-                .clickableNoFocus { },
-            shape = RoundedCornerShape(Dimens.radiusLg),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 4.dp
+                .weight(1f, fill = false)
+                .focusProperties { canFocus = false }
         ) {
-            Column(modifier = Modifier.padding(Dimens.spacingLg)) {
-                Text(
-                    text = stringResource(R.string.ingame_cheats_variant_modal_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(bottom = Dimens.spacingMd)
+            itemsIndexed(variants, key = { _, v -> "${v.region}|${v.version}" }) { index, variant ->
+                val isSelected = variant.region == selectedRegion && variant.version == selectedVersion
+                VariantRow(
+                    variant = variant,
+                    isFocused = index == focusedIndex,
+                    isSelected = isSelected,
+                    onSelect = { onSelect(variant) }
                 )
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-                    modifier = Modifier
-                        .heightIn(max = 300.dp)
-                        .focusProperties { canFocus = false }
-                ) {
-                    itemsIndexed(variants, key = { _, v -> "${v.region}|${v.version}" }) { index, variant ->
-                        val isSelected = variant.region == selectedRegion && variant.version == selectedVersion
-                        VariantRow(
-                            variant = variant,
-                            isFocused = index == focusedIndex,
-                            isSelected = isSelected,
-                            onSelect = { onSelect(variant) }
-                        )
-                    }
-                }
             }
         }
     }
@@ -997,71 +985,20 @@ private fun VariantRow(
     isSelected: Boolean,
     onSelect: () -> Unit
 ) {
-    val backgroundColor = if (isFocused) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
-    }
-    val contentColor = when {
-        isFocused -> MaterialTheme.colorScheme.onPrimaryContainer
-        isSelected -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val secondaryColor = if (isFocused) {
-        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(backgroundColor)
-            .clickableNoFocus(onClick = onSelect)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = if (variant.region.isBlank()) {
-                    stringResource(R.string.ingame_cheats_variant_unknown_region)
-                } else {
-                    variant.region
-                },
-                style = MaterialTheme.typography.bodyLarge,
-                color = contentColor
-            )
-            if (variant.version.isNotBlank()) {
-                Text(
-                    text = variant.version,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = secondaryColor
-                )
-            }
-        }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = pluralStringResource(
-                    R.plurals.ingame_cheats_variant_count,
-                    variant.cheatCount,
-                    variant.cheatCount
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = secondaryColor
-            )
-            if (isSelected) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = if (isFocused) contentColor else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(Dimens.iconSm)
-                )
-            }
-        }
-    }
+    com.nendo.argosy.ui.primitives.OptionItem(
+        label = if (variant.region.isBlank()) {
+            stringResource(R.string.ingame_cheats_variant_unknown_region)
+        } else {
+            variant.region
+        },
+        subtext = variant.version.takeIf { it.isNotBlank() },
+        value = pluralStringResource(
+            R.plurals.ingame_cheats_variant_count,
+            variant.cheatCount,
+            variant.cheatCount
+        ),
+        isFocused = isFocused,
+        isSelected = isSelected,
+        onClick = onSelect
+    )
 }

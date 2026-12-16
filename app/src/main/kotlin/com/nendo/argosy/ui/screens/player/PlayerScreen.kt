@@ -16,8 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -36,11 +35,17 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.nendo.argosy.R
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val CHROME_SCRIM_ALPHA = 0.75f
@@ -92,8 +97,7 @@ fun PlayerScreen(viewModel: PlayerViewModel) {
         )
 
         if (state.isLoading || state.isBuffering) {
-            CircularProgressIndicator(
-                color = theme.focusAccent,
+            BusyIndicator(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .size(Dimens.iconXl)
@@ -173,7 +177,7 @@ private fun PlayerChrome(state: PlayerUiState, viewModel: PlayerViewModel) {
         ) {
             Text(
                 text = state.title,
-                style = MaterialTheme.typography.titleLarge,
+                style = LocalArgosyType.current.sectionTitle,
                 color = theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -181,8 +185,8 @@ private fun PlayerChrome(state: PlayerUiState, viewModel: PlayerViewModel) {
             if (state.subtitle.isNotBlank()) {
                 Text(
                     text = state.subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textDim,
+                    style = LocalArgosyType.current.body,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -190,8 +194,8 @@ private fun PlayerChrome(state: PlayerUiState, viewModel: PlayerViewModel) {
             state.playbackNotice?.let { notice ->
                 Text(
                     text = notice,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute,
+                    style = LocalArgosyType.current.caption,
+                    color = theme.textFaint,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -221,28 +225,31 @@ private fun PlayerErrorPanel(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusPanel)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     Column(
         modifier = modifier
             .width(Dimens.modalWidth)
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .background(theme.surfaceOverlay)
             .padding(Dimens.spacingLg),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
     ) {
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = theme.textPrimary
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-            PanelButton(
+            ActionButton(
                 label = stringResource(R.string.media_player_error_retry),
+                icon = Icons.Default.Refresh,
                 focused = true,
+                primary = true,
                 onClick = onRetry
             )
-            PanelButton(
+            ActionButton(
                 label = stringResource(R.string.media_player_error_close),
+                icon = Icons.Default.Close,
                 focused = false,
                 onClick = onClose
             )
@@ -265,12 +272,12 @@ private fun PlayerAutoplayPanel(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusPanel)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     Column(
         modifier = modifier
             .width(Dimens.modalWidth)
             .clip(shape)
-            .background(theme.surfaceElevated)
+            .background(theme.surfaceOverlay)
             .padding(Dimens.spacingLg),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
     ) {
@@ -280,42 +287,28 @@ private fun PlayerAutoplayPanel(
                 secondsRemaining,
                 secondsRemaining
             ),
-            style = MaterialTheme.typography.labelMedium,
-            color = theme.textDim
+            style = LocalArgosyType.current.caption,
+            color = theme.textSecondary
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.titleMedium,
+            style = LocalArgosyType.current.row,
             color = theme.textPrimary
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-            PanelButton(
+            ActionButton(
                 label = stringResource(R.string.media_player_autoplay_play_now),
+                icon = Icons.Default.PlayArrow,
                 focused = true,
+                primary = true,
                 onClick = onPlayNow
             )
-            PanelButton(
+            ActionButton(
                 label = stringResource(R.string.media_player_autoplay_stop),
+                icon = Icons.Default.Close,
                 focused = false,
                 onClick = onCancel
             )
         }
     }
-}
-
-@Composable
-private fun PanelButton(label: String, focused: Boolean, onClick: () -> Unit) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelLarge,
-        color = if (focused) theme.accentInk else theme.textDim,
-        modifier = Modifier
-            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Button, shape = shape)
-            .clip(shape)
-            .background(theme.surfaceRaised)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.buttonPaddingH, vertical = Dimens.buttonPaddingV)
-    )
 }

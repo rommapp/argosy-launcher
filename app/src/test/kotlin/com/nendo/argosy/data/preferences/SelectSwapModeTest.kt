@@ -9,7 +9,7 @@ class SelectSwapModeTest {
     fun `a device that never chose a gesture holds select to swap`() {
         assertEquals(SelectSwapMode.HOLD, SelectSwapMode.fromString(null))
         assertEquals(SelectSwapMode.HOLD, ControlsPreferences().selectSwapMode)
-        assertEquals(SelectSwapMode.HOLD, UserPreferences().selectSwapMode)
+        assertEquals(SelectSwapMode.HOLD, UserPreferences().controls.selectSwapMode)
     }
 
     @Test

@@ -31,8 +31,17 @@
     <!-- ===== ShaderStackSection ===== -->
 
     <string name="settings_shell_shaderstack_tab_label">%1$d. %2$s</string>
+    <string name="settings_shell_shaderstack_title">Custom Shaders</string>
+    <string name="settings_shell_shaderstack_scope_global">Global</string>
+    <string name="settings_shell_shaderstack_back_desc">Back</string>
+    <string name="settings_shell_shaderstack_add_tab">Add Shader</string>
+    <string name="settings_shell_shaderstack_option_move_left">Move Left</string>
+    <string name="settings_shell_shaderstack_option_move_right">Move Right</string>
+    <string name="settings_shell_shaderstack_option_remove">Remove</string>
+    <string name="settings_shell_shaderstack_hint_reset">Reset</string>
     <string name="settings_shell_shaderstack_preview_desc">Vista previa del shader</string>
     <string name="settings_shell_shaderstack_no_preview">Sin vista previa</string>
+    <string name="settings_shell_shaderstack_preview_failed">Este shader no se pudo compilar, así que no hay vista previa</string>
     <string name="settings_shell_shaderstack_empty">No hay shaders en la cadena</string>
     <string name="settings_shell_shaderstack_no_params">No hay parámetros ajustables</string>
 
@@ -69,7 +78,6 @@
         <item quantity="many">Actualizar los %d cores</item>
         <item quantity="other">Actualizar los %d cores</item>
     </plurals>
-    <string name="settings_shell_coremanagement_update_all_subtitle">Descargar la versión más reciente de cada core marcado para actualizar</string>
     <string name="settings_shell_coremanagement_update_all_starting">Iniciando&#8230;</string>
     <string name="settings_shell_coremanagement_update_all_progress">Actualizando %1$s (%2$d de %3$d)</string>
     <plurals name="settings_shell_coremanagement_update_all_failed">
@@ -91,11 +99,6 @@
     <string name="settings_shell_builtinvideo_state_trailing_custom_platform">(personalizado para esta plataforma)</string>
     <string name="settings_shell_builtinvideo_state_trailing_from_global">(desde el global)</string>
 
-    <!-- ===== SettingsFooter.kt (standalone, unused default footer) ===== -->
-
-    <string name="settings_shell_footer_standalone_navigate">Navegar</string>
-    <string name="settings_shell_footer_standalone_select">Seleccionar</string>
-    <string name="settings_shell_footer_standalone_back">Atrás</string>
 
     <!-- ===== SettingsScreen: section header titles ===== -->
 
@@ -118,6 +121,8 @@
     <string name="settings_shell_header_interface">INTERFAZ</string>
     <string name="settings_shell_header_box_art">CARÁTULA</string>
     <string name="settings_shell_header_controller_grip">AGARRE DEL MANDO</string>
+    <string name="settings_shell_header_game_overlay">SUPERPOSICIÓN DEL JUEGO</string>
+    <string name="settings_shell_header_game_buttons">BOTONES DEL MANDO</string>
     <string name="settings_shell_header_home_screen">PANTALLA DE INICIO</string>
     <string name="settings_shell_header_presentation">PRESENTACIÓN</string>
     <string name="settings_shell_header_library_view">BIBLIOTECA</string>
@@ -349,9 +354,6 @@
 
     <string name="settings_shell_footer_navigate">Navegar</string>
     <string name="settings_shell_footer_navigate_vertical">Navegar</string>
-    <string name="settings_shell_footer_preview_shape">Vista previa de forma</string>
-    <string name="settings_shell_footer_preview_game">Vista previa de juego</string>
-    <string name="settings_shell_footer_shader">Shader</string>
     <string name="settings_shell_footer_reorder">Reordenar</string>
     <string name="settings_shell_footer_adjust_shaderstack">Ajustar</string>
     <string name="settings_shell_footer_reset_shaderstack">Restablecer</string>
@@ -360,13 +362,11 @@
     <string name="settings_shell_footer_add_shaderstack">Añadir</string>
     <string name="settings_shell_footer_shaderstack_move">Mover</string>
     <string name="settings_shell_footer_shaderstack_cancel">Cancelar</string>
-    <string name="settings_shell_footer_platform_builtin">Plataforma</string>
     <string name="settings_shell_footer_reset_to_default_builtinvideo">Restablecer predeterminado</string>
     <string name="settings_shell_footer_reset_to_default_storage">Restablecer predeterminado</string>
     <string name="settings_shell_footer_reset_to_default_thememusic">Restablecer predeterminado</string>
     <string name="settings_shell_footer_sample">Muestra</string>
     <string name="settings_shell_footer_reset_to_default_themesounds">Restablecer predeterminado</string>
-    <string name="settings_shell_footer_platform_coreoptions">Plataforma</string>
     <string name="settings_shell_footer_reset_to_default_coreoptions">Restablecer predeterminado</string>
     <string name="settings_shell_footer_force_sync">Forzar sincronización</string>
     <string name="settings_shell_footer_folders_scan">Carpetas / Escanear</string>
@@ -374,20 +374,16 @@
     <string name="settings_shell_footer_refresh">Actualizar</string>
     <string name="settings_shell_footer_sort">Ordenar</string>
     <string name="settings_shell_footer_category">Categoría</string>
-    <string name="settings_shell_footer_main_group">Sección</string>
     <string name="settings_shell_footer_delete">Eliminar</string>
     <string name="settings_shell_footer_adjust_platformdetail">Ajustar</string>
     <string name="settings_shell_footer_update_emulator">Actualizar emulador</string>
     <string name="settings_shell_footer_reset_platformdetail">Restablecer</string>
-    <string name="settings_shell_footer_launch_targets_screen">Pantalla</string>
     <string name="settings_shell_footer_launch_targets_reset">Restablecer</string>
     <string name="settings_shell_footer_network_forget">Mantén para olvidar</string>
-    <string name="settings_shell_footer_network_group">Sección</string>
     <string name="settings_shell_footer_toggle_label">Alternar</string>
     <string name="settings_shell_footer_open_label">Abrir</string>
     <string name="settings_shell_footer_select_label">Seleccionar</string>
     <string name="settings_shell_footer_select_default">Seleccionar</string>
-    <string name="settings_shell_footer_display">Mostrar</string>
     <string name="settings_shell_footer_enable">Activar</string>
     <string name="settings_shell_footer_platforms_reorder">Reordenar</string>
     <string name="settings_shell_footer_platforms_move">Mover</string>
@@ -397,7 +393,6 @@
     <string name="settings_shell_footer_reset_builtincontrols_override">Restablecer</string>
     <string name="settings_shell_footer_reset_builtinsaves_override">Restablecer</string>
     <string name="settings_shell_footer_back">Atrás</string>
-    <string name="settings_shell_footer_local_only_location">Ubicación</string>
     <string name="settings_shell_footer_unassign_shortcut">Quitar</string>
     <string name="settings_shell_footer_reset_system_combo">Restablecer</string>
 

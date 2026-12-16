@@ -33,7 +33,7 @@ val Activity.isOnMainDisplay: Boolean
 fun Activity.followScreenOrientation(scope: CoroutineScope, preferences: Flow<UserPreferences>) {
     scope.launch {
         preferences
-            .map { it.screenOrientation }
+            .map { it.display.screenOrientation }
             .distinctUntilChanged()
             .collect { mode ->
                 if (isOnMainDisplay) {

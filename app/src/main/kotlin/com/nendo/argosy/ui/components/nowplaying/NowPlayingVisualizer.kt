@@ -45,7 +45,7 @@ fun NowPlayingVisualizer(
     modifier: Modifier = Modifier
 ) {
     if (analysis == null || reducedMotion()) return
-    val accent = LocalArgosyTheme.current.focusAccent
+    val accent = LocalArgosyTheme.current.accent
     val currentAnalysis by rememberUpdatedState(analysis)
     val currentPosition by rememberUpdatedState(positionMs)
     val currentDuration by rememberUpdatedState(durationMs)

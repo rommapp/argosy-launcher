@@ -1,7 +1,13 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -28,7 +34,9 @@ fun RAWebApiKeyModal(
     val status = statusMessageRes(editor.status)?.let { stringResource(it) }
     val leadingActions = editor.actions
         .filter { it != RAWebApiKeyAction.CANCEL && it != RAWebApiKeyAction.SAVE }
-        .map { action -> TextEntryAction(stringResource(labelRes(action, validating))) { onAction(action) } }
+        .map { action ->
+            TextEntryAction(stringResource(labelRes(action, validating)), leadingIcon(action)) { onAction(action) }
+        }
 
     TextEntryModal(
         title = stringResource(R.string.settings_ra_web_api_key_modal_title),
@@ -53,6 +61,13 @@ fun RAWebApiKeyModal(
         visualTransformation = PasswordVisualTransformation(),
         leadingActions = leadingActions
     )
+}
+
+private fun leadingIcon(action: RAWebApiKeyAction): ImageVector = when (action) {
+    RAWebApiKeyAction.PASTE -> Icons.Default.ContentPaste
+    RAWebApiKeyAction.CLEAR -> Icons.AutoMirrored.Filled.Backspace
+    RAWebApiKeyAction.CANCEL -> Icons.Default.Close
+    RAWebApiKeyAction.SAVE -> Icons.Default.Check
 }
 
 @StringRes

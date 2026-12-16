@@ -59,7 +59,6 @@ class DownloadGameUseCase @Inject constructor(
     private val emulatorConfigDao: EmulatorConfigDao,
     private val downloadQueueDao: DownloadQueueDao,
     private val gameRepository: GameRepository,
-    private val preferencesRepository: com.nendo.argosy.data.preferences.UserPreferencesRepository,
     private val syncPreferencesRepository: SyncPreferencesRepository
 ) {
     suspend operator fun invoke(
@@ -188,7 +187,7 @@ class DownloadGameUseCase @Inject constructor(
                 .takeIf { it.isNotEmpty() }
         }
         if (allFiles.size <= 1) return null
-        val defaults = preferencesRepository.getEffectiveDownloadDefaults(platformSlug)
+        val defaults = syncPreferencesRepository.getEffectiveDownloadDefaults(platformSlug)
         val rootLen = allFiles.minOf { it.filePath.length }
         val selected = allFiles.filter { f ->
             val cat = f.category

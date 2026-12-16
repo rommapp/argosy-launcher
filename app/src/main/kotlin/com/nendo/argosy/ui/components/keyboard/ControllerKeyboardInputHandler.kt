@@ -9,7 +9,8 @@ internal class ControllerKeyboardInputHandler(
     private val engine: KeyboardEngine,
     private val onFeedback: (KeyboardFeedback) -> Unit,
     private val onCycleLayout: () -> KeyboardFeedback,
-    private val onTopEdge: (() -> Boolean)? = null
+    private val onTopEdge: (() -> Boolean)? = null,
+    private val onCycleSize: (() -> Unit)? = null
 ) : InputHandler {
 
     private fun run(feedback: KeyboardFeedback): InputResult {
@@ -32,6 +33,11 @@ internal class ControllerKeyboardInputHandler(
     override fun onContextMenu(): InputResult = run(engine.backspace())
     override fun onSecondaryAction(): InputResult = run(engine.space())
     override fun onLeftStickClick(): InputResult = run(engine.shiftClick())
+    override fun onRightStickClick(): InputResult {
+        val cycle = onCycleSize ?: return InputResult.UNHANDLED
+        cycle()
+        return KeyboardFeedback.TOGGLE.toInputResult()
+    }
     override fun onPrevTrigger(): InputResult = run(engine.toggleSymbols())
     override fun onNextTrigger(): InputResult = run(engine.pasteClipboard())
     override fun onSelect(): InputResult = onCycleLayout().toInputResult()

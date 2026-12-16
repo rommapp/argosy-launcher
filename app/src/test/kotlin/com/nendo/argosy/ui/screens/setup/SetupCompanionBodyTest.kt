@@ -6,7 +6,8 @@ import com.nendo.argosy.domain.model.CoreDownloadProgress
 import com.nendo.argosy.domain.model.FolderSpace
 import com.nendo.argosy.domain.model.ScreenRole
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.input.ButtonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.FaceIcons
 import com.nendo.argosy.ui.screens.settings.ScreenAssignment
 import com.nendo.argosy.ui.screens.setup.components.ButtonCheckState
 import com.nendo.argosy.ui.screens.setup.components.PadReading
@@ -17,9 +18,9 @@ import org.junit.Test
 
 class SetupCompanionBodyTest {
 
-    private val swaps = ButtonGlyphSwaps(ab = false, xy = false, startSelect = false)
+    private val glyphs = ButtonGlyphs(icons = FaceIcons.SHAPES)
 
-    private fun bodyOf(state: SetupUiState): SetupCompanionBody = companionFor(state, swaps).body
+    private fun bodyOf(state: SetupUiState): SetupCompanionBody = companionFor(state, glyphs).body
 
     private fun platform(id: Long, enabled: Boolean) = PlatformEntity(
         id = id,
@@ -128,7 +129,7 @@ class SetupCompanionBodyTest {
     @Test
     fun `the companion title is the page title`() {
         val state = SetupUiState(page = SetupPage.SAVE_SYNC)
-        assertEquals(leadFor(state).title, companionFor(state, swaps).title)
+        assertEquals(leadFor(state).title, companionFor(state, glyphs).title)
     }
 
     private fun screen(key: String, number: Int, role: ScreenRole) = ScreenAssignment(
@@ -147,7 +148,7 @@ class SetupCompanionBodyTest {
             page = SetupPage.SCREENS,
             screens = listOf(screen("lower", 2, ScreenRole.PRIMARY), screen("upper", 1, ScreenRole.PRESENTATION))
         )
-        val companion = companionFor(state, swaps)
+        val companion = companionFor(state, glyphs)
         assertEquals(R.string.setup_screens_companion_title, companion.title)
         assertEquals(
             SetupCompanionBody.Screens(
@@ -167,7 +168,7 @@ class SetupCompanionBodyTest {
                 screen("c", 3, ScreenRole.OFF)
             )
         )
-        assertEquals(leadFor(state).title, companionFor(state, swaps).title)
+        assertEquals(leadFor(state).title, companionFor(state, glyphs).title)
     }
 
     @Test
@@ -178,7 +179,7 @@ class SetupCompanionBodyTest {
         assertEquals(
             SetupCompanionBody.Controller(
                 reading = reading,
-                swaps = swaps,
+                glyphs = glyphs,
                 swapped = setOf(InputButton.A, InputButton.B),
                 showsLastPress = true,
                 testing = true

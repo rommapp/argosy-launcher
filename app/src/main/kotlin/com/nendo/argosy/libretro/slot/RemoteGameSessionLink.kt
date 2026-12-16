@@ -13,6 +13,8 @@ import android.os.Messenger
 import android.os.RemoteException
 import androidx.core.os.bundleOf
 import com.nendo.argosy.core.notification.ResolvedNotice
+import com.nendo.argosy.hardware.SaveTargets
+import com.nendo.argosy.hardware.TuningPanel
 import com.nendo.argosy.libretro.slot.SlotProtocol.optionalLong
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.CompletableDeferred
@@ -52,6 +54,12 @@ class RemoteGameSessionLink(
 
     private val _saveWrites = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
     override val saveWrites: Flow<Unit> = _saveWrites
+
+    private val _tuningPanel = MutableStateFlow<TuningPanel?>(null)
+    internal val tuningPanel: StateFlow<TuningPanel?> = _tuningPanel.asStateFlow()
+
+    private val _tuningTargets = MutableStateFlow<SaveTargets?>(null)
+    internal val tuningTargets: StateFlow<SaveTargets?> = _tuningTargets.asStateFlow()
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder) {
@@ -125,6 +133,16 @@ class RemoteGameSessionLink(
     )
 
     override fun reportSaveWritten() = send(SlotProtocol.SAVE_WRITTEN, Bundle())
+
+    override fun reportMenuPause(gameId: Long, paused: Boolean) = send(
+        SlotProtocol.MENU_PAUSE,
+        bundleOf(SlotProtocol.KEY_GAME_ID to gameId, SlotProtocol.KEY_ENABLED to paused)
+    )
+
+    override fun reportContentFps(gameId: Long, fps: Int?) = send(
+        SlotProtocol.CONTENT_FPS,
+        bundleOf(SlotProtocol.KEY_GAME_ID to gameId, SlotProtocol.KEY_FPS to (fps ?: SlotProtocol.NO_FPS))
+    )
 
     override suspend fun cacheForQuit() {
         if (request(SlotProtocol.CACHE_FOR_QUIT, Bundle(), CACHE_TIMEOUT_MS) == null) {
@@ -208,9 +226,17 @@ class RemoteGameSessionLink(
             SlotProtocol.GUIDE_KEY -> onGuideKey(data.getBoolean(SlotProtocol.KEY_PRESSED))
             SlotProtocol.NOTICE -> ResolvedNotice.fromBundle(data)?.let(onNotice)
             SlotProtocol.RESUME_CLOSED -> finishResumeOverlay(data.getBoolean(SlotProtocol.KEY_SHOWN))
+            SlotProtocol.TUNING_STATE -> receiveTuningState(data)
             else -> return false
         }
         return true
+    }
+
+    private fun receiveTuningState(data: Bundle) {
+        runCatching {
+            _tuningPanel.value = data.getString(SlotProtocol.KEY_TUNING_PANEL)?.let(TuningWire::panel)
+            _tuningTargets.value = data.getString(SlotProtocol.KEY_TUNING_TARGETS)?.let(TuningWire::targets)
+        }.onFailure { Logger.warn(TAG, "slot $slotIndex could not read tuning state", it) }
     }
 
     private companion object {

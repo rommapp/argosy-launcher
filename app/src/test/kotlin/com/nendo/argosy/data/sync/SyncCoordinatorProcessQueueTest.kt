@@ -69,6 +69,7 @@ class SyncCoordinatorProcessQueueTest {
     )
 
     private lateinit var coordinator: SyncCoordinator
+    private val sessionPrefs = com.nendo.argosy.data.sync.fixtures.noSessionInPlay()
 
     private val game = GameEntity(
         id = 1L, platformId = 10L, platformSlug = "snes",
@@ -137,7 +138,7 @@ class SyncCoordinatorProcessQueueTest {
             negotiateInventory = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             snapshotRouter = com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
-            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(),
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), sessionPreferences = sessionPrefs,
         )
     }
 
@@ -161,6 +162,34 @@ class SyncCoordinatorProcessQueueTest {
         assertEquals(1, (result as SyncCoordinator.ProcessResult.Completed).processed)
         coVerify(exactly = 1) { pendingSyncQueueDao.deleteById(10L) }
         coVerify(exactly = 0) { pendingSyncQueueDao.markCompleted(any(), any()) }
+        coVerify(exactly = 0) { pendingSyncQueueDao.markFailed(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a queued save pinned to a cached copy waits while its game is off this device`() = runTest {
+        val row = saveFileRow(id = 13L, sessionId = null, cacheId = 70L)
+        coEvery { pendingSyncQueueDao.getPendingByPriorityTier(SyncPriority.SAVE_FILE) } returns listOf(row)
+        coEvery { gameDao.getById(any()) } returns game.copy(localPath = null)
+        coEvery { saveCacheDao.getById(70L) } returns mockk(relaxed = true)
+
+        coordinator.processQueue()
+
+        coVerify(exactly = 0) { pendingSyncQueueDao.deleteById(13L) }
+        coVerify(exactly = 0) { pendingSyncQueueDao.markCompleted(any(), any()) }
+    }
+
+    @Test
+    fun `a queued save of the game being played waits until its session ends`() = runTest {
+        val row = saveFileRow(id = 12L, sessionId = null)
+        coEvery { pendingSyncQueueDao.getPendingByPriorityTier(SyncPriority.SAVE_FILE) } returns listOf(row)
+        every { sessionPrefs.activeSessionFlow } returns kotlinx.coroutines.flow.flowOf(
+            com.nendo.argosy.data.preferences.PersistedSession(row.gameId, "argosy.builtin.libretro", java.time.Instant.EPOCH, null, false)
+        )
+
+        coordinator.processQueue()
+
+        coVerify(exactly = 0) { saveSyncRepository.uploadSave(any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { pendingSyncQueueDao.deleteById(12L) }
         coVerify(exactly = 0) { pendingSyncQueueDao.markFailed(any(), any(), any()) }
     }
 

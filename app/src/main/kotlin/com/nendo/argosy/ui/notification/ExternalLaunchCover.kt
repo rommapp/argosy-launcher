@@ -25,6 +25,7 @@ import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.PermissionHelper
 import com.nendo.argosy.util.RootShell
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -56,17 +57,24 @@ class ExternalLaunchCover @Inject constructor(
     fun canCover(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && Settings.canDrawOverlays(context)
 
-    fun begin(gameId: Long?, gameTitle: String?, emulatorPackage: String, backdropPath: String?) {
+    /**
+     * Starts covering and suspends until the cover is on screen, has failed to show, or
+     * [COVER_UP_LIMIT_MS] has passed.
+     */
+    suspend fun begin(gameId: Long?, gameTitle: String?, emulatorPackage: String, backdropPath: String?) {
         job?.cancel()
         val progress = LaunchProgress(gameTitle, LaunchStep.Launching, gameId)
         val startedAtMs = System.currentTimeMillis()
+        val settled = CompletableDeferred<Unit>()
         job = scope.launch {
             try {
-                cover(progress, emulatorPackage, backdropPath, startedAtMs)
+                cover(progress, emulatorPackage, backdropPath, startedAtMs) { settled.complete(Unit) }
             } finally {
+                settled.complete(Unit)
                 window.remove()
             }
         }
+        withTimeoutOrNull(COVER_UP_LIMIT_MS) { settled.await() }
     }
 
     fun cancel() {
@@ -78,7 +86,8 @@ class ExternalLaunchCover @Inject constructor(
         progress: LaunchProgress,
         emulatorPackage: String,
         backdropPath: String?,
-        startedAtMs: Long
+        startedAtMs: Long,
+        onScreen: () -> Unit
     ) {
         val displayId = DualScreenManagerHolder.instance?.emulatorDisplayId ?: Display.DEFAULT_DISPLAY
         val art = CoverArt(
@@ -87,6 +96,10 @@ class ExternalLaunchCover @Inject constructor(
         )
         preload(listOfNotNull(art.backdropPath, art.coverPath))
         if (!window.show(displayId, progress, art, sampling = false, status = LaunchStatusPhase.STARTING)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            withTimeoutOrNull(COVER_UP_LIMIT_MS) { window.awaitDrawn() }
+        }
+        onScreen()
         val profile = LaunchCoverProfiles.forPackage(emulatorPackage)
         val holds = holdsUntilGameDraws(
             hasProfile = profile != null,
@@ -201,6 +214,7 @@ class ExternalLaunchCover @Inject constructor(
     private companion object {
         const val TAG = "LaunchCover"
         const val STATIC_COVER_MS = 2_000L
+        const val COVER_UP_LIMIT_MS = 1_000L
         const val PRELOAD_LIMIT_MS = 400L
         const val GAME_SCREEN_LIMIT_MS = 8_000L
         const val LOG_POLL_MS = 500L

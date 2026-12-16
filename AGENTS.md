@@ -187,6 +187,9 @@ folder resolution); "tidying" them breaks resolution.
 - Coupled-change axes -> .claude/skills/investigate/coupling-map.md.
 - Writing any code -> code-quality skill. Settings/modals -> menu-patterns.
 - Dimensions/colors -> design-tokens. Dual-screen -> dual-screen skill.
+- Any screen or component of the UI overhaul -> the ui-overhaul skill (the
+  design contract; it wins over menu-patterns and ui-design-direction on a
+  rebuilt screen).
 - Any user-facing text -> the label-vs-token law above, CONTRIBUTING.md AS-7/AS-8.
 - Platforms/emulators/cores -> platform-support. RA -> ra-compliance.
 - Contributor expectations, smells, PR evidence -> CONTRIBUTING.md.

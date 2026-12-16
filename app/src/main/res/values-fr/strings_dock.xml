@@ -1,6 +1,5 @@
 <resources>
     <string name="dock_reorder_save_failed">Impossible d’enregistrer l’ordre du dock. Réessayez.</string>
-    <string name="dock_hint_options">Maintenir pour les options</string>
     <string name="dock_reorder_move_left">Déplacer vers la gauche</string>
     <string name="dock_reorder_move_right">Déplacer vers la droite</string>
     <string name="dock_accessibility_label">Dock</string>

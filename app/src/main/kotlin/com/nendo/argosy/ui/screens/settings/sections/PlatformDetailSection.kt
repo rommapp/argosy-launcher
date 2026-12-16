@@ -17,12 +17,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Tune
+import com.nendo.argosy.data.emulator.BiosFolderSource
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PackageDataAccess
 import com.nendo.argosy.data.emulator.PeanutsNative
@@ -39,7 +41,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -60,17 +61,18 @@ import com.nendo.argosy.ui.screens.settings.components.EmulatorPickerPopup
 import com.nendo.argosy.ui.screens.settings.components.SavePathModal
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.components.StatRow
+import com.nendo.argosy.ui.screens.settings.PerformanceProfilesState
 import com.nendo.argosy.ui.screens.settings.components.VariantPickerModal
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.data.preferences.DsScreenLayout
+import com.nendo.argosy.data.preferences.DsScreenOrientation
+import com.nendo.argosy.libretro.DsScreenLayoutOptions
 import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.libretro.NetplaySupportLevel
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
-import com.nendo.argosy.ui.theme.animateModalBlur
-import com.nendo.argosy.ui.theme.modalScrim
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 
 // -- Item definitions --
@@ -104,6 +106,12 @@ internal sealed class PlatformDetailItem(
         R.string.settings_platform_display_target_title,
         { it.showDisplayTarget && !it.isAndroid }
     )
+    data object PerformanceProfile : Row(
+        "performance_profile",
+        "emulator",
+        R.string.settings_platform_performance_profile_title,
+        { it.showPerformanceProfile && !it.isAndroid }
+    )
     data object LegacyMode :
         Row("legacy_mode", "emulator", R.string.settings_platform_legacy_mode_title, { it.showLegacyMode && !it.isAndroid })
     data object LaunchArgs :
@@ -124,6 +132,22 @@ internal sealed class PlatformDetailItem(
         R.string.settings_platform_core_options_title,
         { it.isBuiltin && !it.isAndroid }
     )
+    data object DsLayoutUpright : Row(
+        "ds_layout_upright",
+        "ds_layout",
+        R.string.settings_platform_ds_layout_upright_title,
+        { it.showDsScreenLayout && !it.isAndroid }
+    ) {
+        override val keywordsRes: Int? get() = R.string.settings_platform_section_ds_layout
+    }
+    data object DsLayoutSideways : Row(
+        "ds_layout_sideways",
+        "ds_layout",
+        R.string.settings_platform_ds_layout_sideways_title,
+        { it.showDsScreenLayout && !it.isAndroid }
+    ) {
+        override val keywordsRes: Int? get() = R.string.settings_platform_section_ds_layout
+    }
     data object EmulatorOptions : Row(
         "emulator_options",
         "emulator",
@@ -181,6 +205,12 @@ internal sealed class PlatformDetailItem(
         R.string.settings_platform_bios_download_title,
         { it.hasBios && it.biosMissing && !it.isAndroid }
     )
+    data object BiosFolder : Row(
+        "bios_folder",
+        "bios",
+        R.string.settings_platform_bios_folder_title,
+        { it.hasBios && it.showBiosFolder && !it.isAndroid }
+    )
     data object BiosInstall : Row(
         "bios_install",
         "bios",
@@ -198,13 +228,21 @@ internal sealed class PlatformDetailItem(
         val ALL: List<PlatformDetailItem>
             get() = listOf(
                 Header("header_emulator", "emulator", R.string.settings_platform_section_emulator, { !it.isAndroid }),
-                Emulator, Core, Extension, DisplayTarget, LegacyMode, LaunchArgs, EmulatorOptions,
+                Emulator, Core, Extension, DisplayTarget, PerformanceProfile, LegacyMode, LaunchArgs, EmulatorOptions,
                 PeanutsBuildFolder, BuiltinVideo, BuiltinControls, BuiltinSaves, BuiltinCoreOptions,
+                Header(
+                    "header_ds_layout",
+                    "ds_layout",
+                    R.string.settings_platform_section_ds_layout,
+                    { it.showDsScreenLayout && !it.isAndroid }
+                ),
+                DsLayoutUpright, DsLayoutSideways,
                 Header("header_platform", "platform", R.string.settings_platform_section_platform),
                 InfoItem("info_platform_stats", "platform"),
                 ScanFiles, ScanApps, ClearArtCache,
                 Header("header_bios", "bios", R.string.settings_platform_section_bios, { it.hasBios && !it.isAndroid }),
-                InfoItem("info_bios_status", "bios", { it.hasBios && !it.isAndroid }), BiosDownload, BiosInstall, BiosCopy,
+                InfoItem("info_bios_status", "bios", { it.hasBios && !it.isAndroid }),
+                BiosDownload, BiosFolder, BiosInstall, BiosCopy,
                 Header("header_sync", "sync", R.string.settings_platform_section_sync),
                 SyncToggle, SyncNow, SkipFullSync, DownloadDefaults, CombineContent, DecompressNsw,
                 InfoItem("info_custom_emulator_warnings", "sync", { it.hasCustomEmulatorWarnings && !it.isAndroid }),
@@ -219,6 +257,7 @@ internal data class PlatformDetailVisibility(
     val showCore: Boolean = false,
     val showExtension: Boolean = false,
     val showDisplayTarget: Boolean = false,
+    val showPerformanceProfile: Boolean = false,
     val showLegacyMode: Boolean = false,
     /** In-app libretro host. Does NOT include external RetroArch -- those are separate emulators. */
     val isBuiltin: Boolean = false,
@@ -232,11 +271,13 @@ internal data class PlatformDetailVisibility(
     val biosMissing: Boolean = false,
     val biosDownloaded: Boolean = false,
     val canDistribute: Boolean = false,
+    val showBiosFolder: Boolean = false,
     val showMemoryCard: Boolean = false,
     val showCombineContent: Boolean = false,
     val showDecompressNsw: Boolean = false,
     val showEmulatorOptions: Boolean = false,
     val showPeanutsBuildFolder: Boolean = false,
+    val showDsScreenLayout: Boolean = false,
     val serverConfigured: Boolean = false,
     val serverOnline: Boolean = false,
     val isServerRow: Boolean = false,
@@ -279,6 +320,7 @@ internal data class PlatformDetailVisibility(
             biosDownloaded = detail.biosDownloaded > 0,
             canDistribute = com.nendo.argosy.data.emulator.BiosPathRegistry
                 .getEmulatorsForPlatform(config.platform.slug).isNotEmpty(),
+            showBiosFolder = config.biosFolder != null,
             showMemoryCard = com.nendo.argosy.data.emulator.EmulatorSettingScope.showsMemoryCard(
                 config.platform.slug,
                 memcardCount
@@ -295,8 +337,16 @@ internal data class PlatformDetailVisibility(
                 config.effectiveEmulatorId
                     ?.takeIf { it != EmulatorRegistry.BUILTIN_ID }
                     ?.let { com.nendo.argosy.data.emulator.config.EmulatorConfigRegistry.specFor(it) } != null,
-            showPeanutsBuildFolder = showsPeanutsBuildFolder(config)
+            showPeanutsBuildFolder = showsPeanutsBuildFolder(config),
+            showDsScreenLayout = showsDsScreenLayout(config)
         )
+
+        private fun showsDsScreenLayout(config: PlatformEmulatorConfig): Boolean =
+            config.effectiveEmulatorId == EmulatorRegistry.BUILTIN_ID &&
+                DsScreenLayoutOptions.appliesTo(
+                    config.selectedCore
+                        ?: LibretroCoreRegistry.getDefaultCoreForPlatform(config.platform.slug)?.coreId
+                )
 
         private fun showsPeanutsBuildFolder(config: PlatformEmulatorConfig): Boolean =
             com.nendo.argosy.data.platform.PlatformDefinitions.getCanonicalSlug(config.platform.slug) ==
@@ -314,6 +364,7 @@ internal fun createPlatformDetailLayout() = SettingsLayout<PlatformDetailItem, P
     sectionTitleRes = {
         when (it) {
             "emulator" -> R.string.settings_platform_section_emulator
+            "ds_layout" -> R.string.settings_platform_section_ds_layout
             "platform" -> R.string.settings_platform_section_platform
             "bios" -> R.string.settings_platform_section_bios
             "sync" -> R.string.settings_platform_section_sync
@@ -329,10 +380,7 @@ internal fun platformDetailVisibilityOf(
     detail: PlatformDetailState
 ): PlatformDetailVisibility {
     val storageConfig = state.storage.platformConfigs.find { it.platformId == config.platform.id }
-    val canonical = com.nendo.argosy.data.platform.PlatformDefinitions.getCanonicalSlug(config.platform.slug)
-    val hasWarnings = state.emulators.customEmulatorWarnings.any { warning ->
-        warning.platformSlugs.isEmpty() || canonical in warning.platformSlugs
-    }
+    val hasWarnings = state.customEmulators.warningsFor(config.platform.slug).isNotEmpty()
     return PlatformDetailVisibility.from(
         config,
         detail,
@@ -340,7 +388,7 @@ internal fun platformDetailVisibilityOf(
         storageConfig?.folderMemcardCount ?: -1,
         state.server.connectionStatus,
         hasCustomEmulatorWarnings = hasWarnings
-    )
+    ).copy(showPerformanceProfile = state.performanceProfiles.available && state.performanceProfiles.tuningEnabled)
 }
 
 internal fun platformDetailMaxFocusIndex(state: SettingsUiState): Int {
@@ -394,25 +442,20 @@ fun PlatformDetailSection(
     }
 
     val storageConfig = uiState.storage.platformConfigs.find { it.platformId == config.platform.id }
-    val syncEnabled = storageConfig?.syncEnabled ?: true
-
-    val memcardCount = storageConfig?.folderMemcardCount ?: -1
-    val serverStatus = uiState.server.connectionStatus
-    val platformWarnings = remember(emulators.customEmulatorWarnings, config.platform.slug) {
-        val canonical = com.nendo.argosy.data.platform.PlatformDefinitions.getCanonicalSlug(config.platform.slug)
-        emulators.customEmulatorWarnings.filter { warning ->
-            warning.platformSlugs.isEmpty() || canonical in warning.platformSlugs
-        }
+    val platformWarnings = remember(uiState.customEmulators.warnings, config.platform.slug) {
+        uiState.customEmulators.warningsFor(config.platform.slug)
     }
-    val visibility = remember(config, detail, syncEnabled, memcardCount, serverStatus, platformWarnings) {
-        PlatformDetailVisibility.from(
-            config,
-            detail,
-            syncEnabled,
-            memcardCount,
-            serverStatus,
-            hasCustomEmulatorWarnings = platformWarnings.isNotEmpty()
-        )
+    val profiles = uiState.performanceProfiles
+    val visibility = remember(
+        config,
+        detail,
+        storageConfig,
+        uiState.server.connectionStatus,
+        profiles.available,
+        profiles.tuningEnabled,
+        platformWarnings
+    ) {
+        platformDetailVisibilityOf(uiState, config, detail)
     }
     val sourceLabelRes = remember(emulators.platforms, config.platform.id) {
         emulators.platforms.map { it.platform }.sourceLabelsWhereShared()[config.platform.id]
@@ -432,14 +475,6 @@ fun PlatformDetailSection(
     fun pickerToken(item: PlatformDetailItem): Int =
         if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
 
-    val modalOpen = emulators.showEmulatorPicker || emulators.showSavePathModal ||
-        emulators.showVariantPicker || emulators.updateModal != null || emulators.showLaunchArgsModal ||
-        emulators.showAppPickerModal || emulators.showMemcardPicker
-    val modalBlur by animateModalBlur(
-        active = modalOpen,
-        label = "platformDetailBlur"
-    )
-
     Box(modifier = Modifier.fillMaxSize()) {
         SectionPaneLayout(
             items = visibleItems,
@@ -450,12 +485,12 @@ fun PlatformDetailSection(
             isNavItem = { false },
             isHeader = { it is PlatformDetailItem.Header },
             onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-            modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd).blur(modalBlur).modalScrim(modalOpen),
+            modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) { item ->
             when (item) {
                 is PlatformDetailItem.Header ->
-                    com.nendo.argosy.ui.screens.settings.components.SectionHeader(
+                    com.nendo.argosy.ui.primitives.GroupHeader(
                         stringResource(item.titleRes)
                     )
 
@@ -509,8 +544,6 @@ fun PlatformDetailSection(
                             .firstOrNull { it.id == config.selectedCore }
                             ?.displayName ?: stringResource(R.string.settings_platform_core_default),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleCoreForPlatform(config, 1) },
-                        onPrev = { viewModel.cycleCoreForPlatform(config, -1) },
                         options = remember(config.availableCores) { config.availableCores.map { it.displayName } },
                         onSelect = { viewModel.cycleCoreForPlatform(config, it - currentCoreIndex) },
                         pickerRequestToken = pickerToken(item),
@@ -532,7 +565,7 @@ fun PlatformDetailSection(
                                         CoreTag(
                                             text = stringResource(R.string.settings_platform_core_netplay_tag),
                                             color = if (activeNetplay) {
-                                                LocalLauncherTheme.current.semanticColors.success
+                                                LocalArgosyTheme.current.statusGood
                                             } else {
                                                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                                             }
@@ -550,8 +583,6 @@ fun PlatformDetailSection(
                         ?: config.selectedExtension
                         ?: stringResource(R.string.settings_platform_extension_default),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleExtensionForPlatform(config, 1) },
-                    onPrev = { viewModel.cycleExtensionForPlatform(config, -1) },
                     options = remember(config.extensionOptions) { config.extensionOptions.map { it.label } },
                     onSelect = { viewModel.changeExtensionForPlatform(config, config.extensionOptions[it].extension) },
                     pickerRequestToken = pickerToken(item)
@@ -560,14 +591,27 @@ fun PlatformDetailSection(
                     title = stringResource(item.labelRes),
                     value = platformDisplayTargetLabel(config.displayTarget, uiState.display.gamesLaunchTarget),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleDisplayTarget(config, 1) },
-                    onPrev = { viewModel.cycleDisplayTarget(config, -1) },
                     options = EmulatorDisplayTarget.entries.map {
                         platformDisplayTargetLabel(it, uiState.display.gamesLaunchTarget)
                     },
                     onSelect = { viewModel.cycleDisplayTarget(config, it - config.displayTarget.ordinal) },
                     pickerRequestToken = pickerToken(item)
                 )
+                is PlatformDetailItem.PerformanceProfile -> {
+                    val profiles = uiState.performanceProfiles
+                    val choices = profiles.tierChoices
+                    val labels = choices.map { platformProfileLabel(it, profiles) }
+                    CyclePreference(
+                        title = stringResource(item.labelRes),
+                        value = platformProfileLabel(profiles.platformProfileIds[config.platform.slug], profiles),
+                        isFocused = isFocused(item),
+                        options = labels,
+                        selectedIndex = choices.indexOf(profiles.platformProfileIds[config.platform.slug]).coerceAtLeast(0),
+                        onSelect = { viewModel.selectPlatformPerformanceProfile(config.platform.slug, it) },
+                        pickerRequestToken = pickerToken(item),
+                        formOverride = com.nendo.argosy.ui.primitives.EnumForm.List
+                    )
+                }
                 is PlatformDetailItem.LegacyMode -> SwitchPreference(
                     title = stringResource(item.labelRes),
                     subtitle = stringResource(R.string.settings_platform_legacy_mode_subtitle),
@@ -578,7 +622,6 @@ fun PlatformDetailSection(
                 is PlatformDetailItem.LaunchArgs -> NavigationPreference(
                     icon = Icons.Default.Settings,
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_platform_launch_args_subtitle),
                     isFocused = isFocused(item),
                     onClick = { viewModel.openLaunchArgsModal(config.platform.id) }
                 )
@@ -625,9 +668,22 @@ fun PlatformDetailSection(
                 is PlatformDetailItem.BuiltinCoreOptions -> NavigationPreference(
                     icon = Icons.Default.Gamepad,
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_platform_core_options_subtitle),
                     isFocused = isFocused(item),
                     onClick = { openFrom(item) { viewModel.navigateToCoreOptionsForPlatform() } }
+                )
+                is PlatformDetailItem.DsLayoutUpright -> DsScreenLayoutPreference(
+                    title = stringResource(item.labelRes),
+                    layout = uiState.dsScreenLayout.upright,
+                    isFocused = isFocused(item),
+                    pickerRequestToken = pickerToken(item),
+                    onSelect = { viewModel.selectDsScreenLayout(DsScreenOrientation.UPRIGHT, it) }
+                )
+                is PlatformDetailItem.DsLayoutSideways -> DsScreenLayoutPreference(
+                    title = stringResource(item.labelRes),
+                    layout = uiState.dsScreenLayout.sideways,
+                    isFocused = isFocused(item),
+                    pickerRequestToken = pickerToken(item),
+                    onSelect = { viewModel.selectDsScreenLayout(DsScreenOrientation.SIDEWAYS, it) }
                 )
 
                 is PlatformDetailItem.InfoItem -> {
@@ -899,7 +955,7 @@ fun PlatformDetailSection(
                         stringResource(R.string.settings_platform_library_visibility_title)
                     },
                     subtitle = if (visibility.isServerRow) {
-                        stringResource(R.string.settings_platform_sync_toggle_subtitle)
+                        null
                     } else {
                         stringResource(R.string.settings_platform_library_visibility_subtitle)
                     },
@@ -929,7 +985,7 @@ fun PlatformDetailSection(
                         subtitle = when {
                             !visibility.serverOnline -> stringResource(R.string.settings_platform_sync_now_offline)
                             isBusy -> stringResource(R.string.settings_platform_sync_now_busy)
-                            else -> stringResource(R.string.settings_platform_sync_now_subtitle)
+                            else -> null
                         },
                         isFocused = isFocused(item),
                         icon = Icons.Default.Sync,
@@ -990,19 +1046,39 @@ fun PlatformDetailSection(
                     icon = Icons.Default.Download,
                     onClick = { viewModel.downloadBiosForPlatform(config.platform.slug) }
                 )
+                is PlatformDetailItem.BiosFolder -> {
+                    val folder = config.biosFolder
+                    val focused = isFocused(item)
+                    ActionPreference(
+                        title = stringResource(item.labelRes),
+                        subtitle = formatPath(context, folder?.path),
+                        trailingText = folder?.source?.let { stringResource(it.labelRes) },
+                        isFocused = focused,
+                        onClick = { viewModel.openEmulatorBiosFolderPicker(config) },
+                        showResetButton = folder?.source == BiosFolderSource.CUSTOM,
+                        onReset = { viewModel.resetEmulatorBiosFolder(config) },
+                        trailingContent = {
+                            com.nendo.argosy.ui.primitives.RowActionButton(
+                                label = stringResource(R.string.settings_platform_bios_folder_type_button),
+                                icon = Icons.Default.Edit,
+                                focused = focused,
+                                onClick = { openFrom(item) { viewModel.openEmulatorBiosFolderEditor(config) } }
+                            )
+                        }
+                    )
+                }
                 is PlatformDetailItem.BiosInstall -> ActionPreference(
                     title = stringResource(item.labelRes),
                     subtitle = stringResource(
                         R.string.settings_platform_bios_install_subtitle,
-                        config.effectiveEmulatorName
+                        config.biosEmulatorName
                             ?: stringResource(R.string.settings_platform_bios_install_fallback)
                     ),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.installBiosForPlatform(config.platform.slug, config.effectiveEmulatorId) }
+                    onClick = { viewModel.installBiosForPlatform(config.platform.slug, config.biosEmulatorId) }
                 )
                 is PlatformDetailItem.BiosCopy -> ActionPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_platform_bios_copy_subtitle),
                     isFocused = isFocused(item),
                     icon = Icons.Default.ContentCopy,
                     onClick = { viewModel.launchBiosCopyPicker(config.platform.slug) }
@@ -1118,7 +1194,56 @@ fun PlatformDetailSection(
                 onDismiss = { viewModel.dismissMemcardPicker() }
             )
         }
+
+        uiState.bios.emulatorFolderEditor?.let { editor ->
+            com.nendo.argosy.ui.components.TextEntryModal(
+                title = stringResource(R.string.settings_platform_bios_folder_editor_title, editor.emulatorName),
+                label = stringResource(R.string.settings_platform_bios_folder_editor_label),
+                confirmLabel = stringResource(R.string.settings_platform_bios_folder_editor_save),
+                cancelLabel = stringResource(R.string.settings_platform_bios_folder_editor_cancel),
+                text = editor.text,
+                onTextChange = { viewModel.setEmulatorBiosFolderText(it) },
+                onDismiss = { viewModel.closeEmulatorBiosFolderEditor() },
+                onSubmit = { viewModel.submitEmulatorBiosFolderEditor() },
+                focus = editor.focus,
+                errorMessage = stringResource(R.string.settings_platform_bios_folder_editor_error)
+                    .takeIf { editor.text.isNotBlank() && !editor.isValid },
+                canSubmit = editor.isValid,
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri
+            )
+        }
     }
+}
+
+@Composable
+internal fun platformProfileLabel(id: String?, profiles: PerformanceProfilesState): String = when (id) {
+    null -> stringResource(
+        R.string.settings_platform_performance_profile_inherit,
+        profiles.defaultProfileId?.let { platformProfileLabel(it, profiles) }
+            ?: stringResource(R.string.settings_platform_performance_profile_none)
+    )
+    com.nendo.argosy.data.model.PerformanceProfile.STOCK_ID ->
+        stringResource(R.string.settings_platform_performance_profile_stock)
+    else -> profiles.profile(id)?.name ?: stringResource(R.string.settings_platform_performance_profile_unavailable)
+}
+
+@Composable
+private fun DsScreenLayoutPreference(
+    title: String,
+    layout: DsScreenLayout,
+    isFocused: Boolean,
+    pickerRequestToken: Int,
+    onSelect: (DsScreenLayout) -> Unit
+) {
+    CyclePreference(
+        title = title,
+        value = stringResource(layout.labelRes),
+        isFocused = isFocused,
+        options = DsScreenLayout.entries.map { stringResource(it.labelRes) },
+        selectedIndex = layout.ordinal,
+        onSelect = { onSelect(DsScreenLayout.entries[it]) },
+        pickerRequestToken = pickerRequestToken
+    )
 }
 
 @Composable

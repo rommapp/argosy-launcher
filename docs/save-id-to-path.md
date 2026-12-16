@@ -335,9 +335,23 @@ saves/<titleId>_device/    ->  device/<titleId>/     device save
 ```
 
 Other users' folders (`saves/<titleId>_user_<uid>/`) and the `.work` / `.new`
-siblings Peanuts writes during a save transaction are never collected. A save
-folder picked per game inside Peanuts is outside the root and is not synced. A
-running game commits its `.work` copy over a restore, so the layout restores
+siblings Peanuts writes during a save transaction are never collected.
+
+Peanuts 0.2.0 and later can keep every game's save in one picked folder
+(Settings > Library > Saves folder), as `<folder>/<titleId>/` and
+`<folder>/<titleId>_device/` with no `saves` folder. The user sets the same
+folder as the save path in Argosy, and `OpenSavesFolder` presents it to Sigil as
+a root holding `saves`. A picked folder that is missing is never replaced by the
+Android/data one. On RomM before 5.5 `SwitchSaveHandler` reads the same layout
+from any root of the Peanuts or Banana package. A save folder picked per game
+inside Peanuts is outside the root and is not synced.
+
+A game whose dump is gone but whose `.nup` still plays has no ROM path. Save
+sync covers it (`GameEntity.runsOnThisDevice`). Sigil refuses an empty save id
+with `invalid argument`, so `SigilSaveHandler.saveIdOf` gives it the application
+id when the row stores a title id alone.
+
+A running game commits its `.work` copy over a restore, so the layout restores
 only while Peanuts is closed (`CLOSED_EMULATOR_LAYOUTS`). The `saves` anchor
 marks a path as a protected save root only inside the Peanuts package folder;
 RetroArch and other emulators use a `saves` folder of their own.
@@ -527,6 +541,35 @@ game's `localPath` is the playlist and `<rom name>` above is the playlist's name
 whichever discs are present. The game's title id is RomM's, read from the first
 disc; a local read only ever takes disc 1.
 
+### ScummVM (`ScummvmSaveNames`, RetroArch and the built-in core)
+
+Not the ROM's name either. The core has no save memory and no save states. Each
+engine writes its own slot files straight into the save folder, which every
+ScummVM game shares:
+
+```
+<base>/<target>.<slot>        most engines: tentacle.s00, tentacle.s01
+<base>/<target>-<nnn>.<ext>   mohawk, hugo, lilliput, stark: myst-001.mys
+<base>/<name of its own>      sky: SKY-VM.000, sword1: sword1.001, and others
+```
+
+`ScummvmGame` reads `<target>` from the `.scummvm` file, the text after the
+colon in `scumm:tentacle`. The launch of the standalone app uses the same value.
+With no such file it falls back to the lowercased ROM name. Sigil has no
+ScummVM layout, so `SaveUnitResolver` builds the unit itself.
+
+- The unit is every file the game owns, and it always travels as a flat zip,
+  one slot included, because the file name carries the slot number.
+- A restore removes the slots the restored save does not have. Callers back up
+  the whole set first.
+- A bundle that holds a name this game does not own is refused whole.
+- A save folder that is the game's own folder has no unit. LucasArts data files
+  are named `TENTACLE.000`, which no rule can tell from a save.
+- Files SCI games create as `<target>-<name>` are not collected, since
+  `monkey-cd.s01` is another game's save with the same shape.
+
+The standalone ScummVM app is not covered.
+
 ## What wiring the three actually took
 
 The JNI binding is slug-driven with no mirrored enum, so nothing about it
@@ -598,7 +641,10 @@ built-in emulator is its libretro core to the save resolver and the literal
 validating or pathing a state against the latter compares a row to a value that
 never wrote it. `RestoreStateUseCase` falls back to the cached row's own core
 when a caller supplies none, so a new restore entry point must either pass the
-`CoreVersionExtractor` value or inherit that fallback.
+`CoreVersionExtractor` value or inherit that fallback. For RetroArch that value is the core the
+launch uses (`RetroArchCoreResolver`: game override, platform default, registry default), so a
+game run with a non-default core files its states under that core's folder, not the platform's
+first core.
 
 The on-disk core folder is the libretro `corename`, not the core id
 (`EmulatorRegistry.getRetroArchSaveDirName`). Cores whose folder differs from
@@ -631,6 +677,12 @@ gearlynx document `.srm` files in the frontend's save directory.
 | vita3k | Vita3K | vita | not supported; data under `system/vita3k` |
 | cemu | Cemu | wiiu | supported, location not stated |
 | xenia_edge | Xenia Edge | xbox360 | not supported |
+
+GBA DS (`gba_ds`, added 2026-12-10) has no `libretro-core-info` entry. RetroArch's
+sort-into-folders names the folder after the core's own `library_name`
+(`runloop.c`, `sysinfo->library_name`), which `kyannon/gba-ds` `src/libretro.c` sets to
+`GBA DS`. Its battery save is `RETRO_MEMORY_SAVE_RAM` (`retro_get_memory_data`), so the
+frontend writes `saves/GBA DS/<rom>.srm` as it does for mGBA; save sync covers it.
 
 ### DuckStation and PPSSPP name states after the disc
 
@@ -731,8 +783,8 @@ so each rom keeps its own saves in RomM. Only the local folder is shared. Playin
 then the other starts the second copy on whatever the first left on disk, and an upload from the
 second copy can send that save under the second rom's id.
 
-Saves named after the rom file (RetroArch, the built-in `.srm` layout, and SeedlessDS `.dsv`
-beside the rom) do not share, because regional copies and hacks have different file names. That
+Saves named after the rom file (RetroArch, the built-in `.srm` layout, SeedlessDS `.dsv` and
+Super ZSNES `.srm` beside the rom) do not share, because regional copies and hacks have different file names. That
 holds only while discovery matches by rom name. A folder that holds several copies' saves is
 never searched by game title, since a title such as `Mario Kart DS` is a prefix of every regional
 file name:

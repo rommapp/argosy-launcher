@@ -6,7 +6,6 @@ import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.stepOption
-import com.nendo.argosy.ui.screens.settings.sections.input.toggleLeftRight
 
 /**
  * Gamepad and touch routing for a Connections list. Left and right switch tabs on the tabs row and
@@ -35,22 +34,9 @@ class QuickConnectionsInputHandler(
     private fun stepList(delta: Int): InputResult =
         stepOption(ConnectionsList.entries, controller.state.value.list, delta, controller::showList)
 
-    private fun horizontal(delta: Int): InputResult {
-        val state = controller.state.value
-        return when (focusedRow()) {
-            QuickConnectionsRow.ListTabs -> stepList(delta)
-            QuickConnectionsRow.WifiToggle -> if (state.canToggleWifi) {
-                toggleLeftRight(delta, state.wifiEnabled, controller::setWifiEnabled)
-            } else {
-                InputResult.handled(SoundType.SILENT)
-            }
-            QuickConnectionsRow.BluetoothToggle -> if (state.canSwitchBluetoothDirectly(on = delta > 0)) {
-                toggleLeftRight(delta, state.bluetoothEnabled, controller::setBluetoothEnabled)
-            } else {
-                InputResult.handled(SoundType.SILENT)
-            }
-            else -> InputResult.UNHANDLED
-        }
+    private fun horizontal(delta: Int): InputResult = when (focusedRow()) {
+        QuickConnectionsRow.ListTabs -> stepList(delta)
+        else -> InputResult.UNHANDLED
     }
 
     override fun onConfirm(): InputResult {

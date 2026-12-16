@@ -2,7 +2,7 @@ package com.nendo.argosy.domain.usecase.recommendation
 
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import kotlinx.coroutines.flow.first
 import java.time.DayOfWeek
@@ -19,12 +19,12 @@ private const val FAVORITE_PENALTY = 0.5f
 
 class GenerateRecommendationsUseCase @Inject constructor(
     private val gameDao: GameDao,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val appPreferencesRepository: AppPreferencesRepository,
     private val platformRepository: PlatformRepository,
     private val syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository
 ) {
     suspend operator fun invoke(forceRegenerate: Boolean = false): List<Long> {
-        val prefs = preferencesRepository.preferences.first()
+        val prefs = appPreferencesRepository.preferences.first()
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val currentWeekKey = getCurrentWeekKey()
 
@@ -96,8 +96,8 @@ class GenerateRecommendationsUseCase @Inject constructor(
 
         val finalList = recommendations.take(TOTAL_RECOMMENDATIONS)
 
-        preferencesRepository.setRecommendations(finalList, Instant.now())
-        preferencesRepository.setRecommendationPenalties(penalties, currentWeekKey)
+        appPreferencesRepository.setRecommendations(finalList, Instant.now())
+        appPreferencesRepository.setRecommendationPenalties(penalties, currentWeekKey)
 
         return finalList
     }

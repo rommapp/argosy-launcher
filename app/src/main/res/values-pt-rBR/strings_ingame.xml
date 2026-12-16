@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ingame_settings_back_description">Voltar</string>
     <string name="ingame_netplay_quality_excellent">Excelente</string>
     <string name="ingame_netplay_quality_good">Bom</string>
     <string name="ingame_netplay_quality_fair">Regular</string>
@@ -87,6 +88,13 @@
     <string name="ingame_raconnect_hardcore">Modo Hardcore</string>
     <string name="ingame_raconnect_casual">Modo Casual</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements indisponível</string>
+    <string name="ingame_ra_unlock_unlocked">Obtida</string>
+    <string name="ingame_ra_unlock_hardcore">Hardcore</string>
+    <plurals name="ingame_ra_unlock_points">
+        <item quantity="one">%d pt</item>
+        <item quantity="many">%d pts</item>
+        <item quantity="other">%d pts</item>
+    </plurals>
     <string name="ingame_raconnect_earned">%1$d/%2$d conquistadas</string>
     <string name="ingame_hotkey_quicksave_netplay_title">Sem save states</string>
     <string name="ingame_hotkey_quicksave_netplay_body">Durante o Netplay</string>
@@ -186,14 +194,6 @@
     <string name="ingame_settings_tab_video">Vídeo</string>
     <string name="ingame_settings_tab_controls">Controles</string>
     <string name="ingame_settings_tab_core_options">Opções do Core</string>
-    <string name="ingame_settings_footer_tab">Aba</string>
-    <string name="ingame_settings_footer_video_adjust">Ajustar</string>
-    <string name="ingame_settings_footer_video_select">Selecionar</string>
-    <string name="ingame_settings_footer_controls_adjust">Ajustar</string>
-    <string name="ingame_settings_footer_controls_select">Selecionar</string>
-    <string name="ingame_settings_footer_core_options_adjust">Ajustar</string>
-    <string name="ingame_settings_footer_core_options_select">Selecionar</string>
-    <string name="ingame_settings_footer_back">Voltar</string>
     <string name="ingame_settings_header_controllers">Controladores</string>
     <string name="ingame_settings_header_sticks">Sticks analógicos</string>
     <string name="ingame_settings_header_hotkeys">Atalhos</string>
@@ -244,16 +244,6 @@
     <string name="ingame_settings_touch_lock_orientation_subtitle">Não girar automaticamente durante o jogo</string>
     <string name="ingame_settings_touch_genesis6_title">Modo 6 botões Genesis</string>
     <string name="ingame_settings_touch_genesis6_subtitle">Mostrar seis botões de ação para Genesis / Mega Drive</string>
-    <string name="ingame_settings_hud_header">Barra de Status</string>
-    <string name="ingame_settings_hud_enabled_title">Mostrar barra de status</string>
-    <string name="ingame_settings_hud_enabled_subtitle">Um pequeno painel fixado em um canto durante o jogo</string>
-    <string name="ingame_settings_hud_corner_title">Canto</string>
-    <string name="ingame_settings_hud_battery_title">Bateria</string>
-    <string name="ingame_settings_hud_clock_title">Relógio</string>
-    <string name="ingame_settings_hud_playtime_title">Tempo de sessão</string>
-    <string name="ingame_settings_hud_fps_title">FPS</string>
-    <string name="ingame_settings_hud_fps_subtitle">Oculto durante o avanço rápido</string>
-    <string name="ingame_settings_hud_last_save_title">Último save state</string>
     <string name="ingame_coreoptions_per_game_title">Configurações específicas do jogo</string>
     <string name="ingame_coreoptions_per_game_subtitle_on">Alterações aplicam-se apenas a este jogo</string>
     <string name="ingame_coreoptions_per_game_subtitle_off">Usando padrões globais para este core</string>
@@ -268,14 +258,9 @@
     <string name="ingame_frame_footer_cancel">Cancelar</string>
     <string name="ingame_frame_adjust_title">Ajustar tela</string>
     <string name="ingame_frame_footer_move">Mover</string>
-    <string name="ingame_frame_footer_zoom">Zoom</string>
     <string name="ingame_frame_footer_adjust">Ajustar</string>
     <string name="ingame_frame_footer_reset">Redefinir</string>
     <string name="ingame_frame_footer_done">Concluir</string>
-    <string name="ingame_shader_footer_picker_browse">Navegar</string>
-    <string name="ingame_shader_footer_picker_select">Selecionar</string>
-    <string name="ingame_shader_footer_picker_cancel">Cancelar</string>
-    <string name="ingame_shader_footer_shader">Shader</string>
     <string name="ingame_shader_footer_reorder">Reorganizar</string>
     <string name="ingame_shader_footer_move">Mover</string>
     <string name="ingame_shader_footer_cancel">Cancelar</string>
@@ -304,7 +289,6 @@
     <string name="ingame_cheats_footer_filter">Filtrar</string>
     <string name="ingame_cheats_footer_adjust">Ajustar</string>
     <string name="ingame_cheats_footer_reset">Redefinir</string>
-    <string name="ingame_cheats_footer_tab">Tab</string>
     <string name="ingame_cheats_footer_back">Voltar</string>
     <string name="ingame_cheats_loading">Escaneando a memória...</string>
     <string name="ingame_cheats_variant_picker_title">Múltiplas versões disponíveis</string>
@@ -370,6 +354,7 @@
     <string name="ingame_ra_sign_in_notice">Entre no RetroAchievements nas Configurações para ganhar conquistas</string>
     <string name="ingame_libretro_disc_swap_inserted">Inserido %1$s</string>
     <string name="ingame_libretro_sun_level">Luz solar %1$d/%2$d</string>
+    <string name="ingame_libretro_ds_screen_layout">Layout de tela: %1$s</string>
     <string name="ingame_libretro_microphone_request_reason">Jogos de DS podem usar o microfone. Permita aqui e ele funcionará a partir da próxima abertura.</string>
     <string name="ingame_libretro_disc_swap_fallback_name">Disco %1$d</string>
     <string name="ingame_libretro_speedrun_default_category_name">Prática</string>
@@ -596,4 +581,5 @@
     <string name="ingame_controller_offer_body">Aperte %1$s para entrar</string>
     <string name="ingame_controller_battery_low_title">Bateria baixa</string>
     <string name="ingame_controller_badge_player">J%1$d</string>
+    <string name="ingame_settings_overlay_header">Sobreposição</string>
 </resources>

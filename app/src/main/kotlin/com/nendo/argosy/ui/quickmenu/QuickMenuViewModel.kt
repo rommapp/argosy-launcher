@@ -2,8 +2,13 @@ package com.nendo.argosy.ui.quickmenu
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.ui.gameoptions.GameOptionsController
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
 import com.nendo.argosy.ui.screens.common.DownloadIndicatorSource
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
+import com.nendo.argosy.ui.screens.common.GamePlayOptions
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -21,6 +26,8 @@ import javax.inject.Inject
 class QuickMenuViewModel @Inject constructor(
     private val loader: QuickMenuLoader,
     private val gameActions: GameActionsDelegate,
+    private val preferencesRepository: UserPreferencesRepository,
+    playOptionsFactory: GamePlayOptions.Factory,
     downloadIndicatorSource: DownloadIndicatorSource
 ) : ViewModel() {
 
@@ -29,7 +36,12 @@ class QuickMenuViewModel @Inject constructor(
 
     val downloadIndicators: StateFlow<Map<Long, GameDownloadIndicator>> = downloadIndicatorSource.indicators
 
+    val gameOptions = GameOptionsController()
+
+    val playOptions = playOptionsFactory.create(viewModelScope)
+
     private var hasOpened = false
+    private var actionsJob: Job? = null
     private var loadJob: Job? = null
     private var rollJob: Job? = null
 
@@ -94,12 +106,17 @@ class QuickMenuViewModel @Inject constructor(
     fun show() {
         val firstOpen = !hasOpened
         hasOpened = true
-        _uiState.update { it.opened(firstOpen) }
+        gameOptions.close()
+        val gameButtons = preferencesRepository.gameButtons
+        _uiState.update { it.opened(firstOpen).copy(gameButtons = gameButtons) }
         loadAll(firstOpen)
     }
 
     fun hide() {
         val dismissed = _uiState.value.topNew.dismissedIds
+        actionsJob?.cancel()
+        gameOptions.close()
+        playOptions.dismissVariant()
         _uiState.update { it.copy(isVisible = false, picker = null, actionsMenu = null) }
         if (dismissed.isNotEmpty()) {
             viewModelScope.launch { loader.saveNotInterested(dismissed) }
@@ -132,7 +149,10 @@ class QuickMenuViewModel @Inject constructor(
     fun step(direction: FocusStep): Boolean {
         var moved = false
         _uiState.update { state ->
-            val next = state.stepped(direction)
+            val next = state.steppedWithTabs(
+                direction = direction,
+                stripReachable = state.formFactor != QuickMenuFormFactor.PORTRAIT
+            )
             moved = next != null
             next ?: state
         }
@@ -143,20 +163,43 @@ class QuickMenuViewModel @Inject constructor(
         _uiState.update { state ->
             val orb = state.selectedOrb
             val size = if (orb == QuickMenuOrb.SEARCH) state.search.rowCount + 1 else state.gamesOf(orb).size
-            if (index !in 0 until size) state else state.withFocusIndex(orb, index)
+            if (index !in 0 until size) state else state.withFocusIndex(orb, index).copy(tabsFocused = false)
         }
     }
 
     fun focusHeader() {
         _uiState.update { state ->
-            if (!state.selectedOrb.hasHeaderControl) state else state.withHeaderFocus(state.selectedOrb)
+            if (!state.selectedOrb.hasHeaderControl) {
+                state
+            } else {
+                state.withHeaderFocus(state.selectedOrb).copy(tabsFocused = false)
+            }
         }
     }
 
     fun focusRandom(stop: RandomStop) {
         _uiState.update { state ->
-            if (!state.random.isFocusable(stop)) state else state.copy(random = state.random.focusing(stop))
+            if (!state.random.isFocusable(stop)) {
+                state
+            } else {
+                state.copy(random = state.random.focusing(stop), tabsFocused = false)
+            }
         }
+    }
+
+    /**
+     * Records whether [orb]'s header enum is drawn as a sliding pill. Left and Right move a pill;
+     * Confirm opens the list of any other form.
+     */
+    fun setHeaderPill(orb: QuickMenuOrb, isPill: Boolean) {
+        _uiState.update { state ->
+            val next = if (isPill) state.pillHeaders + orb else state.pillHeaders - orb
+            if (next == state.pillHeaders) state else state.copy(pillHeaders = next)
+        }
+    }
+
+    fun setSearchColumns(columns: Int) {
+        _uiState.update { if (it.searchColumns == columns || columns < 1) it else it.copy(searchColumns = columns) }
     }
 
     fun setMini(mini: Boolean) {
@@ -168,7 +211,7 @@ class QuickMenuViewModel @Inject constructor(
 
     fun rollAgain() {
         if (!_uiState.value.random.isEnabled(RandomStop.ROLL)) return
-        _uiState.update { it.copy(random = it.random.focusing(RandomStop.ROLL)) }
+        _uiState.update { it.copy(random = it.random.readyToRoll()) }
         roll()
     }
 
@@ -178,10 +221,6 @@ class QuickMenuViewModel @Inject constructor(
 
     fun focusRandomHistory(index: Int) {
         _uiState.update { it.copy(random = it.random.focusingHistory(index)) }
-    }
-
-    fun cycleRandomPlatform(delta: Int) {
-        applyPool { it.cyclingPlatform(delta) }
     }
 
     fun selectRandomPlatform(index: Int) {
@@ -214,21 +253,31 @@ class QuickMenuViewModel @Inject constructor(
         }
     }
 
-    fun cycleMostPlayedRange(delta: Int) {
-        val ranges = MostPlayedRange.entries
-        selectMostPlayedRange(ranges[(_uiState.value.mostPlayed.range.ordinal + delta).mod(ranges.size)])
+    /**
+     * Moves the selected section's header enum one option, stopping at either end. False when
+     * the section has no header enum or the press goes nowhere.
+     */
+    fun stepHeaderEnum(delta: Int): Boolean {
+        val state = _uiState.value
+        return when (state.selectedOrb) {
+            QuickMenuOrb.MOST_PLAYED -> {
+                val range = MostPlayedRange.entries.getOrNull(state.mostPlayed.range.ordinal + delta) ?: return false
+                selectMostPlayedRange(range)
+                true
+            }
+            QuickMenuOrb.FAVORITES -> {
+                val sort = FavoritesSort.entries.getOrNull(state.favorites.sort.ordinal + delta) ?: return false
+                selectFavoritesSort(sort)
+                true
+            }
+            else -> false
+        }
     }
 
     fun selectMostPlayedRange(range: MostPlayedRange) {
         if (_uiState.value.mostPlayed.range == range) return
         _uiState.update { it.copy(mostPlayed = it.mostPlayed.copy(range = range)) }
         viewModelScope.launch { loadMostPlayed(range) }
-    }
-
-    fun cycleFavoritesSort(delta: Int) {
-        _uiState.update { state ->
-            state.replacingSection(QuickMenuOrb.FAVORITES) { it.copy(favorites = it.favorites.cyclingSort(delta)) }
-        }
     }
 
     fun selectFavoritesSort(sort: FavoritesSort) {
@@ -261,19 +310,24 @@ class QuickMenuViewModel @Inject constructor(
     }
 
     fun openActions(game: QuickMenuGameUi) {
-        _uiState.update { state ->
-            state.copy(actionsMenu = GameActionsMenuState(game, state.selectedOrb, gameActionsFor(state.selectedOrb)))
+        if (actionsJob?.isActive == true) return
+        val section = _uiState.value.selectedOrb
+        actionsJob = viewModelScope.launch {
+            val menu = GameActionsMenuState(game, section, playOptions.rowsFor(game.id))
+            if (!_uiState.value.isVisible || _uiState.value.selectedOrb != section) return@launch
+            val context = quickMenuGameOptionsContext(menu, _uiState.value.confirmAction)
+            _uiState.update { it.copy(actionsMenu = menu) }
+            gameOptions.open(gameOptionsOpeningFocus(buildGameOptions(context), context))
         }
     }
 
-    fun moveActionsFocus(delta: Int) {
-        _uiState.update { state ->
-            val menu = state.actionsMenu ?: return@update state
-            state.copy(actionsMenu = menu.copy(focusIndex = (menu.focusIndex + delta).mod(menu.actions.size)))
-        }
-    }
+    /**
+     * Reloads every section, which a new variant pick changes.
+     */
+    fun reload() = loadAll(firstOpen = false)
 
     fun closeActions() {
+        gameOptions.close()
         _uiState.update { it.copy(actionsMenu = null) }
     }
 

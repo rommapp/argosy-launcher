@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import com.nendo.argosy.util.Logger
 
 private const val TAG = "LaunchCommand"
@@ -155,19 +156,43 @@ fun EffectiveLaunchCommand.toIntent(context: Context): Intent {
     if (cmdClipDataUri != null) {
         intent.clipData = ClipData.newRawUri(null, cmdClipDataUri)
     }
-    if (cmdFlags != 0) {
-        intent.addFlags(cmdFlags)
-    }
-
     val hasContentUri = dataUri?.scheme == "content" ||
         cmdExtras.any { it is ResolvedExtra.UriExtra && it.uri.scheme == "content" } ||
         cmdClipDataUri?.scheme == "content" ||
         grantReadUriTo.isNotEmpty()
-    if (hasContentUri) {
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    val flags = launchIntentFlags(cmdFlags, hasContentUri, dataUri.isForeignContentUri(context))
+    if (flags != 0) {
+        intent.addFlags(flags)
     }
     return intent
 }
+
+/**
+ * The flags a launch intent carries: [commandFlags], plus the read grant when the intent names a
+ * content URI. An intent whose data URI is another app's provider URI ([dataUriForeign]) never
+ * carries the read grant, whatever [commandFlags] asked for.
+ */
+internal fun launchIntentFlags(commandFlags: Int, hasContentUri: Boolean, dataUriForeign: Boolean): Int = when {
+    dataUriForeign -> commandFlags and Intent.FLAG_GRANT_READ_URI_PERMISSION.inv()
+    hasContentUri -> commandFlags or Intent.FLAG_GRANT_READ_URI_PERMISSION
+    else -> commandFlags
+}
+
+internal fun romFolderTreeDocumentIds(volumeId: String, relativePath: String): Pair<String, String> {
+    val folder = relativePath.substringBeforeLast('/', missingDelimiterValue = "")
+    return "$volumeId:$folder" to "$volumeId:$relativePath"
+}
+
+internal fun romFolderTreeDocumentUri(volumeId: String, relativePath: String): Uri {
+    val (treeId, documentId) = romFolderTreeDocumentIds(volumeId, relativePath)
+    val tree = DocumentsContract.buildTreeDocumentUri(EXTERNAL_STORAGE_AUTHORITY, treeId)
+    return DocumentsContract.buildDocumentUriUsingTree(tree, documentId)
+}
+
+private const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
+
+internal fun Uri?.isForeignContentUri(context: Context): Boolean =
+    this != null && scheme == "content" && authority != "${context.packageName}.fileprovider"
 
 /**
  * This command pinned to the activity [resolve] finds for a dot-free probe path ending in

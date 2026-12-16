@@ -103,4 +103,47 @@
         <item quantity="one">%d Spielstandversion gesichert</item>
         <item quantity="other">%d Spielstandversionen gesichert</item>
     </plurals>
+    <string name="savesync_screen_title">Save Sync</string>
+    <string name="savesync_action_scan">Scan RomM</string>
+    <plurals name="savesync_verdict_conflicts">
+        <item quantity="one">%d Konflikt</item>
+        <item quantity="other">%d Konflikte</item>
+    </plurals>
+    <string name="savesync_verdict_synced_count">%1$d synced</string>
+    <string name="savesync_group_conflict">Conflict</string>
+    <string name="savesync_group_in_progress">In Progress</string>
+    <string name="savesync_group_synced">Synced</string>
+    <string name="savesync_group_games">Games</string>
+    <plurals name="savesync_row_waiting">
+        <item quantity="one">Noch nicht hochgeladen</item>
+        <item quantity="other">%d Spielstände noch nicht hochgeladen</item>
+    </plurals>
+    <string name="savesync_row_conflict">Saved on two devices since the last sync</string>
+    <string name="savesync_row_none">No saves</string>
+    <string name="savesync_row_server_newer">Newer save on the server</string>
+    <string name="savesync_row_last_saved_this">Last saved on this device, %1$s</string>
+    <string name="savesync_row_last_saved_device">Last saved on %1$s, %2$s</string>
+    <string name="savesync_row_last_saved">Last saved %1$s</string>
+    <string name="savesync_row_playthroughs">%1$d playthroughs</string>
+    <string name="savesync_slot_synced">Synced</string>
+    <string name="savesync_slot_conflict">Conflict</string>
+    <string name="savesync_conflict_this">This device, %1$s</string>
+    <string name="savesync_conflict_other">%1$s, %2$s</string>
+    <string name="savesync_playthrough_main">Main</string>
+    <string name="savesync_verdict_syncing">Syncing</string>
+    <string name="savesync_verdict_up_to_date">Up to date</string>
+    <string name="savesync_devices_this">%1$s, this device</string>
+    <string name="savesync_devices_other">%1$s, %2$s</string>
+    <string name="savesync_devices_more">%1$d more</string>
+    <string name="savesync_devices_modal_title">Devices</string>
+    <string name="savesync_device_saves">Saves: %1$d</string>
+    <string name="savesync_group_waiting">Not Uploaded</string>
+    <string name="savesync_row_this_device_has_it">This device has it</string>
+    <string name="savesync_pane_fact_this_device">this device</string>
+    <string name="savesync_pane_fact_synced">synced</string>
+    <string name="savesync_pane_fact_waiting">not uploaded yet</string>
+    <string name="savesync_pane_fact_server_newer">newer on the server</string>
+    <string name="savesync_pane_fact_kept">kept</string>
+    <string name="savesync_pane_fact_this_device_only">only on this device</string>
+    <string name="savesync_detail_playthrough">Playthrough</string>
 </resources>

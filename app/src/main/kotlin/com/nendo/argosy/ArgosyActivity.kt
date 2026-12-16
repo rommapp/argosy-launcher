@@ -73,7 +73,7 @@ private const val TAG = "ArgosyActivity"
 private const val AUDIO_FOCUS_WINDOW = "main"
 private val LAUNCH_EXTRA_KEYS = listOf("path", "romm_id", "game_id", "channel")
 internal fun shouldInitializeScreenCapture(prefs: UserPreferences): Boolean =
-    prefs.ambientLedEnabled && prefs.ambientLedScreenEnabled
+    prefs.display.ambientLedEnabled && prefs.display.ambientLedScreenEnabled
 
 internal enum class NonDefaultDisplayLaunch { RUN_HERE, YIELD, HAND_TO_COMPANION }
 
@@ -123,6 +123,7 @@ class ArgosyActivity : ComponentActivity() {
     @Inject lateinit var connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker
     @Inject lateinit var savedPadSeatsPublisher: com.nendo.argosy.hardware.pad.SavedPadSeatsPublisher
     @Inject lateinit var triggerAxisKeyEmitter: com.nendo.argosy.ui.input.TriggerAxisKeyEmitter
+    @Inject lateinit var systemKeyboards: com.nendo.argosy.ime.SystemKeyboards
     @Inject lateinit var imageCacheManager: ImageCacheManager
     @Inject lateinit var resolveGameEmulatorContext:
         com.nendo.argosy.domain.usecase.emulator.ResolveGameEmulatorContextUseCase
@@ -138,6 +139,8 @@ class ArgosyActivity : ComponentActivity() {
     @Inject lateinit var preferencesRepository: UserPreferencesRepository
     @Inject lateinit var syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository
     @Inject lateinit var displayPreferencesRepository: com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+    @Inject lateinit var appPreferencesRepository: com.nendo.argosy.data.preferences.AppPreferencesRepository
+    @Inject lateinit var sessionPreferencesRepository: com.nendo.argosy.data.preferences.SessionPreferencesRepository
     @Inject lateinit var homeTileRepository: com.nendo.argosy.data.repository.HomeTileRepository
     @Inject lateinit var homeTilePromptQueue: com.nendo.argosy.data.repository.HomeTilePromptQueue
     @Inject lateinit var appsRepository: com.nendo.argosy.data.repository.AppsRepository
@@ -160,7 +163,7 @@ class ArgosyActivity : ComponentActivity() {
     @Inject lateinit var saveCacheManager: SaveCacheManager
     @Inject lateinit var prefetchGameSaveDataUseCase:
         com.nendo.argosy.domain.usecase.sync.PrefetchGameSaveDataUseCase
-    @Inject lateinit var raRepository: com.nendo.argosy.data.repository.RetroAchievementsRepository
+    @Inject lateinit var gameAchievements: com.nendo.argosy.data.repository.GameAchievements
     @Inject lateinit var raTileContentRepository: com.nendo.argosy.data.repository.RaTileContentRepository
     @Inject lateinit var achievementUpdateBus: com.nendo.argosy.core.event.AchievementUpdateBus
     @Inject lateinit var gameFileDao: com.nendo.argosy.data.local.dao.GameFileDao
@@ -304,13 +307,16 @@ class ArgosyActivity : ComponentActivity() {
                 sessionEndCoordinator = sessionEndCoordinator,
                 saveCacheManager = saveCacheManager,
                 prefetchGameSaveDataUseCase = prefetchGameSaveDataUseCase,
-                raRepository = raRepository,
+                gameAchievements = gameAchievements,
                 raTileContentRepository = raTileContentRepository,
                 achievementUpdateBus = achievementUpdateBus,
                 displayAffinityHelper = displayAffinityHelper,
                 sessionStateStore = sessionStateStore,
                 preferencesRepository = preferencesRepository,
                 syncPreferencesRepository = syncPreferencesRepository,
+                displayPreferencesRepository = displayPreferencesRepository,
+                appPreferencesRepository = appPreferencesRepository,
+                sessionPreferencesRepository = sessionPreferencesRepository,
                 homeTileRepository = homeTileRepository,
                 homeTilePromptQueue = homeTilePromptQueue,
                 appsRepository = appsRepository,
@@ -475,6 +481,7 @@ class ArgosyActivity : ComponentActivity() {
         Log.d(TAG, "onResume: swapped=${dualScreenManager.isRolesSwapped.value} gameActive=${if (::dualScreenManager.isInitialized) dualScreenManager.swappedIsGameActive.value else "N/A"} hasResumedBefore=$hasResumedBefore")
 
         dualScreenManager.broadcastForegroundState(true)
+        activityScope.launch(Dispatchers.IO) { systemKeyboards.syncWithHome() }
 
         revalidateDownloadedFiles()
 
@@ -538,6 +545,8 @@ class ArgosyActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
+        if (!triggerAxisKeyEmitter.admitKey(event)) return true
         if (!dualScreenManager.claimInput(event)) return true
         if (gamepadInputHandler.releaseIfRemoved(event.deviceId)) return true
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
@@ -819,11 +828,11 @@ class ArgosyActivity : ComponentActivity() {
     private fun initCacheAndPreferences() {
         activityScope.launch {
             val prefs = preferencesRepository.preferences.first()
-            displayAffinityHelper.dualScreenEnabled = prefs.dualScreenEnabled
-            sessionStateStore.setDualScreenEnabled(prefs.dualScreenEnabled)
-            sessionStateStore.setSaveSyncEnabled(prefs.saveSyncEnabled)
+            displayAffinityHelper.dualScreenEnabled = prefs.display.dualScreenEnabled
+            sessionStateStore.setDualScreenEnabled(prefs.display.dualScreenEnabled)
+            sessionStateStore.setSaveSyncEnabled(prefs.sync.saveSyncEnabled)
             dualScreenManager.setDualScreenDevice(displayAffinityHelper.hasSecondaryDisplay)
-            imageCacheManager.setCustomCachePath(prefs.imageCachePath)
+            imageCacheManager.setCustomCachePath(prefs.sync.imageCachePath)
 
             if (imageCacheManager.needsLegacyCacheDirsMigration()) {
                 Log.i(TAG, "Migrating cover cache out of purgeable cacheDir to persistent storage")
@@ -857,7 +866,7 @@ class ArgosyActivity : ComponentActivity() {
                 if (validationResult.deletedFiles > 0 || validationResult.clearedPaths > 0) {
                     Log.i(TAG, "Cache validation: ${validationResult.deletedFiles} files deleted, ${validationResult.clearedPaths} paths cleared")
                 }
-                imageCacheManager.resumePendingArt(includeBoxFaces = prefs.boxArtCacheEnabled)
+                imageCacheManager.resumePendingArt(includeBoxFaces = prefs.sync.boxArtCacheEnabled)
             }
 
             if (shouldInitializeScreenCapture(prefs)) {
@@ -880,7 +889,7 @@ class ArgosyActivity : ComponentActivity() {
     }
 
     private suspend fun shouldOfferLiveWallpaper(prefs: UserPreferences): Boolean =
-        LockScreenScenes.canOffer(this, prefs.lockScreenArt) &&
+        LockScreenScenes.canOffer(this, prefs.display.lockScreen.showsArt) &&
             !LockScreenScenes.isLiveActive(this) &&
             !displayPreferencesRepository.isLiveWallpaperOffered()
 

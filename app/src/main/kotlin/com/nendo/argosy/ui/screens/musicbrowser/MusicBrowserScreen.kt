@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.GraphicEq
@@ -32,12 +31,23 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.MusicOff
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import com.nendo.argosy.ui.primitives.IconActionButton
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.ChoiceChip
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.OptionItem
+import com.nendo.argosy.ui.primitives.RowChosenMark
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.StepperControl
+import com.nendo.argosy.ui.primitives.rowFrameModifier
+import com.nendo.argosy.ui.primitives.rowIconTint
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -62,6 +72,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -78,13 +89,14 @@ import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.ModalBackdrop
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -152,12 +164,11 @@ fun MusicBrowserScreen(
             }
 
             override fun onConfirm(): InputResult {
-                val st = viewModel.uiState.value
-                when {
-                    st.facetPicker != null -> viewModel.confirmFacetSelection()
-                    st.errorMessage != null -> viewModel.retry()
-                    st.focusedIndex == -1 -> viewModel.focusSearch()
-                    else -> viewModel.confirmRow()
+                when (viewModel.uiState.value.confirmAction()) {
+                    MusicBrowserConfirmAction.FACET_PICKER -> viewModel.confirmFacetSelection()
+                    MusicBrowserConfirmAction.RETRY -> viewModel.retry()
+                    MusicBrowserConfirmAction.OPEN_SEARCH_KEYBOARD -> viewModel.openSearchKeyboard()
+                    MusicBrowserConfirmAction.TRACK -> viewModel.confirmRow()
                 }
                 return InputResult.HANDLED
             }
@@ -211,14 +222,28 @@ fun MusicBrowserScreen(
     val listState = rememberLazyListState()
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val searchFocused = uiState.focusedIndex == MUSIC_BROWSER_SEARCH_INDEX
 
-    LaunchedEffect(uiState.showKeyboard) {
-        if (uiState.showKeyboard) {
-            focusRequester.requestFocus()
-        } else {
-            keyboardController?.hide()
-        }
+    LaunchedEffect(uiState.showKeyboard, searchFocused) {
+        if (uiState.showKeyboard || !searchFocused) focusManager.clearFocus()
     }
+
+    ControllerKeyboardSession(
+        open = uiState.showKeyboard,
+        label = stringResource(R.string.media_music_search_keyboard_label),
+        text = uiState.searchQuery,
+        onTextChange = viewModel::updateSearch,
+        onSubmit = viewModel::closeSearchKeyboard,
+        onClose = viewModel::closeSearchKeyboard,
+        submitLabel = stringResource(R.string.media_music_search_keyboard_submit),
+        placeholder = stringResource(R.string.media_music_search_placeholder),
+        onSystemKeyboard = {
+            viewModel.closeSearchKeyboard()
+            focusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    )
 
     val density = LocalDensity.current
     val trackRowHeightPx = with(density) { Dimens.menuRowHeightLg.toPx() }
@@ -247,7 +272,7 @@ fun MusicBrowserScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(LocalArgosyTheme.current.surfaceBase)
             .clickableNoFocus {}
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -258,13 +283,20 @@ fun MusicBrowserScreen(
                 onBack = onDismiss
             )
 
-            MusicSearchField(
-                query = uiState.searchQuery,
-                isSearchFocused = uiState.focusedIndex == -1,
-                focusRequester = focusRequester,
-                onQueryChange = { viewModel.updateSearch(it) },
-                onTap = { viewModel.focusSearch() }
-            )
+            ControllerKeyboardTapTarget(
+                onTap = viewModel::openSearchKeyboard,
+                modifier = Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingXs)
+            ) {
+                ArgosyTextField(
+                    value = uiState.searchQuery,
+                    onValueChange = { viewModel.updateSearch(it) },
+                    focused = searchFocused,
+                    placeholder = stringResource(R.string.media_music_search_placeholder),
+                    leadingIcon = Icons.Default.Search,
+                    focusRequester = focusRequester,
+                    onFocusChanged = { if (it.isFocused) viewModel.setFocusIndex(MUSIC_BROWSER_SEARCH_INDEX) }
+                )
+            }
 
             MusicFilterChips(
                 artistFilter = uiState.artistFilter,
@@ -303,7 +335,7 @@ fun MusicBrowserScreen(
                             start = Dimens.spacingLg,
                             end = Dimens.spacingLg,
                             top = Dimens.spacingSm,
-                            bottom = Dimens.footerClearance
+                            bottom = Dimens.spacingMd
                         ),
                         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
                     ) {
@@ -343,9 +375,12 @@ fun MusicBrowserScreen(
                                     }
                                 }
                                 if (groupIndex < uiState.groups.lastIndex) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.padding(top = Dimens.spacingMd),
-                                        color = MaterialTheme.colorScheme.outlineVariant
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(top = Dimens.spacingMd)
+                                            .fillMaxWidth()
+                                            .height(Dimens.borderThin)
+                                            .background(LocalArgosyTheme.current.hairlineLow)
                                     )
                                 }
                             }
@@ -358,7 +393,7 @@ fun MusicBrowserScreen(
                                         .padding(Dimens.spacingMd),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    CircularProgressIndicator(modifier = Modifier.size(Dimens.iconMd))
+                                    BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
                                 }
                             }
                         }
@@ -381,18 +416,12 @@ fun MusicBrowserScreen(
         val hints = if (uiState.facetPicker != null || uiState.isUnsupported || uiState.isOffline) {
             emptyList()
         } else {
-            val filtersLabel = stringResource(R.string.media_music_footer_filters)
-            val gameLabel = stringResource(R.string.media_music_footer_game)
             val stopLabel = stringResource(R.string.media_music_footer_stop)
             val previewLabel = stringResource(R.string.media_music_footer_preview)
             val assignLabel = stringResource(R.string.media_music_footer_assign)
             val removeLabel = stringResource(R.string.media_music_footer_remove)
             val addLabel = stringResource(R.string.media_music_footer_add)
             buildList {
-                add(InputButton.LB to filtersLabel)
-                if (uiState.groups.size > 1) {
-                    add(InputButton.LT_RT to gameLabel)
-                }
                 if (focusedTrack != null) {
                     val previewing = uiState.previewingId == focusedTrack.romFileId
                     add(InputButton.X to if (previewing) stopLabel else previewLabel)
@@ -414,8 +443,6 @@ fun MusicBrowserScreen(
                     InputButton.A -> inputHandler.onConfirm()
                     InputButton.B -> inputHandler.onBack()
                     InputButton.X -> inputHandler.onContextMenu()
-                    InputButton.LB -> inputHandler.onPrevSection()
-                    InputButton.LT_RT -> inputHandler.onNextTrigger()
                     else -> {}
                 }
             }
@@ -436,21 +463,20 @@ private fun MusicBrowserHeader(
             .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.media_music_header_back),
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        IconActionButton(
+            icon = Icons.AutoMirrored.Filled.ArrowBack,
+            contentDescription = stringResource(R.string.media_music_header_back),
+            onClick = onBack,
+            focused = false
+        )
 
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.media_music_header_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                style = LocalArgosyType.current.screenTitle,
+                color = LocalArgosyTheme.current.textPrimary
             )
             Text(
                 text = when (mode) {
@@ -462,72 +488,17 @@ private fun MusicBrowserHeader(
                             ?: stringResource(R.string.media_music_header_sfx_target_fallback)
                     )
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = LocalArgosyType.current.fact,
+                color = LocalArgosyTheme.current.textSecondary
             )
         }
 
         notice?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.labelLarge,
+                style = LocalArgosyType.current.body,
                 color = LocalArgosyTheme.current.accentInk,
                 modifier = Modifier.padding(horizontal = Dimens.spacingMd)
-            )
-        }
-    }
-}
-
-@Composable
-private fun MusicSearchField(
-    query: String,
-    isSearchFocused: Boolean,
-    focusRequester: FocusRequester,
-    onQueryChange: (String) -> Unit,
-    onTap: () -> Unit
-) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingXs)
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(
-                if (isSearchFocused) focusAccent.copy(alpha = 0.15f).compositeOver(MaterialTheme.colorScheme.surfaceVariant)
-                else MaterialTheme.colorScheme.surfaceVariant
-            )
-            .clickableNoFocus(onClick = onTap)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            Icons.Default.Search,
-            contentDescription = null,
-            tint = if (isSearchFocused) LocalArgosyTheme.current.accentInk
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(Dimens.iconSm)
-        )
-        Spacer(modifier = Modifier.width(Dimens.spacingSm))
-        Box(modifier = Modifier.weight(1f)) {
-            if (query.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.media_music_search_placeholder),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-            }
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = MaterialTheme.typography.bodyLarge.fontSize
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
             )
         }
     }
@@ -586,21 +557,7 @@ private fun FilterChip(
     isActive: Boolean,
     onClick: () -> Unit
 ) {
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelLarge,
-        color = if (isActive) LocalArgosyTheme.current.accentInk
-        else MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        modifier = Modifier
-            .clip(RoundedCornerShape(Dimens.radiusPill))
-            .background(
-                if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            )
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
-    )
+    ChoiceChip(label = label, selected = isActive, focused = false, onClick = onClick)
 }
 
 @Composable
@@ -626,6 +583,7 @@ private fun GameGroupPanel(
             .graphicsLayer { translationY = stickyTranslation },
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
+        val theme = LocalArgosyTheme.current
         val model = rememberFileImageModel(group.coverPath)
         if (model != null) {
             AsyncImage(
@@ -635,37 +593,37 @@ private fun GameGroupPanel(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(0.75f)
-                    .clip(RoundedCornerShape(Dimens.radiusMd))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clip(RoundedCornerShape(Dimens.radiusControl))
+                    .background(theme.surfaceRaised)
             )
         } else {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(0.75f)
-                    .clip(RoundedCornerShape(Dimens.radiusMd))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                    .clip(RoundedCornerShape(Dimens.radiusControl))
+                    .background(theme.surfaceRaised),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Outlined.MusicNote,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                    tint = theme.textFaint,
                     modifier = Modifier.size(Dimens.iconLg)
                 )
             }
         }
         Text(
             text = group.gameName,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = LocalArgosyType.current.body,
+            color = theme.textPrimary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
         Text(
             text = group.platformName,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = LocalArgosyType.current.fact,
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -683,33 +641,24 @@ private fun MusicTrackRow(
     onClick: () -> Unit,
     onPreview: () -> Unit
 ) {
-    val focusAccent = LocalArgosyTheme.current.focusAccent
-    val focusedContent = LocalArgosyTheme.current.focusLabel
-    val successColor = LocalLauncherTheme.current.semanticColors.success
-    val rowShape = RoundedCornerShape(Dimens.radiusMd)
-    val borderModifier = if (isInPlaylist) {
-        Modifier.border(Dimens.borderMedium, focusAccent, rowShape)
-    } else Modifier
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
 
     Row(
         modifier = Modifier
-            .fillMaxWidth()
             .height(Dimens.menuRowHeightLg)
-            .clip(rowShape)
-            .background(
-                if (isFocused) focusAccent.copy(alpha = 0.15f).compositeOver(MaterialTheme.colorScheme.surface)
-                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            )
-            .then(borderModifier)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd),
+            .then(
+                rowFrameModifier(
+                    focused = isFocused,
+                    restFill = true,
+                    minHeight = Dimens.menuRowHeightLg,
+                    onClick = onClick
+                )
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (isDownloading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(Dimens.iconMd),
-                strokeWidth = Dimens.borderMedium
-            )
+            BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
         } else {
             Icon(
                 imageVector = if (isPreviewing) Icons.Default.GraphicEq else Icons.Outlined.MusicNote,
@@ -719,11 +668,10 @@ private fun MusicTrackRow(
                     null
                 },
                 tint = when {
-                    isPreviewing -> LocalArgosyTheme.current.accentInk
-                    isInPlaylist -> LocalArgosyTheme.current.accentInk
-                    isDownloaded -> successColor
-                    isFocused -> focusedContent
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    isPreviewing -> theme.accentInk
+                    isInPlaylist -> theme.accentInk
+                    isDownloaded -> theme.statusGood
+                    else -> rowIconTint(isFocused)
                 },
                 modifier = Modifier.size(Dimens.iconMd)
             )
@@ -731,55 +679,47 @@ private fun MusicTrackRow(
 
         Spacer(modifier = Modifier.width(Dimens.spacingMd))
 
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = track.title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (isFocused) focusedContent else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            track.artistAlbum?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isFocused) focusedContent.copy(alpha = 0.7f)
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+        RowText(
+            label = track.title,
+            modifier = Modifier.weight(1f),
+            supporting = track.artistAlbum,
+            focused = isFocused,
+            chosen = isInPlaylist,
+            labelStyle = type.body,
+            supportingStyle = type.fact,
+            labelMaxLines = 1,
+            supportingMaxLines = 1
+        )
+
+        if (isInPlaylist) RowChosenMark()
 
         track.durationLabel?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (isFocused) focusedContent.copy(alpha = 0.7f)
-                else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = type.fact,
+                color = theme.textSecondary,
                 modifier = Modifier.padding(horizontal = Dimens.spacingSm)
             )
         }
 
-        IconButton(onClick = onPreview) {
-            Icon(
-                imageVector = if (isPreviewing) Icons.Default.Stop else Icons.Default.PlayArrow,
-                contentDescription = if (isPreviewing) {
-                    stringResource(R.string.media_music_track_stop_preview)
-                } else {
-                    stringResource(R.string.media_music_track_preview)
-                },
-                tint = if (isPreviewing) LocalArgosyTheme.current.accentInk
-                else MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        IconActionButton(
+            icon = if (isPreviewing) Icons.Default.Stop else Icons.Default.PlayArrow,
+            contentDescription = if (isPreviewing) {
+                stringResource(R.string.media_music_track_stop_preview)
+            } else {
+                stringResource(R.string.media_music_track_preview)
+            },
+            onClick = onPreview,
+            focused = false,
+            tint = LocalArgosyTheme.current.accentInk.takeIf { isPreviewing }
+        )
     }
 }
 
 @Composable
 private fun MusicBrowserLoading() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator()
+        BusyIndicator()
     }
 }
 
@@ -793,14 +733,14 @@ private fun MusicBrowserMessage(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                tint = LocalArgosyTheme.current.textFaint,
                 modifier = Modifier.size(Dimens.iconXl)
             )
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = LocalArgosyType.current.row,
+                color = LocalArgosyTheme.current.textSecondary
             )
         }
     }
@@ -815,19 +755,17 @@ private fun MusicBrowserError(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = LocalArgosyType.current.row,
+                color = LocalArgosyTheme.current.textSecondary
             )
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
-            Text(
-                text = stringResource(R.string.media_music_error_retry),
-                style = MaterialTheme.typography.labelLarge,
-                color = LocalArgosyTheme.current.accentInk,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(Dimens.radiusMd))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                    .clickableNoFocus(onClick = onRetry)
-                    .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingSm)
+            ActionButton(
+                label = stringResource(R.string.media_music_error_retry),
+                onClick = onRetry,
+                focused = true,
+                primary = true,
+                glyph = InputButton.A,
+                icon = Icons.Default.Refresh
             )
         }
     }
@@ -842,31 +780,17 @@ private fun FacetPickerPopup(
     onDismiss: () -> Unit
 ) {
     val listState = rememberLazyListState()
-    val isDarkTheme = LocalLauncherTheme.current.isDarkTheme
-    val overlayColor = if (isDarkTheme) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.5f)
-    val focusAccent = LocalArgosyTheme.current.focusAccent
-    val focusedContent = LocalArgosyTheme.current.focusLabel
 
     FocusedScroll(listState = listState, focusedIndex = picker.focusIndex)
 
-    ModalBackdrop(color = overlayColor, onDismiss = onDismiss) {
-        val maxModalHeight = maxHeight * 0.85f
-
+    Overlay(onDismiss = onDismiss) {
         Column(
             modifier = Modifier
                 .width(Dimens.modalWidthLg)
-                .heightIn(max = maxModalHeight)
-                .clip(RoundedCornerShape(Dimens.radiusPanel))
-                .background(MaterialTheme.colorScheme.surface)
-                .clickableNoFocus(enabled = false) {}
                 .padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
-            Text(
-                text = picker.title.uppercase(),
-                style = MaterialTheme.typography.labelLarge,
-                color = LocalArgosyTheme.current.accentInk
-            )
+            GroupHeader(title = picker.title, inset = false)
 
             if (picker.isLoading) {
                 Box(
@@ -875,7 +799,7 @@ private fun FacetPickerPopup(
                         .padding(Dimens.spacingXl),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    BusyIndicator()
                 }
             } else {
                 LazyColumn(
@@ -888,66 +812,26 @@ private fun FacetPickerPopup(
                         val isFocused = picker.focusIndex == index
                         val chooserOption = picker.chooserOptions.getOrNull(index)
                         if (chooserOption == FacetChooserOption.MAX_DURATION && sfxMaxDuration != null) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(Dimens.radiusMd))
-                                    .background(
-                                        if (isFocused) focusAccent.copy(alpha = 0.15f)
-                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                                    )
-                                    .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
-                            ) {
-                                Text(
-                                    text = option,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = if (isFocused) focusedContent else MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    modifier = Modifier.weight(1f)
+                            ArgosyRow(focused = isFocused) {
+                                RowText(
+                                    label = option,
+                                    modifier = Modifier.weight(1f),
+                                    focused = isFocused,
+                                    labelMaxLines = 1
                                 )
-                                Text(
-                                    text = "-",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(Dimens.radiusSm))
-                                        .clickableNoFocus { onAdjustDuration(-1) }
-                                        .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
-                                )
-                                Text(
-                                    text = stringResource(
-                                        R.string.media_music_duration_value,
-                                        sfxMaxDuration
-                                    ),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = if (isFocused) focusedContent else MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = "+",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(Dimens.radiusSm))
-                                        .clickableNoFocus { onAdjustDuration(1) }
-                                        .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
+                                StepperControl(
+                                    display = stringResource(R.string.media_music_duration_value, sfxMaxDuration),
+                                    focused = isFocused,
+                                    onDecrement = { onAdjustDuration(-1) },
+                                    onIncrement = { onAdjustDuration(1) },
+                                    numericValue = sfxMaxDuration
                                 )
                             }
                         } else {
-                            Text(
-                                text = option,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = if (isFocused) focusedContent else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(Dimens.radiusMd))
-                                    .background(
-                                        if (isFocused) focusAccent.copy(alpha = 0.15f)
-                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                                    )
-                                    .clickableNoFocus { onSelect(index) }
-                                    .padding(Dimens.spacingMd)
+                            OptionItem(
+                                label = option,
+                                isFocused = isFocused,
+                                onClick = { onSelect(index) }
                             )
                         }
                     }

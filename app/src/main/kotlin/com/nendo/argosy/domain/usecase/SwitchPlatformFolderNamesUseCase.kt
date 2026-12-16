@@ -7,7 +7,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.platform.PlatformFolderResolver
 import com.nendo.argosy.data.platform.platformFolderName
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.storage.GameFileRelocator
 import com.nendo.argosy.data.storage.GamePathRewriter
@@ -37,7 +37,7 @@ class SwitchPlatformFolderNamesUseCase @Inject constructor(
     private val gameFileDao: GameFileDao,
     private val gameDiscDao: GameDiscDao,
     private val pathRewriter: GamePathRewriter,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val storagePreferencesRepository: StoragePreferencesRepository,
     private val attributionRepository: StorageAttributionRepository
 ) {
     suspend fun pendingMoves(useFsSlug: Boolean): Int = withContext(Dispatchers.IO) {
@@ -52,7 +52,7 @@ class SwitchPlatformFolderNamesUseCase @Inject constructor(
     suspend operator fun invoke(useFsSlug: Boolean): FolderNameSwitchResult = withContext(Dispatchers.IO) {
         val base = platformFolderResolver.storageBase()
         if (base == null) {
-            preferencesRepository.setPlatformFoldersFromServer(useFsSlug)
+            storagePreferencesRepository.setPlatformFoldersFromServer(useFsSlug)
             return@withContext FolderNameSwitchResult.Switched(0)
         }
         val platforms = platformDao.getAllPlatforms()
@@ -81,7 +81,7 @@ class SwitchPlatformFolderNamesUseCase @Inject constructor(
             undo(done)
             return@withContext FolderNameSwitchResult.Failed(e.message.orEmpty())
         }
-        preferencesRepository.setPlatformFoldersFromServer(useFsSlug)
+        storagePreferencesRepository.setPlatformFoldersFromServer(useFsSlug)
         attributionRepository.markDirty(StorageCategory.GAMES)
         FolderNameSwitchResult.Switched(moved)
     }

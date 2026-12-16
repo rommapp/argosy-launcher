@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -22,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -29,7 +29,7 @@ import com.nendo.argosy.data.model.PlayDay
 import com.nendo.argosy.ui.common.ChartPalette
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import java.time.DayOfWeek
@@ -40,7 +40,9 @@ import java.util.Locale
 
 private const val DAYS_IN_WEEK = 7
 private const val LABELLED_ROW_STEP = 2
+private const val MIN_MONTH_LABEL_WEEKS = 2
 private const val MARK_FRACTION = 0.4f
+private const val CELL_RADIUS_DIVISOR = 4
 
 data class CalendarGrid(
     val weeks: Int,
@@ -73,7 +75,37 @@ fun buildCalendarGrid(days: List<PlayDay>): CalendarGrid {
             }
         }
     }
-    return CalendarGrid(weeks = weeks, rows = rows, monthStarts = monthStarts)
+    return CalendarGrid(weeks = weeks, rows = rows, monthStarts = withoutCrowdedMonths(monthStarts))
+}
+
+private fun withoutCrowdedMonths(monthStarts: Map<Int, YearMonth>): Map<Int, YearMonth> =
+    monthStarts.filterKeys { week ->
+        (week + 1 until week + MIN_MONTH_LABEL_WEEKS).none { it in monthStarts }
+    }
+
+/**
+ * The side of a square calendar cell that fits [columns] across [width] and a week down
+ * [height], each cell separated by [gap], held between [min] and [max].
+ */
+fun calendarCellSide(width: Float, height: Float, columns: Int, gap: Float, min: Float, max: Float): Float {
+    val byWidth = (width + gap) / columns.coerceAtLeast(1) - gap
+    val byHeight = (height + gap) / DAYS_IN_WEEK - gap
+    return minOf(byWidth, byHeight).coerceIn(min, max)
+}
+
+fun calendarShades(activeMs: List<Long>): List<Float> {
+    val tokens = ComponentDefaults.PlayTimeChart
+    val levels = tokens.calendarLevels
+    val busiest = activeMs.maxOrNull() ?: 0L
+    val span = tokens.calendarShadeHigh - tokens.calendarShadeLow
+    return activeMs.map { ms ->
+        val level = ChartPalette.levelOf(ms, busiest, levels)
+        when {
+            level <= 0 -> 0f
+            levels <= 1 -> tokens.calendarShadeHigh
+            else -> tokens.calendarShadeLow + span * (level - 1) / (levels - 1)
+        }
+    }
 }
 
 @Composable
@@ -86,34 +118,27 @@ fun PlayCalendar(
     showSelection: Boolean,
     onCellTap: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    markedIndices: Set<Int> = emptySet()
+    markedIndices: Set<Int> = emptySet(),
+    cellSize: Dp = ComponentDefaults.PlayTimeChart.calendarCell.dp,
+    gap: Dp = ComponentDefaults.PlayTimeChart.surfaceGap.dp,
+    labelWidth: Dp = ComponentDefaults.PlayTimeChart.calendarLabelWidth.dp
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
-    val track = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = ComponentDefaults.PlayTimeChart.calendarEmptyAlpha)
-    val levels = ComponentDefaults.PlayTimeChart.calendarLevels
-    val floor = ComponentDefaults.PlayTimeChart.calendarRampFloor
-    val gap = (ComponentDefaults.PlayTimeChart.surfaceGap * s).dp
-    val labelWidth = (ComponentDefaults.PlayTimeChart.calendarLabelWidth * s).dp
-    val cellSize = (ComponentDefaults.PlayTimeChart.calendarCell * s).dp
-    val shape = RoundedCornerShape(gap * 2)
+    val emptyFill = theme.surfaceRaised
+    val shape = RoundedCornerShape(minOf(Dimens.radiusSmall, cellSize / CELL_RADIUS_DIVISOR))
     val grid = remember(days) { buildCalendarGrid(days) }
-    val cellLevels = remember(days) {
-        val max = days.maxOfOrNull { it.activeMs } ?: 0L
-        days.map { ChartPalette.levelOf(it.activeMs, max, levels) }
-    }
+    val shades = remember(days) { calendarShades(days.map { it.activeMs }) }
     fun cellColor(index: Int): Color {
-        val level = cellLevels.getOrNull(index) ?: 0
-        if (level <= 0) return track
-        val hue = ChartPalette.slotColor(seriesColors, daySlots.getOrNull(index), othersColor)
-        return ChartPalette.sequential(track, hue, level, levels, floor)
+        val shade = shades.getOrNull(index) ?: 0f
+        if (shade <= 0f) return emptyFill
+        return lerp(emptyFill, ChartPalette.slotColor(seriesColors, daySlots.getOrNull(index), othersColor), shade)
     }
     val locale = Locale.getDefault()
     val weekdayLabels = remember(locale) {
         DayOfWeek.entries.map { it.getDisplayName(TextStyle.SHORT, locale) }
     }
 
-    val labelStyle = MaterialTheme.typography.labelSmall
+    val labelStyle = LocalArgosyType.current.caption
     Row(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
             Spacer(modifier = Modifier.height(labelRowHeight(labelStyle) + gap))
@@ -123,7 +148,7 @@ fun PlayCalendar(
                         Text(
                             text = weekdayLabels[row],
                             style = labelStyle,
-                            color = theme.textMute,
+                            color = theme.textFaint,
                             maxLines = 1
                         )
                     }
@@ -142,7 +167,7 @@ fun PlayCalendar(
                                 Text(
                                     text = month.month.getDisplayName(TextStyle.SHORT, locale),
                                     style = labelStyle,
-                                    color = theme.textDim,
+                                    color = theme.textSecondary,
                                     maxLines = 1,
                                     modifier = Modifier.wrapContentWidth(align = Alignment.Start, unbounded = true)
                                 )
@@ -158,7 +183,7 @@ fun PlayCalendar(
                                 modifier = Modifier
                                     .size(cellSize)
                                     .clip(shape)
-                                    .background(if (index == null) track.copy(alpha = 0f) else cellColor(index))
+                                    .background(if (index == null) Color.Transparent else cellColor(index))
                                     .then(
                                         if (selected) Modifier.border(Dimens.borderMedium, theme.textPrimary, shape) else Modifier
                                     )

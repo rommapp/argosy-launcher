@@ -17,8 +17,10 @@
 
 package com.swordfish.libretrodroid
 
-internal data class GLRetroShader(
+internal class GLRetroShader(
     val type: Int,
     val params: Map<String, String> = emptyMap(),
-    val passes: List<GLRetroShaderPass> = emptyList()
+    val passes: List<GLRetroShaderPass> = emptyList(),
+    val textures: List<GLRetroShaderTexture> = emptyList(),
+    val feedbackPass: Int = -1
 )

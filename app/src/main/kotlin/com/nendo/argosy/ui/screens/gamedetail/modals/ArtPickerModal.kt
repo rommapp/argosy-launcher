@@ -19,7 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,7 +49,7 @@ import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.gamedetail.ArtCandidate
 import com.nendo.argosy.ui.screens.gamedetail.ArtPickerConfig
 import com.nendo.argosy.ui.screens.gamedetail.PICKABLE_ART_SLOTS
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.gamedetail.pickerConfig
 import com.nendo.argosy.ui.screens.gamedetail.stepped
 import com.nendo.argosy.ui.theme.Dimens
@@ -91,7 +91,6 @@ fun ArtPickerModal(
         }
     }
 
-    val slotHint = stringResource(R.string.gamedetail_art_picker_footer_slot)
     val searchHint = stringResource(R.string.gamedetail_art_picker_footer_search)
     val fileHint = stringResource(R.string.gamedetail_art_picker_footer_from_file)
 
@@ -101,15 +100,13 @@ fun ArtPickerModal(
         baseWidth = DimensionTokens.Layout.modalWidthXl.dp,
         onDismiss = onDismiss,
         footerHints = listOfNotNull(
-            InputButton.LB_RB to slotHint,
             (InputButton.X to searchHint).takeIf { canSearch },
             InputButton.Y to fileHint
         ),
-        onFooterHintClick = { button ->
+        onHintClick = { button ->
             when (button) {
                 InputButton.X -> onSearch()
                 InputButton.Y -> onChooseFile()
-                InputButton.LB_RB -> onSelectSlot(slot.stepped(1))
                 else -> {}
             }
         }
@@ -206,7 +203,7 @@ private fun ArtSlotTabs(
     ) {
         PICKABLE_ART_SLOTS.forEach { slot ->
             val isSelected = slot == selected
-            val shape = RoundedCornerShape(Dimens.radiusLg)
+            val shape = RoundedCornerShape(Dimens.radiusContainer)
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -254,7 +251,7 @@ private fun ArtTile(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
@@ -351,7 +348,7 @@ private fun LoadingState() {
             .height(ComponentDefaults.ArtPicker.stateHeightDp.dp),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+        BusyIndicator()
     }
 }
 

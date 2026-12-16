@@ -1,9 +1,7 @@
 package com.nendo.argosy.data.emulator.config
 
 import android.content.Context
-import com.nendo.argosy.data.emulator.PackageDataAccess
-import com.nendo.argosy.data.emulator.SavePathValidator
-import com.nendo.argosy.data.storage.AndroidDataMirror
+import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.PServerExecutor
@@ -139,8 +137,7 @@ internal object EmulatorAccessRules {
 class EmulatorDataAccess @Inject constructor(
     @ApplicationContext private val context: Context,
     private val fal: FileAccessLayer,
-    private val savePathValidator: SavePathValidator,
-    private val mirror: AndroidDataMirror
+    private val androidData: AndroidDataAccessor
 ) {
     private val probeLock = Any()
 
@@ -155,8 +152,8 @@ class EmulatorDataAccess @Inject constructor(
             val facts = EmulatorAccessFacts(
                 fileAccessReadable = dataRoot != null && (fal.isListable(dataRoot) || fal.isListable(packageDir(dataRoot))),
                 fileAccessWritable = dataRoot != null && fal.canWrite(dataRoot),
-                altAccess = savePathValidator.packageDataAccess(emulatorId, packageName) == PackageDataAccess.UNICODE,
-                mirrored = dataRoot != null && AndroidDataMirror.lowerOf(dataRoot) != null && mirror.isActive,
+                altAccess = dataRoot != null && androidData.isAltAccessSupported(),
+                mirrored = dataRoot != null && androidData.isMirrored(dataRoot),
                 rootAvailable = rootAvailable,
                 appDataShellAvailable = RootShell.appDataShell != null,
                 labelProbePassed = rootAvailable && labelProbePassed()

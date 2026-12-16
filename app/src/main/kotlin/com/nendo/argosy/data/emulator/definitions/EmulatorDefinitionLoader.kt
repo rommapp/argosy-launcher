@@ -8,40 +8,88 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
+/**
+ * The text of one file in the custom emulator folder, or the [readError] that kept it from
+ * being read.
+ */
+data class DefinitionFileContent(
+    val fileName: String,
+    val json: String?,
+    val readError: DefinitionErrorCode? = null
+)
+
 object EmulatorDefinitionLoader {
 
     const val SUPPORTED_SCHEMA_VERSION = 1
 
-    private val ID_PATTERN = Regex("^[a-z0-9][a-z0-9_-]{1,49}$")
-    private val PACKAGE_PATTERN = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
-    private val PACKAGE_PATTERN_GLOB = Regex("^[a-zA-Z0-9_.*]+$")
-    private const val ADHOC_PREFIX = "adhoc_"
+    val ID_PATTERN = Regex("^[a-z0-9][a-z0-9_-]{1,49}$")
+    val PACKAGE_PATTERN = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
+    val PACKAGE_PATTERN_GLOB = Regex("^[a-zA-Z0-9_.*]+$")
+    const val MAX_DISPLAY_NAME_LENGTH = 64
 
     /**
-     * Parses one JSON definition file in either bundle or standalone emulator shape.
+     * Validates every file under the user-tier rules. The first file to define an id keeps it;
+     * a later definition of the same id is refused with the file that holds it.
      */
+    fun load(files: List<DefinitionFileContent>): DefinitionLoadResult {
+        val owners = mutableMapOf<String, String>()
+        val definitions = mutableListOf<EmulatorDefinition>()
+        val families = mutableListOf<EmulatorFamilyDefinition>()
+        val reports = files.map { file ->
+            val json = file.json ?: return@map DefinitionFileReport(
+                fileName = file.fileName,
+                loadedIds = emptyList(),
+                errors = listOf(
+                    DefinitionLoadError(file.fileName, file.readError ?: DefinitionErrorCode.UNREADABLE_FILE)
+                )
+            )
+            val parsed = parseFile(file.fileName, json)
+            val errors = parsed.errors.toMutableList()
+            val loaded = mutableListOf<String>()
+            fun claim(id: String, platforms: Set<String>): Boolean {
+                val owner = owners[id]
+                if (owner == null) {
+                    owners[id] = file.fileName
+                    return true
+                }
+                errors += DefinitionLoadError(
+                    fileName = file.fileName,
+                    code = DefinitionErrorCode.DUPLICATE_ID,
+                    detail = id,
+                    platformSlugs = platforms,
+                    otherFileName = owner
+                )
+                return false
+            }
+            parsed.emulators.filter { claim(it.id, it.platforms) }.forEach {
+                definitions += it
+                loaded += it.id
+            }
+            parsed.families.filter { claim(it.baseId, it.platforms) }.forEach {
+                families += it
+                loaded += it.baseId
+            }
+            DefinitionFileReport(file.fileName, loaded, errors)
+        }
+        return DefinitionLoadResult(definitions, families, reports)
+    }
+
     fun parseFile(fileName: String, rawJson: String): ParsedDefinitionFile {
         val root = try {
             JSONObject(rawJson)
         } catch (_: JSONException) {
-            return ParsedDefinitionFile(
-                emulators = emptyList(),
-                families = emptyList(),
-                errors = listOf(DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_JSON))
-            )
+            return failed(DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_JSON))
         }
 
-        val version = root.optInt("schemaVersion", -1)
-        if (!root.has("schemaVersion") || version != SUPPORTED_SCHEMA_VERSION) {
-            return ParsedDefinitionFile(
-                emulators = emptyList(),
-                families = emptyList(),
-                errors = listOf(
-                    DefinitionLoadError(
-                        fileName = fileName,
-                        code = DefinitionErrorCode.UNSUPPORTED_SCHEMA_VERSION,
-                        detail = SUPPORTED_SCHEMA_VERSION.toString()
-                    )
+        val version = root.opt("schemaVersion")
+        val isSupported = (version is Int || version is Long) &&
+            (version as Number).toLong() == SUPPORTED_SCHEMA_VERSION.toLong()
+        if (!isSupported) {
+            return failed(
+                DefinitionLoadError(
+                    fileName = fileName,
+                    code = DefinitionErrorCode.UNSUPPORTED_SCHEMA_VERSION,
+                    detail = SUPPORTED_SCHEMA_VERSION.toString()
                 )
             )
         }
@@ -53,59 +101,12 @@ object EmulatorDefinitionLoader {
         }
     }
 
-    /**
-     * Orders parsed definitions so bundles load before standalone files while preserving
-     * per-group filename order, allowing individual profiles to override packs.
-     */
-    fun orderDefinitions(
-        files: List<Pair<String, ParsedDefinitionFile>>
-    ): List<Pair<String, EmulatorDefinition>> {
-        val bundles = mutableListOf<Pair<String, EmulatorDefinition>>()
-        val standalone = mutableListOf<Pair<String, EmulatorDefinition>>()
-        for ((fileName, parsed) in files) {
-            val target = if (parsed.isBundle) bundles else standalone
-            parsed.emulators.forEach { target += fileName to it }
-        }
-        return bundles + standalone
-    }
-
-    /**
-     * Resolves user definitions against built-in ids and packages: matching id overrides,
-     * conflicting packageName under a different id is rejected.
-     */
-    fun filterAgainstBuiltins(
-        definitions: List<Pair<String, EmulatorDefinition>>,
-        isBuiltinId: (String) -> Boolean,
-        isBuiltinPackage: (String) -> Boolean
-    ): Pair<List<EmulatorDefinition>, List<DefinitionLoadError>> {
-        val accepted = LinkedHashMap<String, EmulatorDefinition>()
-        val errors = mutableListOf<DefinitionLoadError>()
-
-        for ((fileName, def) in definitions) {
-            if (!isBuiltinId(def.id) && isBuiltinPackage(def.packageName)) {
-                errors += DefinitionLoadError(
-                    fileName = fileName,
-                    code = DefinitionErrorCode.BUILTIN_PACKAGE_CONFLICT,
-                    detail = def.packageName,
-                    platformSlugs = def.platforms
-                )
-                continue
-            }
-            accepted[def.id] = def
-        }
-
-        return accepted.values.toList() to errors
-    }
+    private fun failed(error: DefinitionLoadError) =
+        ParsedDefinitionFile(emulators = emptyList(), families = emptyList(), errors = listOf(error))
 
     private fun parseBundle(fileName: String, root: JSONObject): ParsedDefinitionFile {
         val emulatorsArray = root.optJSONArray("emulators")
-            ?: return ParsedDefinitionFile(
-                emulators = emptyList(),
-                families = emptyList(),
-                errors = listOf(
-                    DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_STRUCTURE, "emulators")
-                )
-            )
+            ?: return failed(DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_STRUCTURE, "emulators"))
 
         val emulators = mutableListOf<EmulatorDefinition>()
         val families = mutableListOf<EmulatorFamilyDefinition>()
@@ -131,7 +132,7 @@ object EmulatorDefinitionLoader {
             }
         }
 
-        return ParsedDefinitionFile(emulators, families, errors, isBundle = true)
+        return ParsedDefinitionFile(emulators, families, errors)
     }
 
     private fun parseStandalone(fileName: String, root: JSONObject): ParsedDefinitionFile {
@@ -141,6 +142,25 @@ object EmulatorDefinitionLoader {
         return ParsedDefinitionFile(emulators, emptyList(), errors)
     }
 
+    private fun idError(id: String?, field: String): Pair<DefinitionErrorCode, String>? = when {
+        id.isNullOrEmpty() || !ID_PATTERN.matches(id) -> DefinitionErrorCode.INVALID_ID to field
+        UserTierRules.isReservedId(id) -> DefinitionErrorCode.RESERVED_ID to id
+        !id.startsWith(UserTierRules.ID_PREFIX) -> DefinitionErrorCode.INVALID_ID to field
+        else -> null
+    }
+
+    private fun patternError(patterns: List<String>, field: String): Pair<DefinitionErrorCode, String>? {
+        patterns.forEach { pattern ->
+            if (!PACKAGE_PATTERN_GLOB.matches(pattern) || !UserTierRules.hasLiteralPrefix(pattern)) {
+                return DefinitionErrorCode.INVALID_PACKAGE_PATTERN to "$field: $pattern"
+            }
+            UserTierRules.builtinPatternOwnerOf(pattern)?.let { owner ->
+                return DefinitionErrorCode.BUILTIN_PATTERN_CONFLICT to owner
+            }
+        }
+        return null
+    }
+
     private fun parseEmulatorObject(
         fileName: String,
         obj: JSONObject,
@@ -148,90 +168,56 @@ object EmulatorDefinitionLoader {
         errors: MutableList<DefinitionLoadError>
     ) {
         val (platformSlugs, platformError) = parsePlatforms(obj)
+        fun refuse(code: DefinitionErrorCode, detail: String? = null) {
+            errors += DefinitionLoadError(fileName, code, detail, platformSlugs)
+        }
 
         val id = obj.optStringOrNull("id")?.trim()
-        if (id.isNullOrEmpty() || !ID_PATTERN.matches(id) || id.startsWith(ADHOC_PREFIX)) {
-            errors += DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_ID, platformSlugs = platformSlugs)
-            return
-        }
+        idError(id, "id")?.let { (code, detail) -> return refuse(code, detail) }
+        val definitionId = id.orEmpty()
 
         val displayName = obj.optStringOrNull("displayName")?.trim()
-        if (displayName.isNullOrEmpty() || displayName.length > 64) {
-            errors += DefinitionLoadError(
-                fileName,
-                DefinitionErrorCode.INVALID_DISPLAY_NAME,
-                platformSlugs = platformSlugs
-            )
-            return
+        if (displayName.isNullOrEmpty() || displayName.length > MAX_DISPLAY_NAME_LENGTH) {
+            return refuse(DefinitionErrorCode.INVALID_DISPLAY_NAME, "displayName")
         }
 
-        if (platformError != null) {
-            errors += DefinitionLoadError(fileName, platformError.first, platformError.second, platformSlugs)
-            return
-        }
+        if (platformError != null) return refuse(platformError.first, platformError.second)
 
         val packageName = obj.optStringOrNull("packageName")?.trim()
         if (packageName.isNullOrEmpty() || !PACKAGE_PATTERN.matches(packageName)) {
-            errors += DefinitionLoadError(
-                fileName,
-                DefinitionErrorCode.INVALID_PACKAGE_NAME,
-                platformSlugs = platformSlugs
-            )
-            return
+            return refuse(DefinitionErrorCode.INVALID_PACKAGE_NAME, "packageName")
         }
-
-        val (launch, launchError) = parseLaunch(obj.optJSONObject("launch"))
-        if (launchError != null) {
-            errors += DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_LAUNCH, launchError, platformSlugs)
-            return
-        }
-
-        val (saves, savesError) = parseSaveSpec(obj.optJSONObject("saves"))
-        if (savesError != null) {
-            errors += DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_SAVES, savesError, platformSlugs)
-            return
-        }
-
-        val (platformSaves, platformSavesError) = parsePlatformSaves(obj.optJSONObject("platformSaves"))
-        if (platformSavesError != null) {
-            errors += DefinitionLoadError(
-                fileName,
-                DefinitionErrorCode.INVALID_SAVES,
-                platformSavesError,
-                platformSlugs
-            )
-            return
-        }
-
-        val (states, statesError) = parseStateSpec(obj.optJSONObject("states"))
-        if (statesError != null) {
-            errors += DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_STATES, statesError, platformSlugs)
-            return
-        }
-
-        val (releaseSource, releaseError) = parseReleaseSource(obj.optJSONObject("releaseSource"))
-        if (releaseError != null) {
-            errors += DefinitionLoadError(
-                fileName,
-                DefinitionErrorCode.INVALID_RELEASE_SOURCE,
-                releaseError,
-                platformSlugs
-            )
-            return
+        UserTierRules.builtinOwnerOf(packageName)?.let { owner ->
+            return refuse(DefinitionErrorCode.BUILTIN_PACKAGE_CONFLICT, owner)
         }
 
         val packagePatterns = obj.optJSONArray("packagePatterns").toNonBlankStrings()
-        if (packagePatterns.any { !PACKAGE_PATTERN_GLOB.matches(it) }) {
-            errors += DefinitionLoadError(
-                fileName,
-                DefinitionErrorCode.INVALID_PACKAGE_NAME,
-                platformSlugs = platformSlugs
-            )
-            return
+        patternError(packagePatterns, "packagePatterns")?.let { (code, detail) -> return refuse(code, detail) }
+
+        val (launch, launchError) = parseLaunch(obj.optJSONObject("launch"))
+        if (launchError != null) return refuse(DefinitionErrorCode.INVALID_LAUNCH, launchError)
+
+        val (saves, savesError) = parseSaveSpec(obj.optJSONObject("saves"), "saves")
+        if (savesError != null) return refuse(DefinitionErrorCode.INVALID_SAVES, savesError)
+
+        val (platformSaves, platformSavesError) = parsePlatformSaves(obj.optJSONObject("platformSaves"))
+        if (platformSavesError != null) return refuse(DefinitionErrorCode.INVALID_SAVES, platformSavesError)
+
+        saveRuleError(saves, platformSaves, platformSlugs, packageName)?.let { (code, detail) ->
+            return refuse(code, detail)
         }
 
+        val (states, statesError) = parseStateSpec(obj.optJSONObject("states"))
+        if (statesError != null) return refuse(DefinitionErrorCode.INVALID_STATES, statesError)
+        states?.defaultPaths?.firstOrNull { !UserTierRules.isAllowedPath(it, packageName) }?.let { path ->
+            return refuse(DefinitionErrorCode.INVALID_PATH, "states.defaultPaths: $path")
+        }
+
+        val (releaseSource, releaseError) = parseReleaseSource(obj.optJSONObject("releaseSource"))
+        if (releaseError != null) return refuse(DefinitionErrorCode.INVALID_RELEASE_SOURCE, releaseError)
+
         out += EmulatorDefinition(
-            id = id,
+            id = definitionId,
             displayName = displayName,
             platforms = platformSlugs,
             packageName = packageName,
@@ -246,49 +232,58 @@ object EmulatorDefinitionLoader {
         )
     }
 
+    private fun saveRuleError(
+        saves: SaveSpecDefinition,
+        platformSaves: Map<String, SaveSpecDefinition>,
+        platforms: Set<String>,
+        packageName: String
+    ): Pair<DefinitionErrorCode, String>? {
+        val basePlatforms = platforms - platformSaves.keys
+        val specs = buildList {
+            if (basePlatforms.isNotEmpty()) add(Triple("saves", saves, basePlatforms))
+            platformSaves.forEach { (slug, spec) -> add(Triple("platformSaves.$slug", spec, setOf(slug))) }
+        }
+        specs.forEach { (field, spec, specPlatforms) ->
+            if (spec.handler.requiresBuiltin) {
+                return DefinitionErrorCode.HANDLER_NEEDS_BUILTIN to "$field.handler: ${spec.handler.token}"
+            }
+            specPlatforms.firstOrNull { !spec.handler.isValidFor(it) }?.let { platform ->
+                return DefinitionErrorCode.INVALID_SAVES to "$field.handler: ${spec.handler.token} ($platform)"
+            }
+            spec.defaultPaths.firstOrNull { !UserTierRules.isAllowedPath(it, packageName) }?.let { path ->
+                return DefinitionErrorCode.INVALID_PATH to "$field.defaultPaths: $path"
+            }
+        }
+        return null
+    }
+
     private fun parseFamilyObject(
         fileName: String,
         obj: JSONObject,
         out: MutableList<EmulatorFamilyDefinition>,
         errors: MutableList<DefinitionLoadError>
     ) {
-        val baseId = obj.optStringOrNull("baseId")?.trim()
-        val displayNamePrefix = obj.optStringOrNull("displayNamePrefix")?.trim()
-        val patterns = obj.optJSONArray("packagePatterns").toNonBlankStrings()
         val (platforms, platformError) = parsePlatforms(obj)
-        if (baseId.isNullOrEmpty() || !ID_PATTERN.matches(baseId)) {
-            errors += DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_STRUCTURE, "families.baseId", platforms)
-            return
+        fun refuse(code: DefinitionErrorCode, detail: String? = null) {
+            errors += DefinitionLoadError(fileName, code, detail, platforms)
         }
+
+        val baseId = obj.optStringOrNull("baseId")?.trim()
+        idError(baseId, "families.baseId")?.let { (code, detail) -> return refuse(code, detail) }
+        val displayNamePrefix = obj.optStringOrNull("displayNamePrefix")?.trim()
         if (displayNamePrefix.isNullOrEmpty()) {
-            errors += DefinitionLoadError(
-                fileName,
-                DefinitionErrorCode.INVALID_STRUCTURE,
-                "families.displayNamePrefix",
-                platforms
-            )
-            return
+            return refuse(DefinitionErrorCode.INVALID_STRUCTURE, "families.displayNamePrefix")
         }
-        if (patterns.isEmpty() || patterns.any { !PACKAGE_PATTERN_GLOB.matches(it) }) {
-            errors += DefinitionLoadError(
-                fileName,
-                DefinitionErrorCode.INVALID_STRUCTURE,
-                "families.packagePatterns",
-                platforms
-            )
-            return
+        val patterns = obj.optJSONArray("packagePatterns").toNonBlankStrings()
+        if (patterns.isEmpty()) {
+            return refuse(DefinitionErrorCode.INVALID_STRUCTURE, "families.packagePatterns")
         }
-        if (platformError != null) {
-            errors += DefinitionLoadError(fileName, platformError.first, platformError.second, platforms)
-            return
-        }
+        patternError(patterns, "families.packagePatterns")?.let { (code, detail) -> return refuse(code, detail) }
+        if (platformError != null) return refuse(platformError.first, platformError.second)
         val (launch, launchError) = parseLaunch(obj.optJSONObject("launch"))
-        if (launchError != null) {
-            errors += DefinitionLoadError(fileName, DefinitionErrorCode.INVALID_LAUNCH, launchError, platforms)
-            return
-        }
+        if (launchError != null) return refuse(DefinitionErrorCode.INVALID_LAUNCH, launchError)
         out += EmulatorFamilyDefinition(
-            baseId = baseId,
+            baseId = baseId.orEmpty(),
             displayNamePrefix = displayNamePrefix,
             packagePatterns = patterns,
             platforms = platforms,
@@ -304,7 +299,7 @@ object EmulatorDefinitionLoader {
             obj.has("platform") -> listOfNotNull(obj.optStringOrNull("platform")?.trim()?.takeIf { it.isNotEmpty() })
             else -> emptyList()
         }
-        if (rawList.isEmpty()) return emptySet<String>() to (DefinitionErrorCode.INVALID_PLATFORMS to null)
+        if (rawList.isEmpty()) return emptySet<String>() to (DefinitionErrorCode.INVALID_PLATFORMS to "platforms")
 
         val resolved = linkedSetOf<String>()
         for (raw in rawList) {
@@ -342,8 +337,8 @@ object EmulatorDefinitionLoader {
         val methodToken = obj.optStringOrNull("launchMethod")?.trim()
         val launchMethod = when {
             methodToken.isNullOrEmpty() -> LaunchMethod.INTENT
-            methodToken.equals("intent", ignoreCase = true) -> LaunchMethod.INTENT
-            methodToken.equals("shell", ignoreCase = true) -> LaunchMethod.SHELL
+            methodToken.equals(LAUNCH_METHOD_INTENT, ignoreCase = true) -> LaunchMethod.INTENT
+            methodToken.equals(LAUNCH_METHOD_SHELL, ignoreCase = true) -> LaunchMethod.SHELL
             else -> return LaunchDefinition() to "launch.launchMethod"
         }
 
@@ -359,8 +354,7 @@ object EmulatorDefinitionLoader {
             val keys = extrasObj.keys()
             while (keys.hasNext()) {
                 val key = keys.next()
-                val value = extrasObj.opt(key)
-                when (value) {
+                when (val value = extrasObj.opt(key)) {
                     is Boolean -> extras[key] = value
                     is String -> extras[key] = value
                     else -> return LaunchDefinition() to "launch.extras.$key"
@@ -384,14 +378,14 @@ object EmulatorDefinitionLoader {
         ) to null
     }
 
-    private fun parseSaveSpec(obj: JSONObject?): Pair<SaveSpecDefinition, String?> {
+    private fun parseSaveSpec(obj: JSONObject?, field: String): Pair<SaveSpecDefinition, String?> {
         if (obj == null) return SaveSpecDefinition() to null
         val handlerToken = obj.optStringOrNull("handler")?.trim()
         val handler = if (handlerToken.isNullOrEmpty()) {
             CustomSaveHandler.NONE
         } else {
             CustomSaveHandler.fromToken(handlerToken)
-                ?: return SaveSpecDefinition() to "saves.handler"
+                ?: return SaveSpecDefinition() to "$field.handler"
         }
         val paths = parsePaths(obj)
         val extensions = if (obj.has("extensions") && !obj.isNull("extensions")) {
@@ -419,8 +413,8 @@ object EmulatorDefinitionLoader {
             }
             val specObj = obj.optJSONObject(rawSlug)
                 ?: return emptyMap<String, SaveSpecDefinition>() to "platformSaves.$rawSlug"
-            val (spec, err) = parseSaveSpec(specObj)
-            if (err != null) return emptyMap<String, SaveSpecDefinition>() to "platformSaves.$rawSlug.$err"
+            val (spec, err) = parseSaveSpec(specObj, "platformSaves.$rawSlug")
+            if (err != null) return emptyMap<String, SaveSpecDefinition>() to err
             result[canonical] = spec
         }
         return result to null
@@ -482,27 +476,36 @@ object EmulatorDefinitionLoader {
         val type = obj.optStringOrNull("type")?.trim()
             ?: return null to "releaseSource.type"
         return when (type.lowercase()) {
-            "github" -> obj.optStringOrNull("repo")?.trim()?.takeIf { it.isNotEmpty() }
+            RELEASE_GITHUB -> obj.optStringOrNull("repo")?.trim()?.takeIf { it.isNotEmpty() }
                 ?.let { ReleaseSource.GitHub(it) to null }
                 ?: (null to "releaseSource.repo")
-            "gitea" -> {
+            RELEASE_GITEA -> {
                 val baseUrl = obj.optStringOrNull("baseUrl")?.trim()?.takeIf { it.isNotEmpty() }
                 val repo = obj.optStringOrNull("repo")?.trim()?.takeIf { it.isNotEmpty() }
                 if (baseUrl != null && repo != null) ReleaseSource.Gitea(baseUrl, repo) to null
                 else null to "releaseSource.repo"
             }
-            "gitlab" -> {
+            RELEASE_GITLAB -> {
                 val baseUrl = obj.optStringOrNull("baseUrl")?.trim()?.takeIf { it.isNotEmpty() }
                 val projectPath = obj.optStringOrNull("projectPath")?.trim()?.takeIf { it.isNotEmpty() }
                 if (baseUrl != null && projectPath != null) ReleaseSource.GitLab(baseUrl, projectPath) to null
                 else null to "releaseSource.projectPath"
             }
-            "release_feed" -> obj.optStringOrNull("latestUrl")?.trim()?.takeIf { it.isNotEmpty() }
+            RELEASE_FEED -> obj.optStringOrNull("latestUrl")?.trim()?.takeIf { it.isNotEmpty() }
                 ?.let { ReleaseSource.ReleaseFeed(it) to null }
                 ?: (null to "releaseSource.latestUrl")
             else -> null to "releaseSource.type"
         }
     }
+
+    const val LAUNCH_METHOD_INTENT = "intent"
+    const val LAUNCH_METHOD_SHELL = "shell"
+    const val RELEASE_GITHUB = "github"
+    const val RELEASE_GITEA = "gitea"
+    const val RELEASE_GITLAB = "gitlab"
+    const val RELEASE_FEED = "release_feed"
+    val LAUNCH_METHODS = listOf(LAUNCH_METHOD_INTENT, LAUNCH_METHOD_SHELL)
+    val RELEASE_SOURCE_TYPES = listOf(RELEASE_GITHUB, RELEASE_GITEA, RELEASE_GITLAB, RELEASE_FEED)
 
     private fun parsePaths(obj: JSONObject): List<String> {
         val list = obj.optJSONArray("defaultPaths").toNonBlankStrings()

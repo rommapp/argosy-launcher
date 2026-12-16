@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.startup
 
+import com.nendo.argosy.data.preferences.DisplayPreferences
+import com.nendo.argosy.data.preferences.JellyfinPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -50,8 +52,8 @@ class HomeTilePreloaderTest {
         customGrid: CustomGridConfig = CustomGridConfig(),
         mediaToken: String? = null
     ) = UserPreferences(
-        homeLayout = HomeLayoutSettings(selected = layout, customGrid = customGrid),
-        jellyfinAccessToken = mediaToken
+        display = DisplayPreferences(homeLayout = HomeLayoutSettings(selected = layout, customGrid = customGrid)),
+        jellyfin = JellyfinPreferences(accessToken = mediaToken)
     )
 
     @Test

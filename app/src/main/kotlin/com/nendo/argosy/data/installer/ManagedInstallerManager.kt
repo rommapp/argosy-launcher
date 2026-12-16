@@ -6,8 +6,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
-import android.provider.Settings
-import android.view.inputmethod.InputMethodManager
 import com.nendo.argosy.data.emulator.ApkAssetMatcher
 import com.nendo.argosy.data.emulator.ApkMatchResult
 import com.nendo.argosy.data.local.entity.ManagedInstallerEntity
@@ -114,31 +112,6 @@ class ManagedInstallerManager @Inject constructor(
     fun canInstallPackages(): Boolean = appInstaller.canInstallPackages(context)
 
     fun openInstallPermissionSettings() = appInstaller.openInstallPermissionSettings(context)
-
-    fun openImeSettings() {
-        context.startActivity(
-            Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
-    }
-
-    fun showImePicker() {
-        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-        imm?.showInputMethodPicker()
-    }
-
-    fun isImeEnabled(packageName: String): Boolean {
-        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-            ?: return false
-        return imm.enabledInputMethodList.any { it.packageName == packageName }
-    }
-
-    fun isImeActive(packageName: String): Boolean {
-        val current = Settings.Secure.getString(
-            context.contentResolver,
-            Settings.Secure.DEFAULT_INPUT_METHOD
-        ) ?: return false
-        return current.startsWith("$packageName/")
-    }
 
     fun clearJob() {
         _job.value = null

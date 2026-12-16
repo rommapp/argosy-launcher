@@ -1,7 +1,7 @@
 package com.nendo.argosy.ui.navigation
 
 import com.nendo.argosy.data.music.library.MusicLibrary
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.data.social.SocialConnectionState
@@ -40,7 +40,7 @@ data class NavAvailability(
 @Singleton
 class NavAvailabilitySource @Inject constructor(
     socialRepository: SocialRepository,
-    preferencesRepository: UserPreferencesRepository,
+    jellyfinPreferencesRepository: JellyfinPreferencesRepository,
     musicLibrary: MusicLibrary,
     romMRepository: RomMRepository
 ) {
@@ -48,7 +48,7 @@ class NavAvailabilitySource @Inject constructor(
 
     val state: StateFlow<NavAvailability> = combine(
         socialRepository.connectionState.map { it is SocialConnectionState.Connected },
-        preferencesRepository.userPreferences.map { it.isJellyfinSignedIn },
+        jellyfinPreferencesRepository.preferences.map { it.isSignedIn },
         musicLibrary.configuredSources().map { it.isNotEmpty() },
         romMRepository.serverState
     ) { social, media, music, server ->

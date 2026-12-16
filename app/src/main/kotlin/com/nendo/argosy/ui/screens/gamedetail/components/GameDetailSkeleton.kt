@@ -48,7 +48,7 @@ fun GameDetailSkeleton() {
                     modifier = Modifier
                         .width(200.dp)
                         .height(280.dp)
-                        .clip(RoundedCornerShape(Dimens.radiusLg))
+                        .clip(RoundedCornerShape(Dimens.radiusContainer))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                 )
 
@@ -57,7 +57,7 @@ fun GameDetailSkeleton() {
                         modifier = Modifier
                             .fillMaxWidth(0.6f)
                             .height(40.dp)
-                            .clip(RoundedCornerShape(Dimens.radiusMd))
+                            .clip(RoundedCornerShape(Dimens.radiusControl))
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                     )
                     Spacer(modifier = Modifier.height(Dimens.spacingMd))
@@ -65,7 +65,7 @@ fun GameDetailSkeleton() {
                         modifier = Modifier
                             .fillMaxWidth(0.3f)
                             .height(24.dp)
-                            .clip(RoundedCornerShape(Dimens.radiusSm))
+                            .clip(RoundedCornerShape(Dimens.radiusSmall))
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
                     )
                 }

@@ -12,7 +12,7 @@ import com.nendo.argosy.data.local.dao.StateCacheDao
 import com.nendo.argosy.data.local.dao.StateTombstoneDao
 import com.nendo.argosy.data.local.entity.RomMAccountEntity
 import com.nendo.argosy.data.local.entity.serverInstanceKey
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApiProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -40,7 +40,7 @@ class RomMAccountRepository @Inject constructor(
     private val pendingSocialSyncDao: PendingSocialSyncDao,
     private val downloadQueueDao: DownloadQueueDao,
     private val quayPassPendingReportDao: QuayPassPendingReportDao,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val rommApiProvider: RomMApiProvider
 ) {
     fun observeAccounts(): Flow<List<RomMAccountEntity>> = rommAccountDao.observeAll()
@@ -208,18 +208,18 @@ class RomMAccountRepository @Inject constructor(
     suspend fun activate(id: Long): RomMAccountEntity? {
         val account = rommAccountDao.getById(id) ?: return null
         rommAccountDao.setActive(id)
-        userPreferencesRepository.setRomMCredentials(
+        syncPreferencesRepository.setRomMCredentials(
             baseUrl = account.baseUrl,
             token = account.token,
             username = account.username,
             userId = account.rommUserId
         )
         account.deviceId?.let { deviceId ->
-            userPreferencesRepository.setRommDeviceId(
+            syncPreferencesRepository.setRommDeviceId(
                 deviceId,
                 account.deviceClientVersion.orEmpty()
             )
-        } ?: userPreferencesRepository.clearRommDeviceId()
+        } ?: syncPreferencesRepository.clearRommDeviceId()
         return account
     }
 
@@ -228,7 +228,7 @@ class RomMAccountRepository @Inject constructor(
         rommAccountDao.deleteById(id)
         rommApiProvider.invalidate(id)
         if (account.isActive) {
-            userPreferencesRepository.clearRomMCredentials()
+            syncPreferencesRepository.clearRomMCredentials()
         }
     }
 
@@ -243,7 +243,7 @@ class RomMAccountRepository @Inject constructor(
             adoptUnownedRows(it.rommUserId)
         }
         if (rommAccountDao.count() > 0) return
-        val prefs = userPreferencesRepository.preferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         val baseUrl = prefs.rommBaseUrl?.takeIf { it.isNotBlank() } ?: return
         val token = prefs.rommToken?.takeIf { it.isNotBlank() } ?: return
         val userId = prefs.rommUserId ?: return

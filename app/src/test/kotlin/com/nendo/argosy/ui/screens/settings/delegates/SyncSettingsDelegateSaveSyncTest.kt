@@ -1,7 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.ui.screens.settings.SyncSettingsState
 import io.mockk.every
 import io.mockk.mockk
@@ -16,8 +16,8 @@ import org.junit.Test
 
 class SyncSettingsDelegateSaveSyncTest {
 
-    private val stored = MutableStateFlow(UserPreferences(saveSyncEnabled = true))
-    private val repository: UserPreferencesRepository = mockk(relaxed = true)
+    private val stored = MutableStateFlow(SyncPreferences(saveSyncEnabled = true))
+    private val repository: SyncPreferencesRepository = mockk(relaxed = true)
 
     init {
         every { repository.preferences } returns stored
@@ -25,7 +25,8 @@ class SyncSettingsDelegateSaveSyncTest {
 
     private fun delegate(): SyncSettingsDelegate = SyncSettingsDelegate(
         application = mockk(relaxed = true),
-        preferencesRepository = repository,
+        syncPreferences = repository,
+        builtinEmulatorPreferences = mockk(relaxed = true),
         saveSyncRepository = mockk(relaxed = true),
         saveCacheRepository = mockk(relaxed = true),
         stateCacheManager = mockk(relaxed = true),

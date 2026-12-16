@@ -2,7 +2,7 @@ package com.nendo.argosy.ui.screens.settings.delegates
 
 import com.nendo.argosy.data.local.entity.BgmPlaylistEntity
 import com.nendo.argosy.data.music.MusicDirectoryManager
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.domain.usecase.music.RelocateMusicLibraryUseCase
 import com.nendo.argosy.ui.audio.AmbientAudioManager
 import com.nendo.argosy.ui.audio.AmbientMusicSwitch
@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class AmbientAudioSettingsDelegate @Inject constructor(
-    private val preferencesRepository: UserPreferencesRepository,
+    private val controlsPreferences: ControlsPreferencesRepository,
     private val ambientAudioManager: AmbientAudioManager,
     private val ambientMusicSwitch: AmbientMusicSwitch,
     private val playlistCoordinator: BgmPlaylistCoordinator,
@@ -63,7 +63,7 @@ class AmbientAudioSettingsDelegate @Inject constructor(
 
     fun setEnabled(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setAmbientAudioEnabled(enabled)
+            controlsPreferences.setAmbientAudioEnabled(enabled)
             ambientAudioManager.setEnabled(enabled)
             _state.update { it.copy(enabled = enabled) }
 
@@ -77,7 +77,7 @@ class AmbientAudioSettingsDelegate @Inject constructor(
 
     fun setVolume(scope: CoroutineScope, volume: Int) {
         scope.launch {
-            preferencesRepository.setAmbientAudioVolume(volume)
+            controlsPreferences.setAmbientAudioVolume(volume)
             ambientAudioManager.setVolume(volume)
             _state.update { it.copy(volume = volume) }
         }
@@ -90,7 +90,7 @@ class AmbientAudioSettingsDelegate @Inject constructor(
     fun adjustGameVolume(scope: CoroutineScope, delta: Int) {
         val next = adjustInList(_state.value.gameVolume, VolumeLevels.GAME_MUSIC, delta) ?: return
         _state.update { it.copy(gameVolume = next) }
-        scope.launch { preferencesRepository.setAmbientAudioGameVolume(next) }
+        scope.launch { controlsPreferences.setAmbientAudioGameVolume(next) }
     }
 
     fun setShuffle(scope: CoroutineScope, shuffle: Boolean) {
@@ -102,7 +102,7 @@ class AmbientAudioSettingsDelegate @Inject constructor(
 
     fun setGameDetailTheme(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setGameDetailThemeEnabled(enabled)
+            controlsPreferences.setGameDetailThemeEnabled(enabled)
             _state.update { it.copy(gameDetailThemeEnabled = enabled) }
         }
     }

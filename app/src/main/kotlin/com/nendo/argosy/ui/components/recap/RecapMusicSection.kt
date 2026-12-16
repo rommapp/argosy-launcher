@@ -30,7 +30,6 @@ import com.nendo.argosy.domain.model.DigestMusic
 import com.nendo.argosy.ui.screens.music.rememberMusicArtModel
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 @Composable
@@ -49,7 +48,7 @@ fun RecapMusicSection(music: DigestMusic, short: Boolean) {
             Text(
                 text = pluralStringResource(R.plurals.music_stats_count_plays, music.playCount, music.playCount),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1
             )
             music.topTrack?.let { track ->
@@ -80,15 +79,15 @@ private fun AlbumCover(music: DigestMusic) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(ComponentDefaults.MusicStats.recapCoverDp.dp * LocalUiScale.current.scale)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .size(ComponentDefaults.MusicStats.recapCoverDp.dp)
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(theme.surfaceRaised)
     ) {
         if (model == null) {
             Icon(
                 imageVector = Icons.Filled.Album,
                 contentDescription = null,
-                tint = theme.textMute,
+                tint = theme.textFaint,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         } else {
@@ -109,7 +108,7 @@ private fun FactLine(label: String, value: String) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1
         )
         Text(

@@ -204,7 +204,7 @@ private fun PlayTimeState.timelineSlot(context: android.content.Context): Presen
             TimelineDot(
                 hasActivity = day.activeMs > 0L,
                 color = daySlots[index]?.let { series[it] }
-                    ?: theme.textMute.compositeOver(theme.surfaceBase),
+                    ?: theme.textFaint.compositeOver(theme.surfaceBase),
                 label = day.date
                     .takeIf { it.dayOfMonth == 1 }
                     ?.month

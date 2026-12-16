@@ -4,14 +4,17 @@ import android.content.Context
 import com.nendo.argosy.data.emulator.BuiltinSaveBase
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.TitleIdReader
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.SaveUnitResolver
 import com.nendo.argosy.data.sync.fixtures.realFsFal
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -38,6 +41,8 @@ class SigilCollectRootTest {
     private val builtinSaveBase = mockk<BuiltinSaveBase>(relaxed = true)
     private val connectionManager = mockk<RomMConnectionManager>(relaxed = true)
     private val fal: FileAccessLayer = realFsFal()
+    private val saveLocator = mockk<SigilSaveLocator>(relaxed = true)
+    private val titleIdReader = mockk<TitleIdReader>()
 
     private lateinit var handler: SigilSaveHandler
 
@@ -70,8 +75,11 @@ class SigilCollectRootTest {
             sigilSyncStateDao = mockk(relaxed = true),
             syncPreferencesRepository = mockk(relaxed = true),
             cartFeatureScanner = mockk(relaxed = true),
-            saveLocator = mockk(relaxed = true)
+            saveLocator = saveLocator,
+            titleIdReader = titleIdReader
         )
+        every { saveLocator.accessPaths(any()) } answers { listOf(firstArg<SigilRoute>().root) }
+        coEvery { titleIdReader.withSaveId(any()) } answers { firstArg() }
     }
 
     @After
@@ -129,6 +137,95 @@ class SigilCollectRootTest {
         every { fal.isListable(any()) } returns false
         val probed = handler.probe(route, GAME_ID)
         assertTrue("expected Unreadable but got $probed", probed is SigilProbe.Unreadable)
+    }
+
+    @Test
+    fun `a save root only root can open is opened before it is called unreadable`() = runTest {
+        root.mkdirs()
+        var opened = false
+        every { fal.isDirectory(root.absolutePath) } answers { opened }
+        every { fal.exists(root.absolutePath) } answers { opened }
+        every { fal.prepareSaveAccess(root.absolutePath) } answers { opened = true; true }
+
+        val collected = handler.collect(GAME_ID, BUILTIN)
+
+        verify(exactly = 1) { fal.prepareSaveAccess(root.absolutePath) }
+        assertTrue("the root was still blamed: $collected", (collected as SigilCollect.Unreadable).missingSaveId)
+    }
+
+    @Test
+    fun `a save root whose access cannot be prepared is never read`() = runTest {
+        root.mkdirs()
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+
+        val collected = handler.collect(GAME_ID, BUILTIN)
+
+        assertEquals(SigilCollect.Unreadable(SAVE_ACCESS_NOT_PREPARED), collected)
+        coVerify(exactly = 0) { titleIdReader.withSaveId(any()) }
+    }
+
+    @Test
+    fun `a restore into a save root whose access cannot be prepared writes nothing`() = runTest {
+        root.mkdirs()
+        val unit = File(tempDir, "unit.bin").apply { writeBytes(ByteArray(64) { 7 }) }
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+        val route = handler.route(GAME_ID, BUILTIN)!!
+
+        val restored = handler.restoreInto(route, GAME_ID, com.nendo.argosy.data.sync.SaveBytes.Stored(unit), null)
+
+        assertEquals(SigilRestore.Refused(SAVE_ACCESS_NOT_PREPARED), restored)
+        assertTrue("the root was written to: ${root.list()?.toList()}", root.list().isNullOrEmpty())
+        verify(exactly = 0) { fal.writeBytes(any(), any()) }
+        verify(exactly = 0) { fal.writeFrom(any(), any()) }
+        verify(exactly = 0) { fal.getOutputStream(any()) }
+        verify(exactly = 0) { fal.copyFile(any(), any()) }
+    }
+
+    @Test
+    fun `a readable root and a game whose file gives no save id reports the missing id`() = runTest {
+        root.mkdirs()
+
+        val collected = handler.collect(GAME_ID, BUILTIN)
+        val probed = handler.probe(handler.route(GAME_ID, BUILTIN)!!, GAME_ID)
+
+        assertTrue("expected a missing save id but got $collected", (collected as SigilCollect.Unreadable).missingSaveId)
+        assertTrue("expected Unreadable but got $probed", probed is SigilProbe.Unreadable)
+        coVerify(exactly = 2) { titleIdReader.withSaveId(GAME) }
+    }
+
+    @Test
+    fun `a save id without its category is looked up again and a full one is not`() = runTest {
+        root.mkdirs()
+        val full = GAME.copy(platformSlug = "wii", saveId = "00010000/53423445")
+        val short = full.copy(saveId = "53423445")
+        val route = SigilRoute(layout = "dolphin", root = root.absolutePath, emulatorPackage = null, profile = null)
+
+        coEvery { gameDao.getById(GAME_ID) } returns full
+        runCatching { handler.probe(route, GAME_ID) }
+        coVerify(exactly = 0) { titleIdReader.withSaveId(any()) }
+
+        coEvery { gameDao.getById(GAME_ID) } returns short
+        runCatching { handler.probe(route, GAME_ID) }
+        coVerify(exactly = 1) { titleIdReader.withSaveId(short) }
+    }
+
+    @Test
+    fun `only the save root itself with no unclaimed saves counts as holding none of the game's own`() {
+        val route = SigilRoute(layout = "saturn", root = root.absolutePath, emulatorPackage = null, profile = null)
+
+        assertTrue(SigilSaveHandler.holdsNoUnclaimedSaves(route, root.absolutePath, ""))
+        assertTrue(SigilSaveHandler.holdsNoUnclaimedSaves(route, root.absolutePath, null))
+        assertFalse(SigilSaveHandler.holdsNoUnclaimedSaves(route, File(root, "game.srm").path, ""))
+        assertFalse(SigilSaveHandler.holdsNoUnclaimedSaves(route, root.absolutePath, "SOMESAVE"))
+    }
+
+    @Test
+    fun `only layouts that name folders by save id need one`() {
+        assertTrue(SigilSaveHandler.keyedBySaveId("dolphin_standalone", "wii"))
+        assertTrue(SigilSaveHandler.keyedBySaveId("azahar", "3ds"))
+        assertFalse(SigilSaveHandler.keyedBySaveId("dolphin_standalone", "ngc"))
+        assertFalse(SigilSaveHandler.keyedBySaveId("pcsx2_standalone", "ps2"))
+        assertFalse(SigilSaveHandler.keyedBySaveId(SigilSaveHandler.GENERIC_LIBRETRO_LAYOUT, "3ds"))
     }
 
     private companion object {

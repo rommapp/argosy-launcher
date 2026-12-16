@@ -99,6 +99,14 @@ class GameDaoPlayableInPeanutsSqlTest {
     }
 
     @Test
+    fun save_sweeps_take_downloaded_and_flagged_rows_that_have_a_server_id() = runBlocking {
+        gameDao.insert(game(12L, playableInPeanuts = false).copy(localPath = "/roms/12.nsp"))
+        gameDao.insert(game(13L, playableInPeanuts = true).copy(rommId = null))
+
+        assertEquals(setOf(built, 12L), gameDao.getDownloadedRommGameIds().toSet())
+    }
+
+    @Test
     fun a_flagged_row_leads_the_ownership_order() = runBlocking {
         gameDao.setPlayableInPeanuts(listOf(built), false)
         gameDao.setPlayableInPeanuts(listOf(remote), true)

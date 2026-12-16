@@ -31,4 +31,38 @@
 
     <string name="syncmonitor_footer_sync_all">Синхронизировать всё</string>
     <string name="syncmonitor_footer_back">Назад</string>
+    <string name="syncmonitor_verdict_syncing">Syncing %1$s</string>
+    <string name="syncmonitor_action_sync_everything">Sync Everything</string>
+    <plurals name="syncmonitor_row_games">
+        <item quantity="one">%1$d игра</item>
+        <item quantity="few">%1$d игры</item>
+        <item quantity="many">%1$d игр</item>
+        <item quantity="other">%1$d игры</item>
+    </plurals>
+    <plurals name="syncmonitor_row_games_new">
+        <item quantity="one">%1$d игра, новых: %2$d</item>
+        <item quantity="few">%1$d игры, новых: %2$d</item>
+        <item quantity="many">%1$d игр, новых: %2$d</item>
+        <item quantity="other">%1$d игры, новых: %2$d</item>
+    </plurals>
+    <string name="syncmonitor_state_waiting">Waiting</string>
+    <string name="syncmonitor_state_syncing_of">%1$d of %2$d</string>
+    <string name="syncmonitor_group_synced">Synced</string>
+    <string name="syncmonitor_group_platforms">Platforms</string>
+    <string name="syncmonitor_pane_games">Games</string>
+    <string name="syncmonitor_pane_on_device">On this device</string>
+    <string name="syncmonitor_pane_with_saves">With saves</string>
+    <string name="syncmonitor_pane_added">Added</string>
+    <string name="syncmonitor_verdict_up_to_date">Up to date</string>
+    <string name="syncmonitor_verdict_syncing_word">Syncing</string>
+    <string name="syncmonitor_verdict_waiting">Waiting</string>
+    <string name="syncmonitor_header_facts">%1$,d games · %2$,d platforms</string>
+    <string name="syncmonitor_header_facts_synced">Synced %1$s · %2$,d games · %3$,d platforms</string>
+    <string name="syncmonitor_header_progress">%1$s · %2$d of %3$d platforms</string>
+    <string name="syncmonitor_row_done">Done</string>
+    <string name="syncmonitor_row_progress">%1$,d of %2$,d games</string>
+    <string name="syncmonitor_action_sync_now">Sync Now</string>
+    <string name="syncmonitor_pane_background">Continues in the background</string>
+    <string name="syncmonitor_detail_close">Close</string>
+    <string name="syncmonitor_pane_added_value">%1$,d games</string>
 </resources>

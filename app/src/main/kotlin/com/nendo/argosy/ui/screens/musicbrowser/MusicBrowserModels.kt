@@ -110,3 +110,26 @@ data class MusicBrowserState(
         return groups.indexOfLast { it.startIndex <= flatIndex }
     }
 }
+
+const val MUSIC_BROWSER_SEARCH_INDEX = -1
+
+enum class MusicBrowserConfirmAction { FACET_PICKER, RETRY, OPEN_SEARCH_KEYBOARD, TRACK }
+
+fun MusicBrowserState.confirmAction(): MusicBrowserConfirmAction = when {
+    facetPicker != null -> MusicBrowserConfirmAction.FACET_PICKER
+    errorMessage != null -> MusicBrowserConfirmAction.RETRY
+    focusedIndex == MUSIC_BROWSER_SEARCH_INDEX -> MusicBrowserConfirmAction.OPEN_SEARCH_KEYBOARD
+    else -> MusicBrowserConfirmAction.TRACK
+}
+
+/**
+ * Moves focus between the search stop and the tracks. Passing over the search stop never opens
+ * the keyboard; only [openingSearchKeyboard] does.
+ */
+fun MusicBrowserState.movedFocus(delta: Int): MusicBrowserState =
+    copy(focusedIndex = (focusedIndex + delta).coerceIn(MUSIC_BROWSER_SEARCH_INDEX, tracks.size - 1))
+
+fun MusicBrowserState.openingSearchKeyboard(): MusicBrowserState =
+    copy(focusedIndex = MUSIC_BROWSER_SEARCH_INDEX, showKeyboard = true)
+
+fun MusicBrowserState.closingSearchKeyboard(): MusicBrowserState = copy(showKeyboard = false)

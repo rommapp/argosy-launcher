@@ -195,8 +195,6 @@
     <string name="save_channels_timeline_no_channels">No channels yet</string>
     <!-- Server id of the focused snapshot in the timeline info panel. %1$d is the id. -->
     <string name="save_channels_timeline_floater_id">#%1$d</string>
-    <!-- Footer hint on the shoulder buttons that skip several saves along a channel. Verb. -->
-    <string name="save_channels_timeline_footer_jump">Jump</string>
     <!-- Footer hint on the button that opens the focused channel's action list. Noun. -->
     <string name="save_channels_timeline_footer_channel">Channel</string>
     <!-- Notice when older saves of a channel could not be fetched while scrolling the timeline. -->
@@ -224,10 +222,25 @@
     <string name="save_channels_notice_failed_not_found">No longer on the server</string>
     <!-- The server rejected a channel action because the channel changed meanwhile. -->
     <string name="save_channels_notice_failed_conflict">Changed elsewhere, try again</string>
+    <!-- The server turned down a save because it is larger than the server accepts. -->
+    <string name="save_channels_notice_failed_too_large">Save is larger than the server accepts</string>
     <!-- A channel action failed for a reason the app cannot name. -->
     <string name="save_channels_notice_failed_unknown">Couldn\'t complete that</string>
     <!-- The server refused to let a softcore save replace a hardcore one and nothing changed. -->
     <string name="save_channels_notice_hardcore_kept">Hardcore save kept</string>
     <string name="save_channels_notice_offline">Server unreachable</string>
     <string name="save_channels_notice_history_failed">Couldn\'t load history</string>
+
+    <!-- Button in the saves view header: syncs this game's saves with the server now. Verb. -->
+    <string name="save_channels_drawer_action_sync">Sync</string>
+    <!-- Title of the saves view for one game. Plural noun, meaning save files. -->
+    <string name="save_channels_drawer_title">Saves</string>
+    <!-- The same button while that sync runs. Verb in the continuous form. -->
+    <string name="save_channels_drawer_status_syncing">Syncing</string>
+    <!-- Button beside the hold-to-delete button of a channel: leaves the channel alone. Verb. -->
+    <string name="save_channels_delete_confirm_cancel">Cancel</string>
+    <!-- Button under the focused save's picture: opens that save's list of actions.
+         "Save" is a noun, the save file. Title case. -->
+    <string name="save_channels_panel_action_open">Save Actions</string>
+    <string name="save_channels_row_fact_joined" translatable="false">%1$s &#183; %2$s</string>
 </resources>

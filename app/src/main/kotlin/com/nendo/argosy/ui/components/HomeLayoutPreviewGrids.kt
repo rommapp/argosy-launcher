@@ -22,10 +22,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.data.preferences.GridDensity
-import com.nendo.argosy.domain.model.AutoGridConfig
 import com.nendo.argosy.domain.model.CustomGridConfig
+import com.nendo.argosy.domain.model.GamesLayoutConfig
+import com.nendo.argosy.domain.model.GamesLayoutDensity
+import com.nendo.argosy.domain.model.GamesLayoutMode
 import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -37,17 +40,23 @@ import kotlin.math.roundToInt
 private const val AUTO_GRID_SECTIONS = 3
 private const val AUTO_GRID_ROWS_PER_SECTION = 2
 private const val AUTO_GRID_HORIZONTAL_OVERSCAN = 2
+private const val GAMES_COLUMNS_LARGE = 6
+private const val GAMES_COLUMNS_MEDIUM = 8
+private const val GAMES_COLUMNS_SMALL = 9
+private const val GAMES_ROWS_LARGE = 2
+private const val GAMES_ROWS_MEDIUM = 3
+private const val GAMES_ROWS_SMALL = 4
+private const val GAMES_SHARE_BESIDE_PANE = 0.6f
+private const val GAMES_LIST_ROW_BARS = 4
+private const val GAMES_LIST_TITLE_RATIO = 0.6f
+private const val GAMES_PANE_TITLE_RATIO = 0.7f
+private const val GAMES_PANE_LINES = 4
 private const val CUSTOM_GRID_PAGES = 3
 private const val SCROLL_SCHEMATIC_OVERSCAN = 2
 
-/**
- * Auto-grid schematic. [AutoGridConfig.laneCount] owns the cross-axis count, so it reads as columns
- * when scrolling vertically and as rows when scrolling horizontally; grid density supplies only the
- * cell gap, matching what the library grid puts between covers.
- */
 @Composable
-internal fun AutoGridSchematic(
-    config: AutoGridConfig,
+internal fun GamesLayoutSchematic(
+    config: GamesLayoutConfig,
     preview: HomeLayoutPreviewMetrics,
     gridDensity: GridDensity,
     animate: Boolean,
@@ -60,19 +69,79 @@ internal fun AutoGridSchematic(
         0f
     }
     Canvas(modifier = modifier.clipToBounds().fillMaxSize()) {
+        val gapPx = gap.toPx()
+        val isList = config.mode == GamesLayoutMode.LIST
+        val gamesWidth = if (config.showPane) size.width * GAMES_SHARE_BESIDE_PANE - gapPx else size.width
         val geometry = AutoGridGeometry(
-            lanes = config.laneCount,
-            gapPx = gap.toPx(),
+            lanes = gamesSchematicLanes(config),
+            widthPx = gamesWidth,
+            gapPx = gapPx,
             coverAspectRatio = preview.coverAspectRatio,
             cornerPx = preview.coverCornerRadius.toPx(),
-            titlePx = if (config.showTitles) preview.barHeight.toPx() else 0f,
+            barPx = preview.barHeight.toPx(),
+            titlePx = if (config.showPane || isList) 0f else preview.barHeight.toPx(),
             blockColor = preview.block,
             textColor = preview.text
         )
-        when (config.scrollAxis) {
-            HomeScrollAxis.VERTICAL -> drawVerticalAutoGrid(geometry, progress)
-            HomeScrollAxis.HORIZONTAL -> drawHorizontalAutoGrid(geometry, progress)
+        clipRect(right = gamesWidth) {
+            when {
+                isList -> drawGamesList(geometry, progress)
+                config.scrollAxis == HomeScrollAxis.VERTICAL -> drawVerticalAutoGrid(geometry, progress)
+                else -> drawHorizontalAutoGrid(geometry, progress)
+            }
         }
+        if (config.showPane) drawGamesPane(geometry, left = gamesWidth + gapPx)
+    }
+}
+
+private fun gamesSchematicLanes(config: GamesLayoutConfig): Int {
+    val vertical = config.scrollAxis == HomeScrollAxis.VERTICAL
+    val lanes = when (config.density) {
+        GamesLayoutDensity.LARGE -> if (vertical) GAMES_COLUMNS_LARGE else GAMES_ROWS_LARGE
+        GamesLayoutDensity.MEDIUM -> if (vertical) GAMES_COLUMNS_MEDIUM else GAMES_ROWS_MEDIUM
+        GamesLayoutDensity.SMALL -> if (vertical) GAMES_COLUMNS_SMALL else GAMES_ROWS_SMALL
+    }
+    return if (vertical && config.showPane) ceil(lanes * GAMES_SHARE_BESIDE_PANE).toInt() else lanes
+}
+
+private fun DrawScope.drawGamesList(geometry: AutoGridGeometry, progress: Float) {
+    val rowHeight = geometry.barPx * GAMES_LIST_ROW_BARS
+    val pitch = rowHeight + geometry.gapPx
+    if (pitch <= 0f) return
+    val coverWidth = rowHeight * geometry.coverAspectRatio
+    val textLeft = coverWidth + geometry.gapPx
+    val rows = ceil(size.height / pitch).toInt() + 1
+    repeat(rows) { row ->
+        val y = (row - progress) * pitch
+        drawBlock(0f, y, coverWidth, rowHeight, geometry.cornerPx, geometry.blockColor)
+        drawBar(
+            x = textLeft,
+            y = y + (rowHeight - geometry.barPx) / 2f,
+            width = (geometry.widthPx - textLeft) * GAMES_LIST_TITLE_RATIO,
+            height = geometry.barPx,
+            color = geometry.textColor
+        )
+    }
+}
+
+private fun DrawScope.drawGamesPane(geometry: AutoGridGeometry, left: Float) {
+    val width = size.width - left
+    if (width <= 0f) return
+    drawBar(
+        x = left,
+        y = 0f,
+        width = width * GAMES_PANE_TITLE_RATIO,
+        height = geometry.barPx,
+        color = geometry.textColor
+    )
+    repeat(GAMES_PANE_LINES) { line ->
+        drawBar(
+            x = left,
+            y = (line + 2) * (geometry.barPx + geometry.gapPx),
+            width = if (line == GAMES_PANE_LINES - 1) width * GAMES_PANE_TITLE_RATIO else width,
+            height = geometry.barPx,
+            color = geometry.blockColor
+        )
     }
 }
 
@@ -193,9 +262,11 @@ private fun rememberLoopProgress(cycleMs: Int): Float {
 
 private class AutoGridGeometry(
     val lanes: Int,
+    val widthPx: Float,
     val gapPx: Float,
     val coverAspectRatio: Float,
     val cornerPx: Float,
+    val barPx: Float,
     val titlePx: Float,
     val blockColor: Color,
     val textColor: Color
@@ -228,7 +299,7 @@ private fun DrawScope.drawHorizontalAutoGrid(geometry: AutoGridGeometry, progres
     val cellHeight = rowHeight - geometry.gapPx
     if (cellHeight <= 0f) return
     val cellWidth = cellHeight * geometry.coverAspectRatio
-    val itemsPerRow = ceil(size.width / (cellWidth + geometry.gapPx)).toInt()
+    val itemsPerRow = ceil(geometry.widthPx / (cellWidth + geometry.gapPx)).toInt()
         .coerceAtLeast(1) + AUTO_GRID_HORIZONTAL_OVERSCAN
     val contentWidth = itemsPerRow * (cellWidth + geometry.gapPx)
     var y = titleBlock
@@ -255,16 +326,11 @@ private fun DrawScope.drawCoverRow(
     }
 }
 
-/**
- * The one title the auto grid shows: the focused game's name, centred above the grid and fixed
- * while the grid scrolls under it. Covers carry no label of their own, so the schematic must not
- * draw one per cover.
- */
 private fun DrawScope.drawFocusedTitle(geometry: AutoGridGeometry): Float {
     if (geometry.titlePx <= 0f) return 0f
-    val width = size.width * ComponentDefaults.HomeLayoutPreview.focusedTitleBarWidthRatio
+    val width = geometry.widthPx * ComponentDefaults.HomeLayoutPreview.focusedTitleBarWidthRatio
     drawBar(
-        x = (size.width - width) / 2f,
+        x = (geometry.widthPx - width) / 2f,
         y = 0f,
         width = width,
         height = geometry.titlePx,
@@ -274,7 +340,7 @@ private fun DrawScope.drawFocusedTitle(geometry: AutoGridGeometry): Float {
 }
 
 private fun DrawScope.cellWidthOf(geometry: AutoGridGeometry): Float =
-    (size.width - geometry.gapPx * (geometry.lanes - 1)) / geometry.lanes
+    (geometry.widthPx - geometry.gapPx * (geometry.lanes - 1)) / geometry.lanes
 
 
 

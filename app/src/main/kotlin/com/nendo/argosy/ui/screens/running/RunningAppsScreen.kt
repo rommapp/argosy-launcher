@@ -51,9 +51,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -81,7 +80,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
 import com.nendo.argosy.domain.model.MakeRoomStage
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.motionDuration
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -92,6 +90,7 @@ import com.nendo.argosy.ui.components.RunPlayTimeChip
 import com.nendo.argosy.ui.components.showsRunPlayTime
 import com.nendo.argosy.ui.coil.AppIconData
 import com.nendo.argosy.ui.common.GameArtBackdrop
+import com.nendo.argosy.ui.common.ReportCoverGlowFocus
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.rememberTaskSnapshotRequest
 import com.nendo.argosy.ui.components.friends.SocialAvatar
@@ -100,9 +99,16 @@ import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.util.formatRelativeTime
 import com.nendo.argosy.ui.common.rememberResolvedBackgroundPath
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
-import com.nendo.argosy.ui.components.CustomTileMenuModal
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Monitor
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.primitives.OptionItem
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.input.LocalInputDispatcher
@@ -184,6 +190,7 @@ fun RunningAppsContent(
     val footerTop = pageHeight - footerHeight
     val playerCard = playerCardBounds?.translate(-screenOrigin)
     val gamesFocused = !playerState.holdsFocus
+    uiState.focusedApp?.gameId?.let { ReportCoverGlowFocus(gameId = it, coverPath = rememberResolvedCoverPath(it, null)) }
 
     Box(
         modifier = modifier
@@ -199,7 +206,7 @@ fun RunningAppsContent(
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(R.string.running_header_title),
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = LocalArgosyType.current.screenTitle,
                     color = LocalArgosyTheme.current.textPrimary,
                     modifier = Modifier.padding(Dimens.spacingLg)
                 )
@@ -225,16 +232,13 @@ fun RunningAppsContent(
 
             when {
                 uiState.isLoading -> CenteredContent {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(Dimens.iconLg),
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    BusyIndicator(modifier = Modifier.size(Dimens.iconLg))
                 }
                 uiState.apps.isEmpty() -> CenteredContent {
                     Text(
                         text = stringResource(R.string.running_empty_title),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = LocalArgosyTheme.current.textDim
+                        style = LocalArgosyType.current.body,
+                        color = LocalArgosyTheme.current.textSecondary
                     )
                 }
                 uiState.showsSnapshots -> RunningAppsCarousel(
@@ -278,15 +282,14 @@ fun RunningAppsContent(
                     onHintClick = { button ->
                         when {
                             button == InputButton.X && playerState.cardFocused -> player.openPanel()
-                            button == InputButton.X -> controller.requestClose(uiState.focusedIndex)
-                            button == InputButton.Y -> controller.requestCloseAll()
+                            button == InputButton.Y -> controller.requestClose(uiState.focusedIndex)
                             else -> Unit
                         }
                     }
                 )
             }
             Box(modifier = Modifier.onGloballyPositioned { footerHeight = it.size.height.toFloat() }) {
-                FooterSpacer()
+                NavBarClearanceSpacer()
             }
         }
 
@@ -314,15 +317,21 @@ fun RunningAppsContent(
         val menu = uiState.menu
         val menuApp = uiState.menuApp
         if (menu != null && menuApp != null) {
-            CustomTileMenuModal(
-                header = menuApp.details?.platformName ?: menuApp.label,
-                title = menuApp.gameTitle,
-                entries = menu.entries.map { entry -> runningMenuLabel(entry) },
-                focusIndex = menu.focusIndex,
-                dangerFromIndex = menu.entries.indexOf(RunningMenuEntry.Close).takeIf { it >= 0 },
-                onSelect = controller::selectMenuAction,
+            Modal(
+                title = menuApp.gameTitle ?: menuApp.label,
+                subtitle = menuApp.details?.platformName.takeIf { menuApp.gameTitle != null },
                 onDismiss = controller::dismissMenu
-            )
+            ) {
+                menu.entries.forEachIndexed { index, entry ->
+                    OptionItem(
+                        label = runningMenuLabel(entry),
+                        icon = runningMenuIcon(entry),
+                        isFocused = index == menu.focusIndex,
+                        isDangerous = entry == RunningMenuEntry.Close || entry == RunningMenuEntry.CloseAll,
+                        onClick = { controller.selectMenuAction(index) }
+                    )
+                }
+            }
         }
 
         when (val confirm = uiState.confirm) {
@@ -353,11 +362,7 @@ fun RunningAppsContent(
 private fun runningFooterHints(hasApps: Boolean, player: ResumePlayerUiState): List<Pair<InputButton, String>> =
     buildList {
         if (player.cardFocused) add(InputButton.X to stringResource(R.string.running_player_hint_queue))
-        if (hasApps && !player.holdsFocus) {
-            add(InputButton.X to stringResource(R.string.running_hint_close))
-            add(InputButton.Y to stringResource(R.string.running_hint_close_all))
-        }
-        if (player.showsCard) add(InputButton.LT_RT to stringResource(R.string.running_player_hint_track))
+        if (hasApps && !player.holdsFocus) add(InputButton.Y to stringResource(R.string.running_hint_close))
     }
 
 @Composable
@@ -365,6 +370,14 @@ private fun runningMenuLabel(entry: RunningMenuEntry): String = when (entry) {
     RunningMenuEntry.SwitchTo -> stringResource(R.string.running_menu_switch_to)
     is RunningMenuEntry.MoveTo -> stringResource(R.string.running_menu_move_to_display, entry.target.screenNumber)
     RunningMenuEntry.Close -> stringResource(R.string.running_menu_close)
+    RunningMenuEntry.CloseAll -> stringResource(R.string.running_hint_close_all)
+}
+
+private fun runningMenuIcon(entry: RunningMenuEntry): ImageVector = when (entry) {
+    RunningMenuEntry.SwitchTo -> Icons.Filled.PlayArrow
+    is RunningMenuEntry.MoveTo -> Icons.Outlined.Monitor
+    RunningMenuEntry.Close -> Icons.Filled.Close
+    RunningMenuEntry.CloseAll -> Icons.Filled.Cancel
 }
 
 @Composable
@@ -404,8 +417,8 @@ private fun Cartridge(app: RunningAppUi, focused: Boolean) {
     val weight = GameSlots.weightOf(app.platformSlug)
     val slug = app.platformSlug.orEmpty()
     val iconUri = remember(slug) { PlatformIconAssets.resolveAssetUri(context, slug) }
-    val shape = RoundedCornerShape(Dimens.radiusSm)
-    val fill = theme.focusAccent.copy(
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
+    val fill = theme.accent.copy(
         alpha = if (focused) CARTRIDGE_FOCUSED_FILL_ALPHA else CARTRIDGE_FILL_ALPHA
     )
     Box(
@@ -425,7 +438,7 @@ private fun Cartridge(app: RunningAppUi, focused: Boolean) {
         } else {
             Text(
                 text = PlatformDefinitions.getBySlug(slug)?.shortName ?: slug,
-                style = MaterialTheme.typography.labelSmall,
+                style = LocalArgosyType.current.caption,
                 color = theme.textPrimary,
                 maxLines = 1
             )
@@ -435,13 +448,13 @@ private fun Cartridge(app: RunningAppUi, focused: Boolean) {
 
 @Composable
 private fun OpenSlot() {
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     Box(
         modifier = Modifier
             .width(Dimens.runningCartridgeWidth)
             .height(Dimens.runningCartridgeHeight)
             .clip(shape)
-            .background(LocalArgosyTheme.current.surfaceElevated)
+            .background(LocalArgosyTheme.current.surfaceOverlay)
     )
 }
 
@@ -546,7 +559,7 @@ private fun RunningAppCard(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val request = liveFrame ?: rememberTaskSnapshotRequest(app.snapshotPath, app.snapshotTakenAtMillis)
     val closed = closeStage == MakeRoomStage.CLOSED
     val closeMs = motionDuration(Motion.durationContent)
@@ -605,7 +618,7 @@ private fun RunningAppCard(
                     colorFilter = filter,
                     modifier = Modifier
                         .size(Dimens.iconXl)
-                        .clip(RoundedCornerShape(Dimens.radiusMd))
+                        .clip(RoundedCornerShape(Dimens.radiusControl))
                 )
             }
             app.details?.playedThisRunMs?.takeIf(::showsRunPlayTime)?.let { playedMs ->
@@ -653,7 +666,7 @@ private fun ResumeZoom(app: RunningAppUi, from: Rect, onFilled: () -> Unit) {
             modifier = Modifier
                 .offset { IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) }
                 .size(with(density) { DpSize(rect.width.toDp(), rect.height.toDp()) })
-                .clip(RoundedCornerShape(Dimens.radiusLg * (1f - fraction)))
+                .clip(RoundedCornerShape(Dimens.radiusContainer * (1f - fraction)))
                 .background(Color.Black)
         ) {
             if (request != null) {
@@ -685,7 +698,9 @@ private fun CloseStatus(stage: MakeRoomStage, isGame: Boolean) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background.copy(alpha = ComponentDefaults.LaunchOverlay.makeRoomDeepScrimAlpha)),
+            .background(
+                LocalArgosyTheme.current.surfaceBase.copy(alpha = ComponentDefaults.LaunchOverlay.makeRoomDeepScrimAlpha)
+            ),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -696,14 +711,11 @@ private fun CloseStatus(stage: MakeRoomStage, isGame: Boolean) {
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,
                     contentDescription = null,
-                    tint = LocalLauncherTheme.current.semanticColors.success,
+                    tint = LocalArgosyTheme.current.statusGood,
                     modifier = Modifier.size(Dimens.iconMd)
                 )
             } else {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(Dimens.iconMd),
-                    color = MaterialTheme.colorScheme.primary
-                )
+                BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
             }
             Text(
                 text = stringResource(
@@ -713,7 +725,7 @@ private fun CloseStatus(stage: MakeRoomStage, isGame: Boolean) {
                         else -> R.string.running_card_closing
                     }
                 ),
-                style = MaterialTheme.typography.titleMedium,
+                style = LocalArgosyType.current.row,
                 color = LocalArgosyTheme.current.textPrimary
             )
         }
@@ -729,7 +741,7 @@ private fun RunningAppThumb(app: RunningAppUi, modifier: Modifier = Modifier) {
             contentDescription = null,
             modifier = modifier
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
         )
         return
     }
@@ -737,7 +749,7 @@ private fun RunningAppThumb(app: RunningAppUi, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .aspectRatio(COVER_ASPECT)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(LocalArgosyTheme.current.surfaceRaised),
         contentAlignment = Alignment.Center
     ) {
@@ -764,8 +776,8 @@ private fun RunningAppTitles(app: RunningAppUi, isFocused: Boolean, modifier: Mo
     Column(modifier = modifier) {
         Text(
             text = app.gameTitle ?: app.label,
-            style = MaterialTheme.typography.titleMedium,
-            color = if (isFocused) theme.textPrimary else theme.textDim,
+            style = LocalArgosyType.current.row,
+            color = if (isFocused) theme.textPrimary else theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -773,8 +785,8 @@ private fun RunningAppTitles(app: RunningAppUi, isFocused: Boolean, modifier: Mo
         if (subtitle != null) {
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                style = LocalArgosyType.current.fact,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -803,8 +815,8 @@ private fun RunningAppStats(app: RunningAppUi) {
 private fun StatText(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.textDim,
+        style = LocalArgosyType.current.fact,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1
     )
 }
@@ -828,7 +840,7 @@ private fun RaProgress(details: RunningGameDetails) {
         )
         Text(
             text = stringResource(R.string.running_card_ra_progress, details.raEarned, details.raTotal),
-            style = MaterialTheme.typography.labelMedium,
+            style = LocalArgosyType.current.fact,
             color = tint
         )
         ArgosyProgressBar(
@@ -839,7 +851,7 @@ private fun RaProgress(details: RunningGameDetails) {
         if (details.hardcore) {
             Text(
                 text = stringResource(R.string.running_card_ra_hardcore),
-                style = MaterialTheme.typography.labelSmall,
+                style = LocalArgosyType.current.caption,
                 color = tint
             )
         }
@@ -885,7 +897,7 @@ private fun FriendsPlayingRow(friends: List<RunningFriendUi>, modifier: Modifier
                 ) {
                     Text(
                         text = stringResource(R.string.running_friends_more, friends.size - SHOWN_FRIENDS),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = LocalArgosyType.current.caption,
                         color = LocalArgosyTheme.current.textPrimary
                     )
                 }
@@ -893,8 +905,8 @@ private fun FriendsPlayingRow(friends: List<RunningFriendUi>, modifier: Modifier
         }
         Text(
             text = line,
-            style = MaterialTheme.typography.bodyMedium,
-            color = LocalArgosyTheme.current.textDim,
+            style = LocalArgosyType.current.body,
+            color = LocalArgosyTheme.current.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

@@ -1,6 +1,6 @@
 package com.nendo.argosy.data.repository
 
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.ra.RAWebClient
 import com.nendo.argosy.data.remote.ra.RAWebCredentials
 import com.nendo.argosy.data.remote.ra.RAWebResult
@@ -12,17 +12,17 @@ enum class RAWebApiKeyCheck { SAVED, REJECTED, UNREACHABLE, EMPTY }
 
 @Singleton
 class RAWebApiKeyRepository @Inject constructor(
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val webClient: RAWebClient,
     private val keyHealth: RAWebKeyHealth
 ) {
     suspend fun storedKey(): String? =
-        preferencesRepository.userPreferences.first().raWebApiKey?.takeIf { it.isNotBlank() }
+        syncPreferencesRepository.preferences.first().raWebApiKey?.takeIf { it.isNotBlank() }
 
     suspend fun validateAndSave(candidate: String): RAWebApiKeyCheck {
         val key = candidate.trim()
         if (key.isEmpty()) return RAWebApiKeyCheck.EMPTY
-        val username = preferencesRepository.userPreferences.first().raUsername?.takeIf { it.isNotBlank() }
+        val username = syncPreferencesRepository.preferences.first().raUsername?.takeIf { it.isNotBlank() }
         val result = if (username != null) {
             webClient.userSummary(RAWebCredentials(username, key))
         } else {
@@ -31,7 +31,7 @@ class RAWebApiKeyRepository @Inject constructor(
         keyHealth.record(key, result)
         return when (result) {
             is RAWebResult.Success -> {
-                preferencesRepository.setRAWebApiKey(key)
+                syncPreferencesRepository.setRAWebApiKey(key)
                 webClient.clearCache()
                 RAWebApiKeyCheck.SAVED
             }
@@ -41,7 +41,7 @@ class RAWebApiKeyRepository @Inject constructor(
     }
 
     suspend fun clear() {
-        preferencesRepository.setRAWebApiKey(null)
+        syncPreferencesRepository.setRAWebApiKey(null)
         webClient.clearCache()
     }
 

@@ -20,7 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,7 +49,7 @@ import com.nendo.argosy.ui.components.HomeLayoutPreview
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.PermissionRow
 import com.nendo.argosy.ui.components.ScreenNumberBadge
-import com.nendo.argosy.ui.input.ButtonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.screens.setup.AccessibilityContext
 import com.nendo.argosy.ui.screens.setup.AccessibilitySteps
@@ -80,7 +80,7 @@ sealed interface SetupCompanionBody {
     data class Screens(val blocks: List<SetupScreenBlock>) : SetupCompanionBody
     data class Controller(
         val reading: PadReading,
-        val swaps: ButtonGlyphSwaps,
+        val glyphs: ButtonGlyphs,
         val swapped: Set<InputButton>,
         val showsLastPress: Boolean,
         val testing: Boolean
@@ -121,7 +121,7 @@ fun SetupCompanion(state: SetupCompanionState, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = stringResource(state.title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = LocalArgosyType.current.sectionTitle,
             color = theme.textPrimary,
         )
         AnimatedContent(
@@ -157,8 +157,8 @@ private fun CompanionBody(body: SetupCompanionBody) {
             )
             Text(
                 text = stringResource(R.string.setup_companion_brand),
-                style = MaterialTheme.typography.bodyLarge,
-                color = theme.textDim,
+                style = LocalArgosyType.current.row,
+                color = theme.textSecondary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = Dimens.spacingMd),
             )
@@ -202,7 +202,7 @@ private fun CompanionBody(body: SetupCompanionBody) {
             ) {
                 Text(
                     text = stringResource(R.string.setup_save_sync_context_device),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = LocalArgosyType.current.sectionTitle,
                     color = theme.textPrimary,
                 )
                 Icon(
@@ -211,18 +211,18 @@ private fun CompanionBody(body: SetupCompanionBody) {
                     tint = theme.accentInk,
                     modifier = Modifier.size(Dimens.iconXl),
                 )
-                Text(text = body.server, style = MaterialTheme.typography.headlineSmall, color = theme.textPrimary)
+                Text(text = body.server, style = LocalArgosyType.current.sectionTitle, color = theme.textPrimary)
             }
             Text(
                 text = stringResource(R.string.setup_save_sync_context_when),
-                style = MaterialTheme.typography.bodyLarge,
-                color = theme.textDim,
+                style = LocalArgosyType.current.row,
+                color = theme.textSecondary,
                 textAlign = TextAlign.Center,
             )
         }
         is SetupCompanionBody.Platforms -> Text(
             text = pluralStringResource(R.plurals.setup_companion_platforms_selected, body.total, body.selected, body.total),
-            style = MaterialTheme.typography.headlineSmall,
+            style = LocalArgosyType.current.sectionTitle,
             color = theme.textPrimary,
             textAlign = TextAlign.Center,
         )
@@ -247,7 +247,7 @@ private fun CompanionBody(body: SetupCompanionBody) {
         ) {
             FullControllerDiagram(
                 reading = body.reading,
-                swaps = body.swaps,
+                glyphs = body.glyphs,
                 swapped = body.swapped,
             )
             if (body.showsLastPress) {
@@ -275,7 +275,7 @@ private fun FolderBody(body: SetupCompanionBody.Folder) {
     ) {
         Text(
             text = body.path,
-            style = MaterialTheme.typography.bodyLarge,
+            style = LocalArgosyType.current.row,
             fontFamily = FontFamily.Monospace,
             color = theme.textPrimary,
         )
@@ -287,14 +287,14 @@ private fun FolderBody(body: SetupCompanionBody.Folder) {
                     Formatter.formatShortFileSize(context, free),
                     Formatter.formatShortFileSize(context, total)
                 ),
-                style = MaterialTheme.typography.bodyLarge,
-                color = theme.textDim,
+                style = LocalArgosyType.current.row,
+                color = theme.textSecondary,
             )
             if (!body.exists) {
                 Text(
                     text = stringResource(R.string.setup_folders_creates),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = theme.textDim,
+                    style = LocalArgosyType.current.row,
+                    color = theme.textSecondary,
                 )
             }
         }
@@ -313,13 +313,13 @@ private fun ScreenBlock(block: SetupScreenBlock) {
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
             Text(
                 text = stringResource(screenRoleLabelRes(block.role)),
-                style = MaterialTheme.typography.headlineSmall,
+                style = LocalArgosyType.current.sectionTitle,
                 color = theme.textPrimary,
             )
             Text(
                 text = stringResource(screenRoleBlurbRes(block.role)),
-                style = MaterialTheme.typography.bodyLarge,
-                color = theme.textDim,
+                style = LocalArgosyType.current.row,
+                color = theme.textSecondary,
             )
         }
     }
@@ -327,8 +327,8 @@ private fun ScreenBlock(block: SetupScreenBlock) {
 
 @Composable
 private fun CompanionContextText(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalContentColor provides LocalArgosyTheme.current.textDim) {
-        ProvideTextStyle(MaterialTheme.typography.bodyLarge, content)
+    CompositionLocalProvider(LocalContentColor provides LocalArgosyTheme.current.textSecondary) {
+        ProvideTextStyle(LocalArgosyType.current.row, content)
     }
 }
 

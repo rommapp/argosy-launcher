@@ -9,6 +9,7 @@ import com.nendo.argosy.data.local.entity.toListItem
 import com.nendo.argosy.data.model.SortPartition
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.LibraryLayout
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.CollectionRepository
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
@@ -19,16 +20,22 @@ import com.nendo.argosy.ui.common.GridDirection
 import com.nendo.argosy.ui.common.GridFocusNavigator
 import com.nendo.argosy.ui.ModalResetSignal
 import com.nendo.argosy.ui.common.toLibraryGameUi
+import com.nendo.argosy.ui.gamesview.GamesViewDirection
+import com.nendo.argosy.ui.gamesview.GamesViewFocus
+import com.nendo.argosy.ui.gamesview.GamesViewNavHost
+import com.nendo.argosy.ui.gamesview.GamesViewNavigator
+import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.screens.library.ActiveFilters
-import com.nendo.argosy.ui.screens.library.FILTER_OPTION_PAGE
+import com.nendo.argosy.ui.screens.library.DEFAULT_GRID_COLUMNS
 import com.nendo.argosy.ui.screens.library.FilterCategory
 import com.nendo.argosy.ui.screens.library.FilterMemoryScope
 import com.nendo.argosy.ui.screens.library.FilterOptions
+import com.nendo.argosy.ui.screens.library.FilterPanelOutcome
+import com.nendo.argosy.ui.screens.library.FilterPanelPress
 import com.nendo.argosy.ui.screens.library.FilterPanelState
-import com.nendo.argosy.ui.screens.library.FocusMove
 import com.nendo.argosy.ui.screens.library.LibraryFilterIds
 import com.nendo.argosy.ui.screens.library.LibraryFilterMemory
 import com.nendo.argosy.ui.screens.library.LibraryGridItem
@@ -37,7 +44,6 @@ import com.nendo.argosy.ui.screens.library.PlatformRef
 import com.nendo.argosy.ui.screens.library.admitsSource
 import com.nendo.argosy.ui.screens.library.buildLibraryListing
 import com.nendo.argosy.ui.screens.library.observeLibraryFilterIds
-import com.nendo.argosy.ui.util.GridUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -66,23 +72,20 @@ data class GameSetFilterUi(
 )
 
 /**
- * The game list preferences a collection shares with the library, plus the width that decides how
- * many columns the grid gets.
+ * How collections and categories draw their games, plus the column count the games view reports
+ * for the grid.
  */
 data class GameSetLayout(
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,
     val gridDensity: GridDensity = GridDensity.NORMAL,
     val boxArt3d: Boolean = false,
-    val screenWidthDp: Int = 0
+    val gridColumns: Int = DEFAULT_GRID_COLUMNS
 ) {
     val isListLayout: Boolean
         get() = libraryLayout == LibraryLayout.LIST
 
     val columnsCount: Int
-        get() = if (isListLayout) 1 else GridUtils.getGameGridColumns(gridDensity, screenWidthDp)
-
-    val gridSpacingDp: Int
-        get() = GridUtils.getGridSpacingDp(gridDensity)
+        get() = if (isListLayout) 1 else gridColumns.coerceAtLeast(1)
 }
 
 data class GameSetListing(
@@ -117,6 +120,7 @@ class GameSetBrowser private constructor(
         val imageCacheManager: ImageCacheManager,
         val downloadFileStatusRepository: DownloadFileStatusRepository,
         val preferencesRepository: UserPreferencesRepository,
+        val appPreferencesRepository: AppPreferencesRepository,
         val soundManager: SoundFeedbackManager,
         val filterMemory: LibraryFilterMemory,
         val modalResetSignal: ModalResetSignal
@@ -137,6 +141,9 @@ class GameSetBrowser private constructor(
     private val _layout = MutableStateFlow(GameSetLayout())
     val layout: StateFlow<GameSetLayout> = _layout.asStateFlow()
 
+    private val _gamesFocus = MutableStateFlow(GamesViewFocus())
+    val gamesFocus: StateFlow<GamesViewFocus> = _gamesFocus.asStateFlow()
+
     private val partition = MutableStateFlow(SortPartition.NONE)
 
     private val gridNav = GridFocusNavigator()
@@ -145,17 +152,17 @@ class GameSetBrowser private constructor(
         scope.launch {
             deps.preferencesRepository.userPreferences.collect { prefs ->
                 partition.value = SortPartition(
-                    installedFirst = prefs.sortInstalledFirst,
-                    favoritesFirst = prefs.sortFavoritesFirst
+                    installedFirst = prefs.display.sortInstalledFirst,
+                    favoritesFirst = prefs.display.sortFavoritesFirst
                 )
                 _layout.update {
                     it.copy(
-                        libraryLayout = prefs.libraryLayout,
-                        gridDensity = prefs.gridDensity,
-                        boxArt3d = prefs.libraryBoxArt3d
+                        libraryLayout = prefs.display.gameSetView.layout,
+                        gridDensity = prefs.display.gameSetView.density,
+                        boxArt3d = prefs.display.libraryBoxArt3d
                     )
                 }
-                _filter.update { it.copy(panel = it.panel.copy(recentSearches = prefs.libraryRecentSearches)) }
+                _filter.update { it.copy(panel = it.panel.copy(recentSearches = prefs.app.libraryRecentSearches)) }
             }
         }
         scope.launch {
@@ -236,13 +243,13 @@ class GameSetBrowser private constructor(
         _filter.update { it.copy(panel = it.panel.copy(filterOptions = options, hiddenGameCount = hiddenCount)) }
     }
 
-    fun updateScreenWidth(widthDp: Int) {
-        _layout.update { if (it.screenWidthDp == widthDp) it else it.copy(screenWidthDp = widthDp) }
+    fun updateGridColumns(columns: Int) {
+        _layout.update { if (it.gridColumns == columns) it else it.copy(gridColumns = columns) }
     }
 
     fun resetStickyColumn() = gridNav.resetStickyColumn()
 
-    fun moveFocus(direction: FocusMove, currentIndex: Int, listing: LibraryListing, columns: Int): Int? {
+    fun moveFocus(direction: GamesViewDirection, currentIndex: Int, listing: LibraryListing, columns: Int): Int? {
         if (listing.games.isEmpty()) return null
         val rows = GridFocusNavigator.buildGridRows(
             listing.gridItems,
@@ -251,13 +258,37 @@ class GameSetBrowser private constructor(
             gameIndex = { (it as LibraryGridItem.Game).gameIndex }
         )
         val gridDirection = when (direction) {
-            FocusMove.UP -> GridDirection.UP
-            FocusMove.DOWN -> GridDirection.DOWN
-            FocusMove.LEFT -> GridDirection.LEFT
-            FocusMove.RIGHT -> GridDirection.RIGHT
+            GamesViewDirection.UP -> GridDirection.UP
+            GamesViewDirection.DOWN -> GridDirection.DOWN
+            GamesViewDirection.LEFT -> GridDirection.LEFT
+            GamesViewDirection.RIGHT -> GridDirection.RIGHT
         }
         return gridNav.navigate(gridDirection, currentIndex, rows)
     }
+
+    /**
+     * The navigator for this set's games view. Its header carries no switcher; [offersAction]
+     * says whether it carries the set's own action button before View.
+     */
+    fun navigator(
+        labels: () -> List<String>,
+        currentLabel: () -> String,
+        offersAction: () -> Boolean,
+        move: (GamesViewDirection) -> Boolean,
+        jump: (String) -> Unit
+    ): GamesViewNavigator = GamesViewNavigator(object : GamesViewNavHost {
+        override var focus: GamesViewFocus
+            get() = _gamesFocus.value
+            set(value) {
+                _gamesFocus.value = value
+            }
+        override val jumpLabels: List<String> get() = labels()
+        override val currentJumpLabel: String get() = currentLabel()
+        override val hasSwitcher: Boolean get() = false
+        override val hasActionButton: Boolean get() = offersAction()
+        override fun moveGames(direction: GamesViewDirection): Boolean = move(direction)
+        override fun jumpTo(label: String) = jump(label)
+    })
 
     private fun setFilters(filters: ActiveFilters) {
         _filter.update { it.copy(panel = it.panel.copy(activeFilters = filters)) }
@@ -284,11 +315,43 @@ class GameSetBrowser private constructor(
         if (_filter.value.showFilterMenu) toggleFilterMenu()
     }
 
-    fun setFilterCategory(category: FilterCategory) = updatePanel { it.withCategory(category) }
+    fun setFilterCategory(category: FilterCategory) =
+        updatePanel { it.withCategory(category).copy(inOptions = false) }
 
     fun selectFilterOption(index: Int) {
-        updatePanel { it.movedOption(index - it.optionIndex) }
+        updatePanel { it.copy(optionIndex = index, inOptions = true) }
         confirmFilterSelection()
+    }
+
+    private fun pressFilterPanel(press: FilterPanelPress): InputResult {
+        val panel = _filter.value.panel
+        return when (val outcome = panel.pressed(press)) {
+            is FilterPanelOutcome.Moved -> {
+                if (panel.inOptions && !outcome.panel.inOptions) rememberSearchQuery()
+                updatePanel { outcome.panel }
+                if (outcome.panel != panel) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+            }
+            FilterPanelOutcome.Confirm -> {
+                confirmFilterSelection()
+                InputResult.HANDLED
+            }
+            FilterPanelOutcome.ClearAll -> {
+                clearAllFilters()
+                InputResult.HANDLED
+            }
+            FilterPanelOutcome.Close -> {
+                rememberSearchQuery()
+                toggleFilterMenu()
+                InputResult.HANDLED
+            }
+        }
+    }
+
+    private fun rememberSearchQuery() {
+        val panel = _filter.value.panel
+        if (panel.currentFilterCategory == FilterCategory.SEARCH && panel.activeFilters.searchQuery.isNotEmpty()) {
+            applySearchQuery(panel.activeFilters.searchQuery)
+        }
     }
 
     fun confirmFilterSelection() {
@@ -302,6 +365,11 @@ class GameSetBrowser private constructor(
 
     fun clearCurrentCategoryFilters() = setFilters(_filter.value.panel.clearedCategoryFilters())
 
+    fun clearAllFilters() {
+        updatePanel { it.copy(onClearAll = false) }
+        setFilters(ActiveFilters())
+    }
+
     fun openSearchPanel() {
         if (!_filter.value.showFilterMenu) toggleFilterMenu()
         setFilterCategory(FilterCategory.SEARCH)
@@ -311,7 +379,9 @@ class GameSetBrowser private constructor(
     fun playNavigateSound() = deps.soundManager.play(SoundType.NAVIGATE)
 
     fun openSearchKeyboard() {
-        _filter.update { it.copy(isSearchKeyboardOpen = true, panel = it.panel.copy(optionIndex = 0)) }
+        _filter.update {
+            it.copy(isSearchKeyboardOpen = true, panel = it.panel.copy(optionIndex = 0, inOptions = true))
+        }
     }
 
     fun closeSearchKeyboard() {
@@ -323,28 +393,28 @@ class GameSetBrowser private constructor(
 
     private fun applySearchQuery(query: String) {
         if (query.isBlank()) return
-        scope.launch { deps.preferencesRepository.addLibraryRecentSearch(query) }
+        scope.launch { deps.appPreferencesRepository.addLibraryRecentSearch(query) }
         updateSearchQuery(query)
     }
 
     val filterMenuInput: InputHandler = object : InputHandler {
-        override fun onUp(): InputResult = handled { updatePanel { it.movedOption(-1) } }
-        override fun onDown(): InputResult = handled { updatePanel { it.movedOption(1) } }
-        override fun onLeft(): InputResult = handled { updatePanel { it.movedCategory(-1) } }
-        override fun onRight(): InputResult = handled { updatePanel { it.movedCategory(1) } }
-        override fun onConfirm(): InputResult = handled { confirmFilterSelection() }
-        override fun onContextMenu(): InputResult = handled { clearCurrentCategoryFilters() }
-        override fun onMenu(): InputResult = handled { toggleFilterMenu() }
-        override fun onPrevSection(): InputResult = handled { updatePanel { it.movedOption(-FILTER_OPTION_PAGE) } }
-        override fun onNextSection(): InputResult = handled { updatePanel { it.movedOption(FILTER_OPTION_PAGE) } }
-        override fun onBack(): InputResult = handled {
-            val panel = _filter.value.panel
-            if (panel.currentFilterCategory == FilterCategory.SEARCH && panel.activeFilters.searchQuery.isNotEmpty()) {
-                applySearchQuery(panel.activeFilters.searchQuery)
-            }
+        override fun onUp(): InputResult = pressFilterPanel(FilterPanelPress.UP)
+        override fun onDown(): InputResult = pressFilterPanel(FilterPanelPress.DOWN)
+        override fun onLeft(): InputResult = pressFilterPanel(FilterPanelPress.LEFT)
+        override fun onRight(): InputResult = pressFilterPanel(FilterPanelPress.RIGHT)
+        override fun onConfirm(): InputResult = pressFilterPanel(FilterPanelPress.CONFIRM)
+        override fun onBack(): InputResult = pressFilterPanel(FilterPanelPress.BACK)
+        override fun onPrevSection(): InputResult = pressFilterPanel(FilterPanelPress.PAGE_UP)
+        override fun onNextSection(): InputResult = pressFilterPanel(FilterPanelPress.PAGE_DOWN)
+        override fun onContextMenu(): InputResult = handled {
+            rememberSearchQuery()
             toggleFilterMenu()
         }
-        override fun onSecondaryAction(): InputResult = InputResult.HANDLED
+        override fun onMenu(): InputResult {
+            closeFilterMenu()
+            return InputResult.UNHANDLED
+        }
+        override fun onSecondaryAction(): InputResult = handled { clearCurrentCategoryFilters() }
         override fun onSelect(): InputResult = InputResult.HANDLED
         override fun onPrevTrigger(): InputResult = InputResult.HANDLED
         override fun onNextTrigger(): InputResult = InputResult.HANDLED
@@ -363,31 +433,37 @@ class GameSetBrowser private constructor(
         }
     }
 
-    fun routeInput(screen: InputHandler): InputHandler = object : InputHandler {
-        private val active: InputHandler
-            get() = if (_filter.value.showFilterMenu) filterMenuInput else screen
+    fun routeInput(screen: InputHandler): InputHandler =
+        switchedInput { if (_filter.value.showFilterMenu) filterMenuInput else screen }
+}
 
-        override fun onUp() = active.onUp()
-        override fun onDown() = active.onDown()
-        override fun onLeft() = active.onLeft()
-        override fun onRight() = active.onRight()
-        override fun onConfirm() = active.onConfirm()
-        override fun onBack() = active.onBack()
-        override fun onMenu() = active.onMenu()
-        override fun onSecondaryAction() = active.onSecondaryAction()
-        override fun onContextMenu() = active.onContextMenu()
-        override fun onPrevSection() = active.onPrevSection()
-        override fun onNextSection() = active.onNextSection()
-        override fun onPrevTrigger() = active.onPrevTrigger()
-        override fun onNextTrigger() = active.onNextTrigger()
-        override fun onSelect() = active.onSelect()
-        override fun onLeftStickClick() = active.onLeftStickClick()
-        override fun onRightStickClick() = active.onRightStickClick()
-        override fun onRightStickUp() = active.onRightStickUp()
-        override fun onRightStickDown() = active.onRightStickDown()
-        override fun onRightStickLeft() = active.onRightStickLeft()
-        override fun onRightStickRight() = active.onRightStickRight()
-        override fun onLongConfirm() = active.onLongConfirm()
-        override fun onLongSelect() = active.onLongSelect()
-    }
+internal fun switchedInput(target: () -> InputHandler): InputHandler = object : InputHandler {
+    private val active: InputHandler
+        get() = target()
+
+    override fun onUp() = active.onUp()
+    override fun onDown() = active.onDown()
+    override fun onLeft() = active.onLeft()
+    override fun onRight() = active.onRight()
+    override fun onConfirm() = active.onConfirm()
+    override fun onBack() = active.onBack()
+    override fun onMenu() = active.onMenu()
+    override fun onSecondaryAction() = active.onSecondaryAction()
+    override fun onContextMenu() = active.onContextMenu()
+    override fun onPrevSection() = active.onPrevSection()
+    override fun onNextSection() = active.onNextSection()
+    override fun onPrevTrigger() = active.onPrevTrigger()
+    override fun onNextTrigger() = active.onNextTrigger()
+    override fun onSelect() = active.onSelect()
+    override fun onLeftStickClick() = active.onLeftStickClick()
+    override fun onRightStickClick() = active.onRightStickClick()
+    override fun onRightStickUp() = active.onRightStickUp()
+    override fun onRightStickDown() = active.onRightStickDown()
+    override fun onRightStickLeft() = active.onRightStickLeft()
+    override fun onRightStickRight() = active.onRightStickRight()
+    override fun onLongConfirm() = active.onLongConfirm()
+    override fun onLongSelect() = active.onLongSelect()
+    override fun onLongSecondaryAction() = active.onLongSecondaryAction()
+    override fun onLongContextMenu() = active.onLongContextMenu()
+    override fun armsHold(event: GamepadEvent) = active.armsHold(event)
 }

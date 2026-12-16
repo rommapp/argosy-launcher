@@ -6,6 +6,7 @@ import com.nendo.argosy.data.storage.StoragePathUtils
 import com.nendo.argosy.util.AesXts
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import java.io.InputStream
 import java.util.zip.ZipInputStream
 import javax.inject.Inject
@@ -114,27 +115,29 @@ class SwitchKeyManager @Inject constructor(
         }
     }
 
+    fun validateKeysForNcaFiles(prodKeysPath: String, ncaFiles: List<File>): Boolean {
+        val headerKey = getHeaderKey(prodKeysPath)
+        if (headerKey == null) {
+            Logger.warn(TAG, "Cannot validate: no header_key in prod.keys")
+            return false
+        }
+
+        return try {
+            val valid = ncaFiles.any { file -> file.inputStream().use { isNca3(headerKey, it, file.name) } }
+            if (!valid) Logger.warn(TAG, "Firmware validation failed: no NCA3 magic found")
+            valid
+        } catch (e: Exception) {
+            Logger.warn(TAG, "Firmware validation failed", e)
+            false
+        }
+    }
+
     private fun validateWithHeaderKey(headerKey: ByteArray, firmwareZipStream: InputStream): Boolean {
         ZipInputStream(firmwareZipStream).use { zip ->
             var entry = zip.nextEntry
             while (entry != null) {
-                if (entry.name.endsWith(".nca", ignoreCase = true)) {
-                    val ncaHeader = ByteArray(NCA_HEADER_SIZE)
-                    var totalRead = 0
-                    while (totalRead < NCA_HEADER_SIZE) {
-                        val bytesRead = zip.read(ncaHeader, totalRead, NCA_HEADER_SIZE - totalRead)
-                        if (bytesRead == -1) break
-                        totalRead += bytesRead
-                    }
-
-                    if (totalRead >= NCA_HEADER_SIZE) {
-                        val decrypted = AesXts.decrypt(ncaHeader, headerKey, 0)
-                        val magic = String(decrypted, NCA_MAGIC_OFFSET, 4)
-                        if (magic == "NCA3") {
-                            Logger.debug(TAG, "Firmware validated: NCA3 magic found in ${entry.name}")
-                            return true
-                        }
-                    }
+                if (entry.name.endsWith(".nca", ignoreCase = true) && isNca3(headerKey, zip, entry.name)) {
+                    return true
                 }
                 entry = zip.nextEntry
             }
@@ -142,6 +145,21 @@ class SwitchKeyManager @Inject constructor(
 
         Logger.warn(TAG, "Firmware validation failed: no NCA3 magic found")
         return false
+    }
+
+    private fun isNca3(headerKey: ByteArray, ncaStream: InputStream, name: String): Boolean {
+        val ncaHeader = ByteArray(NCA_HEADER_SIZE)
+        var totalRead = 0
+        while (totalRead < NCA_HEADER_SIZE) {
+            val bytesRead = ncaStream.read(ncaHeader, totalRead, NCA_HEADER_SIZE - totalRead)
+            if (bytesRead == -1) break
+            totalRead += bytesRead
+        }
+        if (totalRead < NCA_HEADER_SIZE) return false
+        val decrypted = AesXts.decrypt(ncaHeader, headerKey, 0)
+        val found = String(decrypted, NCA_MAGIC_OFFSET, 4) == "NCA3"
+        if (found) Logger.debug(TAG, "Firmware validated: NCA3 magic found in $name")
+        return found
     }
 
     private fun parseHeaderKeyFromContent(content: String): ByteArray? {

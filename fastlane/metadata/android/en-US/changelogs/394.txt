@@ -1,0 +1,9 @@
+- GBA DS core for dual-screen Game Boy and GBA
+- Joey64 and azahar-rf emulator support
+- Full RetroArch shader support, including slang and GitHub sources
+- Auto performance profiles, now for built-in games too
+- Separate Windows 3.x and 9x platforms
+- BIOS copied for RetroArch and external emulator launches
+- Fix RetroArch states saving to the wrong core folder
+- Fix emulator switches uploading duplicate saves
+- Fix PICO-8 for Android failing to open carts

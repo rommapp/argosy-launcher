@@ -33,6 +33,10 @@
     <string name="setup_controller_xbox_detail">确认键在下方</string>
     <string name="setup_controller_nintendo">Nintendo 布局</string>
     <string name="setup_controller_nintendo_detail">确认键在右侧</string>
+    <string name="setup_controller_icons_label">按键图标</string>
+    <string name="setup_controller_icons_position">位置</string>
+    <string name="setup_controller_icons_letters">字母</string>
+    <string name="setup_controller_icons_shapes">形状</string>
 
     <string name="setup_check_title">检查按键</string>
     <string name="setup_check_purpose">开始测试，确认每个按键都对应到你预期的位置，不对的就交换。</string>
@@ -66,6 +70,11 @@
     <string name="setup_look_theme_system">跟随系统</string>
     <string name="setup_look_accent_label">强调色</string>
     <string name="setup_look_accent_default_desc">默认强调色</string>
+    <string name="setup_look_backdrop_label">背景图案</string>
+    <string name="setup_look_backdrop_cover_glow">封面光晕</string>
+    <string name="setup_look_backdrop_dots">圆点</string>
+    <string name="setup_look_backdrop_hex">六边形</string>
+    <string name="setup_look_backdrop_off">关闭</string>
     <string name="setup_look_library_layout_label">布局</string>
     <string name="setup_look_library_grid">网格</string>
     <string name="setup_look_library_list">列表</string>
@@ -81,6 +90,5 @@
     </plurals>
 
     <string name="settings_navigation_check_buttons_title">检查按键</string>
-    <string name="settings_navigation_check_buttons_subtitle">逐个按键，看看它对应哪里</string>
     <string name="settings_navigation_check_buttons_done">完成</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.sections.input
 
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -58,19 +59,15 @@ internal class DisplaysSectionInput(
         when (displaysItemAtFocusIndex(state.focusedIndex, layoutState)) {
             DisplaysItem.DimAfter -> { viewModel.adjustScreenDimmerTimeout(direction); return InputResult.HANDLED }
             DisplaysItem.DimLevel -> { viewModel.adjustScreenDimmerLevel(direction); return InputResult.HANDLED }
-            DisplaysItem.DisplayRoles -> { viewModel.cycleDisplayRoleOverride(direction); return InputResult.HANDLED }
+            DisplaysItem.DisplayRoles -> {
+                if (InputDispatcher.currentIsRepeat) return InputResult.handled(SoundType.SILENT)
+                viewModel.cycleDisplayRoleOverride(direction)
+                return InputResult.HANDLED
+            }
             DisplaysItem.NavigationMenu -> { viewModel.cycleNavigationMenu(direction); return InputResult.HANDLED }
             DisplaysItem.Dock -> { viewModel.cycleDockPin(direction); return InputResult.HANDLED }
             DisplaysItem.GamesTarget -> { viewModel.cycleGamesLaunchTarget(direction); return InputResult.HANDLED }
             DisplaysItem.AppsTarget -> { viewModel.cycleAppsLaunchTarget(direction); return InputResult.HANDLED }
-            DisplaysItem.DualScreenEnabled ->
-                return toggleLeftRight(direction, state.display.dualScreenEnabled) { viewModel.setDualScreenEnabled(it) }
-            DisplaysItem.DualScreenMatchSize ->
-                return toggleLeftRight(direction, state.display.dualScreenMatchSize) { viewModel.setDualScreenMatchSize(it) }
-            DisplaysItem.ScreenDimmer ->
-                return toggleLeftRight(direction, state.storage.screenDimmerEnabled) { viewModel.toggleScreenDimmer() }
-            DisplaysItem.LidSleep ->
-                return toggleLeftRight(direction, state.display.lidSleepEnabled) { viewModel.setLidSleepEnabled(it) }
             else -> {}
         }
         return InputResult.UNHANDLED

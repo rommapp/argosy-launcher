@@ -2,6 +2,8 @@ package com.nendo.argosy.data.platform
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -61,7 +63,7 @@ class InstalledAppResolver @Inject constructor(
         val extensions = canonical?.let { PlatformDefinitions.getBySlug(it)?.extensions }.orEmpty()
         val matched = linkedSetOf<String>()
         for (ext in extensions) {
-            val probeUri = android.net.Uri.parse("content://argosy.probe/game.$ext")
+            val probeUri = Uri.parse("content://argosy.probe/game.$ext")
             val intent = Intent(Intent.ACTION_VIEW)
                 .setPackage(packageName)
                 .setDataAndType(probeUri, "application/octet-stream")
@@ -74,7 +76,7 @@ class InstalledAppResolver @Inject constructor(
     private fun queryViewActivities(packageName: String, intent: Intent): List<String> =
         runCatching {
             context.packageManager
-                .queryIntentActivities(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+                .queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
                 .filter { it.activityInfo.packageName == packageName }
                 .map { it.activityInfo.name }
                 .distinct()

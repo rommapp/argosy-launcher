@@ -17,12 +17,9 @@ object DimensionTokens {
     }
 
     object Radius {
-        const val sm = 4
-        const val md = 8
-        const val lg = 12
-        const val xl = 16
-        const val panel = 6
-        const val control = 8
+        const val container = 12
+        const val control = 10
+        const val small = 6
         const val pill = 999
     }
 
@@ -69,24 +66,26 @@ object DimensionTokens {
         const val headerHeight = 72
         const val headerHeightLg = 140
         const val breadcrumbMaxWidth = 360
-        const val footerHeight = 52
-        const val footerHeightCompact = 30
         const val modalWidth = 400
         const val modalWidthMin = 280
         const val modalWidthLg = 520
-        const val quickPanelWidthWide = 456
-        const val navDrawerWidth = 252
+        const val quickPanelWidthWide = 420
+        const val navDrawerWidth = 307
+        const val navDrawerRowHeight = 38
+        const val navDrawerRowGap = 2
+        const val navDrawerAccountRowHeight = 51
+        const val navDrawerFooterHeight = 38
         const val quickPanelWidthMedia = 520
-        const val quickPanelRailWidth = 56
+        const val quickPanelRailWidth = 52
         const val quickPanelHeaderHeight = 56
         const val modalWidthXl = 575
         const val menuBreakpointWide = 600
-        const val inGameMenuWidth = 300
+        const val inGameMenuWidth = 372
         const val inGameMenuWidthWide = 560
         const val inGameMenuMaxHeightPct = 90
         const val inGameMenuBroadWidthPct = 85
         const val inGameMenuBroadWidthPctWide = 65
-        const val inGameMenuRailWidth = 72
+        const val inGameMenuRailWidth = 196
         const val inGameQuickHistoryThumbWidth = 96
         const val inGameQuickHistoryThumbHeight = 72
         const val mediaPosterWidth = 160
@@ -134,6 +133,15 @@ object DimensionTokens {
         const val saveChannelCardWidth = 136
         const val saveChannelRowHeight = 252
         const val saveChannelModalWidth = 680
+        const val savesDrawerWidth = 496
+        const val saveHistoryThumbWidth = 88
+        const val saveHistoryRailWidth = 20
+        const val saveHistoryNodeCurrent = 12
+        const val saveHistoryNode = 10
+        const val saveHistoryLine = 2
+        const val saveOverviewCoverWidth = 44
+        const val saveOverviewPaneMinWidth = 1100
+        const val saveOverviewDetailDrawerWidth = 360
         const val saveTimelineColumnWidth = 88
         const val saveTimelineLaneHeight = 84
         const val saveTimelineLabelWidth = 184
@@ -160,12 +168,5 @@ object DimensionTokens {
         const val md = 4
         const val lg = 8
         const val focused = 16
-    }
-
-    object UiScale {
-        const val min = 50
-        const val max = 200
-        const val default = 100
-        const val step = 10
     }
 }

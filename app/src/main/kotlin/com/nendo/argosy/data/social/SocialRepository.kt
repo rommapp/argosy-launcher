@@ -20,7 +20,6 @@ import com.nendo.argosy.data.local.entity.AchievementEntity
 import com.nendo.argosy.data.local.entity.PendingSocialSyncEntity
 import com.nendo.argosy.data.local.entity.SocialSyncType
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.uploader.PlaySessionBackfill
 import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
@@ -67,7 +66,6 @@ class SocialRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val authManager: SocialAuthManager,
     private val socialService: ArgosSocialService,
-    private val preferencesRepository: UserPreferencesRepository,
     private val playSessionDao: PlaySessionDao,
     private val playRecordDeletionDao: PlayRecordDeletionDao,
     private val pendingSocialSyncDao: PendingSocialSyncDao,
@@ -105,6 +103,15 @@ class SocialRepository @Inject constructor(
 
     private val _recentPlaysByFriend = MutableStateFlow<Map<String, List<ActiveGameRow>>>(emptyMap())
     private var recentPlaysFetchedAtMillis = 0L
+
+    private val _peekProfiles = MutableStateFlow<Map<String, UserProfileData>>(emptyMap())
+
+    /**
+     * Profiles fetched for the Friends peek, keyed by user id. Kept apart from [userProfile] so a
+     * peek never replaces the profile the Profile tab shows.
+     */
+    val peekProfiles: StateFlow<Map<String, UserProfileData>> = _peekProfiles.asStateFlow()
+    private val pendingPeekProfiles: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
     /**
      * Friends tied to each game, keyed by the game's IGDB id: playing it now, or played it inside
@@ -293,7 +300,7 @@ class SocialRepository @Inject constructor(
                 when (state) {
                     is ArgosSocialService.ConnectionState.Connected -> {
                         achievementSyncSuppressed = false
-                        val prefs = preferencesRepository.userPreferences.first()
+                        val prefs = syncPreferencesRepository.preferences.first()
                         if (prefs.socialUsername != null) {
                             _connectionState.value = SocialConnectionState.Connected(
                                 SocialUser(
@@ -366,7 +373,7 @@ class SocialRepository @Inject constructor(
                         }
                     }
                     is ArgosSocialService.IncomingMessage.QuayPassAvatarUpdated -> {
-                        message.ownerDoodle?.let { preferencesRepository.setSocialAvatarFromServer(it) }
+                        message.ownerDoodle?.let { syncPreferencesRepository.setSocialAvatarFromServer(it) }
                         message.raster?.let { raster ->
                             _friends.update { friends ->
                                 friends.map {
@@ -376,7 +383,7 @@ class SocialRepository @Inject constructor(
                         }
                     }
                     is ArgosSocialService.IncomingMessage.QuayPassMessageUpdated -> {
-                        preferencesRepository.setQuayPassGreetingFromServer(message.message)
+                        syncPreferencesRepository.setQuayPassGreetingFromServer(message.message)
                     }
                     is ArgosSocialService.IncomingMessage.QuayPassCheckins -> {
                         _quayPassCheckins.value = message.checkins
@@ -550,6 +557,9 @@ class SocialRepository @Inject constructor(
                         Log.d(TAG, "HiddenGames: ${message.igdbGameIds.size} from server, pending=$pending")
                     }
                     is ArgosSocialService.IncomingMessage.UserProfileReceived -> {
+                        val profileUserId = message.profile.user.id
+                        _peekProfiles.update { it + (profileUserId to message.profile) }
+                        if (pendingPeekProfiles.remove(profileUserId)) return@collect
                         _userProfile.value = message.profile
                         _isLoadingProfile.value = false
                         Log.d(TAG, "UserProfile: ${message.profile.user.username}, hours=${message.profile.totalPlayHours}")
@@ -603,7 +613,7 @@ class SocialRepository @Inject constructor(
 
     private suspend fun handleSessionRevoked() {
         hasCompletedInitialSync = false
-        preferencesRepository.clearSocialCredentials()
+        syncPreferencesRepository.clearSocialCredentials()
         authManager.reset()
         discordTokenHolder.clear()
         _discordLinked.value = false
@@ -645,8 +655,8 @@ class SocialRepository @Inject constructor(
 
     private fun attemptAutoConnect() {
         scope.launch {
-            val prefs = preferencesRepository.userPreferences.first()
-            if (prefs.isSocialLinked && prefs.socialSessionToken != null) {
+            val prefs = syncPreferencesRepository.preferences.first()
+            if (prefs.socialSessionToken != null) {
                 Log.d(TAG, "Auto-connecting with stored session token")
                 connectService()
             }
@@ -654,7 +664,7 @@ class SocialRepository @Inject constructor(
     }
 
     private suspend fun connectService() {
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         val token = prefs.socialSessionToken
         Log.d(TAG, "connectService: hasToken=${token != null}")
         if (token == null) {
@@ -694,8 +704,8 @@ class SocialRepository @Inject constructor(
      * Brings social back up on the account that is now active, if it has a social link.
      */
     suspend fun resumeAfterAccountSwitch() {
-        val prefs = preferencesRepository.userPreferences.first()
-        if (prefs.isSocialLinked && prefs.socialSessionToken != null) {
+        val prefs = syncPreferencesRepository.preferences.first()
+        if (prefs.socialSessionToken != null) {
             connectService()
         }
         quayPassService.get().releaseAccountSwitchHold()
@@ -729,6 +739,8 @@ class SocialRepository @Inject constructor(
         _notificationsCursor = null
         _userProfile.value = null
         _isLoadingProfile.value = false
+        _peekProfiles.value = emptyMap()
+        pendingPeekProfiles.clear()
         _usersCache.clear()
     }
 
@@ -776,6 +788,11 @@ class SocialRepository @Inject constructor(
         val sent = socialService.requestUserProfile(userId)
         if (!sent) _isLoadingProfile.update { false }
         return sent
+    }
+
+    fun requestPeekProfile(userId: String) {
+        if (!socialService.isConnected() || userId in _peekProfiles.value || !pendingPeekProfiles.add(userId)) return
+        if (!socialService.requestUserProfile(userId)) pendingPeekProfiles.remove(userId)
     }
 
     fun sendFriendRequest(userId: String): Boolean =
@@ -854,7 +871,7 @@ class SocialRepository @Inject constructor(
      * starts from that moment rather than replaying old sessions.
      */
     suspend fun syncPlaySessions(): SyncResult {
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         val ownerUserId = prefs.rommUserId
         val sessions = playSessionDao.getUnsyncedForSocial(prefs.lastPlaySessionSync, ownerUserId)
 
@@ -865,7 +882,7 @@ class SocialRepository @Inject constructor(
         }
 
         if (prefs.socialUsername == null) {
-            preferencesRepository.setLastPlaySessionSyncTime(sessions.maxOf { it.endTime })
+            syncPreferencesRepository.setLastPlaySessionSyncTime(sessions.maxOf { it.endTime })
             Log.d(TAG, "Skipped ${sessions.size} play sessions with no social account")
             return SyncResult.Success(0)
         }
@@ -903,7 +920,7 @@ class SocialRepository @Inject constructor(
         }
 
         val maxEndTime = sessions.maxOf { it.endTime }
-        preferencesRepository.setLastPlaySessionSyncTime(maxEndTime)
+        syncPreferencesRepository.setLastPlaySessionSyncTime(maxEndTime)
         Log.d(TAG, "Queued $queued of ${sessions.size} play sessions for sync, lastSync updated to $maxEndTime")
 
         if (queued > 0 && socialService.isConnected()) {
@@ -1381,7 +1398,7 @@ class SocialRepository @Inject constructor(
         gameTitle: String,
         data: Map<String, Any?>
     ) {
-        if (preferencesRepository.userPreferences.first().socialUsername == null) {
+        if (syncPreferencesRepository.preferences.first().socialUsername == null) {
             Log.d(TAG, "Skipped feed event with no social account: $eventType for $gameTitle")
             return
         }
@@ -1571,7 +1588,7 @@ class SocialRepository @Inject constructor(
         if (!hasCompletedInitialSync) return
 
         scope.launch {
-            val prefs = preferencesRepository.userPreferences.first()
+            val prefs = syncPreferencesRepository.preferences.first()
             if (!prefs.socialOnlineStatusEnabled) return@launch
             if (prefs.socialSuppressNotificationsInGame && playSessionTracker.activeSession.value != null) return@launch
 

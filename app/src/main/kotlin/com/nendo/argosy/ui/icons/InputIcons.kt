@@ -18,6 +18,30 @@ object InputIcons {
     val FaceRight: Painter
         @Composable get() = painterResource(R.drawable.ic_input_face_right)
 
+    val LetterA: Painter
+        @Composable get() = painterResource(R.drawable.ic_input_letter_a)
+
+    val LetterB: Painter
+        @Composable get() = painterResource(R.drawable.ic_input_letter_b)
+
+    val LetterX: Painter
+        @Composable get() = painterResource(R.drawable.ic_input_letter_x)
+
+    val LetterY: Painter
+        @Composable get() = painterResource(R.drawable.ic_input_letter_y)
+
+    val ShapeCross: Painter
+        @Composable get() = painterResource(R.drawable.ic_input_shape_cross)
+
+    val ShapeCircle: Painter
+        @Composable get() = painterResource(R.drawable.ic_input_shape_circle)
+
+    val ShapeSquare: Painter
+        @Composable get() = painterResource(R.drawable.ic_input_shape_square)
+
+    val ShapeTriangle: Painter
+        @Composable get() = painterResource(R.drawable.ic_input_shape_triangle)
+
     val Dpad: Painter
         @Composable get() = painterResource(R.drawable.ic_input_dpad)
 
@@ -65,4 +89,7 @@ object InputIcons {
 
     val Options: Painter
         @Composable get() = painterResource(R.drawable.ic_input_options)
+
+    val SystemBack: Painter
+        @Composable get() = painterResource(R.drawable.ic_input_system_back)
 }

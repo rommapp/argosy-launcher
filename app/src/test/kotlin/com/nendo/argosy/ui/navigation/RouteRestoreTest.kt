@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.navigation
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -44,6 +45,20 @@ class RouteRestoreTest {
         assertNull(RouteRestore.concreteRoute(Screen.FirstRun.route, emptyMap(), identity))
         assertNull(RouteRestore.concreteRoute(Screen.AvatarDoodle.route, emptyMap(), identity))
         assertNull(RouteRestore.concreteRoute(Screen.PostEditor.route, emptyMap(), identity))
+    }
+
+    @Test
+    fun `every drawer page but settings returns to where it was left`() {
+        for (page in NavRing.PAGES) {
+            assertEquals(page.route, page.route != Screen.Settings.route, RouteRestore.keepsPlace(page.route))
+        }
+    }
+
+    @Test
+    fun `a route that names its target always opens that target`() {
+        assertFalse(RouteRestore.keepsPlace(Screen.Settings.createRoute(section = "ACCOUNTS")))
+        assertFalse(RouteRestore.keepsPlace(Screen.UserProfile.createRoute("u1")))
+        assertFalse(RouteRestore.keepsPlace(Screen.Library.createRoute(platformId = 7)))
     }
 
     @Test

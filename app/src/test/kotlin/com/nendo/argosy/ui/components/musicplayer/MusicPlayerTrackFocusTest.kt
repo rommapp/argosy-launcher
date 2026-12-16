@@ -9,6 +9,7 @@ import com.nendo.argosy.domain.model.MusicQueueTrack
 import com.nendo.argosy.domain.model.MusicTrackSource
 import com.nendo.argosy.ui.audio.AmbientAudioManager
 import com.nendo.argosy.ui.audio.AmbientPlaybackState
+import com.nendo.argosy.ui.input.InputResult
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -45,9 +46,8 @@ class MusicPlayerTrackFocusTest {
             controlsPreferences = controls,
             nowPlayingPreferences = nowPlaying,
             ambientMusicSwitch = mockk(relaxed = true),
-            getMusicPlaylists = mockk(relaxed = true),
-            searchSoundtrackGames = mockk(relaxed = true),
-            resolveMusicQueue = mockk(relaxed = true),
+            library = mockk(relaxed = true),
+            musicPlayback = mockk(relaxed = true),
             analysisStore = analysis
         )
     }
@@ -62,9 +62,17 @@ class MusicPlayerTrackFocusTest {
         return AmbientPlaybackState(index = index, count = tracks.size, tracks = tracks, sourceId = sourceId)
     }
 
+    private val input by lazy { MusicPlayerInputHandler(viewModel, onOpenMusic = null) }
+
+    private fun pressDownToAddTracks() {
+        assertEquals(MusicPlayerRow.TRANSPORT, state.focusedRow)
+        repeat(3) { input.onDown() }
+        assertEquals(MusicPlayerRow.ADD_TRACKS, state.focusedRow)
+    }
+
     private fun enterTracks() {
-        viewModel.focusSource(MusicBrowseKind.PLAYLISTS)
-        viewModel.moveRow(1)
+        pressDownToAddTracks()
+        input.onDown()
     }
 
     private val state get() = viewModel.uiState.value
@@ -98,12 +106,26 @@ class MusicPlayerTrackFocusTest {
     }
 
     @Test
-    fun `left or right exits to the transport keeping its button`() {
+    fun `left exits to the transport keeping its button`() {
         viewModel.focusTransport(MusicTransportButton.NEXT)
         enterTracks()
-        viewModel.moveHorizontal(1)
+        assertEquals(true, viewModel.moveHorizontal(-1))
         assertEquals(MusicPlayerRow.TRANSPORT, state.focusedRow)
         assertEquals(MusicTransportButton.NEXT, state.transportButton)
+    }
+
+    @Test
+    fun `right on a track moves nothing so the panel rail can take it`() {
+        enterTracks()
+        assertEquals(false, viewModel.moveHorizontal(1))
+        assertEquals(MusicPlayerRow.TRACKS, state.focusedRow)
+    }
+
+    @Test
+    fun `right on the add tracks row moves nothing so the panel rail can take it`() {
+        pressDownToAddTracks()
+        assertEquals(InputResult.UNHANDLED, input.onRight())
+        assertEquals(MusicPlayerRow.ADD_TRACKS, state.focusedRow)
     }
 
     @Test
@@ -124,10 +146,10 @@ class MusicPlayerTrackFocusTest {
 
     @Test
     fun `an unfocused track list does not follow`() {
-        viewModel.focusSource(MusicBrowseKind.PLAYLISTS)
+        pressDownToAddTracks()
         val before = state.trackFocus
         playback.value = queue(index = 3)
-        assertEquals(MusicPlayerRow.SOURCES, state.focusedRow)
+        assertEquals(MusicPlayerRow.ADD_TRACKS, state.focusedRow)
         assertEquals(before, state.trackFocus)
     }
 }

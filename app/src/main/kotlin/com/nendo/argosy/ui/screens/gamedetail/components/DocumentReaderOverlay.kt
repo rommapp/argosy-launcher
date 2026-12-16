@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -237,7 +237,7 @@ fun DocumentReaderOverlay(
                     }
             ) {
                 when {
-                    state.isLoading -> CircularProgressIndicator(
+                    state.isLoading -> BusyIndicator(
                         modifier = Modifier.align(Alignment.Center)
                     )
                     state.errorReason != null -> Text(
@@ -357,7 +357,7 @@ private fun HighlightableText(
     val currentOnBookmarkTap by androidx.compose.runtime.rememberUpdatedState(onBookmarkTap)
     val currentHighlights by androidx.compose.runtime.rememberUpdatedState(highlights)
     val currentPageStart by androidx.compose.runtime.rememberUpdatedState(pageStart)
-    val cornerPx = with(androidx.compose.ui.platform.LocalDensity.current) { Dimens.radiusSm.toPx() }
+    val cornerPx = with(androidx.compose.ui.platform.LocalDensity.current) { Dimens.radiusSmall.toPx() }
     Text(
         text = text,
         style = style,
@@ -431,14 +431,14 @@ private fun HighlightableText(
 
 @Composable
 private fun highlightPalette(): List<androidx.compose.ui.graphics.Color> {
-    val accent = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.focusAccent
-    val semantic = com.nendo.argosy.ui.theme.generated.ColorTokens.Semantic.Dark
+    val accent = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accent
+    val status = com.nendo.argosy.ui.theme.generated.ColorTokens.Status.Dark
     return listOf(
         accent,
         com.nendo.argosy.ui.theme.generated.ColorTokens.Domain.trophyAmber,
-        semantic.success,
-        semantic.warning,
-        semantic.info
+        status.good,
+        status.warning,
+        status.info
     )
 }
 

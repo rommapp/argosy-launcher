@@ -30,6 +30,7 @@ fun ControllerKeyboardSession(
     onSystemKeyboard: (() -> Unit)? = null,
     onTopEdge: (() -> Boolean)? = null,
     focusOutside: Boolean = false,
+    multiLine: Boolean = false,
     accessory: (@Composable () -> Unit)? = null
 ) {
     val owner = remember { Any() }
@@ -68,7 +69,8 @@ fun ControllerKeyboardSession(
                     onClose = { currentOnClose() },
                     onSystemKeyboard = if (handsOff) ({ currentOnSystemKeyboard?.invoke() }) else null,
                     onTopEdge = if (edgeAware) ({ currentOnTopEdge?.invoke() == true }) else null,
-                    accessory = if (hasAccessory) ({ currentAccessory?.invoke() }) else null
+                    accessory = if (hasAccessory) ({ currentAccessory?.invoke() }) else null,
+                    multiLine = multiLine
                 ),
                 currentProps
             )

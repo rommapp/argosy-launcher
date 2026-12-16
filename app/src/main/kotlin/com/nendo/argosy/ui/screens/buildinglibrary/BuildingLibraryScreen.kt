@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -85,8 +84,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.VideoLibrary
 import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ArgosyIndeterminateProgressBar
+import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.util.hexagonPath
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -99,7 +103,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.ceil
-import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -357,7 +360,7 @@ private class HexPattern(val hex: Path, val pitchX: Int, val pitchY: Int, val br
 
 private fun hexPattern(sizePx: Float, gapPx: Float, color: Color): HexPattern {
     val radius = sizePx / 2f
-    val hex = hexPath(radius)
+    val hex = hexagonPath(radius)
     val pitchX = (SQRT_3 * radius + gapPx).roundToInt().coerceAtLeast(2)
     val pitchY = (1.5f * radius + gapPx * SQRT_3 / 2f).roundToInt().coerceAtLeast(1)
     val tile = ImageBitmap(pitchX, pitchY * 2)
@@ -377,16 +380,6 @@ private fun hexPattern(sizePx: Float, gapPx: Float, color: Color): HexPattern {
         canvas.restore()
     }
     return HexPattern(hex, pitchX, pitchY, ShaderBrush(ImageShader(tile, TileMode.Repeated, TileMode.Repeated)))
-}
-
-private fun hexPath(radius: Float): Path = Path().apply {
-    for (corner in 0 until 6) {
-        val angle = (PI / 3.0 * corner - PI / 6.0).toFloat()
-        val x = radius * cos(angle)
-        val y = radius * sin(angle)
-        if (corner == 0) moveTo(x, y) else lineTo(x, y)
-    }
-    close()
 }
 
 private fun splitBrush(size: Size, solid: Color): Brush {
@@ -428,23 +421,16 @@ private fun BuildingLibraryInfo(
                 else -> stringResource(R.string.building_library_getting_ready)
             },
             style = MaterialTheme.typography.titleMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         Spacer(Modifier.height(Dimens.spacingLg))
         val fraction = state.gamesFraction
         if (fraction != null || state.phase == BuildingLibraryPhase.DONE) {
-            LinearProgressIndicator(
-                progress = { if (state.phase == BuildingLibraryPhase.DONE) 1f else fraction ?: 0f },
-                color = theme.focusAccent,
-                trackColor = theme.hairlineLow,
-                modifier = Modifier.fillMaxWidth()
+            ArgosyProgressBar(
+                progress = if (state.phase == BuildingLibraryPhase.DONE) 1f else fraction ?: 0f
             )
         } else {
-            LinearProgressIndicator(
-                color = theme.focusAccent,
-                trackColor = theme.hairlineLow,
-                modifier = Modifier.fillMaxWidth()
-            )
+            ArgosyIndeterminateProgressBar()
         }
         Spacer(Modifier.height(Dimens.spacingMd))
         if (state.gamesTotal > 0) {
@@ -462,7 +448,7 @@ private fun BuildingLibraryInfo(
                     R.plurals.building_library_platforms, state.platformsTotal, state.platformsDone, state.platformsTotal
                 ),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textMute
+                color = theme.textFaint
             )
         }
         if (state.phase != BuildingLibraryPhase.DONE) {
@@ -472,7 +458,8 @@ private fun BuildingLibraryInfo(
                 onClick = onBrowse,
                 focused = true,
                 primary = true,
-                glyph = InputButton.A
+                glyph = InputButton.A,
+                icon = Icons.Default.VideoLibrary
             )
         }
     }
@@ -660,7 +647,7 @@ private fun WallTile(loaded: LoadedWallTile, animate: Boolean) {
                 scaleX = startScale + (1f - startScale) * p
                 scaleY = startScale + (1f - startScale) * p
             }
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
     )
 }
 

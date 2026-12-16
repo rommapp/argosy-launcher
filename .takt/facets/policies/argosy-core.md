@@ -64,7 +64,7 @@ Source: CONTRIBUTING.md law 2, AS-1, code-quality skill.
 Source: code-quality skill, AGENTS.md decomposition.
 
 - Does the diff re-implement something a shared utility already does (`rememberLongPressAnimationState` and `longPressGesture`,
-  `toHomePlatformUi`, `Modal`/`CenteredModal`/`NestedModal`, `GradientColorExtractor`,
+  `toHomePlatformUi`, `Modal` and `Overlay`/`OverlayPanel` (the one modal chrome and the one overlay container), `GradientColorExtractor`,
   `CompletionStatusUi`, `SectionPaneLayout`, `FooterBar`, `InputGlyph`, `clickableNoFocus`)?
   REJECT with the utility to use.
 - Does the diff add a second accessor or derivation for state an existing accessor already exposes,

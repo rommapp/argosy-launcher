@@ -17,6 +17,8 @@ import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.remote.romm.RomMSnapshotChannel
 import com.nendo.argosy.data.remote.romm.RomMSnapshotSave
 import com.nendo.argosy.data.repository.SaveSyncApiClient
+import com.nendo.argosy.data.sync.fixtures.sigilHashes
+import com.nendo.argosy.data.sync.fixtures.sigilUnit
 import com.nendo.argosy.data.sync.platform.SigilCollect
 import com.nendo.argosy.data.sync.platform.SigilRoute
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
@@ -33,6 +35,7 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -60,9 +63,15 @@ class SnapshotSyncEngineTest {
         localPath = "/roms/scd/Lunar (USA).cue",
         source = GameSource.ROMM_SYNCED
     )
-    private val local = SigilCollect.Found(byteArrayOf(1, 2, 3), "backup.ram", "content-a", "identity-a")
+    private val local = sigilUnit(byteArrayOf(1, 2, 3), "backup.ram", "content-a", "identity-a")
     private val stored = slot<SnapshotChannelEntity>()
     private val activeSaves = mockk<com.nendo.argosy.data.repository.ActiveSaveRepository>(relaxed = true)
+    private val notifications = mockk<com.nendo.argosy.core.notification.NotificationManager>(relaxed = true)
+    private val noticeCopy = object : SnapshotNoticeCopy {
+        override val saveTooLargeTitle = TOO_LARGE_TITLE
+        override val saveTooLargeSubtitle = TOO_LARGE_SUBTITLE
+    }
+    private var tooLargeHash: String? = null
 
     private lateinit var engine: SnapshotSyncEngine
 
@@ -77,6 +86,7 @@ class SnapshotSyncEngineTest {
         coEvery { prefs.getRommUserId() } returns 3L
         coEvery { sigil.route(GAME_ID, EMULATOR) } returns SigilRoute("genesis_plus_gx", "/saves", null, null)
         coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns local
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns sigilHashes(local)
         val rom = mockk<RomMRom>()
         every { rom.files } returns listOf(
             RomMRomFile(FILE_ID, ROMM_ID, "Lunar (USA).cue", "p", 1L, "p/Lunar (USA).cue"),
@@ -93,6 +103,7 @@ class SnapshotSyncEngineTest {
             gameDao = gameDao,
             channelDao = channelDao,
             saveCacheDao = saveCacheDao,
+            saveSyncDao = saveSyncDao,
             sigilSaveHandler = sigil,
             saveCacheManager = dagger.Lazy { cacheManager },
             saveDownloader = dagger.Lazy { downloader },
@@ -106,8 +117,12 @@ class SnapshotSyncEngineTest {
             builtinCoreResolver = coreResolver,
             statePaths = statePaths,
             emulatorStamper = stamper,
-            activeSaveRepository = activeSaves
+            activeSaveRepository = activeSaves,
+            notificationManager = notifications,
+            noticeCopy = noticeCopy
         )
+        coEvery { prefs.tooLargeSaveHash(GAME_ID) } answers { tooLargeHash }
+        coEvery { prefs.setTooLargeSaveHash(GAME_ID, any()) } answers { tooLargeHash = secondArg() }
         coEvery { stamper.stampFor(any(), any()) } returns SnapshotEmulatorStamp("libretro", null, "genesis_plus_gx", "2026-09-30")
         coEvery { coreResolver.resolveCoreId(any(), any(), any()) } returns null
         every { screenshots.recentFor(any(), any()) } returns null
@@ -142,6 +157,7 @@ class SnapshotSyncEngineTest {
         assertTrue(!manifest.has("emulator_version"))
     }
     private val saveCacheDao = mockk<com.nendo.argosy.data.local.dao.SaveCacheDao>(relaxed = true)
+    private val saveSyncDao = mockk<com.nendo.argosy.data.local.dao.SaveSyncDao>(relaxed = true)
 
     @Test
     fun `a built-in push carries the auto state and its screenshot in the bank`() = runBlocking {
@@ -254,6 +270,7 @@ class SnapshotSyncEngineTest {
     @Test
     fun `no local save, nothing held and an empty channel reads as empty, not up to date`() = runBlocking {
         coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
         coEvery { channelDao.get(3L, GAME_ID, "default") } returns null
         coEvery { api.listChannels(listOf(FILE_ID)) } returns Response.success(emptyList())
 
@@ -313,6 +330,66 @@ class SnapshotSyncEngineTest {
 
         assertEquals(SnapshotSyncResult.UpToDate, engine.sync(GAME_ID, EMULATOR, null))
         coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+        coVerify(exactly = 0) { sigil.collect(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a unit collected to a file is sent from it and deleted once the push is done`() = runBlocking {
+        val unitFile = tempDir.newFile("unit_1").apply { writeBytes(ByteArray(4096) { 3 }) }
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.Found(
+            com.nendo.argosy.data.sync.SaveBytes.Temporary(unitFile), 4096L, "backup.ram", "content-a", "identity-a"
+        )
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "old", "old-identity", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+        var sentBytes = -1L
+        coEvery { api.pushSnapshot(DEVICE, any()) } answers {
+            val savePart = secondArg<List<MultipartBody.Part>>()
+                .single { it.headers?.get("Content-Disposition")?.contains("name=\"save\"") == true }
+            sentBytes = okio.Buffer().also { savePart.body.writeTo(it) }.size
+            Response.success(201, snapshotJson.toJson(snapshot(42, "content-a")).toResponseBody())
+        }
+
+        assertEquals(SnapshotSyncResult.Pushed(42), engine.sync(GAME_ID, EMULATOR, null))
+
+        assertEquals(4096L, sentBytes)
+        assertFalse(unitFile.exists())
+    }
+
+    private val tooLargeBody = "<html><head><title>413 Payload Too Large</title></head></html>"
+
+    @Test
+    fun `a save the server refuses as too large is not sent again until it changes, and the user is told once`() = runBlocking {
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "old", "old-identity", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+        coEvery { api.pushSnapshot(DEVICE, any()) } returns Response.error(413, tooLargeBody.toResponseBody())
+
+        val first = engine.sync(GAME_ID, EMULATOR, null) as SnapshotSyncResult.Failed
+        val second = engine.sync(GAME_ID, EMULATOR, null) as SnapshotSyncResult.Failed
+
+        assertEquals(SnapshotFailure.TOO_LARGE, first.failure)
+        assertEquals(SnapshotFailure.TOO_LARGE, second.failure)
+        assertEquals("content-a", tooLargeHash)
+        coVerify(exactly = 1) { api.pushSnapshot(DEVICE, any()) }
+        coVerify(exactly = 1) { sigil.collect(GAME_ID, EMULATOR, any()) }
+        io.mockk.verify(exactly = 1) {
+            notifications.show(
+                com.nendo.argosy.core.notification.NotificationText.Res(TOO_LARGE_TITLE, listOf("Lunar")),
+                com.nendo.argosy.core.notification.NotificationText.Res(TOO_LARGE_SUBTITLE),
+                any(), any(), any(), any(), "save-too-large-$GAME_ID", any(), any(), any()
+            )
+        }
+    }
+
+    @Test
+    fun `a changed save is sent after an earlier one was refused as too large, and lands`() = runBlocking {
+        tooLargeHash = "an-older-save"
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "old", "old-identity", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+        coEvery { api.pushSnapshot(DEVICE, any()) } returns
+            Response.success(201, snapshotJson.toJson(snapshot(42, "content-a")).toResponseBody())
+
+        assertEquals(SnapshotSyncResult.Pushed(42), engine.sync(GAME_ID, EMULATOR, null))
+        assertEquals(null, tooLargeHash)
     }
 
     @Test
@@ -423,6 +500,128 @@ class SnapshotSyncEngineTest {
         assertTrue(pushes.isEmpty())
     }
 
+    private fun verifyMarkedInStep(times: Int = 1, channel: String = "autosave") =
+        coVerify(exactly = times) { saveSyncDao.markInStep(GAME_ID, EMULATOR, channel, 3L, any()) }
+
+    private fun verifyMarkedPending(times: Int = 1, channel: String = "autosave") =
+        coVerify(exactly = times) { saveSyncDao.markUploadPending(GAME_ID, EMULATOR, channel, 3L) }
+
+    @Test
+    fun `a pushed save leaves the game's save record in step with a sync time`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+
+        engine.sync(GAME_ID, EMULATOR, null)
+
+        coVerify(exactly = 1) { saveSyncDao.markInStep(GAME_ID, EMULATOR, "autosave", 3L, isNull(inverse = true)) }
+        verifyMarkedPending(times = 0)
+    }
+
+    @Test
+    fun `a push on a named channel marks that channel's record`(): Unit = runBlocking {
+        coEvery { channelDao.get(3L, GAME_ID, "Speedrun") } returns null
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns Response.success(emptyList())
+        coEvery { api.pushSnapshot(DEVICE, any()) } returns
+            Response.success(201, snapshotJson.toJson(snapshot(41, "content-a")).toResponseBody())
+
+        engine.sync(GAME_ID, EMULATOR, "Speedrun")
+
+        verifyMarkedInStep(channel = "Speedrun")
+    }
+
+    @Test
+    fun `a save the server already holds is marked in step without a push`(): Unit = runBlocking {
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns
+            SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "content-a", "identity-a", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "content-a")))
+
+        engine.sync(GAME_ID, EMULATOR, null)
+
+        verifyMarkedInStep()
+        verifyMarkedPending(times = 0)
+    }
+
+    @Test
+    fun `adopting the server's identical save marks the record in step`(): Unit = runBlocking {
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns null
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "content-a")))
+        coEvery { api.getSnapshot(41, DEVICE, hold = true) } returns Response.success(snapshot(41, "content-a"))
+
+        assertEquals(SnapshotSyncResult.Applied(41), engine.sync(GAME_ID, EMULATOR, null))
+
+        verifyMarkedInStep()
+    }
+
+    @Test
+    fun `a push the server refuses or drops leaves the record waiting to upload`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+        coEvery { api.pushSnapshot(DEVICE, any()) } returns
+            Response.error(409, """{"current":{"id":43,"digest":"sha256:43"}}""".toResponseBody())
+        engine.sync(GAME_ID, EMULATOR, null)
+        coEvery { api.pushSnapshot(DEVICE, any()) } throws java.io.IOException("dropped")
+        assertTrue(engine.sync(GAME_ID, EMULATOR, null) is SnapshotSyncResult.Failed)
+
+        verifyMarkedInStep(times = 0)
+        verifyMarkedPending(times = 2)
+    }
+
+    @Test
+    fun `a conflict found before any push leaves the record waiting to upload`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(43, "theirs")))
+
+        assertTrue(engine.sync(GAME_ID, EMULATOR, null) is SnapshotSyncResult.Conflict)
+
+        verifyMarkedInStep(times = 0)
+        verifyMarkedPending()
+    }
+
+    @Test
+    fun `a game with no save on disk keeps its record as it is`(): Unit = runBlocking {
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns null
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns Response.success(emptyList())
+
+        engine.sync(GAME_ID, EMULATOR, null)
+
+        verifyMarkedInStep(times = 0)
+        verifyMarkedPending(times = 0)
+    }
+
+    @Test
+    fun `the newest cached save landing marks the record in step and keeps its sync time`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+        coEvery { saveCacheDao.getById(60L) } returns cachedRow(60L, SaveCacheEntity.FORMAT_NATIVE)
+        coEvery { saveCacheDao.getNewestIdInChannelForOwner(GAME_ID, 3L, null) } returns 60L
+        val file = tempDir.newFile("newest.srm").apply { writeBytes(byteArrayOf(9)) }
+
+        engine.pushCached(GAME_ID, EMULATOR, null, file, onTopOfCurrent = false, cacheId = 60L)
+
+        coVerify(exactly = 1) { saveSyncDao.markInStep(GAME_ID, EMULATOR, "autosave", 3L, null) }
+    }
+
+    @Test
+    fun `an older cached save landing does not claim the newer one was sent`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+        coEvery { saveCacheDao.getById(60L) } returns cachedRow(60L, SaveCacheEntity.FORMAT_NATIVE)
+        coEvery { saveCacheDao.getNewestIdInChannelForOwner(GAME_ID, 3L, null) } returns 61L
+        val file = tempDir.newFile("older.srm").apply { writeBytes(byteArrayOf(9)) }
+
+        engine.pushCached(GAME_ID, EMULATOR, null, file, onTopOfCurrent = false, cacheId = 60L)
+
+        verifyMarkedInStep(times = 0)
+        verifyMarkedPending(times = 0)
+    }
+
+    @Test
+    fun `branching settles the channel it left`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+
+        engine.branch(GAME_ID, EMULATOR, null)
+
+        verifyMarkedInStep()
+    }
+
     @Test
     fun `a cached save that lands marks its row synced`(): Unit = runBlocking {
         stubDirtyDefaultChannel()
@@ -492,20 +691,21 @@ class SnapshotSyncEngineTest {
     }
 
     @Test
-    fun `a cached unit's shape is read from its bytes`() {
-        fun zip(vararg names: String): ByteArray {
-            val out = java.io.ByteArrayOutputStream()
-            java.util.zip.ZipOutputStream(out).use { zip -> names.forEach { zip.putNextEntry(java.util.zip.ZipEntry(it)); zip.write(1); zip.closeEntry() } }
-            return out.toByteArray()
+    fun `a cached unit's shape is read from its file`() {
+        fun zip(vararg names: String): java.io.File = tempDir.newFile().apply {
+            java.util.zip.ZipOutputStream(outputStream()).use { zip ->
+                names.forEach { zip.putNextEntry(java.util.zip.ZipEntry(it)); zip.write(1); zip.closeEntry() }
+            }
         }
-        assertEquals("SINGLE", SigilSaveHandler.unitShape(null, byteArrayOf(1, 2, 3)))
-        assertEquals("MULTI", SigilSaveHandler.unitShape(null, zip("backup.ram", "cart.ram")))
-        assertEquals("FOLDER", SigilSaveHandler.unitShape(null, zip("0100A/a.bin", "0100A/b.bin")))
-        assertEquals("FOLDER", SigilSaveHandler.unitShape(null, zip("0100A/a.bin", "device/0100A/b.bin")))
+        assertEquals("SINGLE", SigilSaveHandler.unitShape(tempDir.newFile().apply { writeBytes(byteArrayOf(1, 2, 3)) }))
+        assertEquals("MULTI", SigilSaveHandler.unitShape(zip("backup.ram", "cart.ram")))
+        assertEquals("FOLDER", SigilSaveHandler.unitShape(zip("0100A/a.bin", "0100A/b.bin")))
+        assertEquals("FOLDER", SigilSaveHandler.unitShape(zip("0100A/a.bin", "device/0100A/b.bin")))
     }
 
     private fun stubNativeSave(bytes: ByteArray) {
         coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.NotRouted
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.NotRouted
         coEvery { sigil.route(GAME_ID, EMULATOR) } returns null
         coEvery { apiClient.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any()) } returns "/saves/Emerald.srm"
         coEvery { apiClient.resolveCoreForGame(any<GameEntity>(), any()) } returns "mgba"
@@ -540,8 +740,9 @@ class SnapshotSyncEngineTest {
     @Test
     fun `a single-file game boy unit is pushed under the neutral name`() = runBlocking {
         coEvery { gameDao.getById(GAME_ID) } returns game.copy(platformSlug = "gb")
-        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns
-            SigilCollect.Found(byteArrayOf(1, 2, 3), "Pokemon Red.srm", "content-a", "identity-a", SigilCollect.SHAPE_SINGLE)
+        val gbUnit = sigilUnit(byteArrayOf(1, 2, 3), "Pokemon Red.srm", "content-a", "identity-a")
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns gbUnit
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns sigilHashes(gbUnit)
         coEvery { channelDao.get(3L, GAME_ID, "default") } returns null
         coEvery { api.listChannels(listOf(FILE_ID)) } returns Response.success(emptyList())
         val parts = slot<List<MultipartBody.Part>>()
@@ -633,6 +834,35 @@ class SnapshotSyncEngineTest {
         assertEquals(SnapshotSyncResult.Applied(42), engine.sync(GAME_ID, EMULATOR, null))
         assertEquals(42L, stored.captured.heldSnapshotId)
         coVerify(exactly = 1) { api.getSnapshot(42, DEVICE, true) }
+    }
+
+    @Test
+    fun `an upload that finds no save on disk fails instead of placing the server's save`() = runBlocking {
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 42, "d", "theirs", "theirs", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(42, "theirs")))
+        coEvery { api.getSnapshot(42, any(), any()) } returns Response.success(snapshot(42, "theirs"))
+        coEvery { downloader.downloadSave(any(), any(), any(), any(), any(), any()) } returns
+            com.nendo.argosy.data.repository.SaveSyncResult.Success()
+
+        val result = engine.sync(GAME_ID, EMULATOR, null, placesServerSave = false)
+
+        assertTrue(result is SnapshotSyncResult.Failed)
+        coVerify(exactly = 0) { downloader.downloadSave(any(), any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `an upload never places a newer current over the device's save`() = runBlocking {
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "content-a", "identity-a", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(42, "theirs")))
+        coEvery { api.getSnapshot(42, any(), any()) } returns Response.success(snapshot(42, "theirs"))
+        coEvery { downloader.downloadSave(any(), any(), any(), any(), any(), any()) } returns
+            com.nendo.argosy.data.repository.SaveSyncResult.Success()
+
+        assertEquals(SnapshotSyncResult.UpToDate, engine.sync(GAME_ID, EMULATOR, null, placesServerSave = false))
+        coVerify(exactly = 0) { downloader.downloadSave(any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { api.getSnapshot(any(), any(), any()) }
     }
 
     @Test
@@ -840,6 +1070,19 @@ class SnapshotSyncEngineTest {
     }
 
     @Test
+    fun `a bank that cannot be placed leaves every live state where it was`() = runBlocking {
+        val live = stubBankedApply()
+        coEvery { api.downloadRaw("api/states/7/content") } returns Response.success(byteArrayOf(5, 5, 5).toResponseBody())
+        live.auto.delete()
+        live.auto.mkdirs()
+        java.io.File(live.auto, "blocks the placement").writeBytes(byteArrayOf(1))
+
+        engine.sync(GAME_ID, EMULATOR, null)
+
+        assertTrue("an unplaced bank must not cost the states it was replacing", live.stray.exists() && live.strayShot.exists())
+    }
+
+    @Test
     fun `applying a snapshot leaves unsynced cached saves flagged`() = runBlocking {
         stubBankedApply()
         coEvery { api.downloadRaw("api/states/7/content") } returns Response.success(byteArrayOf(5).toResponseBody())
@@ -896,6 +1139,8 @@ class SnapshotSyncEngineTest {
             com.nendo.argosy.data.local.entity.SigilSyncStateEntity(3L, "scd", "genesis_plus_gx", "/saves", byteArrayOf(4), "", 0L)
         )
         coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns local.copy(root = "/saves", pending = pending)
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns
+            sigilHashes(local).copy(root = "/saves", pending = pending)
         coEvery { sigil.commit(pending) } returns Unit
         coEvery { channelDao.get(3L, GAME_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "old", "old-identity", 0)
         coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
@@ -918,8 +1163,291 @@ class SnapshotSyncEngineTest {
         coVerify(exactly = 0) { api.listChannels(any()) }
     }
 
+    private fun stubLiveStates(vararg slots: Pair<String, Int>): java.io.File {
+        val dir = tempDir.newFolder("live")
+        slots.forEach { (suffix, size) -> java.io.File(dir, "Lunar (USA).state$suffix").writeBytes(ByteArray(size)) }
+        coEvery { coreResolver.resolveCoreId(GAME_ID, any(), any()) } returns "genesis_plus_gx"
+        coEvery { statePaths.liveStateBaseDir(GAME_ID) } returns dir
+        every { statePaths.liveStateFile(dir, "Lunar (USA)", any()) } answers {
+            java.io.File(dir, com.nendo.argosy.libretro.LibretroStateSlots.fileName("Lunar (USA)", thirdArg()))
+        }
+        return dir
+    }
+
+    private fun bankOf(vararg slots: Pair<String, String>) = mapOf(
+        "genesis_plus_gx" to slots.associate { (slot, hash) ->
+            slot to com.nendo.argosy.data.remote.romm.RomMSnapshotState(id = 7, contentHash = hash, downloadPath = "/api/states/$slot/content")
+        }
+    )
+
+    private fun heldRow(id: Long, save: String?) =
+        SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, id, "d", save, save?.let { "identity-a" }, 0)
+
+    private fun heldOlderSave(id: Long) =
+        SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, id, "d", "old", "old-identity", 0)
+
+    private fun capturePushes(answerId: Long, save: String?): MutableList<List<MultipartBody.Part>> {
+        val pushes = mutableListOf<List<MultipartBody.Part>>()
+        coEvery { api.pushSnapshot(DEVICE, capture(pushes)) } returns
+            Response.success(201, snapshotJson.toJson(snapshot(answerId, save)).toResponseBody())
+        return pushes
+    }
+
+    private fun partNames(parts: List<MultipartBody.Part>): List<String?> =
+        parts.map { it.headers?.get("Content-Disposition")?.substringAfter("name=\"")?.substringBefore('"') }
+
+    @Test
+    fun `a game with states and no save gets a channel holding only its states`() = runBlocking {
+        stubLiveStates(".auto" to 64, "2" to 32)
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns null
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns Response.success(emptyList())
+        val pushes = capturePushes(41, save = null)
+
+        assertEquals(SnapshotSyncResult.Pushed(41), engine.syncStates(GAME_ID, EMULATOR, null))
+
+        val manifest = manifestOf(pushes.single())
+        assertTrue(!manifest.has("save"))
+        assertEquals("default", manifest.getString("label"))
+        val bank = manifest.getJSONObject("states").getJSONObject("genesis_plus_gx")
+        assertEquals("md5-of-64", bank.getString("auto"))
+        assertEquals("md5-of-32", bank.getString("2"))
+        assertEquals(listOf("manifest", "state:genesis_plus_gx:auto", "state:genesis_plus_gx:2"), partNames(pushes.single()))
+        assertEquals(41L, stored.captured.heldSnapshotId)
+        assertEquals(null, stored.captured.heldSaveHash)
+    }
+
+    @Test
+    fun `a launch leaves states to upload after the session`() = runBlocking {
+        stubLiveStates("1" to 32)
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns null
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns Response.success(emptyList())
+
+        assertEquals(SnapshotSyncResult.Empty, engine.sync(GAME_ID, EMULATOR, null, pushesStates = false))
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+    }
+
+    @Test
+    fun `a hardcore session with no save leaves states where they are`() = runBlocking {
+        stubLiveStates("1" to 32)
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns null
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns
+            channelsOf(listOf(snapshot(42, null).copy(states = bankOf("1" to "theirs"))))
+
+        assertEquals(SnapshotSyncResult.UpToDate, engine.syncStates(GAME_ID, EMULATOR, null, isHardcore = true))
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+        coVerify(exactly = 0) { api.getSnapshot(any(), any(), any()) }
+    }
+
+    @Test
+    fun `states changed on both devices with no save are a conflict`() = runBlocking {
+        val dir = stubLiveStates("1" to 32)
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldRow(41, null)
+        val current = snapshot(42, null).copy(states = bankOf("1" to "theirs"))
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(current))
+        coEvery { api.getSnapshot(41, any(), any()) } returns
+            Response.success(snapshot(41, null).copy(states = bankOf("1" to "before")))
+
+        assertEquals(SnapshotSyncResult.Conflict(current, 42), engine.sync(GAME_ID, EMULATOR, null, pushesStates = false))
+        assertEquals(listOf("Lunar (USA).state1"), dir.list()!!.toList())
+    }
+
+    @Test
+    fun `keeping this device's states in a conflict pushes them over current`() = runBlocking {
+        stubLiveStates("1" to 32)
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldRow(41, null)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns
+            channelsOf(listOf(snapshot(42, null).copy(states = bankOf("1" to "theirs"))))
+        val pushes = capturePushes(43, save = null)
+
+        assertEquals(SnapshotSyncResult.Pushed(43), engine.keepLocal(GAME_ID, EMULATOR, null))
+        assertEquals(42L, manifestOf(pushes.single()).getLong("expected_current_id"))
+    }
+
+    @Test
+    fun `keeping states over a current with a save keeps that save in the channel`() = runBlocking {
+        stubLiveStates("1" to 32)
+        coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.Absent
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldRow(41, null)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(42, "theirs")))
+        val pushes = capturePushes(43, save = "theirs")
+
+        engine.keepLocal(GAME_ID, EMULATOR, null)
+
+        assertEquals(42L, manifestOf(pushes.single()).getLong("parent_snapshot_id"))
+        assertTrue(!manifestOf(pushes.single()).has("save"))
+        assertEquals("theirs", stored.captured.heldSaveHash)
+    }
+
+    @Test
+    fun `a new numbered state under an unchanged save makes a snapshot that keeps the save`() = runBlocking {
+        stubLiveStates(".auto" to 64, "3" to 32)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldRow(41, "content-a")
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns
+            channelsOf(listOf(snapshot(41, "content-a").copy(states = bankOf("auto" to "md5-of-64"))))
+        val pushes = capturePushes(42, save = "content-a")
+
+        assertEquals(SnapshotSyncResult.Pushed(42), engine.sync(GAME_ID, EMULATOR, null))
+
+        val manifest = manifestOf(pushes.single())
+        assertTrue(!manifest.has("save"))
+        assertEquals(41L, manifest.getLong("parent_snapshot_id"))
+        assertEquals("a state current holds is named, not sent", listOf("manifest", "state:genesis_plus_gx:3"), partNames(pushes.single()))
+        assertEquals("content-a", stored.captured.heldSaveHash)
+        assertEquals("identity-a", stored.captured.heldSaveIdentityHash)
+    }
+
+    @Test
+    fun `the auto state alone makes no snapshot under an unchanged save`() = runBlocking {
+        stubLiveStates(".auto" to 64)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldRow(41, "content-a")
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns
+            channelsOf(listOf(snapshot(41, "content-a").copy(states = bankOf("auto" to "last-session"))))
+
+        assertEquals(SnapshotSyncResult.UpToDate, engine.sync(GAME_ID, EMULATOR, null))
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+    }
+
+    @Test
+    fun `sending states alone never places a newer save`() = runBlocking {
+        stubLiveStates("1" to 32)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldRow(41, "content-a")
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(42, "theirs")))
+
+        assertEquals(SnapshotSyncResult.UpToDate, engine.syncStates(GAME_ID, EMULATOR, null))
+        coVerify(exactly = 0) { api.getSnapshot(any(), any(), any()) }
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+    }
+
+    @Test
+    fun `a push refused with its states still sends the save`() = runBlocking {
+        stubLiveStates("1" to 32)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldRow(41, "old")
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+        val pushes = mutableListOf<List<MultipartBody.Part>>()
+        coEvery { api.pushSnapshot(DEVICE, capture(pushes)) } returnsMany listOf(
+            Response.error(413, "too large".toResponseBody()),
+            Response.success(201, snapshotJson.toJson(snapshot(42, "content-a")).toResponseBody())
+        )
+
+        assertEquals(SnapshotSyncResult.Pushed(42), engine.keepLocal(GAME_ID, EMULATOR, null))
+        assertTrue(manifestOf(pushes[0]).has("states"))
+        assertEquals(listOf("manifest", "save"), partNames(pushes[1]))
+        assertTrue(!manifestOf(pushes[1]).has("states"))
+    }
+
+    @Test
+    fun `a save refused as too large still sends the session's states on top of the held save`() = runBlocking {
+        tooLargeHash = "content-a"
+        stubLiveStates(".auto" to 64, "1" to 32)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldOlderSave(41)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+        val pushes = capturePushes(42, save = "old")
+
+        val result = engine.sync(GAME_ID, EMULATOR, null, placesServerSave = false) as SnapshotSyncResult.Failed
+
+        assertEquals(SnapshotFailure.TOO_LARGE, result.failure)
+        val manifest = manifestOf(pushes.single())
+        assertTrue(!manifest.has("save"))
+        assertEquals(41L, manifest.getLong("expected_current_id"))
+        assertEquals(41L, manifest.getLong("parent_snapshot_id"))
+        assertEquals(listOf("manifest", "state:genesis_plus_gx:auto", "state:genesis_plus_gx:1"), partNames(pushes.single()))
+        assertEquals(42L, stored.captured.heldSnapshotId)
+        assertEquals("old", stored.captured.heldSaveHash)
+        coVerify(exactly = 0) { sigil.collect(GAME_ID, EMULATOR, any()) }
+    }
+
+    @Test
+    fun `a save the server refuses as too large mid-push still sends the states alone`() = runBlocking {
+        stubLiveStates("1" to 32)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldOlderSave(41)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+        val pushes = mutableListOf<List<MultipartBody.Part>>()
+        coEvery { api.pushSnapshot(DEVICE, capture(pushes)) } returnsMany listOf(
+            Response.error(413, tooLargeBody.toResponseBody()),
+            Response.error(413, tooLargeBody.toResponseBody()),
+            Response.success(201, snapshotJson.toJson(snapshot(42, "old")).toResponseBody())
+        )
+
+        val result = engine.sync(GAME_ID, EMULATOR, null, placesServerSave = false) as SnapshotSyncResult.Failed
+
+        assertEquals(SnapshotFailure.TOO_LARGE, result.failure)
+        assertEquals("content-a", tooLargeHash)
+        assertEquals(3, pushes.size)
+        assertEquals(listOf("manifest", "save"), partNames(pushes[1]))
+        assertEquals(listOf("manifest", "state:genesis_plus_gx:1"), partNames(pushes[2]))
+        assertEquals(42L, stored.captured.heldSnapshotId)
+        assertEquals("old", stored.captured.heldSaveHash)
+    }
+
+    @Test
+    fun `states under a save refused as too large go alone when only states are synced`() = runBlocking {
+        tooLargeHash = "content-a"
+        stubLiveStates(".auto" to 64)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldOlderSave(41)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns
+            channelsOf(listOf(snapshot(41, "old").copy(states = bankOf("auto" to "last-session"))))
+        val pushes = capturePushes(42, save = "old")
+
+        assertEquals(SnapshotSyncResult.Pushed(42), engine.syncStates(GAME_ID, EMULATOR, null))
+
+        assertTrue(!manifestOf(pushes.single()).has("save"))
+        assertEquals(listOf("manifest", "state:genesis_plus_gx:auto"), partNames(pushes.single()))
+    }
+
+    @Test
+    fun `a changed save the server never refused leaves its states for the save push`() = runBlocking {
+        stubLiveStates(".auto" to 64)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldOlderSave(41)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns
+            channelsOf(listOf(snapshot(41, "old").copy(states = bankOf("auto" to "last-session"))))
+
+        assertEquals(SnapshotSyncResult.UpToDate, engine.syncStates(GAME_ID, EMULATOR, null))
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+    }
+
+    @Test
+    fun `an unreadable save still sends its states on top of the held save`() = runBlocking {
+        stubLiveStates("1" to 32)
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.Unreadable("the save folder is locked")
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldRow(41, "content-a")
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "content-a")))
+        val pushes = capturePushes(42, save = "content-a")
+
+        assertEquals(SnapshotSyncResult.Failed("the save folder is locked"), engine.sync(GAME_ID, EMULATOR, null))
+
+        assertTrue(!manifestOf(pushes.single()).has("save"))
+        assertEquals(listOf("manifest", "state:genesis_plus_gx:1"), partNames(pushes.single()))
+        assertEquals("content-a", stored.captured.heldSaveHash)
+    }
+
+    @Test
+    fun `a launch or a hardcore session with a save refused as too large sends no states`() = runBlocking {
+        tooLargeHash = "content-a"
+        stubLiveStates("1" to 32)
+        coEvery { channelDao.get(3L, GAME_ID, "default") } returns heldOlderSave(41)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+
+        engine.sync(GAME_ID, EMULATOR, null, pushesStates = false)
+        engine.sync(GAME_ID, EMULATOR, null, isHardcore = true)
+
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+    }
+
     private companion object {
         const val GAME_ID = 5L
+        const val TOO_LARGE_TITLE = 0x7f0e0001
+        const val TOO_LARGE_SUBTITLE = 0x7f0e0002
         const val ROMM_ID = 70L
         const val FILE_ID = 99L
         const val DEVICE = "d-7f3a"

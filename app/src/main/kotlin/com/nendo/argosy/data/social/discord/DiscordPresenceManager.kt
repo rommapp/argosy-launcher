@@ -8,7 +8,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.local.dao.GameDao
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.DiscordTokenHolder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +31,7 @@ import javax.inject.Singleton
 class DiscordPresenceManager @Inject constructor(
     private val tokenHolder: DiscordTokenHolder,
     private val playSessionTracker: PlaySessionTracker,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val gameDao: GameDao
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -112,7 +112,7 @@ class DiscordPresenceManager @Inject constructor(
             combine(
                 playSessionTracker.activeSession,
                 tokenHolder.token,
-                preferencesRepository.userPreferences.map { it.discordRichPresenceEnabled }.distinctUntilChanged()
+                syncPreferencesRepository.preferences.map { it.discordRichPresenceEnabled }.distinctUntilChanged()
             ) { session, token, enabled ->
                 Triple(session, token, enabled)
             }.collect { (session, token, enabled) ->

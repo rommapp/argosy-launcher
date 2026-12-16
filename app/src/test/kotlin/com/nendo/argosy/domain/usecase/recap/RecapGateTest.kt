@@ -3,6 +3,11 @@ package com.nendo.argosy.domain.usecase.recap
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.AppPreferences
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.uploader.PlaySessionPullScheduler
@@ -30,21 +35,34 @@ class RecapGateTest {
     private val gameDao: GameDao = mockk()
     private val playSessionDao: PlaySessionDao = mockk()
     private val preferencesRepository: UserPreferencesRepository = mockk()
+    private val appPreferencesRepository: AppPreferencesRepository = mockk()
+    private val syncPreferencesRepository: SyncPreferencesRepository = mockk()
     private val playSessionPullScheduler: PlaySessionPullScheduler = mockk {
         coEvery { pullForRecap() } returns true
     }
 
     private fun gate(enabled: Boolean, baseline: Instant? = now.minus(Duration.ofDays(365))): RecapGate {
         every { preferencesRepository.userPreferences } returns flowOf(
-            UserPreferences(rommUserId = 7L, preLaunchRecapsEnabled = enabled, preLaunchRecapBaseline = baseline)
+            UserPreferences(
+                sync = SyncPreferences(rommUserId = 7L),
+                app = AppPreferences(preLaunchRecapsEnabled = enabled, preLaunchRecapBaseline = baseline)
+            )
         )
-        coEvery { preferencesRepository.setPreLaunchRecapBaseline(any()) } returns Unit
+        coEvery { appPreferencesRepository.setPreLaunchRecapBaseline(any()) } returns Unit
         val game = mockk<GameEntity> {
             every { effectiveRaId } returns 50L
             every { raId } returns 50L
+            every { source } returns GameSource.ROMM_SYNCED
         }
         coEvery { gameDao.getById(1L) } returns game
-        return RecapGate(preferencesRepository, playSessionDao, gameDao, playSessionPullScheduler)
+        return RecapGate(
+            preferencesRepository,
+            appPreferencesRepository,
+            syncPreferencesRepository,
+            playSessionDao,
+            gameDao,
+            playSessionPullScheduler
+        )
     }
 
     private fun lastSessionEndedAgo(gap: Duration) {
@@ -69,7 +87,7 @@ class RecapGateTest {
         lastSessionEndedAgo(Duration.ofDays(400))
 
         assertNull(gate(enabled = true, baseline = null).preLaunchRecap(1L, now))
-        coVerify(exactly = 1) { preferencesRepository.setPreLaunchRecapBaseline(now) }
+        coVerify(exactly = 1) { appPreferencesRepository.setPreLaunchRecapBaseline(now) }
     }
 
     @Test
@@ -95,11 +113,21 @@ class RecapGateTest {
         privateIds: List<Long> = emptyList()
     ): RecapGate {
         every { preferencesRepository.userPreferences } returns flowOf(
-            UserPreferences(rommUserId = 7L, monthlyRecapEnabled = enabled, lastMonthlyRecapShown = lastShown)
+            UserPreferences(
+                sync = SyncPreferences(rommUserId = 7L),
+                app = AppPreferences(monthlyRecapEnabled = enabled, lastMonthlyRecapShown = lastShown)
+            )
         )
-        coEvery { preferencesRepository.setLastMonthlyRecapShown(any()) } returns Unit
-        coEvery { preferencesRepository.privateIgdbIds() } returns privateIds
-        return RecapGate(preferencesRepository, playSessionDao, gameDao, playSessionPullScheduler)
+        coEvery { appPreferencesRepository.setLastMonthlyRecapShown(any()) } returns Unit
+        coEvery { syncPreferencesRepository.privateIgdbIds() } returns privateIds
+        return RecapGate(
+            preferencesRepository,
+            appPreferencesRepository,
+            syncPreferencesRepository,
+            playSessionDao,
+            gameDao,
+            playSessionPullScheduler
+        )
     }
 
     @Test
@@ -140,7 +168,7 @@ class RecapGateTest {
         coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any()) } returns true
 
         assertNull(monthlyGate(lastShown = null).monthlyDigestDue(now, ZoneOffset.UTC))
-        coVerify(exactly = 1) { preferencesRepository.setLastMonthlyRecapShown(YearMonth.of(2026, 9)) }
+        coVerify(exactly = 1) { appPreferencesRepository.setLastMonthlyRecapShown(YearMonth.of(2026, 9)) }
         coVerify(exactly = 0) { playSessionDao.hasSessionsForOwnerInRange(any(), any(), any(), any()) }
     }
 
@@ -179,7 +207,7 @@ class RecapGateTest {
     @Test
     fun `marking a month shown stores it`() = runTest {
         monthlyGate().markDigestShown(YearMonth.of(2026, 9))
-        coVerify(exactly = 1) { preferencesRepository.setLastMonthlyRecapShown(YearMonth.of(2026, 9)) }
+        coVerify(exactly = 1) { appPreferencesRepository.setLastMonthlyRecapShown(YearMonth.of(2026, 9)) }
     }
 
     @Test

@@ -23,6 +23,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -178,11 +179,14 @@ fun AmbientLedSection(
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
             when (item) {
-                is AmbientLedItem.Header -> AmbientLedSectionHeader(stringResource(item.titleRes))
+                is AmbientLedItem.Header -> GroupHeader(
+                    title = stringResource(item.titleRes),
+                    modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                    inset = false
+                )
 
                 is AmbientLedItem.Enable -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_led_enable_subtitle),
                     isEnabled = display.ambientLedEnabled,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setAmbientLedEnabled(!display.ambientLedEnabled) }
@@ -198,11 +202,6 @@ fun AmbientLedSection(
 
                 is AmbientLedItem.CustomColor -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = if (display.ambientLedCustomColor) {
-                        stringResource(R.string.settings_led_custom_color_subtitle_on)
-                    } else {
-                        stringResource(R.string.settings_led_custom_color_subtitle_off)
-                    },
                     isEnabled = display.ambientLedCustomColor,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setAmbientLedCustomColor(!display.ambientLedCustomColor) }
@@ -219,7 +218,6 @@ fun AmbientLedSection(
 
                 is AmbientLedItem.AchievementFlash -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_led_achievement_flash_subtitle),
                     isEnabled = display.ambientLedAchievementFlash,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setAmbientLedAchievementFlash(!display.ambientLedAchievementFlash) }
@@ -227,7 +225,6 @@ fun AmbientLedSection(
 
                 is AmbientLedItem.CoverArtColors -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_led_cover_art_subtitle),
                     isEnabled = display.ambientLedCoverArtEnabled,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setAmbientLedCoverArtEnabled(!display.ambientLedCoverArtEnabled) }
@@ -245,8 +242,6 @@ fun AmbientLedSection(
                                 display.ambientLedTransitionMs
                             ),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.setAmbientLedTransitionMs(steps[(currentStep + 1).mod(steps.size)]) },
-                        onPrev = { viewModel.setAmbientLedTransitionMs(steps[(currentStep - 1).mod(steps.size)]) },
                         options = remember(context) {
                             transitionLabels.values.map { context.getString(it) }
                         },
@@ -275,7 +270,7 @@ fun AmbientLedSection(
                     val subtitle = if (!display.hasScreenCapturePermission) {
                         stringResource(R.string.settings_led_screen_colors_subtitle_locked)
                     } else {
-                        stringResource(R.string.settings_led_screen_colors_subtitle)
+                        null
                     }
                     SwitchPreference(
                         title = stringResource(item.labelRes),
@@ -295,8 +290,6 @@ fun AmbientLedSection(
                     title = stringResource(item.labelRes),
                     value = stringResource(ambientLedColorModeLabelRes(display.ambientLedColorMode)),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleAmbientLedColorMode() },
-                    onPrev = { viewModel.cycleAmbientLedColorMode(-1) },
                     options = remember(context) {
                         AmbientLedColorMode.entries.map { context.getString(ambientLedColorModeLabelRes(it)) }
                     },
@@ -307,12 +300,3 @@ fun AmbientLedSection(
     }
 }
 
-@Composable
-private fun AmbientLedSectionHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
-    )
-}

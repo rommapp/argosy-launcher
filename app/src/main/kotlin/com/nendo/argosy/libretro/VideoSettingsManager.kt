@@ -9,14 +9,16 @@ import com.nendo.argosy.data.local.dao.PlatformLibretroSettingsDao
 import com.nendo.argosy.data.local.entity.PlatformLibretroSettingsEntity
 import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
 import com.nendo.argosy.data.preferences.EffectiveLibretroSettingsResolver
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.libretro.frame.FrameRegistry
+import com.nendo.argosy.libretro.shader.CustomShaderLoader
+import com.nendo.argosy.libretro.shader.ShaderChainConfig
 import com.nendo.argosy.libretro.shader.ShaderRegistry
 import com.nendo.argosy.core.emulator.AudioLatencySteps
 import com.nendo.argosy.core.emulator.LibretroSettingDef
 import com.swordfish.libretrodroid.GLRetroView
 import com.swordfish.libretrodroid.ShaderConfig
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class VideoSettingsManager(
@@ -25,7 +27,6 @@ class VideoSettingsManager(
     private val globalSettings: BuiltinEmulatorSettings,
     private val platformLibretroSettingsDao: PlatformLibretroSettingsDao,
     private val effectiveLibretroSettingsResolver: EffectiveLibretroSettingsResolver,
-    private val preferencesRepository: UserPreferencesRepository,
     private val frameRegistry: FrameRegistry,
     private val scope: CoroutineScope,
     private val shaderRegistryProvider: () -> ShaderRegistry,
@@ -34,6 +35,18 @@ class VideoSettingsManager(
 ) {
     var currentShader by mutableStateOf("None")
     var resolvedCustomShader: ShaderConfig = ShaderConfig.Default
+    private var requestedCustomChain: ShaderChainConfig? = null
+    private val customShaderLoader = CustomShaderLoader(
+        scope = scope,
+        ioDispatcher = Dispatchers.IO,
+        resolve = { chain -> shaderRegistryProvider().resolveCompiledChain(chain) },
+        onReady = { config ->
+            resolvedCustomShader = config
+            if (currentShader == "Custom") {
+                runCatching { getRetroView() }.getOrNull()?.shader = config
+            }
+        }
+    )
     var currentFilter by mutableStateOf("Auto")
     var currentAspectRatio by mutableStateOf("Core Provided")
     var currentPortraitPosition by mutableStateOf("Auto")
@@ -116,10 +129,24 @@ class VideoSettingsManager(
         }
     }
 
+    /**
+     * Starts the launch chain resolving on I/O: the game opens on the default shader and the chain
+     * swaps in when it is ready, which for a cached chain is a frame or two.
+     */
     fun resolveCustomShader(settings: BuiltinEmulatorSettings) {
-        if (settings.shader == "Custom") {
-            resolvedCustomShader = shaderRegistryProvider().resolveChain(settings.shaderChainConfig)
-        }
+        if (settings.shader != "Custom") return
+        resolvedCustomShader = ShaderConfig.Default
+        applyCustomChain(settings.shaderChainConfig)
+    }
+
+    /**
+     * Resolves and compiles [chain] on I/O and swaps it in when ready; the running shader stays
+     * until then. A chain equal to the last one asked for is ignored.
+     */
+    fun applyCustomChain(chain: ShaderChainConfig) {
+        if (chain == requestedCustomChain) return
+        requestedCustomChain = chain
+        customShaderLoader.request { chain }
     }
 
     fun setScreenSize(width: Int, height: Int) {
@@ -426,10 +453,11 @@ class VideoSettingsManager(
                     "CUT3" -> ShaderConfig.CUT3()
                     "Custom" -> {
                         if (resolvedCustomShader is ShaderConfig.Default) {
-                            val settings = kotlinx.coroutines.runBlocking {
-                                effectiveLibretroSettingsResolver.getEffectiveSettings(platformId, platformSlug)
+                            requestedCustomChain = null
+                            customShaderLoader.request {
+                                effectiveLibretroSettingsResolver.getEffectiveSettings(platformId, platformSlug).shaderChainConfig
                             }
-                            resolvedCustomShader = shaderRegistryProvider().resolveChain(settings.shaderChainConfig)
+                            return
                         }
                         resolvedCustomShader
                     }

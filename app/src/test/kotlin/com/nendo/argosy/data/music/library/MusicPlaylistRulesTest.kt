@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.music.library
 
+import com.nendo.argosy.domain.model.MusicArt
 import com.nendo.argosy.domain.model.MusicPlaylist
 import com.nendo.argosy.domain.model.MusicSourceKind
 import com.nendo.argosy.domain.model.MusicTrack
@@ -56,6 +57,53 @@ class MusicPlaylistRulesTest {
         assertTrue(group.owned)
         assertEquals(listOf(nd, romm), group.halves)
         assertEquals(setOf(MusicSourceKind.NAVIDROME, MusicSourceKind.ROMM), group.sources)
+    }
+
+    @Test
+    fun `three same-named halves rank navidrome, jellyfin, romm whatever order they arrive in`() {
+        val nd = playlist("a", MusicSourceKind.NAVIDROME, "Mix")
+        val jf = playlist("j", MusicSourceKind.JELLYFIN, "mix")
+        val romm = playlist("9", MusicSourceKind.ROMM, "MIX")
+
+        val arrivals = listOf(listOf(romm, jf, nd), listOf(jf, nd, romm), listOf(nd, romm, jf))
+
+        arrivals.forEach { arrived ->
+            assertEquals(listOf(nd, jf, romm), mergePlaylistGroups(arrived).single().halves)
+        }
+    }
+
+    @Test
+    fun `default order puts the jellyfin half between navidrome and romm`() {
+        val nd = playlist("a", MusicSourceKind.NAVIDROME, "Mix")
+        val jf = playlist("j", MusicSourceKind.JELLYFIN, "Mix")
+        val romm = playlist("9", MusicSourceKind.ROMM, "Mix")
+
+        val entries = defaultPlaylistEntries(
+            listOf(
+                romm to listOf(track("7", MusicSourceKind.ROMM)),
+                jf to listOf(track("j1", MusicSourceKind.JELLYFIN)),
+                nd to listOf(track("s1", MusicSourceKind.NAVIDROME))
+            )
+        )
+
+        assertEquals(
+            listOf("navidrome:track:s1#1", "jellyfin:track:j1#1", "romm:track:7#1"),
+            entries.map { it.entryKey }
+        )
+    }
+
+    @Test
+    fun `group art prefers navidrome, then jellyfin, then romm`() {
+        val ndArt = MusicArt.Remote("nd", "navidrome:cover:a")
+        val jfArt = MusicArt.Remote("jf", "jellyfin:cover:j:t")
+        val rommArt = MusicArt.Remote("rm", "romm:cover:9")
+        val nd = playlist("a", MusicSourceKind.NAVIDROME, "Mix")
+        val jf = playlist("j", MusicSourceKind.JELLYFIN, "Mix").copy(art = jfArt)
+        val romm = playlist("9", MusicSourceKind.ROMM, "Mix").copy(art = rommArt)
+
+        assertEquals(jfArt, mergePlaylistGroups(listOf(romm, jf, nd)).single().art)
+        assertEquals(ndArt, mergePlaylistGroups(listOf(romm, jf, nd.copy(art = ndArt))).single().art)
+        assertEquals(rommArt, mergePlaylistGroups(listOf(romm, jf.copy(art = null), nd)).single().art)
     }
 
     @Test
@@ -187,8 +235,9 @@ class MusicPlaylistRulesTest {
     }
 
     @Test
-    fun `playlist track ids are the navidrome song id and the romm rom file id`() {
+    fun `playlist track ids are the navidrome song id, the jellyfin item id and the romm rom file id`() {
         assertEquals("s1", track("s1", MusicSourceKind.NAVIDROME).playlistTrackId())
+        assertEquals("j1", track("j1", MusicSourceKind.JELLYFIN).playlistTrackId())
         assertEquals("7", track("7", MusicSourceKind.ROMM).playlistTrackId())
         assertNull(track("7", MusicSourceKind.ROMM).copy(romFileId = null).playlistTrackId())
     }

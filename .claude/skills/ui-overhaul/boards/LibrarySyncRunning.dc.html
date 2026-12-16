@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Library sync running, wide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: linear-gradient(135deg, #10131B 0%, #07080A 100%); color: #F2F3F5; font-family: 'Hanken Grotesk',system-ui, sans-serif">
+<svg aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" style="position: absolute; left: 0; top: 0">
+<defs>
+<pattern id="hexr" width="28" height="48" patternUnits="userSpaceOnUse">
+<polygon points="14,2 24,8 24,20 14,26 4,20 4,8" fill="#FFFFFF" opacity="0.014"></polygon>
+<polygon points="28,26 38,32 38,44 28,50 18,44 18,32" fill="#FFFFFF" opacity="0.014"></polygon>
+<polygon points="0,26 10,32 10,44 0,50 -10,44 -10,32" fill="#FFFFFF" opacity="0.014"></polygon>
+</pattern>
+</defs>
+<rect width="1280" height="720" fill="url(#hexr)"></rect>
+<g fill="#FFFFFF">
+<polygon points="14,626 24,632 24,644 14,650 4,644 4,632" opacity="0.07"></polygon>
+<polygon points="42,626 52,632 52,644 42,650 32,644 32,632" opacity="0.1"></polygon>
+<polygon points="70,626 80,632 80,644 70,650 60,644 60,632" opacity="0.06"></polygon>
+<polygon points="56,650 66,656 66,668 56,674 46,668 46,656" opacity="0.09"></polygon>
+<polygon points="84,650 94,656 94,668 84,674 74,668 74,656" opacity="0.11"></polygon>
+<polygon points="126,626 136,632 136,644 126,650 116,644 116,632" opacity="0.08"></polygon>
+<polygon points="140,650 150,656 150,668 140,674 130,668 130,656" opacity="0.05"></polygon>
+<polygon points="182,626 192,632 192,644 182,650 172,644 172,632" opacity="0.07"></polygon>
+<polygon points="98,674 108,680 108,692 98,698 88,692 88,680" opacity="0.08"></polygon>
+<polygon points="154,674 164,680 164,692 154,698 144,692 144,680" opacity="0.06"></polygon>
+<polygon points="210,674 220,680 220,692 210,698 200,692 200,680" opacity="0.05"></polygon>
+<polygon points="238,626 248,632 248,644 238,650 228,644 228,632" opacity="0.04"></polygon>
+</g>
+</svg>
+
+<div style="position: relative; box-sizing: border-box; padding: 26px 40px 0 40px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 32px; line-height: 1; font-weight: 700; letter-spacing: -0.01em">Library</h1>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2F3F5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3"></path><path d="M18 3v4h-4"></path><path d="M20 12a8 8 0 0 1-14 5.3"></path><path d="M6 21v-4h4"></path></svg>
+<span style="font-weight: 700">Syncing</span><span style="font-family: 'Victor Mono', monospace; font-size: 13px; font-weight: 400;color: rgba(242,243,245,0.85)">3 of 25 platforms</span>
+</div>
+</div>
+<button style="display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; border: 0; border-radius: 10px; background: #1D2029; color: #F2F3F5; font-family: inherit; font-size: 15px; font-weight: 700">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18"><circle cx="9" cy="3" r="2.6" fill="#F2F3F5"></circle><circle cx="15" cy="9" r="2.6" fill="#F2F3F5" opacity="0.3"></circle><circle cx="3" cy="9" r="2.6" fill="#F2F3F5" opacity="0.3"></circle><circle cx="9" cy="15" r="2.6" fill="#F2F3F5" opacity="0.3"></circle></svg>
+Stop
+</button>
+</div>
+<div style="height: 4px; border-radius: 2px; background: #2B2F3B"><div style="width: 16%; height: 4px; border-radius: 2px; background: {{accent}}"></div></div>
+
+<div style="display: flex; gap: 28px">
+<div style="width: 730px; flex: none; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 14px; border-radius: 10px; background: #14161C">
+<div style="width: 26px; height: 26px; flex: none; border-radius: 6px; background: #C9CEDA"></div>
+<span style="font-size: 16px; font-weight: 600; flex-grow: 1">Nintendo 64</span>
+<span style="font-size: 14px; color: #6FD08C">Done</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">420 games</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 14px; border-radius: 10px; background: #14161C">
+<div style="width: 26px; height: 26px; flex: none; border-radius: 6px; background: #C9CEDA"></div>
+<span style="font-size: 16px; font-weight: 600; flex-grow: 1">Nintendo GameCube</span>
+<span style="font-size: 14px; color: #6FD08C">Done</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">569 games</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 14px; border-radius: 10px; background: #14161C">
+<div style="width: 26px; height: 26px; flex: none; border-radius: 6px; background: #C9CEDA"></div>
+<span style="font-size: 16px; font-weight: 600; flex-grow: 1">Nintendo Switch</span>
+<span style="font-size: 14px; color: #6FD08C">Done</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">230 games</span>
+</div>
+<div style="display: flex; flex-direction: column; justify-content: center; gap: 8px; height: 66px; padding: 0 14px; border-radius: 10px; background: #343A48">
+<div style="display: flex; align-items: center; gap: 14px">
+<div style="width: 26px; height: 26px; flex: none; border-radius: 6px; background: #F2F3F5"></div>
+<span style="font-size: 16px; font-weight: 700; flex-grow: 1">Nintendo DS</span>
+<span style="font-size: 14px; color: #F2F3F5">1,300 of 3,033 games</span>
+</div>
+<div style="height: 4px; border-radius: 2px; background: #1D2029"><div style="width: 43%; height: 4px; border-radius: 2px; background: {{accent}}"></div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 14px; border-radius: 10px; background: #14161C">
+<div style="width: 26px; height: 26px; flex: none; border-radius: 6px; background: #5B6272"></div>
+<span style="font-size: 16px; font-weight: 600; flex-grow: 1; color: rgba(242,243,245,0.85)">Nintendo 3DS</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.7)">Waiting</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 14px; border-radius: 10px; background: #14161C">
+<div style="width: 26px; height: 26px; flex: none; border-radius: 6px; background: #5B6272"></div>
+<span style="font-size: 16px; font-weight: 600; flex-grow: 1; color: rgba(242,243,245,0.85)">PlayStation</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.7)">Waiting</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 14px; border-radius: 10px; background: #14161C">
+<div style="width: 26px; height: 26px; flex: none; border-radius: 6px; background: #5B6272"></div>
+<span style="font-size: 16px; font-weight: 600; flex-grow: 1; color: rgba(242,243,245,0.85)">PlayStation 2</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.7)">Waiting</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 14px; border-radius: 10px; background: #14161C">
+<div style="width: 26px; height: 26px; flex: none; border-radius: 6px; background: #5B6272"></div>
+<span style="font-size: 16px; font-weight: 600; flex-grow: 1; color: rgba(242,243,245,0.85)">PlayStation Portable</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.7)">Waiting</span>
+</div>
+</div>
+
+<div style="flex-grow: 1; align-self: flex-start; box-sizing: border-box; padding: 20px; border-radius: 14px; background: #101218; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 24px; line-height: 1.1; font-weight: 700">Nintendo DS</span>
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; font-weight: 400;color: rgba(242,243,245,0.85)">1,300 of 3,033</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<div style="height: 108px; border-radius: 8px; background: #7A2F3B"></div>
+<div style="height: 108px; border-radius: 8px; background: #3F6B4A"></div>
+<div style="height: 108px; border-radius: 8px; background: #4B3F7A"></div>
+<div style="height: 108px; border-radius: 8px; background: #8A5A1E"></div>
+<div style="height: 108px; border-radius: 8px; background: #2F5A6B"></div>
+<div style="height: 108px; border-radius: 8px; background: #5A2F2F"></div>
+<div style="height: 108px; border-radius: 8px; background: #1B2A3A; opacity: 0.55"></div>
+</div>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">Continues in the background</span>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

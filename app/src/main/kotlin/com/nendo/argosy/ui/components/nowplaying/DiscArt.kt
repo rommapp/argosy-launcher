@@ -179,7 +179,7 @@ private fun BoxScope.RecordDisc(art: MusicArt?) {
             modifier = Modifier
                 .fillMaxSize(Defaults.recordLabelRatio)
                 .clip(CircleShape)
-                .background(theme.focusAccent),
+                .background(theme.accent),
             contentAlignment = Alignment.Center
         ) {
             ArtImage(art)
@@ -229,7 +229,7 @@ private fun BoxScope.SquareCover(art: MusicArt?) {
     Box(
         modifier = Modifier
             .matchParentSize()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(LocalArgosyTheme.current.surfaceRaised),
         contentAlignment = Alignment.Center
     ) {
@@ -244,7 +244,7 @@ private fun ArtImage(art: MusicArt?) {
         Icon(
             imageVector = Icons.Default.MusicNote,
             contentDescription = null,
-            tint = LocalArgosyTheme.current.textDim,
+            tint = LocalArgosyTheme.current.textSecondary,
             modifier = Modifier.size(Dimens.iconMd)
         )
         return

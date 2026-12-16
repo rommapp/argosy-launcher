@@ -127,6 +127,8 @@
     <string name="social_posteditor_screen_title">Crear publicación</string>
     <string name="social_posteditor_body_counter">%1$d/%2$d</string>
     <string name="social_posteditor_body_placeholder">¿Qué estás pensando?</string>
+    <string name="social_posteditor_body_keyboard_label">Tu publicación</string>
+    <string name="social_posteditor_body_keyboard_submit">Listo</string>
     <string name="social_posteditor_doodle_remove_desc">Quitar dibujo</string>
     <string name="social_posteditor_doodle_remove_label">Quitar</string>
     <string name="social_posteditor_doodle_add_desc">Agregar dibujo</string>
@@ -295,6 +297,8 @@
     <string name="social_eventdetail_no_comments_landscape">Aún no hay comentarios</string>
     <string name="social_eventdetail_comment_input_placeholder">Agrega un comentario...</string>
     <string name="social_eventdetail_comment_send_desc">Enviar</string>
+    <string name="social_eventdetail_comment_keyboard_label">Comentario</string>
+    <string name="social_eventdetail_comment_keyboard_submit">Enviar</string>
     <string name="social_eventdetail_likes_desc">Me gusta</string>
 
     <string name="social_eventdetail_desc_started_playing">Primera partida</string>

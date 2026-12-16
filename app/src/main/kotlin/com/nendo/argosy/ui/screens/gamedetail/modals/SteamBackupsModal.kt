@@ -29,14 +29,13 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.components.NestedModal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.ProgressBarStyle
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.gamedetail.delegates.SteamBackupRowUi
 import com.nendo.argosy.ui.screens.gamedetail.delegates.SteamBackupsDelegate
 import com.nendo.argosy.ui.screens.gamedetail.delegates.SteamBackupsState
@@ -108,7 +107,7 @@ fun SteamBackupsModal(
         subtitle = gameTitle,
         onDismiss = { delegate.dismiss() },
         footerHints = if (backupFocused) listOf(InputButton.Y to deleteHint) else null,
-        onFooterHintClick = { button ->
+        onHintClick = { button ->
             if (button == InputButton.Y) delegate.requestDeleteFocused()
         }
     ) {
@@ -155,7 +154,7 @@ fun SteamBackupsModal(
     }
 
     state.pendingDelete?.let { row ->
-        NestedModal(
+        Modal(centered = true,
             title = stringResource(R.string.gamedetail_steam_backups_delete_title),
             onDismiss = { delegate.cancelDelete() },
             footerHints = listOf(
@@ -203,7 +202,7 @@ private fun BackupRow(
             contentDescription = stringResource(R.string.gamedetail_steam_backups_delete_description),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
-                .clip(RoundedCornerShape(Dimens.radiusMd))
+                .clip(RoundedCornerShape(Dimens.radiusControl))
                 .clickableNoFocus(onClick = onDelete)
                 .padding(Dimens.spacingSm)
                 .size(Dimens.iconSm)

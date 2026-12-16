@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,8 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -56,6 +53,8 @@ import com.nendo.argosy.ui.components.QrCodeWithOverlay
 import com.nendo.argosy.ui.components.preferenceContentColor
 import com.nendo.argosy.ui.components.preferenceModifier
 import com.nendo.argosy.ui.components.preferenceSecondaryColor
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.ROMM_AUTH_METHOD_PICKER_KEY
 import com.nendo.argosy.ui.screens.settings.RomMAddressRole
 import com.nendo.argosy.ui.screens.settings.RomMAddressRow
@@ -139,7 +138,6 @@ fun RomMConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
     val server = uiState.server
     val indices = rommConfigIndices(server)
-    val inputShape = RoundedCornerShape(Dimens.radiusMd)
     val keyboard = LocalSoftwareKeyboardController.current
     var wasUrlFocused by remember { mutableStateOf(false) }
     val firstFieldFocusRequester = remember { FocusRequester() }
@@ -192,7 +190,7 @@ fun RomMConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         if (server.rommEditingAddresses) {
-            SectionHeader(stringResource(R.string.settings_romm_config_section_addresses))
+            GroupHeader(stringResource(R.string.settings_romm_config_section_addresses))
             server.rommAddressRows.forEachIndexed { rowIndex, row ->
                 AddressCard(
                     row = row,
@@ -207,7 +205,7 @@ fun RomMConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 )
             }
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
-            SectionHeader(stringResource(R.string.settings_romm_config_section_pairing))
+            GroupHeader(stringResource(R.string.settings_romm_config_section_pairing))
         } else if (indices.firstFieldIndex != null) {
             val urlFieldIndex = indices.firstFieldIndex
             ControllerKeyboardTapTarget(
@@ -217,13 +215,12 @@ fun RomMConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                OutlinedTextField(
+                ArgosyTextField(
                     value = server.rommConfigUrl,
                     onValueChange = { viewModel.setRommConfigUrl(it) },
-                    label = { Text(stringResource(R.string.settings_romm_config_server_url_label)) },
-                    placeholder = { Text(stringResource(R.string.settings_romm_config_server_url_placeholder)) },
-                    singleLine = true,
-                    shape = inputShape,
+                    focused = uiState.focusedIndex == urlFieldIndex,
+                    label = stringResource(R.string.settings_romm_config_server_url_label),
+                    placeholder = stringResource(R.string.settings_romm_config_server_url_placeholder),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                     keyboardActions = KeyboardActions(
                         onGo = {
@@ -233,17 +230,14 @@ fun RomMConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                             }
                         }
                     ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(firstFieldFocusRequester)
-                        .onFocusChanged { fs ->
-                            if (fs.isFocused) keyboardField = null
-                            if (wasUrlFocused && !fs.isFocused && server.rommConfigUrl.isNotBlank()) {
-                                viewModel.commitRommUrl()
-                            }
-                            wasUrlFocused = fs.isFocused
+                    focusRequester = firstFieldFocusRequester,
+                    onFocusChanged = { fs ->
+                        if (fs.isFocused) keyboardField = null
+                        if (wasUrlFocused && !fs.isFocused && server.rommConfigUrl.isNotBlank()) {
+                            viewModel.commitRommUrl()
                         }
-                        .then(fieldFocusModifier(uiState.focusedIndex == urlFieldIndex, inputShape))
+                        wasUrlFocused = fs.isFocused
+                    }
                 )
             }
         }
@@ -253,7 +247,6 @@ fun RomMConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             value = authMethodLabel(authMethod),
             isFocused = uiState.focusedIndex == indices.authMethodIndex,
             onClick = { viewModel.setRommAuthMethod(cycleAuthMethod(authMethod, 1)) },
-            onPrev = { viewModel.setRommAuthMethod(cycleAuthMethod(authMethod, -1)) },
             options = RomMAuthMethod.entries.map { authMethodLabel(it) },
             onSelect = { viewModel.setRommAuthMethod(RomMAuthMethod.entries[it]) },
             pickerRequestToken = if (uiState.enumPickerKey == ROMM_AUTH_METHOD_PICKER_KEY) uiState.enumPickerToken else 0
@@ -314,7 +307,7 @@ fun RomMConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             subtitle = if (isDevice) {
                 stringResource(R.string.settings_romm_config_connect_device_subtitle)
             } else {
-                stringResource(R.string.settings_romm_config_connect_subtitle)
+                null
             },
             isFocused = uiState.focusedIndex == indices.connectIndex,
             onClick = { viewModel.connectToRomm() }
@@ -343,7 +336,6 @@ fun RomMConfigForm(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
         ActionPreference(
             title = stringResource(R.string.settings_romm_config_cancel_title),
-            subtitle = stringResource(R.string.settings_romm_config_cancel_subtitle),
             isFocused = uiState.focusedIndex == indices.cancelIndex,
             onClick = { viewModel.cancelRommConfig() }
         )
@@ -405,7 +397,7 @@ private fun AddAddressCard(isFocused: Boolean, onClick: () -> Unit) {
         Icon(
             imageVector = Icons.Default.Add,
             contentDescription = null,
-            tint = if (isFocused) MaterialTheme.colorScheme.onPrimaryContainer else theme.textDim,
+            tint = if (isFocused) MaterialTheme.colorScheme.onPrimaryContainer else theme.textSecondary,
             modifier = Modifier.size(Dimens.iconMd)
         )
         Spacer(modifier = Modifier.width(Dimens.spacingMd))
@@ -413,7 +405,7 @@ private fun AddAddressCard(isFocused: Boolean, onClick: () -> Unit) {
             Text(
                 text = stringResource(R.string.settings_romm_config_add_address_title),
                 style = MaterialTheme.typography.titleMedium,
-                color = if (isFocused) preferenceContentColor(true) else theme.textDim
+                color = if (isFocused) preferenceContentColor(true) else theme.textSecondary
             )
             Text(
                 text = stringResource(R.string.settings_romm_config_add_address_subtitle),
@@ -423,14 +415,6 @@ private fun AddAddressCard(isFocused: Boolean, onClick: () -> Unit) {
         }
     }
 }
-
-@Composable
-private fun fieldFocusModifier(focused: Boolean, shape: RoundedCornerShape): Modifier =
-    if (focused) {
-        Modifier.background(LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f), shape)
-    } else {
-        Modifier
-    }
 
 @Composable
 private fun DevicePairingScreen(uiState: SettingsUiState, viewModel: SettingsViewModel) {
@@ -483,7 +467,6 @@ private fun DevicePairingScreen(uiState: SettingsUiState, viewModel: SettingsVie
 
         ActionPreference(
             title = stringResource(R.string.settings_romm_device_pairing_cancel_title),
-            subtitle = stringResource(R.string.settings_romm_device_pairing_cancel_subtitle),
             isFocused = true,
             onClick = { viewModel.cancelRommConfig() }
         )

@@ -51,9 +51,6 @@
     <string name="gamedetail_menu_options_compact_description">विकल्प</string>
     <string name="gamedetail_menu_options_row_description">विकल्प</string>
 
-    <!-- ================================= Footer hints ================================== -->
-
-    <string name="gamedetail_footer_prev_next_game">पिछला/अगला गेम</string>
     <string name="gamedetail_footer_section_scroll">स्क्रॉल</string>
 
     <string name="gamedetail_footer_play_syncing">सिंक हो रहा है...</string>
@@ -156,6 +153,9 @@
         <item quantity="one">%1$d अंक</item>
         <item quantity="other">%1$d अंक</item>
     </plurals>
+    <string name="gamedetail_achievement_list_player_share">कितने प्रतिशत खिलाड़ियों के पास यह है</string>
+    <string name="gamedetail_achievement_hidden_title">छिपी हुई उपलब्धि</string>
+    <string name="gamedetail_achievement_hidden_hint">देखने के लिए चुनें</string>
     <string name="gamedetail_achievement_list_footer_navigate">नेविगेट</string>
     <string name="gamedetail_achievement_list_footer_back">वापस</string>
     <string name="gamedetail_achievement_list_footer_comments">कमेंट</string>
@@ -222,20 +222,10 @@
     <string name="gamedetail_more_options_title_id_missing">पता नहीं चला</string>
     <string name="gamedetail_more_options_select_disc">डिस्क चुनें</string>
     <string name="gamedetail_more_options_select_variant">वैरिएंट चुनें</string>
-    <string name="gamedetail_more_options_active_variant">सक्रिय वैरिएंट</string>
     <string name="gamedetail_more_options_files">फ़ाइलें</string>
-    <string name="gamedetail_more_options_refresh_data">गेम डेटा रीफ्रेश करें</string>
-    <string name="gamedetail_more_options_add_to_collection">कलेक्शन में जोड़ें</string>
     <string name="gamedetail_more_options_artwork">आर्टवर्क</string>
-    <string name="gamedetail_more_options_uninstall">अनइंस्टॉल करें</string>
     <string name="gamedetail_more_options_unlink_from_launcher">%1$s से अनलिंक करें</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">लॉन्चर</string>
-    <string name="gamedetail_more_options_delete_download">डाउनलोड हटाएं</string>
-    <string name="gamedetail_more_options_delete_local_game">गेम हटाएं</string>
-    <string name="gamedetail_more_options_remove_from_library">लाइब्रेरी से हटाएं</string>
-    <string name="gamedetail_more_options_remove_original">मूल फ़ाइल हटाएं</string>
-    <string name="gamedetail_more_options_show">दिखाएं</string>
-    <string name="gamedetail_more_options_hide">छिपाएं</string>
 
     <!-- ============================ Ratings and status menu ============================ -->
 
@@ -348,9 +338,6 @@
     <string name="gamedetail_variant_picker_subtitle">कौन सा वर्शन लॉन्च करना है चुनें</string>
     <string name="gamedetail_variant_picker_original">डिफ़ॉल्ट (मूल)</string>
 
-    <!-- ================================ Artwork picker ================================= -->
-
-    <string name="gamedetail_art_picker_footer_slot">चित्र का प्रकार</string>
     <string name="gamedetail_art_picker_footer_search">खोजें</string>
     <string name="gamedetail_art_picker_footer_from_file">फ़ाइल से</string>
     <string name="gamedetail_art_picker_search_placeholder">आर्टवर्क खोजें...</string>
@@ -376,7 +363,6 @@
     <string name="gamedetail_file_picker_select_all">सभी चुनें</string>
     <string name="gamedetail_file_picker_cancel">रद्द करें</string>
     <string name="gamedetail_file_picker_footer_toggle">टॉगल</string>
-    <string name="gamedetail_file_picker_footer_jump_group">समूह पर जाएं</string>
     <string name="gamedetail_file_picker_footer_confirm">पुष्टि करें</string>
     <string name="gamedetail_file_picker_expand_description">विस्तार करें</string>
     <string name="gamedetail_file_picker_collapse_description">समेटें</string>
@@ -566,6 +552,8 @@
     <string name="reviews_editor_visibility_friends">मित्र</string>
     <string name="reviews_editor_visibility_public">सभी</string>
     <string name="reviews_editor_body_placeholder">बताएं कि क्या खास लगा। केवल राय पोस्ट करने के लिए इसे खाली छोड़ दें।</string>
+    <string name="reviews_editor_body_keyboard_label">आपकी समीक्षा</string>
+    <string name="reviews_editor_body_keyboard_submit">हो गया</string>
     <plurals name="reviews_editor_chars_left">
         <item quantity="one">%d अक्षर शेष</item>
         <item quantity="other">%d अक्षर शेष</item>
@@ -599,6 +587,16 @@
     <string name="gamedetail_per_game_gpu_driver_install_failed">%1$s इंस्टॉल नहीं हो सका</string>
     <string name="gamedetail_per_game_gpu_driver_label">GPU ड्राइवर</string>
     <string name="gamedetail_per_game_gpu_driver_inherit">इनहेरिट (%1$s)</string>
+    <string name="gamedetail_per_game_profile_label">परफ़ॉर्मेंस प्रोफ़ाइल</string>
+    <string name="gamedetail_per_game_profile_inherit">इनहेरिट (%1$s)</string>
+    <string name="gamedetail_per_game_profile_picker_inherit">इनहेरिट</string>
+    <string name="gamedetail_per_game_profile_stock">स्टॉक</string>
+    <string name="gamedetail_per_game_profile_unavailable">इस डिवाइस पर उपलब्ध नहीं</string>
+    <string name="gamedetail_per_game_profile_no_change">कोई बदलाव नहीं</string>
+    <string name="gamedetail_per_game_profile_from_core">%1$s, कोर से: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_emulator">%1$s, एमुलेटर से: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_platform">%1$s, प्लेटफ़ॉर्म से: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_default">%1$s, डिफ़ॉल्ट</string>
     <string name="gamedetail_per_game_gpu_driver_system">सिस्टम ड्राइवर</string>
     <string name="gamedetail_per_game_gpu_driver_missing">ड्राइवर नहीं मिला (सिस्टम ड्राइवर चालू)</string>
     <string name="gamedetail_per_game_gpu_driver_reason_core">%1$s में समर्थित नहीं</string>
@@ -642,4 +640,19 @@
     <string name="gamedetail_steam_backups_delete_failed">बैकअप हटाया नहीं जा सका। फिर से कोशिश करें।</string>
     <string name="gamedetail_steam_backups_hint_delete">हटाएँ</string>
     <string name="gamedetail_steam_backups_delete_description">बैकअप हटाएँ</string>
+    <string name="gamedetail_rail_overview">सारांश</string>
+    <string name="gamedetail_overview_favorited">पसंदीदा में है</string>
+    <string name="gamedetail_overview_not_downloaded">डाउनलोड नहीं हुआ</string>
+    <string name="gamedetail_overview_no_metadata">मेटाडेटा का मिलान नहीं मिला</string>
+    <string name="gamedetail_overview_match">मिलान करें</string>
+    <string name="gamedetail_overview_play_achievements">उपलब्धियाँ</string>
+    <string name="gamedetail_overview_not_played">अभी तक नहीं खेला</string>
+    <string name="gamedetail_achievements_filter_all">सभी %1$d</string>
+    <string name="gamedetail_achievements_filter_unlocked">अनलॉक %1$d</string>
+    <string name="gamedetail_achievements_filter_locked">लॉक %1$d</string>
+    <string name="gamedetail_more_options_start_options">शुरू करने के विकल्प</string>
+    <string name="gamedetail_more_options_sync_saves">सेव सिंक करें</string>
+    <string name="gamedetail_more_options_visible_to_friends">दोस्तों को दिखे</string>
+    <string name="gamedetail_more_options_value_on">चालू</string>
+    <string name="gamedetail_more_options_value_off">बंद</string>
 </resources>

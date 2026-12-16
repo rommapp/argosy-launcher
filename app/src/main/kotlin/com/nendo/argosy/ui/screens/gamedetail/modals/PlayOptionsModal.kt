@@ -30,7 +30,8 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.remote.ra.RAHardcorePolicy
 import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -117,7 +118,7 @@ fun buildPlayOptions(
                 } else {
                     R.string.gamedetail_play_options_resume_hardcore_subtext
                 },
-                iconTint = ALauncherColors.StarGold
+                iconTint = ColorTokens.Domain.ratingStar
             )
         )
     }
@@ -147,7 +148,7 @@ fun buildPlayOptions(
                 } else {
                     R.string.gamedetail_play_options_new_hardcore_subtext_offline
                 },
-                iconTint = if (isOnline) ALauncherColors.StarGold else null,
+                iconTint = if (isOnline) ColorTokens.Domain.ratingStar else null,
                 isEnabled = isOnline
             )
         )
@@ -205,7 +206,7 @@ fun PlayOptionsModal(
                 Spacer(Modifier.height(Dimens.spacingXs))
                 lastSection = item.section
             }
-            PlayOptionRow(
+            OptionItem(
                 icon = item.icon,
                 iconTint = item.iconTint,
                 label = stringResource(item.labelRes),
@@ -237,66 +238,3 @@ private fun SectionLabel(text: String) {
     )
 }
 
-@Composable
-private fun PlayOptionRow(
-    icon: ImageVector,
-    label: String,
-    subtext: String? = null,
-    iconTint: Color? = null,
-    isFocused: Boolean = false,
-    isEnabled: Boolean = true,
-    onClick: () -> Unit
-) {
-    val disabledAlpha = 0.38f
-    val contentColor = when {
-        !isEnabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha)
-        isFocused -> LocalArgosyTheme.current.focusLabel
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val subtextColor = when {
-        !isEnabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = disabledAlpha)
-        isFocused -> LocalArgosyTheme.current.focusLabel.copy(alpha = 0.7f)
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val backgroundColor = when {
-        !isEnabled -> Color.Transparent
-        isFocused -> LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
-        else -> Color.Transparent
-    }
-    val effectiveIconTint = when {
-        !isEnabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = disabledAlpha)
-        else -> iconTint ?: contentColor
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusMd))
-            .background(backgroundColor)
-            .then(if (isEnabled) Modifier.clickableNoFocus(onClick = onClick) else Modifier)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = effectiveIconTint,
-            modifier = Modifier.size(Dimens.iconMd)
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = contentColor
-            )
-            if (subtext != null) {
-                Text(
-                    text = subtext,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = subtextColor
-                )
-            }
-        }
-    }
-}

@@ -38,6 +38,8 @@
     <string name="music_library_separator">" &#183; "</string>
     <!-- Music server product name. Do not translate. -->
     <string name="music_library_source_navidrome" translatable="false">Navidrome</string>
+    <!-- Media server product name. Do not translate. -->
+    <string name="music_library_source_jellyfin" translatable="false">Jellyfin</string>
     <!-- Game server product name. Do not translate. -->
     <string name="music_library_source_romm" translatable="false">RomM</string>
     <!-- Source filter option that shows music from every connected server. -->
@@ -54,8 +56,6 @@
     <string name="music_library_more_albums">+%1$d</string>
     <!-- Note shown when the music server cannot be reached and only downloaded music is listed. -->
     <string name="music_library_offline">Offline. Showing downloaded music.</string>
-    <!-- Footer hint: change how the library is grouped. -->
-    <string name="music_library_footer_group_by">Group by</string>
     <!-- Footer hint: up/down flips which album of the focused column sits in front. -->
     <string name="music_library_footer_flip">Flip albums</string>
     <!-- Footer hint: the right stick jumps to the next letter or decade of columns. -->
@@ -214,4 +214,30 @@
     <string name="music_library_showcase_offline">Offline. Showing downloaded music.</string>
     <!-- Position of the shown album among the column's albums, e.g. "Album 3 of 9" -->
     <string name="music_library_showcase_album_position">Album %1$d of %2$d</string>
+    <!-- Button in the music screen header that opens search. Verb. -->
+    <string name="music_library_search_button">Search</string>
+    <!-- Placeholder inside the search box of the music screen. Verb phrase. -->
+    <string name="music_library_search_placeholder">Search music</string>
+    <!-- Content description of the arrow that leaves search and returns to the columns. -->
+    <string name="music_library_search_back_desc">Back</string>
+    <!-- Search result filter on the music screen: every kind of result. -->
+    <string name="music_library_search_kind_all">All</string>
+    <!-- Search result filter and group heading on the music screen. Noun, plural. -->
+    <string name="music_library_search_kind_albums">Albums</string>
+    <!-- Search result filter and group heading on the music screen. Noun, plural. -->
+    <string name="music_library_search_kind_artists">Artists</string>
+    <!-- Search result filter and group heading on the music screen. Noun, plural. -->
+    <string name="music_library_search_kind_playlists">Playlists</string>
+    <!-- Shown when a music search finds nothing. -->
+    <string name="music_library_search_no_results">No results</string>
+    <!-- Shown when a music search could not be run. -->
+    <string name="music_library_search_error">Search could not be loaded</string>
+    <!-- Button that runs the music search again after a failure. Verb phrase. -->
+    <string name="music_library_search_retry">Try Again</string>
+    <!-- Button on an album, artist or playlist page that plays everything in order. Verb. -->
+    <string name="music_library_contents_play">Play</string>
+    <!-- Button on an album, artist or playlist page that plays everything in random order. Verb. -->
+    <string name="music_library_contents_shuffle">Shuffle</string>
+    <!-- Group heading over the list of songs on an album, artist or playlist page. Noun, plural. -->
+    <string name="music_library_contents_tracks">Tracks</string>
 </resources>

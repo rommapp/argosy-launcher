@@ -33,7 +33,8 @@ import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.dao.GameDiscDao
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.libretro.coreoptions.CoreOptionResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -136,7 +137,8 @@ class GameLauncher @Inject constructor(
     private val m3uManager: M3uManager,
     private val libretroCoreMgr: LibretroCoreManager,
     private val biosRepository: BiosRepository,
-    private val userPreferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val builtinPreferences: BuiltinEmulatorPreferencesRepository,
     private val coreOptionResolver: CoreOptionResolver,
     private val builtinGraphicsResolver: BuiltinGraphicsResolver,
     private val coreSystemDataManager: CoreSystemDataManager,
@@ -161,9 +163,10 @@ class GameLauncher @Inject constructor(
     private val keepAlivePolicy: com.nendo.argosy.data.emulator.background.KeepAlivePolicy,
     private val emulatorEditLocks: com.nendo.argosy.data.emulator.config.EmulatorEditLocks,
     private val peanutsBuilds: dagger.Lazy<PeanutsBuilds>,
-    private val steamSaveBackups: dagger.Lazy<com.nendo.argosy.data.sync.steam.SteamSaveBackupTriggers>,
-    private val retroArchConfigParser: RetroArchConfigParser
+    private val steamSaveBackups: dagger.Lazy<com.nendo.argosy.data.sync.steam.SteamSaveBackupTriggers>
 ) {
+    private val retroArchCores = RetroArchCoreResolver(emulatorConfigDao)
+
     private val shellAmAvailable: Boolean by lazy {
         try {
             val p = ProcessBuilder("sh", "-c", "/system/bin/am").redirectErrorStream(true).start()
@@ -672,7 +675,7 @@ class GameLauncher @Inject constructor(
                 Logger.warn(TAG, "launchSteamGame() failed: missing steamAppId")
             }
 
-        val ownerUserId = userPreferencesRepository.userPreferences.first().rommUserId
+        val ownerUserId = syncPreferencesRepository.preferences.first().rommUserId
         var game = initialGame
         repeat(2) {
             val storedPackage = game.steamLauncher?.takeIf { it != GameEntity.LAUNCHER_UNSPECIFIED }
@@ -680,7 +683,7 @@ class GameLauncher @Inject constructor(
                 return LaunchResult.NoSteamLauncher(storedPackage, LaunchResult.NoSteamLauncher.Reason.UPDATING)
             }
             if (storedPackage != null && game.launcherSetManually && appsRepository.isPackageMissing(storedPackage)) {
-                if (userPreferencesRepository.userPreferences.first().rommUserId != ownerUserId) return LaunchResult.Cancelled
+                if (syncPreferencesRepository.preferences.first().rommUserId != ownerUserId) return LaunchResult.Cancelled
                 if (gameDao.compareAndSetSteamLauncher(game.id, storedPackage, true, storedPackage, false, ownerUserId) == 0) {
                     game = gameDao.getById(game.id) ?: return LaunchResult.Cancelled
                     return@repeat
@@ -708,7 +711,7 @@ class GameLauncher @Inject constructor(
             if (storedPackage != null && replacement != null && replacement != storedPackage &&
                 !game.launcherSetManually && appsRepository.isPackageMissing(storedPackage)
             ) {
-                if (userPreferencesRepository.userPreferences.first().rommUserId != ownerUserId) return LaunchResult.Cancelled
+                if (syncPreferencesRepository.preferences.first().rommUserId != ownerUserId) return LaunchResult.Cancelled
                 if (gameDao.compareAndSetSteamLauncher(game.id, storedPackage, false, replacement, false, ownerUserId) == 0) {
                     game = gameDao.getById(game.id) ?: return LaunchResult.Cancelled
                     return@repeat
@@ -721,7 +724,7 @@ class GameLauncher @Inject constructor(
                 SteamLaunchers.forPromptOption(answer)?.packageName ?: return LaunchResult.Cancelled
             } else candidates.single()
             val launcher = SteamLaunchers.getByPackage(chosenPackage) ?: return LaunchResult.Cancelled
-            if (userPreferencesRepository.userPreferences.first().rommUserId != ownerUserId) return LaunchResult.Cancelled
+            if (syncPreferencesRepository.preferences.first().rommUserId != ownerUserId) return LaunchResult.Cancelled
             if (!runCatching { launcher.isInstalled(context) }.getOrDefault(false)) {
                 return LaunchResult.NoSteamLauncher(chosenPackage, LaunchResult.NoSteamLauncher.Reason.NO_REPORTED_REPLACEMENT)
             }
@@ -805,7 +808,7 @@ class GameLauncher @Inject constructor(
         )
 
         Logger.info(TAG, "[BuiltIn] Launching: rom=${romFile.name}, core=$coreName, romSize=${romFile.length()}b, coreVars=${resolvedVariables.size}")
-        val builtinSettings = userPreferencesRepository.getBuiltinEmulatorSettings().first()
+        val builtinSettings = builtinPreferences.getBuiltinEmulatorSettings().first()
         val graphics = builtinGraphicsResolver.resolve(
             gameId = game.id,
             platformId = game.platformId,
@@ -956,14 +959,10 @@ class GameLauncher @Inject constructor(
     }
 
     private suspend fun placeMissingBios(game: GameEntity, emulator: EmulatorDef) {
-        if (BiosPathRegistry.getEmulatorBiosPaths(emulator.id) == null) return
-        val configuredDir = if (emulator.id.startsWith(RETROARCH_ID_PREFIX)) {
-            retroArchConfigParser.parse(emulator.packageName)?.systemDirectory
-        } else {
-            null
-        }
-        runCatching { biosRepository.placeMissingBiosForLaunch(game.platformSlug, emulator.id, configuredDir) }
-            .onFailure { Logger.warn(TAG, "Could not place missing BIOS for ${emulator.id}: ${it.message}") }
+        val emulatorId = emulatorResolver.canonicalEmulatorId(emulator)
+        if (BiosPathRegistry.getEmulatorBiosPaths(emulatorId) == null) return
+        runCatching { biosRepository.placeMissingBiosForLaunch(game.platformSlug, emulatorId) }
+            .onFailure { Logger.warn(TAG, "Could not place missing BIOS for $emulatorId: ${it.message}") }
     }
 
     private suspend fun biosGate(game: GameEntity, emulator: EmulatorDef): LaunchResult? {
@@ -1144,7 +1143,7 @@ class GameLauncher @Inject constructor(
                     ?: emulatorConfigDao.getDefaultForPlatform(game.platformId)
                 val legacyUseFileUri = platformConfig?.useFileUri == true
                 val effectiveConfig = if (legacyUseFileUri) config.copy(useFileUri = true) else config
-                commandForCustom(emulator, romFile, game.platformSlug, effectiveConfig, forResume)
+                commandForCustom(emulator, romFile, game.platformSlug, effectiveConfig, forResume, game.titleId)
             }
             is LaunchConfig.RetroArch -> commandForRetroArch(emulator, romFile, game, config, forResume)
             is LaunchConfig.CustomScheme -> commandForCustomScheme(emulator, romFile, config, forResume)
@@ -1449,69 +1448,16 @@ class GameLauncher @Inject constructor(
         return default
     }
 
-    private suspend fun resolveCoreName(game: GameEntity): String? {
-        val gameConfig = emulatorConfigDao.getByGameId(game.id)
-        if (gameConfig?.coreName != null) {
-            val corrected = normalizeLegacyCoreName(gameConfig.coreName, game.platformSlug)
-            Logger.debug(TAG, "Core selection: game-specific override -> $corrected")
-            return corrected
-        }
+    private suspend fun resolveCoreName(game: GameEntity): String? = retroArchCores.coreFor(game)
 
-        val platformConfig = emulatorConfigDao.getDefaultForPlatform(game.platformId)
-        if (platformConfig?.coreName != null) {
-            val corrected = normalizeLegacyCoreName(platformConfig.coreName, game.platformSlug)
-            Logger.debug(TAG, "Core selection: platform default -> $corrected")
-            return corrected
-        }
-
-        val defaultCore = EmulatorRegistry.getDefaultCore(game.platformSlug)
-        if (defaultCore != null) {
-            Logger.debug(TAG, "Core selection: registry default -> ${defaultCore.id}")
-            return defaultCore.id
-        }
-
-        val preferredCore = EmulatorRegistry.getPreferredCore(game.platformSlug)
-        Logger.debug(TAG, "Core selection: registry preferred -> $preferredCore")
-        return preferredCore
-    }
-
-    /**
-     * External RetroArch can run cores Argosy does not curate, so an unrecognised id is
-     * passed through untouched. An id belonging to the built-in catalogue is the one
-     * exception: it can only have been written for the built-in path, and pointing
-     * RetroArch at it names a core file it does not have and a save directory it never
-     * writes.
-     */
-    private fun normalizeLegacyCoreName(coreName: String, platformSlug: String): String {
-        val externalCores = EmulatorRegistry.getSelectableCores(platformSlug, isBuiltIn = false)
-        if (externalCores.any { it.id == coreName }) {
-            return coreName
-        }
-
-        val isBuiltinCore = com.nendo.argosy.libretro.LibretroCoreRegistry
-            .getCoresForPlatform(platformSlug).any { it.coreId == coreName }
-        if (isBuiltinCore) {
-            val fallback = EmulatorRegistry.getDefaultSelectableCore(platformSlug, isBuiltIn = false)?.id
-            if (fallback != null) {
-                Logger.warn(TAG, "Core '$coreName' is a built-in core; using '$fallback' for external RetroArch")
-                return fallback
-            }
-        }
-
-        val match = externalCores.find { it.id.startsWith(coreName) }
-        if (match != null) {
-            Logger.debug(TAG, "Core name corrected: $coreName -> ${match.id}")
-            return match.id
-        }
-        return coreName
-    }
-
-    private fun commandForCustom(
+    @androidx.annotation.VisibleForTesting
+    internal fun commandForCustom(
         emulator: EmulatorDef,
         romFile: File,
         platformSlug: String,
         config: LaunchConfig.Custom,
-        forResume: Boolean
+        forResume: Boolean,
+        titleId: String? = null
     ): EffectiveLaunchCommand? {
         if (config.useFileUri && emulator.launchAction == Intent.ACTION_VIEW) {
             return EffectiveLaunchCommand(
@@ -1587,6 +1533,13 @@ class GameLauncher @Inject constructor(
                     }
                     resolvedExtras += ResolvedExtra.StringExtra(key, value)
                 }
+                is ExtraValue.PathOrInstalledTitle -> {
+                    val extra = pathOrInstalledTitle(key, extraValue, romFile, titleId)
+                    if (extra.key == extraValue.titleIdKey) {
+                        Logger.info(TAG, "[Launch] ${romFile.name} is a package, launching its installed title ${extra.value}")
+                    }
+                    resolvedExtras += extra
+                }
                 is ExtraValue.Platform -> resolvedExtras += ResolvedExtra.StringExtra(key, platformSlug)
                 is ExtraValue.Literal -> resolvedExtras += ResolvedExtra.StringExtra(key, extraValue.value)
                 is ExtraValue.BooleanLiteral -> resolvedExtras += ResolvedExtra.BoolExtra(key, extraValue.value)
@@ -1594,15 +1547,21 @@ class GameLauncher @Inject constructor(
         }
 
         if (emulator.launchAction == Intent.ACTION_VIEW) {
-            val bindsPath = config.defaultDataBinding == RomBindingFormat.ABSOLUTE_PATH
-            val bindsDocUri = config.defaultDataBinding == RomBindingFormat.DOCUMENT_URI
+            val bindsDocument = config.defaultDataBinding == RomBindingFormat.DOCUMENT_URI
+            val document = when {
+                !bindsDocument -> null
+                documentUri != null -> documentUri
+                config.documentInRomFolderTree -> getRomFolderTreeDocumentUri(romFile)
+                else -> getDocumentUri(romFile)
+            }
+            val notGranted = config.defaultDataBinding == RomBindingFormat.ABSOLUTE_PATH || document != null
             val uri = when {
-                bindsPath -> Uri.parse(romFile.absolutePath)
-                bindsDocUri -> documentUri ?: getDocumentUri(romFile) ?: fileUri ?: getFileUri(romFile)
+                document != null -> document
+                config.defaultDataBinding == RomBindingFormat.ABSOLUTE_PATH -> Uri.parse(romFile.absolutePath)
                 else -> fileUri ?: getFileUri(romFile)
             }
             val mimeType = config.mimeTypeOverride ?: getMimeType(romFile)
-            val grantUris = if (bindsPath) mutableListOf() else mutableListOf(uri)
+            val grantUris = if (notGranted) mutableListOf() else mutableListOf(uri)
             if (documentUri != null && documentUri !in grantUris) {
                 grantUris += documentUri!!
             }
@@ -1620,7 +1579,7 @@ class GameLauncher @Inject constructor(
                     config.defaultIntentFlags(emulator)
                 },
                 grantReadUriTo = grantUris,
-                clipDataUri = documentUri ?: uri.takeUnless { bindsPath }
+                clipDataUri = documentUri ?: uri.takeUnless { notGranted }
             )
         }
 
@@ -1644,7 +1603,11 @@ class GameLauncher @Inject constructor(
                 if (providerUri !in grantUris) grantUris += providerUri
             }
             RomBindingFormat.DOCUMENT_URI -> {
-                val docUri = documentUri ?: getDocumentUri(romFile)
+                val docUri = documentUri ?: if (config.documentInRomFolderTree) {
+                    getRomFolderTreeDocumentUri(romFile)
+                } else {
+                    getDocumentUri(romFile)
+                }
                 if (docUri != null) {
                     defaultDataUri = docUri
                     if (docUri !in grantUris) grantUris += docUri
@@ -1817,7 +1780,7 @@ class GameLauncher @Inject constructor(
     }
 
     private fun commandForScummVM(emulator: EmulatorDef, romFile: File, forResume: Boolean): EffectiveLaunchCommand? {
-        val gameId = findScummVMGameId(romFile)
+        val gameId = ScummvmGame.of(romFile)?.target
         if (gameId == null) {
             Logger.error(TAG, "[ScummVM] No .scummvm file found for: ${romFile.name}")
             return null
@@ -1837,109 +1800,6 @@ class GameLauncher @Inject constructor(
                 LaunchConfig.ScummVM.defaultIntentFlags(emulator)
             }
         )
-    }
-
-    private fun findScummVMGameId(romFile: File): String? {
-        if (romFile.extension.equals("scummvm", ignoreCase = true)) {
-            return readScummVMFile(romFile)
-        }
-
-        if (romFile.isDirectory) {
-            val scummvmFile = romFile.listFiles()?.find {
-                it.extension.equals("scummvm", ignoreCase = true)
-            }
-            if (scummvmFile != null) {
-                return readScummVMFile(scummvmFile)
-            }
-        }
-
-        val parentDir = romFile.parentFile
-        if (parentDir != null) {
-            val scummvmFile = parentDir.listFiles()?.find {
-                it.extension.equals("scummvm", ignoreCase = true)
-            }
-            if (scummvmFile != null) {
-                return readScummVMFile(scummvmFile)
-            }
-        }
-
-        if (romFile.extension.equals("zip", ignoreCase = true)) {
-            findScummVMGameIdInZip(romFile)?.let {
-                Logger.debug(TAG, "[ScummVM] Found game ID in zip: $it")
-                return it
-            }
-        }
-
-        if (romFile.extension.equals("7z", ignoreCase = true)) {
-            findScummVMGameIdIn7z(romFile)?.let {
-                Logger.debug(TAG, "[ScummVM] Found game ID in 7z: $it")
-                return it
-            }
-        }
-
-        val derived = (if (romFile.isDirectory) romFile.name else romFile.nameWithoutExtension)
-            .lowercase()
-            .takeIf { it.isNotBlank() }
-        if (derived != null) {
-            Logger.debug(TAG, "[ScummVM] No .scummvm stub found; deriving game ID from name: $derived")
-            return derived
-        }
-
-        return null
-    }
-
-    private fun findScummVMGameIdIn7z(file: File): String? {
-        return try {
-            org.apache.commons.compress.archivers.sevenz.SevenZFile.builder().setFile(file).get().use { sevenZ ->
-                var entry = sevenZ.nextEntry
-                while (entry != null) {
-                    if (!entry.isDirectory && entry.name.endsWith(".scummvm", ignoreCase = true)) {
-                        val content = sevenZ.getInputStream(entry).bufferedReader().readText().trim()
-                        return@use if (content.isNotEmpty()) parseScummVMGameId(content) else null
-                    }
-                    entry = sevenZ.nextEntry
-                }
-                null
-            }
-        } catch (e: Exception) {
-            Logger.warn(TAG, "[ScummVM] Failed to read .scummvm from 7z: ${file.name}", e)
-            null
-        }
-    }
-
-    private fun findScummVMGameIdInZip(zipFile: File): String? {
-        return try {
-            java.util.zip.ZipFile(zipFile).use { zip ->
-                val scummvmEntry = zip.entries().asSequence().find { entry ->
-                    entry.name.endsWith(".scummvm", ignoreCase = true)
-                }
-                if (scummvmEntry != null) {
-                    val content = zip.getInputStream(scummvmEntry).bufferedReader().readText().trim()
-                    if (content.isNotEmpty()) parseScummVMGameId(content) else null
-                } else {
-                    null
-                }
-            }
-        } catch (e: Exception) {
-            Logger.warn(TAG, "[ScummVM] Failed to read .scummvm from zip: ${zipFile.name}", e)
-            null
-        }
-    }
-
-    private fun readScummVMFile(file: File): String? {
-        return try {
-            val content = file.readText().trim()
-            if (content.isEmpty()) return null
-            parseScummVMGameId(content)
-        } catch (e: Exception) {
-            Logger.warn(TAG, "[ScummVM] Failed to read .scummvm file: ${file.name}", e)
-            null
-        }
-    }
-
-    private fun parseScummVMGameId(content: String): String {
-        val colonIndex = content.indexOf(':')
-        return if (colonIndex != -1) content.substring(colonIndex + 1) else content
     }
 
     private fun getFileUri(file: File): Uri {
@@ -1972,6 +1832,15 @@ class GameLauncher @Inject constructor(
             "com.android.externalstorage.documents",
             "$volumeId:$relativePath"
         )
+    }
+
+    private fun getRomFolderTreeDocumentUri(file: File): Uri? {
+        val (volumeId, relativePath) = StoragePathUtils.extractVolumeAndPath(file.absolutePath)
+            ?: run {
+                Logger.warn(TAG, "Cannot build document URI for non-documentable path: ${file.absolutePath}")
+                return null
+            }
+        return romFolderTreeDocumentUri(volumeId, relativePath)
     }
 
     private fun resolveViewActivity(command: EffectiveLaunchCommand, pathOverride: String?): String? {
@@ -2263,7 +2132,6 @@ class GameLauncher @Inject constructor(
 
     private companion object {
         const val PRIMARY_CACHE_KEY = "base"
-        const val RETROARCH_ID_PREFIX = "retroarch"
         fun variantCacheKey(fileId: Long) = "v$fileId"
         val UPDATE_DLC_SUFFIX = Regex("(?i)[ _-]+(update|dlc)([ _-]?\\d+)?$")
         val UPDATE_DLC_TAG = Regex("(?i)\\[(upd|update|dlc)]")

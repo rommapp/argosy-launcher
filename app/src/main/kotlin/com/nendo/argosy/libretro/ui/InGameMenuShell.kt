@@ -2,9 +2,14 @@ package com.nendo.argosy.libretro.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableStateOf
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -12,9 +17,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -24,20 +30,39 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.components.Scrim
+import com.nendo.argosy.ui.components.overlayPanel
+import com.nendo.argosy.ui.components.rememberOverlayDepth
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.primitives.OverlayLift
+import com.nendo.argosy.ui.primitives.overlayLiftShadow
+import com.nendo.argosy.ui.theme.overlayDim
+import com.nendo.argosy.ui.theme.overlayShadow
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.theme.gripReserveBottomInset
 import com.nendo.argosy.ui.theme.motionSpec
 import com.nendo.argosy.ui.util.clickableNoFocus
+
+internal val LocalInGameLiveScrim = compositionLocalOf<MutableState<Boolean>?> { null }
+
+internal val LocalInGameMenuAtEnd = compositionLocalOf<MutableState<Boolean>?> { null }
+
+internal val LocalInGameMenuUnderlay = compositionLocalOf<(@Composable () -> Unit)?> { null }
+
+private class SectionHandlerSlot {
+    var handler: InputHandler? = null
+}
 
 @Composable
 internal fun InGameMenuPanel(
@@ -77,7 +102,7 @@ internal fun InGameMenuPanel(
     )
     val listWidth by animateDpAsState(
         targetValue = if (collapsed) {
-            DimensionTokens.Layout.inGameMenuRailWidth.dp * uiScale.scale
+            DimensionTokens.Layout.inGameMenuRailWidth.dp
         } else {
             condensedWidth
         },
@@ -85,21 +110,34 @@ internal fun InGameMenuPanel(
         label = "inGameMenuListWidth"
     )
 
-    val isDarkTheme = isSystemInDarkTheme()
-    val overlayColor = if (isDarkTheme) {
-        Color.Black.copy(alpha = SCRIM_ALPHA_DARK)
-    } else {
-        Color.White.copy(alpha = SCRIM_ALPHA_LIGHT)
+    val theme = LocalArgosyTheme.current
+    val depth = rememberOverlayDepth()
+    val overlayColor = overlayDim(theme.isDark, depth)
+    val panelShape = RoundedCornerShape(topEnd = Dimens.radiusContainer, bottomEnd = Dimens.radiusContainer)
+
+    val sectionSlot = remember { SectionHandlerSlot() }
+    if (openSection == null) sectionSlot.handler = null
+    val liveScrim = remember { mutableStateOf(false) }
+    val menuAtEndRequest = remember { mutableStateOf(false) }
+    val atEnd = collapsed && menuAtEndRequest.value
+    val currentAtEnd = rememberUpdatedState(atEnd)
+    val outerDirection = LocalLayoutDirection.current
+    val panelDirection = when {
+        !atEnd -> outerDirection
+        outerDirection == LayoutDirection.Ltr -> LayoutDirection.Rtl
+        else -> LayoutDirection.Ltr
     }
-    val panelShape = RoundedCornerShape(topEnd = Dimens.radiusXl, bottomEnd = Dimens.radiusXl)
+    val scrimAlpha by animateFloatAsState(
+        targetValue = if (collapsed && liveScrim.value) ComponentDefaults.Overlay.liveDimAlpha else overlayColor.alpha,
+        animationSpec = motionSpec(tween(Motion.durationContent)),
+        label = "inGameMenuScrim"
+    )
 
-    var sectionHandler: InputHandler? = null
-
-    Box(
+    Scrim(
+        color = overlayColor.copy(alpha = scrimAlpha),
+        depth = depth,
         modifier = Modifier
             .fillMaxSize()
-            .background(overlayColor)
-            .padding(bottom = gripReserveBottomInset())
             .clickableNoFocus {
                 if (currentOpenSection.value != null) {
                     currentOnCloseSection.value()
@@ -107,49 +145,75 @@ internal fun InGameMenuPanel(
                     currentOnAction.value(InGameMenuAction.Resume)
                 }
             },
-        contentAlignment = Alignment.CenterStart
+        contentAlignment = if (atEnd) Alignment.CenterEnd else Alignment.CenterStart
     ) {
-        Row(
-            modifier = Modifier
-                .width(panelWidth)
-                .fillMaxHeight()
-                .clip(panelShape)
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = PANEL_SURFACE_ALPHA))
-                .clickableNoFocus {}
-                .focusProperties { canFocus = false }
-        ) {
+        LocalInGameMenuUnderlay.current?.let { underlay ->
             Box(
                 modifier = Modifier
-                    .width(listWidth)
+                    .fillMaxSize()
+                    .drawWithContent {
+                        val covered = panelWidth.toPx()
+                        val left = if (atEnd) 0f else covered
+                        val right = if (atEnd) size.width - covered else size.width
+                        clipRect(left = left, right = right) { this@drawWithContent.drawContent() }
+                    }
+            ) { underlay() }
+        }
+        CompositionLocalProvider(LocalLayoutDirection provides panelDirection) {
+            Row(
+                modifier = Modifier
+                    .padding(bottom = gripReserveBottomInset())
+                    .width(panelWidth)
                     .fillMaxHeight()
+                    .overlayLiftShadow(
+                        if (atEnd) OverlayLift.InnerEdgeLeft else OverlayLift.InnerEdgeRight,
+                        panelShape,
+                        overlayShadow(theme.isDark, depth)
+                    )
+                    .clip(panelShape)
+                    .overlayPanel(shape = panelShape, framed = true)
+                    .clickableNoFocus {}
+                    .focusProperties { canFocus = false }
             ) {
-                list(collapsed)
-            }
-            if (openSection != null) {
-                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                val contentAlpha = remember(openSection) { Animatable(0f) }
-                val contentFade = motionSpec(tween<Float>(Motion.durationContent))
-                LaunchedEffect(openSection) {
-                    contentAlpha.animateTo(1f, contentFade)
-                }
                 Box(
                     modifier = Modifier
-                        .weight(1f)
+                        .width(listWidth)
                         .fillMaxHeight()
-                        .graphicsLayer { alpha = contentAlpha.value }
                 ) {
-                    sectionHandler = key(openSection) { sectionContent(openSection) }
+                    CompositionLocalProvider(LocalLayoutDirection provides outerDirection) {
+                        list(collapsed)
+                    }
+                }
+                if (openSection != null) {
+                    VerticalDivider(color = theme.hairlineLow)
+                    val contentAlpha = remember(openSection) { Animatable(0f) }
+                    val contentFade = motionSpec(tween<Float>(Motion.durationContent))
+                    LaunchedEffect(openSection) {
+                        contentAlpha.animateTo(1f, contentFade)
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .graphicsLayer { alpha = contentAlpha.value }
+                    ) {
+                        CompositionLocalProvider(
+                            LocalLayoutDirection provides outerDirection,
+                            LocalInGameLiveScrim provides liveScrim,
+                            LocalInGameMenuAtEnd provides menuAtEndRequest
+                        ) {
+                            sectionSlot.handler = key(openSection) { sectionContent(openSection) }
+                        }
+                    }
                 }
             }
         }
     }
 
-    val currentSectionHandler = rememberUpdatedState(sectionHandler)
-
     val shellHandler = remember {
         object : InputHandler {
             private fun forward(block: (InputHandler) -> InputResult): InputResult =
-                currentSectionHandler.value?.let(block) ?: InputResult.HANDLED
+                sectionSlot.handler?.let(block) ?: InputResult.HANDLED
 
             private fun forwardOrClose(block: (InputHandler) -> InputResult): InputResult {
                 if (!forward(block).handled) currentOnCloseSection.value()
@@ -158,8 +222,10 @@ internal fun InGameMenuPanel(
 
             override fun onUp(): InputResult = forward { it.onUp() }
             override fun onDown(): InputResult = forward { it.onDown() }
-            override fun onLeft(): InputResult = forwardOrClose { it.onLeft() }
-            override fun onRight(): InputResult = forward { it.onRight() }
+            override fun onLeft(): InputResult =
+                if (currentAtEnd.value) forward { it.onLeft() } else forwardOrClose { it.onLeft() }
+            override fun onRight(): InputResult =
+                if (currentAtEnd.value) forwardOrClose { it.onRight() } else forward { it.onRight() }
             override fun onConfirm(): InputResult = forward { it.onConfirm() }
             override fun onBack(): InputResult = forwardOrClose { it.onBack() }
             override fun onMenu(): InputResult = forward { it.onMenu() }
@@ -179,7 +245,3 @@ internal fun InGameMenuPanel(
 
     return if (openSection == null) listHandler else shellHandler
 }
-
-private const val SCRIM_ALPHA_DARK = 0.7f
-private const val SCRIM_ALPHA_LIGHT = 0.5f
-private const val PANEL_SURFACE_ALPHA = 0.95f

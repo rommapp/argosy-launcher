@@ -23,6 +23,7 @@
 
     <!-- ===== FrameSection ===== -->
 
+    <!-- Row that opens the bezel picker. "Frame" is the decorative border image around the game, not a video frame. -->
     <string name="settings_shell_frame_select_title">Select Frame</string>
     <!-- Row that picks the default bezel frame for the platform. %1$s is the frame's name. -->
     <string name="settings_shell_frame_auto_with_name">Auto (%1$s)</string>
@@ -45,9 +46,26 @@
 
     <!-- Tab label in the shader chain stack. %1$d is the 1-based position, %2$s the shader name. -->
     <string name="settings_shell_shaderstack_tab_label">%1$d. %2$s</string>
+    <!-- Screen title of the custom shader manager. -->
+    <string name="settings_shell_shaderstack_title">Custom Shaders</string>
+    <!-- Shown beside the title when the shader chain applies to every platform without its own chain. -->
+    <string name="settings_shell_shaderstack_scope_global">Global</string>
+    <!-- Accessibility description for the back arrow of the custom shader manager. -->
+    <string name="settings_shell_shaderstack_back_desc">Back</string>
+    <!-- Last tab of the shader chain. Opens the list of shaders that can be added. Verb phrase. -->
+    <string name="settings_shell_shaderstack_add_tab">Add Shader</string>
+    <!-- Options menu of a shader in the chain: moves it one place earlier in the chain. -->
+    <string name="settings_shell_shaderstack_option_move_left">Move Left</string>
+    <!-- Options menu of a shader in the chain: moves it one place later in the chain. -->
+    <string name="settings_shell_shaderstack_option_move_right">Move Right</string>
+    <!-- Options menu of a shader in the chain: takes it out of the chain. Verb. -->
+    <string name="settings_shell_shaderstack_option_remove">Remove</string>
+    <!-- Button hint: sets the focused shader value back to its default. Verb. -->
+    <string name="settings_shell_shaderstack_hint_reset">Reset</string>
     <!-- Accessibility description for the live shader preview image. Noun phrase. -->
     <string name="settings_shell_shaderstack_preview_desc">Shader preview</string>
     <string name="settings_shell_shaderstack_no_preview">No preview</string>
+    <string name="settings_shell_shaderstack_preview_failed">This shader failed to compile, so it can\'t be previewed</string>
     <string name="settings_shell_shaderstack_empty">No shaders in chain</string>
     <string name="settings_shell_shaderstack_no_params">No adjustable parameters</string>
 
@@ -95,7 +113,6 @@
         <item quantity="one">Update %d core</item>
         <item quantity="other">Update all %d cores</item>
     </plurals>
-    <string name="settings_shell_coremanagement_update_all_subtitle">Download the newest build of every core marked for update</string>
     <!-- Subtitle of the update-all row before the first core starts downloading. -->
     <string name="settings_shell_coremanagement_update_all_starting">Starting&#8230;</string>
     <!-- Subtitle of the update-all row while it runs. %1$s is the core name, %2$d its position, %3$d the total. -->
@@ -124,81 +141,88 @@
     <string name="settings_shell_builtinvideo_state_trailing_custom_platform">(custom for this platform)</string>
     <string name="settings_shell_builtinvideo_state_trailing_from_global">(from global)</string>
 
-    <!-- ===== SettingsFooter.kt (standalone, unused default footer) ===== -->
-
-    <string name="settings_shell_footer_standalone_navigate">Navigate</string>
-    <string name="settings_shell_footer_standalone_select">Select</string>
-    <string name="settings_shell_footer_standalone_back">Back</string>
 
     <!-- ===== SettingsScreen: section header titles ===== -->
 
-    <string name="settings_shell_header_main">SETTINGS</string>
-    <string name="settings_shell_header_accounts">ACCOUNTS</string>
+    <string name="settings_shell_header_main">Settings</string>
+    <!-- Breadcrumb over a settings sub-screen: the parent screen's name, then a separator. -->
+    <string name="settings_frame_breadcrumb_parent" translatable="false">%1$s /</string>
+    <string name="settings_shell_header_accounts">Accounts</string>
     <!-- Proper name of the RomM server this launcher talks to; never translated. -->
-    <string name="settings_shell_header_romm" translatable="false">ROMM</string>
-    <string name="settings_shell_header_saves">SAVES</string>
-    <string name="settings_shell_header_sync_settings">SYNC SETTINGS</string>
-    <string name="settings_shell_header_steam" translatable="false">STEAM</string>
+    <string name="settings_shell_header_romm" translatable="false">RomM</string>
+    <!-- Heading of the settings screen for saved games. "Saves" is a noun, plural: saved games, not the verb. -->
+    <string name="settings_shell_header_saves">Saves</string>
+    <string name="settings_shell_header_sync_settings">Sync Settings</string>
+    <string name="settings_shell_header_steam" translatable="false">Steam</string>
     <!-- Proper name of the media server this launcher talks to; never translated. -->
-    <string name="settings_shell_header_jellyfin" translatable="false">JELLYFIN</string>
+    <string name="settings_shell_header_jellyfin" translatable="false">Jellyfin</string>
     <!-- Proper name of the outside achievements service; never translated. -->
-    <string name="settings_shell_header_retroachievements" translatable="false">RETROACHIEVEMENTS</string>
-    <string name="settings_shell_header_storage">STORAGE</string>
-    <string name="settings_shell_header_storage_games">GAMES STORAGE</string>
-    <string name="settings_shell_header_storage_media">MEDIA STORAGE</string>
+    <string name="settings_shell_header_retroachievements" translatable="false">RetroAchievements</string>
+    <string name="settings_shell_header_storage">Storage</string>
+    <string name="settings_shell_header_storage_games">Games Storage</string>
+    <string name="settings_shell_header_storage_media">Media Storage</string>
     <!-- Fallback heading for the per-platform storage screen when the platform name is blank. -->
-    <string name="settings_shell_header_storage_platform_games_fallback">PLATFORM GAMES</string>
-    <!-- Header of the list of games RomM does not have. Shown in capitals. -->
-    <string name="settings_shell_header_storage_local_only">LOCAL-ONLY GAMES</string>
-    <string name="settings_shell_header_storage_caches">CACHES &amp; SYSTEM</string>
+    <string name="settings_shell_header_storage_platform_games_fallback">Platform Games</string>
+    <!-- Header of the list of games RomM does not have. -->
+    <string name="settings_shell_header_storage_local_only">Local-Only Games</string>
+    <string name="settings_shell_header_storage_caches">Caches &amp; System</string>
     <!-- Heading of the play-time hub. "Play" is the noun: time spent playing. -->
-    <string name="settings_shell_header_play_time">PLAY TIME</string>
-    <string name="settings_shell_header_play_time_platforms">PLAY BY PLATFORM</string>
-    <string name="settings_shell_header_play_time_devices">PLAY BY DEVICE</string>
-    <string name="settings_shell_header_play_time_games">PLAY BY GAME</string>
-    <string name="settings_shell_header_theme">THEME</string>
-    <string name="settings_shell_header_audio">AUDIO</string>
-    <string name="settings_shell_header_theme_sounds">SOUNDS</string>
-    <string name="settings_shell_header_theme_music">MUSIC</string>
-    <string name="settings_shell_header_theme_fonts">FONTS</string>
-    <string name="settings_shell_header_theme_backdrop">SURFACE BACKDROP</string>
-    <string name="settings_shell_header_interface">INTERFACE</string>
-    <string name="settings_shell_header_box_art">BOX ART</string>
-    <string name="settings_shell_header_controller_grip">CONTROLLER GRIP</string>
-    <string name="settings_shell_header_home_screen">HOME SCREEN</string>
-    <string name="settings_shell_header_presentation">PRESENTATION</string>
-    <string name="settings_shell_header_library_view">LIBRARY</string>
-    <string name="settings_shell_header_displays">DISPLAYS</string>
-    <string name="settings_shell_header_screens">SCREEN LAYOUT</string>
+    <string name="settings_shell_header_play_time">Play Time</string>
+    <!-- Heading of the play-time breakdown per platform. "Play" is the noun: time spent playing, not a command. -->
+    <string name="settings_shell_header_play_time_platforms">Play by Platform</string>
+    <!-- Heading of the play-time breakdown per device. "Play" is the noun: time spent playing, not a command. -->
+    <string name="settings_shell_header_play_time_devices">Play by Device</string>
+    <!-- Heading of the play-time breakdown per game. "Play" is the noun: time spent playing, not a command. -->
+    <string name="settings_shell_header_play_time_games">Play by Game</string>
+    <string name="settings_shell_header_theme">Theme</string>
+    <string name="settings_shell_header_audio">Audio</string>
+    <string name="settings_shell_header_theme_sounds">Sounds</string>
+    <string name="settings_shell_header_theme_music">Music</string>
+    <string name="settings_shell_header_theme_fonts">Fonts</string>
+    <string name="settings_shell_header_theme_backdrop">Surface Backdrop</string>
+    <string name="settings_shell_header_interface">Interface</string>
+    <string name="settings_shell_header_box_art">Box Art</string>
+    <string name="settings_shell_header_controller_grip">Controller Grip</string>
+    <!-- Header of the page that lays out the overlay drawn over games, with a preview of the screen. -->
+    <string name="settings_shell_header_game_overlay">Game Overlay</string>
+    <string name="settings_shell_header_game_buttons">Gamepad Buttons</string>
+    <string name="settings_shell_header_home_screen">Home Screen</string>
+    <string name="settings_shell_header_presentation">Presentation</string>
+    <string name="settings_shell_header_library_view">Library</string>
+    <string name="settings_shell_header_displays">Displays</string>
+    <string name="settings_shell_header_screens">Screen Layout</string>
     <!-- "LED" is the RGB light strip on some handhelds; commonly left untranslated. -->
-    <string name="settings_shell_header_ambient_led">LED CONTROL</string>
-    <string name="settings_shell_header_navigation">NAVIGATION</string>
-    <string name="settings_shell_header_platforms">PLATFORMS</string>
-    <string name="settings_shell_header_builtin_emulator">BUILT-IN EMULATOR</string>
+    <string name="settings_shell_header_ambient_led">LED Control</string>
+    <string name="settings_shell_header_navigation">Navigation</string>
+    <string name="settings_shell_header_platforms">Platforms</string>
+    <string name="settings_shell_header_builtin_emulator">Built-in Emulator</string>
     <!-- Fallback heading for a platform detail screen when the platform's own name is unknown. -->
-    <string name="settings_shell_header_platform_detail_fallback">PLATFORM</string>
-    <string name="settings_shell_header_builtin_video">BUILT-IN A/V &amp; PERFORMANCE</string>
-    <string name="settings_shell_header_builtin_controls">BUILT-IN CONTROLS</string>
-    <!-- "SAVES" is a noun, plural: saved games, not the verb. -->
-    <string name="settings_shell_header_builtin_saves">BUILT-IN SAVES</string>
-    <string name="settings_shell_header_core_management">MANAGE CORES</string>
-    <string name="settings_shell_header_core_options">CORE OPTIONS</string>
+    <string name="settings_shell_header_platform_detail_fallback">Platform</string>
+    <string name="settings_shell_header_builtin_video">Built-in A/V &amp; Performance</string>
+    <string name="settings_shell_header_builtin_controls">Built-in Controls</string>
+    <!-- "Saves" is a noun, plural: saved games, not the verb. -->
+    <string name="settings_shell_header_builtin_saves">Built-in Saves</string>
+    <!-- Heading of the screen that downloads and picks emulator cores. "Cores" are libretro emulator cores, not CPU cores. -->
+    <string name="settings_shell_header_core_management">Manage Cores</string>
+    <!-- Heading of the per-core settings screen. "Core" is a libretro emulator core, not a CPU core. -->
+    <string name="settings_shell_header_core_options">Core Options</string>
     <!-- "BIOS" is the console startup firmware file; commonly left untranslated. -->
-    <string name="settings_shell_header_bios">BIOS FILES</string>
-    <string name="settings_shell_header_shader_stack">SHADER CHAIN</string>
-    <string name="settings_shell_header_frame_picker">SELECT FRAME</string>
-    <string name="settings_shell_header_permissions">PERMISSIONS</string>
+    <string name="settings_shell_header_bios">BIOS Files</string>
+    <string name="settings_shell_header_shader_stack">Shader Chain</string>
+    <!-- Heading of the bezel picker. "Frame" is the decorative border image around the game, not a video frame. -->
+    <string name="settings_shell_header_frame_picker">Select Frame</string>
+    <string name="settings_shell_header_permissions">Permissions</string>
     <!-- "GPU" is the graphics chip. -->
-    <string name="settings_shell_header_drivers">GPU DRIVERS</string>
-    <string name="settings_shell_header_performance_profiles">PERFORMANCE PROFILES</string>
+    <string name="settings_shell_header_drivers">GPU Drivers</string>
+    <string name="settings_shell_header_performance_profiles">Performance Profiles</string>
     <!-- Fallback heading for the profile editor when the profile's own name is unknown. -->
-    <string name="settings_shell_header_performance_profile_fallback">PROFILE</string>
+    <string name="settings_shell_header_performance_profile_fallback">Profile</string>
     <!-- X-button hint on a saved performance profile: opens Rename, Duplicate and Delete. Noun, plural. -->
     <string name="settings_shell_footer_performance_profile_options">Options</string>
-    <string name="settings_shell_header_about">ABOUT</string>
-    <string name="settings_shell_header_social">SOCIAL</string>
-    <!-- Heading of the Wi-Fi and Bluetooth settings screen. Shown in capitals. -->
-    <string name="settings_shell_header_network">NETWORK AND BLUETOOTH</string>
+    <string name="settings_shell_header_about">About</string>
+    <string name="settings_shell_header_social">Social</string>
+    <!-- Heading of the Wi-Fi and Bluetooth settings screen. -->
+    <string name="settings_shell_header_network">Network and Bluetooth</string>
     <!-- Small label next to the header showing "no specific platform is selected". Adjective. -->
     <string name="settings_shell_header_context_global">Global</string>
 
@@ -445,10 +469,6 @@
     <string name="settings_shell_footer_navigate">Navigate</string>
     <!-- Same hint, shown only while the shader stack's vertical param list has focus. -->
     <string name="settings_shell_footer_navigate_vertical">Navigate</string>
-    <string name="settings_shell_footer_preview_shape">Preview Shape</string>
-    <string name="settings_shell_footer_preview_game">Preview Game</string>
-    <!-- LB/RB hint on the shader stack screen: cycles which shader tab has focus. Noun. -->
-    <string name="settings_shell_footer_shader">Shader</string>
     <string name="settings_shell_footer_reorder">Reorder</string>
     <string name="settings_shell_footer_adjust_shaderstack">Adjust</string>
     <!-- A-button hint on the shader stack screen: resets the focused parameter. Verb. -->
@@ -461,8 +481,6 @@
     <string name="settings_shell_footer_shaderstack_move">Move</string>
     <!-- Footer hint while a shader is picked up in the stack. Verb: puts the stack back the way it was. -->
     <string name="settings_shell_footer_shaderstack_cancel">Cancel</string>
-    <!-- LB/RB hint that cycles the platform context on built-in video/controls screens. Noun. -->
-    <string name="settings_shell_footer_platform_builtin">Platform</string>
     <string name="settings_shell_footer_reset_to_default_builtinvideo">Reset to Default</string>
     <!-- Y hint on the Storage page's built-in save and state folder rows: puts the folder back to
          the internal default. Verb phrase. -->
@@ -470,9 +488,6 @@
     <string name="settings_shell_footer_reset_to_default_thememusic">Reset to Default</string>
     <string name="settings_shell_footer_sample">Sample</string>
     <string name="settings_shell_footer_reset_to_default_themesounds">Reset to Default</string>
-    <!-- LB/RB hint that cycles the platform context on the core options screen. Separate site
-         from the built-in video/controls one above. Noun. -->
-    <string name="settings_shell_footer_platform_coreoptions">Platform</string>
     <string name="settings_shell_footer_reset_to_default_coreoptions">Reset to Default</string>
     <string name="settings_shell_footer_force_sync">Force Sync</string>
     <string name="settings_shell_footer_folders_scan">Folders / Scan</string>
@@ -492,8 +507,6 @@
     <!-- Play-time game list: deletes the focused game's play history. Verb phrase. -->
     <string name="settings_shell_footer_play_time_delete">Delete records</string>
     <string name="settings_shell_footer_category">Category</string>
-    <!-- Trigger hint on the top-level settings list: jumps between the header groups. Noun. -->
-    <string name="settings_shell_footer_main_group">Section</string>
     <string name="settings_shell_footer_delete">Delete</string>
     <!-- D-pad hint on the platform detail screen: adjusts the focused row's value. Separate
          site from the shader stack "Adjust" hint above. -->
@@ -502,18 +515,12 @@
     <!-- Y-button hint on the platform detail screen: resets the focused row's override. Separate
          site from the shader stack "Reset" hint above. -->
     <string name="settings_shell_footer_reset_platformdetail">Reset</string>
-    <!-- Bumper hint on the Display Targets screen: jumps to the previous or next screen group.
-         Noun: one of the device's screens. -->
-    <string name="settings_shell_footer_launch_targets_screen">Screen</string>
     <!-- Y-button hint on the Display Targets screen: returns the focused row to the default
          screen. Verb. -->
     <string name="settings_shell_footer_launch_targets_reset">Reset</string>
     <!-- Footer hint on a saved network or paired device in the Network and Bluetooth settings:
          keep the button held to make the device forget it. Verb phrase. -->
     <string name="settings_shell_footer_network_forget">Hold to forget</string>
-    <!-- Bumper hint on the Network and Bluetooth screen: jumps to the previous or next group
-         (Wi-Fi, nearby networks, Bluetooth, found controllers). Noun. -->
-    <string name="settings_shell_footer_network_group">Section</string>
     <!-- A-button hint label when the focused row is a toggle. Verb. -->
     <string name="settings_shell_footer_toggle_label">Toggle</string>
     <!-- A-button hint label when the focused row opens a sub-screen. Verb. -->
@@ -523,7 +530,6 @@
     <!-- A-button hint label for an ordinary selectable row, the screen-wide default. Separate
          site from the platform detail one above. Verb. -->
     <string name="settings_shell_footer_select_default">Select</string>
-    <string name="settings_shell_footer_display">Display</string>
     <string name="settings_shell_footer_enable">Enable</string>
     <!-- Footer hint on the platforms list that picks up the focused platform to change its place in the platform order. Verb. -->
     <string name="settings_shell_footer_platforms_reorder">Reorder</string>
@@ -540,8 +546,6 @@
     <!-- Y-button hint that resets a built-in saves per-platform override. Separate site. -->
     <string name="settings_shell_footer_reset_builtinsaves_override">Reset</string>
     <string name="settings_shell_footer_back">Back</string>
-    <!-- Footer hint for the shoulder triggers that switch the local-only game list's location tab. -->
-    <string name="settings_shell_footer_local_only_location">Location</string>
     <!-- Y-button hint on the Shortcuts rows that removes the assigned button. Verb. -->
     <string name="settings_shell_footer_unassign_shortcut">Unassign</string>
     <!-- Y-button hint on the Home and Back combo rows that restores the default combo. Verb. -->

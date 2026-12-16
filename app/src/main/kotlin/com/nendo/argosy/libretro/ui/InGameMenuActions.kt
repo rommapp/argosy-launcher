@@ -29,6 +29,15 @@ enum class InGameMenuSection(val action: InGameMenuAction) {
     NETPLAY(InGameMenuAction.Netplay)
 }
 
+internal fun inGameOpensSection(action: InGameMenuAction): Boolean =
+    InGameMenuSection.entries.any { it.action == action }
+
+internal fun inGameRailShows(action: InGameMenuAction): Boolean =
+    action == InGameMenuAction.Resume || inGameOpensSection(action)
+
+internal fun inGameSitsApart(action: InGameMenuAction): Boolean =
+    action == InGameMenuAction.Reset || action == InGameMenuAction.Quit
+
 val InGameMenuAction.icon: ImageVector
     get() = when (this) {
         InGameMenuAction.SwapDisc -> Icons.Filled.Album

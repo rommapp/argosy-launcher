@@ -15,7 +15,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.theme.Dimens
 
 /**
@@ -95,7 +95,7 @@ fun QuickOptionsModal(title: String, options: List<QuickOption>, onDismiss: () -
     }
     ModalInputEffect(active = true, handler = inputHandler)
 
-    NestedModal(title = title, onDismiss = onDismiss) {
+    Modal(centered = true, title = title, onDismiss = onDismiss) {
         val listState = rememberLazyListState()
         FocusedScroll(listState = listState, focusedIndex = focusIndex.intValue)
         LazyColumn(

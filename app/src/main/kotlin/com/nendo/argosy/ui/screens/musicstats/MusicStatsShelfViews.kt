@@ -27,7 +27,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.nendo.argosy.ui.components.boxArtFrame
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -40,13 +42,12 @@ import com.nendo.argosy.domain.model.MusicArt
 import com.nendo.argosy.domain.model.MusicMonthTotals
 import com.nendo.argosy.domain.music.MusicStatsCalendar
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
-import com.nendo.argosy.ui.primitives.EnumValueControl
+import com.nendo.argosy.ui.primitives.StepperControl
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.music.rememberMusicArtModel
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -63,13 +64,11 @@ fun MusicStatsMonthHeader(
     val theme = LocalArgosyTheme.current
     val separator = stringResource(R.string.music_library_separator)
     Column(modifier = modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingSm)) {
-        EnumValueControl(
-            value = formatMonthYear(MusicStatsCalendar.toYearMonth(yearMonth)),
+        StepperControl(
+            display = formatMonthYear(MusicStatsCalendar.toYearMonth(yearMonth)),
             focused = isFocused,
-            onPrev = { onStep(-1) },
-            onNext = { onStep(1) },
-            onOpen = {},
-            valueColor = theme.textPrimary
+            onDecrement = { onStep(-1) },
+            onIncrement = { onStep(1) }
         )
         if (totals != null && totals.playCount + totals.trackCount > 0) {
             Text(
@@ -86,7 +85,7 @@ fun MusicStatsMonthHeader(
                     pluralStringResource(R.plurals.music_stats_count_days, totals.activeDays, totals.activeDays)
                 ).joinToString(separator),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -172,14 +171,14 @@ private fun ShelfHeading(shelf: MusicStatsShelf, yearMonth: Int, isFocused: Bool
                 Text(
                     text = stringResource(kicker),
                     style = MaterialTheme.typography.labelMedium,
-                    color = theme.textMute,
+                    color = theme.textFaint,
                     maxLines = 1
                 )
             }
             Text(
                 text = musicStatsShelfTitle(shelf.title, yearMonth),
                 style = MaterialTheme.typography.titleMedium,
-                color = if (isFocused) theme.textPrimary else theme.textDim,
+                color = if (isFocused) theme.textPrimary else theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -188,7 +187,7 @@ private fun ShelfHeading(shelf: MusicStatsShelf, yearMonth: Int, isFocused: Bool
             Text(
                 text = musicStatsListened(shelf.listenedMs),
                 style = MaterialTheme.typography.labelLarge,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 modifier = Modifier.padding(start = Dimens.spacingSm)
             )
@@ -198,7 +197,6 @@ private fun ShelfHeading(shelf: MusicStatsShelf, yearMonth: Int, isFocused: Bool
 
 @Composable
 private fun GameCover(coverPath: String) {
-    val scale = LocalUiScale.current.scale
     AsyncImage(
         model = coverPath,
         contentDescription = null,
@@ -206,10 +204,10 @@ private fun GameCover(coverPath: String) {
         modifier = Modifier
             .padding(start = Dimens.spacingLg)
             .size(
-                ComponentDefaults.MusicStats.gameCoverWidthDp.dp * scale,
-                ComponentDefaults.MusicStats.gameCoverHeightDp.dp * scale
+                ComponentDefaults.MusicStats.gameCoverWidthDp.dp,
+                ComponentDefaults.MusicStats.gameCoverHeightDp.dp
             )
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(LocalArgosyTheme.current.surfaceRaised)
     )
 }
@@ -224,11 +222,9 @@ private fun CoverTile(
     onTap: () -> Unit,
     onLongPress: () -> Unit
 ) {
-    val width = size * LocalUiScale.current.scale
-    val shape = RoundedCornerShape(Dimens.radiusSm)
     Column(
         modifier = Modifier
-            .width(width)
+            .width(size)
             .clickableNoFocus(onClick = onTap, onLongClick = onLongPress)
     ) {
         TileArt(
@@ -237,8 +233,10 @@ private fun CoverTile(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.Ring, shape = shape)
-                .clip(shape)
+                .boxArtFrame(
+                    isFocused = isFocused,
+                    background = SolidColor(LocalArgosyTheme.current.surfaceRaised)
+                )
         )
         TileText(title = title, subtitle = subtitle, isFocused = isFocused)
     }
@@ -258,7 +256,7 @@ private fun ArtistTile(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
         modifier = Modifier
-            .width(ComponentDefaults.MusicStats.artistTileWidthDp.dp * LocalUiScale.current.scale)
+            .width(ComponentDefaults.MusicStats.artistTileWidthDp.dp)
             .clip(shape)
             .background(theme.surfaceRaised)
             .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, tint = theme.textPrimary, shape = shape)
@@ -268,7 +266,7 @@ private fun ArtistTile(
         Icon(
             imageVector = Icons.Filled.Person,
             contentDescription = null,
-            tint = theme.textMute,
+            tint = theme.textFaint,
             modifier = Modifier.size(Dimens.iconMd)
         )
         TileText(title = name, subtitle = musicStatsListened(listenedMs), isFocused = isFocused)
@@ -284,7 +282,7 @@ private fun TileArt(art: MusicArt?, fallback: ImageVector, modifier: Modifier) {
             Icon(
                 imageVector = fallback,
                 contentDescription = null,
-                tint = theme.textMute,
+                tint = theme.textFaint,
                 modifier = Modifier.size(Dimens.iconLg)
             )
         } else {
@@ -305,7 +303,7 @@ private fun TileText(title: String, subtitle: String?, isFocused: Boolean) {
         Text(
             text = title,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (isFocused) theme.textPrimary else theme.textDim,
+            color = if (isFocused) theme.textPrimary else theme.textSecondary,
             maxLines = ComponentDefaults.MusicStats.tileTitleMaxLines,
             overflow = TextOverflow.Ellipsis
         )
@@ -313,7 +311,7 @@ private fun TileText(title: String, subtitle: String?, isFocused: Boolean) {
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = theme.textMute,
+                color = theme.textFaint,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

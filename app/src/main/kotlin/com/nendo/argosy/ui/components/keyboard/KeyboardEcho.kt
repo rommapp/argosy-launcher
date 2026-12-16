@@ -48,7 +48,6 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 @Composable
@@ -66,17 +65,22 @@ internal fun KeyboardEcho(
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val error = state.error
     val labelText = error ?: state.label
-    val labelColor = if (error != null) theme.destructive else theme.textDim
+    val labelColor = if (error != null) theme.statusCritical else theme.textSecondary
     val password = state.fieldType == KeyboardFieldType.PASSWORD
     val mask = remember { PasswordVisualTransformation().mask }
-    val shown = if (password) String(CharArray(state.text.length) { mask }) else state.text
+    val oneLineEcho = compact || !multiline
+    val shown = when {
+        password -> String(CharArray(state.text.length) { mask })
+        oneLineEcho -> state.text.replace(ECHO_LINE_BREAK, ECHO_LINE_BREAK_MARK)
+        else -> state.text
+    }
     val announcement = if (password) {
         pluralStringResource(R.plurals.ui_keyboard_password_announce, state.text.length, state.text.length)
     } else {
         state.text
     }
     val counter = echoCounter(state)
-    val rim = if (error != null) Modifier.border(Dimens.borderThin, theme.destructive, shape) else Modifier
+    val rim = if (error != null) Modifier.border(Dimens.borderThin, theme.statusCritical, shape) else Modifier
 
     Row(
         modifier = modifier
@@ -125,7 +129,7 @@ internal fun KeyboardEcho(
             Text(
                 text = counter,
                 style = MaterialTheme.typography.labelMedium,
-                color = LocalLauncherTheme.current.semanticColors.warning,
+                color = LocalArgosyTheme.current.statusWarning,
                 maxLines = 1
             )
         }
@@ -133,7 +137,7 @@ internal fun KeyboardEcho(
         if (state.pasteAvailable) {
             val pasteFocused = state.pasteFocused && !state.focusOutside
             KeySurface(
-                fill = theme.surfaceElevated,
+                fill = theme.surfaceOverlay,
                 focused = pasteFocused,
                 enabled = state.enabled,
                 onTap = onPasteTap,
@@ -152,6 +156,15 @@ internal fun KeyboardEcho(
         }
     }
 }
+
+private fun TextLayoutResult.cursorRectWithin(index: Int) =
+    getCursorRect(index.coerceIn(0, layoutInput.text.length))
+
+private const val ECHO_LINE_BREAK = '\n'
+
+private const val ECHO_LINE_BREAK_MARK_CODE = 0x21B5
+
+private val ECHO_LINE_BREAK_MARK = Char(ECHO_LINE_BREAK_MARK_CODE)
 
 @Composable
 private fun echoCounter(state: KeyboardUiState): String? {
@@ -182,7 +195,7 @@ private fun EchoText(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val caretColor = theme.focusAccent
+    val caretColor = theme.accent
     val caretWidth = Dimens.borderMedium
     val scroll = rememberScrollState()
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
@@ -192,7 +205,7 @@ private fun EchoText(
     LaunchedEffect(caretIndex, layout, multiline) {
         val result = layout
         if (multiline || result == null) return@LaunchedEffect
-        val rect = result.getCursorRect(caretIndex)
+        val rect = result.cursorRectWithin(caretIndex)
         val start = scroll.value
         val end = start + scroll.viewportSize
         val target = when {
@@ -207,7 +220,7 @@ private fun EchoText(
         Text(
             text = if (empty) placeholder.orEmpty() else text,
             style = MaterialTheme.typography.bodyLarge,
-            color = if (empty) theme.textMute else theme.textPrimary,
+            color = if (empty) theme.textFaint else theme.textPrimary,
             softWrap = multiline,
             maxLines = if (multiline) Int.MAX_VALUE else 1,
             onTextLayout = { layout = it },
@@ -222,7 +235,7 @@ private fun EchoText(
                 .drawWithContent {
                     drawContent()
                     val result = layout ?: return@drawWithContent
-                    val rect = result.getCursorRect(caretIndex)
+                    val rect = result.cursorRectWithin(caretIndex)
                     drawRect(
                         color = caretColor,
                         topLeft = Offset(rect.left, rect.top),

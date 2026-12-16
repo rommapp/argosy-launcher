@@ -57,7 +57,6 @@
     <string name="settings_missing_empty_title">No hay juegos perdidos</string>
     <string name="settings_missing_empty_subtitle">Todos los juegos de este dispositivo conservan su archivo</string>
     <string name="settings_missing_find_all_title">Buscar todos en este dispositivo</string>
-    <string name="settings_missing_find_all_subtitle">Busca estos archivos en el almacenamiento de este dispositivo</string>
     <plurals name="settings_missing_searching">
         <item quantity="one">%d archivo revisado...</item>
         <item quantity="many">%d archivos revisados...</item>

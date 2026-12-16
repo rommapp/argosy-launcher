@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retroarch_sideload_core_title">RetroArch में %1$s इंस्टॉल करें</string>
+    <string name="retroarch_sideload_core_message">RetroArch खुद %1$s डाउनलोड नहीं कर सकता। Argosy ने इसे %2$s में कॉपी कर दिया है। गेम शुरू करने से पहले RetroArch में Load Core > Install or Restore a Core खोलें और इसे चुनें।</string>
+    <string name="retroarch_sideload_core_message_not_placed">RetroArch खुद %1$s डाउनलोड नहीं कर सकता, और Argosy इसे %2$s में कॉपी नहीं कर सका। कोर को वहाँ रखें, फिर गेम शुरू करने से पहले RetroArch में Load Core > Install or Restore a Core खोलें।</string>
+    <string name="retroarch_sideload_core_open">RetroArch खोलें</string>
+    <string name="retroarch_sideload_core_dismiss">ठीक है</string>
+</resources>

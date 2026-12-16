@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 /**
  * A game's art blurred behind a screen, under a scrim that keeps the screen's text readable.
@@ -29,7 +29,7 @@ fun GameArtBackdrop(imagePath: String?, modifier: Modifier = Modifier) {
  */
 @Composable
 fun BlurredBackdrop(model: Any?, modifier: Modifier = Modifier, strength: Float = 1f) {
-    val isDark = LocalLauncherTheme.current.isDarkTheme
+    val isDark = LocalArgosyTheme.current.isDark
     val scrim = if (isDark) Color.Black else Color.White
     Box(modifier = modifier.fillMaxSize()) {
         if (model != null) {

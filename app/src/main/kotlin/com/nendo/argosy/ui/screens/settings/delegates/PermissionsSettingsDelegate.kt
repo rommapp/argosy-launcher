@@ -8,7 +8,7 @@ import com.nendo.argosy.data.permissions.PermissionGrant
 import com.nendo.argosy.data.permissions.PermissionRegistry
 import com.nendo.argosy.data.permissions.PermissionWatch
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.domain.model.PermissionAvailability
 import com.nendo.argosy.hardware.ScreenCaptureManager
@@ -37,7 +37,7 @@ class PermissionsSettingsDelegate @Inject constructor(
     private val permissionWatch: PermissionWatch,
     private val screenCaptureManager: ScreenCaptureManager,
     private val displayPreferences: DisplayPreferencesRepository,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferences: SyncPreferencesRepository,
     private val privilegedAccess: PrivilegedAccess
 ) {
     private val _state = MutableStateFlow(PermissionsState())
@@ -53,7 +53,7 @@ class PermissionsSettingsDelegate @Inject constructor(
         this.scope = scope
         scope.launch {
             combine(
-                displayPreferences.preferences.map { it.lockScreenArt }.distinctUntilChanged(),
+                displayPreferences.preferences.map { it.lockScreen.showsArt }.distinctUntilChanged(),
                 screenCaptureManager.hasPermission
             ) { art, _ -> art }.collect {
                 lockScreenArt = it
@@ -93,7 +93,7 @@ class PermissionsSettingsDelegate @Inject constructor(
             PermissionAvailability.CHECKING, PermissionAvailability.UNAVAILABLE -> return
             PermissionAvailability.MISSING -> grant(permission)
             PermissionAvailability.GRANTED -> target.launch {
-                val saveSyncEnabled = preferencesRepository.preferences.first().saveSyncEnabled
+                val saveSyncEnabled = syncPreferences.preferences.first().saveSyncEnabled
                 if (permission.syncRequired && saveSyncEnabled) {
                     _state.update { it.copy(saveSyncWarning = permission) }
                 } else {

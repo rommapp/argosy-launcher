@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,6 +34,7 @@ import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import androidx.compose.foundation.background
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -51,14 +52,23 @@ fun QuickMenuGameRow(
     runningChip: String? = null
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(Dimens.menuRowHeightLg)
+            .then(
+                if (isFocused) {
+                    Modifier
+                } else {
+                    Modifier.background(theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha), shape)
+                }
+            )
             .argosyFocusIndicators(
                 focused = isFocused,
-                indicators = FocusIndicators(fill = true, ring = true),
-                shape = RoundedCornerShape(Dimens.radiusControl)
+                indicators = FocusIndicators.ListRow,
+                shape = shape
             )
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
@@ -68,8 +78,8 @@ fun QuickMenuGameRow(
         if (rank != null) {
             Text(
                 text = stringResource(R.string.ui_quick_menu_most_played_rank_short, rank),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (isFocused) theme.accentInk else theme.textDim,
+                style = type.fact,
+                color = if (isFocused) theme.textPrimary else theme.textSecondary,
                 textAlign = TextAlign.End,
                 maxLines = 1,
                 modifier = Modifier.width(Dimens.iconMd)
@@ -85,56 +95,51 @@ fun QuickMenuGameRow(
         )
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs, Alignment.CenterVertically)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-            ) {
-                val dim = theme.textDim
-                val title = remember(game.title, dim) { seriesStyledTitle(game.title, dim) }
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (isFocused) theme.accentInk else theme.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                if (trailingText != null) {
+            val dim = theme.textSecondary
+            val title = remember(game.title, dim) { seriesStyledTitle(game.title, dim) }
+            Text(
+                text = title,
+                style = type.row.copy(fontWeight = if (isFocused) FontWeight.Bold else FontWeight.SemiBold),
+                color = theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (fraction != null) {
+                ArgosyProgressBar(progress = fraction, modifier = Modifier.fillMaxWidth())
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = trailingText,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = theme.textPrimary,
-                        textAlign = TextAlign.End,
+                        text = game.platformName ?: stringResource(R.string.ui_quick_menu_row_platform_unknown),
+                        style = type.fact,
+                        color = theme.textSecondary,
                         maxLines = 1
                     )
+                    if (meta != null) {
+                        Text(
+                            text = meta,
+                            style = type.fact,
+                            color = theme.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                    }
                 }
             }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = game.platformName ?: stringResource(R.string.ui_quick_menu_row_platform_unknown),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = theme.textDim,
-                    maxLines = 1
-                )
-                if (fraction != null) {
-                    ArgosyProgressBar(progress = fraction, modifier = Modifier.weight(1f))
-                } else if (meta != null) {
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                }
-            }
+        }
+        if (trailingText != null) {
+            Text(
+                text = trailingText,
+                style = type.body.copy(fontWeight = FontWeight.Bold),
+                color = theme.textPrimary,
+                textAlign = TextAlign.End,
+                maxLines = 1
+            )
         }
         if (runningChip != null) {
             QuickMenuChip(text = runningChip, tone = ChipTone.RUNNING)
@@ -150,7 +155,6 @@ private fun seriesStyledTitle(title: String, seriesColor: Color): AnnotatedStrin
         append(title)
         if (entryStart > 0) {
             addStyle(SpanStyle(color = seriesColor, fontWeight = FontWeight.Normal), 0, entryStart)
-            addStyle(SpanStyle(fontWeight = FontWeight.Medium), entryStart, title.length)
         }
     }
 }

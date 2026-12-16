@@ -108,6 +108,14 @@ fun equaliserBarFraction(index: Int, count: Int, phase: Float, minFraction: Floa
 fun marqueeDurationMs(distancePx: Float, pxPerSecond: Float): Int =
     if (distancePx <= 0f || pxPerSecond <= 0f) 0 else (distancePx / pxPerSecond * 1000f).roundToInt()
 
+/**
+ * Whether the status pill draws a now-playing label [labelWidth] wide in [room]. The label is
+ * drawn at most [cap] wide and scrolls past that, so it only drops when the capped width does not
+ * fit.
+ */
+fun nowPlayingLabelFits(labelWidth: Int, room: Int, cap: Int): Boolean =
+    labelWidth > 0 && minOf(labelWidth, cap) <= room
+
 fun interpolatedPositionMs(sampledMs: Long, elapsedNanos: Long, durationMs: Long): Long {
     val advanced = sampledMs + elapsedNanos.coerceAtLeast(0L) / NANOS_PER_MS
     return if (durationMs > 0L) advanced.coerceAtMost(durationMs) else advanced

@@ -7,7 +7,7 @@ import com.nendo.argosy.data.metadata.LocalRescanMode
 import com.nendo.argosy.data.metadata.LocalRescanResult
 import com.nendo.argosy.data.metadata.MissingCheckOutcome
 import com.nendo.argosy.data.preferences.MetadataProviderPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.repository.RAWebApiKeyRepository
 import com.nendo.argosy.ui.components.TextEntryRow
 import com.nendo.argosy.ui.screens.settings.IgdbConnectionStatus
@@ -36,7 +36,7 @@ import javax.inject.Inject
  * toggles, and the refresh job's progress.
  */
 class MetadataProvidersSettingsDelegate @Inject constructor(
-    private val prefsRepository: UserPreferencesRepository,
+    private val storagePrefs: StoragePreferencesRepository,
     private val providerPrefs: MetadataProviderPreferencesRepository,
     private val verifier: IgdbCredentialVerifier,
     private val metadataService: LocalMetadataService,
@@ -49,7 +49,7 @@ class MetadataProvidersSettingsDelegate @Inject constructor(
 
     fun initialize(scope: CoroutineScope) {
         scope.launch {
-            prefsRepository.userPreferences
+            providerPrefs.preferences
                 .map { StoredProviders(it.igdbClientId, it.igdbClientSecret, it.hasheousEnabled, it.libretroThumbnailsEnabled) }
                 .distinctUntilChanged()
                 .collect { stored -> _state.update { it.withStored(stored) } }
@@ -72,7 +72,7 @@ class MetadataProvidersSettingsDelegate @Inject constructor(
             }
         }
         scope.launch {
-            prefsRepository.userPreferences
+            storagePrefs.preferences
                 .map { !it.romStoragePath.isNullOrBlank() }
                 .distinctUntilChanged()
                 .collect { set -> _state.update { it.copy(romFolderSet = set) } }
@@ -106,7 +106,7 @@ class MetadataProvidersSettingsDelegate @Inject constructor(
     fun verifyStored(scope: CoroutineScope) {
         verifyJob?.cancel()
         verifyJob = scope.launch {
-            val prefs = prefsRepository.userPreferences.first()
+            val prefs = providerPrefs.preferences.first()
             val clientId = prefs.igdbClientId?.trim().orEmpty()
             val secret = prefs.igdbClientSecret?.trim().orEmpty()
             if (clientId.isEmpty() || secret.isEmpty()) {
@@ -203,7 +203,7 @@ class MetadataProvidersSettingsDelegate @Inject constructor(
     private fun store(scope: CoroutineScope, field: IgdbCredentialField, value: String?) {
         _state.update { it.copy(igdbEditor = null) }
         scope.launch {
-            val prefs = prefsRepository.userPreferences.first()
+            val prefs = providerPrefs.preferences.first()
             when (field) {
                 IgdbCredentialField.CLIENT_ID -> providerPrefs.setIgdbCredentials(value, prefs.igdbClientSecret)
                 IgdbCredentialField.SECRET -> providerPrefs.setIgdbCredentials(prefs.igdbClientId, value)

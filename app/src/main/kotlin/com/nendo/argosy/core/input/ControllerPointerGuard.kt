@@ -82,7 +82,7 @@ fun controllerTouchpadGuarding(
     sessions: PlaySessionTracker,
     preferences: UserPreferencesRepository
 ): Flow<Boolean> = combine(sessions.activeSession, preferences.userPreferences) { session, prefs ->
-    session?.isStream == false && prefs.ignoreControllerTouchpad
+    session?.isStream == false && prefs.controls.ignoreControllerTouchpad
 }
 
 fun isControllerTouchpadEvent(event: MotionEvent): Boolean {

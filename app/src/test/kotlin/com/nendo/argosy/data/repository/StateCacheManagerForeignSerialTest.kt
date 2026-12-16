@@ -42,7 +42,6 @@ class StateCacheManagerForeignSerialTest {
             saveSyncDao = mockk(relaxed = true),
             pendingSyncQueueDao = mockk(relaxed = true),
             emulatorSaveConfigDao = mockk(relaxed = true),
-            preferencesRepository = mockk(relaxed = true),
             syncPreferencesRepository = mockk(relaxed = true) { coEvery { getRommUserId() } returns null },
             coreVersionExtractor = mockk(relaxed = true),
             retroArchConfigParser = mockk(relaxed = true),

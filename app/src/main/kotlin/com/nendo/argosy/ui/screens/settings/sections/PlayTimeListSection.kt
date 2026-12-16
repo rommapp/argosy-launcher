@@ -2,25 +2,22 @@ package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -30,22 +27,22 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.rememberFileImageModel
+import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.PlatformIconAssets
 import com.nendo.argosy.ui.components.PlayBarRow
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.screens.settings.PlayTimeEntryUi
 import com.nendo.argosy.ui.screens.settings.PlayTimeGamesSortMode
 import com.nendo.argosy.ui.screens.settings.PlayTimeListKind
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatPlayTime
 import com.nendo.argosy.util.formatRelativeTime
 
@@ -56,17 +53,13 @@ internal sealed class PlayTimeListItem(
     val section: String?,
     val isFocusable: Boolean
 ) {
-    data object TotalsHeader : PlayTimeListItem("totalsHeader", null, false)
-    data object ListSpacer : PlayTimeListItem("listSpacer", "entries", false)
-    data object ListHeader : PlayTimeListItem("listHeader", "entries", false)
+    class Head(val sortable: Boolean) : PlayTimeListItem("head", null, sortable)
     data object EmptyState : PlayTimeListItem("emptyState", null, false)
     class Row(val entry: PlayTimeEntryUi) : PlayTimeListItem("entry_${entry.key}", "entries", true)
 
     companion object {
-        fun buildItems(entries: List<PlayTimeEntryUi>): List<PlayTimeListItem> = buildList {
-            add(TotalsHeader)
-            add(ListSpacer)
-            add(ListHeader)
+        fun buildItems(entries: List<PlayTimeEntryUi>, sortable: Boolean = false): List<PlayTimeListItem> = buildList {
+            add(Head(sortable && entries.isNotEmpty()))
             if (entries.isEmpty()) {
                 add(EmptyState)
             } else {
@@ -107,7 +100,20 @@ internal data class PlayTimeListLayoutInfo(
 )
 
 internal fun createPlayTimeListLayoutInfo(state: SettingsUiState, kind: PlayTimeListKind): PlayTimeListLayoutInfo =
-    PlayTimeListLayoutInfo(createPlayTimeListLayout(PlayTimeListItem.buildItems(playTimeListEntries(state, kind))))
+    PlayTimeListLayoutInfo(
+        createPlayTimeListLayout(
+            PlayTimeListItem.buildItems(playTimeListEntries(state, kind), sortable = kind == PlayTimeListKind.GAMES)
+        )
+    )
+
+internal fun playTimeListSortFocused(state: SettingsUiState): Boolean {
+    val kind = playTimeListKindOf(state.currentSection) ?: return false
+    val info = createPlayTimeListLayoutInfo(state, kind)
+    return info.layout.itemAtFocusIndex(state.focusedIndex, Unit) is PlayTimeListItem.Head
+}
+
+internal fun playTimeDuplicateNames(entries: List<PlayTimeEntryUi>): Set<String> =
+    entries.groupingBy { it.name }.eachCount().filterValues { it > 1 }.keys
 
 internal fun playTimeListMaxFocusIndex(info: PlayTimeListLayoutInfo): Int =
     info.layout.maxFocusIndex(Unit)
@@ -121,6 +127,9 @@ internal fun playTimeListFocusedGameId(state: SettingsUiState): Long? {
     return row.entry.key.toLongOrNull()
 }
 
+internal fun playTimeDeleteRecordsFocused(state: SettingsUiState): Boolean =
+    state.playTime.deleteRecordsFocusIndex == state.focusedIndex && playTimeListFocusedGameId(state) != null
+
 @Composable
 fun PlayTimeListSection(uiState: SettingsUiState, viewModel: SettingsViewModel, kind: PlayTimeListKind) {
     val playTime = uiState.playTime
@@ -128,81 +137,92 @@ fun PlayTimeListSection(uiState: SettingsUiState, viewModel: SettingsViewModel, 
     val entries = remember(playTime.platforms, playTime.devices, playTime.games, playTime.gamesSortMode, kind) {
         playTimeListEntries(uiState, kind)
     }
-    val allItems = remember(entries) { PlayTimeListItem.buildItems(entries) }
+    val allItems = remember(entries, kind) {
+        PlayTimeListItem.buildItems(entries, sortable = kind == PlayTimeListKind.GAMES)
+    }
     val layout = remember(allItems) { createPlayTimeListLayout(allItems) }
     val visibleItems = remember(layout) { layout.visibleItems(Unit) }
     val sections = remember(layout, context) { layout.buildSections(Unit, context) }
     val totalMs = remember(entries) { entries.sumOf { it.activeMs } }
     val maxMs = remember(entries) { entries.maxOfOrNull { it.activeMs } ?: 0L }
+    val duplicateNames = remember(entries, kind) {
+        if (kind == PlayTimeListKind.DEVICES) playTimeDuplicateNames(entries) else emptySet()
+    }
+    val focusedGameId = playTimeListFocusedGameId(uiState)
+    val deleteFocused = playTimeDeleteRecordsFocused(uiState)
 
     fun isFocused(item: PlayTimeListItem): Boolean =
-        uiState.focusedIndex == layout.focusIndexOf(item, Unit)
+        !deleteFocused && uiState.focusedIndex == layout.focusIndexOf(item, Unit)
 
-    SectionPaneLayout(
-        items = visibleItems,
-        sections = sections,
-        focusedIndex = uiState.focusedIndex,
-        focusToListIndex = { layout.focusToListIndex(it, Unit) },
-        itemKey = { it.key },
-        isNavItem = { it is PlayTimeListItem.ListSpacer },
-        isHeader = { it is PlayTimeListItem.ListHeader },
-        onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-        modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) { item ->
-        when (item) {
-            PlayTimeListItem.TotalsHeader -> ListTotalsHeader(kind = kind, count = entries.size, totalMs = totalMs)
+    Column(modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd)) {
+        SectionPaneLayout(
+            items = visibleItems,
+            sections = sections,
+            focusedIndex = uiState.focusedIndex,
+            focusToListIndex = { layout.focusToListIndex(it, Unit) },
+            itemKey = { it.key },
+            isNavItem = { false },
+            isHeader = { it is PlayTimeListItem.Head && !it.sortable },
+            onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+        ) { item ->
+            when (item) {
+                is PlayTimeListItem.Head -> ListHeadRow(
+                    kind = kind,
+                    count = entries.size,
+                    totalMs = totalMs,
+                    sortable = item.sortable,
+                    sortFocused = isFocused(item),
+                    sortMode = playTime.gamesSortMode,
+                    onToggleSort = { viewModel.togglePlayTimeGamesSortMode() }
+                )
 
-            PlayTimeListItem.ListSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
+                PlayTimeListItem.EmptyState -> ListEmptyState(kind)
 
-            PlayTimeListItem.ListHeader -> ListHeaderRow(
-                kind = kind,
-                sortMode = playTime.gamesSortMode,
-                onToggleSort = { viewModel.togglePlayTimeGamesSortMode() }
-            )
-
-            PlayTimeListItem.EmptyState -> ListEmptyState(kind)
-
-            is PlayTimeListItem.Row -> {
-                val entry = item.entry
-                PlayBarRow(
-                    name = entry.nameRes?.let { stringResource(it) }
-                        ?: entry.name.ifBlank { stringResource(R.string.settings_play_time_list_unknown_game) },
-                    valueLabel = formatPlayTime(context, (entry.activeMs / MS_PER_MINUTE).toInt()),
-                    value = entry.activeMs,
-                    maxValue = maxMs,
-                    detail = when (kind) {
-                        PlayTimeListKind.GAMES -> stringResource(
-                            R.string.settings_play_time_list_game_detail,
-                            entry.platformName,
-                            formatRelativeTime(context, entry.lastPlayed)
-                        )
-                        else -> pluralStringResource(
-                            R.plurals.settings_play_time_list_sessions,
-                            entry.sessionCount,
-                            entry.sessionCount
-                        )
-                    },
-                    badge = if (entry.isThisDevice) stringResource(R.string.settings_play_time_list_this_device) else null,
-                    isFocused = isFocused(item),
-                    leading = when (kind) {
-                        PlayTimeListKind.GAMES -> {
-                            { PlayTimeRowCover(coverPath = entry.coverPath) }
+                is PlayTimeListItem.Row -> {
+                    val entry = item.entry
+                    PlayBarRow(
+                        name = entry.nameRes?.let { stringResource(it) }
+                            ?: entry.name.ifBlank { stringResource(R.string.settings_play_time_list_unknown_game) },
+                        valueLabel = formatPlayTime(context, (entry.activeMs / MS_PER_MINUTE).toInt()),
+                        value = entry.activeMs,
+                        maxValue = maxMs,
+                        detail = listRowDetail(kind, entry, entry.name in duplicateNames),
+                        isFocused = isFocused(item),
+                        leading = when (kind) {
+                            PlayTimeListKind.GAMES -> {
+                                { PlayTimeRowCover(coverPath = entry.coverPath) }
+                            }
+                            PlayTimeListKind.PLATFORMS -> {
+                                { PlayTimeRowGlyph(platformSlug = entry.platformSlug) }
+                            }
+                            PlayTimeListKind.DEVICES -> null
+                        },
+                        onClick = {
+                            viewModel.playTimeDelegate.setDeleteRecordsFocus(null)
+                            viewModel.setFocusIndex(layout.focusIndexOf(item, Unit))
                         }
-                        PlayTimeListKind.PLATFORMS -> {
-                            { PlayTimeRowGlyph(platformSlug = entry.platformSlug) }
-                        }
-                        PlayTimeListKind.DEVICES -> null
-                    },
-                    onClick = {
-                        val focusIndex = layout.focusIndexOf(item, Unit)
-                        val gameId = if (kind == PlayTimeListKind.GAMES) entry.key.toLongOrNull() else null
-                        if (gameId != null && uiState.focusedIndex == focusIndex) {
-                            viewModel.requestPlayTimeGameDelete(gameId)
-                        } else {
-                            viewModel.setFocusIndex(focusIndex)
-                        }
-                    }
+                    )
+                }
+            }
+        }
+        if (kind == PlayTimeListKind.GAMES && entries.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = ComponentDefaults.PlayTimeChart.listFootHeight.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ActionButton(
+                    label = stringResource(R.string.settings_play_time_list_delete_records),
+                    icon = Icons.Default.Delete,
+                    glyph = InputButton.Y,
+                    destructive = true,
+                    focused = deleteFocused,
+                    enabled = focusedGameId != null,
+                    onClick = { focusedGameId?.let(viewModel::requestPlayTimeGameDelete) }
                 )
             }
         }
@@ -210,23 +230,53 @@ fun PlayTimeListSection(uiState: SettingsUiState, viewModel: SettingsViewModel, 
 }
 
 @Composable
+private fun listRowDetail(kind: PlayTimeListKind, entry: PlayTimeEntryUi, sharesName: Boolean): String {
+    val context = LocalContext.current
+    if (kind == PlayTimeListKind.GAMES) {
+        return stringResource(
+            R.string.settings_play_time_list_game_detail,
+            entry.platformName,
+            formatRelativeTime(context, entry.lastPlayed)
+        )
+    }
+    val sessions = pluralStringResource(
+        R.plurals.settings_play_time_list_sessions,
+        entry.sessionCount,
+        entry.sessionCount
+    )
+    val facts = if (sharesName) {
+        stringResource(
+            R.string.settings_play_time_list_device_detail,
+            sessions,
+            formatRelativeTime(context, entry.lastPlayed)
+        )
+    } else {
+        sessions
+    }
+    return if (entry.isThisDevice) {
+        stringResource(R.string.settings_play_time_list_detail_this_device, facts)
+    } else {
+        facts
+    }
+}
+
+@Composable
 private fun PlayTimeRowCover(coverPath: String?) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
-    val width = (ComponentDefaults.PlayTimeChart.listCoverWidth * s).dp
+    val chart = ComponentDefaults.PlayTimeChart
     val model = coverPath?.let { rememberFileImageModel(it) }
     Box(
         modifier = Modifier
-            .size(width = width, height = width * LIST_COVER_ASPECT)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
-            .background(theme.surfaceRaised),
+            .size(width = chart.listCoverWidth.dp, height = chart.listCoverHeight.dp)
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
+            .background(theme.surfaceSunken),
         contentAlignment = Alignment.Center
     ) {
         if (model != null) {
             AsyncImage(
                 model = model,
                 contentDescription = null,
-                contentScale = ContentScale.Fit,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -236,8 +286,7 @@ private fun PlayTimeRowCover(coverPath: String?) {
 @Composable
 private fun PlayTimeRowGlyph(platformSlug: String) {
     val context = LocalContext.current
-    val s = LocalUiScale.current.scale
-    val size = (ComponentDefaults.PlayTimeChart.listCoverWidth * s).dp
+    val size = ComponentDefaults.PlayTimeChart.listCoverWidth.dp
     val glyph = remember(platformSlug) { PlatformIconAssets.resolveAssetUri(context, platformSlug) }
     Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
         if (glyph != null) {
@@ -251,105 +300,72 @@ private fun PlayTimeRowGlyph(platformSlug: String) {
     }
 }
 
-private const val LIST_COVER_ASPECT = 1.4f
-
 @Composable
-private fun ListTotalsHeader(kind: PlayTimeListKind, count: Int, totalMs: Long) {
-    val theme = LocalArgosyTheme.current
-    val context = LocalContext.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-            .padding(Dimens.spacingMd)
-    ) {
-        Text(
-            text = when (kind) {
-                PlayTimeListKind.PLATFORMS ->
-                    pluralStringResource(R.plurals.settings_play_time_platforms_totals_count, count, count)
-                PlayTimeListKind.DEVICES ->
-                    pluralStringResource(R.plurals.settings_play_time_devices_totals_count, count, count)
-                PlayTimeListKind.GAMES ->
-                    pluralStringResource(R.plurals.settings_play_time_games_totals_count, count, count)
-            },
-            style = MaterialTheme.typography.titleMedium,
-            color = theme.textPrimary
-        )
-        Text(
-            text = stringResource(
-                R.string.settings_play_time_list_totals_played,
-                formatPlayTime(context, (totalMs / MS_PER_MINUTE).toInt())
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
-        )
-    }
-}
-
-@Composable
-private fun ListHeaderRow(
+private fun ListHeadRow(
     kind: PlayTimeListKind,
+    count: Int,
+    totalMs: Long,
+    sortable: Boolean,
+    sortFocused: Boolean,
     sortMode: PlayTimeGamesSortMode,
     onToggleSort: () -> Unit
 ) {
-    val theme = LocalArgosyTheme.current
+    val context = LocalContext.current
+    val counted = when (kind) {
+        PlayTimeListKind.PLATFORMS ->
+            pluralStringResource(R.plurals.settings_play_time_platforms_totals_count, count, count)
+        PlayTimeListKind.DEVICES ->
+            pluralStringResource(R.plurals.settings_play_time_devices_totals_count, count, count)
+        PlayTimeListKind.GAMES ->
+            pluralStringResource(R.plurals.settings_play_time_games_totals_count, count, count)
+    }
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Dimens.menuRowHeight)
+            .padding(horizontal = Dimens.spacingSm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
     ) {
-        SectionHeader(
-            when (kind) {
-                PlayTimeListKind.PLATFORMS -> stringResource(R.string.settings_play_time_platforms_list_header)
-                PlayTimeListKind.DEVICES -> stringResource(R.string.settings_play_time_devices_list_header)
-                PlayTimeListKind.GAMES -> stringResource(R.string.settings_play_time_games_list_header)
-            }
+        Text(
+            text = stringResource(
+                R.string.settings_play_time_list_head_fact,
+                counted,
+                formatPlayTime(context, (totalMs / MS_PER_MINUTE).toInt())
+            ),
+            style = LocalArgosyType.current.fact,
+            color = LocalArgosyTheme.current.textSecondary,
+            maxLines = 1,
+            modifier = Modifier.weight(1f)
         )
-        if (kind == PlayTimeListKind.GAMES) {
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(Dimens.radiusSm))
-                    .clickableNoFocus(onClick = onToggleSort)
-                    .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.SwapVert,
-                    contentDescription = stringResource(R.string.settings_play_time_games_sort_toggle_description),
-                    tint = theme.textDim,
-                    modifier = Modifier.size(Dimens.iconXs)
-                )
-                Text(
-                    text = when (sortMode) {
-                        PlayTimeGamesSortMode.HOURS -> stringResource(R.string.settings_play_time_games_sort_hours)
-                        PlayTimeGamesSortMode.SESSIONS -> stringResource(R.string.settings_play_time_games_sort_sessions)
-                        PlayTimeGamesSortMode.RECENT -> stringResource(R.string.settings_play_time_games_sort_recent)
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = theme.textDim
-                )
-            }
+        if (sortable) {
+            StorageSortButton(
+                value = stringResource(
+                    when (sortMode) {
+                        PlayTimeGamesSortMode.HOURS -> R.string.settings_play_time_games_sort_hours
+                        PlayTimeGamesSortMode.SESSIONS -> R.string.settings_play_time_games_sort_sessions
+                        PlayTimeGamesSortMode.RECENT -> R.string.settings_play_time_games_sort_recent
+                    }
+                ),
+                focused = sortFocused,
+                onClick = onToggleSort
+            )
         }
     }
 }
 
 @Composable
 private fun ListEmptyState(kind: PlayTimeListKind) {
-    val theme = LocalArgosyTheme.current
     Text(
         text = when (kind) {
             PlayTimeListKind.PLATFORMS -> stringResource(R.string.settings_play_time_platforms_list_empty)
             PlayTimeListKind.DEVICES -> stringResource(R.string.settings_play_time_devices_list_empty)
             PlayTimeListKind.GAMES -> stringResource(R.string.settings_play_time_games_list_empty)
         },
-        style = MaterialTheme.typography.bodySmall,
-        color = theme.textDim,
+        style = LocalArgosyType.current.body,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-            .padding(Dimens.spacingMd)
+            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingLg)
     )
 }

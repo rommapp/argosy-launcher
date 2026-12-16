@@ -5,14 +5,16 @@ import com.nendo.argosy.data.local.dao.GameArtDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.local.entity.GameEntity
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.ra.RAWebEarnedAchievement
 import com.nendo.argosy.data.remote.romm.RomMEarnedAchievement
 import com.nendo.argosy.data.remote.romm.RomMRAGameProgression
 import com.nendo.argosy.data.repository.RaGameAward
 import com.nendo.argosy.data.repository.RaMetadataSource
+import com.nendo.argosy.data.repository.SteamAchievementsRepository
 import com.nendo.argosy.data.social.uploader.PlaySessionPullScheduler
+import com.nendo.argosy.domain.model.SessionUnlock
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -33,7 +35,7 @@ class GetMonthlyRecapUseCaseTest {
 
     private val playSessionDao: PlaySessionDao = mockk()
     private val metadataSource: RaMetadataSource = mockk()
-    private val preferencesRepository: UserPreferencesRepository = mockk()
+    private val preferencesRepository: SyncPreferencesRepository = mockk()
     private val gameDao: GameDao = mockk()
     private val gameArtDao: GameArtDao = mockk()
     private val achievementDao: AchievementDao = mockk()
@@ -43,6 +45,9 @@ class GetMonthlyRecapUseCaseTest {
     private val musicDigest: GetMonthlyMusicDigestUseCase = mockk {
         coEvery { this@mockk.invoke(any()) } returns null
     }
+    private val steamAchievements: SteamAchievementsRepository = mockk {
+        coEvery { unlocksBetween(any(), any(), any(), any()) } returns emptyList()
+    }
     private val useCase = GetMonthlyRecapUseCase(
         playSessionDao,
         metadataSource,
@@ -51,13 +56,42 @@ class GetMonthlyRecapUseCaseTest {
         gameArtDao,
         achievementDao,
         playSessionPullScheduler,
-        musicDigest
+        musicDigest,
+        steamAchievements
     )
 
+    private fun steamUnlock(id: String, at: String) = SessionUnlock(
+        badgeId = id, title = id, points = null, badgePath = "", isHardcore = false,
+        unlockedAt = Instant.parse(at), description = null, type = null, gameTitle = "Portal"
+    )
+
+    @Test
+    fun `Steam unlocks join the month's others in order and private games are asked to stay out`() = runTest {
+        stubEmptyMonth()
+        stubPrivateAndPublicGames()
+        coEvery { metadataSource.webUnlocksBetween(any(), any()) } returns listOf(
+            RAWebEarnedAchievement(date = "2025-12-04 10:00:00", badgeName = "00043", gameId = 56L, gameTitle = "Shown Game")
+        )
+        val hidden = preferencesRepository.privateIgdbIds()
+        coEvery {
+            steamAchievements.unlocksBetween(
+                Instant.parse("2025-12-01T00:00:00Z"),
+                Instant.parse("2026-01-01T00:00:00Z"),
+                gameId = null,
+                hiddenIgdbIds = hidden
+            )
+        } returns listOf(steamUnlock("early", "2025-12-02T10:00:00Z"), steamUnlock("late", "2025-12-09T10:00:00Z"))
+
+        val digest = useCase(YearMonth.of(2025, 12), ZoneOffset.UTC)
+
+        assertEquals(listOf("early", "00043", "late"), digest.unlocks.map { it.badgeId })
+        assertTrue(hidden.isNotEmpty())
+    }
+
     private fun stubEmptyMonth() {
-        val preferences = mockk<UserPreferences>(relaxed = true)
+        val preferences = mockk<SyncPreferences>(relaxed = true)
         every { preferences.rommUserId } returns 7L
-        every { preferencesRepository.userPreferences } returns flowOf(preferences)
+        every { preferencesRepository.preferences } returns flowOf(preferences)
         coEvery { preferencesRepository.privateIgdbIds() } returns emptyList()
         coEvery { playSessionDao.getSessionsForOwnerInRange(any(), any(), any(), any()) } returns emptyList()
         coEvery { playSessionDao.getFirstPlayedPerGame(any()) } returns emptyList()

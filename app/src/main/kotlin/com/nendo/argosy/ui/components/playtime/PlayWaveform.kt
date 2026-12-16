@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -24,23 +23,21 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 private const val HOURS = 24
 private const val DAYS = 7
 private const val HALF_HOUR = 0.5f
-private const val PEAK_LABEL_FLIP_HOUR = 12
 
 data class WaveformGeometry(
     val rowPaths: List<Path>,
     val rowHeightPx: Float,
-    val rowGapPx: Float,
-    val peakRow: Int?,
-    val peakHour: Int?
+    val rowGapPx: Float
 ) {
     fun rowTop(row: Int): Float = row * (rowHeightPx + rowGapPx)
     fun hourCenterX(hour: Int, widthPx: Float): Float = (hour + HALF_HOUR) / HOURS * widthPx
@@ -64,7 +61,6 @@ fun buildWaveformGeometry(
         List(HOURS) { hour -> source?.getOrElse(hour) { 0L } ?: 0L }
     }
     val max = rows.maxOf { it.max() }
-    val peak = waveformPeak(rows)
     val halfRow = rowHeightPx / 2f
     val sampleCount = HOURS * samplesPerHour.coerceAtLeast(1) + 1
     val xs = FloatArray(HOURS + 2) { k -> k - HALF_HOUR }
@@ -90,7 +86,7 @@ fun buildWaveformGeometry(
         path.close()
         path
     }
-    return WaveformGeometry(paths, rowHeightPx, rowGapPx, peak?.first, peak?.second)
+    return WaveformGeometry(paths, rowHeightPx, rowGapPx)
 }
 
 @Composable
@@ -98,20 +94,19 @@ fun PlayWaveform(
     weekHourMs: List<List<Long>>,
     weekdayLabels: List<String>,
     hourLabels: List<String>,
-    peakLabel: String?,
     selectedWeekday: Int?,
     selectedHour: Int?,
     onCellTap: (weekday: Int, hour: Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    rowHeight: Dp = ComponentDefaults.PlayTimeChart.waveRowHeight.dp,
+    labelWidth: Dp = ComponentDefaults.PlayTimeChart.waveLabelWidth.dp
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
+    val type = LocalArgosyType.current
     val density = LocalDensity.current
-    val accent = MaterialTheme.colorScheme.primary
-    val rowHeight = (ComponentDefaults.PlayTimeChart.waveRowHeight * s).dp
-    val rowGap = (ComponentDefaults.PlayTimeChart.waveRowGap * s).dp
-    val labelWidth = (ComponentDefaults.PlayTimeChart.waveLabelWidth * s).dp
-    val minAmplitude = (ComponentDefaults.PlayTimeChart.waveMinAmplitude * s).dp
+    val accent = theme.accent
+    val rowGap = ComponentDefaults.PlayTimeChart.waveRowGap.dp
+    val minAmplitude = ComponentDefaults.PlayTimeChart.waveMinAmplitude.dp
     val restAlpha = ComponentDefaults.PlayTimeChart.waveRestAlpha
     val markerWidth = Dimens.borderThin
     val plotHeight = rowHeight * DAYS + rowGap * (DAYS - 1)
@@ -123,8 +118,8 @@ fun PlayWaveform(
                     Box(modifier = Modifier.height(rowHeight), contentAlignment = Alignment.CenterStart) {
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (index == selectedWeekday) theme.textPrimary else theme.textMute,
+                            style = type.caption,
+                            color = if (index == selectedWeekday) theme.textPrimary else theme.textSecondary,
                             maxLines = 1
                         )
                     }
@@ -179,33 +174,6 @@ fun PlayWaveform(
                         )
                     }
                 }
-                val peakRow = geometry.peakRow
-                val peakHour = geometry.peakHour
-                if (peakLabel != null && peakRow != null && peakHour != null) {
-                    val peakX = with(density) { geometry.hourCenterX(peakHour, widthPx).toDp() }
-                    val peakY = with(density) { geometry.rowTop(peakRow).toDp() }
-                    val flip = peakHour >= PEAK_LABEL_FLIP_HOUR
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(plotHeight)
-                            .padding(
-                                top = peakY,
-                                start = if (flip) 0.dp else peakX + Dimens.spacingXs,
-                                end = if (flip) maxWidth - peakX + Dimens.spacingXs else 0.dp
-                            ),
-                        contentAlignment = if (flip) Alignment.TopEnd else Alignment.TopStart
-                    ) {
-                        Box(modifier = Modifier.height(rowHeight), contentAlignment = Alignment.Center) {
-                            Text(
-                                text = peakLabel,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = theme.textPrimary,
-                                maxLines = 1
-                            )
-                        }
-                    }
-                }
             }
         }
         Spacer(modifier = Modifier.height(Dimens.spacingXs))
@@ -213,8 +181,8 @@ fun PlayWaveform(
             hourLabels.forEach { label ->
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = theme.textMute,
+                    style = type.fact,
+                    color = theme.textFaint,
                     maxLines = 1,
                     textAlign = TextAlign.Start,
                     modifier = Modifier.weight(1f)
@@ -223,6 +191,13 @@ fun PlayWaveform(
         }
     }
 }
+
+/**
+ * The height of one weekday row when seven rows separated by [gap] share [height], held between
+ * [min] and [max].
+ */
+fun waveRowHeightFit(height: Float, gap: Float, min: Float, max: Float): Float =
+    ((height + gap) / DAYS - gap).coerceIn(min, max)
 
 fun waveformPeak(weekHourMs: List<List<Long>>): Pair<Int, Int>? {
     var best: Pair<Int, Int>? = null

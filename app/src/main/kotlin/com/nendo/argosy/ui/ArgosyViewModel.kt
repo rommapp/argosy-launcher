@@ -29,9 +29,11 @@ import com.nendo.argosy.libretro.LibretroActivity
 import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
-import com.nendo.argosy.data.emulator.EmulatorUpdateManager
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.preferences.MenuWrapMode
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
@@ -47,12 +49,14 @@ import com.nendo.argosy.ui.components.connections.QuickConnectionsController
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.ui.input.InputDispatcher.Companion.computeWrappedIndex
+import com.nendo.argosy.util.isTelevision
 import com.nendo.argosy.ui.input.GamepadInputHandler
 import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.applyFeedbackPreferences
-import com.nendo.argosy.ui.input.buttonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.buttonGlyphs
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.navigation.NavBarVisibility
@@ -89,10 +93,9 @@ data class ArgosyUiState(
     val showStatusBattery: Boolean = true,
     val showStatusNetwork: Boolean = false,
     val compactStatusBar: Boolean = false,
-    val abIconsSwapped: Boolean = false,
-    val xyIconsSwapped: Boolean = false,
-    val swapStartSelect: Boolean = false,
-    val menuWrapMode: MenuWrapMode = MenuWrapMode.HARD_STOP
+    val buttonGlyphs: ButtonGlyphs = ButtonGlyphs(),
+    val menuWrapMode: MenuWrapMode = MenuWrapMode.HARD_STOP,
+    val gameButtons: com.nendo.argosy.data.model.GameButtons = com.nendo.argosy.data.model.GameButtons()
 )
 
 /**
@@ -124,7 +127,6 @@ data class DrawerState(
     val rommAvatarUrl: String? = null,
     val downloadCount: Int = 0,
     val saveSyncAttentionCount: Int = 0,
-    val pendingUpdateCount: Int = 0,
     val runningCount: Int = 0,
     val navFocusIndex: Int = 0
 ) {
@@ -132,7 +134,6 @@ data class DrawerState(
         Screen.Downloads.route -> downloadCount
         Screen.Running.route -> runningCount
         Screen.SaveSync.route -> saveSyncAttentionCount
-        Screen.Settings.route -> pendingUpdateCount
         else -> 0
     }.takeIf { it > 0 }
 }
@@ -144,9 +145,9 @@ data class ScreenDimmerPreferences(
 )
 
 fun UserPreferences.toScreenDimmerPreferences() = ScreenDimmerPreferences(
-    enabled = screenDimmerEnabled,
-    timeoutMinutes = screenDimmerTimeoutMinutes,
-    level = screenDimmerLevel
+    enabled = display.screenDimmerEnabled,
+    timeoutMinutes = display.screenDimmerTimeoutMinutes,
+    level = display.screenDimmerLevel
 )
 
 data class DrawerItem(
@@ -169,6 +170,9 @@ data class NavRingState(
 class ArgosyViewModel @Inject constructor(
     private val application: Application,
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
+    private val controlsPreferencesRepository: ControlsPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val quickNavigationSource: com.nendo.argosy.data.preferences.QuickNavigationSource,
     val gamepadInputHandler: GamepadInputHandler,
     val hapticManager: HapticFeedbackManager,
@@ -184,8 +188,6 @@ class ArgosyViewModel @Inject constructor(
     private val playSessionTracker: PlaySessionTracker,
     private val launcherStartup: com.nendo.argosy.ui.startup.LauncherStartupCoordinator,
     sessionEndCoordinator: com.nendo.argosy.ui.screens.common.SessionEndCoordinator,
-    private val emulatorUpdateManager: EmulatorUpdateManager,
-    private val coreVersionRepository: com.nendo.argosy.data.repository.CoreVersionRepository,
     private val syncCoordinator: com.nendo.argosy.data.sync.SyncCoordinator,
     private val syncConflictNotifier: com.nendo.argosy.data.sync.SyncConflictNotifier,
     private val socialSyncCoordinator: com.nendo.argosy.data.sync.SocialSyncCoordinator,
@@ -194,6 +196,7 @@ class ArgosyViewModel @Inject constructor(
     private val performanceResolver: DevicePerformanceResolver,
     private val performanceModeStore: com.nendo.argosy.hardware.PerformanceModeStore,
     private val performanceProfileSession: com.nendo.argosy.hardware.PerformanceProfileSession,
+    private val gameOverlayLayouts: com.nendo.argosy.data.repository.GameOverlayLayoutRepository,
     private val displayRefreshController: DisplayRefreshController,
     private val hardwareStatsReader: com.nendo.argosy.hardware.HardwareStatsReader,
     private val ledController: com.nendo.argosy.hardware.LEDController,
@@ -213,6 +216,7 @@ class ArgosyViewModel @Inject constructor(
     private val connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker,
     val apkInstallManager: com.nendo.argosy.data.update.ApkInstallManager,
     val privilegedAccess: com.nendo.argosy.data.access.PrivilegedAccess,
+    val retroArchSideloadCores: com.nendo.argosy.data.emulator.RetroArchSideloadCores,
     private val runningGames: com.nendo.argosy.data.emulator.background.RunningGames,
     private val setupStateRepository: com.nendo.argosy.data.setup.SetupStateRepository,
     val permissionSheets: com.nendo.argosy.data.permissions.PermissionSheetController,
@@ -333,7 +337,7 @@ class ArgosyViewModel @Inject constructor(
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    private fun ownedConflictCount() = preferencesRepository.userPreferences
+    private fun ownedConflictCount() = syncPreferencesRepository.preferences
         .map { it.rommUserId }
         .distinctUntilChanged()
         .flatMapLatest {
@@ -357,7 +361,6 @@ class ArgosyViewModel @Inject constructor(
         launcherStartup.status,
         setupStateRepository.needsSetup
     ) { prefs, activePad, startupDone, status, needsSetup ->
-        val glyphSwaps = prefs.buttonGlyphSwaps(activePad)
         ArgosyUiState(
             setupIncomplete = needsSetup,
             isLoading = !startupDone,
@@ -366,10 +369,9 @@ class ArgosyViewModel @Inject constructor(
             showStatusBattery = prefs.statusBar.showBattery,
             showStatusNetwork = prefs.statusBar.showNetwork,
             compactStatusBar = prefs.statusBar.compact,
-            abIconsSwapped = glyphSwaps.ab,
-            xyIconsSwapped = glyphSwaps.xy,
-            swapStartSelect = glyphSwaps.startSelect,
-            menuWrapMode = prefs.menuWrapMode
+            buttonGlyphs = prefs.buttonGlyphs(activePad),
+            menuWrapMode = prefs.controls.menuWrapMode,
+            gameButtons = prefs.controls.gameButtons
         )
     }.stateIn(
         scope = viewModelScope,
@@ -379,18 +381,23 @@ class ArgosyViewModel @Inject constructor(
 
     private val _navFocusIndex = MutableStateFlow(0)
 
-    val quickFriends = QuickFriendsController(socialRepository, preferencesRepository, viewModelScope)
+    val quickFriends = QuickFriendsController(socialRepository, syncPreferencesRepository, viewModelScope)
 
     val quickConnections = QuickConnectionsController(radioController, viewModelScope)
 
     val quickSettings = QuickSettingsController(
         preferencesRepository = preferencesRepository,
+        displayPreferencesRepository = displayPreferencesRepository,
+        controlsPreferencesRepository = controlsPreferencesRepository,
+        syncPreferencesRepository = syncPreferencesRepository,
         activeControllerProfiles = activeControllerProfiles,
         brightnessController = brightnessController,
         volumeController = volumeController,
         performanceResolver = performanceResolver,
         performanceStore = performanceModeStore,
         tuningControls = performanceProfileSession,
+        overlayLayouts = gameOverlayLayouts,
+        overlayCanDrag = !application.isTelevision(),
         refreshController = displayRefreshController,
         hardwareStatsReader = hardwareStatsReader,
         ledController = ledController,
@@ -406,17 +413,14 @@ class ArgosyViewModel @Inject constructor(
             scope = viewModelScope
         ),
         wrapMode = { uiState.value.menuWrapMode },
-        scope = viewModelScope
+        scope = viewModelScope,
+        overlayLive = com.nendo.argosy.ui.components.overlay.OverlayLiveSource.of(playSessionTracker)
     )
 
     val drawerUiState: StateFlow<DrawerState> = combine(
         listOf(
             romMRepository.serverState,
             downloadManager.state,
-            combine(
-                emulatorUpdateManager.assignedUpdateCount,
-                coreVersionRepository.observeUpdateCount()
-            ) { emulators, cores -> emulators + cores },
             _navFocusIndex,
             socialRepository.connectionState,
             ownedConflictCount(),
@@ -428,27 +432,25 @@ class ArgosyViewModel @Inject constructor(
     ) { values ->
         val serverState = values[0] as ServerState
         val downloads = values[1] as DownloadQueueState
-        val pendingUpdateCount = values[2] as Int
-        val navIndex = values[3] as Int
-        val socialConnection = values[4] as SocialConnectionState
-        val saveSyncAttentionCount = values[5] as Int
-        val userPrefs = values[6] as com.nendo.argosy.data.preferences.UserPreferences
-        val mediaActiveDownload = values[7] as com.nendo.argosy.data.download.MediaDownloadProgress?
+        val navIndex = values[2] as Int
+        val socialConnection = values[3] as SocialConnectionState
+        val saveSyncAttentionCount = values[4] as Int
+        val userPrefs = values[5] as com.nendo.argosy.data.preferences.UserPreferences
+        val mediaActiveDownload = values[6] as com.nendo.argosy.data.download.MediaDownloadProgress?
         @Suppress("UNCHECKED_CAST")
-        val mediaQueue = values[8] as List<com.nendo.argosy.data.download.QueuedMediaDownload>
+        val mediaQueue = values[7] as List<com.nendo.argosy.data.download.QueuedMediaDownload>
 
         val downloadCount = downloads.activeDownloads.size + downloads.queue.size +
             (if (mediaActiveDownload != null) 1 else 0) + mediaQueue.size
         DrawerState(
             serverState = serverState,
             localUser = (socialConnection as? SocialConnectionState.Connected)?.user,
-            localAvatarDoodle = userPrefs.socialAvatarDoodle.takeIf { userPrefs.socialAvatarUseDoodle },
-            rommUsername = userPrefs.rommUsername?.takeIf { it.isNotBlank() },
+            localAvatarDoodle = userPrefs.sync.socialAvatarDoodle.takeIf { userPrefs.sync.socialAvatarUseDoodle },
+            rommUsername = userPrefs.sync.rommUsername?.takeIf { it.isNotBlank() },
             rommAvatarUrl = rommAvatarUrl(userPrefs),
             downloadCount = downloadCount,
             saveSyncAttentionCount = saveSyncAttentionCount,
-            pendingUpdateCount = pendingUpdateCount,
-            runningCount = values[9] as Int,
+            runningCount = values[8] as Int,
             navFocusIndex = navIndex
         )
     }.stateIn(
@@ -463,7 +465,7 @@ class ArgosyViewModel @Inject constructor(
         get() {
             val availability = navAvailability.state.value
             val pages = allDrawerItems.filter { availability.allows(it.route) }
-            val customGrid = preferencesRepository.latest?.homeLayout?.selected ==
+            val customGrid = preferencesRepository.latest?.display?.homeLayout?.selected ==
                 com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID
             if (!customGrid) return pages
             val afterHome = pages.indexOfFirst { it.route == Screen.Home.route } + 1
@@ -479,7 +481,7 @@ class ArgosyViewModel @Inject constructor(
 
     val navRingState: StateFlow<NavRingState> = combine(
         navAvailability.state,
-        preferencesRepository.userPreferences,
+        controlsPreferencesRepository.preferences,
         quickNavigationSource.enabled,
         navBarVisibility.raised
     ) { availability, prefs, quickNavigation, raised ->
@@ -863,7 +865,8 @@ class ArgosyViewModel @Inject constructor(
         val gameId: Long,
         val channelName: String? = null,
         val discId: Long? = null,
-        val origin: LaunchOrigin = LaunchOrigin.INTERNAL
+        val origin: LaunchOrigin = LaunchOrigin.INTERNAL,
+        val displayId: Int? = null
     )
 
     private val _pendingLaunch = MutableStateFlow<PendingLaunch?>(null)
@@ -873,9 +876,10 @@ class ArgosyViewModel @Inject constructor(
         gameId: Long,
         channelName: String? = null,
         discId: Long? = null,
-        origin: LaunchOrigin = LaunchOrigin.INTERNAL
+        origin: LaunchOrigin = LaunchOrigin.INTERNAL,
+        displayId: Int? = null
     ) {
-        _pendingLaunch.value = PendingLaunch(gameId, channelName, discId, origin)
+        _pendingLaunch.value = PendingLaunch(gameId, channelName, discId, origin, displayId)
     }
 
     fun consumePendingLaunch(): PendingLaunch? {
@@ -886,9 +890,9 @@ class ArgosyViewModel @Inject constructor(
 }
 
 internal fun rommAvatarUrl(prefs: UserPreferences): String? {
-    if (prefs.rommAvatarPath.isNullOrBlank()) return null
-    val baseUrl = prefs.rommBaseUrl?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() } ?: return null
-    val userId = prefs.rommUserId ?: return null
-    val revision = prefs.rommProfileUpdatedAt?.let { "?ts=${URLEncoder.encode(it, Charsets.UTF_8.name())}" }.orEmpty()
+    if (prefs.sync.rommAvatarPath.isNullOrBlank()) return null
+    val baseUrl = prefs.sync.rommBaseUrl?.trim()?.trimEnd('/')?.takeIf { it.isNotEmpty() } ?: return null
+    val userId = prefs.sync.rommUserId ?: return null
+    val revision = prefs.sync.rommProfileUpdatedAt?.let { "?ts=${URLEncoder.encode(it, Charsets.UTF_8.name())}" }.orEmpty()
     return "$baseUrl/api/users/$userId/avatar$revision"
 }

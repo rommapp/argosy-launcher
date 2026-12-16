@@ -2,8 +2,10 @@ package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
 import android.os.Environment
+import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.local.dao.EmulatorSaveConfigDao
+import com.nendo.argosy.data.local.entity.EmulatorSaveConfigEntity
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.fixtures.realFsFal
@@ -60,7 +62,70 @@ class EmulatorSaveRootsTest {
         val root = saveRoots.rootFor(config, "gba", layout, "com.pokedaisy.app")
 
         assertEquals(SigilSaveHandler.MGBA_STANDALONE_LAYOUT, layout)
-        assertEquals(saves.absolutePath, root)
+        assertEquals(EmulatorSaveRoot(saves.absolutePath), root)
+    }
+
+    @Test
+    fun `a fresh install with no save folder yet roots under its own package, not the first one listed`() = runTest {
+        val config = SavePathRegistry.getConfigForPlatform("dolphin", "ngc") ?: error("Dolphin not registered")
+        val layout = SigilSaveHandler.layoutFor("dolphin", "ngc") ?: error("Dolphin has no Sigil layout")
+
+        val root = saveRoots.rootFor(config, "ngc", layout, "org.dolphinemu.handheld")
+
+        assertEquals(true, root?.path?.contains("/Android/data/org.dolphinemu.handheld/"))
+    }
+
+    @Test
+    fun `paths inside another package's data folder go last, everything else keeps its order`() {
+        val paths = listOf(
+            "/s/Android/data/a.official/files/GC",
+            "/s/Android/data/b.fork/files/GC",
+            "/s/shared/GC",
+            "/s/Android/data/c.other/files/GC"
+        )
+
+        assertEquals(
+            listOf("/s/Android/data/b.fork/files/GC", "/s/shared/GC", "/s/Android/data/a.official/files/GC", "/s/Android/data/c.other/files/GC"),
+            SavePathRegistry.preferInstalledPackage(paths, "b.fork")
+        )
+        assertEquals(paths, SavePathRegistry.preferInstalledPackage(paths, null))
+    }
+
+    private suspend fun peanutsRoot(chosen: String?): EmulatorSaveRoot? {
+        if (chosen != null) {
+            coEvery { emulatorSaveConfigDao.getByEmulator("peanuts") } returns EmulatorSaveConfigEntity(
+                emulatorId = "peanuts",
+                savePathPattern = chosen,
+                isAutoDetected = false,
+                isUserOverride = true
+            )
+        }
+        val config = SavePathRegistry.getConfigForPlatform("peanuts", "switch") ?: error("Peanuts not registered")
+        return saveRoots.rootFor(config, "switch", "peanuts", PeanutsNative.PACKAGE)
+    }
+
+    private fun peanutsFiles(): File =
+        File(internal, "Android/data/${PeanutsNative.PACKAGE}/files").apply { File(this, "saves").mkdirs() }
+
+    @Test
+    fun `a saves folder picked for Peanuts wins over its Android data folder`() = runTest {
+        peanutsFiles()
+        val picked = File(internal, "Switch saves/0100A3501946E000").apply { mkdirs() }.parentFile!!
+
+        assertEquals(EmulatorSaveRoot(picked.absolutePath, open = true), peanutsRoot(picked.absolutePath))
+    }
+
+    @Test
+    fun `a picked Peanuts folder that is gone is not replaced by the Android data folder`() = runTest {
+        peanutsFiles()
+        val gone = File(internal, "Switch saves").absolutePath
+
+        assertEquals(EmulatorSaveRoot(gone, open = true), peanutsRoot(gone))
+    }
+
+    @Test
+    fun `Peanuts with no picked folder keeps its Android data folder`() = runTest {
+        assertEquals(EmulatorSaveRoot(peanutsFiles().absolutePath), peanutsRoot(null))
     }
 
     @Test
@@ -74,6 +139,6 @@ class EmulatorSaveRootsTest {
         val root = saveRoots.rootFor(config, "3ds", layout, "com.pokedaisy.app")
 
         assertEquals("citra", layout)
-        assertEquals(n3ds.absolutePath, root)
+        assertEquals(EmulatorSaveRoot(n3ds.absolutePath), root)
     }
 }

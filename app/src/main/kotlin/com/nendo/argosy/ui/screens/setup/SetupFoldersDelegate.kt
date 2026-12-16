@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.setup
 
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.setup.SetupFolderProbe
 import com.nendo.argosy.data.setup.SetupStateRepository
@@ -23,6 +24,7 @@ import javax.inject.Inject
 class SetupFoldersDelegate @Inject constructor(
     private val probe: SetupFolderProbe,
     private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val setupStateRepository: SetupStateRepository
 ) {
     private val _state = MutableStateFlow(FolderChoices())
@@ -43,8 +45,8 @@ class SetupFoldersDelegate @Inject constructor(
                     folderChoicesFrom(
                         internalPath = probe.internalRomPath(),
                         sdCardPath = probe.sdCardRomPath(),
-                        savedRomPath = prefs.romStoragePath,
-                        savedCoverPath = prefs.imageCachePath
+                        savedRomPath = prefs.storage.romStoragePath,
+                        savedCoverPath = prefs.sync.imageCachePath
                     )
                 }
                 _state.update { if (it.loaded) it else choices }
@@ -96,7 +98,7 @@ class SetupFoldersDelegate @Inject constructor(
             return false
         }
         setupStateRepository.confirmRomFolder(path)
-        preferencesRepository.setImageCachePath(choices.coverPath)
+        syncPreferencesRepository.setImageCachePath(choices.coverPath)
         _state.update { it.copy(unwritable = null, space = it.space + spaceAfterCreate(path)) }
         return true
     }

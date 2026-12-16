@@ -39,7 +39,6 @@
     <string name="music_stats_flashback_empty_message">Was du jetzt hörst, erscheint hier nächstes Jahr an diesem Tag und in diesem Monat wieder.</string>
     <string name="music_stats_games_empty_title">Noch keine Musik zu Spielen</string>
     <string name="music_stats_games_empty_message">Hör Musik, während du spielst, und sie erscheint hier nach Spiel, Plattform, Genre und Reihe.</string>
-    <string name="music_stats_footer_views">Ansichten</string>
     <string name="music_stats_footer_play">Abspielen</string>
     <string name="music_stats_footer_options">Optionen</string>
     <string name="music_stats_game_action">Musik zu diesem Spiel</string>

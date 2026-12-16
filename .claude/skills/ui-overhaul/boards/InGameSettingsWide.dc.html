@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>In-game menu with Settings open, wide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.rl{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:10px;font-size:15px;font-weight:600;color:rgba(242,243,245,0.85)}
+.rl::before{content:"";flex:none;width:16px;height:16px;border-radius:5px;background:#5B6272}
+.rl.on{background:#1D2029;font-weight:700;color:#F2F3F5}
+.rl.on::before{background:#C9CEDA}
+.row{display:flex;align-items:center;gap:14px;height:52px;padding:0 14px;border-radius:10px;background:#14161C;font-size:16px;font-weight:600}
+.row .l{flex-grow:1}
+.tab{display:flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;font-size:15px;font-weight:600;color:rgba(242,243,245,0.85)}
+.tab.on{background:#1D2029;font-weight:700;color:#F2F3F5}
+.lab{font-size:13px;font-weight:600;color:rgba(242,243,245,0.85)}
+.pill{display:flex;gap:2px;padding:3px;border-radius:999px;background:#08090C}
+.pill span{height:30px;display:flex;align-items:center;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:rgba(242,243,245,0.85)}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0B1420; color: #F2F3F5; font-family: 'Hanken Grotesk', system-ui, sans-serif">
+<svg aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" style="position: absolute; left: 0; top: 0">
+<rect width="1280" height="720" fill="#3B6FA8"></rect>
+<rect y="520" width="1280" height="200" fill="#3F8A4A"></rect>
+<rect x="960" y="300" width="160" height="60" fill="#C9862F"></rect>
+<circle cx="1060" cy="470" r="34" fill="#E3463A"></circle>
+<rect x="1040" y="120" width="140" height="50" rx="25" fill="#F2F3F5"></rect>
+</svg>
+<div style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; background: rgba(4,5,7,0.25)"></div>
+
+<div style="position: absolute; left: 0; top: 0; width: 832px; height: 720px; border-radius: 0 18px 18px 0; background: #101218; display: flex">
+
+<div style="width: 196px; flex: none; box-sizing: border-box; padding: 22px 8px 0 20px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid rgba(255,255,255,0.06)">
+<span style="font-size: 17px; line-height: 1.1; font-weight: 700; padding: 0 6px 14px 6px">Mesa Runner</span>
+<div class="rl">Resume</div>
+<div class="rl">States</div>
+<div class="rl">Achievements</div>
+<div class="rl">Cheats</div>
+<div class="rl">Walkthrough</div>
+<div class="rl">Netplay</div>
+<div class="rl on">Settings</div>
+</div>
+
+<div style="flex-grow: 1; box-sizing: border-box; padding: 22px 24px 0 24px; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; align-items: center; gap: 2px; margin-bottom: 12px">
+<span class="tab on">Video</span>
+<span class="tab">Controls</span>
+<span class="tab">Core options</span>
+</div>
+
+<div class="row"><span class="l">Shader</span><span style="font-size: 15px; font-weight: 700">CRT Royale</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#C9CEDA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l4 4 4-4"></path></svg></div>
+
+<div class="row" style="background: #343A48; flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; height: 88px">
+<span style="font-weight: 700">Aspect ratio</span>
+<div class="pill"><span style="flex: 1 1 0; justify-content: center">Core</span><span style="flex: 1 1 0; justify-content: center; font-weight: 700; background: {{accent}}; color: #05221B">4:3</span><span style="flex: 1 1 0; justify-content: center">Integer</span><span style="flex: 1 1 0; justify-content: center">Stretch</span></div>
+</div>
+
+<div class="row"><span class="l">Smooth scaling</span><span role="img" aria-label="Off" style="position: relative; width: 52px; height: 28px; border-radius: 8px; background: #2B2F3B"><span style="position: absolute; left: 4px; top: 4px; width: 14px; height: 20px; border-radius: 5px; background: #9AA1B0"></span></span></div>
+
+<div class="row"><span class="l">Frame</span><span style="font-size: 15px; font-weight: 500; color: rgba(242,243,245,0.85)">Console bezel</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#C9CEDA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l4 4-4 4"></path></svg></div>
+
+<div class="row"><span class="l">Fast-forward speed</span><div style="position: relative; width: 180px; height: 6px; border-radius: 3px; background: #2B2F3B"><div style="width: 33%; height: 6px; border-radius: 3px; background: {{accent}}"></div><span style="position: absolute; left: 33%; top: -7px; margin-left: -7px; width: 14px; height: 20px; border-radius: 5px; background: #F2F3F5"></span></div><span style="width: 36px; text-align: right; font-size: 15px; font-weight: 700">2×</span></div>
+
+<div style="display: flex; align-items: center; gap: 12px; height: 26px; margin: 10px 0 2px 0">
+<span class="lab">HUD</span>
+<div style="flex-grow: 1; height: 1px; background: rgba(255,255,255,0.1)"></div>
+</div>
+
+<div class="row"><span class="l">Show HUD</span><span role="img" aria-label="On" style="position: relative; width: 52px; height: 28px; border-radius: 8px; background: {{accent}}"><span style="position: absolute; right: 4px; top: 4px; width: 14px; height: 20px; border-radius: 5px; background: #05221B"></span></span></div>
+
+<div class="row" style="flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; height: 88px">
+<span>Corner</span>
+<div class="pill"><span style="flex: 1 1 0; justify-content: center; font-weight: 700; background: {{accent}}; color: #05221B">Top left</span><span style="flex: 1 1 0; justify-content: center">Top right</span><span style="flex: 1 1 0; justify-content: center">Bottom left</span><span style="flex: 1 1 0; justify-content: center">Bottom right</span></div>
+</div>
+
+<div class="row"><span class="l">Frame rate</span><span role="img" aria-label="Off" style="position: relative; width: 52px; height: 28px; border-radius: 8px; background: #2B2F3B"><span style="position: absolute; left: 4px; top: 4px; width: 14px; height: 20px; border-radius: 5px; background: #9AA1B0"></span></span></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

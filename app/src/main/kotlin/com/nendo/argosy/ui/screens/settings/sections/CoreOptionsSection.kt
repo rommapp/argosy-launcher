@@ -19,7 +19,7 @@ import com.nendo.argosy.libretro.coreoptions.CoreOptionManifestRegistry
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.FocusedScroll
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.settings.CoreOptionsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -194,7 +194,6 @@ fun CoreOptionsSection(
                         value = coreSelectorValue,
                         isFocused = isFocused,
                         onClick = { viewModel.cycleCoreSelector(1) },
-                        onPrev = { viewModel.cycleCoreSelector(-1) },
                         options = coreSelectorOptions.takeIf { it.isNotEmpty() },
                         onSelect = { viewModel.cycleCoreSelector(it - coreState.selectedCoreIndex) },
                         pickerRequestToken = pickerToken(item.key)
@@ -247,11 +246,7 @@ fun CoreOptionsSection(
                         onClick = {
                             if (!isLocked) viewModel.cycleCoreOptionValue(item.optionKey, 1)
                         },
-                        onPrev = {
-                            if (!isLocked) viewModel.cycleCoreOptionValue(item.optionKey, -1)
-                        },
                         subtitle = item.description,
-                        isCustom = item.isOverridden,
                         showResetButton = item.isOverridden && isFocused,
                         onReset = { viewModel.resetCoreOption(item.optionKey) },
                         options = if (!isLocked && item.values.size > 1) item.values.map { item.displayValueFor(it) } else null,

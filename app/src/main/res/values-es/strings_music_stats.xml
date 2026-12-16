@@ -42,7 +42,6 @@
     <string name="music_stats_flashback_empty_message">Lo que escuches ahora volverá aquí en esta fecha y en este mes el año que viene.</string>
     <string name="music_stats_games_empty_title">Aún no hay música con juegos</string>
     <string name="music_stats_games_empty_message">Escucha música mientras juegas y aparecerá aquí por juego, plataforma, género y saga.</string>
-    <string name="music_stats_footer_views">Vistas</string>
     <string name="music_stats_footer_play">Reproducir</string>
     <string name="music_stats_footer_options">Opciones</string>
     <string name="music_stats_game_action">Música para este juego</string>

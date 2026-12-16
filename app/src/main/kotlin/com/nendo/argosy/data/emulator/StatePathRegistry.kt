@@ -474,76 +474,33 @@ object StatePathRegistry {
         )
     )
 
-    private data class UserOverlay(
-        val configs: Map<String, StatePathConfig>,
-        val overriddenIds: Set<String>
-    )
+    fun isBuiltinConfigKey(key: String): Boolean = configs.containsKey(key)
 
-    @Volatile
-    private var overlay: UserOverlay? = null
-
-    fun setUserOverlay(
-        configs: Map<String, StatePathConfig>,
-        overriddenIds: Set<String> = emptySet()
-    ) {
-        overlay = if (configs.isEmpty() && overriddenIds.isEmpty()) {
-            null
-        } else {
-            UserOverlay(configs, overriddenIds)
-        }
-    }
-
-    fun clearUserOverlay() {
-        overlay = null
-    }
-
-    private fun isOverridden(emulatorId: String, current: UserOverlay): Boolean {
-        if (emulatorId in current.overriddenIds) return true
-        if (EmulatorRegistry.isBuiltinId(emulatorId)) return false
-        val base = familyBaseIdFor(emulatorId)
-        return base != null && base in current.overriddenIds
-    }
-
-    private fun lookupConfig(emulatorId: String, current: UserOverlay?): StatePathConfig? {
-        if (current != null && isOverridden(emulatorId, current)) {
-            return current.configs[emulatorId]
-        }
-        return current?.configs?.get(emulatorId) ?: configs[emulatorId]
-    }
+    private fun lookupConfig(emulatorId: String, current: CustomEmulatorOverlay?): StatePathConfig? =
+        configs[emulatorId] ?: current?.stateConfigs?.get(emulatorId)
 
     fun getConfig(emulatorId: String): StatePathConfig? {
-        val current = overlay
+        val current = CustomEmulatorOverlays.current
         val config = lookupConfig(emulatorId, current) ?: familyFallbackConfig(emulatorId, current) ?: return null
         return if (config.supported) config else null
     }
 
     fun getConfigIncludingUnsupported(emulatorId: String): StatePathConfig? {
-        val current = overlay
+        val current = CustomEmulatorOverlays.current
         return lookupConfig(emulatorId, current) ?: familyFallbackConfig(emulatorId, current)
     }
 
-    private fun familyBaseIdFor(emulatorId: String): String? =
-        EmulatorRegistry.getEmulatorFamilies()
+    private fun familyBaseIdFor(emulatorId: String, current: CustomEmulatorOverlay?): String? =
+        EmulatorRegistry.familiesFor(current)
             .filter { emulatorId.length > it.baseId.length + 1 && emulatorId.startsWith(it.baseId + "_") }
             .maxByOrNull { it.baseId.length }
             ?.baseId
 
-    /**
-     * Family-variant ids are `<baseId>_<package>` (EmulatorRegistry.createDefFromFamily);
-     * recover the base config so fork installs resolve state paths.
-     */
-    private fun familyFallbackConfig(emulatorId: String, current: UserOverlay?): StatePathConfig? =
-        familyBaseIdFor(emulatorId)?.let { lookupConfig(it, current) }
+    private fun familyFallbackConfig(emulatorId: String, current: CustomEmulatorOverlay?): StatePathConfig? =
+        familyBaseIdFor(emulatorId, current)?.let { lookupConfig(it, current) }
 
-    fun getAllConfigs(): Map<String, StatePathConfig> {
-        val current = overlay
-        val base = if (current == null || current.overriddenIds.isEmpty()) {
-            configs
-        } else {
-            configs.filterKeys { !isOverridden(it, current) }
-        }
-        return (base + current?.configs.orEmpty()).filterValues { it.supported }
-    }
+    fun getAllConfigs(): Map<String, StatePathConfig> =
+        (CustomEmulatorOverlays.current?.stateConfigs.orEmpty() + configs).filterValues { it.supported }
 
     fun getRetroArchCore(platformId: String): String? {
         val canonical = PlatformDefinitions.getCanonicalSlug(platformId)

@@ -40,7 +40,6 @@ class SaveSyncApiClientTest {
             builtinCoreResolver = mockk(relaxed = true),
             gameDao = mockk(relaxed = true),
             savePathResolver = mockk(relaxed = true),
-            userPreferencesRepository = mockk(relaxed = true),
             fal = mockk(relaxed = true),
             switchSaveHandler = mockk(relaxed = true),
             gciSaveHandler = mockk(relaxed = true),

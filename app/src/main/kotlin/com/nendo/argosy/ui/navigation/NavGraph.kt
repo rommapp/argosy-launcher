@@ -20,6 +20,7 @@ import com.nendo.argosy.ui.screens.collections.CollectionDetailScreen
 import com.nendo.argosy.ui.screens.collections.CollectionsScreen
 import com.nendo.argosy.ui.screens.collections.VirtualBrowserScreen
 import com.nendo.argosy.ui.screens.collections.VirtualCategoryScreen
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.screens.downloads.DownloadsScreen
 import com.nendo.argosy.ui.screens.gamedetail.GameDetailScreen
 import com.nendo.argosy.ui.screens.home.HomeScreen
@@ -35,7 +36,6 @@ import com.nendo.argosy.ui.screens.musicstats.MusicStatsScreen
 import com.nendo.argosy.ui.screens.nowplaying.NowPlayingScreen
 import com.nendo.argosy.ui.screens.savetimeline.SaveTimelineScreen
 import com.nendo.argosy.ui.screens.search.SearchScreen
-import com.nendo.argosy.ui.screens.settings.ManagePinsScreen
 import com.nendo.argosy.ui.screens.settings.SettingsScreen
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.setup.SetupScreen
@@ -58,6 +58,14 @@ fun NavGraph(
         {
             navController.navigate(Screen.Home.route) {
                 popUpTo(0) { inclusive = true }
+            }
+        }
+    }
+    val playThroughDetails = remember(navController, argosyViewModel) {
+        PlayGameRoute { gameId, displayId ->
+            argosyViewModel.initiateGameLaunch(gameId, displayId = displayId)
+            navController.navigate(Screen.GameDetail.createRoute(gameId)) {
+                launchSingleTop = true
             }
         }
     }
@@ -171,9 +179,13 @@ fun NavGraph(
                 onCollectionClick = { collectionId ->
                     navController.navigate(Screen.CollectionDetail.createRoute(collectionId))
                 },
-                onVirtualBrowseClick = { type ->
-                    navController.navigate(Screen.VirtualBrowser.createRoute(type))
-                }
+                onVirtualCategoryClick = { type, category ->
+                    navController.navigate(Screen.VirtualCategory.createRoute(type, category))
+                },
+                onGameSelect = { gameId ->
+                    navController.navigate(Screen.GameDetail.createRoute(gameId))
+                },
+                onGamePlay = playThroughDetails
             )
         }
 
@@ -185,7 +197,8 @@ fun NavGraph(
                 onBack = { navController.popBackStack() },
                 onGameClick = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
-                }
+                },
+                onGamePlay = playThroughDetails
             )
         }
 
@@ -213,7 +226,8 @@ fun NavGraph(
                 onBack = { navController.popBackStack() },
                 onGameClick = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
-                }
+                },
+                onGamePlay = playThroughDetails
             )
         }
 
@@ -223,6 +237,11 @@ fun NavGraph(
                 onDrawerToggle = onDrawerToggle,
                 onNavigateToGame = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
+                },
+                onFreeSpace = {
+                    navController.navigate(
+                        Screen.Settings.createRoute(section = SettingsSection.STORAGE_GAMES.name)
+                    )
                 }
             )
         }
@@ -370,7 +389,8 @@ fun NavGraph(
                 onItemSelect = { itemId ->
                     navController.navigate(Screen.MediaDetail.createRoute(itemId))
                 },
-                onPlay = onPlayMedia
+                onPlay = onPlayMedia,
+                onOpenSearch = { navController.navigate(Screen.Search.route) }
             )
         }
 
@@ -425,15 +445,7 @@ fun NavGraph(
                 onGameSelect = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId))
                 },
-                onMediaSelect = { itemId ->
-                    navController.navigate(Screen.MediaDetail.createRoute(itemId))
-                },
-                onBack = { navController.popBackStack() }
-            )
-        }
-
-        composable(Screen.ManagePins.route) {
-            ManagePinsScreen(
+                onGamePlay = playThroughDetails,
                 onBack = { navController.popBackStack() }
             )
         }
@@ -473,6 +485,9 @@ fun NavGraph(
                 onBack = { navController.popBackStack() },
                 onNavigateToGameDetail = { gameId ->
                     navController.navigate(Screen.GameDetail.createRoute(gameId.toLong()))
+                },
+                onOpenPost = { eventId ->
+                    navController.navigate(Screen.SocialEventDetail.createRoute(eventId))
                 }
             )
         }
@@ -499,7 +514,9 @@ fun NavGraph(
             val initialGameId = prevHandle?.get<Int>("doodle_initial_game_id")
             val initialGameTitle = prevHandle?.get<String>("doodle_initial_game_title")
             val initialGameCoverPath = prevHandle?.get<String>("doodle_initial_game_cover_path")
+            val initialDoodleData = prevHandle?.get<String>("doodle_initial_data")
             DoodleScreen(
+                initialDoodleData = initialDoodleData,
                 onBack = { navController.popBackStack() },
                 onDone = { data, size, gameId, gameTitle, gameCoverPath ->
                     navController.previousBackStackEntry
@@ -543,10 +560,11 @@ fun NavGraph(
             PostEditorScreen(
                 onBack = { navController.popBackStack() },
                 onPosted = { navController.popBackStack() },
-                onNavigateToDoodle = { gameId, gameTitle, gameCoverPath ->
+                onNavigateToDoodle = { gameId, gameTitle, gameCoverPath, currentDoodle ->
                     backStackEntry.savedStateHandle["doodle_initial_game_id"] = gameId
                     backStackEntry.savedStateHandle["doodle_initial_game_title"] = gameTitle
                     backStackEntry.savedStateHandle["doodle_initial_game_cover_path"] = gameCoverPath
+                    backStackEntry.savedStateHandle["doodle_initial_data"] = currentDoodle
                     navController.navigate(Screen.Doodle.route)
                 },
                 initialDoodleData = doodleData,

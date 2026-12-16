@@ -1,6 +1,10 @@
 package com.nendo.argosy.ui.input
 
+import com.nendo.argosy.R
+import com.nendo.argosy.core.input.ControllerProfile
+import com.nendo.argosy.data.model.GameButton
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.gamebuttons.labelRes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -54,5 +58,73 @@ class ButtonGlyphsTest {
     fun `buttons without a face or menu position have none`() {
         assertNull(InputButton.DPAD.positionUnder(none))
         assertNull(InputButton.LB.positionUnder(none))
+    }
+
+    private fun marksByAction(layout: String, icons: String, swap: Boolean): List<FaceMark?> {
+        val profile = ControllerProfile(controllerLayout = layout, swapAB = swap, swapXY = swap, buttonIcons = icons)
+        val glyphs = profile.buttonGlyphs(null)
+        return listOf(InputButton.A, InputButton.B, InputButton.X, InputButton.Y).map { it.printedMark(glyphs) }
+    }
+
+    @Test
+    fun `without swaps each action shows its own letter on either layout`() {
+        val letters = listOf(FaceMark.A, FaceMark.B, FaceMark.X, FaceMark.Y)
+        assertEquals(letters, marksByAction("xbox", ControllerProfile.ICONS_LETTERS, swap = false))
+        assertEquals(letters, marksByAction("nintendo", ControllerProfile.ICONS_LETTERS, swap = false))
+    }
+
+    @Test
+    fun `swaps move the actions and leave the printed letters alone`() {
+        val traded = listOf(FaceMark.B, FaceMark.A, FaceMark.Y, FaceMark.X)
+        assertEquals(traded, marksByAction("xbox", ControllerProfile.ICONS_LETTERS, swap = true))
+        assertEquals(traded, marksByAction("nintendo", ControllerProfile.ICONS_LETTERS, swap = true))
+
+        listOf(false, true).forEach { swap ->
+            val xbox = ControllerProfile(controllerLayout = "xbox", swapAB = swap, swapXY = swap).buttonGlyphs(null)
+            val nintendo = ControllerProfile(controllerLayout = "nintendo", swapAB = swap, swapXY = swap).buttonGlyphs(null)
+            assertEquals(FaceMark.A, ControllerPosition.BOTTOM.printedMark(xbox))
+            assertEquals(FaceMark.Y, ControllerPosition.TOP.printedMark(xbox))
+            assertEquals(FaceMark.B, ControllerPosition.BOTTOM.printedMark(nintendo))
+            assertEquals(FaceMark.X, ControllerPosition.TOP.printedMark(nintendo))
+        }
+    }
+
+    @Test
+    fun `shapes follow the position whatever the pad is lettered with`() {
+        val plain = listOf(FaceMark.CROSS, FaceMark.CIRCLE, FaceMark.SQUARE, FaceMark.TRIANGLE)
+        val traded = listOf(FaceMark.CIRCLE, FaceMark.CROSS, FaceMark.TRIANGLE, FaceMark.SQUARE)
+        assertEquals(plain, marksByAction("xbox", ControllerProfile.ICONS_SHAPES, swap = false))
+        assertEquals(traded, marksByAction("xbox", ControllerProfile.ICONS_SHAPES, swap = true))
+        assertEquals(traded, marksByAction("nintendo", ControllerProfile.ICONS_SHAPES, swap = false))
+    }
+
+    @Test
+    fun `menu buttons carry no face mark`() {
+        assertNull(InputButton.START.printedMark(ButtonGlyphs()))
+        assertNull(InputButton.SELECT.printedMark(ButtonGlyphs(icons = FaceIcons.SHAPES)))
+    }
+
+    @Test
+    fun `the system Back key keeps its own glyph under every swap and icon style`() {
+        all.forEach { swaps ->
+            assertNull(InputButton.SYSTEM_BACK.positionUnder(swaps))
+            FaceIcons.entries.forEach { icons ->
+                assertNull(InputButton.SYSTEM_BACK.printedMark(ButtonGlyphs(swaps = swaps, icons = icons)))
+            }
+        }
+        assertNull(InputButton.SYSTEM_BACK.toGamepadEvent())
+    }
+
+    @Test
+    fun `the game button rows name the button as printed`() {
+        val swapped = ControllerProfile(controllerLayout = "xbox", swapAB = true, swapStartSelect = true)
+        assertEquals(R.string.game_buttons_slot_a, GameButton.A.labelRes(ButtonGlyphs()))
+        assertEquals(R.string.game_buttons_slot_select, GameButton.SELECT.labelRes(ButtonGlyphs()))
+        assertEquals(R.string.game_buttons_slot_b, GameButton.A.labelRes(swapped.buttonGlyphs(null)))
+        assertEquals(R.string.game_buttons_slot_start, GameButton.SELECT.labelRes(swapped.buttonGlyphs(null)))
+        assertEquals(
+            R.string.game_buttons_slot_triangle,
+            GameButton.Y.labelRes(ButtonGlyphs(icons = FaceIcons.SHAPES))
+        )
     }
 }

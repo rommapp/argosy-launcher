@@ -27,7 +27,7 @@ fun InfoDisplay(
     value: String,
     icon: ImageVector? = null
 ) {
-    val infoDisplayShape = RoundedCornerShape(Dimens.radiusLg)
+    val infoDisplayShape = RoundedCornerShape(Dimens.radiusContainer)
     val backgroundColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
     val contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = INFO_DISPLAY_ALPHA)
 

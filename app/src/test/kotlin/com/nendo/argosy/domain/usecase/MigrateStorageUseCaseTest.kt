@@ -6,7 +6,7 @@ import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.music.MusicDirectoryManager
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.storage.GameFileRelocator
@@ -34,7 +34,7 @@ class MigrateStorageUseCaseTest {
     private lateinit var gameRepository: GameRepository
     private lateinit var platformRepository: PlatformRepository
     private lateinit var customDir: File
-    private lateinit var preferencesRepository: UserPreferencesRepository
+    private lateinit var preferencesRepository: StoragePreferencesRepository
     private lateinit var gameFileDao: GameFileDao
     private lateinit var pathRewriter: GamePathRewriter
     private lateinit var useCase: MigrateStorageUseCase

@@ -3,7 +3,8 @@ package com.nendo.argosy.data.sync
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveOwnershipDao
 import com.nendo.argosy.data.local.entity.SaveOwnershipEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.sync.platform.SigilSaveHandler
 import kotlinx.coroutines.flow.first
 import java.time.Instant
 import javax.inject.Inject
@@ -29,9 +30,10 @@ sealed interface SaveClaim {
 class SaveOwnershipTracker @Inject constructor(
     private val saveOwnershipDao: SaveOwnershipDao,
     private val gameDao: GameDao,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val sigilSaveHandler: dagger.Lazy<SigilSaveHandler>
 ) {
-    suspend fun signedInUserId(): Long? = userPreferencesRepository.preferences.first().rommUserId
+    suspend fun signedInUserId(): Long? = syncPreferencesRepository.preferences.first().rommUserId
 
     suspend fun claim(savePath: String, emulatorId: String): SaveClaim {
         val record = saveOwnershipDao.get(savePath, emulatorId) ?: return SaveClaim.Unowned
@@ -88,10 +90,15 @@ class SaveOwnershipTracker @Inject constructor(
     /**
      * The library game other than [gameId] that last wrote the save at [savePath] for
      * [emulatorId], or null when [gameId] wrote it, nothing is recorded, or that game is gone.
+     * For a folder many games save into, only a game that writes the same save as [gameId] counts.
      */
-    suspend fun otherGameAt(savePath: String, emulatorId: String, gameId: Long): Long? =
-        saveOwnershipDao.get(savePath, emulatorId)?.gameId
+    suspend fun otherGameAt(savePath: String, emulatorId: String, gameId: Long): Long? {
+        val other = saveOwnershipDao.get(savePath, emulatorId)?.gameId
             ?.takeIf { it != gameId && gameDao.getById(it) != null }
+            ?: return null
+        val own = sigilSaveHandler.get().saveWithin(gameId, emulatorId, savePath) ?: return other
+        return other.takeIf { sigilSaveHandler.get().saveWithin(it, emulatorId, savePath)?.key == own.key }
+    }
 
     suspend fun recordedHash(savePath: String, emulatorId: String): String? =
         saveOwnershipDao.get(savePath, emulatorId)?.contentHash

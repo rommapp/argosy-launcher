@@ -38,7 +38,7 @@ fun MediaDownloadBadge(
         MediaAvailability.UNAVAILABLE -> Icon(
             imageVector = Icons.Outlined.Download,
             contentDescription = stringResource(R.string.media_download_badge_unavailable),
-            tint = theme.textMute,
+            tint = theme.textFaint,
             modifier = modifier.size(size)
         )
         MediaAvailability.NOT_DOWNLOADED, MediaAvailability.ABSENT -> Unit

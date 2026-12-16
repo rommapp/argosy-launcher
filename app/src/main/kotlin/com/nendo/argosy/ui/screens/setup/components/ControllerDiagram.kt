@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.setup.components
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -18,7 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +39,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -46,12 +48,19 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.glyph
 import com.nendo.argosy.ui.input.ButtonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.ControllerPosition
+import com.nendo.argosy.ui.input.FaceMark
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.intentButton
+import com.nendo.argosy.ui.input.printedMark
+import com.nendo.argosy.ui.primitives.InputGlyph
+import com.nendo.argosy.ui.theme.ArgosyThemeTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -59,21 +68,21 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 enum class ControllerDiagramSize { FULL, MINI }
 
 /**
- * Face-button diamond with Start and Select pills below. Positions are physical; labels follow
- * [swaps], or the glyph swap composition locals when [swaps] is null. [reading] lights held
- * buttons and rings the one counting toward the end of a test; [swapped] outlines buttons a user
- * swap moved. [MINI][ControllerDiagramSize.MINI] draws the diamond alone.
+ * Face-button diamond with Select and Start pills below. Each button carries what is printed on it
+ * under [glyphs], or under [LocalButtonGlyphs] when [glyphs] is null; a swap never moves a label.
+ * [reading] lights held buttons and rings the one counting toward the end of a test; [swapped]
+ * outlines buttons whose action a user swap moved. [MINI][ControllerDiagramSize.MINI] draws the
+ * diamond alone.
  */
 @Composable
 fun ControllerDiagram(
     modifier: Modifier = Modifier,
     reading: PadReading = PadReading(),
-    swaps: ButtonGlyphSwaps? = null,
+    glyphs: ButtonGlyphs? = null,
     swapped: Set<InputButton> = emptySet(),
     variant: ControllerDiagramSize = ControllerDiagramSize.FULL,
 ) {
-    val resolved = swaps ?: currentGlyphSwaps()
-    val s = LocalUiScale.current.scale
+    val resolved = glyphs ?: LocalButtonGlyphs.current
     val mini = variant == ControllerDiagramSize.MINI
     val holdProgress = rememberHoldProgress(reading.holding)
     Column(
@@ -86,15 +95,15 @@ fun ControllerDiagram(
     ) {
         FaceDiamond(
             reading = reading,
-            swaps = resolved,
+            glyphs = resolved,
             swapped = swapped,
             holdProgress = holdProgress,
-            faceSize = ((if (mini) ComponentDefaults.Setup.miniFaceButtonDp else ComponentDefaults.Setup.faceButtonDp) * s).dp,
+            faceSize = (if (mini) ComponentDefaults.Setup.miniFaceButtonDp else ComponentDefaults.Setup.faceButtonDp).dp,
             gap = if (mini) Dimens.spacingXs else Dimens.spacingSm,
-            style = if (mini) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleLarge,
+            style = if (mini) setupLabelStyle() else LocalArgosyType.current.sectionTitle,
         )
         if (!mini) {
-            MenuPills(reading = reading, swaps = resolved, swapped = swapped, holdProgress = holdProgress)
+            MenuPills(reading = reading, swaps = resolved.swaps, swapped = swapped, holdProgress = holdProgress)
         }
     }
 }
@@ -114,30 +123,43 @@ internal fun rememberHoldProgress(holding: InputButton?): () -> Float {
 @Composable
 internal fun FaceDiamond(
     reading: PadReading,
-    swaps: ButtonGlyphSwaps,
+    glyphs: ButtonGlyphs,
     swapped: Set<InputButton>,
     holdProgress: () -> Float,
     faceSize: Dp,
     gap: Dp,
     style: TextStyle,
+    taught: Set<InputButton> = emptySet(),
 ) {
     val step = faceSize + gap
     Box(modifier = Modifier.size(step * 2 + faceSize)) {
         FacePositions.forEach { (position, column, row) ->
-            val intent = position.intentButton(swaps)
+            val intent = position.intentButton(glyphs.swaps)
+            val mark = position.printedMark(glyphs) ?: return@forEach
             DiagramButton(
-                label = intent.name,
+                label = mark,
                 lit = reading.isLit(intent),
+                taught = intent in taught,
                 swapped = intent in swapped,
                 holding = reading.holding == intent,
                 holdProgress = holdProgress,
                 width = faceSize,
                 height = faceSize,
                 shape = CircleShape,
-                style = style,
-                description = stringResource(position.descriptionRes(), intent.name),
+                description = stringResource(position.descriptionRes(), mark.spokenName()),
                 modifier = Modifier.offset(x = step * column, y = step * row),
-            )
+            ) { shown, color ->
+                if (shown.shapeNameRes() == null) {
+                    Text(text = shown.name, style = style, color = color, maxLines = 1)
+                } else {
+                    Icon(
+                        painter = shown.glyph(),
+                        contentDescription = null,
+                        tint = color,
+                        modifier = Modifier.size(faceSize * SHAPE_SIZE_RATIO),
+                    )
+                }
+            }
         }
     }
 }
@@ -148,24 +170,31 @@ internal fun MenuPills(
     swaps: ButtonGlyphSwaps,
     swapped: Set<InputButton>,
     holdProgress: () -> Float,
+    iconKey: Dp? = null,
+    taught: Set<InputButton> = emptySet(),
 ) {
-    val s = LocalUiScale.current.scale
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
         MenuPositions.forEach { position ->
             val intent = position.intentButton(swaps)
-            val label = stringResource(intent.menuLabelRes())
+            val label = position.menuLabelRes()
             DiagramButton(
                 label = label,
                 lit = reading.isLit(intent),
+                taught = intent in taught,
                 swapped = intent in swapped,
                 holding = reading.holding == intent,
                 holdProgress = holdProgress,
-                width = (ComponentDefaults.Setup.menuPillWidthDp * s).dp,
-                height = (ComponentDefaults.Setup.menuPillHeightDp * s).dp,
+                width = iconKey ?: ComponentDefaults.Setup.menuPillWidthDp.dp,
+                height = iconKey ?: ComponentDefaults.Setup.menuPillHeightDp.dp,
                 shape = RoundedCornerShape(Dimens.radiusPill),
-                style = MaterialTheme.typography.labelMedium,
-                description = stringResource(position.descriptionRes(), label),
-            )
+                description = stringResource(position.descriptionRes(), stringResource(label)),
+            ) { shown, color ->
+                if (iconKey == null) {
+                    Text(text = stringResource(shown), style = setupLabelStyle(), color = color, maxLines = 1)
+                } else {
+                    InputGlyph(button = intent, size = iconKey * MENU_ICON_RATIO, tint = color)
+                }
+            }
         }
     }
 }
@@ -182,6 +211,8 @@ private val FacePositions = listOf(
 private val MenuPositions = listOf(ControllerPosition.MENU_LEFT, ControllerPosition.MENU_RIGHT)
 
 private const val FLIP_EDGE_DEGREES = 90f
+private const val SHAPE_SIZE_RATIO = 0.5f
+private const val MENU_ICON_RATIO = 0.7f
 
 private fun ControllerPosition.descriptionRes(): Int = when (this) {
     ControllerPosition.TOP -> R.string.setup_diagram_position_top_desc
@@ -192,22 +223,36 @@ private fun ControllerPosition.descriptionRes(): Int = when (this) {
     ControllerPosition.MENU_RIGHT -> R.string.setup_diagram_position_menu_right_desc
 }
 
-private fun InputButton.menuLabelRes(): Int =
-    if (this == InputButton.START) R.string.setup_diagram_start else R.string.setup_diagram_select
+@StringRes
+private fun ControllerPosition.menuLabelRes(): Int =
+    if (this == ControllerPosition.MENU_RIGHT) R.string.setup_diagram_start else R.string.setup_diagram_select
+
+@StringRes
+private fun FaceMark.shapeNameRes(): Int? = when (this) {
+    FaceMark.CROSS -> R.string.setup_diagram_shape_cross
+    FaceMark.CIRCLE -> R.string.setup_diagram_shape_circle
+    FaceMark.SQUARE -> R.string.setup_diagram_shape_square
+    FaceMark.TRIANGLE -> R.string.setup_diagram_shape_triangle
+    FaceMark.A, FaceMark.B, FaceMark.X, FaceMark.Y -> null
+}
 
 @Composable
-private fun DiagramButton(
-    label: String,
+private fun FaceMark.spokenName(): String = shapeNameRes()?.let { stringResource(it) } ?: name
+
+@Composable
+private fun <T : Any> DiagramButton(
+    label: T,
     lit: Boolean,
+    taught: Boolean,
     swapped: Boolean,
     holding: Boolean,
     holdProgress: () -> Float,
     width: Dp,
     height: Dp,
     shape: Shape,
-    style: TextStyle,
     description: String,
     modifier: Modifier = Modifier,
+    drawLabel: @Composable (label: T, color: Color) -> Unit,
 ) {
     val theme = LocalArgosyTheme.current
     val reduced = reducedMotion()
@@ -232,6 +277,7 @@ private fun DiagramButton(
     )
     PadSurface(
         lit = lit,
+        taught = taught,
         swapped = swapped,
         holding = holding,
         holdProgress = holdProgress,
@@ -241,7 +287,7 @@ private fun DiagramButton(
         description = description,
         modifier = modifier.graphicsLayer { rotationY = flip.value },
     ) {
-        Text(text = shownLabel, style = style, color = labelColor, maxLines = 1)
+        drawLabel(shownLabel, labelColor)
     }
 }
 
@@ -256,16 +302,26 @@ internal fun PadSurface(
     shape: Shape,
     modifier: Modifier = Modifier,
     description: String? = null,
+    taught: Boolean = false,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
     val theme = LocalArgosyTheme.current
     val reduced = reducedMotion()
     val colorSpec: AnimationSpec<Color> = if (reduced) snap() else tween(Motion.durationMicro, easing = Motion.argosyEase)
     val fill by animateColorAsState(
-        targetValue = if (lit) theme.focusAccent else theme.surfaceElevated,
+        targetValue = when {
+            lit -> theme.accent
+            taught -> taughtFill(theme)
+            else -> theme.surfaceOverlay
+        },
         animationSpec = colorSpec,
         label = "diagram-fill",
     )
+    val edge = when {
+        lit || swapped -> theme.accent
+        taught -> taughtEdge(theme)
+        else -> theme.hairlineHigh
+    }
     Box(
         modifier = modifier
             .size(width = width, height = height)
@@ -274,7 +330,7 @@ internal fun PadSurface(
             .background(fill)
             .border(
                 width = if (swapped) Dimens.borderMedium else Dimens.borderThin,
-                color = if (lit || swapped) theme.focusAccent else theme.hairlineHigh,
+                color = edge,
                 shape = shape,
             )
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier),
@@ -282,6 +338,12 @@ internal fun PadSurface(
         content = content,
     )
 }
+
+internal fun taughtFill(theme: ArgosyThemeTokens): Color =
+    lerp(theme.surfaceOverlay, theme.accent, ComponentDefaults.Setup.padTaughtFillRatio)
+
+internal fun taughtEdge(theme: ArgosyThemeTokens): Color =
+    theme.accent.copy(alpha = ComponentDefaults.Setup.padTaughtEdgeAlpha)
 
 internal fun Modifier.holdRing(
     active: Boolean,

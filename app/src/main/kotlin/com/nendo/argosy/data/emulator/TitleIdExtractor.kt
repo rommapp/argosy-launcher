@@ -38,14 +38,9 @@ data class TitleIdResult(
 }
 
 /**
- * Title ID extraction facade. All work delegates to the native sigil
- * library (com.nendo.sigil.Sigil); this class exists only to:
- *   - expose the legacy Kotlin API surface used by SavePathResolver,
- *     TitleIdDownloadObserver, and SaveDownloader, and
- *   - resolve the Switch prod.keys path (Android-specific filesystem
- *     discovery - sigil knows about ROMs, not about Android storage), and
- *   - map a Switch patch or add-on content id to its application id
- *     ([SwitchTitleIds.baseApplicationId]), the id saves are keyed by.
+ * A game file's title id and save id, read by Sigil. Finds the Switch prod.keys Sigil needs on this
+ * device, and maps a Switch patch or add-on content id to the application id its saves are keyed
+ * by ([SwitchTitleIds.baseApplicationId]).
  */
 @Singleton
 class TitleIdExtractor @Inject constructor(

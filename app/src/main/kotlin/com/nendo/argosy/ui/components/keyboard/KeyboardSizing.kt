@@ -1,11 +1,18 @@
 package com.nendo.argosy.ui.components.keyboard
 
+import com.nendo.argosy.data.preferences.SystemKeyboardSize
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import kotlin.math.floor
-import kotlin.math.min
 
-enum class KeyboardPlacement { DOCKED, FULL_SCREEN }
+enum class KeyboardPlacement { DOCKED, HALF_SCREEN, FULL_SCREEN }
+
+val SystemKeyboardSize.placement: KeyboardPlacement
+    get() = when (this) {
+        SystemKeyboardSize.COMFORT -> KeyboardPlacement.DOCKED
+        SystemKeyboardSize.HALF_SCREEN -> KeyboardPlacement.HALF_SCREEN
+        SystemKeyboardSize.FULL_SCREEN -> KeyboardPlacement.FULL_SCREEN
+    }
 
 data class KeyboardSizing(
     val placement: KeyboardPlacement,
@@ -19,10 +26,11 @@ data class KeyboardSizing(
 )
 
 /**
- * Sheet geometry for a window, in unscaled dp. ControllerKeyboardSheet passes the window's dp
- * divided by LocalUiScale and multiplies every result by the same scale.
+ * Sizes the sheet for the [requested] placement. A docked or half-screen sheet that cannot fit
+ * its rows at the minimum key height falls back to full screen; a half-screen sheet reports
+ * [KeyboardPlacement.DOCKED], since it draws as a docked sheet with taller keys.
  */
-fun keyboardSizing(windowWidthDp: Float, windowHeightDp: Float, forceFull: Boolean): KeyboardSizing {
+fun keyboardSizing(windowWidthDp: Float, windowHeightDp: Float, requested: KeyboardPlacement): KeyboardSizing {
     val tokens = ComponentDefaults.ControllerKeyboard
     val rows = tokens.sizingRowCount
     val gap = DimensionTokens.Spacing.Xs.base.toFloat()
@@ -30,14 +38,18 @@ fun keyboardSizing(windowWidthDp: Float, windowHeightDp: Float, forceFull: Boole
     val rowHeight = DimensionTokens.Layout.menuRowHeight.toFloat()
     val rowHeightLg = DimensionTokens.Layout.menuRowHeightLg.toFloat()
     val compact = windowHeightDp <= tokens.compactMaxWindowHeightDp
-    if (!forceFull) {
+    if (requested != KeyboardPlacement.FULL_SCREEN) {
+        val half = requested == KeyboardPlacement.HALF_SCREEN
         val echo = if (compact) rowHeight else rowHeightLg
         val padding = (if (compact) DimensionTokens.Spacing.Xs.base else DimensionTokens.Spacing.Sm.base).toFloat()
         val chrome = echo + padding * 3 + gap * (rows - 1)
-        val target = windowHeightDp * tokens.sheetTargetHeightPercent / 100f
-        val key = floor((target - chrome) / rows).coerceIn(minKey, rowHeight)
+        val targetPercent = if (half) tokens.halfScreenHeightPercent else tokens.sheetTargetHeightPercent
+        val maxPercent = if (half) tokens.halfScreenHeightPercent else tokens.sheetMaxHeightPercent
+        val maxKey = if (half) tokens.halfScreenKeyHeightMaxDp.toFloat() else rowHeight
+        val target = windowHeightDp * targetPercent / 100f
+        val key = floor((target - chrome) / rows).coerceIn(minKey, maxKey)
         val sheet = chrome + rows * key
-        if (sheet <= windowHeightDp * tokens.sheetMaxHeightPercent / 100f) {
+        if (sheet <= windowHeightDp * maxPercent / 100f) {
             return KeyboardSizing(
                 placement = KeyboardPlacement.DOCKED,
                 compact = compact,
@@ -52,9 +64,10 @@ fun keyboardSizing(windowWidthDp: Float, windowHeightDp: Float, forceFull: Boole
     }
     val padding = DimensionTokens.Spacing.Sm.base.toFloat()
     val fixed = padding * 3 + gap * (rows - 1)
-    val key = floor((windowHeightDp - rowHeightLg - fixed) / rows).coerceIn(minKey, rowHeightLg)
     val echoMax = rowHeightLg + (tokens.echoFullMaxLines - 1) * tokens.echoFullExtraLineDp
-    val echo = min(windowHeightDp - fixed - rows * key, echoMax).coerceAtLeast(0f)
+    val key = floor((windowHeightDp - echoMax - fixed) / rows)
+        .coerceIn(minKey, tokens.fullScreenKeyHeightMaxDp.toFloat())
+    val echo = (windowHeightDp - fixed - rows * key).coerceAtLeast(0f)
     return KeyboardSizing(
         placement = KeyboardPlacement.FULL_SCREEN,
         compact = false,

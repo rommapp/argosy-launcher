@@ -51,7 +51,6 @@
     <string name="settings_missing_empty_title">沒有遺失的遊戲</string>
     <string name="settings_missing_empty_subtitle">這部裝置上的每款遊戲都還有檔案</string>
     <string name="settings_missing_find_all_title">在這部裝置上尋找全部</string>
-    <string name="settings_missing_find_all_subtitle">在這部裝置的儲存空間中尋找這些檔案</string>
     <plurals name="settings_missing_searching">
         <item quantity="other">已搜尋 %d 個檔案...</item>
     </plurals>

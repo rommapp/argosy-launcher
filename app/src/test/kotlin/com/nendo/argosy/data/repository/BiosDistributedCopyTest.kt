@@ -25,11 +25,14 @@ class BiosDistributedCopyTest {
             context = mockk<Context>(relaxed = true),
             firmwareDao = mockk(relaxed = true),
             platformDao = mockk(relaxed = true),
-            userPreferencesRepository = mockk(relaxed = true),
+            storagePreferencesRepository = mockk(relaxed = true),
+            builtinEmulatorPreferencesRepository = mockk(relaxed = true),
             switchKeyManager = mockk(relaxed = true),
             attributionRepository = mockk(relaxed = true),
             fal = mockk(relaxed = true),
-            peanutsBios = mockk(relaxed = true)
+            peanutsBios = mockk(relaxed = true),
+            emulatorResolver = mockk(relaxed = true),
+            biosFolders = biosFoldersOf()
         )
     }
 

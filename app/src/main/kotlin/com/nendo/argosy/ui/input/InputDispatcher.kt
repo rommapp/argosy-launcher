@@ -30,6 +30,13 @@ class InputDispatcher(
         var currentIsRepeat: Boolean = false
             internal set
 
+        /**
+         * Where the Confirm or held Confirm being dispatched came from. [ConfirmSource.GAMEPAD]
+         * outside a dispatch.
+         */
+        var currentConfirmSource: ConfirmSource = ConfirmSource.GAMEPAD
+            internal set
+
         fun computeWrappedIndex(
             current: Int, delta: Int, maxIndex: Int, wrapMode: MenuWrapMode
         ): Int {
@@ -191,10 +198,12 @@ class InputDispatcher(
 
         interceptHandler?.let { intercept ->
             Companion.currentIsRepeat = input.isRepeat
+            Companion.currentConfirmSource = input.confirmSource
             val intercepted = try {
                 dispatchToHandler(input.event, intercept)
             } finally {
                 Companion.currentIsRepeat = false
+                Companion.currentConfirmSource = ConfirmSource.GAMEPAD
             }
             if (intercepted.handled) {
                 pendingInput = null
@@ -216,10 +225,12 @@ class InputDispatcher(
 
         pendingInput = null
         Companion.currentIsRepeat = input.isRepeat
+        Companion.currentConfirmSource = input.confirmSource
         val result = try {
             dispatchToHandler(input.event, handler)
         } finally {
             Companion.currentIsRepeat = false
+            Companion.currentConfirmSource = ConfirmSource.GAMEPAD
         }
         playFeedback(input.event, result)
         return claimSelectOverOverlay(input.event, handler, result)
@@ -269,7 +280,16 @@ class InputDispatcher(
             GamepadEvent.Home -> InputResult.UNHANDLED
             GamepadEvent.LongConfirm -> handler.onLongConfirm()
             GamepadEvent.LongSelect -> handler.onLongSelect()
+            GamepadEvent.LongSecondaryAction -> handler.onLongSecondaryAction()
+            GamepadEvent.LongContextMenu -> handler.onLongContextMenu()
+            GamepadEvent.LongBack -> handler.onLongBack()
         }
+    }
+
+    fun armsHold(event: GamepadEvent): Boolean {
+        if (interceptHandler != null) return false
+        val handler = criticalInputHandler ?: modalStack.lastOrNull() ?: drawerHandler ?: viewHandler
+        return handler?.armsHold(event) == true
     }
 }
 
@@ -278,9 +298,3 @@ val LocalInputDispatcher = staticCompositionLocalOf<InputDispatcher> {
 }
 
 val LocalGamepadInputHandler = staticCompositionLocalOf<RawInputInterceptor?> { null }
-
-val LocalABIconsSwapped = staticCompositionLocalOf { false }
-
-val LocalXYIconsSwapped = staticCompositionLocalOf { false }
-
-val LocalSwapStartSelect = staticCompositionLocalOf { false }

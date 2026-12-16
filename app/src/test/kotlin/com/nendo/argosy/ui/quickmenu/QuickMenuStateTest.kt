@@ -1,5 +1,14 @@
 package com.nendo.argosy.ui.quickmenu
 
+import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.data.model.GameButtonView
+import com.nendo.argosy.data.model.GameButtons
+import com.nendo.argosy.ui.components.AppLaunchTarget
+import com.nendo.argosy.ui.gameoptions.GameOptionId
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.input.GamePress
+import com.nendo.argosy.ui.screens.common.GamePlayRows
+import com.nendo.argosy.ui.screens.stream.StreamOffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -148,7 +157,7 @@ class QuickMenuStateTest {
         assertTrue(state.isPoolEmpty)
         assertFalse(state.isEnabled(RandomStop.PLAY))
         assertFalse(state.isEnabled(RandomStop.ROLL))
-        assertEquals(RandomStop.DETAILS, state.focus)
+        assertEquals(RandomStop.PLATFORM, state.focus)
         assertEquals(RandomStop.PLATFORM, RandomState().withRoll(null).focus)
     }
 
@@ -184,33 +193,32 @@ class QuickMenuStateTest {
     }
 
     @Test
-    fun `random buttons move only sideways and down reaches the current pick`() {
+    fun `random opens on the main action with roll again on its left`() {
         val state = rolled(1, 2, 3).entered()
         assertEquals(RandomStop.PLAY, state.focus)
-        assertNull(state.stepped(FocusStep.UP, portrait = false))
-        assertNull(state.stepped(FocusStep.LEFT, portrait = false))
-        val roll = state.stepped(FocusStep.RIGHT, portrait = false)!!
+        assertNull(state.stepped(FocusStep.UP))
+        assertNull(state.stepped(FocusStep.RIGHT))
+        val roll = state.stepped(FocusStep.LEFT)!!
         assertEquals(RandomStop.ROLL, roll.focus)
-        val favorite = roll.stepped(FocusStep.RIGHT, portrait = false)!!.stepped(FocusStep.RIGHT, portrait = false)!!
-        assertEquals(RandomStop.FAVORITE, favorite.focus)
-        assertNull(favorite.stepped(FocusStep.RIGHT, portrait = false))
-        val history = roll.stepped(FocusStep.DOWN, portrait = false)!!
+        assertNull(roll.stepped(FocusStep.LEFT))
+        assertEquals(RandomStop.PLAY, roll.stepped(FocusStep.RIGHT)?.focus)
+        val history = roll.stepped(FocusStep.DOWN)!!
         assertEquals(RandomStop.HISTORY, history.focus)
         assertEquals(history.rollIndex, history.historyFocus)
-        assertEquals(RandomStop.ROLL, history.stepped(FocusStep.UP, portrait = false)?.focus)
+        assertEquals(RandomStop.ROLL, history.stepped(FocusStep.UP)?.focus)
     }
 
     @Test
     fun `random history clamps and leads to the pool controls`() {
         val history = rolled(1, 2, 3).entered().focusing(RandomStop.HISTORY)
-        assertNull(history.stepped(FocusStep.RIGHT, portrait = false))
-        assertEquals(1, history.stepped(FocusStep.LEFT, portrait = false)?.historyFocus)
-        val platform = history.stepped(FocusStep.DOWN, portrait = false)!!
+        assertNull(history.stepped(FocusStep.RIGHT))
+        assertEquals(1, history.stepped(FocusStep.LEFT)?.historyFocus)
+        val platform = history.stepped(FocusStep.DOWN)!!
         assertEquals(RandomStop.PLATFORM, platform.focus)
-        val installed = platform.stepped(FocusStep.DOWN, portrait = false)!!
+        val installed = platform.stepped(FocusStep.DOWN)!!
         assertEquals(RandomStop.INSTALLED, installed.focus)
-        assertNull(installed.stepped(FocusStep.DOWN, portrait = false))
-        assertEquals(RandomStop.HISTORY, platform.stepped(FocusStep.UP, portrait = false)?.focus)
+        assertNull(installed.stepped(FocusStep.DOWN))
+        assertEquals(RandomStop.HISTORY, platform.stepped(FocusStep.UP)?.focus)
     }
 
     @Test
@@ -222,32 +230,35 @@ class QuickMenuStateTest {
     }
 
     @Test
+    fun `a roll keeps the cursor except on the history row`() {
+        for (stop in listOf(RandomStop.PLAY, RandomStop.ROLL, RandomStop.PLATFORM, RandomStop.INSTALLED)) {
+            assertEquals(stop, rolled(1, 2).focusing(stop).readyToRoll().focus)
+        }
+        val fromHistory = rolled(1, 2).focusingHistory(0).readyToRoll().withRoll(game(3))
+        assertEquals(RandomStop.PLAY, fromHistory.focus)
+        assertEquals(3L, fromHistory.focusedGame?.id)
+    }
+
+    @Test
     fun `mini random goes from roll straight to the pool controls`() {
         val mini = rolled(1, 2, 3).entered().withMini(true)
         assertEquals(RandomStop.ROLL, mini.focus)
-        for (portrait in listOf(false, true)) {
-            assertNull(mini.stepped(FocusStep.LEFT, portrait))
-            assertNull(mini.stepped(FocusStep.RIGHT, portrait))
-            assertNull(mini.stepped(FocusStep.UP, portrait))
-            val platform = mini.stepped(FocusStep.DOWN, portrait)!!
-            assertEquals(RandomStop.PLATFORM, platform.focus)
-            assertEquals(RandomStop.ROLL, platform.stepped(FocusStep.UP, portrait)?.focus)
-        }
+        assertNull(mini.stepped(FocusStep.LEFT))
+        assertNull(mini.stepped(FocusStep.RIGHT))
+        assertNull(mini.stepped(FocusStep.UP))
+        val platform = mini.stepped(FocusStep.DOWN)!!
+        assertEquals(RandomStop.PLATFORM, platform.focus)
+        assertEquals(RandomStop.ROLL, platform.stepped(FocusStep.UP)?.focus)
         assertFalse(mini.isFocusable(RandomStop.PLAY))
-        assertFalse(mini.isFocusable(RandomStop.DETAILS))
-        assertFalse(mini.isFocusable(RandomStop.FAVORITE))
         assertFalse(mini.isFocusable(RandomStop.HISTORY))
         assertTrue(mini.isEnabled(RandomStop.PLAY))
         assertTrue(mini.isEnabled(RandomStop.HISTORY))
     }
 
     @Test
-    fun `mini random draws play details and favorite beside roll in touch mode and roll alone for a controller`() {
+    fun `mini random draws the main action beside roll in touch mode and roll alone for a controller`() {
         val mini = rolled(1, 2, 3).entered().withMini(true)
-        assertEquals(
-            listOf(RandomStop.PLAY, RandomStop.ROLL, RandomStop.DETAILS, RandomStop.FAVORITE),
-            mini.miniRow(touchMode = true)
-        )
+        assertEquals(listOf(RandomStop.ROLL, RandomStop.PLAY), mini.miniRow(touchMode = true))
         assertEquals(listOf(RandomStop.ROLL), mini.miniRow(touchMode = false))
         mini.miniRow(touchMode = true).forEach { assertTrue(mini.isEnabled(it)) }
         mini.miniRow(touchMode = false).forEach { assertTrue(mini.isFocusable(it)) }
@@ -255,27 +266,92 @@ class QuickMenuStateTest {
 
     @Test
     fun `mini random moves focus off hidden stops and full mode gets them back`() {
-        val onFavorite = rolled(1, 2, 3).entered().focusing(RandomStop.FAVORITE)
-        assertEquals(RandomStop.ROLL, onFavorite.withMini(true).focus)
+        val onPlay = rolled(1, 2, 3).entered().focusing(RandomStop.PLAY)
+        assertEquals(RandomStop.ROLL, onPlay.withMini(true).focus)
         assertEquals(RandomStop.ROLL, rolled(1, 2, 3).entered().focusing(RandomStop.HISTORY).withMini(true).focus)
         assertEquals(RandomStop.ROLL, rolled(1, 2, 3).withMini(true).picking(0).focus)
         val full = rolled(1, 2, 3).withMini(true).withMini(false)
         assertEquals(RandomStop.PLAY, full.picking(0).focus)
-        assertEquals(RandomStop.HISTORY, full.focusing(RandomStop.PLATFORM).stepped(FocusStep.UP, portrait = false)?.focus)
+        assertEquals(RandomStop.HISTORY, full.focusing(RandomStop.PLATFORM).stepped(FocusStep.UP)?.focus)
         assertEquals(RandomStop.PLATFORM, rolled(1).withMini(true).withRoll(null).focus)
     }
 
+    private val detailsOnA = checkNotNull(
+        GameButtons().withGlobal(GameButtons.A_PRESS, GameButtonAction.DETAILS)
+            ?.withGlobal(GameButtons.A_HOLD, GameButtonAction.PLAY)
+    )
+
     @Test
-    fun `portrait random puts play above the other buttons`() {
-        val play = rolled(1).entered()
-        assertNull(play.stepped(FocusStep.LEFT, portrait = true))
-        val roll = play.stepped(FocusStep.DOWN, portrait = true)!!
-        assertEquals(RandomStop.ROLL, roll.focus)
-        val details = roll.stepped(FocusStep.RIGHT, portrait = true)!!
-        assertEquals(RandomStop.DETAILS, details.focus)
-        assertEquals(RandomStop.PLAY, details.stepped(FocusStep.UP, portrait = true)?.focus)
-        assertEquals(RandomStop.HISTORY, details.stepped(FocusStep.DOWN, portrait = true)?.focus)
-        assertNull(roll.stepped(FocusStep.LEFT, portrait = true))
+    fun `a game in a list follows the game buttons in both arrangements`() {
+        for (orb in listOf(QuickMenuOrb.RECENT, QuickMenuOrb.MOST_PLAYED, QuickMenuOrb.FAVORITES)) {
+            assertEquals(GameButtonAction.PLAY, quickMenuPressAction(orb, GameButtons(), GamePress.CONFIRM))
+            assertEquals(GameButtonAction.DETAILS, quickMenuPressAction(orb, GameButtons(), GamePress.HOLD_GAMEPAD))
+            assertEquals(GameButtonAction.DETAILS, quickMenuPressAction(orb, detailsOnA, GamePress.CONFIRM))
+            assertEquals(GameButtonAction.PLAY, quickMenuPressAction(orb, detailsOnA, GamePress.HOLD_GAMEPAD))
+            assertEquals(GameButtonAction.OPTIONS, quickMenuPressAction(orb, GameButtons(), GamePress.SELECT))
+            assertEquals(GameButtonAction.OPTIONS, quickMenuPressAction(orb, GameButtons(), GamePress.HOLD_REMOTE))
+            assertEquals(GameButtonAction.FAVORITE, quickMenuPressAction(orb, GameButtons(), GamePress.X))
+        }
+    }
+
+    @Test
+    fun `a gamepad hold on random opens details under either arrangement`() {
+        for (buttons in listOf(GameButtons(), detailsOnA)) {
+            assertEquals(
+                GameButtonAction.DETAILS,
+                quickMenuPressAction(QuickMenuOrb.RANDOM, buttons, GamePress.HOLD_GAMEPAD)
+            )
+            assertEquals(GameButtonAction.OPTIONS, quickMenuPressAction(QuickMenuOrb.RANDOM, buttons, GamePress.SELECT))
+        }
+    }
+
+    @Test
+    fun `a view-only action bound globally does nothing in the quick menu`() {
+        val filterOnLibraryY = checkNotNull(
+            GameButtons().withOverride(GameButtonView.LIBRARY, GameButtons.Y_PRESS, GameButtonAction.FILTER)
+        )
+        assertEquals(
+            GameButtonAction.DETAILS,
+            quickMenuPressAction(QuickMenuOrb.RECENT, filterOnLibraryY, GamePress.Y)
+        )
+    }
+
+    @Test
+    fun `the options menu confirms by A press and plays on random`() {
+        val recent = GameActionsMenuState(game(1), QuickMenuOrb.RECENT)
+        assertEquals(
+            GameButtonAction.DETAILS,
+            quickMenuGameOptionsContext(recent, GameButtonAction.DETAILS).confirmAction
+        )
+        val random = GameActionsMenuState(game(1), QuickMenuOrb.RANDOM)
+        assertEquals(
+            GameButtonAction.PLAY,
+            quickMenuGameOptionsContext(random, GameButtonAction.DETAILS).confirmAction
+        )
+        assertEquals(GameButtonAction.DETAILS, QuickMenuUiState(gameButtons = detailsOnA).confirmAction)
+    }
+
+    @Test
+    fun `the options menu carries the stream, screens and variant rows its game can use`() {
+        val extraIds = setOf(GameOptionId.STREAM, GameOptionId.PLAY_ON_DISPLAY, GameOptionId.ACTIVE_VARIANT)
+        fun extras(menu: GameActionsMenuState) =
+            buildGameOptions(quickMenuGameOptionsContext(menu, GameButtonAction.PLAY)).map { it.id }.filter { it in extraIds }
+        val rows = GamePlayRows(
+            stream = StreamOffer(containerLabel = "Box", isLive = false),
+            screens = listOf(AppLaunchTarget(displayId = 0, number = 1), AppLaunchTarget(displayId = 7, number = 2)),
+            hasSiblingGroup = true
+        )
+
+        assertEquals(
+            listOf(
+                GameOptionId.STREAM,
+                GameOptionId.PLAY_ON_DISPLAY,
+                GameOptionId.PLAY_ON_DISPLAY,
+                GameOptionId.ACTIVE_VARIANT
+            ),
+            extras(GameActionsMenuState(game(1), QuickMenuOrb.RECENT, rows))
+        )
+        assertEquals(emptyList<GameOptionId>(), extras(GameActionsMenuState(game(1), QuickMenuOrb.RECENT)))
     }
 
     @Test
@@ -336,7 +412,71 @@ class QuickMenuStateTest {
     }
 
     @Test
-    fun `search tab steps from the field through the recent searches`() {
+    fun `up from the top of a section lands on the tab strip and down returns`() {
+        val recent = recentState(1, 2).copy(selectedOrb = QuickMenuOrb.RECENT)
+        val strip = recent.steppedWithTabs(FocusStep.UP, stripReachable = true)!!
+        assertTrue(strip.tabsFocused)
+        assertFalse(strip.showsCursor)
+        assertTrue(strip.showsTabCursor)
+        assertNull(strip.actionGame())
+        assertNull(strip.steppedWithTabs(FocusStep.UP, stripReachable = true))
+        val back = strip.steppedWithTabs(FocusStep.DOWN, stripReachable = true)!!
+        assertFalse(back.tabsFocused)
+        assertEquals(0, back.focusIndex)
+    }
+
+    @Test
+    fun `up inside a section moves the cursor and leaves the strip alone`() {
+        val second = recentState(1, 2).copy(selectedOrb = QuickMenuOrb.RECENT).withFocusIndex(QuickMenuOrb.RECENT, 1)
+        val moved = second.steppedWithTabs(FocusStep.UP, stripReachable = true)!!
+        assertFalse(moved.tabsFocused)
+        assertEquals(0, moved.focusIndex)
+    }
+
+    @Test
+    fun `a strip under the content is not reached with up`() {
+        val recent = recentState(1, 2).copy(selectedOrb = QuickMenuOrb.RECENT)
+        assertNull(recent.steppedWithTabs(FocusStep.UP, stripReachable = false))
+    }
+
+    @Test
+    fun `left and right on the strip change the section and stop at either end`() {
+        val strip = recentState(1, 2).copy(selectedOrb = QuickMenuOrb.RECENT, tabsFocused = true)
+        val right = strip.steppedWithTabs(FocusStep.RIGHT, stripReachable = true)!!
+        assertEquals(QuickMenuOrb.FAVORITES, right.selectedOrb)
+        assertTrue(right.tabsFocused)
+        assertNull(right.steppedWithTabs(FocusStep.RIGHT, stripReachable = true))
+        val left = strip.steppedWithTabs(FocusStep.LEFT, stripReachable = true)!!
+        assertEquals(QuickMenuOrb.TOP_UNPLAYED, left.selectedOrb)
+        val first = strip.copy(selectedOrb = QuickMenuOrb.RANDOM).steppedWithTabs(FocusStep.LEFT, stripReachable = true)!!
+        assertEquals(QuickMenuOrb.SEARCH, first.selectedOrb)
+        assertTrue(first.tabsFocused)
+        assertNull(first.steppedWithTabs(FocusStep.LEFT, stripReachable = true))
+    }
+
+    @Test
+    fun `the shoulders keep the strip focused and reopening clears it`() {
+        val strip = recentState(1, 2).copy(selectedOrb = QuickMenuOrb.RECENT, tabsFocused = true)
+        assertTrue(strip.movingSection(1).tabsFocused)
+        assertFalse(recentState(1, 2).movingSection(1).tabsFocused)
+        assertFalse(strip.opened(firstOpen = false).tabsFocused)
+    }
+
+    @Test
+    fun `a header enum does not hold the cursor while the strip does`() {
+        val games = (1L..3L).map { game(it) }
+        val header = QuickMenuUiState(
+            selectedOrb = QuickMenuOrb.FAVORITES,
+            favorites = FavoritesState(games = games, isLoaded = true)
+        ).withHeaderFocus(QuickMenuOrb.FAVORITES)
+        assertTrue(header.isHeaderFocused)
+        val strip = header.steppedWithTabs(FocusStep.UP, stripReachable = true)!!
+        assertFalse(strip.isHeaderFocused)
+        assertTrue(strip.steppedWithTabs(FocusStep.DOWN, stripReachable = true)!!.isHeaderFocused)
+    }
+
+    @Test
+    fun `search tab steps down from the field and along the row of recent searches`() {
         val state = QuickMenuUiState(
             selectedOrb = QuickMenuOrb.SEARCH,
             search = SearchTabState(
@@ -345,12 +485,35 @@ class QuickMenuStateTest {
             )
         )
         assertNull(state.stepped(FocusStep.UP))
+        assertNull(state.stepped(FocusStep.RIGHT))
         val first = state.stepped(FocusStep.DOWN)!!
         assertEquals("zelda", first.focusedSearch?.query)
-        val second = first.stepped(FocusStep.DOWN)!!
-        assertNull(second.stepped(FocusStep.DOWN))
+        assertNull(first.stepped(FocusStep.LEFT))
+        assertNull(first.stepped(FocusStep.DOWN))
+        val second = first.stepped(FocusStep.RIGHT)!!
+        assertEquals("rpg", second.focusedSearch?.query)
+        assertNull(second.stepped(FocusStep.RIGHT))
         assertNull(second.focusedGame())
-        assertEquals(SEARCH_FIELD_INDEX, first.stepped(FocusStep.UP)?.focusIndex)
+        assertEquals("zelda", second.stepped(FocusStep.LEFT)?.focusedSearch?.query)
+        assertEquals(SEARCH_FIELD_INDEX, second.stepped(FocusStep.UP)?.focusIndex)
+    }
+
+    @Test
+    fun `search tab moves over the recently added covers as a grid`() {
+        val state = QuickMenuUiState(
+            selectedOrb = QuickMenuOrb.SEARCH,
+            search = SearchTabState(recentlyAdded = (1L..7L).map { game(it) }, isLoaded = true),
+            searchColumns = 5
+        )
+        val first = state.stepped(FocusStep.DOWN)!!
+        assertEquals(1L, first.focusedGame()?.id)
+        assertEquals(2L, first.stepped(FocusStep.RIGHT)?.focusedGame()?.id)
+        assertEquals(6L, first.stepped(FocusStep.DOWN)?.focusedGame()?.id)
+        val fifth = first.withFocusIndex(QuickMenuOrb.SEARCH, 5)
+        assertNull(fifth.stepped(FocusStep.RIGHT))
+        assertEquals(7L, fifth.stepped(FocusStep.DOWN)?.focusedGame()?.id)
+        assertNull(fifth.withFocusIndex(QuickMenuOrb.SEARCH, 7).stepped(FocusStep.DOWN))
+        assertEquals(SEARCH_FIELD_INDEX, fifth.stepped(FocusStep.UP)?.focusIndex)
     }
 
     @Test

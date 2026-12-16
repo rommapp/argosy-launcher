@@ -6,7 +6,9 @@ import com.nendo.argosy.data.local.entity.AchievementEntity
 import com.nendo.argosy.data.local.entity.PendingSyncQueueEntity
 import com.nendo.argosy.data.local.entity.SyncPriority
 import com.nendo.argosy.data.local.entity.SyncType
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.model.EarnedTrophy
+import com.nendo.argosy.data.model.TrophyProgress
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.sync.AchievementPayload
 import com.nendo.argosy.data.sync.RAPatchBackfillWorker
 import com.nendo.argosy.data.remote.ra.RAAchievementPatch
@@ -70,7 +72,7 @@ class RetroAchievementsRepository @Inject constructor(
     private val pendingSyncQueueDao: PendingSyncQueueDao,
     private val achievementDao: com.nendo.argosy.data.local.dao.AchievementDao,
     private val gameDao: com.nendo.argosy.data.local.dao.GameDao,
-    private val prefsRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val payloadCodec: com.nendo.argosy.data.sync.SyncPayloadCodec,
     private val retroArchConfigParser: com.nendo.argosy.data.emulator.RetroArchConfigParser,
     private val richPresenceCapture: com.nendo.argosy.data.emulator.RichPresenceCapture,
@@ -86,7 +88,7 @@ class RetroAchievementsRepository @Inject constructor(
      * [AchievementEntity.NO_OWNER] on a device with no paired account.
      */
     suspend fun activeOwnerUserId(): Long =
-        prefsRepository.userPreferences.first().rommUserId ?: AchievementEntity.NO_OWNER
+        syncPreferencesRepository.preferences.first().rommUserId ?: AchievementEntity.NO_OWNER
 
     /**
      * The achievement rows already on disk for [gameId] under the active account, points-first.
@@ -96,13 +98,32 @@ class RetroAchievementsRepository @Inject constructor(
     suspend fun getCachedAchievements(gameId: Long): List<AchievementEntity> =
         achievementDao.getByGameId(gameId, activeOwnerUserId())
 
+    suspend fun trophyProgress(gameId: Long): TrophyProgress? = TrophyProgress.of(getCachedAchievements(gameId))
+
+    /**
+     * The achievements of [gameId] on disk that the active account has earned and that are not in
+     * [alreadyEarned], newest first. Rows stamped in one batch, as unlocks read from the server
+     * are, do not count.
+     */
+    suspend fun newlyEarned(gameId: Long, alreadyEarned: Set<Long>): List<EarnedTrophy> =
+        getCachedAchievements(gameId)
+            .filter { it.raId !in alreadyEarned }
+            .mapNotNull { row ->
+                val earnedAt = listOfNotNull(row.unlockedAt, row.unlockedHardcoreAt).maxOrNull()
+                earnedAt?.let { EarnedTrophy(title = row.title, badgePath = row.cachedBadgeUrl, earnedAt = it) }
+            }
+            .groupBy { it.earnedAt }
+            .values
+            .mapNotNull { it.singleOrNull() }
+            .sortedByDescending { it.earnedAt }
+
     suspend fun isLoggedIn(): Boolean {
-        val prefs = prefsRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         return !prefs.raUsername.isNullOrBlank() && !prefs.raToken.isNullOrBlank()
     }
 
     suspend fun getCredentials(): RACredentials? {
-        val prefs = prefsRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         val username = prefs.raUsername ?: return null
         val token = prefs.raToken ?: return null
         return RACredentials(username, token)
@@ -184,7 +205,7 @@ class RetroAchievementsRepository @Inject constructor(
                 return RALoginResult.Error("No token received")
             }
 
-            prefsRepository.setRACredentials(username, token)
+            syncPreferencesRepository.setRACredentials(username, token)
             gameDao.clearAllAchievementsFetchedAt()
             Logger.info(TAG, "Login successful; cleared achievement-fetch timestamps")
             RAPatchBackfillWorker.schedule(context)
@@ -197,7 +218,7 @@ class RetroAchievementsRepository @Inject constructor(
 
     suspend fun logout() {
         Logger.info(TAG, "Logging out")
-        prefsRepository.clearRACredentials()
+        syncPreferencesRepository.clearRACredentials()
         gameDao.clearAllAchievementsFetchedAt()
         unlocksCache.clear()
     }
@@ -289,7 +310,7 @@ class RetroAchievementsRepository @Inject constructor(
             syncType = SyncType.ACHIEVEMENT,
             priority = SyncPriority.PROPERTY,
             payloadJson = payloadCodec.encode(payload),
-            ownerUserId = prefsRepository.preferences.first().rommUserId
+            ownerUserId = syncPreferencesRepository.preferences.first().rommUserId
         )
         pendingSyncQueueDao.insert(entity)
         Logger.info(TAG, "Achievement $achievementRaId queued for later submission")

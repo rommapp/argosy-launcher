@@ -33,6 +33,10 @@
     <string name="setup_controller_xbox_detail">Confirmar abajo</string>
     <string name="setup_controller_nintendo">Distribución Nintendo</string>
     <string name="setup_controller_nintendo_detail">Confirmar a la derecha</string>
+    <string name="setup_controller_icons_label">Iconos de los botones</string>
+    <string name="setup_controller_icons_position">Posición</string>
+    <string name="setup_controller_icons_letters">Letras</string>
+    <string name="setup_controller_icons_shapes">Formas</string>
 
     <string name="setup_check_title">Prueba tus botones</string>
     <string name="setup_check_purpose">Inicia una prueba para comprobar que cada botón cae donde esperas y cambia los que no.</string>
@@ -66,6 +70,11 @@
     <string name="setup_look_theme_system">Sistema</string>
     <string name="setup_look_accent_label">Color de acento</string>
     <string name="setup_look_accent_default_desc">Color de acento predeterminado</string>
+    <string name="setup_look_backdrop_label">Fondo</string>
+    <string name="setup_look_backdrop_cover_glow">Brillo de carátula</string>
+    <string name="setup_look_backdrop_dots">Puntos</string>
+    <string name="setup_look_backdrop_hex">Hex</string>
+    <string name="setup_look_backdrop_off">Desactivado</string>
     <string name="setup_look_library_layout_label">Diseño</string>
     <string name="setup_look_library_grid">Cuadrícula</string>
     <string name="setup_look_library_list">Lista</string>
@@ -83,6 +92,5 @@
     </plurals>
 
     <string name="settings_navigation_check_buttons_title">Probar botones</string>
-    <string name="settings_navigation_check_buttons_subtitle">Pulsa cada botón para ver dónde cae</string>
     <string name="settings_navigation_check_buttons_done">Listo</string>
 </resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_guide_group_moving">Navegar</string>
+    <string name="controls_guide_group_games">Em um jogo</string>
+    <string name="controls_guide_group_menus">Menus</string>
+    <string name="controls_guide_job_change_section">Mudar de seção</string>
+    <string name="controls_guide_job_change_page">Mudar de página</string>
+    <string name="controls_guide_job_jump_list">Pular em uma lista</string>
+    <string name="controls_guide_job_move">Mover</string>
+    <string name="controls_guide_job_back">Voltar</string>
+    <string name="controls_guide_job_quick_menu">Menu rápido</string>
+    <string name="controls_guide_job_quick_panel">Painel rápido</string>
+    <string name="controls_guide_job_navigation">Menu de navegação</string>
+    <string name="controls_guide_job_swap_screens">Trocar telas</string>
+    <string name="controls_guide_hold">Segurar</string>
+    <string name="controls_guide_combo_join">+</string>
+    <string name="controls_guide_remote_arrows">Setas</string>
+    <string name="controls_guide_remote_ok">OK</string>
+    <string name="controls_guide_remote_hold_ok">Segurar OK</string>
+    <string name="controls_guide_remote_back">Voltar</string>
+    <string name="controls_guide_remote_hold_back">Segurar Voltar</string>
+    <string name="controls_guide_remote_left_edge">Esquerda na borda</string>
+    <string name="controls_guide_view_title">Tela</string>
+    <string name="controls_guide_view_home">Início</string>
+    <string name="controls_guide_view_library">Biblioteca</string>
+    <string name="controls_guide_view_collections">Coleções</string>
+    <string name="controls_guide_change_title">Alterar Botões do Controle</string>    <string name="settings_navigation_controls_title">Controles</string>    <string name="settings_shell_header_controls">CONTROLES</string>
+    <string name="settings_search_crumb_controls">Controles</string>
+    <string name="setup_controls_title">Seus controles</string>
+    <string name="setup_controls_purpose">O que cada botão faz. Você encontra isto de novo nas Configurações.</string>
+    <string name="setup_controls_button_next">Avançar</string>
+    <string name="ui_changelog_highlight_redesign">Novo visual em todas as telas</string>
+    <string name="ui_changelog_highlight_game_buttons">Escolha o que cada botão faz com um jogo</string>
+    <string name="ui_changelog_highlight_button_icons">Mostre os ícones dos botões como posições, letras ou formas</string>
+    <string name="ui_changelog_highlight_controls_page">Menos dicas de botões na tela. Controles mostra o que cada botão faz</string>
+    <string name="ui_changelog_offer_see_controls">Ver Controles</string>
+    <string name="ui_changelog_offer_close">Fechar</string>
+</resources>

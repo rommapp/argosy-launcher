@@ -1,12 +1,5 @@
 package com.nendo.argosy.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,11 +29,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,15 +44,16 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.launch.rememberLastShown
 import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.primitives.OverlayEdge
+import com.nendo.argosy.ui.primitives.OverlayTier
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.backdrop.LocalSurfaceBackdrop
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
-import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private val LIST_MAX_WIDTH = ComponentDefaults.FullScreenPicker.listMaxWidthDp.dp
@@ -69,6 +61,7 @@ private val ROW_HEIGHT = ComponentDefaults.FullScreenPicker.rowHeightDp.dp
 private val SINGLE_LINE_ROW_HEIGHT = DimensionTokens.Layout.menuRowHeight.dp
 private val THUMB_WIDTH = ComponentDefaults.FullScreenPicker.thumbWidthDp.dp
 private val PREVIEW_WIDTH = ComponentDefaults.FullScreenPicker.previewWidthDp.dp
+private val DRAWER_PREVIEW_WIDTH = ComponentDefaults.FullScreenPicker.drawerPreviewWidthDp.dp
 private val DRAWER_MIN_WIDTH = ComponentDefaults.FullScreenPicker.drawerMinWidthDp.dp
 private const val DRAWER_WIDTH_RATIO = ComponentDefaults.FullScreenPicker.drawerWidthRatio
 private const val THUMB_ASPECT = 0.7f
@@ -76,9 +69,9 @@ private const val COMPACT_TITLE_LINES = 2
 private const val COMPACT_SUBTITLE_LINES = 2
 
 /**
- * A single-purpose list drawn full screen over a material scrim, for a screen that does not show
- * the edited grid. Draws [ui] and reports touches; the caller owns every index and routes the
- * gamepad itself.
+ * A single-purpose list as a takeover overlay, for a screen that does not show the edited grid.
+ * Draws [ui] and reports touches; the caller owns every index and routes the gamepad itself. A tap
+ * beside the list calls [onDismiss].
  */
 @Composable
 fun FullScreenPicker(
@@ -91,15 +84,16 @@ fun FullScreenPicker(
     onOpenKeyboard: () -> Unit = {},
     onCloseKeyboard: () -> Unit = {}
 ) {
-    Scrim(
-        color = materialDim(Color.Black.copy(alpha = ComponentDefaults.FullScreenPicker.scrimAlpha)),
-        modifier = modifier
-            .fillMaxSize()
-            .clickableNoFocus(onClick = onDismiss)
+    Overlay(
+        onDismiss = onDismiss,
+        modifier = modifier,
+        tier = OverlayTier.Takeover,
+        marksModalPresence = false
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
+                .clickableNoFocus(onClick = onDismiss)
                 .padding(
                     start = Dimens.spacingLg,
                     end = Dimens.spacingLg,
@@ -130,9 +124,9 @@ fun FullScreenPicker(
 }
 
 /**
- * The picker as a full-height drawer on the right edge of the edited screen, over a light scrim
- * that keeps the grid and its live changes readable. Slides in while [ui] is non-null and out once
- * it turns null; a tap outside the drawer calls [onDismiss].
+ * The picker as a rich overlay on the edited screen: a glass drawer on the end edge, or a takeover
+ * where the screen is too narrow for one. The grid beside it is left undimmed for its live changes.
+ * Shown while [ui] is non-null; a tap outside the drawer calls [onDismiss].
  */
 @Composable
 fun PickerDrawer(
@@ -146,68 +140,28 @@ fun PickerDrawer(
     onCloseKeyboard: () -> Unit = {}
 ) {
     val visible = ui != null
-    val shown = rememberLastShown(ui, visible)
-    val theme = LocalArgosyTheme.current
-    val phase = if (reducedMotion()) 0 else Motion.durationSlide
-    val scrimFade by animateFloatAsState(
-        targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(phase),
-        label = "picker-drawer-scrim"
-    )
-    if (shown == null || (!visible && scrimFade == 0f)) return
-    val scrim = materialDim(
-        if (theme.isDark) {
-            Color.Black.copy(alpha = ComponentDefaults.FullScreenPicker.drawerScrimAlphaDark)
-        } else {
-            Color.White.copy(alpha = ComponentDefaults.FullScreenPicker.drawerScrimAlphaLight)
-        }
-    )
-    Scrim(
-        color = scrim.copy(alpha = scrim.alpha * scrimFade),
-        modifier = modifier.fillMaxSize()
-    ) {
-        AnimatedVisibility(
+    val shown = rememberLastShown(ui, visible) ?: return
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        Overlay(
+            onDismiss = onDismiss,
             visible = visible,
-            enter = fadeIn(tween(phase)),
-            exit = fadeOut(tween(phase))
+            tier = OverlayTier.Rich,
+            maxWidth = pickerDrawerWidth(maxWidth),
+            dim = false,
+            edge = OverlayEdge.End
         ) {
-            Box(
+            PickerBody(
+                ui = shown,
+                compact = true,
+                onSelectTab = onSelectTab,
+                onSelectRow = onSelectRow,
+                onQueryChange = onQueryChange,
+                onOpenKeyboard = onOpenKeyboard,
+                onCloseKeyboard = onCloseKeyboard,
                 modifier = Modifier
                     .fillMaxSize()
-                    .clickableNoFocus(onClick = onDismiss)
+                    .padding(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingLg)
             )
-        }
-        BoxWithConstraints(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.CenterEnd
-        ) {
-            val drawerWidth = pickerDrawerWidth(maxWidth)
-            AnimatedVisibility(
-                visible = visible,
-                enter = slideInHorizontally(tween(phase, easing = Motion.argosyEase)) { it },
-                exit = slideOutHorizontally(tween(phase, easing = Motion.argosyEase)) { it }
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    shown.previewPath?.let { path ->
-                        PickerPreview(path = path, modifier = Modifier.padding(end = Dimens.spacingLg))
-                    }
-                    PickerBody(
-                        ui = shown,
-                        compact = true,
-                        onSelectTab = onSelectTab,
-                        onSelectRow = onSelectRow,
-                        onQueryChange = onQueryChange,
-                        onOpenKeyboard = onOpenKeyboard,
-                        onCloseKeyboard = onCloseKeyboard,
-                        modifier = Modifier
-                            .width(drawerWidth)
-                            .fillMaxHeight()
-                            .surfaceMaterial(SurfaceRole.PANEL, base = theme.surfaceBase)
-                            .clickableNoFocus {}
-                            .padding(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingLg)
-                    )
-                }
-            }
         }
     }
 }
@@ -228,6 +182,17 @@ private fun PickerBody(
 ) {
     Column(modifier = modifier) {
         PickerHeading(ui = ui, compact = compact)
+        if (compact) {
+            ui.previewPath?.let { path ->
+                PickerPreview(
+                    path = path,
+                    width = DRAWER_PREVIEW_WIDTH,
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(bottom = Dimens.spacingSm)
+                )
+            }
+        }
         if (ui.showsTabs) {
             PickerTabs(
                 tabs = ui.tabs,
@@ -256,17 +221,17 @@ private fun PickerBody(
                 else -> PickerList(ui = ui, compact = compact, onSelectRow = onSelectRow)
             }
         }
-        FooterSpacer()
+        NavBarClearanceSpacer()
     }
 }
 
 @Composable
-private fun PickerPreview(path: String, modifier: Modifier) {
+private fun PickerPreview(path: String, modifier: Modifier, width: Dp = PREVIEW_WIDTH) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
     Box(
         modifier = modifier
-            .width(PREVIEW_WIDTH)
+            .width(width)
             .aspectRatio(THUMB_ASPECT)
             .clip(shape)
             .surfaceMaterial(SurfaceRole.PANEL, shape, theme.surfaceRaised)
@@ -299,7 +264,7 @@ private fun PickerHeading(ui: FullScreenPickerUi, compact: Boolean) {
             Text(
                 text = stringResource(it),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = if (compact) COMPACT_SUBTITLE_LINES else 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -332,7 +297,7 @@ private fun PickerTabs(
             Text(
                 text = stringResource(tab.labelRes),
                 style = MaterialTheme.typography.titleSmall,
-                color = if (current) theme.accentInk else theme.textDim,
+                color = if (current) theme.accentInk else theme.textSecondary,
                 maxLines = 1,
                 softWrap = false,
                 modifier = Modifier
@@ -379,7 +344,7 @@ private fun PickerHeader(row: PickerRow) {
     Text(
         text = row.title.ifBlank { row.titleRes?.let { stringResource(it) }.orEmpty() },
         style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(top = Dimens.spacingSm, start = Dimens.spacingSm)
     )
 }
@@ -423,7 +388,7 @@ private fun PickerRowItem(row: PickerRow, compact: Boolean, isFocused: Boolean, 
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = if (compact) COMPACT_SUBTITLE_LINES else 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -433,7 +398,7 @@ private fun PickerRowItem(row: PickerRow, compact: Boolean, isFocused: Boolean, 
             Icon(
                 imageVector = Icons.Outlined.Download,
                 contentDescription = null,
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }
@@ -454,8 +419,8 @@ private fun PickerCheck(checked: Boolean) {
     Box(
         modifier = Modifier
             .size(Dimens.iconSm)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
-            .background(if (checked) theme.focusAccent else theme.surfaceRaised),
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
+            .background(if (checked) theme.accent else theme.surfaceRaised),
         contentAlignment = Alignment.Center
     ) {
         if (checked) {
@@ -479,8 +444,8 @@ private fun PickerThumb(row: PickerRow) {
         modifier = Modifier
             .width(THUMB_WIDTH)
             .aspectRatio(THUMB_ASPECT)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
-            .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusSm), LocalArgosyTheme.current.surfaceRaised)
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
+            .surfaceMaterial(SurfaceRole.PANEL, RoundedCornerShape(Dimens.radiusSmall), LocalArgosyTheme.current.surfaceRaised)
     ) {
         AsyncImage(
             model = appIcon ?: poster ?: file,
@@ -496,7 +461,7 @@ private fun PickerMessage(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(Dimens.spacingMd)
     )
 }

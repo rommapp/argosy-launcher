@@ -4,9 +4,9 @@ import android.content.Context
 import android.os.Bundle
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.data.emulator.EmulatorRegistry
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
 import com.nendo.argosy.data.preferences.SessionStateStore
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.EmulatorConfigRepository
 import com.nendo.argosy.util.DisplayAffinityHelper
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -27,7 +27,7 @@ class EmulatorLaunchTargetResolver @Inject constructor(
     @ApplicationContext context: Context,
     private val displayAffinityHelper: DisplayAffinityHelper,
     private val emulatorConfigRepository: EmulatorConfigRepository,
-    private val preferencesRepository: UserPreferencesRepository
+    private val displayPreferencesRepository: DisplayPreferencesRepository
 ) {
     private val sessionStateStore by lazy { SessionStateStore(context) }
 
@@ -46,7 +46,7 @@ class EmulatorLaunchTargetResolver @Inject constructor(
                 stored = EmulatorDisplayTarget.fromString(
                     emulatorConfigRepository.getEffectiveDisplayTarget(gameId)
                 ),
-                gamesDefault = preferencesRepository.userPreferences.first().gamesDisplayTarget,
+                gamesDefault = displayPreferencesRepository.preferences.first().gamesDisplayTarget,
                 rolesSwapped = rolesSwapped
             )
         DualScreenManagerHolder.instance?.setEmulatorDisplay(placedOn(displayId, rolesSwapped))

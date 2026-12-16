@@ -23,6 +23,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PhoneAndroid
+import com.nendo.argosy.ui.primitives.OptionItem
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PushPin
@@ -43,12 +48,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.components.NestedModal
+import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatAbsoluteTimestamp
@@ -70,19 +75,20 @@ internal fun SnapshotOverlays(state: SnapshotViewState, coverPath: String?, acti
         )
     }
     state.channelMenu?.let { menu ->
-        NestedModal(title = menu.label, onDismiss = actions::closeOverlay) {
+        Modal(centered = true, title = menu.label, onDismiss = actions::closeOverlay) {
             menu.actions.forEachIndexed { index, action ->
                 SnapshotOverlayRow(
                     label = action.label(),
                     isFocused = state.labelEntry == null && state.confirm == null && menu.focusIndex == index,
                     isDestructive = action == SnapshotChannelAction.DELETE,
-                    onClick = { actions.tapOverlayRow(index) }
+                    onClick = { actions.tapOverlayRow(index) },
+                    icon = action.icon
                 )
             }
         }
     }
     state.copyPicker?.let { picker ->
-        NestedModal(title = stringResource(R.string.save_channels_copy_picker_title), onDismiss = actions::closeOverlay) {
+        Modal(centered = true, title = stringResource(R.string.save_channels_copy_picker_title), onDismiss = actions::closeOverlay) {
             LazyColumn(
                 modifier = Modifier.heightIn(max = PICKER_MAX_HEIGHT),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
@@ -121,7 +127,7 @@ private fun SnapshotDetailOverlay(
     val card = detail.card
     val time = snapshotRelativeTime(card.savedAt).orEmpty()
     val title = card.snapshotId?.let { stringResource(R.string.save_channels_detail_title, time, it) } ?: time
-    NestedModal(title = title, baseWidth = Dimens.modalWidthXl, onDismiss = actions::closeOverlay) {
+    Modal(centered = true, title = title, baseWidth = Dimens.modalWidthXl, onDismiss = actions::closeOverlay) {
         Column(
             modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
@@ -131,13 +137,13 @@ private fun SnapshotDetailOverlay(
                     url = card.thumbnailUrl,
                     fallbackPath = coverPath,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(Dimens.radiusLg)
+                    shape = RoundedCornerShape(Dimens.radiusContainer)
                 )
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                 ) {
-                    SnapshotCardBadges(card, LocalLauncherTheme.current.semanticColors.warning)
+                    SnapshotCardBadges(card, LocalArgosyTheme.current.statusWarning)
                     DetailRow(stringResource(R.string.save_channels_detail_row_channel), detail.channelLabel)
                     if (card.isOlderClient) {
                         DetailRow(stringResource(R.string.save_channels_detail_row_file), card.fileName.orEmpty())
@@ -161,8 +167,8 @@ private fun SnapshotDetailOverlay(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(Dimens.radiusLg))
-                        .background(theme.surfaceRaised)
+                        .clip(RoundedCornerShape(Dimens.radiusControl))
+                        .background(theme.surfaceSunken)
                         .padding(Dimens.spacingSm),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                 ) {
@@ -174,7 +180,12 @@ private fun SnapshotDetailOverlay(
                     }
                 }
             }
-            HorizontalDivider(color = theme.hairlineLow)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(Dimens.borderThin)
+                    .background(theme.hairlineHigh)
+            )
             val actionRows: @Composable (Int) -> Unit = { from ->
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                     detail.actions.forEachIndexed { index, action ->
@@ -194,8 +205,11 @@ private fun SnapshotDetailOverlay(
                     modifier = Modifier.height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                 ) {
-                    ActivateButton(
-                        isFocused = isActive && detail.focusIndex == 0,
+                    ActionButton(
+                        label = SnapshotDetailAction.ACTIVATE.label(),
+                        icon = SnapshotDetailAction.ACTIVATE.icon,
+                        focused = isActive && detail.focusIndex == 0,
+                        primary = true,
                         onClick = { actions.tapOverlayRow(0) },
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
@@ -214,7 +228,7 @@ private fun DetailRow(label: String, value: String) {
         SnapshotEyebrow(label)
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = LocalArgosyTheme.current.textPrimary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
@@ -232,7 +246,7 @@ private fun CoreStates(core: SnapshotCoreStatesUi) {
     ) {
         Text(
             text = core.core,
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = theme.textPrimary,
             maxLines = 1
         )
@@ -245,7 +259,7 @@ private fun CoreStates(core: SnapshotCoreStatesUi) {
                 SnapshotChip(
                     text = if (slot == AUTO_SLOT) stringResource(R.string.save_channels_detail_state_slot_auto)
                     else stringResource(R.string.save_channels_detail_state_slot_numbered, slot),
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     outlined = true
                 )
             }
@@ -255,7 +269,7 @@ private fun CoreStates(core: SnapshotCoreStatesUi) {
 
 @Composable
 private fun StatesNote(text: String) {
-    Text(text = text, style = MaterialTheme.typography.bodySmall, color = LocalArgosyTheme.current.textDim)
+    Text(text = text, style = LocalArgosyType.current.caption, color = LocalArgosyTheme.current.textSecondary)
 }
 
 @Composable
@@ -266,59 +280,23 @@ internal fun SnapshotOverlayRow(
     isDestructive: Boolean = false,
     icon: ImageVector? = null
 ) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusMd)
-    val labelColor = if (isDestructive) theme.destructive else theme.textPrimary
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = Dimens.menuRowHeight)
-            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
-            .clip(shape)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (isDestructive) labelColor else theme.textDim,
-                modifier = Modifier.size(Dimens.iconSm)
-            )
-        }
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, color = labelColor)
-    }
+    OptionItem(
+        label = label,
+        icon = icon,
+        isFocused = isFocused,
+        isDangerous = isDestructive,
+        onClick = onClick
+    )
 }
 
-@Composable
-private fun ActivateButton(isFocused: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusLg)
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(theme.surfaceRaised)
-            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
-            .clickableNoFocus(onClick = onClick)
-            .padding(Dimens.spacingMd),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs, Alignment.CenterVertically)
-    ) {
-        Icon(
-            imageVector = SnapshotDetailAction.ACTIVATE.icon,
-            contentDescription = null,
-            tint = theme.accentInk,
-            modifier = Modifier.size(Dimens.iconLg)
-        )
-        Text(
-            text = SnapshotDetailAction.ACTIVATE.label(),
-            style = MaterialTheme.typography.titleSmall,
-            color = theme.textPrimary
-        )
+private val SnapshotChannelAction.icon: ImageVector
+    get() = when (this) {
+        SnapshotChannelAction.USE_ON_DEVICE -> Icons.Filled.PhoneAndroid
+        SnapshotChannelAction.RENAME -> Icons.Filled.Edit
+        SnapshotChannelAction.SHARE -> Icons.Filled.Share
+        SnapshotChannelAction.STOP_SHARING -> Icons.Outlined.Share
+        SnapshotChannelAction.DELETE -> Icons.Filled.Delete
     }
-}
 
 private val SnapshotDetailAction.icon: ImageVector
     get() = when (this) {

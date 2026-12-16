@@ -2,6 +2,7 @@ package com.nendo.argosy.data.emulator.definitions
 
 import android.content.Intent
 import com.nendo.argosy.data.emulator.LaunchConfig
+import com.nendo.argosy.data.emulator.SavePathRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -25,13 +26,16 @@ class EmulatorTemplateGeneratorTest {
             "n64" to CustomSaveHandler.N64_GAMEDATA,
             "vita" to CustomSaveHandler.VITA_FOLDER,
             "ps3" to CustomSaveHandler.PS3_SAVEDATA,
-            "arcade" to CustomSaveHandler.DREAMCAST_VMU,
-            "xbox" to CustomSaveHandler.XBOX_UDATA,
+            "arcade" to CustomSaveHandler.NONE,
+            "naomi" to CustomSaveHandler.NONE,
+            "xbox" to CustomSaveHandler.NONE,
             "xbox360" to CustomSaveHandler.XBOX360_CONTENT,
             "psx" to CustomSaveHandler.NONE,
-            "switch2" to CustomSaveHandler.NONE,
-            "dreamcast" to CustomSaveHandler.NONE,
+            "switch2" to CustomSaveHandler.SWITCH_PEANUTS,
+            "dreamcast" to CustomSaveHandler.DREAMCAST_VMU,
             "saturn" to CustomSaveHandler.NONE,
+            "snes" to CustomSaveHandler.SRAM_FILE,
+            "pc" to CustomSaveHandler.NONE,
             "fbneo" to CustomSaveHandler.NONE,
             "mame" to CustomSaveHandler.NONE,
             "nes" to CustomSaveHandler.SRAM_FILE
@@ -47,7 +51,7 @@ class EmulatorTemplateGeneratorTest {
             assertTrue("Errors for $platform: ${parsed.errors}", parsed.errors.isEmpty())
             val def = parsed.emulators.single()
             val spec = EmulatorTemplateGenerator.defaultSaveSpec(platform)
-            assertEquals(expectedHandler, def.saves.handler)
+            assertEquals("handler for $platform", expectedHandler, def.saves.handler)
             assertEquals(spec.defaultPaths, def.saves.defaultPaths)
             assertEquals(spec.extensions, def.saves.extensions)
             if (spec.defaultPaths.any { "{package}" in it }) {
@@ -81,16 +85,8 @@ class EmulatorTemplateGeneratorTest {
         )
 
         val xbox = EmulatorTemplateGenerator.defaultSaveSpec("xbox")
-        assertEquals(CustomSaveHandler.XBOX_UDATA, xbox.handler)
-        assertEquals(
-            listOf("/data/data/{package}/files/native/hdd/Partition1/UDATA"),
-            xbox.defaultPaths
-        )
-        val xboxProfile = EmulatorTemplateGenerator.generate("xbox", "com.example.hakufork", "HakuFork")
-        val xboxConfig = EmulatorDefinitionLoader.parseFile(xboxProfile.fileName, xboxProfile.json)
-            .emulators.single().toSaveMappings().single().config
-        assertTrue(xboxConfig.requiresRoot)
-        assertTrue(xboxConfig.usesFolderBasedSaves)
+        assertEquals(CustomSaveHandler.NONE, xbox.handler)
+        assertTrue(xbox.defaultPaths.isEmpty())
 
         val xbox360 = EmulatorTemplateGenerator.defaultSaveSpec("xbox360")
         assertEquals(
@@ -172,18 +168,40 @@ class EmulatorTemplateGeneratorTest {
         )
         assertEquals(listOf("srm", "sav"), genesis.extensions)
 
-        val arcade = EmulatorTemplateGenerator.defaultSaveSpec("arcade")
+        val dreamcast = EmulatorTemplateGenerator.defaultSaveSpec("dreamcast")
         assertEquals(
             listOf("{extStorage}/Android/data/{package}/files/data"),
-            arcade.defaultPaths
+            dreamcast.defaultPaths
         )
 
-        val naomi = EmulatorTemplateGenerator.defaultSaveSpec("naomi")
-        assertEquals(CustomSaveHandler.DREAMCAST_VMU, naomi.handler)
-        assertEquals(arcade.defaultPaths, naomi.defaultPaths)
-        val atomiswave = EmulatorTemplateGenerator.defaultSaveSpec("atomiswave")
-        assertEquals(naomi.handler, atomiswave.handler)
-        assertEquals(naomi.defaultPaths, atomiswave.defaultPaths)
+        val switch2 = EmulatorTemplateGenerator.defaultSaveSpec("switch2")
+        assertEquals(
+            listOf("{extStorage}/Android/data/{package}/files/saves"),
+            switch2.defaultPaths
+        )
+
+        listOf("arcade", "naomi", "atomiswave").forEach { platform ->
+            assertEquals(platform, CustomSaveHandler.NONE, EmulatorTemplateGenerator.defaultSaveSpec(platform).handler)
+        }
+    }
+
+    @Test
+    fun `every mapped built-in save config exists and its handler serves the platforms it is mapped from`() {
+        EmulatorTemplateGenerator.BUILTIN_SAVE_HANDLERS.forEach { (configId, handler) ->
+            assertTrue("$configId is not a built-in save config", SavePathRegistry.isBuiltinConfigKey(configId))
+            assertFalse("$configId maps to a handler user files cannot use", handler.requiresBuiltin)
+            assertTrue("$configId maps to $handler, which serves no platform", handler.platforms.isNotEmpty())
+        }
+    }
+
+    @Test
+    fun `a template never names a path outside shared storage`() {
+        listOf("wiiu", "gc", "wii", "switch", "switch2", "3ds", "ps2", "psp", "ps3", "vita", "xbox", "xbox360",
+            "n64", "dreamcast", "gba", "gb", "nds", "genesis", "nes", "psx").forEach { platform ->
+            val template = EmulatorTemplateGenerator.generate(platform, "org.example.paths_$platform", "Paths $platform")
+            val parsed = EmulatorDefinitionLoader.parseFile(template.fileName, template.json)
+            assertTrue("Errors for $platform: ${parsed.errors}", parsed.errors.isEmpty())
+        }
     }
 
     @Test

@@ -2,7 +2,6 @@
 <resources>
     <string name="media_library_heading">МЕДИА</string>
 
-    <string name="media_library_footer_library">Библиотека</string>
     <string name="media_library_footer_resume">Продолжить</string>
     <string name="media_library_footer_play">Воспроизвести</string>
     <string name="media_library_footer_refreshing">Обновление</string>
@@ -41,7 +40,6 @@
         <item quantity="other">%d сезона</item>
     </plurals>
 
-    <string name="media_detail_footer_sibling_title">Пред./След. тайтл</string>
     <string name="media_detail_footer_options">Параметры</string>
     <string name="media_detail_footer_episode_unwatched">Не просмотрено</string>
     <string name="media_detail_footer_episode_watched">Просмотрено</string>
@@ -151,6 +149,40 @@
     <string name="media_download_note_burned_in">Субтитры-изображения вшиваются в облегчённую копию и не могут быть отключены</string>
     <string name="media_download_note_picture_only">Субтитры-изображения доступны только с вариантом Оригинал</string>
 
+    <string name="media_library_title">Медиа</string>
+    <string name="media_library_header_search">Поиск</string>
+    <string name="media_library_tab_up_next">Далее</string>
+    <string name="media_library_shelf_continue_watching">Продолжить просмотр</string>
+    <string name="media_library_shelf_next_up">Следующие серии</string>
+    <string name="media_library_fact_time_left">осталось %1$s</string>
+    <string name="media_library_hint_details">Подробнее</string>
+
+    <string name="media_rail_overview">Обзор</string>
+    <string name="media_detail_back_desc">Назад</string>
+    <string name="media_detail_action_resume">Продолжить</string>
+    <string name="media_detail_action_resume_episode">Продолжить %1$s</string>
+    <string name="media_detail_status_time_left">Осталось %1$s</string>
+    <string name="media_detail_status_episode_left">%1$s, осталось %2$s</string>
+    <string name="media_detail_status_episodes_downloaded">Загружено серий: %1$d из %2$d</string>
+    <string name="media_detail_status_not_downloaded">Не загружено</string>
+    <string name="media_detail_status_downloading">Загружается</string>
+    <string name="media_detail_status_rated">Оценка %1$s</string>
+    <string name="media_detail_season_held">%1$d из %2$d</string>
+
+    <string name="media_episode_row_number">С%1$d</string>
+    <string name="media_episode_row_time_left">осталось %1$s</string>
+    <string name="media_episode_row_percent">%1$d %%</string>
+    <string name="media_episode_row_downloading">Загружается</string>
+
+    <string name="media_menu_details">Подробнее</string>
+    <string name="media_menu_start_over">Начать сначала</string>
+    <string name="media_menu_download_episode">Загрузить серию</string>
+    <string name="media_menu_download_episodes">Загрузить серии</string>
+    <string name="media_menu_download_season">Загрузить сезон</string>
+    <string name="media_menu_remove_episode_download">Удалить загрузку</string>
+    <string name="media_menu_remove_season_downloads">Удалить загрузки сезона</string>
+    <string name="media_menu_refresh_library">Обновить библиотеку</string>
+
     <string name="media_player_overlay_quality_title">Качество</string>
     <string name="media_player_overlay_quality_hint_choose">Выбрать</string>
     <string name="media_player_overlay_quality_hint_apply">Применить</string>
@@ -250,6 +282,8 @@
     <string name="media_music_header_back">Назад</string>
 
     <string name="media_music_search_placeholder">Поиск треков...</string>
+    <string name="media_music_search_keyboard_label">Поиск треков</string>
+    <string name="media_music_search_keyboard_submit">Найти</string>
 
     <string name="media_music_chip_artist">Исполнитель</string>
     <string name="media_music_chip_album">Альбом</string>
@@ -290,8 +324,6 @@
     <string name="media_music_notice_added">Добавлено в плейлист</string>
     <string name="media_music_notice_download_failed">Не удалось загрузить</string>
 
-    <string name="media_music_footer_filters">Фильтры</string>
-    <string name="media_music_footer_game">Игра</string>
     <string name="media_music_footer_stop">Стоп</string>
     <string name="media_music_footer_preview">Прослушать</string>
     <string name="media_music_footer_assign">Назначить</string>

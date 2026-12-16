@@ -9,6 +9,7 @@ import com.nendo.argosy.domain.model.HomeMediaColumnKind
 val HomeColumnTheme.labelRes: Int
     get() = when (this) {
         HomeColumnTheme.CONTINUE -> R.string.home_columns_theme_continue
+        HomeColumnTheme.RECOMMENDATIONS -> R.string.home_columns_theme_recommendations
         HomeColumnTheme.PLAY_IT_AGAIN -> R.string.home_columns_theme_play_it_again
         HomeColumnTheme.ALMOST_THERE -> R.string.home_columns_theme_almost_there
         HomeColumnTheme.FRIENDS_PLAYING -> R.string.home_columns_theme_friends_playing

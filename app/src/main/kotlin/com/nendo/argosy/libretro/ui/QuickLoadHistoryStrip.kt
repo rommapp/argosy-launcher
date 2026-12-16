@@ -13,8 +13,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -38,7 +38,8 @@ import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.util.horizontalEdgeFade
+import androidx.compose.foundation.gestures.Orientation
+import com.nendo.argosy.ui.util.scrollEdgeFade
 import com.nendo.argosy.util.formatSaveTimestamp
 
 @Composable
@@ -61,7 +62,7 @@ internal fun QuickLoadHistoryStrip(
         state = listState,
         modifier = modifier
             .fillMaxWidth()
-            .horizontalEdgeFade(listState, fadeWidth = Dimens.spacingXl)
+            .scrollEdgeFade(listState, Orientation.Horizontal, length = Dimens.spacingXl)
             .heightIn(min = DimensionTokens.Layout.inGameQuickHistoryThumbHeight.dp + Dimens.spacingXs * 2),
         contentPadding = PaddingValues(Dimens.spacingXs),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
@@ -89,7 +90,7 @@ private fun QuickLoadHistoryThumb(
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusMd)
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     Box(
         modifier = Modifier
             .size(
@@ -120,7 +121,7 @@ private fun QuickLoadHistoryThumb(
         } else {
             Text(
                 text = stringResource(R.string.ingame_quickload_preview_no_screenshot),
-                style = MaterialTheme.typography.labelSmall,
+                style = LocalArgosyType.current.caption,
                 color = Color.White.copy(alpha = PLACEHOLDER_TEXT_ALPHA),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(Dimens.spacingXs)
@@ -129,7 +130,7 @@ private fun QuickLoadHistoryThumb(
         if (slot.timestamp != null) {
             Text(
                 text = formatSaveTimestamp(LocalContext.current, slot.timestamp),
-                style = MaterialTheme.typography.labelSmall,
+                style = LocalArgosyType.current.caption,
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

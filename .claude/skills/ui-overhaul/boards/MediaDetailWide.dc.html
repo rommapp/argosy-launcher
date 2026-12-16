@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Media detail, show, wide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.rl{height:44px;display:flex;align-items:center;padding:0 14px;border-radius:10px;font-size:16px;font-weight:600;color:rgba(242,243,245,0.85)}
+.rl::before{content:"";flex:none;width:16px;height:16px;border-radius:5px;background:#5B6272;margin-right:12px}
+.rl.on{background:#1D2029;font-weight:700;color:#F2F3F5}
+.rl.on::before{background:#C9CEDA}
+.ln{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:500}
+.btn{display:flex;align-items:center;gap:10px;height:54px;padding:0 20px;border-radius:10px;background:#1D2029;font-size:17px;font-weight:700}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #08090C; color: #F2F3F5; font-family: 'Hanken Grotesk', system-ui, sans-serif">
+<svg aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" style="position: absolute; left: 0; top: 0">
+<rect width="1280" height="720" fill="#14324A"></rect>
+<rect y="260" width="1280" height="460" fill="#2E6A7A"></rect>
+<circle cx="1010" cy="170" r="70" fill="#F2E2B0"></circle>
+<circle cx="820" cy="640" r="300" fill="#10283A"></circle>
+<circle cx="1180" cy="660" r="280" fill="#18364A"></circle>
+</svg>
+<div style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; background: linear-gradient(90deg, rgba(8,9,12,0.97) 0%, rgba(8,9,12,0.84) 48%, rgba(8,9,12,0.4) 100%)"></div>
+
+<div style="position: absolute; right: 40px; top: 24px; display: flex; align-items: center; gap: 14px; padding: 9px 16px; border-radius: 999px; background: #101218; font-size: 14px; font-weight: 600">
+<span>8:14</span>
+<span style="color: rgba(242,243,245,0.85)">80%</span>
+</div>
+
+<div style="position: absolute; left: 40px; top: 72px; width: 216px; display: flex; flex-direction: column; gap: 4px">
+<div class="rl on">Overview</div>
+<div class="rl">Episodes</div>
+<div class="rl">Cast</div>
+<div class="rl">More Like This</div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; left: 304px; top: 72px; width: 184px; height: 276px; border-radius: 10px; background: linear-gradient(160deg, #2E6A7A, #14324A 60%, #0E2030); box-shadow: 0 14px 30px rgba(0,0,0,0.6)"><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 0 0 10px 10px; background: rgba(242,243,245,0.25)"><div style="width: 38%; height: 4px; border-radius: 0 0 0 10px; background: {{accent}}"></div></div></div>
+
+<div style="position: absolute; left: 520px; top: 72px; width: 700px; display: flex; flex-direction: column; gap: 14px">
+<span style="font-family: 'Victor Mono', monospace; font-size: 13px; font-weight: 400; color: rgba(242,243,245,0.85)">2021 · 4 seasons · TV-14</span>
+<h1 style="margin: 0; font-size: 60px; line-height: 1; font-weight: 700; letter-spacing: -0.02em">The Long Orbit</h1>
+
+<div style="display: flex; gap: 10px; margin-top: 10px">
+<span class="btn"><svg role="img" aria-label="Select" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#F2F3F5" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="2" width="10" height="8" rx="1.5"></rect><path d="M6 10v4.5A1.5 1.5 0 0 0 7.5 16h7a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 14.5 7H12"></path></svg>Options</span>
+<span class="btn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="3" r="2.6" fill="#F2F3F5"></circle><circle cx="15" cy="9" r="2.6" fill="#F2F3F5" opacity="0.3"></circle><circle cx="3" cy="9" r="2.6" fill="#F2F3F5" opacity="0.3"></circle><circle cx="9" cy="15" r="2.6" fill="#F2F3F5" opacity="0.3"></circle></svg>Favorite</span>
+<span class="btn" style="padding: 0 30px; background: {{accent}}; color: #05221B; font-size: 18px; font-weight: 700"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="3" r="2.6" fill="#05221B" opacity="0.3"></circle><circle cx="15" cy="9" r="2.6" fill="#05221B" opacity="0.3"></circle><circle cx="3" cy="9" r="2.6" fill="#05221B" opacity="0.3"></circle><circle cx="9" cy="15" r="2.6" fill="#05221B"></circle></svg>Resume S2 E4</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 18px">
+<div class="ln"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 5.5v13l11-6.5z"></path></svg>Signal Loss, 21m left</div>
+<div class="ln"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9CEDA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 4v11"></path><path d="M7.5 11l4.5 4.5 4.5-4.5"></path><path d="M5 20h14"></path></svg>4 of 10 episodes downloaded</div>
+<div class="ln"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9CEDA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"></path></svg>Rated 8.2</div>
+</div>
+
+<p style="margin: 18px 0 0 0; max-width: 680px; font-size: 16px; line-height: 1.55; color: rgba(242,243,245,0.85)">A survey ship on a nine-year loop starts receiving messages from a station that was decommissioned before launch. The crew loses contact with the relay, and a repair run outside the hull finds something the logs never mentioned.</p>
+<span style="font-size: 15px; color: rgba(242,243,245,0.85)">Science Fiction <span style="color: rgba(242,243,245,0.7)">•</span> Drama <span style="color: rgba(242,243,245,0.7)">•</span> Meridian Pictures</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

@@ -52,6 +52,8 @@ fun SyncProgress.statusMessage(): String = when (this) {
         stringResource(R.string.sync_blocked_access_denied_title)
     is SyncProgress.BlockedReason.SaveDamaged ->
         stringResource(R.string.sync_blocked_save_damaged_title)
+    is SyncProgress.BlockedReason.SaveIdMissing ->
+        stringResource(R.string.sync_blocked_save_id_missing_title)
 }
 
 /**
@@ -66,6 +68,8 @@ fun SyncProgress.detailMessage(): String? = when (this) {
     is SyncProgress.BlockedReason.AccessDenied -> accessDeniedDetail()
     is SyncProgress.BlockedReason.SaveDamaged ->
         stringResource(R.string.sync_blocked_save_damaged_detail, file.substringAfterLast('/'))
+    is SyncProgress.BlockedReason.SaveIdMissing ->
+        stringResource(R.string.sync_blocked_save_id_missing_detail)
     else -> null
 }
 

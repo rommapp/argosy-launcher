@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lockscreen_session_minutes">%1$d min</string>
+    <string name="lockscreen_session_hours">%1$d h</string>
+    <string name="lockscreen_session_hours_minutes">%1$d h %2$d min</string>
+    <string name="lockscreen_fact_first_time">Primeira vez jogando</string>
+    <plurals name="lockscreen_fact_back_after_weeks">
+        <item quantity="one">De volta após %1$d semana</item>
+        <item quantity="many">De volta após %1$d semanas</item>
+        <item quantity="other">De volta após %1$d semanas</item>
+    </plurals>
+    <plurals name="lockscreen_fact_passed_hours">
+        <item quantity="one">Mais de %1$d hora</item>
+        <item quantity="many">Mais de %1$d horas</item>
+        <item quantity="other">Mais de %1$d horas</item>
+    </plurals>
+    <string name="lockscreen_fact_longest_session">Sua sessão mais longa</string>
+    <plurals name="lockscreen_fact_days_in_a_row">
+        <item quantity="one">%1$d dia seguido</item>
+        <item quantity="many">%1$d dias seguidos</item>
+        <item quantity="other">%1$d dias seguidos</item>
+    </plurals>
+</resources>

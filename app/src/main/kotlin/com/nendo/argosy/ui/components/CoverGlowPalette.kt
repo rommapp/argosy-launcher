@@ -18,8 +18,8 @@ data class CoverGlowPalette(val base: Color, val orbs: List<Color>)
  * Expands a cover's sampled colours into [orbCount] orbs over a base tinted by the dominant seed.
  * The dominant seed, the first of [coverGlowSeedOrder], owns the largest orbs; the others take the
  * smaller ones. Each orb keeps most of its seed's lightness and saturation and shifts its hue by a
- * few degrees. Empty [seeds] means the cover gave nothing to sample; [fallback], a theme colour, then
- * stands in desaturated.
+ * few degrees. Empty [seeds] means no cover colours apply; [fallback], the theme colour, is then the
+ * one seed.
  */
 fun coverGlowPalette(
     seeds: List<Color>,
@@ -27,9 +27,7 @@ fun coverGlowPalette(
     isDarkTheme: Boolean,
     orbCount: Int = Defaults.orbCount
 ): CoverGlowPalette {
-    val fromCover = seeds.isNotEmpty()
     val sources = coverGlowSeedOrder(seeds.ifEmpty { listOf(fallback) }).map { it.toHsl() }
-    val saturationScale = if (fromCover) 1f else Defaults.fallbackSaturationRatio
     val floor = if (isDarkTheme) Defaults.orbLightnessMinDark else Defaults.orbLightnessMinLight
     val ceiling = if (isDarkTheme) Defaults.orbLightnessMaxDark else Defaults.orbLightnessMaxLight
     val alpha = if (isDarkTheme) Defaults.orbAlphaDark else Defaults.orbAlphaLight
@@ -38,7 +36,7 @@ fun coverGlowPalette(
     val orbs = List(count) { index ->
         val seed = sources[seedIndices[index]]
         val hue = (seed.hue + Defaults.hueShiftsDegrees.coverGlowCyclic(index)).mod(DEGREES_PER_TURN)
-        val saturation = (seed.saturation * saturationScale).coerceIn(0f, Defaults.orbSaturationMaxRatio)
+        val saturation = seed.saturation.coerceIn(0f, Defaults.orbSaturationMaxRatio)
         val anchored = floor + (ceiling - floor) * seed.lightness
         val kept = (anchored + (seed.lightness - anchored) * Defaults.orbLightnessKeepRatio).coerceIn(floor, ceiling)
         val step = Defaults.lightnessSteps.coverGlowCyclic(index)
@@ -48,7 +46,7 @@ fun coverGlowPalette(
     val tint = sources.first()
     val base = Color.hsl(
         hue = tint.hue,
-        saturation = (tint.saturation * saturationScale * Defaults.baseSaturationRatio).coerceIn(0f, 1f),
+        saturation = (tint.saturation * Defaults.baseSaturationRatio).coerceIn(0f, 1f),
         lightness = if (isDarkTheme) Defaults.baseLightnessDark else Defaults.baseLightnessLight
     )
     return CoverGlowPalette(base, orbs)

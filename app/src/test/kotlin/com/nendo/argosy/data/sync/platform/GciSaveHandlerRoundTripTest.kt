@@ -25,6 +25,7 @@ class GciSaveHandlerRoundTripTest {
     private lateinit var baseDir: File
     private lateinit var romFile: File
     private lateinit var handler: GciSaveHandler
+    private lateinit var fal: com.nendo.argosy.data.storage.FileAccessLayer
 
     private val androidDataAccessor = mockk<AndroidDataAccessor>(relaxed = true)
     private val context = mockk<Context>(relaxed = true)
@@ -38,7 +39,7 @@ class GciSaveHandlerRoundTripTest {
         baseDir = File(tempDir, "memcards").apply { mkdirs() }
         romFile = SaveFixtures.gameCubeRom(File(tempDir, "rom.iso"), gameId = gameId, makerCode = makerCode)
         every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
-        val fal = realFsFal()
+        fal = realFsFal()
         val archiver = SaveArchiver(androidDataAccessor, fal)
         handler = GciSaveHandler(context, fal, archiver)
     }
@@ -124,6 +125,78 @@ class GciSaveHandlerRoundTripTest {
         assertTrue("Extract reported failure: ${result.error}", result.success)
         assertTrue("A save in another card folder was deleted", otherCard.exists())
         assertEquals(otherBytes.toList(), otherCard.readBytes().toList())
+    }
+
+    private fun cardWithTwoSaves(): Pair<File, List<File>> {
+        val cardDir = File(baseDir, "USA/Card A").apply { mkdirs() }
+        val saves = listOf(
+            SaveFixtures.gciSave(
+                File(cardDir, "$makerCode-$gameId-ZELDA_DATA.gci"),
+                gameId = gameId, makerCode = makerCode, internalFilename = "ZELDA_DATA",
+                payload = ByteArray(256) { it.toByte() },
+            ),
+            SaveFixtures.gciSave(
+                File(cardDir, "$makerCode-$gameId-ZELDA_BACK.gci"),
+                gameId = gameId, makerCode = makerCode, internalFilename = "ZELDA_BACK",
+                payload = ByteArray(128) { (it * 3).toByte() },
+            ),
+        )
+        return cardDir to saves
+    }
+
+    private suspend fun downloadedBundle(from: File): File {
+        val prepared = handler.prepareForUpload(from.absolutePath, saveContext())
+            ?: error("prepareForUpload returned null")
+        return File(tempDir, "bundle.zip").also {
+            prepared.file.copyTo(it, overwrite = true)
+            io.mockk.clearMocks(fal, answers = false, recordedCalls = true)
+        }
+    }
+
+    @Test
+    fun `a bundle download into a card folder that cannot be opened changes nothing on the card`() = runTest {
+        val (_, saves) = cardWithTwoSaves()
+        val before = saves.map { it.readBytes().toList() }
+        val bundle = downloadedBundle(saves.first())
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+
+        val result = handler.extractDownload(bundle, saveContext())
+
+        assertFalse(result.success)
+        assertEquals(before, saves.map { it.readBytes().toList() })
+        io.mockk.verify(exactly = 0) { fal.copyFile(any(), any()) }
+        io.mockk.verify(exactly = 0) { fal.delete(any()) }
+    }
+
+    @Test
+    fun `a single gci download into a card folder that cannot be opened is not written`() = runTest {
+        val incoming = SaveFixtures.gciSave(
+            File(tempDir, "incoming.gci"),
+            gameId = gameId, makerCode = makerCode, internalFilename = "ZELDA_DATA",
+            payload = ByteArray(256) { 9 },
+        )
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+
+        val result = handler.extractDownload(incoming, saveContext())
+
+        assertFalse(result.success)
+        assertTrue(baseDir.walkTopDown().none { it.isFile && it.extension.equals("gci", ignoreCase = true) })
+        io.mockk.verify(exactly = 0) { fal.copyFile(any(), any()) }
+    }
+
+    @Test
+    fun `a unit archive placed into a card folder that cannot be opened places and removes nothing`() = runTest {
+        val (cardDir, saves) = cardWithTwoSaves()
+        val before = saves.map { it.readBytes().toList() }
+        val bundle = downloadedBundle(saves.first())
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+
+        val placed = handler.placeUnitArchive(bundle, cardDir.absolutePath)
+
+        assertTrue(placed.isEmpty())
+        assertEquals(before, saves.map { it.readBytes().toList() })
+        io.mockk.verify(exactly = 0) { fal.copyFile(any(), any()) }
+        io.mockk.verify(exactly = 0) { fal.delete(any()) }
     }
 
     @Test

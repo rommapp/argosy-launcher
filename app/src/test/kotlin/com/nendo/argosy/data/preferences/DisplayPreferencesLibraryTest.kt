@@ -68,23 +68,35 @@ class DisplayPreferencesLibraryTest {
     }
 
     @Test
+    fun `collections follow the library until given a layout or density of their own`() = runTest {
+        val repo = DisplayPreferencesRepository(store())
+        repo.setLibraryLayout(LibraryLayout.LIST)
+        repo.setGridDensity(GridDensity.COMPACT)
+
+        assertEquals(
+            GameSetViewPreferences(LibraryLayout.LIST, GridDensity.COMPACT),
+            repo.preferences.first().gameSetView
+        )
+
+        repo.setGameSetLayout(LibraryLayout.GRID)
+        assertEquals(
+            GameSetViewPreferences(LibraryLayout.GRID, GridDensity.COMPACT),
+            repo.preferences.first().gameSetView
+        )
+
+        repo.setGameSetDensity(GridDensity.SPACIOUS)
+        val prefs = repo.preferences.first()
+        assertEquals(GameSetViewPreferences(LibraryLayout.GRID, GridDensity.SPACIOUS), prefs.gameSetView)
+        assertEquals(LibraryLayout.LIST, prefs.libraryLayout)
+        assertEquals(GridDensity.COMPACT, prefs.gridDensity)
+    }
+
+    @Test
     fun `an unknown stored layout reads as grid`() = runTest {
         val backing = store()
         backing.edit { it[stringPreferencesKey("library_layout")] = "CAROUSEL" }
 
         assertEquals(LibraryLayout.GRID, DisplayPreferencesRepository(backing).preferences.first().libraryLayout)
-    }
-
-    @Test
-    fun `an unset or unknown list style reads as relaxed`() = runTest {
-        val backing = store()
-        val repo = DisplayPreferencesRepository(backing)
-
-        assertEquals(LibraryListStyle.RELAXED, repo.preferences.first().libraryListStyle)
-
-        backing.edit { it[stringPreferencesKey("library_list_style")] = "DENSE" }
-
-        assertEquals(LibraryListStyle.RELAXED, repo.preferences.first().libraryListStyle)
     }
 
     @Test

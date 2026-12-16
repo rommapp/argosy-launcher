@@ -5,10 +5,7 @@ import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.core.notification.showSuccess
-import com.nendo.argosy.data.cache.ArtSourceRecorder
-import com.nendo.argosy.data.cache.ImageCacheManager
-import com.nendo.argosy.data.model.ArtSlot
-import com.nendo.argosy.data.remote.playstore.PlayStoreService
+import com.nendo.argosy.data.scanner.AndroidAppMetadataFetcher
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMResult
@@ -43,9 +40,7 @@ class GameActionsDelegate @Inject constructor(
     private val downloadGameUseCase: DownloadGameUseCase,
     private val soundManager: SoundFeedbackManager,
     private val romMRepository: RomMRepository,
-    private val playStoreService: PlayStoreService,
-    private val imageCacheManager: ImageCacheManager,
-    private val artSourceRecorder: ArtSourceRecorder,
+    private val androidAppMetadata: AndroidAppMetadataFetcher,
     private val storageBreakdown: GameStorageBreakdownUseCase,
     private val filePickerFlowUseCase: FilePickerFlowUseCase,
     private val removeOriginalDump: RemoveOriginalDumpUseCase,
@@ -152,27 +147,7 @@ class GameActionsDelegate @Inject constructor(
             ?: return RefreshAndroidResult.Error("Package name not available")
 
         return try {
-            val details = playStoreService.getAppDetails(packageName).getOrNull()
-            if (details != null) {
-                val updated = game.copy(
-                    description = details.description ?: game.description,
-                    developer = details.developer ?: game.developer,
-                    genre = details.genre ?: game.genre,
-                    rating = details.ratingPercent ?: game.rating
-                )
-                gameRepository.update(updated)
-
-                details.coverUrl?.let { url ->
-                    artSourceRecorder.record(gameId, ArtSlot.COVER, listOf(url), game.title)
-                }
-                details.screenshotUrls.firstOrNull()?.let { url ->
-                    artSourceRecorder.record(gameId, ArtSlot.BACKGROUND, listOf(url), game.title)
-                }
-                if (details.screenshotUrls.isNotEmpty()) {
-                    gameRepository.replaceScreenshotSources(gameId, details.screenshotUrls)
-                    imageCacheManager.queueScreenshotCacheByGameId(gameId)
-                }
-
+            if (androidAppMetadata.fetch(gameId, packageName)) {
                 RefreshAndroidResult.Success
             } else {
                 RefreshAndroidResult.Error("App not found on Play Store")

@@ -11,8 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,8 +42,9 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
-import com.nendo.argosy.ui.primitives.ModalActionButton
+import com.nendo.argosy.ui.primitives.ArgosyTextField
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens
@@ -54,7 +59,6 @@ fun SearchDialog(
     onDismiss: () -> Unit,
     onSearch: (String) -> Unit
 ): InputHandler {
-    val theme = LocalArgosyTheme.current
     var textValue by remember {
         mutableStateOf(TextFieldValue(currentQuery, TextRange(0, currentQuery.length)))
     }
@@ -124,25 +128,15 @@ fun SearchDialog(
         }
     }
 
-    val fieldShape = RoundedCornerShape(Dimens.radiusMd)
     Modal(title = stringResource(R.string.ingame_cheats_dialog_search_title), onDismiss = onDismiss) {
-        OutlinedTextField(
+        ArgosyTextField(
             value = textValue,
             onValueChange = { textValue = it },
-            placeholder = {
-                Text(stringResource(R.string.ingame_cheats_dialog_search_placeholder))
-            },
-            singleLine = true,
-            shape = fieldShape,
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(focusRequester)
-                .then(
-                    if (!onButtons) Modifier.background(theme.focusAccent.copy(alpha = 0.15f), fieldShape)
-                    else Modifier
-                ),
+            focused = !onButtons,
+            placeholder = stringResource(R.string.ingame_cheats_dialog_search_placeholder),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { onSearch(textValue.text) })
+            keyboardActions = KeyboardActions(onSearch = { onSearch(textValue.text) }),
+            focusRequester = focusRequester
         )
         Spacer(modifier = Modifier.height(Dimens.spacingLg))
         Row(
@@ -150,25 +144,22 @@ fun SearchDialog(
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End)
         ) {
             if (hasClear) {
-                ModalActionButton(
+                ActionButton(
                     label = stringResource(R.string.ingame_cheats_dialog_search_clear),
-                    tint = theme.focusAccent,
-                    restLabelColor = theme.textPrimary,
+                    icon = Icons.AutoMirrored.Filled.Backspace,
                     focused = onButtons && buttonIndex == 0,
                     onClick = { onSearch("") }
                 )
             }
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(R.string.ingame_cheats_dialog_search_cancel),
-                tint = theme.focusAccent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Close,
                 focused = onButtons && buttonIndex == lastButtonIndex - 1,
                 onClick = onDismiss
             )
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(R.string.ingame_cheats_dialog_search_confirm),
-                tint = theme.focusAccent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Search,
                 focused = onButtons && buttonIndex == lastButtonIndex,
                 onClick = { onSearch(textValue.text) }
             )
@@ -365,51 +356,33 @@ private fun CheatFormDialog(
         }
     }
 
-    val fieldShape = RoundedCornerShape(Dimens.radiusMd)
     Modal(title = title, onDismiss = onDismiss) {
         Text(
             text = addressLabel,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
+            style = com.nendo.argosy.ui.theme.LocalArgosyType.current.body,
+            color = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accentInk
         )
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
-        OutlinedTextField(
+        ArgosyTextField(
             value = nameValue,
             onValueChange = onNameChange,
-            label = { Text(stringResource(R.string.ingame_cheats_dialog_name_label)) },
-            singleLine = true,
-            shape = fieldShape,
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(nameFocusRequester)
-                .then(
-                    if (focusRow == CHEAT_ROW_NAME) Modifier.background(theme.focusAccent.copy(alpha = 0.15f), fieldShape)
-                    else Modifier
-                ),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+            focused = focusRow == CHEAT_ROW_NAME,
+            label = stringResource(R.string.ingame_cheats_dialog_name_label),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            focusRequester = nameFocusRequester
         )
         Spacer(modifier = Modifier.height(Dimens.spacingSm))
-        OutlinedTextField(
+        val valueInvalid = valueText.isNotEmpty() && !isValueValid
+        ArgosyTextField(
             value = valueText,
             onValueChange = onValueTextChange,
-            label = {
-                Text(
-                    stringResource(
-                        R.string.ingame_cheats_dialog_value_label,
-                        VALUE_MIN,
-                        VALUE_MAX
-                    )
-                )
-            },
-            singleLine = true,
-            shape = fieldShape,
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(valueFocusRequester)
-                .then(
-                    if (focusRow == CHEAT_ROW_VALUE) Modifier.background(theme.focusAccent.copy(alpha = 0.15f), fieldShape)
-                    else Modifier
-                ),
+            focused = focusRow == CHEAT_ROW_VALUE,
+            label = stringResource(
+                R.string.ingame_cheats_dialog_value_label,
+                VALUE_MIN,
+                VALUE_MAX
+            ),
+            isError = valueInvalid,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done
@@ -419,19 +392,20 @@ private fun CheatFormDialog(
                     if (canConfirm && parsedValue != null) onConfirm(nameValue.text.trim(), parsedValue)
                 }
             ),
-            isError = valueText.isNotEmpty() && !isValueValid,
-            supportingText = if (valueText.isNotEmpty() && !isValueValid) {
-                {
-                    Text(
-                        stringResource(
-                            R.string.ingame_cheats_dialog_value_error,
-                            VALUE_MIN,
-                            VALUE_MAX
-                        )
-                    )
-                }
-            } else null
+            focusRequester = valueFocusRequester
         )
+        if (valueInvalid) {
+            Spacer(modifier = Modifier.height(Dimens.spacingXs))
+            Text(
+                text = stringResource(
+                    R.string.ingame_cheats_dialog_value_error,
+                    VALUE_MIN,
+                    VALUE_MAX
+                ),
+                style = com.nendo.argosy.ui.theme.LocalArgosyType.current.caption,
+                color = theme.statusCritical
+            )
+        }
         if (deleteHandling != null) {
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
             DestructiveRow(
@@ -448,17 +422,15 @@ private fun CheatFormDialog(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End)
         ) {
-            ModalActionButton(
+            ActionButton(
                 label = stringResource(R.string.ingame_cheats_dialog_cancel),
-                tint = theme.focusAccent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Close,
                 focused = focusRow == buttonRow && buttonIndex == 0,
                 onClick = onDismiss
             )
-            ModalActionButton(
+            ActionButton(
                 label = confirmLabel,
-                tint = theme.focusAccent,
-                restLabelColor = theme.textPrimary,
+                icon = Icons.Default.Check,
                 focused = focusRow == buttonRow && buttonIndex == 1,
                 onClick = { if (canConfirm && parsedValue != null) onConfirm(nameValue.text.trim(), parsedValue) },
                 enabled = canConfirm
@@ -507,7 +479,7 @@ private fun DestructiveRow(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.titleSmall,
+            style = com.nendo.argosy.ui.theme.LocalArgosyType.current.row,
             color = danger
         )
     }

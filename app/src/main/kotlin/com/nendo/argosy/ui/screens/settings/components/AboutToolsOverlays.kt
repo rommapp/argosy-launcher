@@ -34,9 +34,12 @@ import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.input.ModalInputEffect
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.screens.settings.delegates.AboutToolsDelegate
 import com.nendo.argosy.ui.screens.settings.delegates.ControllerTestPad
 import com.nendo.argosy.ui.screens.settings.delegates.DisplayInfoState
@@ -45,7 +48,6 @@ import com.nendo.argosy.ui.screens.setup.components.ButtonCheckLastPress
 import com.nendo.argosy.ui.screens.setup.components.ControllerDiagram
 import com.nendo.argosy.ui.screens.setup.components.SetupCompanionBody
 import com.nendo.argosy.ui.screens.setup.components.SetupCompanionState
-import com.nendo.argosy.ui.screens.setup.components.currentGlyphSwaps
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -77,7 +79,6 @@ private fun ControllerTestOverlay(open: Boolean, pad: ControllerTestPad?, tools:
     ModalInputEffect(active = open, handler = tools.controllerTestInput, onInputLost = tools::closeControllerTest)
     if (open) {
         ButtonCheckKeyCapture(state = check, controller = tools.buttonCheck, onPadDevice = tools::onPadInput)
-        val swaps = currentGlyphSwaps()
         PresentOnCompanion(
             owner = SlotOwner(CONTROLLER_TEST_SLOT_OWNER),
             slot = PresentationSlot.Setup(
@@ -85,7 +86,7 @@ private fun ControllerTestOverlay(open: Boolean, pad: ControllerTestPad?, tools:
                     title = R.string.about_tools_controller_companion_title,
                     body = SetupCompanionBody.Controller(
                         reading = check.reading,
-                        swaps = swaps,
+                        glyphs = LocalButtonGlyphs.current,
                         swapped = check.swappedButtons,
                         showsLastPress = true,
                         testing = check.testing
@@ -94,7 +95,7 @@ private fun ControllerTestOverlay(open: Boolean, pad: ControllerTestPad?, tools:
             )
         )
     }
-    ModalScaffold(visible = open, onDismiss = tools::closeControllerTest, maxWidth = Dimens.modalWidthXl) {
+    Overlay(visible = open, onDismiss = tools::closeControllerTest, maxWidth = Dimens.modalWidthXl) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(Dimens.spacingLg),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
@@ -132,6 +133,7 @@ private fun ControllerTestOverlay(open: Boolean, pad: ControllerTestPad?, tools:
                     ) {
                         ActionButton(
                             label = stringResource(R.string.about_tools_controller_close),
+                            icon = Icons.Default.Close,
                             onClick = tools::closeControllerTest
                         )
                     }
@@ -148,7 +150,7 @@ private fun PadDetails(pad: ControllerTestPad?) {
         Text(
             text = stringResource(R.string.about_tools_controller_waiting),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            color = theme.textSecondary
         )
         return
     }
@@ -175,7 +177,7 @@ private fun DetailLine(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
@@ -188,8 +190,8 @@ private fun DisplayInfoModal(info: DisplayInfoState?, tools: AboutToolsDelegate)
     var lastShown by remember { mutableStateOf<DisplayInfoState?>(null) }
     SideEffect { info?.let { lastShown = it } }
     val listState = rememberLazyListState()
-    ModalScaffold(visible = info != null, onDismiss = tools::closeDisplayInfo, maxWidth = Dimens.modalWidthLg) {
-        val shown = info ?: lastShown ?: return@ModalScaffold
+    Overlay(visible = info != null, onDismiss = tools::closeDisplayInfo, maxWidth = Dimens.modalWidthLg) {
+        val shown = info ?: lastShown ?: return@Overlay
         FocusedScroll(listState = listState, focusedIndex = shown.focusIndex)
         Column(
             modifier = Modifier.fillMaxWidth().padding(Dimens.spacingLg),
@@ -220,6 +222,7 @@ private fun DisplayInfoModal(info: DisplayInfoState?, tools: AboutToolsDelegate)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 ActionButton(
                     label = stringResource(R.string.about_tools_display_close),
+                    icon = Icons.Default.Close,
                     onClick = tools::closeDisplayInfo
                 )
             }
@@ -232,7 +235,7 @@ private fun StatusLine(@StringRes text: Int) {
     Text(
         text = stringResource(text),
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim
+        color = LocalArgosyTheme.current.textSecondary
     )
 }
 

@@ -8,7 +8,7 @@ import com.nendo.argosy.data.preferences.EffectiveLibretroSettingsResolver
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.emulator.TitleIdDownloadObserver
 import com.nendo.argosy.data.local.dao.GameDao
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.PreLaunchSyncResult
 import com.nendo.argosy.data.repository.SaveSyncRepository
@@ -40,7 +40,7 @@ class LaunchWithSyncUseCase @Inject constructor(
     private val activateSaveChannelUseCase:
         com.nendo.argosy.domain.usecase.savechannel.ActivateSaveChannelUseCase,
     private val emulatorResolver: EmulatorResolver,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val romMRepository: RomMRepository,
     private val saveSyncRepository: SaveSyncRepository,
     private val titleIdDownloadObserver: TitleIdDownloadObserver,
@@ -57,7 +57,7 @@ class LaunchWithSyncUseCase @Inject constructor(
 
     @Deprecated("Use invokeWithProgress instead", ReplaceWith("invokeWithProgress(gameId)"))
     fun invoke(gameId: Long): Flow<SyncState> = flow {
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         if (!prefs.saveSyncEnabled) {
             emit(SyncState.Skipped)
             return@flow
@@ -222,7 +222,7 @@ class LaunchWithSyncUseCase @Inject constructor(
             return@flow
         }
 
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = syncPreferencesRepository.preferences.first()
         val game = gameDao.getById(gameId)
         if (game != null) checkDiskLocally(game, channelName, prefs.secureSaves)
 
@@ -342,6 +342,7 @@ class LaunchWithSyncUseCase @Inject constructor(
                             gameId = downloadResult.gameId,
                             gameName = downloadResult.gameName,
                             tempFilePath = downloadResult.tempFilePath,
+                            unitName = downloadResult.unitName,
                             emulatorId = downloadResult.emulatorId,
                             targetPath = downloadResult.targetPath,
                             isFolderBased = downloadResult.isFolderBased,

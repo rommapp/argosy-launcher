@@ -48,6 +48,7 @@ fun GameEntity.toGameDetailUi(
         backgroundPath = effectiveBackground,
         boxBackPath = art?.boxBackPath?.takeIf { it.startsWith("/") },
         boxSpinePath = art?.boxSpinePath?.takeIf { it.startsWith("/") },
+        box3dPath = art?.box3dPath?.takeIf { it.startsWith("/") },
         developer = developer,
         publisher = publisher,
         releaseYear = releaseYear,

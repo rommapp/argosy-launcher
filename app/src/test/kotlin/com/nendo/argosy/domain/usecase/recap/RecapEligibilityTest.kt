@@ -106,6 +106,16 @@ class RecapEligibilityTest {
     }
 
     @Test
+    fun `a game with Steam achievements gets a recap without an ra id`() {
+        val session = endedAgo(Duration.ofDays(30)).copy(raGameId = null)
+
+        val recap = RecapEligibility.preLaunchRecapFor(null, session, now, enabled = true, hasSteamAchievements = true)
+
+        assertNull(recap!!.raGameId)
+        assertEquals(session.startTime, recap.unlockWindowStart)
+    }
+
+    @Test
     fun `a game never played gets none`() {
         assertNull(RecapEligibility.preLaunchRecapFor(50L, null, now, enabled = true))
     }

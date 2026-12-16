@@ -37,7 +37,6 @@ import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -66,6 +65,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
@@ -74,7 +74,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -104,11 +104,10 @@ import com.nendo.argosy.ui.components.frostedBackdropSource
 import com.nendo.argosy.ui.components.rememberFrostedBackdrop
 import com.nendo.argosy.ui.components.PlatformIconAssets
 import com.nendo.argosy.ui.components.friends.FriendsActivityBadge
-import com.nendo.argosy.ui.theme.ALauncherColors
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -119,18 +118,11 @@ import com.nendo.argosy.util.formatTimeToBeat
 
 private const val PERCENT = 100f
 private const val DEFAULT_STRENGTH = 90f
-private const val JOURNAL_LEFT_ALPHA = 0.96f
-private const val JOURNAL_MID_ALPHA = 0.86f
-private const val JOURNAL_RIGHT_ALPHA = 0.15f
-private const val JOURNAL_MID_STOP = 0.42f
-private const val JOURNAL_CLEAR_STOP = 0.8f
 private const val LOGO_TOP_ALPHA = 0.1f
 private const val LOGO_BOTTOM_ALPHA = 0.7f
-private const val JOURNAL_COLUMN_WIDTH_SHARE = 0.56f
 private const val PILL_ALPHA = 0.6f
 private const val DIVIDER_ALPHA = 0.25f
 private const val TRACK_ALPHA = 0.14f
-private const val JOURNAL_CARD_ALPHA = 0.72f
 
 /**
  * A focused game on the presentation screen, drawn in [style]'s layout.
@@ -201,9 +193,7 @@ private fun GameShowcaseContent(
     onVideoPlayingChange: (Boolean) -> Unit,
     modifier: Modifier
 ) {
-    val contentBottom = bottomInset + Dimens.spacingMd
     val theme = LocalArgosyTheme.current
-    val friends = heldDetail?.stats?.friends.orEmpty().takeIf { style.shows(PresentationStat.FRIENDS) }.orEmpty()
     val backdrop = LocalFrostedBackdrop.current ?: rememberFrostedBackdrop()
     val backgroundBlurRadius = when (style.scrim) {
         PresentationScrim.GRADIENT -> backgroundBlur.backgroundBlurDp
@@ -230,7 +220,7 @@ private fun GameShowcaseContent(
       BoxWithConstraints(modifier = modifier.fillMaxSize().clipToBounds().onGloballyPositioned {
           viewportOrigin = it.positionInRoot()
       }) {
-        val gutter = maxWidth * GUTTER_SHARE
+        val gutter = ComponentDefaults.GameShowcase.gutterDp.dp
         val viewportWidth = maxWidth
         val viewportHeight = maxHeight
         Box(Modifier.fillMaxSize().frostedBackdropSource(backdrop).background(theme.surfaceBase)) {
@@ -321,18 +311,6 @@ private fun GameShowcaseContent(
                     ).modifier,
                     textLayer = cinematicText?.modifier ?: Modifier
                 )
-                PresentationLayout.JOURNAL -> JournalShowcase(
-                    detail = heldDetail,
-                    style = style,
-                    friends = friends,
-                    gutter = gutter,
-                    bottom = contentBottom,
-                    columnWidth = viewportWidth * JOURNAL_COLUMN_WIDTH_SHARE,
-                    textLayer = rememberShowcaseLayer(
-                        motion, durations, durations.textDelayMs, durations.textRiseDp,
-                        horizontal = false, onFinished = onEntranceFinished
-                    ).modifier
-                )
             }
           }
           ShowcaseVideoTitle(
@@ -347,8 +325,6 @@ private fun GameShowcaseContent(
       }
     }
 }
-
-private const val GUTTER_SHARE = 0.0375f
 
 internal fun logoGlowAlpha(style: PresentationStyle): Float =
     if (style.scrim == PresentationScrim.NONE) 0f
@@ -369,12 +345,6 @@ private fun ShowcaseScrim(style: PresentationStyle, color: Color) {
                 ComponentDefaults.Presentation.edgeClearRatio to cinematicColor.copy(alpha = 0f),
                 1f to cinematicColor.copy(alpha = 0f)
             )
-            PresentationLayout.JOURNAL -> Brush.horizontalGradient(
-                0f to tone(JOURNAL_LEFT_ALPHA),
-                JOURNAL_MID_STOP to tone(JOURNAL_MID_ALPHA),
-                JOURNAL_CLEAR_STOP to tone(JOURNAL_RIGHT_ALPHA),
-                1f to tone(JOURNAL_RIGHT_ALPHA)
-            )
             PresentationLayout.LOGO -> Brush.verticalGradient(
                 0f to tone(LOGO_TOP_ALPHA),
                 1f to tone(LOGO_BOTTOM_ALPHA)
@@ -385,7 +355,7 @@ private fun ShowcaseScrim(style: PresentationStyle, color: Color) {
 }
 
 @Composable
-private fun presentationScrimColor(): Color = if (LocalLauncherTheme.current.isDarkTheme) {
+private fun presentationScrimColor(): Color = if (LocalArgosyTheme.current.isDark) {
     ColorTokens.Domain.PresentationScrim.dark
 } else {
     ColorTokens.Domain.PresentationScrim.light
@@ -437,13 +407,15 @@ private fun LogoShowcase(
                     contentScale = ContentScale.Fit,
                     onError = { logoFailed = true },
                     modifier = Modifier
-                        .fillMaxWidth(LOGO_WIDTH_SHARE)
-                        .fillMaxHeight(LOGO_HEIGHT_SHARE)
+                        .widthIn(max = ComponentDefaults.GameShowcase.logoMaxWidthDp.dp)
+                        .heightIn(max = ComponentDefaults.GameShowcase.logoMaxHeightDp.dp)
+                        .fillMaxWidth()
+                        .fillMaxHeight()
                 )
             } else {
                 GameTitle(
                     title = detail.title,
-                    titleStyle = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Bold),
+                    titleStyle = LocalArgosyType.current.hero,
                     titleColor = theme.textPrimary,
                     maxLines = 2,
                     textAlign = TextAlign.Center,
@@ -486,7 +458,7 @@ private fun ShowcaseVideoTitle(
         } else {
             GameTitle(
                 title = detail.title,
-                titleStyle = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                titleStyle = LocalArgosyType.current.screenTitle,
                 titleColor = LocalArgosyTheme.current.textPrimary,
                 maxLines = 1
             )
@@ -494,8 +466,6 @@ private fun ShowcaseVideoTitle(
     }
 }
 
-private const val LOGO_WIDTH_SHARE = 0.6f
-private const val LOGO_HEIGHT_SHARE = 0.5f
 private const val LOGO_GLOW_ALPHA = 0.75f
 private const val LOGO_GLOW_HOLD = 0.5f
 private const val LOGO_GLOW_HOLD_FADE = 0.7f
@@ -522,12 +492,14 @@ private fun CinematicShowcase(
     }
     val zero = 0.dp
     val availableHeight = (viewportHeight - bottom - gutter * 2).coerceAtLeast(zero)
+    val fitsByDropping = LocalUiScale.current.aspectRatioClass.isWide
     GameHero(
         detail = detail,
         style = style,
         coverMaxHeight = availableHeight,
         modifier = Modifier.fillMaxSize().padding(bottom = bottom).padding(gutter),
-        metadataModifier = Modifier.heightIn(max = availableHeight).verticalScroll(scrollState)
+        metadataModifier = Modifier.heightIn(max = availableHeight)
+            .then(if (fitsByDropping) Modifier else Modifier.verticalScroll(scrollState))
             .onGloballyPositioned {
                 onTitleBoundsChanged(Rect(it.positionInRoot(), Size(it.size.width.toFloat(), it.size.height.toFloat())))
             },
@@ -551,8 +523,8 @@ private fun ShowcaseRunningLine(detail: CompanionDetail) {
     com.nendo.argosy.ui.components.RunningSubLine(
         running = running,
         labels = SHOWCASE_RUNNING_LABELS,
-        style = MaterialTheme.typography.titleMedium,
-        timeColor = LocalArgosyTheme.current.textDim
+        style = LocalArgosyType.current.row,
+        timeColor = LocalArgosyTheme.current.textSecondary
     )
 }
 
@@ -572,34 +544,38 @@ internal fun GameHero(
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.CenterStart) {
             val gap = Dimens.spacingXl
-            val stacked = !LocalUiScale.current.aspectRatioClass.isWide
-            val boundedHeight = constraints.hasBoundedHeight
-            val coverWidth = if (stacked) maxWidth / 2 else ((maxWidth - gap) / 3).coerceAtLeast(0.dp)
-            val coverHeight = if (stacked) {
-                minOf(coverMaxHeight, coverWidth / LocalBoxArtStyle.current.aspectRatio,
-                    if (boundedHeight) maxHeight / 3 else coverMaxHeight)
-            } else coverMaxHeight
-            val cover: @Composable () -> Unit = {
-                if (style.art != PresentationArt.TITLE) {
-                    Box(
-                        Modifier.width(coverWidth).height(coverHeight).then(coverLayer),
-                        contentAlignment = Alignment.CenterStart
+            val compact = !LocalUiScale.current.aspectRatioClass.isWide
+            val coverWidth = ((maxWidth - gap) / 3).coerceAtLeast(0.dp)
+            val coverHeight = if (compact) {
+                minOf(coverMaxHeight, ComponentDefaults.GameShowcase.compactCoverHeightDp.dp)
+            } else {
+                minOf(coverMaxHeight, ComponentDefaults.GameShowcase.wideCoverHeightDp.dp)
+            }
+            val showsCover = style.art != PresentationArt.TITLE
+            val facts = rememberHeroFacts(detail, style)
+            if (compact) {
+                Column(metadataModifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ShowcaseCover(detail, style.art, coverHeight, coverWidth, interactiveCover)
+                        if (showsCover) {
+                            Box(
+                                Modifier.widthIn(max = coverWidth).heightIn(max = coverHeight).then(coverLayer),
+                                contentAlignment = Alignment.CenterStart
+                            ) {
+                                ShowcaseCover(detail, style.art, coverHeight, coverWidth, interactiveCover)
+                            }
+                        }
+                        CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
+                            GameHeroHead(detail, facts, showsRunning, Modifier.weight(1f).then(textLayer))
+                        }
                     }
-                }
-            }
-            val metadata: @Composable (Modifier) -> Unit = { containerModifier ->
-                Box(containerModifier) {
                     CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
-                        GameHeroMetadata(detail, style, metadataModifier, textLayer, showsRunning)
+                        Column(modifier = textLayer) {
+                            GameHeroFactLines(facts, firstRowGap = 0.dp)
+                        }
                     }
-                }
-            }
-            if (stacked) {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
-                    cover()
-                    metadata(if (boundedHeight) Modifier.weight(1f, fill = false) else Modifier)
                 }
             } else {
                 Row(
@@ -607,23 +583,37 @@ internal fun GameHero(
                     horizontalArrangement = Arrangement.spacedBy(gap),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    cover()
-                    metadata(Modifier.weight(1f))
+                    if (showsCover) {
+                        Box(
+                            Modifier.widthIn(max = coverWidth).height(coverHeight).then(coverLayer),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            ShowcaseCover(detail, style.art, coverHeight, coverWidth, interactiveCover)
+                        }
+                    }
+                    Box(Modifier.weight(1f)) {
+                        CompositionLocalProvider(LocalLayoutDirection provides textDirection) {
+                            ShowcaseFitColumn(modifier = metadataModifier.then(textLayer)) {
+                                GameHeroHead(detail, facts, showsRunning)
+                                GameHeroFactLines(facts, firstRowGap = Dimens.spacingMd)
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
 
+private data class HeroFacts(
+    val developer: String?,
+    val rows: List<Pair<RailGroup, List<RailItem>>>,
+    val journey: Journey?,
+    val friends: List<FriendActivity>
+)
+
 @Composable
-private fun GameHeroMetadata(
-    detail: CompanionDetail,
-    style: PresentationStyle,
-    modifier: Modifier,
-    textLayer: Modifier,
-    showsRunning: Boolean
-) {
-    val theme = LocalArgosyTheme.current
+private fun rememberHeroFacts(detail: CompanionDetail, style: PresentationStyle): HeroFacts {
     val friends = detail.stats?.friends.orEmpty().takeIf { style.shows(PresentationStat.FRIENDS) }.orEmpty()
     val journey = rememberJourney(detail.stats, style)
     val items = detail.stats?.let { showcaseRailItems(it, style, journeyShown = journey != null) }.orEmpty()
@@ -641,180 +631,77 @@ private fun GameHeroMetadata(
             }
         }
     }
-    Column(modifier = modifier) {
-        Column(textLayer) {
-            Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
-                ShowcaseTitle(detail = detail)
-                developer?.let {
-                    Text(text = it, style = MaterialTheme.typography.titleMedium, color = theme.textDim)
-                }
-                if (showsRunning) ShowcaseRunningLine(detail)
-            }
-            val friendsAfterRatings = friends.isNotEmpty() && rows.any { it.first == RailGroup.RATINGS }
-            rows.forEachIndexed { index, row ->
-                Box(Modifier.padding(top = if (index == 0) Dimens.spacingMd else Dimens.spacingSm)) {
-                    ShowcaseRailRow(row.second)
-                }
-                if (friendsAfterRatings && row.first == RailGroup.RATINGS) {
-                    ShowcaseFriendsPill(friends = friends, modifier = Modifier.padding(top = Dimens.spacingSm))
-                }
-            }
-            journey?.let {
-                Box(Modifier.padding(top = Dimens.spacingMd)) {
-                    ShowcaseJourneyBar(journey = it)
-                }
-            }
-            if (friends.isNotEmpty() && !friendsAfterRatings) {
-                ShowcaseFriendsPill(friends = friends, modifier = Modifier.padding(top = Dimens.spacingMd))
-            }
-        }
-    }
+    return HeroFacts(developer, rows, journey, friends)
 }
 
 @Composable
-private fun JournalShowcase(
+private fun GameHeroHead(
     detail: CompanionDetail,
-    style: PresentationStyle,
-    friends: List<FriendActivity>,
-    gutter: Dp,
-    bottom: Dp,
-    columnWidth: Dp,
-    textLayer: Modifier
+    facts: HeroFacts,
+    showsRunning: Boolean,
+    modifier: Modifier = Modifier
 ) {
-    val theme = LocalArgosyTheme.current
-    val stats = detail.stats
-    val items = stats?.let { showcaseRailItems(it, style, journeyShown = true) }.orEmpty()
-    val facts = items.filter { it.first.railGroup == RailGroup.FACTS && it.first != PresentationStat.DEVELOPER }
-        .map { it.second }
-    val ratings = items.filter { it.first.railGroup == RailGroup.RATINGS }.map { it.second }
-    val developer = items.firstOrNull { it.first == PresentationStat.DEVELOPER }?.second?.text
-    val factRow = if (stats == null) detail.facts.map { RailItem(null, null, it.value) } else facts
-    Column(
-        modifier = Modifier
-            .width(columnWidth)
-            .fillMaxHeight()
-            .padding(start = gutter, top = Dimens.spacingXl, bottom = bottom + Dimens.spacingLg)
-            .then(textLayer),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
-        detail.subtitle?.let { ShowcaseSubtitle(it, detail.platformSlug) }
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
-            GameTitle(
-                title = detail.title,
-                titleStyle = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
-                titleColor = theme.textPrimary,
-                maxLines = 2,
-                adaptiveSize = true
-            )
-            developer?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = theme.textDim,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        ShowcaseRunningLine(detail)
-        if (factRow.isNotEmpty()) {
-            ShowcaseRailRow(factRow, textStyle = MaterialTheme.typography.titleSmall, textColor = theme.textDim)
-        }
-        Box(modifier = Modifier.weight(1f))
-        if (ratings.isNotEmpty()) ShowcaseRailRow(ratings)
-        stats?.let { JournalJourneyCard(stats = it, style = style) }
-        if (friends.isNotEmpty()) {
-            FriendsActivityBadge(friends = friends, textColor = theme.textPrimary)
-        }
-    }
-}
-
-@Composable
-private fun JournalJourneyCard(stats: CompanionGameStats, style: PresentationStyle) {
-    val theme = LocalArgosyTheme.current
-    val context = LocalContext.current
-    val played = stats.playTimeMinutes.takeIf { it > 0 && style.shows(PresentationStat.PLAY_TIME) }
-        ?.let { formatPlayTime(context, it) }
-    val mainStory = stats.timeToBeatMainSec?.takeIf { it > 0 && style.shows(PresentationStat.TIME_TO_BEAT) }
-    val mainStoryLabel = mainStory?.let { formatTimeToBeat(context, it) }
-    val fraction = if (mainStory != null) {
-        (stats.playTimeMinutes * SECONDS_PER_MINUTE / mainStory.toFloat()).coerceIn(0f, 1f)
-    } else {
-        null
-    }
-    val achievements = stats.takeIf { style.shows(PresentationStat.ACHIEVEMENTS) && it.achievementCount > 0 }
-    val progressDetails = showcaseProgressDetails(stats, style)
-    if (played == null && mainStoryLabel == null && achievements == null && progressDetails.isEmpty()) return
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusLg))
-            .background(theme.surfaceBase.copy(alpha = JOURNAL_CARD_ALPHA))
-            .padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+        ShowcaseTitle(detail = detail)
+        facts.developer?.let {
             Text(
-                text = stringResource(R.string.dual_showcase_journey_header).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = theme.textDim,
-                modifier = Modifier.weight(1f)
-            )
-            fraction?.let {
-                Text(
-                    text = "${(it * PERCENT).toInt()}%",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = theme.accentInk
-                )
-            }
-        }
-        fraction?.let { ShowcaseTrack(fraction = it, color = theme.focusAccent) }
-        if (played != null || mainStoryLabel != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = played?.let { stringResource(R.string.dual_showcase_played, it) }.orEmpty(),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = theme.textPrimary,
-                    modifier = Modifier.weight(1f)
-                )
-                mainStoryLabel?.let {
-                    Text(
-                        text = stringResource(R.string.dual_showcase_journey_main, it),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = theme.textDim
-                    )
-                }
-            }
-        }
-        if (progressDetails.isNotEmpty()) ShowcaseRailRow(progressDetails)
-        achievements?.let {
-            ShowcaseProgressBar(
-                fraction = it.earnedAchievementCount.toFloat() / it.achievementCount,
-                color = ALauncherColors.TrophyAmber,
-                label = "${it.earnedAchievementCount}/${it.achievementCount}",
-                icon = Icons.Filled.EmojiEvents
+                text = it,
+                style = LocalArgosyType.current.body,
+                color = LocalArgosyTheme.current.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
+        if (showsRunning) ShowcaseRunningLine(detail)
     }
 }
 
 @Composable
-private fun ShowcaseTrack(fraction: Float, color: Color, modifier: Modifier = Modifier) {
-    val theme = LocalArgosyTheme.current
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(Dimens.spacingXs)
-            .clip(RoundedCornerShape(Dimens.radiusPill))
-            .background(theme.textPrimary.copy(alpha = TRACK_ALPHA))
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(fraction)
-                .clip(RoundedCornerShape(Dimens.radiusPill))
-                .background(color)
-        )
+private fun GameHeroFactLines(facts: HeroFacts, firstRowGap: Dp) {
+    val friends = facts.friends
+    val friendsAfterRatings = friends.isNotEmpty() && facts.rows.any { it.first == RailGroup.RATINGS }
+    facts.rows.forEachIndexed { index, row ->
+        Box(Modifier.padding(top = if (index == 0) firstRowGap else Dimens.spacingSm)) {
+            ShowcaseRailRow(row.second)
+        }
+        if (friendsAfterRatings && row.first == RailGroup.RATINGS) {
+            ShowcaseFriendsPill(friends = friends, modifier = Modifier.padding(top = Dimens.spacingSm))
+        }
+    }
+    facts.journey?.let {
+        Box(Modifier.padding(top = Dimens.spacingMd)) {
+            ShowcaseJourneyBar(journey = it)
+        }
+    }
+    if (friends.isNotEmpty() && !friendsAfterRatings) {
+        ShowcaseFriendsPill(friends = friends, modifier = Modifier.padding(top = Dimens.spacingMd))
+    }
+}
+
+@Composable
+private fun ShowcaseFitColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity)
+        val placed = mutableListOf<Placeable>()
+        var height = 0
+        for (measurable in measurables) {
+            val placeable = measurable.measure(loose)
+            val overflows = constraints.hasBoundedHeight && height + placeable.height > constraints.maxHeight
+            if (placed.isNotEmpty() && overflows) break
+            placed += placeable
+            height += placeable.height
+        }
+        val width = placed.maxOfOrNull { it.width } ?: 0
+        layout(
+            width.coerceIn(constraints.minWidth, constraints.maxWidth),
+            height.coerceIn(constraints.minHeight, constraints.maxHeight)
+        ) {
+            var y = 0
+            placed.forEach {
+                it.placeRelative(0, y)
+                y += it.height
+            }
+        }
     }
 }
 
@@ -822,10 +709,10 @@ private fun ShowcaseTrack(fraction: Float, color: Color, modifier: Modifier = Mo
 private fun ShowcaseTitle(detail: CompanionDetail) {
     val theme = LocalArgosyTheme.current
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
-        detail.subtitle?.let { ShowcaseSubtitle(it, detail.platformSlug, pill = false) }
+        detail.subtitle?.let { ShowcaseSubtitle(it, detail.platformSlug) }
         GameTitle(
             title = detail.title,
-            titleStyle = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
+            titleStyle = LocalArgosyType.current.hero,
             titleColor = theme.textPrimary,
             maxLines = 2,
             adaptiveSize = true
@@ -834,18 +721,13 @@ private fun ShowcaseTitle(detail: CompanionDetail) {
 }
 
 @Composable
-private fun ShowcaseSubtitle(subtitle: String, platformSlug: String?, pill: Boolean = true) {
+private fun ShowcaseSubtitle(subtitle: String, platformSlug: String?) {
     val theme = LocalArgosyTheme.current
     val context = LocalContext.current
     val iconUri = platformSlug?.let { slug -> remember(slug) { PlatformIconAssets.resolveAssetUri(context, slug) } }
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-        modifier = if (pill) Modifier
-            .clip(RoundedCornerShape(Dimens.radiusPill))
-            .background(theme.surfaceBase.copy(alpha = PILL_ALPHA))
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
-        else Modifier
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         iconUri?.let { uri ->
             AsyncImage(
@@ -857,8 +739,12 @@ private fun ShowcaseSubtitle(subtitle: String, platformSlug: String?, pill: Bool
         }
         Text(
             text = subtitle,
-            style = MaterialTheme.typography.labelLarge,
-            color = theme.textPrimary,
+            style = if (LocalUiScale.current.aspectRatioClass.isWide) {
+                LocalArgosyType.current.row
+            } else {
+                LocalArgosyType.current.body
+            },
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -931,7 +817,7 @@ private fun ShowcaseFlatCover(
             width = width,
             height = height,
             aspectRatio = boxArtStyle.aspectRatio.takeUnless { boxArtStyle.nativeAspectRatio },
-            modifier = Modifier.clip(RoundedCornerShape(Dimens.radiusLg)),
+            modifier = Modifier.clip(RoundedCornerShape(Dimens.radiusContainer)),
             onError = { onImageFailed(BoxArtRoute.FLAT_COVER, ArtSlot.COVER) }
         )
         BoxArtRoute.SPINE_RENDER, BoxArtRoute.TEXT -> ShowcaseTitleCover(detail.title, Modifier.size(width, height))
@@ -943,15 +829,15 @@ private fun ShowcaseTitleCover(title: String, modifier: Modifier) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusLg))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
+            .background(LocalArgosyTheme.current.surfaceRaised)
             .padding(Dimens.spacingSm)
             .clearAndSetSemantics {}
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = LocalArgosyType.current.row,
+            color = LocalArgosyTheme.current.textSecondary,
             textAlign = TextAlign.Center
         )
     }
@@ -1045,17 +931,15 @@ private fun showcaseRailItems(
             PresentationStat.COMMUNITY_RATING ->
                 stats.communityRating?.let { RailItem(Icons.Default.Public, primary, "${it.toInt()}%") }
             PresentationStat.USER_RATING -> stats.userRating.takeIf { it > 0 }
-                ?.let { RailItem(Icons.Default.Star, ALauncherColors.StarGold, "$it/10") }
+                ?.let { RailItem(Icons.Default.Star, ColorTokens.Domain.ratingStar, "$it/10") }
             PresentationStat.DIFFICULTY -> stats.userDifficulty.takeIf { it > 0 }
-                ?.let { RailItem(Icons.Default.Whatshot, ALauncherColors.DifficultyRed, "$it/10") }
+                ?.let { RailItem(Icons.Default.Whatshot, ColorTokens.Domain.difficulty, "$it/10") }
             PresentationStat.PLAY_TIME -> stats.playTimeMinutes.takeIf { it > 0 && !journeyShown }
                 ?.let { RailItem(Icons.Default.SportsEsports, null, playedTemplate.format(formatPlayTime(context, it))) }
             PresentationStat.TIME_TO_BEAT -> formatTimeToBeat(context, stats.timeToBeatMainSec)
                 ?.takeIf { !journeyShown }
                 ?.let { RailItem(Icons.Default.Schedule, null, it) }
-            PresentationStat.ACHIEVEMENTS -> stats.achievementCount.takeIf {
-                it > 0 && style.layout != PresentationLayout.JOURNAL
-            }?.let { RailItem(Icons.Filled.EmojiEvents, ALauncherColors.TrophyAmber, "${stats.earnedAchievementCount}/$it") }
+            PresentationStat.ACHIEVEMENTS -> stats.achievementCount.takeIf { it > 0 }?.let { RailItem(Icons.Filled.EmojiEvents, ColorTokens.Domain.trophyAmber, "${stats.earnedAchievementCount}/$it") }
             PresentationStat.FRIENDS -> null
         }?.let { stat to it }
     }
@@ -1064,10 +948,12 @@ private fun showcaseRailItems(
 @Composable
 private fun ShowcaseRailRow(
     items: List<RailItem>,
-    textStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.titleMedium,
     textColor: Color = LocalArgosyTheme.current.textPrimary
 ) {
     val theme = LocalArgosyTheme.current
+    val wide = LocalUiScale.current.aspectRatioClass.isWide
+    val textStyle = if (wide) LocalArgosyType.current.sectionTitle else LocalArgosyType.current.row
+    val iconSize = if (wide) Dimens.iconMd else Dimens.iconSm
     DividedFlow(
         count = items.size,
         lineSpacing = Dimens.spacingXs,
@@ -1076,7 +962,7 @@ private fun ShowcaseRailRow(
                 modifier = Modifier
                     .padding(horizontal = Dimens.spacingMd)
                     .width(Dimens.borderThin)
-                    .height(Dimens.iconSm)
+                    .height(iconSize)
                     .background(theme.textPrimary.copy(alpha = DIVIDER_ALPHA))
             )
         }
@@ -1088,7 +974,7 @@ private fun ShowcaseRailRow(
                     imageVector = icon,
                     contentDescription = null,
                     tint = item.tint ?: textColor,
-                    modifier = Modifier.padding(end = Dimens.spacingXs).size(Dimens.iconSm)
+                    modifier = Modifier.padding(end = Dimens.spacingXs).size(iconSize)
                 )
             }
             Text(
@@ -1181,7 +1067,7 @@ private const val SECONDS_PER_MINUTE = 60f
 private fun ShowcaseJourneyBar(journey: Journey) {
     ShowcaseProgressBar(
         fraction = journey.fraction,
-        color = LocalArgosyTheme.current.focusAccent,
+        color = LocalArgosyTheme.current.accent,
         label = stringResource(R.string.dual_showcase_progress_main, journey.played, journey.mainStory),
         icon = Icons.Default.SportsEsports
     )
@@ -1217,8 +1103,8 @@ private fun ShowcaseProgressBar(fraction: Float, color: Color, label: String, ic
         }
         Text(
             text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = theme.textDim,
+            style = LocalArgosyType.current.fact,
+            color = theme.textSecondary,
             maxLines = 1
         )
     }

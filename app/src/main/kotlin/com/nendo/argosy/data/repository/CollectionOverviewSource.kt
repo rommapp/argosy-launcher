@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.dao.CollectionDao
 import com.nendo.argosy.data.local.dao.CollectionStats
 import com.nendo.argosy.data.local.entity.CollectionEntity
 import com.nendo.argosy.data.local.entity.CollectionType
+import com.nendo.argosy.data.model.CollectionCover
 import com.nendo.argosy.util.SafeCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -25,7 +26,7 @@ private const val OVERVIEW_KEEP_ALIVE_MS = 60_000L
 data class CollectionOverview(
     val collections: List<CollectionEntity>,
     val statsById: Map<Long, CollectionStats>,
-    val coverPathsById: Map<Long, List<String>>
+    val coversById: Map<Long, List<CollectionCover>>
 )
 
 @Singleton
@@ -45,8 +46,10 @@ class CollectionOverviewSource @Inject constructor(
         CollectionOverview(
             collections = collections,
             statsById = stats.associateBy { it.collectionId },
-            coverPathsById = coverGames
-                .mapNotNull { row -> art[row.gameId]?.coverPath?.let { row.collectionId to it } }
+            coversById = coverGames
+                .mapNotNull { row ->
+                    art[row.gameId]?.coverPath?.let { row.collectionId to CollectionCover(row.gameId, it) }
+                }
                 .groupBy({ it.first }, { it.second })
         )
     }

@@ -14,6 +14,13 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.LaunchOrigin
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.background.TaskSnapshots
+import com.nendo.argosy.data.model.ProfileTier
+import com.nendo.argosy.hardware.PerformanceProfileSession
+import com.nendo.argosy.hardware.PerformanceTuningControls
+import com.nendo.argosy.hardware.SaveTargets
+import com.nendo.argosy.hardware.TuningPanel
+import kotlinx.coroutines.flow.combine
+import org.json.JSONObject
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.GameDocumentLoader
 import com.nendo.argosy.data.repository.GameRepository
@@ -45,15 +52,24 @@ class SlotHostService : Service() {
     @Inject lateinit var gameRepository: GameRepository
     @Inject lateinit var romMRepository: RomMRepository
     @Inject lateinit var documentLoader: GameDocumentLoader
+    @Inject lateinit var tuning: PerformanceProfileSession
 
     private val documentRemote by lazy { RomMDocumentRemote(gameRepository, romMRepository) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val messenger = Messenger(Handler(Looper.getMainLooper()) { message -> receive(message) })
+    private var tuningState = Bundle()
 
     override fun onCreate() {
         super.onCreate()
         scope.launch { tracker.activeSession.collect { pushSessionState() } }
+        scope.launch {
+            combine(tuning.panel, tuning.saveTargets) { panel, targets -> tuningBundle(panel, targets) }
+                .collect { state ->
+                    tuningState = state
+                    registry.slots.value.keys.forEach { send(it, SlotProtocol.TUNING_STATE, Bundle(state)) }
+                }
+        }
         scope.launch {
             tracker.saveWrites.collect {
                 ownerSlot()?.let { send(it, SlotProtocol.SAVE_WRITTEN_PUSH, Bundle()) }
@@ -138,6 +154,16 @@ class SlotHostService : Service() {
                 ended?.let { retireProcess(it) }
             }
             SlotProtocol.SHOW_RESUME -> showResume(slotIndex, data.getInt(SlotProtocol.KEY_DISPLAY_ID))
+            SlotProtocol.CONTENT_FPS -> scope.launch {
+                val fps = data.getInt(SlotProtocol.KEY_FPS, SlotProtocol.NO_FPS).takeIf { it != SlotProtocol.NO_FPS }
+                tuning.reportContentFps(data.getLong(SlotProtocol.KEY_GAME_ID), fps)
+            }
+            SlotProtocol.MENU_PAUSE -> scope.launch {
+                tuning.reportMenuPause(data.getLong(SlotProtocol.KEY_GAME_ID), data.getBoolean(SlotProtocol.KEY_ENABLED))
+            }
+            SlotProtocol.TUNING_CALL -> scope.launch {
+                reply(slotIndex, data, bundleOf(SlotProtocol.KEY_OK to runTuningCall(tuning, data)))
+            }
             else -> return false
         }
         return true
@@ -162,6 +188,7 @@ class SlotHostService : Service() {
             return
         }
         pushSessionState()
+        send(slotIndex, SlotProtocol.TUNING_STATE, Bundle(tuningState))
         Logger.debug(TAG, "slot $slotIndex holds game ${slot.gameId} in pid ${slot.pid}")
     }
 
@@ -266,3 +293,41 @@ class SlotHostService : Service() {
 
 internal fun processToRetire(slot: LiveSlot, myPid: Int): Int? =
     slot.pid.takeIf { it > 0 && it != myPid }
+
+internal fun tuningBundle(panel: TuningPanel?, targets: SaveTargets?): Bundle = bundleOf(
+    SlotProtocol.KEY_TUNING_PANEL to panel?.let(TuningWire::panel),
+    SlotProtocol.KEY_TUNING_TARGETS to targets?.let(TuningWire::targets)
+)
+
+private suspend fun runTuningCall(controls: PerformanceTuningControls, data: Bundle): Boolean =
+    TuningCall(
+        op = data.getString(SlotProtocol.KEY_TUNING_OP),
+        profileId = data.getString(SlotProtocol.KEY_PROFILE_ID),
+        limitsJson = data.getString(SlotProtocol.KEY_LIMITS),
+        name = data.getString(SlotProtocol.KEY_NAME),
+        tierToken = data.getString(SlotProtocol.KEY_TIER),
+        enabled = data.getBoolean(SlotProtocol.KEY_ENABLED),
+        fps = data.getInt(SlotProtocol.KEY_FPS)
+    ).runOn(controls)
+
+internal data class TuningCall(
+    val op: String?,
+    val profileId: String? = null,
+    val limitsJson: String? = null,
+    val name: String? = null,
+    val tierToken: String? = null,
+    val enabled: Boolean = false,
+    val fps: Int = 0
+) {
+    suspend fun runOn(controls: PerformanceTuningControls): Boolean = when (op) {
+        SlotProtocol.TUNING_PICK -> profileId?.let { controls.pick(it) } ?: false
+        SlotProtocol.TUNING_SET_LIMITS -> limitsJson?.let { controls.setLimits(TuningWire.limits(JSONObject(it))) } ?: false
+        SlotProtocol.TUNING_SAVE_AS_NEW -> name?.let { controls.saveAsNew(it) } ?: false
+        SlotProtocol.TUNING_UPDATE_ACTIVE -> controls.updateActive()
+        SlotProtocol.TUNING_ASSIGN_ACTIVE -> ProfileTier.entries.firstOrNull { it.token == tierToken }
+            ?.let { controls.assignActive(it) } ?: false
+        SlotProtocol.TUNING_SET_AUTO -> controls.setAuto(enabled)
+        SlotProtocol.TUNING_SET_AUTO_TARGET -> controls.setAutoTarget(fps)
+        else -> false
+    }
+}

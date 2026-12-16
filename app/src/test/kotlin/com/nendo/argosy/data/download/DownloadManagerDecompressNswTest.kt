@@ -7,8 +7,10 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.PlatformFolderResolver
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferences
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import io.mockk.coEvery
@@ -73,10 +75,12 @@ class DownloadManagerDecompressNswTest {
         val romMRepository = mockk<RomMRepository>(relaxed = true)
         every { romMRepository.isConnected() } returns false
         every { romMRepository.connectionState } returns MutableStateFlow(ConnectionState.Disconnected)
-        val preferences = mockk<UserPreferencesRepository>(relaxed = true)
-        every { preferences.userPreferences } returns flowOf(
-            UserPreferences(autoStartDownloads = false, romStoragePath = storageRoot.absolutePath)
+        val preferences = mockk<StoragePreferencesRepository>(relaxed = true)
+        every { preferences.preferences } returns flowOf(
+            StoragePreferences(autoStartDownloads = false, romStoragePath = storageRoot.absolutePath)
         )
+        val displayPreferences = mockk<DisplayPreferencesRepository>(relaxed = true)
+        every { displayPreferences.preferences } returns flowOf(DisplayPreferences())
 
         manager = DownloadManager(
             gameDao = gameDao,
@@ -85,7 +89,8 @@ class DownloadManagerDecompressNswTest {
             downloadQueueDao = mockk(relaxed = true),
             platformDao = platformDao,
             romMRepository = romMRepository,
-            preferencesRepository = preferences,
+            storagePreferencesRepository = preferences,
+            displayPreferencesRepository = displayPreferences,
             soundManager = mockk(relaxed = true),
             m3uManager = mockk(relaxed = true),
             thermalManager = dagger.Lazy { mockk(relaxed = true) },

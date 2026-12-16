@@ -55,7 +55,7 @@ fun RunningFramePanel(
             .widthIn(max = ComponentDefaults.RunningFrame.panelMaxWidthDp.dp)
             .fillMaxWidth()
             .aspectRatio(FRAME_ASPECT)
-            .clip(RoundedCornerShape(Dimens.radiusMd))
+            .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(theme.surfaceBase)
     ) {
         AsyncImage(

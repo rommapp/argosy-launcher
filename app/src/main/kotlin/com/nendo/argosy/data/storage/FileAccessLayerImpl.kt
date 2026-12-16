@@ -23,11 +23,12 @@ class FileAccessLayerImpl @Inject constructor(
     }
 
     override fun exists(path: String): Boolean {
+        if (androidDataAccessor.isClaimed(path)) return androidDataAccessor.exists(path)
         if (File(path).exists()) return true
 
         if (!isRestrictedPath(path)) return false
 
-        if (androidDataAccessor.isAltAccessSupported() && androidDataAccessor.exists(path)) {
+        if (androidDataAccessor.reaches(path) && androidDataAccessor.exists(path)) {
             Logger.verbose(TAG) { "[AltAccess] exists=true | path=$path" }
             return true
         }
@@ -43,51 +44,52 @@ class FileAccessLayerImpl @Inject constructor(
 
     override fun isDirectory(path: String): Boolean {
         if (!isRestrictedPath(path)) return File(path).isDirectory
-        if (androidDataAccessor.isAltAccessSupported() && androidDataAccessor.isDirectory(path)) return true
+        if (androidDataAccessor.isClaimed(path)) return androidDataAccessor.isDirectory(path)
+        if (androidDataAccessor.reaches(path) && androidDataAccessor.isDirectory(path)) return true
         if (File(path).isDirectory) return true
         val (volumeId, relativePath) = extractVolumeAndPath(path) ?: return false
         return managedStorageAccessor.isDirectoryAtPath(volumeId, relativePath)
     }
 
     override fun isFile(path: String): Boolean {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             return androidDataAccessor.isFile(path)
         }
         return File(path).isFile
     }
 
     override fun length(path: String): Long {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             return androidDataAccessor.length(path)
         }
         return File(path).length()
     }
 
     override fun lastModified(path: String): Long {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             return androidDataAccessor.lastModified(path)
         }
         return File(path).lastModified()
     }
 
     override fun canRead(path: String): Boolean {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             return androidDataAccessor.canRead(path)
         }
         return File(path).canRead()
     }
 
     override fun canWrite(path: String): Boolean {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             return androidDataAccessor.canWrite(path)
         }
         return File(path).canWrite()
     }
 
     override fun listFiles(path: String): List<FileInfo>? {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
-            val files = androidDataAccessor.listFiles(path)
-            if (files != null && files.isNotEmpty()) {
+        if (androidDataAccessor.reaches(path)) {
+            val files = listReached(path)
+            if (files != null && (files.isNotEmpty() || androidDataAccessor.isClaimed(path))) {
                 Logger.verbose(TAG) { "[AltAccess] listFiles=${files.size} | path=$path" }
                 return files.map { it.toPlainFileInfo() }
             }
@@ -114,6 +116,13 @@ class FileAccessLayerImpl @Inject constructor(
         return directListFiles(path)
     }
 
+    private fun listReached(path: String): Array<File>? {
+        androidDataAccessor.listFiles(path)?.let { return it }
+        if (androidDataAccessor.isMirrored(path) || !rootFileAccessor.isAvailable) return null
+        if (!androidDataAccessor.isDirectory(path) || !rootFileAccessor.grantGroupAccess(listOf(path))) return null
+        return androidDataAccessor.listFiles(path)
+    }
+
     private fun plainListingWorks(path: String): Boolean =
         !AndroidDataAccessor.isOnInternalVolume(path) && File(path).list() != null
 
@@ -126,8 +135,8 @@ class FileAccessLayerImpl @Inject constructor(
     override fun listFilesUnion(path: String): List<FileInfo> {
         val byName = linkedMapOf<String, FileInfo>()
 
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
-            androidDataAccessor.listFiles(path)?.forEach { file ->
+        if (androidDataAccessor.reaches(path)) {
+            listReached(path)?.forEach { file ->
                 val info = file.toPlainFileInfo()
                 byName.putIfAbsent(info.name, info)
             }
@@ -161,7 +170,7 @@ class FileAccessLayerImpl @Inject constructor(
 
     override fun isListable(path: String): Boolean {
         if (!isRestrictedPath(path)) return File(path).list() != null
-        if (androidDataAccessor.isAltAccessSupported() && androidDataAccessor.listFiles(path) != null) return true
+        if (androidDataAccessor.reaches(path) && listReached(path) != null) return true
         if (plainListingWorks(path)) return true
         if (rootFileAccessor.isAvailable && File(path).list() != null) return true
         val (volumeId, relativePath) = extractVolumeAndPath(path) ?: return false
@@ -169,7 +178,7 @@ class FileAccessLayerImpl @Inject constructor(
     }
 
     override fun mkdirs(path: String): Boolean {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             val result = androidDataAccessor.mkdirs(path)
             if (result) {
                 Logger.verbose(TAG) { "[AltAccess] mkdirs=true | path=$path" }
@@ -190,7 +199,7 @@ class FileAccessLayerImpl @Inject constructor(
     }
 
     override fun delete(path: String): Boolean {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             return androidDataAccessor.delete(path)
         }
 
@@ -205,14 +214,14 @@ class FileAccessLayerImpl @Inject constructor(
     }
 
     override fun deleteRecursively(path: String): Boolean {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             return androidDataAccessor.deleteRecursively(path)
         }
         return File(path).deleteRecursively()
     }
 
     override fun readBytes(path: String): ByteArray? {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             val result = androidDataAccessor.readBytes(path)
             if (result != null) return result
         }
@@ -229,7 +238,7 @@ class FileAccessLayerImpl @Inject constructor(
     }
 
     override fun writeBytes(path: String, data: ByteArray): Boolean {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             if (androidDataAccessor.writeBytes(path, data)) return true
         }
 
@@ -250,16 +259,44 @@ class FileAccessLayerImpl @Inject constructor(
         return try {
             val file = File(path)
             if (!ensureParentDirectory(file)) return false
-            file.writeBytes(data)
-            true
+            AtomicFiles.write(file, data)
         } catch (e: Exception) {
             Logger.error(TAG, "writeBytes: direct write failed | path=$path", e)
             false
         }
     }
 
+    override fun writeFrom(path: String, open: () -> InputStream): Boolean {
+        if (androidDataAccessor.reaches(path)) {
+            if (androidDataAccessor.writeFrom(path, open)) return true
+        }
+
+        if (isRestrictedPath(path)) {
+            extractVolumeAndPath(path)?.let { (volumeId, relativePath) ->
+                managedStorageAccessor.openOutputStreamAtPath(volumeId, relativePath)?.let { stream ->
+                    return try {
+                        stream.use { output -> open().use { it.copyTo(output) } }
+                        true
+                    } catch (e: Exception) {
+                        Logger.error(TAG, "writeFrom: managed-storage write failed | path=$path", e)
+                        false
+                    }
+                }
+            }
+        }
+
+        return try {
+            val file = File(path)
+            if (!ensureParentDirectory(file)) return false
+            open().use { AtomicFiles.copy(it, file) }
+        } catch (e: Exception) {
+            Logger.error(TAG, "writeFrom: direct write failed | path=$path", e)
+            false
+        }
+    }
+
     override fun openSeekable(path: String, writable: Boolean): SeekableFile? {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             RandomAccessSeekableFile.open(androidDataAccessor.getFile(path), writable)
                 ?.let { return it }
         }
@@ -275,7 +312,7 @@ class FileAccessLayerImpl @Inject constructor(
     }
 
     override fun getInputStream(path: String): InputStream? {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             val stream = androidDataAccessor.getInputStream(path)
             if (stream != null) return stream
         }
@@ -291,7 +328,7 @@ class FileAccessLayerImpl @Inject constructor(
     }
 
     override fun getOutputStream(path: String): OutputStream? {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             val stream = androidDataAccessor.getOutputStream(path)
             if (stream != null) return stream
         }
@@ -314,14 +351,13 @@ class FileAccessLayerImpl @Inject constructor(
     }
 
     override fun copyFile(source: String, dest: String): Boolean {
-        if (androidDataAccessor.isAltAccessSupported() && (isRestrictedPath(source) || isRestrictedPath(dest))) {
+        if (androidDataAccessor.reaches(source) || androidDataAccessor.reaches(dest)) {
             return androidDataAccessor.copyFile(source, dest)
         }
         return try {
             val destFile = File(dest)
             if (!ensureParentDirectory(destFile)) return false
-            File(source).copyTo(destFile, overwrite = true)
-            true
+            AtomicFiles.copy(File(source), destFile)
         } catch (e: Exception) {
             Logger.error(TAG, "copyFile: direct copy failed | source=$source, dest=$dest", e)
             false
@@ -329,7 +365,7 @@ class FileAccessLayerImpl @Inject constructor(
     }
 
     override fun copyDirectory(source: String, dest: String): Boolean {
-        if (androidDataAccessor.isAltAccessSupported() && (isRestrictedPath(source) || isRestrictedPath(dest))) {
+        if (androidDataAccessor.reaches(source) || androidDataAccessor.reaches(dest)) {
             return androidDataAccessor.copyDirectory(source, dest)
         }
         return try {
@@ -342,8 +378,39 @@ class FileAccessLayerImpl @Inject constructor(
         }
     }
 
+    override fun move(source: String, dest: String): Boolean {
+        if (isRestrictedPath(source) || isRestrictedPath(dest)) {
+            return copyFile(source, dest) && delete(source)
+        }
+        val from = File(source).toPath()
+        val to = File(dest).toPath()
+        return try {
+            java.nio.file.Files.move(
+                from,
+                to,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            )
+            true
+        } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+            moveReplacing(from, to, source, dest)
+        } catch (e: Exception) {
+            Logger.error(TAG, "move: direct move failed | source=$source, dest=$dest", e)
+            false
+        }
+    }
+
+    private fun moveReplacing(from: java.nio.file.Path, to: java.nio.file.Path, source: String, dest: String): Boolean =
+        try {
+            java.nio.file.Files.move(from, to, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            true
+        } catch (e: Exception) {
+            Logger.error(TAG, "move: replacing move failed | source=$source, dest=$dest", e)
+            false
+        }
+
     override fun walk(path: String): Sequence<FileInfo> {
-        if (androidDataAccessor.isAltAccessSupported() && isRestrictedPath(path)) {
+        if (androidDataAccessor.reaches(path)) {
             return androidDataAccessor.walk(path).map { it.toPlainFileInfo() }
         }
         return File(path).walkTopDown().map { it.toFileInfo() }
@@ -366,10 +433,24 @@ class FileAccessLayerImpl @Inject constructor(
         return androidDataAccessor.getFile(path)
     }
 
+    override fun getLiveFile(path: String): File = androidDataAccessor.getLiveFile(path)
+
     override fun prepareSaveAccess(vararg paths: String?): Boolean {
         val restricted = paths.filterNotNull().filter(::isRestrictedPath)
         if (restricted.isEmpty()) return true
-        androidDataAccessor.syncMirror(restricted)?.let { return it }
+        if (androidDataAccessor.mirrorsEverything()) return openToGroup(restricted)
+        if (androidDataAccessor.refreshClaimed(restricted)) return true
+        openToGroup(restricted)
+        androidDataAccessor.claimForRoot(restricted)
+        return true
+    }
+
+    override fun prepareFolderAccess(vararg paths: String?): Boolean =
+        openToGroup(paths.filterNotNull().filter(::isRestrictedPath))
+
+    private fun openToGroup(restricted: List<String>): Boolean {
+        if (restricted.isEmpty()) return true
+        if (androidDataAccessor.mirrorsEverything()) return androidDataAccessor.syncMirror(restricted) ?: true
         if (rootFileAccessor.isAvailable) rootFileAccessor.grantGroupAccess(restricted)
         return true
     }

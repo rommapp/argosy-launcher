@@ -8,8 +8,8 @@ import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.SyncFilterPreferences
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.repository.GameUserOverlayWriter
 import com.nendo.argosy.data.repository.SiblingGroupRepository
@@ -38,7 +38,7 @@ class RomMLibrarySyncChangesTest {
     private lateinit var apiClient: RomMApiClient
     private lateinit var gameDao: GameDao
     private lateinit var platformDao: PlatformDao
-    private lateinit var preferencesRepository: UserPreferencesRepository
+    private lateinit var preferencesRepository: SyncPreferencesRepository
     private lateinit var siblingGroupRepository: SiblingGroupRepository
     private lateinit var overlayWriter: GameUserOverlayWriter
     private val pendingSyncQueueDao: PendingSyncQueueDao = mockk(relaxed = true)
@@ -81,7 +81,7 @@ class RomMLibrarySyncChangesTest {
         siblingGroupRepository = mockk(relaxed = true)
         val connectionManager = mockk<RomMConnectionManager>(relaxed = true)
         overlayWriter = mockk(relaxed = true)
-        val preferences = mockk<UserPreferences>(relaxed = true)
+        val preferences = mockk<SyncPreferences>(relaxed = true)
 
         every { connectionManager.getApi() } returns api
         every { preferences.boxArtCacheEnabled } returns false
@@ -106,7 +106,7 @@ class RomMLibrarySyncChangesTest {
         service = RomMLibrarySyncService(
             apiClient = apiClient,
             connectionManager = connectionManager,
-            userPreferencesRepository = preferencesRepository,
+            syncPreferencesRepository = preferencesRepository,
             database = database,
             gameDao = gameDao,
             homeTileDao = mockk(relaxed = true),

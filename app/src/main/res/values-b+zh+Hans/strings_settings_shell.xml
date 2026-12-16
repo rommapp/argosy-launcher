@@ -24,8 +24,17 @@
     <!-- ===== ShaderStackSection ===== -->
 
     <string name="settings_shell_shaderstack_tab_label">%1$d. %2$s</string>
+    <string name="settings_shell_shaderstack_title">Custom Shaders</string>
+    <string name="settings_shell_shaderstack_scope_global">Global</string>
+    <string name="settings_shell_shaderstack_back_desc">Back</string>
+    <string name="settings_shell_shaderstack_add_tab">Add Shader</string>
+    <string name="settings_shell_shaderstack_option_move_left">Move Left</string>
+    <string name="settings_shell_shaderstack_option_move_right">Move Right</string>
+    <string name="settings_shell_shaderstack_option_remove">Remove</string>
+    <string name="settings_shell_shaderstack_hint_reset">Reset</string>
     <string name="settings_shell_shaderstack_preview_desc">着色器预览</string>
     <string name="settings_shell_shaderstack_no_preview">无预览</string>
+    <string name="settings_shell_shaderstack_preview_failed">此着色器编译失败，无法预览</string>
     <string name="settings_shell_shaderstack_empty">着色器链中没有着色器</string>
     <string name="settings_shell_shaderstack_no_params">没有可调整的参数</string>
 
@@ -60,7 +69,6 @@
     <plurals name="settings_shell_coremanagement_update_all_title">
         <item quantity="other">更新全部 %d 个核心</item>
     </plurals>
-    <string name="settings_shell_coremanagement_update_all_subtitle">下载每个待更新核心的最新版本</string>
     <string name="settings_shell_coremanagement_update_all_starting">正在开始&#8230;</string>
     <string name="settings_shell_coremanagement_update_all_progress">正在更新%1$s (%2$d/%3$d)</string>
     <plurals name="settings_shell_coremanagement_update_all_failed">
@@ -80,11 +88,6 @@
     <string name="settings_shell_builtinvideo_state_trailing_custom_platform">(此平台自定义)</string>
     <string name="settings_shell_builtinvideo_state_trailing_from_global">(来自全局)</string>
 
-    <!-- ===== SettingsFooter.kt (standalone, unused default footer) ===== -->
-
-    <string name="settings_shell_footer_standalone_navigate">导航</string>
-    <string name="settings_shell_footer_standalone_select">选择</string>
-    <string name="settings_shell_footer_standalone_back">返回</string>
 
     <!-- ===== SettingsScreen: section header titles ===== -->
 
@@ -107,6 +110,8 @@
     <string name="settings_shell_header_interface">界面</string>
     <string name="settings_shell_header_box_art">封面</string>
     <string name="settings_shell_header_controller_grip">手柄夹持</string>
+    <string name="settings_shell_header_game_overlay">游戏叠加层</string>
+    <string name="settings_shell_header_game_buttons">手柄按键</string>
     <string name="settings_shell_header_home_screen">主屏幕</string>
     <string name="settings_shell_header_presentation">展示</string>
     <string name="settings_shell_header_library_view">库</string>
@@ -328,9 +333,6 @@
 
     <string name="settings_shell_footer_navigate">导航</string>
     <string name="settings_shell_footer_navigate_vertical">导航</string>
-    <string name="settings_shell_footer_preview_shape">预览形状</string>
-    <string name="settings_shell_footer_preview_game">预览游戏</string>
-    <string name="settings_shell_footer_shader">着色器</string>
     <string name="settings_shell_footer_reorder">重新排序</string>
     <string name="settings_shell_footer_adjust_shaderstack">调整</string>
     <string name="settings_shell_footer_reset_shaderstack">重置</string>
@@ -339,13 +341,11 @@
     <string name="settings_shell_footer_add_shaderstack">添加</string>
     <string name="settings_shell_footer_shaderstack_move">移动</string>
     <string name="settings_shell_footer_shaderstack_cancel">取消</string>
-    <string name="settings_shell_footer_platform_builtin">平台</string>
     <string name="settings_shell_footer_reset_to_default_builtinvideo">恢复默认</string>
     <string name="settings_shell_footer_reset_to_default_storage">恢复默认</string>
     <string name="settings_shell_footer_reset_to_default_thememusic">恢复默认</string>
     <string name="settings_shell_footer_sample">试听</string>
     <string name="settings_shell_footer_reset_to_default_themesounds">恢复默认</string>
-    <string name="settings_shell_footer_platform_coreoptions">平台</string>
     <string name="settings_shell_footer_reset_to_default_coreoptions">恢复默认</string>
     <string name="settings_shell_footer_force_sync">强制同步</string>
     <string name="settings_shell_footer_folders_scan">文件夹/扫描</string>
@@ -353,20 +353,16 @@
     <string name="settings_shell_footer_refresh">刷新</string>
     <string name="settings_shell_footer_sort">排序</string>
     <string name="settings_shell_footer_category">分类</string>
-    <string name="settings_shell_footer_main_group">分区</string>
     <string name="settings_shell_footer_delete">删除</string>
     <string name="settings_shell_footer_adjust_platformdetail">调整</string>
     <string name="settings_shell_footer_update_emulator">更新模拟器</string>
     <string name="settings_shell_footer_reset_platformdetail">重置</string>
-    <string name="settings_shell_footer_launch_targets_screen">屏幕</string>
     <string name="settings_shell_footer_launch_targets_reset">重置</string>
     <string name="settings_shell_footer_network_forget">按住以忘记</string>
-    <string name="settings_shell_footer_network_group">分区</string>
     <string name="settings_shell_footer_toggle_label">切换</string>
     <string name="settings_shell_footer_open_label">打开</string>
     <string name="settings_shell_footer_select_label">选择</string>
     <string name="settings_shell_footer_select_default">选择</string>
-    <string name="settings_shell_footer_display">显示</string>
     <string name="settings_shell_footer_enable">启用</string>
     <string name="settings_shell_footer_platforms_reorder">重新排列</string>
     <string name="settings_shell_footer_platforms_move">移动</string>
@@ -376,7 +372,6 @@
     <string name="settings_shell_footer_reset_builtincontrols_override">重置</string>
     <string name="settings_shell_footer_reset_builtinsaves_override">重置</string>
     <string name="settings_shell_footer_back">返回</string>
-    <string name="settings_shell_footer_local_only_location">位置</string>
     <string name="settings_shell_footer_unassign_shortcut">取消分配</string>
     <string name="settings_shell_footer_reset_system_combo">重置</string>
 

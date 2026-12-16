@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.local.entity.AchievementEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PlaySessionEntity
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMEarnedAchievement
@@ -34,7 +35,7 @@ class RecapPreviewOverrideTest {
     private val sessionEnd = Instant.parse("2026-10-12T11:00:00Z")
 
     private val preferencesRepository: UserPreferencesRepository = mockk {
-        every { userPreferences } returns flowOf(UserPreferences(rommUserId = 7L))
+        every { userPreferences } returns flowOf(UserPreferences(sync = SyncPreferences(rommUserId = 7L)))
     }
     private val gameDao: GameDao = mockk()
     private val playSessionDao: PlaySessionDao = mockk()

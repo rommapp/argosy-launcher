@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.nendo.argosy.R
@@ -124,16 +125,17 @@ fun MusicShowcase(state: MusicShowcaseState, bottomInset: Dp) {
                     Column(
                         modifier = Modifier.weight(1f - artWeight),
                         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-                    ) { ShowcaseText(state) }
+                    ) { ShowcaseText(state, TextAlign.Start) }
                 }
             } else {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    Box(modifier = Modifier.weight(artWeight).fillMaxWidth()) { ShowcaseArt(state) }
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) { ShowcaseArt(state) }
                     Spacer(modifier = Modifier.height(Dimens.spacingLg))
                     Column(
-                        modifier = Modifier.weight(1f - artWeight).fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-                    ) { ShowcaseText(state) }
+                    ) { ShowcaseText(state, TextAlign.Center) }
                 }
             }
         }
@@ -211,22 +213,23 @@ private fun BoxScope.ShowcaseArt(state: MusicShowcaseState) {
 }
 
 @Composable
-private fun ColumnScope.ShowcaseText(state: MusicShowcaseState) {
+private fun ColumnScope.ShowcaseText(state: MusicShowcaseState, textAlign: TextAlign) {
     when (state) {
-        is MusicShowcaseState.Column -> ColumnText(state)
-        is MusicShowcaseState.Contents -> ContentsText(state)
+        is MusicShowcaseState.Column -> ColumnText(state, textAlign)
+        is MusicShowcaseState.Contents -> ContentsText(state, textAlign)
         is MusicShowcaseState.Item -> ShowcaseLines(
             kicker = state.kicker,
             title = state.title,
             facts = state.facts,
             detail = state.subtitle,
-            note = null
+            note = null,
+            textAlign = textAlign
         )
     }
 }
 
 @Composable
-private fun ColumnText(state: MusicShowcaseState.Column) {
+private fun ColumnText(state: MusicShowcaseState.Column, textAlign: TextAlign) {
     val column = state.column
     val frontAlbum = state.stack?.front
     val frontTitle = frontAlbum?.title ?: column.sleeveTitles.firstOrNull()?.takeIf { column.kind != MusicColumnKind.ALBUM }
@@ -238,12 +241,13 @@ private fun ColumnText(state: MusicShowcaseState.Column) {
         title = musicColumnTitle(column),
         facts = musicColumnFacts(column),
         detail = detail,
-        note = if (state.offline) stringResource(R.string.music_library_showcase_offline) else null
+        note = if (state.offline) stringResource(R.string.music_library_showcase_offline) else null,
+        textAlign = textAlign
     )
 }
 
 @Composable
-private fun ContentsText(state: MusicShowcaseState.Contents) {
+private fun ContentsText(state: MusicShowcaseState.Contents, textAlign: TextAlign) {
     val separator = stringResource(R.string.music_library_showcase_separator)
     val album = state.front.firstOrNull().takeIf { !state.isFlat }
     val facts = if (album == null) {
@@ -268,18 +272,27 @@ private fun ContentsText(state: MusicShowcaseState.Contents) {
         title = album?.title ?: musicColumnTitle(state.column),
         facts = facts.ifEmpty { null },
         detail = position,
-        note = null
+        note = null,
+        textAlign = textAlign
     )
 }
 
 @Composable
-private fun ShowcaseLines(kicker: String?, title: String, facts: String?, detail: String?, note: String?) {
+private fun ShowcaseLines(
+    kicker: String?,
+    title: String,
+    facts: String?,
+    detail: String?,
+    note: String?,
+    textAlign: TextAlign
+) {
     val theme = LocalArgosyTheme.current
     kicker?.takeIf { it.isNotEmpty() }?.let {
         Text(
             text = it.uppercase(Locale.getDefault()),
             style = MaterialTheme.typography.labelMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
+            textAlign = textAlign,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -288,6 +301,7 @@ private fun ShowcaseLines(kicker: String?, title: String, facts: String?, detail
         text = title,
         style = MaterialTheme.typography.headlineMedium,
         color = theme.textPrimary,
+        textAlign = textAlign,
         maxLines = ComponentDefaults.MusicColumns.showcaseTitleMaxLines,
         overflow = TextOverflow.Ellipsis
     )
@@ -295,7 +309,7 @@ private fun ShowcaseLines(kicker: String?, title: String, facts: String?, detail
         Text(
             text = it,
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -313,7 +327,8 @@ private fun ShowcaseLines(kicker: String?, title: String, facts: String?, detail
         Text(
             text = it,
             style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim
+            color = theme.textSecondary,
+            textAlign = textAlign
         )
     }
 }

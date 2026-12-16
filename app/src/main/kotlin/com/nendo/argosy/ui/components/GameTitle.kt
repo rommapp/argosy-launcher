@@ -132,9 +132,11 @@ fun GameTitle(
     textAlign: TextAlign? = null,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     titleId: String? = null,
-    titleIdColor: Color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f),
+    titleIdColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
     adaptiveSize: Boolean = false,
-    reducedScale: Float = 0.85f
+    reducedScale: Float = 0.85f,
+    wrapSeriesEntry: Boolean = false,
+    wrapMaxLines: Int? = null
 ) {
     val parsed = remember(title) { parseGameTitle(title) }
 
@@ -164,7 +166,8 @@ fun GameTitle(
             titleIdStyle = titleIdStyle,
             titleIdColor = titleIdColor,
             adaptiveSize = adaptiveSize,
-            reducedScale = reducedScale
+            reducedScale = reducedScale,
+            wrapEntry = wrapSeriesEntry
         )
     } else {
         if (adaptiveSize) {
@@ -174,11 +177,13 @@ fun GameTitle(
                 titleStyle = titleStyle,
                 titleColor = titleColor,
                 reducedScale = reducedScale,
+                overflow = overflow,
                 textAlign = textAlign,
                 horizontalAlignment = horizontalAlignment,
                 titleId = titleId,
                 titleIdStyle = titleIdStyle,
-                titleIdColor = titleIdColor
+                titleIdColor = titleIdColor,
+                wrapMaxLines = wrapMaxLines
             )
         } else if (titleId != null) {
             TitleIdBelow(
@@ -247,11 +252,13 @@ private fun AdaptiveSizeTitle(
     titleStyle: TextStyle,
     titleColor: Color,
     reducedScale: Float,
+    overflow: TextOverflow,
     textAlign: TextAlign?,
     horizontalAlignment: Alignment.Horizontal,
     titleId: String?,
     titleIdStyle: TextStyle,
-    titleIdColor: Color
+    titleIdColor: Color,
+    wrapMaxLines: Int?
 ) {
     val textMeasurer = rememberTextMeasurer()
     val reducedStyle = remember(titleStyle, reducedScale) {
@@ -263,31 +270,7 @@ private fun AdaptiveSizeTitle(
         val maxWidthPx = constraints.maxWidth
 
         val sizeMode = remember(text, titleStyle, reducedStyle, maxWidthPx) {
-            val normalMeasurement = textMeasurer.measure(
-                text = text,
-                style = titleStyle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                constraints = Constraints(maxWidth = maxWidthPx)
-            )
-
-            if (!normalMeasurement.hasVisualOverflow) {
-                TitleSizeMode.NORMAL
-            } else {
-                val reducedMeasurement = textMeasurer.measure(
-                    text = text,
-                    style = reducedStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    constraints = Constraints(maxWidth = maxWidthPx)
-                )
-
-                if (!reducedMeasurement.hasVisualOverflow) {
-                    TitleSizeMode.REDUCED
-                } else {
-                    TitleSizeMode.WRAPPED
-                }
-            }
+            titleSizeMode(textMeasurer, text, titleStyle, reducedStyle, maxWidthPx)
         }
 
         when (sizeMode) {
@@ -314,43 +297,89 @@ private fun AdaptiveSizeTitle(
                 )
             }
             TitleSizeMode.WRAPPED -> {
+                val linesFit = remember(wrappedLines, reducedStyle, maxWidthPx) {
+                    wrappedLines.none { overflowsOneLine(textMeasurer, it, reducedStyle, maxWidthPx) }
+                }
+                val wrapped: @Composable () -> Unit = if (wrapMaxLines == null || linesFit) {
+                    {
+                        WrappedTitleLines(
+                            wrappedLines, reducedStyle, titleColor, overflow, textAlign, horizontalAlignment
+                        )
+                    }
+                } else {
+                    {
+                        Text(
+                            text = text,
+                            style = reducedStyle,
+                            color = titleColor,
+                            maxLines = wrapMaxLines,
+                            overflow = overflow,
+                            textAlign = textAlign
+                        )
+                    }
+                }
                 if (titleId != null) {
                     TitleIdBelow(
                         titleId = titleId,
                         titleIdStyle = titleIdStyle,
-                        titleIdColor = titleIdColor
-                    ) {
-                        Column(horizontalAlignment = horizontalAlignment) {
-                            wrappedLines.forEach { line ->
-                                Text(
-                                    text = line,
-                                    style = reducedStyle,
-                                    color = titleColor,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    textAlign = textAlign
-                                )
-                            }
-                        }
-                    }
+                        titleIdColor = titleIdColor,
+                        title = wrapped
+                    )
                 } else {
-                    Column(horizontalAlignment = horizontalAlignment) {
-                        wrappedLines.forEach { line ->
-                            Text(
-                                text = line,
-                                style = reducedStyle,
-                                color = titleColor,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                textAlign = textAlign
-                            )
-                        }
-                    }
+                    wrapped()
                 }
             }
         }
     }
 }
+
+@Composable
+private fun WrappedTitleLines(
+    lines: List<String>,
+    style: TextStyle,
+    color: Color,
+    overflow: TextOverflow,
+    textAlign: TextAlign?,
+    horizontalAlignment: Alignment.Horizontal
+) {
+    Column(horizontalAlignment = horizontalAlignment) {
+        lines.forEach { line ->
+            Text(
+                text = line,
+                style = style,
+                color = color,
+                maxLines = 1,
+                overflow = overflow,
+                textAlign = textAlign
+            )
+        }
+    }
+}
+
+private fun titleSizeMode(
+    textMeasurer: androidx.compose.ui.text.TextMeasurer,
+    text: String,
+    fullStyle: TextStyle,
+    reducedStyle: TextStyle,
+    maxWidthPx: Int
+): TitleSizeMode = when {
+    !overflowsOneLine(textMeasurer, text, fullStyle, maxWidthPx) -> TitleSizeMode.NORMAL
+    !overflowsOneLine(textMeasurer, text, reducedStyle, maxWidthPx) -> TitleSizeMode.REDUCED
+    else -> TitleSizeMode.WRAPPED
+}
+
+private fun overflowsOneLine(
+    textMeasurer: androidx.compose.ui.text.TextMeasurer,
+    text: String,
+    style: TextStyle,
+    maxWidthPx: Int
+): Boolean = textMeasurer.measure(
+    text = text,
+    style = style,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+    constraints = Constraints(maxWidth = maxWidthPx)
+).hasVisualOverflow
 
 @Composable
 private fun TitleWithOptionalId(
@@ -405,7 +434,8 @@ private fun AdaptiveSeriesTitle(
     titleIdStyle: TextStyle,
     titleIdColor: Color,
     adaptiveSize: Boolean,
-    reducedScale: Float
+    reducedScale: Float,
+    wrapEntry: Boolean
 ) {
     val textMeasurer = rememberTextMeasurer()
     val reducedTitleStyle = remember(titleStyle, reducedScale) {
@@ -435,19 +465,31 @@ private fun AdaptiveSeriesTitle(
         BoxWithConstraints(modifier = modifier) {
             val maxWidthPx = constraints.maxWidth
 
-            val needsReduction = remember(gameName, titleStyle, maxWidthPx) {
-                val measurement = textMeasurer.measure(
-                    text = gameName,
-                    style = titleStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    constraints = Constraints(maxWidth = maxWidthPx)
-                )
-                measurement.hasVisualOverflow
+            val sizeMode = remember(gameName, titleStyle, reducedTitleStyle, maxWidthPx) {
+                titleSizeMode(textMeasurer, gameName, titleStyle, reducedTitleStyle, maxWidthPx)
             }
+            val needsReduction = sizeMode != TitleSizeMode.NORMAL
 
             val effectiveTitleStyle = if (needsReduction) reducedTitleStyle else titleStyle
             val effectiveSeriesStyle = if (needsReduction) reducedSeriesStyle else seriesStyle
+
+            if (wrapEntry && sizeMode == TitleSizeMode.WRAPPED && titleId == null) {
+                val wrappedLines = remember(gameName) { buildEndWeightedLines(gameName) }
+                Column(horizontalAlignment = horizontalAlignment) {
+                    Text(
+                        text = seriesName,
+                        style = effectiveSeriesStyle,
+                        color = titleColor.copy(alpha = 0.8f),
+                        maxLines = 1,
+                        overflow = overflow,
+                        textAlign = textAlign
+                    )
+                    WrappedTitleLines(
+                        wrappedLines, effectiveTitleStyle, titleColor, overflow, textAlign, horizontalAlignment
+                    )
+                }
+                return@BoxWithConstraints
+            }
 
             SeriesTitleContent(
                 seriesName = seriesName,

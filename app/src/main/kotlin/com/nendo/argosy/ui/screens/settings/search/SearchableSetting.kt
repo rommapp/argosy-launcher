@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.search
 
 import androidx.annotation.StringRes
+import com.nendo.argosy.ui.input.ButtonGlyphs
 
 /**
  * A settings row the settings search can find. A section registered as searchable derives row
@@ -14,4 +15,11 @@ interface SearchableSetting {
     @get:StringRes
     val keywordsRes: Int?
         get() = null
+
+    /**
+     * The label the row shows under [glyphs]. Differs from [labelRes] only on a row named after a
+     * controller button.
+     */
+    @StringRes
+    fun shownLabelRes(glyphs: ButtonGlyphs): Int = labelRes
 }

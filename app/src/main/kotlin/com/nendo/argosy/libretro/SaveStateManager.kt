@@ -118,9 +118,21 @@ class SaveStateManager(
         writtenSaveBaseline = null
     }
 
+    @Volatile
+    private var ownedSaveNames: ((String) -> Boolean)? = null
+
+    /**
+     * Counts the files in the saves folder that [owned] accepts as this game's, for a core that
+     * names its saves after something other than the ROM. The next check re-seeds its baseline.
+     */
+    fun watchOwnedSaveNames(owned: ((String) -> Boolean)?) {
+        ownedSaveNames = owned
+        writtenSaveBaseline = null
+    }
+
     private fun gameSaveFiles(): List<File> {
         val inSavesDir = savesDir.walkTopDown().maxDepth(2)
-            .filter { it.isFile && it.name.startsWith(romBaseName) }
+            .filter { it.isFile && (it.name.startsWith(romBaseName) || ownedSaveNames?.invoke(it.name) == true) }
             .filterNot { it.extension.lowercase() in IGNORED_SAVE_EXTENSIONS }
         return (inSavesDir + primarySaveFile + coreSaveFiles).filter { it.isFile }.distinctBy { it.absolutePath }.toList()
     }
@@ -448,9 +460,12 @@ class SaveStateManager(
             SigilRestore.NotRouted -> Unit
         }
         val bytes = saveCacheManager.getSaveBytesFromEntity(entity) ?: return null
-        primarySaveFile.writeBytes(bytes)
+        val target = File(saveCacheManager.cachedFileTarget(entity, primarySaveFile.absolutePath))
+        target.parentFile?.mkdirs()
+        target.writeBytes(bytes)
+        if (target != primarySaveFile) Log.i(TAG, "[SRAM] cache=${entity.id} is the unit's ${target.name}, placed at ${target.absolutePath}")
         materializeUnitMembers(entity)
-        return bytes
+        return if (target == primarySaveFile) bytes else null
     }
 
     private suspend fun materializeUnitMembers(entity: SaveCacheEntity) {
@@ -495,13 +510,10 @@ class SaveStateManager(
                 EmulatorRegistry.BUILTIN_ID,
                 sramFile.absolutePath
             )
-            when (result) {
-                is SaveCacheManager.CacheResult.Created ->
-                    Log.d(TAG, "Created rollback backup before fresh start")
-                is SaveCacheManager.CacheResult.Duplicate ->
-                    Log.d(TAG, "Rollback skipped - identical save already cached")
-                is SaveCacheManager.CacheResult.Failed, SaveCacheManager.CacheResult.Absent ->
-                    Log.w(TAG, "Failed to create rollback backup")
+            if (result is SaveCacheManager.CacheResult.Failed) {
+                Log.w(TAG, "Fresh start: rollback backup failed, moving the save aside instead of deleting it")
+                (listOf(sramFile.absolutePath) + members).distinct().forEach(::setAside)
+                return
             }
             sramFile.delete()
             Log.d(TAG, "Deleted existing save file for fresh start")
@@ -510,6 +522,14 @@ class SaveStateManager(
             val removed = File(path).delete()
             Log.d(TAG, "Fresh start removed unit member | path=$path removed=$removed")
         }
+    }
+
+    private fun setAside(path: String) {
+        val file = File(path)
+        if (!file.exists()) return
+        val aside = File(file.parentFile, "${file.name}.${System.currentTimeMillis()}$SET_ASIDE_SUFFIX")
+        val moved = file.renameTo(aside)
+        Log.d(TAG, "Fresh start set aside | path=$path to=${aside.name} moved=$moved")
     }
 
     private suspend fun restoreResumeSave(activeSave: SaveCacheEntity?): RestoreResult {
@@ -694,13 +714,6 @@ class SaveStateManager(
             }
     }
 
-    /**
-     * When a state was last written this session, on the monotonic clock so a device clock change
-     * cannot make it read as the future. Null until one is written; the rolling SRAM save does not
-     * count, because it fires on a timer whether or not the game saved anything.
-     */
-    var lastStateWriteRealtimeMs: Long? by androidx.compose.runtime.mutableStateOf(null)
-        private set
 
     /**
      * Writes the quick-save ring, and the auto slot with it.
@@ -774,7 +787,6 @@ class SaveStateManager(
             if (slotNumber in QUICK_SLOT_BASE until QUICK_SLOT_BASE + QUICK_RING_SIZE) {
                 hasQuickSave = true
             }
-            lastStateWriteRealtimeMs = android.os.SystemClock.elapsedRealtime()
             onLiveStateWritten?.invoke(slotNumber, stateFile)
             Log.d(TAG, "Saved state to slot $slotNumber (${stateData.size} bytes)")
             true
@@ -811,7 +823,8 @@ class SaveStateManager(
 
     /**
      * Loads the auto slot unless its recorded save fingerprint differs from the save on disk. An
-     * unrecorded state loads, then yields to the save on disk when the core's save memory differs.
+     * unrecorded state is skipped when the save inside it differs from the save on disk. One whose
+     * save cannot be read loads, then yields when the core's save memory differs.
      */
     fun loadAutoSlotMatchingSave(retroView: GLRetroView): AutoLoadOutcome {
         val saveHash = lastSramHash.takeUnless { usesExternalMemcard }
@@ -827,7 +840,20 @@ class SaveStateManager(
         }
     }
 
+    private fun autoStateCarriesOtherSave(): Boolean = try {
+        val carried = getSlotFile(AUTO_SLOT).takeIf { it.isFile }?.readBytes()?.let(MgbaStateSave::of)
+        val disk = coreBytes(getSramFile().takeIf { it.isFile }?.readBytes())
+        carried != null && disk != null && !MgbaStateSave.sameCartridge(carried, disk)
+    } catch (e: Exception) {
+        Log.w(TAG, "[SRAM] could not read the save inside the auto state", e)
+        false
+    }
+
     private fun loadAutoSlotComparingAfterLoad(retroView: GLRetroView, saveHash: String?): AutoLoadOutcome {
+        if (autoStateCarriesOtherSave()) {
+            Log.i(TAG, "[SRAM] auto state skipped, file kept | the save inside it differs from the save $saveHash")
+            return AutoLoadOutcome.KEPT_SAVE
+        }
         val bootState = retroView.serializeState()
         if (bootState.isEmpty()) {
             Log.w(TAG, "[SRAM] auto state skipped | the core could not snapshot the booted game to compare against")
@@ -986,6 +1012,7 @@ class SaveStateManager(
 
     companion object {
         private const val TAG = "SaveStateManager"
+        private const val SET_ASIDE_SUFFIX = ".argosy-aside"
         private const val SAVE_MEMORY_RECORD_SUFFIX = ".sram"
         private const val RECORD_STATE_LENGTH_KEY = "stateLength"
         private const val RECORD_STATE_MODIFIED_KEY = "stateModified"

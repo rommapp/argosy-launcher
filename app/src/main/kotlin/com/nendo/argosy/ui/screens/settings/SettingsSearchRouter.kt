@@ -8,6 +8,7 @@ import com.nendo.argosy.ui.screens.settings.search.SettingsSearchResult
 import com.nendo.argosy.ui.screens.settings.search.SettingsSearchSource
 import com.nendo.argosy.ui.screens.settings.search.SettingsSearchTarget
 import com.nendo.argosy.ui.screens.settings.search.buildSettingsSearchIndex
+import com.nendo.argosy.ui.screens.settings.search.openOverlayEditorRow
 import com.nendo.argosy.ui.screens.settings.search.settingsSearchSource
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -42,7 +43,7 @@ internal fun matchSettingsSearch(
 }
 
 private fun searchResultsFor(vm: SettingsViewModel, state: SettingsUiState, query: String): List<SettingsSearchResult> =
-    matchSettingsSearch(buildSettingsSearchIndex(state), query) { it.resolve(vm.context) }
+    matchSettingsSearch(buildSettingsSearchIndex(state, vm.buttonGlyphs()), query) { it.resolve(vm.context) }
 
 internal fun routeOpenSettingsSearch(vm: SettingsViewModel) {
     vm._uiState.update {
@@ -110,6 +111,7 @@ internal fun routeOpenSettingsSearchResult(vm: SettingsViewModel, resultIndex: I
         is SettingsSearchTarget.Row -> openRow(vm, target)
         is SettingsSearchTarget.Platform -> openPlatform(vm, target.platformId, target.rowKey)
         is SettingsSearchTarget.CoreOption -> routeOpenCoreOption(vm, target.coreId, target.optionKey)
+        is SettingsSearchTarget.OverlayRow -> openOverlayEditorRow(vm, target)
     }
 }
 

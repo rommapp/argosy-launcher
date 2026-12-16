@@ -16,7 +16,13 @@ class MusicContentsInputTest {
 
     private val viewModel = mockk<MusicViewModel>(relaxed = true)
     private val state = MutableStateFlow(MusicUiState(sources = setOf(MusicSourceKind.NAVIDROME)))
-    private val handler = MusicInputHandler(viewModel = viewModel, onExit = {}, onOpenSettings = {})
+    private var listeningOpened = 0
+    private val handler = MusicInputHandler(
+        viewModel = viewModel,
+        onExit = {},
+        onOpenSettings = {},
+        onOpenListening = { listeningOpened++ }
+    )
     private val boundary = InputResult.handled(SoundType.BOUNDARY)
 
     init {
@@ -69,6 +75,53 @@ class MusicContentsInputTest {
         assertEquals(InputResult.HANDLED, handler.onContextMenu())
         verify(exactly = 0) { viewModel.playContentsColumn() }
         verify(exactly = 1) { viewModel.actions.openFilter() }
+    }
+
+    @Test
+    fun `confirm on the header opens the focused button`() {
+        state.value = state.value.copy(zone = MusicZone.HEADER, headerButton = MusicHeaderButton.LISTENING)
+        assertEquals(InputResult.HANDLED, handler.onConfirm())
+        assertEquals(1, listeningOpened)
+        state.value = state.value.copy(headerButton = MusicHeaderButton.SEARCH)
+        assertEquals(InputResult.HANDLED, handler.onConfirm())
+        verify(exactly = 1) { viewModel.search.open() }
+    }
+
+    @Test
+    fun `back from the tab row returns to the columns without leaving`() {
+        state.value = state.value.copy(zone = MusicZone.TABS)
+        assertEquals(InputResult.HANDLED, handler.onBack())
+        verify(exactly = 1) { viewModel.focusColumns() }
+    }
+
+    @Test
+    fun `the shoulders step the groupings and the triggers jump`() {
+        every { viewModel.quickNavigationEnabled } returns MutableStateFlow(false)
+        every { viewModel.jumpSection(any()) } returns true
+        assertEquals(InputResult.HANDLED, handler.onNextSection())
+        verify(exactly = 1) { viewModel.cycleGrouping(1) }
+        assertEquals(InputResult.HANDLED, handler.onNextTrigger())
+        verify(exactly = 1) { viewModel.jumpSection(1) }
+    }
+
+    @Test
+    fun `search results narrow by kind and group by kind`() {
+        val album = MusicSearchHit(MusicSearchKind.ALBUMS, fixtureColumn(kind = MusicColumnKind.ALBUM, key = "album:1"))
+        val artist = MusicSearchHit(MusicSearchKind.ARTISTS, fixtureColumn(kind = MusicColumnKind.ARTIST, key = "artist:1"))
+        val search = MusicSearchUiState(
+            query = "road",
+            hits = listOf(artist, album),
+            status = MusicSearchStatus.READY,
+            zone = MusicSearchZone.GRID,
+            columns = 4
+        )
+        assertEquals(listOf(MusicSearchKind.ALBUMS, MusicSearchKind.ARTISTS), search.groups.map { it.first })
+        assertEquals(listOf(null, MusicSearchKind.ALBUMS, MusicSearchKind.ARTISTS), search.kinds)
+        assertEquals(1, search.moved(0, 1)?.index)
+        val stepped = search.kindStepped(1)
+        assertEquals(MusicSearchKind.ALBUMS, stepped?.kind)
+        assertEquals(listOf(album), stepped?.visibleHits)
+        assertEquals(MusicSearchZone.KINDS, search.moved(0, -1)?.zone)
     }
 
     @Test

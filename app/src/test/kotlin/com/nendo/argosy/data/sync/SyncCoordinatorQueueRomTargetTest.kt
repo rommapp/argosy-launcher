@@ -158,6 +158,19 @@ class SyncCoordinatorQueueRomTargetTest {
     }
 
     @Test
+    fun `a pinned save row of a game Peanuts runs without a ROM file still uploads`() = runTest {
+        coEvery { gameDao.getById(GAME_ID) } returns game.copy(localPath = null, playableInPeanuts = true)
+        pinCache()
+        queue(SyncPriority.SAVE_FILE, saveRow(rommId = CURRENT_ROM))
+
+        coordinator().processQueue()
+
+        coVerify(exactly = 1) {
+            syncRepo.uploadCacheEntry(GAME_ID, CURRENT_ROM, any(), "Slot 1", any(), any(), any(), CACHE_ID, any())
+        }
+    }
+
+    @Test
     fun `a screenshot row keyed to another rom is not uploaded`() = runTest {
         val shot = tempFile(".png")
         queue(SyncPriority.PROPERTY, screenshotRow(rommId = STALE_ROM, path = shot.absolutePath))
@@ -270,7 +283,7 @@ class SyncCoordinatorQueueRomTargetTest {
         negotiateInventory = mockk(relaxed = true),
         gameArtDao = mockk(relaxed = true),
         snapshotRouter = com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
-        liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored()
+        liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), sessionPreferences = com.nendo.argosy.data.sync.fixtures.noSessionInPlay()
     )
 
     private companion object {

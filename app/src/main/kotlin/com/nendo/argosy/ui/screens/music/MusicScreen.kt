@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.music
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,15 +7,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.MusicOff
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -26,39 +24,40 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.domain.model.MusicColumnKind
+import com.nendo.argosy.domain.model.MusicGrouping
+import com.nendo.argosy.ui.components.FooterHints
+import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.LetterJumpOverlay
+import com.nendo.argosy.ui.components.ScreenBackdropLayer
+import com.nendo.argosy.ui.components.music.MusicPlaylistPermissionModal
+import com.nendo.argosy.ui.components.music.MusicPlaylistPickerDialogs
+import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanionLive
 import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
 import com.nendo.argosy.ui.dualscreen.selectSwapModeState
-import com.nendo.argosy.ui.theme.backdrop.BackdropRole
-import com.nendo.argosy.ui.components.ScreenBackdropLayer
-import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.LetterJumpOverlay
-import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.music.MusicPlaylistPermissionModal
-import com.nendo.argosy.ui.components.music.MusicPlaylistPickerDialogs
-import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
-import com.nendo.argosy.ui.primitives.EnumValueControl
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ChoiceChip
 import com.nendo.argosy.ui.screens.home.homeColumnsSlotCount
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.backdrop.BackdropRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val MUSIC_SLOT_OWNER = "music"
 
@@ -72,10 +71,14 @@ fun MusicScreen(
     viewModel: MusicViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val quickNavigation by viewModel.quickNavigationEnabled.collectAsState()
     val inputDispatcher = LocalInputDispatcher.current
-    val inputHandler = remember(viewModel, onBack, onOpenMusicSettings) {
-        MusicInputHandler(viewModel = viewModel, onExit = onBack, onOpenSettings = onOpenMusicSettings)
+    val inputHandler = remember(viewModel, onBack, onOpenMusicSettings, onOpenListening) {
+        MusicInputHandler(
+            viewModel = viewModel,
+            onExit = onBack,
+            onOpenSettings = onOpenMusicSettings,
+            onOpenListening = onOpenListening
+        )
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -110,8 +113,14 @@ fun MusicScreen(
     ) {
         if (split) ScreenBackdropLayer(BackdropRole.CONTENT)
         val contents = uiState.contents
-        if (contents != null) {
-            MusicContentsView(
+        val search = uiState.search
+        when {
+            search != null -> MusicSearchView(
+                search = search,
+                delegate = viewModel.search,
+                onBack = { inputHandler.onBack() }
+            )
+            contents != null -> MusicContentsView(
                 contents = contents,
                 playingTrackId = uiState.playing.trackId,
                 onBack = { inputHandler.onBack() },
@@ -119,13 +128,12 @@ fun MusicScreen(
                 onSelectAlbum = viewModel::selectAlbum,
                 onPlayTrack = viewModel::playTrackAt,
                 onTrackOptions = viewModel::openTrackOptionsAt,
-                onPlayColumn = { viewModel.playContentsColumn() },
+                onAction = viewModel::confirmContentsAction,
                 onMoveTrack = { delta -> viewModel.playlistActions.moveFocused(delta) },
                 onEndMove = { viewModel.playlistActions.endMove() },
                 split = split
             )
-        } else {
-            MusicColumnsPane(
+            else -> MusicColumnsPane(
                 uiState = uiState,
                 viewModel = viewModel,
                 split = split,
@@ -136,23 +144,13 @@ fun MusicScreen(
     }
 
     FooterHints(
-        hints = musicFooterHints(
-            uiState,
-            jumpButton = if (quickNavigation) InputButton.RIGHT_STICK_VERTICAL else InputButton.LB_RB,
-            selectSwaps = selectSwaps
-        ),
+        hints = musicFooterHints(uiState, selectSwaps = selectSwaps),
         onHintClick = { button ->
             when (button) {
-                InputButton.DPAD_VERTICAL -> inputHandler.onDown()
-                InputButton.A -> inputHandler.onConfirm()
-                InputButton.RIGHT_STICK_VERTICAL, InputButton.LB_RB -> inputHandler.onRightStickDown()
-                InputButton.LT_RT -> inputHandler.onNextTrigger()
                 InputButton.Y -> inputHandler.onSecondaryAction()
                 InputButton.X -> inputHandler.onContextMenu()
-                InputButton.SELECT -> if (selectSwaps) {
-                    DualScreenManagerHolder.instance?.swapRoles()
-                } else {
-                    inputHandler.onSelect()
+                InputButton.SELECT -> {
+                    if (selectSwaps) DualScreenManagerHolder.instance?.swapRoles()
                 }
                 else -> Unit
             }
@@ -161,7 +159,7 @@ fun MusicScreen(
 
     LetterJumpOverlay(
         letter = uiState.jumpLabel.orEmpty(),
-        visible = uiState.showsJumpLabel && uiState.contents == null
+        visible = uiState.showsJumpLabel && uiState.contents == null && uiState.search == null
     )
 
     MusicOptionsModalHost(
@@ -219,9 +217,16 @@ private fun MusicColumnsPane(
     Column(modifier = Modifier.fillMaxSize()) {
         MusicHeader(
             uiState = uiState,
-            onCycleGrouping = viewModel::cycleGrouping,
+            onOpenSearch = viewModel.search::open,
             onOpenListening = onOpenListening
         )
+        if (uiState.showsChrome) {
+            MusicGroupingTabs(
+                selected = uiState.grouping,
+                focused = uiState.zone == MusicZone.TABS,
+                onSelect = viewModel::selectGrouping
+            )
+        }
         Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
             when {
                 uiState.hasNoSources -> MusicMessageState(
@@ -229,6 +234,7 @@ private fun MusicColumnsPane(
                     title = stringResource(R.string.music_library_empty_title),
                     message = stringResource(R.string.music_library_empty_message),
                     actionLabel = stringResource(R.string.music_library_empty_action),
+                    actionIcon = Icons.Default.Settings,
                     onAction = onOpenMusicSettings
                 )
                 uiState.loadFailed -> MusicMessageState(
@@ -236,13 +242,15 @@ private fun MusicColumnsPane(
                     title = stringResource(R.string.music_library_error_title),
                     message = stringResource(R.string.music_library_error_message),
                     actionLabel = stringResource(R.string.music_library_error_retry),
+                    actionIcon = Icons.Default.Refresh,
+                    actionFocused = uiState.zone == MusicZone.COLUMNS,
                     onAction = viewModel::retry
                 )
                 uiState.columns.isEmpty() && (uiState.isLoading || uiState.sources == null) -> MusicLoadingState()
                 uiState.columns.isEmpty() -> MusicMessageState(
                     icon = Icons.Outlined.MusicOff,
                     title = stringResource(R.string.music_library_no_columns_title),
-                    message = stringResource(R.string.music_library_no_columns_message)
+                    message = null
                 )
                 else -> Column(
                     modifier = Modifier.fillMaxSize(),
@@ -250,8 +258,12 @@ private fun MusicColumnsPane(
                 ) {
                     MusicColumnsStrip(
                         state = uiState,
-                        onColumnTap = viewModel::tapColumn,
+                        onColumnTap = { fromFocus ->
+                            viewModel.focusColumns()
+                            viewModel.tapColumn(fromFocus)
+                        },
                         onColumnLongPress = { fromFocus ->
+                            viewModel.focusColumns()
                             if (fromFocus == 0) viewModel.openFocusedColumnOptions() else viewModel.tapColumn(fromFocus)
                         },
                         onFlip = { delta -> viewModel.moveStack(delta) },
@@ -278,57 +290,54 @@ private fun MusicColumnsPane(
 }
 
 @Composable
-private fun MusicHeader(uiState: MusicUiState, onCycleGrouping: (Int) -> Unit, onOpenListening: () -> Unit) {
+private fun MusicHeader(uiState: MusicUiState, onOpenSearch: () -> Unit, onOpenListening: () -> Unit) {
     val theme = LocalArgosyTheme.current
+    val headerFocused = uiState.zone == MusicZone.HEADER
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingLg),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         Text(
             text = stringResource(R.string.music_library_title),
-            style = MaterialTheme.typography.titleLarge,
+            style = LocalArgosyType.current.screenTitle,
             color = theme.textPrimary,
             modifier = Modifier.weight(1f)
         )
-        if (!uiState.hasNoSources && uiState.sources != null) {
-            val chipShape = RoundedCornerShape(Dimens.radiusPill)
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-                modifier = Modifier
-                    .padding(end = Dimens.spacingLg)
-                    .clip(chipShape)
-                    .background(theme.surfaceRaised)
-                    .clickableNoFocus(onClick = onOpenListening)
-                    .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Insights,
-                    contentDescription = null,
-                    tint = theme.textDim,
-                    modifier = Modifier.size(Dimens.iconSm)
-                )
-                Text(
-                    text = stringResource(R.string.music_stats_entry_header),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = theme.textPrimary
-                )
-            }
-            Text(
-                text = stringResource(R.string.music_library_group_by_label),
-                style = MaterialTheme.typography.labelMedium,
-                color = theme.textDim,
-                modifier = Modifier.padding(end = Dimens.spacingSm)
+        if (uiState.showsChrome) {
+            ActionButton(
+                label = stringResource(R.string.music_library_search_button),
+                onClick = onOpenSearch,
+                focused = headerFocused && uiState.headerButton == MusicHeaderButton.SEARCH,
+                icon = Icons.Default.Search
             )
-            EnumValueControl(
-                value = stringResource(uiState.grouping.labelRes),
-                focused = false,
-                onPrev = { onCycleGrouping(-1) },
-                onNext = { onCycleGrouping(1) },
-                onOpen = { onCycleGrouping(1) },
-                valueColor = theme.textPrimary
+            ActionButton(
+                label = stringResource(R.string.music_stats_entry_header),
+                onClick = onOpenListening,
+                focused = headerFocused && uiState.headerButton == MusicHeaderButton.LISTENING,
+                icon = Icons.Filled.Insights
+            )
+        }
+    }
+}
+
+@Composable
+private fun MusicGroupingTabs(selected: MusicGrouping, focused: Boolean, onSelect: (MusicGrouping) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingSm),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        MusicGrouping.entries.forEach { grouping ->
+            ChoiceChip(
+                label = stringResource(grouping.labelRes),
+                selected = grouping == selected,
+                focused = focused && grouping == selected,
+                onClick = { onSelect(grouping) },
+                modifier = Modifier.weight(1f)
             )
         }
     }
@@ -337,25 +346,26 @@ private fun MusicHeader(uiState: MusicUiState, onCycleGrouping: (Int) -> Unit, o
 @Composable
 private fun MusicDetails(uiState: MusicUiState, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val column = uiState.focusedColumn ?: return
     Column(
         modifier = modifier.padding(
             start = Dimens.spacingLg,
             end = Dimens.spacingLg,
-            bottom = withNavBarClearance(Dimens.footerHeight)
+            bottom = withNavBarClearance(0.dp)
         )
     ) {
         Text(
             text = musicColumnTitle(column),
-            style = MaterialTheme.typography.headlineSmall,
+            style = type.hero,
             color = theme.textPrimary,
             maxLines = ComponentDefaults.MusicColumns.detailsTitleMaxLines,
             overflow = TextOverflow.Ellipsis
         )
         Text(
             text = musicColumnFacts(column),
-            style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            style = type.fact,
+            color = theme.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = Dimens.spacingXs)
@@ -367,8 +377,8 @@ private fun MusicDetails(uiState: MusicUiState, modifier: Modifier = Modifier) {
             val year = frontAlbum?.year?.toString()
             Text(
                 text = listOfNotNull(frontTitle, year).joinToString(stringResource(R.string.music_library_separator)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textPrimary,
+                style = type.body,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = Dimens.spacingXs)
@@ -377,8 +387,8 @@ private fun MusicDetails(uiState: MusicUiState, modifier: Modifier = Modifier) {
         if (uiState.page?.offline == true) {
             Text(
                 text = stringResource(R.string.music_library_offline),
-                style = MaterialTheme.typography.bodySmall,
-                color = theme.textMute,
+                style = type.caption,
+                color = theme.textFaint,
                 modifier = Modifier.padding(top = Dimens.spacingXs)
             )
         }
@@ -386,41 +396,25 @@ private fun MusicDetails(uiState: MusicUiState, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun musicFooterHints(
-    uiState: MusicUiState,
-    jumpButton: InputButton,
-    selectSwaps: Boolean
-): List<Pair<InputButton, String>> {
-    val groupBy = stringResource(R.string.music_library_footer_group_by)
-    val flip = stringResource(R.string.music_library_footer_flip)
-    val jump = stringResource(R.string.music_library_footer_jump)
+private fun musicFooterHints(uiState: MusicUiState, selectSwaps: Boolean): List<Pair<InputButton, String>> {
     val play = stringResource(R.string.music_library_footer_play)
     val filter = stringResource(R.string.music_library_footer_filter)
-    val options = stringResource(R.string.music_library_footer_options)
     val playAlbum = stringResource(R.string.music_library_footer_play_album)
-    val playAll = stringResource(R.string.music_library_footer_play_all)
-    val playColumn = stringResource(R.string.music_library_footer_play_column)
-    val trackOptions = stringResource(R.string.music_library_footer_track_options)
     val swapScreens = stringResource(R.string.music_library_footer_swap_screens)
     val contents = uiState.contents
     return buildList {
         when {
+            uiState.search != null -> Unit
             contents != null && contents.isMoving -> Unit
             contents != null -> {
-                if (contents.canPlayColumn) add(InputButton.X to playColumn)
-                if (contents.tracks.isNotEmpty()) {
-                    add(InputButton.Y to if (contents.isFlat) playAll else playAlbum)
-                    add(InputButton.SELECT to if (selectSwaps) swapScreens else trackOptions)
-                }
+                if (!contents.isFlat && contents.tracks.isNotEmpty()) add(InputButton.Y to playAlbum)
+                if (selectSwaps && contents.tracks.isNotEmpty()) add(InputButton.SELECT to swapScreens)
             }
-            uiState.hasNoSources || uiState.sources == null -> Unit
+            !uiState.showsChrome -> Unit
             else -> {
-                if (uiState.canFlip) add(InputButton.DPAD_VERTICAL to flip)
-                if (uiState.columns.size > uiState.slotCount) add(jumpButton to jump)
-                add(InputButton.LT_RT to groupBy)
                 if (uiState.showsColumns) add(InputButton.Y to play)
                 add(InputButton.X to filter)
-                if (uiState.showsColumns) add(InputButton.SELECT to if (selectSwaps) swapScreens else options)
+                if (selectSwaps && uiState.showsColumns) add(InputButton.SELECT to swapScreens)
             }
         }
     }

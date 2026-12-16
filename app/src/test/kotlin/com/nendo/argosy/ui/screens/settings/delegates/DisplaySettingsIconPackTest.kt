@@ -1,7 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
 import com.nendo.argosy.data.model.IconPack
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.repository.CustomGridShapeStore
 import com.nendo.argosy.data.repository.HomeLayoutWriter
 import io.mockk.coVerify
@@ -20,15 +20,18 @@ private const val PACK_B = "org.example.pack.b"
 @OptIn(ExperimentalCoroutinesApi::class)
 class DisplaySettingsIconPackTest {
 
-    private val preferences = mockk<UserPreferencesRepository>(relaxed = true)
+    private val displayPreferences = mockk<DisplayPreferencesRepository>(relaxed = true)
 
     private val delegate = DisplaySettingsDelegate(
-        preferencesRepository = preferences,
+        displayPreferences = displayPreferences,
+        controlsPreferences = mockk(relaxed = true),
+        appPreferences = mockk(relaxed = true),
+        builtinEmulatorPreferences = mockk(relaxed = true),
         gameRepository = mockk(relaxed = true),
         ledController = mockk(relaxed = true),
         screenCaptureManager = mockk(relaxed = true),
         homeLayoutWriter = HomeLayoutWriter(
-            preferencesRepository = preferences,
+            displayPreferencesRepository = mockk(relaxed = true),
             customGridShapeStore = CustomGridShapeStore(),
             homeTileRepository = mockk(relaxed = true),
             syncPreferencesRepository = mockk(relaxed = true)
@@ -73,7 +76,7 @@ class DisplaySettingsIconPackTest {
         delegate.setIconPack(this, PACK_A)
         advanceUntilIdle()
 
-        coVerify(exactly = 1) { preferences.setIconPack(PACK_A) }
+        coVerify(exactly = 1) { displayPreferences.setIconPack(PACK_A) }
         assertEquals(PACK_A, delegate.state.value.iconPack)
     }
 
@@ -83,7 +86,7 @@ class DisplaySettingsIconPackTest {
 
         cycle(1)
 
-        coVerify(exactly = 1) { preferences.setIconPack(null) }
+        coVerify(exactly = 1) { displayPreferences.setIconPack(null) }
         assertNull(delegate.state.value.iconPack)
     }
 
@@ -93,7 +96,7 @@ class DisplaySettingsIconPackTest {
 
         cycle(-1)
 
-        coVerify(exactly = 1) { preferences.setIconPack(PACK_B) }
+        coVerify(exactly = 1) { displayPreferences.setIconPack(PACK_B) }
         assertEquals(PACK_B, delegate.state.value.iconPack)
     }
 
@@ -103,7 +106,7 @@ class DisplaySettingsIconPackTest {
 
         cycle(1)
 
-        coVerify(exactly = 1) { preferences.setIconPack(PACK_A) }
+        coVerify(exactly = 1) { displayPreferences.setIconPack(PACK_A) }
         assertEquals(PACK_A, delegate.state.value.iconPack)
     }
 }

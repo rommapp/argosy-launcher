@@ -78,7 +78,7 @@ Java_com_swordfish_libretrodroid_VideoOriginalFrameNativeTest_renderPaddedHardwa
     )";
     Video::RenderingOptions options {true, 4, 6, false, false, 3, RETRO_PIXEL_FORMAT_XRGB8888};
     ShaderManager::Config shader {
-        ShaderManager::Type::SHADER_CUSTOM, {}, {{vertex, fragment, false, 1.0f}}
+        ShaderManager::Type::SHADER_CUSTOM, {}, { ShaderManager::Pass { vertex, fragment } }
     };
     Video video(options, shader, true, 0.0f, false, false, Rect(0, 0, 1, 1), {});
     video.updateScreenSize(8, 12);

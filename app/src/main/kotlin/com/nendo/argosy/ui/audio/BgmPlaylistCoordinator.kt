@@ -3,7 +3,7 @@ package com.nendo.argosy.ui.audio
 import android.util.Log
 import com.nendo.argosy.data.local.entity.BgmPlaylistEntity
 import com.nendo.argosy.data.music.BgmPlaylistRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.domain.usecase.music.GetLauncherQueueUseCase
 import com.nendo.argosy.domain.usecase.music.MeasureTrackLoudnessUseCase
 import kotlinx.coroutines.CoroutineScope
@@ -31,7 +31,7 @@ private const val TAG = "BgmPlaylistCoordinator"
 class BgmPlaylistCoordinator @Inject constructor(
     private val repository: BgmPlaylistRepository,
     private val ambientAudioManager: AmbientAudioManager,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val controlsPreferencesRepository: ControlsPreferencesRepository,
     private val measureTrackLoudness: MeasureTrackLoudnessUseCase,
     private val getLauncherQueue: GetLauncherQueueUseCase
 ) {
@@ -120,7 +120,7 @@ class BgmPlaylistCoordinator @Inject constructor(
     }
 
     private suspend fun importLegacySource() = withContext(Dispatchers.IO) {
-        val uri = preferencesRepository.preferences.first().ambientAudioUri ?: return@withContext
+        val uri = controlsPreferencesRepository.preferences.first().ambientAudioUri ?: return@withContext
         if (uri == AmbientAudioManager.AMBIENT_SOURCE_PLAYLIST) return@withContext
         if (uri.startsWith("/")) {
             val file = File(uri)
@@ -132,7 +132,7 @@ class BgmPlaylistCoordinator @Inject constructor(
         } else {
             Log.w(TAG, "Skipping legacy BGM import, unsupported uri: $uri")
         }
-        preferencesRepository.setAmbientAudioUri(AmbientAudioManager.AMBIENT_SOURCE_PLAYLIST)
+        controlsPreferencesRepository.setAmbientAudioUri(AmbientAudioManager.AMBIENT_SOURCE_PLAYLIST)
     }
 
     private fun startWatching() {

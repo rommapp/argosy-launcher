@@ -15,16 +15,165 @@ import org.junit.Test
 
 class SurfaceMaterialsTest {
 
+    private val lowest = LOWEST_OVERLAY_DEPTH
+    private val stackedDepths = listOf(LOWEST_OVERLAY_DEPTH + 1, LOWEST_OVERLAY_DEPTH + 2)
+    private val hairline = Color.White.copy(alpha = 0.12f)
+
+    private fun panelPaint(
+        isDark: Boolean = true,
+        canBlur: Boolean = true,
+        depth: Int = lowest,
+        solid: Boolean = false,
+        lifted: Boolean = false
+    ): SurfacePaint {
+        val theme = argosyThemeTokens(isDark)
+        val base = if (isDark) ColorTokens.Domain.OverlayPanel.dark else ColorTokens.Domain.OverlayPanel.light
+        return overlayPanelPaint(
+            base = base,
+            stackedBase = theme.surfaceRaised,
+            edge = overlayPanelEdge(theme.hairlineHigh, depth, lifted),
+            canBlur = canBlur,
+            depth = depth,
+            solid = solid
+        )
+    }
+
     @Test
-    fun `an overlay opened over a modal paints solid and keeps the rest of its materials`() {
+    fun `only depths above the lowest are stacked`() {
+        assertFalse(isStackedOverlay(lowest))
+        assertFalse(isStackedOverlay(lowest - 1))
+        stackedDepths.forEach { assertTrue("$it", isStackedOverlay(it)) }
+    }
+
+    @Test
+    fun `a stacked overlay paints its content solid and keeps the rest of its materials`() {
         val glass = SurfaceMaterials(ResolvedSurfaceMaterial.GLASS, strength = 0.3f, isDark = false)
 
-        val stacked = glass.forOverlay(opensOverModal = true)
+        val stacked = glass.forOverlay(depth = lowest + 1)
 
         assertEquals(ResolvedSurfaceMaterial.SOLID, stacked.material)
         assertEquals(glass.strength, stacked.strength)
         assertEquals(glass.isDark, stacked.isDark)
-        assertEquals(glass, glass.forOverlay(opensOverModal = false))
+        assertEquals(glass, glass.forOverlay(depth = lowest))
+    }
+
+    @Test
+    fun `an overlay panel is glass where the device blurs and near opaque where it cannot`() {
+        val overlay = ComponentDefaults.Overlay
+
+        val glass = panelPaint(canBlur = true)
+        val unblurred = panelPaint(canBlur = false)
+
+        assertTrue(glass.samplesBackdrop)
+        assertEquals(overlay.panelFillAlpha, glass.fill.alpha, TOLERANCE)
+        assertEquals(overlay.panelUnblurredFillAlpha, glass.unsampledFill.alpha, TOLERANCE)
+        assertFalse(unblurred.samplesBackdrop)
+        assertEquals(overlay.panelUnblurredFillAlpha, unblurred.fill.alpha, TOLERANCE)
+    }
+
+    @Test
+    fun `the solid material makes an overlay panel opaque whether or not the device blurs`() {
+        listOf(true, false).forEach { canBlur ->
+            val solid = panelPaint(canBlur = canBlur, solid = true)
+
+            assertFalse(solid.samplesBackdrop)
+            assertEquals(1f, solid.fill.alpha, TOLERANCE)
+            assertEquals(1f, solid.unsampledFill.alpha, TOLERANCE)
+            assertColorClose(ColorTokens.Domain.OverlayPanel.dark, solid.fill)
+        }
+    }
+
+    @Test
+    fun `auto resolving to solid does not count as the player choosing solid`() {
+        assertFalse(SurfaceMaterials(ResolvedSurfaceMaterial.SOLID).solidChosen)
+        assertTrue(
+            SurfaceMaterials(ResolvedSurfaceMaterial.SOLID, solidChosen = true)
+                .forOverlay(depth = lowest + 1)
+                .solidChosen
+        )
+    }
+
+    @Test
+    fun `a stacked overlay panel is glass where it can blur and the opaque raised surface where it cannot`() {
+        listOf(true, false).forEach { isDark ->
+            val raised = argosyThemeTokens(isDark).surfaceRaised
+            stackedDepths.forEach { depth ->
+                assertTrue(panelPaint(isDark, canBlur = true, depth = depth, solid = false).samplesBackdrop)
+                listOf(true to true, false to true, false to false).forEach { (canBlur, solid) ->
+                    run {
+                        val stacked = panelPaint(isDark, canBlur, depth, solid)
+
+                        assertFalse(stacked.samplesBackdrop)
+                        assertColorClose(raised.copy(alpha = 1f), stacked.fill)
+                        assertColorClose(raised.copy(alpha = 1f), stacked.unsampledFill)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a stacked panel differs from the panel under it in both themes`() {
+        listOf(true, false).forEach { isDark ->
+            val under = panelPaint(isDark, solid = true).fill
+            val over = panelPaint(isDark, depth = lowest + 1, solid = true).fill
+
+            assertTrue("isDark=$isDark", contrastRatio(under, over) > STACKED_STEP_MIN_CONTRAST)
+        }
+        assertTrue(panelPaint(isDark = true, depth = lowest + 1, solid = true).fill.luminance() >
+            panelPaint(isDark = true, solid = true).fill.luminance())
+    }
+
+    @Test
+    fun `a panel is outlined when it is a modal or stacked and bare as a lone drawer`() {
+        assertEquals(Color.Transparent, overlayPanelEdge(hairline, lowest, lifted = false))
+        assertEquals(hairline, overlayPanelEdge(hairline, lowest, lifted = true))
+        stackedDepths.forEach { depth ->
+            assertEquals(hairline, overlayPanelEdge(hairline, depth, lifted = false))
+            assertEquals(hairline, overlayPanelEdge(hairline, depth, lifted = true))
+        }
+    }
+
+    @Test
+    fun `the outline reaches the paint in every fallback`() {
+        listOf(true, false).forEach { canBlur ->
+            listOf(true, false).forEach { solid ->
+                listOf(lowest, lowest + 1).forEach { depth ->
+                    val lifted = panelPaint(canBlur = canBlur, depth = depth, solid = solid, lifted = true)
+
+                    assertEquals(argosyThemeTokens(isDark = true).hairlineHigh, lifted.edge)
+                }
+            }
+        }
+        assertEquals(Color.Transparent, panelPaint().edge)
+    }
+
+    @Test
+    fun `the dim of a stacked overlay is the stacked token in the theme's dim colour`() {
+        val overlay = ComponentDefaults.Overlay
+
+        assertEquals(overlay.dimAlpha, overlayDim(isDark = true, depth = lowest).alpha, TOLERANCE)
+        stackedDepths.forEach { depth ->
+            assertEquals(overlay.dimStackedAlpha, overlayDim(isDark = true, depth = depth).alpha, TOLERANCE)
+            assertEquals(overlay.dimStackedAlpha, overlayDim(isDark = false, depth = depth).alpha, TOLERANCE)
+        }
+        assertEquals(Color.Black.red, overlayDim(isDark = true, depth = lowest + 1).red, TOLERANCE)
+        assertEquals(Color.White.red, overlayDim(isDark = false, depth = lowest).red, TOLERANCE)
+        assertEquals(Color.White.red, overlayDim(isDark = false, depth = lowest + 1).red, TOLERANCE)
+    }
+
+    @Test
+    fun `the drop shadow is stronger on a stacked panel and lighter in the light theme`() {
+        listOf(true, false).forEach { isDark ->
+            val modal = overlayShadow(isDark, lowest)
+            val stacked = overlayShadow(isDark, lowest + 1)
+
+            assertTrue(modal.alpha > 0f)
+            assertTrue(stacked.alpha > modal.alpha)
+            assertEquals(stacked, overlayShadow(isDark, lowest + 2))
+            assertEquals(Color.Black.red, modal.red, TOLERANCE)
+        }
+        assertTrue(overlayShadow(isDark = false, depth = lowest).alpha < overlayShadow(isDark = true, depth = lowest).alpha)
     }
 
     private val defaults = ComponentDefaults.SurfaceMaterial
@@ -169,20 +318,16 @@ class SurfaceMaterialsTest {
     fun scrimsStayDimmingButLightenOffSolid() {
         val solid = SurfaceMaterials(ResolvedSurfaceMaterial.SOLID, 0.5f)
         val translucent = SurfaceMaterials(ResolvedSurfaceMaterial.TRANSLUCENT, 0.5f)
-        assertEquals(defaults.scrimAlphaDark, surfaceScrim(solid, isDark = true, nested = false).alpha, TOLERANCE)
-        assertEquals(defaults.nestedScrimAlphaLight, surfaceScrim(solid, isDark = false, nested = true).alpha, TOLERANCE)
-        assertEquals(
-            defaults.scrimAlphaDark * defaults.translucentScrimRatio,
-            surfaceScrim(translucent, isDark = true, nested = false).alpha,
-            TOLERANCE
-        )
-        assertTrue(surfaceScrim(translucent, isDark = true, nested = false).alpha > 0f)
-        assertEquals(Color.Black.red, surfaceScrim(solid, isDark = true, nested = false).red, TOLERANCE)
+        val scrim = Color.Black.copy(alpha = 0.8f)
+        assertEquals(scrim.alpha, surfaceDim(solid, scrim).alpha, TOLERANCE)
+        assertEquals(scrim.alpha * defaults.translucentScrimRatio, surfaceDim(translucent, scrim).alpha, TOLERANCE)
+        assertTrue(surfaceDim(translucent, scrim).alpha > 0f)
+        assertEquals(Color.Black.red, surfaceDim(solid, scrim).red, TOLERANCE)
     }
 
     @Test
     fun lightPanelsAndRowsOffSolidKeepTheLightGroundOverABlackBackdrop() {
-        val lightSurface = ColorTokens.Scheme.Light.surface
+        val lightSurface = ColorTokens.Scheme.Light.base
         listOf(ResolvedSurfaceMaterial.TRANSLUCENT, ResolvedSurfaceMaterial.GLASS).forEach { material ->
             val light = SurfaceMaterials(material, 0f, isDark = false)
             listOf(SurfaceRole.PANEL, SurfaceRole.ROW).forEach { role ->
@@ -219,8 +364,10 @@ class SurfaceMaterialsTest {
     @Test
     fun storedMaterialAndStrengthReachTheThemeState() {
         val state = com.nendo.argosy.data.preferences.UserPreferences(
-            surfaceMaterial = SurfaceMaterial.GLASS,
-            surfaceMaterialStrength = 70
+            display = com.nendo.argosy.data.preferences.DisplayPreferences(
+                surfaceMaterial = SurfaceMaterial.GLASS,
+                surfaceMaterialStrength = 70
+            )
         ).toThemeState()
         assertEquals(SurfaceMaterial.GLASS, state.surfaceMaterial)
         assertEquals(70, state.surfaceMaterialStrength)
@@ -242,5 +389,6 @@ class SurfaceMaterialsTest {
     private companion object {
         const val TOLERANCE = 0.01f
         const val LIGHT_GROUND_MIN_LUMINANCE = 0.5f
+        const val STACKED_STEP_MIN_CONTRAST = 1.05f
     }
 }

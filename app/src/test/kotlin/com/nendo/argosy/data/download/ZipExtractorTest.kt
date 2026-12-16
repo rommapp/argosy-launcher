@@ -59,6 +59,13 @@ class ZipExtractorTest {
     }
 
     @Test
+    fun `Neo Geo CD discs are extracted while Neo Geo romsets stay zipped`() {
+        assertFalse(ZipExtractor.usesZipAsRomFormat("neogeocd"))
+        assertFalse(ZipExtractor.usesZipAsRomFormat("neo-geo-cd"))
+        assertTrue(ZipExtractor.usesZipAsRomFormat("neogeo"))
+    }
+
+    @Test
     fun `hasUpdateSupport returns true for switch`() {
         assertTrue(ZipExtractor.hasUpdateSupport("switch"))
         assertTrue(ZipExtractor.hasUpdateSupport("nsw"))
@@ -541,6 +548,20 @@ class ZipExtractorTest {
 
         assertFalse(ZipExtractor.shouldExtractArchive(zipFile, "g-and-w"))
         assertFalse(ZipExtractor.shouldExtractArchive(zipFile, "gameandwatch"))
+    }
+
+    @Test
+    fun `shouldExtractArchive keeps Windows 3x and 9x bundles whole for DOSBox`() {
+        val jsdos = File(tempDir, "friendship_gardens.jsdos")
+        createTestZip(
+            jsdos,
+            mapOf(".jsdos/dosbox.conf" to "[autoexec]", "C/WINDOWS/WIN.INI" to "[windows]", "C/GAME/GAME.EXE" to "MZ")
+        )
+        val dosz = File(tempDir, "fine_artist.dosz")
+        createTestZip(dosz, mapOf("WINDOWS.BAT" to "win", "ARTIST/ARTIST.EXE" to "MZ", "ARTIST/DATA.DAT" to "d"))
+
+        assertFalse(ZipExtractor.shouldExtractArchive(jsdos, "win9x"))
+        assertFalse(ZipExtractor.shouldExtractArchive(dosz, "win3x"))
     }
 
     @Test

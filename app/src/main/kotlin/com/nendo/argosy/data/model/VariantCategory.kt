@@ -26,7 +26,7 @@ enum class VariantCategory(
     companion object {
         fun fromKey(key: String?): VariantCategory = entries.find { it.key == key } ?: UNKNOWN
         val TITLE_ID_PLATFORMS = setOf("switch", "switch2", "3ds", "vita", "psvita", "wiiu")
-        val VARIANT_EXCLUDED_PLATFORMS = TITLE_ID_PLATFORMS + setOf("win", "windows", "dos", "steam")
+        val VARIANT_EXCLUDED_PLATFORMS = TITLE_ID_PLATFORMS + setOf("win", "windows", "win3x", "win9x", "dos", "steam")
         val CATEGORY_FOLDER_NAMES: Set<String> = entries.map { it.key }.toSet() + "extcontent"
     }
 }

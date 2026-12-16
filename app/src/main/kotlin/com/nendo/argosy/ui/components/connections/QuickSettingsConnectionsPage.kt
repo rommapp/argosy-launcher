@@ -18,13 +18,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
 import androidx.compose.material.icons.filled.BluetoothSearching
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.NetworkWifi1Bar
 import androidx.compose.material.icons.filled.NetworkWifi2Bar
 import androidx.compose.material.icons.filled.NetworkWifi3Bar
@@ -52,10 +55,12 @@ import com.nendo.argosy.hardware.BluetoothDeviceKind
 import com.nendo.argosy.hardware.WifiBand
 import com.nendo.argosy.ui.components.GamepadHoldTracker
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.LocalQuickPanelRowsFocused
 import com.nendo.argosy.ui.components.QuickDetailRow
 import com.nendo.argosy.ui.components.QuickNoticeRow
 import com.nendo.argosy.ui.components.QuickRowFrame
-import com.nendo.argosy.ui.components.QuickSectionHeader
+import com.nendo.argosy.ui.components.quickPanelHeaderPadding
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.components.QuickToggleRow
 import com.nendo.argosy.ui.components.QuickValueText
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
@@ -63,10 +68,10 @@ import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import com.nendo.argosy.ui.theme.reducedMotion
+import com.nendo.argosy.ui.util.scrollEdgeFade
 
 /**
  * The Connections page of the quick panel. Device and network actions show on the focused row
@@ -85,6 +90,7 @@ fun QuickSettingsConnectionsPage(
     val focusedKey = remember(state) { quickConnectionsFocusedRow(state)?.key }
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
+    val rowsFocused = LocalQuickPanelRowsFocused.current
     val seenArrivals = remember { HashSet<String>() }
     val arrivalKeys = rows.filter { it.isArrival() }.map { it.key }
     val arrivals = remember(arrivalKeys) { newArrivals(arrivalKeys, seenArrivals) }
@@ -100,7 +106,9 @@ fun QuickSettingsConnectionsPage(
 
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .scrollEdgeFade(listState),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
         items(rows, key = { it.key }) { row ->
@@ -110,7 +118,7 @@ fun QuickSettingsConnectionsPage(
             ConnectionsRow(
                 row = row,
                 state = state,
-                isFocused = row.key == focusedKey,
+                isFocused = rowsFocused && row.key == focusedKey,
                 actions = actions,
                 modifier = Modifier
                     .animateItem(
@@ -214,10 +222,30 @@ private fun ConnectionsRow(
                 isFocused = isFocused,
                 onAction = { actions.onRowClick(row) }
             )
-            QuickConnectionsRow.SavedHeader -> GroupHeader(R.string.ui_quick_connections_saved)
-            QuickConnectionsRow.NearbyHeader -> GroupHeader(R.string.ui_quick_connections_nearby)
-            QuickConnectionsRow.PairedHeader -> GroupHeader(R.string.ui_quick_connections_paired)
-            QuickConnectionsRow.FoundHeader -> GroupHeader(R.string.ui_quick_connections_nearby_controllers)
+            QuickConnectionsRow.SavedHeader -> GroupHeader(
+                title = stringResource(R.string.ui_quick_connections_saved),
+                modifier = Modifier.connectionsHeaderPadding(),
+                ruled = true,
+                inset = false
+            )
+            QuickConnectionsRow.NearbyHeader -> GroupHeader(
+                title = stringResource(R.string.ui_quick_connections_nearby),
+                modifier = Modifier.connectionsHeaderPadding(),
+                ruled = true,
+                inset = false
+            )
+            QuickConnectionsRow.PairedHeader -> GroupHeader(
+                title = stringResource(R.string.ui_quick_connections_paired),
+                modifier = Modifier.connectionsHeaderPadding(),
+                ruled = true,
+                inset = false
+            )
+            QuickConnectionsRow.FoundHeader -> GroupHeader(
+                title = stringResource(R.string.ui_quick_connections_nearby_controllers),
+                modifier = Modifier.connectionsHeaderPadding(),
+                ruled = true,
+                inset = false
+            )
             QuickConnectionsRow.NearbyPlaceholder -> PlaceholderText(R.string.ui_quick_connections_no_networks)
             QuickConnectionsRow.PairedPlaceholder -> PlaceholderText(R.string.ui_quick_connections_no_paired)
             QuickConnectionsRow.ForgetDeviceHint -> PlaceholderText(R.string.ui_quick_connections_forget_device_hint)
@@ -281,20 +309,32 @@ private fun ConnectionsRow(
 }
 
 private sealed interface FocusedRowAction {
-    data class Press(@StringRes val labelRes: Int, val outside: Boolean = false) : FocusedRowAction
+    data class Press(
+        @StringRes val labelRes: Int,
+        val icon: ImageVector,
+        val outside: Boolean = false
+    ) : FocusedRowAction
     data class Forget(@StringRes val labelRes: Int) : FocusedRowAction
 }
 
 private fun focusedRowActionOf(state: QuickConnectionsState, row: QuickConnectionsRow): FocusedRowAction? =
     when (quickConnectionsRowAction(state, row)) {
         null -> null
-        ConnectionsRowAction.JOIN -> FocusedRowAction.Press(R.string.ui_quick_connections_nearby_join)
-        ConnectionsRowAction.JOIN_OUTSIDE ->
-            FocusedRowAction.Press(R.string.ui_quick_connections_nearby_join_outside, outside = true)
-        ConnectionsRowAction.RETRY_JOIN -> FocusedRowAction.Press(R.string.ui_quick_connections_retry_join)
-        ConnectionsRowAction.PAIR -> FocusedRowAction.Press(R.string.ui_quick_connections_found_pair)
-        ConnectionsRowAction.RETRY_PAIR -> FocusedRowAction.Press(R.string.ui_quick_connections_retry_pair)
-        ConnectionsRowAction.STOP_SEARCH -> FocusedRowAction.Press(R.string.ui_quick_connections_pair_stop)
+        ConnectionsRowAction.JOIN ->
+            FocusedRowAction.Press(R.string.ui_quick_connections_nearby_join, Icons.Default.Wifi)
+        ConnectionsRowAction.JOIN_OUTSIDE -> FocusedRowAction.Press(
+            R.string.ui_quick_connections_nearby_join_outside,
+            Icons.AutoMirrored.Filled.OpenInNew,
+            outside = true
+        )
+        ConnectionsRowAction.RETRY_JOIN ->
+            FocusedRowAction.Press(R.string.ui_quick_connections_retry_join, Icons.Default.Refresh)
+        ConnectionsRowAction.PAIR ->
+            FocusedRowAction.Press(R.string.ui_quick_connections_found_pair, Icons.Default.Bluetooth)
+        ConnectionsRowAction.RETRY_PAIR ->
+            FocusedRowAction.Press(R.string.ui_quick_connections_retry_pair, Icons.Default.Refresh)
+        ConnectionsRowAction.STOP_SEARCH ->
+            FocusedRowAction.Press(R.string.ui_quick_connections_pair_stop, Icons.Default.Close)
         ConnectionsRowAction.FORGET_NETWORK -> FocusedRowAction.Forget(R.string.ui_quick_connections_forget)
         ConnectionsRowAction.FORGET_DEVICE -> FocusedRowAction.Forget(R.string.ui_quick_connections_forget_device)
     }
@@ -366,7 +406,7 @@ private fun NearbyRow(row: QuickConnectionsRow.Nearby, state: QuickConnectionsSt
                 row.network.secured -> Icon(
                     imageVector = Icons.Default.Lock,
                     contentDescription = stringResource(R.string.ui_quick_connections_secured),
-                    tint = LocalArgosyTheme.current.textDim,
+                    tint = LocalArgosyTheme.current.textSecondary,
                     modifier = Modifier.size(Dimens.iconSm)
                 )
             }
@@ -413,7 +453,7 @@ internal fun ArrivalIcon(working: Boolean, landed: Boolean, icon: @Composable ()
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = LocalLauncherTheme.current.semanticColors.success,
+                tint = LocalArgosyTheme.current.statusGood,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         } else {
@@ -450,20 +490,16 @@ private fun FocusedAction(
                     label = stringResource(action.labelRes),
                     onClick = { actions.onRowClick(row) },
                     focused = true,
-                    glyph = InputButton.A
+                    glyph = InputButton.A,
+                    icon = action.icon
                 )
             }
         }
     }
 }
 
-@Composable
-private fun GroupHeader(@StringRes titleRes: Int) {
-    Column {
-        Spacer(modifier = Modifier.height(Dimens.spacingSm))
-        QuickSectionHeader(title = stringResource(titleRes))
-    }
-}
+private fun Modifier.connectionsHeaderPadding(): Modifier =
+    padding(top = Dimens.spacingSm).quickPanelHeaderPadding()
 
 @Composable
 private fun PermissionNotice(
@@ -479,6 +515,7 @@ private fun PermissionNotice(
     QuickNoticeRow(
         message = stringResource(if (denied) deniedRes else askRes),
         actionLabel = stringResource(if (denied) settingsRes else allowRes),
+        actionIcon = if (denied) Icons.AutoMirrored.Filled.OpenInNew else Icons.Default.Security,
         isFocused = isFocused,
         onAction = onAction
     )
@@ -497,7 +534,7 @@ private fun ConnectionsEmptyState(icon: ImageVector, @StringRes titleRes: Int, @
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = theme.textMute,
+            tint = theme.textFaint,
             modifier = Modifier
                 .size(Dimens.iconXl)
                 .padding(bottom = Dimens.spacingSm)
@@ -511,7 +548,7 @@ private fun ConnectionsEmptyState(icon: ImageVector, @StringRes titleRes: Int, @
         Text(
             text = stringResource(hintRes),
             style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            color = theme.textSecondary,
             textAlign = TextAlign.Center
         )
     }
@@ -522,7 +559,7 @@ private fun PlaceholderText(@StringRes textRes: Int) {
     Text(
         text = stringResource(textRes),
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm)
     )
 }

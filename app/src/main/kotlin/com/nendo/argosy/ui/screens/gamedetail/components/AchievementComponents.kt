@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
@@ -37,6 +36,9 @@ import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.common.achievementTypeColor
 import com.nendo.argosy.ui.common.achievementTypeLabelRes
+import com.nendo.argosy.ui.common.descriptionText
+import com.nendo.argosy.ui.common.titleText
+import com.nendo.argosy.ui.common.worthText
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
@@ -55,7 +57,7 @@ fun AchievementRow(
 ) {
     val tier = achievementBadgeTier(achievement.isUnlocked, achievement.isUnlockedHardcore)
     val accentColor = tier.accentColor()
-    val rowShape = RoundedCornerShape(Dimens.radiusMd)
+    val rowShape = RoundedCornerShape(Dimens.radiusControl)
 
     Row(
         modifier = modifier
@@ -67,30 +69,28 @@ fun AchievementRow(
                 shape = rowShape
             )
             .then(if (onClick != null) Modifier.clickableNoFocus(onClick) else Modifier)
-            .padding(vertical = Dimens.radiusSm),
+            .padding(vertical = Dimens.radiusSmall),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusLg)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.width(ROW_BADGE_SIZE)
         ) {
             AchievementBadge(
-                badgePath = achievement.badgeUrl,
+                badgePath = achievement.badgeUrl.takeUnless { achievement.isConcealed },
                 tier = tier,
                 size = ROW_BADGE_SIZE,
-                contentDescription = achievement.title
+                contentDescription = achievement.titleText()
             )
-            Text(
-                text = pluralStringResource(
-                    R.plurals.gamedetail_achievement_strip_points,
-                    achievement.points,
-                    achievement.points
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                color = accentColor.copy(alpha = 0.8f),
-                modifier = Modifier.padding(top = Dimens.borderMedium)
-            )
+            achievement.worthText()?.let { worth ->
+                Text(
+                    text = worth,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = accentColor.copy(alpha = 0.8f),
+                    modifier = Modifier.padding(top = Dimens.borderMedium)
+                )
+            }
         }
 
         Column(
@@ -102,7 +102,7 @@ fun AchievementRow(
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
             ) {
                 Text(
-                    text = achievement.title,
+                    text = achievement.titleText(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = accentColor,
                     maxLines = 1,
@@ -111,9 +111,9 @@ fun AchievementRow(
                 )
                 AchievementTypeBadge(type = achievement.type)
             }
-            if (!achievement.description.isNullOrBlank()) {
+            achievement.descriptionText()?.let { description ->
                 Text(
-                    text = achievement.description,
+                    text = description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -139,7 +139,7 @@ fun AchievementTypeBadge(
         color = color,
         maxLines = 1,
         modifier = modifier
-            .background(color.copy(alpha = 0.15f), RoundedCornerShape(Dimens.radiusSm))
+            .background(color.copy(alpha = 0.15f), RoundedCornerShape(Dimens.radiusSmall))
             .padding(horizontal = Dimens.spacingXs, vertical = Dimens.borderMedium)
     )
 }
@@ -218,7 +218,7 @@ fun AchievementList(
         }
         itemsIndexed(
             items = ordered.take(unlockedCount),
-            key = { _, achievement -> achievement.raId }
+            key = { _, achievement -> achievement.key }
         ) { index, achievement ->
             AchievementRow(
                 achievement = achievement,
@@ -236,7 +236,7 @@ fun AchievementList(
         }
         itemsIndexed(
             items = ordered.drop(unlockedCount),
-            key = { _, achievement -> achievement.raId }
+            key = { _, achievement -> achievement.key }
         ) { index, achievement ->
             val orderedIndex = index + unlockedCount
             AchievementRow(

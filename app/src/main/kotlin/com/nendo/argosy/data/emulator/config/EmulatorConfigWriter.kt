@@ -347,7 +347,7 @@ internal class ConfigWriteEngine(
 
         override fun replace(path: String, bytes: ByteArray): Boolean {
             val dir = path.substringBeforeLast('/')
-            return fal.prepareSaveAccess(dir) && fal.writeBytes(path, bytes) && fal.commitSaveAccess(dir)
+            return fal.prepareFolderAccess(dir) && fal.writeBytes(path, bytes) && fal.commitSaveAccess(dir)
         }
     }
 

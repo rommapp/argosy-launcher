@@ -1,8 +1,8 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
 import com.nendo.argosy.data.local.entity.PlatformEntity
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import io.mockk.coEvery
@@ -19,8 +19,8 @@ import org.junit.Test
 
 class SyncSettingsDelegatePlatformFiltersTest {
 
-    private val preferences: UserPreferencesRepository = mockk(relaxed = true) {
-        every { this@mockk.preferences } returns MutableStateFlow(UserPreferences())
+    private val preferences: SyncPreferencesRepository = mockk(relaxed = true) {
+        every { this@mockk.preferences } returns MutableStateFlow(SyncPreferences())
     }
     private val platforms: PlatformRepository = mockk(relaxed = true) {
         every { observeAllPlatforms() } returns MutableStateFlow(
@@ -36,7 +36,8 @@ class SyncSettingsDelegatePlatformFiltersTest {
 
     private fun delegate() = SyncSettingsDelegate(
         application = mockk(relaxed = true),
-        preferencesRepository = preferences,
+        syncPreferences = preferences,
+        builtinEmulatorPreferences = mockk(relaxed = true),
         saveSyncRepository = mockk(relaxed = true),
         saveCacheRepository = mockk(relaxed = true),
         stateCacheManager = mockk(relaxed = true),

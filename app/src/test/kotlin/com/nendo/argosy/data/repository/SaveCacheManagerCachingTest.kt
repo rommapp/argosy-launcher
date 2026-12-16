@@ -4,11 +4,13 @@ import android.content.Context
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.fixtures.legacyServer
 import com.nendo.argosy.data.sync.fixtures.realFsFal
+import com.nendo.argosy.data.sync.fixtures.snapshotServer
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.SigilCollect
@@ -20,6 +22,7 @@ import io.mockk.slot
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -37,9 +40,9 @@ class SaveCacheManagerCachingTest {
     private val context = mockk<Context>(relaxed = true)
     private val saveCacheDao = mockk<SaveCacheDao>(relaxed = true)
     private val saveSyncDao = mockk<com.nendo.argosy.data.local.dao.SaveSyncDao>(relaxed = true)
+    private val pendingSyncQueueDao = mockk<com.nendo.argosy.data.local.dao.PendingSyncQueueDao>(relaxed = true)
     private val gameDao = mockk<GameDao>(relaxed = true)
     private val ownershipTracker = mockk<com.nendo.argosy.data.sync.SaveOwnershipTracker>(relaxed = true)
-    private val preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true)
     private val syncPreferencesRepository = mockk<com.nendo.argosy.data.preferences.SyncPreferencesRepository>(relaxed = true)
     private val savePathResolver = mockk<com.nendo.argosy.data.sync.SavePathResolver>(relaxed = true)
     private val saveHandlerRegistry = mockk<PlatformSaveHandlerRegistry>(relaxed = true)
@@ -51,7 +54,7 @@ class SaveCacheManagerCachingTest {
         tempDir = createTempDirectory("save_cache_caching").toFile()
         every { context.filesDir } returns tempDir
         every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences())
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences())
         every { saveHandlerRegistry.getFolderHandler(any()) } returns null
         coEvery { saveCacheDao.getByGameAndHash(any(), any(), any()) } returns null
         coEvery { saveCacheDao.insert(any()) } returns 1L
@@ -59,14 +62,18 @@ class SaveCacheManagerCachingTest {
         coEvery { syncPreferencesRepository.isSecureSaves() } returns true
         coEvery { ownershipTracker.otherGameAt(any(), any(), any()) } returns null
 
-        val archiver = SaveArchiver(mockk<AndroidDataAccessor>(relaxed = true), fal)
-        manager = SaveCacheManager(
+        manager = managerOn(legacyServer())
+    }
+
+    private val archiver = SaveArchiver(mockk<AndroidDataAccessor>(relaxed = true), fal)
+
+    private fun managerOn(server: dagger.Lazy<RomMConnectionManager>) =
+        SaveCacheManager(
             context = context,
             saveCacheDao = saveCacheDao,
             saveSyncDao = saveSyncDao,
-            pendingSyncQueueDao = mockk(relaxed = true),
+            pendingSyncQueueDao = pendingSyncQueueDao,
             gameDao = gameDao,
-            preferencesRepository = preferencesRepository,
             syncPreferencesRepository = syncPreferencesRepository,
             savePathResolver = savePathResolver,
             saveArchiver = archiver,
@@ -78,7 +85,52 @@ class SaveCacheManagerCachingTest {
             gciSaveHandler = GciSaveHandler(context, fal, archiver),
             sigilSaveHandler = sigil,
             emulatorResolver = mockk(relaxed = true),
+            connectionManager = server,
         )
+
+    private fun hardcoreSave(): File =
+        File(tempDir, "saves/game.srm").apply { parentFile?.mkdirs(); writeBytes(byteArrayOf(4, 5, 6)) }
+
+    private suspend fun cacheHardcore(manager: SaveCacheManager, save: File): SaveCacheEntity {
+        val inserted = slot<SaveCacheEntity>()
+        coEvery { saveCacheDao.insert(capture(inserted)) } returns 1L
+        manager.cacheCurrentSave(1L, "builtin", save.absolutePath, isHardcore = true)
+        return inserted.captured
+    }
+
+    @Test
+    fun `a hardcore save cached against a snapshot server keeps its bytes and still resumes hardcore`() = runTest {
+        val onSnapshots = managerOn(snapshotServer())
+        val row = cacheHardcore(onSnapshots, hardcoreSave())
+
+        assertArrayEquals(byteArrayOf(4, 5, 6), onSnapshots.getCacheFile(row).readBytes())
+        assertTrue(row.isHardcore)
+        assertTrue(onSnapshots.isValidHardcoreSave(row))
+    }
+
+    @Test
+    fun `a hardcore save cached against a legacy server carries the trailer it is validated by`() = runTest {
+        val row = cacheHardcore(manager, hardcoreSave())
+
+        assertTrue(archiver.hasHardcoreTrailer(manager.getCacheFile(row)))
+        assertTrue(manager.isValidHardcoreSave(row))
+    }
+
+    @Test
+    fun `a legacy server still refuses a hardcore row whose file lost its trailer`() = runTest {
+        val row = cacheHardcore(managerOn(snapshotServer()), hardcoreSave())
+
+        assertFalse(manager.isValidHardcoreSave(row))
+    }
+
+    @Test
+    fun `a casual row is never a valid hardcore save, whatever the server`() = runTest {
+        val onSnapshots = managerOn(snapshotServer())
+        val inserted = slot<SaveCacheEntity>()
+        coEvery { saveCacheDao.insert(capture(inserted)) } returns 1L
+        onSnapshots.cacheCurrentSave(1L, "builtin", hardcoreSave().absolutePath, isHardcore = false)
+
+        assertFalse(onSnapshots.isValidHardcoreSave(inserted.captured))
     }
 
     @Test
@@ -114,6 +166,42 @@ class SaveCacheManagerCachingTest {
             SaveCacheManager.CacheResult.Failed,
             manager.cacheCurrentSave(1L, "builtin", missing.absolutePath)
         )
+    }
+
+    @Test
+    fun `an empty unrouted save file has nothing to cache`() = runTest {
+        val empty = File(tempDir, "roms/nds/game.sav").apply { parentFile?.mkdirs(); writeBytes(ByteArray(0)) }
+
+        assertEquals(
+            SaveCacheManager.CacheResult.Absent,
+            manager.cacheCurrentSave(1L, "melonds", empty.absolutePath)
+        )
+        assertEquals(SaveCacheManager.LocalSaveProbe.Absent, manager.probeLocalSave(empty.absolutePath, 1L, "melonds"))
+        coVerify(exactly = 0) { saveCacheDao.insert(any()) }
+    }
+
+    @Test
+    fun `a save whose folder access could not be prepared is neither cached nor read as a save`() = runTest {
+        val save = File(tempDir, "roms/nds/stale.sav").apply { parentFile?.mkdirs(); writeBytes(byteArrayOf(1, 2, 3)) }
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+
+        assertEquals(SaveCacheManager.CacheResult.Failed, manager.cacheCurrentSave(1L, "melonds", save.absolutePath))
+        assertEquals(SaveCacheManager.LocalSaveProbe.Unreadable, manager.probeLocalSave(save.absolutePath, 1L, "melonds"))
+        coVerify(exactly = 0) { saveCacheDao.insert(any()) }
+    }
+
+    @Test
+    fun `an empty save file Sigil cannot read has nothing to cache`() = runTest {
+        val empty = File(tempDir, "roms/gba/game.sav").apply { parentFile?.mkdirs(); writeBytes(ByteArray(0)) }
+        coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.Unreadable("unsupported format")
+        coEvery { sigil.collectHashes(any(), any(), any()) } returns SigilCollect.Unreadable("unsupported format")
+
+        assertEquals(
+            SaveCacheManager.CacheResult.Absent,
+            manager.cacheCurrentSave(1L, "pizzaboy_gba", empty.absolutePath)
+        )
+        assertEquals(SaveCacheManager.LocalSaveProbe.Absent, manager.probeLocalSave(empty.absolutePath, 1L, "pizzaboy_gba"))
+        coVerify(exactly = 0) { saveCacheDao.insert(any()) }
     }
 
     @Test
@@ -278,7 +366,7 @@ class SaveCacheManagerCachingTest {
             row(1, isActive = true), row(2, dirty = true), row(3, hardcore = true),
             row(6).copy(rommSaveId = 60L), row(4), row(5)
         )
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences(saveCacheLimit = 1))
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences(saveCacheLimit = 1))
         coEvery { gameDao.getById(1L) } returns serverBackedGame()
         coEvery { saveCacheDao.getByGameAndOwner(1L, any()) } returns oldest + row(7) + row(8)
         coEvery { saveCacheDao.getOldestUnlockedForOwnerExcluding(1L, any(), any()) } returns oldest
@@ -300,7 +388,7 @@ class SaveCacheManagerCachingTest {
         val newest = (11L..15L).map { row(it, 10 * day + it) }
         val dayOne = listOf(row(1, day + 10), row(2, day + 20), row(3, day + 30))
         val dayTwo = listOf(row(4, 2 * day + 10), row(5, 2 * day + 20))
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences(saveCacheLimit = 1))
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences(saveCacheLimit = 1))
         coEvery { gameDao.getById(2L) } returns localGame()
         coEvery { saveCacheDao.getByGameAndOwner(2L, any()) } returns dayOne + dayTwo + newest
         coEvery { saveCacheDao.getOldestUnlockedForOwnerExcluding(2L, any(), any()) } returns dayOne + dayTwo
@@ -310,6 +398,63 @@ class SaveCacheManagerCachingTest {
         manager.pruneOldCaches(2L, null)
 
         assertEquals(listOf(1L, 2L, 4L), deleted.captured)
+    }
+
+    private fun largeRow(id: Long, mib: Long) = SaveCacheEntity(
+        id = id, gameId = 9L, emulatorId = "eden", cachedAt = Instant.ofEpochSecond(id),
+        saveSize = mib * 1024 * 1024, cachePath = "dqb2/$id.zip"
+    )
+
+    private suspend fun pruneLarge(rows: List<SaveCacheEntity>): List<Long> {
+        coEvery { saveCacheDao.getByGameAndOwner(9L, any()) } returns rows
+        coEvery { pendingSyncQueueDao.getPinnedCacheIdsForGame(9L) } returns emptyList()
+        val deleted = io.mockk.slot<List<Long>>()
+        coEvery { saveCacheDao.deleteByIds(capture(deleted)) } returns Unit
+        manager.pruneOldCaches(9L, 3L)
+        return if (deleted.isCaptured) deleted.captured.sorted() else emptyList()
+    }
+
+    @Test
+    fun `a game of gigabyte saves keeps its three newest copies, server-held ones beyond them go`() = runTest {
+        val rows = (1L..5L).map { largeRow(it, mib = 1200) }.map { if (it.id == 1L) it.copy(rommSaveId = 10L) else it }
+
+        assertEquals(listOf(1L, 2L), pruneLarge(rows))
+    }
+
+    @Test
+    fun `a game of large saves keeps every newest copy that fits in three gigabytes`() = runTest {
+        val rows = (1L..40L).map { largeRow(it, mib = 100) }
+
+        assertEquals((1L..10L).toList(), pruneLarge(rows))
+    }
+
+    @Test
+    fun `a copy that fills the three gigabytes exactly is kept`() = runTest {
+        val rows = listOf(largeRow(1, mib = 1024), largeRow(2, mib = 1024), largeRow(3, mib = 1024), largeRow(4, mib = 1024))
+            .let { it + largeRow(5, mib = 64).copy(cachedAt = Instant.ofEpochSecond(0)) }
+
+        assertEquals(listOf(1L, 5L), pruneLarge(rows))
+    }
+
+    @Test
+    fun `pruning large saves never drops the active, unsent, locked, hardcore or conflict-held copy`() = runTest {
+        val rows = (1L..9L).map { largeRow(it, mib = 1200) }.mapIndexed { i, row ->
+            when (i) {
+                0 -> row.copy(isActive = true)
+                1 -> row.copy(needsRemoteSync = true)
+                2 -> row.copy(isLocked = true)
+                3 -> row.copy(isHardcore = true)
+                else -> row
+            }
+        }
+        coEvery { pendingSyncQueueDao.getPinnedCacheIdsForGame(9L) } returns listOf(5L)
+        coEvery { saveCacheDao.getByGameAndOwner(9L, any()) } returns rows
+        val deleted = io.mockk.slot<List<Long>>()
+        coEvery { saveCacheDao.deleteByIds(capture(deleted)) } returns Unit
+
+        manager.pruneOldCaches(9L, 3L)
+
+        assertEquals(listOf(6L), deleted.captured.sorted())
     }
 
     @Test

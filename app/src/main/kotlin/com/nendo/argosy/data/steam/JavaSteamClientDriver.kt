@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.steam
 
 import android.util.Log
+import com.nendo.argosy.data.repository.SteamAchievementsRepository
+import com.nendo.argosy.data.steam.achievements.SteamAchievementReader
 import com.nendo.argosy.data.steam.cloud.SteamCloudReader
 import com.nendo.argosy.util.SafeCoroutineScope
 import `in`.dragonbra.javasteam.enums.EResult
@@ -21,6 +23,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.io.Closeable
+import java.util.EnumSet
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,8 +34,10 @@ private const val TAG = "JavaSteamClientDriver"
 class JavaSteamClientDriver @Inject constructor(
     private val steamAuthManager: SteamAuthManager,
     private val steamLibraryManager: SteamLibraryManager,
-    private val steamCloudReader: SteamCloudReader
-) : SteamClientDriver {
+    private val steamCloudReader: SteamCloudReader,
+    private val steamAchievementReader: SteamAchievementReader,
+    private val steamAchievements: dagger.Lazy<SteamAchievementsRepository>
+): SteamClientDriver {
 
     private class Session(
         val client: SteamClient,
@@ -127,7 +132,8 @@ class JavaSteamClientDriver @Inject constructor(
         val configuration = SteamConfiguration.create { builder ->
             builder
                 .withConnectionTimeout(60_000L)
-                .withProtocolTypes(ProtocolTypes.TCP)
+                .withProtocolTypes(EnumSet.of(ProtocolTypes.TCP, ProtocolTypes.WEB_SOCKET))
+                .withServerListProvider(SteamServerListProvider(httpClient))
                 .withHttpClient(httpClient)
         }
         val client = SteamClient(configuration)
@@ -142,6 +148,7 @@ class JavaSteamClientDriver @Inject constructor(
         } else {
             steamCloudReader.detach()
         }
+        steamAchievementReader.attach(client)
 
         val built = Session(client, callbackManager, user, subscribe(client, callbackManager, user))
         session = built
@@ -164,6 +171,7 @@ class JavaSteamClientDriver @Inject constructor(
                 Log.d(TAG, "Logged on as ${callback.clientSteamID}")
                 steamAuthManager.onLoggedOn(callback)
                 listener(SteamClientEvent.LoggedOn)
+                steamAchievements.get().requestCounts()
             } else {
                 Log.e(TAG, "Login failed: ${callback.result}")
                 steamAuthManager.onLoginFailed(callback.result)

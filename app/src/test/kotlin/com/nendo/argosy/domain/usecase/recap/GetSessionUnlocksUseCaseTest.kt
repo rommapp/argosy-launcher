@@ -13,6 +13,8 @@ import com.nendo.argosy.data.repository.RA_BADGE_BASE_URL
 import com.nendo.argosy.data.repository.RaMetadataSource
 import com.nendo.argosy.data.repository.RaMetadataSource.Companion.toEarnedAchievements
 import com.nendo.argosy.data.repository.RaUnlockEvidence
+import com.nendo.argosy.data.repository.SteamAchievementsRepository
+import com.nendo.argosy.domain.model.SessionUnlock
 import com.nendo.argosy.domain.model.SnapshotUnlock
 import com.nendo.argosy.domain.model.WindowUnlock
 import io.mockk.coEvery
@@ -35,7 +37,21 @@ class GetSessionUnlocksUseCaseTest {
     private val metadataSource: RaMetadataSource = mockk()
     private val achievementDao: AchievementDao = mockk()
     private val gameDao: GameDao = mockk()
-    private val useCase = GetSessionUnlocksUseCase(metadataSource, achievementDao, gameDao)
+    private val steamAchievements: SteamAchievementsRepository = mockk {
+        coEvery { unlocksBetween(any(), any(), any(), any()) } returns emptyList()
+    }
+    private val useCase = GetSessionUnlocksUseCase(metadataSource, achievementDao, gameDao, steamAchievements)
+
+    @Test
+    fun `a game without an ra id reads its Steam unlocks to the whole second`() = runTest {
+        val unlock = mockk<SessionUnlock>()
+        coEvery {
+            steamAchievements.unlocksBetween(start, end.plusSeconds(1), gameId = 1L, hiddenIgdbIds = emptyList())
+        } returns listOf(unlock)
+
+        assertEquals(listOf(unlock), useCase.inWindow(1L, null, 7L, start.plusMillis(900), end))
+        coVerify(exactly = 0) { metadataSource.unlockEvidence(any(), any(), any()) }
+    }
 
     private fun row(
         badgeId: String,

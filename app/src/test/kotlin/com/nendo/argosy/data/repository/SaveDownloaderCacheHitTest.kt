@@ -37,7 +37,7 @@ class SaveDownloaderCacheHitTest {
     private val saveCacheDao: com.nendo.argosy.data.local.dao.SaveCacheDao = mockk(relaxed = true)
     private val saveCacheManager: SaveCacheManager = mockk(relaxed = true)
     private val activeSaveRepository: ActiveSaveRepository = mockk(relaxed = true)
-    private val fal: FileAccessLayer = mockk(relaxed = true)
+    private val fal: FileAccessLayer = mockk(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true }
     private val savePathResolver: SavePathResolver = mockk(relaxed = true)
 
     private val downloader = SaveDownloader(
@@ -123,6 +123,18 @@ class SaveDownloaderCacheHitTest {
     }
 
     @Test
+    fun `a game with no ROM file downloads when Peanuts can run it and is skipped when nothing can`() = runTest {
+        val game = gameDao.getById(gameId)!!
+        coEvery { gameDao.getById(gameId) } returns game.copy(localPath = null)
+        downloader.downloadSave(gameId, "mgba")
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+
+        coEvery { gameDao.getById(gameId) } returns game.copy(localPath = null, playableInPeanuts = true)
+        downloader.downloadSave(gameId, "mgba")
+        coVerify(exactly = 1) { saveCacheManager.restoreSave(cachedId, savePath, "mgba") }
+    }
+
+    @Test
     fun `the save the server named is fetched even when the sync row still points at an older one`() = runTest {
         val newerId = 43L
         coEvery { api.getSaveWithDevice(newerId, "device-abc") } returns Response.success(
@@ -155,6 +167,20 @@ class SaveDownloaderCacheHitTest {
 
         assertTrue(result is SaveSyncResult.Error)
         coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+    }
+
+    @Test
+    fun `nothing is protected, restored or fetched when the save folder cannot be opened`() = runTest {
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+
+        val result = downloader.downloadSave(gameId, "mgba")
+
+        assertEquals(SaveSyncResult.Error(com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED), result)
+        coVerify(exactly = 0) { saveCacheManager.protectBeforeOverwrite(any(), any(), any()) }
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+        coVerify(exactly = 0) { api.downloadSaveContentWithDevice(any(), any(), any()) }
+        coVerify(exactly = 0) { api.downloadRaw(any()) }
+        coVerify(exactly = 0) { activeSaveRepository.activateCache(any(), any()) }
     }
 
     @Test

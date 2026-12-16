@@ -11,6 +11,17 @@ object RouteRestore {
         Screen.PostEditor.route
     )
 
+    private val placeKeeping: Set<String> =
+        NavRing.PAGES.map { it.route }.toSet() - Screen.Settings.route +
+            setOf(Screen.NowPlaying.route, Screen.AvatarDoodle.route)
+
+    /**
+     * Whether opening [route] from the drawer, nav bar or quick panel returns to where the player
+     * left it. False for Settings and for a route that names its target: a restored entry keeps
+     * its old arguments.
+     */
+    fun keepsPlace(route: String): Boolean = route in placeKeeping
+
     fun concreteRoute(pattern: String, args: Map<String, String>, encode: (String) -> String): String? {
         if (pattern in unrestorable) return null
         val path = pattern.substringBefore('?').split('/').map { segment ->

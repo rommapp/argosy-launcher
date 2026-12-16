@@ -8,9 +8,8 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
@@ -49,7 +48,6 @@ class SaveCacheRestoreTargetTest {
     private val saveCacheDao = mockk<SaveCacheDao>(relaxed = true)
     private val saveSyncDao = mockk<SaveSyncDao>(relaxed = true)
     private val gameDao = mockk<GameDao>(relaxed = true)
-    private val preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true)
     private val syncPreferencesRepository = mockk<SyncPreferencesRepository>(relaxed = true)
     private val saveHandlerRegistry = mockk<PlatformSaveHandlerRegistry>(relaxed = true)
     private val saveUnitResolver = mockk<SaveUnitResolver>(relaxed = true)
@@ -61,7 +59,7 @@ class SaveCacheRestoreTargetTest {
         tempDir = createTempDirectory("save_cache_restore_target").toFile()
         every { context.filesDir } returns tempDir
         every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences())
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences())
         every { saveHandlerRegistry.getFolderHandler(any()) } returns null
         coEvery { syncPreferencesRepository.isSecureSaves() } returns true
         coEvery { syncPreferencesRepository.getRommUserId() } returns OWNER
@@ -70,8 +68,10 @@ class SaveCacheRestoreTargetTest {
         coEvery { saveUnitResolver.layoutFor(any(), any(), any()) } returns null
         coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
         coEvery { sigil.localRoute(any(), any()) } returns null
+        coEvery { sigil.saveWithin(any(), any(), any()) } returns null
         coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.NotRouted
-        coEvery { sigil.restore(any(), any(), any()) } returns SigilRestore.NotRouted
+        coEvery { sigil.collectHashes(any(), any(), any()) } returns SigilCollect.NotRouted
+        coEvery { sigil.restore(any(), any(), any(), any()) } returns SigilRestore.NotRouted
 
         val fal = realFsFal()
         archiver = SaveArchiver(mockk<AndroidDataAccessor>(relaxed = true), fal)
@@ -81,7 +81,6 @@ class SaveCacheRestoreTargetTest {
             saveSyncDao = saveSyncDao,
             pendingSyncQueueDao = mockk(relaxed = true),
             gameDao = gameDao,
-            preferencesRepository = preferencesRepository,
             syncPreferencesRepository = syncPreferencesRepository,
             savePathResolver = mockk(relaxed = true),
             saveArchiver = archiver,
@@ -93,6 +92,7 @@ class SaveCacheRestoreTargetTest {
             gciSaveHandler = GciSaveHandler(context, fal, archiver),
             sigilSaveHandler = sigil,
             emulatorResolver = mockk(relaxed = true),
+            connectionManager = com.nendo.argosy.data.sync.fixtures.legacyServer(),
         )
     }
 
@@ -124,12 +124,12 @@ class SaveCacheRestoreTargetTest {
         cachedRow(SaveCacheEntity.FORMAT_NEUTRAL)
         val route = SigilRoute("pcsx_rearmed", File(tempDir, "builtin/saves").absolutePath, null, null, libretro = true)
         coEvery { sigil.localRoute(GAME_ID, TARGET) } returns route
-        coEvery { sigil.restoreInto(route, GAME_ID, any()) } returns SigilRestore.Restored(hardcoreMarker = false)
+        coEvery { sigil.restoreInto(route, GAME_ID, any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
         val target = route.root
 
         assertTrue(manager.restoreSave(ROW_ID, target, TARGET))
 
-        coVerify(exactly = 1) { sigil.restoreInto(route, GAME_ID, any()) }
+        coVerify(exactly = 1) { sigil.restoreInto(route, GAME_ID, any(), File(CACHE_PATH).name) }
         coVerify(exactly = 1) { ownership.record(target, TARGET, any(), GAME_ID, any()) }
         coVerify(exactly = 0) { ownership.record(target, SOURCE, any(), any(), any()) }
     }
@@ -137,8 +137,8 @@ class SaveCacheRestoreTargetTest {
     @Test
     fun `the hash check after a restore reads the save as the target emulator`() = runTest {
         cachedRow(SaveCacheEntity.FORMAT_NATIVE)
-        coEvery { sigil.collect(GAME_ID, TARGET, any()) } returns
-            SigilCollect.Found(byteArrayOf(1), "Lunar.srm", "target-unit-hash", "target-unit-identity")
+        coEvery { sigil.collectHashes(GAME_ID, TARGET, any()) } returns
+            SigilCollect.Found(null, 1L, "Lunar.srm", "target-unit-hash", "target-unit-identity")
         val target = File(tempDir, "builtin/saves/Lunar.srm").absolutePath
 
         assertFalse(manager.restoreSave(ROW_ID, target, TARGET))
@@ -179,11 +179,13 @@ class SaveCacheRestoreTargetTest {
         val root = File(tempDir, "builtin/memcards")
         coEvery { sigil.localRoute(GAME_ID, TARGET) } returns
             SigilRoute("pcsx2", root.absolutePath, null, null, libretro = true)
-        coEvery { sigil.restore(GAME_ID, any(), TARGET) } returns SigilRestore.Restored(hardcoreMarker = false)
+        coEvery { sigil.restore(GAME_ID, any(), TARGET, any()) } returns SigilRestore.Restored(hardcoreMarker = false)
 
         assertTrue(manager.restoreSave(ROW_ID, root.absolutePath, TARGET))
 
-        coVerify(exactly = 1) { sigil.restore(GAME_ID, File(tempDir, "save_cache/$CACHE_PATH"), TARGET) }
+        coVerify(exactly = 1) {
+            sigil.restore(GAME_ID, File(tempDir, "save_cache/$CACHE_PATH"), TARGET, File(CACHE_PATH).name)
+        }
         assertFalse(root.exists())
     }
 

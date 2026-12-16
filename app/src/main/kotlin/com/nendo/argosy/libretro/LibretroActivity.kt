@@ -25,7 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.snapshotFlow
@@ -37,8 +37,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import com.nendo.argosy.ui.input.toGamepadEvent
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,8 +47,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import com.nendo.argosy.core.notification.NotificationText
-import com.nendo.argosy.libretro.ui.RAConnectionStatus
-import com.nendo.argosy.libretro.ui.toInGameNotice
+import com.nendo.argosy.libretro.ui.RANoticeStack
 import com.nendo.argosy.ui.notification.InGameNotice
 import com.nendo.argosy.ui.notification.InGameNoticeHost
 import com.nendo.argosy.ui.notification.InGameNoticeOverlay
@@ -57,8 +57,9 @@ import com.nendo.argosy.ui.notification.bandEdgeInsets
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.common.OverlayKind
 import com.nendo.argosy.ui.common.OverlayRequest
+import com.nendo.argosy.ui.common.editIn
+import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.overlayAlignment
-import com.nendo.argosy.ui.common.overlayCorner
 import com.nendo.argosy.ui.common.placeOverlays
 import com.nendo.argosy.ui.components.launch.LaunchStatusLine
 import com.nendo.argosy.ui.components.launch.LaunchStatusPhase
@@ -69,10 +70,9 @@ import com.nendo.argosy.core.input.HomeKeys
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isPhysicalGamepad
 import com.nendo.argosy.core.input.VirtualPad
-import com.nendo.argosy.ui.input.LocalABIconsSwapped
-import com.nendo.argosy.ui.input.LocalSwapStartSelect
-import com.nendo.argosy.ui.input.LocalXYIconsSwapped
-import com.nendo.argosy.ui.input.buttonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
+import com.nendo.argosy.ui.input.buttonGlyphs
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.nendo.argosy.BuildConfig
@@ -89,6 +89,12 @@ import com.nendo.argosy.data.local.dao.CheatDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.platform.PlatformWeightRegistry
 import com.nendo.argosy.data.preferences.EffectiveLibretroSettingsResolver
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.DsScreenLayoutPreferencesRepository
+import com.nendo.argosy.data.preferences.DsScreenLayouts
+import com.nendo.argosy.data.preferences.step
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.InputConfigRepository
@@ -144,6 +150,7 @@ import com.nendo.argosy.libretro.frame.FrameDownloader
 import com.nendo.argosy.libretro.frame.FrameManager
 import com.nendo.argosy.libretro.frame.FrameRegistry
 import com.nendo.argosy.libretro.ui.InGameFrameScreen
+import com.nendo.argosy.libretro.shader.ShaderChainConfig
 import com.nendo.argosy.libretro.shader.ShaderChainManager
 import com.nendo.argosy.libretro.shader.ShaderDownloader
 import com.nendo.argosy.libretro.shader.ShaderPreviewRenderer
@@ -160,6 +167,7 @@ import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.util.SafeCoroutineScope
 import com.nendo.argosy.data.emulator.background.TaskSnapshots
 import com.nendo.argosy.util.fixedRequest
+import com.nendo.argosy.util.isTelevision
 import com.nendo.argosy.util.hideSystemBars
 import com.nendo.argosy.util.installImmersiveMode
 import com.nendo.argosy.util.isOnMainDisplay
@@ -217,10 +225,18 @@ open class LibretroActivity : ComponentActivity() {
     @Inject lateinit var playSessionTracker: PlaySessionTracker
     @Inject lateinit var keepAlivePolicy: com.nendo.argosy.data.emulator.background.KeepAlivePolicy
     @Inject lateinit var quickPanelOverlay: com.nendo.argosy.ui.quickpanel.QuickPanelOverlay
+    @Inject lateinit var gameOverlayLayouts: com.nendo.argosy.data.repository.GameOverlayLayoutRepository
+    @Inject lateinit var hardwareStatsReader: com.nendo.argosy.hardware.HardwareStatsReader
+    @Inject lateinit var gameFrameProbe: com.nendo.argosy.hardware.overlay.GameFrameProbe
+    @Inject lateinit var performanceProfileSession: com.nendo.argosy.hardware.PerformanceProfileSession
     @Inject lateinit var resumeOverlay: dagger.Lazy<com.nendo.argosy.ui.screens.running.ResumeOverlay>
     @Inject lateinit var hapticManager: com.nendo.argosy.ui.input.HapticFeedbackManager
     @Inject lateinit var soundManager: com.nendo.argosy.ui.input.SoundFeedbackManager
     @Inject lateinit var preferencesRepository: UserPreferencesRepository
+    @Inject lateinit var builtinPreferencesRepository: BuiltinEmulatorPreferencesRepository
+    @Inject lateinit var displayPreferencesRepository: DisplayPreferencesRepository
+    @Inject lateinit var dsScreenLayoutPreferences: DsScreenLayoutPreferencesRepository
+    @Inject lateinit var syncPreferencesRepository: SyncPreferencesRepository
     @Inject lateinit var touchLayoutRepository: com.nendo.argosy.data.repository.TouchLayoutRepository
     @Inject lateinit var inputConfigRepository: InputConfigRepository
     @Inject lateinit var connectedControllerTracker: ConnectedControllerTracker
@@ -269,9 +285,14 @@ open class LibretroActivity : ComponentActivity() {
             highlightStore = documentHighlightStore
         )
     }
+    private val slotTuningControls by lazy {
+        (sessionLink as? com.nendo.argosy.libretro.slot.RemoteGameSessionLink)
+            ?.let { com.nendo.argosy.libretro.slot.SlotTuningControls(it) }
+    }
     private var readerKind by mutableStateOf<com.nendo.argosy.libretro.ui.InGameDocumentKind?>(null)
 
     @Volatile private var coreLoadedSuccessfully = false
+    private var tuningSignalsJob: kotlinx.coroutines.Job? = null
 
     /**
      * Set when the core rejected the content, which the GL surface coming up does not tell us.
@@ -305,6 +326,12 @@ open class LibretroActivity : ComponentActivity() {
     private var rollingSaveJob: Job? = null
     private var saveWriteWatchJob: Job? = null
     private var saveWrittenAt by mutableStateOf(0L)
+    private var lastSaveWrittenAtMs by mutableStateOf<Long?>(null)
+    private var overlayLayout by mutableStateOf(
+        com.nendo.argosy.data.model.ResolvedOverlayLayout(com.nendo.argosy.data.model.GameOverlayLayout())
+    )
+    private var overlayUniversal by mutableStateOf(com.nendo.argosy.data.model.GameOverlayLayout())
+    private var overlayNoticeClearance by mutableStateOf<Map<NoticeCorner, androidx.compose.ui.unit.Dp>>(emptyMap())
     private var backHoldJob: Job? = null
     private var backHoldFired = false
     private var guideHoldJob: Job? = null
@@ -334,9 +361,9 @@ open class LibretroActivity : ComponentActivity() {
     private fun requestMicrophoneOnFirstUse(granted: Boolean) {
         if (granted || isGuestJoinedSession || !MicrophoneCores.usesHostMicrophone(resolvedCoreId)) return
         lifecycleScope.launch {
-            val alreadyAsked = preferencesRepository.isBuiltinMicPermissionAsked().first()
+            val alreadyAsked = builtinPreferencesRepository.isBuiltinMicPermissionAsked().first()
             if (!MicrophoneCores.shouldRequest(resolvedCoreId, granted, alreadyAsked)) return@launch
-            preferencesRepository.setBuiltinMicPermissionAsked()
+            builtinPreferencesRepository.setBuiltinMicPermissionAsked()
             showNotice(NotificationSeverity.INFO, R.string.ingame_libretro_microphone_request_reason)
             microphonePermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
         }
@@ -391,9 +418,7 @@ open class LibretroActivity : ComponentActivity() {
     private var framesSinceSample = 0
     private var measuredFps by mutableIntStateOf(0)
     private lateinit var audioController: LibretroAudioController
-    private var swapAB by mutableStateOf(false)
-    private var swapXY by mutableStateOf(false)
-    private var swapStartSelect by mutableStateOf(false)
+    private var glyphs by mutableStateOf(ButtonGlyphs())
     private var menuFocusIndex by mutableStateOf(0)
     private lateinit var menuInputHandler: LibretroMenuInputHandler
     private lateinit var gamepadInputBridge: LibretroGamepadInputHandler
@@ -458,6 +483,7 @@ open class LibretroActivity : ComponentActivity() {
     private var corePath: String = ""
     private var resolvedCoreId: String? = null
     private var dualScreenOutput: DualScreenOutput? = null
+    private var dsScreenLayouts = DsScreenLayouts()
     private var secondScreen: SecondScreenPresentation? = null
 
     private var isGamepadConnectedState by mutableStateOf(false)
@@ -534,6 +560,7 @@ open class LibretroActivity : ComponentActivity() {
         } else {
             com.nendo.argosy.libretro.slot.LocalGameSessionLink(
                 playSessionTracker,
+                performanceProfileSession,
                 lifecycleScope,
                 onGuideKey = ::onSystemGuideKey,
                 onNotice = ::showLauncherNotice,
@@ -592,6 +619,7 @@ open class LibretroActivity : ComponentActivity() {
             socialRepository = socialRepository,
             argosSocialService = argosSocialService,
             preferencesRepository = preferencesRepository,
+            syncPreferencesRepository = syncPreferencesRepository,
             scope = lifecycleScope,
             showNotice = { notice -> inGameNotices.show(notice) },
             onFastForwardRelease = { hotkeyDispatcher.releaseFastForward() },
@@ -649,12 +677,12 @@ open class LibretroActivity : ComponentActivity() {
         perGameSettingsEnabled = game?.perGameSettingsEnabled == true
         perGameControlsEnabled = game?.perGameControlsEnabled == true
 
-        initializeSaveState(savesDir, statesDir, activeSaveChannel)
+        initializeSaveState(savesDir, statesDir, game, activeSaveChannel)
         if (hardcoreMode) {
             com.nendo.argosy.DualScreenManagerHolder.instance?.sessionQuickActions = null
         }
         val globalSettings = kotlinx.coroutines.runBlocking {
-            preferencesRepository.getBuiltinEmulatorSettings().first()
+            builtinPreferencesRepository.getBuiltinEmulatorSettings().first()
         }
         val settings = kotlinx.coroutines.runBlocking {
             effectiveLibretroSettingsResolver.getEffectiveSettings(platformId, platformSlug, globalSettings)
@@ -663,7 +691,7 @@ open class LibretroActivity : ComponentActivity() {
         var lastLockOrientation = globalSettings.touchControlsLockOrientation
         var lastShow = globalSettings.showTouchControlsWhenNoGamepad
         lifecycleScope.launch {
-            preferencesRepository.getBuiltinEmulatorSettings().collect {
+            builtinPreferencesRepository.getBuiltinEmulatorSettings().collect {
                 touchSettingsState = it
                 gyroAim.configure(it.gyroAimInvertX, it.gyroAimInvertY, it.gyroAimSensitivity)
                 if (it.touchControlsLockOrientation != lastLockOrientation) {
@@ -687,7 +715,7 @@ open class LibretroActivity : ComponentActivity() {
         }
         applyOrientationLock(globalSettings.touchControlsLockOrientation)
         lifecycleScope.launch {
-            preferencesRepository.userPreferences
+            displayPreferencesRepository.preferences
                 .map { it.screenOrientation }
                 .distinctUntilChanged()
                 .collect { mode ->
@@ -703,6 +731,9 @@ open class LibretroActivity : ComponentActivity() {
 
         corePath = intent.getStringExtra(EXTRA_CORE_PATH)!!
         resolvedCoreId = resolveCoreIdFromPath(corePath)
+        if (DsScreenLayoutOptions.appliesTo(resolvedCoreId)) {
+            dsScreenLayouts = kotlinx.coroutines.runBlocking { dsScreenLayoutPreferences.layouts.first() }
+        }
         if (!isHwCore) {
             com.nendo.argosy.DualScreenManagerHolder.instance?.registerLiveMoveHost(liveMoveHost)
         }
@@ -783,7 +814,6 @@ open class LibretroActivity : ComponentActivity() {
             cheatManager.loadCheats(hardcoreMode)
             achievementBridge.start(gameId, romPath, hardcoreMode, retroView)
             observeRaSessionMode()
-            observeRaNotices()
             observeInGameAchievements()
             offerRaSignIn()
         }
@@ -794,7 +824,7 @@ open class LibretroActivity : ComponentActivity() {
             if (raRepository.isLoggedIn()) return@launch
             val game = withContext(Dispatchers.IO) { gameDao.getById(gameId) } ?: return@launch
             if (game.achievementCount <= 0) return@launch
-            if (!preferencesRepository.claimRaSignInNotice()) return@launch
+            if (!syncPreferencesRepository.claimRaSignInNotice()) return@launch
             showNotice(NotificationSeverity.INFO, R.string.ingame_ra_sign_in_notice)
         }
     }
@@ -802,7 +832,7 @@ open class LibretroActivity : ComponentActivity() {
     private fun initializeControllerNotices() {
         controllerNotices = InGameControllerNotices(
             host = controllerNoticeHost,
-            informational = launchPreferences.notificationsEnabled && launchPreferences.notifyControllers
+            informational = launchPreferences.app.notificationsEnabled && launchPreferences.app.notifyControllers
         )
         portResolver.addPortClaimedListener(seatClaimedListener)
         lifecycleScope.launch(Dispatchers.Main) {
@@ -856,15 +886,6 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun showLauncherNotice(notice: com.nendo.argosy.core.notification.ResolvedNotice) {
         runOnUiThread { inGameNotices.show(notice.asInGameNotice()) }
-    }
-
-    private fun observeRaNotices() {
-        lifecycleScope.launch {
-            snapshotFlow { achievementBridge.currentUnlock }.collect { unlock ->
-                unlock ?: return@collect
-                inGameNotices.show(unlock.toInGameNotice()) { achievementBridge.showNextUnlock() }
-            }
-        }
     }
 
     /**
@@ -930,7 +951,7 @@ open class LibretroActivity : ComponentActivity() {
         launchPreferences = kotlinx.coroutines.runBlocking {
             preferencesRepository.preferences.first()
         }
-        secureSavesEnabled = launchPreferences.secureSaves
+        secureSavesEnabled = launchPreferences.sync.secureSaves
         if (!secureSavesEnabled && launchMode.isHardcore) {
             launchMode = if (launchMode == LaunchMode.RESUME_HARDCORE) LaunchMode.RESUME else LaunchMode.NEW_CASUAL
         }
@@ -1013,11 +1034,15 @@ open class LibretroActivity : ComponentActivity() {
         }
     }
 
-    private fun initializeSaveState(savesDir: File, statesDir: File, channelName: String? = null) {
+    private fun initializeSaveState(
+        savesDir: File,
+        statesDir: File,
+        game: com.nendo.argosy.data.local.entity.GameEntity?,
+        channelName: String?
+    ) {
         val sramPath = File(savesDir, "${File(romPath).nameWithoutExtension}.srm").absolutePath
         val primarySavePath = coreName?.let { layout ->
             kotlinx.coroutines.runBlocking {
-                val game = gameDao.getById(gameId)
                 saveUnitResolver.expectedPrimaryPath(sramPath, layout, platformSlug, File(romPath).name, game)
             }
         } ?: sramPath
@@ -1030,7 +1055,7 @@ open class LibretroActivity : ComponentActivity() {
             saveCacheManager = saveCacheManager,
             diskJudge = activeSaveDiskJudge,
             secureSaves = secureSavesEnabled,
-            ownerUserId = launchPreferences.rommUserId,
+            ownerUserId = launchPreferences.sync.rommUserId,
             usesExternalMemcard = SaveStateManager.usesExternalMemcard(platformSlug),
             channelName = channelName,
             isVariant = variantFileId >= 0,
@@ -1054,6 +1079,7 @@ open class LibretroActivity : ComponentActivity() {
             }
         )
         lifecycleScope.launch(Dispatchers.IO) {
+            saveStateManager.watchOwnedSaveNames(coreName?.let { layout -> saveUnitResolver.ownedNames(layout, game) })
             saveStateManager.watchCoreSaveFiles(sigilSaveHandler.liveSaveFiles(gameId, EmulatorRegistry.BUILTIN_ID))
         }
         saveStateManager.adoptLegacySaveIfMissing()
@@ -1077,28 +1103,42 @@ open class LibretroActivity : ComponentActivity() {
         lifecycleScope.launch {
             sessionLink.saveWrites.collect {
                 val now = System.currentTimeMillis()
+                lastSaveWrittenAtMs = now
                 if (now - saveWrittenAt > SAVE_INDICATOR_MERGE_MS) saveWrittenAt = now
             }
         }
+        lifecycleScope.launch {
+            gameOverlayLayouts.resolved(gameId).collect { overlayLayout = it }
+        }
+        lifecycleScope.launch {
+            gameOverlayLayouts.universal.collect { overlayUniversal = it }
+        }
     }
 
-    private fun applyGlyphSwaps(swaps: com.nendo.argosy.ui.input.ButtonGlyphSwaps) {
-        swapAB = swaps.ab
-        swapXY = swaps.xy
-        swapStartSelect = swaps.startSelect
+    private val overlayLiveSource = com.nendo.argosy.ui.components.overlay.OverlayLiveSource {
+        kotlinx.coroutines.flow.combine(
+            sessionLink.sessionStart,
+            snapshotFlow { lastSaveWrittenAtMs to measuredFps }
+        ) { start, (lastSave, fps) ->
+            com.nendo.argosy.ui.components.overlay.OverlayLiveInputs(
+                sessionStartMs = start?.toEpochMilli(),
+                lastSaveAtMs = lastSave,
+                fps = fps.takeIf { it > 0 }
+            )
+        }
     }
 
     private fun initializeInputHandlers() {
         val inputPrefs = launchPreferences
-        menuWrapMode = inputPrefs.menuWrapMode
+        menuWrapMode = inputPrefs.controls.menuWrapMode
         lifecycleScope.launch {
             connectedControllerTracker.activePad.collect { pad ->
-                applyGlyphSwaps(inputPrefs.buttonGlyphSwaps(pad))
+                glyphs = inputPrefs.buttonGlyphs(pad)
             }
         }
         connectedControllers = inputConfigRepository.observeConnectedControllers()
             .stateIn(lifecycleScope, SharingStarted.Eagerly, emptyList())
-        menuInputHandler = LibretroMenuInputHandler(inputPrefs.controllerProfiles)
+        menuInputHandler = LibretroMenuInputHandler(inputPrefs.controls.controllerProfiles)
         com.nendo.argosy.ui.input.applyFeedbackPreferences(inputPrefs, hapticManager, soundManager)
         gamepadInputBridge = LibretroGamepadInputHandler(
             menuInputHandler = menuInputHandler,
@@ -1117,7 +1157,6 @@ open class LibretroActivity : ComponentActivity() {
             globalSettings = globalSettings,
             platformLibretroSettingsDao = platformLibretroSettingsDao,
             effectiveLibretroSettingsResolver = effectiveLibretroSettingsResolver,
-            preferencesRepository = preferencesRepository,
             frameRegistry = frameRegistry,
             scope = lifecycleScope,
             shaderRegistryProvider = { ShaderRegistry(this) },
@@ -1157,7 +1196,7 @@ open class LibretroActivity : ComponentActivity() {
                 .collect { videoSettings.framesSuppressed = it }
         }
         lifecycleScope.launch {
-            preferencesRepository.preferences
+            displayPreferencesRepository.preferences
                 .combine(connectedControllerTracker.connectedControllerIds) { prefs, connectedIds ->
                     prefs to isGripAutoControllerConnected(
                         autoEnabled = prefs.gripReserveMode == com.nendo.argosy.data.preferences.GripReserveMode.AUTO,
@@ -1249,7 +1288,7 @@ open class LibretroActivity : ComponentActivity() {
                 rumbleEventsEnabled = settings.rumbleEnabled
                 motionSensorsEnabled = settings.motionEnabled
                 coreAccelerometerScale = CoreSensorUnits.accelerometerScale(coreName)
-                variables = coreVariablesFromIntent()
+                variables = launchCoreVariables()
                 preferVulkan = intent.getBooleanExtra(EXTRA_PREFER_VULKAN, false)
                 vulkanDriver = vulkanDriverFromIntent()
             }
@@ -1269,6 +1308,41 @@ open class LibretroActivity : ComponentActivity() {
                 severity = NotificationSeverity.INFO,
                 title = NotificationText.Res(R.string.ingame_libretro_sun_level, listOf(sunLevel, SunLevel.MAX)),
                 key = SUN_LEVEL_NOTICE_KEY
+            )
+        )
+    }
+
+    private fun dsScreenOrientation() = DsScreenLayoutOptions.orientationOf(currentOrientationState)
+
+    private fun dsScreenLayoutVariables(): Map<String, String> =
+        DsScreenLayoutOptions.variablesFor(resolvedCoreId, dsScreenLayouts.layoutFor(dsScreenOrientation()))
+
+    private fun launchCoreVariables(): Array<Variable> {
+        val launched = coreVariablesFromIntent()
+        if (splitOutputForCurrentDisplays() != null) return launched
+        val layout = dsScreenLayoutVariables()
+        if (layout.isEmpty()) return launched
+        val kept = launched.filterNot { it.key in layout }
+        return (kept + layout.map { (key, value) -> Variable(key, value) }).toTypedArray()
+    }
+
+    private fun applyDsScreenLayout() {
+        if (dualScreenOutput != null || !::retroView.isInitialized) return
+        dsScreenLayoutVariables().forEach { (key, value) -> retroView.updateVariables(Variable(key, value)) }
+    }
+
+    private fun stepDsScreenLayout() {
+        if (!DsScreenLayoutOptions.appliesTo(resolvedCoreId) || dualScreenOutput != null) return
+        val orientation = dsScreenOrientation()
+        val next = dsScreenLayouts.layoutFor(orientation).step()
+        dsScreenLayouts = dsScreenLayouts.with(orientation, next)
+        applyDsScreenLayout()
+        lifecycleScope.launch(Dispatchers.IO) { dsScreenLayoutPreferences.setLayout(orientation, next) }
+        inGameNotices.show(
+            InGameNotice(
+                severity = NotificationSeverity.INFO,
+                title = NotificationText.Res(R.string.ingame_libretro_ds_screen_layout, listOf(getString(next.labelRes))),
+                key = DS_SCREEN_LAYOUT_NOTICE_KEY
             )
         )
     }
@@ -1306,6 +1380,7 @@ open class LibretroActivity : ComponentActivity() {
                         if (gameLoadFailed) return@collect
                         coreLoadedSuccessfully = true
                         Log.i(TAG, "[Startup] GL surface created - render pipeline ready")
+                        watchTuningSignals()
                         videoSettings.applyFrame(videoSettings.currentFrame)
                         videoSettings.applyAspectRatio()
                         videoSettings.applyOverscanCrop()
@@ -1399,6 +1474,7 @@ open class LibretroActivity : ComponentActivity() {
             onSpeedrunResetTimer = { speedrunTimer.resetRun() },
             onStepSunLevel = ::stepSunLevel,
             onRecenterGyroAim = { gyroAim.recenter() },
+            onNextScreenLayout = ::stepDsScreenLayout,
             quickSave = ::quickSaveOffMain,
             quickLoad = { onResult -> loadStateOffMain(saveStateManager::performQuickLoad, onResult) },
             onHotkeyFired = { deferredCoreKeys.clear() }
@@ -1500,77 +1576,36 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private val fpsReadoutWanted: Boolean
-        get() = touchSettingsState.hudEnabled && touchSettingsState.hudShowFps
+        get() = overlayLayout.layout.let { it.enabled && it.showFps }
 
     @androidx.compose.runtime.Composable
-    private fun rememberHudState(): com.nendo.argosy.ui.components.InGameStatusHudState {
-        val settings = touchSettingsState
-        val battery = com.nendo.argosy.ui.components.rememberBatteryState().value
+    private fun GameOverlayLayer(modifier: Modifier) {
+        val resolved = overlayLayout
         val sessionStart = sessionLink.sessionStart.collectAsState().value
-        var nowMs by androidx.compose.runtime.remember { mutableLongStateOf(System.currentTimeMillis()) }
-        var nowRealtimeMs by androidx.compose.runtime.remember {
-            mutableLongStateOf(android.os.SystemClock.elapsedRealtime())
+        val pacing = androidx.compose.runtime.remember {
+            gameFrameProbe.pacing(
+                com.nendo.argosy.hardware.overlay.gameWindowMatcher(EmulatorRegistry.BUILTIN_PACKAGE)
+            ).takeIf { gameFrameProbe.isAvailable }
         }
-        androidx.compose.runtime.LaunchedEffect(Unit) {
-            while (true) {
-                nowMs = System.currentTimeMillis()
-                nowRealtimeMs = android.os.SystemClock.elapsedRealtime()
-                kotlinx.coroutines.delay(HUD_TICK_INTERVAL_MS)
-            }
-        }
-        val lastSaveAt = saveStateManager.lastStateWriteRealtimeMs
-        return com.nendo.argosy.ui.components.InGameStatusHudState(
-            batteryLevel = battery.level.takeIf { settings.hudShowBattery && it >= 0 },
-            batteryCharging = battery.isCharging,
-            clock = if (settings.hudShowClock) formatClock(nowMs) else null,
-            sessionElapsed = if (settings.hudShowPlaytime && sessionStart != null) {
-                formatDuration(
-                    java.time.Duration.between(sessionStart, java.time.Instant.ofEpochMilli(nowMs)).seconds
-                )
-            } else {
-                null
-            },
-            fps = if (settings.hudShowFps && !hotkeyDispatcher.isFastForwarding) formatFps(measuredFps) else null,
-            lastSave = if (settings.hudShowLastSave && lastSaveAt != null) {
-                formatAgo((nowRealtimeMs - lastSaveAt) / 1000L)
-            } else {
-                null
-            }
+        val readings = com.nendo.argosy.ui.components.overlay.rememberGameOverlayReadings(
+            layout = resolved.layout,
+            sessionStartMs = sessionStart?.toEpochMilli(),
+            lastSaveAtMs = lastSaveWrittenAtMs,
+            counterFps = measuredFps.takeUnless { hotkeyDispatcher.isFastForwarding },
+            hardwareReader = hardwareStatsReader,
+            pacing = pacing
         )
-    }
-
-    private fun hudCornerFor(value: String): com.nendo.argosy.ui.components.HudCorner =
-        com.nendo.argosy.ui.common.hudCornerFromStored(value)
-
-    private fun formatClock(epochMs: Long): String =
-        com.nendo.argosy.util.formatClockTime(this, epochMs)
-
-    /**
-     * Padded to a stable width so the bar does not resize as the digits change. The readouts are
-     * drawn in a monospaced face, so the leading blanks hold their place rather than collapsing.
-     */
-    private fun formatDuration(totalSeconds: Long): String {
-        val safe = totalSeconds.coerceAtLeast(0L)
-        val hours = safe / 3600
-        val minutes = (safe % 3600) / 60
-        val text = if (hours > 0) {
-            getString(R.string.ingame_libretro_hud_duration_hm, hours, minutes)
-        } else {
-            getString(R.string.ingame_libretro_hud_duration_minutes, minutes)
-        }
-        return text.padStart(HUD_DURATION_WIDTH)
-    }
-
-    private fun formatFps(fps: Int): String =
-        getString(R.string.ingame_libretro_hud_fps_format, fps.toString().padStart(HUD_FPS_DIGITS))
-
-    private fun formatAgo(seconds: Long): String {
-        val safe = seconds.coerceAtLeast(0L)
-        return when {
-            safe < 60 -> getString(R.string.ingame_libretro_hud_last_save_just_now)
-            safe < 3600 -> getString(R.string.ingame_libretro_hud_last_save_minutes_ago, safe / 60)
-            else -> getString(R.string.ingame_libretro_hud_last_save_hours_ago, safe / 3600)
-        }
+        com.nendo.argosy.ui.components.overlay.GameOverlay(
+            layout = resolved.layout,
+            readings = readings,
+            modifier = modifier,
+            onPlacementChange = { group, placement ->
+                lifecycleScope.launch {
+                    gameOverlayLayouts.edit(gameId) { it.withPlacement(group, placement) }
+                }
+            },
+            onNoticeClearance = { overlayNoticeClearance = it }
+        )
     }
 
     private fun buildContentView() {
@@ -1773,9 +1808,15 @@ open class LibretroActivity : ComponentActivity() {
         ALauncherTheme(isSecondaryDisplay = onSecondaryDisplayState) {
             CompositionLocalProvider(
                 LocalGamepadInputHandler provides gamepadInputBridge,
-                LocalABIconsSwapped provides swapAB,
-                LocalXYIconsSwapped provides swapXY,
-                LocalSwapStartSelect provides swapStartSelect
+                com.nendo.argosy.ui.input.LocalHintTapDispatch provides remember(gamepadInputBridge) {
+                    { button: com.nendo.argosy.ui.components.InputButton ->
+                        button.toGamepadEvent()?.let {
+                            gamepadInputBridge.dispatch(com.nendo.argosy.ui.input.GamepadInput(it))
+                        }
+                        Unit
+                    }
+                },
+                LocalButtonGlyphs provides glyphs
             ) {
                 com.nendo.argosy.libretro.ui.GameArrival(
                     revealed = arrival.revealed,
@@ -1838,6 +1879,14 @@ open class LibretroActivity : ComponentActivity() {
                     }
                 }
                 if (menuVisible) {
+                    val underlay: (@androidx.compose.runtime.Composable () -> Unit)? = if (com.nendo.argosy.ui.common.overlayEditingHere()) {
+                        { GameOverlayLayer(Modifier.fillMaxSize().safeDrawingPadding()) }
+                    } else {
+                        null
+                    }
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        com.nendo.argosy.libretro.ui.LocalInGameMenuUnderlay provides underlay
+                    ) {
                     activeMenuHandler = InGameMenu(
                         gameName = gameName,
                         coreName = resolvedCoreId?.let { id ->
@@ -1878,6 +1927,7 @@ open class LibretroActivity : ComponentActivity() {
                         onCloseSection = ::closeMenuSection,
                         sectionContent = { section -> menuSectionContent(section) }
                     )
+                    }
                 }
                 readerKind?.let { kind ->
                     val reader = inGameDocuments.reader(kind)
@@ -2071,13 +2121,14 @@ open class LibretroActivity : ComponentActivity() {
                 com.nendo.argosy.ui.common.OverlayPanelEffect(open = resumeOverlayOpen)
                 val overlayPlacements = placeOverlays(
                     listOfNotNull(
-                        OverlayRequest(OverlayKind.NOTICES, launchPreferences.noticeCorner),
+                        OverlayRequest(OverlayKind.NOTICES, launchPreferences.app.noticeCorner),
                         OverlayRequest(OverlayKind.LAUNCH_STATUS, NoticeCorner.BOTTOM_START)
                             .takeIf { launchStatus != null },
                         OverlayRequest(OverlayKind.SAVE_WRITTEN, NoticeCorner.BOTTOM_START)
-                            .takeIf { saveMarkShowing },
-                        OverlayRequest(OverlayKind.STATUS_HUD, hudCornerFor(touchSettingsState.hudCorner).overlayCorner)
-                            .takeIf { touchSettingsState.hudEnabled }
+                            .takeIf { saveMarkShowing }
+                    ),
+                    com.nendo.argosy.ui.common.ChromeReserve(
+                        gameOverlayDp = if (isAnyMenuOpen) emptyMap() else overlayNoticeClearance.mapValues { it.value.value }
                     )
                 )
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -2114,9 +2165,11 @@ open class LibretroActivity : ComponentActivity() {
                         phase = launchStatus,
                         placement = overlayPlacements[OverlayKind.LAUNCH_STATUS]
                     )
-                    RAConnectionStatus(
+                    RANoticeStack(
                         connectionInfo = achievementBridge.connectionInfo,
-                        onDismissed = achievementBridge::dismissConnectionInfo,
+                        onConnectionDismissed = achievementBridge::dismissConnectionInfo,
+                        unlock = achievementBridge.currentUnlock,
+                        onUnlockDismissed = achievementBridge::showNextUnlock,
                         isSecondaryDisplay = onSecondaryDisplayState,
                         modifier = Modifier
                             .align(Alignment.TopCenter)
@@ -2134,15 +2187,8 @@ open class LibretroActivity : ComponentActivity() {
                     }
                 }
 
-                val hudPlacement = overlayPlacements[OverlayKind.STATUS_HUD]
-                if (hudPlacement != null && !isAnyMenuOpen) {
-                    com.nendo.argosy.ui.components.InGameStatusHud(
-                        state = rememberHudState(),
-                        placement = hudPlacement,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .safeDrawingPadding()
-                    )
+                if (!isAnyMenuOpen) {
+                    GameOverlayLayer(Modifier.fillMaxSize().safeDrawingPadding())
                 }
 
                 com.nendo.argosy.ui.components.keyboard.ControllerKeyboardHost(
@@ -2173,7 +2219,7 @@ open class LibretroActivity : ComponentActivity() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                BusyIndicator()
                 Text(
                     text = stringResource(R.string.ingame_libretro_closing_overlay_validating),
                     style = MaterialTheme.typography.bodyLarge,
@@ -2340,8 +2386,10 @@ open class LibretroActivity : ComponentActivity() {
         val held = splitHeldCoreOptions()
         val rendererKey = (GraphicsBackendRegistry.forCore(coreId) as? GraphicsBackend.CoreOption)?.optionKey
         val launchedRenderer = rendererKey?.let { key -> coreVariablesFromIntent().firstOrNull { it.key == key }?.value }
+        val argosyOwned = DsScreenLayoutOptions.hiddenKeys(coreId)
         return manifest.options.filter { def ->
-            def.appliesWith { key -> launchedRenderer.takeIf { key == rendererKey } }
+            def.key !in argosyOwned &&
+                def.appliesWith { key -> launchedRenderer.takeIf { key == rendererKey } }
         }.map { def ->
             val gameOverride = if (perGame) gameCoreOptionOverrides[def.key] else null
             val globalOverride = coreOptionOverrides[def.key]
@@ -2363,11 +2411,13 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun splitHeldCoreOptions(): Map<String, String> = dualScreenOutput?.coreOptions.orEmpty()
 
+    private fun heldCoreOptions(): Map<String, String> = dualScreenOutput?.coreOptions ?: dsScreenLayoutVariables()
+
     private fun cycleCoreOption(optionKey: String, direction: Int) =
         cycleCoreOption(optionKey, direction, emptyList())
 
     private fun cycleCoreOption(optionKey: String, direction: Int, explicitValues: List<String>) {
-        if (optionKey in splitHeldCoreOptions()) return
+        if (optionKey in heldCoreOptions()) return
         val coreId = resolvedCoreId ?: return
         val def = CoreOptionManifestRegistry.getManifest(coreId)
             ?.options?.firstOrNull { it.key == optionKey } ?: return
@@ -2417,7 +2467,7 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private fun resetCoreOption(optionKey: String) {
-        if (optionKey in splitHeldCoreOptions()) return
+        if (optionKey in heldCoreOptions()) return
         val coreId = resolvedCoreId ?: return
         val def = CoreOptionManifestRegistry.getManifest(coreId)
             ?.options?.firstOrNull { it.key == optionKey } ?: return
@@ -2447,7 +2497,7 @@ open class LibretroActivity : ComponentActivity() {
         if (gameId == -1L) return
         val coreId = resolvedCoreId
         val manifest = coreId?.let { CoreOptionManifestRegistry.getManifest(it) }
-        val held = splitHeldCoreOptions()
+        val held = heldCoreOptions()
         val effective = manifest?.options?.map { def ->
             val gameOverride = if (enabled) gameCoreOptionOverrides[def.key] else null
             val stored = gameOverride ?: coreOptionOverrides[def.key]
@@ -2701,14 +2751,18 @@ open class LibretroActivity : ComponentActivity() {
                 touchHaptic = touchSettingsState.touchControlsHaptic,
                 touchLockOrientation = touchSettingsState.touchControlsLockOrientation,
                 touchGenesis6Button = touchSettingsState.touchControlsGenesis6Button,
-                hudEnabled = touchSettingsState.hudEnabled,
-                hudCorner = touchSettingsState.hudCorner,
-                hudShowBattery = touchSettingsState.hudShowBattery,
-                hudShowClock = touchSettingsState.hudShowClock,
-                hudShowPlaytime = touchSettingsState.hudShowPlaytime,
-                hudShowFps = touchSettingsState.hudShowFps,
-                hudShowLastSave = touchSettingsState.hudShowLastSave
+                overlay = overlayLayout,
+                overlayUniversal = overlayUniversal,
+                overlayGameId = gameId.takeIf { it != -1L },
+                overlayCanDrag = !isTelevision(),
+                overlayHasRoot = gameFrameProbe.isAvailable
             ),
+            overlayLive = com.nendo.argosy.ui.components.overlay.OverlayLiveInputs(
+                sessionStartMs = sessionLink.sessionStart.collectAsState().value?.toEpochMilli(),
+                lastSaveAtMs = lastSaveWrittenAtMs,
+                fps = measuredFps.takeIf { it > 0 }
+            ),
+            overlayHardwareReader = hardwareStatsReader,
             onControlsAction = ::handleControlsAction,
             coreOptions = buildCoreOptionItems(),
             coreOptionsSupported = resolvedCoreId?.let {
@@ -3399,11 +3453,14 @@ open class LibretroActivity : ComponentActivity() {
                 val frame = capturedGameFrame
                 frame?.copy(frame.config ?: Bitmap.Config.ARGB_8888, false)
             },
-            onChainChanged = { config ->
-                val shaderConfig = ShaderRegistry(this).resolveChain(config)
-                videoSettings.resolvedCustomShader = shaderConfig
-                retroView.shader = shaderConfig
-            }
+            sourceStore = com.nendo.argosy.libretro.shader.ShaderSourceStore(
+                read = { builtinPreferencesRepository.getShaderSourcesJson().first() },
+                write = { json -> builtinPreferencesRepository.setShaderSourcesJson(json) }
+            ),
+            canImportFiles = false,
+            previewsGameFrame = true,
+            onChainChanged = { config -> applyShaderChain(config) },
+            wrapMode = { menuWrapMode }
         )
 
         val settings = kotlinx.coroutines.runBlocking {
@@ -3414,13 +3471,14 @@ open class LibretroActivity : ComponentActivity() {
         shaderChainEditorVisible = true
     }
 
+    private fun applyShaderChain(config: ShaderChainConfig) {
+        videoSettings.applyCustomChain(config)
+    }
+
     private fun closeInGameShaderChainEditor() {
         val manager = inGameShaderChainManager ?: return
         val config = manager.getChainConfig()
-        val shaderConfig = ShaderRegistry(this).resolveChain(config)
-        Log.d(TAG, "closeInGameShaderChainEditor: resolved shader type=${shaderConfig::class.simpleName}")
-        videoSettings.resolvedCustomShader = shaderConfig
-        retroView.shader = shaderConfig
+        applyShaderChain(config)
         videoSettings.persistShaderChain(config.toJson())
         manager.destroy()
         inGameShaderChainManager = null
@@ -3462,9 +3520,9 @@ open class LibretroActivity : ComponentActivity() {
         videoSettings.persistFrameAdjustment()
         if (frameId != null) {
             lifecycleScope.launch {
-                val globalSettings = preferencesRepository.getBuiltinEmulatorSettings().first()
+                val globalSettings = builtinPreferencesRepository.getBuiltinEmulatorSettings().first()
                 if (!globalSettings.framesEnabled) {
-                    preferencesRepository.setBuiltinFramesEnabled(true)
+                    builtinPreferencesRepository.setBuiltinFramesEnabled(true)
                 }
             }
         }
@@ -3514,13 +3572,13 @@ open class LibretroActivity : ComponentActivity() {
                     touchSettingsState.gyroAimSensitivity,
                     action.direction
                 )
-                lifecycleScope.launch { preferencesRepository.setBuiltinGyroAimSensitivity(next) }
+                lifecycleScope.launch { builtinPreferencesRepository.setBuiltinGyroAimSensitivity(next) }
             }
             is InGameControlsAction.SetGyroAimInvertX -> {
-                lifecycleScope.launch { preferencesRepository.setBuiltinGyroAimInvertX(action.enabled) }
+                lifecycleScope.launch { builtinPreferencesRepository.setBuiltinGyroAimInvertX(action.enabled) }
             }
             is InGameControlsAction.SetGyroAimInvertY -> {
-                lifecycleScope.launch { preferencesRepository.setBuiltinGyroAimInvertY(action.enabled) }
+                lifecycleScope.launch { builtinPreferencesRepository.setBuiltinGyroAimInvertY(action.enabled) }
             }
             is InGameControlsAction.SetAnalogAsDpad -> {
                 videoSettings.currentAnalogAsDpad = action.enabled
@@ -3534,18 +3592,18 @@ open class LibretroActivity : ComponentActivity() {
                 val modes = com.nendo.argosy.data.preferences.GripReserveMode.entries
                 val current = modes.indexOf(gripReserveModeState).coerceAtLeast(0)
                 val next = modes[(current + action.direction).mod(modes.size)]
-                lifecycleScope.launch { preferencesRepository.setGripReserveMode(next) }
+                lifecycleScope.launch { displayPreferencesRepository.setGripReserveMode(next) }
             }
             is InGameControlsAction.AddGripAutoController -> {
                 lifecycleScope.launch {
-                    preferencesRepository.setGripAutoControllers(
+                    displayPreferencesRepository.setGripAutoControllers(
                         gripAutoControllersState.with(action.controllerId, action.name)
                     )
                 }
             }
             is InGameControlsAction.RemoveGripAutoController -> {
                 lifecycleScope.launch {
-                    preferencesRepository.setGripAutoControllers(
+                    displayPreferencesRepository.setGripAutoControllers(
                         gripAutoControllersState.without(action.controllerId)
                     )
                 }
@@ -3554,7 +3612,7 @@ open class LibretroActivity : ComponentActivity() {
                 val next = (gripReservePercentState + action.delta)
                     .coerceIn(GRIP_RESERVE_MIN_PERCENT, GRIP_RESERVE_MAX_PERCENT)
                 if (next != gripReservePercentState) {
-                    lifecycleScope.launch { preferencesRepository.setGripReservePercent(next) }
+                    lifecycleScope.launch { displayPreferencesRepository.setGripReservePercent(next) }
                 }
             }
             is InGameControlsAction.CycleControllerType ->
@@ -3567,26 +3625,26 @@ open class LibretroActivity : ComponentActivity() {
                 limitHotkeysToPlayer1 = action.enabled
                 inputConfig.hotkeyManager.setLimitToPlayer1(action.enabled)
                 lifecycleScope.launch {
-                    preferencesRepository.setBuiltinLimitHotkeysToPlayer1(action.enabled)
+                    builtinPreferencesRepository.setBuiltinLimitHotkeysToPlayer1(action.enabled)
                 }
             }
             is InGameControlsAction.SetFastForwardMode -> {
                 videoSettings.fastForwardMode = action.mode
                 lifecycleScope.launch {
-                    preferencesRepository.setBuiltinFastForwardMode(action.mode)
+                    builtinPreferencesRepository.setBuiltinFastForwardMode(action.mode)
                 }
             }
             is InGameControlsAction.SetSelectAsBack -> {
                 selectAsBack = action.mode
                 lifecycleScope.launch {
-                    preferencesRepository.setBuiltinSelectAsBack(action.mode)
+                    builtinPreferencesRepository.setBuiltinSelectAsBack(action.mode)
                 }
             }
             is InGameControlsAction.SetFastForwardPreservePitch -> {
                 videoSettings.fastForwardPreservePitch = action.enabled
                 audioController.setPitchPreservationEnabled(action.enabled)
                 lifecycleScope.launch {
-                    preferencesRepository.setBuiltinFastForwardPreservePitch(action.enabled)
+                    builtinPreferencesRepository.setBuiltinFastForwardPreservePitch(action.enabled)
                 }
             }
             InGameControlsAction.ShowControllerOrder -> openSeatScreen()
@@ -3594,37 +3652,30 @@ open class LibretroActivity : ComponentActivity() {
             InGameControlsAction.ShowGripSettings,
             InGameControlsAction.ShowHotkeys -> {}
             is InGameControlsAction.SetTouchEnabled -> {
-                lifecycleScope.launch { preferencesRepository.setTouchControlsShowWhenNoGamepad(action.enabled) }
+                lifecycleScope.launch { builtinPreferencesRepository.setTouchControlsShowWhenNoGamepad(action.enabled) }
             }
             is InGameControlsAction.SetTouchHaptic -> {
-                lifecycleScope.launch { preferencesRepository.setTouchControlsHaptic(action.enabled) }
+                lifecycleScope.launch { builtinPreferencesRepository.setTouchControlsHaptic(action.enabled) }
             }
             is InGameControlsAction.SetTouchLockOrientation -> {
-                lifecycleScope.launch { preferencesRepository.setTouchControlsLockOrientation(action.enabled) }
+                lifecycleScope.launch { builtinPreferencesRepository.setTouchControlsLockOrientation(action.enabled) }
             }
             is InGameControlsAction.SetTouchGenesis6Button -> {
-                lifecycleScope.launch { preferencesRepository.setTouchControlsGenesis6Button(action.enabled) }
+                lifecycleScope.launch { builtinPreferencesRepository.setTouchControlsGenesis6Button(action.enabled) }
             }
-            is InGameControlsAction.SetHudEnabled -> {
-                lifecycleScope.launch { preferencesRepository.setHudEnabled(action.enabled) }
+            is InGameControlsAction.SetOverlayEnabled -> {
+                lifecycleScope.launch { gameOverlayLayouts.edit(gameId) { it.copy(enabled = action.enabled) } }
             }
-            is InGameControlsAction.SetHudCorner -> {
-                lifecycleScope.launch { preferencesRepository.setHudCorner(action.corner.name) }
+            is InGameControlsAction.EditOverlay -> {
+                lifecycleScope.launch {
+                    gameOverlayLayouts.editIn(action.scope, gameId.takeIf { it != -1L }, action.transform)
+                }
             }
-            is InGameControlsAction.SetHudShowBattery -> {
-                lifecycleScope.launch { preferencesRepository.setHudShowBattery(action.enabled) }
+            InGameControlsAction.SaveOverlayPerGame -> {
+                lifecycleScope.launch { gameOverlayLayouts.savePerGame(gameId) }
             }
-            is InGameControlsAction.SetHudShowClock -> {
-                lifecycleScope.launch { preferencesRepository.setHudShowClock(action.enabled) }
-            }
-            is InGameControlsAction.SetHudShowPlaytime -> {
-                lifecycleScope.launch { preferencesRepository.setHudShowPlaytime(action.enabled) }
-            }
-            is InGameControlsAction.SetHudShowFps -> {
-                lifecycleScope.launch { preferencesRepository.setHudShowFps(action.enabled) }
-            }
-            is InGameControlsAction.SetHudShowLastSave -> {
-                lifecycleScope.launch { preferencesRepository.setHudShowLastSave(action.enabled) }
+            InGameControlsAction.ClearOverlayPerGame -> {
+                lifecycleScope.launch { gameOverlayLayouts.clearPerGame(gameId) }
             }
         }
     }
@@ -3754,6 +3805,7 @@ open class LibretroActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
         observeVirtualPad(event)
         connectedControllerTracker.noteInput(event)
         if (consumedByControllerNotices(event)) return true
@@ -3978,7 +4030,13 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun onBackHeld() {
         if (isAnyMenuOpen) return
-        if (!quickPanelOverlay.show(gameDisplayId(), resultOwner = this)) {
+        val shown = quickPanelOverlay.show(
+            gameDisplayId(),
+            resultOwner = this,
+            tuningControls = slotTuningControls,
+            overlayLive = overlayLiveSource
+        )
+        if (!shown) {
             showMenu()
             return
         }
@@ -4033,6 +4091,27 @@ open class LibretroActivity : ComponentActivity() {
         return retroView.onGenericMotionEvent(event) || super.onGenericMotionEvent(event)
     }
 
+    private fun watchTuningSignals() {
+        if (tuningSignalsJob != null) return
+        tuningSignalsJob = lifecycleScope.launch {
+            launch {
+                androidx.compose.runtime.snapshotFlow { videoSettings.currentBFI }.collect { reportContentFps() }
+            }
+            androidx.compose.runtime.snapshotFlow { (isAnyMenuOpen || controllerPauseHeld) && !netplay.inSession }
+                .collect { paused -> if (gameId != -1L) sessionLink.reportMenuPause(gameId, paused) }
+        }
+    }
+
+    private fun reportContentFps() {
+        if (gameId == -1L) return
+        val fps = if (videoSettings.currentBFI) {
+            null
+        } else {
+            LibretroDroid.getContentFps().takeIf { it > 0 }?.let { kotlin.math.round(it).toInt() }
+        }
+        sessionLink.reportContentFps(gameId, fps)
+    }
+
     private fun openPlaySession(isNewGame: Boolean) {
         playSessionOpened = true
         ownLiveGame?.let { own ->
@@ -4051,6 +4130,7 @@ open class LibretroActivity : ComponentActivity() {
                 origin = launchOrigin
             )
         )
+        if (coreLoadedSuccessfully) reportContentFps()
     }
 
     private fun saveAndCloseForHost() {
@@ -4105,14 +4185,11 @@ open class LibretroActivity : ComponentActivity() {
      * set alongside them rather than left to whatever the user last chose.
      */
     private fun setUpSecondScreen() {
-        val output = DualScreenOutput.forCore(resolvedCoreId)
-            ?.takeIf {
-                !isDockedDark() &&
-                    !com.nendo.argosy.util.DesktopMode.isActive(this) &&
-                    secondScreenDisplay() != null
-            }
+        val output = splitOutputForCurrentDisplays()
         if (output == null) {
+            val wasSplit = dualScreenOutput != null
             clearScreenSplit()
+            if (wasSplit) applyDsScreenLayout()
             return
         }
 
@@ -4129,6 +4206,14 @@ open class LibretroActivity : ComponentActivity() {
         retroView.secondaryAspectRatio = output.secondaryAspect
         applyMatchedScreens(output, secondScreenDisplay())
     }
+
+    private fun splitOutputForCurrentDisplays(): DualScreenOutput? =
+        DualScreenOutput.forCore(resolvedCoreId)
+            ?.takeIf {
+                !isDockedDark() &&
+                    !com.nendo.argosy.util.DesktopMode.isActive(this) &&
+                    secondScreenDisplay() != null
+            }
 
     private fun applyMatchedScreens(output: DualScreenOutput, secondDisplay: android.view.Display?) {
         val panels = KnownPanels.forModel()
@@ -4360,12 +4445,14 @@ open class LibretroActivity : ComponentActivity() {
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        val previousOrientation = currentOrientationState
         currentOrientationState = newConfig.orientation
         currentRotationState = windowManager.defaultDisplay.rotation
         val displayId = currentDisplayId()
         if (displayId != hostDisplayId) onMovedToDisplay(displayId)
         splitColumn?.let { applyPortraitSplit(it) }
         splitRow?.let { applySidePanelSplit(it) }
+        if (newConfig.orientation != previousOrientation) applyDsScreenLayout()
     }
 
     private fun refreshMappingsForDeviceChange() {
@@ -4753,6 +4840,7 @@ open class LibretroActivity : ComponentActivity() {
 
         private const val CORE_INPUT_PULSE_MS = 50L
         private const val SUN_LEVEL_NOTICE_KEY = "sun-level"
+        private const val DS_SCREEN_LAYOUT_NOTICE_KEY = "ds-screen-layout"
         private const val DOLPHIN_WAIT_FOR_SHADERS = "dolphin_wait_for_shaders"
         private const val ENABLED_VALUE = "enabled"
 
@@ -4764,11 +4852,6 @@ open class LibretroActivity : ComponentActivity() {
         private const val PROMPT_CLEAR_MARGIN_MS = 50L
 
         private const val FPS_SAMPLE_INTERVAL_MS = 1_000L
-
-        private const val HUD_TICK_INTERVAL_MS = 1_000L
-
-        private const val HUD_DURATION_WIDTH = 4
-        private const val HUD_FPS_DIGITS = 3
 
         private const val SPEEDRUN_PANEL_FRACTION_DEFAULT = 0.30f
         private val SPEEDRUN_PANEL_FRACTION_RANGE = 0.20f..0.40f

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- %1$s is a libretro core name, such as GBA DS -->
+    <string name="retroarch_sideload_core_title">Install %1$s in RetroArch</string>
+    <!-- %1$s is a libretro core name; %2$s is a folder path. "Load Core" and "Install or Restore a Core" are RetroArch menu names and stay in English -->
+    <string name="retroarch_sideload_core_message">RetroArch can\'t download %1$s itself. Argosy copied it to %2$s. In RetroArch, open Load Core > Install or Restore a Core and pick it before launching a game.</string>
+    <!-- %1$s is a libretro core name; %2$s is a folder path. "Load Core" and "Install or Restore a Core" are RetroArch menu names and stay in English -->
+    <string name="retroarch_sideload_core_message_not_placed">RetroArch can\'t download %1$s itself, and Argosy couldn\'t copy it to %2$s. Put the core there, then in RetroArch open Load Core > Install or Restore a Core before launching a game.</string>
+    <string name="retroarch_sideload_core_open">Open RetroArch</string>
+    <string name="retroarch_sideload_core_dismiss">OK</string>
+</resources>

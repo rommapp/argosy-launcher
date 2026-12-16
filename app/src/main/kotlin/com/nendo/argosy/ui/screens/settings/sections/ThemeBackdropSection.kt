@@ -48,6 +48,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
@@ -228,7 +229,11 @@ fun ThemeBackdropSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
-            is ThemeBackdropItem.Header -> ThemeBackdropSectionHeader(stringResource(item.titleRes))
+            is ThemeBackdropItem.Header -> GroupHeader(
+                title = stringResource(item.titleRes),
+                modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                inset = false
+            )
             is ThemeBackdropItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
             is ThemeBackdropItem.Enabled -> SwitchPreference(
@@ -243,8 +248,6 @@ fun ThemeBackdropSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                 title = stringResource(item.labelRes),
                 value = stringResource(backdropPresetLabelRes(config.preset)),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleBackdropPreset(1) },
-                onPrev = { viewModel.cycleBackdropPreset(-1) },
                 options = remember(context) {
                     BackdropPreset.entries.map { context.getString(backdropPresetLabelRes(it)) }
                 },
@@ -300,8 +303,6 @@ fun ThemeBackdropSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
                 title = stringResource(item.labelRes),
                 value = stringResource(backdropEdgeStyleLabelRes(config.edgeStyle)),
                 isFocused = isFocused(item),
-                onClick = { viewModel.cycleBackdropEdgeStyle(1) },
-                onPrev = { viewModel.cycleBackdropEdgeStyle(-1) },
                 options = remember(context) {
                     BackdropEdgeStyle.entries.map { context.getString(backdropEdgeStyleLabelRes(it)) }
                 },
@@ -346,7 +347,6 @@ fun ThemeBackdropSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
 
             is ThemeBackdropItem.Reshuffle -> ActionPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_backdrop_reshuffle_subtitle),
                 icon = Icons.Outlined.Shuffle,
                 isFocused = isFocused(item),
                 onClick = { viewModel.reshuffleBackdropSeed() }
@@ -392,16 +392,6 @@ private fun DriftAnglePreference(
             onCommit(it)
         },
         onDismiss = { ringVisible = false }
-    )
-}
-
-@Composable
-private fun ThemeBackdropSectionHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
     )
 }
 

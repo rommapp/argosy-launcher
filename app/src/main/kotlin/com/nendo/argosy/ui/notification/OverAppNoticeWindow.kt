@@ -32,9 +32,11 @@ import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.ResolvedNotice
 import com.nendo.argosy.core.notification.severity
 import com.nendo.argosy.data.preferences.NoticeCorner
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.hardware.ComposeWindowOwner
+import com.nendo.argosy.ui.common.ChromeReserve
 import com.nendo.argosy.ui.common.OverlayKind
 import com.nendo.argosy.ui.common.OverlayPanelState
 import com.nendo.argosy.ui.common.OverlayPlacement
@@ -69,8 +71,10 @@ class OverAppNoticeWindow @Inject constructor(
     @ApplicationContext private val context: Context,
     private val notificationManager: NotificationManager,
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferences: DisplayPreferencesRepository,
     private val ambientLedManager: AmbientLedManager,
-    private val controllerTracker: ConnectedControllerTracker
+    private val controllerTracker: ConnectedControllerTracker,
+    private val gameOverlayWindow: dagger.Lazy<com.nendo.argosy.ui.overlay.GameOverlayWindow>
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val pending = ArrayDeque<ResolvedNotice>()
@@ -112,7 +116,8 @@ class OverAppNoticeWindow @Inject constructor(
         val windowContext = windowContextFor(displayId) ?: return
         val windowManager = windowContext.getSystemService(WindowManager::class.java) ?: return
         val placement = placeOverlays(
-            listOf(OverlayRequest(OverlayKind.NOTICES, notificationManager.preferences.value.corner))
+            listOf(OverlayRequest(OverlayKind.NOTICES, notificationManager.preferences.value.corner)),
+            ChromeReserve(gameOverlayDp = gameOverlayWindow.get().noticeClearance.value)
         ).getValue(OverlayKind.NOTICES)
         val owner = ComposeWindowOwner()
         val theme = ViewModelProvider(owner.viewModelStore, ThemeFactory())[ThemeViewModel::class.java]
@@ -188,6 +193,7 @@ class OverAppNoticeWindow @Inject constructor(
         override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
             ThemeViewModel::class.java -> ThemeViewModel(
                 preferencesRepository = preferencesRepository,
+                displayPreferences = displayPreferences,
                 ambientLedManager = ambientLedManager,
                 connectedControllerTracker = controllerTracker
             )
@@ -220,7 +226,7 @@ private fun OverAppNoticeBand(
         corner = placement.corner,
         text = NoticeBandText(title = shown.title, subtitle = shown.body),
         art = shown.images.takeIf { it.isNotEmpty() }?.let { NoticeBandArt.Images(it, shown.imageTotal) }
-            ?: NoticeBandArt.Mark,
+            ?: shown.type.severity().fallbackArt(),
         accent = shown.accentColor?.let { Color(it) } ?: shown.type.severity().accentColor(),
         bar = frame.holdBar(durationMs = shown.duration.ms, restartKey = shown),
         modifier = Modifier.padding(placement.bandEdgeInsets())

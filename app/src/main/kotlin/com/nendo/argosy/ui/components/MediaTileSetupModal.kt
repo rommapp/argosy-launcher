@@ -17,7 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,7 +68,7 @@ fun MediaTileSetupModal(
             messageRes != null -> Text(
                 text = stringResource(messageRes),
                 style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 modifier = Modifier.padding(Dimens.spacingMd)
             )
             setup.step == MediaTileStep.MODE -> ModeList(setup, listState, onSelect)
@@ -98,10 +98,9 @@ private fun SetupLoading() {
         modifier = Modifier.fillMaxWidth().padding(Dimens.spacingLg),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator(
+        BusyIndicator(
             modifier = Modifier.size(Dimens.iconLg),
-            color = MaterialTheme.colorScheme.onSurface,
-            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+            tint = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -190,8 +189,8 @@ private fun SetupRow(
         Box(
             modifier = Modifier
                 .size(Dimens.iconSm)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
-                .background(if (isSelected) theme.focusAccent else Color.Transparent),
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
+                .background(if (isSelected) theme.accent else Color.Transparent),
             contentAlignment = Alignment.Center
         ) {
             if (isSelected) {
@@ -215,7 +214,7 @@ private fun SetupRow(
                 Text(
                     text = supporting,
                     style = MaterialTheme.typography.labelSmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -225,7 +224,7 @@ private fun SetupRow(
             Icon(
                 imageVector = Icons.Outlined.Download,
                 contentDescription = null,
-                tint = theme.textDim,
+                tint = theme.textSecondary,
                 modifier = Modifier.size(Dimens.iconSm)
             )
         }

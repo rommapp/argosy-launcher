@@ -216,6 +216,16 @@
     <!-- Tail of that banner's second line. %1$d is how many achievements this game has
          already given up, %2$d how many it holds in total. -->
     <string name="ingame_raconnect_earned">%1$d/%2$d earned</string>
+    <!-- First word of the second line of the banner shown when an achievement unlocks in the
+         relaxed mode. Past participle; the points follow it. -->
+    <string name="ingame_ra_unlock_unlocked">Unlocked</string>
+    <!-- Same word for an achievement unlocked in the strict RetroAchievements mode. -->
+    <string name="ingame_ra_unlock_hardcore">Hardcore</string>
+    <!-- Points an unlocked achievement is worth, after that word. -->
+    <plurals name="ingame_ra_unlock_points">
+        <item quantity="one">%d pt</item>
+        <item quantity="other">%d pts</item>
+    </plurals>
 
     <!-- In-game notices from the quick-save hotkey. "Save states" is a noun: the save-state
          feature. "off" means unavailable right now. Titles stay within 16 characters, second
@@ -446,27 +456,6 @@
          phrase, plural. -->
     <string name="ingame_settings_tab_core_options">Core Options</string>
 
-    <!-- Footer hint in the in-game settings panel. Noun: the shoulder buttons move between
-         the panel's tabs. -->
-    <string name="ingame_settings_footer_tab">Tab</string>
-    <!-- Footer hint on the picture tab. Verb: left and right change the highlighted
-         setting's value. -->
-    <string name="ingame_settings_footer_video_adjust">Adjust</string>
-    <!-- Footer hint on the picture tab. Verb: acts on the highlighted setting. -->
-    <string name="ingame_settings_footer_video_select">Select</string>
-    <!-- Footer hint on the controls tab. Verb: left and right change the highlighted
-         setting's value. -->
-    <string name="ingame_settings_footer_controls_adjust">Adjust</string>
-    <!-- Footer hint on the controls tab. Verb: acts on the highlighted setting. -->
-    <string name="ingame_settings_footer_controls_select">Select</string>
-    <!-- Footer hint on the core options tab. Verb: left and right change the highlighted
-         option's value. -->
-    <string name="ingame_settings_footer_core_options_adjust">Adjust</string>
-    <!-- Footer hint on the core options tab. Verb: acts on the highlighted option. -->
-    <string name="ingame_settings_footer_core_options_select">Select</string>
-    <!-- Footer hint in the in-game settings panel. Verb: closes it and returns to the in-game
-         menu. -->
-    <string name="ingame_settings_footer_back">Back</string>
 
     <!-- Heading of the first group on the controls tab. Noun, plural: the gamepads. -->
     <string name="ingame_settings_header_controllers">Controllers</string>
@@ -480,7 +469,7 @@
 
     <!-- Row on the controls tab. Adjective phrase: whether the remaps below belong to this
          one game. -->
-    <string name="ingame_settings_game_specific_controls_title">Game-specific controls</string>
+    <string name="ingame_settings_game_specific_controls_title">Game-Specific Controls</string>
     <!-- Second line under that row while it is on. -->
     <string name="ingame_settings_game_specific_controls_subtitle_on">Remaps apply to this game only</string>
     <!-- Second line under that row while it is off. -->
@@ -491,20 +480,20 @@
     <string name="ingame_settings_rumble_subtitle">Enable controller vibration feedback</string>
     <!-- Row on the controls tab. Noun phrase: steering a game by tilting and turning the
          device through its accelerometer and gyroscope, not on-screen touch controls. -->
-    <string name="ingame_settings_motion_title">Motion controls</string>
+    <string name="ingame_settings_motion_title">Motion Controls</string>
     <!-- Second line under that row. -->
     <string name="ingame_settings_motion_subtitle">Let games read the device\'s tilt and rotation</string>
     <!-- Row on the controls tab. How far the on-screen aim moves for a turn of the device, when
          the device's gyroscope steers a game's pointer. -->
-    <string name="ingame_settings_gyro_sensitivity_title">Gyro aim sensitivity</string>
+    <string name="ingame_settings_gyro_sensitivity_title">Gyro Aim Sensitivity</string>
     <string name="ingame_settings_gyro_sensitivity_subtitle">How far the aim moves when you turn the device</string>
     <!-- Value of that row. A percentage, e.g. "150%". -->
     <string name="ingame_settings_percent_value">%1$d%%</string>
     <!-- Row on the controls tab. Reverses left and right for gyro aiming. -->
-    <string name="ingame_settings_gyro_invert_x_title">Invert gyro aim horizontally</string>
+    <string name="ingame_settings_gyro_invert_x_title">Invert Gyro Aim Horizontally</string>
     <string name="ingame_settings_gyro_invert_x_subtitle">Turning left moves the aim right</string>
     <!-- Row on the controls tab. Reverses up and down for gyro aiming. -->
-    <string name="ingame_settings_gyro_invert_y_title">Invert gyro aim vertically</string>
+    <string name="ingame_settings_gyro_invert_y_title">Invert Gyro Aim Vertically</string>
     <string name="ingame_settings_gyro_invert_y_subtitle">Tilting up moves the aim down</string>
     <!-- Row on the controls tab. Noun phrase: which physical controller is which player. -->
     <string name="ingame_settings_controller_order_title">Controller Order</string>
@@ -555,6 +544,8 @@
     <string name="ingame_settings_limit_hotkeys_title">Limit Hotkeys to Player 1</string>
     <!-- Second line under that row. -->
     <string name="ingame_settings_limit_hotkeys_subtitle">Only player 1 controller can trigger hotkeys</string>
+    <!-- Spoken label of the arrow button that closes in-game settings and returns to the menu. -->
+    <string name="ingame_settings_back_description">Back</string>
     <!-- Row title. Noun phrase: the controller's Select button reaching the app as Back. "Select"
          and "Back" are button names. -->
     <string name="ingame_settings_select_as_back_title">Select as Back</string>
@@ -570,52 +561,32 @@
     <!-- Second line under that row. -->
     <string name="ingame_settings_preserve_pitch_subtitle">Keep pitch steady while fast forwarding. Uses extra CPU; off by default</string>
     <!-- Row on the controls tab. Verb phrase describing when the on-screen buttons appear. -->
-    <string name="ingame_settings_touch_enabled_title">Show touch controls when no gamepad</string>
+    <string name="ingame_settings_touch_enabled_title">Show Touch Controls When No Gamepad</string>
     <!-- Second line under that row. -->
     <string name="ingame_settings_touch_enabled_subtitle">Display an on-screen overlay when no controller is connected</string>
     <!-- Row on the controls tab. Noun phrase: a short buzz when an on-screen button is
          pressed. -->
-    <string name="ingame_settings_touch_haptic_title">Haptic feedback</string>
+    <string name="ingame_settings_touch_haptic_title">Haptic Feedback</string>
     <!-- Second line under that row. -->
     <string name="ingame_settings_touch_haptic_subtitle">Vibrate briefly on touch</string>
     <!-- Row on the controls tab. Verb phrase: stops the screen turning while playing. -->
-    <string name="ingame_settings_touch_lock_orientation_title">Lock orientation in-game</string>
+    <string name="ingame_settings_touch_lock_orientation_title">Lock Orientation In-Game</string>
     <!-- Second line under that row. -->
     <string name="ingame_settings_touch_lock_orientation_subtitle">Don\'t auto-rotate during play</string>
     <!-- Row on the controls tab. Noun phrase: the six-button pad layout for one console.
          "Genesis" is that console's name; leave it untranslated. -->
-    <string name="ingame_settings_touch_genesis6_title">Genesis 6-button mode</string>
+    <string name="ingame_settings_touch_genesis6_title">Genesis 6-Button Mode</string>
     <!-- Second line under that row. "Genesis" and "Mega Drive" are the two regional names of
          one console; leave both untranslated. -->
     <string name="ingame_settings_touch_genesis6_subtitle">Show six face buttons for Genesis / Mega Drive</string>
 
-    <!-- Heading of the group at the foot of the picture tab. Noun phrase: the small readout
-         Argosy draws over the running game. -->
-    <string name="ingame_settings_hud_header">Status Bar</string>
-    <!-- Row in that group. Verb phrase: draws the readout at all. -->
-    <string name="ingame_settings_hud_enabled_title">Show status bar</string>
-    <!-- Second line under that row. -->
-    <string name="ingame_settings_hud_enabled_subtitle">A small readout pinned to a corner while playing</string>
-    <!-- Row in that group picking which corner of the screen the readout sits in. Noun,
-         singular. -->
-    <string name="ingame_settings_hud_corner_title">Corner</string>
-    <!-- Row in that group. Noun: the device's battery level. -->
-    <string name="ingame_settings_hud_battery_title">Battery</string>
-    <!-- Row in that group. Noun: the time of day. -->
-    <string name="ingame_settings_hud_clock_title">Clock</string>
-    <!-- Row in that group. Noun phrase: how long this sitting has run. -->
-    <string name="ingame_settings_hud_playtime_title">Session time</string>
-    <!-- Row in that group. Noun: frames drawn per second. Leave the abbreviation as is if it
-         is the usual one in your language. -->
-    <string name="ingame_settings_hud_fps_title">FPS</string>
-    <!-- Second line under that row. -->
-    <string name="ingame_settings_hud_fps_subtitle">Hidden while fast-forwarding</string>
-    <!-- Row in that group. Noun phrase: when the newest save state was written. -->
-    <string name="ingame_settings_hud_last_save_title">Last save state</string>
+    <!-- Heading of the group at the foot of the picture tab. Noun: the readouts Argosy draws
+         over the running game. -->
+    <string name="ingame_settings_overlay_header">Overlay</string>
 
     <!-- Row at the top of the core options tab. Adjective phrase: whether the options below
          belong to this one game. -->
-    <string name="ingame_coreoptions_per_game_title">Game-specific settings</string>
+    <string name="ingame_coreoptions_per_game_title">Game-Specific Settings</string>
     <!-- Second line under that row while it is on. -->
     <string name="ingame_coreoptions_per_game_subtitle_on">Changes apply to this game only</string>
     <!-- Second line under that row while it is off. -->
@@ -649,8 +620,6 @@
     <string name="ingame_frame_adjust_title">Adjust Screen</string>
     <!-- Footer hint: d-pad moves the game on the frame. Verb. -->
     <string name="ingame_frame_footer_move">Move</string>
-    <!-- Footer hint: triggers resize the game on the frame. Verb. -->
-    <string name="ingame_frame_footer_zoom">Zoom</string>
     <!-- Footer hint: enters the reposition mode. Verb. -->
     <string name="ingame_frame_footer_adjust">Adjust</string>
     <!-- Footer hint: returns the game to the frame's own position and size. Verb. -->
@@ -658,16 +627,6 @@
     <!-- Footer hint: leaves the reposition mode. Adjective. -->
     <string name="ingame_frame_footer_done">Done</string>
 
-    <!-- Footer hint while the list of available shaders is open. Verb: up and down move
-         through the list. -->
-    <string name="ingame_shader_footer_picker_browse">Browse</string>
-    <!-- Footer hint while that list is open. Verb: adds the shader under the cursor. -->
-    <string name="ingame_shader_footer_picker_select">Select</string>
-    <!-- Footer hint while that list is open. Verb: shuts it without adding anything. -->
-    <string name="ingame_shader_footer_picker_cancel">Cancel</string>
-    <!-- Footer hint on the shader stack. Noun: the shoulder buttons move between the shaders
-         in the stack. -->
-    <string name="ingame_shader_footer_shader">Shader</string>
     <!-- Footer hint on the shader stack. Verb: picks up the highlighted shader so it can be
          moved to a new place in the stack. -->
     <string name="ingame_shader_footer_reorder">Reorder</string>
@@ -745,9 +704,6 @@
     <!-- Footer hint on the discover tab. Verb: throws the captured memory away and starts
          over. -->
     <string name="ingame_cheats_footer_reset">Reset</string>
-    <!-- Footer hint in the cheats panel. Noun: the shoulder buttons move between the panel's
-         tabs. -->
-    <string name="ingame_cheats_footer_tab">Tab</string>
     <!-- Footer hint in the cheats panel. Verb: closes it and returns to the in-game menu. -->
     <string name="ingame_cheats_footer_back">Back</string>
 
@@ -939,6 +895,8 @@
     <string name="ingame_libretro_disc_swap_inserted">Inserted %1$s</string>
     <!-- Toast after a hotkey changes the simulated sunlight that solar-sensor cartridges (Boktai) read. %1$d is the level, %2$d the maximum. -->
     <string name="ingame_libretro_sun_level">Sunlight %1$d/%2$d</string>
+    <!-- Toast after a hotkey switches a DS game to the next arrangement of its two screens. %1$s is the layout's name, such as "Side by Side". -->
+    <string name="ingame_libretro_ds_screen_layout">Screen layout: %1$s</string>
     <!-- Notice shown with the system microphone prompt the first time a DS game starts. "DS" is the Nintendo DS console; leave it untranslated. Access granted now applies from the next time a game starts. -->
     <string name="ingame_libretro_microphone_request_reason">DS games can use the microphone. Allow it here and it works from the next launch.</string>
     <!-- Fallback disc name when the disc has no usable file name. %1$d is a 1-based disc

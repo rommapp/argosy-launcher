@@ -7,8 +7,8 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.PlatformFolderResolver
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferences
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -37,7 +37,7 @@ class PeanutsBuildsFlagTest {
 
     private fun peanutsBuilds(): PeanutsBuilds {
         buildFolder.newFile("game.nup")
-        val prefs = mockk<UserPreferences> { every { peanutsBuildPath } returns buildFolder.root.absolutePath }
+        val prefs = mockk<StoragePreferences> { every { peanutsBuildPath } returns buildFolder.root.absolutePath }
         coEvery { gameDao.getWithTitleIdOnPlatforms(listOf(switchPlatformId)) } returns listOf(switchGame())
         return PeanutsBuilds(
             switchContentReader = SwitchContentReader(
@@ -53,7 +53,7 @@ class PeanutsBuildsFlagTest {
                 every { installedEmulators } returns MutableStateFlow(listOf(InstalledEmulator(peanutsDef, null, 0)))
             },
             emulatorConfigDao = mockk<EmulatorConfigDao>(relaxed = true),
-            preferencesRepository = mockk<UserPreferencesRepository> { every { userPreferences } returns flowOf(prefs) },
+            storagePreferencesRepository = mockk<StoragePreferencesRepository> { every { preferences } returns flowOf(prefs) },
             playSessionTracker = dagger.Lazy { mockk<PlaySessionTracker>(relaxed = true) },
             fileAccessLayer = mockk(relaxed = true)
         )

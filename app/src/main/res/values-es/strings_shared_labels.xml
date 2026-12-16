@@ -107,6 +107,8 @@
     <string name="home_grid_tile_stat_played">Jugado</string>
     <string name="home_grid_tile_stat_achievements">Logros</string>
     <string name="home_grid_tile_stat_released">Lanzado</string>
+    <string name="home_grid_tile_stat_line">%2$s: %1$s</string>
+    <string name="home_grid_cell_stat_line">%2$s: %1$s</string>
 
     <!-- ================= Media tile setup notice (add-to-grid download prompt) ================= -->
 

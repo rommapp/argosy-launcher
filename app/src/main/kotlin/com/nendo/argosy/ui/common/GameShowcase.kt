@@ -31,17 +31,27 @@ fun gameShowcase(
             fact(
                 context,
                 R.string.library_showcase_fact_games,
-                (stats?.gameCount ?: fallbackCount).toString()
+                context.resources.groupedCount(stats?.gameCount ?: fallbackCount)
             )
         )
         stats ?: return@buildList
-        add(fact(context, R.string.library_showcase_fact_installed, stats.installedCount.toString()))
+        add(
+            fact(
+                context,
+                R.string.library_showcase_fact_installed,
+                context.resources.groupedCount(stats.installedCount)
+            )
+        )
         if (stats.achievementsTotal > 0) {
             add(
                 fact(
                     context,
                     R.string.library_showcase_fact_achievements,
-                    "${stats.achievementsEarned} / ${stats.achievementsTotal}"
+                    context.getString(
+                        R.string.library_showcase_fact_achievements_count,
+                        context.resources.groupedCount(stats.achievementsEarned),
+                        context.resources.groupedCount(stats.achievementsTotal)
+                    )
                 )
             )
         }

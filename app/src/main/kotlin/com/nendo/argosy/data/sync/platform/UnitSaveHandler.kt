@@ -78,6 +78,9 @@ class UnitSaveHandler @Inject constructor(
                 return@withContext ExtractResult(false, null, "Failed to place bundle members")
             }
             val primaryPath = destinations.values.first()
+            context.coreName?.let { layout ->
+                saveUnitResolver.clearSuperseded(destinations.values, primaryPath, layout, gameDao.getById(context.gameId))
+            }
             Logger.debug(TAG, "extractBundle: placed ${destinations.size} members | primary=$primaryPath")
             ExtractResult(true, primaryPath)
         }

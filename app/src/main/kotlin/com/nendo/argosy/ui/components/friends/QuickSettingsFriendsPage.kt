@@ -34,8 +34,10 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.PresenceStatus
 import com.nendo.argosy.data.social.SocialUser
+import com.nendo.argosy.ui.components.LocalQuickPanelRowsFocused
 import com.nendo.argosy.ui.components.QuickRowFrame
-import com.nendo.argosy.ui.components.QuickSectionHeader
+import com.nendo.argosy.ui.components.quickPanelHeaderPadding
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.components.QuickToggleRow
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.primitives.ActionButton
@@ -45,6 +47,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
+import com.nendo.argosy.ui.util.scrollEdgeFade
 
 @Composable
 fun QuickSettingsFriendsPage(
@@ -58,6 +61,7 @@ fun QuickSettingsFriendsPage(
     val rows = remember(showQuayPass, state) { quickFriendsRows(showQuayPass, state) }
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
+    val rowsFocused = LocalQuickPanelRowsFocused.current
 
     LaunchedEffect(state.focusIndex, rows.size) {
         if (state.focusIndex in rows.indices) listState.animateScrollToItemCentered(state.focusIndex, reduced)
@@ -69,9 +73,10 @@ fun QuickSettingsFriendsPage(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .scrollEdgeFade(listState)
         ) {
             items(rows.size, key = { rows[it].key }) { index ->
-                val isFocused = index == state.focusIndex
+                val isFocused = rowsFocused && index == state.focusIndex
                 when (val row = rows[index]) {
                     QuickFriendsRow.Profile -> state.localUser?.let { user ->
                         ProfileBlock(
@@ -122,7 +127,7 @@ fun QuickSettingsFriendsPage(
                     Text(
                         text = stringResource(R.string.ui_drawer_friends_empty),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = LocalArgosyTheme.current.textDim,
+                        color = LocalArgosyTheme.current.textSecondary,
                         modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingMd)
                     )
                 }
@@ -164,7 +169,7 @@ private fun ProfileBlock(
                         if (online) R.string.ui_quick_friends_status_online else R.string.ui_quick_friends_status_offline
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (online) presenceOnlineColor() else theme.textDim
+                    color = if (online) presenceOnlineColor() else theme.textSecondary
                 )
             }
         }
@@ -225,11 +230,17 @@ private fun ActionChoice(
 @Composable
 private fun FriendSectionLabel(position: Int, onlineCount: Int, offlineCount: Int) {
     when {
-        position == 0 && onlineCount > 0 -> QuickSectionHeader(
-            title = stringResource(R.string.ui_drawer_friends_online, onlineCount)
+        position == 0 && onlineCount > 0 -> GroupHeader(
+            title = stringResource(R.string.ui_drawer_friends_online, onlineCount),
+            modifier = Modifier.quickPanelHeaderPadding(),
+            ruled = true,
+            inset = false
         )
-        position == onlineCount && offlineCount > 0 -> QuickSectionHeader(
-            title = stringResource(R.string.ui_drawer_friends_offline, offlineCount)
+        position == onlineCount && offlineCount > 0 -> GroupHeader(
+            title = stringResource(R.string.ui_drawer_friends_offline, offlineCount),
+            modifier = Modifier.quickPanelHeaderPadding(),
+            ruled = true,
+            inset = false
         )
     }
 }
@@ -263,7 +274,7 @@ private fun FriendRow(
                 Text(
                     text = friend.displayName,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (online) theme.textPrimary else theme.textDim,
+                    color = if (online) theme.textPrimary else theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

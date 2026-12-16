@@ -16,7 +16,8 @@ import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.data.preferences.PersistedSession
 import com.nendo.argosy.data.preferences.SessionStateStore
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SessionPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
@@ -24,6 +25,7 @@ import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.data.streaming.StreamClaim
 import com.nendo.argosy.data.streaming.StreamClaimReleaser
 import com.nendo.argosy.data.streaming.StreamSessionManager
+import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
 import com.nendo.argosy.domain.usecase.state.StateSyncResult
 import com.nendo.argosy.domain.usecase.state.SyncStatesOnSessionEndUseCase
@@ -78,7 +80,7 @@ sealed class SessionEndResult {
     data object Success : SessionEndResult()
     data object Duplicate : SessionEndResult()
     data object Skipped : SessionEndResult()
-    data class SaveUnreadable(val dirPath: String, val emulatorId: String, val damagedFile: String? = null) : SessionEndResult()
+    data class SaveUnreadable(val lookup: SaveLookup.Unreadable, val emulatorId: String) : SessionEndResult()
     data class Error(val message: String) : SessionEndResult()
 }
 
@@ -104,7 +106,8 @@ class PlaySessionTracker @Inject constructor(
     private val saveCacheManager: dagger.Lazy<SaveCacheManager>,
     private val saveSyncRepository: dagger.Lazy<SaveSyncRepository>,
     private val romMRepository: dagger.Lazy<RomMRepository>,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val sessionPreferences: SessionPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val permissionHelper: PermissionHelper,
     private val gameUpdateBus: GameUpdateBus,
     private val emulatorResolver: EmulatorResolver,
@@ -128,6 +131,7 @@ class PlaySessionTracker @Inject constructor(
         private const val RESUME_RECENCY_MS = 300_000L
     }
     private val scope = SafeCoroutineScope(Dispatchers.IO, "PlaySessionTracker")
+    private val backgroundGrace = BackgroundGrace(scope)
     private val sessionStateStore by lazy { SessionStateStore(application) }
     private val saveObserved = AtomicBoolean(false)
     private val sessionServiceMutex = Mutex()
@@ -151,8 +155,8 @@ class PlaySessionTracker @Inject constructor(
 
     private suspend fun releaseSession(keepRecord: Boolean, startedAt: Instant?) {
         if (!keepRecord) {
-            preferencesRepository.clearActiveSession(startedAt)
-        } else if (!preferencesRepository.keepSessionForRetry(MAX_SESSION_RECOVERY_ATTEMPTS, startedAt)) {
+            sessionPreferences.clearActiveSession(startedAt)
+        } else if (!sessionPreferences.keepSessionForRetry(MAX_SESSION_RECOVERY_ATTEMPTS, startedAt)) {
             Logger.error(TAG, "[SaveSync] SESSION | Save capture failed $MAX_SESSION_RECOVERY_ATTEMPTS times; dropped the session record")
         }
         val newer = _activeSession.value
@@ -257,7 +261,7 @@ class PlaySessionTracker @Inject constructor(
         val (activePlayMs, standbyMs) = resolveActivePlayTime(orphaned.emulatorPackage, orphaned.startTime, endTime, totalMs)
         return try {
             val game = gameDao.getById(orphaned.gameId)
-            val prefs = preferencesRepository.userPreferences.first()
+            val prefs = syncPreferencesRepository.preferences.first()
             val deviceId = Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
             val recapFacts = sessionRecapFactsRecorder.factsFor(game, orphaned.emulatorPackage, orphaned.startTime, endTime)
             val sessionId = insertPlaySessionIfAbsent(
@@ -332,7 +336,7 @@ class PlaySessionTracker @Inject constructor(
         }
         try {
             if (_activeSession.value != null) return
-            val orphaned = preferencesRepository.getPersistedSession() ?: run {
+            val orphaned = sessionPreferences.getPersistedSession() ?: run {
                 clearSessionAndBroadcast()
                 GameSessionService.stop(application)
                 return
@@ -449,7 +453,7 @@ class PlaySessionTracker @Inject constructor(
     }
 
     private suspend fun recoverOrphanedPlaySession(stopService: Boolean): Boolean? {
-        val orphaned = preferencesRepository.getPersistedSession() ?: return null
+        val orphaned = sessionPreferences.getPersistedSession() ?: return null
         if (orphaned.isStream) {
             releaseOrphanedStream(orphaned)
             return false
@@ -473,8 +477,22 @@ class PlaySessionTracker @Inject constructor(
     private suspend fun releaseOrphanedStream(orphaned: PersistedSession) {
         val outcome = orphaned.streamClaim?.let { streamClaimReleaser.get().release(it) }
         Logger.info(TAG, "[Stream] ORPHAN gameId=${orphaned.gameId} | Stream claim release outcome=$outcome, clearing the session")
-        preferencesRepository.clearActiveSession(orphaned.startTime)
+        sessionPreferences.clearActiveSession(orphaned.startTime)
     }
+
+    /**
+     * Active play time of [session] up to [now], measured as it will be when the session ends.
+     * Reads the system's usage records, so it blocks.
+     */
+    fun activePlayMsSoFar(session: ActiveSession, now: Instant): Long {
+        val totalMs = Duration.between(session.startTime, now).toMillis()
+        return resolveActivePlayTime(
+            session.emulatorPackage, session.startTime, now, totalMs, builtInForegroundMs(session)
+        ).first
+    }
+
+    private fun builtInForegroundMs(session: ActiveSession): Long? =
+        builtInClock.elapsedMs().takeIf { session.emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE }
 
     private fun resolveActivePlayTime(
         emulatorPackage: String,
@@ -562,7 +580,9 @@ class PlaySessionTracker @Inject constructor(
             return
         }
         saveObserved.set(false)
+        _lastSaveWrittenAtMs.value = null
         sessionServiceStarted.set(false)
+        backgroundGrace.clear()
         lastScreenOnTime = Instant.now()
         isScreenOn = true
         lastScreenOffTime = null
@@ -600,7 +620,7 @@ class PlaySessionTracker @Inject constructor(
                     return@withLock
                 }
 
-                preferencesRepository.persistActiveSession(
+                sessionPreferences.persistActiveSession(
                     gameId = gameId,
                     emulatorPackage = emulatorPackage,
                     startTime = startTime,
@@ -655,7 +675,7 @@ class PlaySessionTracker @Inject constructor(
         scope.launch {
             sessionServiceMutex.withLock {
                 if (_activeSession.value?.startTime != startTime) return@withLock
-                preferencesRepository.persistActiveSession(
+                sessionPreferences.persistActiveSession(
                     gameId = gameId,
                     emulatorPackage = StreamSessionManager.STREAM_PACKAGE,
                     startTime = startTime,
@@ -680,7 +700,7 @@ class PlaySessionTracker @Inject constructor(
     }
 
     private suspend fun clearStreamRecord(startedAt: Instant) {
-        sessionServiceMutex.withLock { preferencesRepository.clearActiveSession(startedAt) }
+        sessionServiceMutex.withLock { sessionPreferences.clearActiveSession(startedAt) }
     }
 
     /**
@@ -715,7 +735,7 @@ class PlaySessionTracker @Inject constructor(
                 }
                 Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | Hardcore claim updated | hardcore=$isHardcore, channel=$channelName")
 
-                preferencesRepository.persistActiveSession(
+                sessionPreferences.persistActiveSession(
                     gameId = gameId,
                     emulatorPackage = updated.emulatorPackage,
                     startTime = updated.startTime,
@@ -777,11 +797,11 @@ class PlaySessionTracker @Inject constructor(
         } else null
 
         val watchPath = if (savePath != null) {
-            val transformedFile = fileAccessLayer.getTransformedFile(savePath)
-            if (transformedFile.isDirectory) {
-                transformedFile.absolutePath
+            val liveFile = fileAccessLayer.getLiveFile(savePath)
+            if (liveFile.isDirectory) {
+                liveFile.absolutePath
             } else {
-                transformedFile.parentFile?.absolutePath ?: transformedFile.absolutePath
+                liveFile.parentFile?.absolutePath ?: liveFile.absolutePath
             }
         } else null
 
@@ -813,6 +833,7 @@ class PlaySessionTracker @Inject constructor(
             return SessionEndResult.Skipped
         }
 
+        var stopServiceAfterSync = false
         try {
             val session = _activeSession.value ?: run {
                 Logger.debug(TAG, "[SaveSync] SESSION | endSession called but no active session, checking persisted session")
@@ -829,21 +850,25 @@ class PlaySessionTracker @Inject constructor(
                 Logger.debug(TAG, "[Stream] gameId=${session.gameId} | Stream session ended by a session end")
                 return SessionEndResult.Skipped
             }
+            val endTime = sessionEndTime(session)
+            val endsAfterHold = backgroundGrace.leftAt(session.startTime) != null
+            backgroundGrace.clear()
             _activeSession.value = null
-            if (stopService) GameSessionService.stop(application)
+            if (stopService && endsAfterHold) {
+                stopServiceAfterSync = true
+            } else if (stopService) {
+                GameSessionService.stop(application)
+            }
 
-            val endTime = Instant.now()
             val sessionDuration = Duration.between(session.startTime, endTime)
             val totalMs = sessionDuration.toMillis()
-            val builtInForeground = builtInClock.elapsedMs()
-                .takeIf { session.emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE }
             val (activePlayMs, standbyMs) = resolveActivePlayTime(
-                session.emulatorPackage, session.startTime, endTime, totalMs, builtInForeground
+                session.emulatorPackage, session.startTime, endTime, totalMs, builtInForegroundMs(session)
             )
             Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Session ended | duration=${sessionDuration.seconds}s, activePlayMs=$activePlayMs, standbyMs=$standbyMs, emulator=${session.emulatorPackage}")
             try {
                 val game = gameDao.getById(session.gameId)
-                val prefs = preferencesRepository.userPreferences.first()
+                val prefs = syncPreferencesRepository.preferences.first()
                 val deviceId = Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
                 val recapFacts = sessionRecapFactsRecorder.factsFor(game, session.emulatorPackage, session.startTime, endTime)
                 val sessionId = insertPlaySessionIfAbsent(
@@ -882,7 +907,7 @@ class PlaySessionTracker @Inject constructor(
 
             if (isScreenOn) {
                 marathonSegmentDuration = marathonSegmentDuration.plus(
-                    Duration.between(lastScreenOnTime ?: session.startTime, Instant.now())
+                    Duration.between(lastScreenOnTime ?: session.startTime, endTime)
                 )
             }
             if (marathonSegmentDuration > longestMarathonSegment) {
@@ -933,9 +958,11 @@ class PlaySessionTracker @Inject constructor(
                         else -> SessionEndResult.Success
                     }
                     SessionSaveOutcome.CacheFailed -> SessionEndResult.Error("Failed to cache save")
-                    is SessionSaveOutcome.Unreadable -> SessionEndResult.SaveUnreadable(
-                        saveOutcome.dirPath, saveOutcome.emulatorId, saveOutcome.damagedFile
-                    )
+                    is SessionSaveOutcome.Unreadable -> if (saveOutcome.atRisk) {
+                        SessionEndResult.SaveUnreadable(saveOutcome.lookup, saveOutcome.emulatorId)
+                    } else {
+                        SessionEndResult.Skipped
+                    }
                     SessionSaveOutcome.Exempt, SessionSaveOutcome.NothingToSave -> SessionEndResult.Skipped
                 }
             } catch (e: CancellationException) {
@@ -949,6 +976,7 @@ class PlaySessionTracker @Inject constructor(
             signalSessionClosed(session)
             return outcome
         } finally {
+            if (stopServiceAfterSync) GameSessionService.stop(application)
             saveRecoveryGate.releaseSessionEnd()
         }
     }
@@ -991,6 +1019,17 @@ class PlaySessionTracker @Inject constructor(
             surfaceConflict(outcome)
         }
         return outcome
+    }
+
+    private suspend fun finalizeStatesLogged(session: ActiveSession) {
+        try {
+            val outcome = sessionSaveFinalizer.finalizeStates(session.toSaveInput())
+            if (outcome is SessionSaveOutcome.Synced) surfaceConflict(outcome)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.error(TAG, "[SaveSync] CANCEL gameId=${session.gameId} | State snapshot failed", e)
+        }
     }
 
     private fun surfaceConflict(outcome: SessionSaveOutcome.Synced) {
@@ -1060,14 +1099,52 @@ class PlaySessionTracker @Inject constructor(
 
     val saveWrites: kotlinx.coroutines.flow.SharedFlow<Unit> = _saveWrites
 
+    private val _lastSaveWrittenAtMs = MutableStateFlow<Long?>(null)
+
+    /**
+     * Wall-clock time of the last save write the watcher saw in the current session, null until the
+     * first one.
+     */
+    val lastSaveWrittenAtMs: StateFlow<Long?> = _lastSaveWrittenAtMs.asStateFlow()
+
     fun reportSaveWritten() {
         markSaveObserved()
+        _lastSaveWrittenAtMs.value = System.currentTimeMillis()
         _saveWrites.tryEmit(Unit)
     }
 
     fun getSessionDuration(): Duration? {
         val session = _activeSession.value ?: return null
-        return Duration.between(session.startTime, Instant.now())
+        return Duration.between(session.startTime, sessionEndTime(session))
+    }
+
+    private fun sessionEndTime(session: ActiveSession): Instant =
+        backgroundGrace.leftAt(session.startTime) ?: Instant.now()
+
+    /**
+     * Keeps the live session open while its game is away from the front. [onExpired] runs if the
+     * game has not come back within [BackgroundGrace.GRACE_MS]; a session that ends before then
+     * records the moment the game left as its end.
+     */
+    fun holdWhileAway(onExpired: suspend () -> Unit) {
+        val session = _activeSession.value ?: return
+        val started = backgroundGrace.begin(
+            sessionStart = session.startTime,
+            isLive = { _activeSession.value?.startTime == session.startTime },
+            onExpired = onExpired
+        )
+        if (started) Logger.info(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Game left the front, holding the session open")
+    }
+
+    /**
+     * True while the session's game has left the front and the session is held open for it.
+     */
+    val gameAway: StateFlow<Boolean> get() = backgroundGrace.holding
+
+    fun onGameReturned() {
+        if (!backgroundGrace.isHolding) return
+        backgroundGrace.clear()
+        Logger.info(TAG, "[SaveSync] SESSION gameId=${_activeSession.value?.gameId} | Game back in front, session continues")
     }
 
     /**
@@ -1090,15 +1167,17 @@ class PlaySessionTracker @Inject constructor(
             Logger.debug(TAG, "[SaveSync] SESSION | cancelSession skipped: endSession already in progress")
             return
         }
+        val endTime = sessionEndTime(session)
+        backgroundGrace.clear()
         _activeSession.value = null
         GameSessionService.stop(application)
         Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Cancelled (no save backup)")
-        val endTime = Instant.now()
         scope.launch {
             try {
                 queueSessionScreenshots(session.gameId, session.emulatorPackage, session.startTime, endTime, "CANCEL")
                 if (session.variantFileId == null && !session.isNetplayGuest) {
                     syncStateDataLogged(session.gameId, session.emulatorPackage, "CANCEL")
+                    finalizeStatesLogged(session)
                 }
                 releaseSession(keepRecord = false, startedAt = session.startTime)
                 signalSessionClosed(session)
@@ -1209,6 +1288,10 @@ class PlaySessionTracker @Inject constructor(
         if (session.variantFileId != variantFileId) {
             Logger.debug(TAG, "canResumeSession($gameId): variant mismatch (active=${session.variantFileId}, requested=$variantFileId)")
             return false
+        }
+        if (backgroundGrace.leftAt(session.startTime) != null) {
+            Logger.debug(TAG, "canResumeSession($gameId): session held open while the game is away")
+            return true
         }
         val onScreen = permissionHelper.isPackageOnScreenOrRecent(
             application,

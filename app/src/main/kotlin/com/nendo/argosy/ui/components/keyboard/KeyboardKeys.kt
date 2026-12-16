@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.automirrored.outlined.KeyboardReturn
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -88,13 +89,14 @@ internal fun keyGeometry(
     }
 }
 
-internal val FunctionKey.binding: InputButton
+internal val FunctionKey.binding: InputButton?
     get() = when (this) {
         FunctionKey.SHIFT -> InputButton.LEFT_STICK_CLICK
         FunctionKey.BACKSPACE -> InputButton.X
         FunctionKey.SPACE -> InputButton.Y
         FunctionKey.SYMBOLS, FunctionKey.LETTERS -> InputButton.LT
         FunctionKey.LAYOUT -> InputButton.SELECT
+        FunctionKey.RETURN -> null
         FunctionKey.ENTER -> InputButton.START
     }
 
@@ -106,6 +108,7 @@ internal fun FunctionKey.descriptionRes(shift: ShiftState): Int = when (this) {
     FunctionKey.SYMBOLS -> R.string.ui_keyboard_key_symbols
     FunctionKey.LETTERS -> R.string.ui_keyboard_key_letters
     FunctionKey.LAYOUT -> R.string.ui_keyboard_key_layout
+    FunctionKey.RETURN -> R.string.ui_keyboard_key_return
     FunctionKey.ENTER -> R.string.ui_keyboard_key_enter_default
 }
 
@@ -190,21 +193,23 @@ private fun FunctionKeyView(
     geometry: KeyGeometry
 ) {
     val theme = LocalArgosyTheme.current
-    val iconTint = if (focused) theme.accentInk else theme.textDim
+    val iconTint = if (focused) theme.accentInk else theme.textSecondary
     val shiftActive = function == FunctionKey.SHIFT && state.shift != ShiftState.OFF
     KeySurface(
-        fill = theme.surfaceElevated,
+        fill = theme.surfaceOverlay,
         focused = focused,
         enabled = state.enabled,
         onTap = onTap,
         onLongPress = onLongPress,
         modifier = placement.keySemantics(stringResource(function.descriptionRes(state.shift)), geometry)
     ) {
-        InputGlyph(
-            button = function.binding,
-            tint = if (focused) theme.accentInk else theme.textPrimary
-        )
-        Spacer(modifier = Modifier.width(Dimens.spacingXs))
+        function.binding?.let { button ->
+            InputGlyph(
+                button = button,
+                tint = if (focused) theme.accentInk else theme.textPrimary
+            )
+            Spacer(modifier = Modifier.width(Dimens.spacingXs))
+        }
         when (function) {
             FunctionKey.SHIFT -> Icon(
                 painter = painterResource(
@@ -226,7 +231,13 @@ private fun FunctionKeyView(
                 tint = iconTint,
                 modifier = Modifier.size(Dimens.iconSm)
             )
-            FunctionKey.SPACE -> FunctionLabel(state.languageLabel, theme.textDim)
+            FunctionKey.RETURN -> Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardReturn,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(Dimens.iconSm)
+            )
+            FunctionKey.SPACE -> FunctionLabel(state.languageLabel, theme.textSecondary)
             FunctionKey.SYMBOLS -> FunctionLabel(stringResource(R.string.ui_keyboard_label_symbols), theme.textPrimary)
             FunctionKey.LETTERS -> FunctionLabel(stringResource(R.string.ui_keyboard_label_letters), theme.textPrimary)
             FunctionKey.ENTER -> Unit
@@ -249,7 +260,7 @@ private fun EnterKey(
     val labelColor = actionButtonLabelColor(focused = focused, primary = true, enabled = state.canSubmit)
     val label = state.submitLabel.ifBlank { stringResource(R.string.ui_keyboard_key_enter_default) }
     KeySurface(
-        fill = theme.focusAccent.copy(alpha = fillAlpha),
+        fill = theme.accent.copy(alpha = fillAlpha),
         focused = focused,
         focusTint = theme.textPrimary,
         enabled = state.enabled,
@@ -257,7 +268,7 @@ private fun EnterKey(
         onLongPress = onLongPress,
         modifier = placement.keySemantics(label, geometry)
     ) {
-        InputGlyph(button = FunctionKey.ENTER.binding, tint = labelColor)
+        InputGlyph(button = InputButton.START, tint = labelColor)
         Spacer(modifier = Modifier.width(Dimens.spacingXs))
         FunctionLabel(label, labelColor)
     }
@@ -299,7 +310,7 @@ internal fun KeySurface(
             .background(fill)
             .argosyFocusIndicators(
                 focused = focused,
-                indicators = FocusIndicators(fill = true, ring = true),
+                indicators = FocusIndicators.Button,
                 tint = focusTint,
                 shape = shape
             )
@@ -332,8 +343,8 @@ internal fun AccentStripView(
         modifier = Modifier
             .offset(x, anchor.y - stripHeight)
             .size(stripWidth, stripHeight)
-            .clip(RoundedCornerShape(Dimens.radiusPanel))
-            .background(theme.surfaceElevated)
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
+            .background(theme.surfaceOverlay)
             .padding(gap),
         horizontalArrangement = Arrangement.spacedBy(gap)
     ) {

@@ -1,6 +1,10 @@
 package com.nendo.argosy.ui.screens.settings.search
 
 import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.model.GameOverlayLayout
+import com.nendo.argosy.ui.screens.settings.OverlaySettingsState
+import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorLayoutState
 import com.nendo.argosy.ui.common.DisplayText
 import com.nendo.argosy.ui.screens.settings.BuiltinVideoState
 import com.nendo.argosy.ui.screens.settings.DisplayState
@@ -49,15 +53,32 @@ class SettingsSearchLauncherSectionsTest {
 
     @Test
     fun `built-in emulator layout keeps focus index equal to the row ordinal`() {
-        listOf(
-            EmulatorState(builtinLibretroEnabled = false),
-            EmulatorState(builtinLibretroEnabled = true, hudEnabled = false),
-            EmulatorState(builtinLibretroEnabled = true, hudEnabled = true)
-        ).forEach { state ->
-            builtinEmulatorLayout.focusableItems(state).forEachIndexed { index, item ->
-                assertEquals(item.focusIndex, index)
+        listOf(false, true).forEach { builtin ->
+            listOf(false, true).forEach { overlay ->
+                val state = BuiltinEmulatorLayoutState(EmulatorState(builtinLibretroEnabled = builtin), overlay)
+                builtinEmulatorLayout.focusableItems(state).forEachIndexed { index, item ->
+                    assertEquals(item.focusIndex, index)
+                }
             }
         }
+    }
+
+    @Test
+    fun `built-in emulator overlay switch follows the fixed rows and the editor row the overlay switch`() {
+        val off = SettingsUiState(
+            emulators = EmulatorState(builtinLibretroEnabled = true),
+            overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = false))
+        )
+        val on = off.copy(overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = true)))
+        val builtinOff = on.copy(emulators = EmulatorState(builtinLibretroEnabled = false))
+
+        assertEquals(BuiltinEmulatorItem.OVERLAY.focusIndex, builtinEmulatorMaxFocusIndex(off))
+        assertEquals(BuiltinEmulatorItem.OVERLAY_EDITOR.focusIndex, builtinEmulatorMaxFocusIndex(on))
+        assertEquals(BuiltinEmulatorItem.ENABLE.focusIndex, builtinEmulatorMaxFocusIndex(builtinOff))
+        assertEquals(
+            BuiltinEmulatorItem.OVERLAY_EDITOR,
+            builtinEmulatorLayout.itemAtFocusIndex(builtinEmulatorMaxFocusIndex(on), BuiltinEmulatorLayoutState.from(on))
+        )
     }
 
     @Test

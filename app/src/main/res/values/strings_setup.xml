@@ -333,6 +333,15 @@
     <!-- Accessibility description for the right of the two small menu buttons in the diagram.
          %1$s is the button's name, Start or Select. -->
     <string name="setup_diagram_position_menu_right_desc">Right menu button, %1$s</string>
+    <!-- Spoken name of the face button marked with an X-shaped cross. Noun. Fills %1$s in the face
+         button descriptions above, as do the next three. -->
+    <string name="setup_diagram_shape_cross">Cross</string>
+    <!-- Spoken name of the face button marked with a circle. Noun. -->
+    <string name="setup_diagram_shape_circle">Circle</string>
+    <!-- Spoken name of the face button marked with a square. Noun. -->
+    <string name="setup_diagram_shape_square">Square</string>
+    <!-- Spoken name of the face button marked with a triangle. Noun. -->
+    <string name="setup_diagram_shape_triangle">Triangle</string>
 
     <!-- ===== Permission rows ===== -->
 

@@ -463,8 +463,9 @@ interface SaveCacheDao {
         """
         SELECT id FROM save_cache
         WHERE gameId = :gameId
+          AND isRollback = 0
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
-          AND channelName IS :channelName
+          AND (channelName IS :channelName OR (:channelName IS NULL AND LOWER(channelName) = 'autosave'))
         ORDER BY cachedAt DESC
         LIMIT 1
         """

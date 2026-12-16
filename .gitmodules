@@ -7,3 +7,9 @@
 [submodule "libretrodroid/src/main/cpp/libadrenotools"]
 	path = libretrodroid/src/main/cpp/libadrenotools
 	url = https://github.com/bylaws/libadrenotools.git
+[submodule "libretrodroid/src/main/cpp/glslang"]
+	path = libretrodroid/src/main/cpp/glslang
+	url = https://github.com/KhronosGroup/glslang.git
+[submodule "libretrodroid/src/main/cpp/SPIRV-Cross"]
+	path = libretrodroid/src/main/cpp/SPIRV-Cross
+	url = https://github.com/KhronosGroup/SPIRV-Cross.git

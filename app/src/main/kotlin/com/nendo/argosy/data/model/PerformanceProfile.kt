@@ -18,7 +18,8 @@ data class PerformanceProfile(
     val performanceMode: String? = null,
     val fanMode: Int? = null,
     val fanDuty: Int? = null,
-    val refreshRateHz: Int? = null
+    val refreshRateHz: Int? = null,
+    val autoTargetFps: Int? = null
 ) {
     companion object {
         const val STOCK_ID = "builtin:stock"
@@ -27,6 +28,20 @@ data class PerformanceProfile(
         fun newUserId(): String = USER_ID_PREFIX + java.util.UUID.randomUUID()
     }
 }
+
+/**
+ * A game's Auto tuning. [memory] is the loop's learned state, encoded; it is valid only for the
+ * [board], [fingerprint] and [ceilingKey] it was learned under.
+ */
+data class AutoTuningGame(
+    val gameId: Long,
+    val enabled: Boolean,
+    val targetFps: Int,
+    val board: String,
+    val fingerprint: String,
+    val ceilingKey: String?,
+    val memory: String?
+)
 
 data class ProfileScope(
     val gameId: Long,

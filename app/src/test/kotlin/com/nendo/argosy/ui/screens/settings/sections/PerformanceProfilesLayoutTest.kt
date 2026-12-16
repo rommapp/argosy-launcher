@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.settings.sections
 import com.nendo.argosy.ui.components.tuning.ClockLimitRow
 import com.nendo.argosy.ui.screens.settings.PerformanceProfileEditorState
 import com.nendo.argosy.ui.screens.settings.PerformanceProfileRow
+import com.nendo.argosy.ui.screens.settings.PerformancePlatformRow
 import com.nendo.argosy.ui.screens.settings.PerformanceProfilesState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -43,6 +44,19 @@ class PerformanceProfilesLayoutTest {
         assertEquals(PerformanceProfilesItem.NewProfile, performanceProfilesItemAtFocusIndex(2, empty))
         assertEquals(4, info.layout.focusToListIndex(2, info.state))
         assertEquals(2, performanceProfilesMaxFocusIndex(empty))
+    }
+
+    @Test
+    fun `platforms sit between the default and the profiles, and a profile's row moves down past them`() {
+        val nes = PerformancePlatformRow("nes", "Nintendo Entertainment System")
+        val snes = PerformancePlatformRow("snes", "Super Nintendo Entertainment System")
+        val withPlatforms = tuned.copy(platforms = listOf(nes, snes))
+
+        assertEquals(PerformanceProfilesItem.Platform(nes), performanceProfilesItemAtFocusIndex(2, withPlatforms))
+        assertEquals(PerformanceProfilesItem.Platform(snes), performanceProfilesItemAtFocusIndex(3, withPlatforms))
+        assertEquals(PerformanceProfilesItem.Profile(quiet), performanceProfilesItemAtFocusIndex(4, withPlatforms))
+        assertEquals(4, performanceProfilesFocusIndexOfProfile("quiet", withPlatforms))
+        assertEquals(6, performanceProfilesMaxFocusIndex(withPlatforms))
     }
 
     @Test

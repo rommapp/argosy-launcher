@@ -9,8 +9,10 @@ import com.nendo.argosy.data.local.entity.DownloadQueueEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.RomPathOwnerRow
 import com.nendo.argosy.data.platform.PlatformFolderResolver
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferences
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.DownloadRequestKey
@@ -178,11 +180,15 @@ class DownloadManagerTransferLifecycleTest {
         ownerUserId: Long? = null
     ): DownloadManager {
         val job = SupervisorJob().also { jobs += it }
-        val preferences = mockk<UserPreferencesRepository>()
-        every { preferences.userPreferences } returns flowOf(UserPreferences(
-            romStoragePath = destination.absolutePath, maxConcurrentDownloads = maxConcurrentDownloads,
-            stageDownloadsInternally = stageDownloadsInternally
-        ))
+        val preferences = mockk<StoragePreferencesRepository>()
+        every { preferences.preferences } returns flowOf(
+            StoragePreferences(
+                romStoragePath = destination.absolutePath, maxConcurrentDownloads = maxConcurrentDownloads,
+                stageDownloadsInternally = stageDownloadsInternally
+            )
+        )
+        val displayPreferences = mockk<DisplayPreferencesRepository>()
+        every { displayPreferences.preferences } returns flowOf(DisplayPreferences())
         val folders = mockk<PlatformFolderResolver>()
         coEvery { folders.storageBase() } returns destination
         coEvery { folders.downloadDirForGame(any(), any()) } returns destination
@@ -200,7 +206,7 @@ class DownloadManagerTransferLifecycleTest {
         coEvery { syncPreferences.getRommUserId() } returns ownerUserId
         return DownloadManager(
             gameDao, gameDiscDao, gameFileDao, dao, mockk(relaxed = true),
-            repository, preferences, mockk(relaxed = true), mockk(relaxed = true), dagger.Lazy { thermal },
+            repository, preferences, displayPreferences, mockk(relaxed = true), mockk(relaxed = true), dagger.Lazy { thermal },
             dagger.Lazy { mockk<MediaDownloadManager>(relaxed = true) }, mockk(relaxed = true),
             mockk(relaxed = true), syncPreferences, mockk(relaxed = true), mockk(relaxed = true),
             mockk(relaxed = true), mockk(relaxed = true), staging, folders,

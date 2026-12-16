@@ -32,8 +32,6 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlin.math.roundToInt
 
@@ -131,7 +129,7 @@ private fun StatTile(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = theme.textDim,
+                color = theme.textSecondary,
                 maxLines = 1,
                 modifier = Modifier.weight(1f)
             )
@@ -174,9 +172,8 @@ private fun StatTile(
 
 @Composable
 private fun Sparkline(history: List<Float>, color: Color, minRange: Float) {
-    val scale = LocalUiScale.current.scale
-    val height = (ComponentDefaults.QuickPanel.statsSparklineHeightDp * scale).dp
-    val strokeWidth = (ComponentDefaults.QuickPanel.statsSparklineStrokeDp * scale).dp
+    val height = ComponentDefaults.QuickPanel.statsSparklineHeightDp.dp
+    val strokeWidth = ComponentDefaults.QuickPanel.statsSparklineStrokeDp.dp
     val lineColor = color.copy(alpha = ComponentDefaults.QuickPanel.statsSparklineAlpha)
     Canvas(modifier = Modifier.fillMaxWidth().height(height)) {
         if (history.size < 2) return@Canvas
@@ -201,7 +198,7 @@ private fun Sparkline(history: List<Float>, color: Color, minRange: Float) {
 }
 
 @Composable
-private fun clockLabel(mhz: Int): String =
+internal fun clockLabel(mhz: Int): String =
     if (mhz >= 1000) {
         stringResource(R.string.ui_quick_settings_stats_ghz, mhz / 1000f)
     } else {
@@ -209,7 +206,7 @@ private fun clockLabel(mhz: Int): String =
     }
 
 @Composable
-private fun fanSpeedLabel(rpm: Int): String =
+internal fun fanSpeedLabel(rpm: Int): String =
     if (rpm >= 10_000) {
         stringResource(R.string.ui_quick_settings_stats_krpm, rpm / 1000f)
     } else {
@@ -217,13 +214,13 @@ private fun fanSpeedLabel(rpm: Int): String =
     }
 
 @Composable
-private fun temperatureLabel(tempC: Float): String =
+internal fun temperatureLabel(tempC: Float): String =
     stringResource(R.string.ui_quick_settings_stats_celsius, tempC.roundToInt())
 
 @Composable
-private fun heatColor(tempC: Float?): Color = when {
-    tempC == null -> LocalArgosyTheme.current.textDim
+internal fun heatColor(tempC: Float?): Color = when {
+    tempC == null -> LocalArgosyTheme.current.textSecondary
     tempC >= ComponentDefaults.QuickPanel.statsTempHotC -> MaterialTheme.colorScheme.error
-    tempC >= ComponentDefaults.QuickPanel.statsTempWarmC -> LocalLauncherTheme.current.semanticColors.warning
+    tempC >= ComponentDefaults.QuickPanel.statsTempWarmC -> LocalArgosyTheme.current.statusWarning
     else -> LocalArgosyTheme.current.textPrimary
 }

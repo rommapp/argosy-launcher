@@ -1,0 +1,1 @@
+- Fix save file access when Secure Saves is disabled

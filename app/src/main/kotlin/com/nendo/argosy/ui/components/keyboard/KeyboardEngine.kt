@@ -32,7 +32,8 @@ class KeyboardEngine(
 
     init {
         val page = layout.page(KeyboardLayout.LETTERS_PAGE) ?: layout.pages.first()
-        val rows = composeRows(layout, page, session.fieldType)
+        val multiLine = session.multiLine && session.fieldType == KeyboardFieldType.TEXT
+        val rows = composeRows(layout, page, session.fieldType, multiLine)
         val focus = session.initialFocus?.takeIf { rows.isFocusable(it) } ?: homeKey(rows)
         column = centerOf(rows, focus)
         _state = MutableStateFlow(
@@ -55,7 +56,8 @@ class KeyboardEngine(
                 languageLabel = session.languageLabel,
                 accentStrip = null,
                 shiftRule = page.shift,
-                localeTag = layout.localeTag
+                localeTag = layout.localeTag,
+                multiLine = multiLine
             )
         )
         state = _state.asStateFlow()
@@ -161,6 +163,17 @@ class KeyboardEngine(
         return insert(SPACE_TEXT, consumeShift = false)
     }
 
+    /**
+     * Inserts a line break at the caret. Only a multi-line text session has one; elsewhere this
+     * does nothing.
+     */
+    fun newLine(): KeyboardFeedback {
+        val current = _state.value
+        if (!current.enabled || !current.multiLine) return KeyboardFeedback.NONE
+        composer?.commit()
+        return insertPlain(LINE_BREAK, consumeShift = false)
+    }
+
     fun shiftClick(): KeyboardFeedback = shiftClick(nowMs())
 
     fun shiftClick(nowMs: Long): KeyboardFeedback {
@@ -226,6 +239,21 @@ class KeyboardEngine(
         composer?.commit()
         _state.update { it.copy(caret = target.coerceAtMost(it.text.length)) }
         return KeyboardFeedback.NAVIGATE
+    }
+
+    /**
+     * One key from a physical keyboard: a printable [unicodeChar] types it as a paste of one
+     * character does, Delete erases, Enter submits and Left/Right move the caret. Null for a key
+     * the keyboard does not take, which the caller passes on.
+     */
+    fun typeKey(keyCode: Int, unicodeChar: Int): KeyboardFeedback? = when (keyCode) {
+        android.view.KeyEvent.KEYCODE_DEL -> backspace()
+        android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_NUMPAD_ENTER -> submit()
+        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> moveCaret(-1)
+        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> moveCaret(1)
+        else -> if (unicodeChar > 0 && !Character.isISOControl(unicodeChar)) {
+            paste(String(Character.toChars(unicodeChar)))
+        } else null
     }
 
     fun submit(): KeyboardFeedback {
@@ -305,6 +333,7 @@ class KeyboardEngine(
         } else {
             KeyboardFeedback.NONE
         }
+        FunctionKey.RETURN -> newLine()
         FunctionKey.ENTER -> submit()
     }
 
@@ -325,15 +354,16 @@ class KeyboardEngine(
     }
 
     /**
-     * Inserts clipboard [text] at the caret as typed for this field: line breaks become spaces,
-     * URI, email, password and number fields drop surrounding whitespace, a number field keeps
-     * only digits, and text past the length limit is cut. Nothing fitting reads as a boundary.
+     * Inserts clipboard [text] at the caret as typed for this field: line breaks become spaces
+     * outside a multi-line session, URI, email, password and number fields drop surrounding
+     * whitespace, a number field keeps only digits, and text past the length limit is cut.
+     * Nothing fitting reads as a boundary.
      */
     fun paste(text: String): KeyboardFeedback {
         val current = _state.value
         if (!current.enabled) return KeyboardFeedback.NONE
         composer?.commit()
-        val cleaned = pasteText(text, current.fieldType)
+        val cleaned = pasteText(text, current.fieldType, current.multiLine)
         val room = current.maxLength?.let { (it - current.text.length).coerceAtLeast(0) } ?: cleaned.length
         val fitting = cleaned.take(room)
         if (fitting.isEmpty()) return KeyboardFeedback.BOUNDARY
@@ -384,7 +414,7 @@ class KeyboardEngine(
     private fun showPage(layout: KeyboardLayout, page: KeyboardPage, languageLabel: String) {
         composer?.commit()
         val current = _state.value
-        val rows = composeRows(layout, page, current.fieldType)
+        val rows = composeRows(layout, page, current.fieldType, current.multiLine)
         val scaledColumn = column * unitsOf(rows) / unitsOf(current.rows)
         val row = current.focus.row.coerceAtMost(rows.lastIndex)
         val focus = nearestKey(rows, row, scaledColumn)?.let { KeyPosition(row, it) }
@@ -428,6 +458,7 @@ class KeyboardEngine(
         private const val NANOS_PER_MILLI = 1_000_000L
         private const val PAGE_TOGGLE_WIDTH = 1.5f
         private const val ENTER_WIDTH = 1.5f
+        private const val RETURN_WIDTH = 1f
         private const val MIN_SPACE_WIDTH = 1f
         private const val SPACE_TEXT = " "
         private const val COMMA_TEXT = ","
@@ -439,11 +470,16 @@ class KeyboardEngine(
         fun composeRows(
             layout: KeyboardLayout,
             page: KeyboardPage,
-            fieldType: KeyboardFieldType
+            fieldType: KeyboardFieldType,
+            multiLine: Boolean = false
         ): List<KeyboardRow> =
-            if (layout.id == KeyboardLayout.NUMERIC_LAYOUT_ID) page.rows else page.rows + bottomRow(page, fieldType)
+            if (layout.id == KeyboardLayout.NUMERIC_LAYOUT_ID) {
+                page.rows
+            } else {
+                page.rows + bottomRow(page, fieldType, multiLine)
+            }
 
-        fun bottomRow(page: KeyboardPage, fieldType: KeyboardFieldType): KeyboardRow {
+        fun bottomRow(page: KeyboardPage, fieldType: KeyboardFieldType, multiLine: Boolean = false): KeyboardRow {
             val onSymbols = page.id == KeyboardLayout.SYMBOLS_PAGE
             val pageToggle = KeyboardKey.Function(
                 if (onSymbols) FunctionKey.LETTERS else FunctionKey.SYMBOLS,
@@ -458,20 +494,30 @@ class KeyboardEngine(
             }
             val comma = KeyboardKey.Character(COMMA_TEXT)
             val period = KeyboardKey.Character(PERIOD_TEXT)
+            val returnKey = if (multiLine) KeyboardKey.Function(FunctionKey.RETURN, RETURN_WIDTH) else null
             val enter = KeyboardKey.Function(FunctionKey.ENTER, ENTER_WIDTH)
-            val fixedWidth = listOfNotNull(pageToggle, slot, comma, period, enter).sumOf { it.width.toDouble() }.toFloat()
+            val fixedWidth = listOfNotNull(pageToggle, slot, comma, period, returnKey, enter)
+                .sumOf { it.width.toDouble() }
+                .toFloat()
             val space = KeyboardKey.Function(
                 FunctionKey.SPACE,
                 (unitsOf(page.rows) - fixedWidth).coerceAtLeast(MIN_SPACE_WIDTH)
             )
-            return KeyboardRow(listOfNotNull(pageToggle, slot, comma, space, period, enter))
+            return KeyboardRow(listOfNotNull(pageToggle, slot, comma, space, period, returnKey, enter))
         }
     }
 }
 
 private val LINE_BREAKS = Regex("\\r\\n|\\r|\\n")
 
-internal fun pasteText(text: String, fieldType: KeyboardFieldType): String {
+private const val LINE_BREAK = "\n"
+
+private const val LINE_BREAK_CHAR = '\n'
+
+internal fun pasteText(text: String, fieldType: KeyboardFieldType, multiLine: Boolean = false): String {
+    if (multiLine && fieldType == KeyboardFieldType.TEXT) {
+        return text.replace(LINE_BREAKS, LINE_BREAK).filter { it == LINE_BREAK_CHAR || !it.isISOControl() }
+    }
     val oneLine = text.replace(LINE_BREAKS, " ").filter { !it.isISOControl() }
     return when (fieldType) {
         KeyboardFieldType.TEXT -> oneLine

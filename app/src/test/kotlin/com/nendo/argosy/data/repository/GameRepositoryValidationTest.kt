@@ -67,7 +67,7 @@ class GameRepositoryValidationTest {
             platformDao = mockk(relaxed = true),
             romMRepository = mockk(relaxed = true),
             overlayWriter = mockk(relaxed = true),
-            preferencesRepository = mockk(relaxed = true),
+            storagePreferencesRepository = mockk(relaxed = true),
             fileAccessLayer = fal,
             volumeHealth = volumeHealth,
             attributionRepository = mockk(relaxed = true),

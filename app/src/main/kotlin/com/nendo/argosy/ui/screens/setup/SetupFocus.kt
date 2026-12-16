@@ -29,8 +29,10 @@ sealed interface SetupTarget {
     data class Screen(val key: String) : SetupTarget
     data object SwapScreens : SetupTarget
     data class ControllerLayoutChoice(val nintendo: Boolean) : SetupTarget
+    data object ButtonIcons : SetupTarget
     data object ThemeMode : SetupTarget
     data object Accent : SetupTarget
+    data object Backdrop : SetupTarget
     data object HomeLayout : SetupTarget
     data object LibraryLayout : SetupTarget
     data object BoxArtShape : SetupTarget
@@ -148,6 +150,7 @@ fun actionsFor(state: SetupUiState): List<SetupActionSpec> = when (state.page) {
         )
     }
     SetupPage.BUTTON_CHECK -> emptyList()
+    SetupPage.CONTROLS -> listOf(primary(R.string.setup_controls_button_next))
     SetupPage.THEME, SetupPage.HOME_LAYOUT, SetupPage.LIBRARY_LOOK -> listOf(
         SetupActionSpec(SetupActionId.SKIP_CUSTOMIZATION, R.string.setup_look_button_skip),
         primary(R.string.setup_look_button_next)
@@ -231,18 +234,23 @@ private fun primary(@StringRes label: Int, hiddenWhenDocked: Boolean = false) =
     SetupActionSpec(SetupActionId.PRIMARY, label, primary = true, hiddenWhenDocked = hiddenWhenDocked)
 
 fun contentTargetsFor(state: SetupUiState): List<SetupTarget> = when (state.page) {
-    SetupPage.WELCOME, SetupPage.DONE, SetupPage.DEFAULT_HOME, SetupPage.BUTTON_CHECK -> emptyList()
+    SetupPage.WELCOME, SetupPage.DONE, SetupPage.DEFAULT_HOME, SetupPage.BUTTON_CHECK,
+    SetupPage.CONTROLS -> emptyList()
     SetupPage.SCREENS -> if (screensUseSwapRow(state)) {
         listOf(SetupTarget.SwapScreens)
     } else {
         setupScreens(state).map { SetupTarget.Screen(it.key) }
     }
     SetupPage.CONTROLLER -> if (state.gamepadConnected) {
-        listOf(SetupTarget.ControllerLayoutChoice(false), SetupTarget.ControllerLayoutChoice(true))
+        listOf(
+            SetupTarget.ControllerLayoutChoice(false),
+            SetupTarget.ControllerLayoutChoice(true),
+            SetupTarget.ButtonIcons
+        )
     } else {
         emptyList()
     }
-    SetupPage.THEME -> listOf(SetupTarget.ThemeMode, SetupTarget.Accent)
+    SetupPage.THEME -> listOf(SetupTarget.ThemeMode, SetupTarget.Accent, SetupTarget.Backdrop)
     SetupPage.HOME_LAYOUT -> listOf(SetupTarget.HomeLayout)
     SetupPage.LIBRARY_LOOK -> listOf(SetupTarget.LibraryLayout, SetupTarget.BoxArtShape)
     SetupPage.LIBRARY -> when (state.signIn.view) {
@@ -301,7 +309,7 @@ fun pageSatisfied(state: SetupUiState): Boolean = when (state.page) {
         state.folders.unwritable == null
     SetupPage.SAVE_SYNC -> SetupRouter.isSatisfied(SetupItem.SAVE_SYNC, state.facts)
     SetupPage.DEFAULT_HOME -> SetupRouter.isSatisfied(SetupItem.DEFAULT_HOME, state.facts)
-    SetupPage.PLATFORMS, SetupPage.SCREENS, SetupPage.CONTROLLER, SetupPage.BUTTON_CHECK,
+    SetupPage.PLATFORMS, SetupPage.SCREENS, SetupPage.CONTROLLER, SetupPage.BUTTON_CHECK, SetupPage.CONTROLS,
     SetupPage.THEME, SetupPage.HOME_LAYOUT, SetupPage.LIBRARY_LOOK ->
         state.page.seenToken in state.facts.pagesSeen
 }
@@ -345,7 +353,8 @@ private fun choiceFocus(state: SetupUiState): SetupTarget? {
             null
         }
         SetupPage.THEME, SetupPage.HOME_LAYOUT, SetupPage.LIBRARY_LOOK -> content.firstOrNull()
-        SetupPage.WELCOME, SetupPage.DONE, SetupPage.DEFAULT_HOME, SetupPage.BUTTON_CHECK -> null
+        SetupPage.WELCOME, SetupPage.DONE, SetupPage.DEFAULT_HOME, SetupPage.BUTTON_CHECK,
+        SetupPage.CONTROLS -> null
     }
 }
 
@@ -411,6 +420,7 @@ fun leadFor(state: SetupUiState): SetupStepLead = when (state.page) {
         SetupStepLead(R.string.setup_controller_none_title, R.string.setup_controller_none_body)
     }
     SetupPage.BUTTON_CHECK -> SetupStepLead(R.string.setup_check_title, R.string.setup_check_purpose)
+    SetupPage.CONTROLS -> SetupStepLead(R.string.setup_controls_title, R.string.setup_controls_purpose)
     SetupPage.THEME -> SetupStepLead(R.string.setup_look_theme_title, R.string.setup_look_theme_purpose)
     SetupPage.HOME_LAYOUT -> SetupStepLead(R.string.setup_look_home_title, R.string.setup_look_home_purpose)
     SetupPage.LIBRARY_LOOK -> SetupStepLead(R.string.setup_look_library_title, R.string.setup_look_library_purpose)

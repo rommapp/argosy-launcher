@@ -13,7 +13,7 @@ import org.junit.Test
 
 class EffectiveLibretroSettingsResolverTest {
 
-    private val preferences: UserPreferencesRepository = mockk()
+    private val preferences: BuiltinEmulatorPreferencesRepository = mockk()
     private val dao: PlatformLibretroSettingsDao = mockk()
     private val resolver = EffectiveLibretroSettingsResolver(preferences, dao, mockk<FrameRegistry>(relaxed = true))
 

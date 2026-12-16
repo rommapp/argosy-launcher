@@ -86,6 +86,8 @@
     <string name="social_posteditor_screen_title">Criar publicação</string>
     <string name="social_posteditor_body_counter">%1$d/%2$d</string>
     <string name="social_posteditor_body_placeholder">O que está pensando?</string>
+    <string name="social_posteditor_body_keyboard_label">Sua publicação</string>
+    <string name="social_posteditor_body_keyboard_submit">Concluir</string>
     <string name="social_posteditor_doodle_remove_desc">Remover desenho</string>
     <string name="social_posteditor_doodle_remove_label">Remover</string>
     <string name="social_posteditor_doodle_add_desc">Adicionar desenho</string>
@@ -211,6 +213,8 @@
     <string name="social_eventdetail_no_comments_landscape">Nenhum comentário ainda</string>
     <string name="social_eventdetail_comment_input_placeholder">Adicionar um comentário...</string>
     <string name="social_eventdetail_comment_send_desc">Enviar</string>
+    <string name="social_eventdetail_comment_keyboard_label">Comentário</string>
+    <string name="social_eventdetail_comment_keyboard_submit">Enviar</string>
     <string name="social_eventdetail_likes_desc">Curtidas</string>
     <string name="social_eventdetail_desc_started_playing">Primeira partida</string>
     <string name="social_eventdetail_desc_marathon_session">fez uma sessão maratona de %1$dh</string>

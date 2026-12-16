@@ -1,19 +1,16 @@
 package com.nendo.argosy.ui.components.nowplaying
 
 import android.content.Context
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -30,22 +27,29 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import com.nendo.argosy.ui.theme.reducedMotion
+import kotlinx.coroutines.delay
+import kotlin.math.ceil
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.audio.AmbientAudioManager
@@ -56,15 +60,12 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.loopingFloat
-import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
-import kotlin.math.ceil
 
 data class NowPlayingPillUi(
     val title: String,
@@ -129,7 +130,8 @@ fun NowPlayingPillSegment(
     textColor: Color,
     textStyle: TextStyle,
     modifier: Modifier = Modifier,
-    showsLabel: Boolean = true
+    showsLabel: Boolean = true,
+    glyphSize: Dp = Dimens.iconSm
 ) {
     val entry = rememberPillEntryPoint()
     val playback by entry.ambientAudioManager().playback.collectAsState()
@@ -137,31 +139,42 @@ fun NowPlayingPillSegment(
     val pill = nowPlayingPill(playback, suppressed) ?: return
     val label = pill.artist?.let { stringResource(R.string.ui_status_bar_now_playing_label, pill.title, it) }
         ?: pill.title
-    Row(
+    Layout(
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .clickableNoFocus(onClick = onOpen)
             .padding(horizontal = Dimens.spacingXs, vertical = Dimens.borderMedium),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-    ) {
-        EqualiserGlyph(playing = pill.playing)
-        if (showsLabel) {
-            MarqueeLabel(
-                text = label,
-                color = textColor,
-                style = textStyle,
-                modifier = Modifier.widthIn(max = ComponentDefaults.StatusPill.nowPlayingMaxWidthDp.dp)
-            )
+        content = {
+            EqualiserGlyph(playing = pill.playing, glyphSize = glyphSize)
+            if (showsLabel) {
+                MarqueeLabel(text = label, color = textColor, style = textStyle)
+            }
+        }
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val gapPx = Dimens.spacingXs.roundToPx()
+        val glyph = measurables[0].measure(loose)
+        val labelMeasurable = measurables.getOrNull(1)
+        val room = if (constraints.hasBoundedWidth) constraints.maxWidth - glyph.width - gapPx else Int.MAX_VALUE
+        val labelPlaceable = labelMeasurable?.let {
+            val labelWidth = it.maxIntrinsicWidth(loose.maxHeight)
+            val cap = ComponentDefaults.StatusPill.nowPlayingMaxWidthDp.dp.roundToPx()
+            if (nowPlayingLabelFits(labelWidth, room, cap)) it.measure(loose.copy(maxWidth = minOf(labelWidth, cap))) else null
+        }
+        val width = glyph.width + (labelPlaceable?.let { it.width + gapPx } ?: 0)
+        val height = maxOf(glyph.height, labelPlaceable?.height ?: 0)
+        layout(constraints.constrainWidth(width), constraints.constrainHeight(height)) {
+            glyph.placeRelative(0, (height - glyph.height) / 2)
+            labelPlaceable?.let { it.placeRelative(glyph.width + gapPx, (height - it.height) / 2) }
         }
     }
 }
 
 @Composable
-private fun EqualiserGlyph(playing: Boolean) {
+private fun EqualiserGlyph(playing: Boolean, glyphSize: Dp) {
     val theme = LocalArgosyTheme.current
     val spec = ComponentDefaults.StatusPill
-    val color = if (playing) theme.accentInk else theme.textDim
+    val color = if (playing) theme.accentInk else theme.textSecondary
     val description = stringResource(R.string.ui_status_bar_now_playing_desc)
     val phase: State<Float>? = if (playing) {
         rememberInfiniteTransition(label = "nowPlayingEqualiser").loopingFloat(
@@ -175,7 +188,7 @@ private fun EqualiserGlyph(playing: Boolean) {
     }
     Canvas(
         modifier = Modifier
-            .size(Dimens.iconSm)
+            .size(glyphSize)
             .semantics { contentDescription = description }
     ) {
         val count = spec.equaliserBarCount

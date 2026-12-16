@@ -7,8 +7,8 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.StoragePreferences
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -33,8 +33,8 @@ class PlatformFolderResolverTest {
     private val context = mockk<Context>(relaxed = true)
 
     private fun resolver(romStoragePath: String? = base.absolutePath): PlatformFolderResolver {
-        val preferences = mockk<UserPreferencesRepository>()
-        every { preferences.userPreferences } returns flowOf(UserPreferences(romStoragePath = romStoragePath))
+        val preferences = mockk<StoragePreferencesRepository>()
+        every { preferences.preferences } returns flowOf(StoragePreferences(romStoragePath = romStoragePath))
         return PlatformFolderResolver(context, platformDao, gameDao, preferences)
     }
 

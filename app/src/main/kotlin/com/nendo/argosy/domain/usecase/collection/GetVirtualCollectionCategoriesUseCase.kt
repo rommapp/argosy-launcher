@@ -1,6 +1,7 @@
 package com.nendo.argosy.domain.usecase.collection
 
 import com.nendo.argosy.data.local.entity.CollectionType
+import com.nendo.argosy.data.model.CollectionCover
 import com.nendo.argosy.data.repository.CollectionOverviewSource
 import com.nendo.argosy.domain.model.CollectionSummary
 import com.nendo.argosy.domain.model.toSummary
@@ -12,8 +13,10 @@ import javax.inject.Inject
 data class CategoryWithCount(
     val name: String,
     val summary: CollectionSummary,
-    val coverPaths: List<String> = emptyList()
-)
+    val covers: List<CollectionCover> = emptyList()
+) {
+    val coverPaths: List<String> get() = covers.map { it.path }
+}
 
 class GetVirtualCollectionCategoriesUseCase @Inject constructor(
     private val overviewSource: CollectionOverviewSource
@@ -40,7 +43,7 @@ class GetVirtualCollectionCategoriesUseCase @Inject constructor(
                     CategoryWithCount(
                         name = collection.name,
                         summary = summary,
-                        coverPaths = overview.coverPathsById[collection.id].orEmpty()
+                        covers = overview.coversById[collection.id].orEmpty()
                     )
                 }
                 .sortedBy { it.name }

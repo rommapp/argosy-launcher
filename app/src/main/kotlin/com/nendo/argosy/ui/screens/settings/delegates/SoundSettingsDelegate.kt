@@ -1,6 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.core.input.SoundConfig
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.input.SoundPreset
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class SoundSettingsDelegate @Inject constructor(
-    private val preferencesRepository: UserPreferencesRepository,
+    private val controlsPreferences: ControlsPreferencesRepository,
     private val soundManager: SoundFeedbackManager
 ) {
     private val _state = MutableStateFlow(SoundState())
@@ -40,7 +40,7 @@ class SoundSettingsDelegate @Inject constructor(
 
     fun setSoundEnabled(scope: CoroutineScope, enabled: Boolean) {
         scope.launch {
-            preferencesRepository.setSoundEnabled(enabled)
+            controlsPreferences.setSoundEnabled(enabled)
             soundManager.setEnabled(enabled)
             _state.update { it.copy(enabled = enabled) }
         }
@@ -48,7 +48,7 @@ class SoundSettingsDelegate @Inject constructor(
 
     fun setSoundVolume(scope: CoroutineScope, volume: Int) {
         scope.launch {
-            preferencesRepository.setSoundVolume(volume)
+            controlsPreferences.setSoundVolume(volume)
             soundManager.setVolume(volume)
             _state.update { it.copy(volume = volume) }
             soundManager.play(SoundType.VOLUME_PREVIEW)
@@ -103,7 +103,7 @@ class SoundSettingsDelegate @Inject constructor(
 
     fun resetSoundToDefault(scope: CoroutineScope, type: SoundType) {
         scope.launch {
-            preferencesRepository.setSoundConfig(type, null)
+            controlsPreferences.setSoundConfig(type, null)
             _state.update { it.copy(soundConfigs = it.soundConfigs - type) }
             soundManager.clearSoundConfig(type)
         }
@@ -138,7 +138,7 @@ class SoundSettingsDelegate @Inject constructor(
 
         if (preset == SoundPreset.DEFAULT) {
             scope.launch {
-                preferencesRepository.setSoundConfig(type, null)
+                controlsPreferences.setSoundConfig(type, null)
                 _state.update { it.copy(soundConfigs = it.soundConfigs - type) }
                 soundManager.clearSoundConfig(type)
             }
@@ -149,7 +149,7 @@ class SoundSettingsDelegate @Inject constructor(
         val config = SoundConfig(presetName = SoundPreset.SILENT.name)
 
         scope.launch {
-            preferencesRepository.setSoundConfig(type, config)
+            controlsPreferences.setSoundConfig(type, config)
             val updatedConfigs = _state.value.soundConfigs + (type to config)
             _state.update { it.copy(soundConfigs = updatedConfigs) }
             soundManager.setSoundConfig(type, config)
@@ -163,7 +163,7 @@ class SoundSettingsDelegate @Inject constructor(
             customFilePath = filePath
         )
         scope.launch {
-            preferencesRepository.setSoundConfig(type, config)
+            controlsPreferences.setSoundConfig(type, config)
             val updatedConfigs = _state.value.soundConfigs + (type to config)
             _state.update { it.copy(soundConfigs = updatedConfigs) }
             soundManager.setSoundConfig(type, config)

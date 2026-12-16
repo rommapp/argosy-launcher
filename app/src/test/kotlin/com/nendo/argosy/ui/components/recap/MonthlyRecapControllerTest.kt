@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.components.recap
 
 import com.nendo.argosy.domain.model.MonthlyDigest
+import com.nendo.argosy.domain.model.SessionUnlock
 import com.nendo.argosy.domain.usecase.recap.GetMonthlyRecapUseCase
 import com.nendo.argosy.domain.usecase.recap.RecapGate
 import io.mockk.coEvery
@@ -159,5 +160,68 @@ class MonthlyRecapControllerTest {
 
         coVerify(exactly = 0) { gate.markDigestShown(any()) }
         coVerify(exactly = 0) { gate.monthlyDigestDue(any(), any()) }
+    }
+
+    private fun openWithUnlocks(count: Int) {
+        val unlocks = List(count) { mockk<SessionUnlock>(relaxed = true) }
+        coEvery { useCase(any(), any()) } returns digest(sessionCount = 1).copy(unlocks = unlocks)
+        controller.openLastMonth()
+    }
+
+    @Test
+    fun `right and left move the unlock spotlight and stop at either end`() {
+        openWithUnlocks(3)
+
+        controller.inputHandler.onRight()
+        assertEquals(1, controller.cursor.value.currentIndex)
+
+        controller.inputHandler.onRight()
+        controller.inputHandler.onRight()
+        assertEquals(2, controller.cursor.value.currentIndex)
+
+        controller.inputHandler.onLeft()
+        controller.inputHandler.onLeft()
+        controller.inputHandler.onLeft()
+        assertEquals(0, controller.cursor.value.currentIndex)
+    }
+
+    @Test
+    fun `every scrub is counted so the row follows a press at either end`() {
+        openWithUnlocks(2)
+
+        controller.inputHandler.onLeft()
+        controller.inputHandler.onRight()
+
+        assertEquals(2, controller.cursor.value.scrubs)
+    }
+
+    @Test
+    fun `the reveal reports the tile it is on and the spotlight follows`() {
+        openWithUnlocks(4)
+
+        controller.centered(2)
+
+        assertEquals(2, controller.cursor.value.currentIndex)
+        assertEquals(0, controller.cursor.value.scrubs)
+    }
+
+    @Test
+    fun `a month with no unlocks has no spotlight to move`() {
+        openWithUnlocks(0)
+
+        controller.inputHandler.onRight()
+
+        assertEquals(0, controller.cursor.value.currentIndex)
+        assertEquals(0, controller.cursor.value.scrubs)
+    }
+
+    @Test
+    fun `up and down scroll the card and leave the spotlight alone`() {
+        openWithUnlocks(3)
+
+        controller.inputHandler.onDown()
+
+        assertEquals(1, controller.cursor.value.bodyScrolls)
+        assertEquals(0, controller.cursor.value.currentIndex)
     }
 }

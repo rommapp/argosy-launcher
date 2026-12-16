@@ -67,6 +67,15 @@ class SetupStepsTest {
     }
 
     @Test
+    fun `the controls page follows the button check, and a television gets it without a gamepad`() {
+        val withPad = setupPlan(SetupOffers(buttonCheck = true))
+        assertEquals(withPad.indexOf(SetupPage.BUTTON_CHECK) + 1, withPad.indexOf(SetupPage.CONTROLS))
+        assertFalse(SetupPage.CONTROLS in setupPlan(SetupOffers()))
+        val television = setupPlan(SetupOffers(television = true))
+        assertEquals(television.indexOf(SetupPage.CONTROLLER) + 1, television.indexOf(SetupPage.CONTROLS))
+    }
+
+    @Test
     fun `a dual-screen device that already has Argosy as home skips the home page and keeps screens`() {
         val held = setupPlan(SetupOffers(dualScreen = true, homeHeld = true))
         assertFalse(SetupPage.DEFAULT_HOME in held)
@@ -318,12 +327,15 @@ class SetupStepsTest {
     }
 
     @Test
-    fun `the controller and button check share one rail segment`() {
+    fun `the controller, button check and controls pages share one rail segment`() {
         val plan = setupPlan(SetupOffers(buttonCheck = true))
         val controller = railFor(SetupPage.CONTROLLER, plan)
         val check = railFor(SetupPage.BUTTON_CHECK, plan)
         assertEquals(controller.currentIndex, check.currentIndex)
-        assertEquals(2, check.segments[check.currentIndex].subTicks)
+        assertEquals(3, check.segments[check.currentIndex].subTicks)
         assertEquals(1, check.currentSubTick)
+        val controls = railFor(SetupPage.CONTROLS, plan)
+        assertEquals(controller.currentIndex, controls.currentIndex)
+        assertEquals(2, controls.currentSubTick)
     }
 }

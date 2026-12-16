@@ -5,8 +5,8 @@ import com.nendo.argosy.data.emulator.LaunchProgressTracker
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.RecentNewGamesLimit
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.LibraryImportTracker
 import com.nendo.argosy.domain.model.LaunchStep
@@ -39,7 +39,7 @@ class HomeLibraryDelegateHoldTest {
 
     private val played = MutableStateFlow(listOf(older, newer))
     private var newlyAdded = emptyList<GameEntity>()
-    private var prefs = UserPreferences()
+    private var prefs = DisplayPreferences()
     private val importing = MutableStateFlow(false)
 
     private val gameRepository = mockk<GameRepository>(relaxed = true).also {
@@ -66,9 +66,10 @@ class HomeLibraryDelegateHoldTest {
 
     private fun TestScope.delegate(tracker: LaunchProgressTracker) = HomeLibraryDelegate(
         context = mockk<Context>(relaxed = true),
-        preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true).also {
-            every { it.userPreferences } answers { flowOf(prefs) }
+        displayPreferencesRepository = mockk<DisplayPreferencesRepository>(relaxed = true).also {
+            every { it.preferences } answers { flowOf(prefs) }
         },
+        appPreferencesRepository = mockk(relaxed = true),
         gameRepository = gameRepository,
         platformRepository = mockk(relaxed = true),
         generateRecommendationsUseCase = mockk(relaxed = true),
@@ -300,7 +301,7 @@ class HomeLibraryDelegateHoldTest {
 
     @Test
     fun `the new-games limit caps how many newly added games join the row`() = runTest {
-        prefs = UserPreferences(recentNewGamesLimit = 3)
+        prefs = DisplayPreferences(recentNewGamesLimit = 3)
         val delegate = observing(LaunchProgressTracker(backgroundScope))
         newlyAdded = newGames(8)
 
@@ -311,7 +312,7 @@ class HomeLibraryDelegateHoldTest {
 
     @Test
     fun `a new-games limit of zero keeps newly added games out of the row`() = runTest {
-        prefs = UserPreferences(recentNewGamesLimit = 0)
+        prefs = DisplayPreferences(recentNewGamesLimit = 0)
         val delegate = observing(LaunchProgressTracker(backgroundScope))
         newlyAdded = newGames(8)
 
@@ -322,7 +323,7 @@ class HomeLibraryDelegateHoldTest {
 
     @Test
     fun `the All new-games limit lets every newly added game join the row`() = runTest {
-        prefs = UserPreferences(recentNewGamesLimit = RecentNewGamesLimit.ALL)
+        prefs = DisplayPreferences(recentNewGamesLimit = RecentNewGamesLimit.ALL)
         val delegate = observing(LaunchProgressTracker(backgroundScope))
         newlyAdded = newGames(8)
 

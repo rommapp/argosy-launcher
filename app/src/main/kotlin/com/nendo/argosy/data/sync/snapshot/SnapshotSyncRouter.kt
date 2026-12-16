@@ -39,7 +39,7 @@ class SnapshotSyncRouter @Inject constructor(
 
     suspend fun preLaunch(gameId: Long, emulatorId: String, channelName: String?): PreLaunchSyncResult? {
         if (!engine.isEligible(gameId)) return null
-        return when (val result = engine.sync(gameId, emulatorId, channelName)) {
+        return when (val result = engine.sync(gameId, emulatorId, channelName, pushesStates = false)) {
             SnapshotSyncResult.NotEligible, SnapshotSyncResult.Empty -> null
             SnapshotSyncResult.NoConnection -> PreLaunchSyncResult.NoConnection
             is SnapshotSyncResult.Conflict -> PreLaunchSyncResult.LocalModified(
@@ -68,9 +68,22 @@ class SnapshotSyncRouter @Inject constructor(
         val result = if (keepLocal) {
             engine.keepLocal(gameId, emulatorId, channelName, isHardcore)
         } else {
-            engine.sync(gameId, emulatorId, channelName, isHardcore)
+            engine.sync(gameId, emulatorId, channelName, isHardcore, placesServerSave = false)
         }
         return toSaveSyncResult(gameId, result)
+    }
+
+    /**
+     * Sends states that changed without a save changing, including those of a game with no save.
+     */
+    suspend fun uploadStates(
+        gameId: Long,
+        emulatorId: String,
+        channelName: String?,
+        isHardcore: Boolean
+    ): SaveSyncResult? {
+        if (!engine.isEligible(gameId)) return null
+        return toSaveSyncResult(gameId, engine.syncStates(gameId, emulatorId, channelName, isHardcore))
     }
 
     suspend fun approveHardcoreDowngrade(gameId: Long, emulatorId: String, channelName: String?): SaveSyncResult? {
@@ -109,7 +122,7 @@ class SnapshotSyncRouter @Inject constructor(
 
     private fun toSaveSyncResult(gameId: Long, result: SnapshotSyncResult): SaveSyncResult? = when (result) {
         SnapshotSyncResult.NotEligible -> null
-        SnapshotSyncResult.NoConnection -> SaveSyncResult.NotConfigured
+        SnapshotSyncResult.NoConnection -> SaveSyncResult.Error(SERVER_UNREACHABLE)
         SnapshotSyncResult.UpToDate, SnapshotSyncResult.Empty -> SaveSyncResult.Success(noOp = true)
         is SnapshotSyncResult.Pushed -> SaveSyncResult.Success()
         is SnapshotSyncResult.Branched -> SaveSyncResult.Success()
@@ -134,5 +147,6 @@ class SnapshotSyncRouter @Inject constructor(
 
     private companion object {
         const val TAG = "SnapshotSyncRouter"
+        const val SERVER_UNREACHABLE = "the server could not be reached"
     }
 }

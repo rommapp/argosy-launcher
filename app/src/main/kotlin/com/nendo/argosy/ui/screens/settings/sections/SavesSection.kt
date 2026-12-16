@@ -23,7 +23,7 @@ import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.screens.settings.ConnectionStatus
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.SectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.delegates.SyncSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
@@ -160,7 +160,7 @@ fun SavesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 if (item.key != "policyHeader") {
                     Spacer(modifier = Modifier.height(Dimens.spacingSm))
                 }
-                SectionHeader(stringResource(item.titleRes))
+                GroupHeader(stringResource(item.titleRes))
             }
 
             is SavesItem.Locked -> InfoPreference(
@@ -172,7 +172,6 @@ fun SavesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
             is SavesItem.SaveSync -> SwitchPreference(
                 title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_saves_save_sync_subtitle),
                 isEnabled = syncSettings.saveSyncEnabled,
                 isFocused = isFocused(item),
                 onToggle = { viewModel.toggleSaveSync() }
@@ -200,8 +199,6 @@ fun SavesSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                         syncSettings.saveCacheLimit
                     ),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleSaveCacheLimit(1) },
-                    onPrev = { viewModel.cycleSaveCacheLimit(-1) },
                     options = remember(context) {
                         limits.map {
                             context.resources.getQuantityString(

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,14 +53,15 @@ internal fun ForgetHoldButton(
             onConfirmed()
         }
     )
-    val fill = theme.destructive.copy(alpha = ComponentDefaults.HoldButton.fillAlpha)
+    val fill = theme.statusCritical.copy(alpha = ComponentDefaults.HoldButton.fillAlpha)
     val radius = Dimens.radiusControl
     ActionButton(
         label = label,
         onClick = {},
         focused = true,
-        accentColor = theme.destructive,
+        accentColor = theme.statusCritical,
         glyph = InputButton.X,
+        icon = Icons.Default.Delete,
         modifier = Modifier
             .pointerInput(Unit) {
                 awaitEachGesture {

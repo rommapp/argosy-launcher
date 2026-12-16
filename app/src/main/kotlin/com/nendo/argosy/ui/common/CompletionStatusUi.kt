@@ -9,7 +9,7 @@ import androidx.compose.material.icons.filled.RemoveCircle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nendo.argosy.domain.model.CompletionStatus
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 
 /**
  * The display label. `CompletionStatus` lives in `domain/` and must not import `R`, so the
@@ -36,9 +36,9 @@ val CompletionStatus.icon: ImageVector
 
 val CompletionStatus.color: Color
     get() = when (this) {
-        CompletionStatus.INCOMPLETE -> ALauncherColors.CompletionPlaying
-        CompletionStatus.FINISHED -> ALauncherColors.CompletionBeaten
-        CompletionStatus.COMPLETED_100 -> ALauncherColors.CompletionCompleted
+        CompletionStatus.INCOMPLETE -> ColorTokens.Domain.Completion.Playing.dark
+        CompletionStatus.FINISHED -> ColorTokens.Domain.Completion.Beaten.dark
+        CompletionStatus.COMPLETED_100 -> ColorTokens.Domain.Completion.Completed.dark
         CompletionStatus.RETIRED -> Color(0xFF9E9E9E)
         CompletionStatus.NEVER_PLAYING -> Color(0xFF757575)
     }

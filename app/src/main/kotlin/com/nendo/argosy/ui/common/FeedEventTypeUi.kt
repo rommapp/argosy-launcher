@@ -1,0 +1,27 @@
+package com.nendo.argosy.ui.common
+
+import androidx.annotation.StringRes
+import com.nendo.argosy.R
+import com.nendo.argosy.data.social.FeedEventType
+
+@get:StringRes
+val FeedEventType.labelRes: Int
+    get() = when (this) {
+        FeedEventType.STARTED_PLAYING -> R.string.social_post_kind_first_play
+        FeedEventType.PLAY_MILESTONE -> R.string.social_post_kind_play_milestone
+        FeedEventType.MARATHON_SESSION -> R.string.social_post_kind_marathon
+        FeedEventType.COMPLETED -> R.string.social_post_kind_completed
+        FeedEventType.ACHIEVEMENT_UNLOCKED -> R.string.social_post_kind_unlock
+        FeedEventType.ACHIEVEMENT_MILESTONE -> R.string.social_post_kind_unlock_batch
+        FeedEventType.PERFECT_GAME -> R.string.social_post_kind_perfect_game
+        FeedEventType.GAME_ADDED -> R.string.social_post_kind_game_added
+        FeedEventType.GAME_FAVORITED -> R.string.social_post_kind_favorited
+        FeedEventType.GAME_RATED -> R.string.social_post_kind_rated
+        FeedEventType.FRIEND_ADDED -> R.string.social_post_kind_friend_added
+        FeedEventType.COLLECTION_SHARED,
+        FeedEventType.COLLECTION_SAVED,
+        FeedEventType.COLLECTION_CREATED,
+        FeedEventType.COLLECTION_UPDATED -> R.string.social_post_kind_collection
+        FeedEventType.DOODLE -> R.string.social_post_kind_doodle
+        FeedEventType.DISCUSSION -> R.string.social_post_kind_text
+    }

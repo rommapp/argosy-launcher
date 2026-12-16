@@ -33,6 +33,10 @@
     <string name="setup_controller_xbox_detail">Confirmar embaixo</string>
     <string name="setup_controller_nintendo">Layout Nintendo</string>
     <string name="setup_controller_nintendo_detail">Confirmar à direita</string>
+    <string name="setup_controller_icons_label">Ícones dos botões</string>
+    <string name="setup_controller_icons_position">Posição</string>
+    <string name="setup_controller_icons_letters">Letras</string>
+    <string name="setup_controller_icons_shapes">Formas</string>
 
     <string name="setup_check_title">Teste seus botões</string>
     <string name="setup_check_purpose">Comece um teste para conferir se cada botão cai onde você espera e troque os que não caírem.</string>
@@ -66,6 +70,11 @@
     <string name="setup_look_theme_system">Sistema</string>
     <string name="setup_look_accent_label">Cor de destaque</string>
     <string name="setup_look_accent_default_desc">Cor de destaque padrão</string>
+    <string name="setup_look_backdrop_label">Plano de fundo</string>
+    <string name="setup_look_backdrop_cover_glow">Brilho da capa</string>
+    <string name="setup_look_backdrop_dots">Pontos</string>
+    <string name="setup_look_backdrop_hex">Hex</string>
+    <string name="setup_look_backdrop_off">Desligado</string>
     <string name="setup_look_library_layout_label">Layout</string>
     <string name="setup_look_library_grid">Grade</string>
     <string name="setup_look_library_list">Lista</string>
@@ -83,6 +92,5 @@
     </plurals>
 
     <string name="settings_navigation_check_buttons_title">Testar botões</string>
-    <string name="settings_navigation_check_buttons_subtitle">Aperte cada botão para ver onde ele cai</string>
     <string name="settings_navigation_check_buttons_done">Concluído</string>
 </resources>

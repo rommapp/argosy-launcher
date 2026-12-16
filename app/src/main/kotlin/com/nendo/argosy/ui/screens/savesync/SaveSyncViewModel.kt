@@ -8,7 +8,7 @@ import com.nendo.argosy.data.local.dao.SaveCountByDevice
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PendingConflictEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.RomMDevice
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -27,6 +27,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -40,6 +41,9 @@ import kotlinx.coroutines.flow.mapLatest
 import com.nendo.argosy.data.model.GameActivitySnapshot
 import com.nendo.argosy.data.repository.GameActivityRepository
 import com.nendo.argosy.domain.model.DeviceKind
+import com.nendo.argosy.data.preferences.QuickNavigationSource
+import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
+import com.nendo.argosy.ui.screens.savesync.delegates.SaveDetailDelegate
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -47,20 +51,22 @@ import javax.inject.Inject
 
 private const val JUST_SYNCED_THRESHOLD_MINUTES = 30L
 private const val ACTIVITY_CALENDAR_DAYS = 84
-private const val ACTIVITY_DEBOUNCE_MS = 150L
+internal const val ACTIVITY_DEBOUNCE_MS = 150L
 
 @HiltViewModel
 class SaveSyncViewModel @Inject constructor(
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     private val syncQueueManager: SyncQueueManager,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val romMRepository: RomMRepository,
     private val conflictResolutionService: ConflictResolutionService,
     private val saveSyncRepository: SaveSyncRepository,
     private val saveAccessNotices: SaveAccessNotices,
     private val gameActivityRepository: GameActivityRepository,
     private val syncCoordinator: com.nendo.argosy.data.sync.SyncCoordinator,
-    private val gameRepository: com.nendo.argosy.data.repository.GameRepository
+    private val gameRepository: com.nendo.argosy.data.repository.GameRepository,
+    private val getUnifiedSaves: GetUnifiedSavesUseCase,
+    private val quickNavigation: QuickNavigationSource
 ) : ViewModel() {
 
     private val _forceCheckStatus = MutableStateFlow<ForceSaveCheckUiState>(ForceSaveCheckUiState.Idle)
@@ -70,11 +76,14 @@ class SaveSyncViewModel @Inject constructor(
     private val _attentionAction = MutableStateFlow(AttentionAction.SKIP)
     private val _registeredDevices = MutableStateFlow<List<RomMDevice>>(emptyList())
     private val _otherDevicesExpanded = MutableStateFlow(false)
+
     private var emptyFallbackJob: Job? = null
 
     init {
         viewModelScope.launch {
-            _focusedRowKey.collect { _attentionAction.value = AttentionAction.SKIP }
+            _focusedRowKey.collect {
+                _attentionAction.value = AttentionAction.SKIP
+            }
         }
         viewModelScope.launch {
             romMRepository.connectionState.collect { state ->
@@ -98,7 +107,7 @@ class SaveSyncViewModel @Inject constructor(
             ownedSaveRows(),
             ownedConflicts(),
             syncQueueManager.state,
-            preferencesRepository.preferences,
+            syncPreferencesRepository.preferences,
             _focusedRowKey,
             _attentionAction,
             romMRepository.connectionState,
@@ -113,7 +122,7 @@ class SaveSyncViewModel @Inject constructor(
         @Suppress("UNCHECKED_CAST")
         val conflicts = values[1] as List<PendingConflictEntity>
         val queueState = values[2] as com.nendo.argosy.data.sync.SyncQueueState
-        val prefs = values[3] as com.nendo.argosy.data.preferences.UserPreferences
+        val prefs = values[3] as com.nendo.argosy.data.preferences.SyncPreferences
         val focusedKey = values[4] as String?
         val attentionAction = values[5] as AttentionAction
         val connection = values[6] as ConnectionState
@@ -241,8 +250,10 @@ class SaveSyncViewModel @Inject constructor(
             }
             .sortedByDescending { it.lastSyncedAt ?: Instant.MIN }
 
-        val rows = listOfNotNull(OtherDevicesRow.takeIf { allOtherDevices.isNotEmpty() }) +
-            attentionRows + inProgressRows + gameRows
+        val rows = listOfNotNull(
+            ScanRow.takeIf { isConnected },
+            OtherDevicesRow.takeIf { allOtherDevices.isNotEmpty() }
+        ) + attentionRows + inProgressRows + gameRows.sortedByDescending { it.isWaitingToUpload }
         val resolvedFocus = resolveFocusKey(focusedKey, rows)
 
         val accessNotice = if (inaccessibleLocations.isNotEmpty()) {
@@ -291,49 +302,77 @@ class SaveSyncViewModel @Inject constructor(
     private fun SaveSyncUiState.focusedSyncStamp(): Instant? =
         (focusedRow as? GameSaveRow)?.lastSyncedAt
 
+    private val detail = SaveDetailDelegate(viewModelScope, uiState, getUnifiedSaves, quickNavigation)
+
+    init {
+        viewModelScope.launch {
+            _focusedRowKey.collect { detail.reset() }
+        }
+    }
+
+    val saveDetail: StateFlow<SaveDetailUi> = detail.saveDetail
+
+    fun setPaneVisible(visible: Boolean) = detail.setPaneVisible(visible)
+
+    fun closeDetail() = detail.close()
+
+    fun selectPlaythrough(index: Int) = detail.selectPlaythrough(index)
+
     fun createInputHandler(
         onBack: () -> Unit,
         onNavigateToGame: (Long) -> Unit
     ): InputHandler = object : InputHandler {
         override fun onUp(): InputResult {
+            if (detail.isOpen) return detail.moveFocus(-1)
             return if (moveFocus(-1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
         }
         override fun onDown(): InputResult {
+            if (detail.isOpen) return detail.moveFocus(1)
             return if (moveFocus(1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
         }
         override fun onLeft(): InputResult {
+            detail.onLeft()?.let { return it }
             if (uiState.value.focusedRow is AttentionRow) {
-                val prev = previousAttentionAction(uiState.value.attentionAction)
-                if (prev != null) _attentionAction.value = prev
+                _attentionAction.update { previousAttentionAction(it) ?: it }
                 return InputResult.HANDLED
             }
             return InputResult.UNHANDLED
         }
         override fun onRight(): InputResult {
+            detail.onRight()?.let { return it }
             if (uiState.value.focusedRow is AttentionRow) {
-                val next = nextAttentionAction(uiState.value.attentionAction)
-                if (next != null) _attentionAction.value = next
+                _attentionAction.update { nextAttentionAction(it) ?: it }
                 return InputResult.HANDLED
             }
+            if (detail.paneVisible && detail.open()) return InputResult.HANDLED
             return InputResult.UNHANDLED
         }
         override fun onBack(): InputResult {
-            onBack()
+            if (detail.isOpen) detail.close() else onBack()
             return InputResult.HANDLED
         }
         override fun onConfirm(): InputResult {
-            when (val row = uiState.value.focusedRow) {
+            val row = uiState.value.focusedRow
+            if (detail.onConfirm(row)) return InputResult.HANDLED
+            when (row) {
                 is AttentionRow -> resolveAttention(row.conflictId, uiState.value.attentionAction.toResolution())
-                is GameSaveRow -> onNavigateToGame(row.gameId)
+                is GameSaveRow -> {
+                    detail.close()
+                    onNavigateToGame(row.gameId)
+                }
                 OtherDevicesRow -> toggleOtherDevices()
+                ScanRow -> forceSaveCheck()
                 is InProgressRow, null -> Unit
             }
             return InputResult.HANDLED
         }
         override fun onSecondaryAction(): InputResult {
+            if (detail.isOpen) return InputResult.HANDLED
             forceSaveCheck()
             return InputResult.HANDLED
         }
+        override fun onPrevSection(): InputResult = detail.shoulderStep(-1)
+        override fun onNextSection(): InputResult = detail.shoulderStep(1)
     }
 
     fun moveFocus(delta: Int): Boolean {
@@ -352,8 +391,14 @@ class SaveSyncViewModel @Inject constructor(
     }
 
     fun tapGameRow(row: GameSaveRow, onNavigateToGame: (Long) -> Unit) {
-        if (uiState.value.focusedRow?.key == row.key) onNavigateToGame(row.gameId)
-        else _focusedRowKey.value = row.key
+        when {
+            uiState.value.focusedRow?.key != row.key -> {
+                detail.close()
+                _focusedRowKey.value = row.key
+            }
+            !detail.isOpen && detail.open() -> Unit
+            else -> onNavigateToGame(row.gameId)
+        }
     }
 
     fun setAttentionAction(action: AttentionAction) {
@@ -406,7 +451,8 @@ class SaveSyncViewModel @Inject constructor(
     private fun resolveFocusKey(focusedKey: String?, rows: List<SaveSyncRow>): String? {
         if (focusedKey == null) {
             emptyFallbackJob?.cancel()
-            return (rows.firstOrNull { it != OtherDevicesRow } ?: rows.firstOrNull())?.key
+            val content = rows.firstOrNull { it != OtherDevicesRow && it != ScanRow }
+            return (content ?: rows.firstOrNull { it != ScanRow } ?: rows.firstOrNull())?.key
         }
         if (rows.any { it.key == focusedKey }) {
             emptyFallbackJob?.cancel()
@@ -462,17 +508,17 @@ class SaveSyncViewModel @Inject constructor(
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    private fun ownedConflicts() = preferencesRepository.preferences
+    private fun ownedConflicts() = syncPreferencesRepository.preferences
         .map { it.rommUserId }
         .distinctUntilChanged()
         .flatMapLatest { conflictResolutionService.observeOpenConflicts(it) }
 
-    private fun ownedSaveRows() = preferencesRepository.preferences
+    private fun ownedSaveRows() = syncPreferencesRepository.preferences
         .map { it.rommUserId }
         .distinctUntilChanged()
         .flatMapLatest { saveSyncRepository.observeSaveRows(it) }
 
-    private fun ownedDeviceCounts() = preferencesRepository.preferences
+    private fun ownedDeviceCounts() = syncPreferencesRepository.preferences
         .map { it.rommUserId }
         .distinctUntilChanged()
         .flatMapLatest { saveSyncRepository.observeSaveCountsByDevice(it) }

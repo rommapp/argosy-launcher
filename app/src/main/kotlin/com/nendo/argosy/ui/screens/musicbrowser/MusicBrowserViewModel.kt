@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.BgmPlaylistEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMMusicFacet
 import com.nendo.argosy.data.remote.romm.RomMMusicTrack
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -62,7 +62,7 @@ class MusicBrowserViewModel @Inject constructor(
     private val getLocalGameCovers: GetLocalGameCoversUseCase,
     private val playlistCoordinator: BgmPlaylistCoordinator,
     private val ambientAudioManager: AmbientAudioManager,
-    private val preferencesRepository: UserPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MusicBrowserState())
@@ -132,8 +132,12 @@ class MusicBrowserViewModel @Inject constructor(
         searchInput.value = query
     }
 
-    fun focusSearch() {
-        _uiState.update { it.copy(focusedIndex = -1, showKeyboard = true) }
+    fun openSearchKeyboard() {
+        _uiState.update { it.openingSearchKeyboard() }
+    }
+
+    fun closeSearchKeyboard() {
+        _uiState.update { it.closingSearchKeyboard() }
     }
 
     fun setFocusIndex(index: Int) {
@@ -148,9 +152,9 @@ class MusicBrowserViewModel @Inject constructor(
     fun moveFocus(delta: Int): Boolean {
         var moved = false
         _uiState.update { st ->
-            val next = (st.focusedIndex + delta).coerceIn(-1, st.tracks.size - 1)
-            moved = next != st.focusedIndex
-            st.copy(focusedIndex = next, showKeyboard = next == -1)
+            val next = st.movedFocus(delta)
+            moved = next.focusedIndex != st.focusedIndex
+            next
         }
         maybePrefetch()
         return moved
@@ -484,7 +488,7 @@ class MusicBrowserViewModel @Inject constructor(
                         postNotice(context.getString(R.string.media_music_notice_preview_failed))
                         return@launch
                     }
-                    val authToken = preferencesRepository.userPreferences.first().rommToken
+                    val authToken = syncPreferencesRepository.preferences.first().rommToken
                     val headers = romMRepository.mediaAuthHeaders(url, authToken)
                     player.setDataSource(context, Uri.parse(url), headers)
                 }

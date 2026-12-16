@@ -1,6 +1,8 @@
 package com.nendo.argosy.ui.screens.settings.sections.input
 
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.emulator.BiosFolderSource
+import com.nendo.argosy.data.preferences.DsScreenOrientation
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -36,6 +38,12 @@ internal class PlatformDetailSectionInput(
                     InputResult.HANDLED
                 } else InputResult.UNHANDLED
             }
+            PlatformDetailItem.BiosFolder -> {
+                if (config.biosFolder?.source == BiosFolderSource.CUSTOM) {
+                    viewModel.resetEmulatorBiosFolder(config)
+                    InputResult.HANDLED
+                } else InputResult.UNHANDLED
+            }
             PlatformDetailItem.SavePath -> {
                 if (storageConfig?.canResetSavePath == true) {
                     viewModel.resetPlatformSavePath(config.platform.id)
@@ -65,6 +73,10 @@ internal class PlatformDetailSectionInput(
         val state = viewModel.uiState.value
         val config = state.emulators.platforms.getOrNull(state.platformDetail.platformIndex)
             ?: return InputResult.UNHANDLED
+        if (platformDetailItemAtFocusIndex(state.focusedIndex, state, config) == PlatformDetailItem.BiosFolder) {
+            viewModel.openEmulatorBiosFolderEditor(config)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
         val emulatorId = config.effectiveEmulatorId ?: return InputResult.UNHANDLED
         if (emulatorId in state.emulators.emulatorUpdateVersions) {
             viewModel.triggerEmulatorUpdate(emulatorId)
@@ -134,17 +146,17 @@ internal class PlatformDetailSectionInput(
                 viewModel.cycleDisplayTarget(config, direction)
                 InputResult.HANDLED
             }
-            PlatformDetailItem.CombineContent -> {
-                viewModel.togglePlatformCombineContent(config.platform.id, direction > 0)
-                InputResult.handled(SoundType.TOGGLE)
+            PlatformDetailItem.PerformanceProfile -> {
+                viewModel.cyclePlatformPerformanceProfile(config.platform.slug, direction)
+                InputResult.HANDLED
             }
-            PlatformDetailItem.DecompressNsw -> {
-                viewModel.togglePlatformDecompressNsw(config.platform.id, direction > 0)
-                InputResult.handled(SoundType.TOGGLE)
+            PlatformDetailItem.DsLayoutUpright -> {
+                viewModel.cycleDsScreenLayout(DsScreenOrientation.UPRIGHT, direction)
+                InputResult.HANDLED
             }
-            PlatformDetailItem.SkipFullSync -> {
-                viewModel.togglePlatformSkipFullSync(config.platform.id, direction > 0)
-                InputResult.handled(SoundType.TOGGLE)
+            PlatformDetailItem.DsLayoutSideways -> {
+                viewModel.cycleDsScreenLayout(DsScreenOrientation.SIDEWAYS, direction)
+                InputResult.HANDLED
             }
             else -> InputResult.UNHANDLED
         }

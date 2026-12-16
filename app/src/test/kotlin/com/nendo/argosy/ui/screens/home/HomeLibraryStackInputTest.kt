@@ -152,15 +152,29 @@ class HomeLibraryStackInputTest {
     }
 
     @Test
-    fun `the details button opens the cover on top and does nothing on the all games card`() {
+    fun `a held confirm opens the cover on top and falls back to the tile hold on the all games card`() {
         val selected = mutableListOf<Long>()
-        val (onCover, _) = handler(state(engagedIndex = 0)) { selected += it }
-        onCover.onContextMenu()
+        val (onCover, coverActions) = handler(state(engagedIndex = 0)) { selected += it }
+        onCover.onLongConfirm()
         assertEquals(listOf(FIRST_GAME), selected)
+        verify(exactly = 0) { coverActions.holdGridCell() }
+        verify(exactly = 0) { coverActions.activateExactGame(any()) }
 
         val (onAll, actions) = handler(state(engagedIndex = 2)) { selected += it }
-        assertEquals(InputResult.handled(SoundType.BOUNDARY), onAll.onContextMenu())
+        onAll.onLongConfirm()
         assertEquals(listOf(FIRST_GAME), selected)
+        verify(exactly = 1) { actions.holdGridCell() }
+    }
+
+    @Test
+    fun `X runs its game binding on a stacked cover and never opens the stack fullscreen`() {
+        val selected = mutableListOf<Long>()
+        val (handler, actions) = handler(state(engagedIndex = 0)) { selected += it }
+
+        assertEquals(InputResult.HANDLED, handler.onContextMenu())
+
+        verify(exactly = 1) { actions.toggleFavoriteGame(any()) }
+        assertEquals(emptyList<Long>(), selected)
         verify(exactly = 0) { actions.openEngagedFullscreen() }
     }
 
@@ -203,5 +217,55 @@ class HomeLibraryStackInputTest {
         handler.onBack()
 
         verify(exactly = 1) { actions.disengageTile() }
+    }
+
+    @Test
+    fun `up and down leave an engaged stack for the tile above or below`() {
+        val (handler, actions) = handler(state(engagedIndex = 1))
+        every { actions.moveCustomGridFocus(any()) } returns true
+
+        assertEquals(InputResult.HANDLED, handler.onUp())
+        assertEquals(InputResult.HANDLED, handler.onDown())
+
+        verify(exactly = 2) { actions.disengageTile() }
+        verify(exactly = 1) { actions.moveCustomGridFocus(com.nendo.argosy.domain.model.GridDirection2D.UP) }
+        verify(exactly = 1) { actions.moveCustomGridFocus(com.nendo.argosy.domain.model.GridDirection2D.DOWN) }
+        verify(exactly = 0) { actions.stepLibraryStack(any()) }
+    }
+
+    @Test
+    fun `the top face button opens the full list from the row and from inside it`() {
+        val (onRow, rowActions) = handler(state(engagedIndex = null))
+        assertEquals(InputResult.HANDLED, onRow.onSecondaryAction())
+        verify(exactly = 1) { rowActions.openTileLibraryLink(filters) }
+
+        val (inside, insideActions) = handler(state(engagedIndex = 0, target = collectionStack))
+        assertEquals(InputResult.HANDLED, inside.onSecondaryAction())
+        verify(exactly = 1) { insideActions.disengageTile() }
+        verify(exactly = 1) { insideActions.openTileCollection(COLLECTION_ID) }
+    }
+
+    @Test
+    fun `the top face button leaves a stack with no games alone`() {
+        val empty = state(engagedIndex = null).let {
+            it.copy(customGrid = it.customGrid.copy(libraryStackSizes = emptyMap()))
+        }
+        val (handler, actions) = handler(empty)
+
+        handler.onSecondaryAction()
+
+        verify(exactly = 0) { actions.openTileLibraryLink(any()) }
+    }
+
+    @Test
+    fun `a held confirm on the row hands the hold to the tile menu`() {
+        val selected = mutableListOf<Long>()
+        val (handler, actions) = handler(state(engagedIndex = null)) { selected += it }
+
+        handler.onLongConfirm()
+
+        verify(exactly = 1) { actions.holdGridCell() }
+        verify(exactly = 0) { actions.enterEditMode(any()) }
+        assertEquals(emptyList<Long>(), selected)
     }
 }

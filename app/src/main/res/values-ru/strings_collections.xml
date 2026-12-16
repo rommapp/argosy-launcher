@@ -27,10 +27,6 @@
     <string name="collections_options_download_all">Скачать всё (%1$d)</string>
     <string name="collections_options_rename">Переименовать коллекцию</string>
     <string name="collections_options_delete">Удалить коллекцию</string>
-    <string name="collections_options_remove_game">Убрать \"%1$s\"</string>
-    <string name="collections_options_move_to_display">Перенести на дисплей %1$d</string>
-    <string name="collections_options_close_game">Закрыть игру</string>
-    <string name="collections_options_remove_game_fallback">Игра</string>
 
     <string name="collections_delete_dialog_title">Удалить коллекцию</string>
     <string name="collections_delete_dialog_message">Удалить \"%1$s\"? Коллекция будет удалена, но игры в ней останутся.</string>
@@ -65,18 +61,8 @@
 
     <string name="collections_detail_loading">Загрузка…</string>
     <string name="collections_detail_keyboard_submit">Найти</string>
-    <string name="collections_detail_hint_navigate">Навигация</string>
-    <string name="collections_detail_hint_open">Открыть</string>
-    <string name="collections_detail_hint_back">Назад</string>
-    <string name="collections_detail_hint_unpin">Открепить</string>
-    <string name="collections_detail_hint_pin">Закрепить</string>
-    <string name="collections_detail_hint_jump">Переход</string>
     <string name="collections_detail_hint_swap_screens">Поменять экраны</string>
-    <string name="collections_detail_hint_open_hold_options">Открыть, удерживайте для параметров</string>
-    <string name="collections_detail_hint_options">Параметры</string>
-    <string name="collections_detail_hint_options_hold_swap_screens">Параметры, удерживайте, чтобы поменять экраны</string>
     <string name="collections_detail_hint_hold_swap_screens">Удерживайте, чтобы поменять экраны</string>
-    <string name="collections_detail_hint_filter">Фильтр</string>
     <string name="collections_detail_active_filters_label">Фильтры:</string>
     <string name="collections_detail_empty_filtered_title">Нет игр, подходящих под эти фильтры</string>
     <string name="collections_detail_empty_filtered_body">Фильтрация: %1$s</string>
@@ -103,7 +89,6 @@
     <string name="collections_browser_hint_search">Поиск</string>
     <string name="collections_browser_hint_unpin">Открепить</string>
     <string name="collections_browser_hint_pin">Закрепить</string>
-    <string name="collections_browser_hint_jump">Переход</string>
     <string name="collections_browser_hint_refreshing">Обновление…</string>
     <string name="collections_browser_hint_refresh">Обновить</string>
     <string name="collections_browser_back_description">Назад</string>
@@ -128,21 +113,11 @@
 
     <string name="collections_category_loading">Загрузка…</string>
     <string name="collections_category_keyboard_submit">Найти</string>
-    <string name="collections_category_hint_navigate">Навигация</string>
-    <string name="collections_category_hint_open">Открыть</string>
-    <string name="collections_category_hint_back">Назад</string>
-    <string name="collections_category_hint_unpin">Открепить</string>
-    <string name="collections_category_hint_pin">Закрепить</string>
-    <string name="collections_category_hint_jump">Переход</string>
-    <string name="collections_category_hint_filter">Фильтр</string>
     <string name="collections_category_active_filters_label">Фильтры:</string>
     <string name="collections_category_empty_filtered_title">Нет игр, подходящих под эти фильтры</string>
     <string name="collections_category_empty_filtered_body">Фильтрация: %1$s</string>
     <string name="collections_category_empty_filtered_hint">Изменить фильтры</string>
     <string name="collections_category_hint_swap_screens">Поменять экраны</string>
-    <string name="collections_category_hint_open_hold_options">Открыть, удерживайте для параметров</string>
-    <string name="collections_category_hint_options">Параметры</string>
-    <string name="collections_category_hint_options_hold_swap_screens">Параметры, удерживайте, чтобы поменять экраны</string>
     <string name="collections_category_hint_hold_swap_screens">Удерживайте, чтобы поменять экраны</string>
     <string name="collections_category_downloadall_confirm_title">Скачать все игры?</string>
     <plurals name="collections_category_downloadall_confirm_message">
@@ -183,7 +158,6 @@
     <string name="downloads_hint_remove">Удалить</string>
     <string name="downloads_hint_cancel">Отмена</string>
     <string name="downloads_hint_clear_finished">Очистить завершённые</string>
-    <string name="downloads_hint_start_all">Запустить все</string>
     <string name="downloads_hint_back">Назад</string>
     <string name="downloads_failed_dialog_title">Ошибка загрузки</string>
     <string name="downloads_failed_dialog_message">Не удалось загрузить \"%1$s\". Что вы хотите сделать?</string>
@@ -220,6 +194,13 @@
     <string name="downloads_action_retry">Повторить</string>
     <string name="downloads_action_clear_finished">Очистить завершённые</string>
     <string name="downloads_action_start_all">Запустить все</string>
+    <string name="downloads_action_free_space">Освободить место</string>
+    <string name="downloads_row_cancel_cd">Отменить загрузку</string>
+    <string name="downloads_row_remove_cd">Убрать из списка</string>
+    <string name="downloads_cancel_dialog_title">Отменить загрузку</string>
+    <string name="downloads_cancel_dialog_message">Отменить \"%1$s\" и удалить уже загруженные %2$s?</string>
+    <string name="downloads_cancel_dialog_confirm">Отменить загрузку</string>
+    <string name="downloads_cancel_dialog_keep">Оставить</string>
 
 
     <plurals name="downloads_group_progress">
@@ -230,9 +211,14 @@
     </plurals>
 
     <string name="touchlayout_editor_title">Настройка сенсорного управления</string>
+    <string name="touchlayout_editor_platform_picker_title">Платформа</string>
     <string name="touchlayout_editor_orientation_portrait">Портретная</string>
     <string name="touchlayout_editor_orientation_landscape">Альбомная</string>
     <string name="touchlayout_editor_close">Закрыть</string>
     <string name="collections_cell_installed">Установлено: %1$d</string>
     <string name="collections_cell_achievements">%1$d/%2$d</string>
+    <string name="collections_options_pin">Закрепить</string>
+    <string name="collections_options_unpin">Открепить</string>
+    <string name="collections_detail_header_button">Коллекция</string>
+    <string name="collections_category_header_button">Категория</string>
 </resources>

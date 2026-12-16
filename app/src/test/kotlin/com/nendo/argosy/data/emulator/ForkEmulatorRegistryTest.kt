@@ -34,6 +34,28 @@ class ForkEmulatorRegistryTest {
     }
 
     @Test
+    fun `azahar-rf is an Azahar build and finds its saves in its own data folder`() {
+        val family = EmulatorRegistry.findFamilyForPackage("io.github.rfandango.azahar")!!
+        assertEquals("azahar", family.baseId)
+        assertTrue(
+            SavePathRegistry.getConfig(family.baseId)!!
+                .defaultPaths.any { it.contains("Android/data/io.github.rfandango.azahar/") }
+        )
+    }
+
+    @Test
+    fun `Joey64 opens roms by content uri and shares Mupen64Plus-Next saves on the server`() {
+        val joey = EmulatorRegistry.getByPackage("com.joeysretro.joey64")!!
+        assertEquals(LaunchConfig.FileUri, joey.launchConfig)
+        assertTrue(EmulatorRegistry.getRecommendedEmulators()["n64"]!!.contains(joey.id))
+        assertEquals("mupen64plus_next", EmulatorRegistry.toServerEmulator(joey.id, null))
+        assertEquals(
+            listOf("{anyStorage}/Joey64/saves"),
+            SavePathRegistry.getConfigByPackage("com.joeysretro.joey64")!!.defaultPaths
+        )
+    }
+
+    @Test
     fun `PS3 roms include chd images`() {
         assertTrue("chd" in PlatformDefinitions.getBySlug("ps3")!!.extensions)
     }

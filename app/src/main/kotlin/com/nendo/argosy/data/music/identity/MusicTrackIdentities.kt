@@ -24,6 +24,19 @@ object MusicTrackIdentities {
             title = track.title,
             durationSec = track.durationSec
         )
+        MusicSourceKind.JELLYFIN -> MusicTrackIdentity(
+            source = MusicSourceKind.JELLYFIN.token,
+            sourceAccountKey = accounts.jellyfinAccountKey,
+            sourceTrackId = track.id,
+            trackKey = track.key,
+            albumKey = track.albumId?.let { MusicKeys.albumKey(MusicSourceKind.JELLYFIN.token, it) },
+            isrc = track.isrc,
+            musicBrainzId = track.musicBrainzId,
+            artistCredit = track.artist,
+            albumTitle = track.album,
+            title = track.title,
+            durationSec = track.durationSec
+        )
         MusicSourceKind.ROMM -> MusicTrackIdentity(
             source = MusicSourceKind.ROMM.token,
             sourceAccountKey = accounts.rommAccountKey,

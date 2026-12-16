@@ -5,8 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,6 +20,7 @@ import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.screens.setup.components.SetupDoneSummary
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 @Composable
 internal fun WelcomePage(state: SetupUiState, onStart: () -> Unit) {
@@ -38,25 +40,26 @@ internal fun WelcomePage(state: SetupUiState, onStart: () -> Unit) {
         )
         Text(
             text = stringResource(R.string.firstrun_welcome_wordmark),
-            style = MaterialTheme.typography.titleLarge,
+            style = LocalArgosyType.current.sectionTitle,
             color = theme.accentInk,
             modifier = Modifier.padding(top = Dimens.spacingSm),
         )
         Text(
             text = stringResource(R.string.setup_welcome_title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = LocalArgosyType.current.sectionTitle,
             color = theme.textPrimary,
             modifier = Modifier.padding(top = Dimens.spacingMd),
         )
         Text(
             text = stringResource(R.string.setup_welcome_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            style = LocalArgosyType.current.body,
+            color = theme.textSecondary,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = Dimens.spacingSm),
         )
         ActionButton(
             label = stringResource(R.string.setup_welcome_button_start),
+            icon = Icons.AutoMirrored.Filled.ArrowForward,
             onClick = onStart,
             focused = focusedTarget(state) == SetupTarget.Action(SetupActionId.PRIMARY),
             primary = true,
@@ -73,8 +76,8 @@ internal fun DonePage(state: SetupUiState, viewModel: SetupViewModel) {
             text = stringResource(
                 if (offersHomeRole(state)) R.string.setup_done_body_home else R.string.setup_done_body_ready
             ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim,
+            style = LocalArgosyType.current.body,
+            color = theme.textSecondary,
             modifier = Modifier.padding(bottom = Dimens.spacingMd),
         )
         SetupDoneSummary(

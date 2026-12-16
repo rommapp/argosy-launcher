@@ -6,7 +6,7 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.GameSessionService
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.permissions.PermissionRegistry
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.domain.model.PermissionAvailability
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -32,7 +32,7 @@ import javax.inject.Singleton
 class GameSessionAudioCoordinator @Inject constructor(
     @ApplicationContext private val context: Context,
     private val playSessionTracker: PlaySessionTracker,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val controlsPreferencesRepository: ControlsPreferencesRepository,
     private val permissionRegistry: PermissionRegistry,
     private val ambientAudioManager: AmbientAudioManager
 ) {
@@ -61,7 +61,7 @@ class GameSessionAudioCoordinator @Inject constructor(
     }
 
     private suspend fun audioFor(identity: SessionIdentity): GameSessionAudio {
-        val prefs = preferencesRepository.userPreferences.first()
+        val prefs = controlsPreferencesRepository.preferences.first()
         return withContext(Dispatchers.IO) {
             GameSessionAudio(
                 isBuiltIn = identity.isBuiltIn,

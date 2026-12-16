@@ -2,6 +2,9 @@ package com.nendo.argosy.domain.usecase.recap
 
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlaySessionDao
+import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.uploader.PlaySessionPullScheduler
 import com.nendo.argosy.domain.model.PreLaunchRecap
@@ -19,22 +22,25 @@ import javax.inject.Inject
  */
 class RecapGate @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
+    private val appPreferencesRepository: AppPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val playSessionDao: PlaySessionDao,
     private val gameDao: GameDao,
     private val playSessionPullScheduler: PlaySessionPullScheduler
 ) {
     suspend fun preLaunchRecap(gameId: Long, now: Instant = Instant.now()): PreLaunchRecap? {
         val prefs = preferencesRepository.userPreferences.first()
-        if (!prefs.preLaunchRecapsEnabled) return null
-        val baseline = prefs.preLaunchRecapBaseline
-            ?: now.also { preferencesRepository.setPreLaunchRecapBaseline(it) }
+        if (!prefs.app.preLaunchRecapsEnabled) return null
+        val baseline = prefs.app.preLaunchRecapBaseline
+            ?: now.also { appPreferencesRepository.setPreLaunchRecapBaseline(it) }
         val game = gameDao.getById(gameId) ?: return null
         return RecapEligibility.preLaunchRecapFor(
             gameRaId = game.effectiveRaId ?: game.raId,
-            lastSession = playSessionDao.getLatestForGameAndOwner(gameId, prefs.rommUserId),
+            lastSession = playSessionDao.getLatestForGameAndOwner(gameId, prefs.sync.rommUserId),
             now = now,
-            enabled = prefs.preLaunchRecapsEnabled,
-            notBefore = baseline
+            enabled = prefs.app.preLaunchRecapsEnabled,
+            notBefore = baseline,
+            hasSteamAchievements = game.source == GameSource.STEAM && game.achievementCount > 0
         )
     }
 
@@ -43,29 +49,29 @@ class RecapGate @Inject constructor(
         zone: ZoneId = ZoneId.systemDefault()
     ): YearMonth? {
         val prefs = preferencesRepository.userPreferences.first()
-        if (prefs.lastMonthlyRecapShown == null) {
-            preferencesRepository.setLastMonthlyRecapShown(RecapEligibility.digestMonthAt(now, zone))
+        if (prefs.app.lastMonthlyRecapShown == null) {
+            appPreferencesRepository.setLastMonthlyRecapShown(RecapEligibility.digestMonthAt(now, zone))
             return null
         }
         val candidate = RecapEligibility.monthlyDigestDue(
             now = now,
             zone = zone,
-            lastShownMonth = prefs.lastMonthlyRecapShown,
+            lastShownMonth = prefs.app.lastMonthlyRecapShown,
             hadSessionsLastMonth = true,
-            enabled = prefs.monthlyRecapEnabled
+            enabled = prefs.app.monthlyRecapEnabled
         ) ?: return null
         playSessionPullScheduler.pullForRecap()
         val window = RecapEligibility.monthWindow(candidate, zone)
         val hadSessions = playSessionDao.hasSessionsForOwnerInRange(
-            prefs.rommUserId,
+            prefs.sync.rommUserId,
             window.start,
             window.end,
-            preferencesRepository.privateIgdbIds()
+            syncPreferencesRepository.privateIgdbIds()
         )
         return candidate.takeIf { hadSessions }
     }
 
     suspend fun markDigestShown(month: YearMonth) {
-        preferencesRepository.setLastMonthlyRecapShown(month)
+        appPreferencesRepository.setLastMonthlyRecapShown(month)
     }
 }

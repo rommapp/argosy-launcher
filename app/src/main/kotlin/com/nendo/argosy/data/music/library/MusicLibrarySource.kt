@@ -38,9 +38,9 @@ interface MusicLibrarySource {
 
     /**
      * Playlist writes. A track id here is the id the source's playlist API takes: the song id on
-     * Navidrome, the rom file id on RomM. A write the server refuses for missing permission fails
-     * with [MusicPermissionException]; a name the server already holds for this user fails with
-     * [MusicPlaylistNameTakenException].
+     * Navidrome, the item id on Jellyfin, the rom file id on RomM. A write the server refuses for
+     * missing permission fails with [MusicPermissionException]; a name the server already holds for
+     * this user fails with [MusicPlaylistNameTakenException].
      */
     suspend fun addToPlaylist(playlistId: String, trackIds: List<String>): Result<Unit>
 
@@ -51,7 +51,8 @@ interface MusicLibrarySource {
     suspend fun deletePlaylist(playlistId: String): Result<Unit>
 
     /**
-     * Removes one entry: Navidrome by [entryIndex] (0-based, songs may repeat), RomM by [trackId].
+     * Removes one entry: Navidrome and Jellyfin by [entryIndex] (0-based, songs may repeat), RomM by
+     * [trackId].
      */
     suspend fun removeFromPlaylist(playlistId: String, entryIndex: Int, trackId: String): Result<Unit>
 

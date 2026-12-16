@@ -18,6 +18,7 @@ import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.repository.SaveUploader
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SaveUnitResolver
 import com.nendo.argosy.util.AppPaths
@@ -49,7 +50,7 @@ class SigilSharedContainerRouteTest {
     private val emulatorResolver = mockk<EmulatorResolver>(relaxed = true)
     private val saveUnitResolver = mockk<SaveUnitResolver>(relaxed = true)
     private val connectionManager = mockk<RomMConnectionManager>(relaxed = true)
-    private val fal = mockk<FileAccessLayer>(relaxed = true)
+    private val fal = mockk<FileAccessLayer>(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true }
     private val saveLocator = mockk<SigilSaveLocator>()
 
     private lateinit var handler: SigilSaveHandler
@@ -88,7 +89,8 @@ class SigilSharedContainerRouteTest {
             sigilSyncStateDao = mockk(relaxed = true),
             syncPreferencesRepository = mockk(relaxed = true),
             cartFeatureScanner = mockk(relaxed = true),
-            saveLocator = saveLocator
+            saveLocator = saveLocator,
+            titleIdReader = mockk(relaxed = true)
         )
         every { saveLocator.accessPaths(any()) } answers { listOf(firstArg<SigilRoute>().root) }
     }
@@ -129,8 +131,15 @@ class SigilSharedContainerRouteTest {
     fun `the upload of a game on the shared card is its Sigil unit, not a missing save and not the whole card`() = runTest {
         located(shared = listOf("Mcd001.ps2"), own = emptyList())
         val sigil = spyk(handler)
-        coEvery { sigil.collect(GAME_ID, BUILTIN, any()) } returns
-            SigilCollect.Found(UNIT, "$ROM_STEM.ps2", "unit-hash", "unit-identity", root = memcards.absolutePath)
+        coEvery { sigil.collect(GAME_ID, BUILTIN, any()) } answers {
+            SigilCollect.Found(
+                SaveBytes.InMemory(UNIT), UNIT.size.toLong(), "$ROM_STEM.ps2", "unit-hash", "unit-identity",
+                root = memcards.absolutePath
+            )
+        }
+        coEvery { sigil.collectHashes(GAME_ID, BUILTIN, any()) } returns SigilCollect.Found(
+            null, UNIT.size.toLong(), "$ROM_STEM.ps2", "unit-hash", "unit-identity", root = memcards.absolutePath
+        )
         val romMApi = mockk<RomMApi>(relaxed = true)
         var uploadedName: String? = null
         var uploadedSize = -1L
@@ -155,20 +164,34 @@ class SigilSharedContainerRouteTest {
     fun `a whole card downloaded for a game on the shared card restores through Sigil, never written raw`() = runTest {
         located(shared = listOf("Mcd001.ps2"), own = emptyList())
         val sigil = spyk(handler)
-        coEvery { sigil.restoreInto(any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
+        coEvery { sigil.restoreInto(any(), any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
         val download = File(tempDir, "download.ps2").apply { writeBytes(SERVER_CARD) }
 
-        val restored = sigil.restore(GAME_ID, download, BUILTIN)
+        val restored = sigil.restore(GAME_ID, download, BUILTIN, null)
 
         assertEquals(SigilRestore.Restored(hardcoreMarker = false), restored)
         coVerify(exactly = 1) {
             sigil.restoreInto(
                 match { it.layout == "pcsx2" && it.root == memcards.absolutePath },
                 GAME_ID,
-                match { it.contentEquals(SERVER_CARD) }
+                match { it is SaveBytes.Stored && it.file.readBytes().contentEquals(SERVER_CARD) },
+                any()
             )
         }
         assertTrue(File(memcards, "Mcd001.ps2").readBytes().contentEquals(WHOLE_CARD))
+    }
+
+    @Test
+    fun `a downloaded unit reaches the anchored restore under the name the server stored it as`() = runTest {
+        located(shared = listOf("Mcd001.ps2"), own = emptyList())
+        val sigil = spyk(handler)
+        coEvery { sigil.restoreInto(any(), any(), any(), any()) } returns SigilRestore.Restored(hardcoreMarker = false)
+        val download = File(tempDir, "download.ps2").apply { writeBytes(SERVER_CARD) }
+        val serverName = "$ROM_STEM [2026-12-16_10-00-00-000].ps2"
+
+        sigil.restore(GAME_ID, download, BUILTIN, serverName)
+
+        coVerify(exactly = 1) { sigil.restoreInto(any(), GAME_ID, any(), serverName) }
     }
 
     @Test
@@ -178,7 +201,7 @@ class SigilSharedContainerRouteTest {
 
             assertNull(handler.route(GAME_ID, BUILTIN))
             assertEquals(SigilCollect.NotRouted, handler.collect(GAME_ID, BUILTIN))
-            assertEquals(SigilRestore.NotRouted, handler.restore(GAME_ID, File(tempDir, "download.ps2"), BUILTIN))
+            assertEquals(SigilRestore.NotRouted, handler.restore(GAME_ID, File(tempDir, "download.ps2"), BUILTIN, "download.ps2"))
         }
     }
 
@@ -220,13 +243,44 @@ class SigilSharedContainerRouteTest {
     }
 
     @Test
+    fun `a game's save in the root is named by its own files, and by the game on a shared card`() = runTest {
+        every { connectionManager.snapshotsEnabled() } returns true
+
+        located(shared = listOf("Mcd001.ps2"), own = listOf("$ROM_STEM.ps2"))
+        assertEquals(
+            SaveWithinRoot("$ROM_STEM.ps2".lowercase(), listOf(File(memcards, "$ROM_STEM.ps2"))),
+            handler.saveWithin(GAME_ID, BUILTIN, memcards.absolutePath)
+        )
+
+        located(shared = listOf("Mcd001.ps2"), own = emptyList())
+        assertEquals(
+            SaveWithinRoot(ROM_STEM.lowercase(), listOf(File(memcards, "Mcd001.ps2"))),
+            handler.saveWithin(GAME_ID, BUILTIN, memcards.absolutePath)
+        )
+
+        assertNull(handler.saveWithin(GAME_ID, BUILTIN, File(memcards, "$ROM_STEM.ps2").path))
+    }
+
+    @Test
     fun `a folder card on disk is listed as its folder so the layout's shared card name finds it`() {
         val listing = listOf("memcards/Mcd001.ps2/_pcsx2_superblock", "memcards/Mcd001.ps2/BASLUS-20642SYS/icon.sys", "Mcd002.ps2")
 
         assertEquals(
-            listing + listOf("memcards", "memcards/Mcd001.ps2", "memcards/Mcd001.ps2/BASLUS-20642SYS"),
+            listing + listOf("memcards", "memcards/Mcd001.ps2"),
             SigilSaveLocator.withFolders(listing)
         )
+    }
+
+    @Test
+    fun `save folders that hold no folder card stay out of the listing`() {
+        val azahar = listOf(
+            "sdmc/Nintendo 3DS/0/0/title/00040000/00030800/data/00000001/system1.dat",
+            "sdmc/Nintendo 3DS/0/0/title/00040000/00030800/data/00000001.metadata"
+        )
+        val peanuts = listOf("saves/01001B300B9BE000/heroes/slot0.sav")
+
+        assertEquals(azahar, SigilSaveLocator.withFolders(azahar))
+        assertEquals(peanuts, SigilSaveLocator.withFolders(peanuts))
     }
 
     private fun uploader(sigil: SigilSaveHandler, romMApi: RomMApi): SaveUploader {

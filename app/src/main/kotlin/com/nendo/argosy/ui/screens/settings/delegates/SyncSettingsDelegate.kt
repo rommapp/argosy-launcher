@@ -4,9 +4,10 @@ import android.app.Application
 import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.permissions.SaveSyncGate
 import com.nendo.argosy.data.repository.PlatformRepository
+import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.data.preferences.RegionFilterMode
 import com.nendo.argosy.data.preferences.SyncFilterPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
 import com.nendo.argosy.data.repository.SaveCacheRepository
@@ -44,7 +45,8 @@ import javax.inject.Inject
 
 class SyncSettingsDelegate @Inject constructor(
     private val application: Application,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferences: SyncPreferencesRepository,
+    private val builtinEmulatorPreferences: BuiltinEmulatorPreferencesRepository,
     private val saveSyncRepository: SaveSyncRepository,
     private val saveCacheRepository: SaveCacheRepository,
     private val stateCacheManager: StateCacheManager,
@@ -106,7 +108,7 @@ class SyncSettingsDelegate @Inject constructor(
 
     fun observeSaveSync(scope: CoroutineScope) {
         scope.launch {
-            preferencesRepository.preferences
+            syncPreferences.preferences
                 .map { it.saveSyncEnabled }
                 .distinctUntilChanged()
                 .collect { enabled -> _state.update { it.copy(saveSyncEnabled = enabled) } }
@@ -118,7 +120,7 @@ class SyncSettingsDelegate @Inject constructor(
             it.copy(downloadDefaults = it.downloadDefaults + (categoryKey to include))
         }
         scope.launch {
-            preferencesRepository.setDownloadCategoryDefault(categoryKey, include)
+            syncPreferences.setDownloadCategoryDefault(categoryKey, include)
         }
     }
 
@@ -132,29 +134,29 @@ class SyncSettingsDelegate @Inject constructor(
 
     fun loadLibrarySettings(scope: CoroutineScope) {
         scope.launch {
-            val prefs = preferencesRepository.preferences.first()
+            val sync = syncPreferences.preferences.first()
             val hasStoragePermission = checkStoragePermission()
             val pendingCounts = saveCacheRepository.getPendingSyncCounts()
             val cacheCounts = saveCacheRepository.getCounts()
-            val downloadDefaults = preferencesRepository.getGlobalDownloadDefaults()
+            val downloadDefaults = syncPreferences.getGlobalDownloadDefaults()
             _state.update {
                 it.copy(
                     downloadDefaults = downloadDefaults,
-                    syncFilters = prefs.syncFilters,
-                    regionPriority = prefs.regionPriority,
-                    secureSaves = prefs.secureSaves,
-                    stateCacheEnabled = prefs.stateCacheEnabled,
-                    saveCacheLimit = prefs.saveCacheLimit,
+                    syncFilters = sync.syncFilters,
+                    regionPriority = sync.regionPriority,
+                    secureSaves = sync.secureSaves,
+                    stateCacheEnabled = sync.stateCacheEnabled,
+                    saveCacheLimit = sync.saveCacheLimit,
                     hasStoragePermission = hasStoragePermission,
                     pendingUploadsCount = pendingCounts.pendingUploads,
-                    imageCachePath = prefs.imageCachePath,
+                    imageCachePath = sync.imageCachePath,
                     defaultImageCachePath = imageCacheManager.getDefaultCachePath(),
                     saveCacheCount = cacheCounts.saveCacheCount,
                     stateCacheCount = cacheCounts.stateCacheCount,
                     pathCacheCount = cacheCounts.pathCacheCount
                 )
             }
-            imageCacheManager.setCustomCachePath(prefs.imageCachePath)
+            imageCacheManager.setCustomCachePath(sync.imageCachePath)
         }
     }
 
@@ -218,7 +220,7 @@ class SyncSettingsDelegate @Inject constructor(
         scope.launch {
             val current = _state.value.syncFilters.enabledRegions
             val updated = if (region in current) current - region else current + region
-            preferencesRepository.setSyncFilterRegions(updated)
+            syncPreferences.setSyncFilterRegions(updated)
             _state.update {
                 it.copy(syncFilters = it.syncFilters.copy(enabledRegions = updated))
             }
@@ -309,7 +311,7 @@ class SyncSettingsDelegate @Inject constructor(
             if (reorder == null) state else state.copy(regionPriorityReorder = null)
         }
         val order = committed ?: return
-        scope.launch { preferencesRepository.setRegionPriority(order) }
+        scope.launch { syncPreferences.setRegionPriority(order) }
     }
 
     fun cancelRegionPriorityHold() {
@@ -337,7 +339,7 @@ class SyncSettingsDelegate @Inject constructor(
                 RegionFilterMode.INCLUDE -> RegionFilterMode.EXCLUDE
                 RegionFilterMode.EXCLUDE -> RegionFilterMode.INCLUDE
             }
-            preferencesRepository.setSyncFilterRegionMode(next)
+            syncPreferences.setSyncFilterRegionMode(next)
             _state.update {
                 it.copy(syncFilters = it.syncFilters.copy(regionMode = next))
             }
@@ -346,7 +348,7 @@ class SyncSettingsDelegate @Inject constructor(
 
     fun setExcludeBeta(scope: CoroutineScope, exclude: Boolean) {
         scope.launch {
-            preferencesRepository.setSyncFilterExcludeBeta(exclude)
+            syncPreferences.setSyncFilterExcludeBeta(exclude)
             _state.update {
                 it.copy(syncFilters = it.syncFilters.copy(excludeBeta = exclude))
             }
@@ -355,7 +357,7 @@ class SyncSettingsDelegate @Inject constructor(
 
     fun setExcludePrototype(scope: CoroutineScope, exclude: Boolean) {
         scope.launch {
-            preferencesRepository.setSyncFilterExcludePrototype(exclude)
+            syncPreferences.setSyncFilterExcludePrototype(exclude)
             _state.update {
                 it.copy(syncFilters = it.syncFilters.copy(excludePrototype = exclude))
             }
@@ -364,7 +366,7 @@ class SyncSettingsDelegate @Inject constructor(
 
     fun setExcludeDemo(scope: CoroutineScope, exclude: Boolean) {
         scope.launch {
-            preferencesRepository.setSyncFilterExcludeDemo(exclude)
+            syncPreferences.setSyncFilterExcludeDemo(exclude)
             _state.update {
                 it.copy(syncFilters = it.syncFilters.copy(excludeDemo = exclude))
             }
@@ -373,7 +375,7 @@ class SyncSettingsDelegate @Inject constructor(
 
     fun setExcludeHack(scope: CoroutineScope, exclude: Boolean) {
         scope.launch {
-            preferencesRepository.setSyncFilterExcludeHack(exclude)
+            syncPreferences.setSyncFilterExcludeHack(exclude)
             _state.update {
                 it.copy(syncFilters = it.syncFilters.copy(excludeHack = exclude))
             }
@@ -382,7 +384,7 @@ class SyncSettingsDelegate @Inject constructor(
 
     fun setExcludeUnofficial(scope: CoroutineScope, exclude: Boolean) {
         scope.launch {
-            preferencesRepository.setSyncFilterExcludeUnofficial(exclude)
+            syncPreferences.setSyncFilterExcludeUnofficial(exclude)
             _state.update {
                 it.copy(syncFilters = it.syncFilters.copy(excludeUnofficial = exclude))
             }
@@ -391,7 +393,7 @@ class SyncSettingsDelegate @Inject constructor(
 
     fun setDeleteOrphans(scope: CoroutineScope, delete: Boolean) {
         scope.launch {
-            preferencesRepository.setSyncFilterDeleteOrphans(delete)
+            syncPreferences.setSyncFilterDeleteOrphans(delete)
             _state.update {
                 it.copy(syncFilters = it.syncFilters.copy(deleteOrphans = delete))
             }
@@ -401,7 +403,7 @@ class SyncSettingsDelegate @Inject constructor(
     fun toggleSyncScreenshots(scope: CoroutineScope, currentValue: Boolean) {
         scope.launch {
             val newValue = !currentValue
-            preferencesRepository.setSyncScreenshotsEnabled(newValue)
+            syncPreferences.setSyncScreenshotsEnabled(newValue)
             if (newValue) {
                 imageCacheManager.resumePendingScreenshotCache()
             }
@@ -411,7 +413,7 @@ class SyncSettingsDelegate @Inject constructor(
     fun toggleBoxArtCache(scope: CoroutineScope, currentValue: Boolean) {
         scope.launch {
             val newValue = !currentValue
-            preferencesRepository.setBoxArtCacheEnabled(newValue)
+            syncPreferences.setBoxArtCacheEnabled(newValue)
             if (newValue) {
                 imageCacheManager.resumePendingArt(includeBoxFaces = true)
             }
@@ -421,7 +423,7 @@ class SyncSettingsDelegate @Inject constructor(
     fun toggleUploadScreenshots(scope: CoroutineScope, currentValue: Boolean, onChanged: (Boolean) -> Unit) {
         scope.launch {
             val newValue = !currentValue
-            preferencesRepository.setUploadScreenshotsEnabled(newValue)
+            syncPreferences.setUploadScreenshotsEnabled(newValue)
             onChanged(newValue)
         }
     }
@@ -432,7 +434,7 @@ class SyncSettingsDelegate @Inject constructor(
         onChanged: (com.nendo.argosy.data.preferences.NotOnDeviceAction) -> Unit
     ) {
         scope.launch {
-            preferencesRepository.setNotOnDeviceAction(action)
+            syncPreferences.setNotOnDeviceAction(action)
             onChanged(action)
         }
     }
@@ -447,36 +449,36 @@ class SyncSettingsDelegate @Inject constructor(
                 turnSaveSyncOn(scope)
                 return@launch
             }
-            preferencesRepository.setSaveSyncEnabled(false)
+            syncPreferences.setSaveSyncEnabled(false)
         }
     }
 
     fun turnSaveSyncOff(scope: CoroutineScope) {
-        scope.launch { preferencesRepository.setSaveSyncEnabled(false) }
+        scope.launch { syncPreferences.setSaveSyncEnabled(false) }
     }
 
     private suspend fun turnSaveSyncOn(scope: CoroutineScope) {
         if (!saveSyncGate.clearToEnable()) return
-        preferencesRepository.setSaveSyncEnabled(true)
+        syncPreferences.setSaveSyncEnabled(true)
         runSaveSyncNow(scope)
     }
 
     fun toggleSecureSaves(scope: CoroutineScope) {
         scope.launch {
             val newValue = !_state.value.secureSaves
-            val hardcorePref = preferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore
+            val hardcorePref = builtinEmulatorPreferences.getBuiltinEmulatorSettings().first().defaultToHardcore
             if (!newValue && hardcorePref != "casual" && retroAchievementsRepository.isLoggedIn()) {
                 _state.update { it.copy(showSecureSavesConfirm = true) }
                 return@launch
             }
-            preferencesRepository.setSecureSaves(newValue)
+            syncPreferences.setSecureSaves(newValue)
             _state.update { it.copy(secureSaves = newValue) }
         }
     }
 
     fun confirmDisableSecureSaves(scope: CoroutineScope) {
         scope.launch {
-            preferencesRepository.setSecureSaves(false)
+            syncPreferences.setSecureSaves(false)
             _state.update { it.copy(secureSaves = false, showSecureSavesConfirm = false) }
         }
     }
@@ -493,14 +495,14 @@ class SyncSettingsDelegate @Inject constructor(
     fun cycleSaveCacheLimit(scope: CoroutineScope, direction: Int = 1) {
         scope.launch {
             val newLimit = cycleInList(_state.value.saveCacheLimit, SAVE_CACHE_LIMIT_VALUES, direction)
-            preferencesRepository.setSaveCacheLimit(newLimit)
+            syncPreferences.setSaveCacheLimit(newLimit)
             _state.update { it.copy(saveCacheLimit = newLimit) }
         }
     }
 
     fun setSaveCacheLimit(scope: CoroutineScope, limit: Int) {
         scope.launch {
-            preferencesRepository.setSaveCacheLimit(limit)
+            syncPreferences.setSaveCacheLimit(limit)
             _state.update { it.copy(saveCacheLimit = limit) }
         }
     }
@@ -578,7 +580,7 @@ class SyncSettingsDelegate @Inject constructor(
         scope.launch {
             val currentPath = _state.value.imageCachePath ?: imageCacheManager.getDefaultCachePath()
 
-            preferencesRepository.setImageCachePath(newPath)
+            syncPreferences.setImageCachePath(newPath)
             imageCacheManager.setCustomCachePath(newPath)
             _state.update { it.copy(imageCachePath = newPath) }
 
@@ -606,7 +608,7 @@ class SyncSettingsDelegate @Inject constructor(
             val currentPath = _state.value.imageCachePath ?: return@launch
             val defaultPath = imageCacheManager.getDefaultCachePath()
 
-            preferencesRepository.setImageCachePath(null)
+            syncPreferences.setImageCachePath(null)
             imageCacheManager.setCustomCachePath(null)
             _state.update { it.copy(imageCachePath = null, imageCacheActionIndex = 0) }
 
@@ -849,7 +851,7 @@ class SyncSettingsDelegate @Inject constructor(
     fun toggleStateCache(scope: CoroutineScope) {
         scope.launch {
             val newValue = !_state.value.stateCacheEnabled
-            preferencesRepository.setStateCacheEnabled(newValue)
+            syncPreferences.setStateCacheEnabled(newValue)
             _state.update { it.copy(stateCacheEnabled = newValue) }
         }
     }
@@ -938,7 +940,7 @@ class SyncSettingsDelegate @Inject constructor(
         scope.launch {
             try {
                 notificationManager.show(NotificationText.Res(R.string.notif_sync_settings_scan_scanning))
-                val secureSaves = preferencesRepository.userPreferences.first().secureSaves
+                val secureSaves = syncPreferences.preferences.first().secureSaves
                 val queued = saveSyncRepository.scanAndQueueLocalChanges(secureSaves)
                 if (queued > 0) {
                     notificationManager.show(

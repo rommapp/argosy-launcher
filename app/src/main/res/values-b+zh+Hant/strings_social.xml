@@ -119,6 +119,8 @@
     <string name="social_posteditor_screen_title">建立貼文</string>
     <string name="social_posteditor_body_counter">%1$d/%2$d</string>
     <string name="social_posteditor_body_placeholder">有什麼新鮮事？</string>
+    <string name="social_posteditor_body_keyboard_label">你的貼文</string>
+    <string name="social_posteditor_body_keyboard_submit">完成</string>
     <string name="social_posteditor_doodle_remove_desc">移除塗鴉</string>
     <string name="social_posteditor_doodle_remove_label">移除</string>
     <string name="social_posteditor_doodle_add_desc">新增塗鴉</string>
@@ -279,6 +281,8 @@
     <string name="social_eventdetail_no_comments_landscape">尚無留言</string>
     <string name="social_eventdetail_comment_input_placeholder">新增留言...</string>
     <string name="social_eventdetail_comment_send_desc">傳送</string>
+    <string name="social_eventdetail_comment_keyboard_label">留言</string>
+    <string name="social_eventdetail_comment_keyboard_submit">傳送</string>
     <string name="social_eventdetail_likes_desc">讚</string>
 
     <string name="social_eventdetail_desc_started_playing">初次遊玩</string>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Apps, wide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.app{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:124px;border-radius:12px}
+.app .ic{width:64px;height:64px;border-radius:16px}
+.app .nm{font-size:15px;line-height:20px;font-weight:500;color:rgba(242,243,245,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.hd{display:flex;align-items:baseline;gap:10px;height:28px;padding:0 6px;font-size:14px;font-weight:700}
+.hd .n{font-family:'Victor Mono',monospace;font-size:13px;font-weight:400;color:rgba(242,243,245,0.7)}
+.hbtn{display:flex;align-items:center;gap:8px;height:40px;box-sizing:border-box;padding:0 14px;border-radius:10px;background:#14161C;font-size:15px;font-weight:600;white-space:nowrap}
+.hbtn .n{font-family:'Victor Mono',monospace;font-size:13px;font-weight:400;color:rgba(242,243,245,0.7)}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: linear-gradient(135deg, #10131B 0%, #07080A 100%); color: #F2F3F5; font-family: 'Hanken Grotesk', system-ui, sans-serif; box-sizing: border-box; padding: 26px 40px 0 40px; display: flex; flex-direction: column">
+
+<div style="display: flex; align-items: center; gap: 10px; height: 40px; flex: none">
+<h1 style="margin: 0; font-size: 32px; line-height: 1; font-weight: 700; letter-spacing: -0.01em; flex: 1 1 0">Apps</h1>
+<div class="hbtn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#F2F3F5"><path d="M16.61 15.15C16.15 15.15 15.77 14.78 15.77 14.32S16.15 13.5 16.61 13.5H16.61C17.07 13.5 17.45 13.86 17.45 14.32C17.45 14.78 17.07 15.15 16.61 15.15M7.41 15.15C6.95 15.15 6.57 14.78 6.57 14.32C6.57 13.86 6.95 13.5 7.41 13.5H7.41C7.87 13.5 8.24 13.86 8.24 14.32C8.24 14.78 7.87 15.15 7.41 15.15M16.91 10.14L18.58 7.26C18.67 7.09 18.61 6.88 18.45 6.79C18.28 6.69 18.07 6.75 18 6.92L16.29 9.83C14.95 9.22 13.5 8.9 12 8.91C10.47 8.91 9 9.24 7.73 9.82L6.04 6.91C5.95 6.74 5.74 6.68 5.57 6.78C5.4 6.87 5.35 7.08 5.44 7.25L7.1 10.13C4.25 11.69 2.29 14.58 2 18H22C21.72 14.59 19.77 11.7 16.91 10.14H16.91Z"></path></svg>System Apps</div>
+<div class="hbtn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#F2F3F5"><path d="M9,3L5,7H8V14H10V7H13M16,17V10H14V17H11L15,21L19,17H16Z"></path></svg>Reorder</div>
+</div>
+
+<div class="hd" style="margin-top: 18px">Games<span class="n">5</span></div>
+<div class="grid">
+<div class="app" style="background: #343A48"><div class="ic" style="background: linear-gradient(160deg, #2E5A8A, #14263A)"></div><div class="nm" style="color: #F2F3F5; font-weight: 700">Steam Link</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #5A5A6A, #2A2A34)"></div><div class="nm">RetroArch</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #3A8AC8, #1B3A6A)"></div><div class="nm">Dolphin</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #C8A03A, #6A4A14)"></div><div class="nm">PPSSPP</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #6AC83A, #2A6A14)"></div><div class="nm">GeForce NOW</div></div>
+</div>
+
+<div class="hd" style="margin-top: 14px">Apps<span class="n">19</span></div>
+<div class="grid">
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #C83A3A, #6A1414)"></div><div class="nm">YouTube</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #3AC86A, #146A2A)"></div><div class="nm">Spotify</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #E8B030, #8A5A14)"></div><div class="nm">Chrome</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #8A3AC8, #3A146A)"></div><div class="nm">Twitch</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #3A6AC8, #14266A)"></div><div class="nm">Discord</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #C86A3A, #6A2A14)"></div><div class="nm">Jellyfin</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #3AB8C8, #145A6A)"></div><div class="nm">Files</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #7A7A8A, #34343E)"></div><div class="nm">Settings</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #C83A8A, #6A1444)"></div><div class="nm">Moonlight</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #5AC8A0, #146A4A)"></div><div class="nm">Play Store</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #C8C83A, #6A6A14)"></div><div class="nm">Tailscale</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #6A8AC8, #263A6A)"></div><div class="nm">Firefox</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #C85A5A, #6A2424)"></div><div class="nm">Plex</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #5A5AC8, #24246A)"></div><div class="nm">Termux</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #A0C83A, #4A6A14)"></div><div class="nm">Obtainium</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #C8903A, #6A4414)"></div><div class="nm">VLC</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #3A8A8A, #144444)"></div><div class="nm">Syncthing</div></div>
+<div class="app"><div class="ic" style="background: linear-gradient(160deg, #8A8A3A, #444414)"></div><div class="nm">Camera</div></div>
+</div>
+
+<div style="position: absolute; right: 40px; bottom: 0; height: 44px; display: flex; align-items: center; gap: 8px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" style="flex: none"><circle cx="9" cy="3.5" r="3" fill="#F2F3F5"></circle><circle cx="3.5" cy="9" r="3" fill="rgba(242,243,245,0.3)"></circle><circle cx="14.5" cy="9" r="3" fill="rgba(242,243,245,0.3)"></circle><circle cx="9" cy="14.5" r="3" fill="rgba(242,243,245,0.3)"></circle></svg>
+<span style="font-size: 14px; font-weight: 600; color: rgba(242,243,245,0.85)">Add to Home</span>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

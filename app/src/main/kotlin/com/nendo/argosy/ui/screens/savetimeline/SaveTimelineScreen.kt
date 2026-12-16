@@ -33,6 +33,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import coil.compose.AsyncImage
 import com.nendo.argosy.ui.common.GameArtBackdrop
+import com.nendo.argosy.ui.common.ReportCoverGlowFocus
 import com.nendo.argosy.ui.common.rememberResolvedBackgroundPath
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.rememberFileImageModel
@@ -40,7 +41,7 @@ import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotEntryOverlays
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotOverlays
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
+import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
@@ -73,6 +74,7 @@ fun SaveTimelineScreen(
     }
 
     val coverPath = rememberResolvedCoverPath(state.gameId, null)
+    ReportCoverGlowFocus(gameId = state.gameId, coverPath = coverPath)
     val overlayOpen = snapshot?.hasOverlay == true
     val graphActions = remember(viewModel) {
         SaveTimelineGraphActions(
@@ -113,7 +115,7 @@ fun SaveTimelineScreen(
                     )
                 }
             }
-            FooterSpacer()
+            NavBarClearanceSpacer()
         }
         snapshot?.let { view ->
             SnapshotOverlays(state = view, coverPath = coverPath, actions = viewModel.viewActions)
@@ -121,11 +123,9 @@ fun SaveTimelineScreen(
         }
     }
 
-    val jumpLabel = stringResource(R.string.save_channels_timeline_footer_jump)
     val channelLabel = stringResource(R.string.save_channels_timeline_footer_channel)
     val hints = buildList {
         if (overlayOpen) return@buildList
-        if (state.focusedNode != null) add(InputButton.LB_RB to jumpLabel)
         if (state.focusedLane != null) add(InputButton.X to channelLabel)
     }
     FooterHints(
@@ -164,7 +164,7 @@ private fun SaveTimelineTopBar(
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -179,7 +179,7 @@ private fun SaveTimelineTopBar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .clip(RoundedCornerShape(Dimens.radiusPill))
-                    .background(theme.focusAccent.copy(alpha = DEVICE_PILL_FILL_ALPHA))
+                    .background(theme.accent.copy(alpha = DEVICE_PILL_FILL_ALPHA))
                     .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
             )
         }
@@ -193,7 +193,7 @@ private fun HeaderCover(coverPath: String?) {
     Box(
         modifier = Modifier
             .size(Dimens.saveTimelineHeaderCover)
-            .clip(RoundedCornerShape(Dimens.radiusSm))
+            .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(theme.surfaceRaised),
         contentAlignment = Alignment.Center
     ) {
@@ -208,7 +208,7 @@ private fun HeaderCover(coverPath: String?) {
             Icon(
                 imageVector = Icons.Filled.SportsEsports,
                 contentDescription = null,
-                tint = theme.textMute,
+                tint = theme.textFaint,
                 modifier = Modifier.size(Dimens.iconMd)
             )
         }
@@ -220,7 +220,7 @@ private fun TimelineMessage(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier
             .fillMaxWidth()
             .padding(Dimens.spacingLg)

@@ -20,9 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.theme.ALauncherColors
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import androidx.compose.ui.unit.dp
-import com.nendo.argosy.ui.components.CenteredModal
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.primitives.StepperControl
@@ -43,7 +43,7 @@ fun RatingPickerModal(
         RatingType.PROGRESS -> stringResource(R.string.gamedetail_rating_picker_title_progress)
     }
 
-    CenteredModal(
+    Modal(centered = true,
         title = title,
         baseWidth = 420.dp,
         onDismiss = onDismiss,
@@ -84,7 +84,7 @@ fun RatingPickerModal(
 private fun ColumnScope.ScoreIcons(isRating: Boolean, value: Int, onValueChange: (Int) -> Unit) {
     val filledIcon = if (isRating) Icons.Default.Star else Icons.Default.Whatshot
     val outlineIcon = if (isRating) Icons.Default.StarOutline else Icons.Outlined.Whatshot
-    val filledColor = if (isRating) ALauncherColors.StarGold else ALauncherColors.DifficultyRed
+    val filledColor = if (isRating) ColorTokens.Domain.ratingStar else ColorTokens.Domain.difficulty
     val outlineColor = Color.White.copy(alpha = 0.4f)
 
     Row(

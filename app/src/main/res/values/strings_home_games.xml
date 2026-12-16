@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Name of the Home layout that draws one set of games as a grid or a list. Noun. -->
+    <string name="home_games_layout_name">Games</string>
+    <!-- Title of the panel holding the Games layout's choices, opened from a game's Options menu. -->
+    <string name="home_games_settings_title">Home Settings</string>
+    <!-- Last row of a game's Options menu on Home. Opens the Home layout's choices. -->
+    <string name="game_options_home_settings">Home Settings</string>
+    <!-- Line under the set name on Home: how many games the set shows. -->
+    <plurals name="home_games_header_count">
+        <item quantity="one">%d Game</item>
+        <item quantity="other">%d Games</item>
+    </plurals>
+    <!-- Line under the set name on Home when the set is cut to a count: games shown, then games in the set. -->
+    <plurals name="home_games_header_count_of">
+        <item quantity="one">%1$d of %2$d Game</item>
+        <item quantity="other">%1$d of %2$d Games</item>
+    </plurals>
+
+    <!-- Row label: which way the grid of covers scrolls. Noun. -->
+    <string name="gamesview_settings_scroll">Scroll</string>
+    <string name="gamesview_settings_scroll_vertical">Vertical</string>
+    <string name="gamesview_settings_scroll_horizontal">Horizontal</string>
+    <!-- Row label: how many games a set shows. Verb, followed by a number or All. -->
+    <string name="gamesview_settings_count">Show</string>
+    <!-- Value of the Show row: every game of the set. -->
+    <string name="gamesview_settings_count_all">All</string>
+
+    <!-- Settings row: whether the Games layout draws covers in a grid or rows in a list. -->
+    <string name="ui_home_layout_games_mode">Layout</string>
+    <string name="ui_home_layout_games_mode_grid">Grid</string>
+    <string name="ui_home_layout_games_mode_list">List</string>
+    <!-- Settings row: how large the covers of the Games layout are. -->
+    <string name="ui_home_layout_games_density">Density</string>
+    <string name="ui_home_layout_games_density_large">Large</string>
+    <string name="ui_home_layout_games_density_medium">Medium</string>
+    <string name="ui_home_layout_games_density_small">Small</string>
+    <!-- Settings row: how many games a set of the Games layout shows. Verb, followed by a number or All. -->
+    <string name="ui_home_layout_games_count">Show</string>
+    <!-- Value of the Show row: every game of the set. -->
+    <string name="ui_home_layout_games_count_all">All</string>
+    <string name="ui_home_layout_games_titles">Titles Under Covers</string>
+    <!-- Settings row: whether the focused game's details show beside the games. -->
+    <string name="ui_home_layout_games_pane">Details Pane</string>
+</resources>

@@ -70,6 +70,7 @@ class DownloadNotificationObserver @Inject constructor(
         if (isInitialLoad && progress.state != DownloadState.COMPLETED && progress.state != DownloadState.FAILED) {
             return
         }
+        if (heldOnArrival && progress.state == DownloadState.FAILED) return
 
         val (titleRes, type, immediate) = when (progress.state) {
             DownloadState.QUEUED -> return

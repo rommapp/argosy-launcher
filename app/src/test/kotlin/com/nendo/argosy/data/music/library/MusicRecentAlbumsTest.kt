@@ -112,8 +112,19 @@ class MusicRecentAlbumsTest {
     }
 
     @Test
+    fun `a jellyfin album listen resolves to a jellyfin album and passes only the jellyfin filter`() {
+        val listens = listOf(listen(1, "jellyfin:album:b2", startedAt = 1, source = "jellyfin"))
+
+        val album = MusicRecentAlbums.resolve(listens, emptyMap(), MusicSourceFilter.JELLYFIN, 10).single()
+
+        assertEquals(MusicSourceKind.JELLYFIN, album.source)
+        assertEquals("b2", album.id)
+        assertTrue(MusicRecentAlbums.resolve(listens, emptyMap(), MusicSourceFilter.NAVIDROME, 10).isEmpty())
+    }
+
+    @Test
     fun `an unknown album key form is skipped`() {
-        assertTrue(MusicRecentAlbums.resolve(listOf(listen(1, "jellyfin:album:z", 1)), emptyMap(), MusicSourceFilter.ALL, 10).isEmpty())
+        assertTrue(MusicRecentAlbums.resolve(listOf(listen(1, "plex:album:z", 1)), emptyMap(), MusicSourceFilter.ALL, 10).isEmpty())
     }
 
     @Test

@@ -1,7 +1,14 @@
 package com.nendo.argosy.ui.screens.settings.search
 
+import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.model.GameOverlayLayout
+import com.nendo.argosy.data.model.OverlayDetail
+import com.nendo.argosy.ui.screens.settings.OverlaySettingsState
 import com.nendo.argosy.ui.common.DisplayText
+import com.nendo.argosy.ui.input.ButtonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.FaceIcons
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.EmulatorState
 import com.nendo.argosy.ui.screens.settings.PlatformEmulatorConfig
@@ -16,6 +23,7 @@ import com.nendo.argosy.ui.screens.settings.sections.raLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -84,6 +92,37 @@ class SettingsSearchRegistryTest {
     }
 
     @Test
+    fun `game button rows are indexed under the name the pad prints`() {
+        fun labels(glyphs: ButtonGlyphs) = buildSettingsSearchIndex(SettingsUiState(), glyphs)
+            .filter { (it.target as? SettingsSearchTarget.Row)?.section == SettingsSection.GAME_BUTTONS }
+            .map { (it.label as DisplayText.Res).resId }
+
+        assertEquals(
+            listOf(
+                R.string.game_buttons_slot_a,
+                R.string.game_buttons_slot_x,
+                R.string.game_buttons_slot_y,
+                R.string.game_buttons_slot_select
+            ),
+            labels(ButtonGlyphs())
+        )
+        assertEquals(
+            listOf(
+                R.string.game_buttons_slot_cross,
+                R.string.game_buttons_slot_square,
+                R.string.game_buttons_slot_triangle,
+                R.string.game_buttons_slot_start
+            ),
+            labels(
+                ButtonGlyphs(
+                    swaps = ButtonGlyphSwaps(ab = false, xy = false, startSelect = true),
+                    icons = FaceIcons.SHAPES
+                )
+            )
+        )
+    }
+
+    @Test
     fun `retroachievements rows keep their focus order in both login states`() {
         val loggedOut = RALayoutState(isLoggedIn = false, proxyEnabled = true, canPushToRetroArch = true)
         val loggedIn = RALayoutState(isLoggedIn = true, proxyEnabled = false, canPushToRetroArch = true)
@@ -138,6 +177,60 @@ class SettingsSearchRegistryTest {
         assertTrue(buildSettingsSearchIndex(on).any { it.target == target })
         assertFalse(buildSettingsSearchIndex(off).any { it.target == target })
     }
+
+    @Test
+    fun `overlay editor rows are found under both interface and the built-in emulator`() {
+        val ui = expandedOverlay(builtin = true)
+        val pacingHosts = buildSettingsSearchIndex(ui)
+            .filter { (it.label as? DisplayText.Res)?.resId == R.string.overlay_setting_frame_pacing }
+            .mapNotNull { (it.target as? SettingsSearchTarget.OverlayRow)?.host }
+            .toSet()
+
+        assertEquals(setOf(SettingsSection.INTERFACE, SettingsSection.BUILTIN_EMULATOR), pacingHosts)
+    }
+
+    @Test
+    fun `every overlay editor result lands on its own row and readout`() {
+        val ui = expandedOverlay(builtin = true)
+        val page = ui.overlay.page
+        val targets = buildSettingsSearchIndex(ui).mapNotNull { it.target as? SettingsSearchTarget.OverlayRow }
+
+        assertTrue(targets.isNotEmpty())
+        targets.forEach { target ->
+            val focus = overlayEditorFocusOf(target.key, page)
+            assertNotNull("${target.key} lands nowhere", focus)
+            val row = page.rows[focus!!.row]
+            assertEquals(target.key.substringBefore(":"), row.key)
+            val readout = target.key.substringAfter(":", missingDelimiterValue = "")
+            if (readout.isNotEmpty()) assertEquals(readout, page.readoutAt(focus)?.name)
+        }
+        assertEquals(null, overlayEditorFocusOf("overlayReadouts_STATS:FRAME_PACING", page))
+    }
+
+    @Test
+    fun `overlay editor rows follow the overlay switch and the built-in emulator switch`() {
+        val overlayOff = buildSettingsSearchIndex(
+            SettingsUiState(
+                emulators = EmulatorState(builtinLibretroEnabled = true),
+                overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = false))
+            )
+        )
+        val builtinOff = buildSettingsSearchIndex(expandedOverlay(builtin = false))
+
+        assertFalse(overlayOff.any { it.target is SettingsSearchTarget.OverlayRow })
+        assertEquals(
+            setOf(SettingsSection.INTERFACE),
+            builtinOff.mapNotNull { (it.target as? SettingsSearchTarget.OverlayRow)?.host }.toSet()
+        )
+    }
+
+    private fun expandedOverlay(builtin: Boolean) = SettingsUiState(
+        emulators = EmulatorState(builtinLibretroEnabled = builtin),
+        overlay = OverlaySettingsState(
+            layout = GameOverlayLayout(enabled = true, detail = OverlayDetail.EXPANDED),
+            hasRoot = true
+        )
+    )
 
     @Test
     fun `matches rank label prefix, then label infix, then keyword`() {

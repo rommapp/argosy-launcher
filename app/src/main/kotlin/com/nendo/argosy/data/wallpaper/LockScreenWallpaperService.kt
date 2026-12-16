@@ -5,16 +5,18 @@ import android.app.KeyguardManager
 import android.app.WallpaperColors
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.PowerManager
 import android.os.SystemClock
 import android.service.wallpaper.WallpaperService
 import android.view.Choreographer
 import android.view.SurfaceHolder
+import android.view.animation.PathInterpolator
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.domain.model.isReducedMotion
+import com.nendo.argosy.util.Logger
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +30,9 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
+private const val TAG = "LockScreenWallpaper"
 private const val SURFACE_RELEASE_WAIT_MS = 500L
+private const val DRIFT_FRAME_NANOS = 30_000_000L
 
 @AndroidEntryPoint
 class LockScreenWallpaperService : WallpaperService() {
@@ -43,14 +47,18 @@ class LockScreenWallpaperService : WallpaperService() {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         private val renderThread = HandlerThread("LockScreenWallpaper").apply { start() }
         private val renderer = Handler(renderThread.looper)
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         private val keyguard = getSystemService(KeyguardManager::class.java)
         private var preview: Job? = null
         private var scene: LockScreenScene? = null
         private var visible = false
         private var reduceAnimations = false
         private var animating = false
+        private var driftDrawnAt = 0L
         private var startedAt = SystemClock.uptimeMillis()
+        private val power = getSystemService(PowerManager::class.java)
+        private val sweepEase = PathInterpolator(0.2f, 0f, 0f, 1f)
+        private var surfaceReady = false
+        private var reveal: LockScreenReveal? = null
 
         override fun onCreate(surfaceHolder: SurfaceHolder) {
             super.onCreate(surfaceHolder)
@@ -59,6 +67,7 @@ class LockScreenWallpaperService : WallpaperService() {
                     renderer.post {
                         scene = next
                         startedAt = SystemClock.uptimeMillis()
+                        markShotReady()
                         update()
                     }
                 }
@@ -95,19 +104,24 @@ class LockScreenWallpaperService : WallpaperService() {
         override fun onVisibilityChanged(visible: Boolean) {
             renderer.post {
                 this.visible = visible
+                beginReveal()
                 update()
             }
         }
 
         override fun onSurfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
             super.onSurfaceChanged(holder, format, width, height)
-            renderer.post { update() }
+            renderer.post {
+                surfaceReady = true
+                update()
+            }
         }
 
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
             val released = CountDownLatch(1)
             val posted = renderer.post {
                 visible = false
+                surfaceReady = false
                 stop()
                 released.countDown()
             }
@@ -117,7 +131,10 @@ class LockScreenWallpaperService : WallpaperService() {
 
         override fun doFrame(frameTimeNanos: Long) {
             animating = false
-            draw()
+            if (scene !is LockScreenScene.Library || frameTimeNanos - driftDrawnAt >= DRIFT_FRAME_NANOS) {
+                driftDrawnAt = frameTimeNanos
+                draw()
+            }
             if (shouldAnimate()) start()
         }
 
@@ -126,10 +143,33 @@ class LockScreenWallpaperService : WallpaperService() {
             if (shouldAnimate()) start() else stop()
         }
 
-        private fun shouldAnimate(): Boolean =
-            visible && scene is LockScreenScene.Mosaic &&
-                !isReducedMotion(reduceAnimations, ValueAnimator.areAnimatorsEnabled()) &&
+        private fun shouldAnimate(): Boolean {
+            if (!visible || !mayMove()) return false
+            return when (val current = scene) {
+                is LockScreenScene.Library -> current.picture.moves
+                is LockScreenScene.InGame -> reveal?.isRunning(SystemClock.uptimeMillis()) == true
+                null -> false
+            }
+        }
+
+        private fun mayMove(): Boolean =
+            !isReducedMotion(reduceAnimations, ValueAnimator.areAnimatorsEnabled()) &&
                 (isPreview || keyguard?.isKeyguardLocked == true)
+
+        private fun beginReveal() {
+            reveal = if (visible && power?.isInteractive == true) LockScreenReveal(SystemClock.uptimeMillis()) else null
+            markShotReady()
+            Logger.debug(TAG, "visibility: visible=$visible awake=${reveal != null} sweeps=${reveal?.reaches == true}")
+        }
+
+        private fun markShotReady() {
+            if ((scene as? LockScreenScene.InGame)?.picture?.hasShot == true) reveal?.shotReady(SystemClock.uptimeMillis())
+        }
+
+        private fun sweptPart(): Float {
+            val current = reveal?.takeIf { it.reaches } ?: return 0f
+            return if (mayMove()) sweepEase.getInterpolation(current.sweptFraction(SystemClock.uptimeMillis())) else 1f
+        }
 
         private fun start() {
             if (animating) return
@@ -144,7 +184,7 @@ class LockScreenWallpaperService : WallpaperService() {
         }
 
         private fun draw() {
-            if (!visible) return
+            if (!surfaceReady || !(visible || scene is LockScreenScene.InGame)) return
             val holder = surfaceHolder
             val canvas = runCatching { holder.lockHardwareCanvas() }.getOrNull() ?: return
             try {
@@ -158,18 +198,9 @@ class LockScreenWallpaperService : WallpaperService() {
             canvas.drawColor(Color.BLACK)
             when (val current = scene) {
                 null -> Unit
-                is LockScreenScene.Hero -> canvas.drawBitmap(current.bitmap, 0f, 0f, paint)
-                is LockScreenScene.Mosaic -> {
-                    val seconds = (SystemClock.uptimeMillis() - startedAt) / 1000f
-                    for (row in current.rows) {
-                        var x = -((seconds * row.pixelsPerSecond) % row.period)
-                        while (x < canvas.width) {
-                            canvas.drawBitmap(row.strip, x, row.top, paint)
-                            x += row.period
-                        }
-                    }
-                    canvas.drawColor(Color.argb(current.dimAlpha, 0, 0, 0))
-                }
+                is LockScreenScene.InGame -> current.picture.draw(canvas, sweptPart())
+                is LockScreenScene.Library ->
+                    current.picture.draw(canvas, (SystemClock.uptimeMillis() - startedAt) / 1000f)
             }
         }
     }

@@ -66,6 +66,8 @@ class XboxSaveHandler(
         super.prepareForUpload(localPath, context)
     }
 
+    override val placesWithEmulatorPackage: Boolean = true
+
     override fun unpackArchive(
         tempFile: File,
         targetFolder: File,

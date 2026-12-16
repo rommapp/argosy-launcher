@@ -15,7 +15,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,21 +42,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import com.nendo.argosy.R
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.GlassPanel
+import com.nendo.argosy.ui.primitives.OverlayBackdrop
+import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.theme.gripReserveBottomInset
 import com.nendo.argosy.ui.theme.motionEnter
 import com.nendo.argosy.ui.theme.motionExit
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -166,7 +162,7 @@ fun DirectionRingModal(
         onDispose { rawInput.setRawMotionEventListener(null) }
     }
 
-    Popup(properties = PopupProperties(focusable = false)) {
+    InFullWindowLayer { layerPadding ->
         val theme = LocalArgosyTheme.current
         val duration = Motion.durationDrawer / 2
         AnimatedVisibility(
@@ -180,47 +176,23 @@ fun DirectionRingModal(
                     scaleOut(targetScale = 0.96f, animationSpec = tween(duration, easing = Motion.argosyEase))
             ),
         ) {
-            ModalBackdrop(
-                color = Color.Black.copy(alpha = 0.55f),
+            OverlayBackdrop(
                 onDismiss = onDismiss,
                 modifier = modifier,
-                contentPadding = PaddingValues(bottom = gripReserveBottomInset()),
+                contentPadding = layerPadding,
             ) {
                 Box(modifier = Modifier.clickableNoFocus { }) {
-                    GlassPanel {
+                    OverlayPanel {
                         Column(
-                            modifier = Modifier.padding(Dimens.spacingLg),
+                            modifier = Modifier.modalChromePadding(),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text(
-                                text = stringResource(R.string.ui_direction_ring_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = theme.textPrimary,
-                            )
-                            Spacer(Modifier.height(Dimens.spacingMd))
+                            ModalHeading(title = stringResource(R.string.ui_direction_ring_title))
                             DirectionRing(
                                 angle = workingAngle,
                                 onAngleChange = { workingAngle = it },
                                 onCommit = { currentOnCommit(it) },
                             )
-                            Spacer(Modifier.height(Dimens.spacingMd))
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
-                            ) {
-                                RingHint(
-                                    InputButton.DPAD,
-                                    stringResource(R.string.ui_direction_ring_rotate)
-                                )
-                                RingHint(
-                                    InputButton.A,
-                                    stringResource(R.string.ui_direction_ring_set)
-                                )
-                                RingHint(
-                                    InputButton.B,
-                                    stringResource(R.string.ui_direction_ring_cancel)
-                                )
-                            }
                         }
                     }
                 }
@@ -236,8 +208,7 @@ private fun DirectionRing(
     onCommit: (Float) -> Unit,
 ) {
     val theme = LocalArgosyTheme.current
-    val scale = LocalUiScale.current.scale
-    val ringSize = (ComponentDefaults.SurfaceBackdrop.directionRingDiameter * scale).dp
+    val ringSize = ComponentDefaults.SurfaceBackdrop.directionRingDiameter.dp
     val dotDiameter = Dimens.dotLg
     val strokeWidth = Dimens.borderMedium
     val currentAngle by rememberUpdatedState(angle)
@@ -272,7 +243,7 @@ private fun DirectionRing(
             )
             val angleRad = angle * DEGREES_TO_RADIANS
             drawCircle(
-                color = theme.focusAccent,
+                color = theme.accent,
                 radius = dotRadius,
                 center = center + Offset(sin(angleRad) * ringRadius, -cos(angleRad) * ringRadius),
             )
@@ -280,20 +251,7 @@ private fun DirectionRing(
         Text(
             text = "${angle.roundToInt().mod(360)}$DEGREE_SIGN",
             style = MaterialTheme.typography.titleSmall,
-            color = theme.textDim,
-        )
-    }
-}
-
-@Composable
-private fun RingHint(button: InputButton, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        InputGlyph(button = button, size = Dimens.iconSm)
-        Spacer(Modifier.width(Dimens.spacingXs))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = LocalArgosyTheme.current.textDim,
+            color = theme.textSecondary,
         )
     }
 }

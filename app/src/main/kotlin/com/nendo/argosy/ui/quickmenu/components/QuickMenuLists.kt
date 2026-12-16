@@ -37,11 +37,19 @@ import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.width
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.EnumValueControl
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.EnumForm
 import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.InputGlyph
+import com.nendo.argosy.ui.primitives.RowValue
+import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.enumForm
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.quickmenu.QuickMenuGameUi
 import com.nendo.argosy.ui.quickmenu.RankedGameUi
 import com.nendo.argosy.ui.quickmenu.RecentRowUi
@@ -59,7 +67,6 @@ import com.nendo.argosy.util.formatRelativeTimeShort
 private const val FOCUSED_TILE_Z = 1f
 private const val RESTING_TILE_Z = 0f
 private const val HERO_ASPECT = 16f / 10f
-private const val FLAT_TILE_SCALE = 1f
 
 @Composable
 fun MostPlayedList(
@@ -198,7 +205,7 @@ private fun GroupLabel(text: String) {
         Text(
             text = text.uppercase(),
             style = MaterialTheme.typography.labelSmall,
-            color = LocalArgosyTheme.current.textDim,
+            color = LocalArgosyTheme.current.textSecondary,
             maxLines = 1
         )
     }
@@ -230,7 +237,7 @@ private fun RecentHero(
     onLongClick: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusLg)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     val game = row.game
     val image = screenshot ?: game.backdropPath
     val meta = recentMeta(row)
@@ -271,7 +278,7 @@ private fun RecentHero(
                         Text(
                             text = metaLine,
                             style = MaterialTheme.typography.bodySmall,
-                            color = theme.textDim,
+                            color = theme.textSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -284,6 +291,7 @@ private fun RecentHero(
                     if (row.isRunning) R.string.ui_quick_menu_recent_action_resume else R.string.ui_quick_menu_recent_action_play
                 ),
                 onClick = onClick,
+                icon = Icons.Default.PlayArrow,
                 focused = isFocused,
                 primary = true,
                 modifier = Modifier.fillMaxWidth()
@@ -344,7 +352,6 @@ fun QuickMenuCoverGrid(
                         game = game.toCard(hideFavoriteMark),
                         isFocused = tileFocused,
                         modifier = Modifier.fillMaxWidth().aspectRatio(aspectRatio),
-                        focusScale = FLAT_TILE_SCALE,
                         downloadIndicator = indicator,
                         showDownloadedIndicator = false,
                         alphaOverride = if (dimmed) ComponentDefaults.QuickMenu.dimmedTileAlpha else null
@@ -359,57 +366,54 @@ fun QuickMenuCoverGrid(
 }
 
 /**
- * The 40 dp header over a section: [label] on the left and the section's enum on the right.
- * [showGlyph] draws the X glyph that cycles it.
+ * A section's enum on the shared row frame: [label] on the left and the control on the right, a
+ * sliding pill when [options] fit one and the chosen value with a down chevron when they do not.
+ * [onForm] reports the form drawn. [leading] replaces [label] with the caller's own content.
  */
 @Composable
-fun QuickMenuSectionHeader(
+fun QuickMenuEnumRow(
     label: String,
-    value: String,
-    isFocused: Boolean,
-    showGlyph: Boolean,
+    options: List<String>,
     selectedIndex: Int,
-    optionCount: Int,
-    onPrev: () -> Unit,
-    onNext: () -> Unit,
+    isFocused: Boolean,
+    onSelect: (Int) -> Unit,
     onOpen: () -> Unit,
-    modifier: Modifier = Modifier
+    onForm: (EnumForm) -> Unit,
+    modifier: Modifier = Modifier,
+    leading: (@Composable RowScope.() -> Unit)? = null
 ) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(Dimens.menuRowHeight)
-            .padding(horizontal = Dimens.spacingMd),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    val form = remember(options) { enumForm(options) }
+    LaunchedEffect(form) { onForm(form) }
+    ArgosyRow(
+        focused = isFocused,
+        modifier = modifier.padding(horizontal = Dimens.spacingSm),
+        onClick = onOpen.takeIf { form == EnumForm.List }
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = theme.textDim,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        Row(
-            modifier = Modifier
-                .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators(fill = true, ring = true), shape = shape)
-                .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-        ) {
-            EnumValueControl(
-                value = value,
-                focused = isFocused,
-                onPrev = onPrev,
-                onNext = onNext,
-                onOpen = onOpen,
-                selectedIndex = selectedIndex,
-                optionCount = optionCount
+        if (leading != null) {
+            leading()
+        } else {
+            Text(
+                text = label,
+                style = LocalArgosyType.current.row,
+                color = LocalArgosyTheme.current.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
-            if (showGlyph) InputGlyph(button = InputButton.X)
+        }
+        when (form) {
+            EnumForm.Pill -> SegmentedControl(
+                options = options,
+                selectedIndex = selectedIndex,
+                onSelect = onSelect,
+                focused = isFocused,
+                modifier = Modifier.width(ComponentDefaults.QuickMenu.headerPillWidthDp.dp)
+            )
+            EnumForm.List -> RowValue(
+                text = options.getOrNull(selectedIndex).orEmpty(),
+                focused = isFocused,
+                onOpen = onOpen
+            )
         }
     }
 }

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -17,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.components.CenteredModal
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.InputButton
@@ -31,7 +33,7 @@ fun ExtractionFailedModal(
     onRedownload: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    CenteredModal(
+    Modal(centered = true,
         title = stringResource(R.string.gamedetail_extraction_failed_title),
         onDismiss = onDismiss,
         footerHints = listOf(
@@ -65,11 +67,12 @@ fun ExtractionFailedModal(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.radiusLg, Alignment.CenterHorizontally)
+            horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer, Alignment.CenterHorizontally)
         ) {
             ActionButton(
                 label = stringResource(R.string.gamedetail_extraction_failed_retry),
                 onClick = onRetry,
+                icon = Icons.Default.Refresh,
                 focused = focusIndex == 0,
                 primary = true
             )
@@ -77,6 +80,7 @@ fun ExtractionFailedModal(
             ActionButton(
                 label = stringResource(R.string.gamedetail_extraction_failed_redownload),
                 onClick = onRedownload,
+                icon = Icons.Default.Download,
                 focused = focusIndex == 1
             )
         }

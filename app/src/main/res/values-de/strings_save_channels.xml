@@ -86,7 +86,6 @@
     <string name="save_channels_timeline_load_failed">Kanäle konnten nicht geladen werden</string>
     <string name="save_channels_timeline_no_channels">Noch keine Kanäle</string>
     <string name="save_channels_timeline_floater_id">#%1$d</string>
-    <string name="save_channels_timeline_footer_jump">Springen</string>
     <string name="save_channels_timeline_footer_channel">Kanal</string>
     <string name="save_channels_timeline_notice_history_failed">Ältere Spielstände konnten nicht geladen werden</string>
 
@@ -104,8 +103,14 @@
     <string name="save_channels_notice_failed_refused">Server hat die Änderung abgelehnt</string>
     <string name="save_channels_notice_failed_not_found">Nicht mehr auf dem Server</string>
     <string name="save_channels_notice_failed_conflict">Anderswo geändert, bitte erneut versuchen</string>
+    <string name="save_channels_notice_failed_too_large">Spielstand ist größer, als der Server annimmt</string>
     <string name="save_channels_notice_failed_unknown">Vorgang konnte nicht abgeschlossen werden</string>
     <string name="save_channels_notice_hardcore_kept">Hardcore-Spielstand behalten</string>
     <string name="save_channels_notice_offline">Server nicht erreichbar</string>
     <string name="save_channels_notice_history_failed">Verlauf konnte nicht geladen werden</string>
+    <string name="save_channels_drawer_action_sync">Sync</string>
+    <string name="save_channels_drawer_title">Saves</string>
+    <string name="save_channels_drawer_status_syncing">Syncing</string>
+    <string name="save_channels_delete_confirm_cancel">Cancel</string>
+    <string name="save_channels_panel_action_open">Save Actions</string>
 </resources>

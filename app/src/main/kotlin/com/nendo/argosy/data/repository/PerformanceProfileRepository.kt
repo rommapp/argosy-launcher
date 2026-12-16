@@ -1,7 +1,9 @@
 package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.dao.PerformanceProfileDao
+import com.nendo.argosy.data.local.entity.AutoTuningGameEntity
 import com.nendo.argosy.data.local.entity.PerformanceProfileAssignmentEntity
+import com.nendo.argosy.data.model.AutoTuningGame
 import com.nendo.argosy.data.local.entity.PerformanceProfileEntity
 import com.nendo.argosy.data.model.PerformanceProfile
 import com.nendo.argosy.data.model.ProfileScope
@@ -28,6 +30,11 @@ class PerformanceProfileRepository internal constructor(
             rows.firstOrNull { it.tier == tier.token && it.scopeKey == scopeKey }?.profileId
         }
 
+    fun observeTier(tier: ProfileTier): Flow<Map<String, String>> =
+        dao.observeAssignments().map { rows ->
+            rows.filter { it.tier == tier.token }.associate { it.scopeKey to it.profileId }
+        }
+
     suspend fun getProfile(id: String): PerformanceProfile? = dao.getProfile(id)?.toModel()
 
     suspend fun saveProfile(profile: PerformanceProfile) {
@@ -37,6 +44,23 @@ class PerformanceProfileRepository internal constructor(
 
     suspend fun deleteProfile(id: String) = dao.deleteProfile(id)
 
+    suspend fun getAutoTuning(gameId: Long): AutoTuningGame? = dao.getAutoTuning(gameId)?.let {
+        AutoTuningGame(it.gameId, it.enabled, it.targetFps, it.board, it.fingerprint, it.ceilingKey, it.memory)
+    }
+
+    suspend fun saveAutoTuning(state: AutoTuningGame) = dao.upsertAutoTuning(
+        AutoTuningGameEntity(
+            gameId = state.gameId,
+            enabled = state.enabled,
+            targetFps = state.targetFps,
+            board = state.board,
+            fingerprint = state.fingerprint,
+            ceilingKey = state.ceilingKey,
+            memory = state.memory,
+            updatedAt = clock()
+        )
+    )
+
     suspend fun assign(tier: ProfileTier, scopeKey: String, profileId: String?) {
         if (profileId == null) {
             dao.deleteAssignment(tier.token, scopeKey)
@@ -45,12 +69,27 @@ class PerformanceProfileRepository internal constructor(
         }
     }
 
+    suspend fun getAssignment(tier: ProfileTier, scopeKey: String): String? =
+        dao.getAssignment(tier.token, scopeKey)?.profileId
+
     /**
      * The most specific assignment for [scope] whose profile still exists and passes [usable]. An
      * assignment to a deleted or unusable profile falls through to the next tier.
      */
-    suspend fun resolve(scope: ProfileScope, usable: (PerformanceProfile) -> Boolean): ResolvedProfile? {
-        for ((tier, key) in scopeKeys(scope)) {
+    suspend fun resolve(scope: ProfileScope, usable: (PerformanceProfile) -> Boolean): ResolvedProfile? =
+        resolveFrom(scopeKeys(scope), usable)
+
+    /**
+     * What [scope]'s game would run without its own assignment: [resolve] from the tier below Game.
+     */
+    suspend fun resolveBelowGame(scope: ProfileScope, usable: (PerformanceProfile) -> Boolean): ResolvedProfile? =
+        resolveFrom(scopeKeys(scope).filterNot { it.first == ProfileTier.GAME }, usable)
+
+    private suspend fun resolveFrom(
+        keys: List<Pair<ProfileTier, String>>,
+        usable: (PerformanceProfile) -> Boolean
+    ): ResolvedProfile? {
+        for ((tier, key) in keys) {
             val assignment = dao.getAssignment(tier.token, key) ?: continue
             if (assignment.profileId == PerformanceProfile.STOCK_ID) {
                 return ResolvedProfile(tier, assignment.profileId, null)
@@ -83,7 +122,8 @@ class PerformanceProfileRepository internal constructor(
             performanceMode = performanceMode,
             fanMode = fanMode,
             fanDuty = fanDuty,
-            refreshRateHz = refreshRateHz
+            refreshRateHz = refreshRateHz,
+            autoTargetFps = autoTargetFps
         )
 
         private fun PerformanceProfile.toEntity(createdAt: Long) = PerformanceProfileEntity(
@@ -97,6 +137,7 @@ class PerformanceProfileRepository internal constructor(
             fanMode = fanMode,
             fanDuty = fanDuty,
             refreshRateHz = refreshRateHz,
+            autoTargetFps = autoTargetFps,
             createdAt = createdAt
         )
     }

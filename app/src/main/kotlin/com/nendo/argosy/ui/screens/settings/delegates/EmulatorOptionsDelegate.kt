@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-enum class EmulatorOptionAdjust { CHANGED, UNCHANGED, AT_BOUND, IGNORED }
+enum class EmulatorOptionAdjust { CHANGED, AT_BOUND, IGNORED }
 
 class EmulatorOptionsDelegate @Inject constructor(
     private val reader: EmulatorConfigReader,
@@ -100,8 +100,8 @@ class EmulatorOptionsDelegate @Inject constructor(
     }
 
     /**
-     * Moves [optionId] one value in [direction]: the next registered value, one range step, or for
-     * a boolean off (left) and on (right).
+     * Moves [optionId] one value in [direction]: the next registered value or one range step.
+     * A boolean is IGNORED; [toggle] flips it.
      */
     fun adjust(scope: CoroutineScope, optionId: String, direction: Int): EmulatorOptionAdjust {
         val row = editableRow(optionId) ?: return EmulatorOptionAdjust.IGNORED
@@ -109,11 +109,7 @@ class EmulatorOptionsDelegate @Inject constructor(
         val next = when {
             optionId == _state.value.driverOptionId -> cycledDriver(row.token, direction)
             option.values.isNotEmpty() -> ConfigTokens.cycled(option, row.token, direction)
-            option.type == ConfigValueType.BOOL -> {
-                val on = direction > 0
-                if (ConfigTokens.isOn(row.token) == on) return EmulatorOptionAdjust.UNCHANGED
-                on.toString()
-            }
+            option.type == ConfigValueType.BOOL -> return EmulatorOptionAdjust.IGNORED
             else -> ConfigTokens.stepped(option, row.token, direction)
         } ?: return EmulatorOptionAdjust.AT_BOUND
         if (!request(scope, optionId, next)) return EmulatorOptionAdjust.IGNORED

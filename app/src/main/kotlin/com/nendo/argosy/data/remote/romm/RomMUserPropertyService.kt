@@ -11,6 +11,7 @@ import com.nendo.argosy.data.local.dao.resolved
 import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.data.local.entity.SyncType
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.sync.SyncCoordinator
 import com.nendo.argosy.data.sync.unsentUserProps
 import com.nendo.argosy.util.Logger
@@ -29,7 +30,7 @@ class RomMUserPropertyService @Inject constructor(
     private val pendingSyncQueueDao: PendingSyncQueueDao,
     private val imageCacheManager: ImageCacheManager,
     private val syncCoordinator: dagger.Lazy<SyncCoordinator>,
-    private val userPreferencesRepository: com.nendo.argosy.data.preferences.UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val gameFileSync: RomMGameFileSync,
     private val gameFileDao: GameFileDao,
     private val siblingGroupRepository: com.nendo.argosy.data.repository.SiblingGroupRepository,
@@ -201,7 +202,7 @@ class RomMUserPropertyService @Inject constructor(
             ).distinct()
             val coverUrls = apiClient.buildCoverUrls(rom)
 
-            val boxArtEnabled = userPreferencesRepository.userPreferences.first().boxArtCacheEnabled
+            val boxArtEnabled = syncPreferencesRepository.preferences.first().boxArtCacheEnabled
             val boxBackUrls = if (boxArtEnabled) apiClient.buildBoxBackUrls(rom) else emptyList()
             val boxSpineUrls = if (boxArtEnabled) apiClient.buildBoxSpineUrls(rom) else emptyList()
             val logoUrls = apiClient.buildLogoUrls(rom)

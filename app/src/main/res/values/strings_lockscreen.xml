@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Owner: the lock screen picture shown while a game is left running.
+      Key prefix: lockscreen_. Text is drawn large and has no room to wrap, so keep it short.
+    -->
+
+    <!-- How long the player has played in this session, under an hour. %1$d minutes. -->
+    <string name="lockscreen_session_minutes">%1$d min</string>
+    <!-- The same time when it is a whole number of hours. "hr" is the unit. -->
+    <string name="lockscreen_session_hours">%1$d hr</string>
+    <!-- The same time over an hour. %1$d hours, %2$d minutes. -->
+    <string name="lockscreen_session_hours_minutes">%1$d hr %2$d min</string>
+
+    <!-- One short fact under that time. The player has never played this game before. -->
+    <string name="lockscreen_fact_first_time">First time playing</string>
+    <!-- One short fact: the player returned to this game after a break of that many weeks. -->
+    <plurals name="lockscreen_fact_back_after_weeks">
+        <item quantity="one">Back after %1$d week</item>
+        <item quantity="other">Back after %1$d weeks</item>
+    </plurals>
+    <!-- One short fact: total play time of this game went over that many hours this session. -->
+    <plurals name="lockscreen_fact_passed_hours">
+        <item quantity="one">Passed %1$d hour</item>
+        <item quantity="other">Passed %1$d hours</item>
+    </plurals>
+    <!-- One short fact: this session is longer than any earlier one of this game. -->
+    <string name="lockscreen_fact_longest_session">Your longest session yet</string>
+    <!-- One short fact: the player has played this game on that many days in a row. -->
+    <plurals name="lockscreen_fact_days_in_a_row">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
+    <!-- How many achievements were earned in this session. -->
+    <string name="lockscreen_new_trophies" translatable="false">+%1$d</string>
+    <!-- Achievements earned in this game. The next string follows it, as in "11/89". -->
+    <string name="lockscreen_trophies_earned" translatable="false">%1$d</string>
+    <!-- All the achievements this game has, drawn right after the number earned. -->
+    <string name="lockscreen_trophies_in_all" translatable="false">/%1$d</string>
+</resources>

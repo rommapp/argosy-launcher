@@ -9,8 +9,11 @@ import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.SavePathValidator
 import com.nendo.argosy.data.emulator.SessionEndResult
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.AppPreferences
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.domain.model.SyncProgress
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -53,9 +56,11 @@ class SessionEndCoordinatorTest {
 
     private val playSessionTracker: PlaySessionTracker = mockk(relaxed = true)
     private val emulatorResolver: EmulatorResolver = mockk(relaxed = true)
-    private val preferencesRepository: UserPreferencesRepository = mockk(relaxed = true)
+    private val appPreferencesRepository: AppPreferencesRepository = mockk(relaxed = true)
+    private val syncPreferencesRepository: SyncPreferencesRepository = mockk(relaxed = true)
     private val savePathValidator: SavePathValidator = mockk(relaxed = true)
-    private val preferences = MutableStateFlow(UserPreferences(saveSyncEnabled = true, closeEmulatorOnSessionEnd = true))
+    private val syncPreferences = MutableStateFlow(SyncPreferences(saveSyncEnabled = true))
+    private val appPreferences = MutableStateFlow(AppPreferences(closeEmulatorOnSessionEnd = true))
     private val activeSession = MutableStateFlow<ActiveSession?>(session)
     private val gameLauncher: GameLauncher = mockk(relaxed = true)
     private val launchLive = MutableStateFlow(false)
@@ -74,7 +79,8 @@ class SessionEndCoordinatorTest {
         every { playSessionTracker.getSessionDuration() } returns Duration.ofMinutes(10)
         every { playSessionTracker.sawSaveActivity() } returns false
         coEvery { emulatorResolver.resolveEmulatorId(emulatorPackage) } returns emulatorId
-        every { preferencesRepository.preferences } returns preferences
+        every { syncPreferencesRepository.preferences } returns syncPreferences
+        every { appPreferencesRepository.preferences } returns appPreferences
         coEvery { savePathValidator.validateAccess(emulatorId, emulatorPackage) } returns SavePathValidator.Result.Valid
         coEvery { playSessionTracker.endSession() } returns SessionEndResult.Success
     }
@@ -90,7 +96,8 @@ class SessionEndCoordinatorTest {
         application = mockk(relaxed = true),
         playSessionTracker = playSessionTracker,
         emulatorResolver = emulatorResolver,
-        preferencesRepository = preferencesRepository,
+        appPreferencesRepository = appPreferencesRepository,
+        syncPreferencesRepository = syncPreferencesRepository,
         gameRepository = mockk(relaxed = true) { coEvery { getById(any()) } returns null },
         savePathValidator = savePathValidator,
         gameLauncher = gameLauncher,
@@ -174,7 +181,8 @@ class SessionEndCoordinatorTest {
         coEvery { emulatorResolver.resolveEmulatorId(emulatorPackage) } returns null
         coordinator.endClosedSession().join()
         coEvery { emulatorResolver.resolveEmulatorId(emulatorPackage) } returns emulatorId
-        preferences.value = UserPreferences(saveSyncEnabled = false)
+        syncPreferences.value = SyncPreferences(saveSyncEnabled = false)
+        appPreferences.value = AppPreferences()
         coordinator.endClosedSession().join()
 
         coVerify(exactly = 2) { playSessionTracker.endSession() }
@@ -220,7 +228,8 @@ class SessionEndCoordinatorTest {
     fun `an unreadable save publishes access denied`() = runTest {
         val coordinator = coordinator()
         val running = recordRunning(coordinator)
-        coEvery { playSessionTracker.endSession() } returns SessionEndResult.SaveUnreadable("/saves/test", emulatorId)
+        coEvery { playSessionTracker.endSession() } returns
+            SessionEndResult.SaveUnreadable(SaveLookup.Unreadable("/saves/test"), emulatorId)
 
         coordinator.endClosedSession().join()
 
@@ -235,13 +244,27 @@ class SessionEndCoordinatorTest {
     fun `a save Sigil found damaged names the file instead of blaming access`() = runTest {
         val coordinator = coordinator()
         coEvery { playSessionTracker.endSession() } returns
-            SessionEndResult.SaveUnreadable("/saves/test", emulatorId, damagedFile = "memcards/mcd001.ps2")
+            SessionEndResult.SaveUnreadable(
+                SaveLookup.Unreadable("/saves/test", damagedFile = "memcards/mcd001.ps2"), emulatorId
+            )
 
         coordinator.endClosedSession().join()
 
         val reason = coordinator.syncOverlayState.value?.syncProgress
         assertTrue(reason is SyncProgress.BlockedReason.SaveDamaged)
         assertEquals("memcards/mcd001.ps2", (reason as SyncProgress.BlockedReason.SaveDamaged).file)
+    }
+
+    @Test
+    fun `a game without a save id says so instead of blaming access`() = runTest {
+        val coordinator = coordinator()
+        coEvery { playSessionTracker.endSession() } returns
+            SessionEndResult.SaveUnreadable(SaveLookup.Unreadable("/saves/test", missingSaveId = true), emulatorId)
+
+        coordinator.endClosedSession().join()
+
+        val reason = coordinator.syncOverlayState.value?.syncProgress
+        assertTrue("got $reason", reason is SyncProgress.BlockedReason.SaveIdMissing)
     }
 
     private fun endingClearsTheLiveSession(result: SessionEndResult) {
@@ -256,10 +279,10 @@ class SessionEndCoordinatorTest {
     fun `an external emulator leaving its screen stays in the background unless the user closes emulators`() = runTest {
         every { EmulatorRegistry.getById(emulatorId) } returns mockk(relaxed = true)
 
-        preferences.value = preferences.value.copy(closeEmulatorOnSessionEnd = false)
+        appPreferences.value = appPreferences.value.copy(closeEmulatorOnSessionEnd = false)
         assertFalse(coordinator().stopsAfterLeavingScreen(emulatorPackage))
 
-        preferences.value = preferences.value.copy(closeEmulatorOnSessionEnd = true)
+        appPreferences.value = appPreferences.value.copy(closeEmulatorOnSessionEnd = true)
         assertTrue(coordinator().stopsAfterLeavingScreen(emulatorPackage))
     }
 
@@ -319,7 +342,8 @@ class SessionEndCoordinatorTest {
 
     @Test
     fun `an unreadable save raises its prompt before running turns false`() = runTest {
-        coEvery { playSessionTracker.endSession() } returns SessionEndResult.SaveUnreadable("/saves/test", emulatorId)
+        coEvery { playSessionTracker.endSession() } returns
+            SessionEndResult.SaveUnreadable(SaveLookup.Unreadable("/saves/test"), emulatorId)
         val coordinator = coordinator()
         val overlayWhenIdle = mutableListOf<SyncOverlayState?>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {

@@ -4,6 +4,7 @@ import com.nendo.argosy.data.local.ALauncherDatabase
 import com.nendo.argosy.data.local.dao.MusicDownloadDao
 import com.nendo.argosy.data.local.entity.MusicDownloadEntity
 import com.nendo.argosy.data.music.identity.MusicAccountReader
+import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
 import com.nendo.argosy.data.preferences.NavidromePreferencesRepository
 import com.nendo.argosy.data.repository.RomMAccountRepository
 import com.nendo.argosy.domain.model.MusicSourceKind
@@ -21,13 +22,14 @@ import javax.inject.Singleton
  * the source has none. A downloaded row belongs to the current device state when its server key
  * equals the key of its own source, whoever downloaded it.
  */
-data class MusicDownloadServers(val romm: String?, val navidrome: String?) {
+data class MusicDownloadServers(val romm: String?, val navidrome: String?, val jellyfin: String?) {
 
-    val keys: List<String> get() = listOfNotNull(romm, navidrome)
+    val keys: List<String> get() = listOfNotNull(romm, navidrome, jellyfin)
 
     fun keyFor(kind: MusicSourceKind): String? = when (kind) {
         MusicSourceKind.ROMM -> romm
         MusicSourceKind.NAVIDROME -> navidrome
+        MusicSourceKind.JELLYFIN -> jellyfin
     }
 
     fun matches(row: MusicDownloadEntity, trackKey: String): Boolean =
@@ -41,7 +43,8 @@ class MusicDownloadScopeReader @Inject constructor(
     private val database: ALauncherDatabase,
     private val accountReader: MusicAccountReader,
     rommAccounts: RomMAccountRepository,
-    navidromePreferences: NavidromePreferencesRepository
+    navidromePreferences: NavidromePreferencesRepository,
+    jellyfinPreferences: JellyfinPreferencesRepository
 ) {
     private val dao: MusicDownloadDao get() = database.musicDownloadDao()
     private val adoptLock = Mutex()
@@ -49,11 +52,13 @@ class MusicDownloadScopeReader @Inject constructor(
 
     val servers: Flow<MusicDownloadServers> = combine(
         rommAccounts.observeActiveAccount(),
-        navidromePreferences.preferences
-    ) { account, navidrome ->
+        navidromePreferences.preferences,
+        jellyfinPreferences.preferences
+    ) { account, navidrome, jellyfin ->
         MusicDownloadServers(
             romm = MusicDownloadEntity.serverKeyOf(MusicSourceKind.ROMM.token, account?.baseUrl),
-            navidrome = MusicDownloadEntity.serverKeyOf(MusicSourceKind.NAVIDROME.token, navidrome.serverUrl)
+            navidrome = MusicDownloadEntity.serverKeyOf(MusicSourceKind.NAVIDROME.token, navidrome.serverUrl),
+            jellyfin = MusicDownloadEntity.serverKeyOf(MusicSourceKind.JELLYFIN.token, jellyfin.serverUrl)
         )
     }.distinctUntilChanged()
 

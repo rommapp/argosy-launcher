@@ -56,14 +56,10 @@ class CoverGlowPaletteTest {
     }
 
     @Test
-    fun emptyExtractionFallsBackToAMutedThemeColour() {
+    fun noCoverColoursDrawTheThemeColourAtFullStrength() {
         val fromTheme = coverGlowPalette(emptyList(), themePrimary, isDarkTheme = true)
-        val fromCover = coverGlowPalette(listOf(themePrimary), themePrimary, isDarkTheme = true)
-        assertEquals(fromCover.orbs.size, fromTheme.orbs.size)
+        assertEquals(coverGlowPalette(listOf(themePrimary), red, isDarkTheme = true), fromTheme)
         assertTrue(fromTheme.orbs.distinct().size > 1)
-        fromTheme.orbs.zip(fromCover.orbs).forEach { (muted, vivid) ->
-            assertTrue(chroma(muted) < chroma(vivid))
-        }
     }
 
     @Test
@@ -108,23 +104,18 @@ class CoverGlowPaletteTest {
     }
 
     @Test
-    fun orbPathsCloseOverTheirPeriodAndMoveBetween() {
-        val size = Size(1920f, 1080f)
-        val count = ComponentDefaults.CoverGlow.orbCount
-        repeat(count) { index ->
-            val periodMs = (ComponentDefaults.CoverGlow.orbPeriodsSeconds[index] * 1000f).toLong()
-            val start = coverGlowOrbCenter(index, count, 0L, size)
-            assertEquals(start, coverGlowOrbCenter(index, count, periodMs, size))
-            assertNotEquals(start, coverGlowOrbCenter(index, count, periodMs / 3, size))
-        }
+    fun orbRadiusIsTheShortSideAtSixteenByNine() {
+        assertEquals(1080f, coverGlowOrbRadiusBase(Size(1920f, 1080f)), 1f)
     }
 
     @Test
-    fun orbsStartApart() {
-        val size = Size(1920f, 1080f)
-        val count = ComponentDefaults.CoverGlow.orbCount
-        val starts = List(count) { coverGlowOrbCenter(it, count, 0L, size) }
-        assertEquals(count, starts.distinct().size)
+    fun orbsCoverTheSameShareOfAFourByThreeScreen() {
+        fun share(size: Size): Float {
+            val radius = coverGlowOrbRadiusBase(size)
+            return radius * radius / (size.width * size.height)
+        }
+        assertEquals(share(Size(1920f, 1080f)), share(Size(1280f, 960f)), 0.001f)
+        assertTrue(coverGlowOrbRadiusBase(Size(1280f, 960f)) < 960f)
     }
 
     private val skyBlue = Color(0xFF5C94FC)

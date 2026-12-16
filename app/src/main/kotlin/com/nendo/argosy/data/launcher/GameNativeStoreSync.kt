@@ -13,7 +13,6 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.platform.LocalPlatformIds
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.preferences.StoragePreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.AppsRepository
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -87,7 +86,6 @@ class GameNativeStoreSync @Inject constructor(
     private val platformDao: PlatformDao,
     private val imageCacheManager: ImageCacheManager,
     private val storagePrefs: StoragePreferencesRepository,
-    private val preferencesRepository: UserPreferencesRepository,
     private val syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository,
     private val steamLibraryRepair: com.nendo.argosy.data.steam.SteamLibraryRepair,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
@@ -99,7 +97,7 @@ class GameNativeStoreSync @Inject constructor(
         storagePrefs.migrateLegacyGameNativeSyncDir()
         steamLibraryRepair.restoreSources()
         val dirs = storagePrefs.preferences.first().gameNativeSyncDirs
-        val cacheScreenshots = preferencesRepository.userPreferences.first().syncScreenshotsEnabled
+        val cacheScreenshots = syncPreferencesRepository.preferences.first().syncScreenshotsEnabled
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val results = linkedMapOf<GameNativeSyncFolder, StoreScanResult>()
         val droidDeckStores = linkedMapOf<StorePlatform, StoreScanResult>()

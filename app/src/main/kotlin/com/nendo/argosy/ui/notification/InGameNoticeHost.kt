@@ -23,11 +23,9 @@ import com.nendo.argosy.ui.theme.ArgosyDarkTheme
 import kotlinx.coroutines.delay
 
 /**
- * [key] replaces a queued or visible notice with the same key. [accent] replaces the severity
- * color. [durationMs] counts from the latest show of the notice, and only while no panel covers
- * it; null keeps it on screen until a notice with the same key replaces it. Without an [icon] the band draws the launcher mark.
- * [badge] draws as a pill on the image slot, and [bodyGlyph] in place of [NOTICE_GLYPH_MARKER] in
- * the body.
+ * [key] replaces a queued or visible notice with the same key. [durationMs] counts from the
+ * latest show and only while no panel covers the notice; null keeps it until a same-key notice
+ * replaces it. [bodyGlyph] draws in place of [NOTICE_GLYPH_MARKER] in the body.
  */
 data class InGameNotice(
     val severity: NotificationSeverity,
@@ -135,7 +133,7 @@ fun InGameNoticeOverlay(
                     subtitle = notice.body?.resolve(),
                     subtitleGlyph = notice.bodyGlyph
                 ),
-                art = notice.icon ?: NoticeBandArt.Mark,
+                art = notice.icon ?: notice.severity.fallbackArt(),
                 accent = notice.accent ?: notice.severity.accentColor(),
                 bar = notice.durationMs?.let { frame.holdBar(it, entry.revision) } ?: NoticeBandBar.None,
                 badge = notice.badge?.resolve(),

@@ -17,8 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,7 +39,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.ModalScaffold
+import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.screens.media.MediaResumePrompt
 import com.nendo.argosy.ui.screens.media.formatPosition
 import com.nendo.argosy.ui.theme.Dimens
@@ -153,11 +153,11 @@ fun MediaResumeModalContent(
 
     val subtitle = content.subtitle
 
-    ModalScaffold(visible = prompt != null, onDismiss = onDismiss, modifier = modifier) {
+    Overlay(visible = prompt != null, onDismiss = onDismiss, modifier = modifier) {
         Column(modifier = Modifier.padding(Dimens.spacingLg)) {
             Text(
                 text = content.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = LocalArgosyType.current.row,
                 color = theme.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -165,8 +165,8 @@ fun MediaResumeModalContent(
             if (subtitle != null) {
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute
+                    style = LocalArgosyType.current.caption,
+                    color = theme.textFaint
                 )
             }
             Spacer(Modifier.height(Dimens.spacingLg))
@@ -204,9 +204,9 @@ private fun ResumeOptionRow(
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val background by animateColorAsState(
         targetValue = if (focused) {
-            theme.focusAccent.copy(alpha = 0.2f).compositeOver(theme.surfaceElevated)
+            theme.accent.copy(alpha = 0.2f).compositeOver(theme.surfaceOverlay)
         } else {
-            theme.surfaceElevated
+            theme.surfaceOverlay
         },
         animationSpec = Motion.focusColorSpec,
         label = "resume-option-bg"
@@ -224,7 +224,7 @@ private fun ResumeOptionRow(
             .background(background)
             .border(
                 width = Dimens.borderThin,
-                color = if (focused) theme.focusAccent else theme.hairlineLow,
+                color = if (focused) theme.accent else theme.hairlineLow,
                 shape = shape
             )
             .clickableNoFocus(onClick = onClick)
@@ -239,11 +239,11 @@ private fun ResumeOptionRow(
             modifier = Modifier.size(Dimens.iconSm)
         )
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(text = label, style = MaterialTheme.typography.titleSmall, color = labelColor, maxLines = 1)
+            Text(text = label, style = LocalArgosyType.current.body, color = labelColor, maxLines = 1)
             Text(
                 text = supporting,
-                style = MaterialTheme.typography.bodySmall,
-                color = theme.textDim,
+                style = LocalArgosyType.current.caption,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

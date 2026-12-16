@@ -1,6 +1,7 @@
 package com.nendo.argosy.domain.usecase.collection
 
 import com.nendo.argosy.data.local.entity.CollectionType
+import com.nendo.argosy.data.model.CollectionCover
 import com.nendo.argosy.data.repository.CollectionOverviewSource
 import com.nendo.argosy.domain.model.CollectionSummary
 import com.nendo.argosy.domain.model.toSummary
@@ -14,7 +15,7 @@ data class CollectionWithCount(
     val name: String,
     val description: String?,
     val summary: CollectionSummary,
-    val coverPaths: List<String>,
+    val covers: List<CollectionCover>,
     val isUserCreated: Boolean,
     val rommId: Long?
 )
@@ -33,7 +34,7 @@ class GetCollectionsUseCase @Inject constructor(
                         name = collection.name,
                         description = collection.description,
                         summary = overview.statsById[collection.id].toSummary(),
-                        coverPaths = overview.coverPathsById[collection.id].orEmpty(),
+                        covers = overview.coversById[collection.id].orEmpty(),
                         isUserCreated = collection.isUserCreated,
                         rommId = collection.rommId
                     )

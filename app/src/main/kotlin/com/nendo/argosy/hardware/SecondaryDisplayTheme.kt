@@ -1,15 +1,14 @@
 package com.nendo.argosy.hardware
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import com.nendo.argosy.ui.theme.ArgosyMaterialTheme
 import com.nendo.argosy.ui.theme.CustomFontFamilies
 import com.nendo.argosy.ui.theme.ProvideArgosyThemeLocals
 import com.nendo.argosy.ui.theme.ThemeState
 import com.nendo.argosy.ui.theme.argosyColorScheme
-import com.nendo.argosy.ui.theme.argosyTypography
 import com.nendo.argosy.ui.theme.rememberArgosyPalette
+import com.nendo.argosy.ui.theme.rememberArgosyTypeSet
 
 /**
  * Theme for the secondary display. Delegates palette resolution, color-scheme
@@ -39,18 +38,16 @@ fun SecondaryHomeTheme(
         themeState = themeState,
         primaryOverride = primaryColor?.let { Color(it) }
     )
-    val typography = remember(fonts, themeState.displayFontScale, themeState.bodyFontScale) {
-        argosyTypography(fonts, themeState.displayFontScale, themeState.bodyFontScale)
-    }
+    val type = rememberArgosyTypeSet(fonts, themeState.displayFontScale, themeState.bodyFontScale)
 
     ProvideArgosyThemeLocals(
         themeState = themeState,
         palette = palette,
         isSecondaryDisplay = true
     ) {
-        MaterialTheme(
+        ArgosyMaterialTheme(
             colorScheme = argosyColorScheme(palette),
-            typography = typography,
+            type = type,
             content = content
         )
     }

@@ -2,8 +2,8 @@ package com.nendo.argosy.ui.deeplink
 
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.ServerState
@@ -22,9 +22,9 @@ import org.junit.Test
 
 class DeepLinkLaunchCoordinatorTest {
     private val romMRepository = mockk<RomMRepository>(relaxed = true)
-    private val preferencesRepository = mockk<UserPreferencesRepository>(relaxed = true)
+    private val syncPreferencesRepository = mockk<SyncPreferencesRepository>(relaxed = true)
     private val gameRepository = mockk<GameRepository>(relaxed = true)
-    private val coordinator = DeepLinkLaunchCoordinator(mockk(relaxed = true), romMRepository, preferencesRepository, gameRepository)
+    private val coordinator = DeepLinkLaunchCoordinator(mockk(relaxed = true), romMRepository, syncPreferencesRepository, gameRepository)
 
     private fun game(rommId: Long?) = GameEntity(
         id = GAME_ID, title = "Game", sortTitle = "game", platformId = 1L, platformSlug = "snes",
@@ -34,7 +34,7 @@ class DeepLinkLaunchCoordinatorTest {
 
     @Before
     fun setUp() {
-        every { preferencesRepository.userPreferences } returns MutableStateFlow(UserPreferences(saveSyncEnabled = true))
+        every { syncPreferencesRepository.preferences } returns MutableStateFlow(SyncPreferences(saveSyncEnabled = true))
         coEvery { romMRepository.isConnected() } returns false
         every { romMRepository.connectionState } returns MutableStateFlow(ConnectionState.Disconnected)
         every { romMRepository.serverState } returns MutableStateFlow(ServerState.CONFIGURED_OFFLINE)

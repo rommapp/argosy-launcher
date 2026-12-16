@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.dualscreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -15,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -32,23 +33,25 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.icon
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.SegmentedMeterBar
+import com.nendo.argosy.ui.components.frostedVisualChromeHeight
 import com.nendo.argosy.ui.components.playtime.PlayCalendar
 import com.nendo.argosy.ui.components.playtime.PlayWaveform
 import com.nendo.argosy.ui.components.playtime.playHourLabel
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
 
 private const val SAVE_GAME_SCRIM = 0.82f
-private const val PANEL_ALPHA = 0.72f
 private const val HOURS_IN_DAY = 24
 private const val HOUR_LABEL_STEP = 6
 
 @Composable
 internal fun SaveGameSlot(slot: PresentationSlot.SaveGame, bottomInset: Dp) {
-    Box(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val wide = maxWidth / maxHeight >= ComponentDefaults.HomeColumns.wideAspectMin
         slot.backgroundPath?.let { backdrop ->
             AsyncImage(
                 model = rememberFileImageModel(backdrop),
@@ -65,7 +68,12 @@ internal fun SaveGameSlot(slot: PresentationSlot.SaveGame, bottomInset: Dp) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = Dimens.spacingXl, end = Dimens.spacingXl, top = Dimens.spacingXl, bottom = bottomInset + Dimens.spacingLg),
+                .padding(
+                    start = Dimens.spacingXl,
+                    end = Dimens.spacingXl,
+                    top = Dimens.spacingLg + frostedVisualChromeHeight,
+                    bottom = bottomInset + Dimens.spacingLg
+                ),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
         ) {
             SaveGameHeader(slot)
@@ -77,7 +85,7 @@ internal fun SaveGameSlot(slot: PresentationSlot.SaveGame, bottomInset: Dp) {
                     title = stringResource(R.string.savesync_presentation_calendar_title),
                     modifier = Modifier.weight(1f)
                 ) {
-                    val accent = MaterialTheme.colorScheme.primary
+                    val accent = com.nendo.argosy.ui.theme.LocalArgosyTheme.current.accent
                     val daySlots = remember(slot.days) { List(slot.days.size) { 0 } }
                     PlayCalendar(
                         days = slot.days,
@@ -93,7 +101,8 @@ internal fun SaveGameSlot(slot: PresentationSlot.SaveGame, bottomInset: Dp) {
                 }
                 SaveGamePanel(
                     title = stringResource(R.string.savesync_presentation_rhythm_title),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    trailing = slot.peakLabel
                 ) {
                     val context = androidx.compose.ui.platform.LocalContext.current
                     val weekdays = remember { DayOfWeek.entries.map { it.getDisplayName(TextStyle.SHORT, Locale.getDefault()) } }
@@ -104,27 +113,28 @@ internal fun SaveGameSlot(slot: PresentationSlot.SaveGame, bottomInset: Dp) {
                         weekHourMs = slot.weekHourMs,
                         weekdayLabels = weekdays,
                         hourLabels = hours,
-                        peakLabel = slot.peakLabel,
                         selectedWeekday = null,
                         selectedHour = null,
                         onCellTap = { _, _ -> }
                     )
                 }
-                if (slot.devices.isNotEmpty()) {
-                    SaveGamePanel(
-                        title = stringResource(R.string.savesync_presentation_devices_title),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        SegmentedMeterBar(
-                            totalBytes = slot.totalDeviceMs,
-                            segments = slot.deviceSegments,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant
-                        )
-                        slot.devices.forEach { device -> SaveGameDeviceRow(device) }
-                    }
-                }
+                if (wide) SaveGameDevicesPanel(slot, Modifier.weight(1f))
             }
+            if (!wide) SaveGameDevicesPanel(slot, Modifier.fillMaxWidth())
         }
+    }
+}
+
+@Composable
+private fun SaveGameDevicesPanel(slot: PresentationSlot.SaveGame, modifier: Modifier) {
+    if (slot.devices.isEmpty()) return
+    SaveGamePanel(title = stringResource(R.string.savesync_presentation_devices_title), modifier = modifier) {
+        SegmentedMeterBar(
+            totalBytes = slot.totalDeviceMs,
+            segments = slot.deviceSegments,
+            trackColor = LocalArgosyTheme.current.surfaceSunken
+        )
+        slot.devices.forEach { device -> SaveGameDeviceRow(device) }
     }
 }
 
@@ -140,7 +150,7 @@ private fun SaveGameHeader(slot: PresentationSlot.SaveGame) {
             modifier = Modifier
                 .height(Dimens.saveSyncAttentionCover)
                 .aspectRatio(COVER_ASPECT)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(theme.surfaceBase)
         ) {
             AsyncImage(
@@ -153,22 +163,22 @@ private fun SaveGameHeader(slot: PresentationSlot.SaveGame) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
             Text(
                 text = slot.title,
-                style = MaterialTheme.typography.displaySmall,
+                style = LocalArgosyType.current.hero,
                 color = theme.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = slot.subtitle,
-                style = MaterialTheme.typography.titleSmall,
-                color = theme.textDim,
+                style = LocalArgosyType.current.body,
+                color = theme.textSecondary,
                 maxLines = 2
             )
         }
         slot.totalLabel?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.headlineMedium,
+                style = LocalArgosyType.current.screenTitle,
                 color = theme.accentInk
             )
         }
@@ -179,22 +189,41 @@ private fun SaveGameHeader(slot: PresentationSlot.SaveGame) {
 private fun SaveGamePanel(
     title: String,
     modifier: Modifier = Modifier,
+    trailing: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val theme = LocalArgosyTheme.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(Dimens.radiusPanel))
-            .background(theme.surfaceRaised.copy(alpha = PANEL_ALPHA))
+            .clip(RoundedCornerShape(Dimens.radiusContainer))
+            .background(
+                com.nendo.argosy.ui.components.overlayPanelColor()
+                    .copy(alpha = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Overlay.panelFillAlpha)
+            )
             .padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = theme.textDim,
-            maxLines = 1
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+        ) {
+            Text(
+                text = title,
+                style = LocalArgosyType.current.body,
+                color = theme.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            trailing?.let {
+                Text(
+                    text = it,
+                    style = LocalArgosyType.current.caption,
+                    color = theme.textPrimary,
+                    maxLines = 1
+                )
+            }
+        }
         content()
     }
 }
@@ -214,8 +243,8 @@ private fun SaveMarkerLegend() {
         )
         Text(
             text = stringResource(R.string.savesync_presentation_save_marker),
-            style = MaterialTheme.typography.labelSmall,
-            color = theme.textDim
+            style = LocalArgosyType.current.caption,
+            color = theme.textSecondary
         )
     }
 }
@@ -239,7 +268,7 @@ private fun SaveGameDeviceRow(device: SaveGameDevice, modifier: Modifier = Modif
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
                 Text(
                     text = device.label,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = LocalArgosyType.current.body,
                     color = theme.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -248,7 +277,7 @@ private fun SaveGameDeviceRow(device: SaveGameDevice, modifier: Modifier = Modif
                 if (device.isThisDevice) {
                     Text(
                         text = stringResource(R.string.savesync_presentation_this_device),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = LocalArgosyType.current.caption,
                         color = theme.textPrimary,
                         maxLines = 1,
                         modifier = Modifier
@@ -260,22 +289,22 @@ private fun SaveGameDeviceRow(device: SaveGameDevice, modifier: Modifier = Modif
             }
             Text(
                 text = device.detail,
-                style = MaterialTheme.typography.labelSmall,
-                color = theme.textDim,
+                style = LocalArgosyType.current.caption,
+                color = theme.textSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
         Text(
             text = device.valueLabel,
-            style = MaterialTheme.typography.bodyMedium,
+            style = LocalArgosyType.current.body,
             color = theme.textPrimary,
             maxLines = 1
         )
         Text(
             text = device.shareLabel,
-            style = MaterialTheme.typography.bodySmall,
-            color = theme.textDim,
+            style = LocalArgosyType.current.fact,
+            color = theme.textSecondary,
             maxLines = 1
         )
     }

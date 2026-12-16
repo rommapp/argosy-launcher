@@ -11,8 +11,8 @@ import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.preferences.AccountSwitchMarkerStore
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.DiscoveredState
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.StateClaim
@@ -22,6 +22,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -44,12 +45,12 @@ class SyncStatesOnSessionEndUseCaseTest {
         }
     }
     private val emulatorConfigDao = mockk<EmulatorConfigDao>(relaxed = true)
-    private val preferencesRepository = mockk<UserPreferencesRepository>()
+    private val preferencesRepository = mockk<SyncPreferencesRepository>()
     private val ownershipTracker = mockk<StateOwnershipTracker>()
     private val accountSwitchMarkerStore = mockk<AccountSwitchMarkerStore>()
     private val serialResolver = mockk<StateSerialResolver>()
     private val fileAccessLayer = mockk<com.nendo.argosy.data.storage.FileAccessLayer>(relaxed = true)
-    private val preferences = MutableStateFlow(UserPreferences(secureSaves = false))
+    private val preferences = MutableStateFlow(SyncPreferences(secureSaves = false))
 
     private val file = File("slot1.state1")
     private val existing = StateCacheEntity(
@@ -75,7 +76,7 @@ class SyncStatesOnSessionEndUseCaseTest {
             every { rommId } returns null
         }
         coEvery { gameDao.getById(GAME_ID) } returns game
-        every { preferencesRepository.userPreferences } returns preferences
+        every { preferencesRepository.preferences } returns preferences
         coEvery { emulatorConfigDao.getByGameId(any()) } returns null
         coEvery { emulatorConfigDao.getDefaultForPlatform(any()) } returns null
         every { emulatorDetector.installedEmulators } returns MutableStateFlow(emptyList())
@@ -96,12 +97,12 @@ class SyncStatesOnSessionEndUseCaseTest {
             gameDao = gameDao,
             activeSaveRepository = mockk(relaxed = true),
             coreVersionExtractor = mockk(relaxed = true),
-            preferencesRepository = preferencesRepository,
+            syncPreferencesRepository = preferencesRepository,
             stateOwnershipTracker = ownershipTracker,
             emulatorResolver = EmulatorResolver(
                 emulatorDetector = emulatorDetector,
                 emulatorConfigDao = emulatorConfigDao,
-                userPreferencesRepository = preferencesRepository,
+                builtinPreferences = mockk { every { isBuiltinLibretroEnabled() } returns flowOf(true) },
                 libretroCoreMgr = mockk(relaxed = true),
                 installedAppResolver = mockk(relaxed = true) { every { isAppInstalled(any()) } returns false }
             ),
@@ -226,7 +227,7 @@ class SyncStatesOnSessionEndUseCaseTest {
 
     @Test
     fun `nothing is adopted while Secure Saves is on`() = runTest {
-        preferences.value = UserPreferences(secureSaves = true)
+        preferences.value = SyncPreferences(secureSaves = true)
 
         val result = useCase.adoptOffSessionStates(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
 
@@ -267,7 +268,7 @@ class SyncStatesOnSessionEndUseCaseTest {
         useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
 
         io.mockk.coVerifyOrder {
-            fileAccessLayer.prepareSaveAccess(*anyVararg())
+            fileAccessLayer.prepareFolderAccess(*anyVararg())
             stateCacheManager.cacheState(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         }
     }

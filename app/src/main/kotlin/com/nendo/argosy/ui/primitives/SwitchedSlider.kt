@@ -35,7 +35,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -84,11 +83,10 @@ fun SwitchedTrackSlider(
     focused: Boolean = false,
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
-    val trackHeight = ComponentDefaults.TrackSlider.trackHeight * s
-    val trackRadius = ComponentDefaults.TrackSlider.trackRadius * s
-    val thumbSize = ComponentDefaults.TrackSlider.thumbSize * s
-    val fillColor = if (focused) lerp(theme.focusAccent, Color.White, 0.25f) else theme.focusAccent
+    val trackHeight = ComponentDefaults.TrackSlider.trackHeight
+    val trackRadius = ComponentDefaults.TrackSlider.trackRadius
+    val thumbSize = ComponentDefaults.TrackSlider.thumbSize
+    val fillColor = if (focused) lerp(theme.accent, Color.White, 0.25f) else theme.accent
     val trackAlpha = ComponentDefaults.SwitchedSlider.offTrackAlpha +
         (1f - ComponentDefaults.SwitchedSlider.offTrackAlpha) * phase.coerceIn(PHASE_OFF, PHASE_COLLAPSED)
     val fillScale = (phase - PHASE_COLLAPSED).coerceIn(0f, 1f)
@@ -117,7 +115,7 @@ fun SwitchedTrackSlider(
         val radius = CornerRadius(trackRadius.dp.toPx(), trackRadius.dp.toPx())
         val fillWidth = size.width * fraction
         drawRoundRect(
-            color = theme.surfaceElevated.copy(alpha = theme.surfaceElevated.alpha * trackAlpha),
+            color = theme.surfaceOverlay.copy(alpha = theme.surfaceOverlay.alpha * trackAlpha),
             topLeft = Offset(0f, centerY - trackPx / 2f),
             size = Size(size.width, trackPx),
             cornerRadius = radius,
@@ -175,17 +173,16 @@ fun SwitchChip(
     contentDescription: String? = null,
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
-    val shape = RoundedCornerShape((ComponentDefaults.SwitchedSlider.chipRadiusDp * s).dp)
+    val shape = RoundedCornerShape(ComponentDefaults.SwitchedSlider.chipRadiusDp.dp)
     val fill by animateColorAsState(
-        targetValue = if (on) theme.focusAccent else theme.surfaceElevated,
+        targetValue = if (on) theme.accent else theme.surfaceOverlay,
         animationSpec = tween(Motion.durationMicro, easing = Motion.argosyEase),
         label = "switch-chip-fill",
     )
     val onAccent = MaterialTheme.colorScheme.onPrimary
     Box(
         modifier = modifier
-            .size((ComponentDefaults.SwitchedSlider.chipSizeDp * s).dp)
+            .size(ComponentDefaults.SwitchedSlider.chipSizeDp.dp)
             .clip(shape)
             .background(fill)
             .clickableNoFocus(onClick = onToggle),
@@ -196,7 +193,7 @@ fun SwitchChip(
             animationSpec = tween(Motion.durationMicro, easing = Motion.argosyEase),
             label = "switch-chip-icon",
         ) { isOn ->
-            val tint = if (isOn) onAccent else theme.textDim
+            val tint = if (isOn) onAccent else theme.textSecondary
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,

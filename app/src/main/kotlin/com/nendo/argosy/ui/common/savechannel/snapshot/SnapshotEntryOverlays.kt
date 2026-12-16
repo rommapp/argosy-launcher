@@ -3,8 +3,12 @@ package com.nendo.argosy.ui.common.savechannel.snapshot
 import android.view.KeyEvent
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Text
+import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -16,7 +20,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.components.GamepadHoldTracker
 import com.nendo.argosy.ui.components.HoldToConfirmButton
-import com.nendo.argosy.ui.components.NestedModal
+import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.TextEntryModal
 import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputHandler
@@ -139,14 +143,22 @@ private fun SnapshotDeleteOverlay(confirm: SnapshotConfirmUi.Delete, actions: Sn
     }
     ModalInputEffect(active = true, handler = modalHandler)
 
-    NestedModal(
+    Modal(
         title = stringResource(R.string.save_channels_delete_confirm_title, confirm.label),
-        onDismiss = actions::dismissConfirm
+        onDismiss = actions::dismissConfirm,
+        actions = {
+            ActionButton(
+                label = stringResource(R.string.save_channels_delete_confirm_cancel),
+                onClick = actions::dismissConfirm,
+                glyph = InputButton.B,
+                icon = Icons.Default.Close
+            )
+        }
     ) {
         Text(
             text = stringResource(R.string.save_channels_delete_confirm_body, confirm.pinnedCount, confirm.olderSaveCount),
-            style = MaterialTheme.typography.bodyMedium,
-            color = theme.textDim
+            style = LocalArgosyType.current.body,
+            color = theme.textSecondary
         )
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
         HoldToConfirmButton(

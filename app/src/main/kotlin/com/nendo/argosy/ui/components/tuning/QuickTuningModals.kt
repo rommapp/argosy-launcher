@@ -135,7 +135,10 @@ fun QuickTuningModals(controller: QuickTuningController, tuning: QuickTuningUi?)
 private fun choiceSummary(resources: Resources, choice: QuickProfileChoice): String {
     if (choice.name == null) return resources.getString(R.string.ui_quick_settings_tuning_stock_summary)
     val cpu = joinCpuGhz(resources, choice.cpuMaxKhz, Locale.getDefault())
-    return resources.getString(R.string.ui_quick_settings_tuning_summary, cpu, gpuMhz(choice.gpuMaxHz))
+    val limits = resources.getString(R.string.ui_quick_settings_tuning_summary, cpu, gpuMhz(choice.gpuMaxHz))
+    val target = choice.autoTargetFps ?: return limits
+    return resources.getString(R.string.ui_quick_settings_tuning_auto_summary, target) +
+        resources.getString(R.string.settings_perf_profiles_summary_separator) + limits
 }
 
 private class NamingInputHandler(private val controller: QuickTuningController) : InputHandler {

@@ -6,23 +6,28 @@ import com.nendo.argosy.data.preferences.NoticeCorner
  * The overlays that compete for a screen corner, highest priority first: an earlier kind always
  * keeps the corner it asks for over a later one.
  */
-enum class OverlayKind { SCREEN_SET_PROMPT, NOTICES, LAUNCH_STATUS, SAVE_WRITTEN, STATUS_HUD }
+enum class OverlayKind { SCREEN_SET_PROMPT, NOTICES, LAUNCH_STATUS, SAVE_WRITTEN }
 
 data class OverlayRequest(val kind: OverlayKind, val preferred: NoticeCorner)
 
 /**
- * Space fixed launcher chrome holds at each corner's edge, in dp: [topStartDp] and [topEndDp] from
- * the top edge, [bottomDp] from the bottom edge for both bottom corners.
+ * Space held at each corner's edge, in dp: launcher chrome holds [topStartDp] and [topEndDp] from
+ * the top edge and [bottomDp] from the bottom edge for both bottom corners; the game overlay holds
+ * [gameOverlayDp] per corner. A corner's clearance is the larger of the two.
  */
 data class ChromeReserve(
     val topStartDp: Float = 0f,
     val topEndDp: Float = 0f,
-    val bottomDp: Float = 0f
+    val bottomDp: Float = 0f,
+    val gameOverlayDp: Map<NoticeCorner, Float> = emptyMap()
 ) {
-    fun clearanceDp(corner: NoticeCorner): Float = when (corner) {
-        NoticeCorner.TOP_START -> topStartDp
-        NoticeCorner.TOP_END -> topEndDp
-        NoticeCorner.BOTTOM_START, NoticeCorner.BOTTOM_END -> bottomDp
+    fun clearanceDp(corner: NoticeCorner): Float {
+        val chrome = when (corner) {
+            NoticeCorner.TOP_START -> topStartDp
+            NoticeCorner.TOP_END -> topEndDp
+            NoticeCorner.BOTTOM_START, NoticeCorner.BOTTOM_END -> bottomDp
+        }
+        return maxOf(chrome, gameOverlayDp[corner] ?: 0f)
     }
 }
 

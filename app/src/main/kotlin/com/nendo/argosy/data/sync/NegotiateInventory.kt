@@ -42,7 +42,7 @@ class NegotiateInventory @Inject constructor(
             val channel = row.channelName
             if (channel != null && STATE_SLOT.containsMatchIn(channel)) return@mapNotNull null
             val game = gameDao.getById(row.gameId) ?: return@mapNotNull null
-            val romPath = game.localPath ?: return@mapNotNull null
+            if (!game.runsOnThisDevice) return@mapNotNull null
             if (RetroArchPathResolver.isRetroArch(row.emulatorId)) {
                 val core = emulatorConfigDao.getByGameId(game.id)?.coreName
                     ?: emulatorConfigDao.getDefaultForPlatform(game.platformId)?.coreName
@@ -53,7 +53,7 @@ class NegotiateInventory @Inject constructor(
             val fileName = SaveSyncApiClient.computeUploadFileName(
                 localSavePath = path,
                 channelName = row.channelName,
-                romBaseName = File(romPath).nameWithoutExtension
+                romBaseName = game.localPath?.let { File(it).nameWithoutExtension }
             )
             val version = versionFor(row.gameId, slot, ownerUserId)
             if (version != null) {

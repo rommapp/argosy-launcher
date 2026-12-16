@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retroarch_sideload_core_title">在RetroArch中安裝%1$s</string>
+    <string name="retroarch_sideload_core_message">RetroArch無法自行下載%1$s。Argosy已將其複製到%2$s。啟動遊戲前，請在RetroArch中開啟Load Core > Install or Restore a Core並選擇它。</string>
+    <string name="retroarch_sideload_core_message_not_placed">RetroArch無法自行下載%1$s，Argosy也無法將其複製到%2$s。請將核心放到該位置，然後在啟動遊戲前於RetroArch中開啟Load Core > Install or Restore a Core。</string>
+    <string name="retroarch_sideload_core_open">開啟RetroArch</string>
+    <string name="retroarch_sideload_core_dismiss">確定</string>
+</resources>

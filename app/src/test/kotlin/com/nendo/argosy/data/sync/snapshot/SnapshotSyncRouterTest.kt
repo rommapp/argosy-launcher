@@ -36,7 +36,7 @@ class SnapshotSyncRouterTest {
     @Test
     fun `an empty channel with no local save hands the launch to the server-save negotiation`() = runBlocking {
         coEvery { engine.isEligible(5) } returns true
-        coEvery { engine.sync(5, "argosy", null, false) } returns SnapshotSyncResult.Empty
+        coEvery { engine.sync(5, "argosy", null, pushesStates = false) } returns SnapshotSyncResult.Empty
 
         org.junit.Assert.assertEquals(null, router.preLaunch(5, "argosy", null))
     }
@@ -61,9 +61,19 @@ class SnapshotSyncRouterTest {
     }
 
     @Test
+    fun `an upload that loses the server is an error to retry, not a sync that is off`() = runBlocking {
+        coEvery { engine.isEligible(5) } returns true
+        coEvery { engine.sync(5, "argosy", null, false, placesServerSave = false) } returns SnapshotSyncResult.NoConnection
+
+        val result = router.upload(5, "argosy", null, keepLocal = false, isHardcore = false)
+
+        assertTrue(result is SaveSyncResult.Error)
+    }
+
+    @Test
     fun `a refused softcore push over a hardcore current parks as a hardcore conflict`() = runBlocking {
         coEvery { engine.isEligible(5) } returns true
-        coEvery { engine.sync(5, "argosy", null, false) } returns SnapshotSyncResult.HardcoreDowngrade(41)
+        coEvery { engine.sync(5, "argosy", null, false, placesServerSave = false) } returns SnapshotSyncResult.HardcoreDowngrade(41)
 
         val result = router.upload(5, "argosy", null, keepLocal = false, isHardcore = false)
 
@@ -83,7 +93,7 @@ class SnapshotSyncRouterTest {
     @Test
     fun `a pre-launch snapshot conflict asks with the snapshot choices`() = runBlocking {
         coEvery { engine.isEligible(5) } returns true
-        coEvery { engine.sync(5, "argosy", null) } returns SnapshotSyncResult.Conflict(null, 43, "/saves/lunar.srm")
+        coEvery { engine.sync(5, "argosy", null, pushesStates = false) } returns SnapshotSyncResult.Conflict(null, 43, "/saves/lunar.srm")
 
         val result = router.preLaunch(5, "argosy", null)
 

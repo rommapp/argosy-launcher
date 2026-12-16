@@ -12,7 +12,7 @@ import org.junit.Test
 
 class TouchLayoutRegistryTest {
 
-    private val keyboardOnlyBuiltins = setOf("dos", "pc9800")
+    private val keyboardOnlyBuiltins = setOf("dos", "win3x", "win9x", "pc9800")
 
     @Test
     fun `every built-in platform has a deliberate non-generic touch layout`() {

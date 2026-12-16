@@ -121,8 +121,7 @@ fun GripSettingsModal(
             InputButton.DPAD_HORIZONTAL to stringResource(R.string.settings_grip_modal_hint_adjust),
             InputButton.B to stringResource(R.string.settings_grip_modal_hint_back)
         ),
-        inlineFooterHints = true,
-        onFooterHintClick = { button -> if (button == InputButton.B) onDismiss() }
+        onHintClick ={ button -> if (button == InputButton.B) onDismiss() }
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -144,7 +143,9 @@ fun GripSettingsModal(
                         },
                         isFocused = rowFocused,
                         onClick = { onCycleMode(1) },
-                        onPrev = { onCycleMode(-1) }
+                        options = GripReserveMode.entries.map { it.displayName },
+                        onSelect = { onCycleMode(it - mode.ordinal) },
+                        selectedIndex = mode.ordinal
                     )
 
                     GripSettingsRow.CONTROLLERS -> NavigationPreference(

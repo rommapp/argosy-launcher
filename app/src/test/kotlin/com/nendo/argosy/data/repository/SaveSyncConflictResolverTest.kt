@@ -7,7 +7,6 @@ import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.model.GameSource
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMCapabilities
 import com.nendo.argosy.data.remote.romm.RomMDeviceSync
@@ -35,7 +34,6 @@ class SaveSyncConflictResolverTest {
     private lateinit var gameDao: GameDao
     private lateinit var saveArchiver: SaveArchiver
     private lateinit var savePathResolver: SavePathResolver
-    private lateinit var userPreferencesRepository: UserPreferencesRepository
     private lateinit var saveCacheManager: dagger.Lazy<SaveCacheManager>
     private lateinit var apiClient: dagger.Lazy<SaveSyncApiClient>
     private lateinit var fal: com.nendo.argosy.data.storage.FileAccessLayer
@@ -67,8 +65,7 @@ class SaveSyncConflictResolverTest {
         gameDao = mockk(relaxed = true)
         saveArchiver = mockk(relaxed = true)
         savePathResolver = mockk(relaxed = true)
-        userPreferencesRepository = mockk(relaxed = true)
-        fal = mockk(relaxed = true)
+        fal = mockk(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true }
         saveHandlerRegistry = mockk(relaxed = true)
         every { saveHandlerRegistry.sigil } returns com.nendo.argosy.data.sync.fixtures.notRoutedSigil()
         every { fal.exists(any()) } returns true
@@ -95,7 +92,6 @@ class SaveSyncConflictResolverTest {
             gameDao = gameDao,
             saveArchiver = saveArchiver,
             savePathResolver = savePathResolver,
-            userPreferencesRepository = userPreferencesRepository,
             syncPreferencesRepository = mockk(relaxed = true),
             saveCacheManager = saveCacheManager,
             apiClient = apiClient,
@@ -233,19 +229,46 @@ class SaveSyncConflictResolverTest {
         coEvery { gciSaveHandler.extractDownload(any(), any()) } returns
             com.nendo.argosy.data.sync.platform.ExtractResult(success = true, targetPath = placed)
         val held = File.createTempFile("held", ".gci").apply { writeBytes(byteArrayOf(1)) }
+        val serverName = "01-GZLE-DATA [2026-12-16_10-00-00-000].gci"
 
         val result = resolver.resolveHardcoreConflict(
             SaveSyncResult.NeedsHardcoreResolution(
-                tempFilePath = held.absolutePath, gameId = 2L, gameName = "Zelda", emulatorId = "dolphin",
+                tempFilePath = held.absolutePath, unitName = serverName, gameId = 2L, gameName = "Zelda", emulatorId = "dolphin",
                 targetPath = "/GC/USA/Card A/old.gci", isFolderBased = false, channelName = null
             ),
             HardcoreResolutionChoice.DOWNGRADE_TO_CASUAL
         )
 
         assertTrue("Expected success, got $result", result is SaveSyncResult.Success)
+        val sigil = saveHandlerRegistry.sigil
+        io.mockk.coVerify(exactly = 1) { sigil.restore(2L, any(), "dolphin", serverName) }
         io.mockk.coVerify { gciSaveHandler.extractDownload(any(), any()) }
         io.mockk.coVerify { mockCacheManager.cacheCurrentSave(2L, "dolphin", placed, null, any(), any(), any(), any(), any(), any(), any(), any(), any()) }
         io.mockk.coVerify(exactly = 0) { saveArchiver.copyFileToPath(any(), any()) }
+    }
+
+    @Test
+    fun `downgrading to casual writes nothing when the save folder cannot be opened`() = runTest {
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+        coEvery { gameDao.getById(2L) } returns testGame.copy(id = 2L, platformSlug = "ngc", localPath = "/roms/zelda.iso")
+        val held = File.createTempFile("held", ".gci").apply { writeBytes(byteArrayOf(1)) }
+
+        val result = resolver.resolveHardcoreConflict(
+            SaveSyncResult.NeedsHardcoreResolution(
+                tempFilePath = held.absolutePath, unitName = null, gameId = 2L, gameName = "Zelda", emulatorId = "dolphin",
+                targetPath = "/GC/USA/Card A/old.gci", isFolderBased = false, channelName = null
+            ),
+            HardcoreResolutionChoice.DOWNGRADE_TO_CASUAL
+        )
+
+        assertEquals(SaveSyncResult.Error(com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED), result)
+        io.mockk.coVerify(exactly = 0) { mockCacheManager.protectBeforeOverwrite(any(), any(), any()) }
+        io.mockk.coVerify(exactly = 0) { gciSaveHandler.extractDownload(any(), any()) }
+        io.mockk.coVerify(exactly = 0) { saveArchiver.copyFileToPath(any(), any()) }
+        io.mockk.coVerify(exactly = 0) { saveArchiver.writeBytesToPath(any(), any()) }
+        io.mockk.coVerify(exactly = 0) { saveArchiver.unzipSingleFolder(any(), any()) }
+        io.mockk.coVerify(exactly = 0) { mockCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+        held.delete()
     }
 
     @Test
@@ -263,7 +286,7 @@ class SaveSyncConflictResolverTest {
 
         val result = resolver.resolveHardcoreConflict(
             SaveSyncResult.NeedsHardcoreResolution(
-                tempFilePath = held.absolutePath, gameId = 2L, gameName = "Zelda", emulatorId = "dolphin",
+                tempFilePath = held.absolutePath, unitName = null, gameId = 2L, gameName = "Zelda", emulatorId = "dolphin",
                 targetPath = "/GC/USA/Card A/old.gci", isFolderBased = false, channelName = null
             ),
             HardcoreResolutionChoice.DOWNGRADE_TO_CASUAL

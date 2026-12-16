@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lockscreen_session_minutes">%1$d мин</string>
+    <string name="lockscreen_session_hours">%1$d ч</string>
+    <string name="lockscreen_session_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="lockscreen_fact_first_time">Первый запуск игры</string>
+    <plurals name="lockscreen_fact_back_after_weeks">
+        <item quantity="one">Снова в игре через %1$d неделю</item>
+        <item quantity="few">Снова в игре через %1$d недели</item>
+        <item quantity="many">Снова в игре через %1$d недель</item>
+        <item quantity="other">Снова в игре через %1$d недели</item>
+    </plurals>
+    <plurals name="lockscreen_fact_passed_hours">
+        <item quantity="one">Больше %1$d часа</item>
+        <item quantity="few">Больше %1$d часов</item>
+        <item quantity="many">Больше %1$d часов</item>
+        <item quantity="other">Больше %1$d часа</item>
+    </plurals>
+    <string name="lockscreen_fact_longest_session">Самая долгая сессия</string>
+    <plurals name="lockscreen_fact_days_in_a_row">
+        <item quantity="one">%1$d день подряд</item>
+        <item quantity="few">%1$d дня подряд</item>
+        <item quantity="many">%1$d дней подряд</item>
+        <item quantity="other">%1$d дня подряд</item>
+    </plurals>
+</resources>

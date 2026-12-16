@@ -144,6 +144,10 @@
     <string name="setup_diagram_position_bottom_desc">Нижняя кнопка, %1$s</string>
     <string name="setup_diagram_position_menu_left_desc">Левая кнопка меню, %1$s</string>
     <string name="setup_diagram_position_menu_right_desc">Правая кнопка меню, %1$s</string>
+    <string name="setup_diagram_shape_cross">Крестик</string>
+    <string name="setup_diagram_shape_circle">Круг</string>
+    <string name="setup_diagram_shape_square">Квадрат</string>
+    <string name="setup_diagram_shape_triangle">Треугольник</string>
 
     <string name="ui_permission_row_chip_allowed">Разрешено</string>
     <string name="ui_permission_row_chip_not_allowed">Не разрешено</string>

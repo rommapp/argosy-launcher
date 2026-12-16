@@ -140,6 +140,10 @@
     <string name="setup_diagram_position_bottom_desc">Botón inferior, %1$s</string>
     <string name="setup_diagram_position_menu_left_desc">Botón de menú izquierdo, %1$s</string>
     <string name="setup_diagram_position_menu_right_desc">Botón de menú derecho, %1$s</string>
+    <string name="setup_diagram_shape_cross">Cruz</string>
+    <string name="setup_diagram_shape_circle">Círculo</string>
+    <string name="setup_diagram_shape_square">Cuadrado</string>
+    <string name="setup_diagram_shape_triangle">Triángulo</string>
 
     <string name="ui_permission_row_chip_allowed">Permitido</string>
     <string name="ui_permission_row_chip_not_allowed">No permitido</string>

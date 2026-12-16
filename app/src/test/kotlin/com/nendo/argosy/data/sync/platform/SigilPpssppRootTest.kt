@@ -45,7 +45,8 @@ class SigilPpssppRootTest {
         sigilSyncStateDao = mockk(relaxed = true),
         syncPreferencesRepository = mockk(relaxed = true),
         cartFeatureScanner = mockk(relaxed = true),
-        saveLocator = mockk(relaxed = true)
+        saveLocator = mockk(relaxed = true),
+        titleIdReader = mockk(relaxed = true)
     )
 
     @Before

@@ -122,19 +122,19 @@ private fun OutlineGridViewAllCard(
                         onSurfaceColor.copy(alpha = VIEW_ALL_OUTLINE_FILL_BOTTOM_ALPHA)
                     )
                 ),
-                RoundedCornerShape(Dimens.radiusMd)
+                RoundedCornerShape(Dimens.radiusControl)
             )
-            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusMd))
+            .border(Dimens.borderThin, borderColor, RoundedCornerShape(Dimens.radiusControl))
             .then(tapModifier)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(Dimens.radiusLg)
+            modifier = Modifier.padding(Dimens.radiusContainer)
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-                modifier = Modifier.padding(bottom = Dimens.radiusLg)
+                modifier = Modifier.padding(bottom = Dimens.radiusContainer)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                     GridBox()
@@ -162,7 +162,7 @@ private fun GridBox() {
             .size(Dimens.iconMd)
             .background(
                 MaterialTheme.colorScheme.onSurface.copy(alpha = VIEW_ALL_OUTLINE_MUTED_ALPHA),
-                RoundedCornerShape(Dimens.radiusSm)
+                RoundedCornerShape(Dimens.radiusSmall)
             )
     )
 }
@@ -182,7 +182,7 @@ private fun AccentCountViewAllCard(
                 if (isFocused) {
                     Modifier.border(
                         width = Dimens.borderThick,
-                        color = theme.focusAccent,
+                        color = theme.accent,
                         shape = RoundedCornerShape(Dimens.radiusControl)
                     )
                 } else {
@@ -210,7 +210,7 @@ private fun AccentCountViewAllCard(
             Text(
                 text = stringResource(R.string.ui_view_all_accent_label),
                 style = MaterialTheme.typography.labelSmall,
-                color = theme.textDim
+                color = theme.textSecondary
             )
         }
     }

@@ -84,7 +84,7 @@ class SavePathResolverDiscoveryTest {
             val s = firstArg<String>()
             s.length == 16 && s.uppercase().startsWith("01") && s.all { it.isDigit() || it in 'A'..'F' || it in 'a'..'f' }
         }
-        every { switchSaveHandler.findSaveFolderBySaveId(any(), any()) } returns null
+        every { switchSaveHandler.findSaveFolderBySaveId(any(), any(), any()) } returns null
         coEvery { titleDbRepository.getCachedCandidates(any()) } returns emptyList()
         coEvery { titleDbRepository.resolveTitleIdCandidates(any(), any(), any()) } returns emptyList()
         every { titleIdExtractor.extractTitleIdWithSource(any(), any(), any()) } returns null
@@ -177,6 +177,52 @@ class SavePathResolverDiscoveryTest {
         coEvery { duckStationCardFinder.ownedCard(any(), any()) } returns null
 
         assertEquals(null, discoverWithRoot("Digimon World", 10L))
+    }
+
+    private suspend fun discoverRetroArchGba(title: String, romPath: String?): String? = resolver.discoverSavePath(
+        emulatorId = "retroarch_64", gameTitle = title, platformSlug = "gba",
+        romPath = romPath, coreName = "mGBA", gameId = 31L
+    )
+
+    @Test
+    fun `an unplayed game never takes its sequel's save by a title substring`() = runTest {
+        val saves = File(tempDir, "RetroArch/saves/mGBA").apply { mkdirs() }
+        val sequel = File(saves, "Super Mario Advance 4 - Super Mario Bros. 3 (USA).srm").apply { writeBytes(ByteArray(16)) }
+        coEvery { retroArchPathResolver.resolveSaveDirectories(any()) } returns listOf(saves.absolutePath)
+
+        assertNull(discoverRetroArchGba("Super Mario Advance", "/roms/gba/Super Mario Advance (USA, Europe).gba"))
+        assertEquals(
+            sequel.absolutePath,
+            discoverRetroArchGba("Super Mario Advance 4", "/roms/gba/${sequel.nameWithoutExtension}.gba")
+        )
+    }
+
+    @Test
+    fun `a save named exactly after the title is still found when the ROM name is not`() = runTest {
+        val saves = File(tempDir, "RetroArch/saves/mGBA").apply { mkdirs() }
+        val save = File(saves, "Super Mario Advance.srm").apply { writeBytes(ByteArray(16)) }
+        coEvery { retroArchPathResolver.resolveSaveDirectories(any()) } returns listOf(saves.absolutePath)
+
+        assertEquals(
+            save.absolutePath,
+            discoverRetroArchGba("Super Mario Advance", "/roms/gba/Super Mario Advance (USA, Europe).gba")
+        )
+    }
+
+    @Test
+    fun `a chosen emulator save folder is not matched by a title substring either`() = runTest {
+        val saves = File(tempDir, "picked").apply { mkdirs() }
+        File(saves, "Mega Man 2 (USA).sav").writeBytes(ByteArray(16))
+        coEvery { emulatorSaveConfigDao.getByEmulator("pizza_boy_gba") } returns EmulatorSaveConfigEntity(
+            emulatorId = "pizza_boy_gba", savePathPattern = saves.absolutePath, isAutoDetected = false, isUserOverride = true
+        )
+
+        assertNull(
+            resolver.discoverSavePath(
+                emulatorId = "pizza_boy_gba", gameTitle = "Mega Man", platformSlug = "gba",
+                romPath = "/roms/gba/Mega Man (USA).gba", gameId = 32L
+            )
+        )
     }
 
     @Test
@@ -455,7 +501,7 @@ class SavePathResolverDiscoveryTest {
     @Test
     fun `cached titleId hit short-circuits before extraction`() = runTest {
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns "/path/found/$titleId"
 
         val result = resolver.discoverSavePath(
@@ -474,7 +520,7 @@ class SavePathResolverDiscoveryTest {
         coEvery { gameDao.getById(1L) } returns
             rommGame().copy(titleId = patchId, saveId = patchId, titleIdLocked = true)
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns "/path/found/$titleId"
 
         val result = resolver.discoverSavePath(
@@ -493,7 +539,7 @@ class SavePathResolverDiscoveryTest {
         coEvery { gameDao.getById(1L) } returns
             rommGame().copy(titleId = titleId, saveId = titleId, titleIdLocked = true)
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns "/path/found/$titleId"
 
         resolver.discoverSavePath(
@@ -511,7 +557,7 @@ class SavePathResolverDiscoveryTest {
         coEvery { titleDbRepository.getCachedCandidates(1L) } returns listOf(dlcCandidate)
         val matched = File(basePath, "0000000000000000/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB/$titleId").apply { mkdirs() }
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns matched.absolutePath
 
         val result = resolver.discoverSavePath(
@@ -530,7 +576,7 @@ class SavePathResolverDiscoveryTest {
         every { titleIdExtractor.extractTitleIdWithSource(any(), "switch", any()) } returns
             TitleIdResult(titleId = titleId, fromBinary = true)
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns "/path/found/$titleId"
         val romFile = File(tempDir, "botw.nsp").apply { writeBytes(byteArrayOf(0)) }
 
@@ -550,7 +596,7 @@ class SavePathResolverDiscoveryTest {
         every { titleIdExtractor.extractTitleIdWithSource(any(), "switch", any()) } returns
             TitleIdResult(titleId = titleId, fromBinary = true)
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns "/path/found/$titleId"
         val romFile = File(tempDir, "botw.nsp").apply { writeBytes(byteArrayOf(0)) }
 
@@ -604,10 +650,10 @@ class SavePathResolverDiscoveryTest {
             setLastModified(System.currentTimeMillis())
         }
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), candidateA)
+            switchSaveHandler.findSaveFolderBySaveId(any(), candidateA, any())
         } returns matchedA.absolutePath
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), candidateB)
+            switchSaveHandler.findSaveFolderBySaveId(any(), candidateB, any())
         } returns matchedB.absolutePath
         val romFile = File(tempDir, "botw.nsp").apply { writeBytes(byteArrayOf(0)) }
 
@@ -890,7 +936,7 @@ class SavePathResolverDiscoveryTest {
         val perGameDir = File(tempDir, "custom/per-game").apply { mkdirs() }
         coEvery { emulatorConfigDao.getSavePathForGame(1L) } returns perGameDir.absolutePath
         every {
-            switchSaveHandler.findSaveFolderBySaveId(any(), titleId)
+            switchSaveHandler.findSaveFolderBySaveId(any(), titleId, any())
         } returns "/path/found/$titleId"
 
         val result = resolver.discoverSavePath(
@@ -932,7 +978,7 @@ class SavePathResolverDiscoveryTest {
         coEvery { sigil.route(1L, any()) } returns
             com.nendo.argosy.data.sync.platform.SigilRoute("ppsspp_standalone", root, null, null)
         coEvery { sigil.sharedLibretroRoot(any(), any()) } returns null
-        coEvery { sigil.collect(1L, any(), any()) } returns
+        coEvery { sigil.collectHashes(1L, any(), any()) } returns
             com.nendo.argosy.data.sync.platform.SigilCollect.Unreadable("permission denied")
 
         val lookup = resolver.discoverSavePathChecked(
@@ -952,7 +998,7 @@ class SavePathResolverDiscoveryTest {
         coEvery { sigil.route(1L, any()) } returns
             com.nendo.argosy.data.sync.platform.SigilRoute("pcsx2_standalone", root, null, null)
         coEvery { sigil.sharedLibretroRoot(any(), any()) } returns null
-        coEvery { sigil.collect(1L, any(), any()) } returns
+        coEvery { sigil.collectHashes(1L, any(), any()) } returns
             com.nendo.argosy.data.sync.platform.SigilCollect.Unreadable(
                 "a save structure is damaged: memcards/mcd001.ps2",
                 damagedFile = "memcards/mcd001.ps2"
@@ -964,6 +1010,27 @@ class SavePathResolverDiscoveryTest {
         )
 
         assertEquals(SaveLookup.Unreadable(root, "memcards/mcd001.ps2"), lookup)
+    }
+
+    @Test
+    fun `a game Sigil has no save id for is reported as missing its id, not as an access problem`() = runTest {
+        val root = File(tempDir, "Android/data/org.azahar_emu.azahar/files").apply { mkdirs() }.absolutePath
+        val sigil = mockk<com.nendo.argosy.data.sync.platform.SigilSaveHandler>()
+        coEvery { saveHandlerRegistry.isSigilRoutedFor(1L, any(), "3ds", "azahar") } returns true
+        every { saveHandlerRegistry.sigil } returns sigil
+        coEvery { sigil.route(1L, any()) } returns
+            com.nendo.argosy.data.sync.platform.SigilRoute("azahar", root, null, null)
+        coEvery { sigil.sharedLibretroRoot(any(), any()) } returns null
+        coEvery { sigil.collectHashes(1L, any(), any()) } returns
+            com.nendo.argosy.data.sync.platform.SigilCollect.Unreadable("no save id", missingSaveId = true)
+
+        val lookup = resolver.discoverSavePathChecked(
+            emulatorId = "azahar", gameTitle = "Game", platformSlug = "3ds",
+            romPath = "/roms/game.cci", gameId = 1L,
+        )
+
+        assertEquals(SaveLookup.Unreadable(root, missingSaveId = true), lookup)
+        assertEquals(false, (lookup as SaveLookup.Unreadable).isAccessProblem)
     }
 
     private fun storePspGame(): GameEntity = rommGame().copy(

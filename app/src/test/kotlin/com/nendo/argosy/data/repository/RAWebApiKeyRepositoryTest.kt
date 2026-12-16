@@ -1,7 +1,7 @@
 package com.nendo.argosy.data.repository
 
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.ra.RAWebClient
 import com.nendo.argosy.data.remote.ra.RAWebCredentials
 import com.nendo.argosy.data.remote.ra.RAWebGame
@@ -20,8 +20,8 @@ import org.junit.Test
 class RAWebApiKeyRepositoryTest {
 
     private val webClient: RAWebClient = mockk(relaxed = true)
-    private val prefs: UserPreferencesRepository = mockk(relaxed = true) {
-        every { userPreferences } returns flowOf(UserPreferences(raUsername = "Player"))
+    private val prefs: SyncPreferencesRepository = mockk(relaxed = true) {
+        every { preferences } returns flowOf(SyncPreferences(raUsername = "Player"))
     }
     private val keyHealth = RAWebKeyHealth()
     private val repository = RAWebApiKeyRepository(prefs, webClient, keyHealth)
@@ -63,7 +63,7 @@ class RAWebApiKeyRepositoryTest {
 
     @Test
     fun `without an RA user the key alone is checked and then stored`() = runTest {
-        every { prefs.userPreferences } returns flowOf(UserPreferences())
+        every { prefs.preferences } returns flowOf(SyncPreferences())
         coEvery { webClient.game("abcd1234", 1L) } returns RAWebResult.Success(RAWebGame())
 
         assertEquals(RAWebApiKeyCheck.SAVED, repository.validateAndSave("abcd1234"))
@@ -74,7 +74,7 @@ class RAWebApiKeyRepositoryTest {
 
     @Test
     fun `without an RA user a rejected key is not stored`() = runTest {
-        every { prefs.userPreferences } returns flowOf(UserPreferences())
+        every { prefs.preferences } returns flowOf(SyncPreferences())
         coEvery { webClient.game(any(), any()) } returns RAWebResult.Rejected
 
         assertEquals(RAWebApiKeyCheck.REJECTED, repository.validateAndSave("abcd1234"))

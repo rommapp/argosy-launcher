@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -37,13 +36,18 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nendo.argosy.R
 import com.nendo.argosy.data.emulator.LaunchProgressTracker
 import com.nendo.argosy.data.launcher.SteamLaunchers
+import com.nendo.argosy.data.storage.StoragePathUtils
+import com.nendo.argosy.domain.model.EmulatorSetupQuestion
 import com.nendo.argosy.domain.model.LaunchProgress
 import com.nendo.argosy.domain.model.LaunchPromptOption
 import com.nendo.argosy.domain.model.LaunchStep
 import com.nendo.argosy.domain.model.RunningGameQuestion
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.domain.model.SyncProgress
+import com.nendo.argosy.ui.common.backdropPath
+import com.nendo.argosy.ui.common.rememberResolvedArt
 import com.nendo.argosy.ui.components.launch.CalmLaunchContent
+import com.nendo.argosy.ui.components.launch.LaunchArtBackdrop
 import com.nendo.argosy.ui.components.launch.LaunchHeroOrigins
 import com.nendo.argosy.ui.components.launch.LaunchHostSignal
 import com.nendo.argosy.ui.components.launch.heroOriginFor
@@ -55,7 +59,6 @@ import com.nendo.argosy.ui.components.launch.LaunchStatusPhase
 import com.nendo.argosy.ui.components.launch.LaunchVeil
 import com.nendo.argosy.ui.components.launch.MakeRoomContent
 import com.nendo.argosy.ui.components.launch.darkensForLaunch
-import com.nendo.argosy.ui.components.launch.solidForLaunch
 import com.nendo.argosy.ui.components.launch.mirrorsToPresentation
 import com.nendo.argosy.ui.components.launch.opensOnSurface
 import com.nendo.argosy.ui.components.launch.showsCancelHint
@@ -68,8 +71,10 @@ import com.nendo.argosy.ui.components.recap.RecapCursor
 import com.nendo.argosy.ui.components.recap.RecapSurface
 import com.nendo.argosy.ui.components.recap.rememberRecapFullCardSurface
 import com.nendo.argosy.ui.input.ModalInputEffect
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.motionDuration
@@ -102,6 +107,7 @@ private fun launchProgressEntryPoint(context: Context): LaunchProgressEntryPoint
 fun LaunchOverlay(
     modifier: Modifier = Modifier,
     appPromptShowing: Boolean = false,
+    overlayShade: OverlayShade? = null,
     viewModel: LaunchOverlayViewModel = hiltViewModel()
 ) {
     val progress by viewModel.progress.collectAsState()
@@ -145,8 +151,7 @@ fun LaunchOverlay(
     progress?.step?.let { step ->
         val cancelHint = stringResource(R.string.ui_launch_overlay_hint_cancel)
         FooterHints(
-            hints = if (step.showsCancelHint(appPromptShowing)) listOf(InputButton.B to cancelHint) else emptyList(),
-            reservesSpace = false
+            hints = if (step.showsCancelHint(appPromptShowing)) listOf(InputButton.B to cancelHint) else emptyList()
         )
     }
 
@@ -162,7 +167,8 @@ fun LaunchOverlay(
         onRecapCurrent = viewModel::recapCurrent,
         onMakeRoomTap = viewModel::tapMakeRoomCard,
         onMakeRoomClose = viewModel::closeFocusedToMakeRoom,
-        modifier = modifier
+        modifier = modifier,
+        overlayShade = overlayShade
     )
 }
 
@@ -269,7 +275,8 @@ private fun LaunchOverlayContent(
     onRecapCurrent: (Int) -> Unit,
     onMakeRoomTap: (Int) -> Unit,
     onMakeRoomClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    overlayShade: OverlayShade? = null
 ) {
     var lastShown by remember { mutableStateOf<LaunchProgress?>(null) }
     var lastOverTakeover by remember { mutableStateOf(false) }
@@ -305,20 +312,14 @@ private fun LaunchOverlayContent(
             label = "launchContentReveal"
         )
         val scrimAlpha = when {
-            takeover && LocalLauncherTheme.current.isDarkTheme -> ComponentDefaults.LaunchOverlay.heroScrimAlphaDark
-            takeover -> ComponentDefaults.LaunchOverlay.heroScrimAlphaLight
-            LocalLauncherTheme.current.isDarkTheme -> ComponentDefaults.LaunchOverlay.scrimAlphaDark
-            else -> ComponentDefaults.LaunchOverlay.scrimAlphaLight
+            !takeover -> 1f
+            LocalArgosyTheme.current.isDark -> ComponentDefaults.LaunchOverlay.heroScrimAlphaDark
+            else -> ComponentDefaults.LaunchOverlay.heroScrimAlphaLight
         }
-        val shownScrimAlpha by animateFloatAsState(
-            targetValue = if (solidForLaunch(shown, gameOpensHere) && !takeover) 1f else scrimAlpha,
-            animationSpec = tween(
-                durationMillis = motionDuration(ComponentDefaults.LaunchOverlay.veilMs),
-                easing = LinearEasing
-            ),
-            label = "launchScrimSolid"
-        )
-        val scrimColor = MaterialTheme.colorScheme.background.copy(alpha = shownScrimAlpha)
+        val scrimColor = MaterialTheme.colorScheme.background.copy(alpha = scrimAlpha)
+        if (overlayShade != null) {
+            PublishOverlayShade(overlayShade, scrimColor.copy(alpha = scrimColor.alpha * contentAlpha))
+        }
         Scrim(
             color = scrimColor,
             modifier = Modifier
@@ -327,6 +328,9 @@ private fun LaunchOverlayContent(
                 .clickableNoFocus { },
             contentAlignment = Alignment.Center
         ) {
+            if (!takeover && shown.step !is LaunchStep.MakeRoom) {
+                LaunchArtBackdrop(artPath = shown.gameId?.let { rememberResolvedArt(it) }?.backdropPath)
+            }
             when (val step = shown.step) {
                 is LaunchStep.Prompt -> PromptContent(
                     gameTitle = shown.gameTitle,
@@ -343,6 +347,12 @@ private fun LaunchOverlayContent(
                     onCancel = onCancel
                 )
                 is LaunchStep.RunningGame -> RunningGameContent(
+                    question = step,
+                    focusIndex = promptFocus,
+                    onAnswer = onAnswer,
+                    onCancel = onCancel
+                )
+                is LaunchStep.EmulatorSetup -> EmulatorSetupContent(
                     question = step,
                     focusIndex = promptFocus,
                     onAnswer = onAnswer,
@@ -388,7 +398,8 @@ internal fun LaunchCancelButton(onClick: () -> Unit) {
     ActionButton(
         label = stringResource(R.string.ui_launch_overlay_cancel),
         onClick = onClick,
-        glyph = InputButton.B
+        glyph = InputButton.B,
+        icon = Icons.Default.Close
     )
 }
 
@@ -480,6 +491,35 @@ private fun RunningGameContent(
             LaunchQuestionChoice(
                 label = stringResource(label),
                 description = stringResource(description),
+                onClick = { onAnswer(option) }
+            )
+        },
+        focusIndex = focusIndex,
+        onCancel = onCancel
+    )
+}
+
+@Composable
+private fun EmulatorSetupContent(
+    question: LaunchStep.EmulatorSetup,
+    focusIndex: Int,
+    onAnswer: (LaunchPromptOption) -> Unit,
+    onCancel: () -> Unit
+) {
+    val folder = StoragePathUtils.extractVolumeAndPath(question.folder)?.second ?: question.folder
+    val (title, message) = when (question.kind) {
+        EmulatorSetupQuestion.PICK_GAME_FOLDER ->
+            stringResource(R.string.ui_launch_overlay_setup_folder_title, question.emulatorName) to
+                stringResource(R.string.ui_launch_overlay_setup_folder_message, question.emulatorName, folder)
+    }
+    LaunchQuestionCard(
+        title = title,
+        message = message,
+        choices = question.options.mapNotNull { option ->
+            if (option != LaunchPromptOption.START_GAME) return@mapNotNull null
+            LaunchQuestionChoice(
+                label = stringResource(R.string.ui_launch_overlay_setup_folder_play_label),
+                description = stringResource(R.string.ui_launch_overlay_setup_folder_play_subtitle),
                 onClick = { onAnswer(option) }
             )
         },

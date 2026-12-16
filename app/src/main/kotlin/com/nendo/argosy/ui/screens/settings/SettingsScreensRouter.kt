@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings
 
 import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.domain.model.DockPin
 import com.nendo.argosy.domain.model.NavigationMenuPin
 import com.nendo.argosy.domain.model.ScreenLayout
@@ -57,37 +58,37 @@ internal fun screenLayoutWithRole(screens: List<ScreenAssignment>, key: String, 
 }
 
 internal suspend fun storeScreenLayout(
-    preferencesRepository: com.nendo.argosy.data.preferences.UserPreferencesRepository,
+    displayPreferences: DisplayPreferencesRepository,
     screens: List<ScreenAssignment>,
     layout: ScreenLayout
 ) {
-    val stored = preferencesRepository.userPreferences.first().screenLayouts
+    val stored = displayPreferences.preferences.first().screenLayouts
     val setKey = ScreenLayouts.setKeyOf(screens.map { it.key })
     val known = stored.layoutFor(setKey)
     val pin = known?.navigationMenuPin ?: layout.navigationMenuPin
     val dockPin = known?.dockPin ?: layout.dockPin
-    preferencesRepository.setScreenLayouts(
+    displayPreferences.setScreenLayouts(
         stored.with(setKey, layout.copy(navigationMenuPin = pin, dockPin = dockPin))
     )
     com.nendo.argosy.DualScreenManagerHolder.instance?.applyStoredScreenLayout()
 }
 
 private suspend fun storeNavigationMenuPin(
-    preferencesRepository: com.nendo.argosy.data.preferences.UserPreferencesRepository,
+    displayPreferences: DisplayPreferencesRepository,
     pin: NavigationMenuPin
 ) {
     val resolved = com.nendo.argosy.DualScreenManagerHolder.instance?.resolveScreenLayout() ?: return
     val next = resolved.layout.copy(navigationMenuPin = pin)
-    preferencesRepository.setScreenLayouts(resolved.stored.with(resolved.setKey, next))
+    displayPreferences.setScreenLayouts(resolved.stored.with(resolved.setKey, next))
 }
 
 private suspend fun storeDockPin(
-    preferencesRepository: com.nendo.argosy.data.preferences.UserPreferencesRepository,
+    displayPreferences: DisplayPreferencesRepository,
     pin: DockPin
 ) {
     val resolved = com.nendo.argosy.DualScreenManagerHolder.instance?.resolveScreenLayout() ?: return
     val next = resolved.layout.copy(dockPin = pin)
-    preferencesRepository.setScreenLayouts(resolved.stored.with(resolved.setKey, next))
+    displayPreferences.setScreenLayouts(resolved.stored.with(resolved.setKey, next))
 }
 
 internal fun routeRefreshScreenPins(vm: SettingsViewModel) {
@@ -115,7 +116,7 @@ internal fun routeSelectDockPin(vm: SettingsViewModel, index: Int) {
     val pin = DockPin.entries.getOrNull(index) ?: return
     if (pin == vm._uiState.value.display.dockPin) return
     vm.displayDelegate.setDockPin(pin)
-    vm.viewModelScope.launch { storeDockPin(vm.preferencesRepository, pin) }
+    vm.viewModelScope.launch { storeDockPin(vm.displayPreferences, pin) }
 }
 
 internal fun routeCycleNavigationMenu(vm: SettingsViewModel, direction: Int) {
@@ -130,7 +131,7 @@ internal fun routeSelectNavigationMenu(vm: SettingsViewModel, index: Int) {
     val pin = choices.options.getOrNull(index) ?: return
     if (pin == choices.pin) return
     vm.displayDelegate.setNavigationMenu(choices.copy(pin = pin))
-    vm.viewModelScope.launch { storeNavigationMenuPin(vm.preferencesRepository, pin) }
+    vm.viewModelScope.launch { storeNavigationMenuPin(vm.displayPreferences, pin) }
 }
 
 internal fun screenAssignmentsOf(
@@ -169,7 +170,7 @@ internal fun routeAssignScreenRole(vm: SettingsViewModel, role: ScreenRole) {
         )
     )
 
-    vm.viewModelScope.launch { storeScreenLayout(vm.preferencesRepository, screens, next) }
+    vm.viewModelScope.launch { storeScreenLayout(vm.displayPreferences, screens, next) }
 }
 
 private suspend fun refreshScreens(vm: SettingsViewModel) {

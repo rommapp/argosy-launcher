@@ -28,6 +28,8 @@
     <string name="sync_blocked_access_denied_switch_detail">Votre appareil bloque l\'accès aux données de sauvegarde de %1$s. Configurez un chemin de sauvegarde externe dans %2$s (en dehors d\'Android/data), puis définissez le même chemin dans Argosy.</string>
     <string name="sync_blocked_save_damaged_title">Sauvegarde illisible</string>
     <string name="sync_blocked_save_damaged_detail">Argosy ne peut pas lire le contenu de %1$s, la sauvegarde de cette session n\'a donc pas été synchronisée.</string>
+    <string name="sync_blocked_save_id_missing_title">ID du titre introuvable</string>
+    <string name="sync_blocked_save_id_missing_detail">Argosy n\'a pas trouvé l\'ID du titre dans le fichier du jeu, la sauvegarde de cette session n\'a donc pas été synchronisée.</string>
     <string name="sync_blocked_access_denied_emulator_fallback">émulateur</string>
     <string name="sync_blocked_access_denied_configure_fallback">l\'émulateur</string>
 
@@ -70,6 +72,8 @@
     <string name="sync_session_save_queued">Enregistrée sur cet appareil. Elle n\'a pas encore été envoyée.</string>
     <string name="sync_session_save_queued_orphan">Enregistrée sur cet appareil. Elle n\'a pas encore été envoyée.</string>
     <string name="sync_session_save_not_kept">Impossible de copier cette sauvegarde en lieu sûr.</string>
+    <string name="sync_save_too_large_title">Impossible de synchroniser la sauvegarde de %1$s</string>
+    <string name="sync_save_too_large_subtitle">Elle dépasse la taille acceptée par le serveur. La sauvegarde reste sur cet appareil.</string>
     <string name="sync_migration_refused_title">Impossible de déplacer la sauvegarde de %1$s</string>
     <string name="sync_migration_refused_no_route">Argosy ne peut pas convertir les sauvegardes entre ces deux émulateurs</string>
     <string name="sync_migration_refused_unreadable">Le dossier de sauvegarde de l\'émulateur est illisible</string>

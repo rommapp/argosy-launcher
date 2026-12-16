@@ -166,9 +166,6 @@
          modal. Same word as the search tab's hint, deliberately a separate key. -->
     <string name="library_filter_hint_close_options">Close</string>
 
-    <!-- Button hint under the game list, beside the trigger glyphs. Verb phrase, steps the
-         list to the previous or next platform. -->
-    <string name="library_footer_hint_switch_platform">Switch Platform</string>
     <!-- Footer hint: jump the list to the previous or next letter or date section. -->
     <string name="library_footer_hint_jump_section">Jump Section</string>
     <!-- Button hint while the cursor is on the A-Z rail beside the game list. Verb, moves the
@@ -188,8 +185,6 @@
     <!-- Button hint under the game list when the focused game is not a favourite. Verb, adds
          it to favourites. -->
     <string name="library_footer_hint_favorite">Favorite</string>
-    <!-- Button hint under the game list. Verb, opens the filter modal. -->
-    <string name="library_footer_hint_filter">Filter</string>
     <!-- Footer hint on dual-screen devices, where Select swaps the two screens. Verb phrase. -->
     <string name="library_footer_hint_swap_screens">Swap Screens</string>
     <!-- Footer hint on dual-screen devices: A opens the game's details, and holding A opens the quick menu. -->
@@ -201,8 +196,6 @@
          swaps the two screens. -->
     <string name="library_footer_hint_quick_menu_hold_swap_screens">Quick Menu, hold to Swap Screens</string>
 
-    <!-- Heading of the quick action menu over the game list. Noun phrase. Caps in English. -->
-    <string name="library_quickmenu_title">QUICK ACTIONS</string>
     <!-- Top entry of the quick action menu when the game is an app that has been downloaded
          but not yet installed. Verb, installs it. -->
     <string name="library_quickmenu_install">Install</string>
@@ -214,7 +207,7 @@
     <string name="library_quickmenu_resume_game">Resume</string>
     <!-- Last entry of the quick action menu when the game is still running in the background.
          Verb phrase, saves and closes the running game. -->
-    <string name="library_quickmenu_close_game">Close game</string>
+    <string name="library_quickmenu_close_game">Close Game</string>
     <!-- Quick action menu entry while the game is still running in the background, on a device
          with more than one screen. %1$d is the number drawn on that screen. Verb: to move the
          running game. -->
@@ -335,7 +328,7 @@
     <string name="library_apps_hint_back">Back</string>
     <!-- Brief message on the apps screen when Android refuses to start the chosen app. -->
     <string name="library_apps_launch_failed">Could not open app</string>
-    <!-- Button hint on the apps screen. Verb, begins arranging the apps into a new order. -->
+    <!-- Header button on the apps screen. Verb, begins arranging the apps into a new order. -->
     <string name="library_apps_hint_reorder">Reorder</string>
     <!-- Footer hint on dual-screen devices, where Select swaps the two screens. Verb phrase. -->
     <string name="library_apps_hint_swap_screens">Swap Screens</string>
@@ -383,6 +376,26 @@
     <!-- Entry in an app's action menu. Verb, removes the app from the device. Same word as
          the game quick menu entry, deliberately a separate key. -->
     <string name="library_apps_menu_uninstall">Uninstall</string>
+
+    <!-- Group header on the apps screen over the apps the player keeps as games. Noun, plural. -->
+    <string name="library_apps_group_games">Games</string>
+    <!-- Group header on the apps screen over every app that is not kept as a game. Noun,
+         plural. -->
+    <string name="library_apps_group_apps">Apps</string>
+    <!-- Header button on the apps screen. Noun phrase, opens the list of apps that came with
+         the device so one can be added to or removed from the page. -->
+    <string name="library_apps_header_system_apps">System Apps</string>
+    <!-- Title of the list of apps that came with the device. Same phrase as the header button,
+         deliberately a separate key. -->
+    <string name="library_apps_system_title">System Apps</string>
+    <!-- Shown in the system apps list when the device reports none. -->
+    <string name="library_apps_system_empty">No system apps found</string>
+    <!-- Corner hint on the apps screen when the focused app is not on Argosy's home screen. Verb
+         phrase, puts it there. -->
+    <string name="library_apps_hint_add_to_home">Add to Home</string>
+    <!-- Corner hint on the apps screen when the focused app is already on Argosy's home screen.
+         Verb phrase, takes it off. -->
+    <string name="library_apps_hint_remove_from_home">Remove from Home</string>
 
     <!-- Placeholder in the search field when a media account is signed in, so both games and
          films or shows can be found. -->
@@ -433,15 +446,6 @@
     <string name="library_search_result_kind_series">Series</string>
     <!-- Stands in for the library name of a search result that is a film. Noun. -->
     <string name="library_search_result_kind_movie">Movie</string>
-    <!-- Button hint under the search results, shown only when both kinds matched. The
-         shoulder buttons jump between the two groups; the slash separates the two
-         destinations. -->
-    <string name="library_search_hint_group_jump">Games / Media</string>
-    <!-- Button hint under the search results. Verb, opens the focused result. -->
-    <string name="library_search_hint_select">Select</string>
-    <!-- Button hint under the search results. One button does both: it empties the query
-         while there is one, and leaves the screen once there is not. -->
-    <string name="library_search_hint_back">Back/Clear</string>
     <!-- Count of matches, shown at the end of the search results footer. -->
     <plurals name="library_search_result_count">
         <item quantity="one">%d result</item>
@@ -468,6 +472,9 @@
     <string name="library_showcase_fact_installed">Installed</string>
     <!-- Label under a pair of numbers on the second screen, earned over total. -->
     <string name="library_showcase_fact_achievements">Achievements</string>
+    <!-- Value under that label: achievements earned over the total. %1$s is the earned count and
+         %2$s the total, both already formatted with digit grouping. -->
+    <string name="library_showcase_fact_achievements_count">%1$s / %2$s</string>
     <!-- Label under a duration on the second screen. Noun, time spent playing this platform. -->
     <string name="library_showcase_fact_play_time">Play Time</string>
     <!-- A duration under an hour. %1$d is a whole number of minutes. "m" is the unit symbol. -->

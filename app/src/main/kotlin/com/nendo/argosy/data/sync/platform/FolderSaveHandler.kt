@@ -122,6 +122,8 @@ open class FolderSaveHandler(
         emulatorPackage: String? = null
     ): Boolean = saveArchiver.unzipSingleFolder(tempFile, targetFolder)
 
+    open val placesWithEmulatorPackage: Boolean = false
+
     /**
      * Places an archive already matched to this save into [targetFolder]. Callers that unpack
      * outside [extractDownload] (a cache restore, a hardcore downgrade) go through here so a

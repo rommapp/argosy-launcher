@@ -18,6 +18,7 @@ import com.nendo.argosy.ui.screens.settings.PlayTimeScrub
 import com.nendo.argosy.ui.screens.settings.PlayTimeSessionUi
 import com.nendo.argosy.ui.screens.settings.PlayTimeState
 import com.nendo.argosy.ui.screens.settings.PlayTimeSummaryUi
+import com.nendo.argosy.ui.screens.settings.PlayTimeTab
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -45,7 +46,7 @@ class PlayTimeSettingsDelegate @Inject constructor(
 
     fun load(scope: CoroutineScope) {
         loadJob?.cancel()
-        _state.update { it.copy(isLoading = !it.hasLoaded, engagedFigure = null) }
+        _state.update { it.copy(isLoading = !it.hasLoaded, engagedFigure = null, deleteRecordsFocusIndex = null) }
         loadJob = scope.launch {
             val snapshot = playStatsRepository.loadSnapshot(
                 ComponentDefaults.PlayTimeChart.calendarWeeks * DAYS_IN_WEEK
@@ -75,7 +76,17 @@ class PlayTimeSettingsDelegate @Inject constructor(
     }
 
     fun setGamesSortMode(mode: PlayTimeGamesSortMode) {
-        _state.update { it.copy(gamesSortMode = mode) }
+        _state.update { it.copy(gamesSortMode = mode, deleteRecordsFocusIndex = null) }
+    }
+
+    /**
+     * Puts focus on the Delete Records button beside the game row at [rowFocusIndex], or
+     * returns it to the rows when null.
+     */
+    fun setDeleteRecordsFocus(rowFocusIndex: Int?) {
+        _state.update {
+            if (it.deleteRecordsFocusIndex == rowFocusIndex) it else it.copy(deleteRecordsFocusIndex = rowFocusIndex)
+        }
     }
 
     fun setScrub(scrub: PlayTimeScrub, index: Int) {
@@ -84,6 +95,10 @@ class PlayTimeSettingsDelegate @Inject constructor(
 
     fun setEngagedFigure(figure: PlayTimeFigure?) {
         _state.update { it.copy(engagedFigure = figure) }
+    }
+
+    fun setTab(tab: PlayTimeTab) {
+        _state.update { if (it.tab == tab) it else it.copy(tab = tab, engagedFigure = null) }
     }
 
     fun scrub(scrub: PlayTimeScrub, direction: Int, size: Int, initial: Int?, step: Int = 1) {

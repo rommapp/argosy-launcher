@@ -164,10 +164,8 @@ class RomMApiClient @Inject constructor(
     }
 
     fun buildSteamRecordsQueryParams(limit: Int, offset: Int): Map<String, String> =
-        buildRomsQueryParams(limit = limit, offset = offset) + mapOf(
-            "physical" to "true",
-            "metadata_providers" to STEAM_METADATA_PROVIDER
-        )
+        buildRomsQueryParams(limit = limit, offset = offset) +
+            mapOf("metadata_providers" to STEAM_METADATA_PROVIDER)
 
     fun buildPhysicalSearchQueryParams(platformId: Long, name: String): Map<String, String> =
         buildRomsQueryParams(platformId = platformId, searchTerm = name) + mapOf("physical" to "true")

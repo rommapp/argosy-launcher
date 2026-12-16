@@ -53,14 +53,14 @@ internal fun RaTileBox(
     val theme = LocalArgosyTheme.current
     val boxArtStyle = LocalBoxArtStyle.current
     val shape = RoundedCornerShape(boxArtStyle.cornerRadiusDp)
-    val accent = boxArtStyle.accentColor ?: theme.focusAccent
+    val accent = boxArtStyle.accentColor ?: theme.accent
     val panel = theme.surfaceBase.copy(alpha = ComponentDefaults.RaTile.panelAlpha)
-    val solidTextTheme = theme.copy(textDim = theme.textDim.compositeOver(theme.surfaceBase))
+    val solidTextTheme = theme.copy(textSecondary = theme.textSecondary.compositeOver(theme.surfaceBase))
     val borderBrush = wideTileBorderBrush(
         style = boxArtStyle.borderStyle,
         gradientColors = coverGradient,
         accent = accent,
-        secondary = boxArtStyle.secondaryColor ?: accent
+        secondary = accent
     ).takeIf { isFocused && boxArtStyle.borderThicknessDp.value > 0f }
     val size = raTileSizeOf(rect)
 
@@ -232,7 +232,7 @@ private fun RaAccountShelf(
                     Text(
                         text = rememberRelativeAge(latest.unlockedAt),
                         style = MaterialTheme.typography.bodySmall,
-                        color = theme.textDim,
+                        color = theme.textSecondary,
                         maxLines = 1
                     )
                 }

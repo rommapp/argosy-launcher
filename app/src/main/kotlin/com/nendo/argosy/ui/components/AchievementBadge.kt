@@ -62,7 +62,7 @@ fun AchievementBadge(
     contentDescription: String? = null,
     filterQuality: FilterQuality = DrawScope.DefaultFilterQuality
 ) {
-    val badgeShape = RoundedCornerShape(Dimens.radiusSm)
+    val badgeShape = RoundedCornerShape(Dimens.radiusSmall)
     val hardcore = ColorTokens.Domain.AchievementTier.hardcore
     val softcore = ColorTokens.Domain.AchievementTier.softcore
     val frame = when (tier) {

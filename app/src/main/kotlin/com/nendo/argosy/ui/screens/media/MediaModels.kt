@@ -3,78 +3,23 @@ package com.nendo.argosy.ui.screens.media
 import androidx.annotation.StringRes
 import com.nendo.argosy.data.media.MediaAvailability
 import com.nendo.argosy.data.preferences.MediaDownloadQuality
+import com.nendo.argosy.data.repository.MediaTransferProgress
+import com.nendo.argosy.domain.model.HomeColumnLabel
 import com.nendo.argosy.ui.components.EpisodePickerState
+import com.nendo.argosy.ui.detail.DetailZone
+import com.nendo.argosy.ui.screens.home.ColumnsState
+import com.nendo.argosy.ui.screens.home.HomeColumnUi
+import com.nendo.argosy.ui.screens.home.HomeMediaUi
+import com.nendo.argosy.ui.screens.home.HomeRowItem
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 enum class MediaDetailMode { MOVIE, SERIES }
 
 enum class SeasonsRefresh { RUNNING, DONE, FAILED }
 
 /**
- * Where detail-screen focus currently lives.
- *
- * [MENU] is the persistent left rail; the other two are the pinned season and episode region beside
- * it. Each of those two is named by a rail row, and that row is a doorway rather than a stop: the
- * rail's own selection never rests on one, so walking down past the last action row arrives inside
- * the section and leaves the row holding the marker for where focus went. Coming back out lands on
- * that last action row, which is somewhere the user can act rather than a doorway that would open
- * again underneath them.
- */
-enum class MediaDetailSection { MENU, SEASONS, EPISODES, CAST, SIMILAR }
-
-/**
- * One row of the left rail, in render order.
- *
- * The first group acts on the title; the last two name a region of the content column beside it and
- * are the way into it. They share one list because they share one focus index - the rail is a single
- * vertical run - and the divider under [OPTIONS] is what separates acting on the title from
- * navigating its contents. It is also where the rail's own selection stops: a row with a [section]
- * is entered rather than stood on.
- */
-enum class MediaDetailRow {
-    PLAY, DOWNLOAD, FAVORITE, WATCHED, OPTIONS, SEASONS, EPISODES, CAST, SIMILAR;
-
-    val section: MediaDetailSection?
-        get() = when (this) {
-            SEASONS -> MediaDetailSection.SEASONS
-            EPISODES -> MediaDetailSection.EPISODES
-            CAST -> MediaDetailSection.CAST
-            SIMILAR -> MediaDetailSection.SIMILAR
-            else -> null
-        }
-}
-
-/**
- * The rail for what this title actually has.
- *
- * A series has no Watched row: a series is watched an episode at a time, and the rail acts on the
- * title, so the flag it would toggle is not the one the user is looking at. Section rows appear
- * only for regions that have something in them, so a movie with neither a cast nor anything like it
- * still ends its rail at Options with no divider under it.
- */
-fun buildMediaRail(
-    mode: MediaDetailMode,
-    hasSeasons: Boolean,
-    hasEpisodes: Boolean,
-    hasCast: Boolean = false,
-    hasSimilar: Boolean = false
-): List<MediaDetailRow> = buildList {
-    add(MediaDetailRow.PLAY)
-    add(MediaDetailRow.DOWNLOAD)
-    add(MediaDetailRow.FAVORITE)
-    if (mode == MediaDetailMode.MOVIE) add(MediaDetailRow.WATCHED)
-    add(MediaDetailRow.OPTIONS)
-    if (hasSeasons) add(MediaDetailRow.SEASONS)
-    if (hasEpisodes) add(MediaDetailRow.EPISODES)
-    if (hasCast) add(MediaDetailRow.CAST)
-    if (hasSimilar) add(MediaDetailRow.SIMILAR)
-}
-
-/**
- * One person credited on a title, as the cast rail draws them.
- *
- * [role] is the character an actor played and is absent for crew, so it is what the rail puts under
- * a name when there is one to put. [imageUrl] is empty when the server holds no portrait, which the
- * rail answers with initials rather than a gap.
+ * One person credited on a title. [role] is the character an actor played and is absent for crew.
+ * [imageUrl] is empty when the server holds no portrait.
  */
 data class MediaCastUi(
     val personId: String,
@@ -84,23 +29,9 @@ data class MediaCastUi(
 )
 
 /**
- * The last row that acts on the title, and so the far end of the rail's own vertical run. Always a
- * real row: Options is on every rail, and a movie's rail is nothing but this group.
- */
-fun List<MediaDetailRow>.lastActionIndex(): Int =
-    indexOfLast { it.section == null }.coerceAtLeast(0)
-
-/**
- * How much of a series is on this device.
- *
- * A series is downloaded in part far more often than in whole, so there is no downloaded flag to
- * read: [downloaded] counts the episodes that have a file, [known] counts the episodes this device
- * has heard of at all - episodes arrive a season at a time - and [pending] counts the ones queued or
- * in flight. A caller that wants a yes-or-no answer has to say which of those it means.
- *
- * [unavailable] is how many of the [downloaded] sit on storage that is not connected. It is reported
- * beside the count rather than taken out of it: unplugging a card does not un-download anything, and
- * a series that read "8 of 24" yesterday still has eight copies today.
+ * How much of a title is on this device. [downloaded] counts copies that have a file, [known] the
+ * items this device has heard of, [pending] the ones queued or in flight, and [unavailable] how
+ * many of the [downloaded] sit on storage that is not connected.
  */
 data class MediaDownloadSummary(
     val downloaded: Int = 0,
@@ -111,23 +42,13 @@ data class MediaDownloadSummary(
     val isComplete: Boolean get() = known > 0 && downloaded >= known
     val isPartial: Boolean get() = downloaded > 0 && !isComplete
     val hasAny: Boolean get() = downloaded > 0 || pending > 0
-
-    /**
-     * How many copies are being fetched right now. The chip beside the row reads from this rather
-     * than from [pending] alone so it means the same thing for a film as for a series: work in
-     * flight, not work already finished.
-     */
     val activeCount: Int get() = pending
 }
 
 enum class MediaDownloadStep { EPISODES, QUALITY, CONFIRM }
 
 /**
- * One row of the download prompt.
- *
- * [key] identifies the row for the list that draws it. A row without a [quality] used to be
- * recognised by its own label, which made the words on screen load-bearing and would have broken
- * the list the moment they were translated.
+ * One row of the download prompt. [key] identifies the row for the list that draws it.
  */
 data class MediaDownloadOption(
     val key: String,
@@ -140,13 +61,7 @@ data class MediaDownloadOption(
 
 /**
  * The download choice, in the order it is asked: what to fetch, then at which quality.
- *
- * [targets] is resolved before the quality is asked so the size estimate on each quality is the size
- * of the whole batch rather than of one episode, and [totalRuntimeTicks] is what that estimate is
- * computed from.
- *
- * [focusedIndex] belongs to the option steps only. The chooser step keeps its own index inside
- * [episodes], because its rows and its actions are one run and nothing else indexes into them.
+ * [focusedIndex] belongs to the option steps; the chooser step keeps its own index in [episodes].
  */
 data class MediaDownloadPrompt(
     val step: MediaDownloadStep,
@@ -164,50 +79,83 @@ data class MediaDownloadPrompt(
 }
 
 /**
- * What the detail menu is allowed to offer, resolved from the screen before the menu is built.
+ * What an Options menu is opened on: the title of a detail page, one of its episodes, or an item
+ * of a library view.
+ */
+enum class MediaMenuTarget { TITLE, EPISODE, LIBRARY_ITEM }
+
+/**
+ * What an Options menu may offer, resolved from the screen before the menu is built.
  */
 data class MediaMenuContext(
+    val target: MediaMenuTarget = MediaMenuTarget.TITLE,
+    val hasItem: Boolean = true,
+    val isSeries: Boolean = false,
+    val isDownloaded: Boolean = false,
+    val canStartOver: Boolean = false,
+    val canDownloadSeason: Boolean = false,
+    val seasonHasDownloads: Boolean = false,
     val canRefreshEpisodes: Boolean = false,
-    val hasDownloads: Boolean = false,
     val hasLibrary: Boolean = false
 )
 
 /**
- * The focusable menu rows, in render order. Single source of truth: the modal renders these and the
- * view model indexes into them, so order and visibility cannot drift apart.
- *
- * Every row here is backed by something the media repository already does. Nothing is offered that
- * would need a server capability this client has not established.
+ * The focusable menu rows, in render order. An action with a button on the screen the menu opens
+ * over is left out, and rows that remove something come last in their group.
  */
 fun buildMediaMenu(ctx: MediaMenuContext): List<MediaMenuAction> = buildList {
-    add(MediaMenuAction.ToggleWatched)
-    add(MediaMenuAction.ToggleFavorite)
-    add(MediaMenuAction.Download)
-    if (ctx.hasDownloads) add(MediaMenuAction.RemoveDownloads)
-    if (ctx.canRefreshEpisodes) add(MediaMenuAction.RefreshSeries)
-    if (ctx.hasLibrary) add(MediaMenuAction.GoToLibrary)
+    when (ctx.target) {
+        MediaMenuTarget.LIBRARY_ITEM -> {
+            if (ctx.hasItem) {
+                add(MediaMenuAction.OpenDetails)
+                add(MediaMenuAction.ToggleWatched)
+                add(MediaMenuAction.ToggleFavorite)
+                add(MediaMenuAction.Download)
+                if (ctx.isDownloaded) add(MediaMenuAction.RemoveDownloads)
+            }
+            add(MediaMenuAction.RefreshLibrary)
+        }
+        MediaMenuTarget.TITLE -> {
+            if (ctx.canStartOver) add(MediaMenuAction.StartOver)
+            add(MediaMenuAction.ToggleWatched)
+            if (ctx.isSeries) add(MediaMenuAction.Download)
+            if (ctx.isDownloaded) add(MediaMenuAction.RemoveDownloads)
+            if (ctx.canRefreshEpisodes) add(MediaMenuAction.RefreshSeries)
+            if (ctx.hasLibrary) add(MediaMenuAction.GoToLibrary)
+        }
+        MediaMenuTarget.EPISODE -> {
+            add(MediaMenuAction.ToggleWatched)
+            add(MediaMenuAction.ToggleFavorite)
+            add(if (ctx.isDownloaded) MediaMenuAction.RemoveDownloads else MediaMenuAction.Download)
+            if (ctx.canDownloadSeason) add(MediaMenuAction.DownloadSeason)
+            if (ctx.seasonHasDownloads) add(MediaMenuAction.RemoveSeasonDownloads)
+        }
+    }
 }
 
 sealed class MediaMenuAction {
+    data object OpenDetails : MediaMenuAction()
+    data object StartOver : MediaMenuAction()
     data object ToggleWatched : MediaMenuAction()
     data object ToggleFavorite : MediaMenuAction()
     data object Download : MediaMenuAction()
     data object RemoveDownloads : MediaMenuAction()
+    data object DownloadSeason : MediaMenuAction()
+    data object RemoveSeasonDownloads : MediaMenuAction()
     data object RefreshSeries : MediaMenuAction()
+    data object RefreshLibrary : MediaMenuAction()
     data object GoToLibrary : MediaMenuAction()
 }
 
 /**
- * The open menu, including what it acts on.
- *
- * The target is captured when the menu opens rather than read back from the screen while it is
- * open: the menu is raised over whatever was focused, and an episode list that refreshes underneath
- * it must not silently move which episode a confirm marks watched.
+ * The open menu and what it acts on. The target is the item focused when the menu opened.
  */
 data class MediaMenuState(
     val targetItemId: String,
     val title: String,
     val subtitle: String? = null,
+    val target: MediaMenuTarget = MediaMenuTarget.TITLE,
+    val targetIsSeries: Boolean = false,
     val actions: List<MediaMenuAction> = emptyList(),
     val focusedIndex: Int = 0,
     val targetPlayed: Boolean = false,
@@ -218,18 +166,10 @@ data class MediaMenuState(
 }
 
 /**
- * How strongly the artwork behind a media screen is drawn, as the user set it.
- *
- * These are the Home Screen background controls read at a second consumption site rather than a
- * second set of knobs: one slider moves every screen that draws artwork, which is the only way a
- * setting the user tuned on Home can be right here too. Percentages are kept as the settings screen
- * states them and converted where they are applied, so a value read back matches the slider.
- *
- * Held apart from [MediaDetailUiState] deliberately: opening a title replaces that state wholesale,
- * and preferences that arrived before the title must not be thrown away by it.
+ * How strongly the artwork behind a media screen is drawn, from the Home background settings.
+ * Percentages are kept as the settings screen states them.
  */
 data class MediaBackdropSettings(
-    val blur: Int = DEFAULT_BACKDROP_BLUR,
     val saturation: Int = FULL_PERCENT,
     val opacity: Int = FULL_PERCENT
 )
@@ -250,8 +190,7 @@ data class MediaSeasonUi(
 
 /**
  * One movie, series, or episode as the media screens draw it. [progressFraction] is zero for
- * anything unwatched and one for anything finished, so a tile can render a bar without knowing
- * whether the item carries a runtime.
+ * anything unwatched and one for anything finished.
  */
 data class MediaItemUi(
     val itemId: String,
@@ -285,11 +224,21 @@ data class MediaItemUi(
     val isPlayable: Boolean get() = !isSeries
 
     val isDownloaded: Boolean get() = availability.hasLocalCopy
+
+    /**
+     * Ticks still to play, or null when the item has no runtime or no position to resume.
+     */
+    val remainingTicks: Long?
+        get() = runTimeTicks?.takeIf { hasResumePosition }?.let { (it - resumeTicks).coerceAtLeast(0) }
+
+    /**
+     * The item whose detail page describes this one: an episode's show, or the item itself.
+     */
+    val detailItemId: String get() = seriesId ?: itemId
 }
 
 /**
- * What the resume prompt needs to draw itself. Deliberately free of any screen's state so a Home
- * tile can raise the same prompt the detail screen raises.
+ * What the resume prompt needs to draw itself, free of any screen's state.
  */
 data class MediaResumePrompt(
     val itemId: String,
@@ -298,12 +247,50 @@ data class MediaResumePrompt(
     val resumeTicks: Long = 0
 )
 
+sealed interface MediaLibraryTab {
+    val key: String
+
+    data object UpNext : MediaLibraryTab {
+        override val key: String get() = UP_NEXT_TAB_KEY
+    }
+
+    data class Library(val library: MediaLibraryUi) : MediaLibraryTab {
+        override val key: String get() = library.libraryId
+    }
+}
+
+enum class MediaLibraryView { UP_NEXT, POSTERS, SHOWS }
+
+enum class MediaLibraryZone { HEADER, CONTENT }
+
+enum class MediaShelfKind { CONTINUE_WATCHING, NEXT_UP }
+
+data class MediaShelfUi(
+    val kind: MediaShelfKind,
+    val items: List<MediaItemUi>,
+    val focusedIndex: Int = 0
+) {
+    val focusedItem: MediaItemUi? get() = items.getOrNull(focusedIndex)
+}
+
+/**
+ * The media library. [selectedTabKey] is null until the player picks a tab, which shows the first
+ * one. Header stops are the tabs in order and then the Search button. [items] is the open
+ * library's titles, and [shows] the same titles as columns when the library holds shows.
+ */
 data class MediaLibraryUiState(
     val libraries: List<MediaLibraryUi> = emptyList(),
-    val selectedLibraryIndex: Int = 0,
+    val shelves: List<MediaShelfUi> = emptyList(),
+    val selectedTabKey: String? = null,
+    val zone: MediaLibraryZone = MediaLibraryZone.CONTENT,
+    val headerIndex: Int = 0,
+    val shelfIndex: Int = 0,
     val items: List<MediaItemUi> = emptyList(),
     val focusedIndex: Int = 0,
     val columnsCount: Int = DEFAULT_GRID_COLUMNS,
+    val shows: ColumnsState = ColumnsState(),
+    val showEpisodes: Map<String, List<MediaItemUi>> = emptyMap(),
+    val transfers: Map<String, MediaTransferProgress> = emptyMap(),
     val isSignedIn: Boolean = true,
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
@@ -313,27 +300,122 @@ data class MediaLibraryUiState(
     val menu: MediaMenuState? = null,
     val downloadPrompt: MediaDownloadPrompt? = null
 ) {
-    val selectedLibrary: MediaLibraryUi? get() = libraries.getOrNull(selectedLibraryIndex)
-    val focusedItem: MediaItemUi? get() = items.getOrNull(focusedIndex)
-    val isEmpty: Boolean get() = !isLoading && errorMessage == null && items.isEmpty()
+    val tabs: List<MediaLibraryTab>
+        get() = buildList {
+            if (shelves.isNotEmpty()) add(MediaLibraryTab.UpNext)
+            libraries.forEach { add(MediaLibraryTab.Library(it)) }
+        }
+
+    val selectedTabIndex: Int get() = tabs.indexOfFirst { it.key == selectedTabKey }.coerceAtLeast(0)
+
+    val selectedTab: MediaLibraryTab? get() = tabs.getOrNull(selectedTabIndex)
+
+    val selectedLibrary: MediaLibraryUi? get() = (selectedTab as? MediaLibraryTab.Library)?.library
+
+    val view: MediaLibraryView
+        get() = when (val tab = selectedTab) {
+            MediaLibraryTab.UpNext -> MediaLibraryView.UP_NEXT
+            is MediaLibraryTab.Library ->
+                if (tab.library.isSeriesLibrary) MediaLibraryView.SHOWS else MediaLibraryView.POSTERS
+            null -> MediaLibraryView.POSTERS
+        }
+
+    val searchHeaderIndex: Int get() = tabs.size
+
+    val focusedShelf: MediaShelfUi? get() = shelves.getOrNull(shelfIndex)
+
+    /**
+     * The show under the columns cursor, or null outside the Shows view.
+     */
+    val focusedShow: MediaItemUi?
+        get() = shows.focusedColumn?.id
+            ?.takeIf { view == MediaLibraryView.SHOWS }
+            ?.let { id -> items.firstOrNull { it.itemId == id } }
+
+    /**
+     * The item the cursor is on: a shelf card, a poster, or the episode a show's column is turned
+     * to, falling back to the show while its episodes are not loaded.
+     */
+    val focusedItem: MediaItemUi?
+        get() = when (view) {
+            MediaLibraryView.UP_NEXT -> focusedShelf?.focusedItem
+            MediaLibraryView.POSTERS -> items.getOrNull(focusedIndex)
+            MediaLibraryView.SHOWS -> focusedShow?.let { show ->
+                val column = shows.focusedColumn
+                val episode = column?.let { showEpisodes[show.itemId]?.getOrNull(shows.itemIndexOf(it)) }
+                episode ?: show
+            }
+        }
+
+    val isEmpty: Boolean
+        get() = !isLoading && errorMessage == null && view != MediaLibraryView.UP_NEXT && items.isEmpty()
 }
+
+/**
+ * The Shows columns: one per show, holding its loaded [episodes] or the show itself until they
+ * arrive.
+ */
+fun buildShowColumns(
+    shows: List<MediaItemUi>,
+    episodes: Map<String, List<MediaItemUi>>
+): List<HomeColumnUi> = shows.map { show ->
+    val loaded = episodes[show.itemId].orEmpty()
+    HomeColumnUi(
+        id = show.itemId,
+        label = HomeColumnLabel.Platform(name = show.title, shortName = show.title),
+        items = if (loaded.isEmpty()) listOf(show.toShowColumnItem()) else loaded.map { it.toEpisodeColumnItem(show) },
+        count = show.childCount ?: 0
+    )
+}
+
+/**
+ * This title as a poster tile draws it.
+ */
+fun MediaItemUi.toTileUi(): HomeMediaUi = HomeMediaUi(
+    itemId = itemId,
+    title = title,
+    subtitle = year?.toString(),
+    posterUrl = posterUrl,
+    overview = overview,
+    isSeries = isSeries,
+    availability = availability,
+    resumeTicks = if (hasResumePosition) resumeTicks else 0,
+    progressFraction = progressFraction,
+    gradientColors = gradientColors
+)
+
+/**
+ * A show as its column draws it at rest: the poster through the window.
+ */
+fun MediaItemUi.toShowColumnItem(): HomeRowItem = HomeRowItem.Media(toTileUi())
+
+private fun MediaItemUi.toEpisodeColumnItem(show: MediaItemUi): HomeRowItem = HomeRowItem.Media(
+    HomeMediaUi(
+        itemId = itemId,
+        title = title,
+        subtitle = null,
+        posterUrl = show.posterUrl,
+        overview = overview,
+        backdropUrl = thumbUrl.takeIf { it.isNotBlank() } ?: show.backdropUrl.takeIf { it.isNotBlank() },
+        seriesId = show.itemId,
+        isEpisode = true,
+        availability = availability,
+        resumeTicks = resumeTicks,
+        progressFraction = progressFraction
+    )
+)
 
 data class MediaDetailUiState(
     val item: MediaItemUi? = null,
-    val siblingItemIds: List<String> = emptyList(),
-    val currentItemIndex: Int = -1,
     val mode: MediaDetailMode = MediaDetailMode.MOVIE,
-    val rows: List<MediaDetailRow> = emptyList(),
-    val section: MediaDetailSection = MediaDetailSection.MENU,
-    val rowIndex: Int = 0,
+    val focus: MediaDetailFocus = MediaDetailFocus(),
+    val narrow: Boolean = false,
     val seasons: List<MediaSeasonUi> = emptyList(),
     val seasonIndex: Int = 0,
     val episodes: List<MediaItemUi> = emptyList(),
-    val episodeIndex: Int = 0,
     val cast: List<MediaCastUi> = emptyList(),
-    val castIndex: Int = 0,
     val similar: List<MediaItemUi> = emptyList(),
-    val similarIndex: Int = 0,
+    val transfers: Map<String, MediaTransferProgress> = emptyMap(),
     val isLoading: Boolean = true,
     val isLoadingEpisodes: Boolean = false,
     val errorMessage: String? = null,
@@ -344,60 +426,48 @@ data class MediaDetailUiState(
     val downloadPrompt: MediaDownloadPrompt? = null,
     val menu: MediaMenuState? = null
 ) {
-    val focusedRow: MediaDetailRow? get() = rows.getOrNull(rowIndex)
     val selectedSeason: MediaSeasonUi? get() = seasons.getOrNull(seasonIndex)
-    val focusedEpisode: MediaItemUi? get() = episodes.getOrNull(episodeIndex)
-    val focusedSimilar: MediaItemUi? get() = similar.getOrNull(similarIndex)
     val hasSeasons: Boolean get() = mode == MediaDetailMode.SERIES && seasons.isNotEmpty()
 
-    val lastActionIndex: Int get() = rows.lastActionIndex()
-
     /**
-     * Whether there is another title beside this one in the run the shoulder buttons walk. The run
-     * has a first and a last title rather than being a ring, so both ends answer false and the press
-     * that reaches one is refused instead of landing back where it started.
+     * What focus can move over for the content that has arrived. A show always has an Episodes
+     * section; Cast and More Like This appear once they hold something.
      */
-    val hasPreviousTitle: Boolean get() = currentItemIndex > 0
-    val hasNextTitle: Boolean get() = currentItemIndex >= 0 && currentItemIndex < siblingItemIds.size - 1
-    val hasSiblingTitles: Boolean get() = hasPreviousTitle || hasNextTitle
-
-    /**
-     * The region focus arrives in when it leaves the rail, or null when this title has none. A movie
-     * answers null, which is what makes every crossing out of its rail a refusal.
-     */
-    val contentEntrySection: MediaDetailSection?
-        get() = when {
-            hasSeasons -> MediaDetailSection.SEASONS
-            episodes.isNotEmpty() -> MediaDetailSection.EPISODES
-            cast.isNotEmpty() -> MediaDetailSection.CAST
-            similar.isNotEmpty() -> MediaDetailSection.SIMILAR
-            else -> null
+    val layout: MediaDetailLayout
+        get() {
+            val tokens = ComponentDefaults.MediaDetail
+            return MediaDetailLayout(
+                sections = buildList {
+                    add(MediaDetailSection.OVERVIEW)
+                    if (mode == MediaDetailMode.SERIES) add(MediaDetailSection.EPISODES)
+                    if (cast.isNotEmpty()) add(MediaDetailSection.CAST)
+                    if (similar.isNotEmpty()) add(MediaDetailSection.SIMILAR)
+                },
+                overviewStops = buildList {
+                    add(MediaOverviewStop.OPTIONS)
+                    add(MediaOverviewStop.FAVORITE)
+                    if (mode == MediaDetailMode.MOVIE) add(MediaOverviewStop.DOWNLOAD)
+                    add(MediaOverviewStop.PLAY)
+                    if (item?.overview != null) add(MediaOverviewStop.DESCRIPTION)
+                },
+                seasonCount = if (hasSeasons) seasons.size else 0,
+                seasonIndex = seasonIndex,
+                episodeCount = episodes.size,
+                castCount = cast.size,
+                castColumns = if (narrow) tokens.castColumnsNarrow else tokens.castColumns,
+                similarCount = similar.size,
+                similarColumns = if (narrow) tokens.similarColumnsNarrow else tokens.similarColumns
+            )
         }
 
-    /**
-     * The regions this title has, in the order focus walks down through them. The rail's section
-     * rows read from the same list, so a region can never be reachable one way and not the other.
-     */
-    val contentSections: List<MediaDetailSection>
-        get() = buildList {
-            if (hasSeasons) add(MediaDetailSection.SEASONS)
-            if (episodes.isNotEmpty()) add(MediaDetailSection.EPISODES)
-            if (cast.isNotEmpty()) add(MediaDetailSection.CAST)
-            if (similar.isNotEmpty()) add(MediaDetailSection.SIMILAR)
-        }
+    val shownFocus: MediaDetailFocus get() = focus.within(layout)
 
-    fun sectionAfter(section: MediaDetailSection): MediaDetailSection? {
-        val order = contentSections
-        return order.getOrNull(order.indexOf(section) + 1)
-    }
+    val focusedEpisode: MediaItemUi? get() = layout.episodeRow(shownFocus)?.let { episodes.getOrNull(it) }
 
-    fun sectionBefore(section: MediaDetailSection): MediaDetailSection? {
-        val order = contentSections
-        val index = order.indexOf(section)
-        return if (index > 0) order[index - 1] else null
-    }
-
-    fun rowIndexOf(row: MediaDetailRow): Int? = rows.indexOf(row).takeIf { it >= 0 }
+    val focusedSimilar: MediaItemUi?
+        get() = shownFocus
+            .takeIf { it.section == MediaDetailSection.SIMILAR && it.zone == DetailZone.SECTION }
+            ?.let { similar.getOrNull(it.index) }
 
     val seasonsLoading: Boolean get() = seasonsRefresh == SeasonsRefresh.RUNNING && seasons.isEmpty()
 
@@ -414,15 +484,7 @@ data class MediaDetailUiState(
     )
 
     /**
-     * Whether the expanded header has stood aside. The season and episode region is pinned, so the
-     * header is what yields to it: it is full height while the rail holds focus and collapses to its
-     * sticky form for as long as focus is in the region below.
-     */
-    val isHeaderCollapsed: Boolean get() = section != MediaDetailSection.MENU
-
-    /**
-     * What a plain confirm on the play action starts. For a series that is the episode the user is
-     * up to, which is why the play action can be resumable even though the series itself is not.
+     * What a press on Play starts. For a show that is the episode the viewer is up to.
      */
     val playTarget: MediaItemUi?
         get() = when (mode) {
@@ -433,51 +495,8 @@ data class MediaDetailUiState(
         }
 }
 
-/**
- * Rebuilds the rail for the content that has arrived and keeps focus on something that still exists.
- *
- * Seasons and episodes reach the screen after it has drawn, so the rail grows a row at a time; a
- * season change empties the episodes and takes one away again. Applied to every write that can move
- * either, so the selected row and the open region can never outlive what they point at.
- *
- * It is also where the rail's selection is re-tied to the open region: the row that names the region
- * while one is open, and never past the last action row once none is.
- */
-fun MediaDetailUiState.withRail(): MediaDetailUiState {
-    val rebuilt = buildMediaRail(
-        mode = mode,
-        hasSeasons = hasSeasons,
-        hasEpisodes = episodes.isNotEmpty(),
-        hasCast = cast.isNotEmpty(),
-        hasSimilar = similar.isNotEmpty()
-    )
-    val openSection = when (section) {
-        MediaDetailSection.EPISODES ->
-            if (episodes.isNotEmpty()) section
-            else if (hasSeasons) MediaDetailSection.SEASONS
-            else MediaDetailSection.MENU
-        MediaDetailSection.SEASONS -> if (hasSeasons) section else MediaDetailSection.MENU
-        MediaDetailSection.CAST -> if (cast.isNotEmpty()) section else MediaDetailSection.MENU
-        MediaDetailSection.SIMILAR -> if (similar.isNotEmpty()) section else MediaDetailSection.MENU
-        MediaDetailSection.MENU -> section
-    }
-    val anchoredIndex = when (openSection) {
-        MediaDetailSection.SEASONS -> rebuilt.indexOf(MediaDetailRow.SEASONS)
-        MediaDetailSection.EPISODES -> rebuilt.indexOf(MediaDetailRow.EPISODES)
-        MediaDetailSection.CAST -> rebuilt.indexOf(MediaDetailRow.CAST)
-        MediaDetailSection.SIMILAR -> rebuilt.indexOf(MediaDetailRow.SIMILAR)
-        MediaDetailSection.MENU -> rowIndex.coerceAtMost(rebuilt.lastActionIndex())
-    }.coerceIn(0, rebuilt.lastIndex.coerceAtLeast(0))
-    if (rebuilt == rows && openSection == section && anchoredIndex == rowIndex) return this
-    return copy(rows = rebuilt, rowIndex = anchoredIndex, section = openSection)
-}
-
 const val DEFAULT_GRID_COLUMNS = 5
 
 const val FULL_PERCENT = 100
 
-/**
- * Matches the stored default for the background blur, so the first frame drawn before preferences
- * arrive is the one they are about to confirm rather than a sharp image that then softens.
- */
-const val DEFAULT_BACKDROP_BLUR = 40
+const val UP_NEXT_TAB_KEY = "up-next"

@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.dualscreen.media
 
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +22,6 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +50,7 @@ import com.nendo.argosy.ui.screens.media.components.MediaProgressBar
 import com.nendo.argosy.ui.screens.media.components.MediaSeasonTabs
 import com.nendo.argosy.ui.screens.media.episodeLabel
 import com.nendo.argosy.ui.screens.media.runtimeLabel
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
@@ -164,20 +165,32 @@ private fun TitleBody(state: CompanionMediaState, bottomInset: Dp, onTitleTapped
             item(key = "overview") {
                 Text(
                     text = synopsis,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    style = LocalArgosyType.current.fact,
+                    color = theme.textSecondary,
                     modifier = Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs)
                 )
             }
         }
         if (state.cast.isNotEmpty()) {
-            item(key = "cast-header") { SectionHeader(stringResource(R.string.dual_media_cast_header)) }
+            item(key = "cast-header") {
+                GroupHeader(
+                    title = stringResource(R.string.dual_media_cast_header),
+                    modifier = Modifier.mediaPanelHeaderPadding(),
+                    inset = false
+                )
+            }
             item(key = "cast") {
                 MediaCastRail(cast = state.cast, focusedIndex = 0, isSectionFocused = false, onSelect = {})
             }
         }
         if (state.related.isNotEmpty()) {
-            item(key = "related-header") { SectionHeader(stringResource(R.string.dual_media_related_header)) }
+            item(key = "related-header") {
+                GroupHeader(
+                    title = stringResource(R.string.dual_media_related_header),
+                    modifier = Modifier.mediaPanelHeaderPadding(),
+                    inset = false
+                )
+            }
             items(items = state.related, key = { it.itemId }) { title ->
                 MediaEpisodeRow(
                     episode = title,
@@ -191,22 +204,12 @@ private fun TitleBody(state: CompanionMediaState, bottomInset: Dp, onTitleTapped
     }
 }
 
-@Composable
-private fun SectionHeader(label: String) {
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelLarge,
-        color = LocalArgosyTheme.current.textDim,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(
-            start = Dimens.spacingLg,
-            end = Dimens.spacingLg,
-            top = Dimens.spacingSm,
-            bottom = Dimens.spacingXs
-        )
-    )
-}
+private fun Modifier.mediaPanelHeaderPadding(): Modifier = padding(
+    start = Dimens.spacingLg,
+    end = Dimens.spacingLg,
+    top = Dimens.spacingSm,
+    bottom = Dimens.spacingXs
+)
 
 @Composable
 private fun NowPlayingHero(
@@ -236,7 +239,7 @@ private fun NowPlayingHero(
             modifier = Modifier
                 .width(Dimens.mediaBackdropWidth)
                 .height(Dimens.mediaBackdropHeight)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(theme.surfaceRaised)
         ) {
             AsyncImage(
@@ -264,13 +267,13 @@ private fun NowPlayingHero(
                                 R.string.dual_media_transport_paused_description
                             }
                         ),
-                        tint = if (isPlaying) theme.accentInk else theme.textMute,
+                        tint = if (isPlaying) theme.accentInk else theme.textFaint,
                         modifier = Modifier.size(Dimens.iconSm)
                     )
                 }
                 Text(
                     text = heading,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = LocalArgosyType.current.row,
                     fontWeight = FontWeight.Bold,
                     color = theme.textPrimary,
                     maxLines = 1,
@@ -280,8 +283,8 @@ private fun NowPlayingHero(
             if (catalog.isNotBlank()) {
                 Text(
                     text = catalog,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim,
+                    style = LocalArgosyType.current.fact,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -290,8 +293,8 @@ private fun NowPlayingHero(
                 item.overview?.let { overview ->
                     Text(
                         text = overview,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = theme.textMute,
+                        style = LocalArgosyType.current.fact,
+                        color = theme.textFaint,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )

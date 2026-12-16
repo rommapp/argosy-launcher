@@ -6,12 +6,18 @@ import com.nendo.argosy.data.storage.FileAccessLayerImpl
 import com.nendo.argosy.data.storage.ManagedStorageAccessor
 import com.nendo.argosy.data.storage.RootFileAccessor
 import com.nendo.sigil.SigilFileEntry
+import com.nendo.sigil.SigilReadable
 import io.mockk.every
 import io.mockk.mockk
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.IOException
 
 class FalSigilFileAccessTest {
@@ -28,6 +34,9 @@ class FalSigilFileAccessTest {
     @Before
     fun setUp() {
         every { androidData.isRestrictedAndroidPath(any()) } answers { firstArg<String>().contains("/Android/data/") }
+        every { androidData.reaches(any()) } answers {
+            androidData.isRestrictedAndroidPath(firstArg()) && androidData.isAltAccessSupported()
+        }
         every { androidData.normalizePathForDisplay(any()) } answers { firstArg() }
         every { androidData.isAltAccessSupported() } returns false
         every { root.isAvailable } returns false
@@ -84,5 +93,52 @@ class FalSigilFileAccessTest {
         managedFolder(entries = listOf(card), listable = true)
 
         assertEquals(listOf(SigilFileEntry("Mcd001.ps2", false)), access.list(saveRoot, "memcards"))
+    }
+
+    @get:Rule
+    val dir = TemporaryFolder()
+
+    private class Source(private val bytes: ByteArray, private val endsAt: Int = bytes.size) : SigilReadable {
+        override val size: Long get() = bytes.size.toLong()
+        override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
+            if (position >= endsAt) return -1
+            val count = minOf(length, endsAt - position.toInt())
+            bytes.copyInto(buffer, offset, position.toInt(), position.toInt() + count)
+            return count
+        }
+        override fun close() = Unit
+    }
+
+    @Test
+    fun `a save written in pieces lands whole, in folders made for it`() {
+        val data = ByteArray(3 * 1024 * 1024) { (it % 251).toByte() }
+
+        assertTrue(access.writeFrom(dir.root.path, "nand/user/save/0001/File1.bin", Source(data)))
+
+        assertArrayEquals(data, dir.root.resolve("nand/user/save/0001/File1.bin").readBytes())
+    }
+
+    @Test
+    fun `a source that ends early leaves the save as it was`() {
+        val save = dir.newFile("File1.bin").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+
+        assertFalse(access.writeFrom(dir.root.path, "File1.bin", Source(ByteArray(64) { 9 }, endsAt = 10)))
+
+        assertArrayEquals(byteArrayOf(1, 2, 3), save.readBytes())
+        assertEquals(listOf("File1.bin"), dir.root.list()!!.toList())
+    }
+
+    @Test
+    fun `a file opened for pieces reports its size and reads at any position`() {
+        dir.newFile("File1.bin").writeBytes(byteArrayOf(0, 1, 2, 3, 4, 5))
+        val buffer = ByteArray(2)
+
+        access.open(dir.root.path, "File1.bin")!!.use { file ->
+            assertEquals(6L, file.size)
+            assertEquals(2, file.read(3, buffer, 0, 2))
+        }
+
+        assertArrayEquals(byteArrayOf(3, 4), buffer)
+        assertNull(access.open(dir.root.path, "missing.bin"))
     }
 }

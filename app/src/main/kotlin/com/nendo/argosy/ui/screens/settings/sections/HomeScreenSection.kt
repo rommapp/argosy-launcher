@@ -48,6 +48,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.delegates.DisplaySettingsDelegate
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -147,10 +148,7 @@ internal sealed class HomeScreenItem(
                 isHomeLayoutFieldShown(it.homeLayout, field)
             }
         }
-    ) {
-        override val keywordsRes: Int?
-            get() = if (this.field == HomeLayoutSettingField.AUTO_GRID_LANES) R.string.ui_home_layout_lanes_rows else null
-    }
+    )
 
     data object InstalledOnly : Row(
         key = "installedOnly",
@@ -190,14 +188,15 @@ internal sealed class HomeScreenItem(
                     state.homeBackgroundMode == HomeBackgroundMode.GAME_ART)
 
         private fun drawsBackgroundArt(state: DisplayState): Boolean = when (state.homeLayout.selected) {
-            HomeLayoutKind.CAROUSEL -> true
-            HomeLayoutKind.AUTO_GRID, HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
+            HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
+            HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
         }
 
         private fun showsRail(kind: HomeLayoutKind, field: HomeLayoutSettingField): Boolean = when (kind) {
             HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
             HomeLayoutKind.CUSTOM_GRID -> false
-            HomeLayoutKind.COLUMNS -> field != HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES
+            HomeLayoutKind.COLUMNS -> field != HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES &&
+                field != HomeLayoutSettingField.RAIL_RECOMMENDATIONS
         }
 
         private fun playsVideo(state: DisplayState): Boolean =
@@ -329,11 +328,14 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
             when (item) {
-                is HomeScreenItem.Header -> HomeScreenSectionHeader(stringResource(item.titleRes))
+                is HomeScreenItem.Header -> GroupHeader(
+                    title = stringResource(item.titleRes),
+                    modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                    inset = false
+                )
 
                 is HomeScreenItem.Background -> SegmentedPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_background_subtitle),
                     options = HomeBackgroundMode.entries.map { stringResource(homeBackgroundModeLabelRes(it)) },
                     selectedIndex = HomeBackgroundMode.entries.indexOf(display.homeBackgroundMode),
                     isFocused = isFocused(item),
@@ -365,11 +367,11 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is HomeScreenItem.Blur -> SliderPreference(
                     title = stringResource(item.labelRes),
-                    value = display.backgroundBlur / 10,
+                    value = display.homeArtBlur / 10,
                     minValue = 0,
                     maxValue = 10,
                     isFocused = isFocused(item),
-                    onAdjust = { viewModel.adjustBackgroundBlur(it * SettingsInputHandler.SLIDER_STEP) }
+                    onAdjust = { viewModel.adjustHomeArtBlur(it * SettingsInputHandler.SLIDER_STEP) }
                 )
 
                 is HomeScreenItem.Saturation -> SliderPreference(
@@ -392,7 +394,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is HomeScreenItem.VideoWallpaper -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_video_wallpaper_subtitle),
                     isEnabled = display.videoWallpaperEnabled,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setVideoWallpaperEnabled(!display.videoWallpaperEnabled) }
@@ -404,8 +405,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                         title = stringResource(item.labelRes),
                         value = delayText,
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleVideoWallpaperDelay() },
-                        onPrev = { viewModel.cycleVideoWallpaperDelay(-1) },
                         options = remember(context) {
                             DisplaySettingsDelegate.VIDEO_DELAY_SECONDS.map { videoDelayLabel(context, it) }
                         },
@@ -421,7 +420,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 is HomeScreenItem.VideoMuted -> {
                     SwitchPreference(
                         title = stringResource(item.labelRes),
-                        subtitle = stringResource(R.string.settings_home_screen_video_muted_subtitle),
                         isEnabled = display.videoWallpaperMuted,
                         isFocused = isFocused(item),
                         onToggle = { viewModel.setVideoWallpaperMuted(it) }
@@ -489,7 +487,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is HomeScreenItem.InstalledOnly -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_installed_only_subtitle),
                     isEnabled = display.installedOnlyHome,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setInstalledOnlyHome(it) }
@@ -500,8 +497,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     subtitle = stringResource(R.string.settings_home_screen_recent_new_games_subtitle),
                     value = recentNewGamesLabel(context, display.recentNewGamesLimit),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleRecentNewGamesLimit() },
-                    onPrev = { viewModel.cycleRecentNewGamesLimit(-1) },
                     options = remember(context) {
                         RecentNewGamesLimit.STEPS.map { recentNewGamesLabel(context, it) }
                     },
@@ -515,7 +510,6 @@ fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is HomeScreenItem.NewBadge -> SegmentedPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_new_badge_subtitle),
                     options = NewBadgePlacement.entries.map { stringResource(newBadgePlacementLabelRes(it)) },
                     selectedIndex = NewBadgePlacement.entries.indexOf(display.newBadgePlacement),
                     isFocused = isFocused(item),
@@ -543,16 +537,6 @@ private fun recentNewGamesLabel(context: android.content.Context, limit: Int): S
         R.plurals.settings_home_screen_recent_new_games_up_to,
         limit,
         limit
-    )
-}
-
-@Composable
-private fun HomeScreenSectionHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
     )
 }
 

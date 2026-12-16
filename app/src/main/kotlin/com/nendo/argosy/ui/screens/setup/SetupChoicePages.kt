@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.SdCard
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -30,10 +29,11 @@ import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.FolderSpace
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
-import com.nendo.argosy.ui.primitives.PanelSectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.setup.components.SetupChoiceRow
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 
 private const val IMAGE_CACHE_FOLDER_NAME = "argosy_images"
 
@@ -93,8 +93,10 @@ internal fun FoldersPage(state: SetupUiState, viewModel: SetupViewModel) {
         ) {
             items(listItems, key = { it.key }) { item ->
                 when (item) {
-                    is FolderListItem.Header -> PanelSectionHeader(
-                        title = stringResource(if (item.games) R.string.setup_folders_group_games else R.string.setup_folders_group_covers)
+                    is FolderListItem.Header -> GroupHeader(
+                        title = stringResource(if (item.games) R.string.setup_folders_group_games else R.string.setup_folders_group_covers),
+                        ruled = true,
+                        inset = false
                     )
                     is FolderListItem.Rom -> RomFolderRow(choices, item.kind, focus == SetupTarget.RomFolder(item.kind)) {
                         viewModel.tap(SetupTarget.RomFolder(item.kind))
@@ -190,8 +192,8 @@ internal fun SaveSyncPage(state: SetupUiState, viewModel: SetupViewModel) {
         if (server.isNotBlank()) {
             Text(
                 text = stringResource(R.string.setup_save_sync_purpose, server),
-                style = MaterialTheme.typography.bodyMedium,
-                color = LocalArgosyTheme.current.textDim,
+                style = LocalArgosyType.current.body,
+                color = LocalArgosyTheme.current.textSecondary,
                 modifier = Modifier.padding(bottom = Dimens.spacingMd),
             )
         }

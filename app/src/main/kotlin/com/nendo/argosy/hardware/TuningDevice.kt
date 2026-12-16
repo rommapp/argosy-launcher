@@ -18,6 +18,11 @@ interface TuningDevice {
 
     val deviceModel: String
 
+    /**
+     * Firmware and kernel build. Anything Auto learned under a different value is discarded.
+     */
+    val fingerprint: String
+
     val steps: ClockSteps?
 
     val stock: ClockLimits?
@@ -56,6 +61,8 @@ class DeviceTuning @Inject constructor(
     override val board: String get() = clockLimits.board
 
     override val deviceModel: String get() = Build.MODEL
+
+    override val fingerprint: String get() = Build.FINGERPRINT + "|" + System.getProperty("os.version").orEmpty()
 
     override val steps: ClockSteps? get() = clockLimits.steps
 

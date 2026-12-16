@@ -29,30 +29,31 @@ class CoreSourceTest {
     private val releaseClient: GitHubReleaseClient = mockk()
 
     private val publishedNames = listOf(
-        "armGBA-1.5-aarch64.AppImage",
-        "armGBA-1.5-aarch64.zip",
-        "armGBA-1.5-android-arm64-v8a.zip",
-        "armGBA-1.5-android-arm64.apk",
-        "armGBA-1.5-android-armeabi-v7a.zip",
-        "armGBA-1.5-android-x86_64.zip",
-        "armGBA-1.5-armv7.zip",
-        "armGBA-1.5-shaders.zip",
-        "armGBA-1.5-x86_64.zip",
+        "arqGBA-2.4-aarch64.AppImage",
+        "arqGBA-2.4-android-arm64.apk",
+        "arqGBA-2.4-shaders.zip",
+        "arqGBA-2.4-x86_64.AppImage",
+        "arq_gba_libretro-2.4-aarch64.zip",
+        "arq_gba_libretro-2.4-android-arm64-v8a.zip",
+        "arq_gba_libretro-2.4-android-armeabi-v7a.zip",
+        "arq_gba_libretro-2.4-android-x86_64.zip",
+        "arq_gba_libretro-2.4-armv7.zip",
+        "arq_gba_libretro-2.4-x86_64.zip",
         "SHA256SUMS"
     )
 
     private fun release(names: List<String> = publishedNames) = GitHubRelease(
-        tagName = "v1.5",
-        name = "armGBA 1.5",
+        tagName = "v2.4",
+        name = "arqGBA 2.4",
         body = null,
         prerelease = false,
         draft = false,
-        htmlUrl = "https://github.com/MagnominusGit/armGBA/releases/tag/v1.5",
+        htmlUrl = "https://github.com/Arqulation/arqGBA/releases/tag/v2.4",
         targetCommitish = null,
         assets = names.map { name ->
             GitHubAsset(
                 name = name,
-                downloadUrl = "https://github.com/MagnominusGit/armGBA/releases/download/v1.5/$name",
+                downloadUrl = "https://github.com/Arqulation/arqGBA/releases/download/v2.4/$name",
                 size = 1L,
                 digest = "sha256:" + "ab".repeat(32)
             )
@@ -76,34 +77,45 @@ class CoreSourceTest {
     }
 
     @Test
-    fun `armGBA comes from its author's GitHub releases for every Game Boy platform`() {
-        assertEquals(CoreSource.GitHubRelease("MagnominusGit", "armGBA", "-android-"), armgba.source)
+    fun `arqGBA comes from its author's renamed GitHub releases for every Game Boy platform`() {
+        assertEquals(
+            CoreSource.GitHubRelease("Arqulation", "arqGBA", "-android-", "arq_gba_libretro_android.so"),
+            armgba.source
+        )
         assertEquals("armgba_libretro_android.so", armgba.fileName)
         assertEquals(setOf("gb", "gbc", "gba"), armgba.platforms)
         assertFalse(armgba.isDefault)
     }
 
     @Test
+    fun `the renamed library is read from the zip and kept under the installed file name`() {
+        assertEquals("arq_gba_libretro_android.so", armgba.archiveEntryName)
+        assertEquals("armgba_libretro_android.so", armgba.fileName)
+        val buildbot = LibretroCoreRegistry.getCoreById("mgba")!!
+        assertEquals(buildbot.fileName, buildbot.archiveEntryName)
+    }
+
+    @Test
     fun `each ABI matches only its own Android zip`() {
         fun matches(abi: String) = publishedNames.filter { source.assetNameMatches(it, abi) }
 
-        assertEquals(listOf("armGBA-1.5-android-arm64-v8a.zip"), matches("arm64-v8a"))
-        assertEquals(listOf("armGBA-1.5-android-armeabi-v7a.zip"), matches("armeabi-v7a"))
-        assertEquals(listOf("armGBA-1.5-android-x86_64.zip"), matches("x86_64"))
+        assertEquals(listOf("arq_gba_libretro-2.4-android-arm64-v8a.zip"), matches("arm64-v8a"))
+        assertEquals(listOf("arq_gba_libretro-2.4-android-armeabi-v7a.zip"), matches("armeabi-v7a"))
+        assertEquals(listOf("arq_gba_libretro-2.4-android-x86_64.zip"), matches("x86_64"))
         assertEquals(emptyList<String>(), matches("x86"))
     }
 
     @Test
     fun `a GitHub core downloads its ABI zip at the release tag with the asset digest`() = runBlocking {
-        coEvery { releaseClient.latestRelease("MagnominusGit", "armGBA") } returns ReleaseLookup.Found(release())
+        coEvery { releaseClient.latestRelease("Arqulation", "arqGBA") } returns ReleaseLookup.Found(release())
 
         val target = manager().resolveDownload(armgba, abi = "arm64-v8a")
 
         assertEquals(
-            "https://github.com/MagnominusGit/armGBA/releases/download/v1.5/armGBA-1.5-android-arm64-v8a.zip",
+            "https://github.com/Arqulation/arqGBA/releases/download/v2.4/arq_gba_libretro-2.4-android-arm64-v8a.zip",
             target.url
         )
-        assertEquals("v1.5", target.version)
+        assertEquals("v2.4", target.version)
         assertEquals("ab".repeat(32), target.sha256)
     }
 
@@ -137,8 +149,8 @@ class CoreSourceTest {
     fun `the release tag is the version the update check compares`() = runBlocking {
         coEvery { releaseClient.latestRelease(any(), any()) } returns ReleaseLookup.Found(release())
 
-        assertEquals("v1.5", manager().latestVersion(armgba))
-        assertTrue(LibretroCoreManager.isUpdateAvailable("v1.4", "v1.5", blockedVersion = null))
+        assertEquals("v2.4", manager().latestVersion(armgba))
+        assertTrue(LibretroCoreManager.isUpdateAvailable("v2.0", "v2.4", blockedVersion = null))
     }
 
     @Test

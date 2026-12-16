@@ -21,7 +21,7 @@ fun TicketBalanceChip(balance: Int, modifier: Modifier = Modifier) {
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = modifier
-            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(Dimens.radiusMd))
+            .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(Dimens.radiusControl))
             .padding(horizontal = 12.dp, vertical = 6.dp)
     )
 }

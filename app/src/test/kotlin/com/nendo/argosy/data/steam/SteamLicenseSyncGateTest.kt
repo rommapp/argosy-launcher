@@ -31,11 +31,11 @@ class SteamLicenseSyncGateTest {
         imageCacheManager = mockk(relaxed = true),
         steamRepository = mockk(relaxed = true),
         steamIgdbResolver = mockk(relaxed = true),
-        preferencesRepository = mockk(relaxed = true),
         syncPreferencesRepository = mockk(relaxed = true),
         steamLibraryRepair = mockk(relaxed = true),
         gameArtDao = mockk(relaxed = true),
-        steamConnection = { connection }
+        steamConnection = { connection },
+        steamAchievements = mockk(relaxed = true)
     )
 
     @Before

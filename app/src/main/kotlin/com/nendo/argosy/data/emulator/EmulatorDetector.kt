@@ -4,15 +4,17 @@ import android.content.Context
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.util.Log
-import com.nendo.argosy.data.emulator.definitions.CustomEmulatorRepository
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
@@ -38,26 +40,23 @@ data class InstalledEmulator(
 )
 
 @Singleton
-class EmulatorDetector private constructor(
-    private val context: Context,
-    private val customEmulatorRepository: CustomEmulatorRepository?,
-    @Suppress("UNUSED_PARAMETER") marker: Unit
+class EmulatorDetector @Inject constructor(
+    @ApplicationContext private val context: Context
 ) {
-    @Inject
-    constructor(
-        @ApplicationContext context: Context,
-        customEmulatorRepository: CustomEmulatorRepository
-    ) : this(context, customEmulatorRepository, Unit)
-
-    internal constructor(context: Context) : this(context, null, Unit)
-
     private val _installedEmulators = MutableStateFlow<List<InstalledEmulator>>(emptyList())
     val installedEmulators: StateFlow<List<InstalledEmulator>> = _installedEmulators.asStateFlow()
 
     private val packageManager: PackageManager = context.packageManager
 
+    /**
+     * Detects again each time [packageChanges] reports an install, update or removal, so a newly
+     * installed emulator shows in every picker without restarting Argosy.
+     */
+    fun watchInstalls(scope: CoroutineScope, packageChanges: Flow<String>) {
+        scope.launch { packageChanges.collect { detectEmulators() } }
+    }
+
     suspend fun detectEmulators(): List<InstalledEmulator> = withContext(Dispatchers.IO) {
-        customEmulatorRepository?.reload()
         val installed = mutableListOf<InstalledEmulator>()
         val detectedPackages = mutableSetOf<String>()
 

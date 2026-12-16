@@ -71,16 +71,6 @@ internal class ThemeMusicSectionInput(
                 viewModel.adjustAmbientAudioGameVolume(direction)
                 return InputResult.HANDLED
             }
-            ThemeMusicItem.BgmToggle -> {
-                val target = direction > 0
-                if (target == state.ambientAudio.enabled) return InputResult.handled(SoundType.SILENT)
-                viewModel.setAmbientAudioEnabled(target)
-                return InputResult.toggled(target, if (target) SoundType.TOGGLE else SoundType.SILENT)
-            }
-            ThemeMusicItem.BgmShuffle ->
-                return toggleLeftRight(direction, state.ambientAudio.shuffle) { viewModel.setAmbientAudioShuffle(it) }
-            ThemeMusicItem.GameThemeToggle ->
-                return toggleLeftRight(direction, state.ambientAudio.gameDetailThemeEnabled) { viewModel.setGameDetailThemeEnabled(it) }
             else -> {}
         }
         return InputResult.UNHANDLED

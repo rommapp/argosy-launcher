@@ -1,7 +1,5 @@
 <resources>
     <string name="dock_reorder_save_failed">Couldn’t save dock order. Please try again.</string>
-    <!-- Footer hint on a focused dock app: holding the button opens that app's menu -->
-    <string name="dock_hint_options">Hold for options</string>
     <string name="dock_reorder_move_left">Move left</string>
     <string name="dock_reorder_move_right">Move right</string>
     <string name="dock_accessibility_label">Dock</string>

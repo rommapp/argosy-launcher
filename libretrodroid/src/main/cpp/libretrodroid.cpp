@@ -740,6 +740,10 @@ void LibretroDroid::pause() {
 }
 
 void LibretroDroid::step() {
+    if (video) {
+        video->setFrameDirection(rewinding && rewindBuffer ? -1 : 1);
+    }
+
     if (rewinding && rewindBuffer) {
         bool hadAudio = audioEnabled;
         audioEnabled = false;

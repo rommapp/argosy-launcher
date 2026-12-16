@@ -1,8 +1,8 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.preferences.DisplayPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.domain.model.CustomGridConfig
 import com.nendo.argosy.domain.model.GridAxis
 import com.nendo.argosy.domain.model.HomeLayoutSettings
@@ -23,22 +23,22 @@ private const val OWNER = 4L
 
 class HomeLayoutWriterTest {
 
-    private val preferences = mockk<UserPreferencesRepository>(relaxed = true)
+    private val preferences = mockk<DisplayPreferencesRepository>(relaxed = true)
     private val homeTileRepository = mockk<HomeTileRepository>(relaxed = true)
     private val syncPreferences = mockk<SyncPreferencesRepository>(relaxed = true).also {
         coEvery { it.getRommUserId() } returns OWNER
     }
 
     private val writer = HomeLayoutWriter(
-        preferencesRepository = preferences,
+        displayPreferencesRepository = preferences,
         customGridShapeStore = CustomGridShapeStore(),
         homeTileRepository = homeTileRepository,
         syncPreferencesRepository = syncPreferences
     )
 
     private fun stored(grid: CustomGridConfig) {
-        every { preferences.userPreferences } returns flowOf(
-            UserPreferences(homeLayout = HomeLayoutSettings(customGrid = grid))
+        every { preferences.preferences } returns flowOf(
+            DisplayPreferences(homeLayout = HomeLayoutSettings(customGrid = grid))
         )
     }
 

@@ -34,59 +34,48 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.primitives.ActionButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.nendo.argosy.ui.primitives.ArgosyToggle
 import com.nendo.argosy.ui.primitives.ArgosyTrackSlider
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.PanelSectionHeader
+import com.nendo.argosy.ui.primitives.EnumForm
+import com.nendo.argosy.ui.primitives.EnumHost
+import com.nendo.argosy.ui.primitives.FocusedEnumPickerRequest
+import com.nendo.argosy.ui.primitives.RowActionButton
+import com.nendo.argosy.ui.primitives.RowIcon
+import com.nendo.argosy.ui.primitives.RowValue
 import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.primitives.SwitchChip
 import com.nendo.argosy.ui.primitives.SwitchedTrackSlider
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.enumForm
 import com.nendo.argosy.ui.primitives.rememberSwitchedPhase
+import com.nendo.argosy.ui.primitives.rowFrameModifier
+import com.nendo.argosy.ui.primitives.rowPaddingHorizontal
+import com.nendo.argosy.ui.primitives.rowSupportingColor
 import com.nendo.argosy.ui.primitives.segmentedInlineWidth
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.nestedRadius
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlin.math.roundToInt
 
-private val QuickRowFocus = FocusIndicators.ListRow
-
-@Composable
-private fun leadingSlotWidth(): Dp =
-    (ComponentDefaults.SwitchedSlider.chipSizeDp * LocalUiScale.current.scale).dp
-
-@Composable
-private fun quickValueColor(isFocused: Boolean): Color {
-    val theme = LocalArgosyTheme.current
-    val color by animateColorAsState(
-        targetValue = if (isFocused) theme.focusAccent else theme.textDim,
-        animationSpec = Motion.focusColorSpec,
-        label = "quick-value"
-    )
-    return color
-}
+private fun leadingSlotWidth(): Dp = ComponentDefaults.SwitchedSlider.chipSizeDp.dp
 
 @Composable
 fun quickPercentLabel(fraction: Float): String =
     stringResource(R.string.ui_quick_settings_percent, (fraction * 100f).roundToInt())
 
-@Composable
-internal fun QuickSectionHeader(title: String) {
-    PanelSectionHeader(
-        title = title,
-        modifier = Modifier.padding(
-            start = Dimens.spacingMd,
-            end = Dimens.spacingMd,
-            top = Dimens.spacingMd,
-            bottom = Dimens.spacingXs
-        )
-    )
-}
+internal fun Modifier.quickPanelHeaderPadding(): Modifier = padding(
+    start = Dimens.spacingSm + rowPaddingHorizontal,
+    end = Dimens.spacingSm + rowPaddingHorizontal,
+    top = Dimens.spacingMd,
+    bottom = Dimens.spacingXs
+)
 
 @Composable
 internal fun QuickRowFrame(
@@ -98,22 +87,19 @@ internal fun QuickRowFrame(
     onLongClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    val click = when {
-        onClick == null -> Modifier
-        onLongClick != null && enabled -> Modifier.clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
-        else -> Modifier.clickableNoFocus(enabled = enabled, onClick = onClick)
-    }
     Column(
         modifier = modifier
-            .fillMaxWidth()
             .padding(horizontal = Dimens.spacingSm)
-            .heightIn(min = if (twoLine) Dimens.menuRowHeightLg else Dimens.menuRowHeight)
-            .argosyFocusIndicators(focused = isFocused && enabled, indicators = QuickRowFocus, shape = shape)
-            .clip(shape)
-            .alpha(if (enabled) 1f else ComponentDefaults.QuickPanel.disabledContentAlpha)
-            .then(click)
-            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
+            .then(
+                rowFrameModifier(
+                    focused = isFocused && enabled,
+                    enabled = enabled,
+                    radius = nestedRadius(Dimens.radiusContainer, Dimens.spacingSm, Dimens.radiusControl),
+                    minHeight = if (twoLine) Dimens.menuRowHeightLg else Dimens.menuRowHeight,
+                    onClick = onClick,
+                    onLongClick = onLongClick
+                )
+            ),
         verticalArrangement = Arrangement.Center,
         content = content
     )
@@ -132,7 +118,7 @@ private fun QuickLabelLine(
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge,
+            style = LocalArgosyType.current.row,
             color = LocalArgosyTheme.current.textPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -144,21 +130,22 @@ private fun QuickLabelLine(
 
 @Composable
 private fun QuickRowIcon(icon: ImageVector, isFocused: Boolean) {
-    Icon(
-        imageVector = icon,
-        contentDescription = null,
-        tint = quickValueColor(isFocused),
-        modifier = Modifier.size(Dimens.iconMd)
-    )
+    RowIcon(icon = icon, focused = isFocused)
 }
 
 @Composable
 internal fun QuickValueText(text: String, isFocused: Boolean) {
+    RowValue(text = text, focused = isFocused)
+}
+
+@Composable
+private fun QuickSupportingText(text: String, maxLines: Int, color: Color = rowSupportingColor()) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = quickValueColor(isFocused),
-        maxLines = 1
+        style = LocalArgosyType.current.caption,
+        color = color,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis
     )
 }
 
@@ -196,15 +183,7 @@ internal fun QuickToggleRow(
             ArgosyToggle(checked = checked, onToggle = { toggle() }, focused = isFocused)
         }
         if (description != null) {
-            SecondLine {
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = LocalArgosyTheme.current.textDim,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            SecondLine { QuickSupportingText(description, maxLines = 2) }
         }
     }
 }
@@ -238,8 +217,8 @@ internal fun QuickProfileRow(
                     Spacer(modifier = Modifier.width(Dimens.spacingXs))
                     Text(
                         text = saveLabel,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = theme.focusAccent,
+                        style = LocalArgosyType.current.body,
+                        color = theme.accentInk,
                         maxLines = 1
                     )
                 }
@@ -248,12 +227,10 @@ internal fun QuickProfileRow(
             }
         }
         SecondLine {
-            Text(
+            QuickSupportingText(
                 text = detail,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (detailAccent) theme.focusAccent else theme.textDim,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                color = if (detailAccent) theme.accentInk else rowSupportingColor()
             )
         }
     }
@@ -269,6 +246,25 @@ internal fun QuickStatusRow(
 }
 
 @Composable
+internal fun QuickReadoutRow(
+    icon: ImageVector,
+    label: String,
+    valueText: String,
+    readout: String
+) {
+    QuickRowFrame(isFocused = false, onClick = null, twoLine = true) {
+        QuickLabelLine(
+            label = label,
+            leading = { QuickRowIcon(icon, false) }
+        ) {
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            QuickValueText(valueText, false)
+        }
+        SecondLine { QuickSupportingText(readout, maxLines = 1) }
+    }
+}
+
+@Composable
 internal fun QuickDetailRow(
     icon: ImageVector,
     label: String,
@@ -277,10 +273,11 @@ internal fun QuickDetailRow(
     valueText: String? = null,
     labelWraps: Boolean = false,
     leading: (@Composable (icon: @Composable () -> Unit) -> Unit)? = null,
+    enabled: Boolean = true,
     trailing: @Composable RowScope.() -> Unit = {}
 ) {
     val rowIcon: @Composable () -> Unit = { QuickRowIcon(icon, isFocused) }
-    QuickRowFrame(isFocused = isFocused, onClick = onClick) {
+    QuickRowFrame(isFocused = isFocused, onClick = onClick, enabled = enabled) {
         if (labelWraps) {
             QuickWrappingLabelLine(
                 label = label,
@@ -320,7 +317,7 @@ private fun QuickWrappingLabelLine(
             content = {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = LocalArgosyType.current.row,
                     color = LocalArgosyTheme.current.textPrimary
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, content = trailing)
@@ -448,17 +445,53 @@ internal fun QuickSegmentedRow(
     onFocus: () -> Unit,
     onSelect: (Int) -> Unit,
     inline: Boolean,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    valueText: String? = null
 ) {
     val select: (Int) -> Unit = { index ->
         onFocus()
         onSelect(index)
+    }
+    if (enumForm(options, EnumHost.Narrow) == EnumForm.List) {
+        var listOpen by remember { mutableStateOf(false) }
+        val open = {
+            onFocus()
+            listOpen = true
+        }
+        FocusedEnumPickerRequest(isFocused = isFocused, canOpen = enabled) { listOpen = true }
+        QuickRowFrame(isFocused = isFocused, onClick = open, enabled = enabled) {
+            QuickLabelLine(
+                label = label,
+                leading = { QuickRowIcon(icon, isFocused) }
+            ) {
+                Spacer(modifier = Modifier.width(Dimens.spacingSm))
+                RowValue(
+                    text = valueText ?: options.getOrNull(selectedIndex).orEmpty(),
+                    focused = isFocused,
+                    chosen = true,
+                    onOpen = if (enabled) open else null
+                )
+            }
+        }
+        EnumPickerModal(
+            title = label,
+            options = options,
+            selectedIndex = selectedIndex,
+            onSelect = { index ->
+                listOpen = false
+                select(index)
+            },
+            onDismiss = { listOpen = false },
+            visible = listOpen
+        )
+        return
     }
     QuickRowFrame(isFocused = isFocused, onClick = onFocus, enabled = enabled, twoLine = !inline) {
         QuickLabelLine(
             label = label,
             leading = { QuickRowIcon(icon, isFocused) }
         ) {
+            if (!inline && valueText != null) QuickValueText(valueText, isFocused)
             if (inline) {
                 SegmentedControl(
                     options = options,
@@ -466,7 +499,7 @@ internal fun QuickSegmentedRow(
                     onSelect = select,
                     focused = isFocused,
                     enabled = enabled,
-                    modifier = Modifier.width(segmentedInlineWidth(options.size))
+                    modifier = Modifier.width(segmentedInlineWidth(options))
                 )
             }
         }
@@ -491,6 +524,7 @@ internal fun QuickSegmentedRow(
 internal fun QuickNoticeRow(
     message: String,
     actionLabel: String,
+    actionIcon: ImageVector,
     isFocused: Boolean,
     onAction: () -> Unit,
     enabled: Boolean = true
@@ -502,11 +536,17 @@ internal fun QuickNoticeRow(
         ) {
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodyMedium,
+                style = LocalArgosyType.current.body,
                 color = LocalArgosyTheme.current.textPrimary,
                 modifier = Modifier.weight(1f)
             )
-            ActionButton(label = actionLabel, onClick = onAction, focused = isFocused && enabled, enabled = enabled)
+            RowActionButton(
+                label = actionLabel,
+                icon = actionIcon,
+                focused = isFocused,
+                onClick = onAction,
+                enabled = enabled
+            )
         }
     }
 }

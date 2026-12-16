@@ -4,6 +4,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PendingConflictDao
 import com.nendo.argosy.data.local.dao.PendingSyncQueueDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
+import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.PendingConflictEntity
 import com.nendo.argosy.data.local.entity.SyncType
 import com.nendo.argosy.data.repository.ActiveSaveRepository
@@ -15,6 +16,7 @@ import com.nendo.argosy.data.sync.record
 import com.nendo.argosy.data.sync.toPendingConflict
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.util.runCatchingCancellable
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,7 +35,15 @@ data class SessionSaveInput(
 sealed interface SessionSaveOutcome {
     data object Exempt : SessionSaveOutcome
     data object NothingToSave : SessionSaveOutcome
-    data class Unreadable(val dirPath: String, val emulatorId: String, val damagedFile: String? = null) : SessionSaveOutcome
+    /**
+     * The save could not be read. [atRisk] is true when this device or the server holds a version
+     * of the game's save; the session then stays unsettled for recovery to read it later.
+     */
+    data class Unreadable(
+        val lookup: SaveLookup.Unreadable,
+        val emulatorId: String,
+        val atRisk: Boolean = true
+    ) : SessionSaveOutcome
     data object CacheFailed : SessionSaveOutcome
     data class Synced(
         val cache: SaveCacheManager.CacheResult,
@@ -41,13 +51,14 @@ sealed interface SessionSaveOutcome {
         val conflictId: Long?
     ) : SessionSaveOutcome
 
-    val isSettled: Boolean get() = this !is CacheFailed
+    val isSettled: Boolean get() = this !is CacheFailed && !(this is Unreadable && atRisk)
 }
 
 @Singleton
 class SessionSaveFinalizer @Inject constructor(
     private val gameDao: GameDao,
     private val saveCacheDao: SaveCacheDao,
+    private val saveSyncDao: SaveSyncDao,
     private val pendingSyncQueueDao: PendingSyncQueueDao,
     private val pendingConflictDao: PendingConflictDao,
     private val activeSaveRepository: ActiveSaveRepository,
@@ -80,14 +91,16 @@ class SessionSaveFinalizer @Inject constructor(
         )
         val savePath = when (lookup) {
             is SaveLookup.Unreadable -> {
-                Logger.warn(TAG, "[SaveSync] SESSION gameId=${input.gameId} | Save folder exists but cannot be read | dir=${lookup.dirPath}, emulator=$emulatorId, damaged=${lookup.damagedFile}")
-                if (lookup.damagedFile == null) saveAccessNotices.record(lookup.dirPath, emulatorId)
-                return SessionSaveOutcome.Unreadable(lookup.dirPath, emulatorId, lookup.damagedFile)
+                Logger.warn(TAG, "[SaveSync] SESSION gameId=${input.gameId} | Save cannot be read | dir=${lookup.dirPath}, emulator=$emulatorId, damaged=${lookup.damagedFile}, missingSaveId=${lookup.missingSaveId}")
+                if (lookup.isAccessProblem) saveAccessNotices.record(lookup.dirPath, emulatorId)
+                sendStatesBesideUnsentSave(input, game.title)
+                return SessionSaveOutcome.Unreadable(lookup, emulatorId, atRisk = hasSaveVersion(input.gameId))
             }
-            SaveLookup.Absent -> return SessionSaveOutcome.NothingToSave
+            SaveLookup.Absent -> return finalizeStatesOnly(input, game.title)
             is SaveLookup.Found -> lookup.path
         }
 
+        awaitSettledSave(input.gameId, emulatorId, savePath)
         val activeChannel = snapshotRouter.get().sessionChannel(input.gameId, input.isHardcore, input.channelName)
         val cache = saveCacheManager.get().cacheCurrentSave(
             gameId = input.gameId,
@@ -98,6 +111,7 @@ class SessionSaveFinalizer @Inject constructor(
             isHardcore = input.isHardcore,
             skipDuplicateCheck = false,
             coreName = input.coreName,
+            needsRemoteSync = true,
             claimNewSaves = true
         )
         val cacheId = when (cache) {
@@ -105,10 +119,11 @@ class SessionSaveFinalizer @Inject constructor(
             is SaveCacheManager.CacheResult.Duplicate -> cache.cacheId
             SaveCacheManager.CacheResult.Absent -> {
                 Logger.debug(TAG, "[SaveSync] SESSION gameId=${input.gameId} | No save for this game, nothing to back up | path=$savePath")
-                return SessionSaveOutcome.NothingToSave
+                return finalizeStatesOnly(input, game.title)
             }
             SaveCacheManager.CacheResult.Failed -> {
                 Logger.warn(TAG, "[SaveSync] SESSION gameId=${input.gameId} | Failed to cache save, keeping the session for recovery | path=$savePath")
+                sendStatesBesideUnsentSave(input, game.title)
                 return SessionSaveOutcome.CacheFailed
             }
         }
@@ -131,15 +146,7 @@ class SessionSaveFinalizer @Inject constructor(
                 pendingSyncQueueDao.deleteActiveByGameAndType(input.gameId, SyncType.SAVE_FILE, ownerUserId)
             }
             is SyncSaveOnSessionEndUseCase.Result.Conflict -> {
-                conflictId = pendingConflictDao.record(
-                    sync.upload.toPendingConflict(
-                        fileName = sync.channelName ?: game.title,
-                        slot = sync.channelName,
-                        emulatorId = sync.emulatorId,
-                        localUpdatedAt = sync.upload.localTimestamp,
-                        ownerUserId = ownerUserId ?: PendingConflictEntity.UNATTRIBUTED
-                    )
-                )
+                conflictId = recordConflict(sync, game.title, ownerUserId)
                 saveCacheDao.clearAllDirtyFlags(input.gameId, ownerUserId)
             }
             SyncSaveOnSessionEndUseCase.Result.NoChange,
@@ -150,6 +157,63 @@ class SessionSaveFinalizer @Inject constructor(
         }
         return SessionSaveOutcome.Synced(cache, sync, conflictId)
     }
+
+    /**
+     * Syncs the states of a session too short to back up its save. The save itself is not touched.
+     */
+    suspend fun finalizeStates(input: SessionSaveInput): SessionSaveOutcome {
+        if (input.variantFileId != null || input.isNetplayGuest) return SessionSaveOutcome.Exempt
+        val game = gameDao.getById(input.gameId) ?: return SessionSaveOutcome.NothingToSave
+        return finalizeStatesOnly(input, game.title)
+    }
+
+    private suspend fun finalizeStatesOnly(input: SessionSaveInput, gameTitle: String): SessionSaveOutcome {
+        val channel = snapshotRouter.get().sessionChannel(input.gameId, input.isHardcore, input.channelName)
+        val sync = syncSaveOnSessionEnd.get().syncStatesOnly(
+            gameId = input.gameId,
+            emulatorPackage = input.emulatorPackage,
+            isHardcore = input.isHardcore,
+            channelName = channel
+        ) as? SyncSaveOnSessionEndUseCase.Result.Conflict ?: return SessionSaveOutcome.NothingToSave
+        val conflictId = recordConflict(sync, gameTitle, activeSaveRepository.activeOwnerId())
+        return SessionSaveOutcome.Synced(SaveCacheManager.CacheResult.Absent, sync, conflictId)
+    }
+
+    private suspend fun sendStatesBesideUnsentSave(input: SessionSaveInput, gameTitle: String) {
+        runCatchingCancellable { finalizeStatesOnly(input, gameTitle) }.onFailure {
+            Logger.warn(TAG, "[SaveSync] SESSION gameId=${input.gameId} | States not sent beside the unsent save | ${it.message}")
+        }
+    }
+
+    private suspend fun awaitSettledSave(gameId: Long, emulatorId: String, savePath: String) {
+        var previous = saveCacheManager.get().probeLocalSave(savePath, gameId, emulatorId)
+        repeat(SETTLE_MAX_READS) {
+            kotlinx.coroutines.delay(SETTLE_INTERVAL_MS)
+            val current = saveCacheManager.get().probeLocalSave(savePath, gameId, emulatorId)
+            if (current == previous) return
+            Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | save still changing, waiting for the emulator to finish writing")
+            previous = current
+        }
+        Logger.warn(TAG, "[SaveSync] SESSION gameId=$gameId | save still changing after ${SETTLE_MAX_READS * SETTLE_INTERVAL_MS} ms, caching it as it is")
+    }
+
+    private suspend fun hasSaveVersion(gameId: Long): Boolean =
+        saveCacheDao.countByGame(gameId) > 0 ||
+            saveSyncDao.getByGame(gameId, activeSaveRepository.activeOwnerId()).any { it.rommSaveId != null }
+
+    private suspend fun recordConflict(
+        sync: SyncSaveOnSessionEndUseCase.Result.Conflict,
+        gameTitle: String,
+        ownerUserId: Long?
+    ): Long? = pendingConflictDao.record(
+        sync.upload.toPendingConflict(
+            fileName = sync.channelName ?: gameTitle,
+            slot = sync.channelName,
+            emulatorId = sync.emulatorId,
+            localUpdatedAt = sync.upload.localTimestamp,
+            ownerUserId = ownerUserId ?: PendingConflictEntity.UNATTRIBUTED
+        )
+    )
 
     private suspend fun linkCacheToServer(
         gameId: Long,
@@ -180,5 +244,7 @@ class SessionSaveFinalizer @Inject constructor(
 
     private companion object {
         const val TAG = "SessionSaveFinalizer"
+        const val SETTLE_INTERVAL_MS = 2_000L
+        const val SETTLE_MAX_READS = 5
     }
 }

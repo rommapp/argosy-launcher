@@ -9,7 +9,7 @@ import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.data.music.identity.MusicAccountReader
 import com.nendo.argosy.data.music.identity.MusicAccounts
 import com.nendo.argosy.data.music.identity.MusicTrackIdentities
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMMusicLibraryService
 import com.nendo.argosy.data.remote.romm.RomMMusicTrack
 import com.nendo.argosy.data.remote.romm.RomMResult
@@ -28,7 +28,7 @@ class ResolveMusicQueueUseCase @Inject constructor(
     private val getLocalMusicTrackState: GetLocalMusicTrackStateUseCase,
     private val gameDao: GameDao,
     private val gameFileDao: GameFileDao,
-    private val preferencesRepository: UserPreferencesRepository,
+    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val gameArtDao: GameArtDao,
     private val accountReader: MusicAccountReader
 ) {
@@ -43,7 +43,7 @@ class ResolveMusicQueueUseCase @Inject constructor(
 
     private suspend fun serverPlaylistQueue(selection: MusicSelection.ServerPlaylist): List<MusicQueueTrack> {
         if (!musicLibrary.isConnected()) return emptyList()
-        val token = preferencesRepository.userPreferences.first().rommToken
+        val token = syncPreferencesRepository.preferences.first().rommToken
         val result = musicLibrary.getPlaylistTracks(selection.playlistId)
         if (result !is RomMResult.Success) return emptyList()
         return result.data.toQueue(token, fallbackGame = null, accounts = accountReader.current())
@@ -55,7 +55,7 @@ class ResolveMusicQueueUseCase @Inject constructor(
         val canStream = musicLibrary.isConnected() &&
             musicLibrary.capabilities().supportsMusicTrackRomFilter
         if (romId != null && canStream) {
-            val token = preferencesRepository.userPreferences.first().rommToken
+            val token = syncPreferencesRepository.preferences.first().rommToken
             val result = musicLibrary.getGameTracks(romId, BGM_MIN_DURATION_SECONDS)
             if (result is RomMResult.Success && result.data.isNotEmpty()) {
                 val ordered = result.data.sortedWith(

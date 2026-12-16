@@ -54,7 +54,7 @@ class RomMCollectionSyncLocalMembersTest {
 
         service = RomMCollectionSyncService(
             connectionManager = connectionManager,
-            userPreferencesRepository = mockk(relaxed = true),
+            syncPreferencesRepository = mockk(relaxed = true),
             gameDao = gameDao,
             collectionDao = collectionDao,
             collectionMembershipDao = mockk<CollectionMembershipDao>(relaxed = true),

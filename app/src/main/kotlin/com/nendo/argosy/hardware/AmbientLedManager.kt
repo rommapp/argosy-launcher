@@ -6,7 +6,7 @@ import android.os.Build
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.nendo.argosy.data.preferences.AmbientLedColorMode
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -56,7 +56,7 @@ data class AmbientLedState(
 class AmbientLedManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val ledController: LEDController,
-    private val preferencesRepository: UserPreferencesRepository
+    private val displayPreferencesRepository: DisplayPreferencesRepository
 ) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
@@ -102,7 +102,7 @@ class AmbientLedManager @Inject constructor(
 
     private fun observePreferences() {
         scope.launch {
-            preferencesRepository.userPreferences.collectLatest { prefs ->
+            displayPreferencesRepository.preferences.collectLatest { prefs ->
                 val wasEnabled = isEnabled
                 val oldBrightness = brightnessScalar
 
@@ -178,11 +178,11 @@ class AmbientLedManager @Inject constructor(
         }
     }
 
-    fun setUiColors(primary: Color, secondary: Color?) {
+    fun setUiColor(accent: Color) {
         _state.update {
             it.copy(
-                uiLeftColor = primary,
-                uiRightColor = secondary ?: primary
+                uiLeftColor = accent,
+                uiRightColor = accent
             )
         }
         uiColorsInitialized = true

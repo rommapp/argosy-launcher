@@ -54,7 +54,6 @@
     <string name="settings_missing_empty_title">Keine fehlenden Spiele</string>
     <string name="settings_missing_empty_subtitle">Jedes Spiel auf diesem Gerät hat noch seine Datei</string>
     <string name="settings_missing_find_all_title">Alle auf diesem Gerät suchen</string>
-    <string name="settings_missing_find_all_subtitle">Sucht diese Dateien im Speicher dieses Geräts</string>
     <plurals name="settings_missing_searching">
         <item quantity="one">%d Datei durchsucht...</item>
         <item quantity="other">%d Dateien durchsucht...</item>

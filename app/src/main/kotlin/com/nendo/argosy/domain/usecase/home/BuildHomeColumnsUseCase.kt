@@ -3,6 +3,7 @@ package com.nendo.argosy.domain.usecase.home
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.ownershipTier
 import com.nendo.argosy.domain.model.ColumnsConfig
+import com.nendo.argosy.domain.model.GamesLayoutCount
 import com.nendo.argosy.domain.model.HomeColumn
 import com.nendo.argosy.domain.model.HomeColumnLabel
 import com.nendo.argosy.domain.model.HomeColumnWindow
@@ -25,11 +26,20 @@ const val ALMOST_THERE_MAX_REMAINING_SEC = 3L * 60 * 60
 const val MOST_PLAYED_GENRE_WINDOW_DAYS = 90L
 
 /**
- * How many games one Columns column holds. Every column starts with [HOME_COLUMN_MAX_GAMES]; with
- * every game shown, a column holds all of its games once they have been fetched in full.
+ * Whether a column showing [count] games needs more than the first [HOME_COLUMN_MAX_GAMES] it loads
+ * with, and so fetches in full once focus settles on it.
  */
-fun homeColumnGameLimit(showAllGames: Boolean, fetchedInFull: Boolean): Int =
-    if (showAllGames && fetchedInFull) Int.MAX_VALUE else HOME_COLUMN_MAX_GAMES
+fun homeColumnFetchesInFull(count: GamesLayoutCount): Boolean =
+    (count.limit ?: Int.MAX_VALUE) > HOME_COLUMN_MAX_GAMES
+
+/**
+ * How many games one Columns column holds: at most [count], and no more than
+ * [HOME_COLUMN_MAX_GAMES] until the column has been fetched in full.
+ */
+fun homeColumnGameLimit(count: GamesLayoutCount, fetchedInFull: Boolean): Int {
+    val cap = count.limit ?: Int.MAX_VALUE
+    return if (fetchedInFull) cap else minOf(cap, HOME_COLUMN_MAX_GAMES)
+}
 
 /**
  * The ordered Columns loop: themes, then platforms, then media. Empty columns, themes in
@@ -45,7 +55,7 @@ class BuildHomeColumnsUseCase @Inject constructor() {
         config: ColumnsConfig = ColumnsConfig(),
         fullColumns: Set<String> = emptySet()
     ): List<HomeColumn> {
-        val limit = { id: String -> homeColumnGameLimit(config.showAllGames, id in fullColumns) }
+        val limit = { id: String -> homeColumnGameLimit(config.count, id in fullColumns) }
         val themes = themeColumns(sources, limit).filter { column ->
             (column.label as? HomeColumnLabel.Theme)?.let { config.showsTheme(it.theme) } ?: true
         }
@@ -74,6 +84,7 @@ class BuildHomeColumnsUseCase @Inject constructor() {
         val genre = mostPlayedGenre(sources.genrePlay)
         return listOfNotNull(
             theme(HomeColumnTheme.CONTINUE, sources.recent, limit),
+            theme(HomeColumnTheme.RECOMMENDATIONS, sources.recommended, limit),
             theme(HomeColumnTheme.PLAY_IT_AGAIN, sources.playItAgain, limit),
             theme(HomeColumnTheme.ALMOST_THERE, sources.almostThere, limit),
             theme(HomeColumnTheme.FRIENDS_PLAYING, friendsOrder(sources.friendsPlaying), limit),

@@ -40,120 +40,14 @@ static void printGLString(const char *name, GLenum s) {
     LOGI("GL %s = %s\n", name, v);
 }
 
-GLuint loadShader(GLenum shaderType, const char* pSource) {
-    GLuint shader = glCreateShader(shaderType);
-    if (shader) {
-        glShaderSource(shader, 1, &pSource, nullptr);
-        glCompileShader(shader);
-        GLint compiled = 0;
-        glGetShaderiv(shader, GL_COMPILE_STATUS, &compiled);
-        if (!compiled) {
-            GLint infoLen = 0;
-            glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &infoLen);
-            if (infoLen) {
-                char* buf = (char*) malloc(infoLen);
-                if (buf) {
-                    glGetShaderInfoLog(shader, infoLen, nullptr, buf);
-                    LOGE("Could not compile shader %d:\n%s\n",
-                         shaderType, buf);
-                    free(buf);
-                }
-                glDeleteShader(shader);
-                shader = 0;
-            }
-        }
+ShaderManager::Chain Video::resolveChain(const ShaderManager::Config& config) const {
+    auto shaders = ShaderManager::getShader(config);
+    if (filterMode == 0) {
+        shaders.linearTexture = false;
+    } else if (filterMode == 1) {
+        shaders.linearTexture = true;
     }
-    return shader;
-}
-
-GLuint createProgram(const char* pVertexSource, const char* pFragmentSource) {
-    GLuint vertexShader = loadShader(GL_VERTEX_SHADER, pVertexSource);
-    if (!vertexShader) {
-        return 0;
-    }
-
-    GLuint pixelShader = loadShader(GL_FRAGMENT_SHADER, pFragmentSource);
-    if (!pixelShader) {
-        return 0;
-    }
-
-    GLuint program = glCreateProgram();
-    if (program) {
-        glAttachShader(program, vertexShader);
-        glAttachShader(program, pixelShader);
-        glLinkProgram(program);
-        GLint linkStatus = GL_FALSE;
-        glGetProgramiv(program, GL_LINK_STATUS, &linkStatus);
-        if (linkStatus != GL_TRUE) {
-            GLint bufLength = 0;
-            glGetProgramiv(program, GL_INFO_LOG_LENGTH, &bufLength);
-            if (bufLength) {
-                char* buf = (char*) malloc(bufLength);
-                if (buf) {
-                    glGetProgramInfoLog(program, bufLength, nullptr, buf);
-                    LOGE("Could not link program:\n%s\n", buf);
-                    free(buf);
-                }
-            }
-            glDeleteProgram(program);
-            program = 0;
-        }
-    }
-    return program;
-}
-
-bool Video::tryBuildShaderChain(const ShaderManager::Chain& shaders, std::vector<ShaderChainEntry>& outChain) {
-    outChain.clear();
-
-    for (const auto& item : shaders.passes) {
-        auto shader = ShaderChainEntry { };
-
-        shader.gProgram = createProgram(item.vertex.data(), item.fragment.data());
-        if (!shader.gProgram) {
-            LOGE("Shader pass failed to compile, will fall back to default shader");
-            for (auto& entry : outChain) {
-                if (entry.gProgram) glDeleteProgram(entry.gProgram);
-            }
-            outChain.clear();
-            return false;
-        }
-
-        shader.gvPositionHandle = glGetAttribLocation(shader.gProgram, "vPosition");
-        if (shader.gvPositionHandle == -1)
-            shader.gvPositionHandle = glGetAttribLocation(shader.gProgram, "VertexCoord");
-
-        shader.gvCoordinateHandle = glGetAttribLocation(shader.gProgram, "vCoordinate");
-        if (shader.gvCoordinateHandle == -1)
-            shader.gvCoordinateHandle = glGetAttribLocation(shader.gProgram, "TexCoord");
-
-        shader.gTextureHandle = glGetUniformLocation(shader.gProgram, "texture");
-        if (shader.gTextureHandle == -1)
-            shader.gTextureHandle = glGetUniformLocation(shader.gProgram, "Texture");
-
-        shader.gPreviousPassTextureHandle = glGetUniformLocation(shader.gProgram, "previousPass");
-
-        shader.gTextureSizeHandle = glGetUniformLocation(shader.gProgram, "textureSize");
-        if (shader.gTextureSizeHandle == -1)
-            shader.gTextureSizeHandle = glGetUniformLocation(shader.gProgram, "TextureSize");
-
-        shader.gScreenDensityHandle = glGetUniformLocation(shader.gProgram, "screenDensity");
-
-        shader.gOrigTextureHandle = glGetUniformLocation(shader.gProgram, "OrigTexture");
-        shader.gOrigTextureSizeHandle = glGetUniformLocation(shader.gProgram, "OrigTextureSize");
-        shader.gOrigInputSizeHandle = glGetUniformLocation(shader.gProgram, "OrigInputSize");
-        shader.gInputSizeHandle = glGetUniformLocation(shader.gProgram, "InputSize");
-        shader.gOutputSizeHandle = glGetUniformLocation(shader.gProgram, "OutputSize");
-        shader.gFrameCountHandle = glGetUniformLocation(shader.gProgram, "FrameCount");
-        shader.gFrameDirectionHandle = glGetUniformLocation(shader.gProgram, "FrameDirection");
-        shader.gMVPMatrixHandle = glGetUniformLocation(shader.gProgram, "MVPMatrix");
-        shader.gGyroscopeHandle = glGetUniformLocation(shader.gProgram, "Gyroscope");
-        shader.gAccelerometerHandle = glGetUniformLocation(shader.gProgram, "Accelerometer");
-        shader.gAccelerometerRestHandle = glGetUniformLocation(shader.gProgram, "AccelerometerRest");
-
-        outChain.push_back(shader);
-    }
-
-    return true;
+    return shaders;
 }
 
 void Video::updateProgram() {
@@ -161,48 +55,27 @@ void Video::updateProgram() {
         return;
     }
 
+    auto shaders = resolveChain(requestedShaderConfig);
+
+    if (loadedShaderType.has_value() && loadedShaderType->sameProgram(requestedShaderConfig)) {
+        loadedShaderType = requestedShaderConfig;
+        pipeline.updateParameters(shaders);
+        return;
+    }
+
     loadedShaderType = requestedShaderConfig;
 
-    auto shaders = ShaderManager::getShader(requestedShaderConfig);
-
-    // Apply filter mode override if set
-    if (filterMode == 0) {
-        shaders.linearTexture = false;  // Nearest
-    } else if (filterMode == 1) {
-        shaders.linearTexture = true;   // Linear/Bilinear
-    }
-    // filterMode == -1 means auto (use shader's default)
-
-    for (auto& entry : shadersChain) {
-        if (entry.gProgram) glDeleteProgram(entry.gProgram);
-    }
-
-    std::vector<ShaderChainEntry> newChain;
-    if (!tryBuildShaderChain(shaders, newChain)) {
+    if (!pipeline.load(shaders, glesVersion)) {
         LOGE("Requested shader failed to compile, falling back to default shader");
-        auto defaultShaders = ShaderManager::getShader(ShaderManager::Config { ShaderManager::Type::SHADER_DEFAULT });
-        if (filterMode == 0) {
-            defaultShaders.linearTexture = false;
-        } else if (filterMode == 1) {
-            defaultShaders.linearTexture = true;
-        }
-
-        if (!tryBuildShaderChain(defaultShaders, newChain)) {
+        shaders = resolveChain(ShaderManager::Config { ShaderManager::Type::SHADER_DEFAULT });
+        if (!pipeline.load(shaders, glesVersion)) {
             LOGE("Default shader also failed to compile - this should not happen");
             throw std::runtime_error("Cannot create default gl program");
         }
-        shaders = defaultShaders;
     }
 
-    shadersChain = std::move(newChain);
-    renderer->setShaders(shaders);
-    shaderSensorUsage = 0;
-    for (const auto& shader : shadersChain) {
-        if (shader.gAccelerometerHandle != -1 || shader.gAccelerometerRestHandle != -1)
-            shaderSensorUsage |= SENSOR_ACCELEROMETER;
-        if (shader.gGyroscopeHandle != -1)
-            shaderSensorUsage |= SENSOR_ACCELEROMETER | SENSOR_GYROSCOPE;
-    }
+    renderer->setSourceLinear(shaders.linearTexture);
+    shaderSensorUsage = pipeline.getSensorUsage();
 }
 
 int Video::prepareShaderAndGetSensorUsage() {
@@ -218,7 +91,6 @@ void Video::renderFrame(bool force) {
         return;
     }
     isDirty = false;
-    frameCount++;
 
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_SCISSOR_TEST);
@@ -262,123 +134,39 @@ void Video::renderFrame(bool force) {
     }
 
     updateProgram();
-    float originalTextureWidth = hwRenderTexture != 0 ? hwFBOWidth : getTextureWidth();
-    float originalTextureHeight = hwRenderTexture != 0 ? hwFBOHeight : getTextureHeight();
-    for (int i = 0; i < shadersChain.size(); ++i) {
-        auto shader = shadersChain[i];
-        auto passData = renderer->getPassData(i);
-        auto isLastPass = i == shadersChain.size() - 1;
 
-        glBindFramebuffer(GL_FRAMEBUFFER, passData.framebuffer.value_or(0));
-
-        glViewport(
-            0,
-            0,
-            passData.width.value_or(videoLayout.getScreenWidth()),
-            passData.height.value_or(videoLayout.getScreenHeight())
-        );
-
-        glUseProgram(shader.gProgram);
-
-        auto vertices = isLastPass ? videoLayout.getForegroundVertices() : videoLayout.getFramebufferVertices();
-        glVertexAttribPointer(shader.gvPositionHandle, 2, GL_FLOAT, GL_FALSE, 0, vertices.data());
-        glEnableVertexAttribArray(shader.gvPositionHandle);
-
-        auto coordinates = i == 0
-            ? videoLayout.getTextureCoordinates()
-            : videoLayout.getFramebufferTextureCoordinates();
-        glVertexAttribPointer(shader.gvCoordinateHandle, 2, GL_FLOAT, GL_FALSE, 0, coordinates.data());
-        glEnableVertexAttribArray(shader.gvCoordinateHandle);
-
-        // For multi-pass shaders: first pass reads original, subsequent passes read previous output
-        GLuint mainTexture = (i > 0 && passData.texture.has_value())
-            ? passData.texture.value()
-            : sourceTexture;
-
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, mainTexture);
-        glUniform1i(shader.gTextureHandle, 0);
-
-        if (shader.gPreviousPassTextureHandle != -1 || shader.gOrigTextureHandle != -1) {
-            glActiveTexture(GL_TEXTURE0 + 1);
-            glBindTexture(GL_TEXTURE_2D, sourceTexture);
-            glUniform1i(shader.gPreviousPassTextureHandle, 1);
-            glUniform1i(shader.gOrigTextureHandle, 1);
-        }
-
-        // Input size: for pass 0 use original, for subsequent passes use previous output size
-        float inputWidth, inputHeight;
-        if (i > 0 && passData.texture.has_value()) {
-            auto prevPassData = renderer->getPassData(i - 1);
-            inputWidth = static_cast<float>(prevPassData.width.value_or(getTextureWidth()));
-            inputHeight = static_cast<float>(prevPassData.height.value_or(getTextureHeight()));
-        } else {
-            inputWidth = getTextureWidth();
-            inputHeight = getTextureHeight();
-        }
-
-        float textureWidth = i > 0 && passData.texture.has_value() ? inputWidth : originalTextureWidth;
-        float textureHeight = i > 0 && passData.texture.has_value() ? inputHeight : originalTextureHeight;
-        glUniform2f(shader.gTextureSizeHandle, textureWidth, textureHeight);
-
-        if (shader.gOrigTextureSizeHandle != -1) {
-            glUniform2f(shader.gOrigTextureSizeHandle, originalTextureWidth, originalTextureHeight);
-        }
-        if (shader.gOrigInputSizeHandle != -1)
-            glUniform2f(shader.gOrigInputSizeHandle, getTextureWidth(), getTextureHeight());
-
-        glUniform1f(shader.gScreenDensityHandle, getScreenDensity());
-
-        if (shader.gInputSizeHandle != -1)
-            glUniform2f(shader.gInputSizeHandle, inputWidth, inputHeight);
-
-        auto passWidth = static_cast<float>(passData.width.value_or(videoLayout.getScreenWidth()));
-        auto passHeight = static_cast<float>(passData.height.value_or(videoLayout.getScreenHeight()));
-        if (isLastPass && !passData.width.has_value()) {
-            auto& bounds = videoLayout.getRelativeForegroundBounds();
-            passWidth = static_cast<float>(videoLayout.getScreenWidth()) * (bounds[2] - bounds[0]);
-            passHeight = static_cast<float>(videoLayout.getScreenHeight()) * (bounds[3] - bounds[1]);
-        }
-
-        if (shader.gOutputSizeHandle != -1)
-            glUniform2f(shader.gOutputSizeHandle, passWidth, passHeight);
-
-        if (shader.gFrameCountHandle != -1)
-            glUniform1i(shader.gFrameCountHandle, static_cast<GLint>(frameCount));
-
-        if (shader.gFrameDirectionHandle != -1)
-            glUniform1i(shader.gFrameDirectionHandle, 1);
-        if (shader.gGyroscopeHandle != -1)
-            glUniform3fv(shader.gGyroscopeHandle, 1, shaderSensorState.data());
-        if (shader.gAccelerometerHandle != -1)
-            glUniform3fv(shader.gAccelerometerHandle, 1, shaderSensorState.data() + 3);
-        if (shader.gAccelerometerRestHandle != -1)
-            glUniform3fv(shader.gAccelerometerRestHandle, 1, shaderSensorState.data() + 6);
-
-        if (shader.gMVPMatrixHandle != -1) {
-            static const GLfloat identity[16] = {
-                1, 0, 0, 0,
-                0, 1, 0, 0,
-                0, 0, 1, 0,
-                0, 0, 0, 1
-            };
-            glUniformMatrix4fv(shader.gMVPMatrixHandle, 1, GL_FALSE, identity);
-        }
-
-        glDrawArrays(GL_TRIANGLES, 0, 6);
-
-        glDisableVertexAttribArray(shader.gvPositionHandle);
-        glDisableVertexAttribArray(shader.gvCoordinateHandle);
-
-        if (shader.gPreviousPassTextureHandle != -1 || shader.gOrigTextureHandle != -1) {
-            glActiveTexture(GL_TEXTURE0 + 1);
-            glBindTexture(GL_TEXTURE_2D, 0);
-        }
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, 0);
-
-        glUseProgram(0);
+    bool advance = frameSerial != renderedSerial;
+    if (advance) {
+        renderedSerial = frameSerial;
+        frameCount++;
     }
+
+    auto& bounds = videoLayout.getRelativeForegroundBounds();
+    ShaderPipeline::Frame frame;
+    frame.sourceTexture = sourceTexture;
+    frame.sourceTextureWidth = hwRenderTexture != 0 ? static_cast<float>(hwFBOWidth) : getTextureWidth();
+    frame.sourceTextureHeight = hwRenderTexture != 0 ? static_cast<float>(hwFBOHeight) : getTextureHeight();
+    frame.sourceInputWidth = getTextureWidth();
+    frame.sourceInputHeight = getTextureHeight();
+    frame.screenWidth = videoLayout.getScreenWidth();
+    frame.screenHeight = videoLayout.getScreenHeight();
+    frame.viewportWidth = static_cast<float>(videoLayout.getScreenWidth()) * (bounds[2] - bounds[0]);
+    frame.viewportHeight = static_cast<float>(videoLayout.getScreenHeight()) * (bounds[3] - bounds[1]);
+    frame.sourceCoordinates = &videoLayout.getTextureCoordinates();
+    frame.frameCoordinates = &videoLayout.getFrameCoordinates();
+    frame.cropCoordinates = &videoLayout.getCropCoordinates();
+    frame.framebufferCoordinates = &videoLayout.getFramebufferTextureCoordinates();
+    frame.framebufferVertices = &videoLayout.getFramebufferVertices();
+    frame.foregroundVertices = &videoLayout.getForegroundVertices();
+    frame.screenDensity = getScreenDensity();
+    frame.sensors = &shaderSensorState;
+    frame.frameCount = frameCount;
+    frame.frameDirection = frameDirection;
+    frame.rotation = videoLayout.getRotationQuarterTurns();
+    frame.originalAspect = videoLayout.getAspectRatio();
+    frame.originalAspectRotated = videoLayout.getRotatedAspectRatio();
+    frame.advance = advance;
+    pipeline.render(frame);
 
     // A cutout bezel is drawn ON TOP of game content and shows it through its transparent
     // middle. A plate has no cutout, so it is drawn behind and the game is placed on it.
@@ -489,6 +277,7 @@ void Video::onNewFrame(const void *data, unsigned width, unsigned height, size_t
             lastFramePitch = pitch;
         }
         isDirty = true;
+        frameSerial++;
     } else if (data == RETRO_HW_FRAME_BUFFER_VALID) {
         renderer->lastFrameSize = { (int)width, (int)height };
         videoLayout.updateContentSize(width, height);
@@ -500,6 +289,7 @@ void Video::onNewFrame(const void *data, unsigned width, unsigned height, size_t
             videoLayout.setHWFrameCrop(0.0f, 0.0f, 0.0f, 0.0f);
         }
         isDirty = true;
+        frameSerial++;
     }
 }
 
@@ -559,10 +349,7 @@ Video::Video(
 }
 
 Video::~Video() {
-    for (auto& entry : shadersChain) {
-        if (entry.gProgram) glDeleteProgram(entry.gProgram);
-    }
-    shadersChain.clear();
+    pipeline.release();
 
     delete renderer;
     renderer = nullptr;
@@ -595,6 +382,10 @@ Video::~Video() {
 void Video::updateShaderType(ShaderManager::Config shaderConfig) {
     requestedShaderConfig = std::move(shaderConfig);
     loadedShaderType = std::nullopt;  // Force shader rebuild on next frame
+}
+
+void Video::setFrameDirection(int direction) {
+    frameDirection = direction < 0 ? -1 : 1;
 }
 
 void Video::setFilterMode(int mode) {
@@ -817,6 +608,7 @@ void Video::resizeHWRenderTarget(unsigned int width, unsigned int height) {
 
 void Video::initializeRenderer(RenderingOptions renderingOptions) {
     auto shaders = ShaderManager::getShader(requestedShaderConfig);
+    glesVersion = renderingOptions.openglESVersion;
 
     if (renderingOptions.hardwareAccelerated) {
         hwAccelerated = true;
@@ -835,7 +627,7 @@ void Video::initializeRenderer(RenderingOptions renderingOptions) {
             renderingOptions.height,
             renderingOptions.useDepth,
             renderingOptions.useStencil,
-            std::move(shaders)
+            shaders.linearTexture
         );
         renderer->lastFrameSize = { (int)renderingOptions.width, (int)renderingOptions.height };
     } else {

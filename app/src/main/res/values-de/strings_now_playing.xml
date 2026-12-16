@@ -7,10 +7,7 @@
     <string name="now_playing_add_to_playlist">Zur Playlist hinzufügen</string>
     <string name="now_playing_running_order">Titelfolge</string>
     <string name="now_playing_current_track">Aktueller Titel</string>
-    <string name="now_playing_hint_previous">Zurück</string>
-    <string name="now_playing_hint_next">Weiter</string>
     <string name="now_playing_hint_queue">Warteschlange</string>
-    <string name="now_playing_hint_options">Optionen</string>
     <string name="now_playing_options_title">Aktuelle Wiedergabe</string>
     <string name="now_playing_option_style">Stil</string>
     <string name="now_playing_option_spin">Drehen</string>
@@ -21,7 +18,6 @@
     <string name="now_playing_layout_shelf">Regal</string>
     <string name="now_playing_layout_simple">Einfach</string>
     <string name="now_playing_quick_open">Aktuelle Wiedergabe</string>
-    <string name="now_playing_hint_skip">10 s springen</string>
     <string name="now_playing_hint_swap_screens">Bildschirme tauschen</string>
     <string name="now_playing_option_layout_single_screen">Gilt, wenn ein Bildschirm verwendet wird.</string>
     <string name="now_playing_stage_position">Titel %1$d von %2$d</string>

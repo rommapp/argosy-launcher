@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,7 +43,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
@@ -119,9 +118,8 @@ private fun WideBody(
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val s = LocalUiScale.current.scale
-    val leadWidth = (DimensionTokens.Layout.setupLeadColumnWidth * s).dp
-    val tvCap = leadWidth + Dimens.spacingXl + (DimensionTokens.Layout.setupContentMaxWidth * s).dp
+    val leadWidth = DimensionTokens.Layout.setupLeadColumnWidth.dp
+    val tvCap = leadWidth + Dimens.spacingXl + DimensionTokens.Layout.setupContentMaxWidth.dp
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,
@@ -222,22 +220,22 @@ private fun LeadText(lead: SetupStepLead, rail: SetupRailState, modifier: Modifi
             Text(
                 text = stringResource(R.string.setup_lead_eyebrow, rail.stepNumber, rail.stepCount)
                     .uppercase(Locale.getDefault()),
-                style = MaterialTheme.typography.labelMedium.copy(
+                style = setupLabelStyle().copy(
                     letterSpacing = ComponentDefaults.QuickPanel.sectionLabelTrackingSp.sp,
                 ),
-                color = theme.textDim,
+                color = theme.textSecondary,
             )
         }
         Text(
             text = stringResource(lead.title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = LocalArgosyType.current.sectionTitle,
             color = theme.textPrimary,
         )
         if (lead.purpose != null) {
             Text(
                 text = stringResource(lead.purpose),
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textDim,
+                style = LocalArgosyType.current.body,
+                color = theme.textSecondary,
             )
         }
     }
@@ -247,8 +245,8 @@ private fun LeadText(lead: SetupStepLead, rail: SetupRailState, modifier: Modifi
 private fun CompanionContextNote() {
     Text(
         text = stringResource(R.string.setup_lead_context_on_other_screen),
-        style = MaterialTheme.typography.bodySmall,
-        color = LocalArgosyTheme.current.textDim,
+        style = LocalArgosyType.current.caption,
+        color = LocalArgosyTheme.current.textSecondary,
         modifier = Modifier.padding(top = Dimens.spacingMd),
     )
 }
@@ -256,7 +254,7 @@ private fun CompanionContextNote() {
 @Composable
 private fun ContextWell(context: @Composable () -> Unit) {
     val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusPanel)
+    val shape = RoundedCornerShape(Dimens.radiusContainer)
     Box(
         modifier = Modifier
             .padding(top = Dimens.spacingMd)
@@ -282,8 +280,8 @@ private fun ContextStrip(context: @Composable () -> Unit) {
 
 @Composable
 private fun ContextText(context: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalContentColor provides LocalArgosyTheme.current.textDim) {
-        ProvideTextStyle(MaterialTheme.typography.bodySmall) {
+    CompositionLocalProvider(LocalContentColor provides LocalArgosyTheme.current.textSecondary) {
+        ProvideTextStyle(LocalArgosyType.current.caption) {
             context()
         }
     }
@@ -304,7 +302,14 @@ private fun SetupActionRow(
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
         ) {
             actions.asReversed().forEach { (index, action) ->
-                SetupActionButton(action, onClick = { onAction(index) }, modifier = Modifier.fillMaxWidth())
+                ActionButton(
+                    label = setupActionLabel(action),
+                    icon = action.icon,
+                    onClick = { onAction(index) },
+                    modifier = Modifier.fillMaxWidth(),
+                    focused = action.focused,
+                    primary = action.primary,
+                )
             }
         }
     } else {
@@ -315,25 +320,25 @@ private fun SetupActionRow(
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd, Alignment.End),
         ) {
             actions.forEach { (index, action) ->
-                SetupActionButton(action, onClick = { onAction(index) })
+                ActionButton(
+                    label = setupActionLabel(action),
+                    icon = action.icon,
+                    onClick = { onAction(index) },
+                    focused = action.focused,
+                    primary = action.primary,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun SetupActionButton(action: SetupAction, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun setupActionLabel(action: SetupAction): String {
     val count = action.labelCount
     val arg = action.labelArg
-    ActionButton(
-        label = when {
-            count != null -> stringResource(action.label, count)
-            arg != null -> stringResource(action.label, arg)
-            else -> stringResource(action.label)
-        },
-        onClick = onClick,
-        modifier = modifier,
-        focused = action.focused,
-        primary = action.primary,
-    )
+    return when {
+        count != null -> stringResource(action.label, count)
+        arg != null -> stringResource(action.label, arg)
+        else -> stringResource(action.label)
+    }
 }

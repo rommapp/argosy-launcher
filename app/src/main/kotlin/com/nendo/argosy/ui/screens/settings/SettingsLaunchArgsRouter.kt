@@ -7,7 +7,6 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.emulator.LaunchMethod
 import com.nendo.argosy.data.emulator.RomBindingFormat
 import com.nendo.argosy.data.local.entity.EmulatorLaunchArgsEntity
-import com.nendo.argosy.ui.common.toNotificationText
 import kotlinx.coroutines.launch
 
 internal fun routeOpenLaunchArgsModal(vm: SettingsViewModel, platformId: Long) {
@@ -184,11 +183,13 @@ internal fun routeOpenAppPickerModal(vm: SettingsViewModel, platformId: Long) {
                 platformName = config.platform.name,
                 platformSlug = config.platform.slug,
                 apps = apps,
-                focusIndex = 0
+                focusIndex = appPickerInitialFocus(apps.size)
             )
         )
     }
 }
+
+internal fun appPickerInitialFocus(appCount: Int): Int = if (appCount > 0) 1 else 0
 
 internal fun routeCloseAppPickerModal(vm: SettingsViewModel) {
     vm.emulatorDelegate.dismissAppPickerModal()
@@ -211,43 +212,12 @@ internal fun routeConfirmAppPickerSelection(vm: SettingsViewModel) {
     val selected = modal.apps.getOrNull(modal.focusIndex - 1) ?: return
     vm.viewModelScope.launch {
         if (modal.createCustomProfile) {
-            val outcome = vm.customEmulatorRepository.createTemplate(
-                platformSlug = modal.platformSlug,
-                packageName = selected.packageName,
-                displayName = selected.displayName
-            )
+            val installed = vm.customEmulatorProfiles.create(modal.platformSlug, selected)
             vm.emulatorDelegate.dismissAppPickerModal()
-            when (outcome) {
-                is com.nendo.argosy.data.emulator.definitions.CreateTemplateOutcome.Success -> {
-                    val installed = vm.emulatorDetector.detectEmulators()
-                        .firstOrNull { it.def.packageName == outcome.emulatorDef.packageName }
-                    if (installed != null) {
-                        vm.configureEmulatorUseCase.setForPlatform(modal.platformId, modal.platformSlug, installed)
-                    }
-                    vm.loadSettings()
-                    val titleRes = if (outcome.alreadyExisted) {
-                        R.string.settings_app_picker_profile_exists_title
-                    } else {
-                        R.string.settings_app_picker_profile_created_title
-                    }
-                    vm.notificationManager.show(
-                        title = com.nendo.argosy.core.notification.NotificationText.Res(titleRes),
-                        subtitle = com.nendo.argosy.core.notification.NotificationText.Raw(outcome.filePath),
-                        type = com.nendo.argosy.core.notification.NotificationType.SUCCESS,
-                        duration = com.nendo.argosy.core.notification.NotificationDuration.LONG
-                    )
-                }
-                is com.nendo.argosy.data.emulator.definitions.CreateTemplateOutcome.Failure -> {
-                    vm.notificationManager.show(
-                        title = com.nendo.argosy.core.notification.NotificationText.Res(
-                            R.string.settings_app_picker_profile_error_title
-                        ),
-                        subtitle = outcome.toNotificationText(),
-                        type = com.nendo.argosy.core.notification.NotificationType.ERROR,
-                        duration = com.nendo.argosy.core.notification.NotificationDuration.LONG
-                    )
-                }
+            if (installed != null) {
+                vm.configureEmulatorUseCase.setForPlatform(modal.platformId, modal.platformSlug, installed)
             }
+            vm.loadSettings()
             return@launch
         }
         vm.configureEmulatorUseCase.setAdHocForPlatform(

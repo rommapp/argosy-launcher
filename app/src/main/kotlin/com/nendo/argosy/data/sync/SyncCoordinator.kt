@@ -29,6 +29,7 @@ import com.nendo.argosy.data.sync.strategy.ReconcilePlan
 import com.nendo.argosy.data.sync.strategy.SaveSyncStrategySelector
 import com.nendo.argosy.util.Logger
 import dagger.Lazy
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -68,8 +69,11 @@ class SyncCoordinator @Inject constructor(
     private val negotiateInventory: NegotiateInventory,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
     private val snapshotRouter: Lazy<com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter>,
-    private val liveSavePath: LiveSavePath
+    private val liveSavePath: LiveSavePath,
+    private val sessionPreferences: com.nendo.argosy.data.preferences.SessionPreferencesRepository
 ) {
+    private suspend fun gameInPlay(): Long? = sessionPreferences.activeSessionFlow.first()?.gameId
+
     companion object {
         private const val TAG = "SyncCoordinator"
         private val NEGOTIATE_COOLDOWN: Duration = Duration.ofMinutes(5)
@@ -288,6 +292,11 @@ class SyncCoordinator @Inject constructor(
                 if (deduped > 0) {
                     Logger.info(TAG, "processQueue: Deduped $deduped redundant save_sync rows")
                 }
+
+                val settled = saveSyncDao.settleRecordsHeldAsSnapshots()
+                if (settled > 0) {
+                    Logger.info(TAG, "processQueue: Settled $settled save_sync rows whose save is already on the server")
+                }
             }
 
             val priorities = if (saveSyncEnabled) {
@@ -339,6 +348,9 @@ class SyncCoordinator @Inject constructor(
             if (saveSyncEnabled) {
                 val dirtySaves = processDirtySaveCaches(signedInUserId)
                 processed += dirtySaves
+
+                val repaired = saveSyncRepository.get().repairStuckUploads()
+                processed += repaired
 
                 val downloaded = saveSyncRepository.get().downloadPendingServerSaves()
                 processed += downloaded
@@ -421,6 +433,8 @@ class SyncCoordinator @Inject constructor(
                 SyncType.ACHIEVEMENT -> false.toOutcome(item)
                 SyncType.SCREENSHOT -> processScreenshot(item, signedInUserId, screenshots)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Logger.error(TAG, "processItem: Exception processing ${item.syncType}", e)
             val reason = e.message ?: e.javaClass.simpleName
@@ -436,8 +450,12 @@ class SyncCoordinator @Inject constructor(
      * than the signed-in one, because the bytes on that path are then not the owner's.
      */
     private suspend fun processSaveFile(item: PendingSyncQueueEntity, signedInUserId: Long?): ItemOutcome {
+        if (gameInPlay() == item.gameId) return ItemOutcome.Deferred("game ${item.gameId} is being played")
         val game = gameDao.getById(item.gameId) ?: return ItemOutcome.Failed("Game ${item.gameId} not found")
-        if (game.localPath == null) {
+        if (!game.runsOnThisDevice) {
+            if (item.cacheId?.let { saveCacheDao.getById(it) } != null) {
+                return ItemOutcome.Deferred("game ${item.gameId} is not on this device; its cached save waits")
+            }
             Logger.debug(TAG, "processSaveFile: dropping queue item for non-local game gameId=${item.gameId}")
             return ItemOutcome.Done
         }
@@ -749,7 +767,8 @@ class SyncCoordinator @Inject constructor(
         kotlinx.coroutines.withTimeoutOrNull(SESSION_END_WAIT_MS) { saveRecoveryGate.awaitSettled() }
             ?: Logger.warn(TAG, "processDirtySaveCaches: a session end is still syncing, draining anyway")
 
-        val dirtySaves = saveCacheDao.getNeedingRemoteSync()
+        val inPlay = gameInPlay()
+        val dirtySaves = saveCacheDao.getNeedingRemoteSync().filterNot { it.gameId == inPlay }
         if (dirtySaves.isEmpty()) return 0
 
         Logger.debug(TAG, "processDirtySaveCaches: Found ${dirtySaves.size} saves needing sync")
@@ -778,7 +797,7 @@ class SyncCoordinator @Inject constructor(
                 dropOffServerFlag(cache)
                 continue
             }
-            if (game.localPath == null) {
+            if (!game.runsOnThisDevice) {
                 Logger.debug(TAG, "processDirtySaveCaches: skipping conflict-check for non-local game gameId=${cache.gameId}")
                 continue
             }
@@ -823,7 +842,7 @@ class SyncCoordinator @Inject constructor(
                 dropOffServerFlag(cache)
                 continue
             }
-            if (game.localPath == null) {
+            if (!game.runsOnThisDevice) {
                 Logger.debug(TAG, "processDirtySaveCaches: skipping channel cache for non-local game gameId=${cache.gameId}, cacheId=${cache.id}")
                 continue
             }
@@ -839,6 +858,11 @@ class SyncCoordinator @Inject constructor(
             if (!cacheFile.exists()) {
                 Logger.warn(TAG, "processDirtySaveCaches: Cache file missing for id=${cache.id}, path=${cache.cachePath}")
                 saveCacheDao.markSyncError(cache.id, "Cache file missing")
+                continue
+            }
+            if (cacheFile.isFile && cacheFile.length() == 0L) {
+                Logger.info(TAG, "processDirtySaveCaches: cache id=${cache.id} gameId=${cache.gameId} is empty, not uploaded")
+                saveCacheDao.clearRemoteSyncFlag(cache.id)
                 continue
             }
 
@@ -956,7 +980,7 @@ class SyncCoordinator @Inject constructor(
                 dropOffServerFlag(cache)
                 continue
             }
-            if (game.localPath == null) {
+            if (!game.runsOnThisDevice) {
                 Logger.debug(TAG, "processDirtySaveCaches: skipping non-channel cache for non-local game gameId=${cache.gameId}, cacheId=${cache.id}")
                 continue
             }

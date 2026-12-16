@@ -36,6 +36,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.core.input.forDevice
 import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.preferences.UserPreferences
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.hardware.ComposeWindowOwner
@@ -49,13 +50,11 @@ import com.nendo.argosy.ui.input.GamepadInput
 import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.LONG_PRESS_THRESHOLD_MS
-import com.nendo.argosy.ui.input.LocalABIconsSwapped
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.LocalModalPresence
-import com.nendo.argosy.ui.input.LocalSwapStartSelect
-import com.nendo.argosy.ui.input.LocalXYIconsSwapped
 import com.nendo.argosy.ui.input.SoundFeedbackManager
-import com.nendo.argosy.ui.input.buttonGlyphSwaps
+import com.nendo.argosy.ui.input.buttonGlyphs
 import com.nendo.argosy.ui.input.gamepadEventFor
 import com.nendo.argosy.ui.theme.ALauncherTheme
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -106,6 +105,7 @@ class ResumeOverlay @Inject constructor(
     @ApplicationContext private val context: Context,
     private val controllerFactory: RunningAppsController.Factory,
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferences: DisplayPreferencesRepository,
     private val ambientLedManager: AmbientLedManager,
     private val controllerTracker: ConnectedControllerTracker,
     private val hapticManager: HapticFeedbackManager,
@@ -313,7 +313,7 @@ class ResumeOverlay @Inject constructor(
         private fun OverlayContent() {
             val preferences by prefs.collectAsState()
             val activePad by controllerTracker.activePad.collectAsState()
-            val swaps = remember(preferences, activePad) { preferences.buttonGlyphSwaps(activePad) }
+            val glyphs = remember(preferences, activePad) { preferences.buttonGlyphs(activePad) }
             val isShown by shown.collectAsState()
             val isLeaving by leaving.collectAsState()
             val behind by screenBehind.collectAsState()
@@ -337,10 +337,10 @@ class ResumeOverlay @Inject constructor(
             ALauncherTheme(viewModel = theme) {
                 CompositionLocalProvider(
                     LocalInputDispatcher provides dispatcher,
+                    com.nendo.argosy.ui.input.LocalHintTapDispatch provides
+                        remember(dispatcher) { com.nendo.argosy.ui.input.hintTapDispatch(dispatcher) },
                     LocalModalPresence provides dispatcher,
-                    LocalABIconsSwapped provides swaps.ab,
-                    LocalXYIconsSwapped provides swaps.xy,
-                    LocalSwapStartSelect provides swaps.startSelect,
+                    LocalButtonGlyphs provides glyphs,
                     LocalFooterHost provides footerHost,
                     LocalImageCacheManager provides imageCacheManager
                 ) {
@@ -385,7 +385,7 @@ class ResumeOverlay @Inject constructor(
                     if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) close(this@Session)
                     return true
                 }
-                val gamepadEvent = prefs.value.controllerProfiles.forDevice(event.deviceId)
+                val gamepadEvent = prefs.value.controls.controllerProfiles.forDevice(event.deviceId)
                     .gamepadEventFor(event.keyCode)
                     ?: return super.dispatchKeyEvent(event)
                 if (gamepadEvent == GamepadEvent.Confirm) return onConfirmKey(event)
@@ -402,6 +402,7 @@ class ResumeOverlay @Inject constructor(
         override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
             ThemeViewModel::class.java -> ThemeViewModel(
                 preferencesRepository = preferencesRepository,
+                displayPreferences = displayPreferences,
                 ambientLedManager = ambientLedManager,
                 connectedControllerTracker = controllerTracker
             )

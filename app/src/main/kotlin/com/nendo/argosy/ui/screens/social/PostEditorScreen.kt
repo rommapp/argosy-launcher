@@ -1,83 +1,82 @@
 package com.nendo.argosy.ui.screens.social
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Send
-import androidx.compose.material.icons.filled.SportsEsports
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import coil.compose.AsyncImage
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.common.rememberFileImageModel
-import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.FooterSpacer
-import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.components.friends.SocialAvatar
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
+import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
-import com.nendo.argosy.ui.screens.doodle.DoodlePreview
-import com.nendo.argosy.ui.screens.doodle.GamePickerItem
-import com.nendo.argosy.ui.screens.gamedetail.components.OptionItem
+import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.ArgosyTextField
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import com.nendo.argosy.ui.primitives.ChoiceChip
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.IconActionButton
+import com.nendo.argosy.ui.primitives.OptionItem
+import com.nendo.argosy.ui.primitives.TextFieldSurface
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.screens.doodle.rememberDecodedDoodle
+
+private const val BODY_MIN_LINES = 4
 
 @Composable
 fun PostEditorScreen(
     onBack: () -> Unit,
     onPosted: () -> Unit,
-    onNavigateToDoodle: (gameId: Int?, gameTitle: String?, gameCoverPath: String?) -> Unit,
+    onNavigateToDoodle: (gameId: Int?, gameTitle: String?, gameCoverPath: String?, doodleData: String?) -> Unit,
     initialDoodleData: String? = null,
     initialDoodleSize: Int? = null,
     initialDoodleGameId: Int? = null,
@@ -87,11 +86,14 @@ fun PostEditorScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val bodyFocusRequester = remember { FocusRequester() }
-    var openKeyboard by remember { mutableStateOf(false) }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
     LaunchedEffect(initialDoodleData, initialDoodleSize) {
-        if (initialDoodleData != null && initialDoodleSize != null) {
-            viewModel.attachDoodle(initialDoodleData, initialDoodleSize)
+        when {
+            initialDoodleData == null -> Unit
+            initialDoodleData.isEmpty() -> viewModel.removeDoodle()
+            initialDoodleSize != null -> viewModel.attachDoodle(initialDoodleData, initialDoodleSize)
         }
     }
 
@@ -101,16 +103,16 @@ fun PostEditorScreen(
         }
     }
 
+    val openDoodle = {
+        val state = viewModel.uiState.value
+        onNavigateToDoodle(state.linkedGameId, state.linkedGameTitle, state.linkedGameCoverPath, state.doodleData)
+    }
     val inputDispatcher = LocalInputDispatcher.current
     val inputHandler = remember(viewModel, onBack, onNavigateToDoodle) {
         PostEditorInputHandler(
             viewModel = viewModel,
-            onOpenKeyboard = { openKeyboard = true },
             onNavigateBack = onBack,
-            onNavigateToDoodle = {
-                val state = viewModel.uiState.value
-                onNavigateToDoodle(state.linkedGameId, state.linkedGameTitle, state.linkedGameCoverPath)
-            }
+            onNavigateToDoodle = openDoodle
         )
     }
 
@@ -128,12 +130,27 @@ fun PostEditorScreen(
         }
     }
 
-    LaunchedEffect(openKeyboard) {
-        if (openKeyboard) {
-            bodyFocusRequester.requestFocus()
-            openKeyboard = false
-        }
+    LaunchedEffect(uiState.bodyKeyboardOpen) {
+        if (uiState.bodyKeyboardOpen) focusManager.clearFocus()
     }
+
+    ControllerKeyboardSession(
+        open = uiState.bodyKeyboardOpen,
+        label = stringResource(R.string.social_posteditor_body_keyboard_label),
+        text = uiState.body,
+        onTextChange = viewModel::setBody,
+        onSubmit = viewModel::closeBodyKeyboard,
+        onClose = viewModel::closeBodyKeyboard,
+        submitLabel = stringResource(R.string.social_posteditor_body_keyboard_submit),
+        placeholder = stringResource(R.string.social_posteditor_body_placeholder),
+        maxLength = POST_BODY_MAX_LENGTH,
+        multiLine = true,
+        onSystemKeyboard = {
+            viewModel.closeBodyKeyboard()
+            bodyFocusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    )
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
@@ -144,96 +161,149 @@ fun PostEditorScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.social_posteditor_screen_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground
-        )
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val tokens = ComponentDefaults.Social
+    val section = uiState.currentSection
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val artWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.createArtWidthDp.dp else tokens.createArtNarrowWidthDp.dp
+        Column(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
+                .fillMaxSize()
+                .padding(
+                    start = tokens.edgeInsetDp.dp,
+                    end = tokens.edgeInsetDp.dp,
+                    top = tokens.topInsetDp.dp,
+                    bottom = withNavBarClearance(Dimens.spacingMd)
+                ),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 12.dp)
-            ) {
-                BodyInput(
-                    body = uiState.body,
-                    onBodyChange = { viewModel.setBody(it) },
-                    isFocused = uiState.currentSection == PostEditorSection.BODY,
-                    focusRequester = bodyFocusRequester,
-                    modifier = Modifier.weight(1f)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                IconActionButton(
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.social_posteditor_footer_back),
+                    onClick = { inputHandler.onBack() }
                 )
+                Text(text = stringResource(R.string.social_posteditor_screen_title), style = type.screenTitle, color = theme.textPrimary)
+            }
 
-                Spacer(modifier = Modifier.height(4.dp))
+            SocialPanel(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    ArtSide(gradient = null, modifier = Modifier.width(artWidth).fillMaxHeight()) {
+                        DoodleTarget(
+                            doodleData = uiState.doodleData,
+                            focused = section == PostEditorSection.DOODLE,
+                            onClick = {
+                                viewModel.focusSection(PostEditorSection.DOODLE)
+                                openDoodle()
+                            }
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxHeight().padding(Dimens.spacingLg),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+                            val author = uiState.author
+                            if (author != null) {
+                                SocialAvatar(displayName = author.displayName, avatarColor = author.avatarColor, size = Dimens.avatarMd, userId = author.id)
+                            }
+                            Text(
+                                text = author?.displayName.orEmpty(),
+                                style = type.row.copy(fontWeight = FontWeight.Bold),
+                                color = theme.textPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = stringResource(R.string.social_posteditor_body_counter, uiState.body.length, POST_BODY_MAX_LENGTH),
+                                style = type.fact,
+                                color = theme.textFaint,
+                                maxLines = 1
+                            )
+                        }
+                        ControllerKeyboardTapTarget(
+                            onTap = viewModel::openBodyKeyboard,
+                            modifier = Modifier.weight(1f).fillMaxWidth()
+                        ) {
+                            ArgosyTextField(
+                                value = uiState.body,
+                                onValueChange = viewModel::setBody,
+                                focused = section == PostEditorSection.BODY,
+                                placeholder = stringResource(R.string.social_posteditor_body_placeholder),
+                                singleLine = false,
+                                minLines = BODY_MIN_LINES,
+                                surface = TextFieldSurface.Sunken,
+                                focusRequester = bodyFocusRequester,
+                                onFocusChanged = { if (it.isFocused) viewModel.closeBodyKeyboard() }
+                            )
+                        }
+                        GameTile(
+                            title = uiState.linkedGameTitle,
+                            coverPath = uiState.linkedGameCoverPath,
+                            playMinutes = uiState.linkedGamePlayMinutes,
+                            focused = section == PostEditorSection.GAME,
+                            onClick = {
+                                viewModel.focusSection(PostEditorSection.GAME)
+                                viewModel.showGamePicker()
+                            }
+                        )
+                    }
+                }
+            }
 
-                Text(
-                    text = stringResource(R.string.social_posteditor_body_counter, uiState.body.length, 2000),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    modifier = Modifier.align(Alignment.End)
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                GameSection(
-                    linkedGameTitle = uiState.linkedGameTitle,
-                    linkedGameCoverPath = uiState.linkedGameCoverPath,
-                    isFocused = uiState.currentSection == PostEditorSection.GAME,
-                    onClick = { viewModel.showGamePicker() }
-                )
-
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
                 if (uiState.showVisibility) {
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    VisibilityToggle(
-                        isPublic = uiState.isPublic,
-                        isFocused = uiState.currentSection == PostEditorSection.VISIBILITY,
-                        onClick = { viewModel.togglePublic() }
+                    Text(
+                        text = stringResource(R.string.social_posteditor_visibility_label),
+                        style = type.body.copy(fontWeight = FontWeight.Bold),
+                        color = theme.textPrimary,
+                        maxLines = 1
+                    )
+                    val visibilityFocused = section == PostEditorSection.VISIBILITY
+                    ChoiceChip(
+                        label = stringResource(R.string.social_posteditor_visibility_public),
+                        selected = uiState.isPublic,
+                        focused = visibilityFocused && uiState.isPublic,
+                        onClick = { if (!uiState.isPublic) viewModel.togglePublic() }
+                    )
+                    ChoiceChip(
+                        label = stringResource(R.string.social_posteditor_visibility_friends_only),
+                        selected = !uiState.isPublic,
+                        focused = visibilityFocused && !uiState.isPublic,
+                        onClick = { if (uiState.isPublic) viewModel.togglePublic() }
                     )
                 }
+                Text(
+                    text = stringResource(
+                        if (uiState.showVisibility && uiState.isPublic) R.string.social_posteditor_visibility_public_desc
+                        else R.string.social_posteditor_visibility_friends_desc
+                    ),
+                    style = type.fact,
+                    color = theme.textFaint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                ActionButton(
+                    label = stringResource(R.string.social_posteditor_footer_discard),
+                    icon = Icons.Default.Delete,
+                    focused = section == PostEditorSection.DISCARD,
+                    onClick = { inputHandler.discard() }
+                )
+                ActionButton(
+                    label = stringResource(R.string.social_posteditor_footer_post),
+                    icon = Icons.Default.Send,
+                    glyph = InputButton.START,
+                    primary = true,
+                    enabled = uiState.canPost,
+                    focused = section == PostEditorSection.POST,
+                    onClick = { if (uiState.canPost) viewModel.showPostConfirm() }
+                )
             }
-
-            DoodleColumn(
-                doodleData = uiState.doodleData,
-                doodleSize = uiState.doodleSize,
-                isFocused = uiState.currentSection == PostEditorSection.DOODLE,
-                onAddDoodle = {
-                    onNavigateToDoodle(uiState.linkedGameId, uiState.linkedGameTitle, uiState.linkedGameCoverPath)
-                },
-                onRemoveDoodle = { viewModel.removeDoodle() }
-            )
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        PostEditorFooter(
-            currentSection = uiState.currentSection,
-            canPost = uiState.canPost,
-            hasContent = uiState.hasContent,
-            hasDoodle = uiState.hasDoodle,
-            linkedGameTitle = uiState.linkedGameTitle,
-            onHintClick = { button ->
-                when (button) {
-                    InputButton.A -> { inputHandler.onConfirm() }
-                    InputButton.Y -> { inputHandler.onSecondaryAction() }
-                    InputButton.START -> { inputHandler.onMenu() }
-                    InputButton.B -> { inputHandler.onBack() }
-                    else -> Unit
-                }
-            }
-        )
     }
 
     if (uiState.showPostConfirm) {
@@ -259,324 +329,104 @@ fun PostEditorScreen(
     }
 
     if (uiState.showGamePicker) {
-        PostGamePickerDialog(
+        GamePickerModal(
+            title = stringResource(R.string.social_postgamepicker_modal_title),
+            placeholder = stringResource(R.string.social_postgamepicker_search_placeholder),
             query = uiState.gamePickerQuery,
             results = uiState.gamePickerResults,
             focusIndex = uiState.gamePickerFocusIndex,
             searchFocused = uiState.gamePickerSearchFocused,
-            onQueryChange = { viewModel.updateGamePickerQuery(it) },
-            onSelectItem = { index ->
-                viewModel.moveGamePickerFocus(index - uiState.gamePickerFocusIndex)
+            keyboardOpen = uiState.gamePickerKeyboardOpen,
+            onQueryChange = viewModel::updateGamePickerQuery,
+            onOpenKeyboard = viewModel::openGamePickerKeyboard,
+            onCloseKeyboard = viewModel::closeGamePickerKeyboard,
+            onSelectIndex = { index ->
+                viewModel.focusGamePickerList()
+                viewModel.moveGamePickerFocus(index)
                 viewModel.selectGame()
             },
-            onDismiss = { viewModel.hideGamePicker() }
+            onDismiss = viewModel::hideGamePicker,
+            clearLabel = stringResource(R.string.social_postgamepicker_no_game)
         )
     }
 }
 
 @Composable
-private fun BodyInput(
-    body: String,
-    onBodyChange: (String) -> Unit,
-    isFocused: Boolean,
-    focusRequester: FocusRequester,
-    modifier: Modifier = Modifier
-) {
+private fun DoodleTarget(doodleData: String?, focused: Boolean, onClick: () -> Unit) {
+    val theme = LocalArgosyTheme.current
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     Box(
-        modifier = modifier
+        modifier = Modifier
+            .padding(Dimens.spacingLg)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .then(
-                if (isFocused) Modifier.border(
-                    2.dp,
-                    MaterialTheme.colorScheme.primary,
-                    RoundedCornerShape(8.dp)
-                )
-                else Modifier
-            )
-            .padding(12.dp)
+            .aspectRatio(1f)
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Ring, shape = shape)
+            .clip(shape)
+            .background(theme.surfaceSunken)
+            .clickableNoFocus(onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
-        if (body.isEmpty()) {
-            Text(
-                text = stringResource(R.string.social_posteditor_body_placeholder),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-            )
-        }
-        BasicTextField(
-            value = body,
-            onValueChange = onBodyChange,
-            textStyle = TextStyle(
-                color = MaterialTheme.colorScheme.onSurface,
-                fontSize = MaterialTheme.typography.bodyMedium.fontSize
-            ),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            singleLine = false,
-            modifier = Modifier
-                .fillMaxSize()
-                .focusRequester(focusRequester)
-        )
-    }
-}
-
-@Composable
-private fun DoodleColumn(
-    doodleData: String?,
-    doodleSize: Int?,
-    isFocused: Boolean,
-    onAddDoodle: () -> Unit,
-    onRemoveDoodle: () -> Unit
-) {
-    Column(
-        modifier = Modifier.width(140.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        if (doodleData != null && doodleSize != null) {
-            val decoded = rememberDecodedDoodle(doodleData)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .then(
-                        if (isFocused) Modifier.border(
-                            2.dp,
-                            MaterialTheme.colorScheme.primary,
-                            RoundedCornerShape(8.dp)
-                        )
-                        else Modifier
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                if (decoded != null) {
-                    DoodlePreview(
-                        canvasSize = decoded.size,
-                        pixels = decoded.pixels,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(4.dp)
-                    )
-                }
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.errorContainer)
-                    .clickableNoFocus(onClick = onRemoveDoodle)
-                    .padding(8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.social_posteditor_doodle_remove_desc),
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                    Text(
-                        text = stringResource(R.string.social_posteditor_doodle_remove_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                }
-            }
+        if (doodleData != null) {
+            PostDoodle(data = doodleData, modifier = Modifier.fillMaxSize())
         } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .then(
-                        if (isFocused) Modifier.border(
-                            2.dp,
-                            MaterialTheme.colorScheme.primary,
-                            RoundedCornerShape(8.dp)
-                        )
-                        else Modifier
-                    )
-                    .clickableNoFocus(onClick = onAddDoodle),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Brush,
-                        contentDescription = stringResource(R.string.social_posteditor_doodle_add_desc),
-                        modifier = Modifier.size(28.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                    )
-                    Text(
-                        text = stringResource(R.string.social_posteditor_doodle_add_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                    )
-                }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                Icon(Icons.Default.Add, contentDescription = null, tint = theme.textSecondary, modifier = Modifier.size(Dimens.iconLg))
+                Text(
+                    text = stringResource(R.string.social_posteditor_doodle_add_label),
+                    style = LocalArgosyType.current.row.copy(fontWeight = FontWeight.Bold),
+                    color = theme.textSecondary
+                )
             }
         }
     }
 }
 
 @Composable
-private fun GameSection(
-    linkedGameTitle: String?,
-    linkedGameCoverPath: String?,
-    isFocused: Boolean,
-    onClick: () -> Unit
-) {
+private fun GameTile(title: String?, coverPath: String?, playMinutes: Int, focused: Boolean, onClick: () -> Unit) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val shape = RoundedCornerShape(Dimens.radiusControl)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .then(
-                if (isFocused) Modifier.border(
-                    2.dp,
-                    MaterialTheme.colorScheme.primary,
-                    RoundedCornerShape(8.dp)
-                )
-                else Modifier
-            )
+            .height(ComponentDefaults.Social.gameTileHeightDp.dp)
+            .background(theme.surfaceSunken, shape)
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
+            .clip(shape)
             .clickableNoFocus(onClick = onClick)
-            .padding(12.dp),
+            .padding(Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
     ) {
-        if (linkedGameCoverPath != null) {
-            AsyncImage(
-                model = rememberFileImageModel(linkedGameCoverPath),
-                contentDescription = linkedGameTitle,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(4.dp))
-            )
+        if (title != null) {
+            GameCover(thumb = null, path = coverPath, modifier = Modifier.height(ComponentDefaults.Social.gameTileCoverHeightDp.dp), contentDescription = title)
         } else {
-            Icon(
-                imageVector = Icons.Default.SportsEsports,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-            )
+            Box(
+                modifier = Modifier
+                    .height(ComponentDefaults.Social.gameTileCoverHeightDp.dp)
+                    .aspectRatio(3f / 4f)
+                    .clip(RoundedCornerShape(Dimens.radiusSmall))
+                    .background(theme.surfaceRaised),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Default.Add, contentDescription = null, tint = theme.textFaint, modifier = Modifier.size(Dimens.iconMd))
+            }
         }
-        Text(
-            text = linkedGameTitle ?: stringResource(R.string.social_posteditor_game_link_placeholder),
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (linkedGameTitle != null) MaterialTheme.colorScheme.onSurface
-            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-        )
-    }
-}
-
-@Composable
-private fun VisibilityToggle(
-    isPublic: Boolean,
-    isFocused: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .then(
-                if (isFocused) Modifier.border(
-                    2.dp,
-                    MaterialTheme.colorScheme.primary,
-                    RoundedCornerShape(8.dp)
-                )
-                else Modifier
-            )
-            .clickableNoFocus(onClick = onClick)
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Icon(
-            imageVector = if (isPublic) Icons.Default.Public else Icons.Default.Lock,
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = if (isPublic) LocalArgosyTheme.current.accentInk
-            else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Column {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
             Text(
-                text = stringResource(
-                    if (isPublic) R.string.social_posteditor_visibility_public
-                    else R.string.social_posteditor_visibility_friends_only
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                text = title ?: stringResource(R.string.social_posteditor_game_link_label),
+                style = type.sectionTitle,
+                color = theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            Text(
-                text = stringResource(
-                    if (isPublic) R.string.social_posteditor_visibility_public_desc
-                    else R.string.social_posteditor_visibility_friends_desc
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-            )
+            if (title != null && playMinutes > 0) {
+                Text(text = stringResource(R.string.social_posteditor_your_play_time), style = type.fact, color = theme.textFaint, maxLines = 1)
+                Text(text = playTimeText(playMinutes), style = type.row, color = theme.textPrimary, maxLines = 1)
+            }
         }
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = theme.textSecondary, modifier = Modifier.size(Dimens.iconMd))
     }
-}
-
-@Composable
-private fun PostEditorFooter(
-    currentSection: PostEditorSection,
-    canPost: Boolean,
-    hasContent: Boolean,
-    hasDoodle: Boolean,
-    linkedGameTitle: String?,
-    onHintClick: ((InputButton) -> Unit)? = null
-) {
-    val editLabel = stringResource(R.string.social_posteditor_footer_edit)
-    val selectLabel = stringResource(R.string.social_posteditor_footer_select)
-    val clearLabel = stringResource(R.string.social_posteditor_footer_clear)
-    val toggleLabel = stringResource(R.string.social_posteditor_footer_toggle)
-    val removeDoodleLabel = stringResource(R.string.social_posteditor_footer_remove_doodle)
-    val addDoodleLabel = stringResource(R.string.social_posteditor_footer_add_doodle)
-    val postLabel = stringResource(R.string.social_posteditor_footer_post)
-    val discardLabel = stringResource(R.string.social_posteditor_footer_discard)
-    val backLabel = stringResource(R.string.social_posteditor_footer_back)
-
-    val hints = buildList {
-        when (currentSection) {
-            PostEditorSection.BODY -> {
-                add(InputButton.A to editLabel)
-            }
-            PostEditorSection.GAME -> {
-                add(InputButton.A to selectLabel)
-                if (linkedGameTitle != null) {
-                    add(InputButton.Y to clearLabel)
-                }
-            }
-            PostEditorSection.VISIBILITY -> {
-                add(InputButton.A to toggleLabel)
-            }
-            PostEditorSection.DOODLE -> {
-                if (hasDoodle) {
-                    add(InputButton.A to removeDoodleLabel)
-                } else {
-                    add(InputButton.A to addDoodleLabel)
-                }
-            }
-        }
-        if (canPost) {
-            add(InputButton.START to postLabel)
-        }
-        add(InputButton.B to if (hasContent) discardLabel else backLabel)
-    }
-    FooterHints(hints = hints, onHintClick = onHintClick)
-    FooterSpacer()
 }
 
 @Composable
@@ -588,30 +438,27 @@ private fun PostConfirmDialog(
     onPost: () -> Unit,
     onCancel: () -> Unit
 ) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Modal(title = stringResource(R.string.social_postconfirm_modal_title)) {
         if (isPosting) {
             Row(
-                modifier = Modifier.padding(vertical = 8.dp),
+                modifier = Modifier.padding(vertical = Dimens.spacingSm),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
             ) {
-                CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                Text(
-                    text = stringResource(R.string.social_postconfirm_posting),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                BusyIndicator(modifier = Modifier.size(Dimens.iconMd))
+                Text(text = stringResource(R.string.social_postconfirm_posting), style = type.body, color = theme.textPrimary)
             }
         } else {
-            val visibility = stringResource(
-                if (hasGame && isPublic) R.string.social_postconfirm_visibility_public
-                else R.string.social_postconfirm_visibility_friends
-            )
             Text(
-                text = visibility,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp)
+                text = stringResource(
+                    if (hasGame && isPublic) R.string.social_postconfirm_visibility_public
+                    else R.string.social_postconfirm_visibility_friends
+                ),
+                style = type.body,
+                color = theme.textSecondary,
+                modifier = Modifier.padding(bottom = Dimens.spacingSm)
             )
             OptionItem(
                 icon = Icons.Default.Send,
@@ -638,9 +485,9 @@ private fun DiscardPostDialog(
     Modal(title = stringResource(R.string.social_discardpost_modal_title)) {
         Text(
             text = stringResource(R.string.social_discardpost_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 8.dp)
+            style = LocalArgosyType.current.body,
+            color = LocalArgosyTheme.current.textSecondary,
+            modifier = Modifier.padding(bottom = Dimens.spacingSm)
         )
         OptionItem(
             icon = Icons.Default.Delete,
@@ -658,350 +505,90 @@ private fun DiscardPostDialog(
     }
 }
 
-@Composable
-private fun PostGamePickerDialog(
-    query: String,
-    results: List<GamePickerItem>,
-    focusIndex: Int,
-    searchFocused: Boolean,
-    onQueryChange: (String) -> Unit,
-    onSelectItem: (Int) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val searchFocusRequester = remember { FocusRequester() }
-    val focusManager = LocalFocusManager.current
-
-    LaunchedEffect(searchFocused) {
-        if (searchFocused) {
-            searchFocusRequester.requestFocus()
-        } else {
-            focusManager.clearFocus()
-        }
-    }
-
-    Modal(
-        title = stringResource(R.string.social_postgamepicker_modal_title),
-        baseWidth = 400.dp,
-        onDismiss = onDismiss,
-        footerHints = buildList {
-            if (searchFocused) {
-                add(InputButton.DPAD_DOWN to stringResource(R.string.social_postgamepicker_hint_browse))
-            } else {
-                add(InputButton.DPAD to stringResource(R.string.social_postgamepicker_hint_navigate))
-                add(InputButton.A to stringResource(R.string.social_postgamepicker_hint_select))
-            }
-            add(InputButton.B to stringResource(R.string.social_postgamepicker_hint_cancel))
-        }
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(
-                    if (searchFocused) MaterialTheme.colorScheme.surfaceVariant
-                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                )
-                .then(
-                    if (searchFocused) Modifier.border(
-                        2.dp,
-                        MaterialTheme.colorScheme.primary,
-                        RoundedCornerShape(8.dp)
-                    )
-                    else Modifier
-                )
-                .padding(12.dp)
-        ) {
-            if (query.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.social_postgamepicker_search_placeholder),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
-            }
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                textStyle = TextStyle(
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = MaterialTheme.typography.bodyMedium.fontSize
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(searchFocusRequester)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        LazyColumn {
-            item {
-                val isNoneFocused = !searchFocused && focusIndex == 0
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(
-                            if (isNoneFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
-                                .compositeOver(MaterialTheme.colorScheme.surface)
-                            else MaterialTheme.colorScheme.surface
-                        )
-                        .clickableNoFocus(onClick = { onSelectItem(0) })
-                        .padding(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.social_postgamepicker_no_game),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (isNoneFocused) LocalArgosyTheme.current.focusLabel
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            itemsIndexed(results) { index, item ->
-                val displayIndex = index + 1
-                val isItemFocused = !searchFocused && focusIndex == displayIndex
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(
-                            if (isItemFocused) LocalArgosyTheme.current.focusAccent.copy(alpha = 0.15f)
-                                .compositeOver(MaterialTheme.colorScheme.surface)
-                            else MaterialTheme.colorScheme.surface
-                        )
-                        .clickableNoFocus(onClick = { onSelectItem(displayIndex) })
-                        .padding(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    if (item.coverPath != null) {
-                        AsyncImage(
-                            model = rememberFileImageModel(item.coverPath),
-                            contentDescription = item.title,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                        )
-                    }
-                    Column {
-                        Text(
-                            text = item.title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (isItemFocused) LocalArgosyTheme.current.focusLabel
-                            else MaterialTheme.colorScheme.onSurface
-                        )
-                        if (item.platform != null) {
-                            Text(
-                                text = item.platform,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (isItemFocused) LocalArgosyTheme.current.focusLabel.copy(alpha = 0.7f)
-                                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-private class PostEditorInputHandler(
+internal class PostEditorInputHandler(
     private val viewModel: PostEditorViewModel,
-    private val onOpenKeyboard: () -> Unit,
     private val onNavigateBack: () -> Unit,
     private val onNavigateToDoodle: () -> Unit
 ) : InputHandler {
 
-    override fun onUp(): InputResult {
+    private fun vertical(delta: Int): InputResult {
         val state = viewModel.uiState.value
-        return when {
-            state.showGamePicker && !state.gamePickerSearchFocused -> {
-                if (state.gamePickerFocusIndex == 0) {
-                    viewModel.focusGamePickerSearch()
-                } else {
-                    viewModel.moveGamePickerFocus(-1)
-                }
-                InputResult.HANDLED
-            }
-            state.showGamePicker -> InputResult.HANDLED
-            state.showPostConfirm -> {
-                viewModel.movePostConfirmFocus(-1)
-                InputResult.HANDLED
-            }
-            state.showDiscardDialog -> {
-                viewModel.moveDiscardFocus(-1)
-                InputResult.HANDLED
-            }
-            else -> {
-                viewModel.previousSection()
-                InputResult.HANDLED
-            }
+        when {
+            state.showGamePicker && delta > 0 && state.gamePickerSearchFocused -> viewModel.focusGamePickerList()
+            state.showGamePicker && delta < 0 && !state.gamePickerSearchFocused && state.gamePickerFocusIndex == 0 ->
+                viewModel.focusGamePickerSearch()
+            state.showGamePicker -> if (!state.gamePickerSearchFocused) viewModel.moveGamePickerFocus(delta)
+            state.showPostConfirm -> viewModel.movePostConfirmFocus(delta)
+            state.showDiscardDialog -> viewModel.moveDiscardFocus(delta)
+            else -> viewModel.moveSection(if (delta < 0) NavDirection.UP else NavDirection.DOWN)
         }
+        return InputResult.HANDLED
     }
 
-    override fun onDown(): InputResult {
-        val state = viewModel.uiState.value
-        return when {
-            state.showGamePicker && state.gamePickerSearchFocused -> {
-                viewModel.focusGamePickerList()
-                InputResult.HANDLED
-            }
-            state.showGamePicker -> {
-                viewModel.moveGamePickerFocus(1)
-                InputResult.HANDLED
-            }
-            state.showPostConfirm -> {
-                viewModel.movePostConfirmFocus(1)
-                InputResult.HANDLED
-            }
-            state.showDiscardDialog -> {
-                viewModel.moveDiscardFocus(1)
-                InputResult.HANDLED
-            }
-            else -> {
-                viewModel.nextSection()
-                InputResult.HANDLED
-            }
-        }
+    private fun horizontal(direction: NavDirection): InputResult {
+        if (!viewModel.uiState.value.anyModal) viewModel.moveSection(direction)
+        return InputResult.HANDLED
     }
 
-    override fun onRight(): InputResult {
-        val state = viewModel.uiState.value
-        if (state.showGamePicker || state.showPostConfirm || state.showDiscardDialog) {
-            return InputResult.UNHANDLED
-        }
-        if (state.currentSection != PostEditorSection.DOODLE) {
-            viewModel.focusDoodle()
-            return InputResult.HANDLED
-        }
-        return InputResult.UNHANDLED
-    }
+    override fun onUp(): InputResult = vertical(-1)
 
-    override fun onLeft(): InputResult {
-        val state = viewModel.uiState.value
-        if (state.showGamePicker || state.showPostConfirm || state.showDiscardDialog) {
-            return InputResult.UNHANDLED
-        }
-        if (state.currentSection == PostEditorSection.DOODLE) {
-            viewModel.focusFromDoodle()
-            return InputResult.HANDLED
-        }
-        return InputResult.UNHANDLED
+    override fun onDown(): InputResult = vertical(1)
+
+    override fun onLeft(): InputResult = horizontal(NavDirection.LEFT)
+
+    override fun onRight(): InputResult = horizontal(NavDirection.RIGHT)
+
+    fun discard() {
+        if (viewModel.uiState.value.hasContent) viewModel.showDiscardDialog() else onNavigateBack()
     }
 
     override fun onConfirm(): InputResult {
         val state = viewModel.uiState.value
-        return when {
-            state.showGamePicker && !state.gamePickerSearchFocused -> {
-                viewModel.selectGame()
-                InputResult.HANDLED
-            }
-            state.showGamePicker -> InputResult.HANDLED
-            state.showPostConfirm -> {
-                if (state.postConfirmFocusIndex == 0) viewModel.post()
-                else viewModel.hidePostConfirm()
-                InputResult.HANDLED
-            }
+        when {
+            state.showGamePicker ->
+                if (state.gamePickerSearchFocused) viewModel.openGamePickerKeyboard() else viewModel.selectGame()
+            state.showPostConfirm -> if (state.postConfirmFocusIndex == 0) viewModel.post() else viewModel.hidePostConfirm()
             state.showDiscardDialog -> {
-                if (state.discardFocusIndex == 0) {
-                    viewModel.hideDiscardDialog()
-                    onNavigateBack()
-                } else {
-                    viewModel.hideDiscardDialog()
-                }
-                InputResult.HANDLED
+                val discard = state.discardFocusIndex == 0
+                viewModel.hideDiscardDialog()
+                if (discard) onNavigateBack()
             }
-            state.currentSection == PostEditorSection.BODY -> {
-                onOpenKeyboard()
-                InputResult.HANDLED
+            else -> when (state.currentSection) {
+                PostEditorSection.BODY -> viewModel.openBodyKeyboard()
+                PostEditorSection.GAME -> viewModel.showGamePicker()
+                PostEditorSection.VISIBILITY -> viewModel.togglePublic()
+                PostEditorSection.DOODLE -> onNavigateToDoodle()
+                PostEditorSection.DISCARD -> discard()
+                PostEditorSection.POST -> if (state.canPost) viewModel.showPostConfirm()
             }
-            state.currentSection == PostEditorSection.GAME -> {
-                viewModel.showGamePicker()
-                InputResult.HANDLED
-            }
-            state.currentSection == PostEditorSection.VISIBILITY -> {
-                viewModel.togglePublic()
-                InputResult.HANDLED
-            }
-            state.currentSection == PostEditorSection.DOODLE -> {
-                if (state.hasDoodle) {
-                    viewModel.removeDoodle()
-                } else {
-                    onNavigateToDoodle()
-                }
-                InputResult.HANDLED
-            }
-            else -> InputResult.UNHANDLED
         }
+        return InputResult.HANDLED
     }
 
     override fun onBack(): InputResult {
         val state = viewModel.uiState.value
-        return when {
-            state.showGamePicker -> {
-                viewModel.hideGamePicker()
-                InputResult.HANDLED
-            }
-            state.showPostConfirm -> {
-                viewModel.hidePostConfirm()
-                InputResult.HANDLED
-            }
-            state.showDiscardDialog -> {
-                viewModel.hideDiscardDialog()
-                InputResult.HANDLED
-            }
-            state.hasContent -> {
-                viewModel.showDiscardDialog()
-                InputResult.HANDLED
-            }
-            else -> {
-                onNavigateBack()
-                InputResult.HANDLED
-            }
+        when {
+            state.showGamePicker -> viewModel.hideGamePicker()
+            state.showPostConfirm -> viewModel.hidePostConfirm()
+            state.showDiscardDialog -> viewModel.hideDiscardDialog()
+            else -> discard()
         }
+        return InputResult.HANDLED
     }
 
     override fun onMenu(): InputResult {
         val state = viewModel.uiState.value
-        if (!state.showPostConfirm && !state.showDiscardDialog && !state.showGamePicker && state.canPost) {
-            viewModel.showPostConfirm()
-            return InputResult.HANDLED
-        }
-        return InputResult.UNHANDLED
+        if (!state.anyModal && state.canPost) viewModel.showPostConfirm()
+        return InputResult.HANDLED
     }
 
-    override fun onSelect(): InputResult = onMenu()
+    override fun onSelect(): InputResult = if (viewModel.uiState.value.anyModal) InputResult.HANDLED else InputResult.UNHANDLED
 
-    override fun onSecondaryAction(): InputResult {
-        val state = viewModel.uiState.value
-        if (state.showPostConfirm || state.showDiscardDialog || state.showGamePicker) return InputResult.HANDLED
-        if (state.currentSection == PostEditorSection.GAME && state.linkedGameTitle != null) {
-            viewModel.clearLinkedGame()
-            return InputResult.HANDLED
-        }
-        return InputResult.UNHANDLED
-    }
+    override fun onSecondaryAction(): InputResult = if (viewModel.uiState.value.anyModal) InputResult.HANDLED else InputResult.UNHANDLED
 
-    override fun onPrevSection(): InputResult {
-        val state = viewModel.uiState.value
-        if (!state.showPostConfirm && !state.showDiscardDialog && !state.showGamePicker) {
-            viewModel.previousSection()
-            return InputResult.HANDLED
-        }
-        return InputResult.UNHANDLED
-    }
+    override fun onContextMenu(): InputResult = if (viewModel.uiState.value.anyModal) InputResult.HANDLED else InputResult.UNHANDLED
 
-    override fun onNextSection(): InputResult {
-        val state = viewModel.uiState.value
-        if (!state.showPostConfirm && !state.showDiscardDialog && !state.showGamePicker) {
-            viewModel.nextSection()
-            return InputResult.HANDLED
-        }
-        return InputResult.UNHANDLED
-    }
+    override fun onPrevSection(): InputResult = vertical(-1)
+
+    override fun onNextSection(): InputResult = vertical(1)
 }

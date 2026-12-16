@@ -12,7 +12,10 @@ import org.junit.Test
 
 class MetadataProvidersFocusTest {
 
-    private val defaultState = SettingsUiState(currentSection = SettingsSection.METADATA_PROVIDERS)
+    private val defaultState = SettingsUiState(
+        currentSection = SettingsSection.METADATA_PROVIDERS,
+        railFocused = false
+    )
 
     @Test
     fun `every row of the default section is reachable`() {

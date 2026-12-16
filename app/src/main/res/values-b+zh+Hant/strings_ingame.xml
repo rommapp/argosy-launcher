@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ingame_settings_back_description">返回</string>
     <string name="ingame_netplay_quality_excellent">極佳</string>
     <string name="ingame_netplay_quality_good">良好</string>
     <string name="ingame_netplay_quality_fair">普通</string>
@@ -91,6 +92,11 @@
     <string name="ingame_raconnect_hardcore">硬核模式</string>
     <string name="ingame_raconnect_casual">一般模式</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements無法使用</string>
+    <string name="ingame_ra_unlock_unlocked">已解鎖</string>
+    <string name="ingame_ra_unlock_hardcore">硬核</string>
+    <plurals name="ingame_ra_unlock_points">
+        <item quantity="other">%d分</item>
+    </plurals>
     <string name="ingame_raconnect_earned">已達成%1$d/%2$d</string>
 
     <string name="ingame_hotkey_quicksave_netplay_title">即時存檔無法使用</string>
@@ -208,14 +214,6 @@
     <string name="ingame_settings_tab_controls">操作</string>
     <string name="ingame_settings_tab_core_options">核心選項</string>
 
-    <string name="ingame_settings_footer_tab">分頁</string>
-    <string name="ingame_settings_footer_video_adjust">調整</string>
-    <string name="ingame_settings_footer_video_select">選擇</string>
-    <string name="ingame_settings_footer_controls_adjust">調整</string>
-    <string name="ingame_settings_footer_controls_select">選擇</string>
-    <string name="ingame_settings_footer_core_options_adjust">調整</string>
-    <string name="ingame_settings_footer_core_options_select">選擇</string>
-    <string name="ingame_settings_footer_back">返回</string>
 
     <string name="ingame_settings_header_controllers">控制器</string>
     <string name="ingame_settings_header_sticks">類比搖桿</string>
@@ -272,16 +270,6 @@
     <string name="ingame_settings_touch_genesis6_title">Genesis六鍵模式</string>
     <string name="ingame_settings_touch_genesis6_subtitle">為Genesis / Mega Drive顯示六個主要按鍵</string>
 
-    <string name="ingame_settings_hud_header">狀態列</string>
-    <string name="ingame_settings_hud_enabled_title">顯示狀態列</string>
-    <string name="ingame_settings_hud_enabled_subtitle">遊玩時在畫面角落顯示小型資訊</string>
-    <string name="ingame_settings_hud_corner_title">角落</string>
-    <string name="ingame_settings_hud_battery_title">電池</string>
-    <string name="ingame_settings_hud_clock_title">時鐘</string>
-    <string name="ingame_settings_hud_playtime_title">本次遊玩時間</string>
-    <string name="ingame_settings_hud_fps_title">FPS</string>
-    <string name="ingame_settings_hud_fps_subtitle">快轉時隱藏</string>
-    <string name="ingame_settings_hud_last_save_title">上次即時存檔</string>
 
     <string name="ingame_coreoptions_per_game_title">遊戲專屬設定</string>
     <string name="ingame_coreoptions_per_game_subtitle_on">變更僅套用於此遊戲</string>
@@ -298,15 +286,10 @@
     <string name="ingame_frame_footer_cancel">取消</string>
     <string name="ingame_frame_adjust_title">調整畫面</string>
     <string name="ingame_frame_footer_move">移動</string>
-    <string name="ingame_frame_footer_zoom">縮放</string>
     <string name="ingame_frame_footer_adjust">調整</string>
     <string name="ingame_frame_footer_reset">重設</string>
     <string name="ingame_frame_footer_done">完成</string>
 
-    <string name="ingame_shader_footer_picker_browse">瀏覽</string>
-    <string name="ingame_shader_footer_picker_select">選擇</string>
-    <string name="ingame_shader_footer_picker_cancel">取消</string>
-    <string name="ingame_shader_footer_shader">著色器</string>
     <string name="ingame_shader_footer_reorder">重新排序</string>
     <string name="ingame_shader_footer_move">移動</string>
     <string name="ingame_shader_footer_cancel">取消</string>
@@ -338,7 +321,6 @@
     <string name="ingame_cheats_footer_filter">篩選</string>
     <string name="ingame_cheats_footer_adjust">調整</string>
     <string name="ingame_cheats_footer_reset">重設</string>
-    <string name="ingame_cheats_footer_tab">分頁</string>
     <string name="ingame_cheats_footer_back">返回</string>
 
     <string name="ingame_cheats_loading">正在掃描記憶體...</string>
@@ -431,6 +413,7 @@
 
     <string name="ingame_libretro_disc_swap_inserted">已放入%1$s</string>
     <string name="ingame_libretro_sun_level">陽光 %1$d/%2$d</string>
+    <string name="ingame_libretro_ds_screen_layout">螢幕配置：%1$s</string>
     <string name="ingame_libretro_microphone_request_reason">DS 遊戲可以使用麥克風。在此允許後，下次啟動遊戲時即可使用。</string>
     <string name="ingame_libretro_disc_swap_fallback_name">光碟%1$d</string>
 
@@ -659,4 +642,5 @@
     <string name="ingame_controller_offer_body">按 %1$s 加入</string>
     <string name="ingame_controller_battery_low_title">控制器電量低</string>
     <string name="ingame_controller_badge_player">P%1$d</string>
+    <string name="ingame_settings_overlay_header">疊加層</string>
 </resources>

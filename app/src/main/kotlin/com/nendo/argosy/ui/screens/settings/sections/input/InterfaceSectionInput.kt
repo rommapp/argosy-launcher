@@ -57,67 +57,25 @@ internal class InterfaceSectionInput(
         val layoutState = layoutState()
         when (interfaceItemAtFocusIndex(state.focusedIndex, layoutState)) {
             InterfaceItem.Language -> { viewModel.cycleAppLanguage(direction); return InputResult.HANDLED }
-            InterfaceItem.UiScale -> { viewModel.adjustUiScale(direction * 5); return InputResult.HANDLED }
-            InterfaceItem.ReducedMotion -> return toggleLeftRight(direction, state.display.reduceAnimations) {
-                viewModel.setReduceAnimations(it)
-            }
+            InterfaceItem.UiScale -> { viewModel.cycleUiScaleStep(direction); return InputResult.HANDLED }
             InterfaceItem.ScreenOrientation -> {
                 viewModel.cycleScreenOrientation(direction)
                 return InputResult.HANDLED
             }
-            InterfaceItem.CompactFooter -> return toggleLeftRight(direction, state.display.compactFooter) {
-                viewModel.setCompactFooter(it)
+            InterfaceItem.FilePicker -> {
+                viewModel.cycleFilePicker(direction)
+                return InputResult.HANDLED
             }
-            InterfaceItem.HideSystemNavigationBar ->
-                return toggleLeftRight(direction, state.display.hideSystemNavigationBar) {
-                    viewModel.setHideSystemNavigationBar(it)
-                }
-            InterfaceItem.HideSystemStatusBar ->
-                return toggleLeftRight(direction, state.display.hideSystemStatusBar) {
-                    viewModel.setHideSystemStatusBar(it)
-                }
-            InterfaceItem.LockScreenArt -> return toggleLeftRight(direction, state.display.lockScreenArt) {
-                viewModel.setLockScreenArt(it)
-            }
-            InterfaceItem.HomeApp -> return toggleLeftRight(direction, state.display.homeAppAvailable) {
-                viewModel.setHomeAppAvailable(it)
-            }
-            InterfaceItem.StatusClock -> return toggleLeftRight(direction, state.display.showStatusClock) {
-                viewModel.setShowStatusClock(it)
-            }
-            InterfaceItem.StatusBattery -> return toggleLeftRight(direction, state.display.showStatusBattery) {
-                viewModel.setShowStatusBattery(it)
-            }
-            InterfaceItem.StatusNetwork -> return toggleLeftRight(direction, state.display.showStatusNetwork) {
-                viewModel.setShowStatusNetwork(it)
-            }
-            InterfaceItem.CompactStatusBar -> return toggleLeftRight(direction, state.display.compactStatusBar) {
-                viewModel.setCompactStatusBar(it)
-            }
-            InterfaceItem.PreLaunchRecaps -> return toggleLeftRight(direction, state.display.preLaunchRecaps) {
-                viewModel.setPreLaunchRecaps(it)
-            }
-            InterfaceItem.MonthlyRecap -> return toggleLeftRight(direction, state.display.monthlyRecap) {
-                viewModel.setMonthlyRecap(it)
-            }
-            InterfaceItem.Notifications -> return toggleLeftRight(direction, state.display.notificationsEnabled) {
-                viewModel.setNotificationsEnabled(it)
-            }
-            InterfaceItem.NotifyDownloadsFinished ->
-                return toggleLeftRight(direction, state.display.notifyDownloadsFinished) {
-                    viewModel.setNotifyDownloadsFinished(it)
-                }
-            InterfaceItem.NotifyBattery -> return toggleLeftRight(direction, state.display.notifyBattery) {
-                viewModel.setNotifyBattery(it)
-            }
-            InterfaceItem.NotifyCharging -> return toggleLeftRight(direction, state.display.notifyCharging) {
-                viewModel.setNotifyCharging(it)
-            }
-            InterfaceItem.NotifyControllers -> return toggleLeftRight(direction, state.display.notifyControllers) {
-                viewModel.setNotifyControllers(it)
+            InterfaceItem.LockScreenStyle -> {
+                viewModel.cycleLockScreenStyle(direction)
+                return InputResult.HANDLED
             }
             InterfaceItem.NoticeCorner -> {
                 viewModel.cycleNoticeCorner(direction)
+                return InputResult.HANDLED
+            }
+            InterfaceItem.KeyboardSize -> {
+                viewModel.cycleSystemKeyboardSize(direction)
                 return InputResult.HANDLED
             }
             else -> {}

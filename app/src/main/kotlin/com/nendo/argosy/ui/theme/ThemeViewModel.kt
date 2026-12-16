@@ -21,14 +21,17 @@ import com.nendo.argosy.data.preferences.PlatformIndicatorStyle
 import com.nendo.argosy.data.preferences.SystemIconPadding
 import com.nendo.argosy.data.preferences.SystemIconPosition
 import androidx.compose.ui.text.font.FontFamily
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.FontSlot
 import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.data.preferences.ThemeMode
+import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedContext
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.ui.theme.backdrop.BackdropConfig
+import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -52,8 +55,6 @@ private const val LED_HUE_LIGHTNESS = 0.5f
 data class ThemeState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val primaryColor: Int? = null,
-    val secondaryColor: Int? = null,
-    val tertiaryColor: Int? = null,
     val surfaceTintBleed: Int = 0,
     val surfaceMaterial: SurfaceMaterial = SurfaceMaterial.AUTO,
     val surfaceMaterialStrength: Int = ComponentDefaults.SurfaceMaterial.strengthDefault,
@@ -74,9 +75,7 @@ data class ThemeState(
     val systemIconPadding: SystemIconPadding = SystemIconPadding.MEDIUM,
     val platformIndicatorStyle: PlatformIndicatorStyle = PlatformIndicatorStyle.TAB,
     val platformIndicatorContent: PlatformIndicatorContent = PlatformIndicatorContent.NAME,
-    val useAccentColorFooter: Boolean = false,
-    val compactFooter: Boolean = false,
-    val uiScale: Int = 100,
+    val uiScaleStep: UiScaleStep = UiScaleStep.DEFAULT,
     val reduceAnimations: Boolean = false,
     val gripReserveMode: GripReserveMode = GripReserveMode.OFF,
     val gripReservePercent: Int = GRIP_RESERVE_DEFAULT_PERCENT,
@@ -88,6 +87,7 @@ data class ThemeState(
 @HiltViewModel
 class ThemeViewModel @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferences: DisplayPreferencesRepository,
     private val ambientLedManager: AmbientLedManager,
     private val connectedControllerTracker: ConnectedControllerTracker
 ) : ViewModel() {
@@ -99,22 +99,24 @@ class ThemeViewModel @Inject constructor(
     private fun observeThemeForLed() {
         preferencesRepository.userPreferences
             .onEach { prefs ->
-                if (prefs.ambientLedCustomColor) {
+                if (prefs.display.ambientLedCustomColor) {
                     val custom = Color(
                         ColorUtils.HSLToColor(
                             floatArrayOf(
-                                prefs.ambientLedCustomColorHue.toFloat(),
+                                prefs.display.ambientLedCustomColorHue.toFloat(),
                                 LED_HUE_SATURATION,
                                 LED_HUE_LIGHTNESS
                             )
                         )
                     )
-                    ambientLedManager.setUiColors(custom, null)
+                    ambientLedManager.setUiColor(custom)
                 } else {
-                    val defaultPrimary = if (BuildConfig.DEBUG) ALauncherColors.Orange else ALauncherColors.Indigo
-                    val primary = prefs.primaryColor?.let { Color(it) } ?: defaultPrimary
-                    val secondary = prefs.secondaryColor?.let { Color(it) }
-                    ambientLedManager.setUiColors(primary, secondary)
+                    val defaultAccent = if (BuildConfig.DEBUG) {
+                        ColorTokens.Scheme.DebugOverrides.Dark.primary
+                    } else {
+                        ColorTokens.Domain.legacyAccent
+                    }
+                    ambientLedManager.setUiColor(prefs.display.primaryColor?.let { Color(it) } ?: defaultAccent)
                 }
             }
             .launchIn(viewModelScope)
@@ -137,14 +139,14 @@ class ThemeViewModel @Inject constructor(
     private fun themeStateFor(prefs: UserPreferences, connectedIds: Set<String>): ThemeState =
         prefs.toThemeState().copy(
             gripAutoControllerConnected = isGripAutoControllerConnected(
-                autoEnabled = prefs.gripReserveMode == GripReserveMode.AUTO,
-                autoControllerIds = prefs.gripAutoControllers.controllerIds,
+                autoEnabled = prefs.display.gripReserveMode == GripReserveMode.AUTO,
+                autoControllerIds = prefs.display.gripAutoControllers.controllerIds,
                 connectedControllerIds = connectedIds
             )
         )
 
     val customFonts: StateFlow<CustomFontFamilies> = preferencesRepository.userPreferences
-        .map { it.displayFontPath to it.bodyFontPath }
+        .map { it.display.displayFontPath to it.display.bodyFontPath }
         .distinctUntilChanged()
         .map { (displayPath, bodyPath) ->
             withContext(Dispatchers.IO) {
@@ -158,34 +160,23 @@ class ThemeViewModel @Inject constructor(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = seedPreferences
-                ?.let { CustomFontLoader.loadedFamilies(it.displayFontPath, it.bodyFontPath) }
+                ?.let { CustomFontLoader.loadedFamilies(it.display.displayFontPath, it.display.bodyFontPath) }
                 ?: CustomFontFamilies()
         )
 
     private suspend fun resolveFontFamily(slot: FontSlot, path: String?): FontFamily? {
         if (path == null) return null
         val family = CustomFontLoader.loadFamilyCached(path)
-        if (family == null) preferencesRepository.setCustomFont(slot, null, null)
+        if (family == null) displayPreferences.setCustomFont(slot, null, null)
         return family
     }
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch {
-            preferencesRepository.setThemeMode(mode)
+            displayPreferences.setThemeMode(mode)
         }
     }
 
-    fun setCustomColors(primary: Int?, secondary: Int?, tertiary: Int?) {
-        viewModelScope.launch {
-            preferencesRepository.setCustomColors(primary, secondary, tertiary)
-        }
-    }
-
-    fun setUiScale(scale: Int) {
-        viewModelScope.launch {
-            preferencesRepository.setUiScale(scale)
-        }
-    }
 }
 
 /**
@@ -196,49 +187,45 @@ class ThemeViewModel @Inject constructor(
  * a second time -- doing that would spin up a duplicate ambient-LED observer.
  */
 fun UserPreferences.toThemeState(): ThemeState = ThemeState(
-    themeMode = themeMode,
-    primaryColor = primaryColor,
-    secondaryColor = secondaryColor,
-    tertiaryColor = tertiaryColor,
-    surfaceTintBleed = surfaceTintBleed,
-    surfaceMaterial = surfaceMaterial,
-    surfaceMaterialStrength = surfaceMaterialStrength,
+    themeMode = display.themeMode,
+    primaryColor = display.primaryColor,
+    surfaceTintBleed = display.surfaceTintBleed,
+    surfaceMaterial = display.surfaceMaterial,
+    surfaceMaterialStrength = display.surfaceMaterialStrength,
     surfaceBackdrop = BackdropConfig(
-        enabled = backdropEnabled,
-        preset = backdropPreset,
-        cellSize = backdropCellSize,
-        scatter = backdropScatter,
-        scaleJitter = backdropScaleJitter,
-        strength = backdropStrength,
-        edgeStyle = backdropEdgeStyle,
-        vertexIcons = backdropVertexIcons,
-        seed = backdropSeed,
-        motion = backdropMotion,
-        motionSpeed = backdropMotionSpeed,
-        driftAngle = backdropDriftAngle
+        enabled = display.backdropEnabled,
+        preset = display.backdropPreset,
+        cellSize = display.backdropCellSize,
+        scatter = display.backdropScatter,
+        scaleJitter = display.backdropScaleJitter,
+        strength = display.backdropStrength,
+        edgeStyle = display.backdropEdgeStyle,
+        vertexIcons = display.backdropVertexIcons,
+        seed = display.backdropSeed,
+        motion = display.backdropMotion,
+        motionSpeed = display.backdropMotionSpeed,
+        driftAngle = display.backdropDriftAngle
     ),
-    boxArtShape = boxArtShape,
-    boxArtCornerRadius = boxArtCornerRadius,
-    boxArtBorderThickness = boxArtBorderThickness,
-    boxArtBorderStyle = boxArtBorderStyle,
-    glassBorderTintAlpha = glassBorderTint.alpha,
-    boxArtGlowStrength = boxArtGlowStrength,
-    boxArtOuterEffect = boxArtOuterEffect,
-    boxArtOuterEffectThickness = boxArtOuterEffectThickness,
-    glowColorMode = glowColorMode,
-    boxArtInnerEffect = boxArtInnerEffect,
-    boxArtInnerEffectThickness = boxArtInnerEffectThickness,
-    gradientPreset = gradientPreset,
-    systemIconPosition = systemIconPosition,
-    systemIconPadding = systemIconPadding,
-    platformIndicatorStyle = platformIndicatorStyle,
-    platformIndicatorContent = platformIndicatorContent,
-    useAccentColorFooter = useAccentColorFooter,
-    compactFooter = compactFooter,
-    uiScale = uiScale,
-    reduceAnimations = reduceAnimations,
-    gripReserveMode = gripReserveMode,
-    gripReservePercent = gripReservePercent,
-    displayFontScale = displayFontScale,
-    bodyFontScale = bodyFontScale
+    boxArtShape = display.boxArtShape,
+    boxArtCornerRadius = display.boxArtCornerRadius,
+    boxArtBorderThickness = display.boxArtBorderThickness,
+    boxArtBorderStyle = display.boxArtBorderStyle,
+    glassBorderTintAlpha = display.glassBorderTint.alpha,
+    boxArtGlowStrength = display.boxArtGlowStrength,
+    boxArtOuterEffect = display.boxArtOuterEffect,
+    boxArtOuterEffectThickness = display.boxArtOuterEffectThickness,
+    glowColorMode = display.glowColorMode,
+    boxArtInnerEffect = display.boxArtInnerEffect,
+    boxArtInnerEffectThickness = display.boxArtInnerEffectThickness,
+    gradientPreset = display.gradientPreset,
+    systemIconPosition = display.systemIconPosition,
+    systemIconPadding = display.systemIconPadding,
+    platformIndicatorStyle = display.platformIndicatorStyle,
+    platformIndicatorContent = display.platformIndicatorContent,
+    uiScaleStep = display.uiScaleStep,
+    reduceAnimations = display.reduceAnimations,
+    gripReserveMode = display.gripReserveMode,
+    gripReservePercent = display.gripReservePercent,
+    displayFontScale = display.displayFontScale,
+    bodyFontScale = display.bodyFontScale
 )

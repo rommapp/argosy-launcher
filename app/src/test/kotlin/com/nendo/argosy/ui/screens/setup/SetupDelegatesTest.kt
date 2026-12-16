@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.setup
 
 import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMResult
@@ -27,6 +28,7 @@ class SetupDelegatesTest {
     private val coreDownloads = mockk<SetupCoreDownloads>(relaxed = true)
     private val probe = mockk<SetupFolderProbe>(relaxed = true)
     private val preferences = mockk<UserPreferencesRepository>(relaxed = true)
+    private val syncPreferences = mockk<SyncPreferencesRepository>(relaxed = true)
     private val setupState = mockk<SetupStateRepository>(relaxed = true)
 
     private fun platform(id: Long, slug: String, enabled: Boolean) = PlatformEntity(
@@ -87,24 +89,24 @@ class SetupDelegatesTest {
     @Test
     fun `an unwritable folder is marked and nothing is confirmed`() = runTest {
         every { probe.prepareWritable("/storage/emulated/0/Games") } returns false
-        val delegate = SetupFoldersDelegate(probe, preferences, setupState).also { it.bind(backgroundScope) }
+        val delegate = SetupFoldersDelegate(probe, preferences, syncPreferences, setupState).also { it.bind(backgroundScope) }
         delegate.setCustomPath("/storage/emulated/0/Games")
 
         assertFalse(delegate.confirm())
         assertEquals(RomFolderKind.CUSTOM, delegate.state.value.unwritable)
         coVerify(exactly = 0) { setupState.confirmRomFolder(any()) }
-        coVerify(exactly = 0) { preferences.setImageCachePath(any()) }
+        coVerify(exactly = 0) { syncPreferences.setImageCachePath(any()) }
     }
 
     @Test
     fun `a writable folder is confirmed with the cover choice`() = runTest {
         every { probe.prepareWritable("/storage/emulated/0/Games") } returns true
-        val delegate = SetupFoldersDelegate(probe, preferences, setupState).also { it.bind(backgroundScope) }
+        val delegate = SetupFoldersDelegate(probe, preferences, syncPreferences, setupState).also { it.bind(backgroundScope) }
         delegate.setCustomPath("/storage/emulated/0/Games")
 
         assertTrue(delegate.confirm())
         assertNull(delegate.state.value.unwritable)
         coVerify(exactly = 1) { setupState.confirmRomFolder("/storage/emulated/0/Games") }
-        coVerify(exactly = 1) { preferences.setImageCachePath(null) }
+        coVerify(exactly = 1) { syncPreferences.setImageCachePath(null) }
     }
 }

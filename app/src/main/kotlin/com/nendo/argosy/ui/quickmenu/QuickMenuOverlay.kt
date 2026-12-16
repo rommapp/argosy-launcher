@@ -19,14 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.InstallMobile
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,12 +39,16 @@ import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.LocalRunningGames
 import com.nendo.argosy.ui.components.EnumPickerModal
-import com.nendo.argosy.ui.components.FooterBar
+import com.nendo.argosy.ui.components.HintClusterRow
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.GameActionEntry
-import com.nendo.argosy.ui.components.GameActionsMenu
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.Scrim
+import com.nendo.argosy.ui.gameoptions.GameOptionsMenu
+import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.input.GamePress
+import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.primitives.EnumForm
+import com.nendo.argosy.ui.primitives.Overlay
+import com.nendo.argosy.ui.primitives.OverlayTier
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
@@ -65,10 +61,12 @@ import com.nendo.argosy.ui.quickmenu.components.hintLabelRes
 import com.nendo.argosy.ui.quickmenu.components.labelRes
 import com.nendo.argosy.ui.quickmenu.components.randomPrimaryAction
 import com.nendo.argosy.ui.quickmenu.components.sectionSwipe
+import com.nendo.argosy.ui.screens.common.GamePlayOptionsHost
+import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.screens.search.searchUsesPresentation
 import com.nendo.argosy.ui.theme.AspectRatioClass
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -88,7 +86,7 @@ private val QuickMenuTokens = ComponentDefaults.QuickMenu
 fun QuickMenuOverlay(
     viewModel: QuickMenuViewModel,
     onGameSelect: (Long) -> Unit,
-    onGamePlay: (Long) -> Unit,
+    onGamePlay: PlayGameRoute,
     onOpenSearch: (String?) -> Unit,
     closeQuickMenu: () -> Unit,
     modifier: Modifier = Modifier
@@ -116,8 +114,10 @@ fun QuickMenuOverlay(
     }
     val primary: () -> Unit = {
         val state = viewModel.uiState.value
-        state.focusedGame()?.let { game ->
-            if (state.selectedOrb.confirmPlays) onGamePlay(game.id) else onGameSelect(game.id)
+        if (state.selectedOrb == QuickMenuOrb.RANDOM) {
+            state.focusedGame()?.let { onGamePlay(it.id) }
+        } else {
+            handler.pressGame(state, GamePress.TOUCH_TAP)
         }
     }
 
@@ -146,11 +146,9 @@ fun QuickMenuOverlay(
         QuickMenuTabStrip(
             selectedOrb = uiState.selectedOrb,
             placement = placement,
-            showGlyphs = uiState.showsCursor,
             showRunningDot = uiState.hasRunningGame,
             onTabClick = onTabClick,
-            onPrev = { viewModel.moveSection(-1) },
-            onNext = { viewModel.moveSection(1) }
+            stripFocused = uiState.showsTabCursor
         )
     }
     val content: @Composable (Modifier) -> Unit = { contentModifier ->
@@ -165,24 +163,7 @@ fun QuickMenuOverlay(
 
     Box(modifier = modifier.fillMaxSize()) {
         when (formFactor) {
-            QuickMenuFormFactor.DUAL_SCREEN -> AnimatedVisibility(
-                visible = uiState.isVisible,
-                enter = fadeIn(tween(Motion.durationContent)),
-                exit = fadeOut(tween(Motion.durationContent)),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(touchModifier)
-                        .dismissOnSwipeDown(closeQuickMenu)
-                        .background(MaterialTheme.colorScheme.surface)
-                ) {
-                    tabStrip(TabStripPlacement.TOP)
-                    content(Modifier.fillMaxWidth().weight(1f))
-                }
-            }
-            QuickMenuFormFactor.LANDSCAPE -> QuickMenuSheet(
+            QuickMenuFormFactor.DUAL_SCREEN, QuickMenuFormFactor.LANDSCAPE -> QuickMenuSheet(
                 isVisible = uiState.isVisible,
                 onDismiss = closeQuickMenu,
                 modifier = touchModifier
@@ -190,36 +171,34 @@ fun QuickMenuOverlay(
                 tabStrip(TabStripPlacement.TOP)
                 content(Modifier.fillMaxWidth().weight(1f))
             }
-            QuickMenuFormFactor.PORTRAIT -> AnimatedVisibility(
-                visible = uiState.isVisible,
-                enter = motionEnter(slideInVertically(tween(Motion.durationSlide)) { it }),
-                exit = motionExit(slideOutVertically(tween(Motion.durationSlide)) { it }),
-                modifier = Modifier.fillMaxSize()
+            QuickMenuFormFactor.PORTRAIT -> QuickMenuSheet(
+                isVisible = uiState.isVisible,
+                onDismiss = closeQuickMenu,
+                modifier = touchModifier
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding()
-                        .then(touchModifier)
-                        .dismissOnSwipeDown(closeQuickMenu)
-                        .clip(RoundedCornerShape(topStart = Dimens.radiusPanel, topEnd = Dimens.radiusPanel))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .clickableNoFocus {}
-                        .navigationBarsPadding()
-                ) {
-                    DragHandle()
-                    content(Modifier.fillMaxWidth().weight(1f))
-                    if (hints.isNotEmpty()) FooterBar(hints = hints, onHintClick = onHintClick)
-                    tabStrip(TabStripPlacement.BOTTOM)
-                }
+                DragHandle()
+                content(Modifier.fillMaxWidth().weight(1f))
+                HintClusterRow(hints = hints, onHintClick = onHintClick)
+                tabStrip(TabStripPlacement.BOTTOM)
             }
         }
         if (uiState.isVisible) {
             QuickMenuPickers(uiState = uiState, viewModel = viewModel)
-            uiState.actionsMenu?.let { menu ->
-                QuickMenuActionsMenu(menu = menu, onAction = { action -> handler.performAction(menu, action) }, onDismiss = viewModel::closeActions)
-            }
         }
+        val optionsMenu = uiState.actionsMenu.takeIf { uiState.isVisible }
+        val optionsRunning = optionsMenu != null && LocalRunningGames.current.isRunning(optionsMenu.game.id)
+        GameOptionsMenu(
+            controller = viewModel.gameOptions,
+            title = optionsMenu?.game?.title.orEmpty(),
+            rows = remember(optionsMenu, optionsRunning) {
+                optionsMenu?.let {
+                    buildGameOptions(quickMenuGameOptionsContext(it, uiState.confirmAction, optionsRunning))
+                }.orEmpty()
+            },
+            onAction = { row -> optionsMenu?.let { handler.runGameOption(it, row) } ?: InputResult.HANDLED },
+            onDismiss = viewModel::closeActions
+        )
+        GamePlayOptionsHost(viewModel.playOptions, menuRows = optionsMenu?.playRows)
     }
 }
 
@@ -232,17 +211,21 @@ private fun contentActions(
     onItemTap = { index ->
         viewModel.focusAt(index)
         val state = viewModel.uiState.value
-        if (state.selectedOrb == QuickMenuOrb.SEARCH) handler.confirmSearch(state, index) else primary()
+        if (state.selectedOrb == QuickMenuOrb.SEARCH) {
+            handler.confirmSearch(state, index, GamePress.TOUCH_TAP)
+        } else {
+            primary()
+        }
     },
     onItemLongPress = { index ->
         viewModel.focusAt(index)
         viewModel.uiState.value.focusedGame()?.let(viewModel::openActions)
     },
-    onHeaderCycle = { delta ->
+    onHeaderSelect = { index ->
         viewModel.focusHeader()
         when (viewModel.uiState.value.selectedOrb) {
-            QuickMenuOrb.MOST_PLAYED -> viewModel.cycleMostPlayedRange(delta)
-            QuickMenuOrb.FAVORITES -> viewModel.cycleFavoritesSort(delta)
+            QuickMenuOrb.MOST_PLAYED -> MostPlayedRange.entries.getOrNull(index)?.let(viewModel::selectMostPlayedRange)
+            QuickMenuOrb.FAVORITES -> FavoritesSort.entries.getOrNull(index)?.let(viewModel::selectFavoritesSort)
             else -> Unit
         }
     },
@@ -254,18 +237,16 @@ private fun contentActions(
             else -> Unit
         }
     },
+    onHeaderForm = { orb, form -> viewModel.setHeaderPill(orb, form == EnumForm.Pill) },
     onPrimary = primary,
     onRandomStop = { stop ->
         viewModel.focusRandom(stop)
         handler.confirmRandom(viewModel.uiState.value, stop)
     },
     onRandomHistoryTap = viewModel::pickRandom,
-    onRandomCyclePlatform = { delta ->
-        viewModel.focusRandom(RandomStop.PLATFORM)
-        viewModel.cycleRandomPlatform(delta)
-    },
     onRandomCoverTap = { viewModel.uiState.value.random.current?.let { onGameSelect(it.id) } },
-    onSearchResultTap = onGameSelect
+    onSearchResultTap = onGameSelect,
+    onSearchColumns = viewModel::setSearchColumns
 )
 
 @Composable
@@ -280,7 +261,7 @@ private fun DragHandle() {
             modifier = Modifier
                 .size(width = QuickMenuTokens.dragHandleWidthDp.dp, height = QuickMenuTokens.dragHandleHeightDp.dp)
                 .clip(RoundedCornerShape(Dimens.radiusPill))
-                .background(MaterialTheme.colorScheme.onSurfaceVariant)
+                .background(LocalArgosyTheme.current.textFaint)
         )
     }
 }
@@ -292,48 +273,21 @@ private fun QuickMenuSheet(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val scrimBase = if (LocalLauncherTheme.current.isDarkTheme) Color.Black else Color.White
-    val scrimFade by animateFloatAsState(
-        targetValue = if (isVisible) 1f else 0f,
-        animationSpec = tween(Motion.durationSlide),
-        label = "quickMenuScrimFade"
-    )
-    Scrim(
-        color = scrimBase.copy(alpha = QuickMenuTokens.sheetScrimAlpha * scrimFade),
-        modifier = Modifier.fillMaxSize()
+    Overlay(
+        onDismiss = onDismiss,
+        visible = isVisible,
+        tier = OverlayTier.Takeover,
+        marksModalPresence = false
     ) {
-        AnimatedVisibility(
-            visible = isVisible,
-            enter = fadeIn(tween(Motion.durationSlide)),
-            exit = fadeOut(tween(Motion.durationSlide)),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickableNoFocus(onClick = onDismiss)
-            )
-        }
-        AnimatedVisibility(
-            visible = isVisible,
-            enter = motionEnter(slideInVertically(tween(Motion.durationSlide)) { it }),
-            exit = motionExit(slideOutVertically(tween(Motion.durationSlide)) { it }),
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .fillMaxHeight(QuickMenuTokens.sheetHeightRatio)
-        ) {
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .dismissOnSwipeDown(onDismiss)
-                    .clip(RoundedCornerShape(topStart = Dimens.radiusPanel, topEnd = Dimens.radiusPanel))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .clickableNoFocus {}
-                    .padding(top = Dimens.spacingSm, bottom = Dimens.footerClearance),
-                content = content
-            )
-        }
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .dismissOnSwipeDown(onDismiss)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(top = Dimens.spacingSm, bottom = Dimens.spacingMd),
+            content = content
+        )
     }
 }
 
@@ -379,51 +333,6 @@ private fun QuickMenuPickers(uiState: QuickMenuUiState, viewModel: QuickMenuView
 }
 
 @Composable
-private fun QuickMenuActionsMenu(
-    menu: GameActionsMenuState,
-    onAction: (QuickMenuGameAction) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val game = menu.game
-    val isRunning = LocalRunningGames.current.isRunning(game.id)
-    val primaryLabel = stringResource(
-        when {
-            isRunning -> R.string.library_quickmenu_resume_game
-            game.needsInstall -> R.string.library_quickmenu_install
-            game.isDownloaded -> R.string.library_quickmenu_play
-            else -> R.string.library_quickmenu_download
-        }
-    )
-    val primaryIcon = when {
-        game.needsInstall -> Icons.Default.InstallMobile
-        game.isDownloaded || isRunning -> Icons.Default.PlayArrow
-        else -> Icons.Default.Download
-    }
-    val favoriteLabel = stringResource(
-        if (game.isFavorite) R.string.library_quickmenu_unfavorite else R.string.library_quickmenu_favorite
-    )
-    val detailsLabel = stringResource(R.string.library_quickmenu_details)
-    val notInterestedLabel = stringResource(R.string.ui_quick_menu_actions_not_interested)
-    val entries = menu.actions.map { action ->
-        when (action) {
-            QuickMenuGameAction.PRIMARY -> GameActionEntry(primaryIcon, primaryLabel) { onAction(action) }
-            QuickMenuGameAction.FAVORITE -> GameActionEntry(
-                if (game.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                favoriteLabel
-            ) { onAction(action) }
-            QuickMenuGameAction.DETAILS -> GameActionEntry(Icons.Default.Info, detailsLabel) { onAction(action) }
-            QuickMenuGameAction.NOT_INTERESTED -> GameActionEntry(Icons.Default.VisibilityOff, notInterestedLabel) { onAction(action) }
-        }
-    }
-    GameActionsMenu(
-        options = entries,
-        dangerousOptions = emptyList(),
-        focusIndex = menu.focusIndex,
-        onDismiss = onDismiss
-    )
-}
-
-@Composable
 private fun QuickMenuOnPresentation(
     viewModel: QuickMenuViewModel,
     uiState: QuickMenuUiState,
@@ -447,41 +356,11 @@ private fun QuickMenuOnPresentation(
 
 @Composable
 private fun quickMenuHints(uiState: QuickMenuUiState): List<Pair<InputButton, String>> {
-    val favoriteHint = stringResource(R.string.ui_quick_menu_hint_favorite)
-    val unfavoriteHint = stringResource(R.string.ui_quick_menu_hint_unfavorite)
-    val notInterestedHint = stringResource(R.string.ui_quick_menu_top_new_hint_not_interested)
-    val restoreHint = stringResource(R.string.ui_quick_menu_top_new_hint_restore)
-    val removeHint = stringResource(R.string.ui_quick_menu_favorites_hint_remove)
-    val restoreFavoriteHint = stringResource(R.string.ui_quick_menu_favorites_hint_restore)
-    val detailsHint = stringResource(R.string.ui_quick_menu_recent_hint_details)
-    val randomDetailsHint = stringResource(R.string.ui_quick_menu_random_hint_details)
     val randomPick = uiState.random.current
     val randomPrimaryHint = stringResource(
         randomPrimaryAction(randomPick, randomPick != null && LocalRunningGames.current.isRunning(randomPick.id)).hintLabelRes
     )
-
-    return buildList {
-        if (uiState.isTouchMode || uiState.picker != null || uiState.actionsMenu != null) return@buildList
-        val game = uiState.actionGame() ?: return@buildList
-        val favorite = InputButton.Y to if (game.isFavorite) unfavoriteHint else favoriteHint
-        when (uiState.selectedOrb) {
-            QuickMenuOrb.SEARCH -> Unit
-            QuickMenuOrb.RANDOM -> if (uiState.mini) {
-                if (uiState.random.isEnabled(RandomStop.PLAY)) add(InputButton.START to randomPrimaryHint)
-                add(InputButton.X to randomDetailsHint)
-                add(favorite)
-            }
-            QuickMenuOrb.MOST_PLAYED -> add(favorite)
-            QuickMenuOrb.TOP_UNPLAYED -> {
-                add(favorite)
-                add(InputButton.X to if (game.id in uiState.topNew.dismissedIds) restoreHint else notInterestedHint)
-            }
-            QuickMenuOrb.RECENT -> {
-                add(favorite)
-                add(InputButton.X to detailsHint)
-            }
-            QuickMenuOrb.FAVORITES ->
-                add(InputButton.Y to if (game.id in uiState.favorites.removedIds) restoreFavoriteHint else removeHint)
-        }
-    }
+    val hinted = !uiState.isTouchMode && uiState.picker == null && uiState.actionsMenu == null &&
+        uiState.selectedOrb == QuickMenuOrb.RANDOM && uiState.mini && uiState.random.isEnabled(RandomStop.PLAY)
+    return if (hinted) listOf(InputButton.START to randomPrimaryHint) else emptyList()
 }

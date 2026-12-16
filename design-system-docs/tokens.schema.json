@@ -54,35 +54,67 @@
     },
     "schemeSlots": {
       "type": "object",
-      "required": ["primary", "secondary", "tertiary", "surface", "surfaceVariant", "background", "onSurface", "outline", "outlineVariant"],
+      "description": "One accent (primary, with onAccent for text on it), the four surface roles, the one text colour (onSurface) and the two hairlines.",
+      "required": ["primary", "onAccent", "base", "raised", "overlay", "sunken", "onSurface", "outline", "outlineVariant"],
       "additionalProperties": false,
       "properties": {
         "primary":          { "$ref": "#/$defs/colorValue" },
-        "secondary":        { "$ref": "#/$defs/colorValue" },
-        "tertiary":         { "$ref": "#/$defs/colorValue" },
-        "surface":          { "$ref": "#/$defs/colorValue" },
-        "surfaceVariant":   { "$ref": "#/$defs/colorValue" },
-        "background":       { "$ref": "#/$defs/colorValue" },
+        "onAccent":         { "$ref": "#/$defs/colorValue" },
+        "base":             { "$ref": "#/$defs/colorValue" },
+        "raised":           { "$ref": "#/$defs/colorValue" },
+        "overlay":          { "$ref": "#/$defs/colorValue" },
+        "sunken":           { "$ref": "#/$defs/colorValue" },
         "onSurface":        { "$ref": "#/$defs/colorValue" },
         "outline":          { "$ref": "#/$defs/colorValue" },
         "outlineVariant":   { "$ref": "#/$defs/colorValue" }
       }
     },
-    "semanticSlots": {
+    "textStrengths": {
       "type": "object",
-      "required": ["success", "warning", "info"],
+      "description": "Opacity of the theme's one text colour (scheme onSurface) at each strength.",
+      "required": ["primaryAlpha", "secondaryAlpha", "faintAlpha", "disabledAlpha"],
       "additionalProperties": false,
       "properties": {
-        "success": { "$ref": "#/$defs/colorValue" },
-        "warning": { "$ref": "#/$defs/colorValue" },
-        "info":    { "$ref": "#/$defs/colorValue" }
+        "primaryAlpha":   { "type": "number", "minimum": 0, "maximum": 1 },
+        "secondaryAlpha": { "type": "number", "minimum": 0, "maximum": 1 },
+        "faintAlpha":     { "type": "number", "minimum": 0, "maximum": 1 },
+        "disabledAlpha":  { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "statusSlots": {
+      "type": "object",
+      "required": ["good", "warning", "critical", "info"],
+      "additionalProperties": false,
+      "properties": {
+        "good":     { "$ref": "#/$defs/colorValue" },
+        "warning":  { "$ref": "#/$defs/colorValue" },
+        "critical": { "$ref": "#/$defs/colorValue" },
+        "info":     { "$ref": "#/$defs/colorValue" }
+      }
+    },
+    "semanticSlots": {
+      "type": "object",
+      "required": ["progress"],
+      "additionalProperties": false,
+      "properties": {
+        "progress": { "$ref": "#/$defs/colorValue" }
       }
     },
     "colorRoot": {
       "type": "object",
-      "required": ["scheme", "semantic", "domain", "accentPresets"],
+      "required": ["scheme", "text", "status", "semantic", "domain", "accentPresets"],
       "additionalProperties": false,
       "properties": {
+        "text": { "$ref": "#/$defs/textStrengths" },
+        "status": {
+          "type": "object",
+          "required": ["dark", "light"],
+          "additionalProperties": false,
+          "properties": {
+            "dark":  { "$ref": "#/$defs/statusSlots" },
+            "light": { "$ref": "#/$defs/statusSlots" }
+          }
+        },
         "scheme": {
           "type": "object",
           "required": ["dark", "light", "debugOverrides"],
@@ -146,11 +178,11 @@
         "base":  { "type": "integer", "minimum": 0 },
         "floor": { "type": "integer", "minimum": 0 }
       },
-      "description": "Scaled dp value: base * uiScale, never below floor."
+      "description": "Spacing step in canvas units. Dimens reads base. Nothing reads floor."
     },
     "dimensionRoot": {
       "type": "object",
-      "required": ["spacing", "radius", "border", "icon", "dot", "layout", "elevation", "uiScale"],
+      "required": ["spacing", "radius", "border", "icon", "dot", "layout", "elevation"],
       "additionalProperties": false,
       "properties": {
         "spacing": {
@@ -162,18 +194,7 @@
         "icon":    { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
         "dot":     { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
         "layout":  { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
-        "elevation": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
-        "uiScale": {
-          "type": "object",
-          "required": ["min", "max", "default", "step"],
-          "additionalProperties": false,
-          "properties": {
-            "min":     { "type": "integer", "minimum": 1 },
-            "max":     { "type": "integer", "minimum": 1 },
-            "default": { "type": "integer", "minimum": 1 },
-            "step":    { "type": "integer", "minimum": 1 }
-          }
-        }
+        "elevation": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
       }
     },
     "textStyle": {
@@ -181,11 +202,21 @@
       "required": ["fontSize", "lineHeight", "fontWeight"],
       "additionalProperties": false,
       "properties": {
-        "fontFamily":    { "type": "string", "enum": ["SansSerif", "Serif", "Monospace", "Cursive"] },
-        "fontSize":      { "type": "number", "minimum": 1 },
+        "step": {
+          "type": "string",
+          "enum": ["hero", "screenTitle", "sectionTitle", "row", "body", "fact", "caption"],
+          "description": "On a Material slot: the type-scale step it sits on. fontSize and lineHeight must equal that step's."
+        },
+        "fontFamily": {
+          "type": "string",
+          "enum": ["Sans", "Mono", "SansSerif", "Serif", "Monospace", "Cursive"],
+          "description": "Sans and Mono are the bundled faces (ArgosyFonts); the rest are Android system families."
+        },
+        "fontSize":      { "type": "number", "minimum": 12 },
         "lineHeight":    { "type": "number", "minimum": 1 },
-        "fontWeight":    { "type": "integer", "minimum": 100, "maximum": 900 },
-        "letterSpacing": { "type": "number" }
+        "fontWeight":    { "type": "integer", "enum": [400, 600, 700] },
+        "letterSpacing": { "type": "number" },
+        "fontFeatureSettings": { "type": "string", "description": "OpenType feature list, e.g. tnum for tabular figures." }
       }
     },
     "typographyRoot": {

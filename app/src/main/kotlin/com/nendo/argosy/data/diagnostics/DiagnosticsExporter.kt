@@ -146,7 +146,8 @@ class DiagnosticsExporter @Inject constructor(
                 "profile_layout" to profile.controllerLayout,
                 "profile_swap_ab" to profile.swapAB,
                 "profile_swap_xy" to profile.swapXY,
-                "profile_swap_start_select" to profile.swapStartSelect
+                "profile_swap_start_select" to profile.swapStartSelect,
+                "profile_button_icons" to profile.buttonIcons
             )
         }.let { text ->
             val seats = inputConfigRepository.getControllerOrder()

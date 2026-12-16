@@ -86,6 +86,12 @@
     <!-- Explanation under that heading. %1$s is a file name such as mcd001.ps2; leave it as it is.
          "save" is the noun: the game's save data. -->
     <string name="sync_blocked_save_damaged_detail">Argosy can\'t read the contents of %1$s, so this session\'s save wasn\'t synced.</string>
+    <!-- Heading: the game file holds no title ID, the code its console and emulator name the
+         save folder by. Use the same words for "Title ID" as gamedetail_more_options_title_id. -->
+    <string name="sync_blocked_save_id_missing_title">Title ID Not Found</string>
+    <!-- Explanation under that heading. "file" is the game's ROM file on this device.
+         "save" is the noun: the game's save data. -->
+    <string name="sync_blocked_save_id_missing_detail">Argosy couldn\'t find this game\'s title ID in its file, so this session\'s save wasn\'t synced.</string>
     <!-- Stands in for the emulator's name in the two explanations above, where the
          sentence is about whose save data is blocked. -->
     <string name="sync_blocked_access_denied_emulator_fallback">emulator</string>
@@ -227,6 +233,12 @@
     <!-- Notice before a launch when the game's save, last played under another emulator,
          could not be moved into the emulator about to start. The game still starts and the
          save is tried again at the next launch. -->
+
+    <!-- Notice when the server refuses a game's save as larger than it accepts. Argosy stops
+         sending that save until it changes. %1$s is the game's title. "Save" is a noun here. -->
+    <string name="sync_save_too_large_title">Couldn\'t sync the save for %1$s</string>
+    <!-- Reason line of that notice. "Save" is a noun here. -->
+    <string name="sync_save_too_large_subtitle">It\'s larger than the server accepts. The save stays on this device.</string>
 
     <!-- Title of the notice. %1$s is the game's title. "Save" is a noun here. -->
     <string name="sync_migration_refused_title">Couldn\'t move the save for %1$s</string>

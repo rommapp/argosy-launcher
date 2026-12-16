@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Social, create post, wide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: linear-gradient(135deg, #10131B 0%, #07080A 100%); color: #F2F3F5; font-family: 'Hanken Grotesk',system-ui, sans-serif; box-sizing: border-box; padding: 26px 40px 0 40px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 40px; flex: none">
+<div style="display: flex; align-items: baseline; gap: 14px">
+<h1 style="margin: 0; font-size: 32px; line-height: 1; font-weight: 700; letter-spacing: -0.01em">Create Post</h1>
+</div>
+</div>
+
+<div style="display: flex; justify-content: center; align-items: flex-start; flex: 1 1 0; min-height: 0">
+<div style="display: flex; flex-direction: column; width: 760px; flex: none">
+
+<div style="position: relative; height: 160px; flex: none; box-sizing: border-box; padding: 16px; border-radius: 10px; background: #0B0C10">
+<div style="font-size: 16px; line-height: 24px">Finally beat the fourth gym. Took a team rebuild and about forty potions.</div>
+<div style="position: absolute; right: 16px; bottom: 14px; font-family: 'Victor Mono', monospace; font-size: 13px; line-height: 18px; color: rgba(242,243,245,0.7); white-space: nowrap">74/2000</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px">
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; flex: none; box-sizing: border-box; padding: 0 16px; border-radius: 10px; background: #14161C">
+<span style="font-size: 16px; line-height: 22px; font-weight: 600; white-space: nowrap">Doodle</span>
+<div style="display: flex; align-items: center; gap: 12px">
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" style="display: block; flex: none; border-radius: 6px; background: #0B0C10">
+<rect x="10" y="6" width="20" height="4" fill="#E0524A"></rect>
+<rect x="6" y="10" width="28" height="8" fill="#E0524A"></rect>
+<rect x="6" y="18" width="28" height="4" fill="#2A2E3A"></rect>
+<rect x="6" y="22" width="28" height="8" fill="#F2F3F5"></rect>
+<rect x="10" y="30" width="20" height="4" fill="#F2F3F5"></rect>
+<rect x="17" y="16" width="6" height="8" fill="#F2F3F5"></rect>
+</svg>
+<span style="font-family: 'Victor Mono', monospace; font-size: 14px; line-height: 20px; color: rgba(242,243,245,0.85); white-space: nowrap">Attached</span>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; flex: none; box-sizing: border-box; padding: 0 16px; border-radius: 10px; background: #14161C">
+<span style="font-size: 16px; line-height: 22px; font-weight: 600; white-space: nowrap">Game</span>
+<div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+<span style="font-size: 15px; line-height: 22px; color: rgba(242,243,245,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Pokémon Blue Version</span>
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="rgba(242,243,245,0.85)" style="flex: none"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; flex: none; box-sizing: border-box; padding: 0 16px; border-radius: 10px; background: #343A48">
+<div style="min-width: 0">
+<div style="font-size: 16px; line-height: 22px; font-weight: 600; white-space: nowrap">Visibility</div>
+<div style="font-size: 13px; line-height: 18px; color: rgba(242,243,245,0.7); white-space: nowrap">Only visible to friends</div>
+</div>
+<div style="display: flex; align-items: center; height: 36px; flex: none; box-sizing: border-box; padding: 2px; border-radius: 8px; background: #1D2029">
+<div style="display: flex; align-items: center; justify-content: center; min-width: 56px; height: 32px; box-sizing: border-box; padding: 0 12px; border-radius: 6px; font-size: 14px; font-weight: 600; color: rgba(242,243,245,0.85); white-space: nowrap">Public</div>
+<div style="display: flex; align-items: center; justify-content: center; min-width: 56px; height: 32px; box-sizing: border-box; padding: 0 12px; border-radius: 6px; background: {{accent}}; font-size: 14px; font-weight: 700; color: #05221B; white-space: nowrap">Friends Only</div>
+</div>
+</div>
+
+</div>
+
+<div style="display: flex; align-items: center; justify-content: flex-end; gap: 12px; height: 40px; flex: none; margin-top: 16px">
+<div style="display: flex; align-items: center; justify-content: center; height: 40px; box-sizing: border-box; padding: 0 20px; border-radius: 10px; background: #1D2029; font-size: 15px; font-weight: 700; color: #F2F3F5; white-space: nowrap">Discard</div>
+<div style="display: flex; align-items: center; justify-content: center; height: 40px; box-sizing: border-box; padding: 0 20px; border-radius: 10px; background: {{accent}}; font-size: 15px; font-weight: 700; color: #05221B; white-space: nowrap">Post</div>
+</div>
+
+</div>
+</div>
+
+<div style="height: 44px; flex: none"></div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

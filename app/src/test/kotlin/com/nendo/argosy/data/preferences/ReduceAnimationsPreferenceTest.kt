@@ -47,13 +47,12 @@ class ReduceAnimationsPreferenceTest {
     }
 
     @Test
-    fun `the aggregate default matches the display default`() {
-        assertEquals(DisplayPreferences().reduceAnimations, UserPreferences().reduceAnimations)
-    }
-
-    @Test
     fun `toThemeState carries the toggle in both directions`() {
-        assertTrue(UserPreferences(reduceAnimations = true).toThemeState().reduceAnimations)
-        assertFalse(UserPreferences(reduceAnimations = false).toThemeState().reduceAnimations)
+        assertTrue(
+            UserPreferences(display = DisplayPreferences(reduceAnimations = true)).toThemeState().reduceAnimations
+        )
+        assertFalse(
+            UserPreferences(display = DisplayPreferences(reduceAnimations = false)).toThemeState().reduceAnimations
+        )
     }
 }

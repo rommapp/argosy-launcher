@@ -26,7 +26,10 @@ class ShaderPreviewOriginalFrameTest {
                 precision highp float;
                 void main() { gl_FragColor = vec4(0.0, 0.0, 1.0, 1.0); }
             """.trimIndent(),
-            scale = 2f
+            scaleTypeX = ShaderConfig.Custom.ScaleType.SOURCE,
+            scaleTypeY = ShaderConfig.Custom.ScaleType.SOURCE,
+            scaleX = 2f,
+            scaleY = 2f
         )
         verifyOriginalFrame(listOf(recolorPass), "vec2(4.0, 6.0)", Color.WHITE)
     }

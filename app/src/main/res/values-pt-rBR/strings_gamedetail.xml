@@ -47,7 +47,6 @@
     <string name="gamedetail_menu_options_compact_description">Opções</string>
     <string name="gamedetail_menu_options_row_description">Opções</string>
 
-    <string name="gamedetail_footer_prev_next_game">Jogo anterior/próximo</string>
     <string name="gamedetail_footer_section_scroll">Rolar</string>
 
     <string name="gamedetail_footer_play_syncing">Sincronizando&#8230;</string>
@@ -136,6 +135,8 @@
     <string name="reviews_editor_visibility_friends">Amigos</string>
     <string name="reviews_editor_visibility_public">Todos</string>
     <string name="reviews_editor_body_placeholder">Diga o que se destacou. Deixe em branco para publicar só o veredicto.</string>
+    <string name="reviews_editor_body_keyboard_label">Sua avaliação</string>
+    <string name="reviews_editor_body_keyboard_submit">Concluir</string>
     <plurals name="reviews_editor_chars_left">
         <item quantity="one">%d caractere restante</item>
         <item quantity="many">%d caracteres restantes</item>
@@ -201,6 +202,9 @@
         <item quantity="many">%1$d pts</item>
         <item quantity="other">%1$d pts</item>
     </plurals>
+    <string name="gamedetail_achievement_list_player_share">Porcentagem de jogadores que têm cada uma</string>
+    <string name="gamedetail_achievement_hidden_title">Conquista oculta</string>
+    <string name="gamedetail_achievement_hidden_hint">Selecione para revelar</string>
     <string name="gamedetail_achievement_list_footer_navigate">Navegar</string>
     <string name="gamedetail_achievement_list_footer_back">Voltar</string>
     <string name="gamedetail_achievement_list_footer_comments">Comentários</string>
@@ -257,20 +261,10 @@
     <string name="gamedetail_more_options_title_id_missing">Não detectado</string>
     <string name="gamedetail_more_options_select_disc">Selecionar disco</string>
     <string name="gamedetail_more_options_select_variant">Selecionar variante</string>
-    <string name="gamedetail_more_options_active_variant">Variante ativa</string>
     <string name="gamedetail_more_options_files">Arquivos</string>
-    <string name="gamedetail_more_options_refresh_data">Atualizar dados do jogo</string>
-    <string name="gamedetail_more_options_add_to_collection">Adicionar à coleção</string>
     <string name="gamedetail_more_options_artwork">Arte</string>
-    <string name="gamedetail_more_options_uninstall">Desinstalar</string>
     <string name="gamedetail_more_options_unlink_from_launcher">Desvincular de %1$s</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">Launcher</string>
-    <string name="gamedetail_more_options_delete_download">Excluir download</string>
-    <string name="gamedetail_more_options_delete_local_game">Excluir jogo</string>
-    <string name="gamedetail_more_options_remove_from_library">Remover da biblioteca</string>
-    <string name="gamedetail_more_options_remove_original">Remover arquivo original</string>
-    <string name="gamedetail_more_options_show">Mostrar</string>
-    <string name="gamedetail_more_options_hide">Ocultar</string>
 
     <string name="gamedetail_ratings_status_title">AVALIAÇÕES &amp; STATUS</string>
 
@@ -339,9 +333,6 @@
          published. "build" is a noun: the compiled release of the core. -->
     <string name="gamedetail_emulator_picker_builtin_core_build">%1$s (compilação %2$s)</string>
 
-    <!-- Footer hint in the artwork picker, beside the bumper buttons. Noun phrase: they switch
-         between the cover, background and logo tabs. -->
-    <string name="gamedetail_art_picker_footer_slot">Tipo de arte</string>
     <!-- Footer hint in the artwork picker. Verb: runs the search again with what is typed. -->
     <string name="gamedetail_art_picker_footer_search">Buscar</string>
     <!-- Footer hint in the artwork picker. Adverb phrase: takes the picture from the device's own
@@ -420,8 +411,6 @@
     <string name="gamedetail_file_picker_cancel">Cancelar</string>
     <!-- Footer hint: ticks or unticks the file under the cursor. Verb. -->
     <string name="gamedetail_file_picker_footer_toggle">Alternar</string>
-    <!-- Footer hint: moves the cursor to the next or previous group heading. Verb phrase. -->
-    <string name="gamedetail_file_picker_footer_jump_group">Pular grupo</string>
     <!-- Footer hint: acts on the current selection without scrolling to the button. Verb. -->
     <string name="gamedetail_file_picker_footer_confirm">Confirmar</string>
     <!-- Spoken description of the arrow on a collapsed group heading. Verb: opens the group to show
@@ -628,6 +617,16 @@
     <string name="gamedetail_per_game_footer_select">Selecionar</string>
     <!-- Value beside that row when the game follows the platform's choice. %1$s is that choice. -->
     <string name="gamedetail_per_game_gpu_driver_inherit">Herdar (%1$s)</string>
+    <string name="gamedetail_per_game_profile_label">Perfil de desempenho</string>
+    <string name="gamedetail_per_game_profile_inherit">Herdar (%1$s)</string>
+    <string name="gamedetail_per_game_profile_picker_inherit">Herdar</string>
+    <string name="gamedetail_per_game_profile_stock">Original</string>
+    <string name="gamedetail_per_game_profile_unavailable">Indisponível neste aparelho</string>
+    <string name="gamedetail_per_game_profile_no_change">Sem alteração</string>
+    <string name="gamedetail_per_game_profile_from_core">%1$s, do núcleo: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_emulator">%1$s, do emulador: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_platform">%1$s, da plataforma: %2$s</string>
+    <string name="gamedetail_per_game_profile_from_default">%1$s, o padrão</string>
     <!-- Entry in the GPU Driver list. %1$s is a downloaded driver package file name, never
          translated. Verb. -->
     <string name="gamedetail_per_game_gpu_driver_install">Instalar %1$s</string>
@@ -978,4 +977,19 @@
     <string name="gamedetail_steam_backups_delete_failed">Não foi possível excluir o backup. Tente novamente.</string>
     <string name="gamedetail_steam_backups_hint_delete">Excluir</string>
     <string name="gamedetail_steam_backups_delete_description">Excluir backup</string>
+    <string name="gamedetail_rail_overview">Visão geral</string>
+    <string name="gamedetail_overview_favorited">Nos favoritos</string>
+    <string name="gamedetail_overview_not_downloaded">Não baixado</string>
+    <string name="gamedetail_overview_no_metadata">Sem correspondência de metadados</string>
+    <string name="gamedetail_overview_match">Corresponder</string>
+    <string name="gamedetail_overview_play_achievements">Conquistas</string>
+    <string name="gamedetail_overview_not_played">Não jogado</string>
+    <string name="gamedetail_achievements_filter_all">Todas %1$d</string>
+    <string name="gamedetail_achievements_filter_unlocked">Desbloqueadas %1$d</string>
+    <string name="gamedetail_achievements_filter_locked">Bloqueadas %1$d</string>
+    <string name="gamedetail_more_options_start_options">Opções de início</string>
+    <string name="gamedetail_more_options_sync_saves">Sincronizar saves</string>
+    <string name="gamedetail_more_options_visible_to_friends">Visível para amigos</string>
+    <string name="gamedetail_more_options_value_on">Sim</string>
+    <string name="gamedetail_more_options_value_off">Não</string>
 </resources>

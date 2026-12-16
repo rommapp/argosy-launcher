@@ -59,6 +59,7 @@ data class DualScreenOutput(
     companion object {
         private const val AZAHAR_FRAME_ROWS = 480
         private const val MELONDS_FRAME_ROWS = 384
+        private const val GBA_DS_FRAME_ROWS = 640
 
         private fun splitTrim(frameRows: Int): Float = 0.5f + 0.5f / frameRows
 
@@ -108,7 +109,19 @@ data class DualScreenOutput(
             )
         )
 
-        private val byCore = listOf(AZAHAR, MELONDS, MELONDS_DS).associateBy { it.coreId }
+        private val GBA_DS = DualScreenOutput(
+            coreId = LibretroCoreRegistry.GBA_DS_CORE_ID,
+            coreOptions = mapOf(
+                "gbads_views" to "disabled",
+                "gbads_screens" to "game_top"
+            ),
+            primary = RectF(0f, 0f, 0f, splitTrim(GBA_DS_FRAME_ROWS)),
+            secondary = RectF(0f, splitTrim(GBA_DS_FRAME_ROWS), 0f, 0f),
+            primaryAspect = 480f / 320f,
+            secondaryAspect = 480f / 320f
+        )
+
+        private val byCore = listOf(AZAHAR, MELONDS, MELONDS_DS, GBA_DS).associateBy { it.coreId }
 
         fun forCore(coreId: String?): DualScreenOutput? = coreId?.let { byCore[it] }
     }

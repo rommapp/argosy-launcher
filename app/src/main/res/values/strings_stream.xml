@@ -2,7 +2,7 @@
 <resources>
     <!--
       Owner: ui/screens/stream, the "Stream on" rows it adds to Home, Library and game details,
-      the stream mark on game tiles, and the "Games not on this device" row in RomM settings
+      the stream mark on game tiles, and the "Games Not on This Device" row in RomM settings
       Key prefix: stream_
       Keys are named for the usage site, never for the English text, and identical English
       is never shared between two usage sites.
@@ -10,30 +10,24 @@
       %1$s in the "Stream on" strings is the name a RomM admin gave the server box; never translate it.
     -->
 
-    <!-- Home hold-A game menu row beside Download. %1$s is the server box's name. -->
-    <string name="stream_entry_home_menu">Stream on %1$s</string>
-    <!-- Home hold-A game menu row while this game's stream is already running. -->
-    <string name="stream_entry_home_menu_resume">Resume stream</string>
     <!-- Library hold-A game menu row beside Download. %1$s is the server box's name. -->
     <string name="stream_entry_library_menu">Stream on %1$s</string>
     <!-- Library hold-A game menu row while this game's stream is already running. -->
-    <string name="stream_entry_library_menu_resume">Resume stream</string>
+    <string name="stream_entry_library_menu_resume">Resume Stream</string>
     <!-- Game details menu row under Download. %1$s is the server box's name. -->
     <string name="stream_entry_gamedetail_menu">Stream on %1$s</string>
     <!-- Game details menu row while this game's stream is already running. -->
-    <string name="stream_entry_gamedetail_menu_resume">Resume stream</string>
+    <string name="stream_entry_gamedetail_menu_resume">Resume Stream</string>
     <!-- Game details primary button when streaming is the main way to play. %1$s is the server box's name. -->
     <string name="stream_entry_gamedetail_primary">Stream on %1$s</string>
     <!-- Game details primary button while this game's stream is already running. -->
-    <string name="stream_entry_gamedetail_primary_resume">Resume stream</string>
+    <string name="stream_entry_gamedetail_primary_resume">Resume Stream</string>
     <!-- Game details Options menu row that downloads the game when streaming is the primary action. Verb. -->
     <string name="stream_gamedetail_options_download">Download</string>
-    <!-- Home footer label for the confirm button on a game that streams. Verb. -->
-    <string name="stream_home_footer_stream">Stream</string>
     <!-- Accessibility description of the mark on a game tile that streams from the server. -->
     <string name="stream_tile_mark_description">Streams from the server</string>
     <!-- RomM settings row: what selecting a game that is not downloaded does. -->
-    <string name="stream_setting_not_on_device_title">Games not on this device</string>
+    <string name="stream_setting_not_on_device_title">Games Not on This Device</string>
     <!-- Choice in that row. Verb. -->
     <string name="stream_setting_not_on_device_option_download">Download</string>
     <!-- Choice in that row. Verb. -->
@@ -47,7 +41,7 @@
     <string name="stream_launch_title">Stream on %1$s</string>
     <string name="stream_launch_loading">Checking saves and states</string>
     <string name="stream_launch_starting">Starting the stream</string>
-    <string name="stream_launch_ready">The stream starts from your save on the server.</string>
+    <string name="stream_launch_ready">Starts from the save on the server.</string>
     <!-- Label of the picker for a save state (a snapshot of the running game) to resume from. Noun. -->
     <string name="stream_launch_state_label">State</string>
     <!-- Label of the picker for the game save (battery or memory save) to restore. Noun. -->
@@ -58,19 +52,19 @@
     <string name="stream_launch_option_by_owner">%1$s, by %2$s</string>
     <!-- %1$s is the game's name, %2$s is a time of day. -->
     <string name="stream_launch_busy_playing_since">%1$s has been playing since %2$s.</string>
-    <string name="stream_launch_busy_draining">The previous session is still shutting down. Try again in a moment.</string>
-    <string name="stream_launch_busy_fallback">Someone else is currently playing. Try again later.</string>
+    <string name="stream_launch_busy_draining">The previous session is still shutting down.</string>
+    <string name="stream_launch_busy_fallback">Someone else is playing.</string>
     <plurals name="stream_launch_card_found">
         <item quantity="one">This server box already has a memory card holding %d save file. Import it into your library, or start with a fresh card?</item>
         <item quantity="other">This server box already has a memory card holding %d save files. Import it into your library, or start with a fresh card?</item>
     </plurals>
     <!-- %1$s is a list of game codes. -->
     <string name="stream_launch_card_games">Games on this card: %1$s</string>
-    <string name="stream_launch_card_unreadable">RomM could not read the memory card on this server box, so it cannot tell whether it holds saves. Try again later, or start fresh and erase whatever is on it.</string>
+    <string name="stream_launch_card_unreadable">RomM could not read the memory card on this server box, so its saves are unknown. Start Fresh erases whatever is on it.</string>
     <!-- %1$s is the reason RomM gave. -->
     <string name="stream_launch_card_reason">Reason: %1$s</string>
     <string name="stream_launch_card_erase_warning">The existing card will be erased and cannot be recovered.</string>
-    <string name="stream_launch_notice_start_refused">This account cannot start streams on this server. A RomM admin can allow it by giving your group the Streaming read and write permissions.</string>
+    <string name="stream_launch_notice_start_refused">This account cannot start streams on this server. A RomM admin can grant its group the Streaming read and write permissions.</string>
     <string name="stream_launch_notice_refused">RomM could not start the stream with that save or state.</string>
     <string name="stream_launch_notice_not_found">RomM could not find this game for streaming.</string>
     <string name="stream_launch_notice_unreachable">RomM could not be reached.</string>

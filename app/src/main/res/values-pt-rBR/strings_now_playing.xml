@@ -7,10 +7,7 @@
     <string name="now_playing_add_to_playlist">Adicionar à playlist</string>
     <string name="now_playing_running_order">Ordem das faixas</string>
     <string name="now_playing_current_track">Faixa atual</string>
-    <string name="now_playing_hint_previous">Anterior</string>
-    <string name="now_playing_hint_next">Próxima</string>
     <string name="now_playing_hint_queue">Fila</string>
-    <string name="now_playing_hint_options">Opções</string>
     <string name="now_playing_options_title">Tocando agora</string>
     <string name="now_playing_option_style">Estilo</string>
     <string name="now_playing_option_spin">Girar</string>
@@ -21,7 +18,6 @@
     <string name="now_playing_layout_shelf">Estante</string>
     <string name="now_playing_layout_simple">Simples</string>
     <string name="now_playing_quick_open">Tocando agora</string>
-    <string name="now_playing_hint_skip">Pular 10 s</string>
     <string name="now_playing_hint_swap_screens">Trocar telas</string>
     <string name="now_playing_option_layout_single_screen">Vale quando só uma tela está em uso.</string>
     <string name="now_playing_stage_position">Faixa %1$d de %2$d</string>

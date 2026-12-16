@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Slideshow
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,33 +18,55 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.AppLanguage
+import com.nendo.argosy.data.preferences.FilePickerMode
+import com.nendo.argosy.data.preferences.LockScreenStyle
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
+import com.nendo.argosy.data.preferences.SystemKeyboardSize
+import com.nendo.argosy.data.preferences.UiScaleStep
+import com.nendo.argosy.domain.model.ArgosyPermission
+import com.nendo.argosy.ime.ArgosyKeyboardStatus
+import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.InfoPreference
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.nendo.argosy.ui.components.NavigationPreference
+import com.nendo.argosy.ui.components.PowerMeter
+import com.nendo.argosy.ui.components.PowerUse
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.primitives.EnumForm
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
-import com.nendo.argosy.ui.components.SliderPreference
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 internal data class InterfaceLayoutState(
-    val display: DisplayState
+    val display: DisplayState,
+    val drawsLockScreen: Boolean = false,
+    val overlayEnabled: Boolean = false,
+    val keyboardStatus: ArgosyKeyboardStatus = ArgosyKeyboardStatus.UNAVAILABLE
 ) {
     companion object {
-        fun from(state: SettingsUiState) = InterfaceLayoutState(display = state.display)
+        fun from(state: SettingsUiState) = InterfaceLayoutState(
+            display = state.display,
+            drawsLockScreen = state.permissions.snapshot.let {
+                ArgosyPermission.LIVE_WALLPAPER in it.relevant && it.isGranted(ArgosyPermission.LIVE_WALLPAPER)
+            },
+            overlayEnabled = state.overlay.layout.enabled,
+            keyboardStatus = state.argosyKeyboard.status
+        )
     }
 }
 
@@ -69,8 +92,8 @@ internal sealed class InterfaceItem(
         Row("reducedMotion", SECTION_GENERAL, R.string.settings_interface_reduced_motion)
     data object ScreenOrientation :
         Row("screenOrientation", SECTION_GENERAL, R.string.settings_interface_screen_orientation_title)
-    data object CompactFooter :
-        Row("compactFooter", SECTION_GENERAL, R.string.settings_interface_compact_footer_title)
+    data object FilePicker :
+        Row("filePicker", SECTION_GENERAL, R.string.settings_interface_file_picker_title)
     data object HideSystemNavigationBar :
         Row("hideSystemNavigationBar", SECTION_GENERAL, R.string.settings_interface_hide_system_nav_bar_title)
     data object HideSystemStatusBar :
@@ -91,6 +114,12 @@ internal sealed class InterfaceItem(
     )
     data object LockScreenArt :
         Row("lockScreenArt", SECTION_SCREENS, R.string.settings_interface_lock_screen_art_title)
+    data object LockScreenStyle : Row(
+        key = "lockScreenStyle",
+        section = SECTION_SCREENS,
+        labelRes = R.string.settings_interface_lock_screen_style_title,
+        visibleWhen = { it.drawsLockScreen }
+    )
     data object HomeApp : Row(
         key = "homeApp",
         section = SECTION_SCREENS,
@@ -101,6 +130,17 @@ internal sealed class InterfaceItem(
         key = "homeAppLocked",
         section = SECTION_SCREENS,
         visibleWhen = { it.display.isDefaultHome }
+    )
+    data object ArgosyKeyboard : Row(
+        key = "argosyKeyboard",
+        section = SECTION_SCREENS,
+        labelRes = R.string.settings_interface_argosy_keyboard_title,
+        visibleWhen = { it.display.isDefaultHome && it.keyboardStatus != ArgosyKeyboardStatus.UNAVAILABLE }
+    )
+    data object KeyboardSize : Row(
+        key = "keyboardSize",
+        section = SECTION_SCREENS,
+        labelRes = R.string.settings_interface_keyboard_size_title
     )
     data object StatusClock :
         Row("statusClock", SECTION_STATUS_BAR, R.string.settings_interface_status_clock_title)
@@ -138,6 +178,13 @@ internal sealed class InterfaceItem(
         labelRes = R.string.settings_interface_notify_controllers_title,
         visibleWhen = { it.display.notificationsEnabled }
     )
+    data object GameOverlay : Row("overlayEnabled", SECTION_OVERLAY, R.string.overlay_setting_enabled)
+    data object GameOverlayEditor : Row(
+        key = "overlayEditor",
+        section = SECTION_OVERLAY,
+        labelRes = R.string.overlay_page_customize,
+        visibleWhen = { it.overlayEnabled }
+    )
 
     companion object {
         /**
@@ -149,17 +196,19 @@ internal sealed class InterfaceItem(
         val ALL: List<InterfaceItem>
             get() = listOf(
                 Header("generalHeader", SECTION_GENERAL, R.string.settings_interface_section_general),
-                Language, ReducedMotion, UiScale, CompactFooter, HideSystemNavigationBar, HideSystemStatusBar,
-                ControllerGrip, ScreenOrientation,
+                Language, ReducedMotion, UiScale, HideSystemNavigationBar, HideSystemStatusBar,
+                ControllerGrip, ScreenOrientation, FilePicker,
                 Header("screensHeader", SECTION_SCREENS, R.string.settings_interface_section_screens),
-                HomeScreen, LibraryView, BoxArt, Presentation, LockScreenArt,
-                HomeApp, HomeAppLocked,
+                HomeScreen, LibraryView, BoxArt, Presentation, LockScreenArt, LockScreenStyle,
+                HomeApp, HomeAppLocked, ArgosyKeyboard, KeyboardSize,
                 Header("statusBarHeader", SECTION_STATUS_BAR, R.string.settings_interface_section_status_bar),
                 StatusClock, StatusBattery, StatusNetwork, CompactStatusBar,
                 Header("recapsHeader", SECTION_RECAPS, R.string.settings_interface_section_recaps),
                 PreLaunchRecaps, MonthlyRecap,
                 Header("notificationsHeader", SECTION_NOTIFICATIONS, R.string.settings_interface_section_notifications),
-                Notifications, NoticeCorner, NotifyDownloadsFinished, NotifyBattery, NotifyCharging, NotifyControllers
+                Notifications, NoticeCorner, NotifyDownloadsFinished, NotifyBattery, NotifyCharging, NotifyControllers,
+                Header("overlayHeader", SECTION_OVERLAY, R.string.settings_interface_section_overlay),
+                GameOverlay, GameOverlayEditor
             )
     }
 }
@@ -169,6 +218,7 @@ private const val SECTION_SCREENS = "screens"
 private const val SECTION_STATUS_BAR = "statusBar"
 private const val SECTION_RECAPS = "recaps"
 private const val SECTION_NOTIFICATIONS = "notifications"
+private const val SECTION_OVERLAY = "overlay"
 
 private fun interfaceSectionTitleRes(section: String): Int? = when (section) {
     SECTION_GENERAL -> R.string.settings_interface_section_general
@@ -176,6 +226,7 @@ private fun interfaceSectionTitleRes(section: String): Int? = when (section) {
     SECTION_STATUS_BAR -> R.string.settings_interface_section_status_bar
     SECTION_RECAPS -> R.string.settings_interface_section_recaps
     SECTION_NOTIFICATIONS -> R.string.settings_interface_section_notifications
+    SECTION_OVERLAY -> R.string.settings_interface_section_overlay
     else -> null
 }
 
@@ -198,11 +249,52 @@ internal fun screenOrientationLabelRes(mode: ScreenOrientationMode): Int = when 
     ScreenOrientationMode.PORTRAIT -> R.string.settings_interface_screen_orientation_portrait
 }
 
+internal fun filePickerLabelRes(mode: FilePickerMode): Int = when (mode) {
+    FilePickerMode.BUILT_IN -> R.string.settings_interface_file_picker_builtin
+    FilePickerMode.SYSTEM -> R.string.settings_interface_file_picker_system
+}
+
+internal fun lockScreenStyleLabelRes(style: LockScreenStyle): Int = when (style) {
+    LockScreenStyle.STILL_MOSAIC -> R.string.settings_interface_lock_screen_style_still_mosaic
+    LockScreenStyle.MOSAIC -> R.string.settings_interface_lock_screen_style_mosaic
+    LockScreenStyle.GAME_HALL -> R.string.settings_interface_lock_screen_style_game_hall
+}
+
+private fun lockScreenStylePower(style: LockScreenStyle): PowerUse = when (style) {
+    LockScreenStyle.STILL_MOSAIC -> PowerUse.LOW
+    LockScreenStyle.MOSAIC -> PowerUse.MEDIUM
+    LockScreenStyle.GAME_HALL -> PowerUse.HIGH
+}
+
+internal fun lockScreenStyleCostRes(style: LockScreenStyle): Int = when (style) {
+    LockScreenStyle.STILL_MOSAIC -> R.string.settings_interface_lock_screen_style_still_mosaic_cost
+    LockScreenStyle.MOSAIC -> R.string.settings_interface_lock_screen_style_mosaic_cost
+    LockScreenStyle.GAME_HALL -> R.string.settings_interface_lock_screen_style_game_hall_cost
+}
+
 internal fun noticeCornerLabelRes(corner: NoticeCorner): Int = when (corner) {
     NoticeCorner.TOP_START -> R.string.settings_interface_notice_corner_top_start
     NoticeCorner.TOP_END -> R.string.settings_interface_notice_corner_top_end
     NoticeCorner.BOTTOM_START -> R.string.settings_interface_notice_corner_bottom_start
     NoticeCorner.BOTTOM_END -> R.string.settings_interface_notice_corner_bottom_end
+}
+
+internal fun systemKeyboardSizeLabelRes(size: SystemKeyboardSize): Int = when (size) {
+    SystemKeyboardSize.COMFORT -> R.string.settings_interface_keyboard_size_comfort
+    SystemKeyboardSize.HALF_SCREEN -> R.string.settings_interface_keyboard_size_half_screen
+    SystemKeyboardSize.FULL_SCREEN -> R.string.settings_interface_keyboard_size_full_screen
+}
+
+internal fun argosyKeyboardValueRes(status: ArgosyKeyboardStatus): Int = when (status) {
+    ArgosyKeyboardStatus.ACTIVE -> R.string.settings_interface_argosy_keyboard_active_value
+    ArgosyKeyboardStatus.ENABLED -> R.string.settings_interface_argosy_keyboard_enabled_value
+    ArgosyKeyboardStatus.OFF, ArgosyKeyboardStatus.UNAVAILABLE -> R.string.settings_interface_argosy_keyboard_off_value
+}
+
+internal fun argosyKeyboardSubtitleRes(status: ArgosyKeyboardStatus): Int = when (status) {
+    ArgosyKeyboardStatus.ACTIVE -> R.string.settings_interface_argosy_keyboard_active_subtitle
+    ArgosyKeyboardStatus.ENABLED -> R.string.settings_interface_argosy_keyboard_enabled_subtitle
+    ArgosyKeyboardStatus.OFF, ArgosyKeyboardStatus.UNAVAILABLE -> R.string.settings_interface_argosy_keyboard_off_subtitle
 }
 
 internal val interfaceLayout =SettingsLayout<InterfaceItem, InterfaceLayoutState>(
@@ -233,10 +325,18 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             viewModel.refreshUsageStatsPermission()
             viewModel.refreshDefaultHome()
+            viewModel.refreshArgosyKeyboard()
         }
     }
 
-    val layoutState = remember(display) { InterfaceLayoutState(display) }
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(windowFocused) {
+        if (windowFocused) viewModel.refreshArgosyKeyboard()
+    }
+
+    val layoutState = remember(display, uiState.permissions, uiState.overlay, uiState.argosyKeyboard) {
+        InterfaceLayoutState.from(uiState)
+    }
 
     val visibleItems = remember(layoutState) {
         interfaceLayout.visibleItems(layoutState)
@@ -269,15 +369,16 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
             when (item) {
-                is InterfaceItem.Header -> InterfaceSectionHeader(stringResource(item.titleRes))
+                is InterfaceItem.Header -> GroupHeader(
+                    title = stringResource(item.titleRes),
+                    modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                    inset = false
+                )
 
                 is InterfaceItem.Language -> CyclePreference(
                     title = stringResource(item.labelRes),
                     value = stringResource(languageLabelRes(uiState.appLanguage)),
-                    subtitle = stringResource(R.string.settings_main_language_subtitle),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleAppLanguage() },
-                    onPrev = { viewModel.cycleAppLanguage(-1) },
                     options = remember(context) {
                         AppLanguage.entries.map { context.getString(languageLabelRes(it)) }
                     },
@@ -285,15 +386,15 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     pickerRequestToken = pickerToken(item)
                 )
 
-                is InterfaceItem.UiScale -> SliderPreference(
+                is InterfaceItem.UiScale -> CyclePreference(
                     title = stringResource(item.labelRes),
-                    value = display.uiScale,
-                    minValue = 50,
-                    maxValue = 150,
+                    value = stringResource(display.uiScaleStep.labelRes),
                     isFocused = isFocused(item),
-                    step = 5,
-                    suffix = "%",
-                    onAdjust = { viewModel.adjustUiScale(it) }
+                    options = remember(context) {
+                        UiScaleStep.entries.map { context.getString(it.labelRes) }
+                    },
+                    onSelect = { index -> viewModel.setUiScaleStep(UiScaleStep.entries[index]) },
+                    pickerRequestToken = pickerToken(item)
                 )
 
                 is InterfaceItem.ReducedMotion -> SwitchPreference(
@@ -309,8 +410,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     value = stringResource(screenOrientationLabelRes(display.screenOrientation)),
                     subtitle = stringResource(R.string.settings_interface_screen_orientation_subtitle),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleScreenOrientation() },
-                    onPrev = { viewModel.cycleScreenOrientation(-1) },
                     options = remember(context) {
                         ScreenOrientationMode.entries.map { context.getString(screenOrientationLabelRes(it)) }
                     },
@@ -318,12 +417,16 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     pickerRequestToken = pickerToken(item)
                 )
 
-                is InterfaceItem.CompactFooter -> SwitchPreference(
+                is InterfaceItem.FilePicker -> CyclePreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_interface_compact_footer_subtitle),
-                    isEnabled = display.compactFooter,
+                    value = stringResource(filePickerLabelRes(display.filePicker)),
+                    subtitle = stringResource(R.string.settings_interface_file_picker_subtitle),
                     isFocused = isFocused(item),
-                    onToggle = { viewModel.setCompactFooter(it) }
+                    options = remember(context) {
+                        FilePickerMode.entries.map { context.getString(filePickerLabelRes(it)) }
+                    },
+                    onSelect = { index -> viewModel.setFilePicker(FilePickerMode.entries[index]) },
+                    pickerRequestToken = pickerToken(item)
                 )
 
                 is InterfaceItem.HideSystemNavigationBar -> SwitchPreference(
@@ -345,9 +448,26 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 is InterfaceItem.LockScreenArt -> SwitchPreference(
                     title = stringResource(item.labelRes),
                     subtitle = stringResource(R.string.settings_interface_lock_screen_art_subtitle),
-                    isEnabled = display.lockScreenArt,
+                    isEnabled = display.lockScreen.showsArt,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setLockScreenArt(it) }
+                )
+
+                is InterfaceItem.LockScreenStyle -> CyclePreference(
+                    title = stringResource(item.labelRes),
+                    value = stringResource(lockScreenStyleLabelRes(display.lockScreen.style)),
+                    subtitle = stringResource(lockScreenStyleCostRes(display.lockScreen.style)),
+                    isFocused = isFocused(item),
+                    options = remember(context) {
+                        LockScreenStyle.entries.map { context.getString(lockScreenStyleLabelRes(it)) }
+                    },
+                    onSelect = { index -> viewModel.setLockScreenStyle(LockScreenStyle.entries[index]) },
+                    pickerRequestToken = pickerToken(item),
+                    formOverride = EnumForm.List,
+                    optionLeading = { index ->
+                        val style = LockScreenStyle.entries[index]
+                        PowerMeter(lockScreenStylePower(style), stringResource(lockScreenStyleCostRes(style)))
+                    }
                 )
 
                 is InterfaceItem.HomeApp -> SwitchPreference(
@@ -365,9 +485,40 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     isFocused = false
                 )
 
+                is InterfaceItem.ArgosyKeyboard -> {
+                    val status = uiState.argosyKeyboard.status
+                    if (status == ArgosyKeyboardStatus.ACTIVE) {
+                        InfoPreference(
+                            title = stringResource(item.labelRes),
+                            value = stringResource(argosyKeyboardValueRes(status)),
+                            subtitle = stringResource(argosyKeyboardSubtitleRes(status)),
+                            isFocused = isFocused(item)
+                        )
+                    } else {
+                        ActionPreference(
+                            title = stringResource(item.labelRes),
+                            subtitle = stringResource(argosyKeyboardSubtitleRes(status)),
+                            trailingText = stringResource(argosyKeyboardValueRes(status)),
+                            isFocused = isFocused(item),
+                            onClick = { openFrom(item) { viewModel.activateArgosyKeyboard() } }
+                        )
+                    }
+                }
+
+                is InterfaceItem.KeyboardSize -> CyclePreference(
+                    title = stringResource(item.labelRes),
+                    value = stringResource(systemKeyboardSizeLabelRes(uiState.argosyKeyboard.size)),
+                    subtitle = stringResource(R.string.settings_interface_keyboard_size_subtitle),
+                    isFocused = isFocused(item),
+                    options = remember(context) {
+                        SystemKeyboardSize.entries.map { context.getString(systemKeyboardSizeLabelRes(it)) }
+                    },
+                    onSelect = { index -> viewModel.setSystemKeyboardSize(SystemKeyboardSize.entries[index]) },
+                    pickerRequestToken = pickerToken(item)
+                )
+
                 is InterfaceItem.StatusClock -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_interface_status_clock_subtitle),
                     isEnabled = display.showStatusClock,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setShowStatusClock(it) }
@@ -375,7 +526,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is InterfaceItem.StatusBattery -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_interface_status_battery_subtitle),
                     isEnabled = display.showStatusBattery,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setShowStatusBattery(it) }
@@ -383,7 +533,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is InterfaceItem.StatusNetwork -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_interface_status_network_subtitle),
                     isEnabled = display.showStatusNetwork,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setShowStatusNetwork(it) }
@@ -424,10 +573,7 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 is InterfaceItem.NoticeCorner -> CyclePreference(
                     title = stringResource(item.labelRes),
                     value = stringResource(noticeCornerLabelRes(display.noticeCorner)),
-                    subtitle = stringResource(R.string.settings_interface_notice_corner_subtitle),
                     isFocused = isFocused(item),
-                    onClick = { viewModel.cycleNoticeCorner() },
-                    onPrev = { viewModel.cycleNoticeCorner(-1) },
                     options = remember(context) {
                         NoticeCorner.entries.map { context.getString(noticeCornerLabelRes(it)) }
                     },
@@ -437,7 +583,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
                 is InterfaceItem.NotifyDownloadsFinished -> SwitchPreference(
                     title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_interface_notify_downloads_finished_subtitle),
                     isEnabled = display.notifyDownloadsFinished,
                     isFocused = isFocused(item),
                     onToggle = { viewModel.setNotifyDownloadsFinished(it) }
@@ -507,16 +652,21 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     onClick = { openFrom(item) { viewModel.navigateToPresentation() } }
                 )
 
+                is InterfaceItem.GameOverlay -> SwitchPreference(
+                    title = stringResource(item.labelRes),
+                    isEnabled = uiState.overlay.layout.enabled,
+                    isFocused = isFocused(item),
+                    onToggle = { on -> viewModel.editOverlay { it.copy(enabled = on) } }
+                )
+
+                is InterfaceItem.GameOverlayEditor -> NavigationPreference(
+                    icon = Icons.Outlined.Tune,
+                    title = stringResource(item.labelRes),
+                    isFocused = isFocused(item),
+                    onClick = { openFrom(item) { viewModel.navigateToGameOverlay() } }
+                )
+
             }
     }
 }
 
-@Composable
-private fun InterfaceSectionHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
-    )
-}

@@ -44,8 +44,8 @@ data class SystemBarVisibility(
          */
         fun forLauncher(prefs: UserPreferences, statusHeldHidden: Boolean = false): SystemBarVisibility =
             SystemBarVisibility(
-                hideStatusBar = prefs.hideSystemStatusBar || statusHeldHidden,
-                hideNavigationBar = prefs.hideSystemNavigationBar
+                hideStatusBar = prefs.display.hideSystemStatusBar || statusHeldHidden,
+                hideNavigationBar = prefs.display.hideSystemNavigationBar
             )
 
         private fun typesFor(status: Boolean, navigation: Boolean): Int {

@@ -43,6 +43,7 @@ class LibretroHotkeyDispatcher(
     private val onSpeedrunResetTimer: () -> Unit,
     private val onStepSunLevel: (Int) -> Unit,
     private val onRecenterGyroAim: () -> Unit,
+    private val onNextScreenLayout: () -> Unit,
     private val quickSave: (screenshot: Bitmap?, onResult: (Boolean) -> Unit) -> Unit,
     private val quickLoad: (onResult: (Boolean) -> Unit) -> Unit,
     private val onHotkeyFired: () -> Unit = {}
@@ -75,6 +76,7 @@ class LibretroHotkeyDispatcher(
         onSpeedrunResetTimer = onSpeedrunResetTimer,
         onStepSunLevel = onStepSunLevel,
         onRecenterGyroAim = onRecenterGyroAim,
+        onNextScreenLayout = onNextScreenLayout,
         quickSave = quickSave,
         quickLoad = quickLoad
     )

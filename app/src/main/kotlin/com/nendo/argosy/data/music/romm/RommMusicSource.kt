@@ -9,7 +9,7 @@ import com.nendo.argosy.data.music.library.MusicDownloadAlbums
 import com.nendo.argosy.data.music.library.MusicLibrarySource
 import com.nendo.argosy.data.music.library.MusicPermissionException
 import com.nendo.argosy.data.music.library.MusicPlaylistNameTakenException
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMMusicLibraryService
 import com.nendo.argosy.data.remote.romm.RomMMusicTrack
 import com.nendo.argosy.data.remote.romm.RomMResult
@@ -67,7 +67,7 @@ class RommMusicSource @Inject constructor(
     private val getLocalMusicTrackState: GetLocalMusicTrackStateUseCase,
     private val gameDao: GameDao,
     private val gameArtDao: GameArtDao,
-    private val preferencesRepository: UserPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository
 ) : MusicLibrarySource {
 
     override val kind: MusicSourceKind = MusicSourceKind.ROMM
@@ -75,7 +75,7 @@ class RommMusicSource @Inject constructor(
     override val catalogChanges: Flow<Unit> = index.revision.drop(1).map { }
 
     override suspend fun isConfigured(): Boolean =
-        !preferencesRepository.userPreferences.first().rommBaseUrl.isNullOrBlank()
+        !syncPreferencesRepository.preferences.first().rommBaseUrl.isNullOrBlank()
 
     private val albumsLock = Mutex()
     private var albumsMemo: AlbumsMemo? = null
@@ -164,7 +164,7 @@ class RommMusicSource @Inject constructor(
         if (!catalog.serverStatus.isUsable()) {
             return@withContext Result.failure(IOException("RomM playlists unavailable: ${catalog.serverStatus}"))
         }
-        val username = preferencesRepository.userPreferences.first().rommUsername?.takeIf { it.isNotBlank() }
+        val username = syncPreferencesRepository.preferences.first().rommUsername?.takeIf { it.isNotBlank() }
         Result.success(
             catalog.entries.mapNotNull { entry ->
                 val selection = entry.selection as? MusicSelection.ServerPlaylist ?: return@mapNotNull null
@@ -299,7 +299,7 @@ class RommMusicSource @Inject constructor(
     override suspend fun streamSource(track: MusicTrack): MusicTrackSource.Remote? {
         if (track.source != kind || track.id.startsWith(LOCAL_TRACK_PREFIX)) return null
         val url = musicLibrary.streamUrl(track.id) ?: return null
-        val token = preferencesRepository.userPreferences.first().rommToken
+        val token = syncPreferencesRepository.preferences.first().rommToken
         return MusicTrackSource.Remote(url, musicLibrary.authHeaders(url, token))
     }
 

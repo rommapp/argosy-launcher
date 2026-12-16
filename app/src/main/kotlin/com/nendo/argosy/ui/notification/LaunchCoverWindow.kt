@@ -8,7 +8,9 @@ import android.util.Log
 import android.view.Display
 import android.view.View
 import android.view.WindowManager
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -40,6 +42,7 @@ import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.data.emulator.cover.SamplePoint
 import com.nendo.argosy.data.emulator.cover.coverSampleGrid
 import com.nendo.argosy.data.preferences.NoticeCorner
+import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.domain.model.LaunchProgress
 import com.nendo.argosy.hardware.AmbientLedManager
@@ -59,20 +62,24 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.resume
 
 data class CoverArt(val coverPath: String?, val backdropPath: String?)
 
 /**
  * A full-screen window over an external emulator with the launch content: cover art, title and
- * status line on the theme backdrop. It takes no focus or touches. While [sampling] holds,
- * [samplePoints] lists the screen points it leaves uncovered. Needs the draw-over-apps permission.
+ * status line on the theme backdrop. It takes no focus, and takes touches only while up. While
+ * [sampling] holds, [samplePoints] lists the screen points it leaves uncovered. Needs the
+ * draw-over-apps permission.
  */
 @Singleton
 class LaunchCoverWindow @Inject constructor(
     @ApplicationContext private val context: Context,
     private val preferencesRepository: UserPreferencesRepository,
+    private val displayPreferences: DisplayPreferencesRepository,
     private val ambientLedManager: AmbientLedManager,
     private val controllerTracker: ConnectedControllerTracker
 ) {
@@ -103,7 +110,10 @@ class LaunchCoverWindow @Inject constructor(
         status: LaunchStatusPhase
     ): Boolean {
         state.value = CoverState(progress, art, visible = true, sampling = sampling, status = status)
-        if (attached != null) return true
+        if (attached != null) {
+            setTakesTouches(true)
+            return true
+        }
         val windowContext = windowContextFor(displayId) ?: return false
         val windowManager = windowContext.getSystemService(WindowManager::class.java) ?: return false
         val owner = ComposeWindowOwner()
@@ -119,7 +129,7 @@ class LaunchCoverWindow @Inject constructor(
                 }
             }
         }
-        val added = runCatching { windowManager.addView(view, layoutParams()) }
+        val added = runCatching { windowManager.addView(view, layoutParams(takesTouches = true)) }
             .onFailure { Log.w(TAG, "addView failed", it) }
             .isSuccess
         if (!added) {
@@ -132,6 +142,19 @@ class LaunchCoverWindow @Inject constructor(
     }
 
     /**
+     * Suspends until the attached cover's first frames, art included, are on screen. Call on main.
+     */
+    @RequiresApi(Build.VERSION_CODES.Q)
+    suspend fun awaitDrawn() {
+        val view = attached?.view ?: return
+        suspendCancellableCoroutine { drawn ->
+            view.viewTreeObserver.registerFrameCommitCallback { if (drawn.isActive) drawn.resume(Unit) }
+            view.invalidate()
+        }
+        delay(ART_SETTLE_MS)
+    }
+
+    /**
      * Fades the cover out, keeping its window for a later [show]. Suspends for the fade. Call on
      * main.
      */
@@ -139,6 +162,7 @@ class LaunchCoverWindow @Inject constructor(
         val shown = state.value ?: return
         state.value = shown.copy(visible = false, sampling = false)
         delay(FADE_SETTLE_MS)
+        setTakesTouches(false)
     }
 
     /**
@@ -154,13 +178,19 @@ class LaunchCoverWindow @Inject constructor(
         window.owner.stop()
     }
 
-    private fun layoutParams(): WindowManager.LayoutParams =
+    private fun setTakesTouches(takesTouches: Boolean) {
+        val window = attached ?: return
+        runCatching { window.windowManager.updateViewLayout(window.view, layoutParams(takesTouches)) }
+            .onFailure { Log.w(TAG, "updateViewLayout failed", it) }
+    }
+
+    private fun layoutParams(takesTouches: Boolean): WindowManager.LayoutParams =
         WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+            (if (takesTouches) 0 else WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) or
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
@@ -189,6 +219,7 @@ class LaunchCoverWindow @Inject constructor(
         override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
             ThemeViewModel::class.java -> ThemeViewModel(
                 preferencesRepository = preferencesRepository,
+                displayPreferences = displayPreferences,
                 ambientLedManager = ambientLedManager,
                 connectedControllerTracker = controllerTracker
             )
@@ -199,6 +230,7 @@ class LaunchCoverWindow @Inject constructor(
     companion object {
         const val SAMPLE_SPACING_PX = 48
         private const val FADE_SETTLE_MS = 400L
+        private const val ART_SETTLE_MS = 64L
         private const val TAG = "LaunchCoverWindow"
     }
 
@@ -207,7 +239,7 @@ class LaunchCoverWindow @Inject constructor(
         val shown = state.collectAsState().value ?: return
         val alpha by animateFloatAsState(
             targetValue = if (shown.visible) 1f else 0f,
-            animationSpec = tween(launchOverlayFadeMs()),
+            animationSpec = if (shown.visible) snap() else tween(launchOverlayFadeMs()),
             label = "launchCoverFade"
         )
         val placement = remember {

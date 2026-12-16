@@ -47,9 +47,9 @@ fun PositionIndicator(
                     .clip(CircleShape)
                     .background(
                         if (isActive) {
-                            theme.focusAccent
+                            theme.accent
                         } else {
-                            theme.textDim.copy(alpha = ComponentDefaults.Carousel.dotInactiveAlpha)
+                            theme.textSecondary.copy(alpha = ComponentDefaults.Carousel.dotInactiveAlpha)
                         }
                     )
             )

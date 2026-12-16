@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Save sync at 4:3 with a conflict decision point</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 960px; height: 720px; position: relative; overflow: hidden; background: linear-gradient(135deg, #10131B 0%, #07080A 100%); color: #F2F3F5; font-family: 'Hanken Grotesk',system-ui, sans-serif">
+
+<div style="box-sizing: border-box; padding: 24px 28px 0 28px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 30px; line-height: 1; font-weight: 700; letter-spacing: -0.01em">Saves</h1>
+<span style="display: flex; align-items: baseline; gap: 10px; font-size: 16px"><span style="font-weight: 700">1 conflict</span><span style="font-family: 'Victor Mono', monospace; font-size: 13px; font-weight: 400;color: rgba(242,243,245,0.85)">5 synced</span></span>
+</div>
+<span style="padding: 7px 16px; border-radius: 999px; background: #14161C; font-size: 14px; font-weight: 600">Odin3, this device <span style="color: rgba(242,243,245,0.7)">•</span> Thor, yesterday <span style="color: rgba(242,243,245,0.7)">•</span> 5 more</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 2px">
+<span style="font-size: 13px; font-weight: 600;color: #F2B45A">Conflict · 1</span>
+<div style="flex-grow: 1; height: 1px; background: rgba(255,255,255,0.1)"></div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 10px; background: #1D2029">
+<div style="width: 40px; height: 52px; flex: none; border-radius: 6px; background: #6E7482"></div>
+<div style="display: flex; flex-direction: column; gap: 4px; flex-grow: 1; min-width: 0">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 17px; font-weight: 700">Kettle Run (Proto)</span><span style="font-family: 'Victor Mono', monospace; font-size: 13px; font-weight: 400;color: rgba(242,243,245,0.85)">Game Boy</span></div>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">Saved on two devices since the last sync</span>
+</div>
+<span style="padding: 6px 14px; border-radius: 999px; background: #08090C; font-size: 13px; font-weight: 600">This device, today <span style="color: rgba(242,243,245,0.7)">•</span> Thor, yesterday</span>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; margin: 8px 0 2px 0">
+<span style="font-size: 13px; font-weight: 600;color: rgba(242,243,245,0.85)">Synced · 5</span>
+<div style="flex-grow: 1; height: 1px; background: rgba(255,255,255,0.1)"></div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 9px 14px; border-radius: 10px; background: #14161C">
+<div style="width: 34px; height: 44px; flex: none; border-radius: 5px; background: #1B2A3A"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1"><span style="font-size: 16px; font-weight: 600">The Long Winter</span><span style="font-size: 14px; color: rgba(242,243,245,0.85)">Last saved on this device, today</span></div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 9px 14px; border-radius: 10px; background: #14161C">
+<div style="width: 34px; height: 44px; flex: none; border-radius: 5px; background: #7A2F3B"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1"><span style="font-size: 16px; font-weight: 600">Meadow Circuit</span><span style="font-size: 14px; color: rgba(242,243,245,0.85)">Last saved on Thor, yesterday</span></div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 9px 14px; border-radius: 10px; background: #14161C">
+<div style="width: 34px; height: 44px; flex: none; border-radius: 5px; background: #3F6B4A"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1"><span style="font-size: 16px; font-weight: 600">Hollow Tide</span><span style="font-size: 14px; color: rgba(242,243,245,0.85)">Last saved on Nova, Nov 3</span></div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 9px 14px; border-radius: 10px; background: #14161C">
+<div style="width: 34px; height: 44px; flex: none; border-radius: 5px; background: #4B3F7A"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1"><span style="font-size: 16px; font-weight: 600">Ember Vale</span><span style="font-size: 14px; color: rgba(242,243,245,0.85)">Last saved on the web player, Nov 6</span></div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 9px 14px; border-radius: 10px; background: #14161C">
+<div style="width: 34px; height: 44px; flex: none; border-radius: 5px; background: #8A5A1E"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1"><span style="font-size: 16px; font-weight: 600">Dune Rally</span><span style="font-size: 14px; color: rgba(242,243,245,0.85)">Last saved on this device, Oct 12</span></div>
+</div>
+</div>
+</div>
+
+<div style="position: absolute; left: 0; top: 0; width: 960px; height: 720px; background: rgba(8,9,12,0.66)"></div>
+
+<div style="position: absolute; left: 190px; top: 122px; width: 580px; box-sizing: border-box; padding: 24px; border-radius: 14px; background: #101218; box-shadow: 0 24px 60px rgba(0,0,0,0.6); display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 15px; color: rgba(242,243,245,0.85)">Kettle Run (Proto)</span>
+<h2 style="margin: 0; font-size: 24px; line-height: 1.15; font-weight: 700">Keep which save?</h2>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 10px; background: #343A48">
+<span style="font-size: 15px; font-weight: 700">Keep</span>
+<div style="display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: #08090C">
+<span style="padding: 7px 16px; border-radius: 999px; background: {{accent}}; color: #05221B; font-size: 14px; font-weight: 700">This device</span>
+<span style="padding: 7px 16px; border-radius: 999px; color: rgba(242,243,245,0.85); font-size: 14px; font-weight: 600">Thor</span>
+</div>
+</div>
+
+<div style="position: relative; flex: none; display: flex; flex-direction: column; gap: 4px">
+<div style="position: absolute; left: 15px; top: 20px; width: 2px; height: 100px; background: #2B2F3B"></div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 8px 34px">
+<span style="position: absolute; left: 10px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: {{accent}}"></span>
+<span style="font-size: 15px; font-weight: 700">Today, 8:02 AM</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">0h 42m in · this device · kept</span>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 8px 34px">
+<span style="position: absolute; left: 11px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: #5B6272"></span>
+<span style="font-size: 15px; font-weight: 600">Yesterday, 9:40 PM</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">0h 35m in · Thor · backup</span>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 8px 34px">
+<span style="position: absolute; left: 11px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: #5B6272"></span>
+<span style="font-size: 15px; font-weight: 600; color: rgba(242,243,245,0.85)">Dec 4, 6:10 PM</span>
+<span style="font-size: 14px; color: rgba(242,243,245,0.85)">0h 10m in · both started here</span>
+</div>
+</div>
+
+<div style="display: flex; gap: 10px">
+<button style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border: 0; border-radius: 10px; background: {{accent}}; color: #05221B; font-family: inherit; font-size: 16px; font-weight: 700">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18"><circle cx="9" cy="3" r="2.6" fill="#05221B" opacity="0.3"></circle><circle cx="15" cy="9" r="2.6" fill="#05221B" opacity="0.3"></circle><circle cx="3" cy="9" r="2.6" fill="#05221B" opacity="0.3"></circle><circle cx="9" cy="15" r="2.6" fill="#05221B"></circle></svg>
+Keep this save
+</button>
+<button style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px; border: 0; border-radius: 10px; background: #1D2029; color: #F2F3F5; font-family: inherit; font-size: 16px; font-weight: 700">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18"><circle cx="9" cy="3" r="2.6" fill="#F2F3F5" opacity="0.3"></circle><circle cx="15" cy="9" r="2.6" fill="#F2F3F5"></circle><circle cx="3" cy="9" r="2.6" fill="#F2F3F5" opacity="0.3"></circle><circle cx="9" cy="15" r="2.6" fill="#F2F3F5" opacity="0.3"></circle></svg>
+Decide later
+</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

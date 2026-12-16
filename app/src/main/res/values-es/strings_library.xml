@@ -81,7 +81,6 @@
     <string name="library_filter_hint_select">Seleccionar</string>
     <string name="library_filter_hint_close_options">Cerrar</string>
 
-    <string name="library_footer_hint_switch_platform">Cambiar plataforma</string>
     <string name="library_footer_hint_jump_section">Saltar sección</string>
     <string name="library_footer_hint_rail_jump">Saltar</string>
     <string name="library_footer_hint_rail_back">Volver</string>
@@ -89,13 +88,11 @@
     <string name="library_footer_hint_unhide">Mostrar</string>
     <string name="library_footer_hint_unfavorite">Quitar de favoritos</string>
     <string name="library_footer_hint_favorite">Agregar a favoritos</string>
-    <string name="library_footer_hint_filter">Filtrar</string>
     <string name="library_footer_hint_swap_screens">Cambiar pantallas</string>
     <string name="library_footer_hint_details_hold_quick_menu">Detalles, mantén para menú rápido</string>
     <string name="library_footer_hint_quick_menu">Menú rápido</string>
     <string name="library_footer_hint_quick_menu_hold_swap_screens">Menú rápido, mantén para cambiar pantallas</string>
 
-    <string name="library_quickmenu_title">ACCIONES RÁPIDAS</string>
     <string name="library_quickmenu_install">Instalar</string>
     <string name="library_quickmenu_play">Jugar</string>
     <string name="library_quickmenu_download">Descargar</string>
@@ -167,6 +164,13 @@
     <string name="library_apps_menu_hide">Ocultar</string>
     <string name="library_apps_menu_reorder">Reordenar apps</string>
     <string name="library_apps_menu_uninstall">Desinstalar</string>
+    <string name="library_apps_group_games">Games</string>
+    <string name="library_apps_group_apps">Apps</string>
+    <string name="library_apps_header_system_apps">System Apps</string>
+    <string name="library_apps_system_title">System Apps</string>
+    <string name="library_apps_system_empty">No system apps found</string>
+    <string name="library_apps_hint_add_to_home">Add to Home</string>
+    <string name="library_apps_hint_remove_from_home">Remove from Home</string>
 
     <string name="library_search_placeholder_games_and_media">Buscar juegos y medios...</string>
     <string name="library_search_placeholder_games">Buscar juegos...</string>
@@ -191,9 +195,6 @@
     <string name="library_search_history_heading">Búsquedas recientes</string>
     <string name="library_search_result_kind_series">Serie</string>
     <string name="library_search_result_kind_movie">Película</string>
-    <string name="library_search_hint_group_jump">Juegos / Medios</string>
-    <string name="library_search_hint_select">Seleccionar</string>
-    <string name="library_search_hint_back">Atrás/Borrar</string>
     <plurals name="library_search_result_count">
         <item quantity="one">%d resultado</item>
         <item quantity="many">%d resultados</item>
@@ -202,6 +203,7 @@
 
     <string name="library_showcase_all_games">Todos los juegos</string>
     <string name="library_showcase_fact_achievements">Logros</string>
+    <string name="library_showcase_fact_achievements_count">%1$s / %2$s</string>
     <string name="library_showcase_fact_downloaded">Descargados</string>
     <string name="library_showcase_fact_games">Juegos</string>
     <string name="library_showcase_fact_installed">Instalados</string>

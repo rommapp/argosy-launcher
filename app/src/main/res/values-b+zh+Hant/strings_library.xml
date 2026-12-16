@@ -69,7 +69,6 @@
     <string name="library_filter_hint_select">選擇</string>
     <string name="library_filter_hint_close_options">關閉</string>
 
-    <string name="library_footer_hint_switch_platform">切換平台</string>
     <string name="library_footer_hint_jump_section">跳至區段</string>
     <string name="library_footer_hint_rail_jump">跳至</string>
     <string name="library_footer_hint_rail_back">返回</string>
@@ -77,13 +76,11 @@
     <string name="library_footer_hint_unhide">取消隱藏</string>
     <string name="library_footer_hint_unfavorite">取消最愛</string>
     <string name="library_footer_hint_favorite">最愛</string>
-    <string name="library_footer_hint_filter">篩選</string>
     <string name="library_footer_hint_swap_screens">交換螢幕</string>
     <string name="library_footer_hint_details_hold_quick_menu">詳情，長按開啟快速選單</string>
     <string name="library_footer_hint_quick_menu">快速選單</string>
     <string name="library_footer_hint_quick_menu_hold_swap_screens">快速選單，長按交換螢幕</string>
 
-    <string name="library_quickmenu_title">快速操作</string>
     <string name="library_quickmenu_install">安裝</string>
     <string name="library_quickmenu_play">遊玩</string>
     <string name="library_quickmenu_download">下載</string>
@@ -151,6 +148,13 @@
     <string name="library_apps_menu_hide">隱藏</string>
     <string name="library_apps_menu_reorder">重新排序應用程式</string>
     <string name="library_apps_menu_uninstall">解除安裝</string>
+    <string name="library_apps_group_games">Games</string>
+    <string name="library_apps_group_apps">Apps</string>
+    <string name="library_apps_header_system_apps">System Apps</string>
+    <string name="library_apps_system_title">System Apps</string>
+    <string name="library_apps_system_empty">No system apps found</string>
+    <string name="library_apps_hint_add_to_home">Add to Home</string>
+    <string name="library_apps_hint_remove_from_home">Remove from Home</string>
 
     <string name="library_search_placeholder_games_and_media">搜尋遊戲與媒體...</string>
     <string name="library_search_placeholder_games">搜尋遊戲...</string>
@@ -171,15 +175,13 @@
     <string name="library_search_history_heading">最近搜尋</string>
     <string name="library_search_result_kind_series">影集</string>
     <string name="library_search_result_kind_movie">電影</string>
-    <string name="library_search_hint_group_jump">遊戲/媒體</string>
-    <string name="library_search_hint_select">選擇</string>
-    <string name="library_search_hint_back">返回/清除</string>
     <plurals name="library_search_result_count">
         <item quantity="other">%d筆結果</item>
     </plurals>
 
     <string name="library_showcase_all_games">全部遊戲</string>
     <string name="library_showcase_fact_achievements">成就</string>
+    <string name="library_showcase_fact_achievements_count">%1$s / %2$s</string>
     <string name="library_showcase_fact_downloaded">已下載</string>
     <string name="library_showcase_fact_games">遊戲</string>
     <string name="library_showcase_fact_installed">已安裝</string>

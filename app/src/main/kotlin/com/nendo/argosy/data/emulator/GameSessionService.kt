@@ -45,6 +45,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import com.nendo.argosy.util.SafeCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -301,12 +302,14 @@ class GameSessionService : Service() {
                     wakeGraceMs = PRESENCE_WAKE_GRACE_MS
                 )
                 carried = decision.emulatorActivities
+                if (decision.verdict == PresenceVerdict.PRESENT) tracker.onGameReturned()
                 misses = if (decision.verdict.countsAsMiss) misses + 1 else 0
                 if (misses < PRESENCE_MISSES_TO_END) continue
-                Logger.info(TAG, "Emulator left the screen for gameId=$currentGameId, ending session | emulator=${emulator.packageName}")
-                tracker.endSessionInBackground(stopService = false).join()
-                stopSelf()
-                return@launch
+                tracker.holdWhileAway {
+                    Logger.info(TAG, "Emulator stayed away for gameId=$currentGameId, ending session | emulator=${emulator.packageName}")
+                    tracker.endSessionInBackground(stopService = false).join()
+                    stopSelf()
+                }
             }
         }
     }
@@ -406,7 +409,6 @@ class GameSessionService : Service() {
                                 playSessionTracker.get().reportSaveWritten()
                             }
                             onSaveDetected(IN_PLACE_WRITE_QUIET_MS)
-                            scheduleSaveScreenshot()
                         }
                         return
                     }
@@ -423,7 +425,6 @@ class GameSessionService : Service() {
                         }
                         playSessionTracker.get().reportSaveWritten()
                         onSaveDetected()
-                        scheduleSaveScreenshot()
                     }
                 }
             }
@@ -441,7 +442,7 @@ class GameSessionService : Service() {
     private fun startMirrorRefresh(savePath: String?) {
         if (savePath == null || !androidDataAccessor.isRestrictedAndroidPath(savePath)) return
         mirrorRefreshJob = serviceScope.launch {
-            while (isActive) {
+            while (isActive && androidDataAccessor.mirrorsEverything()) {
                 delay(MIRROR_REFRESH_MS)
                 if (androidDataAccessor.syncMirror(listOf(savePath)) == null) break
             }
@@ -469,19 +470,9 @@ class GameSessionService : Service() {
         handler.postDelayed(cacheRunnable, quietMs)
     }
 
-    private val screenshotRunnable = Runnable { captureSaveScreenshot() }
-
-    private fun scheduleSaveScreenshot() {
-        if (currentEmulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE) return
-        handler.removeCallbacks(screenshotRunnable)
-        handler.postDelayed(screenshotRunnable, SAVE_SCREENSHOT_DELAY_MS)
-    }
-
-    private fun captureSaveScreenshot() {
-        val gameId = currentGameId.takeIf { it != -1L } ?: return
-        val displayId = com.nendo.argosy.DualScreenManagerHolder.instance?.emulatorDisplayId
-            ?: android.view.Display.DEFAULT_DISPLAY
-        serviceScope.launch { saveScreenshotCapture.capture(gameId, displayId) }
+    private suspend fun captureEmulatorWindow(gameId: Long, emulatorPackage: String): Boolean {
+        val displayId = DualScreenManagerHolder.instance?.emulatorDisplayId ?: android.view.Display.DEFAULT_DISPLAY
+        return saveScreenshotCapture.capture(gameId, emulatorPackage, displayId)
     }
 
     private fun performCacheAndNotify() {
@@ -498,6 +489,7 @@ class GameSessionService : Service() {
 
         updateNotification(currentGameTitle, NotificationState.SAVE_DETECTED)
         val isBuiltin = currentEmulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE
+        val externalPackage = currentEmulatorPackage.takeUnless { isBuiltin }
         if (!isBuiltin) showOverlayBriefly()
 
         broadcastSaveStateChanged(isDirty = true)
@@ -506,6 +498,7 @@ class GameSessionService : Service() {
         val isHardcore = currentIsHardcore
 
         serviceScope.launch {
+            val picture = externalPackage?.let { async { captureEmulatorWindow(gameId, it) } }
             midGameCacheMutex.withLock {
                 try {
                     val previousCacheId = lastMidGameCacheId
@@ -537,6 +530,7 @@ class GameSessionService : Service() {
                             lastMidGameCacheId = result.cacheId
                             Logger.info(TAG, "Live cache created for gameId=$gameId (cacheId=${result.cacheId}), pointing active save at it")
                             activeSaveRepository.activateCache(gameId, result.cacheId)
+                            if (picture?.await() == false) saveScreenshotCapture.discard(gameId)
                         }
                         is SaveCacheManager.CacheResult.Duplicate -> {
                             Logger.debug(TAG, "Live cache matches cache id=${result.cacheId} for gameId=$gameId, pointing active save at it")
@@ -841,7 +835,6 @@ class GameSessionService : Service() {
         private const val PRESENCE_MISSES_TO_END = 3
         private const val STARTUP_COOLDOWN_MS = 20000L
         private const val CACHE_DEBOUNCE_MS = 250L
-        private const val SAVE_SCREENSHOT_DELAY_MS = 250L
         private const val IN_PLACE_WRITE_QUIET_MS = 1_500L
         private val IGNORED_FILE_EXTENSIONS = setOf("tmp", "bak", "rtc")
         private val IGNORED_DIRECTORY_PATTERNS = setOf(

@@ -1,7 +1,6 @@
 package com.nendo.argosy.ui.screens.gamedetail.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ThumbDown
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,33 +25,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.social.GameReview
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.SegmentedPreference
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
+import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
+import com.nendo.argosy.ui.components.pageCardFill
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.screens.gamedetail.ReviewEditorSection
 import com.nendo.argosy.ui.screens.gamedetail.ReviewEditorState
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
- * The review editor's body, drawn the same on the single screen and on the dual-screen upper
- * display. Focus is a section index the caller owns; the only Compose focus here is the text
- * field's, raised when [ReviewEditorState.keyboardRequest] changes.
+ * The review editor's body. Focus is a section index the caller owns. The review text is typed
+ * on the Argosy keyboard while [ReviewEditorState.keyboardOpen] holds; the text field takes
+ * Compose focus only after a hand-off to the system keyboard.
  */
 @Composable
 fun ReviewEditorContent(
@@ -63,6 +65,8 @@ fun ReviewEditorContent(
     onVerdictSelect: (Boolean) -> Unit,
     onVisibilitySelect: (String) -> Unit,
     onBodyChange: (String) -> Unit,
+    onOpenKeyboard: () -> Unit,
+    onCloseKeyboard: () -> Unit,
     onSubmit: () -> Unit,
     onDeletePrompt: () -> Unit,
     onDeleteConfirm: () -> Unit,
@@ -71,12 +75,31 @@ fun ReviewEditorContent(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
-    val semantic = LocalLauncherTheme.current.semanticColors
     val bodyFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
 
-    LaunchedEffect(state.keyboardRequest) {
-        if (state.keyboardRequest > 0) bodyFocusRequester.requestFocus()
+    LaunchedEffect(state.keyboardOpen) {
+        if (state.keyboardOpen) focusManager.clearFocus()
     }
+
+    ControllerKeyboardSession(
+        open = state.keyboardOpen,
+        label = stringResource(R.string.reviews_editor_body_keyboard_label),
+        text = state.body,
+        onTextChange = onBodyChange,
+        onSubmit = onCloseKeyboard,
+        onClose = onCloseKeyboard,
+        submitLabel = stringResource(R.string.reviews_editor_body_keyboard_submit),
+        placeholder = stringResource(R.string.reviews_editor_body_placeholder),
+        enabled = !state.isSubmitting,
+        multiLine = true,
+        onSystemKeyboard = {
+            onCloseKeyboard()
+            bodyFocusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    )
 
     Box(modifier = modifier) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -84,49 +107,35 @@ fun ReviewEditorContent(
 
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
-            ChoiceRow(
-                label = stringResource(R.string.reviews_editor_verdict_label),
+            SegmentedPreference(
+                title = stringResource(R.string.reviews_editor_verdict_label),
+                options = listOf(
+                    stringResource(R.string.reviews_editor_verdict_up),
+                    stringResource(R.string.reviews_editor_verdict_down)
+                ),
+                selectedIndex = if (state.recommended) 0 else 1,
                 isFocused = state.section == ReviewEditorSection.VERDICT,
-                onFocus = { onSectionFocus(ReviewEditorSection.VERDICT) }
-            ) {
-                ChoiceOption(
-                    label = stringResource(R.string.reviews_editor_verdict_up),
-                    icon = Icons.Default.ThumbUp,
-                    tint = semantic.success,
-                    isSelected = state.recommended,
-                    onClick = { onVerdictSelect(true) }
-                )
-                ChoiceOption(
-                    label = stringResource(R.string.reviews_editor_verdict_down),
-                    icon = Icons.Default.ThumbDown,
-                    tint = theme.destructive,
-                    isSelected = !state.recommended,
-                    onClick = { onVerdictSelect(false) }
-                )
-            }
+                onSelect = { index ->
+                    onSectionFocus(ReviewEditorSection.VERDICT)
+                    onVerdictSelect(index == 0)
+                }
+            )
 
-            Spacer(modifier = Modifier.height(Dimens.spacingSm))
+            Spacer(modifier = Modifier.height(Dimens.spacingXs))
 
-            ChoiceRow(
-                label = stringResource(R.string.reviews_editor_visibility_label),
+            SegmentedPreference(
+                title = stringResource(R.string.reviews_editor_visibility_label),
+                options = listOf(
+                    stringResource(R.string.reviews_editor_visibility_friends),
+                    stringResource(R.string.reviews_editor_visibility_public)
+                ),
+                selectedIndex = if (state.visibility == GameReview.VISIBILITY_PUBLIC) 1 else 0,
                 isFocused = state.section == ReviewEditorSection.VISIBILITY,
-                onFocus = { onSectionFocus(ReviewEditorSection.VISIBILITY) }
-            ) {
-                ChoiceOption(
-                    label = stringResource(R.string.reviews_editor_visibility_friends),
-                    icon = null,
-                    tint = theme.focusAccent,
-                    isSelected = state.visibility != GameReview.VISIBILITY_PUBLIC,
-                    onClick = { onVisibilitySelect(GameReview.VISIBILITY_FRIENDS) }
-                )
-                ChoiceOption(
-                    label = stringResource(R.string.reviews_editor_visibility_public),
-                    icon = null,
-                    tint = theme.focusAccent,
-                    isSelected = state.visibility == GameReview.VISIBILITY_PUBLIC,
-                    onClick = { onVisibilitySelect(GameReview.VISIBILITY_PUBLIC) }
-                )
-            }
+                onSelect = { index ->
+                    onSectionFocus(ReviewEditorSection.VISIBILITY)
+                    onVisibilitySelect(if (index == 1) GameReview.VISIBILITY_PUBLIC else GameReview.VISIBILITY_FRIENDS)
+                }
+            )
 
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
 
@@ -136,10 +145,8 @@ fun ReviewEditorContent(
                 enabled = !state.isSubmitting,
                 focusRequester = bodyFocusRequester,
                 onBodyChange = onBodyChange,
-                onTap = {
-                    onSectionFocus(ReviewEditorSection.BODY)
-                    bodyFocusRequester.requestFocus()
-                },
+                onTap = onOpenKeyboard,
+                onSystemKeyboardFocus = onCloseKeyboard,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
@@ -160,8 +167,9 @@ fun ReviewEditorContent(
                     ActionButton(
                         label = stringResource(R.string.reviews_editor_delete),
                         onClick = onDeletePrompt,
+                        icon = Icons.Default.Delete,
                         focused = state.section == ReviewEditorSection.DELETE,
-                        accentColor = theme.destructive,
+                        accentColor = theme.statusCritical,
                         enabled = !state.isSubmitting
                     )
                 }
@@ -174,6 +182,7 @@ fun ReviewEditorContent(
                         }
                     ),
                     onClick = onSubmit,
+                    icon = Icons.AutoMirrored.Filled.Send,
                     focused = state.section == ReviewEditorSection.SUBMIT,
                     primary = true,
                     enabled = state.canSubmit
@@ -238,6 +247,7 @@ fun reviewEditorFooterHints(state: ReviewEditorState): List<Pair<InputButton, St
 @Composable
 private fun EditorHeader(state: ReviewEditorState) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
@@ -245,7 +255,7 @@ private fun EditorHeader(state: ReviewEditorState) {
         Box(
             modifier = Modifier
                 .size(width = Dimens.storageGameCoverWidth, height = Dimens.storageGameCoverHeight)
-                .clip(RoundedCornerShape(Dimens.radiusSm))
+                .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(theme.surfaceRaised)
         ) {
             if (state.coverPath != null) {
@@ -262,13 +272,12 @@ private fun EditorHeader(state: ReviewEditorState) {
                 text = stringResource(
                     if (state.isEditing) R.string.reviews_editor_title_edit else R.string.reviews_editor_title
                 ),
-                style = MaterialTheme.typography.labelMedium,
+                style = type.caption,
                 color = theme.accentInk
             )
             Text(
                 text = state.gameTitle,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = type.sectionTitle,
                 color = theme.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -276,88 +285,13 @@ private fun EditorHeader(state: ReviewEditorState) {
             if (state.platformName.isNotBlank()) {
                 Text(
                     text = state.platformName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = theme.textDim,
+                    style = type.body,
+                    color = theme.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun ChoiceRow(
-    label: String,
-    isFocused: Boolean,
-    onFocus: () -> Unit,
-    options: @Composable () -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .border(
-                width = if (isFocused) Dimens.borderThick else Dimens.borderThin,
-                color = if (isFocused) theme.focusAccent else theme.hairlineLow,
-                shape = shape
-            )
-            .clickableNoFocus(onClick = onFocus)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (isFocused) theme.textPrimary else theme.textDim,
-            modifier = Modifier.weight(1f)
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-            options()
-        }
-    }
-}
-
-@Composable
-private fun ChoiceOption(
-    label: String,
-    icon: ImageVector?,
-    tint: Color,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusPill)
-    Row(
-        modifier = Modifier
-            .clip(shape)
-            .background(if (isSelected) tint.copy(alpha = 0.2f) else theme.surfaceRaised)
-            .border(
-                width = Dimens.borderThin,
-                color = if (isSelected) tint else theme.hairlineLow,
-                shape = shape
-            )
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingXs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (isSelected) tint else theme.textMute,
-                modifier = Modifier.size(Dimens.iconXs)
-            )
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (isSelected) theme.textPrimary else theme.textDim,
-            maxLines = 1
-        )
     }
 }
 
@@ -369,44 +303,41 @@ private fun BodyField(
     focusRequester: FocusRequester,
     onBodyChange: (String) -> Unit,
     onTap: () -> Unit,
+    onSystemKeyboardFocus: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
     Box(
         modifier = modifier
+            .background(pageCardFill(), shape)
+            .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
             .clip(shape)
-            .background(theme.surfaceRaised)
-            .border(
-                width = if (isFocused) Dimens.borderThick else Dimens.borderThin,
-                color = if (isFocused) theme.focusAccent else theme.hairlineLow,
-                shape = shape
-            )
             .clickableNoFocus(onClick = onTap)
             .padding(Dimens.spacingMd)
     ) {
         if (body.isEmpty()) {
             Text(
                 text = stringResource(R.string.reviews_editor_body_placeholder),
-                style = MaterialTheme.typography.bodyMedium,
-                color = theme.textMute
+                style = type.body,
+                color = theme.textFaint
             )
         }
-        BasicTextField(
-            value = body,
-            onValueChange = onBodyChange,
-            enabled = enabled,
-            textStyle = TextStyle(
-                color = theme.textPrimary,
-                fontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
-            ),
-            cursorBrush = SolidColor(theme.focusAccent),
-            singleLine = false,
-            modifier = Modifier
-                .fillMaxSize()
-                .focusRequester(focusRequester)
-        )
+        ControllerKeyboardTapTarget(onTap = onTap, modifier = Modifier.fillMaxSize()) {
+            BasicTextField(
+                value = body,
+                onValueChange = onBodyChange,
+                enabled = enabled,
+                textStyle = type.body.copy(color = theme.textPrimary),
+                cursorBrush = SolidColor(theme.accent),
+                singleLine = false,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .focusRequester(focusRequester)
+                    .onFocusChanged { if (it.isFocused) onSystemKeyboardFocus() }
+            )
+        }
     }
 }
 
@@ -420,8 +351,8 @@ private fun RuneCounter(runesLeft: Int, modifier: Modifier = Modifier) {
     }
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall,
-        color = if (runesLeft >= 0) theme.textDim else theme.destructive,
+        style = LocalArgosyType.current.caption,
+        color = if (runesLeft >= 0) theme.textSecondary else theme.statusCritical,
         modifier = modifier
     )
 }

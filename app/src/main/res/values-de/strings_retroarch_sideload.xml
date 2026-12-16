@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retroarch_sideload_core_title">%1$s in RetroArch installieren</string>
+    <string name="retroarch_sideload_core_message">RetroArch kann %1$s nicht selbst herunterladen. Argosy hat den Core nach %2$s kopiert. Öffne in RetroArch Load Core > Install or Restore a Core und wähle ihn aus, bevor du ein Spiel startest.</string>
+    <string name="retroarch_sideload_core_message_not_placed">RetroArch kann %1$s nicht selbst herunterladen, und Argosy konnte den Core nicht nach %2$s kopieren. Lege ihn dort ab und öffne dann in RetroArch Load Core > Install or Restore a Core, bevor du ein Spiel startest.</string>
+    <string name="retroarch_sideload_core_open">RetroArch öffnen</string>
+    <string name="retroarch_sideload_core_dismiss">OK</string>
+</resources>

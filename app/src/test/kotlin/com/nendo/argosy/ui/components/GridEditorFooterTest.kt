@@ -36,13 +36,11 @@ class GridEditorFooterTest {
     }
 
     @Test
-    fun `a lifted tile shows width, height, look and done`() {
+    fun `a lifted tile shows look and done`() {
         val lifted = grid(GridEditorState(level = EditorLevel.TILE), TileEditMode.MOVE)
 
         assertEquals(
             listOf(
-                InputButton.LB_RB to R.string.home_footer_editor_width,
-                InputButton.LT_RT to R.string.home_footer_editor_height,
                 InputButton.Y to R.string.home_footer_editor_look,
                 InputButton.START to R.string.home_footer_editor_done
             ),
@@ -51,12 +49,11 @@ class GridEditorFooterTest {
     }
 
     @Test
-    fun `the strip shows level, grid and done`() {
+    fun `the strip shows grid and done`() {
         val strip = grid(GridEditorState(level = EditorLevel.TILE, area = EditorArea.STRIP))
 
         assertEquals(
             listOf(
-                InputButton.LT_RT to R.string.home_footer_editor_level,
                 InputButton.X to R.string.home_footer_editor_grid,
                 InputButton.START to R.string.home_footer_editor_done
             ),
@@ -65,12 +62,11 @@ class GridEditorFooterTest {
     }
 
     @Test
-    fun `a tile on the grid shows level, lift, hold for settings, options and done`() {
+    fun `a tile on the grid shows lift, hold for settings, options and done`() {
         val onGrid = grid(GridEditorState(level = EditorLevel.TILE))
 
         assertEquals(
             listOf(
-                InputButton.LT_RT to R.string.home_footer_editor_level,
                 InputButton.A to R.string.home_footer_editor_lift,
                 InputButton.A to R.string.home_footer_editor_hold_settings,
                 InputButton.X to R.string.home_footer_editor_options,
@@ -121,15 +117,12 @@ class GridEditorFooterTest {
     }
 
     @Test
-    fun `every editor hint survives the footer's category split`() {
+    fun `no editor hint names a shoulder or a trigger`() {
         val lifted = grid(GridEditorState(level = EditorLevel.TILE), TileEditMode.MOVE)
         val strip = grid(GridEditorState(level = EditorLevel.TILE, area = EditorArea.STRIP))
         val buttons = (hints(lifted).orEmpty() + hints(strip).orEmpty()).map { it.first }.toSet()
 
-        assertEquals(
-            setOf(InputButton.LB_RB, InputButton.LT_RT, InputButton.Y, InputButton.X, InputButton.START),
-            buttons
-        )
+        assertEquals(setOf(InputButton.Y, InputButton.X, InputButton.START), buttons)
     }
 
     @Test
@@ -145,8 +138,6 @@ class GridEditorFooterTest {
 
         assertEquals(
             listOf(
-                InputButton.LB_RB to R.string.home_footer_tile_picker_tab,
-                InputButton.LT_RT to R.string.home_footer_tile_picker_jump,
                 InputButton.Y to R.string.home_footer_tile_picker_search,
                 InputButton.B to R.string.home_footer_tile_picker_back
             ),

@@ -1,6 +1,6 @@
 package com.nendo.argosy.ui.dualscreen
 
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.repository.AppsRepository
 import com.nendo.argosy.ui.components.DockReorderSession
 import com.nendo.argosy.util.Logger
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 
 class DockReorderCoordinator(
     private val scope: CoroutineScope,
-    private val preferences: UserPreferencesRepository,
+    private val preferences: AppPreferencesRepository,
     private val packages: AppsRepository,
     private val onSaveError: () -> Unit
 ) {
@@ -34,7 +34,7 @@ class DockReorderCoordinator(
 
     init {
         scope.launch {
-            preferences.userPreferences.map { it.secondaryHomeApps }.distinctUntilChanged().collect { order ->
+            preferences.preferences.map { it.secondaryHomeApps }.distinctUntilChanged().collect { order ->
                 if (order != pins.value) editing.value = null
                 pins.value = order
             }

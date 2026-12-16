@@ -28,6 +28,8 @@
     <string name="sync_blocked_access_denied_switch_detail">Tu dispositivo está bloqueando el acceso a los datos de guardado de %1$s. Configura una ruta de guardado externa en %2$s (fuera de Android/data) y luego establece la misma ruta en Argosy.</string>
     <string name="sync_blocked_save_damaged_title">No se pudo leer la partida</string>
     <string name="sync_blocked_save_damaged_detail">Argosy no puede leer el contenido de %1$s, así que la partida de esta sesión no se sincronizó.</string>
+    <string name="sync_blocked_save_id_missing_title">No se encontró el ID del título</string>
+    <string name="sync_blocked_save_id_missing_detail">Argosy no encontró el ID del título en el archivo del juego, así que la partida de esta sesión no se sincronizó.</string>
     <string name="sync_blocked_access_denied_emulator_fallback">emulador</string>
     <string name="sync_blocked_access_denied_configure_fallback">el emulador</string>
 
@@ -70,6 +72,8 @@
     <string name="sync_session_save_queued">Guardada en este dispositivo. Aún no se ha subido.</string>
     <string name="sync_session_save_queued_orphan">Guardada en este dispositivo. Aún no se ha subido.</string>
     <string name="sync_session_save_not_kept">No se pudo respaldar esta partida guardada.</string>
+    <string name="sync_save_too_large_title">No se pudo sincronizar la partida guardada de %1$s</string>
+    <string name="sync_save_too_large_subtitle">Es más grande de lo que acepta el servidor. La partida se queda en este dispositivo.</string>
     <string name="sync_migration_refused_title">No se pudo mover la partida guardada de %1$s</string>
     <string name="sync_migration_refused_no_route">Argosy no puede convertir partidas entre estos dos emuladores</string>
     <string name="sync_migration_refused_unreadable">No se puede leer la carpeta de guardado del emulador</string>

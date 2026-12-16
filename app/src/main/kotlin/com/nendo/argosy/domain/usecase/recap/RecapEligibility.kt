@@ -17,18 +17,20 @@ object RecapEligibility {
     val PRE_LAUNCH_MIN_GAP: Duration = Duration.ofDays(7)
 
     /**
-     * The recap to show before launching a game, or null. Only RetroAchievements games qualify
-     * ([gameRaId] non-null), and only when [lastSession] ended at least [PRE_LAUNCH_MIN_GAP]
-     * before [now]. A session that ended before [notBefore] counts as ending at [notBefore].
+     * The recap to show before launching a game, or null. Only RetroAchievements games
+     * ([gameRaId] non-null) and games with [hasSteamAchievements] qualify, and only when
+     * [lastSession] ended at least [PRE_LAUNCH_MIN_GAP] before [now]. A session that ended before
+     * [notBefore] counts as ending at [notBefore].
      */
     fun preLaunchRecapFor(
         gameRaId: Long?,
         lastSession: PlaySessionEntity?,
         now: Instant,
         enabled: Boolean,
-        notBefore: Instant? = null
+        notBefore: Instant? = null,
+        hasSteamAchievements: Boolean = false
     ): PreLaunchRecap? {
-        if (!enabled || lastSession == null || gameRaId == null) return null
+        if (!enabled || lastSession == null || (gameRaId == null && !hasSteamAchievements)) return null
         val countedEnd = notBefore?.takeIf { it.isAfter(lastSession.endTime) } ?: lastSession.endTime
         val gap = Duration.between(countedEnd, now)
         if (gap < PRE_LAUNCH_MIN_GAP) return null

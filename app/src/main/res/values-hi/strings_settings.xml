@@ -44,6 +44,7 @@
     <string name="settings_perf_profiles_default_none">कोई नहीं</string>
     <string name="settings_perf_profiles_default_stock">स्टॉक</string>
     <string name="settings_perf_profiles_header">प्रोफ़ाइल</string>
+    <string name="settings_perf_profiles_platforms_header">प्लेटफ़ॉर्म</string>
     <string name="settings_perf_profiles_summary">%1$s GHz &#183; GPU %2$d MHz</string>
     <string name="settings_perf_profiles_made_on">%1$s पर बनाई गई</string>
     <string name="settings_perf_profiles_empty">अपनी प्रोफ़ाइल बनाने के लिए एडिटर या क्विक पैनल में कोई सीमा बदलें और सहेजें।</string>
@@ -68,7 +69,6 @@
     <string name="settings_perf_editor_limit_mhz">%1$d MHz</string>
     <string name="settings_perf_editor_limit_stock">स्टॉक</string>
     <string name="settings_perf_editor_save_title">सहेजें</string>
-    <string name="settings_perf_editor_save_subtitle_dirty">ये सीमाएँ प्रोफ़ाइल में लिखें</string>
     <string name="settings_perf_editor_save_subtitle_clean">कोई बिना सहेजा बदलाव नहीं</string>
     <string name="settings_perf_editor_discard_title">बदलाव छोड़ें?</string>
     <string name="settings_perf_editor_discard_message">%1$s पर बदली गई सीमाएँ सहेजी गई स्थिति पर लौट जाएँगी।</string>
@@ -106,7 +106,6 @@
     <string name="settings_main_permissions_subtitle_all">सभी दी गईं</string>
     <string name="settings_main_permissions_subtitle_partial">%1$d/%2$d दी गईं</string>
     <string name="settings_main_device_title">Android सेटिंग्स</string>
-    <string name="settings_main_device_subtitle">सिस्टम सेटिंग्स</string>
     <string name="settings_main_about_title">परिचय</string>
     <string name="settings_main_about_subtitle">वर्शन %1$s</string>
 
@@ -130,9 +129,6 @@
     <string name="settings_theme_mode_system">सिस्टम</string>
 
     <string name="settings_theme_accent_color_title">एक्सेंट कलर</string>
-    <string name="settings_theme_secondary_color_title">सेकेंडरी कलर</string>
-    <string name="settings_theme_accent_footer_title">एक्सेंट कलर फ़ुटर</string>
-    <string name="settings_theme_accent_footer_subtitle">फ़ुटर बैकग्राउंड के लिए एक्सेंट कलर का उपयोग करें</string>
     <string name="settings_theme_tint_bleed_title">सरफ़ेस टिंट</string>
     <string name="settings_theme_section_surfaces">सरफ़ेस</string>
     <string name="settings_theme_material_title">मटीरियल</string>
@@ -148,17 +144,18 @@
     <string name="settings_theme_fonts_title">फ़ॉन्ट</string>
     <string name="settings_theme_fonts_subtitle_default">डिफ़ॉल्ट</string>
     <string name="settings_theme_icon_pack_title">आइकन पैक</string>
-    <string name="settings_theme_icon_pack_subtitle">ऐप आइकन को इंस्टॉल किए गए आइकन पैक से बदलें</string>
     <string name="settings_theme_icon_pack_subtitle_none">कोई आइकन पैक इंस्टॉल नहीं है</string>
     <string name="settings_theme_icon_pack_system">सिस्टम आइकन</string>
 
     <!-- ===== Interface section ===== -->
 
     <string name="settings_interface_ui_scale_title">UI स्केल</string>
+    <string name="settings_interface_ui_scale_compact">कॉम्पैक्ट</string>
+    <string name="settings_interface_ui_scale_default">डिफ़ॉल्ट</string>
+    <string name="settings_interface_ui_scale_large">बड़ा</string>
+    <string name="settings_interface_ui_scale_extra_large">बहुत बड़ा</string>
     <string name="settings_interface_reduced_motion">कम मोशन</string>
     <string name="settings_interface_reduced_motion_subtitle">धीमे डिवाइस पर बेहतर प्रदर्शन के लिए एनिमेशन, वीडियो प्रीव्यू और लूप होने वाले इफ़ेक्ट बंद करता है</string>
-    <string name="settings_interface_compact_footer_title">कॉम्पैक्ट फ़ुटर</string>
-    <string name="settings_interface_compact_footer_subtitle">पतली कंट्रोल गाइड बार का उपयोग करें</string>
     <string name="settings_interface_hide_system_nav_bar_title">सिस्टम नेविगेशन बार छिपाएँ</string>
     <string name="settings_interface_hide_system_nav_bar_subtitle">Android के बैक, होम और हाल के ऐप्स बटन या जेस्चर बार छिपाता है। दिखाने के लिए किनारे से स्वाइप करें</string>
     <string name="settings_interface_hide_system_status_bar_title">सिस्टम स्टेटस बार छिपाएँ</string>
@@ -168,15 +165,38 @@
     <string name="settings_interface_screen_orientation_auto">ऑटो</string>
     <string name="settings_interface_screen_orientation_landscape">लैंडस्केप</string>
     <string name="settings_interface_screen_orientation_portrait">पोर्ट्रेट</string>
+    <string name="settings_interface_file_picker_title">फ़ाइल पिकर</string>
+    <string name="settings_interface_file_picker_subtitle">फ़ाइल या फ़ोल्डर चुनते समय कौन-सा ब्राउज़र खुले</string>
+    <string name="settings_interface_file_picker_builtin">Argosy</string>
+    <string name="settings_interface_file_picker_system">सिस्टम</string>
     <string name="settings_interface_quick_panel_in_emulators_title">अन्य एमुलेटर में क्विक पैनल</string>
     <string name="settings_interface_quick_panel_in_emulators_subtitle">क्विक पैनल खोलने के लिए Argosy से खोले गए एमुलेटर में वापस को दबाए रखें। Argosy की एक्सेसिबिलिटी सेवा ज़रूरी है</string>
     <string name="settings_interface_quick_panel_in_emulators_service_off">एक्सेसिबिलिटी सेवा बंद है। इसे अनुमतियों में चालू करें</string>
     <string name="settings_interface_lock_screen_art_title">लॉक स्क्रीन चित्र</string>
     <string name="settings_interface_lock_screen_art_subtitle">जब Argosy आपका होम ऐप हो, लॉक स्क्रीन पर आपकी लाइब्रेरी या चालू छोड़ा गया गेम दिखता है। यह आपके लॉक स्क्रीन वॉलपेपर की जगह हमेशा के लिए ले लेता है।</string>
+    <string name="settings_interface_lock_screen_style_title">लॉक स्क्रीन शैली</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic">स्थिर मोज़ेक</string>
+    <string name="settings_interface_lock_screen_style_mosaic">चलता मोज़ेक</string>
+    <string name="settings_interface_lock_screen_style_game_hall">गेम गलियारा</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic_cost">कवर अपनी जगह रहते हैं। सबसे कम बैटरी खपत</string>
+    <string name="settings_interface_lock_screen_style_mosaic_cost">कवर खिसकते रहते हैं। लॉक स्क्रीन चालू रहने पर मध्यम बैटरी खपत</string>
+    <string name="settings_interface_lock_screen_style_game_hall_cost">कवर दोनों ओर से गुज़रते हैं। लॉक स्क्रीन चालू रहने पर सबसे ज़्यादा बैटरी खपत</string>
     <string name="settings_interface_home_app_title">होम ऐप के रूप में उपलब्ध</string>
     <string name="settings_interface_home_app_subtitle">Android को Argosy को आपकी होम स्क्रीन के रूप में पेश करने देता है। Samsung DeX में Argosy तभी खुलता है जब यह बंद हो।</string>
     <string name="settings_interface_home_app_locked_value">चालू</string>
     <string name="settings_interface_home_app_locked_subtitle">Argosy आपका होम ऐप है। इसे बंद करने के लिए Android सेटिंग्स में कोई दूसरा होम ऐप चुनें।</string>
+    <string name="settings_interface_argosy_keyboard_title">Argosy कीबोर्ड</string>
+    <string name="settings_interface_argosy_keyboard_off_value">बंद</string>
+    <string name="settings_interface_argosy_keyboard_off_subtitle">दूसरे ऐप्स में कंट्रोलर से टाइप करें</string>
+    <string name="settings_interface_argosy_keyboard_enabled_value">चालू</string>
+    <string name="settings_interface_argosy_keyboard_enabled_subtitle">इसे सक्रिय कीबोर्ड के रूप में चुनें</string>
+    <string name="settings_interface_argosy_keyboard_active_value">सक्रिय</string>
+    <string name="settings_interface_argosy_keyboard_active_subtitle">दूसरे ऐप्स टेक्स्ट लिखने के लिए इसे खोलते हैं</string>
+    <string name="settings_interface_keyboard_size_title">कीबोर्ड का आकार</string>
+    <string name="settings_interface_keyboard_size_subtitle">Argosy और दूसरे ऐप्स में कंट्रोलर कीबोर्ड का आकार</string>
+    <string name="settings_interface_keyboard_size_comfort">आरामदायक</string>
+    <string name="settings_interface_keyboard_size_half_screen">आधी स्क्रीन</string>
+    <string name="settings_interface_keyboard_size_full_screen">पूरी स्क्रीन</string>
     <string name="settings_interface_controller_grip_title">कंट्रोलर ग्रिप</string>
     <string name="settings_interface_controller_grip_subtitle">ग्रिप वाले हिस्से से UI को ऊपर खिसकाएँ</string>
     <string name="settings_interface_home_screen_title">होम स्क्रीन</string>
@@ -196,8 +216,8 @@
     <string name="settings_navigation_nav_bar_pages_subtitle">चुनें और क्रम तय करें कि नेविगेशन बार और शोल्डर बटन किन पेजों के बीच बदलें</string>
     <string name="settings_navigation_quick_navigation_title">क्विक नेविगेशन</string>
     <string name="settings_navigation_quick_navigation_subtitle">शोल्डर बटन नेविगेशन बार से पेज बदलते हैं। बंद होने पर वे प्लेटफ़ॉर्म और टैब बदलते हैं, और ट्रिगर अक्षरों के बीच जाते हैं</string>
-    <string name="settings_navigation_nav_bar_auto_hide_title">नेविगेशन बार अपने-आप छिपाएँ</string>
-    <string name="settings_navigation_nav_bar_auto_hide_subtitle">कुछ सेकंड बाद नेविगेशन बार छिप जाता है ताकि बटन संकेत उसकी जगह दिखें। बंद होने पर यह स्क्रीन पर बना रहता है</string>
+    <string name="settings_navigation_nav_bar_keep_title">नेविगेशन बार स्क्रीन पर रखें</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">नेविगेशन बार अपने हर पेज के नीचे बना रहता है। बंद होने पर पेज बदलने के कुछ सेकंड बाद यह छिप जाता है</string>
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <string name="settings_nav_ring_modal_title">नेविगेशन बार पेज</string>
     <string name="settings_nav_ring_modal_subtitle">पेज चालू या बंद करें और उनका क्रम तय करें</string>
@@ -243,9 +263,7 @@
     <string name="settings_installers_ime_enable_title">सिस्टम सेटिंग में चालू करें</string>
     <string name="settings_installers_ime_enable_subtitle">Android कीबोर्ड को सिस्टम सेटिंग से ही चालू करने देता है</string>
     <string name="settings_installers_ime_select_title">सक्रिय कीबोर्ड चुनें</string>
-    <string name="settings_installers_ime_select_subtitle">इसे टाइप करने वाला कीबोर्ड बनाएँ</string>
     <string name="settings_installers_prereleases_title">प्री-रिलीज़ शामिल करें</string>
-    <string name="settings_installers_prereleases_subtitle">सबसे नए होने पर बीटा और नाइटली बिल्ड इंस्टॉल करें</string>
 
     <string name="settings_navigation_controller_layout_title">कंट्रोलर लेआउट</string>
     <string name="settings_navigation_controller_layout_auto">ऑटो</string>
@@ -253,14 +271,16 @@
     <string name="settings_navigation_controller_layout_detected">पहचाना गया: %1$s</string>
     <string name="settings_navigation_controller_layout_undetected">कोई कंट्रोलर नहीं मिला</string>
 
+    <string name="settings_navigation_button_icons_title">बटन आइकन</string>
+    <string name="settings_navigation_button_icons_position">स्थिति</string>
+    <string name="settings_navigation_button_icons_letters">अक्षर</string>
+    <string name="settings_navigation_button_icons_shapes">आकृतियाँ</string>
+
     <string name="settings_navigation_swap_ab_title">A/B बदलें</string>
-    <string name="settings_navigation_swap_ab_subtitle">कन्फ़र्म और बैक बटन बदलें</string>
     <string name="settings_navigation_swap_xy_title">X/Y बदलें</string>
-    <string name="settings_navigation_swap_xy_subtitle">कॉन्टेक्स्ट मेनू और सेकेंडरी एक्शन बदलें</string>
     <string name="settings_navigation_swap_start_select_title">Start/Select बदलें</string>
-    <string name="settings_navigation_swap_start_select_subtitle">Start और Select बटन के काम आपस में बदलें</string>
     <string name="settings_navigation_forget_controller_title">इस कंट्रोलर को भूलें</string>
-    <string name="settings_navigation_forget_controller_subtitle">इस कंट्रोलर को डिफ़ॉल्ट लेआउट और बटन अदला-बदली पर वापस लाएँ</string>
+    <string name="settings_navigation_forget_controller_subtitle">इस कंट्रोलर को डिफ़ॉल्ट लेआउट, बटन अदला-बदली और आइकन पर वापस लाएँ</string>
     <string name="settings_navigation_ignore_controller_touchpad_title">गेम में टचपैड अनदेखा करें</string>
     <string name="settings_navigation_ignore_controller_touchpad_subtitle">गेम चलते समय कंट्रोलर का टचपैड लॉन्चर पर क्लिक नहीं कर सकता</string>
 
@@ -274,21 +294,51 @@
     <string name="settings_navigation_menu_wrap_auto">ऑटो</string>
 
     <string name="settings_navigation_select_l_combo_title">Select + L</string>
-    <string name="settings_navigation_select_l_combo_subtitle">Select दबाए रखें और L1 दबाएँ</string>
     <string name="settings_navigation_select_r_combo_title">Select + R</string>
-    <string name="settings_navigation_select_r_combo_subtitle">Select दबाए रखें और R1 दबाएँ</string>
     <string name="settings_navigation_combo_quick_menu">क्विक मेनू</string>
     <string name="settings_navigation_combo_quick_settings">क्विक सेटिंग्स</string>
     <string name="settings_navigation_combo_none">कुछ नहीं</string>
+    <string name="settings_navigation_game_buttons_title">कंट्रोलर बटन</string>
+    <string name="settings_navigation_game_buttons_subtitle">चुनें कि सूची में किसी गेम पर हर बटन क्या करे</string>
+    <string name="game_buttons_slot_a">A</string>
+    <string name="game_buttons_slot_x">X</string>
+    <string name="game_buttons_slot_y">Y</string>
+    <string name="game_buttons_slot_select">Select</string>
+    <string name="game_buttons_slot_start">Start</string>
+    <string name="game_buttons_slot_b">B</string>
+    <string name="game_buttons_slot_cross">क्रॉस</string>
+    <string name="game_buttons_slot_circle">सर्कल</string>
+    <string name="game_buttons_slot_square">स्क्वेयर</string>
+    <string name="game_buttons_slot_triangle">ट्रायंगल</string>
+    <string name="game_buttons_gesture_press">दबाएँ</string>
+    <string name="game_buttons_gesture_hold">दबाए रखें</string>
+    <string name="game_buttons_picker_title_press">%1$s दबाएँ</string>
+    <string name="game_buttons_picker_title_hold">%1$s दबाए रखें</string>
+    <string name="game_buttons_picker_refused_a_press">यह बटन हमेशा कोई क्रिया करता है</string>
+    <string name="game_buttons_picker_refused_options">विकल्प के लिए कम से कम एक बटन चाहिए</string>
+    <string name="game_buttons_action_play">खेलें</string>
+    <string name="game_buttons_action_details">विवरण</string>
+    <string name="game_buttons_action_options">विकल्प</string>
+    <string name="game_buttons_action_favorite">पसंदीदा</string>
+    <string name="game_buttons_action_add_to_collection">संग्रह में जोड़ें</string>
+    <string name="game_buttons_action_filter">फ़िल्टर</string>
+    <string name="game_buttons_action_view_settings">व्यू सेटिंग्स</string>
+    <string name="game_buttons_action_nothing">कुछ नहीं</string>
+    <string name="game_buttons_scope_filter">केवल लाइब्रेरी में और किसी संग्रह के अंदर</string>
+    <string name="game_buttons_scope_view_settings">केवल होम, लाइब्रेरी और संग्रह में</string>
+    <string name="game_buttons_same_as_everywhere">हर जगह जैसा</string>
+    <string name="game_buttons_view_title_home">होम के बटन</string>
+    <string name="game_buttons_view_title_library">लाइब्रेरी के बटन</string>
+    <string name="game_buttons_view_title_collections">संग्रह के बटन</string>
+    <string name="game_buttons_panel_row">बटन</string>
+    <string name="game_buttons_editor_card">बटन</string>
+    <string name="game_buttons_collections_panel_title">संग्रह सेटिंग्स</string>
     <string name="settings_navigation_select_swap_title">स्क्रीन बदलना</string>
-    <string name="settings_navigation_select_swap_subtitle">चुनें कि Select दबाने या दबाए रखने से स्क्रीन बदलें</string>
     <string name="settings_navigation_select_swap_hold">Select दबाए रखें</string>
     <string name="settings_navigation_select_swap_tap">Select दबाएँ</string>
     <string name="settings_navigation_section_shortcuts">शॉर्टकट</string>
     <string name="settings_navigation_open_navigation_title">नेविगेशन खोलें</string>
-    <string name="settings_navigation_open_navigation_subtitle">वह बटन जो नेविगेशन ड्रॉअर खोलता है</string>
     <string name="settings_navigation_open_quick_panel_title">क्विक पैनल खोलें</string>
-    <string name="settings_navigation_open_quick_panel_subtitle">वह बटन जो क्विक सेटिंग्स खोलता है। वापस को दबाए रखने से भी यह खुलता है</string>
     <string name="settings_navigation_shortcut_unassigned">असाइन नहीं</string>
     <string name="settings_navigation_shortcut_capture_title">बटन असाइन करें</string>
     <string name="settings_navigation_shortcut_capture_prompt">कोई बटन दबाएँ</string>
@@ -327,7 +377,6 @@
     <string name="settings_displays_lid_sleep_subtitle">ढक्कन बंद रहते बटन दबने से डिवाइस जागे तो उसे फिर से सुला देता है</string>
 
     <string name="settings_displays_dual_screen_title">डुअल-स्क्रीन मोड चालू करें</string>
-    <string name="settings_displays_dual_screen_subtitle">सेकेंडरी डिस्प्ले को कम्पैनियन स्क्रीन के रूप में उपयोग करें</string>
     <string name="settings_displays_dual_screen_subtitle_unsupported">यह सिस्टम सेकेंडरी डिस्प्ले पर कम्पैनियन ऐप की अनुमति नहीं देता; फिर से कोशिश करने के लिए बंद करके चालू करें</string>
 
     <string name="settings_displays_display_roles_title">कंट्रोल स्क्रीन</string>
@@ -391,7 +440,6 @@
     <string name="settings_interface_section_recaps">रीकैप</string>
     <string name="settings_presentation_layout_title">लेआउट</string>
     <string name="settings_presentation_layout_cinematic">सिनेमैटिक</string>
-    <string name="settings_presentation_layout_journal">जर्नल</string>
     <string name="settings_presentation_layout_logo">केवल लोगो</string>
     <string name="settings_presentation_section_background">पृष्ठभूमि</string>
     <string name="settings_presentation_section_artwork">आर्टवर्क</string>
@@ -430,7 +478,6 @@
     <string name="settings_screens_role_off">बंद</string>
     <string name="settings_screens_role_off_detail">Argosy इस स्क्रीन पर कुछ नहीं दिखाता</string>
     <string name="settings_displays_ambient_led_title">LED नियंत्रण</string>
-    <string name="settings_displays_ambient_led_subtitle">थंबस्टिक LED के रंग और इफ़ेक्ट</string>
 
     <!-- ===== Controller grip section ===== -->
 
@@ -457,22 +504,18 @@
     <string name="settings_home_screen_section_video">वीडियो वॉलपेपर</string>
     <string name="settings_home_screen_section_content">सामग्री</string>
     <string name="settings_interface_status_clock_title">घड़ी</string>
-    <string name="settings_interface_status_clock_subtitle">स्टेटस बार में वर्तमान समय दिखाएँ</string>
     <string name="settings_interface_status_battery_title">बैटरी</string>
-    <string name="settings_interface_status_battery_subtitle">स्टेटस बार में बैटरी स्तर दिखाएँ</string>
     <string name="settings_interface_status_network_title">नेटवर्क</string>
-    <string name="settings_interface_status_network_subtitle">स्टेटस बार में वर्तमान कनेक्शन दिखाएँ</string>
     <string name="settings_interface_compact_status_bar_title">कॉम्पैक्ट स्टेटस बार</string>
     <string name="settings_interface_compact_status_bar_subtitle">स्टेटस बार में केवल आइकन और घड़ी दिखाएँ</string>
     <string name="settings_interface_pre_launch_recaps_title">लॉन्च से पहले रीकैप</string>
-    <string name="settings_interface_pre_launch_recaps_subtitle">जिस RetroAchievements गेम को आपने एक हफ़्ते से नहीं खेला, उसे शुरू करने से पहले दिखाएँ कि आपने कहाँ छोड़ा था</string>
+    <string name="settings_interface_pre_launch_recaps_subtitle">जिस RetroAchievements या Steam गेम को आपने एक हफ़्ते से नहीं खेला, उसे शुरू करने से पहले दिखाएँ कि आपने कहाँ छोड़ा था</string>
     <string name="settings_interface_monthly_recap_title">मासिक रीकैप</string>
     <string name="settings_interface_monthly_recap_subtitle">हर महीने की शुरुआत में होम पर पिछले महीने का सारांश दिखाएँ</string>
     <string name="settings_interface_section_notifications">सूचनाएँ</string>
     <string name="settings_interface_notifications_title">सूचनाएँ</string>
     <string name="settings_interface_notifications_subtitle">लॉन्चर में और गेम के ऊपर Argosy की सूचनाएँ दिखाएँ। बैटरी सूचनाएँ फिर भी दिखती हैं</string>
     <string name="settings_interface_notify_downloads_finished_title">डाउनलोड पूरे हुए</string>
-    <string name="settings_interface_notify_downloads_finished_subtitle">डाउनलोड पूरा होने पर सूचना दिखाएँ</string>
     <string name="settings_interface_notify_battery_title">बैटरी</string>
     <string name="settings_interface_notify_battery_subtitle" formatted="false">15% और 5% पर चेतावनी दें। बिल्ट-इन गेम 5% पर फिर भी सेव होते हैं</string>
     <string name="settings_interface_notify_charging_title">चार्जिंग</string>
@@ -480,14 +523,12 @@
     <string name="settings_interface_notify_controllers_title">कंट्रोलर</string>
     <string name="settings_interface_notify_controllers_subtitle">कंट्रोलर जुड़ने, अलग होने या बैटरी कम होने पर सूचना दिखाएँ</string>
     <string name="settings_interface_notice_corner_title">सूचना की जगह</string>
-    <string name="settings_interface_notice_corner_subtitle">स्क्रीन का वह कोना जहाँ सूचनाएँ दिखती हैं</string>
     <string name="settings_interface_notice_corner_top_start">ऊपर बाएँ</string>
     <string name="settings_interface_notice_corner_top_end">ऊपर दाएँ</string>
     <string name="settings_interface_notice_corner_bottom_start">नीचे बाएँ</string>
     <string name="settings_interface_notice_corner_bottom_end">नीचे दाएँ</string>
 
     <string name="settings_home_screen_background_title">बैकग्राउंड</string>
-    <string name="settings_home_screen_background_subtitle">गेम आर्ट या बैकड्रॉप पैटर्न</string>
     <string name="settings_home_screen_background_mode_game_art">गेम आर्ट</string>
     <string name="settings_home_screen_background_mode_pattern">पैटर्न</string>
     <string name="settings_home_screen_game_artwork_title">गेम आर्टवर्क</string>
@@ -501,7 +542,6 @@
     <string name="settings_home_screen_opacity_title">ओपैसिटी</string>
 
     <string name="settings_home_screen_video_wallpaper_title">वीडियो वॉलपेपर दिखाएँ</string>
-    <string name="settings_home_screen_video_wallpaper_subtitle">होम स्क्रीन पर वीडियो बैकग्राउंड चलाएँ</string>
     <string name="settings_home_screen_video_delay_title">प्लेबैक से पहले देरी</string>
     <string name="settings_home_screen_video_delay_instant">तुरंत</string>
     <plurals name="settings_home_screen_video_delay_seconds">
@@ -509,7 +549,6 @@
         <item quantity="other">%d सेकंड</item>
     </plurals>
     <string name="settings_home_screen_video_muted_title">म्यूट प्लेबैक</string>
-    <string name="settings_home_screen_video_muted_subtitle">वीडियो का ऑडियो म्यूट करें</string>
 
     <string name="settings_home_screen_installed_only_title">केवल इंस्टॉल किए गए गेम</string>
     <string name="settings_home_screen_box_art_title">बॉक्स आर्ट</string>
@@ -518,7 +557,6 @@
     <string name="settings_home_screen_edit_home_subtitle">ग्रिड का आकार, पेज और टाइल सीधे होम पर संपादित करें</string>
     <string name="settings_home_screen_box_art_option_2d">2D कवर</string>
     <string name="settings_home_screen_box_art_option_3d">3D बॉक्स</string>
-    <string name="settings_home_screen_installed_only_subtitle">होम स्क्रीन पर केवल डाउनलोड किए गए गेम दिखाएँ</string>
     <string name="settings_home_screen_recent_new_games_title">हाल के गेम में नए गेम</string>
     <string name="settings_home_screen_recent_new_games_subtitle">पिछले एक दिन में जोड़े गए बिना खेले गेम</string>
     <string name="settings_home_screen_recent_new_games_none">कोई नहीं</string>
@@ -529,7 +567,6 @@
     </plurals>
 
     <string name="settings_home_screen_new_badge_title">नया बैज</string>
-    <string name="settings_home_screen_new_badge_subtitle">होम कार्ड पर नया बैज कहाँ दिखे, या इसे छिपाएँ</string>
     <string name="settings_home_screen_new_badge_option_right">दाईं ओर</string>
     <string name="settings_home_screen_new_badge_option_left">बाईं ओर</string>
     <string name="settings_home_screen_new_badge_option_hidden">छिपा हुआ</string>
@@ -540,7 +577,6 @@
     <string name="settings_saves_section_manage">मैनेज</string>
 
     <string name="settings_saves_save_sync_title">सेव सिंक</string>
-    <string name="settings_saves_save_sync_subtitle">सर्वर के साथ गेम सेव सिंक करें</string>
     <string name="settings_saves_save_sync_locked_value">अनुपलब्ध</string>
     <string name="settings_saves_save_sync_locked_subtitle">RomM सर्वर आवश्यक है</string>
 
@@ -594,7 +630,6 @@
     <string name="settings_sync_cache_box_art_title">3D बॉक्स आर्ट कैश करें</string>
     <string name="settings_sync_cache_box_art_subtitle">3D बॉक्स डिस्प्ले के लिए बॉक्स के पीछे और स्पाइन स्कैन डाउनलोड करें</string>
     <string name="settings_sync_upload_screenshots_title">स्क्रीनशॉट अपलोड करें</string>
-    <string name="settings_sync_upload_screenshots_subtitle">खेलते समय लिए गए स्क्रीनशॉट RomM पर भेजें</string>
     <string name="settings_sync_upload_screenshots_subtitle_unsupported">RomM 5.0 या नया वर्शन आवश्यक है</string>
 
     <string name="settings_sync_image_cache_title">इमेज कैश लोकेशन</string>
@@ -620,7 +655,6 @@
     <string name="settings_ra_section_account">अकाउंट</string>
     <string name="settings_ra_logout_title">लॉगआउट</string>
     <string name="settings_ra_logout_title_busy">लॉगआउट हो रहा है...</string>
-    <string name="settings_ra_logout_subtitle">RetroAchievements से साइन आउट करें</string>
     <string name="settings_ra_web_api_key_title">वेब API की (वैकल्पिक)</string>
     <string name="settings_ra_web_api_key_subtitle">यह आपके RetroAchievements कंट्रोल पैनल के Keys सेक्शन में मिलेगी। इससे रीकैप तेज़ और ज़्यादा विस्तृत होते हैं, और अचीवमेंट के कमेंट दिखते हैं।</string>
     <string name="settings_ra_web_api_key_value_not_set">सेट नहीं है</string>
@@ -660,7 +694,6 @@
 
     <string name="settings_ra_intro_subtitle">क्लासिक गेम खेलते हुए उपलब्धियाँ अर्जित करें</string>
     <string name="settings_ra_login_row_title">लॉगिन</string>
-    <string name="settings_ra_login_row_subtitle">अपने RetroAchievements अकाउंट से साइन इन करें</string>
 
     <string name="settings_ra_section_offline_proxy">ऑफ़लाइन प्रॉक्सी</string>
     <string name="settings_ra_proxy_title">RetroAchievements प्रॉक्सी</string>
@@ -672,9 +705,7 @@
     <string name="settings_ra_login_password_label">पासवर्ड</string>
     <string name="settings_ra_login_submit_title">लॉगिन</string>
     <string name="settings_ra_login_submit_title_busy">लॉगिन हो रहा है...</string>
-    <string name="settings_ra_login_submit_subtitle">RetroAchievements में साइन इन करें</string>
     <string name="settings_ra_login_cancel_title">रद्द करें</string>
-    <string name="settings_ra_login_cancel_subtitle">RetroAchievements सेटिंग्स पर वापस जाएँ</string>
 
     <!-- ===== BIOS section ===== -->
 
@@ -796,20 +827,16 @@
     <string name="settings_about_update_subtitle_current_prerelease">अप टू डेट (प्री-रिलीज़)</string>
     <string name="settings_about_update_subtitle_current">अप टू डेट</string>
     <string name="settings_about_update_subtitle_on_prerelease">प्री-रिलीज़ बिल्ड चल रहा है</string>
-    <string name="settings_about_update_subtitle_idle">नए वर्शन जाँचें</string>
     <string name="settings_about_update_action_install">इंस्टॉल करें</string>
     <string name="settings_about_update_action_check">जाँचें</string>
     <string name="settings_about_update_action_changelog">चेंजलॉग</string>
     <string name="settings_about_changelog_preview_title">नया क्या है - %1$s</string>
 
     <string name="settings_about_beta_updates_title">बीटा अपडेट</string>
-    <string name="settings_about_beta_updates_subtitle_on">प्री-रिलीज़ बिल्ड मिल रहे हैं</string>
-    <string name="settings_about_beta_updates_subtitle_off">केवल स्टेबल रिलीज़</string>
 
     <string name="settings_about_export_title">सेटिंग्स एक्सपोर्ट करें</string>
     <string name="settings_about_export_subtitle">आपके रूप-रंग और नेविगेशन सेटिंग्स %1$s में लिखता है। कोई अकाउंट, सर्वर या सिंक स्टेटस शामिल नहीं होता।</string>
     <string name="settings_about_import_title">सेटिंग्स इम्पोर्ट करें</string>
-    <string name="settings_about_import_subtitle">बैकअप फ़ाइल से सेटिंग्स लागू करें</string>
 
     <string name="settings_about_systemize_title">भारी एमुलेटर पर क्रैश रोकें</string>
     <string name="settings_about_systemize_subtitle">जब कोई भारी एमुलेटर ज़्यादातर RAM का उपयोग करता है तो Argosy फ़ोर्स-क्लोज़ हो सकता है। यह Argosy को सिस्टम ऐप बना देता है ताकि इसे अब बंद न किया जाए। रूट चाहिए।</string>
@@ -817,11 +844,9 @@
     <string name="settings_about_unsystemize_subtitle">Argosy को फिर से सामान्य ऐप बनाता है ताकि इसे अनइंस्टॉल किया जा सके। आपके गेम, सेव और सेटिंग बनी रहती हैं। रूट और रीबूट चाहिए।</string>
     <string name="settings_about_system_image_subtitle">इस डिवाइस के Android में Argosy पहले से सिस्टम ऐप के रूप में शामिल है, इसलिए यह भारी एमुलेटर के दौरान भी चलता रहता है।</string>
     <string name="settings_about_restart_title">Argosy रीस्टार्ट करें</string>
-    <string name="settings_about_restart_subtitle">लॉन्चर बंद करके फिर से खोलें</string>
 
     <string name="settings_about_file_logging_title">फ़ाइल लॉगिंग</string>
     <string name="settings_about_file_logging_enable_title">फ़ाइल लॉगिंग चालू करें</string>
-    <string name="settings_about_file_logging_enable_subtitle">डीबगिंग के लिए फ़ाइल में लॉग लिखें</string>
     <string name="settings_about_log_path_internal">इंटरनल</string>
     <string name="settings_about_log_path_sd_card">SD कार्ड/%1$s</string>
     <string name="settings_about_log_level_title">लॉग लेवल</string>
@@ -830,8 +855,6 @@
     <string name="settings_about_log_level_warn">चेतावनी</string>
     <string name="settings_about_log_level_error">त्रुटि</string>
     <string name="settings_about_save_debug_title">सेव डीबग लॉगिंग</string>
-    <string name="settings_about_save_debug_subtitle_on">विस्तृत सेव ऑपरेशन लॉग हो रहे हैं</string>
-    <string name="settings_about_save_debug_subtitle_off">सेव सिंक, कैश और चैनल इवेंट लॉग करें</string>
 
     <string name="settings_about_version_romm_value">v%1$s</string>
     <string name="settings_about_licenses_label">लाइसेंस</string>
@@ -877,7 +900,6 @@
     <string name="settings_backdrop_direction_title">दिशा</string>
     <string name="settings_backdrop_direction_value">%1$d&#176;</string>
     <string name="settings_backdrop_reshuffle_title">फिर से शफ़ल करें</string>
-    <string name="settings_backdrop_reshuffle_subtitle">पैटर्न की रैंडम जिटर फिर से तय करें</string>
 
     <!-- ===== Fonts section ===== -->
 
@@ -890,13 +912,11 @@
     <string name="settings_fonts_slot_default">डिफ़ॉल्ट</string>
     <string name="settings_fonts_display_scale_title">डिस्प्ले स्केल</string>
     <string name="settings_fonts_display_revert_title">डिफ़ॉल्ट पर लौटें</string>
-    <string name="settings_fonts_display_revert_subtitle">इम्पोर्ट किया गया डिस्प्ले फ़ॉन्ट हटाएँ</string>
 
     <string name="settings_fonts_body_slot_title">बॉडी फ़ॉन्ट</string>
     <string name="settings_fonts_body_slot_subtitle">अन्य सभी UI टेक्स्ट</string>
     <string name="settings_fonts_body_scale_title">बॉडी स्केल</string>
     <string name="settings_fonts_body_revert_title">डिफ़ॉल्ट पर लौटें</string>
-    <string name="settings_fonts_body_revert_subtitle">इम्पोर्ट किया गया बॉडी फ़ॉन्ट हटाएँ</string>
 
     <string name="settings_fonts_guideline_formats">केवल TTF और OTF फ़ाइलें; इम्पोर्ट पर फ़ॉन्ट सत्यापित किए जाते हैं।</string>
     <string name="settings_fonts_guideline_legibility">ऐसे फ़ॉन्ट चुनें जो दूर से TV पर भी साफ़ पढ़े जा सकें।</string>
@@ -914,7 +934,6 @@
     <string name="settings_music_section_storage">स्टोरेज</string>
 
     <string name="settings_music_toggle_title">बैकग्राउंड संगीत</string>
-    <string name="settings_music_toggle_subtitle">लॉन्चर उपयोग करते समय संगीत चलाएँ</string>
     <string name="settings_music_volume_title">वॉल्यूम</string>
     <string name="settings_music_game_volume_title">गेम में संगीत वॉल्यूम</string>
 
@@ -932,7 +951,6 @@
     <string name="settings_music_location_title">संगीत लोकेशन</string>
 
     <string name="settings_music_shuffle_title">शफ़ल</string>
-    <string name="settings_music_shuffle_subtitle">प्लेबैक क्रम रैंडम करें</string>
     <string name="settings_music_game_themes_title">गेम थीम</string>
     <string name="settings_music_game_themes_subtitle">गेम के डिटेल पेज पर उसका टाइटल थीम बजाएँ</string>
 
@@ -942,7 +960,6 @@
     <string name="settings_sounds_section_customize">कस्टमाइज़ करें</string>
 
     <string name="settings_sounds_toggle_title">UI साउंड</string>
-    <string name="settings_sounds_toggle_subtitle">नेविगेशन और चयन पर टोन बजाएँ</string>
     <string name="settings_sounds_volume_title">वॉल्यूम</string>
 
     <string name="settings_sounds_type_silent">साइलेंट</string>
@@ -971,19 +988,14 @@
     <string name="settings_led_section_reactive_screen">रिएक्टिव स्क्रीन</string>
 
     <string name="settings_led_enable_title">LED चालू करें</string>
-    <string name="settings_led_enable_subtitle">थंबस्टिक लाइटिंग के लिए मुख्य स्विच</string>
     <string name="settings_led_brightness_title">ब्राइटनेस</string>
 
     <string name="settings_led_custom_color_title">कस्टम डिफ़ॉल्ट कलर</string>
-    <string name="settings_led_custom_color_subtitle_on">कस्टम ह्यू का उपयोग हो रहा है</string>
-    <string name="settings_led_custom_color_subtitle_off">एक्सेंट कलर का उपयोग हो रहा है</string>
     <string name="settings_led_custom_color_hue_title">डिफ़ॉल्ट कलर ह्यू</string>
 
     <string name="settings_led_achievement_flash_title">अचीवमेंट फ़्लैश</string>
-    <string name="settings_led_achievement_flash_subtitle">उपलब्धि अनलॉक होने पर थंबस्टिक फ़्लैश करें</string>
 
     <string name="settings_led_cover_art_title">कवर आर्ट कलर</string>
-    <string name="settings_led_cover_art_subtitle">LED गेम बॉक्स आर्ट के ग्रेडिएंट से मेल खाते हैं</string>
     <string name="settings_led_transition_title">ट्रांज़िशन स्पीड</string>
     <string name="settings_led_transition_instant">तुरंत</string>
     <string name="settings_led_transition_100ms">100ms</string>
@@ -998,7 +1010,6 @@
     <string name="settings_led_audio_colors_subtitle">तीव्रता रंग समूहों के बीच बदलती है</string>
 
     <string name="settings_led_screen_colors_title">स्क्रीन कलर</string>
-    <string name="settings_led_screen_colors_subtitle">LED गेम स्क्रीन की सामग्री से मेल खाते हैं</string>
     <string name="settings_led_screen_colors_subtitle_locked">स्क्रीन कैप्चर अनुमति आवश्यक है</string>
     <string name="settings_led_color_mode_title">कलर चयन</string>
     <string name="settings_led_color_mode_dominant">प्रमुख रंग</string>
@@ -1348,7 +1359,6 @@
     <string name="settings_steam_sync_error">त्रुटि: %1$s</string>
 
     <string name="settings_steam_add_manual_title">App ID से जोड़ें</string>
-    <string name="settings_steam_add_manual_subtitle">किसी Steam गेम को उसकी App ID से जोड़ें</string>
 
     <string name="settings_steam_gamenative_library_title">GameNative लाइब्रेरी</string>
     <string name="settings_steam_gamenative_library_folders">फ़ोल्डर</string>
@@ -1370,7 +1380,6 @@
     <string name="settings_steam_storage_note_title">स्टोरेज अनुमति दें</string>
     <string name="settings_steam_storage_note_subtitle">Steam इंटीग्रेशन के लिए आवश्यक</string>
     <string name="settings_steam_disconnect_title">डिस्कनेक्ट करें</string>
-    <string name="settings_steam_disconnect_subtitle">Steam से लॉग आउट करें</string>
     <string name="settings_steam_reset_library_title">Steam लाइब्रेरी रीसेट करें</string>
     <string name="settings_steam_reset_library_subtitle">सभी सिंक किए गए Steam गेम हटाएँ</string>
 
@@ -1408,27 +1417,16 @@
 
     <string name="settings_social_account_handle">\@%1$s</string>
     <string name="settings_social_edit_avatar_title">अवतार डूडल एडिट करें</string>
-    <string name="settings_social_edit_avatar_subtitle">कस्टम अवतार बनाएँ</string>
     <string name="settings_social_use_doodle_title">डूडल अवतार उपयोग करें</string>
-    <string name="settings_social_use_doodle_subtitle_on">आपका डूडल दिखाया जा रहा है</string>
-    <string name="settings_social_use_doodle_subtitle_off">आपके इनिशियल दिखाए जा रहे हैं</string>
 
     <string name="settings_social_online_status_title">ऑनलाइन स्टेटस</string>
-    <string name="settings_social_online_status_subtitle_on">दोस्तों को ऑनलाइन दिखें</string>
-    <string name="settings_social_online_status_subtitle_off">दोस्तों को ऑफ़लाइन दिखें</string>
     <string name="settings_social_now_playing_title">अभी क्या खेल रहे हैं दिखाएँ</string>
     <string name="settings_social_now_playing_subtitle_locked">पहले ऑनलाइन स्टेटस चालू करें</string>
-    <string name="settings_social_now_playing_subtitle_on">आप कौन-सा गेम खेल रहे हैं, यह साझा करें</string>
-    <string name="settings_social_now_playing_subtitle_off">दोस्तों से गेम एक्टिविटी छिपाएँ</string>
 
     <string name="settings_social_notify_online_title">दोस्त ऑनलाइन आया</string>
     <string name="settings_social_notify_online_subtitle_locked">पहले ऑनलाइन स्टेटस चालू करें</string>
-    <string name="settings_social_notify_online_subtitle_on">दोस्तों के ऑनलाइन आने पर नोटिफ़िकेशन दिखाएँ</string>
-    <string name="settings_social_notify_online_subtitle_off">नोटिफ़िकेशन बंद है</string>
     <string name="settings_social_notify_playing_title">दोस्त ने खेलना शुरू किया</string>
     <string name="settings_social_notify_playing_subtitle_locked">पहले ऑनलाइन स्टेटस चालू करें</string>
-    <string name="settings_social_notify_playing_subtitle_on">दोस्तों के गेम शुरू करने पर नोटिफ़िकेशन दिखाएँ</string>
-    <string name="settings_social_notify_playing_subtitle_off">नोटिफ़िकेशन बंद है</string>
     <string name="settings_social_suppress_title">खेलते समय म्यूट करें</string>
     <string name="settings_social_suppress_subtitle_locked">पहले ऑनलाइन स्टेटस चालू करें</string>
     <string name="settings_social_suppress_subtitle_on">गेमप्ले के दौरान फ्रेंड नोटिफ़िकेशन छिपे रहते हैं</string>
@@ -1438,7 +1436,6 @@
     <string name="settings_social_quaypass_subtitle_off">बंद</string>
 
     <string name="settings_social_unlink_title">अकाउंट अनलिंक करें</string>
-    <string name="settings_social_unlink_subtitle">सोशल फ़ीचर से डिस्कनेक्ट करें</string>
 
     <string name="settings_social_not_linked_title">सोशल फ़ीचर चालू करने के लिए लॉग इन करें</string>
     <string name="settings_social_not_linked_message">दोस्तों से जुड़ें, कलेक्शन साझा करें, और देखें कि बाकी लोग क्या खेल रहे हैं।</string>
@@ -1486,7 +1483,6 @@
     <string name="settings_jellyfin_sync_reading">आपकी लाइब्रेरी पढ़ी जा रही हैं</string>
     <string name="settings_jellyfin_sync_signed_out">अपनी फ़िल्में और शो लाने के लिए साइन इन करें</string>
     <string name="settings_jellyfin_sync_last">आखिरी: %1$s</string>
-    <string name="settings_jellyfin_sync_subtitle">अपनी फ़िल्में, शो और एपिसोड को सर्वर के साथ अपडेट करें</string>
 
     <string name="settings_jellyfin_streaming_title">स्ट्रीमिंग क्वालिटी</string>
     <string name="settings_jellyfin_streaming_subtitle_auto">हर टाइटल जैसा है वैसा ही चलाता है, जिससे सर्वर पर कोई लागत नहीं आती</string>
@@ -1506,8 +1502,6 @@
     <string name="settings_jellyfin_burn_in_subtitle_off">नए प्लेबैक इमेज ट्रैक बंद रखकर शुरू होते हैं। किसी एक टाइटल के लिए इसे सबटाइटल पिकर में चालू करें</string>
 
     <string name="settings_jellyfin_confirm_exit_title">प्लेयर बंद करने से पहले पूछें</string>
-    <string name="settings_jellyfin_confirm_exit_subtitle_on">प्लेयर बंद करने पर पहले पुष्टि माँगी जाती है</string>
-    <string name="settings_jellyfin_confirm_exit_subtitle_off">प्लेयर बंद करते ही तुरंत बाहर निकल जाता है</string>
 
     <string name="settings_jellyfin_download_quality_title">डाउनलोड क्वालिटी</string>
     <string name="settings_jellyfin_download_subtitle_original">फ़ाइल सर्वर पर जैसी है वैसी ही डाउनलोड करता है</string>
@@ -1534,7 +1528,6 @@
     <string name="settings_romm_sign_out_title">साइन आउट करें</string>
     <string name="settings_romm_sign_out_title_busy">साइन आउट हो रहा है...</string>
     <string name="settings_romm_sign_out_signed_in_as">%1$s के रूप में साइन इन</string>
-    <string name="settings_romm_sign_out_subtitle">इस RomM अकाउंट को भूल जाएँ</string>
 
     <string name="settings_romm_accounts_title">अकाउंट</string>
     <string name="settings_romm_accounts_empty">कोई अकाउंट पेयर नहीं है</string>
@@ -1610,25 +1603,9 @@
         <item quantity="other">%d अपडेट</item>
     </plurals>
     <string name="settings_builtin_core_options_title">कोर विकल्प</string>
-    <string name="settings_builtin_core_options_subtitle">प्रति-कोर सेटिंग्स और ओवरराइड</string>
 
     <string name="settings_builtin_two_column_title">टू-कॉलम मेनू</string>
-    <string name="settings_builtin_two_column_subtitle_on">चौड़े डिस्प्ले पर इन-गेम मेनू दो कॉलम में दिखता है</string>
-    <string name="settings_builtin_two_column_subtitle_off">इन-गेम मेनू एक कॉलम में दिखता है</string>
 
-    <string name="settings_builtin_section_hud">स्टेटस बार</string>
-    <string name="settings_builtin_hud_enabled_title">इन-गेम स्टेटस बार</string>
-    <string name="settings_builtin_hud_enabled_subtitle_on">गेम के ऊपर एक छोटा स्टेटस बार दिखाता है</string>
-    <string name="settings_builtin_hud_enabled_subtitle_off">खेलते समय कोई स्टेटस बार नहीं</string>
-    <string name="settings_builtin_hud_corner_title">स्टेटस बार कॉर्नर</string>
-    <string name="settings_builtin_hud_battery_title">बैटरी दिखाएँ</string>
-    <string name="settings_builtin_hud_clock_title">घड़ी दिखाएँ</string>
-    <string name="settings_builtin_hud_playtime_title">सेशन समय दिखाएँ</string>
-    <string name="settings_builtin_hud_playtime_subtitle">यह सेशन शुरू होने के बाद का समय</string>
-    <string name="settings_builtin_hud_fps_title">FPS दिखाएँ</string>
-    <string name="settings_builtin_hud_fps_subtitle">दिखाए गए फ्रेम प्रति सेकंड; फ़ास्ट-फ़ॉरवर्ड के दौरान छिपा रहता है</string>
-    <string name="settings_builtin_hud_last_save_title">आखिरी सेव स्टेट दिखाएँ</string>
-    <string name="settings_builtin_hud_last_save_subtitle">सेव स्टेट को लिखे हुए कितनी देर हुई</string>
 
     <!-- ===== Built-in emulator: controls ===== -->
 
@@ -1643,36 +1620,26 @@
     <string name="settings_builtin_controls_percent_value">%1$d%%</string>
 
     <string name="settings_builtin_controls_rumble_title">रम्बल</string>
-    <string name="settings_builtin_controls_rumble_subtitle">कंट्रोलर वाइब्रेशन फ़ीडबैक चालू करें</string>
     <string name="settings_builtin_controls_motion_title">मोशन कंट्रोल</string>
     <string name="settings_builtin_controls_motion_subtitle">गेम को डिवाइस का झुकाव और घुमाव पढ़ने दें</string>
     <string name="settings_builtin_controls_gyro_sensitivity_title">जायरो निशाने की संवेदनशीलता</string>
-    <string name="settings_builtin_controls_gyro_sensitivity_subtitle">डिवाइस घुमाने पर निशाना कितना हिलता है</string>
     <string name="settings_builtin_controls_gyro_invert_x_title">जायरो निशाना क्षैतिज रूप से उलटें</string>
-    <string name="settings_builtin_controls_gyro_invert_x_subtitle">बाएँ घुमाने पर निशाना दाएँ जाता है</string>
     <string name="settings_builtin_controls_gyro_invert_y_title">जायरो निशाना लंबवत रूप से उलटें</string>
-    <string name="settings_builtin_controls_gyro_invert_y_subtitle">ऊपर झुकाने पर निशाना नीचे जाता है</string>
     <string name="settings_builtin_controls_order_title">कंट्रोलर क्रम</string>
-    <string name="settings_builtin_controls_order_subtitle">हर कंट्रोलर पर बटन दबाकर प्लेयर क्रम सेट करें</string>
     <plurals name="settings_builtin_controls_order_assigned">
         <item quantity="one">%d कंट्रोलर असाइन किया गया</item>
         <item quantity="other">%d कंट्रोलर असाइन किए गए</item>
     </plurals>
     <string name="settings_builtin_controls_mapping_title">इनपुट मैपिंग</string>
-    <string name="settings_builtin_controls_mapping_subtitle">हर कंट्रोलर के लिए बटन रीमैप करें</string>
     <string name="settings_builtin_controls_controller_type_title">खिलाड़ी %1$d का कंट्रोलर</string>
     <string name="settings_builtin_controls_controller_type_subtitle">वह कंट्रोलर जो गेम देखता है। अगली बार गेम शुरू होने पर लागू होता है।</string>
     <string name="settings_builtin_controls_controller_type_auto">ऑटो (%1$s)</string>
 
     <string name="settings_builtin_controls_analog_as_dpad_title">लेफ़्ट स्टिक को D-Pad बनाएँ</string>
-    <string name="settings_builtin_controls_analog_as_dpad_subtitle">लेफ़्ट एनालॉग स्टिक को D-pad इनपुट से मैप करें</string>
     <string name="settings_builtin_controls_dpad_as_analog_title">D-Pad को लेफ़्ट स्टिक बनाएँ</string>
-    <string name="settings_builtin_controls_dpad_as_analog_subtitle">D-pad को लेफ़्ट एनालॉग स्टिक इनपुट से मैप करें</string>
 
     <string name="settings_builtin_controls_hotkeys_title">हॉटकी</string>
-    <string name="settings_builtin_controls_hotkeys_subtitle">मेनू, फ़ास्ट फ़ॉरवर्ड, रिवाइंड के लिए शॉर्टकट कॉन्फ़िगर करें</string>
     <string name="settings_builtin_controls_limit_hotkeys_title">हॉटकी केवल प्लेयर 1 तक सीमित करें</string>
-    <string name="settings_builtin_controls_limit_hotkeys_subtitle">केवल प्लेयर 1 का कंट्रोलर हॉटकी ट्रिगर कर सकता है</string>
     <string name="settings_builtin_controls_confirm_return_title">Argosy पर लौटने की पुष्टि करें</string>
     <string name="settings_builtin_controls_confirm_return_subtitle">Home से गेम छोड़ने से पहले पूछें</string>
     <string name="settings_builtin_controls_select_as_back_title">Select को बैक मानें</string>
@@ -1689,32 +1656,24 @@
     <string name="settings_speedrun_start_on_reset_title">रीसेट पर टाइमर शुरू करें</string>
     <string name="settings_speedrun_start_on_reset_subtitle">गेम रीसेट करने पर नया टाइम्ड अटेम्प्ट शुरू होता है (बंद = Split हॉटकी से मैन्युअल शुरुआत)</string>
     <string name="settings_speedrun_panel_side_title">स्प्लिट पैनल बाईं ओर</string>
-    <string name="settings_speedrun_panel_side_subtitle">स्प्लिट पैनल को बाएँ किनारे पर दिखाएँ (बंद = दाएँ)</string>
     <string name="settings_speedrun_panel_width_title">स्प्लिट पैनल की चौड़ाई</string>
     <string name="settings_speedrun_panel_width_subtitle">पैनल का टेक्स्ट फ़िट होने के लिए स्केल होता है</string>
 
     <string name="settings_touch_enabled_title">गेमपैड न होने पर टच कंट्रोल्स दिखाएँ</string>
-    <string name="settings_touch_enabled_subtitle">कोई कंट्रोलर न जुड़े होने पर ऑन-स्क्रीन ओवरले दिखाएँ</string>
     <string name="settings_touch_current_percent">अभी %1$d%%</string>
     <string name="settings_touch_opacity_landscape_title">लैंडस्केप ओपैसिटी</string>
     <string name="settings_touch_opacity_portrait_title">पोर्ट्रेट ओपैसिटी</string>
     <string name="settings_touch_size_title">बटन का आकार</string>
     <string name="settings_touch_haptic_title">हैप्टिक फ़ीडबैक</string>
-    <string name="settings_touch_haptic_subtitle">टच पर थोड़ा वाइब्रेट करें</string>
     <string name="settings_touch_fade_title">निष्क्रियता के बाद फ़ेड करें</string>
     <string name="settings_touch_fade_subtitle">5s तक कोई इनपुट न मिलने पर कंट्रोल्स धीमे करें</string>
     <string name="settings_touch_swap_handed_title">लेफ़्ट/राइट इनपुट बदलें</string>
-    <string name="settings_touch_swap_handed_subtitle">लेआउट को क्षैतिज रूप से पलटें</string>
     <string name="settings_touch_lock_orientation_title">गेम में ओरिएंटेशन लॉक करें</string>
-    <string name="settings_touch_lock_orientation_subtitle">खेलते समय अपने आप न घुमाएँ</string>
     <string name="settings_touch_mirror_title">180&#176; पलटने पर कंट्रोल्स मिरर करें</string>
     <string name="settings_touch_mirror_subtitle">फ़ोन पलटने पर कंट्रोल्स को उसी फ़िज़िकल साइड पर रखें</string>
     <string name="settings_touch_coloured_faces_title">रंगीन PSX फ़ेस बटन</string>
-    <string name="settings_touch_coloured_faces_subtitle">&#9651; &#9633; &#9675; &#10005; को उनके पारंपरिक रंगों में टिंट करें</string>
     <string name="settings_touch_genesis6_title">Genesis 6-बटन मोड</string>
-    <string name="settings_touch_genesis6_subtitle">Genesis / Mega Drive के लिए सभी छह बटन दिखाएँ</string>
     <string name="settings_touch_customize_title">लेआउट कस्टमाइज़ करें...</string>
-    <string name="settings_touch_customize_subtitle">प्रति-प्लेटफ़ॉर्म टच कंट्रोल्स को खींचें और आकार बदलें</string>
 
     <!-- ===== Box art section ===== -->
 
@@ -1831,7 +1790,6 @@
     <string name="settings_emulators_close_on_session_end_subtitle_off">गेम बैकग्राउंड में खुले रहते हैं</string>
     <string name="settings_emulators_close_on_session_end_subtitle_built_in_only">बिल्ट-इन गेम खुले रहते हैं। दूसरे एमुलेटर सिर्फ़ रूटेड डिवाइस पर खुले रहते हैं।</string>
     <string name="settings_emulators_check_updates_title">अपडेट जाँचें</string>
-    <string name="settings_emulators_check_updates_subtitle">एमुलेटर अपडेट जाँचें</string>
     <plurals name="settings_emulators_check_updates_available">
         <item quantity="one">%d अपडेट उपलब्ध</item>
         <item quantity="other">%d अपडेट उपलब्ध</item>
@@ -1871,6 +1829,11 @@
     <string name="settings_platform_extension_title">फ़ाइल एक्सटेंशन</string>
     <string name="settings_platform_extension_default">डिफ़ॉल्ट</string>
     <string name="settings_platform_display_target_title">डिस्प्ले टार्गेट</string>
+    <string name="settings_platform_performance_profile_title">परफ़ॉर्मेंस प्रोफ़ाइल</string>
+    <string name="settings_platform_performance_profile_inherit">डिफ़ॉल्ट इस्तेमाल करें (%1$s)</string>
+    <string name="settings_platform_performance_profile_none">कोई बदलाव नहीं</string>
+    <string name="settings_platform_performance_profile_stock">स्टॉक</string>
+    <string name="settings_platform_performance_profile_unavailable">इस डिवाइस पर उपलब्ध नहीं</string>
     <string name="settings_platform_display_target_default">डिफ़ॉल्ट</string>
     <string name="settings_platform_display_target_default_resolved">डिफ़ॉल्ट (%1$s)</string>
     <string name="settings_platform_display_target_presentation">प्रस्तुति स्क्रीन</string>
@@ -1879,7 +1842,6 @@
     <string name="settings_platform_legacy_mode_title">लेगेसी मोड</string>
     <string name="settings_platform_legacy_mode_subtitle">Drastic के लिए file:// URI उपयोग करें</string>
     <string name="settings_platform_launch_args_title">लॉन्च आर्ग्स</string>
-    <string name="settings_platform_launch_args_subtitle">Argosy इस एमुलेटर को कैसे लॉन्च करता है, यह कस्टमाइज़ करें</string>
     <string name="settings_platform_builtin_video_title">बिल्ट-इन A/V और परफ़ॉर्मेंस</string>
     <string name="settings_platform_builtin_video_subtitle">डिस्प्ले और परफ़ॉर्मेंस ओवरराइड</string>
     <string name="settings_platform_builtin_controls_title">बिल्ट-इन कंट्रोल्स</string>
@@ -1887,7 +1849,6 @@
     <string name="settings_platform_builtin_saves_title">बिल्ट-इन सेव</string>
     <string name="settings_platform_builtin_saves_subtitle">सेव स्टेट और फ़ोल्डर ओवरराइड</string>
     <string name="settings_platform_core_options_title">कोर विकल्प</string>
-    <string name="settings_platform_core_options_subtitle">इस प्लेटफ़ॉर्म के लिए प्रति-कोर सेटिंग्स</string>
     <string name="settings_platform_emulator_options_title">एमुलेटर विकल्प</string>
     <string name="settings_platform_emulator_options_subtitle">कॉन्फ़िग फ़ाइलें और उनके मान</string>
     <string name="settings_platform_peanuts_build_folder_title">Peanuts बिल्ड फ़ोल्डर</string>
@@ -1930,7 +1891,6 @@
         <item quantity="one">%d कुंजी</item>
         <item quantity="other">%d कुंजियाँ</item>
     </plurals>
-    <string name="settings_emulator_options_footer_files">फ़ाइलें</string>
     <string name="settings_emulator_options_edit_applying">बदलाव लागू हो रहा है</string>
     <string name="settings_emulator_options_option_blocked">%1$s (%2$s)</string>
     <string name="settings_emulator_options_undo_title">बदलाव पूर्ववत करें</string>
@@ -1999,7 +1959,6 @@
     <string name="settings_platform_memcard_unselected_subtitle">कई मेमोरी कार्ड मिले। वह कार्ड चुनें जिसे सेव सिंक इस्तेमाल करे।</string>
 
     <string name="settings_platform_sync_toggle_title">सिंक चालू है</string>
-    <string name="settings_platform_sync_toggle_subtitle">इस प्लेटफ़ॉर्म को लाइब्रेरी सिंक में शामिल करें</string>
     <string name="settings_platform_library_visibility_title">लाइब्रेरी में दिखाएँ</string>
     <string name="settings_platform_library_visibility_subtitle">इस प्लेटफ़ॉर्म के गेम होम और लाइब्रेरी में दिखाएँ</string>
     <string name="settings_platform_stat_source">स्रोत</string>
@@ -2011,7 +1970,6 @@
     <string name="settings_platform_skip_full_sync_subtitle">इंक्रीमेंटल सिंक अब भी बदलावों की जाँच करता है</string>
     <string name="settings_platform_sync_now_title">अभी सिंक करें</string>
     <string name="settings_platform_sync_now_busy">सिंक चल रही है...</string>
-    <string name="settings_platform_sync_now_subtitle">इस प्लेटफ़ॉर्म को RomM के साथ सिंक करें</string>
     <string name="settings_platform_sync_now_offline">सर्वर ऑफ़लाइन रहने तक उपलब्ध नहीं</string>
 
     <string name="settings_platform_download_defaults_title">डाउनलोड डिफ़ॉल्ट</string>
@@ -2057,7 +2015,20 @@
     <string name="settings_platform_bios_install_subtitle">BIOS को %1$s में कॉपी करें</string>
     <string name="settings_platform_bios_install_fallback">एमुलेटर</string>
     <string name="settings_platform_bios_copy_title">यहाँ कॉपी करें...</string>
-    <string name="settings_platform_bios_copy_subtitle">BIOS फ़ाइलें दूसरे फ़ोल्डर में कॉपी करें</string>
+    <string name="settings_platform_bios_folder_title">एमुलेटर BIOS फ़ोल्डर</string>
+    <string name="settings_platform_bios_folder_source_custom">कस्टम</string>
+    <string name="settings_platform_bios_folder_source_retroarch">RetroArch से</string>
+    <string name="settings_platform_bios_folder_source_default">डिफ़ॉल्ट</string>
+    <string name="settings_platform_bios_folder_type_button">पथ लिखें</string>
+    <string name="settings_platform_bios_folder_footer_type">पथ लिखें</string>
+    <string name="settings_platform_bios_folder_picker_title">%1$s का BIOS फ़ोल्डर</string>
+    <string name="settings_platform_bios_folder_editor_title">%1$s का BIOS फ़ोल्डर</string>
+    <string name="settings_platform_bios_folder_editor_label">फ़ोल्डर पथ</string>
+    <string name="settings_platform_bios_folder_editor_save">सहेजें</string>
+    <string name="settings_platform_bios_folder_editor_cancel">रद्द करें</string>
+    <string name="settings_platform_bios_folder_editor_error">/ से शुरू होने वाला पूरा पथ लिखें</string>
+    <string name="settings_bios_distribute_failure_open_emulator_once">इस एमुलेटर को एक बार खोलें ताकि वह अपने फ़ोल्डर बना ले, फिर दोबारा कोशिश करें</string>
+    <string name="settings_bios_distribute_failure_folder_needs_root">यह BIOS फ़ोल्डर बनाने के लिए root एक्सेस चाहिए. इसके बजाय कोई मौजूदा फ़ोल्डर चुनें.</string>
 
     <!-- ===== GameNative folders panel ===== -->
 
@@ -2091,26 +2062,21 @@
     <string name="settings_library_layout_title">लेआउट</string>
     <string name="settings_library_layout_grid">ग्रिड</string>
     <string name="settings_library_layout_list">सूची</string>
-    <string name="settings_library_list_style_title">सूची शैली</string>
-    <string name="settings_library_list_style_relaxed">खुली</string>
-    <string name="settings_library_list_style_compact">कॉम्पैक्ट</string>
     <string name="settings_library_box_art_title">बॉक्स आर्ट</string>
     <string name="settings_library_box_art_subtitle">जिन गेम में 3D बॉक्स है, उनके लिए उसे दिखाता है</string>
     <string name="settings_library_box_art_option_2d">2D कवर</string>
     <string name="settings_library_box_art_option_3d">3D बॉक्स</string>
     <string name="settings_library_grid_density_title">ग्रिड डेंसिटी</string>
-    <string name="settings_library_grid_density_compact">कॉम्पैक्ट</string>
-    <string name="settings_library_grid_density_normal">सामान्य</string>
-    <string name="settings_library_grid_density_spacious">स्पेशियस</string>
+    <string name="settings_library_grid_density_large">बड़ा</string>
+    <string name="settings_library_grid_density_medium">मध्यम</string>
+    <string name="settings_library_grid_density_small">छोटा</string>
 
     <string name="settings_library_default_sort_title">डिफ़ॉल्ट सॉर्ट</string>
     <string name="settings_library_default_sort_value_ascending">%1$s ^</string>
     <string name="settings_library_default_sort_value_descending">%1$s v</string>
 
     <string name="settings_library_installed_first_title">पहले इंस्टॉल किए गए</string>
-    <string name="settings_library_installed_first_subtitle">डाउनलोड किए गए गेम को बाकी से पहले समूहित करें</string>
     <string name="settings_library_favorites_first_title">पहले फ़ेवरेट</string>
-    <string name="settings_library_favorites_first_subtitle">अपने फ़ेवरेट को बाकी से पहले समूहित करें</string>
 
     <string name="settings_library_default_platform_title">डिफ़ॉल्ट प्लेटफ़ॉर्म</string>
     <string name="settings_library_default_source_title">डिफ़ॉल्ट फ़िल्टर</string>
@@ -2173,6 +2139,18 @@
     <string name="settings_hotkeys_action_sun_brighter">धूप बढ़ाएँ</string>
     <string name="settings_hotkeys_action_sun_dimmer">धूप घटाएँ</string>
     <string name="settings_hotkeys_action_recenter_gyro_aim">जायरो निशाना बीच में करें</string>
+    <string name="settings_hotkeys_action_next_screen_layout">अगला स्क्रीन लेआउट</string>
+    <string name="settings_platform_section_ds_layout">स्क्रीन लेआउट</string>
+    <string name="settings_platform_ds_layout_upright_title">सीधा</string>
+    <string name="settings_platform_ds_layout_sideways_title">आड़ा</string>
+    <string name="settings_ds_screen_layout_top_bottom">ऊपर/नीचे</string>
+    <string name="settings_ds_screen_layout_bottom_top">नीचे/ऊपर</string>
+    <string name="settings_ds_screen_layout_side_by_side">अगल-बगल</string>
+    <string name="settings_ds_screen_layout_side_by_side_swapped">अगल-बगल (अदला-बदली)</string>
+    <string name="settings_ds_screen_layout_top_only">केवल ऊपर</string>
+    <string name="settings_ds_screen_layout_bottom_only">केवल नीचे</string>
+    <string name="settings_ds_screen_layout_hybrid_top">हाइब्रिड (ऊपर बड़ा)</string>
+    <string name="settings_ds_screen_layout_hybrid_bottom">हाइब्रिड (नीचे बड़ा)</string>
 
     <!-- ===== Input mapping modal (Settings > components > InputMappingModal) ===== -->
 
@@ -2293,7 +2271,6 @@
     <string name="settings_romm_config_connect_pair_title">डिवाइस पेयर करें</string>
     <string name="settings_romm_config_connect_title">कनेक्ट करें</string>
     <string name="settings_romm_config_connect_device_subtitle">पेयरिंग QR कोड बनाएँ</string>
-    <string name="settings_romm_config_connect_subtitle">RomM सर्वर से कनेक्ट करें</string>
     <string name="settings_romm_config_certificate_title">प्रमाणपत्र जोड़ें</string>
     <string name="settings_romm_config_certificate_subtitle">निजी प्रमाणपत्र प्राधिकरण वाले सर्वर पर भरोसा करें</string>
     <plurals name="settings_romm_config_certificate_subtitle_count">
@@ -2303,11 +2280,9 @@
     <string name="settings_romm_config_certificate_import_failed">यह फ़ाइल पढ़ने योग्य प्रमाणपत्र नहीं है।</string>
     <string name="settings_romm_config_error_untrusted_certificate">यह डिवाइस सर्वर के प्रमाणपत्र पर भरोसा नहीं करता। कनेक्ट करने के लिए प्रमाणपत्र जोड़ें।</string>
     <string name="settings_romm_config_cancel_title">रद्द करें</string>
-    <string name="settings_romm_config_cancel_subtitle">सर्वर सेटिंग्स पर वापस जाएँ</string>
     <string name="settings_romm_device_pairing_title">पेयर करने के लिए स्कैन करें</string>
     <string name="settings_romm_device_pairing_subtitle">अपने फ़ोन से यह कोड स्कैन करें, फिर इस डिवाइस को RomM में मंज़ूर करें।</string>
     <string name="settings_romm_device_pairing_cancel_title">रद्द करें</string>
-    <string name="settings_romm_device_pairing_cancel_subtitle">पेयरिंग रोकें</string>
 
     <!-- ===== RomM config form, signed-in address cards ===== -->
 
@@ -2350,9 +2325,7 @@
     <string name="settings_jellyfin_config_server_address_label">सर्वर एड्रेस</string>
     <string name="settings_jellyfin_config_server_address_placeholder">https://jellyfin.example.com</string>
     <string name="settings_jellyfin_config_save_title">सेव करें</string>
-    <string name="settings_jellyfin_config_save_subtitle">अपनी मीडिया लाइब्रेरी के लिए यह एड्रेस उपयोग करें</string>
     <string name="settings_jellyfin_config_cancel_title">रद्द करें</string>
-    <string name="settings_jellyfin_config_cancel_subtitle">Jellyfin सेटिंग्स पर वापस जाएँ</string>
 
     <!-- ===== Jellyfin sign-in form (Settings > components > JellyfinSignInForm) ===== -->
 
@@ -2360,9 +2333,7 @@
     <string name="settings_jellyfin_signin_password_label">पासवर्ड</string>
     <string name="settings_jellyfin_signin_submitting_title">साइन इन हो रहा है...</string>
     <string name="settings_jellyfin_signin_submit_title">साइन इन करें</string>
-    <string name="settings_jellyfin_signin_submit_subtitle">अपनी मीडिया लाइब्रेरी के लिए यह अकाउंट उपयोग करें</string>
     <string name="settings_jellyfin_signin_cancel_title">रद्द करें</string>
-    <string name="settings_jellyfin_signin_cancel_subtitle">Jellyfin सेटिंग्स पर वापस जाएँ</string>
 
     <!-- ===== Emulator picker popup (Settings > components > EmulatorPickerPopup) ===== -->
 
@@ -2441,11 +2412,46 @@
     <!-- ===== Shader picker modal (Settings > components > ShaderPickerModal) ===== -->
 
     <string name="settings_shader_picker_title">शेडर जोड़ें</string>
-    <string name="settings_shader_picker_hint_section">सेक्शन</string>
     <string name="settings_shader_picker_hint_add">जोड़ें</string>
     <string name="settings_shader_picker_hint_cancel">रद्द करें</string>
     <string name="settings_shader_picker_custom_badge">कस्टम</string>
     <string name="settings_shader_picker_download_badge">डाउनलोड करें</string>
+    <string name="settings_shader_picker_failed_badge">विफल</string>
+    <string name="settings_shader_picker_remote_loading">ऑनलाइन प्रीसेट लोड हो रहे हैं</string>
+    <string name="settings_shader_picker_remote_failed">ऑनलाइन प्रीसेट उपलब्ध नहीं</string>
+    <string name="settings_shader_picker_sources_header">आपके स्रोत</string>
+    <string name="settings_shader_picker_action_add_github">GitHub से जोड़ें</string>
+    <string name="settings_shader_picker_action_import_file">फ़ाइल आयात करें</string>
+    <string name="settings_shader_picker_source_loading">लोड हो रहा है</string>
+    <string name="settings_shader_picker_source_failed">उपलब्ध नहीं, फिर से कोशिश के लिए चुनें</string>
+    <string name="settings_shader_picker_source_empty">कोई समर्थित प्रीसेट नहीं</string>
+    <string name="settings_shader_picker_hint_remove_source">हटाएँ</string>
+    <string name="settings_shader_picker_importing">आयात हो रहा है</string>
+    <string name="settings_shader_import_error_missing">आयात विफल। फ़ाइलें नहीं मिलीं: %1$s</string>
+    <string name="settings_shader_import_error_no_presets">आर्काइव में कोई .glslp या .slangp प्रीसेट नहीं है</string>
+    <string name="settings_shader_import_error_failed">यह फ़ाइल आयात नहीं हो सकी</string>
+    <string name="settings_shader_import_browser_title">शेडर आयात करें</string>
+    <string name="settings_shader_source_entry_title">GitHub से जोड़ें</string>
+    <string name="settings_shader_source_entry_field">रिपॉज़िटरी URL</string>
+    <string name="settings_shader_source_entry_placeholder">github.com/owner/repo</string>
+    <string name="settings_shader_source_entry_message">किसी GitHub रिपॉज़िटरी के .glslp और .slangp प्रीसेट दिखाता है। एक ब्रांच या फ़ोल्डर के लिए /tree/branch/folder जोड़ें।</string>
+    <string name="settings_shader_source_entry_add">जोड़ें</string>
+    <string name="settings_shader_source_entry_cancel">रद्द करें</string>
+    <string name="settings_shader_source_error_invalid">GitHub रिपॉज़िटरी URL डालें, जैसे github.com/owner/repo</string>
+    <string name="settings_shader_source_error_builtin">शेडर लाइब्रेरी में यह रिपॉज़िटरी पहले से है</string>
+    <string name="settings_shader_source_remove_title">%1$s हटाएँ?</string>
+    <string name="settings_shader_source_remove_message">इससे डाउनलोड किए प्रीसेट इंस्टॉल रहेंगे।</string>
+    <string name="settings_shader_source_remove_confirm">हटाएँ</string>
+    <string name="settings_shader_picker_library_header">शेडर लाइब्रेरी</string>
+    <string name="settings_shader_picker_built_in_header">बिल्ट-इन</string>
+    <plurals name="settings_shader_picker_library_presets">
+        <item quantity="one">%d प्रीसेट</item>
+        <item quantity="other">%d प्रीसेट</item>
+    </plurals>
+    <plurals name="settings_shader_picker_library_installed">
+        <item quantity="one">%d इंस्टॉल</item>
+        <item quantity="other">%d इंस्टॉल</item>
+    </plurals>
 
     <!-- ===== Sound picker popup (Settings > components > SoundPickerPopup) ===== -->
 
@@ -2457,9 +2463,10 @@
     <string name="settings_app_picker_title">ऐप चुनें - %1$s</string>
     <string name="settings_app_picker_intro">इस प्लेटफ़ॉर्म के लिए Argosy को कोई ज्ञात एमुलेटर इंस्टॉल्ड नहीं मिला। गेम लॉन्च करने के लिए कोई भी ऐप चुनें; बाद में Launch Args से इसे कस्टमाइज़ कर सकते हैं।</string>
     <string name="settings_app_picker_empty">लॉन्च करने योग्य कोई ऐप नहीं मिला।</string>
-    <string name="settings_emulator_picker_custom_label">कस्टम</string>
-    <string name="settings_app_picker_create_profile_title">कस्टम एमुलेटर प्रोफ़ाइल के रूप में सहेजें</string>
-    <string name="settings_app_picker_create_profile_subtitle">सेव पाथ और सिंक अनलॉक करने के लिए Argosy/emulators/ में JSON प्रोफ़ाइल बनाता है</string>
+    <string name="settings_emulator_picker_installed_custom_label">इंस्टॉल्ड · कस्टम</string>
+    <string name="settings_app_picker_create_profile_title">कस्टम एमुलेटर के रूप में सहेजें</string>
+    <string name="settings_app_picker_create_profile_subtitle">%1$s में एक फ़ाइल बनाता है ताकि Argosy यह ऐप खोल सके और इसके सेव ढूँढ सके</string>
+    <string name="settings_app_picker_profile_saved_subtitle">%1$s में सहेजा गया</string>
     <string name="settings_app_picker_profile_created_title">कस्टम एमुलेटर प्रोफ़ाइल बनाई गई</string>
     <string name="settings_app_picker_profile_exists_title">कस्टम एमुलेटर प्रोफ़ाइल लोड की गई</string>
     <string name="settings_app_picker_profile_error_title">कस्टम प्रोफ़ाइल नहीं बनाई जा सकी</string>
@@ -2472,16 +2479,47 @@
     <string name="settings_custom_emulator_err_invalid_json">%1$s: अमान्य JSON सिंटैक्स</string>
     <string name="settings_custom_emulator_err_schema_version">%1$s: असमर्थित schemaVersion (अपेक्षित %2$s)</string>
     <string name="settings_custom_emulator_err_structure">%1$s: अमान्य JSON प्रविष्टि (%2$s)</string>
-    <string name="settings_custom_emulator_err_invalid_id">%1$s: अमान्य या अनुपस्थित id</string>
-    <string name="settings_custom_emulator_err_display_name">%1$s: displayName अनुपस्थित है</string>
+    <string name="settings_custom_emulator_err_invalid_id">%1$s: id custom- से शुरू होनी चाहिए और उसमें केवल a-z, 0-9, - और _ हों</string>
+    <string name="settings_custom_emulator_err_reserved_id">%1$s: id %2$s बिल्ट-इन एमुलेटर के लिए आरक्षित है</string>
+    <string name="settings_custom_emulator_err_duplicate_id">%1$s: id %2$s पहले से %3$s में परिभाषित है</string>
+    <string name="settings_custom_emulator_err_file_too_large">%1$s: फ़ाइल 256 KB से बड़ी है</string>
+    <string name="settings_custom_emulator_err_package_pattern">%1$s: पैकेज पैटर्न नाम के दो तय हिस्सों से शुरू होना चाहिए (%2$s)</string>
+    <string name="settings_custom_emulator_err_pattern_conflict">%1$s: पैकेज पैटर्न बिल्ट-इन एमुलेटर %2$s से टकराता है</string>
+    <string name="settings_custom_emulator_err_path">%1$s: फ़ोल्डर शेयर्ड स्टोरेज में या ऐप के अपने Android/data फ़ोल्डर में होना चाहिए, बिना .. के (%2$s)</string>
+    <string name="settings_custom_emulator_err_handler_builtin">%1$s: इस सेव हैंडलर के लिए बिल्ट-इन एमुलेटर चाहिए (%2$s)</string>
+    <string name="settings_custom_emulator_err_display_name">%1$s: अमान्य या अनुपस्थित displayName</string>
     <string name="settings_custom_emulator_err_platforms">%1$s: platforms अनुपस्थित है</string>
     <string name="settings_custom_emulator_err_unknown_platform">%1$s: अज्ञात प्लेटफ़ॉर्म (%2$s)</string>
     <string name="settings_custom_emulator_err_package_name">%1$s: अमान्य या अनुपस्थित packageName</string>
-    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: पैकेज %2$s बिल्ट-इन एमुलेटर का है; ओवरराइड करने के लिए उसकी id मिलाएँ</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: packageName बिल्ट-इन एमुलेटर %2$s का है</string>
     <string name="settings_custom_emulator_err_launch">%1$s: अमान्य लॉन्च सेटिंग (%2$s)</string>
     <string name="settings_custom_emulator_err_saves">%1$s: अमान्य सेव सेटिंग (%2$s)</string>
     <string name="settings_custom_emulator_err_states">%1$s: अमान्य स्टेट सेटिंग (%2$s)</string>
     <string name="settings_custom_emulator_err_release_source">%1$s: अमान्य releaseSource (%2$s)</string>
+    <string name="settings_shell_header_custom_emulators">कस्टम एमुलेटर</string>
+    <string name="settings_emulators_custom_title">कस्टम एमुलेटर</string>
+    <string name="settings_emulators_custom_none">ऐसे ऐप जोड़ें जिन्हें Argosy अभी नहीं जानता</string>
+    <plurals name="settings_emulators_custom_loaded">
+        <item quantity="one">%1$d लोड हुआ</item>
+        <item quantity="other">%1$d लोड हुए</item>
+    </plurals>
+    <plurals name="settings_emulators_custom_problems">
+        <item quantity="one">%1$d समस्या मिली</item>
+        <item quantity="other">%1$d समस्याएँ मिलीं</item>
+    </plurals>
+    <string name="settings_custom_emulators_reload_title">फिर से लोड करें</string>
+    <string name="settings_custom_emulators_reload_subtitle">%1$s की फ़ाइलें फिर से पढ़ें</string>
+    <string name="settings_custom_emulators_empty_title">अभी कोई कस्टम एमुलेटर नहीं</string>
+    <string name="settings_custom_emulators_empty_subtitle">शेयर्ड स्टोरेज में %1$s में .json फ़ाइलें रखें, फिर दोबारा लोड करें</string>
+    <string name="settings_custom_emulators_file_not_loaded">लोड नहीं हुआ</string>
+    <plurals name="settings_custom_emulators_file_loaded">
+        <item quantity="one">%1$d लोड हुआ</item>
+        <item quantity="other">%1$d लोड हुए</item>
+    </plurals>
+    <plurals name="settings_custom_emulators_file_partial">
+        <item quantity="one">%1$d लोड हुए, %2$d समस्या</item>
+        <item quantity="other">%1$d लोड हुए, %2$d समस्याएँ</item>
+    </plurals>
     <string name="settings_platform_custom_emulator_warning_title">कस्टम एमुलेटर कॉन्फ़िग त्रुटि</string>
     <plurals name="settings_platform_custom_emulator_warning_count">
         <item quantity="one">%1$d समस्या</item>
@@ -2559,7 +2597,7 @@
     <!-- ===== Path config item (shared row inside PlatformSettingsModal and the per-game
          settings modal) ===== -->
 
-    <string name="settings_path_config_coming_soon">(जल्द आ रहा है)</string>
+    <string name="settings_path_config_coming_soon">जल्द आ रहा है</string>
     <string name="settings_path_config_reset_button">रीसेट करें</string>
     <string name="settings_path_config_change_button">बदलें</string>
     <string name="settings_path_config_auto_label">(ऑटो)</string>
@@ -2589,9 +2627,9 @@
 
     <!-- ===== Save path option item (shared row inside SavePathModal) ===== -->
 
-    <string name="settings_save_path_option_custom_badge">(कस्टम)</string>
-    <string name="settings_save_path_option_detected_badge">(पहचाना गया)</string>
-    <string name="settings_save_path_option_coming_soon">(जल्द आ रहा है)</string>
+    <string name="settings_save_path_option_custom_badge">कस्टम</string>
+    <string name="settings_save_path_option_detected_badge">पहचाना गया</string>
+    <string name="settings_save_path_option_coming_soon">जल्द आ रहा है</string>
     <string name="settings_save_path_option_reset_button">रीसेट करें</string>
     <string name="settings_save_path_option_change_button">बदलें</string>
     <string name="settings_save_path_option_not_configured">कॉन्फ़िगर नहीं है</string>
@@ -2744,12 +2782,7 @@
     <string name="settings_launch_args_flag_grant_uri_label">रीड URI दें</string>
     <string name="settings_launch_args_flag_clear_top_label">टॉप साफ़ करें</string>
 
-    <!-- ===== HudCorner display labels ===== -->
 
-    <string name="settings_hudcorner_top_left">टॉप लेफ़्ट</string>
-    <string name="settings_hudcorner_top_right">टॉप राइट</string>
-    <string name="settings_hudcorner_bottom_left">बॉटम लेफ़्ट</string>
-    <string name="settings_hudcorner_bottom_right">बॉटम राइट</string>
 
     <!-- ===== ShaderPickerModal: category headers ===== -->
 
@@ -2835,7 +2868,6 @@
     <!-- ===== Top level of the settings screen: Language row ===== -->
 
     <string name="settings_main_language_title">भाषा</string>
-    <string name="settings_main_language_subtitle">पूरे लॉन्चर में टेक्स्ट बदलें</string>
     <string name="settings_main_language_system_default">सिस्टम डिफ़ॉल्ट</string>
 
     <string name="settings_main_play_time_title">खेलने का समय</string>
@@ -2850,7 +2882,6 @@
     <string name="settings_play_time_last_month_title">पिछले महीने का रीकैप</string>
     <string name="settings_play_time_last_month_subtitle">पिछले महीने का खेलने का समय, नए पसंदीदा और उपलब्धियाँ</string>
     <string name="settings_play_time_loading_title">सत्र पढ़े जा रहे हैं...</string>
-    <string name="settings_play_time_loading_message">आपके खेलने के पैटर्न कुछ ही पल में दिखेंगे।</string>
     <string name="settings_play_time_empty_title">अभी कोई खेल सत्र नहीं</string>
     <string name="settings_play_time_empty_message">कोई गेम खेलें और आपके पैटर्न यहाँ बनने लगेंगे। अपने अन्य डिवाइस के सत्र शामिल करने के लिए RomM से रीफ़्रेश करें।</string>
     <string name="settings_play_time_summary_empty">अभी तक कुछ नहीं खेला। कोई गेम शुरू करें, वह यहाँ दिखेगा।</string>
@@ -2932,7 +2963,6 @@
     <string name="settings_play_time_romm_last_refresh_title">आख़िरी रीफ़्रेश</string>
     <string name="settings_play_time_romm_last_refresh_never">कभी नहीं</string>
     <string name="settings_play_time_romm_upload_title">अभी अपलोड करें</string>
-    <string name="settings_play_time_romm_upload_subtitle">लोकल सत्र RomM को भेजें</string>
     <string name="settings_play_time_romm_upload_busy">अपलोड हो रहा है...</string>
     <string name="settings_play_time_romm_upload_offline">अपलोड करने के लिए RomM से जुड़ें</string>
     <string name="settings_play_time_romm_upload_result">%1$d भेजे गए, %2$d पहले से RomM पर, %3$d अस्वीकृत</string>
@@ -3004,12 +3034,9 @@
     <string name="settings_client_cert_modal_title_none">कोई क्लाइंट प्रमाणपत्र आयात नहीं किया गया</string>
     <string name="settings_client_cert_modal_title_active">%1$s · %2$s तक मान्य</string>
     <string name="settings_client_cert_use_romm_title">RomM के लिए उपयोग करें</string>
-    <string name="settings_client_cert_use_romm_subtitle">अपने RomM सर्वर से कनेक्ट करते समय यह प्रमाणपत्र दें</string>
     <string name="settings_client_cert_use_jellyfin_title">Jellyfin के लिए उपयोग करें</string>
-    <string name="settings_client_cert_use_jellyfin_subtitle">अपने Jellyfin सर्वर से कनेक्ट करते समय यह प्रमाणपत्र दें</string>
     <string name="settings_client_cert_import_subtitle">प्रमाणपत्र और उसकी निजी कुंजी वाली .p12 या .pfx फ़ाइल चुनें</string>
     <string name="settings_client_cert_replace_subtitle">इसकी जगह कोई दूसरी .p12 या .pfx फ़ाइल आयात करें</string>
-    <string name="settings_client_cert_remove_subtitle">इस डिवाइस से प्रमाणपत्र और उसकी निजी कुंजी हटाएं</string>
     <string name="settings_client_cert_import">प्रमाणपत्र आयात करें…</string>
     <string name="settings_client_cert_replace">प्रमाणपत्र बदलें…</string>
     <string name="settings_client_cert_remove">प्रमाणपत्र हटाएं</string>
@@ -3041,6 +3068,7 @@
     <string name="settings_search_crumb_interface">इंटरफ़ेस</string>
     <string name="settings_search_crumb_box_art">बॉक्स आर्ट</string>
     <string name="settings_search_crumb_controller_grip">कंट्रोलर ग्रिप</string>
+    <string name="settings_search_crumb_overlay_editor">गेम ओवरले</string>
     <string name="settings_search_crumb_saves">सेव</string>
     <string name="settings_search_crumb_sync_settings">सिंक सेटिंग्स</string>
     <string name="settings_search_crumb_social">सोशल</string>
@@ -3053,9 +3081,12 @@
     <string name="settings_search_crumb_presentation">प्रस्तुति</string>
     <string name="settings_search_crumb_library_view">लाइब्रेरी</string>
     <string name="settings_search_crumb_navigation">नेविगेशन</string>
+    <string name="settings_search_crumb_game_buttons">कंट्रोलर बटन</string>
     <string name="settings_search_crumb_builtin_video">A/V और परफ़ॉर्मेंस</string>
     <string name="settings_search_crumb_builtin_controls">कंट्रोल्स</string>
     <string name="settings_search_crumb_builtin_saves">सेव</string>
     <string name="settings_search_label_home_layout_selector">लेआउट</string>
     <string name="settings_search_label_platform_emulator">एमुलेटर</string>
+    <string name="settings_interface_section_overlay">ओवरले</string>
+    <string name="settings_builtin_section_overlay">ओवरले</string>
 </resources>

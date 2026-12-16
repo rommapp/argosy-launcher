@@ -10,6 +10,7 @@ import com.nendo.argosy.data.installer.ManagedInstallerRepository
 import com.nendo.argosy.data.installer.SeededInstallers
 import com.nendo.argosy.data.local.entity.ManagedInstallerEntity
 import com.nendo.argosy.data.remote.github.GitHubAsset
+import com.nendo.argosy.ime.SystemKeyboards
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CONFIRM_BUTTON
 import com.nendo.argosy.ui.components.TextEntryFocus
@@ -28,7 +29,8 @@ import javax.inject.Inject
 
 class ManagedInstallerSettingsDelegate @Inject constructor(
     private val repository: ManagedInstallerRepository,
-    private val manager: ManagedInstallerManager
+    private val manager: ManagedInstallerManager,
+    private val systemKeyboards: SystemKeyboards
 ) {
     private val _state = MutableStateFlow(ManagedInstallersState())
     val state: StateFlow<ManagedInstallersState> = _state.asStateFlow()
@@ -232,9 +234,9 @@ class ManagedInstallerSettingsDelegate @Inject constructor(
 
     fun reconcilePendingInstall() = manager.reconcilePendingInstall()
 
-    fun openImeSettings() = manager.openImeSettings()
+    fun openImeSettings() = systemKeyboards.openSettings()
 
-    fun showImePicker() = manager.showImePicker()
+    fun showImePicker() = systemKeyboards.showPicker()
 
     private fun applyJobState(rowId: Long, jobState: InstallerJobState) {
         when (jobState) {
@@ -314,8 +316,8 @@ class ManagedInstallerSettingsDelegate @Inject constructor(
             tagAtInstall = entity.tagAtInstall,
             latestSeenTag = entity.latestSeenTag,
             includePrereleases = entity.includePrereleases,
-            imeEnabled = isKeyboard && packageName != null && manager.isImeEnabled(packageName),
-            imeActive = isKeyboard && packageName != null && manager.isImeActive(packageName)
+            imeEnabled = isKeyboard && packageName != null && systemKeyboards.isEnabled(packageName),
+            imeActive = isKeyboard && packageName != null && systemKeyboards.isActive(packageName)
         )
     }
 

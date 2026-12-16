@@ -182,6 +182,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var overAppNoticeWindow: dagger.Lazy<com.nendo.argosy.ui.notification.OverAppNoticeWindow>
 
     @Inject
+    lateinit var gameOverlayWindow: dagger.Lazy<com.nendo.argosy.ui.overlay.GameOverlayWindow>
+
+    @Inject
     lateinit var batteryNoticePoster: dagger.Lazy<com.nendo.argosy.ui.notification.BatteryNoticePoster>
 
     @Inject
@@ -216,6 +219,12 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
 
     @Inject
     lateinit var appsRepository: AppsRepository
+
+    @Inject
+    lateinit var emulatorDetector: com.nendo.argosy.data.emulator.EmulatorDetector
+
+    @Inject
+    lateinit var customEmulatorRepository: com.nendo.argosy.data.emulator.definitions.CustomEmulatorRepository
 
     @Inject
     lateinit var gameNativeStoreSync: GameNativeStoreSync
@@ -268,6 +277,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             return
         }
         clearForegroundFromEarlierProcess()
+        val customEmulatorsLoaded = appScope.launch { customEmulatorRepository.reload() }
         appScope.launch { com.nendo.argosy.util.RootShell.isAvailable }
         appScope.launch { socialSyncCoordinator.discardQueueWithoutSocialAccount() }
         appScope.launch { variantFileCleanup.runOnce() }
@@ -277,6 +287,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             performanceModeStore.restoreSavedMode()
         }
         performanceProfileSession.start(appScope)
+        emulatorDetector.watchInstalls(appScope, appsRepository.packageChanges)
         appScope.launch {
             com.nendo.argosy.hardware.pad.PadDriverLauncher.ensureRunning(this@ArgosyApp)
             privilegedAccess.state
@@ -304,6 +315,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         syncServiceController.start()
         pushInstallCoordinator.start()
         overAppNoticeWindow.get().start()
+        gameOverlayWindow.get().start()
         batteryNoticePoster.get().start()
         controllerNoticePoster.get().start()
         savedPadSeatsPublisher.get().start()
@@ -328,6 +340,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             compatCoreCache.evictStale()
         }
         appScope.launch {
+            customEmulatorsLoaded.join()
             coreCrashController.runBootDetection()
             playSessionTracker.checkOrphanedSession()
         }
@@ -338,6 +351,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
                 .collect(imageCacheManager::holdForPlay)
         }
         appScope.launch {
+            customEmulatorsLoaded.join()
             accountSwitchCoordinator.resumeIfInterrupted()
             localHistoryRepair.run()
         }
@@ -436,6 +450,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             .okHttpClient(okHttpClient)
             .components {
                 add(AppIconFetcher.Factory(packageManager, iconPackRepository))
+                add(com.nendo.argosy.ui.coil.AppIconKeyer(iconPackRepository))
                 add(UprightBox3dFetcher.Factory())
                 add(UprightBox3dKeyer())
                 add(coil.decode.SvgDecoder.Factory())

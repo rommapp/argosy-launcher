@@ -1,5 +1,13 @@
 package com.nendo.argosy.ui.screens.search
 
+import com.nendo.argosy.data.model.GameButtonAction
+import com.nendo.argosy.ui.gameoptions.GameOptionsContext
+import com.nendo.argosy.ui.gameoptions.GameOptionsGame
+import com.nendo.argosy.ui.gameoptions.GameOptionsHost
+import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
+import com.nendo.argosy.ui.screens.common.GamePlayRows
+import com.nendo.argosy.ui.screens.home.HomeGameUi
+
 internal enum class FocusMove { UP, DOWN, LEFT, RIGHT }
 
 internal data class FocusRegion(val size: Int, val columns: Int)
@@ -9,6 +17,88 @@ internal sealed class FocusTarget {
     data object Field : FocusTarget()
     data object Boundary : FocusTarget()
 }
+
+/**
+ * Where a flat stop index sits under the search field: [focusedRecent] indexes the row of recent
+ * searches and [focusedGame] the cover grid, each -1 when focus is elsewhere.
+ */
+data class GameSearchStops(val fieldFocused: Boolean, val focusedRecent: Int, val focusedGame: Int)
+
+/**
+ * Splits [index], which counts the recent searches and then the games, with any negative index
+ * the field.
+ */
+fun gameSearchStops(index: Int, recentCount: Int): GameSearchStops = when {
+    index < 0 -> GameSearchStops(fieldFocused = true, focusedRecent = -1, focusedGame = -1)
+    index < recentCount -> GameSearchStops(fieldFocused = false, focusedRecent = index, focusedGame = -1)
+    else -> GameSearchStops(fieldFocused = false, focusedRecent = -1, focusedGame = index - recentCount)
+}
+
+internal fun gameSearchRegions(recentCount: Int, gameCount: Int, columns: Int): List<FocusRegion> =
+    listOf(FocusRegion(recentCount, recentCount), FocusRegion(gameCount, columns))
+
+internal fun SearchUiState.withFocusClamped(): SearchUiState {
+    val stops = shownRecents.size + shownGames.size
+    return if (focusedIndex < stops) this else copy(focusedIndex = stops - 1)
+}
+
+internal fun SearchUiState.withNewResults(results: List<SearchResultUi.Game>): SearchUiState {
+    val staysOnField = showKeyboard || dualScreen || results.isEmpty()
+    val next = copy(
+        gameResults = results,
+        isSearching = false,
+        focusedIndex = if (staysOnField) SearchViewModel.SEARCH_FIELD_INDEX else 0
+    ).withAboveKeyboardClamped()
+    return if (next.previewFocused) next else next.copy(previewIndex = 0)
+}
+
+internal fun SearchUiState.withResultsRefreshed(results: List<SearchResultUi.Game>): SearchUiState {
+    fun follow(index: Int): Int {
+        val focused = gameResults.getOrNull(index) ?: return index
+        return results.indexOfFirst { it.gameId == focused.gameId }.takeIf { it >= 0 } ?: index
+    }
+    return copy(
+        gameResults = results,
+        focusedIndex = follow(focusedIndex),
+        previewIndex = follow(previewIndex)
+    ).withMenuRefreshed(results).withFocusClamped().withAboveKeyboardClamped()
+}
+
+internal fun SearchUiState.withMenuRefreshed(games: List<SearchResultUi.Game>): SearchUiState {
+    val menu = optionsMenu ?: return this
+    val fresh = games.firstOrNull { it.gameId == menu.game.gameId } ?: return this
+    return copy(optionsMenu = menu.copy(game = fresh))
+}
+
+internal fun SearchUiState.withFavorite(gameId: Long, isFavorite: Boolean): SearchUiState {
+    val flip: (SearchResultUi.Game) -> SearchResultUi.Game = { game ->
+        if (game.gameId == gameId) game.copy(card = game.card.copy(isFavorite = isFavorite)) else game
+    }
+    return copy(gameResults = gameResults.map(flip), recentGames = recentGames.map(flip))
+}
+
+/**
+ * What the Options menu of a search result is built from: the short set a list can run.
+ */
+fun searchGameOptionsContext(
+    card: HomeGameUi,
+    confirmAction: GameButtonAction,
+    isRunning: Boolean,
+    playRows: GamePlayRows = GamePlayRows()
+): GameOptionsContext = GameOptionsContext(
+    host = GameOptionsHost.QUICK_MENU,
+    game = GameOptionsGame(
+        isDownloaded = card.isDownloaded,
+        needsInstall = card.needsInstall,
+        isFavorite = card.isFavorite
+    ),
+    confirmAction = confirmAction,
+    running = if (isRunning) GameOptionsRunning(canClose = false) else null,
+    stream = playRows.stream,
+    playScreens = playRows.screenNumbers,
+    hasSiblingGroup = playRows.hasSiblingGroup,
+    offersAddToCollection = true
+)
 
 internal val SearchUiState.coverCount: Int
     get() = when {
@@ -41,6 +131,9 @@ internal fun SearchUiState.returningToKeyboard(): SearchUiState = if (dualScreen
 } else {
     copy(previewFocused = false)
 }
+
+internal fun SearchUiState.leavingKeyboardFor(index: Int): SearchUiState =
+    copy(previewFocused = false, previewIndex = index, showKeyboard = false, focusedIndex = index)
 
 internal fun SearchUiState.withAboveKeyboardClamped(): SearchUiState = when {
     historyFocused && historyEntries.isEmpty() -> returningToKeyboard()

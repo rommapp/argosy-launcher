@@ -64,6 +64,9 @@ class ActiveSaveRepository @Inject constructor(
         saveChannelDao.setActive(gameId, channelName, ownerUserId)
         val cacheId = saveCacheDao.getNewestIdInChannelForOwner(gameId, ownerUserId, channelName)
         if (cacheId == null) {
+            SaveSyncApiClient.namedChannelOrNull(channelName)?.let {
+                saveChannelDao.registerAndActivate(gameId, it, ownerUserId)
+            }
             saveCacheDao.clearActive(gameId, ownerUserId)
             return false
         }

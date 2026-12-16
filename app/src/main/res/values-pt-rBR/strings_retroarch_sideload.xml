@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retroarch_sideload_core_title">Instale %1$s no RetroArch</string>
+    <string name="retroarch_sideload_core_message">O RetroArch não consegue baixar %1$s sozinho. O Argosy copiou o núcleo para %2$s. No RetroArch, abra Load Core > Install or Restore a Core e selecione-o antes de iniciar um jogo.</string>
+    <string name="retroarch_sideload_core_message_not_placed">O RetroArch não consegue baixar %1$s sozinho, e o Argosy não conseguiu copiá-lo para %2$s. Coloque o núcleo lá e, no RetroArch, abra Load Core > Install or Restore a Core antes de iniciar um jogo.</string>
+    <string name="retroarch_sideload_core_open">Abrir RetroArch</string>
+    <string name="retroarch_sideload_core_dismiss">OK</string>
+</resources>

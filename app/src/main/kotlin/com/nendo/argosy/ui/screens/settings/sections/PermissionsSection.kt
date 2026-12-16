@@ -98,7 +98,7 @@ fun PermissionsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 PermissionsItem.Intro -> Text(
                     text = stringResource(R.string.permissions_settings_intro),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = LocalArgosyTheme.current.textDim,
+                    color = LocalArgosyTheme.current.textSecondary,
                     modifier = Modifier.padding(bottom = Dimens.spacingSm)
                 )
                 is PermissionsItem.Header -> PermissionTierHeader(

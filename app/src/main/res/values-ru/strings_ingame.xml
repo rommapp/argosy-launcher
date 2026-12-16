@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ingame_settings_back_description">Назад</string>
     <string name="ingame_netplay_quality_excellent">Отличное</string>
     <string name="ingame_netplay_quality_good">Хорошее</string>
     <string name="ingame_netplay_quality_fair">Среднее</string>
@@ -97,6 +98,14 @@
     <string name="ingame_raconnect_hardcore">Режим Хардкор</string>
     <string name="ingame_raconnect_casual">Казуальный режим</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements недоступны</string>
+    <string name="ingame_ra_unlock_unlocked">Открыто</string>
+    <string name="ingame_ra_unlock_hardcore">Хардкор</string>
+    <plurals name="ingame_ra_unlock_points">
+        <item quantity="one">%d очко</item>
+        <item quantity="few">%d очка</item>
+        <item quantity="many">%d очков</item>
+        <item quantity="other">%d очка</item>
+    </plurals>
     <string name="ingame_raconnect_earned">%1$d/%2$d получено</string>
 
     <string name="ingame_hotkey_quicksave_netplay_title">Нет состояний</string>
@@ -217,14 +226,6 @@
     <string name="ingame_settings_tab_controls">Управление</string>
     <string name="ingame_settings_tab_core_options">Опции ядра</string>
 
-    <string name="ingame_settings_footer_tab">Вкладка</string>
-    <string name="ingame_settings_footer_video_adjust">Изменить</string>
-    <string name="ingame_settings_footer_video_select">Выбрать</string>
-    <string name="ingame_settings_footer_controls_adjust">Изменить</string>
-    <string name="ingame_settings_footer_controls_select">Выбрать</string>
-    <string name="ingame_settings_footer_core_options_adjust">Изменить</string>
-    <string name="ingame_settings_footer_core_options_select">Выбрать</string>
-    <string name="ingame_settings_footer_back">Назад</string>
 
     <string name="ingame_settings_header_controllers">Контроллеры</string>
     <string name="ingame_settings_header_sticks">Стики</string>
@@ -284,16 +285,6 @@
     <string name="ingame_settings_touch_genesis6_title">Режим 6 кнопок Genesis</string>
     <string name="ingame_settings_touch_genesis6_subtitle">Показывать шесть кнопок для Genesis / Mega Drive</string>
 
-    <string name="ingame_settings_hud_header">Строка состояния</string>
-    <string name="ingame_settings_hud_enabled_title">Показывать строку состояния</string>
-    <string name="ingame_settings_hud_enabled_subtitle">Небольшой индикатор в углу экрана во время игры</string>
-    <string name="ingame_settings_hud_corner_title">Угол</string>
-    <string name="ingame_settings_hud_battery_title">Батарея</string>
-    <string name="ingame_settings_hud_clock_title">Часы</string>
-    <string name="ingame_settings_hud_playtime_title">Время сессии</string>
-    <string name="ingame_settings_hud_fps_title">FPS</string>
-    <string name="ingame_settings_hud_fps_subtitle">Скрыто во время перемотки вперёд</string>
-    <string name="ingame_settings_hud_last_save_title">Последнее состояние</string>
 
     <string name="ingame_coreoptions_per_game_title">Настройки для этой игры</string>
     <string name="ingame_coreoptions_per_game_subtitle_on">Изменения применяются только к этой игре</string>
@@ -310,15 +301,10 @@
     <string name="ingame_frame_footer_cancel">Отмена</string>
     <string name="ingame_frame_adjust_title">Настройка экрана</string>
     <string name="ingame_frame_footer_move">Сдвинуть</string>
-    <string name="ingame_frame_footer_zoom">Масштаб</string>
     <string name="ingame_frame_footer_adjust">Настроить</string>
     <string name="ingame_frame_footer_reset">Сбросить</string>
     <string name="ingame_frame_footer_done">Готово</string>
 
-    <string name="ingame_shader_footer_picker_browse">Просмотр</string>
-    <string name="ingame_shader_footer_picker_select">Выбрать</string>
-    <string name="ingame_shader_footer_picker_cancel">Отмена</string>
-    <string name="ingame_shader_footer_shader">Шейдер</string>
     <string name="ingame_shader_footer_reorder">Порядок</string>
     <string name="ingame_shader_footer_move">Переместить</string>
     <string name="ingame_shader_footer_cancel">Отмена</string>
@@ -350,7 +336,6 @@
     <string name="ingame_cheats_footer_filter">Фильтр</string>
     <string name="ingame_cheats_footer_adjust">Изменить</string>
     <string name="ingame_cheats_footer_reset">Сбросить</string>
-    <string name="ingame_cheats_footer_tab">Вкладка</string>
     <string name="ingame_cheats_footer_back">Назад</string>
 
     <string name="ingame_cheats_loading">Сканирование памяти...</string>
@@ -461,6 +446,7 @@
 
     <string name="ingame_libretro_disc_swap_inserted">Вставлен %1$s</string>
     <string name="ingame_libretro_sun_level">Солнечный свет %1$d/%2$d</string>
+    <string name="ingame_libretro_ds_screen_layout">Раскладка экранов: %1$s</string>
     <string name="ingame_libretro_microphone_request_reason">Игры DS могут использовать микрофон. Разрешите доступ, и он заработает при следующем запуске.</string>
     <string name="ingame_libretro_disc_swap_fallback_name">Диск %1$d</string>
 
@@ -700,4 +686,5 @@
     <string name="ingame_controller_offer_body">Нажмите %1$s для входа</string>
     <string name="ingame_controller_battery_low_title">Низкий заряд</string>
     <string name="ingame_controller_badge_player">И%1$d</string>
+    <string name="ingame_settings_overlay_header">Оверлей</string>
 </resources>

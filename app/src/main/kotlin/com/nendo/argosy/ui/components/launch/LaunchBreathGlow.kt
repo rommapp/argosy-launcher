@@ -74,7 +74,7 @@ internal fun Modifier.launchBreathGlow(artColor: Color?, breathKey: Any?): Modif
     }
     val spread = Defaults.breathSpreadDp.dp
     val blur = Defaults.breathBlurDp.dp
-    val corner = Dimens.radiusLg
+    val corner = Dimens.radiusContainer
     return drawWithCache {
         val spreadPx = spread.toPx()
         val cornerPx = corner.toPx() + spreadPx

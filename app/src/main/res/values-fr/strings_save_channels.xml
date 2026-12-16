@@ -86,7 +86,6 @@
     <string name="save_channels_timeline_load_failed">Impossible de charger les canaux</string>
     <string name="save_channels_timeline_no_channels">Aucun canal pour l\'instant</string>
     <string name="save_channels_timeline_floater_id">#%1$d</string>
-    <string name="save_channels_timeline_footer_jump">Sauter</string>
     <string name="save_channels_timeline_footer_channel">Canal</string>
     <string name="save_channels_timeline_notice_history_failed">Impossible de charger les sauvegardes plus anciennes</string>
 
@@ -104,8 +103,14 @@
     <string name="save_channels_notice_failed_refused">Le serveur a refusé la modification</string>
     <string name="save_channels_notice_failed_not_found">N\'est plus sur le serveur</string>
     <string name="save_channels_notice_failed_conflict">Modifié ailleurs, réessayez</string>
+    <string name="save_channels_notice_failed_too_large">La sauvegarde dépasse la taille acceptée par le serveur</string>
     <string name="save_channels_notice_failed_unknown">Action impossible</string>
     <string name="save_channels_notice_hardcore_kept">Sauvegarde hardcore conservée</string>
     <string name="save_channels_notice_offline">Serveur injoignable</string>
     <string name="save_channels_notice_history_failed">Impossible de charger l\'historique</string>
+    <string name="save_channels_drawer_action_sync">Sync</string>
+    <string name="save_channels_drawer_title">Saves</string>
+    <string name="save_channels_drawer_status_syncing">Syncing</string>
+    <string name="save_channels_delete_confirm_cancel">Cancel</string>
+    <string name="save_channels_panel_action_open">Save Actions</string>
 </resources>

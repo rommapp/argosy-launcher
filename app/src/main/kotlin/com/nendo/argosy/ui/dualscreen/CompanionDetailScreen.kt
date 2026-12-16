@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.dualscreen
 
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -110,7 +110,7 @@ fun CompanionDetailScreen(
                     modifier = Modifier
                         .weight(ART_WEIGHT)
                         .fillMaxHeight(if (isWideDisplay) WIDE_ART_HEIGHT else NARROW_ART_HEIGHT)
-                        .clip(RoundedCornerShape(Dimens.radiusSm))
+                        .clip(RoundedCornerShape(Dimens.radiusSmall))
                 )
             }
 
@@ -121,7 +121,7 @@ fun CompanionDetailScreen(
                 detail.subtitle?.let { subtitle ->
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.labelLarge,
+                        style = LocalArgosyType.current.body,
                         color = theme.accentInk,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -129,7 +129,7 @@ fun CompanionDetailScreen(
                 }
                 Text(
                     text = detail.title,
-                    style = MaterialTheme.typography.displaySmall,
+                    style = LocalArgosyType.current.hero,
                     color = theme.textPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -140,14 +140,14 @@ fun CompanionDetailScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = fact.label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = theme.textMute,
+                                    style = LocalArgosyType.current.caption,
+                                    color = theme.textFaint,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = fact.value,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = LocalArgosyType.current.row,
                                     color = theme.textPrimary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -159,8 +159,8 @@ fun CompanionDetailScreen(
                 detail.overview?.let { overview ->
                     Text(
                         text = overview,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = theme.textDim,
+                        style = LocalArgosyType.current.body,
+                        color = theme.textSecondary,
                         maxLines = if (isWideDisplay) OVERVIEW_LINES_WIDE else OVERVIEW_LINES_NARROW,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.fillMaxWidth()
@@ -189,16 +189,12 @@ fun companionDetailHints(
     viewMode: String = ""
 ): List<Pair<com.nendo.argosy.ui.components.InputButton, String>> = when {
     detail.isGameTitle -> listOf(
-        com.nendo.argosy.ui.components.InputButton.LT_RT to
-            stringResource(R.string.dual_detail_hint_game_section),
         com.nendo.argosy.ui.components.InputButton.A to
             stringResource(R.string.dual_detail_hint_game_open),
         com.nendo.argosy.ui.components.InputButton.B to
             stringResource(R.string.dual_detail_hint_game_back)
     )
     viewMode == "MEDIA_GRID" -> listOf(
-        com.nendo.argosy.ui.components.InputButton.LT_RT to
-            stringResource(R.string.dual_detail_hint_media_grid_library),
         com.nendo.argosy.ui.components.InputButton.Y to
             stringResource(R.string.dual_detail_hint_media_grid_resume),
         com.nendo.argosy.ui.components.InputButton.X to
@@ -209,8 +205,6 @@ fun companionDetailHints(
             stringResource(R.string.dual_detail_hint_media_grid_back)
     )
     viewMode == "MEDIA_INFO" -> listOf(
-        com.nendo.argosy.ui.components.InputButton.LB_RB to
-            stringResource(R.string.dual_detail_hint_media_info_title),
         com.nendo.argosy.ui.components.InputButton.DPAD_HORIZONTAL to
             stringResource(R.string.dual_detail_hint_media_info_season),
         com.nendo.argosy.ui.components.InputButton.A to
@@ -219,8 +213,6 @@ fun companionDetailHints(
             stringResource(R.string.dual_detail_hint_media_info_back)
     )
     else -> listOf(
-        com.nendo.argosy.ui.components.InputButton.LT_RT to
-            stringResource(R.string.dual_detail_hint_default_section),
         com.nendo.argosy.ui.components.InputButton.Y to
             stringResource(R.string.dual_detail_hint_default_favorite),
         com.nendo.argosy.ui.components.InputButton.X to

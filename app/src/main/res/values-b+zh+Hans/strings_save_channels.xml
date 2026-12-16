@@ -86,7 +86,6 @@
     <string name="save_channels_timeline_load_failed">无法加载通道</string>
     <string name="save_channels_timeline_no_channels">还没有通道</string>
     <string name="save_channels_timeline_floater_id">#%1$d</string>
-    <string name="save_channels_timeline_footer_jump">跳转</string>
     <string name="save_channels_timeline_footer_channel">通道</string>
     <string name="save_channels_timeline_notice_history_failed">无法加载更早的存档</string>
 
@@ -104,8 +103,14 @@
     <string name="save_channels_notice_failed_refused">服务器拒绝了此更改</string>
     <string name="save_channels_notice_failed_not_found">服务器上已不存在</string>
     <string name="save_channels_notice_failed_conflict">已在别处更改，请重试</string>
+    <string name="save_channels_notice_failed_too_large">存档超出了服务器允许的大小</string>
     <string name="save_channels_notice_failed_unknown">无法完成此操作</string>
     <string name="save_channels_notice_hardcore_kept">已保留硬核存档</string>
     <string name="save_channels_notice_offline">无法连接服务器</string>
     <string name="save_channels_notice_history_failed">无法加载历史记录</string>
+    <string name="save_channels_drawer_action_sync">Sync</string>
+    <string name="save_channels_drawer_title">Saves</string>
+    <string name="save_channels_drawer_status_syncing">Syncing</string>
+    <string name="save_channels_delete_confirm_cancel">Cancel</string>
+    <string name="save_channels_panel_action_open">Save Actions</string>
 </resources>

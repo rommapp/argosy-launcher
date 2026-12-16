@@ -8,7 +8,7 @@ import com.nendo.argosy.data.local.dao.QuayPassEncounterDao
 import com.nendo.argosy.data.local.dao.QuayPassPendingReportDao
 import com.nendo.argosy.data.local.entity.QuayPassEncounterEntity
 import com.nendo.argosy.data.local.entity.QuayPassPendingReportEntity
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.quaypass.QuayPassCredentialManager
 import com.nendo.argosy.data.quaypass.QuayPassKeystore
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -42,7 +42,7 @@ class QuayPassExchangeOrchestrator @Inject constructor(
     private val encounterDao: QuayPassEncounterDao,
     private val dailyStatsDao: QuayPassDailyStatsDao,
     private val pendingReportDao: QuayPassPendingReportDao,
-    private val userPreferencesRepository: UserPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository
 ) {
 
     private val _newEncounters = MutableSharedFlow<QuayPassEncounterEntity>(extraBufferCapacity = 16)
@@ -198,10 +198,10 @@ class QuayPassExchangeOrchestrator @Inject constructor(
     }
 
     private suspend fun localOwnerUserId(): Long? =
-        userPreferencesRepository.userPreferences.first().rommUserId
+        syncPreferencesRepository.preferences.first().rommUserId
 
     private suspend fun ourAccountUuid(): UUID? =
-        userPreferencesRepository.userPreferences.first().socialUserId
+        syncPreferencesRepository.preferences.first().socialUserId
             ?.let { runCatching { UUID.fromString(it) }.getOrNull() }
 
     private fun base64(bytes: ByteArray): String = Base64.getEncoder().encodeToString(bytes)

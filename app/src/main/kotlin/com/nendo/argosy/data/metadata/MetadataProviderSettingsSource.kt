@@ -14,13 +14,13 @@ class MetadataProviderSettingsSource @Inject constructor(
 
     companion object {
         fun UserPreferences.toProviderSettings(): MetadataProviderSettings {
-            val clientId = igdbClientId?.trim()?.takeIf { it.isNotEmpty() }
-            val secret = igdbClientSecret?.trim()?.takeIf { it.isNotEmpty() }
+            val clientId = metadataProviders.igdbClientId?.trim()?.takeIf { it.isNotEmpty() }
+            val secret = metadataProviders.igdbClientSecret?.trim()?.takeIf { it.isNotEmpty() }
             return MetadataProviderSettings(
-                hasheousEnabled = hasheousEnabled,
-                libretroThumbnailsEnabled = libretroThumbnailsEnabled,
+                hasheousEnabled = metadataProviders.hasheousEnabled,
+                libretroThumbnailsEnabled = metadataProviders.libretroThumbnailsEnabled,
                 igdb = if (clientId != null && secret != null) IgdbCredentials(clientId, secret) else null,
-                raWebApiKey = raWebApiKey?.trim()?.takeIf { it.isNotEmpty() }
+                raWebApiKey = sync.raWebApiKey?.trim()?.takeIf { it.isNotEmpty() }
             )
         }
     }

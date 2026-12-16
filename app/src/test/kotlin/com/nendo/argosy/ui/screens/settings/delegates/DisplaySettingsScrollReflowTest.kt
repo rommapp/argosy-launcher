@@ -32,12 +32,15 @@ class DisplaySettingsScrollReflowTest {
     }
 
     private val delegate = DisplaySettingsDelegate(
-        preferencesRepository = mockk(relaxed = true),
+        displayPreferences = mockk(relaxed = true),
+        controlsPreferences = mockk(relaxed = true),
+        appPreferences = mockk(relaxed = true),
+        builtinEmulatorPreferences = mockk(relaxed = true),
         gameRepository = mockk(relaxed = true),
         ledController = mockk(relaxed = true),
         screenCaptureManager = mockk(relaxed = true),
         homeLayoutWriter = HomeLayoutWriter(
-            preferencesRepository = mockk(relaxed = true),
+            displayPreferencesRepository = mockk(relaxed = true),
             customGridShapeStore = CustomGridShapeStore(),
             homeTileRepository = homeTileRepository,
             syncPreferencesRepository = syncPreferences

@@ -7,10 +7,7 @@
     <string name="now_playing_add_to_playlist">加入播放清單</string>
     <string name="now_playing_running_order">曲目順序</string>
     <string name="now_playing_current_track">目前曲目</string>
-    <string name="now_playing_hint_previous">上一首</string>
-    <string name="now_playing_hint_next">下一首</string>
     <string name="now_playing_hint_queue">佇列</string>
-    <string name="now_playing_hint_options">選項</string>
     <string name="now_playing_options_title">正在播放</string>
     <string name="now_playing_option_style">樣式</string>
     <string name="now_playing_option_spin">旋轉</string>
@@ -21,7 +18,6 @@
     <string name="now_playing_layout_shelf">書架</string>
     <string name="now_playing_layout_simple">簡潔</string>
     <string name="now_playing_quick_open">正在播放</string>
-    <string name="now_playing_hint_skip">跳過 10 秒</string>
     <string name="now_playing_hint_swap_screens">交換螢幕</string>
     <string name="now_playing_option_layout_single_screen">僅在使用單一螢幕時生效。</string>
     <string name="now_playing_stage_position">第 %1$d 首，共 %2$d 首</string>

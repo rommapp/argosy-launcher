@@ -6,8 +6,8 @@ import com.nendo.argosy.data.local.dao.StateCacheDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.model.GameSource
-import com.nendo.argosy.data.preferences.UserPreferences
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -22,7 +22,9 @@ class StateCacheManagerLocalHistoryTest {
 
     private val gameDao: GameDao = mockk(relaxed = true)
     private val stateCacheDao: StateCacheDao = mockk(relaxed = true)
-    private val preferencesRepository: UserPreferencesRepository = mockk(relaxed = true)
+    private val preferencesRepository: SyncPreferencesRepository = mockk(relaxed = true) {
+        coEvery { getRommUserId() } returns 3L
+    }
 
     private val manager = StateCacheManager(
         context = mockk<Context>(relaxed = true) {
@@ -35,10 +37,7 @@ class StateCacheManagerLocalHistoryTest {
         saveSyncDao = mockk(relaxed = true),
         pendingSyncQueueDao = mockk(relaxed = true),
         emulatorSaveConfigDao = mockk(relaxed = true),
-        preferencesRepository = preferencesRepository,
-        syncPreferencesRepository = mockk(relaxed = true) {
-            coEvery { getRommUserId() } returns 3L
-        },
+        syncPreferencesRepository = preferencesRepository,
         coreVersionExtractor = mockk(relaxed = true),
         retroArchConfigParser = mockk(relaxed = true),
         retroArchPathResolver = mockk(relaxed = true),
@@ -94,7 +93,7 @@ class StateCacheManagerLocalHistoryTest {
     @Test
     fun `a local game's states are never trimmed to the cache limit`() = runTest {
         libraryGame(rommId = null)
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences(saveCacheLimit = 1))
+        every { preferencesRepository.preferences } returns flowOf(SyncPreferences(saveCacheLimit = 1))
         coEvery { stateCacheDao.countByGameAndOwner(GAME_ID, null) } returns 20
 
         manager.pruneOldCaches(GAME_ID, null)
@@ -106,7 +105,7 @@ class StateCacheManagerLocalHistoryTest {
     @Test
     fun `a server-backed game's states are trimmed to the cache limit as before`() = runTest {
         libraryGame(rommId = 40L)
-        every { preferencesRepository.userPreferences } returns flowOf(UserPreferences(saveCacheLimit = 1))
+        every { preferencesRepository.preferences } returns flowOf(SyncPreferences(saveCacheLimit = 1))
         coEvery { stateCacheDao.countByGameAndOwner(GAME_ID, 3L) } returns 7
         coEvery { stateCacheDao.countLockedByGameAndOwner(GAME_ID, 3L) } returns 0
         coEvery { stateCacheDao.getOldestUnlockedForOwner(GAME_ID, 3L, 4) } returns listOf(state)

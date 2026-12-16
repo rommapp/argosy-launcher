@@ -51,9 +51,17 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.BoxArtStyleConfig
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import com.nendo.argosy.ui.theme.AspectRatioClass
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import java.util.Locale
 
 internal sealed class BoxArtItem(
@@ -282,11 +290,18 @@ fun BoxArtSection(
     fun pickerToken(item: BoxArtItem): Int =
         if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
 
+    val frame = ComponentDefaults.SettingsFrame
+    val narrow = LocalUiScale.current.aspectRatioClass.let {
+        it != AspectRatioClass.ULTRA_WIDE && it != AspectRatioClass.WIDE
+    }
+    val columnWidth = if (narrow) frame.boxArtColumnWidthNarrowDp.dp else frame.boxArtColumnWidthDp.dp
+    val coverWidth = if (narrow) frame.boxArtCoverWidthNarrowDp.dp else frame.boxArtCoverWidthDp.dp
+
     Row(
         modifier = Modifier
             .fillMaxSize()
             .padding(Dimens.spacingMd),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
+        horizontalArrangement = Arrangement.spacedBy(frame.boxArtSampleGapDp.dp)
     ) {
         SectionPaneLayout(
             items = visibleItems,
@@ -298,12 +313,17 @@ fun BoxArtSection(
             isHeader = { it is BoxArtItem.Header },
             onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
             modifier = Modifier
-                .weight(1.5f)
+                .widthIn(max = columnWidth)
+                .weight(1.5f, fill = false)
                 .fillMaxHeight(),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) { item ->
                 when (item) {
-                    is BoxArtItem.Header -> BoxArtSectionHeader(stringResource(item.titleRes))
+                    is BoxArtItem.Header -> GroupHeader(
+                        title = stringResource(item.titleRes),
+                        modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                        inset = false
+                    )
 
                     is BoxArtItem.Shape -> SegmentedPreference(
                         title = stringResource(item.labelRes),
@@ -317,8 +337,6 @@ fun BoxArtSection(
                         title = stringResource(item.labelRes),
                         value = display.boxArtCornerRadius.displayName(context),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleBoxArtCornerRadius() },
-                        onPrev = { viewModel.cycleBoxArtCornerRadius(-1) },
                         options = remember(context) { BoxArtCornerRadius.entries.map { it.displayName(context) } },
                         onSelect = { viewModel.cycleBoxArtCornerRadius(it - display.boxArtCornerRadius.ordinal) },
                         pickerRequestToken = pickerToken(item)
@@ -343,8 +361,6 @@ fun BoxArtSection(
                         title = stringResource(item.labelRes),
                         value = display.glassBorderTint.displayName(context),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleGlassBorderTint() },
-                        onPrev = { viewModel.cycleGlassBorderTint(-1) },
                         options = remember(context) { GlassBorderTint.entries.map { it.displayName(context) } },
                         onSelect = { viewModel.cycleGlassBorderTint(it - display.glassBorderTint.ordinal) },
                         pickerRequestToken = pickerToken(item)
@@ -390,8 +406,6 @@ fun BoxArtSection(
                         ),
                         value = display.systemIconPosition.displayName(context),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleSystemIconPosition() },
-                        onPrev = { viewModel.cycleSystemIconPosition(-1) },
                         options = remember(context) { SystemIconPosition.CORNERS.map { it.displayName(context) } },
                         onSelect = { index ->
                             val currentIndex = SystemIconPosition.CORNERS
@@ -429,8 +443,6 @@ fun BoxArtSection(
                         title = stringResource(item.labelRes),
                         value = display.boxArtGlowStrength.displayName(context),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleBoxArtGlowStrength() },
-                        onPrev = { viewModel.cycleBoxArtGlowStrength(-1) },
                         options = remember(context) { BoxArtGlowStrength.entries.map { it.displayName(context) } },
                         onSelect = { viewModel.cycleBoxArtGlowStrength(it - display.boxArtGlowStrength.ordinal) },
                         pickerRequestToken = pickerToken(item)
@@ -448,8 +460,6 @@ fun BoxArtSection(
                         title = stringResource(item.labelRes),
                         value = display.boxArtInnerEffect.displayName(context),
                         isFocused = isFocused(item),
-                        onClick = { viewModel.cycleBoxArtInnerEffect() },
-                        onPrev = { viewModel.cycleBoxArtInnerEffect(-1) },
                         options = remember(context) { BoxArtInnerEffect.entries.map { it.displayName(context) } },
                         onSelect = { viewModel.cycleBoxArtInnerEffect(it - display.boxArtInnerEffect.ordinal) },
                         pickerRequestToken = pickerToken(item)
@@ -543,7 +553,6 @@ fun BoxArtSection(
                 outerEffectThicknessPx = display.boxArtOuterEffectThickness.px,
                 glowColorMode = display.glowColorMode,
                 accentColor = currentStyle.accentColor,
-                secondaryColor = currentStyle.secondaryColor,
                 innerEffect = display.boxArtInnerEffect,
                 innerEffectThicknessPx = display.boxArtInnerEffectThickness.px,
                 systemIconPosition = display.systemIconPosition,
@@ -598,9 +607,28 @@ fun BoxArtSection(
                     game = previewGame,
                     isFocused = true,
                     modifier = Modifier
-                        .width(Dimens.gameCardWidth)
+                        .width(coverWidth)
                         .aspectRatio(previewAspect),
                     showRunningMark = false
+                )
+            }
+
+            uiState.previewGame?.let { game ->
+                Text(
+                    text = game.title,
+                    style = LocalArgosyType.current.body,
+                    color = LocalArgosyTheme.current.textPrimary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = frame.boxArtNameTopDp.dp)
+                )
+                Text(
+                    text = previewGame.platformDisplayName,
+                    style = LocalArgosyType.current.fact,
+                    color = LocalArgosyTheme.current.textSecondary,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1
                 )
             }
 
@@ -619,16 +647,6 @@ fun BoxArtSection(
             }
         }
     }
-}
-
-@Composable
-private fun BoxArtSectionHeader(title: String) {
-    Text(
-        text = title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(vertical = Dimens.spacingXs)
-    )
 }
 
 private fun BoxArtCornerRadius.displayName(context: android.content.Context): String = context.getString(
@@ -763,8 +781,6 @@ private fun GradientTuningCycle(
         title = title,
         value = value,
         isFocused = isFocused,
-        onClick = { onCycle(1) },
-        onPrev = { onCycle(-1) },
         options = options,
         onSelect = { onCycle(it - currentIndex) },
         pickerRequestToken = pickerRequestToken

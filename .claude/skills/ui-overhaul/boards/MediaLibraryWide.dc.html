@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Media, Up Next, wide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.hd{display:flex;align-items:baseline;gap:10px;height:26px;padding:0 6px;font-size:14px;font-weight:700}
+.hd .n{font-family:'Victor Mono',monospace;font-size:13px;font-weight:400;color:rgba(242,243,245,0.7)}
+.card{flex:none;width:288px;box-sizing:border-box;padding:6px;border-radius:12px}
+.card .im{position:relative;width:276px;height:155px;border-radius:8px;overflow:hidden}
+.card .pg{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(242,243,245,0.25)}
+.card .pg div{height:4px}
+.card .nm{font-size:15px;line-height:20px;font-weight:600;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .sub{font-size:13px;line-height:17px;color:rgba(242,243,245,0.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{display:flex;align-items:center;gap:8px;height:40px;box-sizing:border-box;padding:0 14px;border-radius:10px;background:rgba(16,18,24,0.85);font-size:15px;font-weight:600;white-space:nowrap}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #08090C; color: #F2F3F5; font-family: 'Hanken Grotesk', system-ui, sans-serif">
+
+<div aria-hidden="true" style="position: absolute; left: 380px; top: 0; width: 900px; height: 420px; overflow: hidden; background: linear-gradient(to bottom, #14324A 0%, #2E6A7A 55%, #C8A05A 100%)">
+<div style="position: absolute; left: 560px; top: 60px; width: 110px; height: 110px; border-radius: 50%; background: #F2E2B0"></div>
+<div style="position: absolute; left: 120px; top: 230px; width: 520px; height: 420px; border-radius: 50%; background: #10283A"></div>
+<div style="position: absolute; left: 520px; top: 270px; width: 520px; height: 420px; border-radius: 50%; background: #18364A"></div>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(to right, #08090C 30%, rgba(8,9,12,0.55) 62%, rgba(8,9,12,0.35) 100%)"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 200px; height: 230px; background: linear-gradient(to bottom, rgba(8,9,12,0) 0%, #08090C 100%)"></div>
+
+<div style="position: absolute; left: 40px; right: 40px; top: 22px; height: 40px; display: flex; align-items: center; gap: 10px">
+<h1 style="margin: 0; font-size: 32px; line-height: 1; font-weight: 700; letter-spacing: -0.01em; flex: 1 1 0">Media</h1>
+<div class="hbtn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#F2F3F5"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>Search</div>
+</div>
+
+<div style="position: absolute; left: 40px; top: 74px; width: 620px; height: 40px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: rgba(242,243,245,0.7)">
+<div style="display: flex; align-items: center; justify-content: center; flex: 1 1 0; height: 40px; border-radius: 10px; background: #1D2029; color: #F2F3F5; font-weight: 700">Up Next</div>
+<div style="display: flex; align-items: center; justify-content: center; flex: 1 1 0; height: 40px">Movies</div>
+<div style="display: flex; align-items: center; justify-content: center; flex: 1 1 0; height: 40px">Shows</div>
+<div style="display: flex; align-items: center; justify-content: center; flex: 1 1 0; height: 40px">Anime</div>
+</div>
+
+<div style="position: absolute; left: 40px; top: 140px; width: 560px">
+<div style="font-size: 13px; font-weight: 600; color: {{accent}}">The Long Orbit</div>
+<h2 style="margin: 6px 0 0 0; font-size: 40px; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em">Signal Loss</h2>
+<div style="font-family: 'Victor Mono', monospace; font-size: 14px; line-height: 20px; margin-top: 8px; color: rgba(242,243,245,0.85)">S2 E4 · 48m · 21m left</div>
+<p style="margin: 10px 0 0 0; font-size: 15px; line-height: 22px; color: rgba(242,243,245,0.85); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden">The crew loses contact with the relay station, and a repair run outside the hull finds something the logs never mentioned.</p>
+</div>
+
+<div style="position: absolute; left: 34px; top: 300px; right: 0">
+<div class="hd">Continue Watching<span class="n">4</span></div>
+<div style="display: flex; gap: 8px">
+<div class="card" style="background: #343A48"><div class="im" style="background: linear-gradient(to bottom, #14324A, #2E6A7A 60%, #C8A05A)"><div class="pg"><div style="width: 56%; background: {{accent}}"></div></div></div><div class="nm" style="font-weight: 700">The Long Orbit</div><div class="sub" style="color: rgba(242,243,245,0.85)">S2 E4 · Signal Loss</div></div>
+<div class="card"><div class="im" style="background: linear-gradient(160deg, #6A2E2E, #2A1414)"><div class="pg"><div style="width: 22%; background: {{accent}}"></div></div></div><div class="nm">Harbor Lights</div><div class="sub">1h 52m · 1h 27m left</div></div>
+<div class="card"><div class="im" style="background: linear-gradient(160deg, #3A5A2E, #142A14)"><div class="pg"><div style="width: 81%; background: {{accent}}"></div></div></div><div class="nm">Field Notes</div><div class="sub">S1 E9 · The Thaw</div></div>
+<div class="card"><div class="im" style="background: linear-gradient(160deg, #4A3A7A, #1B1436)"><div class="pg"><div style="width: 40%; background: {{accent}}"></div></div></div><div class="nm">Paper Kingdom</div><div class="sub">1h 34m · 56m left</div></div>
+<div class="card"><div class="im" style="background: linear-gradient(160deg, #7A5A2E, #36240E)"></div><div class="nm">Night Ferry</div><div class="sub">2h 4m</div></div>
+</div>
+
+<div class="hd" style="margin-top: 14px">Next Up<span class="n">3</span></div>
+<div style="display: flex; gap: 8px">
+<div class="card"><div class="im" style="background: linear-gradient(160deg, #2E5A7A, #14263A)"></div></div>
+<div class="card"><div class="im" style="background: linear-gradient(160deg, #7A2E5A, #36142A)"></div></div>
+<div class="card"><div class="im" style="background: linear-gradient(160deg, #5A7A2E, #2A3614)"></div></div>
+</div>
+</div>
+
+<div style="position: absolute; right: 40px; bottom: 6px; height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 10px; background: rgba(8,9,12,0.8)">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" style="flex: none"><circle cx="9" cy="3.5" r="3" fill="#F2F3F5"></circle><circle cx="3.5" cy="9" r="3" fill="rgba(242,243,245,0.3)"></circle><circle cx="14.5" cy="9" r="3" fill="rgba(242,243,245,0.3)"></circle><circle cx="9" cy="14.5" r="3" fill="rgba(242,243,245,0.3)"></circle></svg>
+<span style="font-size: 14px; font-weight: 600; color: rgba(242,243,245,0.85)">Details</span>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

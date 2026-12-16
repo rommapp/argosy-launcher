@@ -54,6 +54,7 @@
     <string name="settings_perf_profiles_default_none">Ninguno</string>
     <string name="settings_perf_profiles_default_stock">De fábrica</string>
     <string name="settings_perf_profiles_header">Perfiles</string>
+    <string name="settings_perf_profiles_platforms_header">Plataformas</string>
     <string name="settings_perf_profiles_summary">%1$s GHz &#183; GPU %2$d MHz</string>
     <string name="settings_perf_profiles_made_on">Creado en %1$s</string>
     <string name="settings_perf_profiles_empty">Mueve un límite en el editor o en el panel rápido y guarda para crear tu propio perfil.</string>
@@ -78,7 +79,6 @@
     <string name="settings_perf_editor_limit_mhz">%1$d MHz</string>
     <string name="settings_perf_editor_limit_stock">De fábrica</string>
     <string name="settings_perf_editor_save_title">Guardar</string>
-    <string name="settings_perf_editor_save_subtitle_dirty">Escribe estos límites en el perfil</string>
     <string name="settings_perf_editor_save_subtitle_clean">No hay cambios sin guardar</string>
     <string name="settings_perf_editor_discard_title">¿Descartar cambios?</string>
     <string name="settings_perf_editor_discard_message">Los límites que cambiaste en %1$s vuelven a lo guardado.</string>
@@ -118,7 +118,6 @@
     <string name="settings_main_permissions_subtitle_all">Todos concedidos</string>
     <string name="settings_main_permissions_subtitle_partial">%1$d/%2$d concedidos</string>
     <string name="settings_main_device_title">Ajustes de Android</string>
-    <string name="settings_main_device_subtitle">Ajustes del sistema</string>
     <string name="settings_main_about_title">Acerca de</string>
     <string name="settings_main_about_subtitle">Versión %1$s</string>
 
@@ -142,9 +141,6 @@
     <string name="settings_theme_mode_system">Sistema</string>
 
     <string name="settings_theme_accent_color_title">Color de acento</string>
-    <string name="settings_theme_secondary_color_title">Color secundario</string>
-    <string name="settings_theme_accent_footer_title">Pie de página con color de acento</string>
-    <string name="settings_theme_accent_footer_subtitle">Usar el color de acento en el fondo del pie de página</string>
     <string name="settings_theme_tint_bleed_title">Tinte de superficie</string>
     <string name="settings_theme_section_surfaces">Superficies</string>
     <string name="settings_theme_material_title">Material</string>
@@ -160,17 +156,18 @@
     <string name="settings_theme_fonts_title">Fuentes</string>
     <string name="settings_theme_fonts_subtitle_default">Predeterminada</string>
     <string name="settings_theme_icon_pack_title">Paquete de iconos</string>
-    <string name="settings_theme_icon_pack_subtitle">Sustituye los iconos de las aplicaciones por un paquete instalado</string>
     <string name="settings_theme_icon_pack_subtitle_none">No hay paquetes de iconos instalados</string>
     <string name="settings_theme_icon_pack_system">Iconos del sistema</string>
 
     <!-- ===== Interface section ===== -->
 
     <string name="settings_interface_ui_scale_title">Escala de la interfaz</string>
+    <string name="settings_interface_ui_scale_compact">Compacta</string>
+    <string name="settings_interface_ui_scale_default">Predeterminada</string>
+    <string name="settings_interface_ui_scale_large">Grande</string>
+    <string name="settings_interface_ui_scale_extra_large">Muy grande</string>
     <string name="settings_interface_reduced_motion">Movimiento reducido</string>
     <string name="settings_interface_reduced_motion_subtitle">Quita animaciones, vistas previas de vídeo y efectos en bucle para un rendimiento más fluido en dispositivos lentos</string>
-    <string name="settings_interface_compact_footer_title">Pie de página compacto</string>
-    <string name="settings_interface_compact_footer_subtitle">Usar una barra de controles más fina</string>
     <string name="settings_interface_hide_system_nav_bar_title">Ocultar barra de navegación del sistema</string>
     <string name="settings_interface_hide_system_nav_bar_subtitle">Oculta los botones de atrás, inicio y recientes de Android o la barra de gestos. Desliza desde el borde para mostrarlos</string>
     <string name="settings_interface_hide_system_status_bar_title">Ocultar barra de estado del sistema</string>
@@ -180,15 +177,38 @@
     <string name="settings_interface_screen_orientation_auto">Automática</string>
     <string name="settings_interface_screen_orientation_landscape">Horizontal</string>
     <string name="settings_interface_screen_orientation_portrait">Vertical</string>
+    <string name="settings_interface_file_picker_title">Selector de archivos</string>
+    <string name="settings_interface_file_picker_subtitle">Qué explorador se abre al elegir un archivo o una carpeta</string>
+    <string name="settings_interface_file_picker_builtin">Argosy</string>
+    <string name="settings_interface_file_picker_system">Sistema</string>
     <string name="settings_interface_quick_panel_in_emulators_title">Panel rápido en otros emuladores</string>
     <string name="settings_interface_quick_panel_in_emulators_subtitle">Mantén Atrás en un emulador que Argosy abrió para mostrar el panel rápido. Requiere el servicio de accesibilidad de Argosy</string>
     <string name="settings_interface_quick_panel_in_emulators_service_off">El servicio de accesibilidad está desactivado. Actívalo en Permisos</string>
     <string name="settings_interface_lock_screen_art_title">Imagen de la pantalla de bloqueo</string>
     <string name="settings_interface_lock_screen_art_subtitle">Mientras Argosy sea tu aplicación de inicio, la pantalla de bloqueo muestra tu biblioteca o el juego que dejaste en curso. Sustituye tu fondo de pantalla de bloqueo de forma permanente.</string>
+    <string name="settings_interface_lock_screen_style_title">Estilo de la pantalla de bloqueo</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic">Mosaico fijo</string>
+    <string name="settings_interface_lock_screen_style_mosaic">Mosaico en movimiento</string>
+    <string name="settings_interface_lock_screen_style_game_hall">Pasillo de juegos</string>
+    <string name="settings_interface_lock_screen_style_still_mosaic_cost">Las carátulas no se mueven. Consumo de batería mínimo</string>
+    <string name="settings_interface_lock_screen_style_mosaic_cost">Las carátulas se deslizan. Consumo de batería medio con la pantalla de bloqueo encendida</string>
+    <string name="settings_interface_lock_screen_style_game_hall_cost">Las carátulas pasan por ambos lados. Consumo de batería máximo con la pantalla de bloqueo encendida</string>
     <string name="settings_interface_home_app_title">Disponible como aplicación de inicio</string>
     <string name="settings_interface_home_app_subtitle">Permite que Android ofrezca Argosy como pantalla de inicio. Samsung DeX solo abre Argosy si está desactivado.</string>
     <string name="settings_interface_home_app_locked_value">Activado</string>
     <string name="settings_interface_home_app_locked_subtitle">Argosy es tu aplicación de inicio. Elige otra aplicación de inicio en los ajustes de Android para desactivarlo.</string>
+    <string name="settings_interface_argosy_keyboard_title">Teclado de Argosy</string>
+    <string name="settings_interface_argosy_keyboard_off_value">Desactivado</string>
+    <string name="settings_interface_argosy_keyboard_off_subtitle">Escribe con el mando en otras aplicaciones</string>
+    <string name="settings_interface_argosy_keyboard_enabled_value">Activado</string>
+    <string name="settings_interface_argosy_keyboard_enabled_subtitle">Elígelo como teclado activo</string>
+    <string name="settings_interface_argosy_keyboard_active_value">En uso</string>
+    <string name="settings_interface_argosy_keyboard_active_subtitle">Otras aplicaciones lo usan para escribir</string>
+    <string name="settings_interface_keyboard_size_title">Tamaño del teclado</string>
+    <string name="settings_interface_keyboard_size_subtitle">Tamaño del teclado para mando en Argosy y otras aplicaciones</string>
+    <string name="settings_interface_keyboard_size_comfort">Cómodo</string>
+    <string name="settings_interface_keyboard_size_half_screen">Media pantalla</string>
+    <string name="settings_interface_keyboard_size_full_screen">Pantalla completa</string>
     <string name="settings_interface_controller_grip_title">Agarre del mando</string>
     <string name="settings_interface_controller_grip_subtitle">Desplazar la interfaz fuera del área que cubre un agarre</string>
     <string name="settings_interface_home_screen_title">Pantalla de inicio</string>
@@ -208,8 +228,8 @@
     <string name="settings_navigation_nav_bar_pages_subtitle">Elige y ordena las páginas que recorren la barra de navegación y los botones superiores</string>
     <string name="settings_navigation_quick_navigation_title">Navegación rápida</string>
     <string name="settings_navigation_quick_navigation_subtitle">Los botones superiores cambian de página con la barra de navegación. Si se desactiva, cambian de plataforma y de pestaña, y los gatillos saltan entre letras</string>
-    <string name="settings_navigation_nav_bar_auto_hide_title">Ocultar automáticamente la barra de navegación</string>
-    <string name="settings_navigation_nav_bar_auto_hide_subtitle">Oculta la barra de navegación tras unos segundos para que las indicaciones de botones ocupen su lugar. Si se desactiva, permanece en pantalla</string>
+    <string name="settings_navigation_nav_bar_keep_title">Mantener la barra de navegación en pantalla</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">La barra de navegación permanece en la parte inferior de cada página que atiende. Si se desactiva, se oculta unos segundos después de cambiar de página</string>
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <string name="settings_nav_ring_modal_title">Páginas de la barra de navegación</string>
     <string name="settings_nav_ring_modal_subtitle">Activa o desactiva páginas y define su orden</string>
@@ -255,9 +275,7 @@
     <string name="settings_installers_ime_enable_title">Activar en los ajustes del sistema</string>
     <string name="settings_installers_ime_enable_subtitle">Android exige activar el teclado desde los ajustes del sistema</string>
     <string name="settings_installers_ime_select_title">Elegir teclado activo</string>
-    <string name="settings_installers_ime_select_subtitle">Selecciónalo como el teclado que escribe</string>
     <string name="settings_installers_prereleases_title">Incluir versiones preliminares</string>
-    <string name="settings_installers_prereleases_subtitle">Instalar versiones beta y nightly cuando sean las más recientes</string>
 
     <string name="settings_navigation_controller_layout_title">Diseño del mando</string>
     <string name="settings_navigation_controller_layout_auto">Auto</string>
@@ -265,14 +283,16 @@
     <string name="settings_navigation_controller_layout_detected">Detectado: %1$s</string>
     <string name="settings_navigation_controller_layout_undetected">Ningún mando detectado</string>
 
+    <string name="settings_navigation_button_icons_title">Iconos de los botones</string>
+    <string name="settings_navigation_button_icons_position">Posición</string>
+    <string name="settings_navigation_button_icons_letters">Letras</string>
+    <string name="settings_navigation_button_icons_shapes">Formas</string>
+
     <string name="settings_navigation_swap_ab_title">Intercambiar A/B</string>
-    <string name="settings_navigation_swap_ab_subtitle">Intercambiar los botones de confirmar y volver</string>
     <string name="settings_navigation_swap_xy_title">Intercambiar X/Y</string>
-    <string name="settings_navigation_swap_xy_subtitle">Intercambiar el menú contextual y la acción secundaria</string>
     <string name="settings_navigation_swap_start_select_title">Intercambiar Start/Select</string>
-    <string name="settings_navigation_swap_start_select_subtitle">Intercambiar las funciones de los botones Start y Select</string>
     <string name="settings_navigation_forget_controller_title">Olvidar este mando</string>
-    <string name="settings_navigation_forget_controller_subtitle">Devolver este mando a la distribución y los intercambios de botones predeterminados</string>
+    <string name="settings_navigation_forget_controller_subtitle">Devolver este mando a la distribución, los intercambios de botones y los iconos predeterminados</string>
     <string name="settings_navigation_ignore_controller_touchpad_title">Ignorar el panel táctil en juego</string>
     <string name="settings_navigation_ignore_controller_touchpad_subtitle">El panel táctil de un mando no puede hacer clic en el launcher mientras se juega</string>
 
@@ -286,21 +306,51 @@
     <string name="settings_navigation_menu_wrap_auto">Auto</string>
 
     <string name="settings_navigation_select_l_combo_title">Select + L</string>
-    <string name="settings_navigation_select_l_combo_subtitle">Mantén Select y pulsa L1</string>
     <string name="settings_navigation_select_r_combo_title">Select + R</string>
-    <string name="settings_navigation_select_r_combo_subtitle">Mantén Select y pulsa R1</string>
     <string name="settings_navigation_combo_quick_menu">Menú rápido</string>
     <string name="settings_navigation_combo_quick_settings">Ajustes rápidos</string>
     <string name="settings_navigation_combo_none">Ninguno</string>
+    <string name="settings_navigation_game_buttons_title">Botones del mando</string>
+    <string name="settings_navigation_game_buttons_subtitle">Elige qué hace cada botón con un juego de una lista</string>
+    <string name="game_buttons_slot_a">A</string>
+    <string name="game_buttons_slot_x">X</string>
+    <string name="game_buttons_slot_y">Y</string>
+    <string name="game_buttons_slot_select">Select</string>
+    <string name="game_buttons_slot_start">Start</string>
+    <string name="game_buttons_slot_b">B</string>
+    <string name="game_buttons_slot_cross">Cruz</string>
+    <string name="game_buttons_slot_circle">Círculo</string>
+    <string name="game_buttons_slot_square">Cuadrado</string>
+    <string name="game_buttons_slot_triangle">Triángulo</string>
+    <string name="game_buttons_gesture_press">Pulsar</string>
+    <string name="game_buttons_gesture_hold">Mantener</string>
+    <string name="game_buttons_picker_title_press">Pulsar %1$s</string>
+    <string name="game_buttons_picker_title_hold">Mantener %1$s</string>
+    <string name="game_buttons_picker_refused_a_press">Esta pulsación siempre hace algo</string>
+    <string name="game_buttons_picker_refused_options">Opciones necesita al menos un botón</string>
+    <string name="game_buttons_action_play">Jugar</string>
+    <string name="game_buttons_action_details">Detalles</string>
+    <string name="game_buttons_action_options">Opciones</string>
+    <string name="game_buttons_action_favorite">Favorito</string>
+    <string name="game_buttons_action_add_to_collection">Añadir a colección</string>
+    <string name="game_buttons_action_filter">Filtrar</string>
+    <string name="game_buttons_action_view_settings">Ajustes de vista</string>
+    <string name="game_buttons_action_nothing">Nada</string>
+    <string name="game_buttons_scope_filter">Solo en la Biblioteca y dentro de una colección</string>
+    <string name="game_buttons_scope_view_settings">Solo en Inicio, Biblioteca y Colecciones</string>
+    <string name="game_buttons_same_as_everywhere">Igual que en todas partes</string>
+    <string name="game_buttons_view_title_home">Botones de Inicio</string>
+    <string name="game_buttons_view_title_library">Botones de la biblioteca</string>
+    <string name="game_buttons_view_title_collections">Botones de las colecciones</string>
+    <string name="game_buttons_panel_row">Botones</string>
+    <string name="game_buttons_editor_card">Botones</string>
+    <string name="game_buttons_collections_panel_title">Ajustes de las colecciones</string>
     <string name="settings_navigation_select_swap_title">Cambio de pantallas</string>
-    <string name="settings_navigation_select_swap_subtitle">Elige si pulsar o mantener Select cambia las pantallas</string>
     <string name="settings_navigation_select_swap_hold">Mantener Select</string>
     <string name="settings_navigation_select_swap_tap">Pulsar Select</string>
     <string name="settings_navigation_section_shortcuts">Atajos</string>
     <string name="settings_navigation_open_navigation_title">Abrir navegación</string>
-    <string name="settings_navigation_open_navigation_subtitle">Botón que abre el panel de navegación</string>
     <string name="settings_navigation_open_quick_panel_title">Abrir panel rápido</string>
-    <string name="settings_navigation_open_quick_panel_subtitle">Botón que abre los ajustes rápidos. Mantener Atrás también los abre</string>
     <string name="settings_navigation_shortcut_unassigned">Sin asignar</string>
     <string name="settings_navigation_shortcut_capture_title">Asignar botón</string>
     <string name="settings_navigation_shortcut_capture_prompt">Pulsa un botón</string>
@@ -340,7 +390,6 @@
     <string name="settings_displays_lid_sleep_subtitle">Vuelve a suspender el dispositivo si una pulsación de botón lo despierta con la tapa cerrada</string>
 
     <string name="settings_displays_dual_screen_title">Activar el modo de doble pantalla</string>
-    <string name="settings_displays_dual_screen_subtitle">Usar la pantalla secundaria como pantalla complementaria</string>
     <string name="settings_displays_dual_screen_subtitle_unsupported">Este sistema no permite una aplicación complementaria en la pantalla secundaria; desactiva y vuelve a activar para reintentarlo</string>
 
     <string name="settings_displays_display_roles_title">Pantalla de control</string>
@@ -406,7 +455,6 @@
     <string name="settings_interface_section_recaps">Resúmenes</string>
     <string name="settings_presentation_layout_title">Diseño</string>
     <string name="settings_presentation_layout_cinematic">Cinemático</string>
-    <string name="settings_presentation_layout_journal">Diario</string>
     <string name="settings_presentation_layout_logo">Solo logotipo</string>
     <string name="settings_presentation_section_background">Fondo</string>
     <string name="settings_presentation_section_artwork">Arte</string>
@@ -445,7 +493,6 @@
     <string name="settings_screens_role_off">Apagada</string>
     <string name="settings_screens_role_off_detail">Argosy no muestra nada en esta pantalla</string>
     <string name="settings_displays_ambient_led_title">Control LED</string>
-    <string name="settings_displays_ambient_led_subtitle">Colores y efectos LED de los sticks</string>
 
     <!-- ===== Controller grip section ===== -->
 
@@ -473,22 +520,18 @@
     <string name="settings_home_screen_section_video">Fondo de video</string>
     <string name="settings_home_screen_section_content">Contenido</string>
     <string name="settings_interface_status_clock_title">Reloj</string>
-    <string name="settings_interface_status_clock_subtitle">Mostrar la hora actual en la barra de estado</string>
     <string name="settings_interface_status_battery_title">Batería</string>
-    <string name="settings_interface_status_battery_subtitle">Mostrar el nivel de batería en la barra de estado</string>
     <string name="settings_interface_status_network_title">Red</string>
-    <string name="settings_interface_status_network_subtitle">Mostrar la conexión actual en la barra de estado</string>
     <string name="settings_interface_compact_status_bar_title">Barra de estado compacta</string>
     <string name="settings_interface_compact_status_bar_subtitle">Mostrar solo iconos y el reloj en la barra de estado</string>
     <string name="settings_interface_pre_launch_recaps_title">Resúmenes previos al inicio</string>
-    <string name="settings_interface_pre_launch_recaps_subtitle">Antes de un juego de RetroAchievements que no has jugado en una semana, muestra dónde lo dejaste</string>
+    <string name="settings_interface_pre_launch_recaps_subtitle">Antes de un juego de RetroAchievements o Steam que no has jugado en una semana, muestra dónde lo dejaste</string>
     <string name="settings_interface_monthly_recap_title">Resumen mensual</string>
     <string name="settings_interface_monthly_recap_subtitle">Al empezar cada mes, muestra en Inicio un resumen del mes anterior</string>
     <string name="settings_interface_section_notifications">Notificaciones</string>
     <string name="settings_interface_notifications_title">Notificaciones</string>
     <string name="settings_interface_notifications_subtitle">Muestra avisos de Argosy en el launcher y sobre los juegos. Los avisos de batería se siguen mostrando</string>
     <string name="settings_interface_notify_downloads_finished_title">Descargas completadas</string>
-    <string name="settings_interface_notify_downloads_finished_subtitle">Muestra un aviso al terminar una descarga</string>
     <string name="settings_interface_notify_battery_title">Batería</string>
     <string name="settings_interface_notify_battery_subtitle" formatted="false">Avisa al 15 % y al 5 %. Los juegos integrados guardan igualmente al 5 %</string>
     <string name="settings_interface_notify_charging_title">Carga</string>
@@ -496,14 +539,12 @@
     <string name="settings_interface_notify_controllers_title">Mandos</string>
     <string name="settings_interface_notify_controllers_subtitle">Muestra un aviso cuando un mando se conecta, se desconecta o tiene poca batería</string>
     <string name="settings_interface_notice_corner_title">Posición de los avisos</string>
-    <string name="settings_interface_notice_corner_subtitle">La esquina de la pantalla donde aparecen los avisos</string>
     <string name="settings_interface_notice_corner_top_start">Arriba a la izquierda</string>
     <string name="settings_interface_notice_corner_top_end">Arriba a la derecha</string>
     <string name="settings_interface_notice_corner_bottom_start">Abajo a la izquierda</string>
     <string name="settings_interface_notice_corner_bottom_end">Abajo a la derecha</string>
 
     <string name="settings_home_screen_background_title">Fondo</string>
-    <string name="settings_home_screen_background_subtitle">Carátula del juego o patrón de fondo</string>
     <string name="settings_home_screen_background_mode_game_art">Carátula del juego</string>
     <string name="settings_home_screen_background_mode_pattern">Patrón</string>
     <string name="settings_home_screen_game_artwork_title">Arte del juego</string>
@@ -517,7 +558,6 @@
     <string name="settings_home_screen_opacity_title">Opacidad</string>
 
     <string name="settings_home_screen_video_wallpaper_title">Mostrar fondo de video</string>
-    <string name="settings_home_screen_video_wallpaper_subtitle">Reproducir fondos de video en la pantalla de inicio</string>
     <string name="settings_home_screen_video_delay_title">Retraso antes de reproducir</string>
     <string name="settings_home_screen_video_delay_instant">Instantáneo</string>
     <plurals name="settings_home_screen_video_delay_seconds">
@@ -526,7 +566,6 @@
         <item quantity="other">%d segundos</item>
     </plurals>
     <string name="settings_home_screen_video_muted_title">Reproducción sin sonido</string>
-    <string name="settings_home_screen_video_muted_subtitle">Silenciar el audio del video</string>
 
     <string name="settings_home_screen_installed_only_title">Solo juegos instalados</string>
     <string name="settings_home_screen_box_art_title">Carátula</string>
@@ -535,7 +574,6 @@
     <string name="settings_home_screen_edit_home_subtitle">Forma de la cuadrícula, páginas y mosaicos, editados en el propio inicio</string>
     <string name="settings_home_screen_box_art_option_2d">Portada 2D</string>
     <string name="settings_home_screen_box_art_option_3d">Caja 3D</string>
-    <string name="settings_home_screen_installed_only_subtitle">Mostrar solo los juegos descargados en la pantalla de inicio</string>
     <string name="settings_home_screen_recent_new_games_title">Juegos nuevos en Recientes</string>
     <string name="settings_home_screen_recent_new_games_subtitle">Juegos sin jugar añadidos en el último día</string>
     <string name="settings_home_screen_recent_new_games_none">Ninguno</string>
@@ -547,7 +585,6 @@
     </plurals>
 
     <string name="settings_home_screen_new_badge_title">Insignia NUEVO</string>
-    <string name="settings_home_screen_new_badge_subtitle">Dónde se sitúa la insignia NUEVO en las tarjetas del inicio, o ocultarla</string>
     <string name="settings_home_screen_new_badge_option_right">Derecha</string>
     <string name="settings_home_screen_new_badge_option_left">Izquierda</string>
     <string name="settings_home_screen_new_badge_option_hidden">Oculto</string>
@@ -558,7 +595,6 @@
     <string name="settings_saves_section_manage">GESTIONAR</string>
 
     <string name="settings_saves_save_sync_title">Sincronización de guardados</string>
-    <string name="settings_saves_save_sync_subtitle">Sincronizar los guardados con el servidor</string>
     <string name="settings_saves_save_sync_locked_value">No disponible</string>
     <string name="settings_saves_save_sync_locked_subtitle">Requiere un servidor RomM</string>
 
@@ -615,7 +651,6 @@
     <string name="settings_sync_cache_box_art_title">Almacenar en caché la carátula 3D</string>
     <string name="settings_sync_cache_box_art_subtitle">Descargar los escaneos del reverso y del lomo para las carátulas 3D</string>
     <string name="settings_sync_upload_screenshots_title">Subir capturas de pantalla</string>
-    <string name="settings_sync_upload_screenshots_subtitle">Enviar a RomM las capturas tomadas durante el juego</string>
     <string name="settings_sync_upload_screenshots_subtitle_unsupported">Requiere RomM 5.0 o posterior</string>
 
     <string name="settings_sync_image_cache_title">Ubicación de la caché de imágenes</string>
@@ -642,7 +677,6 @@
     <string name="settings_ra_section_account">CUENTA</string>
     <string name="settings_ra_logout_title">Cerrar sesión</string>
     <string name="settings_ra_logout_title_busy">Cerrando sesión...</string>
-    <string name="settings_ra_logout_subtitle">Cerrar sesión en RetroAchievements</string>
     <string name="settings_ra_web_api_key_title">Clave de API web (opcional)</string>
     <string name="settings_ra_web_api_key_subtitle">Está en la sección Keys del panel de control de RetroAchievements. Hace los resúmenes más rápidos y completos, y muestra los comentarios de los logros.</string>
     <string name="settings_ra_web_api_key_value_not_set">Sin configurar</string>
@@ -682,7 +716,6 @@
 
     <string name="settings_ra_intro_subtitle">Obtén logros mientras juegas a clásicos</string>
     <string name="settings_ra_login_row_title">Iniciar sesión</string>
-    <string name="settings_ra_login_row_subtitle">Inicia sesión con tu cuenta de RetroAchievements</string>
 
     <string name="settings_ra_section_offline_proxy">PROXY SIN CONEXIÓN</string>
     <string name="settings_ra_proxy_title">Proxy de RetroAchievements</string>
@@ -694,9 +727,7 @@
     <string name="settings_ra_login_password_label">Contraseña</string>
     <string name="settings_ra_login_submit_title">Iniciar sesión</string>
     <string name="settings_ra_login_submit_title_busy">Iniciando sesión...</string>
-    <string name="settings_ra_login_submit_subtitle">Iniciar sesión en RetroAchievements</string>
     <string name="settings_ra_login_cancel_title">Cancelar</string>
-    <string name="settings_ra_login_cancel_subtitle">Volver a los ajustes de RetroAchievements</string>
 
     <!-- ===== BIOS section ===== -->
 
@@ -783,7 +814,7 @@
 
     <string name="settings_drivers_gpu_label">GPU</string>
     <string name="settings_drivers_gpu_unknown">Desconocida</string>
-    <string name="settings_drivers_recommended_label">RECOMENDADO</string>
+    <string name="settings_drivers_recommended_label">Recomendado</string>
     <string name="settings_drivers_section_downloaded">DESCARGADOS</string>
     <string name="settings_drivers_source_no_releases">Sin versiones</string>
     <plurals name="settings_drivers_source_releases">
@@ -823,20 +854,16 @@
     <string name="settings_about_update_subtitle_current_prerelease">Actualizado (versión preliminar)</string>
     <string name="settings_about_update_subtitle_current">Actualizado</string>
     <string name="settings_about_update_subtitle_on_prerelease">Ejecutando una versión preliminar</string>
-    <string name="settings_about_update_subtitle_idle">Buscar nuevas versiones</string>
     <string name="settings_about_update_action_install">Instalar</string>
     <string name="settings_about_update_action_check">Comprobar</string>
     <string name="settings_about_update_action_changelog">Registro de cambios</string>
     <string name="settings_about_changelog_preview_title">Novedades - %1$s</string>
 
     <string name="settings_about_beta_updates_title">Actualizaciones beta</string>
-    <string name="settings_about_beta_updates_subtitle_on">Recibiendo versiones preliminares</string>
-    <string name="settings_about_beta_updates_subtitle_off">Solo versiones estables</string>
 
     <string name="settings_about_export_title">Exportar ajustes</string>
     <string name="settings_about_export_subtitle">Escribe tus ajustes de apariencia y navegación en %1$s. No se incluyen cuentas, servidores ni el estado de sincronización.</string>
     <string name="settings_about_import_title">Importar ajustes</string>
-    <string name="settings_about_import_subtitle">Aplicar ajustes desde un archivo de copia de seguridad</string>
 
     <string name="settings_about_systemize_title">Evitar cierres con emuladores exigentes</string>
     <string name="settings_about_systemize_subtitle">Argosy puede cerrarse a la fuerza cuando un emulador exigente usa la mayor parte de la RAM. Esto convierte a Argosy en una aplicación del sistema para que ya no se cierre. Necesita root.</string>
@@ -844,11 +871,9 @@
     <string name="settings_about_unsystemize_subtitle">Vuelve a convertir Argosy en una aplicación normal para que se pueda desinstalar. Tus juegos, partidas guardadas y ajustes se mantienen. Necesita root y reiniciar.</string>
     <string name="settings_about_system_image_subtitle">El Android de este dispositivo ya incluye Argosy como aplicación del sistema, así que sigue funcionando con emuladores exigentes.</string>
     <string name="settings_about_restart_title">Reiniciar Argosy</string>
-    <string name="settings_about_restart_subtitle">Cerrar y volver a abrir el lanzador</string>
 
     <string name="settings_about_file_logging_title">Registro en archivo</string>
     <string name="settings_about_file_logging_enable_title">Activar registro en archivo</string>
-    <string name="settings_about_file_logging_enable_subtitle">Escribir registros en un archivo para depuración</string>
     <string name="settings_about_log_path_internal">Interno</string>
     <string name="settings_about_log_path_sd_card">Tarjeta SD/%1$s</string>
     <string name="settings_about_log_level_title">Nivel de registro</string>
@@ -858,8 +883,6 @@
     <string name="settings_about_log_level_error">Error</string>
 
     <string name="settings_about_save_debug_title">Registro de depuración de guardados</string>
-    <string name="settings_about_save_debug_subtitle_on">Se registran las operaciones de guardado detalladas</string>
-    <string name="settings_about_save_debug_subtitle_off">Registra la sincronización de guardados, la caché y los eventos de canal</string>
 
     <string name="settings_about_version_romm_value">v%1$s</string>
     <string name="settings_about_licenses_label">Licencias</string>
@@ -905,7 +928,6 @@
     <string name="settings_backdrop_direction_title">Dirección</string>
     <string name="settings_backdrop_direction_value">%1$d°</string>
     <string name="settings_backdrop_reshuffle_title">Remezclar</string>
-    <string name="settings_backdrop_reshuffle_subtitle">Vuelve a generar el desplazamiento aleatorio del patrón</string>
 
     <!-- ===== Fonts section ===== -->
 
@@ -918,13 +940,11 @@
     <string name="settings_fonts_slot_default">Predeterminada</string>
     <string name="settings_fonts_display_scale_title">Escala de títulos</string>
     <string name="settings_fonts_display_revert_title">Volver a la predeterminada</string>
-    <string name="settings_fonts_display_revert_subtitle">Quitar la fuente de títulos importada</string>
 
     <string name="settings_fonts_body_slot_title">Fuente del texto</string>
     <string name="settings_fonts_body_slot_subtitle">Todo el resto del texto de la interfaz</string>
     <string name="settings_fonts_body_scale_title">Escala del texto</string>
     <string name="settings_fonts_body_revert_title">Volver a la predeterminada</string>
-    <string name="settings_fonts_body_revert_subtitle">Quitar la fuente del texto importada</string>
 
     <string name="settings_fonts_guideline_formats">Solo archivos TTF y OTF; las fuentes se validan al importarlas.</string>
     <string name="settings_fonts_guideline_legibility">Prefiere tipografías legibles a la distancia habitual de una TV.</string>
@@ -942,7 +962,6 @@
     <string name="settings_music_section_storage">Almacenamiento</string>
 
     <string name="settings_music_toggle_title">Música de fondo</string>
-    <string name="settings_music_toggle_subtitle">Reproducir música mientras usas el lanzador</string>
     <string name="settings_music_volume_title">Volumen</string>
     <string name="settings_music_game_volume_title">Volumen de la música en juegos</string>
 
@@ -961,7 +980,6 @@
     <string name="settings_music_location_title">Ubicación de la música</string>
 
     <string name="settings_music_shuffle_title">Aleatorio</string>
-    <string name="settings_music_shuffle_subtitle">Reproducir en orden aleatorio</string>
     <string name="settings_music_game_themes_title">Temas musicales de los juegos</string>
     <string name="settings_music_game_themes_subtitle">Reproducir el tema musical de un juego en su página de detalles</string>
 
@@ -971,7 +989,6 @@
     <string name="settings_sounds_section_customize">Personalizar</string>
 
     <string name="settings_sounds_toggle_title">Sonidos de la interfaz</string>
-    <string name="settings_sounds_toggle_subtitle">Reproducir sonidos al navegar y seleccionar</string>
     <string name="settings_sounds_volume_title">Volumen</string>
 
     <string name="settings_sounds_type_silent">Silencio</string>
@@ -1000,19 +1017,14 @@
     <string name="settings_led_section_reactive_screen">Pantalla reactiva</string>
 
     <string name="settings_led_enable_title">Activar LED</string>
-    <string name="settings_led_enable_subtitle">Interruptor principal de la iluminación de los sticks</string>
     <string name="settings_led_brightness_title">Brillo</string>
 
     <string name="settings_led_custom_color_title">Color predeterminado personalizado</string>
-    <string name="settings_led_custom_color_subtitle_on">Usando el tono personalizado</string>
-    <string name="settings_led_custom_color_subtitle_off">Usando el color de acento</string>
     <string name="settings_led_custom_color_hue_title">Tono del color predeterminado</string>
 
     <string name="settings_led_achievement_flash_title">Destello de logro</string>
-    <string name="settings_led_achievement_flash_subtitle">Hacer destellar los sticks cuando se desbloquea un logro</string>
 
     <string name="settings_led_cover_art_title">Colores de la carátula</string>
-    <string name="settings_led_cover_art_subtitle">Los LED siguen el degradado de la carátula del juego</string>
     <string name="settings_led_transition_title">Velocidad de transición</string>
     <string name="settings_led_transition_instant">Instantánea</string>
     <string name="settings_led_transition_100ms">100 ms</string>
@@ -1027,7 +1039,6 @@
     <string name="settings_led_audio_colors_subtitle">La intensidad cambia entre bandas de color</string>
 
     <string name="settings_led_screen_colors_title">Colores de pantalla</string>
-    <string name="settings_led_screen_colors_subtitle">Los LED reflejan el contenido de la pantalla del juego</string>
     <string name="settings_led_screen_colors_subtitle_locked">Requiere el permiso de captura de pantalla</string>
     <string name="settings_led_color_mode_title">Selección de colores</string>
     <string name="settings_led_color_mode_dominant">Colores dominantes</string>
@@ -1404,7 +1415,6 @@
     <string name="settings_steam_sync_error">Error: %1$s</string>
 
     <string name="settings_steam_add_manual_title">Añadir por App ID</string>
-    <string name="settings_steam_add_manual_subtitle">Añade un juego de Steam por su App ID</string>
 
     <string name="settings_steam_gamenative_library_title">Biblioteca de GameNative</string>
     <string name="settings_steam_gamenative_library_folders">Carpetas</string>
@@ -1426,7 +1436,6 @@
     <string name="settings_steam_storage_note_title">Conceder permiso de almacenamiento</string>
     <string name="settings_steam_storage_note_subtitle">Necesario para la integración con Steam</string>
     <string name="settings_steam_disconnect_title">Desconectar</string>
-    <string name="settings_steam_disconnect_subtitle">Cerrar sesión en Steam</string>
     <string name="settings_steam_reset_library_title">Restablecer biblioteca de Steam</string>
     <string name="settings_steam_reset_library_subtitle">Quitar todos los juegos de Steam sincronizados</string>
 
@@ -1464,27 +1473,16 @@
 
     <string name="settings_social_account_handle">\@%1$s</string>
     <string name="settings_social_edit_avatar_title">Editar el doodle del avatar</string>
-    <string name="settings_social_edit_avatar_subtitle">Dibuja un avatar personalizado</string>
     <string name="settings_social_use_doodle_title">Usar avatar doodle</string>
-    <string name="settings_social_use_doodle_subtitle_on">Mostrando tu doodle</string>
-    <string name="settings_social_use_doodle_subtitle_off">Mostrando tus iniciales</string>
 
     <string name="settings_social_online_status_title">Estado en línea</string>
-    <string name="settings_social_online_status_subtitle_on">Aparecer en línea para tus amigos</string>
-    <string name="settings_social_online_status_subtitle_off">Aparecer sin conexión para tus amigos</string>
     <string name="settings_social_now_playing_title">Mostrar lo que estás jugando</string>
     <string name="settings_social_now_playing_subtitle_locked">Activa primero Estado en línea</string>
-    <string name="settings_social_now_playing_subtitle_on">Compartir el juego al que estás jugando</string>
-    <string name="settings_social_now_playing_subtitle_off">Ocultar tu actividad de juego a tus amigos</string>
 
     <string name="settings_social_notify_online_title">Un amigo se conecta</string>
     <string name="settings_social_notify_online_subtitle_locked">Activa primero Estado en línea</string>
-    <string name="settings_social_notify_online_subtitle_on">Mostrar una notificación cuando tus amigos se conecten</string>
-    <string name="settings_social_notify_online_subtitle_off">Notificaciones desactivadas</string>
     <string name="settings_social_notify_playing_title">Un amigo empieza a jugar</string>
     <string name="settings_social_notify_playing_subtitle_locked">Activa primero Estado en línea</string>
-    <string name="settings_social_notify_playing_subtitle_on">Mostrar una notificación cuando tus amigos inicien un juego</string>
-    <string name="settings_social_notify_playing_subtitle_off">Notificaciones desactivadas</string>
     <string name="settings_social_suppress_title">Silenciar mientras juegas</string>
     <string name="settings_social_suppress_subtitle_locked">Activa primero Estado en línea</string>
     <string name="settings_social_suppress_subtitle_on">Las notificaciones de amigos se ocultan mientras juegas</string>
@@ -1494,7 +1492,6 @@
     <string name="settings_social_quaypass_subtitle_off">Desactivado</string>
 
     <string name="settings_social_unlink_title">Desvincular cuenta</string>
-    <string name="settings_social_unlink_subtitle">Desconectar de las funciones sociales</string>
 
     <string name="settings_social_not_linked_title">Inicia sesión para activar las funciones sociales</string>
     <string name="settings_social_not_linked_message">Conecta con amigos, comparte colecciones y mira a qué están jugando los demás.</string>
@@ -1542,7 +1539,6 @@
     <string name="settings_jellyfin_sync_reading">Leyendo tus bibliotecas</string>
     <string name="settings_jellyfin_sync_signed_out">Inicia sesión para traer tus películas y series</string>
     <string name="settings_jellyfin_sync_last">Última: %1$s</string>
-    <string name="settings_jellyfin_sync_subtitle">Alinear tus películas, series y episodios con el servidor</string>
 
     <string name="settings_jellyfin_streaming_title">Calidad de streaming</string>
     <string name="settings_jellyfin_streaming_subtitle_auto">Reproduce cada título tal cual, sin coste para el servidor</string>
@@ -1562,8 +1558,6 @@
     <string name="settings_jellyfin_burn_in_subtitle_off">Las nuevas reproducciones empiezan con las pistas de imagen desactivadas. Activa una para un título concreto en el selector de subtítulos</string>
 
     <string name="settings_jellyfin_confirm_exit_title">Confirmar antes de salir del reproductor</string>
-    <string name="settings_jellyfin_confirm_exit_subtitle_on">Cerrar el reproductor pide confirmación primero</string>
-    <string name="settings_jellyfin_confirm_exit_subtitle_off">Cerrar el reproductor sale de inmediato</string>
 
     <string name="settings_jellyfin_download_quality_title">Calidad de descarga</string>
     <string name="settings_jellyfin_download_subtitle_original">Descarga el archivo tal como está en el servidor</string>
@@ -1590,7 +1584,6 @@
     <string name="settings_romm_sign_out_title">Cerrar sesión</string>
     <string name="settings_romm_sign_out_title_busy">Cerrando sesión...</string>
     <string name="settings_romm_sign_out_signed_in_as">Conectado como %1$s</string>
-    <string name="settings_romm_sign_out_subtitle">Olvidar esta cuenta de RomM</string>
 
     <string name="settings_romm_accounts_title">Cuentas</string>
     <string name="settings_romm_accounts_empty">Ninguna cuenta vinculada</string>
@@ -1669,25 +1662,9 @@
         <item quantity="other">%d actualizaciones</item>
     </plurals>
     <string name="settings_builtin_core_options_title">Opciones del core</string>
-    <string name="settings_builtin_core_options_subtitle">Ajustes y anulaciones por core</string>
 
     <string name="settings_builtin_two_column_title">Menú de dos columnas</string>
-    <string name="settings_builtin_two_column_subtitle_on">El menú en el juego usa dos columnas en pantallas anchas</string>
-    <string name="settings_builtin_two_column_subtitle_off">El menú en el juego usa una sola columna</string>
 
-    <string name="settings_builtin_section_hud">Barra de estado</string>
-    <string name="settings_builtin_hud_enabled_title">Barra de estado en el juego</string>
-    <string name="settings_builtin_hud_enabled_subtitle_on">Muestra una pequeña barra de estado sobre el juego</string>
-    <string name="settings_builtin_hud_enabled_subtitle_off">Sin barra de estado mientras juegas</string>
-    <string name="settings_builtin_hud_corner_title">Esquina de la barra de estado</string>
-    <string name="settings_builtin_hud_battery_title">Mostrar batería</string>
-    <string name="settings_builtin_hud_clock_title">Mostrar reloj</string>
-    <string name="settings_builtin_hud_playtime_title">Mostrar duración de la sesión</string>
-    <string name="settings_builtin_hud_playtime_subtitle">Tiempo transcurrido desde que empezó esta sesión</string>
-    <string name="settings_builtin_hud_fps_title">Mostrar FPS</string>
-    <string name="settings_builtin_hud_fps_subtitle">Fotogramas por segundo mostrados; se oculta durante el avance rápido</string>
-    <string name="settings_builtin_hud_last_save_title">Mostrar último estado guardado</string>
-    <string name="settings_builtin_hud_last_save_subtitle">Cuánto hace que se escribió un estado guardado</string>
 
     <!-- ===== Built-in emulator: controls ===== -->
 
@@ -1702,37 +1679,27 @@
     <string name="settings_builtin_controls_percent_value">%1$d%%</string>
 
     <string name="settings_builtin_controls_rumble_title">Vibración</string>
-    <string name="settings_builtin_controls_rumble_subtitle">Activar la respuesta por vibración del mando</string>
     <string name="settings_builtin_controls_motion_title">Controles de movimiento</string>
     <string name="settings_builtin_controls_motion_subtitle">Permite que los juegos lean la inclinación y la rotación del dispositivo</string>
     <string name="settings_builtin_controls_gyro_sensitivity_title">Sensibilidad de la puntería con giroscopio</string>
-    <string name="settings_builtin_controls_gyro_sensitivity_subtitle">Cuánto se mueve la mira al girar el dispositivo</string>
     <string name="settings_builtin_controls_gyro_invert_x_title">Invertir la puntería con giroscopio en horizontal</string>
-    <string name="settings_builtin_controls_gyro_invert_x_subtitle">Girar a la izquierda mueve la mira a la derecha</string>
     <string name="settings_builtin_controls_gyro_invert_y_title">Invertir la puntería con giroscopio en vertical</string>
-    <string name="settings_builtin_controls_gyro_invert_y_subtitle">Inclinar hacia arriba mueve la mira hacia abajo</string>
     <string name="settings_builtin_controls_order_title">Orden de mandos</string>
-    <string name="settings_builtin_controls_order_subtitle">Define el orden de los jugadores pulsando un botón en cada mando</string>
     <plurals name="settings_builtin_controls_order_assigned">
         <item quantity="one">%d mando asignado</item>
         <item quantity="many">%d mandos asignados</item>
         <item quantity="other">%d mandos asignados</item>
     </plurals>
     <string name="settings_builtin_controls_mapping_title">Mapeo de entradas</string>
-    <string name="settings_builtin_controls_mapping_subtitle">Reasignar los botones de cada mando</string>
     <string name="settings_builtin_controls_controller_type_title">Mando del jugador %1$d</string>
     <string name="settings_builtin_controls_controller_type_subtitle">El mando que ve el juego. Se aplica la próxima vez que se inicie un juego.</string>
     <string name="settings_builtin_controls_controller_type_auto">Auto (%1$s)</string>
 
     <string name="settings_builtin_controls_analog_as_dpad_title">Stick izquierdo como cruceta</string>
-    <string name="settings_builtin_controls_analog_as_dpad_subtitle">Asignar el stick analógico izquierdo a las entradas de la cruceta</string>
     <string name="settings_builtin_controls_dpad_as_analog_title">Cruceta como stick izquierdo</string>
-    <string name="settings_builtin_controls_dpad_as_analog_subtitle">Asignar la cruceta a las entradas del stick analógico izquierdo</string>
 
     <string name="settings_builtin_controls_hotkeys_title">Atajos</string>
-    <string name="settings_builtin_controls_hotkeys_subtitle">Configura los atajos para el menú, avance rápido y rebobinado</string>
     <string name="settings_builtin_controls_limit_hotkeys_title">Limitar atajos al jugador 1</string>
-    <string name="settings_builtin_controls_limit_hotkeys_subtitle">Solo el mando del jugador 1 puede activar los atajos</string>
     <string name="settings_builtin_controls_confirm_return_title">Confirmar volver a Argosy</string>
     <string name="settings_builtin_controls_confirm_return_subtitle">Preguntar antes de salir del juego con Home</string>
     <string name="settings_builtin_controls_select_as_back_title">Select como Atrás</string>
@@ -1749,32 +1716,24 @@
     <string name="settings_speedrun_start_on_reset_title">Iniciar el cronómetro al reiniciar</string>
     <string name="settings_speedrun_start_on_reset_subtitle">Reiniciar el juego inicia un nuevo intento cronometrado (desactivado = inicio manual con el atajo Split)</string>
     <string name="settings_speedrun_panel_side_title">Panel de splits a la izquierda</string>
-    <string name="settings_speedrun_panel_side_subtitle">Muestra el panel de splits en el borde izquierdo (desactivado = derecha)</string>
     <string name="settings_speedrun_panel_width_title">Ancho del panel de splits</string>
     <string name="settings_speedrun_panel_width_subtitle">El texto del panel se ajusta al ancho</string>
 
     <string name="settings_touch_enabled_title">Mostrar controles táctiles sin mando</string>
-    <string name="settings_touch_enabled_subtitle">Mostrar una superposición en pantalla cuando no hay ningún mando conectado</string>
     <string name="settings_touch_current_percent">Actualmente %1$d%%</string>
     <string name="settings_touch_opacity_landscape_title">Opacidad en horizontal</string>
     <string name="settings_touch_opacity_portrait_title">Opacidad en vertical</string>
     <string name="settings_touch_size_title">Tamaño de los botones</string>
     <string name="settings_touch_haptic_title">Respuesta háptica</string>
-    <string name="settings_touch_haptic_subtitle">Vibrar brevemente al tocar</string>
     <string name="settings_touch_fade_title">Desvanecer tras inactividad</string>
     <string name="settings_touch_fade_subtitle">Atenuar los controles tras 5 s sin entradas</string>
     <string name="settings_touch_swap_handed_title">Intercambiar entradas izquierda/derecha</string>
-    <string name="settings_touch_swap_handed_subtitle">Reflejar el diseño horizontalmente</string>
     <string name="settings_touch_lock_orientation_title">Bloquear la orientación en el juego</string>
-    <string name="settings_touch_lock_orientation_subtitle">No rotar automáticamente durante el juego</string>
     <string name="settings_touch_mirror_title">Reflejar controles al girar 180°</string>
     <string name="settings_touch_mirror_subtitle">Mantener los controles en el mismo lado físico cuando el teléfono se voltea</string>
     <string name="settings_touch_coloured_faces_title">Botones frontales PSX coloreados</string>
-    <string name="settings_touch_coloured_faces_subtitle">Colorea △ □ ○ ✕ con sus colores clásicos</string>
     <string name="settings_touch_genesis6_title">Modo de 6 botones para Genesis</string>
-    <string name="settings_touch_genesis6_subtitle">Muestra los seis botones para Genesis / Mega Drive</string>
     <string name="settings_touch_customize_title">Personalizar diseños...</string>
-    <string name="settings_touch_customize_subtitle">Arrastra y redimensiona los controles táctiles por plataforma</string>
 
     <!-- ===== Box art section ===== -->
 
@@ -1891,7 +1850,6 @@
     <string name="settings_emulators_close_on_session_end_subtitle_off">Los juegos siguen abiertos en segundo plano</string>
     <string name="settings_emulators_close_on_session_end_subtitle_built_in_only">Los juegos integrados siguen abiertos. Los demás emuladores solo siguen abiertos en dispositivos con root.</string>
     <string name="settings_emulators_check_updates_title">Buscar actualizaciones</string>
-    <string name="settings_emulators_check_updates_subtitle">Buscar actualizaciones de emuladores</string>
     <plurals name="settings_emulators_check_updates_available">
         <item quantity="one">%d actualización disponible</item>
         <item quantity="many">%d actualizaciones disponibles</item>
@@ -1933,6 +1891,11 @@
     <string name="settings_platform_extension_title">Extensión de archivo</string>
     <string name="settings_platform_extension_default">Predeterminada</string>
     <string name="settings_platform_display_target_title">Pantalla de destino</string>
+    <string name="settings_platform_performance_profile_title">Perfil de rendimiento</string>
+    <string name="settings_platform_performance_profile_inherit">Usar el predeterminado (%1$s)</string>
+    <string name="settings_platform_performance_profile_none">Sin cambios</string>
+    <string name="settings_platform_performance_profile_stock">De fábrica</string>
+    <string name="settings_platform_performance_profile_unavailable">No disponible en este dispositivo</string>
     <string name="settings_platform_display_target_default">Predeterminada</string>
     <string name="settings_platform_display_target_default_resolved">Predeterminada (%1$s)</string>
     <string name="settings_platform_display_target_presentation">Pantalla de presentación</string>
@@ -1941,7 +1904,6 @@
     <string name="settings_platform_legacy_mode_title">Modo heredado</string>
     <string name="settings_platform_legacy_mode_subtitle">Usar URI file:// para Drastic</string>
     <string name="settings_platform_launch_args_title">Argumentos de inicio</string>
-    <string name="settings_platform_launch_args_subtitle">Personaliza cómo Argosy inicia este emulador</string>
     <string name="settings_platform_builtin_video_title">A/V y rendimiento integrados</string>
     <string name="settings_platform_builtin_video_subtitle">Anulaciones de pantalla y rendimiento</string>
     <string name="settings_platform_builtin_controls_title">Controles integrados</string>
@@ -1949,7 +1911,6 @@
     <string name="settings_platform_builtin_saves_title">Partidas guardadas integradas</string>
     <string name="settings_platform_builtin_saves_subtitle">Anulaciones de estados guardados y carpetas</string>
     <string name="settings_platform_core_options_title">Opciones del core</string>
-    <string name="settings_platform_core_options_subtitle">Ajustes por core para esta plataforma</string>
     <string name="settings_platform_emulator_options_title">Opciones del emulador</string>
     <string name="settings_platform_emulator_options_subtitle">Archivos de configuración y sus valores</string>
     <string name="settings_platform_peanuts_build_folder_title">Carpeta de compilaciones de Peanuts</string>
@@ -1993,7 +1954,6 @@
         <item quantity="many">%d claves</item>
         <item quantity="other">%d claves</item>
     </plurals>
-    <string name="settings_emulator_options_footer_files">Archivos</string>
     <string name="settings_emulator_options_edit_applying">Aplicando el cambio</string>
     <string name="settings_emulator_options_option_blocked">%1$s (%2$s)</string>
     <string name="settings_emulator_options_undo_title">Deshacer cambio</string>
@@ -2062,7 +2022,6 @@
     <string name="settings_platform_memcard_unselected_subtitle">Se encontraron varias tarjetas de memoria. Elige la que usa la sincronización de guardados.</string>
 
     <string name="settings_platform_sync_toggle_title">Sincronización activada</string>
-    <string name="settings_platform_sync_toggle_subtitle">Incluir esta plataforma en la sincronización de la biblioteca</string>
     <string name="settings_platform_library_visibility_title">Mostrar en la biblioteca</string>
     <string name="settings_platform_library_visibility_subtitle">Mostrar los juegos de esta plataforma en Inicio y en la Biblioteca</string>
     <string name="settings_platform_stat_source">Origen</string>
@@ -2074,7 +2033,6 @@
     <string name="settings_platform_skip_full_sync_subtitle">La sincronización incremental sigue buscando cambios</string>
     <string name="settings_platform_sync_now_title">Sincronizar ahora</string>
     <string name="settings_platform_sync_now_busy">Sincronización en curso...</string>
-    <string name="settings_platform_sync_now_subtitle">Sincronizar esta plataforma con RomM</string>
     <string name="settings_platform_sync_now_offline">No disponible mientras el servidor esté sin conexión</string>
 
     <string name="settings_platform_download_defaults_title">Descargas predeterminadas</string>
@@ -2125,7 +2083,20 @@
     <string name="settings_platform_bios_install_subtitle">Copiar BIOS a %1$s</string>
     <string name="settings_platform_bios_install_fallback">emulador</string>
     <string name="settings_platform_bios_copy_title">Copiar a...</string>
-    <string name="settings_platform_bios_copy_subtitle">Copiar los archivos BIOS a otra carpeta</string>
+    <string name="settings_platform_bios_folder_title">Carpeta BIOS del emulador</string>
+    <string name="settings_platform_bios_folder_source_custom">Personalizada</string>
+    <string name="settings_platform_bios_folder_source_retroarch">De RetroArch</string>
+    <string name="settings_platform_bios_folder_source_default">Predeterminada</string>
+    <string name="settings_platform_bios_folder_type_button">Escribir ruta</string>
+    <string name="settings_platform_bios_folder_footer_type">Escribir ruta</string>
+    <string name="settings_platform_bios_folder_picker_title">Carpeta BIOS de %1$s</string>
+    <string name="settings_platform_bios_folder_editor_title">Carpeta BIOS de %1$s</string>
+    <string name="settings_platform_bios_folder_editor_label">Ruta de la carpeta</string>
+    <string name="settings_platform_bios_folder_editor_save">Guardar</string>
+    <string name="settings_platform_bios_folder_editor_cancel">Cancelar</string>
+    <string name="settings_platform_bios_folder_editor_error">Escribe una ruta completa que empiece por /</string>
+    <string name="settings_bios_distribute_failure_open_emulator_once">Abre este emulador una vez para que cree sus carpetas y vuelve a intentarlo</string>
+    <string name="settings_bios_distribute_failure_folder_needs_root">Crear esta carpeta BIOS requiere acceso root. Elige una carpeta que ya exista.</string>
 
     <!-- ===== GameNative folders panel ===== -->
 
@@ -2159,26 +2130,21 @@
     <string name="settings_library_layout_title">Diseño</string>
     <string name="settings_library_layout_grid">Cuadrícula</string>
     <string name="settings_library_layout_list">Lista</string>
-    <string name="settings_library_list_style_title">Estilo de lista</string>
-    <string name="settings_library_list_style_relaxed">Espacioso</string>
-    <string name="settings_library_list_style_compact">Compacto</string>
     <string name="settings_library_box_art_title">Carátula</string>
     <string name="settings_library_box_art_subtitle">Muestra una caja 3D en los juegos que la tienen</string>
     <string name="settings_library_box_art_option_2d">Portada 2D</string>
     <string name="settings_library_box_art_option_3d">Caja 3D</string>
     <string name="settings_library_grid_density_title">Densidad de cuadrícula</string>
-    <string name="settings_library_grid_density_compact">Compacta</string>
-    <string name="settings_library_grid_density_normal">Normal</string>
-    <string name="settings_library_grid_density_spacious">Espaciosa</string>
+    <string name="settings_library_grid_density_large">Grande</string>
+    <string name="settings_library_grid_density_medium">Mediana</string>
+    <string name="settings_library_grid_density_small">Pequeña</string>
 
     <string name="settings_library_default_sort_title">Orden predeterminado</string>
     <string name="settings_library_default_sort_value_ascending">%1$s ^</string>
     <string name="settings_library_default_sort_value_descending">%1$s v</string>
 
     <string name="settings_library_installed_first_title">Instalados primero</string>
-    <string name="settings_library_installed_first_subtitle">Agrupar antes que el resto los juegos que has descargado</string>
     <string name="settings_library_favorites_first_title">Favoritos primero</string>
-    <string name="settings_library_favorites_first_subtitle">Agrupar tus favoritos antes que el resto</string>
 
     <string name="settings_library_default_platform_title">Plataforma predeterminada</string>
     <string name="settings_library_default_source_title">Filtro predeterminado</string>
@@ -2242,6 +2208,18 @@
     <string name="settings_hotkeys_action_sun_brighter">Subir luz solar</string>
     <string name="settings_hotkeys_action_sun_dimmer">Bajar luz solar</string>
     <string name="settings_hotkeys_action_recenter_gyro_aim">Centrar puntería con giroscopio</string>
+    <string name="settings_hotkeys_action_next_screen_layout">Siguiente diseño de pantalla</string>
+    <string name="settings_platform_section_ds_layout">Diseño de pantalla</string>
+    <string name="settings_platform_ds_layout_upright_title">Vertical</string>
+    <string name="settings_platform_ds_layout_sideways_title">Horizontal</string>
+    <string name="settings_ds_screen_layout_top_bottom">Arriba/Abajo</string>
+    <string name="settings_ds_screen_layout_bottom_top">Abajo/Arriba</string>
+    <string name="settings_ds_screen_layout_side_by_side">Lado a lado</string>
+    <string name="settings_ds_screen_layout_side_by_side_swapped">Lado a lado (invertido)</string>
+    <string name="settings_ds_screen_layout_top_only">Solo arriba</string>
+    <string name="settings_ds_screen_layout_bottom_only">Solo abajo</string>
+    <string name="settings_ds_screen_layout_hybrid_top">Híbrido (arriba grande)</string>
+    <string name="settings_ds_screen_layout_hybrid_bottom">Híbrido (abajo grande)</string>
 
     <!-- ===== Input mapping modal (Settings > components > InputMappingModal) ===== -->
 
@@ -2363,7 +2341,6 @@
     <string name="settings_romm_config_connect_pair_title">Vincular dispositivo</string>
     <string name="settings_romm_config_connect_title">Conectar</string>
     <string name="settings_romm_config_connect_device_subtitle">Generar un código QR de vinculación</string>
-    <string name="settings_romm_config_connect_subtitle">Conectar al servidor RomM</string>
     <string name="settings_romm_config_certificate_title">Añadir certificado</string>
     <string name="settings_romm_config_certificate_subtitle">Confiar en un servidor con una autoridad certificadora privada</string>
     <plurals name="settings_romm_config_certificate_subtitle_count">
@@ -2374,11 +2351,9 @@
     <string name="settings_romm_config_certificate_import_failed">Ese archivo no es un certificado legible.</string>
     <string name="settings_romm_config_error_untrusted_certificate">Este dispositivo no confía en el certificado del servidor. Añade el certificado para conectarte.</string>
     <string name="settings_romm_config_cancel_title">Cancelar</string>
-    <string name="settings_romm_config_cancel_subtitle">Volver a los ajustes del servidor</string>
     <string name="settings_romm_device_pairing_title">Escanea para vincular</string>
     <string name="settings_romm_device_pairing_subtitle">Escanea este código con tu teléfono y luego aprueba este dispositivo en RomM.</string>
     <string name="settings_romm_device_pairing_cancel_title">Cancelar</string>
-    <string name="settings_romm_device_pairing_cancel_subtitle">Detener la vinculación</string>
 
     <!-- ===== RomM config form, signed-in address cards ===== -->
 
@@ -2421,9 +2396,7 @@
     <string name="settings_jellyfin_config_server_address_label">Dirección del servidor</string>
     <string name="settings_jellyfin_config_server_address_placeholder">https://jellyfin.example.com</string>
     <string name="settings_jellyfin_config_save_title">Guardar</string>
-    <string name="settings_jellyfin_config_save_subtitle">Usar esta dirección para tu biblioteca multimedia</string>
     <string name="settings_jellyfin_config_cancel_title">Cancelar</string>
-    <string name="settings_jellyfin_config_cancel_subtitle">Volver a los ajustes de Jellyfin</string>
 
     <!-- ===== Jellyfin sign-in form (Settings > components > JellyfinSignInForm) ===== -->
 
@@ -2431,13 +2404,11 @@
     <string name="settings_jellyfin_signin_password_label">Contraseña</string>
     <string name="settings_jellyfin_signin_submitting_title">Iniciando sesión...</string>
     <string name="settings_jellyfin_signin_submit_title">Iniciar sesión</string>
-    <string name="settings_jellyfin_signin_submit_subtitle">Usar esta cuenta para tu biblioteca multimedia</string>
     <string name="settings_jellyfin_signin_cancel_title">Cancelar</string>
-    <string name="settings_jellyfin_signin_cancel_subtitle">Volver a los ajustes de Jellyfin</string>
 
     <!-- ===== Emulator picker popup (Settings > components > EmulatorPickerPopup) ===== -->
 
-    <string name="settings_emulator_picker_title">SELECCIONAR EMULADOR</string>
+    <string name="settings_emulator_picker_title">Seleccionar emulador</string>
     <string name="settings_emulator_picker_auto_name">Auto</string>
     <string name="settings_emulator_picker_auto_subtitle">Usar el emulador recomendado</string>
     <string name="settings_emulator_picker_installed_downloading_progress">Descargando %1$d%%</string>
@@ -2460,7 +2431,7 @@
 
     <!-- ===== Variant picker modal (Settings > components > VariantPickerModal) ===== -->
 
-    <string name="settings_variant_picker_title">SELECCIONAR VERSIÓN</string>
+    <string name="settings_variant_picker_title">Seleccionar versión</string>
     <string name="settings_variant_picker_hint_navigate">Navegar</string>
     <string name="settings_variant_picker_hint_select">Seleccionar</string>
     <string name="settings_variant_picker_hint_cancel">Cancelar</string>
@@ -2477,12 +2448,12 @@
 
     <!-- ===== Region picker popup (Settings > components > RegionPickerPopup) ===== -->
 
-    <string name="settings_region_picker_title">SELECCIONAR REGIONES</string>
+    <string name="settings_region_picker_title">Seleccionar regiones</string>
     <string name="settings_region_picker_subtitle_toggle">Activa las regiones a incluir o excluir durante la sincronización</string>
     <string name="settings_region_picker_hint_navigate">Navegar</string>
     <string name="settings_region_picker_hint_toggle">Alternar</string>
     <string name="settings_region_picker_hint_close">Cerrar</string>
-    <string name="settings_region_priority_title">PRIORIDAD DE REGIÓN</string>
+    <string name="settings_region_priority_title">Prioridad de región</string>
     <string name="settings_region_priority_subtitle">Cuando un juego tiene copias de varias regiones, se muestra la región más alta de esta lista</string>
     <string name="settings_region_priority_hint_reorder">Reordenar</string>
     <string name="settings_region_priority_hint_close">Cerrar</string>
@@ -2491,7 +2462,7 @@
 
     <!-- ===== Driver version picker modal (Settings > components > DriverVersionPickerModal) ===== -->
 
-    <string name="settings_driver_picker_title">SELECCIONAR VERSIÓN</string>
+    <string name="settings_driver_picker_title">Seleccionar versión</string>
     <string name="settings_driver_picker_empty">No hay versiones disponibles</string>
     <string name="settings_driver_picker_hint_hide">Ocultar</string>
     <string name="settings_driver_picker_hint_close">Cerrar</string>
@@ -2513,11 +2484,48 @@
     <!-- ===== Shader picker modal (Settings > components > ShaderPickerModal) ===== -->
 
     <string name="settings_shader_picker_title">AÑADIR SHADER</string>
-    <string name="settings_shader_picker_hint_section">Sección</string>
     <string name="settings_shader_picker_hint_add">Añadir</string>
     <string name="settings_shader_picker_hint_cancel">Cancelar</string>
     <string name="settings_shader_picker_custom_badge">Personalizado</string>
     <string name="settings_shader_picker_download_badge">Descargar</string>
+    <string name="settings_shader_picker_failed_badge">Error</string>
+    <string name="settings_shader_picker_remote_loading">Cargando ajustes preestablecidos en línea</string>
+    <string name="settings_shader_picker_remote_failed">Ajustes preestablecidos en línea no disponibles</string>
+    <string name="settings_shader_picker_sources_header">Tus fuentes</string>
+    <string name="settings_shader_picker_action_add_github">Añadir desde GitHub</string>
+    <string name="settings_shader_picker_action_import_file">Importar archivo</string>
+    <string name="settings_shader_picker_source_loading">Cargando</string>
+    <string name="settings_shader_picker_source_failed">No disponible, selecciona para reintentar</string>
+    <string name="settings_shader_picker_source_empty">Sin ajustes preestablecidos compatibles</string>
+    <string name="settings_shader_picker_hint_remove_source">Quitar</string>
+    <string name="settings_shader_picker_importing">Importando</string>
+    <string name="settings_shader_import_error_missing">Error al importar. Faltan archivos: %1$s</string>
+    <string name="settings_shader_import_error_no_presets">El archivo comprimido no tiene ajustes .glslp ni .slangp</string>
+    <string name="settings_shader_import_error_failed">No se pudo importar este archivo</string>
+    <string name="settings_shader_import_browser_title">Importar shader</string>
+    <string name="settings_shader_source_entry_title">Añadir desde GitHub</string>
+    <string name="settings_shader_source_entry_field">URL del repositorio</string>
+    <string name="settings_shader_source_entry_placeholder">github.com/owner/repo</string>
+    <string name="settings_shader_source_entry_message">Muestra los ajustes .glslp y .slangp de un repositorio de GitHub. Añade /tree/branch/folder para una sola rama o carpeta.</string>
+    <string name="settings_shader_source_entry_add">Añadir</string>
+    <string name="settings_shader_source_entry_cancel">Cancelar</string>
+    <string name="settings_shader_source_error_invalid">Introduce la URL de un repositorio de GitHub, como github.com/owner/repo</string>
+    <string name="settings_shader_source_error_builtin">La biblioteca de shaders ya incluye este repositorio</string>
+    <string name="settings_shader_source_remove_title">¿Quitar %1$s?</string>
+    <string name="settings_shader_source_remove_message">Los ajustes descargados de él siguen instalados.</string>
+    <string name="settings_shader_source_remove_confirm">Quitar</string>
+    <string name="settings_shader_picker_library_header">Biblioteca de shaders</string>
+    <string name="settings_shader_picker_built_in_header">Integrados</string>
+    <plurals name="settings_shader_picker_library_presets">
+        <item quantity="one">%d ajuste preestablecido</item>
+        <item quantity="many">%d ajustes preestablecidos</item>
+        <item quantity="other">%d ajustes preestablecidos</item>
+    </plurals>
+    <plurals name="settings_shader_picker_library_installed">
+        <item quantity="one">%d instalado</item>
+        <item quantity="many">%d instalados</item>
+        <item quantity="other">%d instalados</item>
+    </plurals>
 
     <!-- ===== Sound picker popup (Settings > components > SoundPickerPopup) ===== -->
 
@@ -2529,9 +2537,10 @@
     <string name="settings_app_picker_title">Seleccionar app - %1$s</string>
     <string name="settings_app_picker_intro">Argosy no tiene ningún emulador conocido instalado para esta plataforma. Elige cualquier app para iniciar los juegos; después puedes ajustar cómo Argosy la invoca desde Argumentos de inicio.</string>
     <string name="settings_app_picker_empty">No se encontraron apps que se puedan iniciar.</string>
-    <string name="settings_emulator_picker_custom_label">Personalizado</string>
-    <string name="settings_app_picker_create_profile_title">Guardar como perfil de emulador personalizado</string>
-    <string name="settings_app_picker_create_profile_subtitle">Crea un perfil JSON en Argosy/emulators/ para activar Ruta de guardados y sincronización</string>
+    <string name="settings_emulator_picker_installed_custom_label">Instalado · Personalizado</string>
+    <string name="settings_app_picker_create_profile_title">Guardar como emulador personalizado</string>
+    <string name="settings_app_picker_create_profile_subtitle">Crea un archivo en %1$s para que Argosy pueda abrir esta app y encontrar sus partidas guardadas</string>
+    <string name="settings_app_picker_profile_saved_subtitle">Guardado en %1$s</string>
     <string name="settings_app_picker_profile_created_title">Perfil de emulador personalizado creado</string>
     <string name="settings_app_picker_profile_exists_title">Perfil de emulador personalizado cargado</string>
     <string name="settings_app_picker_profile_error_title">No se pudo crear el perfil personalizado</string>
@@ -2544,16 +2553,51 @@
     <string name="settings_custom_emulator_err_invalid_json">%1$s: sintaxis JSON no válida</string>
     <string name="settings_custom_emulator_err_schema_version">%1$s: schemaVersion no compatible (se esperaba %2$s)</string>
     <string name="settings_custom_emulator_err_structure">%1$s: entrada JSON no válida (%2$s)</string>
-    <string name="settings_custom_emulator_err_invalid_id">%1$s: id faltante o no válido</string>
-    <string name="settings_custom_emulator_err_display_name">%1$s: falta displayName</string>
+    <string name="settings_custom_emulator_err_invalid_id">%1$s: el id debe empezar por custom- y usar solo a-z, 0-9, - y _</string>
+    <string name="settings_custom_emulator_err_reserved_id">%1$s: el id %2$s está reservado para un emulador integrado</string>
+    <string name="settings_custom_emulator_err_duplicate_id">%1$s: el id %2$s ya está definido en %3$s</string>
+    <string name="settings_custom_emulator_err_file_too_large">%1$s: el archivo supera los 256 KB</string>
+    <string name="settings_custom_emulator_err_package_pattern">%1$s: el patrón de paquete debe empezar con dos partes fijas del nombre (%2$s)</string>
+    <string name="settings_custom_emulator_err_pattern_conflict">%1$s: el patrón de paquete coincide con el emulador integrado %2$s</string>
+    <string name="settings_custom_emulator_err_path">%1$s: la carpeta debe estar en el almacenamiento compartido o en la carpeta Android/data de la propia app, sin .. (%2$s)</string>
+    <string name="settings_custom_emulator_err_handler_builtin">%1$s: este gestor de partidas guardadas necesita un emulador integrado (%2$s)</string>
+    <string name="settings_custom_emulator_err_display_name">%1$s: displayName no válido o faltante</string>
     <string name="settings_custom_emulator_err_platforms">%1$s: falta platforms</string>
     <string name="settings_custom_emulator_err_unknown_platform">%1$s: plataforma desconocida (%2$s)</string>
     <string name="settings_custom_emulator_err_package_name">%1$s: packageName faltante o no válido</string>
-    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: el paquete %2$s pertenece a un emulador integrado; usa su id para sobrescribirlo</string>
+    <string name="settings_custom_emulator_err_builtin_conflict">%1$s: packageName pertenece al emulador integrado %2$s</string>
     <string name="settings_custom_emulator_err_launch">%1$s: ajuste de inicio no válido (%2$s)</string>
     <string name="settings_custom_emulator_err_saves">%1$s: ajuste de guardado no válido (%2$s)</string>
     <string name="settings_custom_emulator_err_states">%1$s: ajuste de estado no válido (%2$s)</string>
     <string name="settings_custom_emulator_err_release_source">%1$s: releaseSource no válido (%2$s)</string>
+    <string name="settings_shell_header_custom_emulators">Emuladores personalizados</string>
+    <string name="settings_emulators_custom_title">Emuladores personalizados</string>
+    <string name="settings_emulators_custom_none">Añade apps que Argosy aún no conoce</string>
+    <plurals name="settings_emulators_custom_loaded">
+        <item quantity="one">%1$d cargado</item>
+        <item quantity="many">%1$d cargados</item>
+        <item quantity="other">%1$d cargados</item>
+    </plurals>
+    <plurals name="settings_emulators_custom_problems">
+        <item quantity="one">%1$d problema encontrado</item>
+        <item quantity="many">%1$d problemas encontrados</item>
+        <item quantity="other">%1$d problemas encontrados</item>
+    </plurals>
+    <string name="settings_custom_emulators_reload_title">Recargar</string>
+    <string name="settings_custom_emulators_reload_subtitle">Volver a leer los archivos de %1$s</string>
+    <string name="settings_custom_emulators_empty_title">Aún no hay emuladores personalizados</string>
+    <string name="settings_custom_emulators_empty_subtitle">Pon archivos .json en %1$s del almacenamiento compartido y recarga</string>
+    <string name="settings_custom_emulators_file_not_loaded">No cargado</string>
+    <plurals name="settings_custom_emulators_file_loaded">
+        <item quantity="one">%1$d cargado</item>
+        <item quantity="many">%1$d cargados</item>
+        <item quantity="other">%1$d cargados</item>
+    </plurals>
+    <plurals name="settings_custom_emulators_file_partial">
+        <item quantity="one">%1$d cargados, %2$d problema</item>
+        <item quantity="many">%1$d cargados, %2$d problemas</item>
+        <item quantity="other">%1$d cargados, %2$d problemas</item>
+    </plurals>
     <string name="settings_platform_custom_emulator_warning_title">Error de configuración de emulador personalizado</string>
     <plurals name="settings_platform_custom_emulator_warning_count">
         <item quantity="one">%1$d problema</item>
@@ -2636,7 +2680,7 @@
     <!-- ===== Path config item (shared row inside PlatformSettingsModal and the per-game
          settings modal) ===== -->
 
-    <string name="settings_path_config_coming_soon">(próximamente)</string>
+    <string name="settings_path_config_coming_soon">Próximamente</string>
     <string name="settings_path_config_reset_button">Restablecer</string>
     <string name="settings_path_config_change_button">Cambiar</string>
     <string name="settings_path_config_auto_label">(auto)</string>
@@ -2666,9 +2710,9 @@
 
     <!-- ===== Save path option item (shared row inside SavePathModal) ===== -->
 
-    <string name="settings_save_path_option_custom_badge">(personalizada)</string>
-    <string name="settings_save_path_option_detected_badge">(detectada)</string>
-    <string name="settings_save_path_option_coming_soon">(próximamente)</string>
+    <string name="settings_save_path_option_custom_badge">Personalizada</string>
+    <string name="settings_save_path_option_detected_badge">Detectada</string>
+    <string name="settings_save_path_option_coming_soon">Próximamente</string>
     <string name="settings_save_path_option_reset_button">Restablecer</string>
     <string name="settings_save_path_option_change_button">Cambiar</string>
     <string name="settings_save_path_option_not_configured">No configurada</string>
@@ -2822,12 +2866,7 @@
     <string name="settings_launch_args_flag_grant_uri_label">Conceder URI de lectura</string>
     <string name="settings_launch_args_flag_clear_top_label">Borrar superior</string>
 
-    <!-- ===== HudCorner display labels ===== -->
 
-    <string name="settings_hudcorner_top_left">Superior izquierda</string>
-    <string name="settings_hudcorner_top_right">Superior derecha</string>
-    <string name="settings_hudcorner_bottom_left">Inferior izquierda</string>
-    <string name="settings_hudcorner_bottom_right">Inferior derecha</string>
 
     <!-- ===== ShaderPickerModal: category headers ===== -->
 
@@ -2913,7 +2952,6 @@
     <!-- ===== Top level of the settings screen: Language row ===== -->
 
     <string name="settings_main_language_title">Idioma</string>
-    <string name="settings_main_language_subtitle">Cambia el texto en todo el lanzador</string>
     <string name="settings_main_language_system_default">Predeterminado del sistema</string>
 
     <string name="settings_main_play_time_title">Tiempo de juego</string>
@@ -2928,7 +2966,6 @@
     <string name="settings_play_time_last_month_title">Resumen del mes pasado</string>
     <string name="settings_play_time_last_month_subtitle">Tiempo de juego, nuevos favoritos y logros del mes pasado</string>
     <string name="settings_play_time_loading_title">Leyendo sesiones...</string>
-    <string name="settings_play_time_loading_message">Tus patrones de juego aparecerán en un momento.</string>
     <string name="settings_play_time_empty_title">Aún no hay sesiones de juego</string>
     <string name="settings_play_time_empty_message">Juega a algo y tus patrones se irán formando aquí. Actualiza desde RomM para incluir las sesiones de tus otros dispositivos.</string>
     <string name="settings_play_time_summary_empty">Aún no has jugado nada. Empieza una partida y aparecerá aquí.</string>
@@ -3018,7 +3055,6 @@
     <string name="settings_play_time_romm_last_refresh_title">Última actualización</string>
     <string name="settings_play_time_romm_last_refresh_never">Nunca</string>
     <string name="settings_play_time_romm_upload_title">Subir ahora</string>
-    <string name="settings_play_time_romm_upload_subtitle">Enviar las sesiones locales a RomM</string>
     <string name="settings_play_time_romm_upload_busy">Subiendo...</string>
     <string name="settings_play_time_romm_upload_offline">Conéctate a RomM para subir</string>
     <string name="settings_play_time_romm_upload_result">%1$d enviadas, %2$d ya en RomM, %3$d rechazadas</string>
@@ -3094,12 +3130,9 @@
     <string name="settings_client_cert_modal_title_none">No se ha importado ningún certificado de cliente</string>
     <string name="settings_client_cert_modal_title_active">%1$s · válido hasta %2$s</string>
     <string name="settings_client_cert_use_romm_title">Usar para RomM</string>
-    <string name="settings_client_cert_use_romm_subtitle">Presentar este certificado al conectar con tu servidor RomM</string>
     <string name="settings_client_cert_use_jellyfin_title">Usar para Jellyfin</string>
-    <string name="settings_client_cert_use_jellyfin_subtitle">Presentar este certificado al conectar con tu servidor Jellyfin</string>
     <string name="settings_client_cert_import_subtitle">Elige un archivo .p12 o .pfx con el certificado y su clave privada</string>
     <string name="settings_client_cert_replace_subtitle">Importar otro archivo .p12 o .pfx en lugar de este</string>
-    <string name="settings_client_cert_remove_subtitle">Borrar el certificado y su clave privada de este dispositivo</string>
     <string name="settings_client_cert_import">Importar certificado…</string>
     <string name="settings_client_cert_replace">Reemplazar certificado…</string>
     <string name="settings_client_cert_remove">Eliminar certificado</string>
@@ -3131,6 +3164,7 @@
     <string name="settings_search_crumb_interface">Interfaz</string>
     <string name="settings_search_crumb_box_art">Carátula</string>
     <string name="settings_search_crumb_controller_grip">Agarre del mando</string>
+    <string name="settings_search_crumb_overlay_editor">Superposición del juego</string>
     <string name="settings_search_crumb_saves">Guardados</string>
     <string name="settings_search_crumb_sync_settings">Ajustes de sincronización</string>
     <string name="settings_search_crumb_social">Social</string>
@@ -3143,9 +3177,12 @@
     <string name="settings_search_crumb_presentation">Presentación</string>
     <string name="settings_search_crumb_library_view">Biblioteca</string>
     <string name="settings_search_crumb_navigation">Navegación</string>
+    <string name="settings_search_crumb_game_buttons">Botones del mando</string>
     <string name="settings_search_crumb_builtin_video">A/V y rendimiento</string>
     <string name="settings_search_crumb_builtin_controls">Controles</string>
     <string name="settings_search_crumb_builtin_saves">Partidas guardadas</string>
     <string name="settings_search_label_home_layout_selector">Diseño</string>
     <string name="settings_search_label_platform_emulator">Emulador</string>
+    <string name="settings_interface_section_overlay">Superposición</string>
+    <string name="settings_builtin_section_overlay">Superposición</string>
 </resources>

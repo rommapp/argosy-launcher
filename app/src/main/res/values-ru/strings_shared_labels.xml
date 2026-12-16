@@ -107,6 +107,8 @@
     <string name="home_grid_tile_stat_played">Сыграно</string>
     <string name="home_grid_tile_stat_achievements">Достижения</string>
     <string name="home_grid_tile_stat_released">Выпущено</string>
+    <string name="home_grid_tile_stat_line">%2$s: %1$s</string>
+    <string name="home_grid_cell_stat_line">%2$s: %1$s</string>
 
     <!-- ================= Media tile setup notice (add-to-grid download prompt) ================= -->
 

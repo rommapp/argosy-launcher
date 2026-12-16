@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import com.nendo.argosy.ui.primitives.BusyIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,10 +43,9 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
 import com.nendo.argosy.ui.input.ModalInputEffect
-import com.nendo.argosy.ui.primitives.ModalActionButton
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalLauncherTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.formatBytes
 
@@ -68,7 +70,7 @@ fun HardResetModal(
     onDismiss: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
-    val semanticColors = LocalLauncherTheme.current.semanticColors
+    val semanticColors = LocalArgosyTheme.current
     val gamepadInputHandler = LocalGamepadInputHandler.current
     val tracker = remember { GamepadHoldTracker() }
     var focusIndex by remember { mutableIntStateOf(FOCUS_CANCEL) }
@@ -177,7 +179,7 @@ fun HardResetModal(
     Modal(
         title = stringResource(R.string.settings_hard_reset_title),
         subtitle = stringResource(R.string.settings_hard_reset_subtitle),
-        subtitleColor = theme.destructive,
+        subtitleColor = theme.statusCritical,
         baseWidth = Dimens.modalWidthXl,
         onDismiss = if (isResetting) null else onDismiss
     ) {
@@ -205,14 +207,14 @@ fun HardResetModal(
                         formatBytes(preview.keepBytes)
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = semanticColors.success
+                    color = semanticColors.statusGood
                 )
             }
             Spacer(modifier = Modifier.height(Dimens.spacingMd))
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
                 ScopeList(
                     header = stringResource(R.string.settings_hard_reset_deletes_header),
-                    headerColor = theme.destructive,
+                    headerColor = theme.statusCritical,
                     items = listOf(
                         stringResource(R.string.settings_hard_reset_deletes_files),
                         stringResource(R.string.settings_hard_reset_deletes_database),
@@ -222,7 +224,7 @@ fun HardResetModal(
                 )
                 ScopeList(
                     header = stringResource(R.string.settings_hard_reset_keeps_header),
-                    headerColor = semanticColors.success,
+                    headerColor = semanticColors.statusGood,
                     items = listOf(
                         stringResource(R.string.settings_hard_reset_keeps_adopted_files),
                         stringResource(R.string.settings_hard_reset_keeps_sign_ins),
@@ -242,7 +244,7 @@ fun HardResetModal(
                         localHistory
                     ),
                     style = MaterialTheme.typography.titleSmall,
-                    color = semanticColors.warning
+                    color = semanticColors.statusWarning
                 )
             }
             if (blocked) {
@@ -254,7 +256,7 @@ fun HardResetModal(
                         pendingUploads
                     ),
                     style = MaterialTheme.typography.titleSmall,
-                    color = semanticColors.warning
+                    color = semanticColors.statusWarning
                 )
                 Text(
                     text = if (canSyncNow) {
@@ -263,7 +265,7 @@ fun HardResetModal(
                         stringResource(R.string.settings_hard_reset_sync_first_disconnected)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
         }
@@ -276,10 +278,9 @@ fun HardResetModal(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CircularProgressIndicator(
+                BusyIndicator(
                     modifier = Modifier.size(Dimens.iconSm),
-                    strokeWidth = Dimens.borderMedium,
-                    color = theme.destructive
+                    tint = theme.statusCritical
                 )
                 Spacer(modifier = Modifier.width(Dimens.spacingSm))
                 Text(
@@ -295,19 +296,17 @@ fun HardResetModal(
                 horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                ModalActionButton(
+                ActionButton(
                     label = stringResource(R.string.settings_hard_reset_cancel_button),
-                    tint = theme.focusAccent,
-                    restLabelColor = theme.textPrimary,
+                    icon = Icons.Default.Close,
                     focused = focusIndex == FOCUS_CANCEL,
                     onClick = onDismiss,
                     modifier = Modifier.height(buttonHeight)
                 )
                 if (blocked) {
-                    ModalActionButton(
+                    ActionButton(
                         label = stringResource(R.string.settings_hard_reset_sync_now_button),
-                        tint = theme.focusAccent,
-                        restLabelColor = theme.textPrimary,
+                        icon = Icons.Default.Sync,
                         focused = focusIndex == FOCUS_ACTION,
                         enabled = canSyncNow,
                         onClick = { activateSyncNow() },
@@ -342,13 +341,13 @@ private fun ScopeList(header: String, headerColor: Color, items: List<String>, m
                 Text(
                     text = "-",
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textMute
+                    color = theme.textFaint
                 )
                 Spacer(modifier = Modifier.width(Dimens.spacingXs))
                 Text(
                     text = item,
                     style = MaterialTheme.typography.bodySmall,
-                    color = theme.textDim
+                    color = theme.textSecondary
                 )
             }
         }

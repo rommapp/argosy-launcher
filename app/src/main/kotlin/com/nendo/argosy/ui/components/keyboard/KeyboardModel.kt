@@ -9,6 +9,7 @@ enum class FunctionKey(val token: String) {
     SYMBOLS("symbols"),
     LETTERS("letters"),
     LAYOUT("layout"),
+    RETURN("return"),
     ENTER("enter");
 
     companion object {
@@ -115,7 +116,8 @@ data class KeyboardSession(
     val canSubmit: Boolean = true,
     val enabled: Boolean = true,
     val maxLength: Int? = null,
-    val initialFocus: KeyPosition? = null
+    val initialFocus: KeyPosition? = null,
+    val multiLine: Boolean = false
 )
 
 enum class ShiftState { OFF, ONCE, LOCKED }
@@ -150,7 +152,8 @@ data class KeyboardUiState(
     val localeTag: String? = null,
     val pasteAvailable: Boolean = false,
     val pasteFocused: Boolean = false,
-    val focusOutside: Boolean = false
+    val focusOutside: Boolean = false,
+    val multiLine: Boolean = false
 ) {
     val units: Float get() = rows.maxOfOrNull { row -> row.keys.sumOf { it.width.toDouble() }.toFloat() } ?: 1f
 

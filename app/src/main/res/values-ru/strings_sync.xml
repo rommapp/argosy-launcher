@@ -28,6 +28,8 @@
     <string name="sync_blocked_access_denied_switch_detail">Ваше устройство блокирует доступ к данным сохранений %1$s. Настройте внешний путь сохранения в %2$s (вне Android/data), затем укажите тот же путь в Argosy.</string>
     <string name="sync_blocked_save_damaged_title">Не удалось прочитать сохранение</string>
     <string name="sync_blocked_save_damaged_detail">Argosy не может прочитать содержимое %1$s, поэтому сохранение этой сессии не синхронизировано.</string>
+    <string name="sync_blocked_save_id_missing_title">ID игры не найден</string>
+    <string name="sync_blocked_save_id_missing_detail">Argosy не нашёл ID игры в её файле, поэтому сохранение этой сессии не синхронизировано.</string>
     <string name="sync_blocked_access_denied_emulator_fallback">эмулятора</string>
     <string name="sync_blocked_access_denied_configure_fallback">эмуляторе</string>
 
@@ -70,6 +72,8 @@
     <string name="sync_session_save_queued">Сохранено на этом устройстве. Ещё не отправлено.</string>
     <string name="sync_session_save_queued_orphan">Сохранено на этом устройстве. Ещё не отправлено.</string>
     <string name="sync_session_save_not_kept">Не удалось создать резервную копию сохранения.</string>
+    <string name="sync_save_too_large_title">Не удалось синхронизировать сохранение %1$s</string>
+    <string name="sync_save_too_large_subtitle">Оно больше, чем принимает сервер. Сохранение остаётся на этом устройстве.</string>
     <string name="sync_migration_refused_title">Не удалось перенести сохранение %1$s</string>
     <string name="sync_migration_refused_no_route">Argosy не умеет преобразовывать сохранения между этими эмуляторами</string>
     <string name="sync_migration_refused_unreadable">Папка сохранений эмулятора недоступна для чтения</string>

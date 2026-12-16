@@ -48,7 +48,7 @@ import com.nendo.argosy.ui.components.ScreenNumberChip
 import com.nendo.argosy.ui.components.preferenceContentColor
 import com.nendo.argosy.ui.components.preferenceModifier
 import com.nendo.argosy.ui.components.preferenceSecondaryColor
-import com.nendo.argosy.ui.primitives.RuledSectionHeader
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.LaunchTargetAppEntry
 import com.nendo.argosy.ui.screens.settings.LaunchTargetBlock
 import com.nendo.argosy.ui.screens.settings.LaunchTargetEntry
@@ -102,8 +102,7 @@ fun LaunchTargetsSection(uiState: SettingsUiState, viewModel: SettingsViewModel)
             if (section.focusEndIndex >= section.focusStartIndex) viewModel.setFocusIndex(section.focusStartIndex)
         },
         modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.listGap),
-        headerLock = true
+        verticalArrangement = Arrangement.spacedBy(Dimens.listGap)
     ) { row ->
         when (row) {
             LaunchTargetsRow.Intro -> Text(
@@ -188,12 +187,14 @@ private fun ScreenHeading(screen: LaunchTargetScreen, isHere: Boolean) {
     ) {
         ScreenNumberChip(number = screen.number)
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
-        RuledSectionHeader(
+        GroupHeader(
             title = role,
             modifier = Modifier.weight(1f),
+            ruled = true,
+            inset = false,
             trailing = {
                 if (isHere) {
-                    CoreTag(text = stringResource(R.string.settings_launch_targets_this_screen), color = theme.textDim)
+                    CoreTag(text = stringResource(R.string.settings_launch_targets_this_screen), color = theme.textSecondary)
                 }
             }
         )
@@ -210,12 +211,12 @@ private fun BlockLabel(block: LaunchTargetBlock, count: Int) {
         Text(
             text = label.uppercase(),
             style = MaterialTheme.typography.labelMedium,
-            color = LocalArgosyTheme.current.textDim
+            color = LocalArgosyTheme.current.textSecondary
         )
         Text(
             text = count.toString(),
             style = MaterialTheme.typography.labelMedium,
-            color = LocalArgosyTheme.current.textDim
+            color = LocalArgosyTheme.current.textSecondary
         )
     }
 }
@@ -225,7 +226,7 @@ private fun StatusLine(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = LocalArgosyTheme.current.textDim
+        color = LocalArgosyTheme.current.textSecondary
     )
 }
 
@@ -304,7 +305,7 @@ private fun EntryRow(
             if (isSet) {
                 CoreTag(text = stringResource(R.string.settings_launch_targets_tag_set), color = theme.accentInk)
             } else {
-                CoreTag(text = stringResource(R.string.settings_launch_targets_tag_default), color = theme.textDim)
+                CoreTag(text = stringResource(R.string.settings_launch_targets_tag_default), color = theme.textSecondary)
             }
         }
         if (entry.isSet) {
@@ -317,7 +318,7 @@ private fun EntryRow(
 @Composable
 private fun EntryIcon(entry: LaunchTargetEntry) {
     val context = LocalContext.current
-    val iconModifier = Modifier.size(Dimens.iconMd).clip(RoundedCornerShape(Dimens.radiusSm))
+    val iconModifier = Modifier.size(Dimens.iconMd).clip(RoundedCornerShape(Dimens.radiusSmall))
     when (entry) {
         is LaunchTargetPlatformEntry -> {
             val uri = remember(entry.slug) { PlatformIconAssets.resolveAssetUri(context, entry.slug) }

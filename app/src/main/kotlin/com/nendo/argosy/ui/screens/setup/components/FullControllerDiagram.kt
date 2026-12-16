@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -27,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Matrix
@@ -44,36 +44,47 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.input.ButtonGlyphSwaps
+import com.nendo.argosy.ui.input.ButtonGlyphs
+import com.nendo.argosy.ui.input.ControllerPosition
+import com.nendo.argosy.ui.input.positionUnder
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.util.bottomEdgeFade
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /**
- * A whole controller drawn on the Controllercons Series X outline, the one shape every layout
- * choice shares. The body, button wells and bumpers come from the art; the face buttons, sticks,
- * d-pad, menu buttons and triggers are live pieces placed over the art's own button positions.
- * Face labels follow [swaps], held inputs light from [reading], sticks and triggers draw its axis
- * deflection, and [swapped] outlines buttons a user swap moved.
+ * A whole controller on the Controllercons Series X outline. Face buttons show the marks [glyphs]
+ * prints, held inputs and axis deflection come from [reading], and [swapped] outlines buttons whose
+ * action a user swap moved. [compact] is for a small [artWidth]: Start and Select show icons, and
+ * the grips fade out. [taught] tints buttons a lesson is about; a held button still lights over it.
  */
 @Composable
 fun FullControllerDiagram(
     reading: PadReading,
-    swaps: ButtonGlyphSwaps,
+    glyphs: ButtonGlyphs,
     swapped: Set<InputButton>,
     modifier: Modifier = Modifier,
+    artWidth: Dp = ComponentDefaults.Setup.padArtWidthDp.dp,
+    compact: Boolean = false,
+    taught: Set<InputButton> = emptySet(),
 ) {
     val theme = LocalArgosyTheme.current
-    val s = LocalUiScale.current.scale
     val holdProgress = rememberHoldProgress(reading.holding)
-    val art = (ComponentDefaults.Setup.padArtWidthDp * s).dp
+    val art = artWidth
     val unit = art / ART_VIEWPORT
-    Box(modifier = modifier.size(width = art, height = unit * (ART_BOTTOM - ART_TOP)).clipToBounds()) {
+    val bottom = if (compact) COMPACT_ART_BOTTOM else ART_BOTTOM
+    Box(
+        modifier = modifier
+            .size(width = art, height = unit * (bottom - ART_TOP))
+            .clipToBounds()
+            .then(if (compact) Modifier.bottomEdgeFade(COMPACT_FADE_FRACTION) else Modifier),
+    ) {
         Box(
             modifier = Modifier
                 .wrapContentSize(Alignment.TopStart, unbounded = true)
@@ -81,32 +92,40 @@ fun FullControllerDiagram(
                 .offset(y = -unit * ART_TOP),
         ) {
             ArtLayer(R.drawable.controllercons_series_body, theme.surfaceRaised)
-            ArtLayer(R.drawable.controllercons_series_wells, theme.surfaceElevated)
-            Bumper(InputButton.LB, LeftBumper, mirrored = false, unit, reading, holdProgress)
-            Bumper(InputButton.RB, RightBumper, mirrored = true, unit, reading, holdProgress)
-            Trigger(InputButton.LT, reading.axes.leftTrigger, LeftTrigger, mirrored = false, unit, reading, holdProgress)
-            Trigger(InputButton.RT, reading.axes.rightTrigger, RightTrigger, mirrored = true, unit, reading, holdProgress)
-            Stick(InputButton.LEFT_STICK_CLICK, reading.axes.leftX, reading.axes.leftY, LeftStick, unit, reading, holdProgress)
-            Stick(InputButton.RIGHT_STICK_CLICK, reading.axes.rightX, reading.axes.rightY, RightStick, unit, reading, holdProgress)
-            DPad(DPadCenter, unit, reading, holdProgress)
+            ArtLayer(R.drawable.controllercons_series_wells, theme.surfaceOverlay)
+            Bumper(InputButton.LB, LeftBumper, mirrored = false, unit, reading, holdProgress, taught)
+            Bumper(InputButton.RB, RightBumper, mirrored = true, unit, reading, holdProgress, taught)
+            Trigger(InputButton.LT, reading.axes.leftTrigger, LeftTrigger, mirrored = false, unit, reading, holdProgress, taught)
+            Trigger(InputButton.RT, reading.axes.rightTrigger, RightTrigger, mirrored = true, unit, reading, holdProgress, taught)
+            Stick(InputButton.LEFT_STICK_CLICK, reading.axes.leftX, reading.axes.leftY, LeftStick, unit, reading, holdProgress, taught)
+            Stick(InputButton.RIGHT_STICK_CLICK, reading.axes.rightX, reading.axes.rightY, RightStick, unit, reading, holdProgress, taught)
+            DPad(DPadCenter, unit, reading, holdProgress, taught)
             val faceSize = unit * FACE_DIAMETER
             val faceGap = unit * (FACE_STEP - FACE_DIAMETER)
             Box(modifier = Modifier.placedAt(FaceCenter, unit, unit * (FACE_STEP * 2 + FACE_DIAMETER))) {
                 FaceDiamond(
                     reading = reading,
-                    swaps = swaps,
+                    glyphs = glyphs,
                     swapped = swapped,
                     holdProgress = holdProgress,
                     faceSize = faceSize,
                     gap = faceGap,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = if (compact) setupLabelStyle() else LocalArgosyType.current.row,
+                    taught = taught,
                 )
             }
             Box(
                 modifier = Modifier.placedAt(MenuCenter, unit, unit * MENU_SPAN, unit * MENU_HEIGHT),
                 contentAlignment = Alignment.Center,
             ) {
-                MenuPills(reading = reading, swaps = swaps, swapped = swapped, holdProgress = holdProgress)
+                MenuPills(
+                    reading = reading,
+                    swaps = glyphs.swaps,
+                    swapped = swapped,
+                    holdProgress = holdProgress,
+                    iconKey = (unit * MENU_HEIGHT).takeIf { compact },
+                    taught = taught,
+                )
             }
         }
     }
@@ -130,19 +149,29 @@ private fun BoxScope.Bumper(
     unit: Dp,
     reading: PadReading,
     holdProgress: () -> Float,
+    taught: Set<InputButton>,
 ) {
     val theme = LocalArgosyTheme.current
     val reduced = reducedMotion()
     val lit = reading.isLit(button)
+    val tinted = button in taught
     val holding = reading.holding == button
     val colorSpec: AnimationSpec<Color> = if (reduced) snap() else tween(Motion.durationMicro, easing = Motion.argosyEase)
     val fill by animateColorAsState(
-        targetValue = if (lit) theme.focusAccent else theme.surfaceElevated,
+        targetValue = when {
+            lit -> theme.accent
+            tinted -> taughtFill(theme)
+            else -> theme.surfaceOverlay
+        },
         animationSpec = colorSpec,
         label = "bumper-fill",
     )
     val edge by animateColorAsState(
-        targetValue = if (lit) theme.focusAccent else theme.hairlineHigh,
+        targetValue = when {
+            lit -> theme.accent
+            tinted -> taughtEdge(theme)
+            else -> theme.hairlineHigh
+        },
         animationSpec = colorSpec,
         label = "bumper-edge",
     )
@@ -192,15 +221,17 @@ private fun Trigger(
     unit: Dp,
     reading: PadReading,
     holdProgress: () -> Float,
+    taught: Set<InputButton>,
 ) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(
-        topStart = Dimens.radiusLg,
-        topEnd = Dimens.radiusLg,
-        bottomStart = Dimens.radiusSm,
-        bottomEnd = Dimens.radiusSm,
+        topStart = Dimens.radiusContainer,
+        topEnd = Dimens.radiusContainer,
+        bottomStart = Dimens.radiusSmall,
+        bottomEnd = Dimens.radiusSmall,
     )
     val held = reading.isLit(trigger)
+    val tinted = trigger in taught
     val fraction = when {
         depth > 0f -> depth.coerceAtMost(1f)
         held -> 1f
@@ -211,15 +242,23 @@ private fun Trigger(
             .placedAt(area.center, unit, unit * area.width, unit * area.height)
             .holdRing(reading.holding == trigger, holdProgress, shape, theme.textPrimary, Dimens.borderThick, mirrored)
             .clip(shape)
-            .background(theme.surfaceElevated)
-            .border(Dimens.borderThin, if (held) theme.focusAccent else theme.hairlineHigh, shape),
+            .background(if (tinted) taughtFill(theme) else theme.surfaceOverlay)
+            .border(
+                Dimens.borderThin,
+                when {
+                    held -> theme.accent
+                    tinted -> taughtEdge(theme)
+                    else -> theme.hairlineHigh
+                },
+                shape,
+            ),
     ) {
         Box(
             modifier = Modifier
                 .align(if (mirrored) Alignment.CenterEnd else Alignment.CenterStart)
                 .fillMaxHeight()
                 .fillMaxWidth(fraction)
-                .background(theme.focusAccent),
+                .background(theme.accent),
         )
         InputGlyph(
             button = trigger,
@@ -239,6 +278,7 @@ private fun Stick(
     unit: Dp,
     reading: PadReading,
     holdProgress: () -> Float,
+    taught: Set<InputButton>,
 ) {
     val theme = LocalArgosyTheme.current
     val well = unit * STICK_DIAMETER
@@ -246,6 +286,7 @@ private fun Stick(
     val active = reading.isLit(click) || hypot(x, y) > STICK_ACTIVE
     PadSurface(
         lit = false,
+        taught = click in taught,
         swapped = false,
         holding = reading.holding == click,
         holdProgress = holdProgress,
@@ -265,19 +306,20 @@ private fun Stick(
                 }
                 .size(knob)
                 .clip(CircleShape)
-                .background(if (active) theme.focusAccent else theme.textDim),
+                .background(if (active) theme.accent else theme.textSecondary),
         )
     }
 }
 
 @Composable
-private fun DPad(center: ArtPoint, unit: Dp, reading: PadReading, holdProgress: () -> Float) {
+private fun DPad(center: ArtPoint, unit: Dp, reading: PadReading, holdProgress: () -> Float, taught: Set<InputButton>) {
     val key = unit * DPAD_KEY
-    val shape = RoundedCornerShape(Dimens.radiusSm)
+    val shape = RoundedCornerShape(Dimens.radiusSmall)
     Box(modifier = Modifier.placedAt(center, unit, key * 3)) {
         DpadSlots.forEach { (button, column, row) ->
             PadSurface(
                 lit = reading.isLit(button),
+                taught = button in taught,
                 swapped = false,
                 holding = reading.holding == button,
                 holdProgress = holdProgress,
@@ -288,6 +330,38 @@ private fun DPad(center: ArtPoint, unit: Dp, reading: PadReading, holdProgress: 
             )
         }
     }
+}
+
+/**
+ * Where [button] sits on the compact [FullControllerDiagram] drawn [artWidth] wide, in art units
+ * from the outline's top left; the drawing is [FULL_CONTROLLER_ART_UNITS] wide and starts
+ * [FULL_CONTROLLER_ART_TOP] down.
+ */
+internal fun fullControllerArtCenter(button: InputButton, swaps: ButtonGlyphSwaps, artWidth: Dp): Offset? {
+    val unit = artWidth.value / ART_VIEWPORT
+    val menuOffset = (MENU_HEIGHT * unit + Dimens.spacingMd.value) / 2f / unit
+    val point = when (button) {
+        InputButton.LB -> LeftBumper.center
+        InputButton.RB -> RightBumper.center
+        InputButton.LT -> LeftTrigger.center
+        InputButton.RT -> RightTrigger.center
+        InputButton.LEFT_STICK_CLICK -> LeftStick
+        InputButton.RIGHT_STICK_CLICK -> RightStick
+        InputButton.DPAD -> DPadCenter
+        InputButton.A, InputButton.B, InputButton.X, InputButton.Y,
+        InputButton.START, InputButton.SELECT -> button.positionUnder(swaps)?.let { positionCenter(it, menuOffset) }
+        else -> null
+    } ?: return null
+    return Offset(point.x, point.y)
+}
+
+private fun positionCenter(position: ControllerPosition, menuOffset: Float): ArtPoint = when (position) {
+    ControllerPosition.TOP -> ArtPoint(FaceCenter.x, FaceCenter.y - FACE_STEP)
+    ControllerPosition.LEFT -> ArtPoint(FaceCenter.x - FACE_STEP, FaceCenter.y)
+    ControllerPosition.RIGHT -> ArtPoint(FaceCenter.x + FACE_STEP, FaceCenter.y)
+    ControllerPosition.BOTTOM -> ArtPoint(FaceCenter.x, FaceCenter.y + FACE_STEP)
+    ControllerPosition.MENU_LEFT -> ArtPoint(MenuCenter.x - menuOffset, MenuCenter.y)
+    ControllerPosition.MENU_RIGHT -> ArtPoint(MenuCenter.x + menuOffset, MenuCenter.y)
 }
 
 private fun Modifier.placedAt(center: ArtPoint, unit: Dp, width: Dp, height: Dp = width): Modifier =
@@ -308,7 +382,12 @@ private val DpadSlots = listOf(
 
 private const val ART_VIEWPORT = 64f
 private const val ART_TOP = 3.5f
+internal const val FULL_CONTROLLER_ART_UNITS = ART_VIEWPORT
+internal const val FULL_CONTROLLER_ART_TOP = ART_TOP
 private const val ART_BOTTOM = 55f
+private const val COMPACT_ART_BOTTOM = 44f
+internal const val FULL_CONTROLLER_COMPACT_ART_BOTTOM = COMPACT_ART_BOTTOM
+private const val COMPACT_FADE_FRACTION = 0.2f
 private const val STICK_DIAMETER = 7.2f
 private const val STICK_KNOB_DIAMETER = 3.6f
 private const val STICK_ACTIVE = 0.25f

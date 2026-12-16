@@ -39,9 +39,7 @@ public:
     void updateRenderedResolution(unsigned int width, unsigned int height) override;
     bool rendersInVideoCallback() override;
 
-    void setShaders(ShaderManager::Chain shaders) override;
-
-    PassData getPassData(unsigned int layer) override;
+    void setSourceLinear(bool linear) override;
 
 private:
     void convertDataFromRGB8888(const void* pixelData, size_t size);

@@ -181,6 +181,13 @@ data class GameEntity(
     val isDownloaded: Boolean
         get() = localPath != null || isExternallyManaged
 
+    /**
+     * Whether an emulator on this device can run the game, from its ROM file or from a native
+     * build that outlived it. Save sync covers these games.
+     */
+    val runsOnThisDevice: Boolean
+        get() = localPath != null || playableInPeanuts
+
     val isRemovedFromRomm: Boolean
         get() = isServerRemovedRomm(source, rommId)
 

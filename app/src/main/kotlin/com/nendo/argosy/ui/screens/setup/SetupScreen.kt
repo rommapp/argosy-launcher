@@ -4,7 +4,6 @@ import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -15,6 +14,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.Login
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -33,12 +42,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nendo.argosy.DualScreenManagerHolder
-import com.nendo.argosy.ui.components.FooterBar
+import com.nendo.argosy.ui.components.HintClusterRow
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.dualscreen.selectSwapModeState
-import com.nendo.argosy.ui.screens.setup.components.currentGlyphSwaps
+import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.permissions.rememberPermissionGrantLauncher
 import com.nendo.argosy.ui.filebrowser.FileBrowserMode
@@ -52,6 +61,7 @@ import com.nendo.argosy.ui.screens.setup.components.SetupAction
 import com.nendo.argosy.ui.screens.setup.components.SetupStepBody
 import com.nendo.argosy.ui.screens.setup.components.SetupStepScaffold
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.util.isTelevision
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
@@ -116,7 +126,7 @@ fun SetupScreen(
             }
         }
     }
-    val isTv = remember(context) { context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) }
+    val isTv = remember(context) { context.isTelevision() }
 
     val goBack: (() -> Unit)? = if (state.page == SetupPage.WELCOME) null else ({ viewModel.back() })
     Column(modifier = Modifier.fillMaxSize()) {
@@ -137,7 +147,7 @@ fun SetupScreen(
         val swapMode = selectSwapModeState()
         val testingButtons = state.page == SetupPage.BUTTON_CHECK && state.buttonCheck.testing
         if (state.page != SetupPage.PLATFORMS && !testingButtons && swapMode != null && setupSwapAllowed(state)) {
-            FooterBar(
+            HintClusterRow(
                 hints = listOf(InputButton.SELECT to stringResource(setupSwapFooterLabel(swapMode))),
                 onHintClick = { if (it == InputButton.SELECT) DualScreenManagerHolder.instance?.swapRoles() }
             )
@@ -145,10 +155,9 @@ fun SetupScreen(
     }
 
     if (state.loaded) {
-        val swaps = currentGlyphSwaps()
         PresentOnCompanion(
             owner = SlotOwner.of(SETUP_SLOT_OWNER, viewModel),
-            slot = PresentationSlot.Setup(companionFor(state, swaps))
+            slot = PresentationSlot.Setup(companionFor(state, LocalButtonGlyphs.current))
         )
     }
 
@@ -209,6 +218,7 @@ private fun SetupPageContent(state: SetupUiState, viewModel: SetupViewModel) {
         SetupPage.SCREENS -> ScreensPage(state = state, viewModel = viewModel)
         SetupPage.CONTROLLER -> ControllerPage(state = state, viewModel = viewModel)
         SetupPage.BUTTON_CHECK -> ButtonCheckPage(state = state, viewModel = viewModel)
+        SetupPage.CONTROLS -> ControlsPage(state = state, viewModel = viewModel)
         SetupPage.THEME -> ThemePage(state = state, viewModel = viewModel)
         SetupPage.HOME_LAYOUT -> HomeLayoutPage(state = state, viewModel = viewModel)
         SetupPage.LIBRARY_LOOK -> LibraryLookPage(state = state, viewModel = viewModel)
@@ -222,6 +232,7 @@ internal fun SetupPageBody(
     viewModel: SetupViewModel,
     context: (@Composable () -> Unit)? = null,
     leadTrailing: (@Composable () -> Unit)? = null,
+    stackLead: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val contextOnCompanion = setupShownOnCompanion()
@@ -232,6 +243,7 @@ internal fun SetupPageBody(
         actions = specs.map {
             SetupAction(
                 label = it.label,
+                icon = it.id.icon,
                 primary = it.primary,
                 focused = focus == SetupTarget.Action(it.id),
                 hiddenWhenDocked = it.hiddenWhenDocked,
@@ -243,9 +255,22 @@ internal fun SetupPageBody(
         contextOnCompanion = contextOnCompanion,
         context = context,
         leadTrailing = leadTrailing,
+        stackLead = stackLead,
         content = content,
     )
 }
+
+private val SetupActionId.icon: ImageVector
+    get() = when (this) {
+        SetupActionId.PRIMARY, SetupActionId.SKIP_CUSTOMIZATION -> Icons.AutoMirrored.Filled.ArrowForward
+        SetupActionId.IMPORT_CERTIFICATE, SetupActionId.IMPORT_CLIENT_CERTIFICATE -> Icons.Default.FileOpen
+        SetupActionId.USE_PAIRING_CODE -> Icons.Default.Key
+        SetupActionId.EDIT_ADDRESS -> Icons.Default.Edit
+        SetupActionId.APPROVE_ON_DEVICE -> Icons.AutoMirrored.Filled.Login
+        SetupActionId.DIFFERENT_SERVER -> Icons.Default.SwapHoriz
+        SetupActionId.NOT_NOW, SetupActionId.DECLINE_HOME, SetupActionId.DECLINE_USAGE -> Icons.Default.Close
+        SetupActionId.CHECK_AGAIN -> Icons.Default.Refresh
+    }
 
 @Composable
 internal fun setupShownOnCompanion(): Boolean =

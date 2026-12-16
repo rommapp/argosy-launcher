@@ -167,7 +167,8 @@ enum class EditorCardId {
     EMPTY_SLOTS,
     AUTO_FIT,
     AUTO_ADD,
-    KEEP_PAGES
+    KEEP_PAGES,
+    BUTTONS
 }
 
 sealed interface EditorValue {
@@ -616,6 +617,7 @@ fun allCards(state: CustomGridState): List<EditorCard> = buildList {
     if (config.scrollAxis == null) {
         add(EditorCard.Toggle(EditorCardId.KEEP_PAGES, R.string.home_editor_card_keep_pages, config.persistBlankPages))
     }
+    add(EditorCard.Picker(EditorCardId.BUTTONS, R.string.game_buttons_editor_card))
 }
 
 /**

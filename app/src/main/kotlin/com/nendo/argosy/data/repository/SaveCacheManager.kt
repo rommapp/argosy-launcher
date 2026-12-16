@@ -3,8 +3,8 @@ package com.nendo.argosy.data.repository
 import android.content.Context
 import android.util.Log
 import com.nendo.argosy.util.Logger
-import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.packageForEmulator
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PendingSyncQueueDao
@@ -18,17 +18,19 @@ import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.emulator.SwitchTitleIds
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.isProvenAbsent
 import com.nendo.argosy.data.sync.ArchiveRoot
 import com.nendo.argosy.data.sync.ResolvedSaveUnit
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SaveUnitResolver
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
+import com.nendo.argosy.data.sync.platform.ReadBudgetFileAccess
 import com.nendo.argosy.data.sync.platform.SigilCollect
 import com.nendo.argosy.data.sync.platform.SigilRestore
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
@@ -56,7 +58,6 @@ class SaveCacheManager @Inject constructor(
     private val saveSyncDao: SaveSyncDao,
     private val pendingSyncQueueDao: PendingSyncQueueDao,
     private val gameDao: GameDao,
-    private val preferencesRepository: UserPreferencesRepository,
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val savePathResolver: SavePathResolver,
     private val saveArchiver: SaveArchiver,
@@ -67,7 +68,8 @@ class SaveCacheManager @Inject constructor(
     private val saveUnitResolver: SaveUnitResolver,
     private val gciSaveHandler: GciSaveHandler,
     private val sigilSaveHandler: SigilSaveHandler,
-    private val emulatorResolver: EmulatorResolver
+    private val emulatorResolver: EmulatorResolver,
+    private val connectionManager: dagger.Lazy<RomMConnectionManager>
 ) {
     private val TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
         .withZone(ZoneId.systemDefault())
@@ -85,6 +87,8 @@ class SaveCacheManager @Inject constructor(
          */
         private val FOLDER_PREFIX_PLATFORMS = setOf("psp", "ps2")
         private const val MIN_UNLOCKED_SLOTS = 5
+        const val LARGE_CACHE_COPIES = 3
+        const val LARGE_CACHE_BYTES = 3L * 1024 * 1024 * 1024
 
         internal fun thinnedLocalVersionIds(
             caches: List<SaveCacheEntity>,
@@ -156,16 +160,28 @@ class SaveCacheManager @Inject constructor(
                 return@withContext CacheResult.Absent
             }
             is SigilCollect.Unreadable -> {
+                if (isEmptySaveFile(savePath)) {
+                    Logger.debug(TAG, "Save for game $gameId under $emulatorId is an empty file, nothing to cache")
+                    return@withContext CacheResult.Absent
+                }
                 Logger.warn(TAG, "Save for game $gameId under $emulatorId is unreadable: ${collected.reason}")
                 return@withContext CacheResult.Failed
             }
+        }
+        if (sigil == null && isEmptySaveFile(savePath)) {
+            Logger.debug(TAG, "Save for game $gameId under $emulatorId is an empty file, nothing to cache")
+            return@withContext CacheResult.Absent
         }
         if (sigil == null && !fal.exists(savePath)) {
             Logger.warn(TAG,"Save file does not exist: $savePath")
             return@withContext CacheResult.Failed
         }
 
-        fal.prepareSaveAccess(savePath)
+        if (!fal.prepareSaveAccess(savePath)) {
+            Logger.warn(TAG, "Save folder access could not be prepared, not caching: $savePath")
+            sigil?.bytes?.release()
+            return@withContext CacheResult.Failed
+        }
         val saveFile = fal.getTransformedFile(savePath)
         var tempFile: File? = null
         val unit = if (sigil != null || fal.isDirectory(savePath)) null else multiMemberUnit(gameId, emulatorId, savePath, coreName)
@@ -226,7 +242,7 @@ class SaveCacheManager @Inject constructor(
                 "$relativeDir/${saveFile.name}" to destFile
             }
 
-            if (isHardcore) {
+            if (isHardcore && !connectionManager.get().snapshotsEnabled()) {
                 saveArchiver.appendHardcoreTrailer(cachedFile)
             }
 
@@ -457,6 +473,19 @@ class SaveCacheManager @Inject constructor(
 
     fun isUnitCache(entity: SaveCacheEntity): Boolean = entity.cachePath.endsWith(UNIT_CACHE_SUFFIX)
 
+    /**
+     * Where the single file cached as [entity] goes in the save unit whose primary member is at
+     * [primaryPath]: the member of that file's name the game's layout names, else [primaryPath].
+     */
+    suspend fun cachedFileTarget(entity: SaveCacheEntity, primaryPath: String): String = withContext(Dispatchers.IO) {
+        val name = entity.cachePath.substringAfterLast('/')
+        if (isUnitCache(entity) || name == primaryPath.substringAfterLast('/')) return@withContext primaryPath
+        val game = gameDao.getById(entity.gameId) ?: return@withContext primaryPath
+        val layout = saveUnitResolver.layoutFor(game, entity.emulatorId, null) ?: return@withContext primaryPath
+        val contentName = game.localPath?.let { File(it).name } ?: return@withContext primaryPath
+        saveUnitResolver.memberPathBeside(name, primaryPath, layout, game.platformSlug, contentName, game) ?: primaryPath
+    }
+
     private suspend fun downloadIsUnitBundle(gameId: Long, emulatorId: String, zip: File): Boolean {
         if (emulatorId !in PlatformSaveHandlerRegistry.UNIT_EMULATOR_IDS) return false
         val game = gameDao.getById(gameId) ?: return false
@@ -491,8 +520,13 @@ class SaveCacheManager @Inject constructor(
         sigil: SigilCollect.Found? = null
     ): Archived? {
         if (sigil != null) {
+            val bytes = sigil.bytes ?: return null
             val file = File(context.cacheDir, "temp_sigil_${System.nanoTime()}")
-            file.writeBytes(sigil.data)
+            if (!bytes.moveTo(file)) {
+                bytes.release()
+                file.delete()
+                return null
+            }
             return Archived(
                 contentHash = precomputedContentHash ?: sigil.contentHash,
                 source = file,
@@ -598,6 +632,7 @@ class SaveCacheManager @Inject constructor(
             return false
         }
         val ok = saveArchiver.unzipEntriesTo(cacheFile, destinations)
+        if (ok) saveUnitResolver.clearSuperseded(destinations.values, targetPath, layout, game)
         Log.d(TAG, "[RESTORE] cache=${entity.id} unit=${cacheFile.name} placed=${destinations.values} ok=$ok")
         return ok
     }
@@ -620,11 +655,14 @@ class SaveCacheManager @Inject constructor(
      */
     suspend fun protectBeforeOverwrite(gameId: Long, emulatorId: String, savePath: String): Boolean = withContext(Dispatchers.IO) {
         if (!fal.prepareSaveAccess(savePath)) return@withContext false
-        when (sigilSaveHandler.collect(gameId, emulatorId)) {
-            SigilCollect.NotRouted -> fal.isProvenAbsent(savePath) || when (holdsSaveForGame(gameId, savePath)) {
-                false -> true
-                null -> false
-                true -> cacheAsRollback(gameId, emulatorId, savePath) !is CacheResult.Failed
+        when (sigilSaveHandler.collectHashes(gameId, emulatorId)) {
+            SigilCollect.NotRouted -> {
+                val live = if (fal.isProvenAbsent(savePath)) unitMemberPaths(gameId, emulatorId, savePath).first() else savePath
+                fal.isProvenAbsent(live) || when (holdsSaveForGame(gameId, live)) {
+                    false -> true
+                    null -> false
+                    true -> cacheAsRollback(gameId, emulatorId, live) !is CacheResult.Failed
+                }
             }
             SigilCollect.Absent -> true
             is SigilCollect.Unreadable -> false
@@ -742,11 +780,11 @@ class SaveCacheManager @Inject constructor(
     private suspend fun restoreUnlessNative(entity: SaveCacheEntity, cacheFile: File, emulatorId: String?): SigilRestore {
         if (entity.saveFormat == SaveCacheEntity.FORMAT_NATIVE) return SigilRestore.NotRouted
         if (entity.saveFormat != SaveCacheEntity.FORMAT_NEUTRAL) {
-            return sigilSaveHandler.restore(entity.gameId, cacheFile, emulatorId)
+            return sigilSaveHandler.restore(entity.gameId, cacheFile, emulatorId, cacheFile.name)
         }
         val unrouted = SigilRestore.Refused("cache ${entity.id} holds a Sigil unit and no Sigil layout covers this emulator now")
         val route = sigilSaveHandler.localRoute(entity.gameId, emulatorId) ?: return unrouted
-        val restored = sigilSaveHandler.restoreInto(route, entity.gameId, cacheFile.readBytes())
+        val restored = sigilSaveHandler.restoreInto(route, entity.gameId, SaveBytes.Stored(cacheFile), cacheFile.name)
         return if (restored == SigilRestore.NotRouted) unrouted else restored
     }
 
@@ -775,12 +813,15 @@ class SaveCacheManager @Inject constructor(
             return@withContext false
         }
 
-        fal.prepareSaveAccess(targetPath)
+        if (!fal.prepareSaveAccess(targetPath)) {
+            Logger.warn(TAG, "Save folder access could not be prepared, nothing restored: $targetPath")
+            return@withContext false
+        }
         var placedGciMembers: List<String>? = null
         try {
             val sigilRestore = restoreUnlessNative(entity, cacheFile, targetEmulatorId).let { routed ->
                 if (routed == SigilRestore.NotRouted && isSigilRouteRoot(entity.gameId, targetEmulatorId, targetPath)) {
-                    sigilSaveHandler.restore(entity.gameId, cacheFile, targetEmulatorId)
+                    sigilSaveHandler.restore(entity.gameId, cacheFile, targetEmulatorId, cacheFile.name)
                 } else {
                     routed
                 }
@@ -824,14 +865,16 @@ class SaveCacheManager @Inject constructor(
                         if (placed) folderHandler?.ensureContainerPrepared(targetFile)
                     }
                     folderHandler != null && game != null -> {
-                        val selectedPackage = emulatorResolver.getEmulatorPackageForGame(
-                            game.id,
-                            game.platformId,
-                            game.platformSlug
-                        )
-                        val emulatorPackage = selectedPackage
-                            ?.takeIf { emulatorResolver.resolveEmulatorId(it) == targetEmulatorId }
-                            ?: EmulatorRegistry.getPackageForId(targetEmulatorId)
+                        val emulatorPackage = if (folderHandler.placesWithEmulatorPackage) {
+                            emulatorResolver.packageForEmulator(
+                                game.id,
+                                game.platformId,
+                                game.platformSlug,
+                                targetEmulatorId
+                            )
+                        } else {
+                            null
+                        }
                         folderHandler.placeArchive(
                             cacheFile,
                             targetFile,
@@ -1262,18 +1305,25 @@ class SaveCacheManager @Inject constructor(
         saveCacheDao.getByGame(gameId)
 
     /**
-     * Trims a game's cache down to the configured limit, never evicting a row a pending queue row
-     * points at. A game that is not server-backed also keeps the newest version of each calendar day.
+     * Trims a game's cache to the configured limit, or for large saves to the newest
+     * [LARGE_CACHE_COPIES] or [LARGE_CACHE_BYTES], whichever keeps more. A game not on a server also
+     * keeps each day's newest copy. Active, waiting, conflict-held, locked and hardcore copies and
+     * rows a pending queue row points at are never evicted.
      */
     suspend fun pruneOldCaches(
         gameId: Long,
         ownerUserId: Long?
     ) = withContext(Dispatchers.IO) {
-        val prefs = preferencesRepository.userPreferences.first()
+        val owned = saveCacheDao.getByGameAndOwner(gameId, ownerUserId)
+        if (owned.any { it.saveSize >= ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES }) {
+            pruneLargeCaches(gameId, owned)
+            return@withContext
+        }
+        val prefs = syncPreferencesRepository.preferences.first()
         val limit = prefs.saveCacheLimit
         val serverBacked = isServerBacked(gameId)
 
-        val caches = saveCacheDao.getByGameAndOwner(gameId, ownerUserId).filter { it.rommSaveId == null }
+        val caches = owned.filter { it.rommSaveId == null }
         val totalCount = caches.size
         if (totalCount <= limit) return@withContext
 
@@ -1315,6 +1365,29 @@ class SaveCacheManager @Inject constructor(
         )
     }
 
+    private suspend fun pruneLargeCaches(gameId: Long, caches: List<SaveCacheEntity>) {
+        val newestFirst = caches.sortedByDescending { it.cachedAt }
+        var total = 0L
+        val fitting = newestFirst.takeWhile { total += it.saveSize; total <= LARGE_CACHE_BYTES }.size
+        val pinnedIds = pendingSyncQueueDao.getPinnedCacheIdsForGame(gameId).toSet()
+        val toDelete = newestFirst.drop(maxOf(LARGE_CACHE_COPIES, fitting))
+            .filterNot { it.id in pinnedIds || it.isActive || it.needsRemoteSync || it.isLocked || it.isHardcore }
+        if (toDelete.isEmpty()) return
+        toDelete.forEach { cache ->
+            val cacheFile = File(cacheBaseDir, cache.cachePath)
+            cacheFile.delete()
+            cacheFile.parentFile?.takeIf { it.listFiles()?.isEmpty() == true }?.delete()
+        }
+        saveCacheDao.deleteByIds(toDelete.map { it.id })
+        Logger.info(TAG, "Pruned ${toDelete.size} large copies for game $gameId, ${newestFirst.size - toDelete.size} kept")
+        SaveDebugLogger.logCachePruned(
+            gameId = gameId,
+            gameName = null,
+            prunedCount = toDelete.size,
+            remainingCount = newestFirst.size - toDelete.size
+        )
+    }
+
     suspend fun getCacheById(cacheId: Long): SaveCacheEntity? =
         saveCacheDao.getById(cacheId)
 
@@ -1336,11 +1409,16 @@ class SaveCacheManager @Inject constructor(
     suspend fun hasHardcoreSave(gameId: Long): Boolean =
         saveCacheDao.hasHardcoreSave(gameId, syncPreferencesRepository.getRommUserId())
 
+    /**
+     * Whether [entity] resumes as hardcore: it is marked hardcore and its file is cached. On a
+     * server without snapshots the file must also carry the hardcore trailer, the only record of
+     * hardcore that travels through that server; a snapshot server records it on the snapshot.
+     */
     suspend fun isValidHardcoreSave(entity: SaveCacheEntity): Boolean = withContext(Dispatchers.IO) {
         if (!entity.isHardcore) return@withContext false
         val cacheFile = File(cacheBaseDir, entity.cachePath)
         if (!cacheFile.exists()) return@withContext false
-        saveArchiver.hasHardcoreTrailer(cacheFile)
+        connectionManager.get().snapshotsEnabled() || saveArchiver.hasHardcoreTrailer(cacheFile)
     }
 
     suspend fun getLatestCasualSave(gameId: Long, channelName: String?): SaveCacheEntity? {
@@ -1353,7 +1431,7 @@ class SaveCacheManager @Inject constructor(
     }
 
     suspend fun getMostRecentSave(gameId: Long): SaveCacheEntity? =
-        saveCacheDao.getMostRecent(gameId, syncPreferencesRepository.getRommUserId())
+        saveCacheDao.getMostRecentNonRollback(gameId, syncPreferencesRepository.getRommUserId())
 
     suspend fun getByTimestamp(gameId: Long, timestampMillis: Long): SaveCacheEntity? =
         saveCacheDao.getByTimestamp(gameId, timestampMillis)
@@ -1473,8 +1551,9 @@ class SaveCacheManager @Inject constructor(
         withContext(Dispatchers.IO) { saveCacheDao.updateOwner(cacheId, ownerUserId) }
 
     /**
-     * Whether the save at [savePath] still hashes as it did when [gameId]'s sync record for
-     * [emulatorId] and [channelName] last matched a server save, by download or upload.
+     * Whether the save at [savePath] still hashes as it did when one of [gameId]'s sync records for
+     * [channelName] last matched a server save, by download or upload. Records of other emulators
+     * count, since switching emulators carries the same server save over.
      */
     suspend fun isUnchangedServerPlacement(
         gameId: Long,
@@ -1482,17 +1561,16 @@ class SaveCacheManager @Inject constructor(
         channelName: String?,
         savePath: String
     ): Boolean = withContext(Dispatchers.IO) {
-        val record = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId,
-            emulatorId,
-            SaveSyncApiClient.syncKeyOf(channelName),
-            syncPreferencesRepository.getRommUserId()
-        ) ?: return@withContext false
-        if (record.rommSaveId == null) return@withContext false
-        val placed = record.localContentHash ?: return@withContext false
-        if (calculateLocalSaveHash(savePath, gameId, emulatorId) == placed) return@withContext true
-        val placedIdentity = record.localIdentityHash ?: return@withContext false
-        calculateLocalSaveIdentity(savePath, gameId, emulatorId) == placedIdentity
+        val channelKey = SaveSyncApiClient.syncKeyOf(channelName)
+        val placements = saveSyncDao.getByGame(gameId, syncPreferencesRepository.getRommUserId())
+            .filter { it.channelName == channelKey && it.rommSaveId != null }
+            .sortedByDescending { it.emulatorId == emulatorId }
+        if (placements.isEmpty()) return@withContext false
+        val localHash = calculateLocalSaveHash(savePath, gameId, emulatorId)
+        if (localHash != null && placements.any { it.localContentHash == localHash }) return@withContext true
+        val identities = placements.mapNotNull { it.localIdentityHash }
+        if (identities.isEmpty()) return@withContext false
+        calculateLocalSaveIdentity(savePath, gameId, emulatorId) in identities
     }
 
     /**
@@ -1502,7 +1580,7 @@ class SaveCacheManager @Inject constructor(
     suspend fun calculateLocalSaveIdentity(savePath: String, gameId: Long, emulatorId: String): String? =
         withContext(Dispatchers.IO) {
             if (!fal.exists(savePath)) return@withContext null
-            (sigilSaveHandler.collect(gameId, emulatorId) as? SigilCollect.Found)?.identityHash
+            (sigilSaveHandler.collectHashes(gameId, emulatorId) as? SigilCollect.Found)?.identityHash
         }
 
     /**
@@ -1530,15 +1608,19 @@ class SaveCacheManager @Inject constructor(
         val owner = if (gameId == null || emulatorId == null) saveOwnershipDao.getLatestByPath(savePath) else null
         val ownerGameId = gameId ?: owner?.gameId
         if (ownerGameId != null) {
-            when (val collected = sigilSaveHandler.collect(ownerGameId, emulatorId ?: owner?.emulatorId)) {
+            when (val collected = sigilSaveHandler.collectHashes(ownerGameId, emulatorId ?: owner?.emulatorId)) {
                 SigilCollect.NotRouted -> Unit
                 is SigilCollect.Found -> return@withContext LocalSaveProbe.Present(collected.contentHash)
                 SigilCollect.Absent -> return@withContext LocalSaveProbe.Absent
-                is SigilCollect.Unreadable -> return@withContext LocalSaveProbe.Unreadable
+                is SigilCollect.Unreadable -> return@withContext if (isEmptySaveFile(savePath)) {
+                    LocalSaveProbe.Absent
+                } else {
+                    LocalSaveProbe.Unreadable
+                }
             }
         }
-        if (!fal.exists(savePath)) return@withContext LocalSaveProbe.Absent
-        fal.prepareSaveAccess(savePath)
+        if (!fal.exists(savePath) || isEmptySaveFile(savePath)) return@withContext LocalSaveProbe.Absent
+        if (!fal.prepareSaveAccess(savePath)) return@withContext LocalSaveProbe.Unreadable
         val hash = try {
             val saveFile = fal.getTransformedFile(savePath)
             val gciMembers = gciUnitMembers(savePath)?.takeIf { it.size > 1 }
@@ -1547,17 +1629,22 @@ class SaveCacheManager @Inject constructor(
                 val roots = resolveArchiveRoots(saveFile, savePath, ownerGameId?.let { gameDao.getById(it) })
                 if (roots.isEmpty()) null else hashArchiveRoots(roots)
             } else if (gciMembers != null) {
-                gciMembers.forEach { fal.prepareSaveAccess(it) }
+                if (!fal.prepareSaveAccess(*gciMembers.toTypedArray())) return@withContext LocalSaveProbe.Unreadable
                 saveArchiver.calculateFilesAsZipHash(gciMembers)
             } else {
                 unitHashFor(savePath, gameId, emulatorId) ?: saveArchiver.calculateContentHash(saveFile)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Logger.error(TAG,"Failed to calculate hash for $savePath", e)
             null
         }
         hash?.let { LocalSaveProbe.Present(it) } ?: LocalSaveProbe.Unreadable
     }
+
+    private fun isEmptySaveFile(savePath: String): Boolean =
+        fal.isFile(savePath) && fal.length(savePath) == 0L
 
     private suspend fun unitHashFor(savePath: String, gameId: Long?, emulatorId: String?): String? {
         val owner = if (gameId == null || emulatorId == null) saveOwnershipDao.getLatestByPath(savePath) else null
@@ -1603,10 +1690,10 @@ class SaveCacheManager @Inject constructor(
         val existing = saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, key, ownerUserId)
         if (existing == null && !createMissing) return
         val rommId = if (existing == null) gameDao.getById(gameId)?.rommId ?: return else existing.rommId
-        val newest = if (fal.isDirectory(savePath)) {
-            newestUnitWriteTime(gameId, savePath)
-        } else {
-            fal.lastModified(savePath)
+        val within = sigilSaveHandler.saveWithin(gameId, emulatorId, savePath)
+        val newest = within?.let(savePathResolver::newestWriteTime) ?: when {
+            fal.isDirectory(savePath) -> newestUnitWriteTime(gameId, savePath)
+            else -> fal.lastModified(savePath)
         }
         if (newest <= 0L) return
         val row = existing ?: SaveSyncEntity(

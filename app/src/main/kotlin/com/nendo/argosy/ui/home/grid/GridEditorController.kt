@@ -767,6 +767,7 @@ class GridEditorController(
             EditorCardId.HIDDEN_TILES -> grid.openHiddenTiles()
             EditorCardId.FOCUS_GAME -> grid.openPageChooser(PageChooserKind.FOCUS_GAME)
             EditorCardId.NEW_SECTION -> grid.createSectionAtCursor()
+            EditorCardId.BUTTONS -> grid.openGameButtons()
             else -> Unit
         }
     }

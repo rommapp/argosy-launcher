@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quick panel, Music tab, Albums, narrow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Victor+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 960px; height: 720px; position: relative; overflow: hidden; background: linear-gradient(135deg, #10131B 0%, #07080A 100%); color: #F2F3F5; font-family: 'Hanken Grotesk', system-ui, sans-serif; box-sizing: border-box">
+
+<div aria-hidden="true" style="position: absolute; left: 28px; top: 72px; display: flex; gap: 12px; opacity: 0.45">
+<div style="width: 150px; height: 430px; border-radius: 12px; background: #1D2029"></div>
+<div style="width: 150px; height: 430px; border-radius: 12px; background: #1D2029"></div>
+<div style="width: 72px; height: 430px; border-radius: 12px; background: #262A35"></div>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 960px; height: 720px; background: rgba(4,5,7,0.45)"></div>
+
+<div style="position: absolute; right: 0; top: 0; width: 520px; height: 720px; display: flex; background: #101218">
+
+<div style="flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 18px 10px 0 16px; display: flex; flex-direction: column">
+
+<div style="display: flex; align-items: baseline; justify-content: space-between; height: 34px; padding: 0 6px; flex: none">
+<h1 style="margin: 0; font-size: 22px; line-height: 1; font-weight: 700">Add Tracks</h1>
+<div style="display: flex; align-items: center; gap: 6px; height: 32px; box-sizing: border-box; padding: 0 8px 0 12px; border-radius: 10px; background: #14161C; font-size: 14px; font-weight: 600; white-space: nowrap">Open Music<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#C9CEDA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l4 4-4 4"></path></svg></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; height: 44px; flex: none; margin-top: 6px; padding: 0 12px; border-radius: 10px; background: #14161C">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="rgba(242,243,245,0.7)"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+<span style="font-size: 15px; color: rgba(242,243,245,0.7)">Search music</span>
+</div>
+
+<div style="display: flex; align-items: flex-end; height: 26px; flex: none; padding: 0 6px; font-size: 13px; font-weight: 600; color: rgba(242,243,245,0.85)">Recent</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 6px">
+
+<div style="box-sizing: border-box; padding: 6px; border-radius: 10px; background: #343A48">
+<div style="aspect-ratio: 1 / 1; border-radius: 6px; background: linear-gradient(160deg, #7A5AC8 0%, #2E3A8A 100%); position: relative"><span style="position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(7,8,10,0.75); font-size: 13px; font-weight: 600">RomM</span></div>
+<div style="font-size: 14px; line-height: 18px; font-weight: 700; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Chrono Trigger</div>
+<div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Yasunori Mitsuda</div>
+</div>
+<div style="box-sizing: border-box; padding: 6px; border-radius: 10px">
+<div style="aspect-ratio: 1 / 1; border-radius: 6px; background: linear-gradient(160deg, #C8743A 0%, #7A2E2E 100%); position: relative"><span style="position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(7,8,10,0.75); font-size: 13px; font-weight: 600">RomM</span></div>
+<div style="font-size: 14px; line-height: 18px; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Final Fantasy VI</div>
+<div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Nobuo Uematsu</div>
+</div>
+<div style="box-sizing: border-box; padding: 6px; border-radius: 10px">
+<div style="aspect-ratio: 1 / 1; border-radius: 6px; background: linear-gradient(160deg, #2E7A6A 0%, #1B3A4A 100%); position: relative"><span style="position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(7,8,10,0.75); font-size: 13px; font-weight: 600">Navidrome</span></div>
+<div style="font-size: 14px; line-height: 18px; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Homework</div>
+<div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Daft Punk</div>
+</div>
+
+<div style="box-sizing: border-box; padding: 6px; border-radius: 10px">
+<div style="aspect-ratio: 1 / 1; border-radius: 6px; background: linear-gradient(160deg, #8A3A5A 0%, #3A1B3A 100%); position: relative"><span style="position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(7,8,10,0.75); font-size: 13px; font-weight: 600">Navidrome</span></div>
+<div style="font-size: 14px; line-height: 18px; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">In Rainbows</div>
+<div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Radiohead</div>
+</div>
+<div style="box-sizing: border-box; padding: 6px; border-radius: 10px">
+<div style="aspect-ratio: 1 / 1; border-radius: 6px; background: linear-gradient(160deg, #3A4A8A 0%, #14203A 100%); position: relative"><span style="position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(7,8,10,0.75); font-size: 13px; font-weight: 600">Navidrome</span></div>
+<div style="font-size: 14px; line-height: 18px; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Kind of Blue</div>
+<div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Miles Davis</div>
+</div>
+<div style="box-sizing: border-box; padding: 6px; border-radius: 10px">
+<div style="aspect-ratio: 1 / 1; border-radius: 6px; background: linear-gradient(160deg, #8A6A2E 0%, #3A2A14 100%); position: relative"><span style="position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(7,8,10,0.75); font-size: 13px; font-weight: 600">RomM</span></div>
+<div style="font-size: 14px; line-height: 18px; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Secret of Mana</div>
+<div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Hiroki Kikuta</div>
+</div>
+
+<div style="box-sizing: border-box; padding: 6px; border-radius: 10px">
+<div style="aspect-ratio: 1 / 1; border-radius: 6px; background: linear-gradient(160deg, #4A7A3A 0%, #1B3A1B 100%); position: relative"><span style="position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(7,8,10,0.75); font-size: 13px; font-weight: 600">Navidrome</span></div>
+<div style="font-size: 14px; line-height: 18px; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Selected Ambient Works</div>
+<div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Aphex Twin</div>
+</div>
+<div style="box-sizing: border-box; padding: 6px; border-radius: 10px">
+<div style="aspect-ratio: 1 / 1; border-radius: 6px; background: linear-gradient(160deg, #6A3A4A 0%, #2A1420 100%); position: relative"><span style="position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(7,8,10,0.75); font-size: 13px; font-weight: 600">RomM</span></div>
+<div style="font-size: 14px; line-height: 18px; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Streets of Rage 2</div>
+<div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Yuzo Koshiro</div>
+</div>
+<div style="box-sizing: border-box; padding: 6px; border-radius: 10px">
+<div style="aspect-ratio: 1 / 1; border-radius: 6px; background: linear-gradient(160deg, #2E5A7A 0%, #14263A 100%); position: relative"><span style="position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 6px; background: rgba(7,8,10,0.75); font-size: 13px; font-weight: 600">Navidrome</span></div>
+<div style="font-size: 14px; line-height: 18px; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Vespertine</div>
+<div style="font-size: 13px; line-height: 17px; color: rgba(242,243,245,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Björk</div>
+</div>
+
+</div>
+
+</div>
+
+<div style="width: 56px; flex: none; box-sizing: border-box; padding: 18px 0 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; background: #0B0C10">
+<div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+<div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+<div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+<div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+<div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+<div style="width: 40px; height: 40px; border-radius: 10px; background: #1D2029; display: flex; align-items: center; justify-content: center"><svg aria-label="Music" width="20" height="20" viewBox="0 0 24 24" fill="{{accent}}"><path d="M12,3V13.55C11.41,13.21 10.73,13 10,13A4,4 0 0,0 6,17A4,4 0 0,0 10,21A4,4 0 0,0 14,17V7H18V3H12Z"></path></svg></div>
+<div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center"><span style="width: 16px; height: 16px; border-radius: 4px; background: #5B6272"></span></div>
+</div>
+
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5FD4B8","options":["#5FD4B8","#8FB4FF","#F2B45A","#F29BB4"]},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#5FD4B8' };
+}
+}
+</script>
+</body>
+</html>

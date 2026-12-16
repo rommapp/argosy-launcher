@@ -37,6 +37,16 @@ class AchievementCommentsControllerTest {
     }
 
     @Test
+    fun `an achievement from another service has no comments to open`() = runTest {
+        val controller = AchievementCommentsController.Factory(source, keyRepository).create(this)
+
+        controller.open(achievement.copy(raId = null, points = null, steamName = "ACH_WIN"))
+        advanceUntilIdle()
+
+        assertNull(controller.state.value)
+    }
+
+    @Test
     fun `scrolling stays inside the loaded comments`() = runTest {
         coEvery { source.achievementComments(9L) } returns loaded
         val controller = AchievementCommentsController.Factory(source, keyRepository).create(this)

@@ -10,7 +10,8 @@ enum class NetplaySupportLevel {
 /**
  * Where a built-in core is downloaded from. [Buildbot] is libretro's nightly Android build;
  * [GitHubRelease] is a core libretro does not build, taken from its author's latest release,
- * whose zip for the device ABI ends in [assetSuffix] followed by the ABI and `.zip`.
+ * whose zip for the device ABI ends in [assetSuffix] followed by the ABI and `.zip`. A non-null
+ * [archiveEntry] is the library's name inside that zip when it differs from the core's file name.
  */
 sealed interface CoreSource {
     data object Buildbot : CoreSource
@@ -18,13 +19,16 @@ sealed interface CoreSource {
     data class GitHubRelease(
         val owner: String,
         val repo: String,
-        val assetSuffix: String
+        val assetSuffix: String,
+        val archiveEntry: String? = null
     ) : CoreSource {
         fun assetNameMatches(name: String, abi: String): Boolean = name.endsWith("$assetSuffix$abi.zip")
     }
 }
 
 object LibretroCoreRegistry {
+
+    const val GBA_DS_CORE_ID = "gba_ds"
 
     data class CoreInfo(
         val coreId: String,
@@ -56,7 +60,10 @@ object LibretroCoreRegistry {
         val saveFlushWindowMs: Long = 0L,
         val requires64BitProcess: Boolean = false,
         val source: CoreSource = CoreSource.Buildbot
-    )
+    ) {
+        val archiveEntryName: String
+            get() = (source as? CoreSource.GitHubRelease)?.archiveEntry ?: fileName
+    }
 
     private val cores: List<CoreInfo> by lazy { coresFor(LibretroBuildbot.processIs64Bit) }
 
@@ -132,6 +139,13 @@ object LibretroCoreRegistry {
             requiresBios = listOf("gba_bios.bin")
         ),
         CoreInfo(
+            coreId = GBA_DS_CORE_ID,
+            fileName = "gba_ds_libretro_android.so",
+            displayName = "GBA DS",
+            platforms = setOf("gb", "gbc", "gba"),
+            estimatedSizeBytes = 2_400_000L
+        ),
+        CoreInfo(
             coreId = "vba_next",
             fileName = "vba_next_libretro_android.so",
             displayName = "VBA Next",
@@ -149,10 +163,15 @@ object LibretroCoreRegistry {
         CoreInfo(
             coreId = "armgba",
             fileName = "armgba_libretro_android.so",
-            displayName = "armGBA",
+            displayName = "arqGBA",
             platforms = setOf("gb", "gbc", "gba"),
             estimatedSizeBytes = 1_800_000L,
-            source = CoreSource.GitHubRelease(owner = "MagnominusGit", repo = "armGBA", assetSuffix = "-android-")
+            source = CoreSource.GitHubRelease(
+                owner = "Arqulation",
+                repo = "arqGBA",
+                assetSuffix = "-android-",
+                archiveEntry = "arq_gba_libretro_android.so"
+            )
         ),
 
         // Nintendo 64
@@ -474,8 +493,21 @@ object LibretroCoreRegistry {
             platforms = setOf("arcade", "fbneo", "mame", "neogeo", "neogeocd", "cps1", "cps2", "cps3"),
             estimatedSizeBytes = 15_000_000L,
             isDefault = true,
-            nonDefaultPlatforms = setOf("mame"),
+            nonDefaultPlatforms = setOf("mame", "neogeocd"),
             netplaySupport = NetplaySupportLevel.SUPPORTED
+        ),
+        CoreInfo(
+            coreId = "neocd",
+            fileName = "neocd_libretro_android.so",
+            displayName = "NeoCD",
+            platforms = setOf("neogeocd"),
+            estimatedSizeBytes = 1_500_000L,
+            requiresBios = listOf(
+                "neocd_f.rom", "neocd_sf.rom", "front-sp1.bin", "neocd_t.rom", "neocd_st.rom", "top-sp1.bin",
+                "neocd_z.rom", "neocd_sz.rom", "neocd.bin", "ng-lo.rom", "000-lo.lo", "uni-bioscd.rom"
+            ),
+            isDefault = true,
+            biosFallbackCoreId = "fbneo"
         ),
         CoreInfo(
             coreId = "mame2003_plus",
@@ -542,7 +574,7 @@ object LibretroCoreRegistry {
             coreId = "dosbox_pure",
             fileName = "dosbox_pure_libretro_android.so",
             displayName = "DOSBox Pure",
-            platforms = setOf("dos"),
+            platforms = setOf("dos", "win3x", "win9x"),
             estimatedSizeBytes = 4_000_000L,
             isDefault = true
         ),

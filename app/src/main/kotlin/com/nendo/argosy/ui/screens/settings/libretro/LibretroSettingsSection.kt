@@ -22,6 +22,7 @@ import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.screens.settings.components.SettingsRowTapArea
 import com.nendo.argosy.ui.screens.settings.components.settingsRowItems
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
@@ -68,7 +69,8 @@ fun LibretroSettingsSection(
     leadingHeader: String? = null,
     leadingFocusCount: Int = 0,
     leadingRow: @Composable (index: Int, isFocused: Boolean) -> Unit = { _, _ -> },
-    inSession: Boolean = false
+    inSession: Boolean = false,
+    onOpenList: LibretroEnumListOpener? = null
 ) {
     val isPerPlatform = platformSlug != null
     val leadingListCount = if (leadingFocusCount > 0) leadingFocusCount + 1 else 0
@@ -163,7 +165,10 @@ fun LibretroSettingsSection(
     ) {
         if (leadingFocusCount > 0) {
             item(key = "leading_header") {
-                LibretroSectionHeader(text = leadingHeader.orEmpty(), isFirst = true)
+                GroupHeader(
+                    title = leadingHeader.orEmpty(),
+                    modifier = Modifier.padding(vertical = Dimens.spacingXs)
+                )
             }
             items(leadingFocusCount, key = { "leading_row_$it" }) { index ->
                 SettingsRowTapArea(index) {
@@ -183,11 +188,18 @@ fun LibretroSettingsSection(
             }
         ) { item ->
             when (item) {
-                is LibretroSettingsListItem.Header -> LibretroSectionHeader(
-                    text = LibretroSettingDef.SECTIONS[item.section]
+                is LibretroSettingsListItem.Header -> GroupHeader(
+                    title = LibretroSettingDef.SECTIONS[item.section]
                         ?.let { stringResource(it) }
                         ?: item.section,
-                    isFirst = item.isFirst && leadingFocusCount == 0
+                    modifier = Modifier.padding(
+                        top = if (item.isFirst && leadingFocusCount == 0) {
+                            Dimens.spacingXs
+                        } else {
+                            Dimens.spacingMd + Dimens.spacingXs
+                        },
+                        bottom = Dimens.spacingXs
+                    )
                 )
 
                 is LibretroSettingsListItem.Setting -> {
@@ -199,7 +211,8 @@ fun LibretroSettingsSection(
                         isPerPlatform = isPerPlatform,
                         enablePicker = enablePicker,
                         pickerRequestToken = pickerTokenFor(item.def),
-                        inSession = inSession
+                        inSession = inSession,
+                        onOpenList = onOpenList
                     )
                 }
             }
@@ -214,23 +227,6 @@ fun LibretroSettingsSection(
 
         trailingItems?.invoke(this)
     }
-}
-
-@Composable
-private fun LibretroSectionHeader(text: String, isFirst: Boolean) {
-    if (!isFirst) {
-        Spacer(modifier = Modifier.height(Dimens.spacingMd))
-    }
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(
-            start = Dimens.spacingSm,
-            top = Dimens.spacingXs,
-            bottom = Dimens.spacingXs
-        )
-    )
 }
 
 private sealed class LibretroSettingsListItem(val key: String) {

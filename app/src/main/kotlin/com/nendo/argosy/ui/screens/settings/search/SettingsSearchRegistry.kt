@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.settings.search
 
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.DisplayText
+import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -14,12 +15,16 @@ import com.nendo.argosy.ui.screens.settings.sections.BuiltinVideoLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.LibraryLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.builtinControlsLayout
 import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorLayout
+import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.builtinSavesLayout
 import com.nendo.argosy.ui.screens.settings.sections.builtinVideoLayout
 import com.nendo.argosy.ui.screens.settings.sections.createPlatformDetailLayout
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenLayout
 import com.nendo.argosy.ui.screens.settings.sections.libraryLayout
 import com.nendo.argosy.ui.screens.settings.sections.navigationLayout
+import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
+import com.nendo.argosy.ui.screens.settings.sections.controlsGuideLayout
+import com.nendo.argosy.ui.screens.settings.sections.gameButtonsLayout
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailVisibilityOf
 import com.nendo.argosy.ui.screens.settings.sections.presentationLayout
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysItem
@@ -79,7 +84,8 @@ import com.nendo.argosy.ui.screens.settings.sections.themeSoundsLayout
 internal enum class SettingsSearchProvider {
     ENABLED_PLATFORMS,
     ENABLED_PLATFORM_ROWS,
-    DOWNLOADED_CORE_OPTIONS
+    DOWNLOADED_CORE_OPTIONS,
+    OVERLAY_EDITOR_ROWS
 }
 
 internal sealed interface SettingsSearchSource {
@@ -94,14 +100,14 @@ internal sealed interface SettingsSearchSource {
         val reachable: (SettingsUiState) -> Boolean = { true },
         val open: (SettingsViewModel) -> Unit
     ) : SettingsSearchSource {
-        fun entries(ui: SettingsUiState): List<SettingsSearchEntry> {
+        fun entries(ui: SettingsUiState, glyphs: ButtonGlyphs): List<SettingsSearchEntry> {
             if (!reachable(ui)) return emptyList()
             val crumbs = path.map { DisplayText.Res(it) }
             return layout.focusableItems(stateOf(ui)).mapNotNull { item ->
                 val row = item as? SearchableSetting ?: return@mapNotNull null
                 SettingsSearchEntry(
                     target = SettingsSearchTarget.Row(section, keyOf(item)),
-                    label = DisplayText.Res(row.labelRes),
+                    label = DisplayText.Res(row.shownLabelRes(glyphs)),
                     keywords = row.keywordsRes?.let { DisplayText.Res(it) },
                     path = crumbs
                 )
@@ -406,16 +412,42 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.NAVIGATION) }
     )
+    SettingsSection.GAME_BUTTONS -> SettingsSearchSource.Rows(
+        section = SettingsSection.GAME_BUTTONS,
+        path = listOf(R.string.settings_search_crumb_navigation, R.string.settings_search_crumb_game_buttons),
+        layout = gameButtonsLayout,
+        stateOf = { it.controls },
+        keyOf = { it.key },
+        open = { vm ->
+            vm.navigateToSection(SettingsSection.NAVIGATION)
+            vm.setFocusIndex(navigationLayout.focusIndexOf(NavigationItem.GameButtons, vm.uiState.value.controls))
+            vm.navigateToGameButtons()
+        }
+    )
+    SettingsSection.CONTROLS -> SettingsSearchSource.Rows(
+        section = SettingsSection.CONTROLS,
+        path = listOf(R.string.settings_search_crumb_navigation, R.string.settings_search_crumb_controls),
+        layout = controlsGuideLayout,
+        stateOf = { it.controls },
+        keyOf = { it.key },
+        open = { vm ->
+            vm.navigateToSection(SettingsSection.NAVIGATION)
+            vm.setFocusIndex(navigationLayout.focusIndexOf(NavigationItem.Controls, vm.uiState.value.controls))
+            vm.navigateToControls()
+        }
+    )
     SettingsSection.PLATFORMS ->
         SettingsSearchSource.Provided(SettingsSection.PLATFORMS, SettingsSearchProvider.ENABLED_PLATFORMS)
     SettingsSection.BUILTIN_EMULATOR -> SettingsSearchSource.Rows(
         section = SettingsSection.BUILTIN_EMULATOR,
         path = listOf(R.string.settings_search_crumb_builtin_emulator),
         layout = builtinEmulatorLayout,
-        stateOf = { it.emulators },
+        stateOf = { BuiltinEmulatorLayoutState.from(it) },
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.BUILTIN_EMULATOR) }
     )
+    SettingsSection.GAME_OVERLAY ->
+        SettingsSearchSource.Provided(SettingsSection.GAME_OVERLAY, SettingsSearchProvider.OVERLAY_EDITOR_ROWS)
     SettingsSection.BUILTIN_VIDEO -> SettingsSearchSource.Rows(
         section = SettingsSection.BUILTIN_VIDEO,
         path = listOf(R.string.settings_search_crumb_builtin_emulator, R.string.settings_search_crumb_builtin_video),
@@ -451,7 +483,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.PLATFORM_DETAIL ->
         SettingsSearchSource.Provided(SettingsSection.PLATFORM_DETAIL, SettingsSearchProvider.ENABLED_PLATFORM_ROWS)
     SettingsSection.EMULATOR_OPTIONS -> SettingsSearchSource.NotSearchable(SettingsSection.EMULATOR_OPTIONS)
-    SettingsSection.SOCIAL -> SettingsSearchSource.Rows(
+    SettingsSection.CUSTOM_EMULATORS -> SettingsSearchSource.NotSearchable(SettingsSection.CUSTOM_EMULATORS)
+    SettingsSection.SOCIAL ->SettingsSearchSource.Rows(
         section = SettingsSection.SOCIAL,
         path = listOf(R.string.settings_search_crumb_social),
         layout = socialLayout,
@@ -483,10 +516,13 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     )
 }
 
-internal fun buildSettingsSearchIndex(ui: SettingsUiState): List<SettingsSearchEntry> =
+internal fun buildSettingsSearchIndex(
+    ui: SettingsUiState,
+    glyphs: ButtonGlyphs = ButtonGlyphs()
+): List<SettingsSearchEntry> =
     SettingsSection.entries.flatMap { section ->
         when (val source = settingsSearchSource(section)) {
-            is SettingsSearchSource.Rows<*, *> -> source.entries(ui)
+            is SettingsSearchSource.Rows<*, *> -> source.entries(ui, glyphs)
             is SettingsSearchSource.Provided -> providedEntries(source.provider, ui)
             is SettingsSearchSource.NotSearchable, is SettingsSearchSource.NotYetIndexed -> emptyList()
         }
@@ -498,6 +534,7 @@ private fun providedEntries(provider: SettingsSearchProvider, ui: SettingsUiStat
         SettingsSearchProvider.ENABLED_PLATFORM_ROWS -> enabledPlatformRowEntries(ui)
         SettingsSearchProvider.DOWNLOADED_CORE_OPTIONS ->
             if (ui.emulators.builtinLibretroEnabled) coreOptionEntries(ui.settingsSearch.coreOptions) else emptyList()
+        SettingsSearchProvider.OVERLAY_EDITOR_ROWS -> overlayEditorEntries(ui)
     }
 
 internal fun enabledPlatformEntries(ui: SettingsUiState): List<SettingsSearchEntry> {

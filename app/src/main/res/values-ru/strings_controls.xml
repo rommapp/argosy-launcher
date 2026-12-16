@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="controls_guide_group_moving">Перемещение</string>
+    <string name="controls_guide_group_games">На игре</string>
+    <string name="controls_guide_group_menus">Меню</string>
+    <string name="controls_guide_job_change_section">Сменить раздел</string>
+    <string name="controls_guide_job_change_page">Сменить страницу</string>
+    <string name="controls_guide_job_jump_list">Прыжок по списку</string>
+    <string name="controls_guide_job_move">Перемещение</string>
+    <string name="controls_guide_job_back">Назад</string>
+    <string name="controls_guide_job_quick_menu">Быстрое меню</string>
+    <string name="controls_guide_job_quick_panel">Быстрая панель</string>
+    <string name="controls_guide_job_navigation">Меню навигации</string>
+    <string name="controls_guide_job_swap_screens">Поменять экраны</string>
+    <string name="controls_guide_hold">Удержать</string>
+    <string name="controls_guide_combo_join">+</string>
+    <string name="controls_guide_remote_arrows">Стрелки</string>
+    <string name="controls_guide_remote_ok">OK</string>
+    <string name="controls_guide_remote_hold_ok">Удерживать OK</string>
+    <string name="controls_guide_remote_back">Назад</string>
+    <string name="controls_guide_remote_hold_back">Удерживать «Назад»</string>
+    <string name="controls_guide_remote_left_edge">Влево у края</string>
+    <string name="controls_guide_view_title">Экран</string>
+    <string name="controls_guide_view_home">Главная</string>
+    <string name="controls_guide_view_library">Библиотека</string>
+    <string name="controls_guide_view_collections">Коллекции</string>
+    <string name="controls_guide_change_title">Изменить кнопки контроллера</string>    <string name="settings_navigation_controls_title">Управление</string>    <string name="settings_shell_header_controls">УПРАВЛЕНИЕ</string>
+    <string name="settings_search_crumb_controls">Управление</string>
+    <string name="setup_controls_title">Ваше управление</string>
+    <string name="setup_controls_purpose">Что делает каждая кнопка. Эту страницу можно снова открыть в настройках.</string>
+    <string name="setup_controls_button_next">Далее</string>
+    <string name="ui_changelog_highlight_redesign">Новый вид всех экранов</string>
+    <string name="ui_changelog_highlight_game_buttons">Выбирайте, что делает каждая кнопка с игрой</string>
+    <string name="ui_changelog_highlight_button_icons">Значки кнопок в виде положений, букв или фигур</string>
+    <string name="ui_changelog_highlight_controls_page">Меньше подсказок кнопок на экране. Раздел «Управление» показывает, что делает каждая кнопка</string>
+    <string name="ui_changelog_offer_see_controls">Открыть управление</string>
+    <string name="ui_changelog_offer_close">Закрыть</string>
+</resources>

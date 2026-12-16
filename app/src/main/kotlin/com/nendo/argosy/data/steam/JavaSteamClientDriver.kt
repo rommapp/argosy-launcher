@@ -29,6 +29,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TAG = "JavaSteamClientDriver"
+private const val CM_CONNECT_TIMEOUT_MS = 10_000L
 
 @Singleton
 class JavaSteamClientDriver @Inject constructor(
@@ -131,7 +132,7 @@ class JavaSteamClientDriver @Inject constructor(
             .build()
         val configuration = SteamConfiguration.create { builder ->
             builder
-                .withConnectionTimeout(60_000L)
+                .withConnectionTimeout(CM_CONNECT_TIMEOUT_MS)
                 .withProtocolTypes(EnumSet.of(ProtocolTypes.TCP, ProtocolTypes.WEB_SOCKET))
                 .withServerListProvider(SteamServerListProvider(httpClient))
                 .withHttpClient(httpClient)

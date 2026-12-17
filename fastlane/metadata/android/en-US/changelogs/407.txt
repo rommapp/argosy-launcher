@@ -1,0 +1,8 @@
+- Update the emulator list from Settings
+- Fix N64 saves rejected by RomM 5.5.2
+- Fix in-game session timer counting sleep
+- Fix sessions staying open after an emulator quits
+- Fix lock screen still showing a closed game
+- Fix Check-In showing without a Social connection
+- Fix Columns Home triggers looping through the first columns
+- Fix NAOMI GD-ROM BIOS placement for RetroArch

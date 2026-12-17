@@ -131,20 +131,22 @@ class HomeColumnsInputTest {
     }
 
     @Test
-    fun `the triggers jump runs even when the app bar is not drawn`() {
-        val (handler, actions) = handler {
-            every { appBarIsDrawn() } returns false
-            every { quickNavigation() } returns false
-            every { jumpColumnRun(any()) } returns true
+    fun `the triggers do nothing on Columns, whatever the trigger settings`() {
+        listOf(false, true).forEach { follows ->
+            val (handler, actions) = handler {
+                every { rowsFollowTriggers() } returns follows
+                every { quickNavigation() } returns follows
+                every { jumpColumnRun(any()) } returns true
+            }
+
+            assertTrue(handler.onPrevTrigger().handled)
+            assertTrue(handler.onNextTrigger().handled)
+
+            verify(exactly = 0) { actions.jumpColumnRun(any()) }
+            verify(exactly = 0) { actions.moveColumn(any()) }
+            verify(exactly = 0) { actions.previousRow() }
+            verify(exactly = 0) { actions.nextRow() }
         }
-
-        assertTrue(handler.onPrevTrigger().handled)
-        assertTrue(handler.onNextTrigger().handled)
-
-        verify(exactly = 1) { actions.jumpColumnRun(-1) }
-        verify(exactly = 1) { actions.jumpColumnRun(1) }
-        verify(exactly = 0) { actions.previousRow() }
-        verify(exactly = 0) { actions.nextRow() }
     }
 
     @Test
@@ -191,15 +193,16 @@ class HomeColumnsInputTest {
     }
 
     @Test
-    fun `the bumpers do not jump runs while the rows follow the triggers`() {
+    fun `the bumpers still jump runs while the rows follow the triggers`() {
         val (handler, actions) = handler {
             every { rowsFollowTriggers() } returns true
             every { quickNavigation() } returns false
+            every { jumpColumnRun(any()) } returns true
         }
 
         handler.onNextSection()
 
-        verify(exactly = 0) { actions.jumpColumnRun(any()) }
+        verify(exactly = 1) { actions.jumpColumnRun(1) }
         verify(exactly = 0) { actions.nextRow() }
     }
 

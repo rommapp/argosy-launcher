@@ -1181,7 +1181,8 @@ class HomeInputHandler(
     private fun trigger(delta: Int): InputResult {
         if (restoredTakeover()) return InputResult.HANDLED
         editorShoulder(delta, isTrigger = true)?.let { return it }
-        val movesRows = isColumns(actions.uiState.value) || actions.rowsFollowTriggers() || actions.quickNavigation()
+        if (isColumns(actions.uiState.value)) return InputResult.HANDLED
+        val movesRows = actions.rowsFollowTriggers() || actions.quickNavigation()
         return shiftRowOrPage(delta, movesRows = movesRows)
     }
 
@@ -1193,7 +1194,7 @@ class HomeInputHandler(
             return if (jumped) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
         }
         editorShoulder(delta, isTrigger = false)?.let { return it }
-        return if (actions.rowsFollowTriggers() || actions.quickNavigation()) {
+        return if ((actions.rowsFollowTriggers() && !isColumns(state)) || actions.quickNavigation()) {
             bumperInModal(delta)
         } else {
             shiftRowOrPage(delta, movesRows = true)

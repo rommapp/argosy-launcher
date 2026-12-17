@@ -20,7 +20,8 @@ class ConflictAutoResolver @Inject constructor(
 ) {
     suspend fun classify(
         operation: ReconcileOperation,
-        clientHash: String? = null
+        clientHash: String? = null,
+        emulatorId: String? = null
     ): Resolution {
         if (operation.action != ReconcileAction.CONFLICT) {
             return Resolution.AsIs
@@ -45,7 +46,7 @@ class ConflictAutoResolver @Inject constructor(
         }
 
         val syncRow = gameId?.let { gid ->
-            operation.emulator?.takeIf { it.isNotBlank() }?.let { emu ->
+            (emulatorId ?: operation.emulator)?.takeIf { it.isNotBlank() }?.let { emu ->
                 saveSyncDao.getByGameEmulatorAndChannel(gid, emu, SaveSyncApiClient.syncKeyOf(operation.slot), ownerUserId)
             }
         }

@@ -1,15 +1,16 @@
 package com.nendo.argosy.ui.screens.settings
 
-import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.InstalledEmulator
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class EmulatorPickerLayoutTest {
 
-    private val edenNx2 = EmulatorRegistry.getById("eden_nx2")!!
-    private val edenDuo = EmulatorRegistry.getById("eden_duo")!!
+    private val bundled = BundledEmulatorDefinitions.layer()
+    private val edenNx2 = bundled.emulatorsById.getValue("eden_nx2")
+    private val edenDuo = bundled.emulatorsById.getValue("eden_duo")
 
     private fun info(installed: List<InstalledEmulator>, downloadable: List<com.nendo.argosy.data.emulator.EmulatorDef>) =
         EmulatorPickerInfo(

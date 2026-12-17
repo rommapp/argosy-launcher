@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlatformDao
@@ -29,8 +30,9 @@ class PeanutsBuildsFlagTest {
     private val builtGameId = 7L
     private val builtTitleId = "0100F2C0115B6000"
 
-    private val peanutsDef = EmulatorRegistry.getById(PeanutsNative.EMULATOR_ID)!!
-    private val edenDef = EmulatorRegistry.getById("eden")!!
+    private val bundled = BundledEmulatorDefinitions.layer()
+    private val peanutsDef = bundled.emulatorsById.getValue(PeanutsNative.EMULATOR_ID)
+    private val edenDef = bundled.emulatorsById.getValue("eden")
 
     private val gameDao = mockk<GameDao>(relaxed = true)
     private val emulatorResolver = mockk<EmulatorResolver>()

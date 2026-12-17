@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.emulator
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.EmulatorLaunchArgsDao
 import com.nendo.argosy.data.local.dao.GameDao
@@ -80,6 +81,7 @@ class GameLauncherTest {
 
     @Before
     fun setup() {
+        BundledEmulatorDefinitions.publish()
         mockkStatic(FileProvider::class)
         context = mockk(relaxed = true)
         every { context.packageName } returns "com.nendo.argosy"
@@ -202,6 +204,7 @@ class GameLauncherTest {
     @After
     fun teardown() {
         io.mockk.unmockkStatic(FileProvider::class)
+        CustomEmulatorOverlays.clear()
     }
 
     // -----------------------------------------------------------------------
@@ -935,9 +938,14 @@ class GameLauncherTest {
 
     @Test
     fun `both armsx3 builds launch installed packages by title id`() {
-        listOf("armsx3", "armsx3_play").forEach { id ->
-            val extras = (EmulatorRegistry.getById(id)!!.launchConfig as LaunchConfig.Custom).intentExtras
-            assertEquals(id, armsx3Extra, extras["path"])
+        BundledEmulatorDefinitions.publish()
+        try {
+            listOf("armsx3", "armsx3_play").forEach { id ->
+                val extras = (EmulatorRegistry.getById(id)!!.launchConfig as LaunchConfig.Custom).intentExtras
+                assertEquals(id, armsx3Extra, extras["path"])
+            }
+        } finally {
+            CustomEmulatorOverlays.clear()
         }
     }
 
@@ -970,8 +978,8 @@ class GameLauncherTest {
         verify(exactly = 0) { FileProvider.getUriForFile(any(), any(), any<java.io.File>()) }
     }
 
-    private val superZsnes = EmulatorRegistry.getById(EmulatorRegistry.SUPER_ZSNES_ID)!!
-    private val superZsnesConfig = superZsnes.launchConfig as LaunchConfig.Custom
+    private val superZsnes by lazy { EmulatorRegistry.getById(EmulatorRegistry.SUPER_ZSNES_ID)!! }
+    private val superZsnesConfig by lazy { superZsnes.launchConfig as LaunchConfig.Custom }
     private val snesRom = File("/storage/emulated/0/Games/snes/Zelda (USA).sfc")
 
     private fun customCommand(config: LaunchConfig.Custom): EffectiveLaunchCommand =

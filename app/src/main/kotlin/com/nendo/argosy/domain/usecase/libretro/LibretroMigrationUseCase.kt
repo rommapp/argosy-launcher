@@ -76,7 +76,7 @@ class LibretroMigrationUseCase @Inject constructor(
                 val existing = emulatorConfigDao.getDefaultForPlatform(platform.id)
                 if (!existing?.packageName.isNullOrEmpty()) continue
                 emulatorConfigDao.insert(
-                    existing?.copy(packageName = previous.packageName, displayName = previous.displayName)
+                    existing?.copy(packageName = previous.packageName, emulatorId = null, displayName = previous.displayName)
                         ?: EmulatorConfigEntity(
                             platformId = platform.id,
                             gameId = null,
@@ -155,6 +155,7 @@ class LibretroMigrationUseCase @Inject constructor(
                         platformId = platform.id,
                         gameId = null,
                         packageName = EmulatorRegistry.BUILTIN_PACKAGE,
+                        emulatorId = EmulatorRegistry.BUILTIN_ID,
                         displayName = "Built-in",
                         coreName = null,
                         isDefault = true

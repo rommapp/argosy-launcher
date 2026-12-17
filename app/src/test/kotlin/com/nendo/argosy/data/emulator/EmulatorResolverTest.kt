@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.platform.InstalledAppResolver
@@ -10,6 +11,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -34,13 +36,14 @@ class EmulatorResolverTest {
 
     private lateinit var resolver: EmulatorResolver
 
-    private val duckstation = EmulatorRegistry.getById("duckstation")!!
+    private val duckstation by lazy { EmulatorRegistry.getById("duckstation")!! }
     private val retroarch = EmulatorRegistry.getById("retroarch")!!
-    private val nethersx2 = EmulatorRegistry.getById("nethersx2")!!
+    private val nethersx2 by lazy { EmulatorRegistry.getById("nethersx2")!! }
     private val builtin = EmulatorRegistry.getByPackage(EmulatorRegistry.BUILTIN_PACKAGE)!!
 
     @Before
     fun setup() {
+        BundledEmulatorDefinitions.publish()
         emulatorDetector = mockk(relaxed = true)
         emulatorConfigDao = mockk(relaxed = true)
         builtinPreferences = mockk(relaxed = true)
@@ -63,6 +66,11 @@ class EmulatorResolverTest {
             libretroCoreMgr = libretroCoreMgr,
             installedAppResolver = installedAppResolver
         )
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
     }
 
     private fun installedEmulator(def: EmulatorDef): InstalledEmulator {

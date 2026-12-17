@@ -2326,7 +2326,7 @@
     <string name="settings_custom_emulator_err_release_source">%1$s：releaseSource 無效（%2$s）</string>
     <string name="settings_custom_emulator_err_template">%1$s：範本無效（%2$s）</string>
     <string name="settings_custom_emulator_err_bios">%1$s：BIOS 設定無效（%2$s）</string>
-    <string name="settings_custom_emulator_err_preferred_builtin">%1$s：僅內建模擬器可設定 preferredFor（%2$s）</string>
+    <string name="settings_custom_emulator_err_builtin_only_field">%1$s：僅內建模擬器可設定 %2$s</string>
     <string name="settings_shell_header_custom_emulators">自訂模擬器</string>
     <string name="settings_emulators_custom_title">自訂模擬器</string>
     <string name="settings_emulators_custom_none">新增 Argosy 還不認識的應用程式</string>

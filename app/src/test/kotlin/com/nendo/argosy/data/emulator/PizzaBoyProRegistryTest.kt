@@ -1,11 +1,24 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class PizzaBoyProRegistryTest {
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `both Pro packages are recognised as their own emulators`() {

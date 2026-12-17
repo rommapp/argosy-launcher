@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.emulator
 
 import android.os.Environment
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
@@ -21,10 +22,12 @@ class SavePathRegistryBuiltinTest {
     fun setUp() {
         mockkStatic(Environment::class)
         every { Environment.getExternalStorageDirectory() } returns File("/storage/emulated/0")
+        BundledEmulatorDefinitions.publish()
     }
 
     @After
     fun tearDown() {
+        CustomEmulatorOverlays.clear()
         unmockkStatic(Environment::class)
     }
 

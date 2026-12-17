@@ -122,6 +122,7 @@ class PlatformSetupBackup @Inject constructor(
 
     private fun configJson(config: EmulatorConfigEntity): JSONObject = JSONObject().apply {
         config.packageName?.let { put("package_name", it) }
+        config.emulatorId?.let { put("emulator_id", it) }
         config.displayName?.let { put("display_name", it) }
         config.coreName?.let { put("core_name", it) }
         config.preferredExtension?.let { put("preferred_extension", it) }
@@ -140,6 +141,7 @@ class PlatformSetupBackup @Inject constructor(
         platformId = platformId,
         gameId = gameId,
         packageName = optStringOrNull("package_name"),
+        emulatorId = optStringOrNull("emulator_id"),
         displayName = optStringOrNull("display_name"),
         coreName = optStringOrNull("core_name"),
         isDefault = isDefault,

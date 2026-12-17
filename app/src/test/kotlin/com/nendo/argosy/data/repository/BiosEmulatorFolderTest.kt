@@ -4,10 +4,12 @@ import android.content.Context
 import com.nendo.argosy.data.emulator.BiosFolderReach
 import com.nendo.argosy.data.emulator.BiosFolderSource
 import com.nendo.argosy.data.emulator.BiosPathRegistry
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorBiosFolders
 import com.nendo.argosy.data.emulator.EmulatorDef
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.FirmwareDao
 import com.nendo.argosy.data.local.entity.FirmwareEntity
 import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
@@ -48,6 +50,7 @@ class BiosEmulatorFolderTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         tempDir = createTempDirectory("bios_folder").toFile()
         firmwareDao = mockk(relaxed = true)
         resolver = mockk(relaxed = true)
@@ -57,6 +60,7 @@ class BiosEmulatorFolderTest {
     @After
     fun tearDown() {
         tempDir.deleteRecursively()
+        CustomEmulatorOverlays.clear()
     }
 
     private fun repository(biosFolders: EmulatorBiosFolders): BiosRepository {
@@ -312,7 +316,7 @@ class BiosEmulatorFolderTest {
     fun `the BIOS emulator is the one the platform launches with`() = runBlocking {
         val duckstation = EmulatorRegistry.getById("duckstation")!!
         coEvery { resolver.resolveEmulatorForPlatform(7L, "psx") } returns duckstation
-        every { resolver.canonicalEmulatorId(any()) } answers { firstArg<EmulatorDef>().id }
+        every { resolver.biosEmulatorId(any()) } answers { firstArg<EmulatorDef>().id }
 
         val chosen = repository(biosFoldersOf()).launchEmulatorForBios(7L, "psx")
 

@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.repository
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.GameEntity
@@ -71,6 +73,7 @@ class SaveDownloaderCorruptZipTest {
 
     @Before
     fun setup() {
+        BundledEmulatorDefinitions.publish()
         tempDir = createTempDirectory("corrupt_zip").toFile()
         every { context.cacheDir } returns tempDir
         every { apiClient.getApi() } returns api
@@ -107,6 +110,7 @@ class SaveDownloaderCorruptZipTest {
 
     @After
     fun tearDown() {
+        CustomEmulatorOverlays.clear()
         tempDir.deleteRecursively()
     }
 

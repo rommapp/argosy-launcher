@@ -1,15 +1,20 @@
 {
   "$schema": "https://raw.githubusercontent.com/rommapp/argosy-launcher/main/docs/custom-emulator.schema.json",
   "schemaVersion": "3.8.0",
-  "templates": {
+  "emulators": [
     // ---- GameCube / Wii ----
-    "dolphin": {
+    {
+      "id": "dolphin",
+      "displayName": "Dolphin",
       "platforms": ["gc", "wii"],
+      "packageName": "org.dolphinemu.dolphinemu",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=org.dolphinemu.dolphinemu",
       "launch": {
         "action": "android.intent.action.MAIN",
         "activity": "org.dolphinemu.dolphinemu.ui.main.MainActivity",
         "uriType": "file_provider",
-        "extraRomKey": "AutoStartFile"
+        "extraRomKey": "AutoStartFile",
+        "launchMethod": "shell"
       },
       "saves": {
         "handler": "gc_gci",
@@ -42,18 +47,7 @@
           "{extStorage}/dolphin-emu/StateSaves"
         ],
         "sync": false
-      }
-    }
-  },
-  "emulators": [
-    // ---- GameCube / Wii ----
-    {
-      "id": "dolphin",
-      "extends": "dolphin",
-      "displayName": "Dolphin",
-      "packageName": "org.dolphinemu.dolphinemu",
-      "downloadUrl": "https://play.google.com/store/apps/details?id=org.dolphinemu.dolphinemu",
-      "launch": { "launchMethod": "shell" },
+      },
       "preferredFor": []
     },
     {
@@ -62,6 +56,7 @@
       "displayName": "Dolphin (Handheld)",
       "packageName": "org.dolphinemu.handheld",
       "downloadUrl": "https://dolphin-emu.org/download/",
+      "launch": { "launchMethod": "intent" },
       "preferredFor": []
     },
     {
@@ -71,6 +66,1588 @@
       "packageName": "com.joeyos.dolphinemu",
       "downloadUrl": "https://github.com/JoeysRetroHandhelds/DolphinCS/releases",
       "releaseSource": { "type": "github", "repo": "JoeysRetroHandhelds/DolphinCS" },
+      "launch": { "launchMethod": "intent" },
+      "preferredFor": []
+    },
+    {
+      "id": "dolphin_mmjr",
+      "extends": "dolphin",
+      "displayName": "Dolphin MMJR",
+      "packageName": "org.dolphinemu.mmjr",
+      "packagePatterns": ["org.dolphinemu.mmjr*"],
+      "offerDownload": false,
+      "downloadUrl": "https://dolphin-emu.org/download/",
+      "launch": { "launchMethod": "intent" },
+      "saves": {
+        "handler": "gc_gci",
+        "defaultPaths": [
+          "{extStorage}/Android/data/org.dolphinemu.mmjr/files/GC",
+          "{extStorage}/mmjr/GC",
+          "{extStorage}/mmjr2-vbi/GC"
+        ]
+      },
+      "platformSaves": {
+        "wii": {
+          "handler": "wii_nand",
+          "defaultPaths": [
+            "{extStorage}/Android/data/org.dolphinemu.mmjr/files/Wii/title/00010000",
+            "{extStorage}/mmjr/Wii/title/00010000",
+            "{extStorage}/mmjr2-vbi/Wii/title/00010000"
+          ]
+        }
+      },
+      "preferredFor": []
+    },
+    // ---- Game Boy / Game Boy Color ----
+    {
+      "id": "pizza_boy_gb_pro",
+      "displayName": "Pizza Boy GB Pro",
+      "platforms": ["gb", "gbc"],
+      "packageName": "it.dbtecno.pizzaboypro",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboypro",
+      "offerDownload": false,
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "it.dbtecno.pizzaboypro.MainActivity",
+        "extraRomKey": "rom_uri",
+        "extraRomAsString": true
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": [
+          "{extStorage}/PizzaBoy/saves",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboypro/files/saves"
+        ]
+      },
+      "states": {
+        "handler": "pizzaboy_state",
+        "defaultPaths": [
+          "{extStorage}/PizzaBoy/states",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboypro/files/states"
+        ]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "pizza_boy_gb",
+      "displayName": "Pizza Boy GB",
+      "platforms": ["gb", "gbc"],
+      "packageName": "it.dbtecno.pizzaboy",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboy",
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "it.dbtecno.pizzaboy.MainActivity",
+        "extraRomKey": "rom_uri",
+        "extraRomAsString": true
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": [
+          "{extStorage}/PizzaBoy/saves",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboy/files/saves"
+        ]
+      },
+      "states": {
+        "handler": "pizzaboy_state",
+        "defaultPaths": [
+          "{extStorage}/PizzaBoy/states",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboy/files/states"
+        ]
+      },
+      "preferredFor": []
+    },
+    // ---- Game Boy Advance ----
+    {
+      "id": "pizza_boy_gba_pro",
+      "displayName": "Pizza Boy GBA Pro",
+      "platforms": ["gba"],
+      "packageName": "it.dbtecno.pizzaboygbapro",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboygbapro",
+      "offerDownload": false,
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "it.dbtecno.pizzaboygbapro.MainActivity",
+        "extraRomKey": "rom_uri",
+        "extraRomAsString": true
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": [
+          "{extStorage}/PizzaBoyGBA/saves",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboygbapro/files/saves"
+        ]
+      },
+      "states": {
+        "handler": "pizzaboy_state",
+        "defaultPaths": [
+          "{extStorage}/PizzaBoyGBA/states",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboygbapro/files/states"
+        ]
+      },
+      "bios": {
+        "defaultPaths": [
+          "{extStorage}/PizzaBoyGBA",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboygbapro/files"
+        ],
+        "platforms": ["gba"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "pizza_boy_gba",
+      "displayName": "Pizza Boy GBA",
+      "platforms": ["gba"],
+      "packageName": "it.dbtecno.pizzaboygba",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboygba",
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "it.dbtecno.pizzaboygba.MainActivity",
+        "extraRomKey": "rom_uri",
+        "extraRomAsString": true
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": [
+          "{extStorage}/PizzaBoyGBA/saves",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboygba/files/saves"
+        ]
+      },
+      "states": {
+        "handler": "pizzaboy_state",
+        "defaultPaths": [
+          "{extStorage}/PizzaBoyGBA/states",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboygba/files/states"
+        ]
+      },
+      "bios": {
+        "defaultPaths": [
+          "{extStorage}/PizzaBoyGBA",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboygba/files"
+        ],
+        "platforms": ["gba"]
+      },
+      "preferredFor": []
+    },
+    // ---- Game Boy / Game Boy Color / Game Boy Advance ----
+    {
+      "id": "linkboy",
+      "displayName": "LinkBoy",
+      "platforms": ["gb", "gbc", "gba"],
+      "packageName": "com.pixelrespawn.linkboy",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.pixelrespawn.linkboy",
+      "launch": {
+        "type": "custom_scheme",
+        "scheme": "linkboy",
+        "authority": "emulator"
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": ["{extStorage}/Android/data/com.pixelrespawn.linkboy/files/saves"],
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    // ---- Nintendo DS ----
+    {
+      "id": "drastic",
+      "displayName": "DraStic",
+      "platforms": ["nds"],
+      "packageName": "com.dsemu.drastic",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.dsemu.drastic",
+      "offerDownload": false,
+      "launch": {
+        "activity": "com.dsemu.drastic.DraSticActivity",
+        "useFileUri": true,
+        "useShellLaunch": true
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["dsv", "sav"],
+        "defaultPaths": [
+          "{extStorage}/DraStic/backup",
+          "{extStorage}/Android/data/com.dsemu.drastic/files/backup"
+        ]
+      },
+      "states": {
+        "handler": "drastic_dss",
+        "defaultPaths": [
+          "{extStorage}/DraStic/savestates",
+          "{extStorage}/Android/data/com.dsemu.drastic/files/savestates"
+        ]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "seedlessds",
+      "displayName": "SeedlessDS",
+      "platforms": ["nds"],
+      "packageName": "com.seedlessds.app",
+      "downloadUrl": "https://github.com/SapphireRhodonite/SeedlessDS/releases",
+      "releaseSource": { "type": "github", "repo": "SapphireRhodonite/SeedlessDS" },
+      "launch": {
+        "activity": "com.seedlessds.app.LaunchGame",
+        "uriType": "file_path",
+        "extraRomKey": "rom_path"
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["dsv", "sav"],
+        "savesBesideRom": true
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "melonds",
+      "displayName": "melonDS",
+      "platforms": ["nds"],
+      "packageName": "me.magnum.melonds",
+      "downloadUrl": "https://github.com/rafaelvcaetano/melonDS-android/releases/tag/nightly-release",
+      "releaseSource": { "type": "github", "repo": "rafaelvcaetano/melonDS-android" },
+      "launch": {
+        "action": "me.magnum.melonds.LAUNCH_ROM",
+        "activity": "me.magnum.melonds.ui.emulator.EmulatorActivity",
+        "uriType": "file_provider",
+        "extraRomKey": "uri",
+        "dataBinding": "file_provider"
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": [
+          "{extStorage}/Android/data/me.magnum.melonds/files/saves",
+          "{extStorage}/melonDS/saves"
+        ]
+      },
+      "states": {
+        "handler": "melonds_mln",
+        "defaultPaths": [
+          "{extStorage}/melonDS/states",
+          "{extStorage}/Android/data/me.magnum.melonds/files/states"
+        ]
+      },
+      "bios": {
+        "defaultPaths": [
+          "{extStorage}/melonDS/bios",
+          "{extStorage}/Android/data/me.magnum.melonds/files/bios"
+        ],
+        "platforms": ["nds"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "melondualds",
+      "displayName": "MelonDualDS",
+      "platforms": ["nds"],
+      "packageName": "me.magnum.melondualds",
+      "drawsBothScreens": true,
+      "downloadUrl": "https://github.com/SapphireRhodonite/melonDS-android/releases",
+      "releaseSource": { "type": "github", "repo": "SapphireRhodonite/melonDS-android" },
+      "launch": {
+        "action": "me.magnum.melondualds.LAUNCH_ROM",
+        "activity": "me.magnum.melonds.ui.emulator.EmulatorActivity",
+        "uriType": "file_provider",
+        "extraRomKey": "uri",
+        "dataBinding": "file_provider"
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": [
+          "{extStorage}/Android/data/me.magnum.melondualds/files/saves",
+          "{extStorage}/melonDS/saves"
+        ]
+      },
+      "states": {
+        "handler": "melonds_mln",
+        "defaultPaths": [
+          "{extStorage}/melonDS/states",
+          "{extStorage}/Android/data/me.magnum.melondualds/files/states"
+        ]
+      },
+      "bios": {
+        "defaultPaths": [
+          "{extStorage}/melonDS/bios",
+          "{extStorage}/Android/data/me.magnum.melondualds/files/bios"
+        ],
+        "platforms": ["nds"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "pizza_boy_ds",
+      "displayName": "Pizza Boy Double Slice",
+      "platforms": ["nds"],
+      "packageName": "com.pizzaemulators.pbds",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.pizzaemulators.pbds",
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "com.pizzaemulators.pbds.MainActivity",
+        "extraRomKey": "rom_uri",
+        "extraRomAsString": true
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": ["{extStorage}/Android/data/com.pizzaemulators.pbds/files/save"]
+      },
+      "preferredFor": []
+    },
+    // ---- Nintendo 3DS ----
+    {
+      "id": "azahar",
+      "displayName": "Azahar",
+      "platforms": ["3ds"],
+      "packageName": "org.azahar_emu.azahar",
+      "drawsBothScreens": true,
+      "downloadUrl": "https://github.com/azahar-emu/azahar/releases",
+      "releaseSource": { "type": "github", "repo": "azahar-emu/azahar" },
+      "launch": {
+        "activity": "org.citra.citra_emu.activities.EmulationActivity",
+        "uriType": "file_path",
+        "extraRomKey": "SelectedGame",
+        "launchMethod": "shell"
+      },
+      "saves": {
+        "handler": "3ds_sdmc",
+        "defaultPaths": [
+          "{anyStorage}/Azahar/sdmc/Nintendo 3DS",
+          "{extStorage}/Android/data/org.azahar_emu.azahar/files/sdmc/Nintendo 3DS",
+          "{extStorage}/Android/data/io.github.lime3ds.android/files/sdmc/Nintendo 3DS",
+          "{extStorage}/Android/data/io.github.azahar_emu.azahar/files/sdmc/Nintendo 3DS",
+          "{extStorage}/Android/data/io.github.rfandango.azahar/files/sdmc/Nintendo 3DS"
+        ]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "azaharplus",
+      "extends": "azahar",
+      "displayName": "AzaharPlus",
+      "packageName": "io.github.lime3ds.android",
+      "match": { "version": "-vanilla$" },
+      "downloadUrl": "https://github.com/AzaharPlus/AzaharPlus/releases",
+      "releaseSource": { "type": "github", "repo": "AzaharPlus/AzaharPlus" },
+      "launch": { "launchMethod": "intent" },
+      "preferredFor": []
+    },
+    {
+      "id": "citra_mmj",
+      "displayName": "Citra MMJ",
+      "platforms": ["3ds"],
+      "packageName": "org.citra.emu",
+      "downloadUrl": "https://github.com/weihuoya/citra/releases",
+      "offerDownload": false,
+      "releaseSource": { "type": "github", "repo": "weihuoya/citra" },
+      "launch": {
+        "activity": "org.citra.emu.ui.EmulationActivity",
+        "uriType": "file_path",
+        "extraRomKey": "GamePath"
+      },
+      "saves": {
+        "handler": "3ds_sdmc",
+        "defaultPaths": [
+          "{extStorage}/citra-emu/sdmc/Nintendo 3DS",
+          "{extStorage}/Android/data/org.citra.emu/files/citra-emu/sdmc/Nintendo 3DS"
+        ],
+        "layout": "citra"
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "borked3ds",
+      "displayName": "Borked3DS",
+      "platforms": ["3ds"],
+      "packageName": "io.github.borked3ds.android",
+      "downloadUrl": "https://github.com/Borked3DS/Borked3DS/releases",
+      "releaseSource": { "type": "github", "repo": "Borked3DS/Borked3DS" },
+      "launch": {
+        "activity": "io.github.borked3ds.android.activities.EmulationActivity"
+      },
+      "saves": {
+        "handler": "3ds_sdmc",
+        "defaultPaths": ["{extStorage}/Android/data/io.github.borked3ds.android/files/sdmc/Nintendo 3DS"],
+        "layout": "citra"
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "citra",
+      "displayName": "Citra",
+      "platforms": ["3ds"],
+      "packageName": "org.citra.citra_emu",
+      "launch": {
+        "activity": "org.citra.citra_emu.activities.EmulationActivity",
+        "uriType": "file_path",
+        "extraRomKey": "SelectedGame"
+      },
+      "saves": {
+        "handler": "3ds_sdmc",
+        "defaultPaths": ["{extStorage}/Android/data/org.citra.citra_emu/files/sdmc/Nintendo 3DS"],
+        "layout": "citra"
+      },
+      "preferredFor": []
+    },
+    // ---- Game Boy / Game Boy Advance / Nintendo DS / Nintendo 3DS ----
+    {
+      "id": "pokedaisy",
+      "displayName": "PokeDaisy",
+      "platforms": ["gb", "gbc", "gba", "nds", "3ds"],
+      "packageName": "com.pokedaisy.app",
+      "drawsBothScreens": true,
+      "downloadUrl": "https://pokedaisy.com/releases/",
+      "releaseSource": { "type": "release_feed", "latestUrl": "https://pokedaisy.com/api/releases/v1/latest.json" },
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "com.pokedaisy.app.LaunchActivity",
+        "uriType": "file_path",
+        "extraRomKey": "rom"
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav", "srm"],
+        "defaultPaths": ["{extStorage}/Android/data/com.pokedaisy.app/files/saves"]
+      },
+      "platformSaves": {
+        "gba": {
+          "handler": "sram_file",
+          "extensions": ["sav", "srm"],
+          "defaultPaths": ["{extStorage}/Android/data/com.pokedaisy.app/files/saves"],
+          "layout": "mgba_standalone",
+          "settingsKey": "pokedaisy"
+        },
+        "nds": {
+          "handler": "sram_file",
+          "extensions": ["sav", "srm"],
+          "defaultPaths": ["{extStorage}/Android/data/com.pokedaisy.app/files/saves"],
+          "savesBesideRom": true,
+          "settingsKey": "pokedaisy"
+        },
+        "3ds": {
+          "handler": "3ds_sdmc",
+          "defaultPaths": ["{extStorage}/Android/data/com.pokedaisy.app/files/n3ds/sdmc/Nintendo 3DS"],
+          "layout": "citra",
+          "settingsKey": "pokedaisy"
+        }
+      },
+      "preferredFor": [],
+      "lastFor": ["gb", "gbc", "gba", "nds", "3ds"]
+    },
+    // ---- PICO-8 ----
+    {
+      "id": "picpic",
+      "displayName": "PicPic",
+      "platforms": ["pico8"],
+      "packageName": "com.sa_moo_rai.picpic",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.sa_moo_rai.picpic",
+      "launch": {
+        "activity": "com.sa_moo_rai.picpic.MainActivity"
+      },
+      "saves": {
+        "handler": "folder",
+        "extensions": ["p8d.txt"],
+        "defaultPaths": ["/data/data/com.sa_moo_rai.picpic/files/saves"],
+        "requiresRoot": true,
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "pico8_android",
+      "displayName": "PICO-8 for Android",
+      "platforms": ["pico8"],
+      "packageName": "io.wip.pico8",
+      "downloadUrl": "https://github.com/Macs75/pico8-android/releases",
+      "releaseSource": { "type": "github", "repo": "Macs75/pico8-android" },
+      "launch": {
+        "activity": "com.godot.game.GodotAppLauncher",
+        "dataBinding": "absolute_path"
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["p8d.txt"],
+        "defaultPaths": ["{extStorage}/Documents/pico8/data/cdata"],
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    // ---- Nintendo 64 ----
+    {
+      "id": "joey64",
+      "displayName": "Joey64",
+      "platforms": ["n64"],
+      "packageName": "com.joeysretro.joey64",
+      "downloadUrl": "https://github.com/JoeysRetroHandhelds/Joey64/releases",
+      "releaseSource": { "type": "github", "repo": "JoeysRetroHandhelds/Joey64" },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["srm"],
+        "defaultPaths": ["{anyStorage}/Joey64/saves"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "mupen64plus_fz",
+      "displayName": "Mupen64Plus FZ",
+      "platforms": ["n64"],
+      "packageName": "org.mupen64plusae.v3.fzurita",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita",
+      "launch": {
+        "activity": "paulscode.android.mupen64plusae.SplashActivity"
+      },
+      "saves": {
+        "handler": "n64_gamedata",
+        "defaultPaths": ["{extStorage}/Android/data/org.mupen64plusae.v3.fzurita/files/GameData"]
+      },
+      "states": {
+        "handler": "custom",
+        "pattern": "suffix_number",
+        "extension": "st",
+        "defaultPaths": ["{extStorage}/Android/data/org.mupen64plusae.v3.fzurita/files/GameData"],
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "mupen64plus_fz_pro",
+      "displayName": "M64Plus FZ Pro",
+      "platforms": ["n64"],
+      "packageName": "org.mupen64plusae.v3.fzurita.pro",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita.pro",
+      "offerDownload": false,
+      "launch": {
+        "activity": "paulscode.android.mupen64plusae.SplashActivity"
+      },
+      "saves": {
+        "handler": "n64_gamedata",
+        "defaultPaths": ["{extStorage}/Android/data/org.mupen64plusae.v3.fzurita.pro/files/GameData"]
+      },
+      "states": {
+        "handler": "custom",
+        "pattern": "suffix_number",
+        "extension": "st",
+        "defaultPaths": ["{extStorage}/Android/data/org.mupen64plusae.v3.fzurita.pro/files/GameData"],
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "m64pro_fzx_plus",
+      "displayName": "M64Pro FZX Plus+",
+      "platforms": ["n64"],
+      "packageName": "com.m64.fx.plus.emulate",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.m64.fx.plus.emulate",
+      "offerDownload": false,
+      "launch": {
+        "activity": "paulscode.android.mupen64plusae.SplashActivity"
+      },
+      "saves": {
+        "handler": "n64_gamedata",
+        "defaultPaths": ["{extStorage}/Android/data/com.m64.fx.plus.emulate/files/GameData"]
+      },
+      "states": {
+        "handler": "custom",
+        "pattern": "suffix_number",
+        "extension": "st",
+        "defaultPaths": ["{extStorage}/Android/data/com.m64.fx.plus.emulate/files/GameData"],
+        "sync": false
+      },
+      "recommended": false,
+      "preferredFor": []
+    },
+    // ---- Super Nintendo ----
+    {
+      "id": "super_zsnes",
+      "displayName": "SUPER ZSNES",
+      "platforms": ["snes"],
+      "packageName": "com.zsnes.superzsnes",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.zsnes.superzsnes",
+      "launch": {
+        "activity": "com.unity3d.player.UnityPlayerActivity",
+        "dataBinding": "document_uri",
+        "documentInRomFolderTree": true
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["srm"],
+        "savesBesideRom": true
+      },
+      "preferredFor": [],
+      "lastFor": ["snes"]
+    },
+    // ---- Genesis / Master System / Game Gear / Sega CD / 32X ----
+    {
+      "id": "md_emu",
+      "displayName": "MD.emu",
+      "platforms": ["genesis", "sms", "gg", "scd", "32x"],
+      "packageName": "com.explusalpha.MdEmu",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.explusalpha.MdEmu",
+      "offerDownload": false,
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["srm", "sav"],
+        "defaultPaths": ["{extStorage}/Android/data/com.explusalpha.MdEmu/files"]
+      },
+      "preferredFor": []
+    },
+    // ---- Saturn ----
+    {
+      "id": "yabasanshiro",
+      "displayName": "Yaba Sanshiro 2",
+      "platforms": ["saturn"],
+      "packageName": "org.devmiyax.yabasanshioro2",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=org.devmiyax.yabasanshioro2",
+      "launch": {
+        "activity": "org.uoyabause.android.Yabause",
+        "extras": {
+          "org.uoyabause.android.FileNameEx": { "type": "file_path" },
+          "org.uoyabause.android.FileNameUri": { "type": "file_uri_string" }
+        }
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["ram"],
+        "defaultPaths": [
+          "{extStorage}/Android/data/org.devmiyax.yabasanshioro2/files/yabause/memory",
+          "{extStorage}/yabause/memory"
+        ],
+        "sharedMemoryCard": true,
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "yabasanshiro_pro",
+      "displayName": "Yaba Sanshiro 2 Pro",
+      "platforms": ["saturn"],
+      "packageName": "org.devmiyax.yabasanshioro2.pro",
+      "launch": {
+        "activity": "org.uoyabause.android.Yabause",
+        "extras": {
+          "org.uoyabause.android.FileNameEx": { "type": "file_path" },
+          "org.uoyabause.android.FileNameUri": { "type": "file_uri_string" }
+        }
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["ram"],
+        "defaultPaths": [
+          "{extStorage}/Android/data/org.devmiyax.yabasanshioro2.pro/files/yabause/memory",
+          "{extStorage}/yabause/memory"
+        ],
+        "sharedMemoryCard": true,
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "saturn_emu",
+      "displayName": "Saturn.emu",
+      "platforms": ["saturn"],
+      "packageName": "com.explusalpha.SaturnEmu",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.explusalpha.SaturnEmu",
+      "offerDownload": false,
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["srm", "sav"],
+        "defaultPaths": ["{extStorage}/Android/data/com.explusalpha.SaturnEmu/files"],
+        "sync": false
+      },
+      "bios": {
+        "defaultPaths": ["{extStorage}/Android/data/com.explusalpha.SaturnEmu/files"],
+        "platforms": ["saturn"]
+      },
+      "preferredFor": []
+    },
+    // ---- Dreamcast / NAOMI / Atomiswave ----
+    {
+      "id": "redream",
+      "displayName": "Redream",
+      "platforms": ["dreamcast"],
+      "packageName": "io.recompiled.redream",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=io.recompiled.redream",
+      "launch": {
+        "activity": "io.recompiled.redream.MainActivity"
+      },
+      "saves": {
+        "handler": "dreamcast_vmu",
+        "defaultPaths": ["{extStorage}/Android/data/io.recompiled.redream/files"],
+        "layout": "none",
+        "sync": false
+      },
+      "bios": {
+        "defaultPaths": ["{extStorage}/Android/data/io.recompiled.redream/files"],
+        "platforms": ["dreamcast"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "flycast",
+      "displayName": "Flycast",
+      "platforms": ["dreamcast", "naomi", "atomiswave"],
+      "packageName": "com.flycast.emulator",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.flycast.emulator",
+      "launch": {
+        "activity": "com.flycast.emulator.MainActivity",
+        "dataBinding": "absolute_path",
+        "launchMethod": "shell"
+      },
+      "saves": {
+        "handler": "dreamcast_vmu",
+        "defaultPaths": [
+          "{extStorage}/Android/data/com.flycast.emulator/files/data",
+          "{extStorage}/Flycast/data"
+        ],
+        "layout": "none"
+      },
+      "platformSaves": {
+        "dreamcast": {
+          "handler": "dreamcast_vmu",
+          "defaultPaths": [
+            "{extStorage}/Android/data/com.flycast.emulator/files/data",
+            "{extStorage}/Flycast/data"
+          ],
+          "layout": "flycast_standalone",
+          "settingsKey": "flycast"
+        }
+      },
+      "bios": {
+        "defaultPaths": [
+          "{extStorage}/Android/data/com.flycast.emulator/files/data",
+          "{extStorage}/Flycast/data"
+        ],
+        "platforms": ["dreamcast", "naomi", "atomiswave"]
+      },
+      "preferredFor": []
+    },
+    // ---- Arcade / MAME / FBNeo / CPS / Neo Geo ----
+    {
+      "id": "mame4droid",
+      "displayName": "MAME4droid",
+      "platforms": ["arcade", "mame"],
+      "packageName": "com.seleuco.mame4droid",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.seleuco.mame4droid",
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["nv"],
+        "defaultPaths": ["{extStorage}/Android/data/com.seleuco.mame4droid/files/nvram"],
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "fbalpha",
+      "displayName": "FinalBurn Alpha",
+      "platforms": ["arcade", "fbneo", "neogeo", "cps1", "cps2", "cps3"],
+      "packageName": "com.bangkokfusion.finalburn",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.bangkokfusion.finalburn",
+      "offerDownload": false,
+      "preferredFor": []
+    },
+    // ---- DOS ----
+    {
+      "id": "magic_dosbox",
+      "displayName": "Magic DosBox",
+      "platforms": ["dos"],
+      "packageName": "bruenor.magicbox",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=bruenor.magicbox",
+      "offerDownload": false,
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["*"],
+        "defaultPaths": ["{extStorage}/Android/data/bruenor.magicbox/files"],
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "dosbox_turbo",
+      "displayName": "DosBox Turbo",
+      "platforms": ["dos"],
+      "packageName": "com.fishstix.dosbox",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.fishstix.dosbox",
+      "offerDownload": false,
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["*"],
+        "defaultPaths": ["{extStorage}/Android/data/com.fishstix.dosbox/files"],
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    // ---- ScummVM ----
+    {
+      "id": "scummvm",
+      "displayName": "ScummVM",
+      "platforms": ["scummvm"],
+      "packageName": "org.scummvm.scummvm",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=org.scummvm.scummvm",
+      "launch": {
+        "type": "scummvm"
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["*"],
+        "defaultPaths": ["{extStorage}/Android/data/org.scummvm.scummvm/files/saves"],
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    // ---- PlayStation ----
+    {
+      "id": "duckstation",
+      "displayName": "DuckStation",
+      "platforms": ["psx"],
+      "packageName": "com.github.stenzek.duckstation",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.github.stenzek.duckstation",
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "com.github.stenzek.duckstation.EmulationActivity",
+        "extras": {
+          "bootPath": { "type": "path_from_build", "minBuild": 10000 },
+          "resumeState": false
+        }
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["mcd"],
+        "defaultPaths": [
+          "{extStorage}/Android/data/com.github.stenzek.duckstation/files/memcards",
+          "{extStorage}/duckstation/memcards"
+        ],
+        "requiresRoot": true,
+        "layout": "duckstation"
+      },
+      "states": {
+        "handler": "duckstation_sav",
+        "defaultPaths": [
+          "{extStorage}/duckstation/savestates",
+          "{extStorage}/Android/data/com.github.stenzek.duckstation/files/savestates"
+        ]
+      },
+      "bios": {
+        "defaultPaths": ["{extStorage}/Android/data/com.github.stenzek.duckstation/files/bios"],
+        "platforms": ["psx"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "armsx1",
+      "displayName": "ARMSX1",
+      "platforms": ["psx"],
+      "packageName": "com.nanodata.armsx",
+      "downloadUrl": "https://github.com/ARMSX2/ARMSX1/releases",
+      "releaseSource": { "type": "github", "repo": "ARMSX2/ARMSX1" },
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "com.armsx2.BootSplashActivity",
+        "uriType": "file_path",
+        "extraRomKey": "path"
+      },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["mcd"],
+        "defaultPaths": ["{extStorage}/Android/data/com.nanodata.armsx/files/psxlab/cards"],
+        "layout": "armsx1"
+      },
+      "bios": {
+        "defaultPaths": ["{extStorage}/Android/data/com.nanodata.armsx/files/bios"],
+        "platforms": ["psx"]
+      },
+      "preferredFor": []
+    },
+    // ---- PlayStation 2 ----
+    {
+      "id": "nethersx2",
+      "extends": "aethersx2",
+      "displayName": "NetherSX2",
+      "packageName": "xyz.aethersx2.android",
+      "downloadUrl": "https://github.com/Trixarian/NetherSX2-patch/releases",
+      "releaseSource": { "type": "github", "repo": "Trixarian/NetherSX2-patch" },
+      "saves": {
+        "handler": "ps2_memcard",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/memcards"]
+      },
+      "bios": {
+        "defaultPaths": ["{extStorage}/Android/data/xyz.aethersx2.android/files/bios"],
+        "platforms": ["ps2"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "aethersx2",
+      "displayName": "AetherSX2",
+      "platforms": ["ps2"],
+      "packageName": "xyz.aethersx2.android",
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "xyz.aethersx2.android.EmulationActivity",
+        "extraRomKey": "bootPath",
+        "extraRomAsString": true
+      },
+      "saves": {
+        "handler": "ps2_memcard",
+        "defaultPaths": ["{extStorage}/Android/data/xyz.aethersx2.android/files/memcards"]
+      },
+      "recommended": false,
+      "preferredFor": []
+    },
+    {
+      "id": "armsx2_refresh",
+      "displayName": "ARMSX2",
+      "platforms": ["ps2"],
+      "packageName": "com.armsx2",
+      "downloadUrl": "https://github.com/ARMSX2/ARMSX2/releases",
+      "releaseSource": { "type": "github", "repo": "ARMSX2/ARMSX2" },
+      "launch": {
+        "activity": "com.armsx2.MainActivity",
+        "launchMethod": "shell"
+      },
+      "saves": {
+        "handler": "ps2_memcard",
+        "defaultPaths": ["{extStorage}/Android/data/com.armsx2/files/memcards"]
+      },
+      "bios": {
+        "defaultPaths": ["{extStorage}/Android/data/com.armsx2/files/bios"],
+        "platforms": ["ps2"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "armsx2",
+      "displayName": "ARMSX2 (Play Store)",
+      "platforms": ["ps2"],
+      "packageName": "come.nanodata.armsx2",
+      "downloadUrl": "https://github.com/ARMSX2/ARMSX2/releases",
+      "launch": {
+        "activity": "kr.co.iefriends.pcsx2.activities.MainActivity",
+        "launchMethod": "shell"
+      },
+      "saves": {
+        "handler": "ps2_memcard",
+        "defaultPaths": ["{extStorage}/Android/data/come.nanodata.armsx2/files/memcards"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "psx2",
+      "displayName": "PSX2",
+      "platforms": ["ps2"],
+      "packageName": "com.izzy2lost.psx2",
+      "downloadUrl": "https://github.com/izzy2lost/PSX2/releases",
+      "releaseSource": { "type": "github", "repo": "izzy2lost/PSX2" },
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["ps2"],
+        "defaultPaths": ["{extStorage}/Android/data/com.izzy2lost.psx2/files/memcards"],
+        "sharedMemoryCard": true,
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "pcsx2",
+      "displayName": "PCSX2",
+      "platforms": ["ps2"],
+      "packageName": "net.pcsx2.emulator",
+      "downloadUrl": "https://github.com/PCSX2/pcsx2/releases",
+      "releaseSource": { "type": "github", "repo": "PCSX2/pcsx2" },
+      "saves": {
+        "handler": "ps2_memcard",
+        "defaultPaths": ["{extStorage}/Android/data/net.pcsx2.emulator/files/memcards"]
+      },
+      "preferredFor": []
+    },
+    // ---- PlayStation Portable ----
+    {
+      "id": "ppsspp",
+      "displayName": "PPSSPP",
+      "platforms": ["psp"],
+      "packageName": "org.ppsspp.ppsspp",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=org.ppsspp.ppsspp",
+      "launch": {
+        "activity": "org.ppsspp.ppsspp.PpssppActivity",
+        "launchMethod": "shell"
+      },
+      "saves": {
+        "handler": "psp_savedata",
+        "defaultPaths": [
+          "{anyStorage}/PSP/SAVEDATA",
+          "{extStorage}/Android/data/org.ppsspp.ppsspp/files/PSP/SAVEDATA"
+        ]
+      },
+      "states": {
+        "handler": "ppsspp_ppst",
+        "defaultPaths": [
+          "{extStorage}/PSP/PPSSPP_STATE",
+          "{extStorage}/Android/data/org.ppsspp.ppsspp/files/PSP/PPSSPP_STATE"
+        ]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "ppsspp_gold",
+      "displayName": "PPSSPP Gold",
+      "platforms": ["psp"],
+      "packageName": "org.ppsspp.ppssppgold",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=org.ppsspp.ppssppgold",
+      "offerDownload": false,
+      "launch": {
+        "activity": "org.ppsspp.ppsspp.PpssppActivity",
+        "launchMethod": "shell"
+      },
+      "saves": {
+        "handler": "psp_savedata",
+        "defaultPaths": [
+          "{anyStorage}/PSP/SAVEDATA",
+          "{extStorage}/Android/data/org.ppsspp.ppssppgold/files/PSP/SAVEDATA"
+        ]
+      },
+      "states": {
+        "handler": "ppsspp_ppst",
+        "defaultPaths": [
+          "{extStorage}/PSP/PPSSPP_STATE",
+          "{extStorage}/Android/data/org.ppsspp.ppssppgold/files/PSP/PPSSPP_STATE"
+        ]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "ppsspp_legacy",
+      "displayName": "PPSSPP Legacy",
+      "platforms": ["psp"],
+      "packageName": "org.ppsspp.ppsspplegacy",
+      "downloadUrl": "https://www.ppsspp.org/docs/reference/legacy-edition/",
+      "launch": {
+        "activity": "org.ppsspp.ppsspp.PpssppActivity",
+        "launchMethod": "shell"
+      },
+      "states": {
+        "handler": "ppsspp_ppst",
+        "defaultPaths": [
+          "{extStorage}/PSP/PPSSPP_STATE",
+          "{extStorage}/Android/data/org.ppsspp.ppsspplegacy/files/PSP/PPSSPP_STATE"
+        ]
+      },
+      "preferredFor": []
+    },
+    // ---- PlayStation 3 ----
+    {
+      "id": "armsx3",
+      "displayName": "ARMSX3",
+      "platforms": ["ps3"],
+      "packageName": "com.armsx3",
+      "downloadUrl": "https://github.com/ARMSX2/ARMSX3/releases",
+      "releaseSource": { "type": "github", "repo": "ARMSX2/ARMSX3" },
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "com.armsx2.BootSplashActivity",
+        "extras": {
+          "path": { "type": "path_or_installed_title", "titleIdKey": "title_id" }
+        }
+      },
+      "saves": {
+        "handler": "ps3_savedata",
+        "defaultPaths": ["{extStorage}/Android/data/com.armsx3/files/config/dev_hdd0/home/00000001/savedata"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "armsx3_play",
+      "displayName": "ARMSX3 (Play Store)",
+      "platforms": ["ps3"],
+      "packageName": "com.armsx3.play",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.armsx3.play",
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "com.armsx2.BootSplashActivity",
+        "extras": {
+          "path": { "type": "path_or_installed_title", "titleIdKey": "title_id" }
+        }
+      },
+      "saves": {
+        "handler": "ps3_savedata",
+        "defaultPaths": ["{extStorage}/Android/data/com.armsx3.play/files/config/dev_hdd0/home/00000001/savedata"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "aps3e",
+      "displayName": "aPS3e",
+      "platforms": ["ps3"],
+      "packageName": "aenu.aps3e",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=aenu.aps3e",
+      "launch": {
+        "action": "aenu.intent.action.APS3E",
+        "activity": "aenu.aps3e.EmulatorActivity",
+        "extraRomKey": "iso_uri",
+        "extraRomAsString": true
+      },
+      "saves": {
+        "handler": "ps3_savedata",
+        "defaultPaths": ["{extStorage}/Android/data/aenu.aps3e/files/aps3e/config/dev_hdd0/home/00000001/savedata"],
+        "layout": "aps3e"
+      },
+      "preferredFor": []
+    },
+    // ---- Nintendo Switch ----
+    {
+      "id": "eden",
+      "displayName": "Eden",
+      "platforms": ["switch"],
+      "packageName": "dev.eden.eden_emulator",
+      "downloadUrl": "https://git.eden-emu.dev/eden-emu/eden/releases",
+      "releaseSource": { "type": "gitea", "baseUrl": "https://git.eden-emu.dev", "repo": "eden-emu/eden" },
+      "launch": {
+        "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity",
+        "launchMethod": "shell"
+      },
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
+        "layout": "eden"
+      },
+      "bios": {
+        "defaultPaths": ["{extStorage}/Android/data/dev.eden.eden_emulator/files"],
+        "platforms": ["switch"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "eden_duo",
+      "displayName": "Eden Duo",
+      "platforms": ["switch"],
+      "packageName": "dev.igawa6.edenduo",
+      "downloadUrl": "https://github.com/igawa6/eden-duo/releases",
+      "releaseSource": { "type": "github", "repo": "igawa6/eden-duo" },
+      "launch": {
+        "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity",
+        "launchMethod": "shell"
+      },
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
+        "layout": "eden"
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "peanuts",
+      "displayName": "Peanuts Native",
+      "platforms": ["switch"],
+      "packageName": "dev.nxnative.android.peanuts",
+      "drawsBothScreens": true,
+      "downloadUrl": "https://github.com/igawa6/peanuts-native/releases",
+      "releaseSource": { "type": "github", "repo": "igawa6/peanuts-native" },
+      "launch": {
+        "type": "peanuts",
+        "action": "android.intent.action.MAIN"
+      },
+      "saves": {
+        "handler": "switch_peanuts",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/saves"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "lemon",
+      "displayName": "Lemon",
+      "platforms": ["switch"],
+      "packageName": "dev.lemon.lemon_emulator",
+      "savePackagePatterns": ["dev.lemon*"],
+      "downloadUrl": "https://git.lemon-emu.org/lemon/Lemon-Project/releases",
+      "releaseSource": { "type": "gitea", "baseUrl": "https://git.lemon-emu.org", "repo": "lemon/Lemon-Project" },
+      "launch": {
+        "activity": "dev.lemon.lemon_emu.activities.EmulationActivity",
+        "launchMethod": "shell"
+      },
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
+        "layout": "lemon"
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "citron",
+      "displayName": "Citron",
+      "platforms": ["switch"],
+      "packageName": "org.citron.emu",
+      "launch": {
+        "activity": "org.citron.citron_emu.activities.EmulationActivity"
+      },
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
+        "layout": "citron"
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "sudachi",
+      "displayName": "Sudachi",
+      "platforms": ["switch"],
+      "packageName": "org.sudachi.sudachi_emu",
+      "launch": {
+        "activity": "org.sudachi.sudachi_emu.activities.EmulationActivity"
+      },
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
+        "layout": "sudachi"
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "ryujinx",
+      "displayName": "Ryujinx",
+      "platforms": ["switch"],
+      "packageName": "org.ryujinx.android",
+      "saves": {
+        "handler": "switch_ryujinx",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/bis/user/save"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "yuzu",
+      "displayName": "Yuzu",
+      "platforms": ["switch"],
+      "packageName": "org.yuzu.yuzu_emu",
+      "launch": {
+        "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity"
+      },
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "strato",
+      "displayName": "Strato",
+      "platforms": ["switch"],
+      "packageName": "org.stratoemu.strato",
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/switch/nand/user/save"],
+        "layout": "strato"
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "skyline",
+      "displayName": "Skyline",
+      "platforms": ["switch"],
+      "packageName": "skyline.emu",
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/switch/nand/user/save"],
+        "layout": "skyline"
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "kenjinx",
+      "displayName": "Kenji-NX",
+      "platforms": ["switch"],
+      "packageName": "org.kenjinx.android",
+      "downloadUrl": "https://git.ryujinx.app/kenji-nx/android/-/releases",
+      "releaseSource": { "type": "gitlab", "baseUrl": "https://git.ryujinx.app", "projectPath": "kenji-nx/android" },
+      "saves": {
+        "handler": "switch_ryujinx",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/bis/user/save"],
+        "layout": "kenjinx"
+      },
+      "recommended": false,
+      "preferredFor": []
+    },
+    // ---- Nintendo Switch 2 ----
+    {
+      "id": "eden_nx2",
+      "displayName": "Eden NX2",
+      "platforms": ["switch2"],
+      "packageName": "dev.eden.nx2",
+      "downloadUrl": "https://github.com/JaviiDeveloper/eden-nx2-android/releases",
+      "releaseSource": { "type": "github", "repo": "JaviiDeveloper/eden-nx2-android" },
+      "launch": {
+        "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity",
+        "launchMethod": "shell"
+      },
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
+        "layout": "none",
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "banana_native",
+      "displayName": "Banana Native",
+      "platforms": ["switch2"],
+      "packageName": "dev.bananative.android",
+      "downloadUrl": "https://git.eden-emu.dev/Wick3dPhant0m/BananaNative/releases",
+      "releaseSource": { "type": "gitea", "baseUrl": "https://git.eden-emu.dev", "repo": "Wick3dPhant0m/BananaNative" },
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "dev.bananative.android.Launch",
+        "uriType": "file_path",
+        "extraRomKey": "game"
+      },
+      "saves": {
+        "handler": "switch_peanuts",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/saves"]
+      },
+      "preferredFor": []
+    },
+    // ---- PlayStation Vita ----
+    {
+      "id": "vita3k-zx",
+      "displayName": "Vita3K ZX",
+      "platforms": ["vita"],
+      "packageName": "org.vita3k.emulator.ikhoeyZX",
+      "downloadUrl": "https://github.com/ikhoeyZX/Vita3K-Android/releases",
+      "releaseSource": { "type": "github", "repo": "ikhoeyZX/Vita3K-Android" },
+      "launch": {
+        "type": "vita3k",
+        "action": "android.intent.action.MAIN"
+      },
+      "saves": {
+        "handler": "vita_folder",
+        "defaultPaths": ["{extStorage}/Android/data/org.vita3k.emulator.ikhoeyZX/files/VITA/ux0/user/00/savedata"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "vita3k",
+      "displayName": "Vita3K",
+      "platforms": ["vita"],
+      "packageName": "org.vita3k.emulator",
+      "downloadUrl": "https://github.com/Vita3K/Vita3K-Android/releases",
+      "releaseSource": { "type": "github", "repo": "Vita3K/Vita3K-Android" },
+      "launch": {
+        "type": "vita3k",
+        "action": "android.intent.action.MAIN"
+      },
+      "saves": {
+        "handler": "vita_folder",
+        "defaultPaths": ["{extStorage}/Android/data/org.vita3k.emulator/files/VITA/ux0/user/00/savedata"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "vita3k-plus",
+      "displayName": "Vita3K+",
+      "platforms": ["vita"],
+      "packageName": "org.vita3kplus.emulator",
+      "downloadUrl": "https://github.com/nckstwrt/Vita3K-Plus/releases",
+      "releaseSource": { "type": "github", "repo": "nckstwrt/Vita3K-Plus" },
+      "launch": {
+        "type": "vita3k",
+        "action": "android.intent.action.MAIN"
+      },
+      "saves": {
+        "handler": "vita_folder",
+        "defaultPaths": ["{extStorage}/Android/data/org.vita3kplus.emulator/files/VITA/ux0/user/00/savedata"]
+      },
+      "preferredFor": []
+    },
+    // ---- Wii U ----
+    {
+      "id": "cemu",
+      "displayName": "Cemu",
+      "platforms": ["wiiu"],
+      "packageName": "info.cemu.cemu",
+      "drawsBothScreens": true,
+      "downloadUrl": "https://github.com/SSimco/Cemu/releases",
+      "releaseSource": { "type": "github", "repo": "SSimco/Cemu" },
+      "launch": {
+        "activity": "info.cemu.cemu.emulation.EmulationActivity"
+      },
+      "saves": {
+        "handler": "wiiu_mlc",
+        "defaultPaths": ["{extStorage}/Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "cemu_dualscreen",
+      "extends": "cemu",
+      "displayName": "Cemu (Dual Screen)",
+      "packageName": "info.cemu.cemu",
+      "match": { "version": "^[^.]+\\.[^.]+\\." },
+      "downloadUrl": "https://github.com/SapphireRhodonite/Cemu/releases",
+      "releaseSource": { "type": "github", "repo": "SapphireRhodonite/Cemu" },
+      "saves": {
+        "handler": "wiiu_mlc",
+        "defaultPaths": ["{extStorage}/Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000"]
+      },
+      "preferredFor": []
+    },
+    // ---- Xbox ----
+    {
+      "id": "hakux",
+      "displayName": "hakuX",
+      "platforms": ["xbox"],
+      "packageName": "com.rfandango.haku_x",
+      "downloadUrl": "https://github.com/rfandango/hakuX/releases",
+      "releaseSource": { "type": "github", "repo": "rfandango/hakuX" },
+      "saves": {
+        "handler": "xbox_udata",
+        "defaultPaths": ["/data/data/com.rfandango.haku_x/files/native/hdd/Partition1/UDATA"]
+      },
+      "bios": {
+        "defaultPaths": ["{extStorage}/Android/data/com.rfandango.haku_x/files/x1box"],
+        "platforms": ["xbox"],
+        "fileNameOverrides": {
+          "Complex_4627.bin": "flash.bin",
+          "Complex_4627v1.03.bin": "flash.bin",
+          "mcpx_1.0.bin": "mcpx.bin"
+        }
+      },
+      "preferredFor": []
+    },
+    // ---- Xbox 360 ----
+    {
+      "id": "xendroid",
+      "displayName": "XenDroid",
+      "platforms": ["xbox360"],
+      "packageName": "xendroid.compose",
+      "packagePatterns": ["xendroid.compose*"],
+      "patternFamily": false,
+      "downloadUrl": "https://github.com/rfandango/XenDroid/releases",
+      "releaseSource": { "type": "github", "repo": "rfandango/XenDroid" },
+      "launch": {
+        "action": "xendroid.intent.action.xendroid",
+        "activity": "xendroid.compose.EmulatorHostActivity",
+        "uriType": "file_path",
+        "extraRomKey": "game_uri",
+        "launchMethod": "shell"
+      },
+      "saves": {
+        "handler": "xbox360_content",
+        "defaultPaths": ["{extStorage}/Android/data/xendroid.compose/files/compose/content"]
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "ax360e",
+      "displayName": "AX360E",
+      "platforms": ["xbox360"],
+      "packageName": "aenu.ax360e",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=aenu.ax360e",
+      "offerDownload": false,
+      "launch": {
+        "action": "aenu.intent.action.AX360E",
+        "activity": "aenu.ax360e.EmulatorActivity",
+        "extraRomKey": "game_uri",
+        "extraRomAsString": true
+      },
+      "saves": {
+        "handler": "xbox360_content",
+        "defaultPaths": ["{extStorage}/Android/data/aenu.ax360e/files/ax360e/content"],
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "ax360e_free",
+      "displayName": "AX360E (Free)",
+      "platforms": ["xbox360"],
+      "packageName": "aenu.ax360e.free",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=aenu.ax360e.free",
+      "launch": {
+        "action": "aenu.intent.action.AX360E",
+        "activity": "aenu.ax360e.EmulatorActivity",
+        "extraRomKey": "game_uri",
+        "extraRomAsString": true
+      },
+      "saves": {
+        "handler": "xbox360_content",
+        "defaultPaths": ["{extStorage}/Android/data/aenu.ax360e.free/files/ax360e/content"],
+        "sync": false
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "xendroid-plus",
+      "displayName": "XenDroid+",
+      "platforms": ["xbox360"],
+      "packageName": "xendroid.compose.fork",
+      "downloadUrl": "https://github.com/phforner0/Xendroid-Plus/releases",
+      "releaseSource": { "type": "github", "repo": "phforner0/Xendroid-Plus" },
+      "launch": {
+        "action": "xendroid.intent.action.xendroid",
+        "activity": "xendroid.compose.EmulatorHostActivity",
+        "uriType": "file_path",
+        "extraRomKey": "game_uri",
+        "launchMethod": "shell"
+      },
+      "saves": {
+        "handler": "xbox360_content",
+        "defaultPaths": ["{extStorage}/Android/data/xendroid.compose.fork/files/compose/content"]
+      },
+      "preferredFor": []
+    },
+    // ---- Steam / Windows / PC ----
+    {
+      "id": "gamehub",
+      "displayName": "GameHub",
+      "platforms": ["steam"],
+      "packageName": "com.xiaoji.egggame",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.xiaoji.egggame",
+      "preferredFor": []
+    },
+    {
+      "id": "gamehub_lite",
+      "displayName": "GameHub Lite",
+      "platforms": ["steam"],
+      "packageName": "com.antutu.ABenchMark",
+      "downloadUrl": "https://github.com/Producdevity/gamehub-lite/releases",
+      "releaseSource": { "type": "github", "repo": "Producdevity/gamehub-lite" },
+      "preferredFor": []
+    },
+    {
+      "id": "gamenative",
+      "displayName": "GameNative",
+      "platforms": ["steam", "windows", "pc"],
+      "packageName": "app.gamenative",
+      "downloadUrl": "https://github.com/utkarshdalal/GameNative/releases",
+      "releaseSource": { "type": "github", "repo": "utkarshdalal/GameNative" },
+      "preferredFor": []
+    },
+    // ---- Multi-platform ----
+    {
+      "id": "phobos",
+      "displayName": "Phobos",
+      "platforms": [
+        "nes", "fds", "snes", "n64", "n64dd", "gb", "gbc", "gba",
+        "sg1000", "sms", "genesis", "scd", "gg", "psx",
+        "tg16", "supergrafx", "neogeo", "neogeocd", "ngp", "ngpc",
+        "atari2600", "coleco", "wonderswan", "wsc", "msx", "msx2", "zx"
+      ],
+      "packageName": "com.phobos.emulator",
+      "downloadUrl": "https://github.com/pwnedbygary/phobos/releases",
+      "releaseSource": { "type": "github", "repo": "pwnedbygary/phobos" },
+      "launch": {
+        "activity": "com.phobos.emulator.MainActivity",
+        "extras": {
+          "platform": { "type": "platform" }
+        }
+      },
+      "saves": {
+        "handler": "folder",
+        "extensions": ["ram", "srm", "eeprom", "card", "sav", "fla", "flash", "rtc", "pak"],
+        "defaultPaths": ["/data/data/com.phobos.emulator/files/saves"],
+        "requiresRoot": true,
+        "sync": false
+      },
+      "recommended": false,
       "preferredFor": []
     }
   ],
@@ -81,7 +1658,218 @@
       "extends": "dolphin",
       "displayNamePrefix": "Dolphin",
       "packagePatterns": ["org.dolphinemu.*"],
-      "downloadUrl": "https://dolphin-emu.org/download/"
+      "downloadUrl": "https://dolphin-emu.org/download/",
+      "launch": { "launchMethod": "intent" }
+    },
+    // ---- Nintendo DS ----
+    {
+      "baseId": "melonds",
+      "displayNamePrefix": "melonDS",
+      "platforms": ["nds"],
+      "packagePatterns": ["me.magnum.melonds*", "me.magnum.melondualds*"],
+      "downloadUrl": "https://github.com/rafaelvcaetano/melonDS-android/releases/tag/nightly-release",
+      "launch": {
+        "activity": "me.magnum.melonds.ui.emulator.EmulatorActivity",
+        "uriType": "file_path",
+        "extraRomKey": "PATH"
+      }
+    },
+    // ---- Nintendo 3DS ----
+    {
+      "baseId": "citra",
+      "displayNamePrefix": "Citra",
+      "platforms": ["3ds"],
+      "packagePatterns": ["org.citra.*", "org.gamerytb.citra.*"],
+      "downloadUrl": "https://citra-emu.org/"
+    },
+    {
+      "baseId": "azahar",
+      "displayNamePrefix": "Azahar",
+      "platforms": ["3ds"],
+      "packagePatterns": [
+        "org.azahar_emu.*",
+        "io.github.lime3ds.*",
+        "io.github.azahar_emu.*",
+        "io.github.rfandango.azahar*"
+      ],
+      "drawsBothScreens": true,
+      "downloadUrl": "https://github.com/azahar-emu/azahar/releases",
+      "launch": {
+        "activity": "org.citra.citra_emu.activities.EmulationActivity",
+        "uriType": "file_path",
+        "extraRomKey": "SelectedGame"
+      }
+    },
+    {
+      "baseId": "borked3ds",
+      "displayNamePrefix": "Borked3DS",
+      "platforms": ["3ds"],
+      "packagePatterns": ["io.github.borked3ds.*"],
+      "downloadUrl": "https://github.com/Borked3DS/Borked3DS/releases"
+    },
+    // ---- Nintendo 64 ----
+    {
+      "baseId": "mupen64plus",
+      "displayNamePrefix": "Mupen64Plus",
+      "platforms": ["n64"],
+      "packagePatterns": ["org.mupen64plusae.*", "com.m64.fx.plus.emulate"],
+      "downloadUrl": "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita"
+    },
+    // ---- PlayStation ----
+    {
+      "baseId": "duckstation",
+      "displayNamePrefix": "DuckStation",
+      "platforms": ["psx"],
+      "packagePatterns": ["com.github.stenzek.duckstation*"],
+      "downloadUrl": "https://www.duckstation.org/android/",
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "com.github.stenzek.duckstation.EmulationActivity",
+        "extras": {
+          "bootPath": { "type": "path_from_build", "minBuild": 10000 },
+          "resumeState": false
+        }
+      }
+    },
+    // ---- PlayStation 2 ----
+    {
+      "baseId": "nethersx2",
+      "extends": "nethersx2",
+      "displayNamePrefix": "NetherSX2",
+      "platforms": ["ps2"],
+      "packagePatterns": ["xyz.aethersx2.*"],
+      "drawsBothScreens": false,
+      "downloadUrl": "https://github.com/Trixarian/NetherSX2-patch/releases",
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "xyz.aethersx2.android.EmulationActivity",
+        "extraRomKey": "bootPath",
+        "extraRomAsString": true,
+        "launchMethod": "intent"
+      }
+    },
+    {
+      "baseId": "armsx2_refresh",
+      "extends": "armsx2_refresh",
+      "displayNamePrefix": "ARMSX2",
+      "platforms": ["ps2"],
+      "packagePatterns": ["com.armsx2", "com.armsx2.*"],
+      "drawsBothScreens": false,
+      "downloadUrl": "https://github.com/ARMSX2/ARMSX2/releases",
+      "launch": {
+        "activity": "com.armsx2.MainActivity",
+        "launchMethod": "intent"
+      }
+    },
+    {
+      "baseId": "armsx2",
+      "extends": "armsx2",
+      "displayNamePrefix": "ARMSX2",
+      "platforms": ["ps2"],
+      "packagePatterns": ["come.nanodata.armsx2", "come.nanodata.armsx2.*"],
+      "drawsBothScreens": false,
+      "downloadUrl": "https://github.com/ARMSX2/ARMSX2/releases",
+      "launch": {
+        "activity": "kr.co.iefriends.pcsx2.activities.MainActivity",
+        "launchMethod": "intent"
+      }
+    },
+    {
+      "baseId": "psx2",
+      "displayNamePrefix": "PSX2",
+      "platforms": ["ps2"],
+      "packagePatterns": ["com.izzy2lost.*"],
+      "downloadUrl": "https://github.com/izzy2lost/PSX2/releases"
+    },
+    // ---- PlayStation Portable ----
+    {
+      "baseId": "ppsspp",
+      "displayNamePrefix": "PPSSPP",
+      "platforms": ["psp"],
+      "packagePatterns": ["org.ppsspp.*"],
+      "downloadUrl": "https://www.ppsspp.org/download/"
+    },
+    // ---- Nintendo Switch ----
+    {
+      "baseId": "yuzu",
+      "displayNamePrefix": "Yuzu",
+      "platforms": ["switch"],
+      "packagePatterns": ["org.yuzu.*"]
+    },
+    {
+      "baseId": "sudachi",
+      "displayNamePrefix": "Sudachi",
+      "platforms": ["switch"],
+      "packagePatterns": ["org.sudachi.*"]
+    },
+    {
+      "baseId": "citron",
+      "displayNamePrefix": "Citron",
+      "platforms": ["switch"],
+      "packagePatterns": ["org.citron.*"]
+    },
+    {
+      "baseId": "eden",
+      "extends": "eden",
+      "displayNamePrefix": "Eden",
+      "platforms": ["switch"],
+      "packagePatterns": ["dev.eden.*", "dev.legacy.eden*", "org.eden.*", "com.miHoYo.Yuanshen"],
+      "drawsBothScreens": false,
+      "downloadUrl": "https://git.eden-emu.dev/eden-emu/eden/releases",
+      "launch": {
+        "activity": null,
+        "launchMethod": "intent"
+      }
+    },
+    {
+      "baseId": "strato",
+      "displayNamePrefix": "Strato",
+      "platforms": ["switch"],
+      "packagePatterns": ["org.stratoemu.*"]
+    },
+    {
+      "baseId": "skyline",
+      "displayNamePrefix": "Skyline",
+      "platforms": ["switch"],
+      "packagePatterns": ["skyline.*", "emu.skyline.*"]
+    },
+    {
+      "baseId": "ryujinx",
+      "displayNamePrefix": "Ryujinx",
+      "platforms": ["switch"],
+      "packagePatterns": ["org.ryujinx.*"]
+    },
+    {
+      "baseId": "kenjinx",
+      "displayNamePrefix": "Kenji-NX",
+      "platforms": ["switch"],
+      "packagePatterns": ["org.kenjinx.*"],
+      "downloadUrl": "https://git.ryujinx.app/kenji-nx/android/-/releases"
+    },
+    // ---- PlayStation Vita ----
+    {
+      "baseId": "vita3k",
+      "displayNamePrefix": "Vita3K",
+      "platforms": ["vita"],
+      "packagePatterns": ["org.vita3k.emulator*"],
+      "downloadUrl": "https://vita3k.org/",
+      "launch": {
+        "type": "vita3k",
+        "action": "android.intent.action.MAIN"
+      }
+    },
+    // ---- Xbox 360 ----
+    {
+      "baseId": "ax360e",
+      "displayNamePrefix": "AX360E",
+      "platforms": ["xbox360"],
+      "packagePatterns": ["aenu.ax360e*"],
+      "launch": {
+        "action": "aenu.intent.action.AX360E",
+        "activity": "aenu.ax360e.EmulatorActivity",
+        "extraRomKey": "game_uri",
+        "extraRomAsString": true
+      }
     }
   ]
 }

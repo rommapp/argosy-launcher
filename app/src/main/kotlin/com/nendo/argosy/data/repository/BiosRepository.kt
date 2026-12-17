@@ -1051,7 +1051,7 @@ class BiosRepository @Inject constructor(
     suspend fun launchEmulatorForBios(platformId: Long, platformSlug: String): LaunchEmulatorBios? {
         val def = emulatorResolver.resolveEmulatorForPlatform(platformId, platformSlug) ?: return null
         if (EmulatorRegistry.isAdHoc(def)) return null
-        return LaunchEmulatorBios(emulatorResolver.canonicalEmulatorId(def), def.displayName)
+        return LaunchEmulatorBios(emulatorResolver.biosEmulatorId(def), def.displayName)
     }
 
     suspend fun customBiosFolders(): Map<String, String> = biosFolders.customFolders()

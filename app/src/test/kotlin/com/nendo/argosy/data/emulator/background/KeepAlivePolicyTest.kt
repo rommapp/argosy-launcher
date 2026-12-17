@@ -2,8 +2,10 @@ package com.nendo.argosy.data.emulator.background
 
 import android.app.Application
 import android.content.Intent
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.preferences.AppPreferences
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.util.PermissionHelper
@@ -40,11 +42,13 @@ class KeepAlivePolicyTest {
     @Before
     fun stubRoot() {
         mockkObject(RootShell)
+        BundledEmulatorDefinitions.publish()
     }
 
     @After
     fun tearDown() {
         unmockkObject(RootShell)
+        CustomEmulatorOverlays.clear()
     }
 
     private fun policy(closeOnReturn: Boolean, root: Boolean, usageDeclined: Boolean = false): KeepAlivePolicy {

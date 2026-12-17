@@ -115,6 +115,10 @@ object DatabaseModule {
         database.emulatorConfigDao()
 
     @Provides
+    fun provideEmulatorIdRekeyDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.EmulatorIdRekeyDao =
+        database.emulatorIdRekeyDao()
+
+    @Provides
     fun provideDownloadQueueDao(database: ALauncherDatabase): DownloadQueueDao =
         database.downloadQueueDao()
 

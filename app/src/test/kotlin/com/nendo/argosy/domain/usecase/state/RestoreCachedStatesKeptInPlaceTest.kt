@@ -1,9 +1,11 @@
 package com.nendo.argosy.domain.usecase.state
 
 import com.nendo.argosy.data.emulator.ArchiveRomNaming
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorDetector
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.LibretroStatePathResolver
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.libretro.LibretroStateSlots
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
@@ -15,7 +17,9 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -25,6 +29,16 @@ class RestoreCachedStatesKeptInPlaceTest {
 
     @get:Rule
     val temp = TemporaryFolder()
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `a live state that could not be moved aside is never overwritten by the restore`() = runTest {

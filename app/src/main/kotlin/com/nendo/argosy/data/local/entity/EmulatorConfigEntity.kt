@@ -44,5 +44,6 @@ data class EmulatorConfigEntity(
     val selectedMemcardPath: String? = null,
     val controllerTypes: String? = null,
     val gpuDriver: String? = null,
-    val graphicsBackend: String? = null
+    val graphicsBackend: String? = null,
+    val emulatorId: String? = null
 )

@@ -72,9 +72,10 @@ enum class CustomSaveHandler(
     XBOX360_CONTENT("xbox360_content", setOf("xbox360")),
     XBOX_UDATA("xbox_udata", setOf("xbox"), requiresBuiltin = true),
     N64_GAMEDATA("n64_gamedata", setOf("n64")),
-    DREAMCAST_VMU("dreamcast_vmu", setOf("dreamcast"), sigilLayout = "flycast_standalone");
+    DREAMCAST_VMU("dreamcast_vmu", setOf("dreamcast"), sigilLayout = "flycast_standalone"),
+    FOLDER("folder", emptySet(), requiresBuiltin = true);
 
-    fun isValidFor(platformSlug: String): Boolean = this == NONE || platformSlug in platforms
+    fun isValidFor(platformSlug: String): Boolean = this == NONE || this == FOLDER || platformSlug in platforms
 
     companion object {
         fun fromToken(token: String): CustomSaveHandler? =
@@ -122,8 +123,16 @@ data class LaunchDefinition(
     val extras: Map<String, Any> = emptyMap(),
     val scheme: String? = null,
     val authority: String? = null,
-    val pathPrefix: String = ""
+    val pathPrefix: String = "",
+    val useAbsolutePath: Boolean = false,
+    val useFileUri: Boolean = false,
+    val useShellLaunch: Boolean = false,
+    val dataBinding: RomBindingFormat? = null,
+    val documentInRomFolderTree: Boolean = false
 ) {
+    private val hasCustomFlags: Boolean
+        get() = useAbsolutePath || useFileUri || useShellLaunch || dataBinding != null || documentInRomFolderTree
+
     fun toLaunchConfig(): LaunchConfig = when (type) {
         CustomLaunchType.FILE_URI -> LaunchConfig.FileUri
         CustomLaunchType.CUSTOM_SCHEME -> LaunchConfig.CustomScheme(
@@ -147,7 +156,8 @@ data class LaunchDefinition(
             uriType == CustomUriType.FILE_PROVIDER &&
             mimeType == null &&
             extraRomKey == null &&
-            extras.isEmpty()
+            extras.isEmpty() &&
+            !hasCustomFlags
         if (isPlainFileUri) return LaunchConfig.FileUri
 
         val resolvedExtras = buildMap<String, ExtraValue> {
@@ -164,6 +174,7 @@ data class LaunchDefinition(
                 when (value) {
                     is Boolean -> put(key, ExtraValue.BooleanLiteral(value))
                     is String -> put(key, ExtraValue.Literal(value))
+                    is ExtraValue -> put(key, value)
                 }
             }
         }
@@ -182,7 +193,11 @@ data class LaunchDefinition(
             activityClass = activity,
             intentExtras = resolvedExtras,
             mimeTypeOverride = mimeType,
-            defaultDataBinding = dataBinding
+            useAbsolutePath = useAbsolutePath,
+            useFileUri = useFileUri,
+            useShellLaunch = useShellLaunch,
+            defaultDataBinding = this.dataBinding ?: dataBinding,
+            documentInRomFolderTree = documentInRomFolderTree
         )
     }
 }
@@ -192,12 +207,22 @@ data class SaveSpecDefinition(
     val defaultPaths: List<String> = emptyList(),
     val extensions: List<String>? = null,
     val savesBesideRom: Boolean = false,
-    val sync: Boolean = true
+    val sync: Boolean = true,
+    val requiresRoot: Boolean = false,
+    val layout: String? = null,
+    val settingsKey: String? = null,
+    val sharedMemoryCard: Boolean = false
 ) {
     fun toSavePathConfig(configId: String): SavePathConfig? {
-        val config = handlerConfig(configId) ?: return null
+        val built = handlerConfig(settingsKey ?: configId) ?: return null
+        val config = built.copy(
+            requiresRoot = built.requiresRoot || requiresRoot,
+            usesSharedMemoryCard = built.usesSharedMemoryCard || sharedMemoryCard
+        )
         return if (sync) config else config.copy(supported = false)
     }
+
+    val sigilLayout: String? get() = layout ?: handler.sigilLayout
 
     private fun handlerConfig(configId: String): SavePathConfig? {
         if (handler == CustomSaveHandler.NONE) return null
@@ -258,6 +283,14 @@ data class SaveSpecDefinition(
                 usesPackageTemplate = usesPackageTemplate,
                 requiresRoot = true
             )
+            CustomSaveHandler.FOLDER -> SavePathConfig(
+                emulatorId = configId,
+                defaultPaths = normalizedPaths,
+                saveExtensions = extensions?.takeIf { it.isNotEmpty() } ?: listOf("*"),
+                usesFolderBasedSaves = true,
+                usesPackageTemplate = usesPackageTemplate,
+                requiresRoot = requiresRoot
+            )
         }
     }
 }
@@ -310,7 +343,8 @@ data class ResolvedSaveMapping(
     val configKey: String,
     val config: SavePathConfig,
     val platformSlugs: Set<String>,
-    val sigilLayout: String?
+    val sigilLayout: String?,
+    val layoutByEmulator: Boolean = false
 )
 
 data class BiosSpecDefinition(
@@ -320,7 +354,9 @@ data class BiosSpecDefinition(
 ) {
     fun toBiosPathConfig(emulatorId: String): BiosPathConfig = BiosPathConfig(
         emulatorId = emulatorId,
-        defaultPaths = defaultPaths.map(::normalizeDefinitionPath),
+        defaultPaths = defaultPaths.map(::normalizeDefinitionPath).map {
+            it.replace(EXT_STORAGE_TOKEN, com.nendo.argosy.data.storage.StoragePathUtils.primaryExternalRoot)
+        },
         supportedPlatforms = platforms,
         fileNameOverrides = fileNameOverrides
     )
@@ -346,7 +382,15 @@ data class EmulatorDefinition(
     val states: StateSpecDefinition? = null,
     val bios: BiosSpecDefinition? = null,
     val preferredFor: Set<String> = emptySet(),
-    val saveKey: String = id
+    val lastFor: Set<String> = emptySet(),
+    val recommended: Boolean = true,
+    val offerDownload: Boolean = true,
+    val saveKey: String = id,
+    val patternFamily: Boolean = true,
+    val savePackagePatterns: List<String> = emptyList(),
+    val matchActivity: String? = null,
+    val matchVersion: String? = null,
+    val rootId: String? = null
 ) {
     fun toEmulatorDef(): EmulatorDef = EmulatorDef(
         id = id,
@@ -359,11 +403,14 @@ data class EmulatorDefinition(
         downloadUrl = downloadUrl,
         releaseSource = releaseSource,
         packagePatterns = packagePatterns,
-        drawsBothScreens = drawsBothScreens
+        drawsBothScreens = drawsBothScreens,
+        matchActivity = matchActivity,
+        matchVersion = matchVersion,
+        rootId = rootId
     )
 
     fun toEmulatorFamilyOrNull(): EmulatorFamily? {
-        if (packagePatterns.isEmpty()) return null
+        if (packagePatterns.isEmpty() || !patternFamily) return null
         return EmulatorFamily(
             baseId = id,
             displayNamePrefix = displayName,
@@ -387,7 +434,8 @@ data class EmulatorDefinition(
                         configKey = saveKey,
                         config = config,
                         platformSlugs = basePlatforms,
-                        sigilLayout = saves.handler.sigilLayout
+                        sigilLayout = saves.sigilLayout,
+                        layoutByEmulator = saves.layout != null
                     )
                 )
             }
@@ -405,7 +453,8 @@ data class EmulatorDefinition(
                     configKey = key,
                     config = config,
                     platformSlugs = setOf(platformSlug),
-                    sigilLayout = spec.handler.sigilLayout
+                    sigilLayout = spec.sigilLayout,
+                    layoutByEmulator = spec.layout != null
                 )
             )
         }
@@ -468,7 +517,7 @@ enum class DefinitionErrorCode {
     INVALID_RELEASE_SOURCE,
     INVALID_TEMPLATE,
     INVALID_BIOS,
-    PREFERRED_NEEDS_BUILTIN
+    BUILTIN_ONLY_FIELD
 }
 
 /**
@@ -512,6 +561,8 @@ data class DefinitionLoadResult(
         val EMPTY = DefinitionLoadResult(emptyList(), emptyList(), emptyList())
     }
 }
+
+private const val EXT_STORAGE_TOKEN = "{extStorage}"
 
 internal fun normalizeDefinitionPath(raw: String): String {
     val trimmed = raw.trim().trimEnd('/')

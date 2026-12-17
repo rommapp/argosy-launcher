@@ -276,7 +276,7 @@ class ReconcileEffectApplierTest {
     @Test
     fun `CONFLICT auto-resolved KeepLocal queues an upload`() = runTest {
         coEvery {
-            conflictAutoResolver.classify(any(), any())
+            conflictAutoResolver.classify(any(), any(), any())
         } returns ConflictAutoResolver.Resolution.KeepLocal("activeSaveApplied")
 
         val outcome = applier.apply(op(ReconcileAction.CONFLICT), sessionId = null)
@@ -290,7 +290,7 @@ class ReconcileEffectApplierTest {
     @Test
     fun `CONFLICT auto-resolved KeepServer marks save_sync SERVER_NEWER`() = runTest {
         coEvery {
-            conflictAutoResolver.classify(any(), any())
+            conflictAutoResolver.classify(any(), any(), any())
         } returns ConflictAutoResolver.Resolution.KeepServer("local-unchanged")
         coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
 
@@ -304,7 +304,7 @@ class ReconcileEffectApplierTest {
     @Test
     fun `CONFLICT AsIs persists a PendingConflict row and returns conflicts=1`() = runTest {
         coEvery {
-            conflictAutoResolver.classify(any(), any())
+            conflictAutoResolver.classify(any(), any(), any())
         } returns ConflictAutoResolver.Resolution.AsIs
         val captured = slot<PendingConflictEntity>()
         coEvery { pendingConflictDao.upsert(capture(captured)) } returns 1L
@@ -319,7 +319,7 @@ class ReconcileEffectApplierTest {
     @Test
     fun `CONFLICT AsIs previously dismissed unchanged is suppressed`() = runTest {
         coEvery {
-            conflictAutoResolver.classify(any(), any())
+            conflictAutoResolver.classify(any(), any(), any())
         } returns ConflictAutoResolver.Resolution.AsIs
         val existing = PendingConflictEntity(
             gameId = game.id,
@@ -347,7 +347,7 @@ class ReconcileEffectApplierTest {
     @Test
     fun `CONFLICT dismissed while server times were unreadable stays dismissed`() = runTest {
         coEvery {
-            conflictAutoResolver.classify(any(), any())
+            conflictAutoResolver.classify(any(), any(), any())
         } returns ConflictAutoResolver.Resolution.AsIs
         val existing = PendingConflictEntity(
             gameId = game.id, rommSaveId = 555L, fileName = "save.sav", slot = "autosave", emulator = "mgba",
@@ -367,7 +367,7 @@ class ReconcileEffectApplierTest {
     @Test
     fun `CONFLICT dismissed with no server time and no hash comes back when the server changes`() = runTest {
         coEvery {
-            conflictAutoResolver.classify(any(), any())
+            conflictAutoResolver.classify(any(), any(), any())
         } returns ConflictAutoResolver.Resolution.AsIs
         val existing = PendingConflictEntity(
             gameId = game.id, rommSaveId = 555L, fileName = "save.sav", slot = "autosave", emulator = "mgba",
@@ -418,7 +418,7 @@ class ReconcileEffectApplierTest {
             id = 31L, gameId = game.id, rommSaveId = 555L, fileName = "x", slot = null,
             localUpdatedAt = null, serverUpdatedAt = null, serverHash = "old"
         )
-        coEvery { conflictAutoResolver.classify(any(), any()) } returns ConflictAutoResolver.Resolution.AsIs
+        coEvery { conflictAutoResolver.classify(any(), any(), any()) } returns ConflictAutoResolver.Resolution.AsIs
         coEvery { pendingConflictDao.findByGameSaveAndOwner(game.id, 555L, any(), any()) } returns existing
         val captured = slot<PendingConflictEntity>()
         coEvery { pendingConflictDao.upsert(capture(captured)) } returns 31L

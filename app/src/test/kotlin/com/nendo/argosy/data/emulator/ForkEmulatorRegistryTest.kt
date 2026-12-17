@@ -1,11 +1,24 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.platform.PlatformDefinitions
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class ForkEmulatorRegistryTest {
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `Vita3K+ is detected by its own package and launches the shared Emulator activity`() {

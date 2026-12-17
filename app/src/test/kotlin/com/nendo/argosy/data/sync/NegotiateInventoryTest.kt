@@ -1,5 +1,7 @@
 package com.nendo.argosy.data.sync
 
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
@@ -12,6 +14,7 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -70,11 +73,17 @@ class NegotiateInventoryTest {
 
     @Before
     fun setup() {
+        BundledEmulatorDefinitions.publish()
         coEvery { saveSyncDao.getAllWithLocalPath(any()) } returns listOf(row)
         coEvery { gameDao.getById(gameId) } returns GameEntity(
             id = gameId, platformId = 1L, title = "Game", sortTitle = "game", localPath = "/roms/game.sfc",
             rommId = 100L, igdbId = null, source = GameSource.ROMM_SYNCED, platformSlug = "snes"
         )
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
     }
 
     @Test

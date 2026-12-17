@@ -231,7 +231,7 @@ class SyncCoordinatorApplyPlanTest {
     @Test
     fun `CONFLICT auto-resolved KeepLocal queues an upload`() = runTest {
         coEvery {
-            conflictAutoResolver.classify(any(), any())
+            conflictAutoResolver.classify(any(), any(), any())
         } returns ConflictAutoResolver.Resolution.KeepLocal("activeSaveApplied")
 
         runWith(listOf(op(ReconcileAction.CONFLICT)))
@@ -243,7 +243,7 @@ class SyncCoordinatorApplyPlanTest {
     @Test
     fun `CONFLICT auto-resolved KeepServer marks save_sync SERVER_NEWER`() = runTest {
         coEvery {
-            conflictAutoResolver.classify(any(), any())
+            conflictAutoResolver.classify(any(), any(), any())
         } returns ConflictAutoResolver.Resolution.KeepServer("local-unchanged")
         coEvery { saveSyncDao.getByGameEmulatorAndChannel(game.id, "mgba", any(), any()) } returns null
 
@@ -256,7 +256,7 @@ class SyncCoordinatorApplyPlanTest {
     @Test
     fun `CONFLICT falling through to AsIs persists a PendingConflict row only`() = runTest {
         coEvery {
-            conflictAutoResolver.classify(any(), any())
+            conflictAutoResolver.classify(any(), any(), any())
         } returns ConflictAutoResolver.Resolution.AsIs
 
         val captured = slot<PendingConflictEntity>()
@@ -285,7 +285,7 @@ class SyncCoordinatorApplyPlanTest {
         coEvery { gameDao.getByRommId(200L) } returns game.copy(id = 22L, rommId = 200L)
         coEvery { gameDao.getByRommId(300L) } returns game.copy(id = 33L, rommId = 300L)
         coEvery {
-            conflictAutoResolver.classify(any(), any())
+            conflictAutoResolver.classify(any(), any(), any())
         } returns ConflictAutoResolver.Resolution.AsIs
 
         runWith(
@@ -306,7 +306,7 @@ class SyncCoordinatorApplyPlanTest {
 
     @Test
     fun `reconcileAll does not call completeSession after applyPlan`() = runTest {
-        coEvery { conflictAutoResolver.classify(any(), any()) } returns ConflictAutoResolver.Resolution.AsIs
+        coEvery { conflictAutoResolver.classify(any(), any(), any()) } returns ConflictAutoResolver.Resolution.AsIs
 
         runWith(listOf(
             op(ReconcileAction.UPLOAD),
@@ -319,7 +319,7 @@ class SyncCoordinatorApplyPlanTest {
 
     @Test
     fun `reconcileAll stamps plan sessionId on queued upload rows`() = runTest {
-        coEvery { conflictAutoResolver.classify(any(), any()) } returns ConflictAutoResolver.Resolution.AsIs
+        coEvery { conflictAutoResolver.classify(any(), any(), any()) } returns ConflictAutoResolver.Resolution.AsIs
 
         runWith(listOf(op(ReconcileAction.UPLOAD)))
 
@@ -330,7 +330,7 @@ class SyncCoordinatorApplyPlanTest {
 
     @Test
     fun `conflict entity carries current local file hash and serverHash from plan op`() = runTest {
-        coEvery { conflictAutoResolver.classify(any(), any()) } returns ConflictAutoResolver.Resolution.AsIs
+        coEvery { conflictAutoResolver.classify(any(), any(), any()) } returns ConflictAutoResolver.Resolution.AsIs
         coEvery { saveSyncDao.getByGameEmulatorAndChannel(game.id, "mgba", "autosave", any()) } returns SaveSyncEntity(
             gameId = game.id,
             rommId = 100L,
@@ -353,7 +353,7 @@ class SyncCoordinatorApplyPlanTest {
 
     @Test
     fun `conflict entity has null localHash when no save_sync row exists yet`() = runTest {
-        coEvery { conflictAutoResolver.classify(any(), any()) } returns ConflictAutoResolver.Resolution.AsIs
+        coEvery { conflictAutoResolver.classify(any(), any(), any()) } returns ConflictAutoResolver.Resolution.AsIs
         coEvery { saveSyncDao.getByGameEmulatorAndChannel(game.id, "mgba", "autosave", any()) } returns null
         val captured = slot<PendingConflictEntity>()
         coEvery { pendingConflictDao.upsert(capture(captured)) } returns 1L

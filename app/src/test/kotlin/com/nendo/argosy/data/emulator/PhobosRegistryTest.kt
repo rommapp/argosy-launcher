@@ -1,12 +1,25 @@
 package com.nendo.argosy.data.emulator
 
 import android.content.Intent
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class PhobosRegistryTest {
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `Phobos is recognised by its package`() {

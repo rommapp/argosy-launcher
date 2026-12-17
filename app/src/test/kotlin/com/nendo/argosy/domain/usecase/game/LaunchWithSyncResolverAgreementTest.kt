@@ -1,10 +1,12 @@
 package com.nendo.argosy.domain.usecase.game
 
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorDetector
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.InstalledEmulator
 import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
@@ -41,7 +43,7 @@ class LaunchWithSyncResolverAgreementTest {
     private val romMRepository = mockk<RomMRepository>(relaxed = true)
     private val saveSyncRepository = mockk<SaveSyncRepository>(relaxed = true)
 
-    private val duckstation = EmulatorRegistry.getById("duckstation")!!
+    private val duckstation by lazy { EmulatorRegistry.getById("duckstation")!! }
     private val retroarch = EmulatorRegistry.getById("retroarch")!!
 
     private val game = GameEntity(
@@ -61,6 +63,7 @@ class LaunchWithSyncResolverAgreementTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         mockkObject(SavePathRegistry)
         every { SavePathRegistry.canSyncWithSettings(any(), any(), any()) } returns true
 
@@ -112,6 +115,7 @@ class LaunchWithSyncResolverAgreementTest {
     @After
     fun tearDown() {
         unmockkObject(SavePathRegistry)
+        CustomEmulatorOverlays.clear()
     }
 
     @Test

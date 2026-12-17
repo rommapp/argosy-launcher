@@ -151,8 +151,7 @@ class ConflictResolutionService @Inject constructor(
         }
 
     private suspend fun resolveEmulator(conflict: PendingConflictEntity): String? {
-        conflict.emulator?.let { return it }
-        val game = gameDao.getById(conflict.gameId) ?: return null
-        return saveSyncRepository.resolveEmulatorForGame(game)
+        val game = gameDao.getById(conflict.gameId)
+        return game?.let { saveSyncRepository.resolveEmulatorForGame(it) }?.takeIf { it.isNotBlank() } ?: conflict.emulator
     }
 }

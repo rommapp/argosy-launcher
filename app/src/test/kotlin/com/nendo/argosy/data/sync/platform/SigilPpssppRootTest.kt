@@ -2,7 +2,9 @@ package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
 import android.os.Environment
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
@@ -51,6 +53,7 @@ class SigilPpssppRootTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         mockkStatic(Environment::class)
         every { Environment.getExternalStorageDirectory() } returns File(INTERNAL)
         every { context.filesDir } returns File(FILES_DIR)
@@ -73,6 +76,7 @@ class SigilPpssppRootTest {
 
     @After
     fun tearDown() {
+        CustomEmulatorOverlays.clear()
         unmockkStatic(Environment::class)
     }
 

@@ -1,14 +1,28 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class PokeDaisyRegistryTest {
 
-    private val pokeDaisy = EmulatorRegistry.getByPackage("com.pokedaisy.app")!!
+    private val pokeDaisy: EmulatorDef
+        get() = EmulatorRegistry.getByPackage("com.pokedaisy.app")!!
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `PokeDaisy is offered on every handheld platform it plays`() {

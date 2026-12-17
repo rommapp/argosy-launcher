@@ -17,47 +17,44 @@ object Jsonc {
      * left in place for the parser to refuse.
      */
     fun toJson(text: String): String {
-        val out = StringBuilder(text.length)
+        val chars = text.toCharArray()
+        val length = chars.size
         var pendingComma = -1
         var index = 0
-        while (index < text.length) {
-            val char = text[index]
-            val next = text.getOrNull(index + 1)
+        while (index < length) {
+            val char = chars[index]
             when {
                 char == QUOTE -> {
-                    val end = stringEnd(text, index)
-                    out.append(text, index, end)
+                    index = stringEnd(chars, index)
                     pendingComma = -1
-                    index = end
                 }
-                char == SLASH && next == SLASH -> {
-                    val end = text.indexOf(NEWLINE, index).let { if (it < 0) text.length else it }
-                    blankOut(out, text, index, end)
-                    index = end
+                char == SLASH && index + 1 < length && chars[index + 1] == SLASH -> {
+                    while (index < length && chars[index] != NEWLINE) chars[index++] = BLANK
                 }
-                char == SLASH && next == STAR -> {
+                char == SLASH && index + 1 < length && chars[index + 1] == STAR -> {
                     val close = text.indexOf("*/", index + 2)
-                    if (close < 0) {
-                        out.append(text, index, text.length)
-                        index = text.length
-                    } else {
-                        blankOut(out, text, index, close + 2)
-                        index = close + 2
+                    if (close < 0) return String(chars)
+                    while (index < close + 2) {
+                        if (chars[index] != NEWLINE) chars[index] = BLANK
+                        index++
                     }
                 }
-                char.isWhitespace() -> {
-                    out.append(char)
+                char == COMMA -> {
+                    pendingComma = index
+                    index++
+                }
+                char == '}' || char == ']' -> {
+                    if (pendingComma >= 0) chars[pendingComma] = BLANK
+                    pendingComma = -1
                     index++
                 }
                 else -> {
-                    if ((char == '}' || char == ']') && pendingComma >= 0) out.setCharAt(pendingComma, BLANK)
-                    pendingComma = if (char == COMMA) out.length else -1
-                    out.append(char)
+                    if (char > BLANK) pendingComma = -1
                     index++
                 }
             }
         }
-        return out.toString()
+        return String(chars)
     }
 
     /**
@@ -71,19 +68,15 @@ object Jsonc {
         return "$line:$column"
     }
 
-    private fun stringEnd(text: String, start: Int): Int {
+    private fun stringEnd(chars: CharArray, start: Int): Int {
         var index = start + 1
-        while (index < text.length) {
-            when (text[index]) {
+        while (index < chars.size) {
+            when (chars[index]) {
                 ESCAPE -> index += 2
                 QUOTE -> return index + 1
                 else -> index++
             }
         }
-        return text.length
-    }
-
-    private fun blankOut(out: StringBuilder, text: String, start: Int, end: Int) {
-        for (i in start until end) out.append(if (text[i] == NEWLINE) NEWLINE else BLANK)
+        return chars.size
     }
 }

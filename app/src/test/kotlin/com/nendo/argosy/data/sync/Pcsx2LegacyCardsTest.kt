@@ -2,7 +2,9 @@ package com.nendo.argosy.data.sync
 
 import android.content.Context
 import android.os.Environment
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.emulator.savepath.Pcsx2CardBase
 import com.nendo.argosy.data.emulator.savepath.Pcsx2DataFolder
 import com.nendo.argosy.data.local.dao.EmulatorSaveConfigDao
@@ -51,7 +53,7 @@ class Pcsx2LegacyCardsTest {
 
     private val context = mockk<Context>(relaxed = true)
     private val emulatorSaveConfigDao = mockk<EmulatorSaveConfigDao>(relaxed = true)
-    private val config = SavePathRegistry.getConfig("armsx2_refresh") ?: error("armsx2_refresh not registered")
+    private val config by lazy { SavePathRegistry.getConfig("armsx2_refresh") ?: error("armsx2_refresh not registered") }
     private val dataPath = "Android/data/com.armsx2/files"
     private val saveId = "BASLUS-20675"
 
@@ -68,6 +70,7 @@ class Pcsx2LegacyCardsTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         tempDir = createTempDirectory("pcsx2_legacy").toFile()
         internal = File(tempDir, "emulated/0").apply { mkdirs() }
         sd = File(tempDir, "546B-6466").apply { mkdirs() }
@@ -103,6 +106,7 @@ class Pcsx2LegacyCardsTest {
     fun tearDown() {
         unmockkStatic(Environment::class)
         tempDir.deleteRecursively()
+        CustomEmulatorOverlays.clear()
     }
 
     private fun internalData() = File(internal, dataPath)

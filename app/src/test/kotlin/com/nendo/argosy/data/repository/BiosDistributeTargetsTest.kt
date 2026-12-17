@@ -1,9 +1,11 @@
 package com.nendo.argosy.data.repository
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorDef
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.FirmwareDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.FirmwareEntity
@@ -43,6 +45,7 @@ class BiosDistributeTargetsTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         tempDir = createTempDirectory("bios_distribute").toFile()
         val context = mockk<Context>(relaxed = true)
         every { context.filesDir } returns File(tempDir, "files").apply { mkdirs() }
@@ -67,6 +70,7 @@ class BiosDistributeTargetsTest {
 
         resolver = mockk(relaxed = true)
         every { resolver.canonicalEmulatorId(any()) } answers { firstArg<EmulatorDef>().id }
+        every { resolver.biosEmulatorId(any()) } answers { firstArg<EmulatorDef>().id }
 
         fal = mockk(relaxed = true)
         every { fal.isRestrictedPath(any()) } answers { firstArg<String>().contains("/RetroArch/") }
@@ -95,6 +99,7 @@ class BiosDistributeTargetsTest {
     @After
     fun tearDown() {
         tempDir.deleteRecursively()
+        CustomEmulatorOverlays.clear()
     }
 
     private fun downloaded(): FirmwareEntity {

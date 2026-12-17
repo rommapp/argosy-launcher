@@ -68,6 +68,26 @@ class JsoncTest {
     }
 
     @Test
+    fun `the bundled asset keeps its length and line breaks and parses`() {
+        val text = BundledEmulatorDefinitions.text()
+
+        val json = Jsonc.toJson(text)
+
+        assertEquals(text.length, json.length)
+        assertEquals(text.count { it == '\n' }, json.count { it == '\n' })
+        assertTrue(json.lines().none { it.trimStart().startsWith("//") })
+        assertTrue(JSONObject(json).getJSONArray("emulators").length() > 0)
+    }
+
+    @Test
+    fun `a trailing comma followed by a line comment is dropped`() {
+        val root = JSONObject(Jsonc.toJson("{\n  \"a\": [1, // one\n  ],\n  \"b\": 2, // two\n}"))
+
+        assertEquals(1, root.getJSONArray("a").length())
+        assertEquals(2, root.getInt("b"))
+    }
+
+    @Test
     fun `position counts lines and columns from one`() {
         assertEquals("1:1", Jsonc.position("abc", 0))
         assertEquals("2:3", Jsonc.position("ab\ncde", 5))

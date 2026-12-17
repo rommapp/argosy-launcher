@@ -1,11 +1,13 @@
 package com.nendo.argosy.domain.usecase.save
 
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorDef
 import com.nendo.argosy.data.emulator.EmulatorDetector
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.InstalledEmulator
 import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -46,7 +49,7 @@ class SyncSaveOnSessionEndUseCaseTest {
     private val fileAccessLayer = mockk<FileAccessLayer>(relaxed = true)
     private val saveCacheManager = mockk<com.nendo.argosy.data.repository.SaveCacheManager>(relaxed = true)
 
-    private val duckstation = EmulatorRegistry.getById("duckstation")!!
+    private val duckstation by lazy { EmulatorRegistry.getById("duckstation")!! }
     private val retroarch = EmulatorRegistry.getById("retroarch")!!
 
     private val game = GameEntity(
@@ -80,6 +83,7 @@ class SyncSaveOnSessionEndUseCaseTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         every { preferencesRepository.preferences } returns MutableStateFlow(SyncPreferences(saveSyncEnabled = true))
         coEvery { gameDao.getById(GAME_ID) } returns game
         coEvery { romMRepository.isConnected() } returns true
@@ -98,6 +102,11 @@ class SyncSaveOnSessionEndUseCaseTest {
             saveSyncRepository.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any())
         } returns null
         coEvery { saveSyncRepository.uploadStates(any(), any(), any(), any()) } returns null
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
     }
 
     @Test

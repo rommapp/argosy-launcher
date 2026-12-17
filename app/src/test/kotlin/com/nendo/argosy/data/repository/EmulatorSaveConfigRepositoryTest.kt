@@ -1,5 +1,7 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.EmulatorSaveConfigDao
 import com.nendo.argosy.data.local.entity.EmulatorSaveConfigEntity
 import io.mockk.coEvery
@@ -7,10 +9,12 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 private const val SHARED = "/storage/emulated/0/PSP/SAVEDATA"
@@ -25,6 +29,16 @@ class EmulatorSaveConfigRepositoryTest {
 
     private val dao: EmulatorSaveConfigDao = mockk(relaxed = true)
     private val repo = EmulatorSaveConfigRepository(dao)
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     private fun evaluatedRow(path: String = SHARED) = EmulatorSaveConfigEntity(
         emulatorId = "ppsspp", savePathPattern = path, isAutoDetected = true, isUserOverride = false

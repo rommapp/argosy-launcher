@@ -4754,6 +4754,15 @@ object Migration_246_247 : Migration(246, 247) {
     }
 }
 
+/**
+ * Adds the emulator id a user's emulator choice names, beside the package it launches.
+ */
+object Migration_247_248 : Migration(247, 248) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `emulator_configs` ADD COLUMN `emulatorId` TEXT")
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

@@ -2,7 +2,9 @@ package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
 import android.os.Environment
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.emulator.savepath.Pcsx2DataFolder
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
@@ -38,6 +40,7 @@ class SigilPcsx2SlotOptionTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         tempDir = createTempDirectory("sigil_pcsx2_slot").toFile()
         dataRoot = File(tempDir, "Android/data/com.armsx2/files").apply {
             File(this, "memcards/maincard").mkdirs()
@@ -79,6 +82,7 @@ class SigilPcsx2SlotOptionTest {
     fun tearDown() {
         unmockkStatic(Environment::class)
         tempDir.deleteRecursively()
+        CustomEmulatorOverlays.clear()
     }
 
     private suspend fun slot1(): String? = handler.localRoute(GAME_ID, ARMSX2)?.options?.get("Slot1_Filename")

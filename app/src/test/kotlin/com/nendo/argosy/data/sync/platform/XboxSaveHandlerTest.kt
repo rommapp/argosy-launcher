@@ -2,7 +2,7 @@ package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
 import com.nendo.argosy.data.emulator.SavePathConfig
-import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.fixtures.realFsFal
@@ -19,7 +19,7 @@ class XboxSaveHandlerTest {
         fal,
         SaveArchiver(mockk<AndroidDataAccessor>(relaxed = true), fal)
     )
-    private val config = SavePathRegistry.getConfigIncludingUnsupported("hakux")!!
+    private val config = BundledEmulatorDefinitions.layer().saveConfigs.getValue("hakux")
 
     @Test
     fun `a save path override never moves hakuX off its native UDATA folder`() {

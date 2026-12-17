@@ -14,7 +14,12 @@ class EmulatorDefinitionLayer(
     val stateConfigs: Map<String, StatePathConfig>,
     val sigilLayouts: Map<Pair<String, String>, String>,
     val biosConfigs: Map<String, BiosPathConfig> = emptyMap(),
-    val preferredFor: Map<String, Set<String>> = emptyMap()
+    val preferredFor: Map<String, Set<String>> = emptyMap(),
+    val lastFor: Map<String, Set<String>> = emptyMap(),
+    val unrecommended: Set<String> = emptySet(),
+    val downloadsNotOffered: Set<String> = emptySet(),
+    val saveKeysById: Map<String, String> = emptyMap(),
+    val saveIdsById: Map<String, String> = emptyMap()
 ) {
     val emulatorsById: Map<String, EmulatorDef> = emulators.associateBy { it.id }
     val emulatorsByPackage: Map<String, EmulatorDef> = emulators.associateBy { it.packageName }
@@ -23,6 +28,7 @@ class EmulatorDefinitionLayer(
     private val savePatternLiterals: List<Pair<String, String>> = savePackagePatterns.map { (pattern, configId) ->
         pattern.substringBefore('*') to configId
     }
+    val savePackagePrefixes: Set<String> = savePatternLiterals.mapTo(LinkedHashSet()) { it.first }
     val savePackagePatterns: List<Pair<Regex, String>> = savePackagePatterns.map { (pattern, configId) ->
         Regex(pattern.split("*").joinToString(".*") { Regex.escape(it) }) to configId
     }

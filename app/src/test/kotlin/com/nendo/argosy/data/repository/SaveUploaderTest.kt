@@ -1,7 +1,9 @@
 package com.nendo.argosy.data.repository
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
@@ -77,6 +79,7 @@ class SaveUploaderTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         tempDir = createTempDirectory("save_uploader_test").toFile()
         preparedFile = File(tempDir, "smw.srm").apply {
             writeBytes(ByteArray(256) { 0x42 })
@@ -131,6 +134,7 @@ class SaveUploaderTest {
     @After
     fun tearDown() {
         tempDir.deleteRecursively()
+        CustomEmulatorOverlays.clear()
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.nendo.argosy.data.emulator.definitions
 
 import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorDef
+import com.nendo.argosy.data.emulator.EmulatorDefinitionLayer
 import com.nendo.argosy.data.platform.InstalledAppResolver
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.util.Logger
@@ -54,12 +55,38 @@ class CustomEmulatorRepository @Inject constructor(
     val report: StateFlow<DefinitionLoadResult> = _report.asStateFlow()
     private val firstLoad = CompletableDeferred<Unit>()
 
+    @Volatile
+    private var trustedLayer: EmulatorDefinitionLayer? = null
+
     /**
-     * Reads the trusted definitions, then the user files under the rules that count the trusted
-     * ones as built-in, and publishes both as one overlay.
+     * Reads the user files under the rules that count the trusted definitions as built-in, and
+     * publishes them with the trusted definitions already read in this process as one overlay.
      */
     suspend fun reload() = withContext(Dispatchers.IO) {
         mutex.withLock { loadLocked() }
+    }
+
+    /**
+     * Reads the trusted definitions again, after the downloaded copy changed, then reloads the
+     * user files against them.
+     */
+    suspend fun reloadTrusted() = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            trustedLayer = null
+            loadLocked()
+        }
+    }
+
+    /**
+     * Publishes the trusted definitions alone, on the calling thread, when nothing is published
+     * yet. The app calls it from `Application.onCreate`, before any component reads a registry;
+     * [reload] later publishes them again with the user's files.
+     */
+    fun publishTrustedAtStartup() {
+        if (CustomEmulatorOverlays.current != null) return
+        val started = System.nanoTime()
+        CustomEmulatorOverlays.publish(CustomEmulatorOverlayBuilder.build(trusted(), DefinitionLoadResult.EMPTY))
+        Logger.info(TAG, "Trusted emulator definitions published in ${(System.nanoTime() - started) / 1_000_000} ms")
     }
 
     /**
@@ -69,8 +96,12 @@ class CustomEmulatorRepository @Inject constructor(
      */
     suspend fun awaitFirstLoad() = firstLoad.await()
 
+    @Synchronized
+    private fun trusted(): EmulatorDefinitionLayer = trustedLayer
+        ?: CustomEmulatorOverlayBuilder.buildLayer(trustedStore.load(), DefinitionTier.Trusted).also { trustedLayer = it }
+
     private fun loadLocked(): DefinitionLoadResult {
-        val trusted = CustomEmulatorOverlayBuilder.buildLayer(trustedStore.load(), DefinitionTier.Trusted)
+        val trusted = trusted()
         val result = when (val folder = fileStore.readAll()) {
             DefinitionFolder.Missing -> DefinitionLoadResult.EMPTY
             DefinitionFolder.Unreadable -> DefinitionLoadResult.EMPTY.copy(

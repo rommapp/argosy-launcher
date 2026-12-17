@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.entity.GameDiscEntity
@@ -11,6 +12,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -31,8 +33,14 @@ class StateSerialResolverTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         rom = temp.newFile("Game (USA).chd").apply { writeBytes(byteArrayOf(1)) }
         coEvery { gameDiscDao.getDiscsForGame(any()) } returns emptyList()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
     }
 
     private fun game(titleId: String? = null, locked: Boolean = false, saveId: String? = null) = GameEntity(

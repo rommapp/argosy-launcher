@@ -2498,7 +2498,7 @@
     <string name="settings_custom_emulator_err_release_source">%1$s: अमान्य releaseSource (%2$s)</string>
     <string name="settings_custom_emulator_err_template">%1$s: अमान्य टेम्पलेट (%2$s)</string>
     <string name="settings_custom_emulator_err_bios">%1$s: अमान्य BIOS सेटिंग (%2$s)</string>
-    <string name="settings_custom_emulator_err_preferred_builtin">%1$s: केवल बिल्ट-इन एमुलेटर ही preferredFor सेट कर सकते हैं (%2$s)</string>
+    <string name="settings_custom_emulator_err_builtin_only_field">%1$s: केवल बिल्ट-इन एमुलेटर ही %2$s सेट कर सकते हैं</string>
     <string name="settings_shell_header_custom_emulators">कस्टम एमुलेटर</string>
     <string name="settings_emulators_custom_title">कस्टम एमुलेटर</string>
     <string name="settings_emulators_custom_none">ऐसे ऐप जोड़ें जिन्हें Argosy अभी नहीं जानता</string>

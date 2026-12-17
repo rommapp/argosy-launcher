@@ -1,12 +1,25 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class SuperZsnesRegistryTest {
 
-    private val superZsnes = EmulatorRegistry.getByPackage("com.zsnes.superzsnes")!!
+    private val superZsnes by lazy { EmulatorRegistry.getByPackage("com.zsnes.superzsnes")!! }
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `Super ZSNES is a SNES emulator offered after the RetroArch choices`() {

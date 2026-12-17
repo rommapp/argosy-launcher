@@ -187,7 +187,7 @@
       ]
     },
     "extends": {
-      "description": "The name of a template in this file's templates. Nested objects merge key by key; arrays and other values replace the template's.",
+      "description": "The name of a template in this file's templates, or of another emulator in this file's emulators; a template wins over an emulator of the same name. Nested objects merge key by key; arrays and other values replace the base's. An emulator base passes on everything except id, displayName, packageName, packagePatterns, preferredFor, match, downloadUrl and releaseSource, and a fork of a fork resolves to the root emulator. A missing name or a cycle fails the entry.",
       "$ref": "#/$defs/id"
     },
     "emulatorRequired": {
@@ -236,6 +236,21 @@
           "type": "array",
           "maxItems": 0,
           "items": { "$ref": "#/$defs/platformSlug" }
+        },
+        "match": {
+          "description": "Claims the installed app for this definition only when every rule given holds; an app no definition claims falls to a matching family.",
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "activity": {
+              "description": "Fully qualified activity class name the installed app must declare.",
+              "$ref": "#/$defs/packageName"
+            },
+            "version": {
+              "description": "Regular expression the installed app's version name must contain a match for.",
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -253,6 +268,7 @@
     },
     "family": {
       "type": "object",
+      "description": "Packages matching packagePatterns share the save config of the template or emulator the family extends. When several families match a package, the one whose matching pattern has the longest literal prefix wins.",
       "if": { "not": { "required": ["extends"] } },
       "then": { "$ref": "#/$defs/familyRequired" },
       "properties": {

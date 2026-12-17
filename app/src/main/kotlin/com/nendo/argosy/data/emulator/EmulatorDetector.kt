@@ -74,7 +74,7 @@ class EmulatorDetector @Inject constructor(
 
             try {
                 val packageInfo = packageManager.getPackageInfo(emulatorDef.packageName, 0)
-                val matchedDef = resolveEmulatorVariant(emulatorDef, packageInfo)
+                val matchedDef = resolveEmulatorVariant(emulatorDef, packageInfo) ?: continue
                 installed.add(createInstalledEmulator(matchedDef, packageInfo))
                 detectedPackages.add(emulatorDef.packageName)
             } catch (_: PackageManager.NameNotFoundException) {
@@ -113,7 +113,7 @@ class EmulatorDetector @Inject constructor(
 
             val family = EmulatorRegistry.findFamilyForPackage(packageName)
             if (family != null) {
-                val def = EmulatorRegistry.createDefFromFamily(family, packageName)
+                val def = EmulatorRegistry.createDefFromFamily(family, packageName, appLabel(packageInfo))
                 variantPackages[def.id] = def.packageName
                 installed.add(createInstalledEmulator(def, packageInfo))
                 detectedPackages.add(packageName)
@@ -122,17 +122,32 @@ class EmulatorDetector @Inject constructor(
         EmulatorRegistry.setDetectedVariantPackages(variantPackages)
     }
 
-    private fun resolveEmulatorVariant(def: EmulatorDef, packageInfo: PackageInfo): EmulatorDef {
-        val alternatives = EmulatorRegistry.getAlternatives(def.packageName)
-        if (alternatives.size <= 1) return def
+    private fun appLabel(packageInfo: PackageInfo): String? = try {
+        packageInfo.applicationInfo?.let { packageManager.getApplicationLabel(it).toString().trim() }
+    } catch (_: Exception) {
+        null
+    }
 
-        val label = try {
-            packageInfo.applicationInfo?.let {
-                packageManager.getApplicationLabel(it).toString().trim()
-            }
-        } catch (_: Exception) {
-            null
+    private fun resolveEmulatorVariant(def: EmulatorDef, packageInfo: PackageInfo): EmulatorDef? {
+        val candidates = EmulatorRegistry.getAlternatives(def.packageName).ifEmpty { listOf(def) }
+        val ruled = candidates.filter { it.matchActivity != null || it.matchVersion != null }
+        if (ruled.isEmpty() && candidates.size == 1) return candidates[0]
+
+        val declared = if (ruled.any { it.matchActivity != null }) declaredActivities(def.packageName) else emptySet()
+        val version = packageInfo.versionName.orEmpty()
+        val claimed = ruled.firstOrNull { candidate ->
+            (candidate.matchActivity == null || candidate.matchActivity in declared) &&
+                (candidate.matchVersion == null || Regex(candidate.matchVersion).containsMatchIn(version))
         }
+        if (claimed != null) {
+            Log.d(TAG, "Resolved ${def.packageName} to ${claimed.id} by its match rule")
+            return claimed
+        }
+        val alternatives = candidates - ruled.toSet()
+        if (alternatives.size <= 1) return alternatives.firstOrNull()
+        val fallback = alternatives.first()
+
+        val label = appLabel(packageInfo)
 
         if (!label.isNullOrEmpty()) {
             val exactMatches = alternatives.filter { it.displayName.equals(label, ignoreCase = true) }
@@ -150,18 +165,16 @@ class EmulatorDetector @Inject constructor(
             }
         }
 
-        val version = packageInfo.versionName ?: return def
-        val parts = version.split(".")
+        return fallback
+    }
 
-        if (def.packageName == "info.cemu.cemu") {
-            return if (parts.size >= 3) {
-                alternatives.find { it.id == "cemu_dualscreen" } ?: def
-            } else {
-                alternatives.find { it.id == "cemu" } ?: def
-            }
-        }
-
-        return def
+    private fun declaredActivities(packageName: String): Set<String> = try {
+        packageManager.getPackageInfo(packageName, PackageManager.GET_ACTIVITIES)
+            .activities.orEmpty()
+            .mapTo(mutableSetOf()) { it.name }
+    } catch (e: Exception) {
+        Log.w(TAG, "Failed to read activities of $packageName", e)
+        emptySet()
     }
 
     private fun createInstalledEmulator(def: EmulatorDef, packageInfo: PackageInfo): InstalledEmulator {
@@ -218,13 +231,11 @@ class EmulatorDetector @Inject constructor(
         return _installedEmulators.value.any { canonical in it.def.supportedPlatforms }
     }
 
-    fun getByPackage(packageName: String): EmulatorDef? {
-        EmulatorRegistry.getByPackage(packageName)?.let { return it }
-
-        _installedEmulators.value
-            .find { it.def.packageName == packageName }
-            ?.let { return it.def }
-
-        return null
-    }
+    /**
+     * The def for an installed app: the build the detector resolved for [packageName], else the
+     * registry's def for it when the app is not installed.
+     */
+    fun getByPackage(packageName: String): EmulatorDef? =
+        _installedEmulators.value.find { it.def.packageName == packageName }?.def
+            ?: EmulatorRegistry.getByPackage(packageName)
 }

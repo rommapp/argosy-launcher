@@ -10,6 +10,7 @@ import com.nendo.argosy.data.sync.platform.SigilSaveHandler
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -35,19 +36,16 @@ class TrustedDefinitionTierTest {
           // ---- Game Boy Advance ----
           "emulators": [
             {
-              "id": "pizza_boy_gba",
-              "displayName": "Pizza Replaced",
+              "id": "retroarch_64",
+              "displayName": "RetroArch Replaced",
               "platforms": ["gba"],
-              "packageName": "it.dbtecno.pizzaboygba",
-              "saves": { "handler": "sram_file", "defaultPaths": ["/data/data/it.dbtecno.pizzaboygba/saves"] },
+              "packageName": "com.retroarch.aarch64",
+              "saves": {
+                "handler": "sram_file",
+                "defaultPaths": ["/data/data/com.retroarch.aarch64/saves"],
+                "layout": "mgba_standalone"
+              },
               "states": { "handler": "pizzaboy_state", "maxSlots": 3 },
-            },
-            {
-              "id": "citra_mmj",
-              "displayName": "Citra Replaced",
-              "platforms": ["3ds"],
-              "packageName": "org.example.citrammj",
-              "saves": { "handler": "3ds_sdmc", "defaultPaths": ["{extStorage}/citra-replaced/sdmc"] }
             }
           ],
           "families": [
@@ -59,23 +57,23 @@ class TrustedDefinitionTierTest {
     @Test
     fun `a trusted definition replaces the Kotlin entry with its id in every registry`() {
         val before = EmulatorRegistry.getAll().map { it.id }
-        val kotlinLayout = SigilSaveHandler.layoutFor("citra_mmj", "3ds")
+        val kotlinLayout = SigilSaveHandler.layoutFor("retroarch_64", "gba")
 
         publishTrusted(replacingBundle)
 
-        assertEquals("Pizza Replaced", EmulatorRegistry.getById("pizza_boy_gba")?.displayName)
-        assertEquals("Pizza Replaced", EmulatorRegistry.getByPackage("it.dbtecno.pizzaboygba")?.displayName)
+        assertEquals("RetroArch Replaced", EmulatorRegistry.getById("retroarch_64")?.displayName)
+        assertEquals("RetroArch Replaced", EmulatorRegistry.getByPackage("com.retroarch.aarch64")?.displayName)
         assertEquals(before, EmulatorRegistry.getAll().map { it.id })
         assertEquals(
-            listOf("/data/data/it.dbtecno.pizzaboygba/saves"),
-            SavePathRegistry.getConfig("pizza_boy_gba")?.defaultPaths
+            listOf("/data/data/com.retroarch.aarch64/saves"),
+            SavePathRegistry.getConfig("retroarch_64")?.defaultPaths
         )
-        assertEquals(3, StatePathRegistry.getConfig("pizza_boy_gba")?.maxSlots)
+        assertEquals(3, StatePathRegistry.getConfig("retroarch_64")?.maxSlots)
         assertEquals("Vita Replaced", EmulatorRegistry.findFamilyForPackage("org.vita3k.emulator.nightly")?.displayNamePrefix)
         assertEquals(1, EmulatorRegistry.getEmulatorFamilies().count { it.baseId == "vita3k" })
-        assertEquals("citra", kotlinLayout)
-        assertEquals("azahar", SigilSaveHandler.layoutFor("citra_mmj", "3ds"))
-        assertFalse(EmulatorRegistry.isCustom("pizza_boy_gba"))
+        assertNull(kotlinLayout)
+        assertEquals("mgba_standalone", SigilSaveHandler.layoutFor("retroarch_64", "gba"))
+        assertFalse(EmulatorRegistry.isCustom("retroarch_64"))
     }
 
     @Test

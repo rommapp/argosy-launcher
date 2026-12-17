@@ -1,14 +1,27 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class EdenDuoRegistryTest {
 
     private val pkg = "dev.igawa6.edenduo"
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `the package resolves to its own emulator entry`() {

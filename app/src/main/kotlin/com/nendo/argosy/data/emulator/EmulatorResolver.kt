@@ -36,17 +36,30 @@ class EmulatorResolver @Inject constructor(
     private val libretroCoreMgr: LibretroCoreManager,
     private val installedAppResolver: InstalledAppResolver
 ) {
+    /**
+     * The id saves and states of an app with [packageName] are kept under, as
+     * [SavePathRegistry.saveIdFor] gives it for the build the detector found installed under the
+     * package, else the registry's def for it, else the base of the family the package matches.
+     */
     fun resolveEmulatorId(packageName: String): String? {
-        EmulatorRegistry.getByPackage(packageName)?.let { return it.id }
-        EmulatorRegistry.findFamilyForPackage(packageName)?.let { return it.baseId }
-        return emulatorDetector.getByPackage(packageName)?.id
+        emulatorDetector.getByPackage(packageName)
+            ?.takeUnless(EmulatorRegistry::isAdHoc)
+            ?.let { return SavePathRegistry.saveIdFor(it) }
+        return EmulatorRegistry.findFamilyForPackage(packageName)?.baseId
     }
 
     /**
-     * The id save and state path resolution expect: family-variant defs collapse to their
-     * base id, since [RetroArchPathResolver] and [StatePathRegistry] key on exact ids.
+     * The id [def]'s saves and states are kept under, as [SavePathRegistry.saveIdFor] gives it.
+     * An ad-hoc def keeps its own id.
      */
-    fun canonicalEmulatorId(def: EmulatorDef): String = resolveEmulatorId(def.packageName) ?: def.id
+    fun canonicalEmulatorId(def: EmulatorDef): String =
+        if (EmulatorRegistry.isAdHoc(def)) def.id else SavePathRegistry.saveIdFor(def)
+
+    /**
+     * The id [def]'s BIOS folder is registered under: its own when it has one, else its root's.
+     */
+    fun biosEmulatorId(def: EmulatorDef): String =
+        def.id.takeIf { BiosPathRegistry.getEmulatorBiosPaths(it) != null } ?: canonicalEmulatorId(def)
 
     suspend fun ensureDetected() {
         if (emulatorDetector.installedEmulators.value.isEmpty()) {

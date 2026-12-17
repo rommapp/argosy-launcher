@@ -1,8 +1,10 @@
 package com.nendo.argosy.domain.usecase.libretro
 
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorDetector
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.InstalledEmulator
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
@@ -15,6 +17,7 @@ import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -28,10 +31,11 @@ class Ps2StandalonePinTest {
     private lateinit var useCase: LibretroMigrationUseCase
     private val pinDone = MutableStateFlow(false)
 
-    private val nethersx2 = EmulatorRegistry.getById("nethersx2")!!
+    private val nethersx2 by lazy { EmulatorRegistry.getById("nethersx2")!! }
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         preferences = mockk(relaxed = true)
         platformDao = mockk(relaxed = true)
         emulatorConfigDao = mockk(relaxed = true)
@@ -45,6 +49,11 @@ class Ps2StandalonePinTest {
         every { detector.getPreferredEmulator("ps2", false) } returns InstalledEmulator(nethersx2, "1.0", 1L)
         coEvery { emulatorConfigDao.getDefaultForPlatform(any()) } returns null
         useCase = LibretroMigrationUseCase(preferences, platformDao, emulatorConfigDao, mockk(relaxed = true), detector)
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
     }
 
     private fun platform(id: Long, slug: String, games: Int) = PlatformEntity(

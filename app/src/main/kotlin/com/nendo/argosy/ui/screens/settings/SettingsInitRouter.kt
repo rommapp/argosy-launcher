@@ -505,7 +505,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
                     EmulatorRegistry.getCustomForPlatform(canonicalSlug)
                 )
                 .distinctBy { it.id }
-                .filter { it.packageName !in installedPackages && it.downloadUrl != null }
+                .filter { it.packageName !in installedPackages && EmulatorRegistry.offersDownload(it) }
 
             val rawSelectedEmulatorDef = defaultConfig?.packageName?.let { vm.emulatorDetector.getByPackage(it) }
             val selectedEmulatorDef = if (!prefs.builtinLibretroEnabled && rawSelectedEmulatorDef?.id == EmulatorRegistry.BUILTIN_ID) {

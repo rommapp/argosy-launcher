@@ -60,6 +60,26 @@ class CustomEmulatorRepositoryTest {
     }
 
     @Test
+    fun `the startup publish makes the bundled emulators readable and leaves the user files to reload`() {
+        writeDefinition("mine.json", "custom-mine", "com.example.mine")
+
+        repository.publishTrustedAtStartup()
+
+        assertEquals("com.dsemu.drastic", EmulatorRegistry.getById("drastic")?.packageName)
+        assertNull(EmulatorRegistry.getById("custom-mine"))
+    }
+
+    @Test
+    fun `the startup publish never replaces definitions a reload already published`() = runTest {
+        writeDefinition("mine.json", "custom-mine", "com.example.mine")
+        repository.reload()
+
+        repository.publishTrustedAtStartup()
+
+        assertEquals("com.example.mine", EmulatorRegistry.getById("custom-mine")?.packageName)
+    }
+
+    @Test
     fun `replace swaps the definition only after the temp file is complete`() {
         val path = File(tempDir, "profile.json")
         path.writeText("original")

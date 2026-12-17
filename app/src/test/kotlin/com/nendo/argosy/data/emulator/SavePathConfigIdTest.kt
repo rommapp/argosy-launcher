@@ -1,6 +1,9 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 
 /**
@@ -9,6 +12,16 @@ import org.junit.Test
  * `<baseId>_<package>` emulator id, and only the collapsed form addresses a real config.
  */
 class SavePathConfigIdTest {
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `a family variant collapses to the config its base owns`() {

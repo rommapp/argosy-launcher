@@ -1,6 +1,5 @@
 package com.nendo.argosy.data.emulator.savepath
 
-import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.storage.FileAccessLayer
 import io.mockk.every
@@ -12,7 +11,7 @@ import org.junit.Test
 class PpssppMemoryStickTest {
 
     private val fal: FileAccessLayer = mockk(relaxed = true)
-    private val ppsspp = SavePathRegistry.getConfig("ppsspp")!!
+    private val ppsspp = BundledEmulatorDefinitions.layer().saveConfigs.getValue("ppsspp")
     private val dolphin = BundledEmulatorDefinitions.layer().saveConfigs.getValue("dolphin")
 
     private fun ini(path: String, modifiedAt: Long) {

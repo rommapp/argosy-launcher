@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.repository
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.util.AppPaths
 import io.mockk.every
@@ -8,6 +10,7 @@ import io.mockk.mockk
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import java.io.File
 import java.time.Instant
@@ -38,8 +41,14 @@ class StateCacheManagerScreenshotTest {
         stateOwnershipTracker = mockk(relaxed = true)
     )
 
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
     @After
     fun tearDown() {
+        CustomEmulatorOverlays.clear()
         filesDir.deleteRecursively()
     }
 

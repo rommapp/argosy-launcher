@@ -204,25 +204,7 @@ class SigilSaveHandler @Inject constructor(
         }
 
         private val LAYOUTS: Map<String, Map<String, String>> = mapOf(
-            "gc" to mapOf("dolphin_mmjr" to "dolphin_standalone"),
-            "wii" to mapOf("dolphin_mmjr_wii" to "dolphin_standalone"),
-            "psx" to mapOf("duckstation" to "duckstation", "armsx1" to "armsx1"),
-            "ps2" to listOf("nethersx2", "aethersx2", "pcsx2", "armsx2_refresh", "armsx2")
-                .associateWith { "pcsx2_standalone" },
-            "psp" to mapOf("ppsspp" to "ppsspp_standalone", "ppsspp_gold" to "ppsspp_standalone"),
-            "vita" to mapOf("vita3k" to "vita3k", "vita3k-zx" to "vita3k", "vita3k-plus" to "vita3k"),
-            "ps3" to mapOf("aps3e" to "aps3e", "armsx3" to "armsx3", "armsx3_play" to "armsx3"),
-            "switch" to listOf(
-                "yuzu", "eden", "citron", "sudachi", "lemon", "skyline", "strato", "ryujinx", "kenjinx"
-            ).associateWith { it } + ("eden_duo" to "eden") + ("peanuts" to "peanuts"),
-            BananaNative.PLATFORM_SLUG to mapOf(BananaNative.EMULATOR_ID to "peanuts"),
-            "wiiu" to mapOf("cemu" to "cemu", "cemu_dualscreen" to "cemu"),
-            "3ds" to mapOf(
-                "citra" to "citra", "citra_mmj" to "citra", "borked3ds" to "citra",
-                "azahar" to "azahar", "lime3ds" to "lime3ds", "pokedaisy" to "citra"
-            ),
-            "dreamcast" to mapOf("flycast" to FLYCAST_STANDALONE_LAYOUT),
-            "gba" to mapOf("pokedaisy" to MGBA_STANDALONE_LAYOUT)
+            "3ds" to mapOf("lime3ds" to "lime3ds")
         )
 
         private val ROOT_ANCHORS: Map<String, List<String>> = mapOf(

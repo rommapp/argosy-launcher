@@ -1,12 +1,25 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 
 class SavePathForPackageTest {
 
     private val stable = "dev.eden.eden_emulator"
     private val nightly = "dev.eden.eden_emulator.nightly"
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     private fun saves(pkg: String, root: String = "/storage/emulated/0") =
         "$root/Android/data/$pkg/files/nand/user/save"

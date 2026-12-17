@@ -86,7 +86,7 @@ object UserTierRules {
         EmulatorRegistry.builtinFamilyPatterns(trusted)
             .firstOrNull { builtin -> prefixesOverlap(literal, builtin.substringBefore('*')) }
             ?.let { builtin -> return builtinOwnerOf(builtin.substringBefore('*'), trusted) ?: builtin }
-        return SavePathRegistry.builtinSavePackagePrefixes()
+        return trusted?.savePackagePrefixes.orEmpty()
             .firstOrNull { prefixesOverlap(literal, it) }
             ?.let { prefix -> builtinOwnerOf(prefix, trusted) ?: prefix }
     }

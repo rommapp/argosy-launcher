@@ -210,4 +210,7 @@ interface EmulatorConfigDao {
 
     @Query("SELECT * FROM emulator_configs WHERE packageName IS NOT NULL")
     fun observeEmulatorChoices(): Flow<List<EmulatorConfigEntity>>
+
+    @Query("UPDATE emulator_configs SET emulatorId = :emulatorId WHERE packageName = :packageName AND emulatorId IS NULL")
+    suspend fun fillEmulatorId(packageName: String, emulatorId: String)
 }

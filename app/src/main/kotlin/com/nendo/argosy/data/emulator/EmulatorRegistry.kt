@@ -39,8 +39,25 @@ data class EmulatorDef(
      * display, the panel that hosts DS mode, whatever the screen roles or display target say, and
      * the emulator takes the other display for its second screen.
      */
-    val drawsBothScreens: Boolean = false
-)
+    val drawsBothScreens: Boolean = false,
+    /**
+     * An activity class the installed app must declare for this def to claim it. Tells apart
+     * defs that share [packageName]; null claims any app with the package.
+     */
+    val matchActivity: String? = null,
+    /**
+     * A pattern the installed app's version name must contain a match for, for this def to
+     * claim it; null claims any version.
+     */
+    val matchVersion: String? = null,
+    /**
+     * The emulator this one is a build of, whose saves it reads and writes. Builds of one root
+     * share the save label RomM stores; null means this def is its own root.
+     */
+    val rootId: String? = null
+) {
+    val saveRootId: String get() = rootId ?: id
+}
 
 data class EmulatorFamily(
     val baseId: String,
@@ -95,7 +112,7 @@ sealed class LaunchConfig {
 
     abstract fun bindingDefaults(emulator: EmulatorDef): BindingDefaults
 
-    object FileUri : LaunchConfig() {
+    data object FileUri : LaunchConfig() {
         override val defaultIntentFlags: Int =
             Intent.FLAG_ACTIVITY_NEW_TASK or
                 Intent.FLAG_ACTIVITY_CLEAR_TASK or
@@ -313,7 +330,7 @@ sealed class LaunchConfig {
         )
     }
 
-    object BuiltIn : LaunchConfig() {
+    data object BuiltIn : LaunchConfig() {
         override val defaultIntentFlags: Int = Intent.FLAG_ACTIVITY_NEW_TASK
 
         override val isInProcess: Boolean = true
@@ -327,7 +344,7 @@ sealed class LaunchConfig {
         )
     }
 
-    object ScummVM : LaunchConfig() {
+    data object ScummVM : LaunchConfig() {
         override val defaultIntentFlags: Int =
             Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
 
@@ -353,11 +370,11 @@ data class BindingDefaults(
 )
 
 sealed class ExtraValue {
-    object FilePath : ExtraValue()
-    object FileUri : ExtraValue()
-    object FileUriString : ExtraValue()
-    object DocumentUri : ExtraValue()
-    object Platform : ExtraValue()
+    data object FilePath : ExtraValue()
+    data object FileUri : ExtraValue()
+    data object FileUriString : ExtraValue()
+    data object DocumentUri : ExtraValue()
+    data object Platform : ExtraValue()
     data class Literal(val value: String) : ExtraValue()
     data class BooleanLiteral(val value: Boolean) : ExtraValue()
 
@@ -400,8 +417,6 @@ internal fun pathOrInstalledTitle(
 fun buildNumberOf(versionName: String?): Int? =
     versionName?.let { BUILD_NUMBER.find(it)?.groupValues?.get(1)?.toIntOrNull() }
 
-const val DUCKSTATION_PLAIN_PATH_MIN_BUILD = 10_000
-
 data class RetroArchCore(
     val id: String,
     val displayName: String
@@ -428,11 +443,6 @@ object EmulatorRegistry {
 
     /** Id older builds sent for the built-in emulator; server rows written by them still carry it. */
     const val LEGACY_BUILTIN_ID = "builtin"
-
-    private fun pizzaBoyLaunch(packageName: String) = LaunchConfig.Custom(
-        activityClass = "$packageName.MainActivity",
-        intentExtras = mapOf("rom_uri" to ExtraValue.FileUriString)
-    )
 
     private val builtinEmulator = EmulatorDef(
         id = BUILTIN_ID,
@@ -514,821 +524,6 @@ object EmulatorRegistry {
             launchAction = Intent.ACTION_MAIN,
             launchConfig = LaunchConfig.RetroArch(),
             downloadUrl = "https://www.retroarch.com/?page=platforms"
-        ),
-
-        EmulatorDef(
-            id = "mupen64plus_fz",
-            packageName = "org.mupen64plusae.v3.fzurita",
-            displayName = "Mupen64Plus FZ",
-            supportedPlatforms = setOf("n64"),
-            launchAction = Intent.ACTION_VIEW,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "paulscode.android.mupen64plusae.SplashActivity"
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita"
-        ),
-        EmulatorDef(
-            id = "mupen64plus_fz_pro",
-            packageName = "org.mupen64plusae.v3.fzurita.pro",
-            displayName = "M64Plus FZ Pro",
-            supportedPlatforms = setOf("n64"),
-            launchAction = Intent.ACTION_VIEW,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "paulscode.android.mupen64plusae.SplashActivity"
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita.pro"
-        ),
-        EmulatorDef(
-            id = "m64pro_fzx_plus",
-            packageName = "com.m64.fx.plus.emulate",
-            displayName = "M64Pro FZX Plus+",
-            supportedPlatforms = setOf("n64"),
-            launchAction = Intent.ACTION_VIEW,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "paulscode.android.mupen64plusae.SplashActivity"
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.m64.fx.plus.emulate"
-        ),
-        EmulatorDef(
-            id = JOEY64_ID,
-            packageName = "com.joeysretro.joey64",
-            displayName = "Joey64",
-            supportedPlatforms = setOf("n64"),
-            launchAction = Intent.ACTION_VIEW,
-            launchConfig = LaunchConfig.FileUri,
-            downloadUrl = "https://github.com/JoeysRetroHandhelds/Joey64/releases",
-            releaseSource = ReleaseSource.GitHub("JoeysRetroHandhelds/Joey64")
-        ),
-        EmulatorDef(
-            id = "picpic",
-            packageName = "com.sa_moo_rai.picpic",
-            displayName = "PicPic",
-            supportedPlatforms = setOf("pico8"),
-            launchAction = Intent.ACTION_VIEW,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.sa_moo_rai.picpic.MainActivity"
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.sa_moo_rai.picpic"
-        ),
-        EmulatorDef(
-            id = "pico8_android",
-            packageName = "io.wip.pico8",
-            displayName = "PICO-8 for Android",
-            supportedPlatforms = setOf("pico8"),
-            launchAction = Intent.ACTION_VIEW,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.godot.game.GodotAppLauncher",
-                defaultDataBinding = RomBindingFormat.ABSOLUTE_PATH
-            ),
-            downloadUrl = "https://github.com/Macs75/pico8-android/releases",
-            releaseSource = ReleaseSource.GitHub("Macs75/pico8-android")
-        ),
-
-        EmulatorDef(
-            id = "cemu",
-            packageName = "info.cemu.cemu",
-            displayName = "Cemu",
-            supportedPlatforms = setOf("wiiu"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "info.cemu.cemu.emulation.EmulationActivity"
-            ),
-            downloadUrl = "https://github.com/SSimco/Cemu/releases",
-            releaseSource = ReleaseSource.GitHub("SSimco/Cemu"),
-            drawsBothScreens = true
-        ),
-        // NOTE: Dual-screen fork uses same package name as official Cemu - only one can be installed
-        EmulatorDef(
-            id = "cemu_dualscreen",
-            packageName = "info.cemu.cemu",
-            displayName = "Cemu (Dual Screen)",
-            supportedPlatforms = setOf("wiiu"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "info.cemu.cemu.emulation.EmulationActivity"
-            ),
-            downloadUrl = "https://github.com/SapphireRhodonite/Cemu/releases",
-            releaseSource = ReleaseSource.GitHub("SapphireRhodonite/Cemu"),
-            drawsBothScreens = true
-        ),
-        // NOTE: Original Citra is discontinued - use Azahar or Borked3DS instead
-        EmulatorDef(
-            id = "citra",
-            packageName = "org.citra.citra_emu",
-            displayName = "Citra",
-            supportedPlatforms = setOf("3ds"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.citra.citra_emu.activities.EmulationActivity",
-                intentExtras = mapOf("SelectedGame" to ExtraValue.FilePath)
-            )
-        ),
-        EmulatorDef(
-            id = "citra_mmj",
-            packageName = "org.citra.emu",
-            displayName = "Citra MMJ",
-            supportedPlatforms = setOf("3ds"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.citra.emu.ui.EmulationActivity",
-                intentExtras = mapOf("GamePath" to ExtraValue.FilePath)
-            ),
-            downloadUrl = "https://github.com/weihuoya/citra/releases",
-            releaseSource = ReleaseSource.GitHub("weihuoya/citra")
-        ),
-        // NOTE: Azahar vanilla APK changed package from io.github.lime3ds.android
-        // to org.azahar_emu.azahar. Play Store variant may keep old package.
-        // Uses Citra's internal namespace for activities.
-        EmulatorDef(
-            id = "azahar",
-            packageName = "org.azahar_emu.azahar",
-            displayName = "Azahar",
-            supportedPlatforms = setOf("3ds"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.citra.citra_emu.activities.EmulationActivity",
-                intentExtras = mapOf("SelectedGame" to ExtraValue.FilePath)
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://github.com/azahar-emu/azahar/releases",
-            releaseSource = ReleaseSource.GitHub("azahar-emu/azahar"),
-            drawsBothScreens = true
-        ),
-        EmulatorDef(
-            id = "borked3ds",
-            packageName = "io.github.borked3ds.android",
-            displayName = "Borked3DS",
-            supportedPlatforms = setOf("3ds"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "io.github.borked3ds.android.activities.EmulationActivity"
-            ),
-            downloadUrl = "https://github.com/Borked3DS/Borked3DS/releases",
-            releaseSource = ReleaseSource.GitHub("Borked3DS/Borked3DS")
-        ),
-        EmulatorDef(
-            id = "yuzu",
-            packageName = "org.yuzu.yuzu_emu",
-            displayName = "Yuzu",
-            supportedPlatforms = setOf("switch"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.yuzu.yuzu_emu.activities.EmulationActivity",
-            )
-        ),
-        EmulatorDef(
-            id = "ryujinx",
-            packageName = "org.ryujinx.android",
-            displayName = "Ryujinx",
-            supportedPlatforms = setOf("switch")
-        ),
-        EmulatorDef(
-            id = "skyline",
-            packageName = "skyline.emu",
-            displayName = "Skyline",
-            supportedPlatforms = setOf("switch")
-        ),
-        EmulatorDef(
-            id = "eden",
-            packageName = "dev.eden.eden_emulator",
-            displayName = "Eden",
-            supportedPlatforms = setOf("switch"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.yuzu.yuzu_emu.activities.EmulationActivity",
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://git.eden-emu.dev/eden-emu/eden/releases",
-            releaseSource = ReleaseSource.Gitea("https://git.eden-emu.dev", "eden-emu/eden")
-        ),
-        EmulatorDef(
-            id = "eden_nx2",
-            packageName = "dev.eden.nx2",
-            displayName = "Eden NX2",
-            supportedPlatforms = setOf("switch2"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.yuzu.yuzu_emu.activities.EmulationActivity",
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://github.com/JaviiDeveloper/eden-nx2-android/releases",
-            releaseSource = ReleaseSource.GitHub("JaviiDeveloper/eden-nx2-android")
-        ),
-        EmulatorDef(
-            id = BananaNative.EMULATOR_ID,
-            packageName = BananaNative.PACKAGE,
-            displayName = "Banana Native",
-            supportedPlatforms = setOf(BananaNative.PLATFORM_SLUG),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = BananaNative.LAUNCH_ACTIVITY,
-                intentExtras = mapOf(BananaNative.EXTRA_GAME to ExtraValue.FilePath)
-            ),
-            downloadUrl = "https://git.eden-emu.dev/Wick3dPhant0m/BananaNative/releases",
-            releaseSource = ReleaseSource.Gitea("https://git.eden-emu.dev", "Wick3dPhant0m/BananaNative")
-        ),
-        EmulatorDef(
-            id = "eden_duo",
-            packageName = "dev.igawa6.edenduo",
-            displayName = "Eden Duo",
-            supportedPlatforms = setOf("switch"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.yuzu.yuzu_emu.activities.EmulationActivity",
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://github.com/igawa6/eden-duo/releases",
-            releaseSource = ReleaseSource.GitHub("igawa6/eden-duo")
-        ),
-        EmulatorDef(
-            id = PeanutsNative.EMULATOR_ID,
-            packageName = PeanutsNative.PACKAGE,
-            displayName = "Peanuts Native",
-            supportedPlatforms = setOf(PeanutsNative.PLATFORM_SLUG),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Peanuts(),
-            downloadUrl = "https://github.com/igawa6/peanuts-native/releases",
-            releaseSource = ReleaseSource.GitHub("igawa6/peanuts-native"),
-            drawsBothScreens = true
-        ),
-        EmulatorDef(
-            id = "lemon",
-            packageName = "dev.lemon.lemon_emulator",
-            displayName = "Lemon",
-            supportedPlatforms = setOf("switch"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "dev.lemon.lemon_emu.activities.EmulationActivity",
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://git.lemon-emu.org/lemon/Lemon-Project/releases",
-            releaseSource = ReleaseSource.Gitea("https://git.lemon-emu.org", "lemon/Lemon-Project")
-        ),
-        EmulatorDef(
-            id = "strato",
-            packageName = "org.stratoemu.strato",
-            displayName = "Strato",
-            supportedPlatforms = setOf("switch")
-        ),
-        EmulatorDef(
-            id = "citron",
-            packageName = "org.citron.emu",
-            displayName = "Citron",
-            supportedPlatforms = setOf("switch"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.citron.citron_emu.activities.EmulationActivity",
-            )
-        ),
-        // NOTE: Kenji-NX is an active fork of Ryujinx for Android
-        EmulatorDef(
-            id = "kenjinx",
-            packageName = "org.kenjinx.android",
-            displayName = "Kenji-NX",
-            supportedPlatforms = setOf("switch"),
-            downloadUrl = "https://git.ryujinx.app/kenji-nx/android/-/releases",
-            releaseSource = ReleaseSource.GitLab("https://git.ryujinx.app", "kenji-nx/android")
-        ),
-        EmulatorDef(
-            id = "sudachi",
-            packageName = "org.sudachi.sudachi_emu",
-            displayName = "Sudachi",
-            supportedPlatforms = setOf("switch"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.sudachi.sudachi_emu.activities.EmulationActivity",
-            )
-        ),
-        EmulatorDef(
-            id = "drastic",
-            packageName = "com.dsemu.drastic",
-            displayName = "DraStic",
-            supportedPlatforms = setOf("nds"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.dsemu.drastic.DraSticActivity",
-                useShellLaunch = true,
-                useFileUri = true
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.dsemu.drastic"
-        ),
-        EmulatorDef(
-            id = "melonds",
-            packageName = "me.magnum.melonds",
-            displayName = "melonDS",
-            supportedPlatforms = setOf("nds"),
-            launchAction = "me.magnum.melonds.LAUNCH_ROM",
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "me.magnum.melonds.ui.emulator.EmulatorActivity",
-                intentExtras = mapOf("uri" to ExtraValue.FileUri),
-                defaultDataBinding = RomBindingFormat.FILE_PROVIDER
-            ),
-            downloadUrl = "https://github.com/rafaelvcaetano/melonDS-android/releases/tag/nightly-release",
-            releaseSource = ReleaseSource.GitHub("rafaelvcaetano/melonDS-android")
-        ),
-        EmulatorDef(
-            id = "melondualds",
-            packageName = "me.magnum.melondualds",
-            displayName = "MelonDualDS",
-            supportedPlatforms = setOf("nds"),
-            launchAction = "me.magnum.melondualds.LAUNCH_ROM",
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "me.magnum.melonds.ui.emulator.EmulatorActivity",
-                intentExtras = mapOf("uri" to ExtraValue.FileUri),
-                defaultDataBinding = RomBindingFormat.FILE_PROVIDER
-            ),
-            downloadUrl = "https://github.com/SapphireRhodonite/melonDS-android/releases",
-            releaseSource = ReleaseSource.GitHub("SapphireRhodonite/melonDS-android"),
-            drawsBothScreens = true
-        ),
-        EmulatorDef(
-            id = "seedlessds",
-            packageName = "com.seedlessds.app",
-            displayName = "SeedlessDS",
-            supportedPlatforms = setOf("nds"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.seedlessds.app.LaunchGame",
-                intentExtras = mapOf("rom_path" to ExtraValue.FilePath)
-            ),
-            downloadUrl = "https://github.com/SapphireRhodonite/SeedlessDS/releases",
-            releaseSource = ReleaseSource.GitHub("SapphireRhodonite/SeedlessDS")
-        ),
-        EmulatorDef(
-            id = "pokedaisy",
-            packageName = "com.pokedaisy.app",
-            displayName = "PokeDaisy",
-            supportedPlatforms = setOf("gb", "gbc", "gba", "nds", "3ds"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.pokedaisy.app.LaunchActivity",
-                intentExtras = mapOf("rom" to ExtraValue.FilePath)
-            ),
-            downloadUrl = "https://pokedaisy.com/releases/",
-            releaseSource = ReleaseSource.ReleaseFeed("https://pokedaisy.com/api/releases/v1/latest.json"),
-            drawsBothScreens = true
-        ),
-        EmulatorDef(
-            id = "pizza_boy_gba",
-            packageName = "it.dbtecno.pizzaboygba",
-            displayName = "Pizza Boy GBA",
-            supportedPlatforms = setOf("gba"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = pizzaBoyLaunch("it.dbtecno.pizzaboygba"),
-            downloadUrl = "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboygba"
-        ),
-        EmulatorDef(
-            id = "pizza_boy_ds",
-            packageName = "com.pizzaemulators.pbds",
-            displayName = "Pizza Boy Double Slice",
-            supportedPlatforms = setOf("nds"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = pizzaBoyLaunch("com.pizzaemulators.pbds"),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.pizzaemulators.pbds"
-        ),
-        EmulatorDef(
-            id = "pizza_boy_gb",
-            packageName = "it.dbtecno.pizzaboy",
-            displayName = "Pizza Boy GB",
-            supportedPlatforms = setOf("gb", "gbc"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = pizzaBoyLaunch("it.dbtecno.pizzaboy"),
-            downloadUrl = "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboy"
-        ),
-        EmulatorDef(
-            id = "pizza_boy_gba_pro",
-            packageName = "it.dbtecno.pizzaboygbapro",
-            displayName = "Pizza Boy GBA Pro",
-            supportedPlatforms = setOf("gba"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = pizzaBoyLaunch("it.dbtecno.pizzaboygbapro"),
-            downloadUrl = "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboygbapro"
-        ),
-        EmulatorDef(
-            id = "pizza_boy_gb_pro",
-            packageName = "it.dbtecno.pizzaboypro",
-            displayName = "Pizza Boy GB Pro",
-            supportedPlatforms = setOf("gb", "gbc"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = pizzaBoyLaunch("it.dbtecno.pizzaboypro"),
-            downloadUrl = "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboypro"
-        ),
-        EmulatorDef(
-            id = "linkboy",
-            packageName = "com.pixelrespawn.linkboy",
-            displayName = "LinkBoy",
-            supportedPlatforms = setOf("gb", "gbc", "gba"),
-            launchConfig = LaunchConfig.CustomScheme(
-                scheme = "linkboy",
-                authority = "emulator"
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.pixelrespawn.linkboy"
-        ),
-        EmulatorDef(
-            id = SUPER_ZSNES_ID,
-            packageName = "com.zsnes.superzsnes",
-            displayName = "SUPER ZSNES",
-            supportedPlatforms = setOf("snes", "sfc"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.unity3d.player.UnityPlayerActivity",
-                defaultDataBinding = RomBindingFormat.DOCUMENT_URI,
-                documentInRomFolderTree = true
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.zsnes.superzsnes"
-        ),
-
-        // NOTE: Lemuroid does NOT support intent launching from external apps
-        // https://github.com/Swordfish90/Lemuroid/issues/803
-
-        EmulatorDef(
-            id = "duckstation",
-            packageName = "com.github.stenzek.duckstation",
-            displayName = "DuckStation",
-            supportedPlatforms = setOf("psx"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.github.stenzek.duckstation.EmulationActivity",
-                intentExtras = mapOf(
-                    "bootPath" to ExtraValue.PathFromBuild(DUCKSTATION_PLAIN_PATH_MIN_BUILD),
-                    "resumeState" to ExtraValue.BooleanLiteral(false)
-                )
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.github.stenzek.duckstation"
-        ),
-        EmulatorDef(
-            id = "armsx1",
-            packageName = "com.nanodata.armsx",
-            displayName = "ARMSX1",
-            supportedPlatforms = setOf("psx"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.armsx2.BootSplashActivity",
-                intentExtras = mapOf("path" to ExtraValue.FilePath)
-            ),
-            downloadUrl = "https://github.com/ARMSX2/ARMSX1/releases",
-            releaseSource = ReleaseSource.GitHub("ARMSX2/ARMSX1")
-        ),
-        EmulatorDef(
-            id = "nethersx2",
-            packageName = "xyz.aethersx2.android",
-            displayName = "NetherSX2",
-            supportedPlatforms = setOf("ps2"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "xyz.aethersx2.android.EmulationActivity",
-                intentExtras = mapOf("bootPath" to ExtraValue.FileUriString)
-            ),
-            downloadUrl = "https://github.com/Trixarian/NetherSX2-patch/releases",
-            releaseSource = ReleaseSource.GitHub("Trixarian/NetherSX2-patch")
-        ),
-        // AetherSX2 is discontinued - shares package with NetherSX2, kept for detection
-        EmulatorDef(
-            id = "aethersx2",
-            packageName = "xyz.aethersx2.android",
-            displayName = "AetherSX2",
-            supportedPlatforms = setOf("ps2"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "xyz.aethersx2.android.EmulationActivity",
-                intentExtras = mapOf("bootPath" to ExtraValue.FileUriString)
-            )
-        ),
-        EmulatorDef(
-            id = "armsx2_refresh",
-            packageName = "com.armsx2",
-            displayName = "ARMSX2",
-            supportedPlatforms = setOf("ps2"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.armsx2.MainActivity"
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://github.com/ARMSX2/ARMSX2/releases",
-            releaseSource = ReleaseSource.GitHub("ARMSX2/ARMSX2")
-        ),
-        EmulatorDef(
-            id = "armsx2",
-            packageName = "come.nanodata.armsx2",
-            displayName = "ARMSX2 (Play Store)",
-            supportedPlatforms = setOf("ps2"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "kr.co.iefriends.pcsx2.activities.MainActivity"
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://github.com/ARMSX2/ARMSX2/releases"
-        ),
-        EmulatorDef(
-            id = "pcsx2",
-            packageName = "net.pcsx2.emulator",
-            displayName = "PCSX2",
-            supportedPlatforms = setOf("ps2"),
-            downloadUrl = "https://github.com/PCSX2/pcsx2/releases",
-            releaseSource = ReleaseSource.GitHub("PCSX2/pcsx2")
-        ),
-        EmulatorDef(
-            id = "psx2",
-            packageName = "com.izzy2lost.psx2",
-            displayName = "PSX2",
-            supportedPlatforms = setOf("ps2"),
-            downloadUrl = "https://github.com/izzy2lost/PSX2/releases",
-            releaseSource = ReleaseSource.GitHub("izzy2lost/PSX2")
-        ),
-        EmulatorDef(
-            id = "ppsspp",
-            packageName = "org.ppsspp.ppsspp",
-            displayName = "PPSSPP",
-            supportedPlatforms = setOf("psp"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.ppsspp.ppsspp.PpssppActivity",
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://play.google.com/store/apps/details?id=org.ppsspp.ppsspp"
-        ),
-        EmulatorDef(
-            id = "ppsspp_gold",
-            packageName = "org.ppsspp.ppssppgold",
-            displayName = "PPSSPP Gold",
-            supportedPlatforms = setOf("psp"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.ppsspp.ppsspp.PpssppActivity",
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://play.google.com/store/apps/details?id=org.ppsspp.ppssppgold"
-        ),
-        EmulatorDef(
-            id = "ppsspp_legacy",
-            packageName = "org.ppsspp.ppsspplegacy",
-            displayName = "PPSSPP Legacy",
-            supportedPlatforms = setOf("psp"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.ppsspp.ppsspp.PpssppActivity",
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://www.ppsspp.org/docs/reference/legacy-edition/"
-        ),
-        EmulatorDef(
-            id = "vita3k",
-            packageName = "org.vita3k.emulator",
-            displayName = "Vita3K",
-            supportedPlatforms = setOf("vita"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Vita3K(),
-            downloadUrl = "https://github.com/Vita3K/Vita3K-Android/releases",
-            releaseSource = ReleaseSource.GitHub("Vita3K/Vita3K-Android")
-        ),
-        EmulatorDef(
-            id = "vita3k-zx",
-            packageName = "org.vita3k.emulator.ikhoeyZX",
-            displayName = "Vita3K ZX",
-            supportedPlatforms = setOf("vita"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Vita3K(),
-            downloadUrl = "https://github.com/ikhoeyZX/Vita3K-Android/releases",
-            releaseSource = ReleaseSource.GitHub("ikhoeyZX/Vita3K-Android")
-        ),
-        EmulatorDef(
-            id = "vita3k-plus",
-            packageName = "org.vita3kplus.emulator",
-            displayName = "Vita3K+",
-            supportedPlatforms = setOf("vita"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Vita3K(),
-            downloadUrl = "https://github.com/nckstwrt/Vita3K-Plus/releases",
-            releaseSource = ReleaseSource.GitHub("nckstwrt/Vita3K-Plus")
-        ),
-
-        // NOTE: Redream has known Android 13+ issues - explicit activity launches fail
-        // https://github.com/TapiocaFox/Daijishou/issues/487
-        // https://github.com/TapiocaFox/Daijishou/issues/579
-        EmulatorDef(
-            id = "redream",
-            packageName = "io.recompiled.redream",
-            displayName = "Redream",
-            supportedPlatforms = setOf("dreamcast"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "io.recompiled.redream.MainActivity",
-                useAbsolutePath = false
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=io.recompiled.redream"
-        ),
-        EmulatorDef(
-            id = "flycast",
-            packageName = "com.flycast.emulator",
-            displayName = "Flycast",
-            supportedPlatforms = setOf("dreamcast", "naomi", "atomiswave"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.flycast.emulator.MainActivity",
-                defaultDataBinding = RomBindingFormat.ABSOLUTE_PATH
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.flycast.emulator"
-        ),
-        EmulatorDef(
-            id = "saturn_emu",
-            packageName = "com.explusalpha.SaturnEmu",
-            displayName = "Saturn.emu",
-            supportedPlatforms = setOf("saturn"),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.explusalpha.SaturnEmu"
-        ),
-        EmulatorDef(
-            id = "yabasanshiro",
-            packageName = "org.devmiyax.yabasanshioro2",
-            displayName = "Yaba Sanshiro 2",
-            supportedPlatforms = setOf("saturn"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.uoyabause.android.Yabause",
-                intentExtras = mapOf(
-                    "org.uoyabause.android.FileNameEx" to ExtraValue.FilePath,
-                    "org.uoyabause.android.FileNameUri" to ExtraValue.FileUriString
-                )
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=org.devmiyax.yabasanshioro2"
-        ),
-        EmulatorDef(
-            id = "yabasanshiro_pro",
-            packageName = "org.devmiyax.yabasanshioro2.pro",
-            displayName = "Yaba Sanshiro 2 Pro",
-            supportedPlatforms = setOf("saturn"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.uoyabause.android.Yabause",
-                intentExtras = mapOf(
-                    "org.uoyabause.android.FileNameEx" to ExtraValue.FilePath,
-                    "org.uoyabause.android.FileNameUri" to ExtraValue.FileUriString
-                )
-            )
-        ),
-        EmulatorDef(
-            id = "md_emu",
-            packageName = "com.explusalpha.MdEmu",
-            displayName = "MD.emu",
-            supportedPlatforms = setOf("genesis", "sms", "gg", "scd", "32x"),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.explusalpha.MdEmu"
-        ),
-
-        EmulatorDef(
-            id = "mame4droid",
-            packageName = "com.seleuco.mame4droid",
-            displayName = "MAME4droid",
-            supportedPlatforms = setOf("arcade", "mame"),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.seleuco.mame4droid"
-        ),
-        EmulatorDef(
-            id = "fbalpha",
-            packageName = "com.bangkokfusion.finalburn",
-            displayName = "FinalBurn Alpha",
-            supportedPlatforms = setOf("arcade", "fbneo", "neogeo", "cps1", "cps2", "cps3"),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.bangkokfusion.finalburn"
-        ),
-
-        EmulatorDef(
-            id = "scummvm",
-            packageName = "org.scummvm.scummvm",
-            displayName = "ScummVM",
-            supportedPlatforms = setOf("scummvm"),
-            launchConfig = LaunchConfig.ScummVM,
-            downloadUrl = "https://play.google.com/store/apps/details?id=org.scummvm.scummvm"
-        ),
-        EmulatorDef(
-            id = "dosbox_turbo",
-            packageName = "com.fishstix.dosbox",
-            displayName = "DosBox Turbo",
-            supportedPlatforms = setOf("dos"),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.fishstix.dosbox"
-        ),
-        EmulatorDef(
-            id = "magic_dosbox",
-            packageName = "bruenor.magicbox",
-            displayName = "Magic DosBox",
-            supportedPlatforms = setOf("dos"),
-            downloadUrl = "https://play.google.com/store/apps/details?id=bruenor.magicbox"
-        ),
-
-        EmulatorDef(
-            id = "hakux",
-            packageName = "com.rfandango.haku_x",
-            displayName = "hakuX",
-            supportedPlatforms = setOf("xbox"),
-            downloadUrl = "https://github.com/rfandango/hakuX/releases",
-            releaseSource = ReleaseSource.GitHub("rfandango/hakuX")
-        ),
-
-        EmulatorDef(
-            id = "xendroid",
-            packageName = "xendroid.compose",
-            displayName = "XenDroid",
-            supportedPlatforms = setOf("xbox360"),
-            launchAction = "xendroid.intent.action.xendroid",
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "xendroid.compose.EmulatorHostActivity",
-                intentExtras = mapOf("game_uri" to ExtraValue.FilePath)
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://github.com/rfandango/XenDroid/releases",
-            releaseSource = ReleaseSource.GitHub("rfandango/XenDroid"),
-            packagePatterns = listOf("xendroid.compose*")
-        ),
-        EmulatorDef(
-            id = "xendroid-plus",
-            packageName = "xendroid.compose.fork",
-            displayName = "XenDroid+",
-            supportedPlatforms = setOf("xbox360"),
-            launchAction = "xendroid.intent.action.xendroid",
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "xendroid.compose.EmulatorHostActivity",
-                intentExtras = mapOf("game_uri" to ExtraValue.FilePath)
-            ),
-            defaultLaunchMethod = LaunchMethod.SHELL,
-            downloadUrl = "https://github.com/phforner0/Xendroid-Plus/releases",
-            releaseSource = ReleaseSource.GitHub("phforner0/Xendroid-Plus")
-        ),
-        EmulatorDef(
-            id = "ax360e",
-            packageName = "aenu.ax360e",
-            displayName = "AX360E",
-            supportedPlatforms = setOf("xbox360"),
-            launchAction = "aenu.intent.action.AX360E",
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "aenu.ax360e.EmulatorActivity",
-                intentExtras = mapOf("game_uri" to ExtraValue.FileUriString)
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=aenu.ax360e"
-        ),
-        EmulatorDef(
-            id = "ax360e_free",
-            packageName = "aenu.ax360e.free",
-            displayName = "AX360E (Free)",
-            supportedPlatforms = setOf("xbox360"),
-            launchAction = "aenu.intent.action.AX360E",
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "aenu.ax360e.EmulatorActivity",
-                intentExtras = mapOf("game_uri" to ExtraValue.FileUriString)
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=aenu.ax360e.free"
-        ),
-
-        EmulatorDef(
-            id = "aps3e",
-            packageName = "aenu.aps3e",
-            displayName = "aPS3e",
-            supportedPlatforms = setOf("ps3"),
-            launchAction = "aenu.intent.action.APS3E",
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "aenu.aps3e.EmulatorActivity",
-                intentExtras = mapOf("iso_uri" to ExtraValue.FileUriString)
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=aenu.aps3e"
-        ),
-        EmulatorDef(
-            id = "armsx3",
-            packageName = "com.armsx3",
-            displayName = "ARMSX3",
-            supportedPlatforms = setOf("ps3"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.armsx2.BootSplashActivity",
-                intentExtras = mapOf("path" to ExtraValue.PathOrInstalledTitle("title_id"))
-            ),
-            downloadUrl = "https://github.com/ARMSX2/ARMSX3/releases",
-            releaseSource = ReleaseSource.GitHub("ARMSX2/ARMSX3")
-        ),
-        EmulatorDef(
-            id = "armsx3_play",
-            packageName = "com.armsx3.play",
-            displayName = "ARMSX3 (Play Store)",
-            supportedPlatforms = setOf("ps3"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.armsx2.BootSplashActivity",
-                intentExtras = mapOf("path" to ExtraValue.PathOrInstalledTitle("title_id"))
-            ),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.armsx3.play"
-        ),
-
-        EmulatorDef(
-            id = "phobos",
-            packageName = "com.phobos.emulator",
-            displayName = "Phobos",
-            supportedPlatforms = setOf(
-                "nes", "fds", "snes", "n64", "n64dd", "gb", "gbc", "gba",
-                "sg1000", "sms", "genesis", "scd", "gg", "psx",
-                "tg16", "supergrafx", "neogeo", "neogeocd", "ngp", "ngpc",
-                "atari2600", "coleco", "wonderswan", "wsc", "msx", "msx2", "zx"
-            ),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.phobos.emulator.MainActivity",
-                intentExtras = mapOf("platform" to ExtraValue.Platform)
-            ),
-            downloadUrl = "https://github.com/pwnedbygary/phobos/releases",
-            releaseSource = ReleaseSource.GitHub("pwnedbygary/phobos")
-        ),
-
-        // Steam launchers
-        EmulatorDef(
-            id = "gamehub",
-            packageName = "com.xiaoji.egggame",
-            displayName = "GameHub",
-            supportedPlatforms = setOf("steam"),
-            downloadUrl = "https://play.google.com/store/apps/details?id=com.xiaoji.egggame"
-        ),
-        EmulatorDef(
-            id = "gamehub_lite",
-            packageName = "com.antutu.ABenchMark",
-            displayName = "GameHub Lite",
-            supportedPlatforms = setOf("steam"),
-            downloadUrl = "https://github.com/Producdevity/gamehub-lite/releases",
-            releaseSource = ReleaseSource.GitHub("Producdevity/gamehub-lite")
-        ),
-        EmulatorDef(
-            id = "gamenative",
-            packageName = "app.gamenative",
-            displayName = "GameNative",
-            supportedPlatforms = setOf("steam", "windows", "pc"),
-            downloadUrl = "https://github.com/utkarshdalal/GameNative/releases",
-            releaseSource = ReleaseSource.GitHub("utkarshdalal/GameNative")
         )
     )
 
@@ -1443,6 +638,8 @@ object EmulatorRegistry {
 
     fun isAdHoc(def: EmulatorDef): Boolean = def.id.startsWith(ADHOC_ID_PREFIX)
 
+    fun adHocIdFor(packageName: String): String = "$ADHOC_ID_PREFIX$packageName"
+
     private const val ADHOC_ID_PREFIX = "adhoc_"
 
     /**
@@ -1454,7 +651,7 @@ object EmulatorRegistry {
         displayName: String,
         platformSlug: String
     ): EmulatorDef = EmulatorDef(
-        id = "$ADHOC_ID_PREFIX$packageName",
+        id = adHocIdFor(packageName),
         packageName = packageName,
         displayName = displayName,
         supportedPlatforms = setOf(platformSlug),
@@ -1485,68 +682,68 @@ object EmulatorRegistry {
         trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted
     ): Map<String, List<String>> {
         if (trusted == null || trusted.emulators.isEmpty()) return recommendedEmulators
-        val slugs = recommendedEmulators.keys + trusted.emulators.flatMap { it.supportedPlatforms }
+        val slugs = recommendedEmulators.keys + trusted.emulators
+            .filter { it.id !in trusted.unrecommended }
+            .flatMap { it.supportedPlatforms }
         return slugs.associateWith { slug ->
             val kotlinOrder = recommendedEmulators[slug].orEmpty()
-            val fromFile = trusted.emulators.filter { slug in it.supportedPlatforms }.map { it.id }
+            val fromFile = trusted.emulators
+                .filter { slug in it.supportedPlatforms && it.id !in trusted.unrecommended }
+                .map { it.id }
             val preferred = fromFile.filter { slug in trusted.preferredFor[it].orEmpty() }
+            val last = fromFile.filter { slug in trusted.lastFor[it].orEmpty() }
             val leadingBuiltin = kotlinOrder.takeWhile { it == BUILTIN_ID }
-            (preferred + leadingBuiltin + fromFile + kotlinOrder).distinct()
+            (preferred + leadingBuiltin + (fromFile - last.toSet()) + kotlinOrder + last).distinct()
         }
     }
 
+    /**
+     * Whether Settings lists [def] as an emulator to download: it has a download link and its
+     * trusted definition does not set `offerDownload` to false.
+     */
+    fun offersDownload(
+        def: EmulatorDef,
+        trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted
+    ): Boolean = def.downloadUrl != null && def.id !in trusted?.downloadsNotOffered.orEmpty()
+
     private val recommendedEmulators: Map<String, List<String>> = mapOf(
-        "psx" to listOf(BUILTIN_ID, "duckstation", "armsx1", "retroarch", "retroarch_64", "retroarch_32"),
-        "ps2" to listOf(BUILTIN_ID, "nethersx2", "armsx2_refresh", "armsx2", "psx2", "pcsx2"),
-        "psp" to listOf(
-            BUILTIN_ID, "ppsspp", "ppsspp_gold", "ppsspp_legacy", "retroarch", "retroarch_64", "retroarch_32"
-        ),
-        "vita" to listOf("vita3k-zx", "vita3k", "vita3k-plus"),
-        "n64" to listOf(
-            BUILTIN_ID, JOEY64_ID, "mupen64plus_fz", "mupen64plus_fz_pro", "retroarch", "retroarch_64", "retroarch_32"
-        ),
-        "nds" to listOf(BUILTIN_ID, "drastic", "seedlessds", "melonds", "melondualds", "pizza_boy_ds", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
-        "3ds" to listOf(
-            BUILTIN_ID, "azahar", "citra_mmj", "borked3ds", "citra",
-            "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"
-        ),
+        "psx" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "ps2" to listOf(BUILTIN_ID),
+        "psp" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "n64" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "nds" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "3ds" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "gc" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "wii" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
-        "wiiu" to listOf("cemu", "cemu_dualscreen"),
-        "switch" to listOf("eden", "eden_duo", PeanutsNative.EMULATOR_ID, "lemon", "citron", "sudachi", "ryujinx", "yuzu", "strato", "skyline"),
-        "switch2" to listOf("eden_nx2", BananaNative.EMULATOR_ID),
-        "gba" to listOf(BUILTIN_ID, "pizza_boy_gba_pro", "pizza_boy_gba", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
-        "gb" to listOf(BUILTIN_ID, "pizza_boy_gb_pro", "pizza_boy_gb", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
-        "gbc" to listOf(BUILTIN_ID, "pizza_boy_gb_pro", "pizza_boy_gb", "linkboy", "retroarch", "retroarch_64", "retroarch_32", "pokedaisy"),
+        "gba" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "gb" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "gbc" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "nes" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
-        "snes" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32", SUPER_ZSNES_ID),
-        "genesis" to listOf(BUILTIN_ID, "md_emu", "retroarch", "retroarch_64", "retroarch_32"),
-        "sms" to listOf(BUILTIN_ID, "md_emu", "retroarch", "retroarch_64", "retroarch_32"),
-        "sg1000" to listOf(BUILTIN_ID, "md_emu", "retroarch", "retroarch_64", "retroarch_32"),
-        "gg" to listOf(BUILTIN_ID, "md_emu", "retroarch", "retroarch_64", "retroarch_32"),
-        "scd" to listOf(BUILTIN_ID, "md_emu", "retroarch", "retroarch_64", "retroarch_32"),
-        "32x" to listOf(BUILTIN_ID, "md_emu", "retroarch", "retroarch_64", "retroarch_32"),
-        "dreamcast" to listOf(BUILTIN_ID, "redream", "flycast"),
-        "saturn" to listOf(
-            BUILTIN_ID, "yabasanshiro", "yabasanshiro_pro", "saturn_emu", "retroarch", "retroarch_64", "retroarch_32"
-        ),
-        "arcade" to listOf(BUILTIN_ID, "flycast", "mame4droid", "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
-        "fbneo" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
-        "mame" to listOf(BUILTIN_ID, "mame4droid", "retroarch", "retroarch_64", "retroarch_32"),
-        "cps1" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
-        "cps2" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
-        "cps3" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
+        "snes" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "genesis" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "sms" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "sg1000" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "gg" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "scd" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "32x" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "dreamcast" to listOf(BUILTIN_ID),
+        "saturn" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "arcade" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "fbneo" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "mame" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "cps1" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "cps2" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "cps3" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "model2" to listOf("retroarch", "retroarch_64", "retroarch_32"),
         "model3" to listOf("retroarch", "retroarch_64", "retroarch_32"),
-        "naomi" to listOf(BUILTIN_ID, "flycast", "retroarch", "retroarch_64", "retroarch_32"),
-        "atomiswave" to listOf(BUILTIN_ID, "flycast", "retroarch", "retroarch_64", "retroarch_32"),
+        "naomi" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "atomiswave" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "cannonball" to listOf("retroarch", "retroarch_64", "retroarch_32"),
-        "neogeo" to listOf(BUILTIN_ID, "fbalpha", "retroarch", "retroarch_64", "retroarch_32"),
-        "dos" to listOf(BUILTIN_ID, "magic_dosbox", "dosbox_turbo"),
+        "neogeo" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "dos" to listOf(BUILTIN_ID),
         "win3x" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "win9x" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
-        "scummvm" to listOf(BUILTIN_ID, "scummvm", "retroarch", "retroarch_64", "retroarch_32"),
-        "ps3" to listOf("armsx3", "armsx3_play", "aps3e"),
+        "scummvm" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "atari2600" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "lynx" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "tg16" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
@@ -1561,16 +758,11 @@ object EmulatorRegistry {
         "wsc" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "pokemini" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "gameandwatch" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
-        "xbox" to listOf("hakux"),
-        "xbox360" to listOf("xendroid", "ax360e", "ax360e_free", "xendroid-plus"),
-        "steam" to listOf("gamehub", "gamehub_lite", "gamenative"),
-        "windows" to listOf("gamenative"),
-        "pc" to listOf("gamenative"),
         "c64" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "vic20" to listOf("retroarch", "retroarch_64", "retroarch_32"),
         "amiga" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "pc9800" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
-        "pico8" to listOf(BUILTIN_ID, "picpic", "pico8_android", "retroarch", "retroarch_64", "retroarch_32")
+        "pico8" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32")
     )
 
     fun getPreferredCore(platformId: String): String? {
@@ -2199,11 +1391,12 @@ object EmulatorRegistry {
     /**
      * Server-side save emulator label: for libretro hosts (built-in + RetroArch) the libretro core
      * slug, matching RomM's EmulatorJS naming. Joey64 runs a Mupen64Plus-Next fork that reads and
-     * writes that core's saves, so it shares the core's label. Other emulators keep their own id.
+     * writes that core's saves, so it shares the core's label. Other emulators carry the id of the
+     * root they are a build of, so every build of one emulator labels its saves alike.
      */
     fun toServerEmulator(emulatorId: String, coreId: String?): String {
         if (emulatorId == JOEY64_ID) return MUPEN64PLUS_NEXT
-        if (emulatorId !in libretroHostEmulators) return emulatorId
+        if (emulatorId !in libretroHostEmulators) return getById(emulatorId)?.saveRootId ?: emulatorId
         val core = coreId ?: return emulatorId
         return when (core) {
             "mupen64plus_next_gles2", "mupen64plus_next_gles3" -> MUPEN64PLUS_NEXT
@@ -2214,193 +1407,6 @@ object EmulatorRegistry {
     private const val MUPEN64PLUS_NEXT = "mupen64plus_next"
 
     private val emulatorFamilies = listOf(
-        EmulatorFamily(
-            baseId = "vita3k",
-            displayNamePrefix = "Vita3K",
-            packagePatterns = listOf("org.vita3k.emulator*"),
-            supportedPlatforms = setOf("vita"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Vita3K(),
-            downloadUrl = "https://vita3k.org/"
-        ),
-        EmulatorFamily(
-            baseId = "citra",
-            displayNamePrefix = "Citra",
-            packagePatterns = listOf("org.citra.*", "org.gamerytb.citra.*"),
-            supportedPlatforms = setOf("3ds"),
-            downloadUrl = "https://citra-emu.org/"
-        ),
-        EmulatorFamily(
-            baseId = "mupen64plus",
-            displayNamePrefix = "Mupen64Plus",
-            packagePatterns = listOf("org.mupen64plusae.*", "com.m64.fx.plus.emulate"),
-            supportedPlatforms = setOf("n64"),
-            launchAction = Intent.ACTION_VIEW,
-            launchConfig = LaunchConfig.FileUri,
-            downloadUrl = "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita"
-        ),
-        EmulatorFamily(
-            baseId = "azahar",
-            displayNamePrefix = "Azahar",
-            packagePatterns = listOf(
-                "org.azahar_emu.*",
-                "io.github.lime3ds.*",
-                "io.github.azahar_emu.*",
-                "io.github.rfandango.azahar*"
-            ),
-            supportedPlatforms = setOf("3ds"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "org.citra.citra_emu.activities.EmulationActivity",
-                intentExtras = mapOf("SelectedGame" to ExtraValue.FilePath)
-            ),
-            downloadUrl = "https://github.com/azahar-emu/azahar/releases",
-            drawsBothScreens = true
-        ),
-        EmulatorFamily(
-            baseId = "borked3ds",
-            displayNamePrefix = "Borked3DS",
-            packagePatterns = listOf("io.github.borked3ds.*"),
-            supportedPlatforms = setOf("3ds"),
-            downloadUrl = "https://github.com/Borked3DS/Borked3DS/releases"
-        ),
-        EmulatorFamily(
-            baseId = "yuzu",
-            displayNamePrefix = "Yuzu",
-            packagePatterns = listOf("org.yuzu.*"),
-            supportedPlatforms = setOf("switch")
-        ),
-        EmulatorFamily(
-            baseId = "sudachi",
-            displayNamePrefix = "Sudachi",
-            packagePatterns = listOf("org.sudachi.*"),
-            supportedPlatforms = setOf("switch")
-        ),
-        EmulatorFamily(
-            baseId = "citron",
-            displayNamePrefix = "Citron",
-            packagePatterns = listOf("org.citron.*"),
-            supportedPlatforms = setOf("switch")
-        ),
-        EmulatorFamily(
-            baseId = "eden",
-            displayNamePrefix = "Eden",
-            packagePatterns = listOf(
-                "dev.eden.*",
-                "dev.legacy.eden*",
-                "org.eden.*",
-                "com.miHoYo.Yuanshen"
-            ),
-            supportedPlatforms = setOf("switch"),
-            downloadUrl = "https://git.eden-emu.dev/eden-emu/eden/releases"
-        ),
-        EmulatorFamily(
-            baseId = "strato",
-            displayNamePrefix = "Strato",
-            packagePatterns = listOf("org.stratoemu.*"),
-            supportedPlatforms = setOf("switch")
-        ),
-        EmulatorFamily(
-            baseId = "skyline",
-            displayNamePrefix = "Skyline",
-            packagePatterns = listOf("skyline.*", "emu.skyline.*"),
-            supportedPlatforms = setOf("switch")
-        ),
-        EmulatorFamily(
-            baseId = "ryujinx",
-            displayNamePrefix = "Ryujinx",
-            packagePatterns = listOf("org.ryujinx.*"),
-            supportedPlatforms = setOf("switch")
-        ),
-        EmulatorFamily(
-            baseId = "kenjinx",
-            displayNamePrefix = "Kenji-NX",
-            packagePatterns = listOf("org.kenjinx.*"),
-            supportedPlatforms = setOf("switch"),
-            downloadUrl = "https://git.ryujinx.app/kenji-nx/android/-/releases"
-        ),
-        EmulatorFamily(
-            baseId = "ppsspp",
-            displayNamePrefix = "PPSSPP",
-            packagePatterns = listOf("org.ppsspp.*"),
-            supportedPlatforms = setOf("psp"),
-            downloadUrl = "https://www.ppsspp.org/download/"
-        ),
-        EmulatorFamily(
-            baseId = "nethersx2",
-            displayNamePrefix = "NetherSX2",
-            packagePatterns = listOf("xyz.aethersx2.*"),
-            supportedPlatforms = setOf("ps2"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "xyz.aethersx2.android.EmulationActivity",
-                intentExtras = mapOf("bootPath" to ExtraValue.FileUriString)
-            ),
-            downloadUrl = "https://github.com/Trixarian/NetherSX2-patch/releases"
-        ),
-        EmulatorFamily(
-            baseId = "armsx2_refresh",
-            displayNamePrefix = "ARMSX2",
-            packagePatterns = listOf("com.armsx2", "com.armsx2.*"),
-            supportedPlatforms = setOf("ps2"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.armsx2.MainActivity"
-            ),
-            downloadUrl = "https://github.com/ARMSX2/ARMSX2/releases"
-        ),
-        EmulatorFamily(
-            baseId = "armsx2",
-            displayNamePrefix = "ARMSX2",
-            packagePatterns = listOf("come.nanodata.armsx2", "come.nanodata.armsx2.*"),
-            supportedPlatforms = setOf("ps2"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "kr.co.iefriends.pcsx2.activities.MainActivity"
-            ),
-            downloadUrl = "https://github.com/ARMSX2/ARMSX2/releases"
-        ),
-        EmulatorFamily(
-            baseId = "psx2",
-            displayNamePrefix = "PSX2",
-            packagePatterns = listOf("com.izzy2lost.*"),
-            supportedPlatforms = setOf("ps2"),
-            downloadUrl = "https://github.com/izzy2lost/PSX2/releases"
-        ),
-        EmulatorFamily(
-            baseId = "duckstation",
-            displayNamePrefix = "DuckStation",
-            packagePatterns = listOf("com.github.stenzek.duckstation*"),
-            supportedPlatforms = setOf("psx"),
-            launchAction = Intent.ACTION_MAIN,
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "com.github.stenzek.duckstation.EmulationActivity",
-                intentExtras = mapOf(
-                    "bootPath" to ExtraValue.PathFromBuild(DUCKSTATION_PLAIN_PATH_MIN_BUILD),
-                    "resumeState" to ExtraValue.BooleanLiteral(false)
-                )
-            ),
-            downloadUrl = "https://www.duckstation.org/android/"
-        ),
-        EmulatorFamily(
-            baseId = "melonds",
-            displayNamePrefix = "melonDS",
-            packagePatterns = listOf("me.magnum.melonds*", "me.magnum.melondualds*"),
-            supportedPlatforms = setOf("nds"),
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "me.magnum.melonds.ui.emulator.EmulatorActivity",
-                intentExtras = mapOf("PATH" to ExtraValue.FilePath)
-            ),
-            downloadUrl = "https://github.com/rafaelvcaetano/melonDS-android/releases/tag/nightly-release"
-        ),
-        EmulatorFamily(
-            baseId = "ax360e",
-            displayNamePrefix = "AX360E",
-            packagePatterns = listOf("aenu.ax360e*"),
-            supportedPlatforms = setOf("xbox360"),
-            launchAction = "aenu.intent.action.AX360E",
-            launchConfig = LaunchConfig.Custom(
-                activityClass = "aenu.ax360e.EmulatorActivity",
-                intentExtras = mapOf("game_uri" to ExtraValue.FileUriString)
-            )
-        ),
         EmulatorFamily(
             baseId = "retroarch",
             displayNamePrefix = "RetroArch",
@@ -2451,9 +1457,20 @@ object EmulatorRegistry {
         return family.packagePatterns.any { matchesPattern(packageName, it) }
     }
 
-    fun findFamilyForPackage(packageName: String): EmulatorFamily? {
-        return getEmulatorFamilies().find { matchesFamily(packageName, it) }
-    }
+    /**
+     * The family whose matching pattern has the longest literal prefix, so a fork's own family
+     * claims its builds over the family of the emulator it forked from.
+     */
+    fun findFamilyForPackage(packageName: String): EmulatorFamily? =
+        getEmulatorFamilies()
+            .mapNotNull { family ->
+                family.packagePatterns
+                    .filter { matchesPattern(packageName, it) }
+                    .maxOfOrNull { it.substringBefore('*').length }
+                    ?.let { family to it }
+            }
+            .maxByOrNull { it.second }
+            ?.first
 
     /**
      * The id a variant shares with the build it forked from, or the id itself when it is not one.
@@ -2501,15 +1518,15 @@ object EmulatorRegistry {
     }
 
     /**
-     * Build a variant [EmulatorDef] for a package matched by family pattern. The label inherits the
-     * canonical base def's display name and only carries a parenthesized suffix when the package
-     * holds a segment that actually distinguishes it from the base (e.g. a fork or nightly channel);
-     * generic segments such as `android` never become part of the name.
+     * A variant [EmulatorDef] for a package matched by family pattern, named [appLabel] when one is
+     * given, else the base def's display name with a parenthesized suffix when the package holds a
+     * segment that distinguishes it from the base (e.g. a fork or nightly channel).
      */
-    fun createDefFromFamily(family: EmulatorFamily, packageName: String): EmulatorDef {
+    fun createDefFromFamily(family: EmulatorFamily, packageName: String, appLabel: String? = null): EmulatorDef {
         val baseName = getById(family.baseId)?.displayName ?: family.displayNamePrefix
         val suffix = variantSuffix(family, packageName, baseName)
-        val displayName = if (suffix != null) "$baseName ($suffix)" else baseName
+        val displayName = appLabel?.takeIf { it.isNotBlank() }
+            ?: if (suffix != null) "$baseName ($suffix)" else baseName
 
         return EmulatorDef(
             id = "${family.baseId}_${packageName.replace(".", "_")}",
@@ -2520,7 +1537,8 @@ object EmulatorRegistry {
             launchConfig = family.launchConfig,
             defaultLaunchMethod = family.defaultLaunchMethod,
             downloadUrl = family.downloadUrl,
-            drawsBothScreens = family.drawsBothScreens
+            drawsBothScreens = family.drawsBothScreens,
+            rootId = family.baseId
         )
     }
 }

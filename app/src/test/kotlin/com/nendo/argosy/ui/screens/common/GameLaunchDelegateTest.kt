@@ -94,6 +94,7 @@ class GameLaunchDelegateTest {
     @After
     fun tearDown() {
         DualScreenManagerHolder.instance = null
+        com.nendo.argosy.data.emulator.CustomEmulatorOverlays.clear()
     }
 
     private fun TestScope.tracker() = spyk(LaunchProgressTracker(backgroundScope))
@@ -639,6 +640,7 @@ class GameLaunchDelegateTest {
     private val snesFolder = "/storage/emulated/0/Games/snes"
 
     private fun stubSuperZsnesGame() {
+        com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions.publish()
         useCaseReturns(LaunchResult.Success(intent))
         every { game.isServerBacked } returns true
         every { game.localPath } returns "$snesFolder/Zelda (USA).sfc"

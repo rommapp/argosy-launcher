@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.fixtures.realFsFal
 import com.nendo.argosy.data.storage.AndroidDataAccessor
@@ -31,6 +33,7 @@ class UserChosenSavePathTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         tempDir = createTempDirectory("chosen_path").toFile()
         every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
         val fal = realFsFal()
@@ -52,6 +55,7 @@ class UserChosenSavePathTest {
     @After
     fun tearDown() {
         tempDir.deleteRecursively()
+        CustomEmulatorOverlays.clear()
     }
 
     @Test

@@ -9,6 +9,8 @@ import com.nendo.argosy.data.sync.platform.SigilSaveHandler
 
 internal object CustomEmulatorOverlayBuilder {
 
+    const val NO_LAYOUT = "none"
+
     fun build(trusted: EmulatorDefinitionLayer, user: DefinitionLoadResult): CustomEmulatorOverlay =
         CustomEmulatorOverlay(trusted = trusted, user = buildLayer(user, DefinitionTier.User(trusted)))
 
@@ -31,16 +33,17 @@ internal object CustomEmulatorOverlayBuilder {
         for (def in definitions) {
             val mappings = def.toSaveMappings()
             if (mappings.isNotEmpty()) {
-                savePackages[def.packageName] = def.saveKey
+                savePackages.putIfAbsent(def.packageName, def.saveKey)
                 def.packagePatterns.forEach { pattern -> savePackagePatterns += pattern to def.saveKey }
+                def.savePackagePatterns.forEach { pattern -> savePackagePatterns += pattern to def.saveKey }
             }
             for (mapping in mappings) {
                 saveConfigs.putIfAbsent(mapping.configKey, mapping.config)
                 saveConfigPackages.putIfAbsent(mapping.configKey, def.packageName)
-                val layout = mapping.sigilLayout ?: continue
+                val layout = mapping.sigilLayout?.takeUnless { it == NO_LAYOUT } ?: continue
                 for (slug in mapping.platformSlugs) {
                     val platform = SigilSaveHandler.layoutPlatformKey(slug)
-                    sigilLayouts[platform to mapping.configKey] = layout
+                    sigilLayouts[platform to if (mapping.layoutByEmulator) def.id else mapping.configKey] = layout
                     if (aliasDefinitionId) sigilLayouts[platform to def.id] = layout
                 }
             }
@@ -63,7 +66,22 @@ internal object CustomEmulatorOverlayBuilder {
             stateConfigs = stateConfigs,
             sigilLayouts = sigilLayouts,
             biosConfigs = biosConfigs,
-            preferredFor = definitions.filter { it.preferredFor.isNotEmpty() }.associate { it.id to it.preferredFor }
+            preferredFor = definitions.filter { it.preferredFor.isNotEmpty() }.associate { it.id to it.preferredFor },
+            lastFor = definitions.filter { it.lastFor.isNotEmpty() }.associate { it.id to it.lastFor },
+            unrecommended = definitions.filterNot { it.recommended }.map { it.id }.toSet(),
+            downloadsNotOffered = definitions.filterNot { it.offerDownload }.map { it.id }.toSet(),
+            saveKeysById = definitions.filter { it.saveKey != it.id && it.saveKey in saveConfigs }
+                .associate { it.id to it.saveKey },
+            saveIdsById = rootSaveIds(definitions, saveConfigs.keys)
         )
+    }
+
+    private fun rootSaveIds(definitions: List<EmulatorDefinition>, saveConfigIds: Set<String>): Map<String, String> {
+        val byId = definitions.associateBy { it.id }
+        return definitions.mapNotNull { def ->
+            val rootId = def.rootId ?: return@mapNotNull null
+            val rootKey = byId[rootId]?.saveKey?.takeIf { it in saveConfigIds } ?: rootId
+            def.id to rootKey
+        }.toMap()
     }
 }

@@ -1,14 +1,15 @@
 package com.nendo.argosy.ui.screens.gamedetail.modals
 
-import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.InstalledEmulator
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class EmulatorPickerCurrentRowTest {
 
-    private val edenNx2 = EmulatorRegistry.getById("eden_nx2")!!
-    private val edenDuo = EmulatorRegistry.getById("eden_duo")!!
+    private val bundled = BundledEmulatorDefinitions.layer()
+    private val edenNx2 = bundled.emulatorsById.getValue("eden_nx2")
+    private val edenDuo = bundled.emulatorsById.getValue("eden_duo")
     private val installed = listOf(InstalledEmulator(edenNx2, "1.0", 1), InstalledEmulator(edenDuo, "0.3.54", 1))
 
     @Test

@@ -2,6 +2,8 @@ package com.nendo.argosy.ui.screens.settings.delegates
 
 import android.content.Context
 import android.content.pm.PackageManager
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.launcher.DroidDeckLauncher
 import com.nendo.argosy.data.launcher.GameNativeLauncher
 import com.nendo.argosy.data.steam.SteamAuthManager
@@ -10,9 +12,11 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class SteamLauncherAvailabilityTest {
@@ -42,6 +46,16 @@ class SteamLauncherAvailabilityTest {
         gameNativeStoreSync = mockk(relaxed = true),
         steamConnection = mockk(relaxed = true)
     )
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `package changes refresh availability and preserve unrelated settings`() = runTest {

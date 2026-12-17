@@ -1,15 +1,29 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class PeanutsNativeTest {
 
-    private val peanuts = requireNotNull(EmulatorRegistry.getById("peanuts"))
+    private val peanuts: EmulatorDef
+        get() = requireNotNull(EmulatorRegistry.getById("peanuts"))
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `the package resolves to a Switch-only entry that draws its own second screen`() {

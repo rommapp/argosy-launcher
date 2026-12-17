@@ -4855,7 +4855,7 @@
     <!-- Validation error in the bios section of a custom emulator JSON. %1$s is the file name, %2$s is the invalid JSON field. -->
     <string name="settings_custom_emulator_err_bios">%1$s: invalid BIOS setting (%2$s)</string>
     <!-- Validation error when a custom emulator JSON sets preferredFor, which only Argosy's own definitions may set. %1$s is the file name, %2$s is the JSON field. -->
-    <string name="settings_custom_emulator_err_preferred_builtin">%1$s: only built-in emulators can set preferredFor (%2$s)</string>
+    <string name="settings_custom_emulator_err_builtin_only_field">%1$s: only built-in emulators can set %2$s</string>
 
     <!-- ===== Custom Emulators (Settings > Platforms > Custom Emulators) ===== -->
 

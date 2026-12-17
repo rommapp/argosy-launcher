@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.repository
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.StateCacheDao
 import com.nendo.argosy.data.local.dao.StateTombstoneDao
 import com.nendo.argosy.data.local.entity.StateCacheEntity
@@ -9,6 +11,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -30,6 +33,7 @@ class StateCacheManagerForeignSerialTest {
 
     @Before
     fun setUp() {
+        BundledEmulatorDefinitions.publish()
         coEvery { stateCacheDao.getByGame(GAME_ID, any()) } returns
             listOf(own, ownResume, foreign, foreignGlobal, fromServer, romNamed, foreignPpsspp)
         coEvery { stateCacheDao.detachFromGame(any()) } returns 1
@@ -52,6 +56,11 @@ class StateCacheManagerForeignSerialTest {
             attributionRepository = mockk(relaxed = true),
             stateOwnershipTracker = mockk(relaxed = true)
         )
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
     }
 
     @Test

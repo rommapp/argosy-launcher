@@ -73,7 +73,7 @@ class TrustedDefinitionUpdater internal constructor(
             }
             is TrustedDefinitionFetch.Fetched -> {
                 if (store.replaceDownloaded(response.bytes, response.etag)) {
-                    repository.reload()
+                    repository.reloadTrusted()
                     TrustedDefinitionRefresh.UPDATED
                 } else {
                     TrustedDefinitionRefresh.REFUSED

@@ -376,7 +376,7 @@ class EmulatorDefinitionLoaderTest {
             val error = singleError(emulator(extra = "\"packagePatterns\": [\"$pattern\"]"))
             assertEquals("pattern $pattern", DefinitionErrorCode.INVALID_PACKAGE_PATTERN, error.code)
         }
-        listOf("org.dolphinemu.*", "dev.eden2.*", "com.retroarch.fork.*").forEach { pattern ->
+        listOf("org.dolphinemu.*", "dev.lemon2.*", "com.retroarch.fork.*").forEach { pattern ->
             val error = singleError(emulator(extra = "\"packagePatterns\": [\"$pattern\"]"))
             assertEquals("pattern $pattern", DefinitionErrorCode.BUILTIN_PATTERN_CONFLICT, error.code)
         }
@@ -470,7 +470,7 @@ class EmulatorDefinitionLoaderTest {
         assertEquals(DefinitionErrorCode.INVALID_SAVES, perPlatform.code)
         assertEquals("platformSaves.wii.handler: psp_savedata (wii)", perPlatform.detail)
 
-        CustomSaveHandler.entries.filterNot { it == CustomSaveHandler.NONE }.forEach { handler ->
+        CustomSaveHandler.entries.filterNot { it == CustomSaveHandler.NONE || it == CustomSaveHandler.FOLDER }.forEach { handler ->
             assertTrue("$handler serves no platform", handler.platforms.isNotEmpty())
         }
     }
@@ -612,7 +612,8 @@ class EmulatorDefinitionLoaderTest {
             )
         )
 
-        assertEquals("dolphin", EmulatorRegistry.findFamilyForPackage("org.dolphinemu.mmjr")?.baseId)
+        assertEquals("dolphin_mmjr", EmulatorRegistry.findFamilyForPackage("org.dolphinemu.mmjr")?.baseId)
+        assertEquals("dolphin", EmulatorRegistry.findFamilyForPackage("org.dolphinemu.dolphinemu.beta")?.baseId)
         assertEquals("dolphin_mmjr", SavePathRegistry.resolveConfigIdForPackage("org.dolphinemu.mmjr"))
         assertEquals("dolphin", SavePathRegistry.resolveConfigIdForPackage("org.dolphinemu.dolphinemu"))
         assertEquals("dolphin", SavePathRegistry.resolveConfigIdForPackage("org.dolphinemu.dolphinemu.beta"))

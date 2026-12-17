@@ -224,6 +224,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var emulatorDetector: com.nendo.argosy.data.emulator.EmulatorDetector
 
     @Inject
+    lateinit var emulatorChoiceIdBackfill: com.nendo.argosy.data.emulator.EmulatorChoiceIdBackfill
+
+    @Inject
     lateinit var customEmulatorRepository: com.nendo.argosy.data.emulator.definitions.CustomEmulatorRepository
 
     @Inject
@@ -272,6 +275,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         com.nendo.argosy.util.CrashRecorder.install(this, BuildConfig.VERSION_NAME)
+        customEmulatorRepository.publishTrustedAtStartup()
         appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             com.nendo.argosy.data.remote.ssl.PinnedHostTrust.installForUrlConnections()
         }
@@ -296,6 +300,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         }
         performanceProfileSession.start(appScope)
         emulatorDetector.watchInstalls(appScope, appsRepository.packageChanges)
+        emulatorChoiceIdBackfill.start(appScope)
         appScope.launch {
             com.nendo.argosy.hardware.pad.PadDriverLauncher.ensureRunning(this@ArgosyApp)
             privilegedAccess.state

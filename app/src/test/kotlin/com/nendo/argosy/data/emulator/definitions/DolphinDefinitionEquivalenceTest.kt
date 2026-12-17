@@ -48,7 +48,8 @@ class DolphinDefinitionEquivalenceTest {
             supportedPlatforms = setOf("gc", "wii"),
             launchAction = Intent.ACTION_MAIN,
             launchConfig = dolphinLaunch,
-            downloadUrl = "https://dolphin-emu.org/download/"
+            downloadUrl = "https://dolphin-emu.org/download/",
+            rootId = "dolphin"
         ),
         EmulatorDef(
             id = "dolphin_cs",
@@ -58,8 +59,33 @@ class DolphinDefinitionEquivalenceTest {
             launchAction = Intent.ACTION_MAIN,
             launchConfig = dolphinLaunch,
             downloadUrl = "https://github.com/JoeysRetroHandhelds/DolphinCS/releases",
-            releaseSource = ReleaseSource.GitHub("JoeysRetroHandhelds/DolphinCS")
+            releaseSource = ReleaseSource.GitHub("JoeysRetroHandhelds/DolphinCS"),
+            rootId = "dolphin"
         )
+    )
+
+    private val kotlinMmjrGcSaves = SavePathConfig(
+        emulatorId = "dolphin_mmjr",
+        defaultPaths = listOf(
+            "{extStorage}/Android/data/org.dolphinemu.mmjr/files/GC",
+            "{extStorage}/mmjr/GC",
+            "{extStorage}/mmjr2-vbi/GC"
+        ),
+        saveExtensions = listOf("gci"),
+        usesGciFormat = true,
+        supported = true
+    )
+
+    private val kotlinMmjrWiiSaves = SavePathConfig(
+        emulatorId = "dolphin_mmjr_wii",
+        defaultPaths = listOf(
+            "{extStorage}/Android/data/org.dolphinemu.mmjr/files/Wii/title/00010000",
+            "{extStorage}/mmjr/Wii/title/00010000",
+            "{extStorage}/mmjr2-vbi/Wii/title/00010000"
+        ),
+        saveExtensions = listOf("*"),
+        usesFolderBasedSaves = true,
+        supported = true
     )
 
     private val kotlinFamily = EmulatorFamily(
@@ -179,9 +205,10 @@ class DolphinDefinitionEquivalenceTest {
     fun `the Dolphin family matches its Kotlin definition and claims forks`() {
         val families = EmulatorRegistry.getEmulatorFamilies().filter { it.baseId == "dolphin" }
         assertEquals(listOf(kotlinFamily), families)
-        listOf("org.dolphinemu.dolphinemu", "org.dolphinemu.mmjr", "org.dolphinemu.handheld.nightly").forEach { pkg ->
+        listOf("org.dolphinemu.dolphinemu", "org.dolphinemu.handheld.nightly").forEach { pkg ->
             assertEquals(pkg, kotlinFamily, EmulatorRegistry.findFamilyForPackage(pkg))
         }
+        assertEquals("dolphin_mmjr", EmulatorRegistry.findFamilyForPackage("org.dolphinemu.mmjr.nightly")?.baseId)
         assertEquals("dolphin", EmulatorRegistry.familyBaseIdFor("dolphin_org.dolphinemu.mmjr"))
         assertEquals("dolphin", EmulatorRegistry.familyBaseIdFor("dolphin_handheld"))
         assertTrue(EmulatorRegistry.builtinFamilyBaseIds().contains("dolphin"))
@@ -201,6 +228,9 @@ class DolphinDefinitionEquivalenceTest {
         assertEquals(kotlinWiiSaves, SavePathRegistry.getAllConfigs()["dolphin_wii"])
         assertTrue(SavePathRegistry.isBuiltinConfigKey("dolphin"))
         assertTrue(SavePathRegistry.isBuiltinConfigKey("dolphin_wii"))
+        assertSaveConfig(kotlinMmjrGcSaves, SavePathRegistry.getConfigForPlatform("dolphin_mmjr", "gc"))
+        assertSaveConfig(kotlinMmjrWiiSaves, SavePathRegistry.getConfigForPlatform("dolphin_mmjr", "wii"))
+        assertSaveConfig(kotlinMmjrGcSaves, SavePathRegistry.getConfigByPackage("org.dolphinemu.mmjr"))
     }
 
     @Test
@@ -236,7 +266,7 @@ class DolphinDefinitionEquivalenceTest {
     @Test
     fun `recommendations keep the Kotlin order on gc and wii`() {
         val expected = listOf(
-            EmulatorRegistry.BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs",
+            EmulatorRegistry.BUILTIN_ID, "dolphin", "dolphin_handheld", "dolphin_cs", "dolphin_mmjr",
             "retroarch", "retroarch_64", "retroarch_32"
         )
         assertEquals(expected, EmulatorRegistry.getRecommendedEmulators()["gc"])
@@ -255,7 +285,8 @@ class DolphinDefinitionEquivalenceTest {
         listOf("org.dolphinemu.dolphinemu", "org.dolphinemu.handheld", "com.joeyos.dolphinemu").forEach { pkg ->
             assertNull(pkg, SavePathRegistry.resolveConfigIdForPackage(pkg))
         }
-        assertEquals("dolphin_mmjr", SavePathRegistry.resolveConfigIdForPackage("org.dolphinemu.mmjr"))
+        assertNull(SavePathRegistry.resolveConfigIdForPackage("org.dolphinemu.mmjr"))
+        assertNull(SavePathRegistry.getConfig("dolphin_mmjr"))
         assertTrue(EmulatorRegistry.getRecommendedEmulators()["gc"].orEmpty().none { it.startsWith("dolphin") })
     }
 

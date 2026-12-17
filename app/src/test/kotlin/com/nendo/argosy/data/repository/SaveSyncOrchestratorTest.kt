@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PendingSyncQueueDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
@@ -31,6 +33,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -68,8 +71,14 @@ class SaveSyncOrchestratorTest {
         source = GameSource.ROMM_SYNCED
     )
 
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
+
     @Before
     fun setup() {
+        BundledEmulatorDefinitions.publish()
         saveSyncDao = mockk(relaxed = true)
         pendingSyncQueueDao = mockk(relaxed = true)
         gameDao = mockk(relaxed = true)

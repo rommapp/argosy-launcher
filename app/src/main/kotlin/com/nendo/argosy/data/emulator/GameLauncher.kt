@@ -959,7 +959,7 @@ class GameLauncher @Inject constructor(
     }
 
     private suspend fun placeMissingBios(game: GameEntity, emulator: EmulatorDef) {
-        val emulatorId = emulatorResolver.canonicalEmulatorId(emulator)
+        val emulatorId = emulatorResolver.biosEmulatorId(emulator)
         if (BiosPathRegistry.getEmulatorBiosPaths(emulatorId) == null) return
         runCatching { biosRepository.placeMissingBiosForLaunch(game.platformSlug, emulatorId) }
             .onFailure { Logger.warn(TAG, "Could not place missing BIOS for $emulatorId: ${it.message}") }

@@ -1,12 +1,25 @@
 package com.nendo.argosy.data.emulator
 
 import android.content.Intent
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 
 class CemuRegistryTest {
 
     private val cemuIds = listOf("cemu", "cemu_dualscreen")
+
+    @Before
+    fun setUp() {
+        BundledEmulatorDefinitions.publish()
+    }
+
+    @After
+    fun tearDown() {
+        CustomEmulatorOverlays.clear()
+    }
 
     @Test
     fun `both cemu entries launch EmulationActivity by explicit component`() {

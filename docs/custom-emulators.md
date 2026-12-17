@@ -103,9 +103,10 @@ Files in shared storage can only **add** emulators. Argosy refuses, with an erro
 | `states` | No | Optional flat-directory save-state config: `handler` (`none`, `retroarch_state`, `drastic_dss`, `melonds_mln`, `pizzaboy_state`, `ppsspp_ppst`, `duckstation_sav`, `azahar_cst`, `custom`), plus `pattern` (`suffix_number` \| `name_and_slot` \| `serial_and_slot`), `extension`, `separator`, `autoSlotSuffix`, `maxSlots`, `sync`, optional `defaultRelativePath`/`defaultPaths` (same path rules as `saves`). The `custom` handler needs `pattern`, needs `separator` unless the pattern is `suffix_number`, and needs `extension` unless `sync` is `false`. |
 | `bios` | No | Where the emulator reads BIOS files (see **BIOS**). |
 | `preferredFor` | No | Argosy's own definitions only (see **Recommendation Order**). A user file may only leave it out or empty. |
-| `extends` | No | Bundle files only. The name of a template to lay this entry over (see **Templates**). |
+| `match` | No | `{ "activity": "<fully qualified activity class>", "version": "<pattern>" }`, either or both. Claims the installed app for this definition only when its rules hold (see **Package Matching**). |
+| `extends` | No | Bundle files only. The name of a template, or of another emulator in the same file, to lay this entry over (see **Templates** and **Forks**). |
 | `templates` | No | Bundle files only, at the root. See **Templates**. |
-| `families` | No | Bundle files only. Each entry needs `baseId` (same rules as `id`), `displayNamePrefix`, `packagePatterns`, and `platforms` (or `platform`). Optional: `drawsBothScreens`, `downloadUrl`, `launch`, `extends`. |
+| `families` | No | Bundle files only. Each entry needs `baseId` (same rules as `id`), `displayNamePrefix`, `packagePatterns`, and `platforms` (or `platform`). Optional: `drawsBothScreens`, `downloadUrl`, `launch`, `extends` (a template or an emulator, see **Families**). |
 
 ### `sync`
 
@@ -115,12 +116,17 @@ them.
 
 ### Templates
 
+A template holds values shared by several builds when none of them is the original. When one
+build is the original and the others fork it, have the forks extend that emulator instead (see
+**Forks**).
+
 A bundle file may hold a root `templates` object that maps a template name to a partial
 emulator. A template name follows the same rules as an `id`, so in a user file it starts with
 `custom-`. An emulator or family names one with `"extends": "<name>"`, and the entry is laid
 over the template: nested objects merge key by key, while arrays and other values in the entry
-replace the template's. A template cannot extend another template. A file whose `templates` is
-malformed, or an entry that extends a name the file does not define, gets an invalid template
+replace the template's. A template cannot extend another template. When a template and an
+emulator in the same file share a name, `extends` names the template. A file whose `templates`
+is malformed, or an entry that extends a name the file does not define, gets an invalid template
 error.
 
 An emulator that takes `saves` and `platformSaves` from its template, declaring neither itself,
@@ -148,6 +154,75 @@ that template's save config.
   ]
 }
 ```
+
+### Forks
+
+`extends` may also name another emulator in the same bundle file. The fork takes only what
+describes how its base runs: `platforms`, `launch`, `saves`, `platformSaves`, `states`, `bios`
+and `drawsBothScreens`. Everything else, its identity, download link and recommendation
+settings included, the fork declares itself or goes without. Nested objects merge key by key, so
+a fork can override one key, such as `launch.launchMethod`, and keep the rest of its base's
+`launch`. A key set to `null` removes what the fork would inherit for that key; the same holds
+for an entry laid over a template.
+
+A fork may extend another fork; the chain resolves to the emulator at its root. A fork that
+declares neither `saves` nor `platformSaves` shares its base's save config, and with it the
+base's save settings. A fork that declares either reads its own save folders. An `extends` that
+names neither a template nor an emulator in the file, or a chain that leads back to an entry
+already in it, fails that entry with an invalid template error.
+
+Every build of one emulator keeps its save records under the root emulator and labels its saves
+on the RomM server with the root's id, so a save written by one build is found by the others.
+Fork only builds that write compatible saves.
+
+```jsonc
+{
+  "schemaVersion": "3.8.0",
+  "emulators": [
+    {
+      "id": "custom-fractal",
+      "displayName": "Fractal",
+      "platforms": ["wiiu"],
+      "packageName": "dev.dfd.fractal",
+      "launch": { "activity": "dev.dfd.fractal.emulation.EmulationActivity", "launchMethod": "shell" },
+      "saves": {
+        "handler": "wiiu_mlc",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/mlc01/usr/save/00050000"]
+      }
+    },
+    {
+      "id": "custom-fractal-handheld",
+      "extends": "custom-fractal",
+      "displayName": "Fractal (Handheld)",
+      "packageName": "dev.dfd.fractal.handheld",
+      "launch": { "launchMethod": "intent" }
+    }
+  ]
+}
+```
+
+### Families
+
+A family may extend an emulator as well as a template. Every package its `packagePatterns`
+match then shares that emulator's save config. When the patterns of several families match one
+package, the family whose matching pattern has the longest fixed part before the first `*` wins,
+so a fork's own family claims its builds over the family of the emulator it forked from.
+
+### Package Matching
+
+Some forks ship under another app's package name, so several definitions can name the same
+`packageName`. Give such a definition a `match` with one or both rules:
+
+- `activity`: the fully qualified class name of an activity only that build declares.
+- `version`: a regular expression the build's version name contains a match for, such as
+  `"-vanilla$"`.
+
+A definition with a `match` claims the installed app only when every rule it gives holds, and a
+claiming definition wins over one without a `match`. When no definition for the package claims
+the app and none lacks a `match`, the app falls to a family whose `packagePatterns` match it.
+A `match` that is not an object or gives neither rule fails with the detail `match`; an
+`activity` that is not a dotted class name with `match.activity`; a `version` that is not a valid
+regular expression with `match.version`.
 
 ### BIOS
 
@@ -211,9 +286,9 @@ value. Adding an emulator that uses only existing fields does not change `schema
 Every emulator in the asset writes `"preferredFor": []`, or the platforms it should head, so
 the recommendation order of each entry is visible in the file.
 
-Group entries under a `// ---- Platform ----` comment per platform. Moving an emulator out of
-Kotlin needs an equivalence test that pins the old Kotlin values against the asset, as
-`DolphinDefinitionEquivalenceTest` does.
+Group entries under a `// ---- Platform ----` comment per platform. `EmulatorRegistrySnapshotTest`
+pins every registry answer the asset produces; a change to the asset re-records its golden file
+with `ARGOSY_RECORD_GOLDEN=1`, and every changed line in that diff is reviewed.
 
 ## Examples
 

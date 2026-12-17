@@ -38,6 +38,8 @@ import com.nendo.argosy.ui.input.UiShortcutKeys
 import com.nendo.argosy.ui.screens.settings.ControlsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
+import com.nendo.argosy.ui.navigation.NavRing
+import com.nendo.argosy.ui.screens.settings.components.DrawerPagesPopup
 import com.nendo.argosy.ui.screens.settings.components.NavRingPopup
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.components.ShortcutCaptureModal
@@ -109,6 +111,8 @@ internal sealed class NavigationItem(
     data object Controls :
         Row("controls", "menus", R.string.settings_navigation_controls_title)
     data object MenuWrap : Row("menuWrap","menus", R.string.settings_navigation_menu_wrap_title)
+    data object DrawerPages :
+        Row("drawerPages", "menus", R.string.settings_navigation_drawer_pages_title)
     data object SelectLCombo :
         Row("selectLCombo", "menus", R.string.settings_navigation_select_l_combo_title)
     data object SelectRCombo :
@@ -198,7 +202,7 @@ internal sealed class NavigationItem(
                 FeedbackSpacer, FeedbackHeader,
                 HapticFeedback, VibrationStrength,
                 MenusSpacer, MenusHeader,
-                Controls, GameButtons, MenuWrap, SelectLCombo, SelectRCombo, SelectSwap,
+                Controls, GameButtons, MenuWrap, DrawerPages, SelectLCombo, SelectRCombo, SelectSwap,
                 NavBarSpacer, NavBarHeader,
                 QuickNavigation, NavBarKeep, NavBarPages,
                 ShortcutsSpacer, ShortcutsHeader,
@@ -457,6 +461,18 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 onClick = { viewModel.showNavRingModal() }
             )
 
+            is NavigationItem.DrawerPages -> ActionPreference(
+                title = stringResource(item.labelRes),
+                subtitle = stringResource(R.string.settings_navigation_drawer_pages_subtitle),
+                isFocused = isFocused(item),
+                trailingText = stringResource(
+                    R.string.settings_navigation_drawer_pages_count,
+                    NavRing.PAGES.size - controls.drawerHiddenPages.size,
+                    NavRing.PAGES.size
+                ),
+                onClick = { viewModel.showDrawerPagesModal() }
+            )
+
             is NavigationItem.OpenNavigationShortcut -> ShortcutKeyPreference(
                 title = stringResource(item.labelRes),
                 keyCode = controls.openNavigationKey,
@@ -549,6 +565,16 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
             onMoveTo = { token, index -> viewModel.moveNavRingTo(token, index) },
             onDrop = { viewModel.dropNavRing() },
             onBack = { viewModel.backNavRing() }
+        )
+    }
+
+    if (controls.showDrawerPagesModal) {
+        DrawerPagesPopup(
+            hiddenPages = controls.drawerHiddenPages,
+            focusIndex = controls.drawerPagesFocusIndex,
+            onFocus = { viewModel.focusDrawerPage(it) },
+            onToggle = { viewModel.toggleDrawerPage(it) },
+            onDismiss = { viewModel.dismissDrawerPagesModal() }
         )
     }
 

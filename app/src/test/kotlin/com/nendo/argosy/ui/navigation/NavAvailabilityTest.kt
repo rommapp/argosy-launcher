@@ -44,9 +44,11 @@ class NavAvailabilityTest {
     }
 
     @Test
-    fun `social follows the social connection`() {
-        assertFalse(NavAvailability(socialConnected = false).allows(Screen.Social.route))
-        assertTrue(NavAvailability(socialConnected = true).allows(Screen.Social.route))
+    fun `social and check-in follow the social connection`() {
+        listOf(Screen.Social.route, Screen.QuayPass.route).forEach { route ->
+            assertFalse(route, NavAvailability(socialConnected = false).allows(route))
+            assertTrue(route, NavAvailability(socialConnected = true).allows(route))
+        }
     }
 
     @Test
@@ -67,5 +69,52 @@ class NavAvailabilityTest {
         )
 
         assertEquals(syncRoutes.map { NavRing.token(it) }.toSet(), NavRing.hiddenTokens(availability))
+    }
+
+    @Test
+    fun `a page the player hid is not listed even when its feature is set up`() {
+        val availability = NavAvailability(
+            socialConnected = true,
+            hasMusicSources = true,
+            hiddenPages = setOf(NavRing.token(Screen.Music.route), NavRing.token(Screen.QuayPass.route))
+        )
+
+        assertFalse(availability.allows(Screen.Music.route))
+        assertFalse(availability.allows(Screen.QuayPass.route))
+        assertTrue(availability.allows(Screen.Social.route))
+    }
+
+    @Test
+    fun `pages that can never be hidden stay listed when stored as hidden`() {
+        val fixed = listOf(Screen.Home.route, Screen.Library.route, Screen.Apps.route, Screen.Settings.route)
+        val availability = NavAvailability(hiddenPages = fixed.map { NavRing.token(it) }.toSet())
+
+        fixed.forEach { assertTrue(it, availability.allows(it)) }
+    }
+
+    @Test
+    fun `the shared page list drops hidden pages and keeps drawer order`() {
+        val availability = NavAvailability(
+            socialConnected = true,
+            mediaSignedIn = true,
+            hasMusicSources = true,
+            serverState = ServerState.ONLINE,
+            hiddenPages = setOf(NavRing.token(Screen.Music.route))
+        )
+
+        assertEquals(NavRing.PAGES.filterNot { it.route == Screen.Music.route }, availability.pages())
+    }
+
+    @Test
+    fun `hidden tokens include the pages the player hid`() {
+        val availability = NavAvailability(
+            socialConnected = true,
+            mediaSignedIn = true,
+            hasMusicSources = true,
+            serverState = ServerState.ONLINE,
+            hiddenPages = setOf(NavRing.token(Screen.Downloads.route))
+        )
+
+        assertEquals(setOf(NavRing.token(Screen.Downloads.route)), NavRing.hiddenTokens(availability))
     }
 }

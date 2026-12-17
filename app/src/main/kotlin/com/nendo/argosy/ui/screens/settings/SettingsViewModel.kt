@@ -1808,6 +1808,12 @@ class SettingsViewModel @Inject constructor(
     fun liftNavRingAt(token: String) = controlsDelegate.liftNavRingAt(token)
     fun moveNavRingTo(token: String, index: Int) = controlsDelegate.moveNavRingTo(token, index)
     fun dropNavRing() = controlsDelegate.dropNavRing(viewModelScope)
+    fun showDrawerPagesModal() = controlsDelegate.showDrawerPagesModal()
+    fun dismissDrawerPagesModal() = controlsDelegate.dismissDrawerPagesModal()
+    fun focusDrawerPage(index: Int) = controlsDelegate.focusDrawerPage(index)
+    fun moveDrawerPagesFocus(delta: Int) = controlsDelegate.moveDrawerPagesFocus(delta)
+    fun confirmDrawerPage(): Boolean? = controlsDelegate.confirmDrawerPage(viewModelScope)
+    fun toggleDrawerPage(pageToken: String): Boolean? = controlsDelegate.toggleDrawerPage(viewModelScope, pageToken)
     fun assignShortcutKey(shortcut: com.nendo.argosy.ui.input.UiShortcut, keyCode: Int) =
         controlsDelegate.assignShortcutKey(viewModelScope, shortcut, keyCode)
     fun clearShortcutKey(shortcut: com.nendo.argosy.ui.input.UiShortcut) =

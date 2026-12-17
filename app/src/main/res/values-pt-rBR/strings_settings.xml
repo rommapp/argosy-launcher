@@ -480,6 +480,12 @@
     <string name="settings_nav_ring_hint_move">Mover</string>
     <!-- Footer hint beside a button: puts the picked-up page back where it was. Verb. -->
     <string name="settings_nav_ring_hint_cancel">Cancelar</string>
+    <string name="settings_navigation_drawer_pages_title">Páginas de Navegação</string>
+    <string name="settings_navigation_drawer_pages_subtitle">Escolha quais páginas o menu e a barra de navegação mostram</string>
+    <string name="settings_navigation_drawer_pages_count">%1$d / %2$d</string>
+    <string name="settings_drawer_pages_modal_title">Páginas de Navegação</string>
+    <string name="settings_drawer_pages_modal_subtitle">Mostre ou oculte páginas no menu e na barra de navegação</string>
+    <string name="settings_drawer_pages_fixed">Sempre visível</string>
 
     <!-- Row title. Noun phrase: which set of button letters the controller is printed with. -->
     <string name="settings_navigation_controller_layout_title">Layout do Controle</string>

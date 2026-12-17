@@ -50,6 +50,7 @@ data class ControlsPreferences(
     val openQuickPanelKey: Int = DEFAULT_OPEN_QUICK_PANEL_KEY,
     val quickPanelInEmulators: Boolean = false,
     val navRingRoutes: List<String>? = null,
+    val drawerHiddenPages: Set<String> = emptySet(),
     val quickNavigation: Boolean = true,
     val navBarAutoHide: Boolean = true,
     val ignoreControllerTouchpad: Boolean = true,
@@ -108,6 +109,7 @@ class ControlsPreferencesRepository @Inject constructor(
         val OPEN_QUICK_PANEL_KEY = intPreferencesKey("open_quick_panel_key")
         val QUICK_PANEL_IN_EMULATORS = booleanPreferencesKey("quick_panel_in_emulators")
         val NAV_RING_ROUTES = stringPreferencesKey("nav_ring_routes")
+        val DRAWER_HIDDEN_PAGES = stringPreferencesKey("drawer_hidden_pages")
         val QUICK_NAVIGATION = booleanPreferencesKey("quick_navigation")
         val NAV_BAR_AUTO_HIDE = booleanPreferencesKey("nav_bar_auto_hide")
         val IGNORE_CONTROLLER_TOUCHPAD = booleanPreferencesKey("ignore_controller_touchpad")
@@ -152,6 +154,12 @@ class ControlsPreferencesRepository @Inject constructor(
                 ?.split(',')
                 ?.map { it.trim() }
                 ?.filter { it.isNotEmpty() },
+            drawerHiddenPages = prefs[Keys.DRAWER_HIDDEN_PAGES]
+                ?.split(',')
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.toSet()
+                .orEmpty(),
             quickNavigation = prefs[Keys.QUICK_NAVIGATION] ?: true,
             navBarAutoHide = prefs[Keys.NAV_BAR_AUTO_HIDE] ?: true,
             ignoreControllerTouchpad = prefs[Keys.IGNORE_CONTROLLER_TOUCHPAD] ?: true,
@@ -443,6 +451,16 @@ class ControlsPreferencesRepository @Inject constructor(
                 prefs.remove(Keys.NAV_RING_ROUTES)
             } else {
                 prefs[Keys.NAV_RING_ROUTES] = routes.joinToString(",")
+            }
+        }
+    }
+
+    suspend fun setDrawerHiddenPages(tokens: Set<String>) {
+        dataStore.edit { prefs ->
+            if (tokens.isEmpty()) {
+                prefs.remove(Keys.DRAWER_HIDDEN_PAGES)
+            } else {
+                prefs[Keys.DRAWER_HIDDEN_PAGES] = tokens.sorted().joinToString(",")
             }
         }
     }

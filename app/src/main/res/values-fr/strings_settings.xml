@@ -227,6 +227,12 @@
     <string name="settings_nav_ring_hint_reorder">Réorganiser</string>
     <string name="settings_nav_ring_hint_move">Déplacer</string>
     <string name="settings_nav_ring_hint_cancel">Annuler</string>
+    <string name="settings_navigation_drawer_pages_title">Pages de navigation</string>
+    <string name="settings_navigation_drawer_pages_subtitle">Choisissez les pages affichées dans le menu et la barre de navigation</string>
+    <string name="settings_navigation_drawer_pages_count">%1$d / %2$d</string>
+    <string name="settings_drawer_pages_modal_title">Pages de navigation</string>
+    <string name="settings_drawer_pages_modal_subtitle">Afficher ou masquer des pages dans le menu et la barre de navigation</string>
+    <string name="settings_drawer_pages_fixed">Toujours affichée</string>
     <string name="settings_shell_header_installers">INSTALLATEURS GÉRÉS</string>
     <string name="settings_installers_add_title">Ajouter un dépôt</string>
     <string name="settings_installers_add_subtitle">Collez un lien de dépôt GitHub</string>

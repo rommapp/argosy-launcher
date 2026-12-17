@@ -585,6 +585,18 @@
     <string name="settings_nav_ring_hint_move">Move</string>
     <!-- Footer hint beside a button: puts the picked-up page back where it was. Verb. -->
     <string name="settings_nav_ring_hint_cancel">Cancel</string>
+    <!-- Row title: opens a list of app pages (Social, Music, Check-In and so on) to show or hide in the side navigation menu. Noun phrase. -->
+    <string name="settings_navigation_drawer_pages_title">Navigation Pages</string>
+    <!-- Second line of that row. The "navigation menu" is the side menu that lists the app pages; the "nav bar" is the floating bar of page icons. -->
+    <string name="settings_navigation_drawer_pages_subtitle">Choose which pages the navigation menu and nav bar list</string>
+    <!-- Value of that row: pages shown, then total pages. %1$d and %2$d are whole numbers, shown as "9 / 13". -->
+    <string name="settings_navigation_drawer_pages_count">%1$d / %2$d</string>
+    <!-- Title of the dialog listing every app page with a shown or hidden state. Noun phrase. -->
+    <string name="settings_drawer_pages_modal_title">Navigation Pages</string>
+    <!-- Second line of that dialog. "Pages" are app screens; a hidden page still opens from its other shortcuts. -->
+    <string name="settings_drawer_pages_modal_subtitle">Show or hide pages in the navigation menu and nav bar</string>
+    <!-- Marker on pages that cannot be hidden from the navigation menu. Adjective phrase. -->
+    <string name="settings_drawer_pages_fixed">Always shown</string>
 
     <!-- Row title. Noun phrase: which set of button letters the controller is printed with. -->
     <string name="settings_navigation_controller_layout_title">Controller Layout</string>

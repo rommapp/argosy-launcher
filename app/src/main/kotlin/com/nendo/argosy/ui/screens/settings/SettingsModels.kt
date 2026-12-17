@@ -552,7 +552,10 @@ data class ControlsState(
     val navRingFocusIndex: Int = 0,
     val navRingReorder: com.nendo.argosy.ui.components.ListReorder<String>? = null,
     val showButtonCheck: Boolean = false,
-    val navRingHidden: Set<String> = emptySet()
+    val navRingHidden: Set<String> = emptySet(),
+    val drawerHiddenPages: Set<String> = emptySet(),
+    val showDrawerPagesModal: Boolean = false,
+    val drawerPagesFocusIndex: Int = 0
 ) {
     val navRingVisible: List<String>
         get() = com.nendo.argosy.ui.navigation.NavRing.visible(navRingRoutes, navRingHidden)

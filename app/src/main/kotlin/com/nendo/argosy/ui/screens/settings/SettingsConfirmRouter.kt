@@ -1321,6 +1321,10 @@ private fun routeNavigationConfirm(vm: SettingsViewModel, state: SettingsUiState
             vm.showNavRingModal()
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
+        NavigationItem.DrawerPages -> {
+            vm.showDrawerPagesModal()
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
         NavigationItem.OpenNavigationShortcut -> {
             vm.startShortcutCapture(UiShortcut.OPEN_NAVIGATION)
             return InputResult.handled(SoundType.OPEN_MODAL)
@@ -1579,6 +1583,7 @@ private fun routeDismissTopOverlay(vm: SettingsViewModel): Boolean {
         state.controls.shortcutCaptureTarget != null -> { vm.cancelShortcutCapture(); true }
         state.controls.systemComboCaptureTarget != null -> { vm.cancelSystemComboCapture(); true }
         state.controls.showNavRingModal -> { vm.backNavRing(); true }
+        state.controls.showDrawerPagesModal -> { vm.dismissDrawerPagesModal(); true }
         state.controls.gameButtonsPicker != null -> { vm.closeGameButtonsPicker(); true }
         state.accounts.pairing.active -> { vm.cancelAddAccount(); true }
         state.accounts.switchInProgress -> true
@@ -1617,6 +1622,9 @@ private fun routeDismissTopOverlay(vm: SettingsViewModel): Boolean {
 internal fun routeMoveFocus(vm: SettingsViewModel, delta: Int): Boolean {
     if (vm._uiState.value.controls.showNavRingModal) {
         vm.moveNavRingFocus(delta); return true
+    }
+    if (vm._uiState.value.controls.showDrawerPagesModal) {
+        vm.moveDrawerPagesFocus(delta); return true
     }
     if (vm._uiState.value.emulators.showSavePathModal) {
         vm.emulatorDelegate.moveSavePathModalFocus(delta); return true

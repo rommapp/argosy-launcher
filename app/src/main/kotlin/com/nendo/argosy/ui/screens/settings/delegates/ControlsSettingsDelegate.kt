@@ -433,6 +433,50 @@ class ControlsSettingsDelegate @Inject constructor(
         }
     }
 
+    fun showDrawerPagesModal() {
+        _state.update { it.copy(showDrawerPagesModal = true, drawerPagesFocusIndex = 0) }
+    }
+
+    fun dismissDrawerPagesModal() {
+        _state.update { it.copy(showDrawerPagesModal = false, drawerPagesFocusIndex = 0) }
+    }
+
+    fun focusDrawerPage(index: Int) {
+        if (index !in NavRing.PAGES.indices) return
+        _state.update { it.copy(drawerPagesFocusIndex = index) }
+    }
+
+    fun moveDrawerPagesFocus(delta: Int) {
+        _state.update { state ->
+            state.copy(drawerPagesFocusIndex = (state.drawerPagesFocusIndex + delta).mod(NavRing.PAGES.size))
+        }
+    }
+
+    /**
+     * Shows or hides the focused page in the drawer. Returns whether the page is now listed, or
+     * null when the page can never be hidden and nothing changed.
+     */
+    fun confirmDrawerPage(scope: CoroutineScope): Boolean? {
+        val page = NavRing.PAGES.getOrNull(_state.value.drawerPagesFocusIndex) ?: return null
+        return toggleDrawerPage(scope, NavRing.token(page.route))
+    }
+
+    /**
+     * Shows or hides [pageToken] in the drawer. Returns whether the page is now listed, or null
+     * when the page can never be hidden and nothing changed.
+     */
+    fun toggleDrawerPage(scope: CoroutineScope, pageToken: String): Boolean? {
+        var committed: Set<String>? = null
+        _state.update { state ->
+            val updated = NavRing.toggleHidden(state.drawerHiddenPages, pageToken)
+            committed = updated.takeIf { it != state.drawerHiddenPages }
+            if (committed == null) state else state.copy(drawerHiddenPages = updated)
+        }
+        val hidden = committed ?: return null
+        scope.launch { controlsPreferences.setDrawerHiddenPages(hidden) }
+        return pageToken !in hidden
+    }
+
     private fun applyNavRingStep(state: ControlsState, step: ReorderStep<String>): ControlsState =
         state.copy(
             navRingRoutes = NavRing.merge(step.items, state.navRingRoutes, state.navRingHidden),

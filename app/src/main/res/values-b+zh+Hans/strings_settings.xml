@@ -223,6 +223,12 @@
     <string name="settings_nav_ring_hint_reorder">重新排序</string>
     <string name="settings_nav_ring_hint_move">移动</string>
     <string name="settings_nav_ring_hint_cancel">取消</string>
+    <string name="settings_navigation_drawer_pages_title">导航页面</string>
+    <string name="settings_navigation_drawer_pages_subtitle">选择导航菜单和导航栏显示的页面</string>
+    <string name="settings_navigation_drawer_pages_count">%1$d / %2$d</string>
+    <string name="settings_drawer_pages_modal_title">导航页面</string>
+    <string name="settings_drawer_pages_modal_subtitle">在导航菜单和导航栏中显示或隐藏页面</string>
+    <string name="settings_drawer_pages_fixed">始终显示</string>
     <string name="settings_shell_header_installers">托管安装器</string>
     <string name="settings_installers_add_title">添加仓库</string>
     <string name="settings_installers_add_subtitle">粘贴 GitHub 仓库链接</string>

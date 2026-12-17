@@ -809,6 +809,9 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
             openQuickPanelKey = prefs.controls.openQuickPanelKey,
             navRingRoutes = com.nendo.argosy.ui.navigation.NavRing.resolve(prefs.controls.navRingRoutes),
             navRingHidden = vm.controlsDelegate.navRingHiddenNow(),
+            drawerHiddenPages = com.nendo.argosy.ui.navigation.NavRing.resolveHiddenPages(
+                prefs.controls.drawerHiddenPages
+            ),
             quickNavigation = prefs.controls.quickNavigation,
             navBarAutoHide = prefs.controls.navBarAutoHide,
             ignoreControllerTouchpad = prefs.controls.ignoreControllerTouchpad,

@@ -41,8 +41,29 @@ object NavRing {
     private val homeToken = token(Screen.Home.route)
     private val settingsToken = token(Screen.Settings.route)
     private val knownTokens: Set<String> = PAGES.map { token(it.route) }.toSet()
+    private val fixedTokens: Set<String> = setOf(
+        Screen.Home.route,
+        Screen.Library.route,
+        Screen.Apps.route,
+        Screen.Settings.route
+    ).map { token(it) }.toSet()
 
     fun token(route: String): String = route.substringBefore('?')
+
+    fun isHideable(pageToken: String): Boolean = pageToken in knownTokens && pageToken !in fixedTokens
+
+    /**
+     * The pages the player hid from the drawer, from a stored set. Unknown tokens and pages that
+     * can never be hidden are dropped.
+     */
+    fun resolveHiddenPages(stored: Collection<String>?): Set<String> =
+        stored.orEmpty().filter { isHideable(it) }.toSet()
+
+    fun toggleHidden(hidden: Set<String>, pageToken: String): Set<String> = when {
+        !isHideable(pageToken) -> hidden
+        pageToken in hidden -> hidden - pageToken
+        else -> hidden + pageToken
+    }
 
     fun routeMatches(destinationRoute: String, currentRoute: String?): Boolean =
         currentRoute != null && token(destinationRoute) == token(currentRoute)
@@ -81,7 +102,7 @@ object NavRing {
         visible + stored.filter { it in hidden && it !in visible }
 
     fun hiddenTokens(availability: NavAvailability): Set<String> =
-        PAGES.filterNot { availability.allows(it.route) }.map { token(it.route) }.toSet()
+        knownTokens - availability.pages().map { token(it.route) }.toSet()
 
     fun toggle(enabled: List<String>, token: String): List<String> = when {
         token !in knownTokens || isPinned(token) -> enabled

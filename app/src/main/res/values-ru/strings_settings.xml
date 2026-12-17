@@ -228,6 +228,12 @@
     <string name="settings_nav_ring_hint_reorder">Порядок</string>
     <string name="settings_nav_ring_hint_move">Переместить</string>
     <string name="settings_nav_ring_hint_cancel">Отмена</string>
+    <string name="settings_navigation_drawer_pages_title">Страницы навигации</string>
+    <string name="settings_navigation_drawer_pages_subtitle">Выберите, какие страницы показывают меню и панель навигации</string>
+    <string name="settings_navigation_drawer_pages_count">%1$d / %2$d</string>
+    <string name="settings_drawer_pages_modal_title">Страницы навигации</string>
+    <string name="settings_drawer_pages_modal_subtitle">Показывайте или скрывайте страницы в меню и на панели навигации</string>
+    <string name="settings_drawer_pages_fixed">Всегда видна</string>
     <string name="settings_shell_header_installers">УПРАВЛЯЕМЫЕ УСТАНОВЩИКИ</string>
     <string name="settings_installers_add_title">Добавить репозиторий</string>
     <string name="settings_installers_add_subtitle">Вставьте ссылку на репозиторий GitHub</string>

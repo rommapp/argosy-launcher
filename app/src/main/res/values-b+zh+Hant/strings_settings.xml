@@ -212,6 +212,12 @@
     <string name="settings_nav_ring_hint_reorder">重新排序</string>
     <string name="settings_nav_ring_hint_move">移動</string>
     <string name="settings_nav_ring_hint_cancel">取消</string>
+    <string name="settings_navigation_drawer_pages_title">導覽頁面</string>
+    <string name="settings_navigation_drawer_pages_subtitle">選擇導覽選單與導覽列顯示的頁面</string>
+    <string name="settings_navigation_drawer_pages_count">%1$d / %2$d</string>
+    <string name="settings_drawer_pages_modal_title">導覽頁面</string>
+    <string name="settings_drawer_pages_modal_subtitle">在導覽選單與導覽列中顯示或隱藏頁面</string>
+    <string name="settings_drawer_pages_fixed">永遠顯示</string>
     <string name="settings_shell_header_installers">受管安裝程式</string>
     <string name="settings_installers_add_title">新增儲存庫</string>
     <string name="settings_installers_add_subtitle">貼上 GitHub 儲存庫連結</string>

@@ -459,12 +459,9 @@ class ArgosyViewModel @Inject constructor(
         initialValue = DrawerState()
     )
 
-    private val allDrawerItems = NavRing.PAGES
-
     val drawerItems: List<DrawerItem>
         get() {
-            val availability = navAvailability.state.value
-            val pages = allDrawerItems.filter { availability.allows(it.route) }
+            val pages = navAvailability.state.value.pages()
             val customGrid = preferencesRepository.latest?.display?.homeLayout?.selected ==
                 com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID
             if (!customGrid) return pages
@@ -485,7 +482,7 @@ class ArgosyViewModel @Inject constructor(
         quickNavigationSource.enabled,
         navBarVisibility.raised
     ) { availability, prefs, quickNavigation, raised ->
-        val pages = allDrawerItems.filter { availability.allows(it.route) }
+        val pages = availability.pages()
         val ring = if (quickNavigation) {
             NavRing.resolve(prefs.navRingRoutes).mapNotNull { token ->
                 pages.firstOrNull { NavRing.token(it.route) == token }

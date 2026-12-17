@@ -194,6 +194,7 @@ object BiosPathRegistry {
         "cdibios.zip" to "same_cdi/bios/cdibios.zip",
         "naomi.zip" to "dc/naomi.zip",
         "naomi2.zip" to "dc/naomi2.zip",
+        "naomigd.zip" to "dc/naomigd.zip",
         "hod2bios.zip" to "dc/hod2bios.zip",
         "f355dlx.zip" to "dc/f355dlx.zip",
         "f355bios.zip" to "dc/f355bios.zip",

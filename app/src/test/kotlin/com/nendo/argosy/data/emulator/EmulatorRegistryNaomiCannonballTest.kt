@@ -54,7 +54,7 @@ class EmulatorRegistryNaomiCannonballTest {
 
     @Test
     fun `Flycast's arcade BIOS sets go in RetroArch's dc folder by name`() {
-        listOf("naomi.zip", "naomi2.zip", "awbios.zip", "hod2bios.zip", "f355dlx.zip", "f355bios.zip", "airlbios.zip")
+        listOf("naomi.zip", "naomi2.zip", "naomigd.zip", "awbios.zip", "hod2bios.zip", "f355dlx.zip", "f355bios.zip", "airlbios.zip")
             .forEach { name ->
                 assertEquals(name, "dc/$name", BiosPathRegistry.exactSystemFileName(name, null) { null })
             }

@@ -8,7 +8,9 @@ enum class PresenceEventKind {
     KEYGUARD_HIDDEN,
     ACTIVITY_RESUMED,
     ACTIVITY_PAUSED,
-    ACTIVITY_STOPPED;
+    ACTIVITY_STOPPED,
+    SERVICE_STARTED,
+    SERVICE_STOPPED;
 
     val isActivityLifecycle: Boolean
         get() = this == ACTIVITY_RESUMED || this == ACTIVITY_PAUSED || this == ACTIVITY_STOPPED
@@ -36,6 +38,7 @@ data class EmulatorIdentity(
 
 enum class PresenceVerdict(val countsAsMiss: Boolean) {
     GONE(true),
+    CLOSED(false),
     PRESENT(false),
     SCREEN_OFF(false),
     LOCKED(false),
@@ -47,13 +50,18 @@ enum class PresenceVerdict(val countsAsMiss: Boolean) {
 
 data class PresenceDecision(
     val verdict: PresenceVerdict,
-    val emulatorActivities: Map<String, PresenceEvent>
-)
+    val emulatorActivities: Map<String, PresenceEvent>,
+    val emulatorServices: Map<String, PresenceEvent> = emptyMap()
+) {
+    val carried: List<PresenceEvent> get() = emulatorActivities.values + emulatorServices.values
+}
 
 /**
  * Decides from one usage-event window whether the player has left the emulator. Only
- * [PresenceVerdict.GONE] counts; [PresenceDecision.emulatorActivities] is fed back in as events
- * on the next call so a pause that aged out of the window is still known.
+ * [PresenceVerdict.GONE] counts as a miss. [PresenceVerdict.CLOSED] means the emulator is out of
+ * the front and every foreground service it started since the watch began has stopped, which an
+ * app only does when it quits. [PresenceDecision.carried] is fed back in as events on the next
+ * call so a pause or service start that aged out of the window is still known.
  */
 object EmulatorPresenceDecision {
 
@@ -66,8 +74,34 @@ object EmulatorPresenceDecision {
         wakeGraceMs: Long
     ): PresenceDecision {
         val emulatorActivities = latestEmulatorEventByActivity(events, emulator)
-        val verdict = verdictFor(events, emulator, emulatorActivities, ownPackage, keyguardLocked, now, wakeGraceMs)
-        return PresenceDecision(verdict, emulatorActivities)
+        val emulatorServices = startedEmulatorServices(events, emulator)
+        val closed = emulatorActivities.isNotEmpty() &&
+            emulatorActivities.values.none { it.kind == PresenceEventKind.ACTIVITY_RESUMED } &&
+            emulatorServices.isNotEmpty() &&
+            emulatorServices.values.all { it.kind == PresenceEventKind.SERVICE_STOPPED }
+        val verdict = if (closed) {
+            PresenceVerdict.CLOSED
+        } else {
+            verdictFor(events, emulator, emulatorActivities, ownPackage, keyguardLocked, now, wakeGraceMs)
+        }
+        return PresenceDecision(verdict, emulatorActivities, emulatorServices)
+    }
+
+    private fun startedEmulatorServices(
+        events: List<PresenceEvent>,
+        emulator: EmulatorIdentity
+    ): Map<String, PresenceEvent> {
+        if (emulator.className != null) return emptyMap()
+        val started = HashMap<String, PresenceEvent>()
+        events.filter { it.packageName == emulator.packageName }.sortedBy { it.timestamp }.forEach { event ->
+            val key = event.className ?: return@forEach
+            when (event.kind) {
+                PresenceEventKind.SERVICE_STARTED -> started[key] = event
+                PresenceEventKind.SERVICE_STOPPED -> if (key in started) started[key] = event
+                else -> Unit
+            }
+        }
+        return started
     }
 
     private fun verdictFor(

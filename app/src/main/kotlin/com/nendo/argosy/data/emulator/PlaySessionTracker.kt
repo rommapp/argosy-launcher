@@ -184,6 +184,16 @@ class PlaySessionTracker @Inject constructor(
         .map { it != null }
         .stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
 
+    private val slept = MutableStateFlow<Pair<Instant, Long>?>(null)
+
+    /**
+     * The active session's start moved later by every gap the screen spent off during it, so the
+     * time since it is the session's play time without sleep; null without a session.
+     */
+    val playClockStart: StateFlow<Instant?> = kotlinx.coroutines.flow.combine(_activeSession, slept) { session, sleep ->
+        session?.startTime?.plusMillis(sleep?.takeIf { it.first == session.startTime }?.second ?: 0L)
+    }.stateIn(scope, kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
+
     /**
      * True while a session end, live or recovered, holds the save recovery claim, whichever caller
      * started it. Its conflict, if any, is already in [pendingSessionConflict] when this turns false.
@@ -531,6 +541,11 @@ class PlaySessionTracker @Inject constructor(
             val offTime = lastScreenOffTime
             if (offTime != null) {
                 val gap = Duration.between(offTime, Instant.now())
+                _activeSession.value?.startTime?.let { start ->
+                    slept.update { previous ->
+                        start to ((previous?.takeIf { it.first == start }?.second ?: 0L) + gap.toMillis())
+                    }
+                }
                 if (gap.toMinutes() > 10) {
                     if (marathonSegmentDuration > longestMarathonSegment) {
                         longestMarathonSegment = marathonSegmentDuration

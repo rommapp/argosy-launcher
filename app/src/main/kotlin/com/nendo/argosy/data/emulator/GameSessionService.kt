@@ -285,14 +285,14 @@ class GameSessionService : Service() {
         val ownPackage = packageName
         val watchStart = sessionStartTime
         presenceJob = serviceScope.launch {
-            var carried = emptyMap<String, PresenceEvent>()
+            var carried = emptyList<PresenceEvent>()
             var misses = 0
             while (isActive) {
                 delay(PRESENCE_TICK_MS)
                 if (tracker.activeSession.value == null) return@launch
                 val now = System.currentTimeMillis()
                 val windowStart = maxOf(now - PRESENCE_LOOKBACK_MS, watchStart)
-                val events = carried.values + permissionHelper.presenceEvents(this@GameSessionService, windowStart, now)
+                val events = carried + permissionHelper.presenceEvents(this@GameSessionService, windowStart, now)
                 val decision = EmulatorPresenceDecision.decide(
                     events = events,
                     emulator = emulator,
@@ -301,7 +301,13 @@ class GameSessionService : Service() {
                     now = now,
                     wakeGraceMs = PRESENCE_WAKE_GRACE_MS
                 )
-                carried = decision.emulatorActivities
+                carried = decision.carried
+                if (decision.verdict == PresenceVerdict.CLOSED) {
+                    Logger.info(TAG, "Emulator closed for gameId=$currentGameId, ending session | emulator=${emulator.packageName}")
+                    tracker.endSessionInBackground(stopService = false).join()
+                    stopSelf()
+                    return@launch
+                }
                 if (decision.verdict == PresenceVerdict.PRESENT) tracker.onGameReturned()
                 misses = if (decision.verdict.countsAsMiss) misses + 1 else 0
                 if (misses < PRESENCE_MISSES_TO_END) continue

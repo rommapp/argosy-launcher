@@ -62,7 +62,7 @@ class SlotHostService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        scope.launch { tracker.activeSession.collect { pushSessionState() } }
+        scope.launch { tracker.playClockStart.collect { pushSessionState() } }
         scope.launch {
             combine(tuning.panel, tuning.saveTargets) { panel, targets -> tuningBundle(panel, targets) }
                 .collect { state ->
@@ -261,7 +261,7 @@ class SlotHostService : Service() {
         val session = tracker.activeSession.value
         val owner = ownerSlot()
         registry.slots.value.keys.forEach { slotIndex ->
-            val start = if (slotIndex == owner) session?.startTime?.toEpochMilli() else null
+            val start = if (slotIndex == owner && session != null) tracker.playClockStart.value?.toEpochMilli() else null
             send(slotIndex, SlotProtocol.SESSION_STATE, bundleOf(SlotProtocol.KEY_SESSION_START to (start ?: SlotProtocol.NONE)))
         }
     }

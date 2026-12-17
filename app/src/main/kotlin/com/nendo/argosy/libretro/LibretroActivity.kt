@@ -1117,7 +1117,7 @@ open class LibretroActivity : ComponentActivity() {
 
     private val overlayLiveSource = com.nendo.argosy.ui.components.overlay.OverlayLiveSource {
         kotlinx.coroutines.flow.combine(
-            sessionLink.sessionStart,
+            sessionLink.playClockStart,
             snapshotFlow { lastSaveWrittenAtMs to measuredFps }
         ) { start, (lastSave, fps) ->
             com.nendo.argosy.ui.components.overlay.OverlayLiveInputs(
@@ -1581,7 +1581,7 @@ open class LibretroActivity : ComponentActivity() {
     @androidx.compose.runtime.Composable
     private fun GameOverlayLayer(modifier: Modifier) {
         val resolved = overlayLayout
-        val sessionStart = sessionLink.sessionStart.collectAsState().value
+        val sessionStart = sessionLink.playClockStart.collectAsState().value
         val pacing = androidx.compose.runtime.remember {
             gameFrameProbe.pacing(
                 com.nendo.argosy.hardware.overlay.gameWindowMatcher(EmulatorRegistry.BUILTIN_PACKAGE)
@@ -2758,7 +2758,7 @@ open class LibretroActivity : ComponentActivity() {
                 overlayHasRoot = gameFrameProbe.isAvailable
             ),
             overlayLive = com.nendo.argosy.ui.components.overlay.OverlayLiveInputs(
-                sessionStartMs = sessionLink.sessionStart.collectAsState().value?.toEpochMilli(),
+                sessionStartMs = sessionLink.playClockStart.collectAsState().value?.toEpochMilli(),
                 lastSaveAtMs = lastSaveWrittenAtMs,
                 fps = measuredFps.takeIf { it > 0 }
             ),

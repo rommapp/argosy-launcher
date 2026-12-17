@@ -80,6 +80,71 @@ class EmulatorPresenceDecisionTest {
         assertEquals(PresenceVerdict.PRESENT, verdict(events))
     }
 
+    private val steamService = "org.emulator.service.SteamService"
+    private val gogService = "org.emulator.service.GOGService"
+    private fun serviceStarted(at: Long, cls: String) = PresenceEvent(at, PresenceEventKind.SERVICE_STARTED, emulatorPackage, cls)
+    private fun serviceStopped(at: Long, cls: String) = PresenceEvent(at, PresenceEventKind.SERVICE_STOPPED, emulatorPackage, cls)
+
+    private fun launchedWithServices() = listOf(
+        resumed(10_000, emulatorPackage, emulatorActivity),
+        serviceStarted(10_100, gogService),
+        serviceStarted(10_200, steamService)
+    )
+
+    @Test
+    fun `quitting the emulator stops every service it started and is closed`() {
+        val events = launchedWithServices() + listOf(
+            paused(50_000, emulatorPackage, emulatorActivity),
+            stopped(50_500, emulatorPackage, emulatorActivity),
+            serviceStopped(50_600, gogService),
+            serviceStopped(50_700, steamService),
+            resumed(50_010, ownPackage, "com.nendo.argosy.ArgosyActivity")
+        )
+        assertEquals(PresenceVerdict.CLOSED, verdict(events))
+    }
+
+    @Test
+    fun `backgrounding the emulator with a service still running is not closed`() {
+        val events = launchedWithServices() + listOf(
+            paused(50_000, emulatorPackage, emulatorActivity),
+            stopped(50_500, emulatorPackage, emulatorActivity),
+            serviceStopped(50_600, gogService),
+            resumed(50_010, ownPackage, "com.nendo.argosy.ArgosyActivity")
+        )
+        assertEquals(PresenceVerdict.OWN_APP_IN_FRONT, verdict(events))
+    }
+
+    @Test
+    fun `an emulator in front with its services stopped is present`() {
+        val events = launchedWithServices() + listOf(
+            serviceStopped(40_000, gogService),
+            serviceStopped(40_100, steamService)
+        )
+        assertEquals(PresenceVerdict.PRESENT, verdict(events))
+    }
+
+    @Test
+    fun `a service stop with no start seen in the session does not close it`() {
+        val events = listOf(
+            resumed(10_000, emulatorPackage, emulatorActivity),
+            stopped(50_000, emulatorPackage, emulatorActivity),
+            serviceStopped(50_100, steamService),
+            resumed(50_010, ownPackage, "com.nendo.argosy.ArgosyActivity")
+        )
+        assertEquals(PresenceVerdict.OWN_APP_IN_FRONT, verdict(events))
+    }
+
+    @Test
+    fun `service starts carried from an earlier window still close it`() {
+        val first = EmulatorPresenceDecision.decide(launchedWithServices(), external, ownPackage, false, now, grace)
+        val later = first.carried + listOf(
+            stopped(90_000, emulatorPackage, emulatorActivity),
+            serviceStopped(90_100, gogService),
+            serviceStopped(90_200, steamService)
+        )
+        assertEquals(PresenceVerdict.CLOSED, verdict(later))
+    }
+
     @Test
     fun `argosy in front is left to the launcher path`() {
         val events = listOf(

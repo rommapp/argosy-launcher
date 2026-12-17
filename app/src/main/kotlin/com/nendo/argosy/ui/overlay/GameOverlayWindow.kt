@@ -222,7 +222,8 @@ class GameOverlayWindow @Inject constructor(
         @androidx.compose.runtime.Composable
         private fun GroupContent(group: OverlayGroup) {
             val current by layout.collectAsState()
-            val sessionStart = session.startTime.toEpochMilli()
+            val clockStart by owner.tracker.playClockStart.collectAsState()
+            val sessionStart = (clockStart ?: session.startTime).toEpochMilli()
             val lastSave by owner.tracker.lastSaveWrittenAtMs.collectAsState()
             val readings = rememberGameOverlayReadings(
                 layout = current,

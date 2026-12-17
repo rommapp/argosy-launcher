@@ -49,8 +49,8 @@ class RemoteGameSessionLink(
     private var bound = false
     private var resumeOverlayClosed: ((Boolean) -> Unit)? = null
 
-    private val _sessionStart = MutableStateFlow<Instant?>(null)
-    override val sessionStart: StateFlow<Instant?> = _sessionStart.asStateFlow()
+    private val _playClockStart = MutableStateFlow<Instant?>(null)
+    override val playClockStart: StateFlow<Instant?> = _playClockStart.asStateFlow()
 
     private val _saveWrites = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
     override val saveWrites: Flow<Unit> = _saveWrites
@@ -106,7 +106,7 @@ class RemoteGameSessionLink(
     }
 
     override fun startSession(request: SessionStartRequest) {
-        _sessionStart.value = Instant.now()
+        _playClockStart.value = Instant.now()
         send(
             SlotProtocol.START_SESSION,
             bundleOf(
@@ -121,7 +121,7 @@ class RemoteGameSessionLink(
         )
     }
 
-    override fun hasActiveSession(): Boolean = _sessionStart.value != null
+    override fun hasActiveSession(): Boolean = _playClockStart.value != null
 
     override fun onResumed() = send(SlotProtocol.RESUMED, Bundle())
 
@@ -219,7 +219,7 @@ class RemoteGameSessionLink(
         val data = message.data
         when (message.what) {
             SlotProtocol.SESSION_STATE ->
-                _sessionStart.value = data.optionalLong(SlotProtocol.KEY_SESSION_START)?.let(Instant::ofEpochMilli)
+                _playClockStart.value = data.optionalLong(SlotProtocol.KEY_SESSION_START)?.let(Instant::ofEpochMilli)
             SlotProtocol.SAVE_WRITTEN_PUSH -> _saveWrites.tryEmit(Unit)
             SlotProtocol.REPLY -> awaitingReplies[data.getInt(SlotProtocol.KEY_REQUEST_ID)]?.complete(data)
             SlotProtocol.SAVE_AND_CLOSE -> onCloseRequested()

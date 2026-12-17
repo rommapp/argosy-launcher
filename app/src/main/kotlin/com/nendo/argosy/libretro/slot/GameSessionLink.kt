@@ -9,9 +9,6 @@ import kotlinx.coroutines.launch
 import com.nendo.argosy.ui.screens.running.ResumeOverlay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.CoroutineScope
 import java.time.Instant
 
@@ -30,7 +27,12 @@ data class SessionStartRequest(
  * the tracker directly; a game in a slot process reaches the same tracker over [SlotHostService].
  */
 interface GameSessionLink {
-    val sessionStart: StateFlow<Instant?>
+    /**
+     * The play session's start moved later by the time the screen spent off, as
+     * [com.nendo.argosy.data.emulator.PlaySessionTracker.playClockStart] gives it; null without a
+     * session.
+     */
+    val playClockStart: StateFlow<Instant?>
     val saveWrites: Flow<Unit>
 
     fun startSession(request: SessionStartRequest)
@@ -77,8 +79,7 @@ class LocalGameSessionLink(
     private val resumeOverlay: () -> ResumeOverlay
 ) : GameSessionLink {
 
-    override val sessionStart: StateFlow<Instant?> =
-        tracker.activeSession.map { it?.startTime }.stateIn(scope, SharingStarted.Eagerly, tracker.activeSession.value?.startTime)
+    override val playClockStart: StateFlow<Instant?> = tracker.playClockStart
 
     override val saveWrites: Flow<Unit> = tracker.saveWrites
 

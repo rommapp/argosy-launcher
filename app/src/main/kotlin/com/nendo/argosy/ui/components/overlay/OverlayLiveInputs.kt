@@ -22,9 +22,9 @@ fun interface OverlayLiveSource {
         val None = OverlayLiveSource { flowOf(OverlayLiveInputs()) }
 
         fun of(tracker: PlaySessionTracker) = OverlayLiveSource {
-            combine(tracker.activeSession, tracker.lastSaveWrittenAtMs) { session, lastSave ->
+            combine(tracker.playClockStart, tracker.lastSaveWrittenAtMs) { clockStart, lastSave ->
                 OverlayLiveInputs(
-                    sessionStartMs = session?.startTime?.toEpochMilli(),
+                    sessionStartMs = clockStart?.toEpochMilli(),
                     lastSaveAtMs = lastSave
                 )
             }

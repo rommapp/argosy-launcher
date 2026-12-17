@@ -163,6 +163,15 @@ class LockScreenArtManager @Inject constructor(
                 .drop(1)
                 .collect { refresh() }
         }
+        scope.launch {
+            playSessionTracker.activeSession
+                .map { it?.gameId }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { gameId ->
+                    if (gameId == null) libraryRefresh = scope.launch { refresh(gameId = null) }
+                }
+        }
     }
 
     /**

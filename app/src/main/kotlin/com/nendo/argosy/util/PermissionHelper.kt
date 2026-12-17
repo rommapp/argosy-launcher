@@ -165,7 +165,7 @@ class PermissionHelper @Inject constructor() {
     }
 
     /**
-     * Screen, keyguard and activity lifecycle events between [fromMs] and [toMs]. Empty without
+     * Screen, keyguard, activity lifecycle and foreground service events between [fromMs] and [toMs]. Empty without
      * usage access, which the caller must read as "no answer" rather than "nothing happened".
      */
     fun presenceEvents(context: Context, fromMs: Long, toMs: Long): List<PresenceEvent> {
@@ -184,6 +184,8 @@ class PermissionHelper @Inject constructor() {
                 UsageEvents.Event.ACTIVITY_RESUMED -> PresenceEventKind.ACTIVITY_RESUMED
                 UsageEvents.Event.ACTIVITY_PAUSED -> PresenceEventKind.ACTIVITY_PAUSED
                 UsageEvents.Event.ACTIVITY_STOPPED -> PresenceEventKind.ACTIVITY_STOPPED
+                UsageEvents.Event.FOREGROUND_SERVICE_START -> PresenceEventKind.SERVICE_STARTED
+                UsageEvents.Event.FOREGROUND_SERVICE_STOP -> PresenceEventKind.SERVICE_STOPPED
                 else -> continue
             }
             result.add(PresenceEvent(event.timeStamp, kind, event.packageName, event.className))

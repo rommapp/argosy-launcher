@@ -57,10 +57,12 @@ class TrustedDefinitionStoreTest {
 
     private fun displayName(): String? = store.load().definitions.singleOrNull()?.displayName
 
+    private var rescans = 0
+
     private fun updater(vararg responses: TrustedDefinitionFetch): Pair<TrustedDefinitionUpdater, MutableList<String?>> {
         val etags = mutableListOf<String?>()
         val queue = ArrayDeque(responses.toList())
-        return TrustedDefinitionUpdater(store, repository) { etag ->
+        return TrustedDefinitionUpdater(store, repository, rescanInstalled = { rescans++ }) { etag ->
             etags += etag
             queue.removeFirst()
         } to etags
@@ -74,7 +76,7 @@ class TrustedDefinitionStoreTest {
 
     @Test
     fun `a copy downloaded by another app version is dropped for the bundled one`() {
-        assertTrue(store.replaceDownloaded(bundle("Downloaded").toByteArray(), "\"v2\""))
+        assertEquals(REPLACED, store.replaceDownloaded(bundle("Downloaded").toByteArray(), "\"v2\""))
         val updated = TrustedDefinitionStore({ bundle("Bundled") }, dir, APP_VERSION + 1)
 
         assertEquals("Bundled", updated.load().definitions.single().displayName)
@@ -84,19 +86,22 @@ class TrustedDefinitionStoreTest {
 
     @Test
     fun `a download older than the bundled asset is refused, and one already stored is dropped`() {
-        assertTrue(store.replaceDownloaded(bundle("Downloaded").toByteArray(), "\"v2\""))
+        assertEquals(REPLACED, store.replaceDownloaded(bundle("Downloaded").toByteArray(), "\"v2\""))
         val newer = TrustedDefinitionStore({ bundle("Bundled", "\"3.7.1\"") }, dir, APP_VERSION)
 
         assertEquals("Bundled", newer.load().definitions.single().displayName)
         assertFalse(File(dir, TrustedDefinitionStore.ASSET_NAME).exists())
-        assertFalse(newer.replaceDownloaded(bundle("Older").toByteArray(), "\"v3\""))
-        assertTrue(newer.replaceDownloaded(bundle("Same", "\"3.7.1\"").toByteArray(), "\"v4\""))
+        assertEquals(
+            DownloadedReplacement.OLDER_THAN_BUNDLED,
+            newer.replaceDownloaded(bundle("Older").toByteArray(), "\"v3\"")
+        )
+        assertEquals(REPLACED, newer.replaceDownloaded(bundle("Same", "\"3.7.1\"").toByteArray(), "\"v4\""))
         assertEquals("Same", newer.load().definitions.single().displayName)
     }
 
     @Test
     fun `a valid download replaces the bundled copy whole and keeps its etag`() {
-        assertTrue(store.replaceDownloaded(bundle("Downloaded").toByteArray(), "\"v2\""))
+        assertEquals(REPLACED, store.replaceDownloaded(bundle("Downloaded").toByteArray(), "\"v2\""))
 
         assertEquals("Downloaded", displayName())
         assertEquals("\"v2\"", store.etag())
@@ -105,13 +110,22 @@ class TrustedDefinitionStoreTest {
 
     @Test
     fun `an invalid download is refused and the previous copy stays`() {
-        assertTrue(store.replaceDownloaded(bundle("Downloaded").toByteArray(), "\"v2\""))
+        assertEquals(REPLACED, store.replaceDownloaded(bundle("Downloaded").toByteArray(), "\"v2\""))
 
-        assertFalse(store.replaceDownloaded("{ \"schemaVersion\": 1, \"emulators\": [ { \"id\": \"Bad\" } ] }".toByteArray(), "\"v3\""))
-        assertFalse(store.replaceDownloaded("{ broken".toByteArray(), "\"v4\""))
+        val bad = "{ \"schemaVersion\": 1, \"emulators\": [ { \"id\": \"Bad\" } ] }"
+        assertEquals(DownloadedReplacement.INVALID, store.replaceDownloaded(bad.toByteArray(), "\"v3\""))
+        assertEquals(DownloadedReplacement.INVALID, store.replaceDownloaded("{ broken".toByteArray(), "\"v4\""))
 
         assertEquals("Downloaded", displayName())
         assertEquals("\"v2\"", store.etag())
+    }
+
+    @Test
+    fun `a download made for a newer app is refused as needing one`() {
+        val tooNew = bundle("Future", "\"99.0.0\"").toByteArray()
+
+        assertEquals(DownloadedReplacement.NEEDS_NEWER_APP, store.replaceDownloaded(tooNew, "\"v9\""))
+        assertEquals("Bundled", displayName())
     }
 
     @Test
@@ -128,12 +142,12 @@ class TrustedDefinitionStoreTest {
     @Test
     fun `the downloaded copy is replaced through a temp file and never left half written`() {
         val target = File(dir, TrustedDefinitionStore.ASSET_NAME)
-        assertTrue(store.replaceDownloaded(bundle("First").toByteArray(), null))
+        assertEquals(REPLACED, store.replaceDownloaded(bundle("First").toByteArray(), null))
         val second = bundle("Second").toByteArray()
 
-        assertTrue(store.replaceDownloaded(second, null))
+        assertEquals(REPLACED, store.replaceDownloaded(second, null))
         assertArrayEquals(second, target.readBytes())
-        assertFalse(store.replaceDownloaded("{ broken".toByteArray(), null))
+        assertEquals(DownloadedReplacement.INVALID, store.replaceDownloaded("{ broken".toByteArray(), null))
 
         assertArrayEquals(second, target.readBytes())
         assertTrue(dir.listFiles().orEmpty().none { it.name.endsWith(".writing") })
@@ -150,11 +164,12 @@ class TrustedDefinitionStoreTest {
 
         assertEquals(listOf<String?>(null), etags)
         assertEquals("Downloaded", EmulatorRegistry.getById("trusted-emu")?.displayName)
+        assertEquals(1, rescans)
     }
 
     @Test
     fun `a 304 leaves the copy and the registries as they were`() = runTest {
-        assertTrue(store.replaceDownloaded(bundle("Downloaded").toByteArray(), "\"v2\""))
+        assertEquals(REPLACED, store.replaceDownloaded(bundle("Downloaded").toByteArray(), "\"v2\""))
         repository.reload()
         val published = CustomEmulatorOverlays.current
         val (updater, etags) = updater(TrustedDefinitionFetch.NotModified)
@@ -172,18 +187,33 @@ class TrustedDefinitionStoreTest {
         val published = CustomEmulatorOverlays.current
         val (updater, _) = updater(
             TrustedDefinitionFetch.Fetched("{ broken".toByteArray(), "\"bad\""),
-            TrustedDefinitionFetch.Failed("HTTP 500")
+            TrustedDefinitionFetch.Failed("HTTP 500"),
+            TrustedDefinitionFetch.Fetched(bundle("Future", "\"99.0.0\"").toByteArray(), "\"v9\"")
         )
 
-        assertEquals(TrustedDefinitionRefresh.REFUSED, updater.refresh())
         assertEquals(TrustedDefinitionRefresh.FAILED, updater.refresh())
+        assertEquals(TrustedDefinitionRefresh.FAILED, updater.refresh())
+        assertEquals(TrustedDefinitionRefresh.NEEDS_NEWER_APP, updater.refresh())
 
         assertTrue(published === CustomEmulatorOverlays.current)
         assertEquals("Bundled", displayName())
         assertNull(store.etag())
+        assertEquals(0, rescans)
+    }
+
+    @Test
+    fun `a published list older than the bundled one reads as up to date`() = runTest {
+        val newer = TrustedDefinitionStore({ bundle("Bundled", "\"3.7.1\"") }, dir, APP_VERSION)
+        val fresh = TrustedDefinitionUpdater(newer, repository, rescanInstalled = { rescans++ }) {
+            TrustedDefinitionFetch.Fetched(bundle("Older").toByteArray(), "\"v1\"")
+        }
+
+        assertEquals(TrustedDefinitionRefresh.UNCHANGED, fresh.refresh())
+        assertEquals(0, rescans)
     }
 
     private companion object {
         const val APP_VERSION = 404L
+        val REPLACED = DownloadedReplacement.REPLACED
     }
 }

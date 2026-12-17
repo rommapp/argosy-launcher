@@ -814,7 +814,8 @@ data class EmulatorState(
     val showMemcardPicker: Boolean = false,
     val memcardPickerInfo: MemcardPickerInfo? = null,
     val memcardPickerFocusIndex: Int = 0,
-    val platformReorder: com.nendo.argosy.ui.components.ListReorder<PlatformEmulatorConfig>? = null
+    val platformReorder: com.nendo.argosy.ui.components.ListReorder<PlatformEmulatorConfig>? = null,
+    val emulatorListCheck: EmulatorListCheck = EmulatorListCheck.IDLE
 ) {
     val assignedUpdatesAvailable: Int
         get() = platforms.count { config ->
@@ -829,6 +830,15 @@ data class EmulatorState(
 
     val heldPlatformId: Long?
         get() = platformReorder?.let { activePlatforms.getOrNull(it.heldIndex)?.platform?.id }
+}
+
+enum class EmulatorListCheck {
+    IDLE,
+    CHECKING,
+    UPDATED,
+    UNCHANGED,
+    FAILED,
+    NEEDS_NEWER_APP
 }
 
 data class EmulatorUpdateModal(

@@ -1800,6 +1800,12 @@
     <string name="settings_emulators_close_on_session_end_subtitle_off">Spiele bleiben im Hintergrund geöffnet</string>
     <string name="settings_emulators_close_on_session_end_subtitle_built_in_only">Integrierte Spiele bleiben geöffnet. Andere Emulatoren bleiben nur auf gerooteten Geräten geöffnet.</string>
     <string name="settings_emulators_check_updates_title">Nach Updates suchen</string>
+    <string name="settings_emulators_update_list_title">Emulatorliste aktualisieren</string>
+    <string name="settings_emulators_update_list_checking">Wird geprüft…</string>
+    <string name="settings_emulators_update_list_updated">Aktualisiert</string>
+    <string name="settings_emulators_update_list_unchanged">Bereits aktuell</string>
+    <string name="settings_emulators_update_list_failed">Server nicht erreichbar</string>
+    <string name="settings_emulators_update_list_needs_newer_app">Die neueste Liste erfordert eine neuere Argosy-Version</string>
     <plurals name="settings_emulators_check_updates_available">
         <item quantity="one">%d Update verfügbar</item>
         <item quantity="other">%d Updates verfügbar</item>

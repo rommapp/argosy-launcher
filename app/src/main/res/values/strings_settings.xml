@@ -3460,6 +3460,18 @@
         <item quantity="one">%d update available</item>
         <item quantity="other">%d updates available</item>
     </plurals>
+    <!-- Row that fetches the newest list of emulators Argosy knows how to launch. Verb phrase. -->
+    <string name="settings_emulators_update_list_title">Update Emulator List</string>
+    <!-- Second line of that row while the list is being fetched. -->
+    <string name="settings_emulators_update_list_checking">Checking…</string>
+    <!-- Second line of that row after a newer list was installed. -->
+    <string name="settings_emulators_update_list_updated">Updated</string>
+    <!-- Second line of that row when the list was already the newest. -->
+    <string name="settings_emulators_update_list_unchanged">Already up to date</string>
+    <!-- Second line of that row when the server could not be reached. -->
+    <string name="settings_emulators_update_list_failed">Couldn\'t reach the server</string>
+    <!-- Second line of that row when the newest list is made for a newer Argosy release. -->
+    <string name="settings_emulators_update_list_needs_newer_app">The newest list needs a newer Argosy</string>
 
     <!-- Second line of a console's row when it is left out of syncing. Adjective. -->
     <string name="settings_emulators_platform_disabled">Disabled</string>

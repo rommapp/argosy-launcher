@@ -21,6 +21,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.sourceLabelsWhereShared
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.screens.settings.EmulatorListCheck
 import com.nendo.argosy.ui.screens.settings.PlatformEmulatorConfig
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -40,6 +41,8 @@ internal sealed class EmulatorsItem(
     data object CloseOnSessionEnd : EmulatorsItem("close_on_session_end", "platforms")
 
     data object CheckForUpdates : EmulatorsItem("check_updates", "platforms")
+
+    data object UpdateEmulatorList : EmulatorsItem("update_emulator_list", "platforms")
 
     data object CustomEmulators : EmulatorsItem("custom_emulators", "platforms")
 
@@ -67,6 +70,7 @@ internal sealed class EmulatorsItem(
                 add(SectionHeader("header_active", "platforms", R.string.settings_emulators_section_active))
                 add(CloseOnSessionEnd)
                 add(CheckForUpdates)
+                add(UpdateEmulatorList)
                 add(CustomEmulators)
                 active.forEach { add(item(it)) }
                 if (disabled.isNotEmpty()) {
@@ -185,6 +189,20 @@ fun EmulatorsSection(
                         },
                         isFocused = isFocused(item),
                         onClick = { viewModel.forceCheckEmulatorUpdates() }
+                    )
+
+                    EmulatorsItem.UpdateEmulatorList -> ActionPreference(
+                        title = stringResource(R.string.settings_emulators_update_list_title),
+                        subtitle = when (emulators.emulatorListCheck) {
+                            EmulatorListCheck.IDLE -> null
+                            EmulatorListCheck.CHECKING -> stringResource(R.string.settings_emulators_update_list_checking)
+                            EmulatorListCheck.UPDATED -> stringResource(R.string.settings_emulators_update_list_updated)
+                            EmulatorListCheck.UNCHANGED -> stringResource(R.string.settings_emulators_update_list_unchanged)
+                            EmulatorListCheck.FAILED -> stringResource(R.string.settings_emulators_update_list_failed)
+                            EmulatorListCheck.NEEDS_NEWER_APP -> stringResource(R.string.settings_emulators_update_list_needs_newer_app)
+                        },
+                        isFocused = isFocused(item),
+                        onClick = { viewModel.updateEmulatorList() }
                     )
 
                     EmulatorsItem.CustomEmulators -> {

@@ -3186,6 +3186,12 @@
     <string name="settings_emulators_close_on_session_end_subtitle_off">Os jogos ficam abertos em segundo plano</string>
     <string name="settings_emulators_close_on_session_end_subtitle_built_in_only">Os jogos internos ficam abertos. Outros emuladores só ficam abertos em dispositivos root.</string>
     <string name="settings_emulators_check_updates_title">Verificar Atualizações</string>
+    <string name="settings_emulators_update_list_title">Atualizar Lista de Emuladores</string>
+    <string name="settings_emulators_update_list_checking">Verificando…</string>
+    <string name="settings_emulators_update_list_updated">Atualizada</string>
+    <string name="settings_emulators_update_list_unchanged">Já está atualizada</string>
+    <string name="settings_emulators_update_list_failed">Não foi possível acessar o servidor</string>
+    <string name="settings_emulators_update_list_needs_newer_app">A lista mais recente exige uma versão mais nova do Argosy</string>
     <string name="settings_emulators_platform_disabled">Desativada</string>
     <string name="settings_emulators_platform_no_games">Nenhum jogo</string>
     <string name="settings_emulators_platform_source_device">Neste dispositivo</string>

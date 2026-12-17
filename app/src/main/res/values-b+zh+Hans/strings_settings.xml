@@ -1745,6 +1745,12 @@
     <string name="settings_emulators_close_on_session_end_subtitle_off">游戏将继续在后台运行</string>
     <string name="settings_emulators_close_on_session_end_subtitle_built_in_only">内置游戏保持打开。其他模拟器仅在已 root 的设备上保持打开。</string>
     <string name="settings_emulators_check_updates_title">检查更新</string>
+    <string name="settings_emulators_update_list_title">更新模拟器列表</string>
+    <string name="settings_emulators_update_list_checking">正在检查…</string>
+    <string name="settings_emulators_update_list_updated">已更新</string>
+    <string name="settings_emulators_update_list_unchanged">已是最新</string>
+    <string name="settings_emulators_update_list_failed">无法连接服务器</string>
+    <string name="settings_emulators_update_list_needs_newer_app">最新列表需要更新版本的 Argosy</string>
     <plurals name="settings_emulators_check_updates_available">
         <item quantity="other">有%d个可用更新</item>
     </plurals>

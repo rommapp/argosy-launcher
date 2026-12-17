@@ -1887,6 +1887,12 @@
     <string name="settings_emulators_close_on_session_end_subtitle_off">Игры остаются открытыми в фоне</string>
     <string name="settings_emulators_close_on_session_end_subtitle_built_in_only">Встроенные игры остаются открытыми. Другие эмуляторы остаются открытыми только на устройствах с root-доступом.</string>
     <string name="settings_emulators_check_updates_title">Проверить обновления</string>
+    <string name="settings_emulators_update_list_title">Обновить список эмуляторов</string>
+    <string name="settings_emulators_update_list_checking">Проверка…</string>
+    <string name="settings_emulators_update_list_updated">Обновлено</string>
+    <string name="settings_emulators_update_list_unchanged">Уже актуален</string>
+    <string name="settings_emulators_update_list_failed">Не удалось связаться с сервером</string>
+    <string name="settings_emulators_update_list_needs_newer_app">Новейшему списку нужна более новая версия Argosy</string>
     <plurals name="settings_emulators_check_updates_available">
         <item quantity="one">%d обновление доступно</item>
         <item quantity="few">%d обновления доступно</item>

@@ -34,7 +34,7 @@ sealed interface TrustedDefinitionFetch {
 enum class TrustedDefinitionRefresh {
     UNCHANGED,
     UPDATED,
-    REFUSED,
+    NEEDS_NEWER_APP,
     FAILED
 }
 
@@ -42,11 +42,15 @@ enum class TrustedDefinitionRefresh {
 class TrustedDefinitionUpdater internal constructor(
     private val store: TrustedDefinitionStore,
     private val repository: CustomEmulatorRepository,
+    private val rescanInstalled: suspend () -> Unit = {},
     private val fetch: (etag: String?) -> TrustedDefinitionFetch
 ) {
     @Inject
-    constructor(store: TrustedDefinitionStore, repository: CustomEmulatorRepository) :
-        this(store, repository, OkHttpDefinitionFetcher()::fetch)
+    constructor(
+        store: TrustedDefinitionStore,
+        repository: CustomEmulatorRepository,
+        detector: com.nendo.argosy.data.emulator.EmulatorDetector
+    ) : this(store, repository, { detector.detectEmulators() }, OkHttpDefinitionFetcher()::fetch)
 
     /**
      * Refreshes once the first local load has been published, and again every
@@ -62,7 +66,8 @@ class TrustedDefinitionUpdater internal constructor(
 
     /**
      * Asks for the published file with the stored ETag. A changed file that loads without an
-     * error replaces the downloaded copy and republishes every tier once.
+     * error replaces the downloaded copy, republishes every tier once and rescans the installed
+     * emulators against it.
      */
     suspend fun refresh(): TrustedDefinitionRefresh = withContext(Dispatchers.IO) {
         when (val response = fetch(store.etag())) {
@@ -71,13 +76,15 @@ class TrustedDefinitionUpdater internal constructor(
                 Logger.warn(TAG, "Emulator definitions update failed: ${response.reason}")
                 TrustedDefinitionRefresh.FAILED
             }
-            is TrustedDefinitionFetch.Fetched -> {
-                if (store.replaceDownloaded(response.bytes, response.etag)) {
+            is TrustedDefinitionFetch.Fetched -> when (store.replaceDownloaded(response.bytes, response.etag)) {
+                DownloadedReplacement.REPLACED -> {
                     repository.reloadTrusted()
+                    rescanInstalled()
                     TrustedDefinitionRefresh.UPDATED
-                } else {
-                    TrustedDefinitionRefresh.REFUSED
                 }
+                DownloadedReplacement.OLDER_THAN_BUNDLED -> TrustedDefinitionRefresh.UNCHANGED
+                DownloadedReplacement.NEEDS_NEWER_APP -> TrustedDefinitionRefresh.NEEDS_NEWER_APP
+                DownloadedReplacement.INVALID, DownloadedReplacement.WRITE_FAILED -> TrustedDefinitionRefresh.FAILED
             }
         }
     }

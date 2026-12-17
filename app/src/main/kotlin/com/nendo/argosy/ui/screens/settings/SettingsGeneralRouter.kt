@@ -385,6 +385,22 @@ internal fun routeForceCheckEmulatorUpdates(vm: SettingsViewModel) {
     vm.emulatorDelegate.forceCheckEmulatorUpdates()
 }
 
+internal fun routeUpdateEmulatorList(vm: SettingsViewModel) {
+    if (vm._uiState.value.emulators.emulatorListCheck == EmulatorListCheck.CHECKING) return
+    fun show(check: EmulatorListCheck) = vm._uiState.update { it.copy(emulators = it.emulators.copy(emulatorListCheck = check)) }
+    show(EmulatorListCheck.CHECKING)
+    vm.viewModelScope.launch {
+        val check = when (vm.trustedDefinitionUpdater.refresh()) {
+            com.nendo.argosy.data.emulator.definitions.TrustedDefinitionRefresh.UPDATED -> EmulatorListCheck.UPDATED
+            com.nendo.argosy.data.emulator.definitions.TrustedDefinitionRefresh.UNCHANGED -> EmulatorListCheck.UNCHANGED
+            com.nendo.argosy.data.emulator.definitions.TrustedDefinitionRefresh.FAILED -> EmulatorListCheck.FAILED
+            com.nendo.argosy.data.emulator.definitions.TrustedDefinitionRefresh.NEEDS_NEWER_APP -> EmulatorListCheck.NEEDS_NEWER_APP
+        }
+        show(check)
+        if (check == EmulatorListCheck.UPDATED) vm.refreshEmulators()
+    }
+}
+
 internal fun routeSetCloseEmulatorOnSessionEnd(vm: SettingsViewModel, enabled: Boolean) {
     vm._uiState.update { it.copy(emulators = it.emulators.copy(closeEmulatorOnSessionEnd = enabled)) }
     vm.viewModelScope.launch { vm.appPreferences.setCloseEmulatorOnSessionEnd(enabled) }

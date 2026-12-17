@@ -131,6 +131,7 @@ class SettingsViewModel @Inject constructor(
     internal val emulatorConfigRepo: EmulatorConfigRepository,
     internal val emulatorDetector: EmulatorDetector,
     internal val customEmulatorRepository: com.nendo.argosy.data.emulator.definitions.CustomEmulatorRepository,
+    internal val trustedDefinitionUpdater: com.nendo.argosy.data.emulator.definitions.TrustedDefinitionUpdater,
     internal val customEmulatorProfiles: com.nendo.argosy.ui.common.CustomEmulatorProfileCreator,
     internal val builtinCoreResolver: BuiltinCoreResolver,
     internal val romMRepository: RomMRepository,
@@ -1110,6 +1111,7 @@ class SettingsViewModel @Inject constructor(
     fun resetMemcardSelection(emulatorId: String) =
         emulatorDelegate.clearMemcardSelection(viewModelScope, emulatorId) { loadSettings() }
     fun forceCheckEmulatorUpdates() = routeForceCheckEmulatorUpdates(this)
+    fun updateEmulatorList() = routeUpdateEmulatorList(this)
     fun setCloseEmulatorOnSessionEnd(enabled: Boolean) = routeSetCloseEmulatorOnSessionEnd(this, enabled)
     fun triggerEmulatorUpdate(emulatorId: String) = emulatorDelegate.triggerUpdateForEmulator(emulatorId, viewModelScope)
     fun selectUpdateModalVariant() = emulatorDelegate.selectUpdateModalVariant()

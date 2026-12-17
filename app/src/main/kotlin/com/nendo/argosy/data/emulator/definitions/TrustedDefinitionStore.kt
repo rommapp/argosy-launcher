@@ -12,6 +12,14 @@ private fun readBundledAsset(context: Context): String? =
         .onFailure { Logger.error("TrustedDefinitionStore", "Failed to read the bundled emulator definitions", it) }
         .getOrNull()
 
+enum class DownloadedReplacement {
+    REPLACED,
+    OLDER_THAN_BUNDLED,
+    NEEDS_NEWER_APP,
+    INVALID,
+    WRITE_FAILED
+}
+
 /**
  * The trusted emulator definitions: the copy downloaded by this [appVersion] of Argosy, or the
  * asset bundled with it. A copy downloaded by another version is dropped, so an app update never
@@ -66,31 +74,32 @@ class TrustedDefinitionStore internal constructor(
 
     /**
      * Keeps [bytes] as the downloaded copy when they load without an error, through a temporary
-     * file that replaces the copy only once complete, and records [etag]. Returns whether the copy
-     * was replaced; a refused or failed write leaves the previous copy in place.
+     * file that replaces the copy only once complete, and records [etag]. Any outcome other than
+     * [DownloadedReplacement.REPLACED] leaves the previous copy in place.
      */
-    fun replaceDownloaded(bytes: ByteArray, etag: String?): Boolean {
+    fun replaceDownloaded(bytes: ByteArray, etag: String?): DownloadedReplacement {
         val text = bytes.decodeToString()
         if (isOlderThanBundled(text)) {
             Logger.warn(TAG, "Refusing downloaded emulator definitions older than the bundled ones")
-            return false
+            return DownloadedReplacement.OLDER_THAN_BUNDLED
         }
         val result = loadTrusted(text)
         if (result.errors.isNotEmpty()) {
             Logger.warn(TAG, "Refusing downloaded emulator definitions: ${describe(result)}")
-            return false
+            val tooNew = result.errors.any { it.code == DefinitionErrorCode.UNSUPPORTED_SCHEMA_VERSION }
+            return if (tooNew) DownloadedReplacement.NEEDS_NEWER_APP else DownloadedReplacement.INVALID
         }
-        if (!writeAtomically(downloaded, bytes)) return false
+        if (!writeAtomically(downloaded, bytes)) return DownloadedReplacement.WRITE_FAILED
         if (!writeAtomically(versionFile, appVersion.toString().toByteArray(Charsets.UTF_8))) {
             discardDownloaded()
-            return false
+            return DownloadedReplacement.WRITE_FAILED
         }
         if (etag.isNullOrBlank()) {
             etagFile.delete()
         } else if (!writeAtomically(etagFile, etag.toByteArray(Charsets.UTF_8))) {
             etagFile.delete()
         }
-        return true
+        return DownloadedReplacement.REPLACED
     }
 
     private fun readDownloaded(): String? {
@@ -103,7 +112,7 @@ class TrustedDefinitionStore internal constructor(
 
     private fun isOlderThanBundled(text: String): Boolean {
         val bundled = readBundled()?.let(EmulatorDefinitionLoader::declaredRelease) ?: return false
-        val downloaded = EmulatorDefinitionLoader.declaredRelease(text) ?: return true
+        val downloaded = EmulatorDefinitionLoader.declaredRelease(text) ?: return false
         return downloaded < bundled
     }
 

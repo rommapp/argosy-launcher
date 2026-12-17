@@ -1388,6 +1388,7 @@ private fun routeEmulatorsConfirm(vm: SettingsViewModel, state: SettingsUiState)
             return InputResult.handled(SoundType.TOGGLE)
         }
         EmulatorsItem.CheckForUpdates -> vm.forceCheckEmulatorUpdates()
+        EmulatorsItem.UpdateEmulatorList -> vm.updateEmulatorList()
         EmulatorsItem.CustomEmulators -> vm.navigateToSection(SettingsSection.CUSTOM_EMULATORS)
         is EmulatorsItem.PlatformItem -> vm.navigateToPlatformDetail(item.index)
         else -> {}

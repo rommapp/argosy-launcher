@@ -65,7 +65,6 @@ class OpenSavesFolderDeviceTest {
         contentPath = "game.nup",
         saveRoot = route.sigilRoot,
         state = state,
-        unmanaged = true,
         fileAccess = route.accessThrough(PosixFileAccess)
     )
 
@@ -75,7 +74,6 @@ class OpenSavesFolderDeviceTest {
         core = route.layout,
         contentPath = "game.nup",
         saveRoot = route.sigilRoot,
-        unmanaged = true,
         overwriteLocal = true,
         fileAccess = route.accessThrough(PosixFileAccess)
     )
@@ -125,7 +123,6 @@ class OpenSavesFolderDeviceTest {
             core = route.layout,
             contentPath = "Game",
             saveRoot = route.sigilRoot,
-            unmanaged = true,
             fileAccess = route.accessThrough(PosixFileAccess)
         )
     }

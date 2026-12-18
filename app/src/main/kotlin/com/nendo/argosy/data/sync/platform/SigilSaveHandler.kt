@@ -915,7 +915,7 @@ class SigilSaveHandler @Inject constructor(
         val pieces = route.accessThrough(fileAccess)
         fun toFile(into: File?): SigilSyncResult = Sigil.collectTo(
             into, game, route.layout, contentPath, route.sigilRoot,
-            options = route.options, gameIds = ids, state = state, unmanaged = true,
+            options = route.options, gameIds = ids, state = state,
             claimed = claimed, profile = route.profile, fileAccess = pieces
         )
         if (!keepUnit) return Collected(toFile(null), null)
@@ -923,7 +923,7 @@ class SigilSaveHandler @Inject constructor(
         try {
             val result = Sigil.collect(
                 game, route.layout, contentPath, route.sigilRoot,
-                options = route.options, gameIds = ids, state = state, unmanaged = true,
+                options = route.options, gameIds = ids, state = state,
                 claimed = claimed, profile = route.profile, fileAccess = budget
             )
             return Collected(result, result.data?.takeIf { it.isNotEmpty() }?.let { SaveBytes.InMemory(it) })
@@ -1083,7 +1083,6 @@ class SigilSaveHandler @Inject constructor(
                         options = arrangement.options,
                         gameIds = ids,
                         state = null,
-                        unmanaged = true,
                         profile = route.profile,
                         fileAccess = PosixFileAccess
                     )
@@ -1128,13 +1127,13 @@ class SigilSaveHandler @Inject constructor(
         fun fromBytes(bytes: ByteArray) = Sigil.restore(
             unit = bytes, game = sigilGame, core = route.layout, contentPath = contentName(route, game),
             saveRoot = route.sigilRoot, options = route.options, gameIds = ids, state = state,
-            unmanaged = true, overwriteLocal = true, profile = route.profile,
+            overwriteLocal = true, profile = route.profile,
             fileAccess = route.accessThrough(fileAccess.whole), unitName = unitName
         )
         fun fromFile(file: File) = Sigil.restoreFrom(
             unitFile = file, game = sigilGame, core = route.layout, contentPath = contentName(route, game),
             saveRoot = route.sigilRoot, options = route.options, gameIds = ids, state = state,
-            unmanaged = true, overwriteLocal = true, profile = route.profile,
+            overwriteLocal = true, profile = route.profile,
             fileAccess = route.accessThrough(fileAccess), unitName = unitName
         )
         val small = unit.size < ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES

@@ -207,12 +207,12 @@ stored `localContentHash`, and restore verification.
   row settles when its newest cached save reached the server, and an archived save's row with
   nothing cached is dropped. A slot whose conflict is open, or was answered after the save was
   last written, is left alone.
-- `SigilSaveHandler` calls collect and restore with `unmanaged = true` although Argosy launches the
-  game. Users also start these emulators outside Argosy, and a session can end before the content
-  unloads, so a managed volume swap could rest on a stale collect and lose other games' saves.
+- Sigil 2.0 has one restore behavior: restore removes the game's saves from a shared volume, puts
+  the unit's in, and keeps every other game's save. It never swaps the volume, so a session that
+  ends before the content unloads cannot cost other games their saves.
   Restore passes `overwriteLocal = true`: the snapshot decide table (`SnapshotDecision`) is the one
   conflict gate before every automatic restore, and a restore the user picks from history is meant
-  to overwrite. Revisit managed mode once sessions end on the emulator's task dying.
+  to overwrite.
 - Shared-volume claims use Argosy's own `newlyUnowned` (names absent at the previous collect).
   Sigil's `unownedChanged` also counts rewritten saves but measures from the state blob Argosy
   passes back, which stays at the last claimed collect; moving to it needs Sigil's

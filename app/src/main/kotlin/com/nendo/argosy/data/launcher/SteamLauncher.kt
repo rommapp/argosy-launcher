@@ -28,5 +28,11 @@ interface SteamLauncher {
 
     fun createLaunchIntent(steamAppId: Long): Intent
 
+    /**
+     * An intent that brings this launcher's running game back to the front without starting it
+     * again, or null when the launcher has none and resuming resends the launch intent.
+     */
+    fun createResumeIntent(): Intent? = null
+
     suspend fun scan(context: Context, androidDataAccessor: AndroidDataAccessor? = null): List<ScannedSteamGame> = emptyList()
 }

@@ -17,6 +17,11 @@ object GameNativeLauncher : SteamLauncher {
         putExtra("app_id", steamAppId.toInt())
     }
 
+    override fun createResumeIntent(): Intent = Intent(Intent.ACTION_MAIN).apply {
+        component = ComponentName(packageName, "$packageName.MainActivity")
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
     fun createCustomGameLaunchIntent(appId: Int): Intent =
         createSourcedLaunchIntent(appId, "CUSTOM_GAME")
 

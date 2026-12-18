@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -78,6 +79,10 @@ class GameLauncherTest {
     private val steamInstallReports = mockk<com.nendo.argosy.data.launcher.SteamInstallReports>(relaxed = true)
     private val appsRepository = mockk<com.nendo.argosy.data.repository.AppsRepository>(relaxed = true)
     private val peanutsBuilds = mockk<PeanutsBuilds>(relaxed = true)
+    private val activeSession = kotlinx.coroutines.flow.MutableStateFlow<ActiveSession?>(null)
+    private val playSessionTracker = mockk<PlaySessionTracker> {
+        every { activeSession } returns this@GameLauncherTest.activeSession
+    }
 
     @Before
     fun setup() {
@@ -197,7 +202,8 @@ class GameLauncherTest {
             },
             emulatorEditLocks = com.nendo.argosy.data.emulator.config.EmulatorEditLocks(),
             peanutsBuilds = dagger.Lazy { peanutsBuilds },
-            steamSaveBackups = dagger.Lazy { mockk(relaxed = true) }
+            steamSaveBackups = dagger.Lazy { mockk(relaxed = true) },
+            playSessionTracker = dagger.Lazy { playSessionTracker }
         )
     }
 
@@ -286,6 +292,60 @@ class GameLauncherTest {
 
             assertTrue(result is LaunchResult.Success)
             coVerify { overlayWriter.recordPlayStart(game.id, any()) }
+        } finally {
+            io.mockk.unmockkObject(com.nendo.argosy.data.launcher.GameNativeLauncher)
+        }
+    }
+
+    @Test
+    fun `resuming a gamenative session brings gamenative forward instead of launching the game again`() = runTest {
+        val store = com.nendo.argosy.data.launcher.GameNativeStore.entries.first()
+        val game = createGame(platformSlug = store.slug, source = GameSource.GAMENATIVE).copy(steamAppId = 42L)
+        coEvery { gameDao.getById(game.id) } returns game
+        activeSession.value = ActiveSession(
+            gameId = game.id,
+            startTime = java.time.Instant.now(),
+            emulatorPackage = com.nendo.argosy.data.launcher.GameNativeLauncher.packageName
+        )
+        val resumeIntent = mockk<android.content.Intent>(relaxed = true)
+        io.mockk.mockkObject(com.nendo.argosy.data.launcher.GameNativeLauncher)
+        try {
+            every { com.nendo.argosy.data.launcher.GameNativeLauncher.createResumeIntent() } returns resumeIntent
+
+            val result = launcher.launch(game.id, forResume = true)
+
+            assertSame(resumeIntent, (result as LaunchResult.Success).intent)
+            io.mockk.verify(exactly = 0) {
+                com.nendo.argosy.data.launcher.GameNativeLauncher.createSourcedLaunchIntent(any(), any())
+            }
+            coVerify(exactly = 0) { overlayWriter.recordPlayStart(any(), any()) }
+        } finally {
+            io.mockk.unmockkObject(com.nendo.argosy.data.launcher.GameNativeLauncher)
+        }
+    }
+
+    @Test
+    fun `resuming a game whose session belongs to another game launches it normally`() = runTest {
+        val store = com.nendo.argosy.data.launcher.GameNativeStore.entries.first()
+        val game = createGame(platformSlug = store.slug, source = GameSource.GAMENATIVE).copy(steamAppId = 42L)
+        coEvery { gameDao.getById(game.id) } returns game
+        coEvery { steamInstallReports.storeReports(any(), any(), any(), any()) } returns emptyList()
+        activeSession.value = ActiveSession(
+            gameId = game.id + 1,
+            startTime = java.time.Instant.now(),
+            emulatorPackage = com.nendo.argosy.data.launcher.GameNativeLauncher.packageName
+        )
+        val launchIntent = mockk<android.content.Intent>(relaxed = true)
+        io.mockk.mockkObject(com.nendo.argosy.data.launcher.GameNativeLauncher)
+        try {
+            every { com.nendo.argosy.data.launcher.GameNativeLauncher.isInstalled(any()) } returns true
+            every {
+                com.nendo.argosy.data.launcher.GameNativeLauncher.createSourcedLaunchIntent(any(), any())
+            } returns launchIntent
+
+            val result = launcher.launch(game.id, forResume = true)
+
+            assertSame(launchIntent, (result as LaunchResult.Success).intent)
         } finally {
             io.mockk.unmockkObject(com.nendo.argosy.data.launcher.GameNativeLauncher)
         }

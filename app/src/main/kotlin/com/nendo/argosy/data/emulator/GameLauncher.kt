@@ -163,7 +163,8 @@ class GameLauncher @Inject constructor(
     private val keepAlivePolicy: com.nendo.argosy.data.emulator.background.KeepAlivePolicy,
     private val emulatorEditLocks: com.nendo.argosy.data.emulator.config.EmulatorEditLocks,
     private val peanutsBuilds: dagger.Lazy<PeanutsBuilds>,
-    private val steamSaveBackups: dagger.Lazy<com.nendo.argosy.data.sync.steam.SteamSaveBackupTriggers>
+    private val steamSaveBackups: dagger.Lazy<com.nendo.argosy.data.sync.steam.SteamSaveBackupTriggers>,
+    private val playSessionTracker: dagger.Lazy<PlaySessionTracker>
 ) {
     private val retroArchCores = RetroArchCoreResolver(emulatorConfigDao)
 
@@ -235,6 +236,8 @@ class GameLauncher @Inject constructor(
             }
 
         Logger.debug(TAG, "Launching: platform=${game.platformId}, source=${game.source}, multiDisc=${game.isMultiDisc}")
+
+        if (forResume) hostedGameResume(game.id)?.let { return it }
 
         if (game.source == GameSource.STEAM) {
             return launchSteamGame(game)
@@ -736,6 +739,13 @@ class GameLauncher @Inject constructor(
             return LaunchResult.Success(intent)
         }
         return LaunchResult.Cancelled
+    }
+
+    private fun hostedGameResume(gameId: Long): LaunchResult? {
+        val session = playSessionTracker.get().activeSession.value?.takeIf { it.gameId == gameId } ?: return null
+        val intent = SteamLaunchers.getByPackage(session.emulatorPackage)?.createResumeIntent() ?: return null
+        Logger.info(TAG, "Resuming ${session.emulatorPackage} for gameId=$gameId")
+        return LaunchResult.Success(intent)
     }
 
     private suspend fun launchAndroidApp(game: GameEntity): LaunchResult {

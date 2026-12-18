@@ -472,7 +472,7 @@ object EmulatorRegistry {
                 "naomi", "atomiswave", "cannonball",
                 "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
-                "ti83", "j2me", "intellivision", "megaduck", "cdi"
+                "ti83", "j2me", "intellivision", "megaduck", "cdi", "arduboy"
             ),
             launchAction = Intent.ACTION_MAIN,
             launchConfig = LaunchConfig.RetroArch(),
@@ -496,7 +496,7 @@ object EmulatorRegistry {
                 "naomi", "atomiswave", "cannonball",
                 "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
-                "ti83", "j2me", "intellivision", "megaduck", "cdi"
+                "ti83", "j2me", "intellivision", "megaduck", "cdi", "arduboy"
             ),
             launchAction = Intent.ACTION_MAIN,
             launchConfig = LaunchConfig.RetroArch(),
@@ -519,7 +519,7 @@ object EmulatorRegistry {
                 "naomi", "atomiswave", "cannonball",
                 "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
-                "ti83", "j2me", "intellivision", "megaduck", "cdi"
+                "ti83", "j2me", "intellivision", "megaduck", "cdi", "arduboy"
             ),
             launchAction = Intent.ACTION_MAIN,
             launchConfig = LaunchConfig.RetroArch(),
@@ -762,7 +762,8 @@ object EmulatorRegistry {
         "vic20" to listOf("retroarch", "retroarch_64", "retroarch_32"),
         "amiga" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
         "pc9800" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
-        "pico8" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32")
+        "pico8" to listOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32"),
+        "arduboy" to listOf("retroarch", "retroarch_64", "retroarch_32")
     )
 
     fun getPreferredCore(platformId: String): String? {
@@ -828,7 +829,8 @@ object EmulatorRegistry {
         "vic20" to "vice_xvic",
         "amiga" to "puae",
         "pc9800" to "np2kai",
-        "pico8" to "retro8"
+        "pico8" to "retro8",
+        "arduboy" to "ardens"
     )
 
     fun getRetroArchCorePatterns(): Map<String, List<String>> = retroArchCorePatterns
@@ -864,8 +866,8 @@ object EmulatorRegistry {
         "naomi" to listOf("flycast"),
         "atomiswave" to listOf("flycast"),
         "cannonball" to listOf("cannonball"),
-        "tg16" to listOf("mednafen_pce", "geargrafx", "mesen2"),
-        "tgcd" to listOf("mednafen_pce", "geargrafx", "mesen2"),
+        "tg16" to listOf("mednafen_pce", "mednafen_supergrafx", "geargrafx", "mesen2"),
+        "tgcd" to listOf("mednafen_pce", "mednafen_supergrafx", "geargrafx", "mesen2"),
         "pcfx" to listOf("mednafen_pcfx"),
         "3do" to listOf("opera"),
         "atari2600" to listOf("stella"),
@@ -909,6 +911,7 @@ object EmulatorRegistry {
         "pokemini" to listOf("pokemini"),
         "gameandwatch" to listOf("gw", "mamemess"),
         "pico8" to listOf("retro8"),
+        "arduboy" to listOf("ardens", "arduous"),
         "c64" to listOf("vice_x64", "vice_x64sc"),
         "vic20" to listOf("vice_xvic"),
         "amiga" to listOf("puae", "puae2021"),
@@ -1070,12 +1073,14 @@ object EmulatorRegistry {
         "tg16" to listOf(
             RetroArchCore("mednafen_pce_fast", "Beetle PCE Fast"),
             RetroArchCore("mednafen_pce", "Beetle PCE"),
+            RetroArchCore("mednafen_supergrafx", "Beetle SuperGrafx"),
             RetroArchCore("geargrafx", "Geargrafx"),
             RetroArchCore("mesen2", "MesenCE")
         ),
         "tgcd" to listOf(
             RetroArchCore("mednafen_pce_fast", "Beetle PCE Fast"),
             RetroArchCore("mednafen_pce", "Beetle PCE"),
+            RetroArchCore("mednafen_supergrafx", "Beetle SuperGrafx"),
             RetroArchCore("geargrafx", "Geargrafx"),
             RetroArchCore("mesen2", "MesenCE")
         ),
@@ -1263,6 +1268,10 @@ object EmulatorRegistry {
         ),
         "pico8" to listOf(
             RetroArchCore("retro8", "Retro8")
+        ),
+        "arduboy" to listOf(
+            RetroArchCore("ardens", "Ardens"),
+            RetroArchCore("arduous", "Arduous")
         )
     )
 
@@ -1328,6 +1337,7 @@ object EmulatorRegistry {
         "mednafen_lynx" to "Beetle Lynx",
         "mednafen_ngp" to "Beetle NeoPop",
         "mednafen_supergrafx" to "Beetle SuperGrafx",
+        "ardens" to "Ardens",
         "mednafen_wswan" to "Beetle WonderSwan",
         "stella2014" to "Stella 2014",
         "dosbox_pure" to "DOSBox-pure",
@@ -1424,7 +1434,7 @@ object EmulatorRegistry {
                 "naomi", "atomiswave", "cannonball",
                 "c64", "c128", "plus4", "cpet", "vic20", "amiga", "dos", "windows", "win3x", "win9x", "zx", "pc9800",
                 "pc8800", "amstradcpc", "pico8", "scummvm", "appleii", "mac", "enterprise",
-                "ti83", "j2me", "intellivision", "megaduck", "cdi"
+                "ti83", "j2me", "intellivision", "megaduck", "cdi", "arduboy"
             ),
             launchAction = Intent.ACTION_MAIN,
             launchConfig = LaunchConfig.RetroArch(),

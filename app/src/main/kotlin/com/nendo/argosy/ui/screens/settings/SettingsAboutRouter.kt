@@ -184,9 +184,12 @@ internal fun routeObserveAppUpdate(vm: SettingsViewModel) {
                             isDownloading = download is AppUpdateDownload.Downloading && download.tag == tag,
                             downloadProgress = (download as? AppUpdateDownload.Downloading)
                                 ?.takeIf { it.tag == tag }?.progress ?: 0,
+                            awaitingRestart = download is AppUpdateDownload.AwaitingRestart && download.tag == tag,
                             error = when (download) {
                                 is AppUpdateDownload.Failed -> download.message.takeIf { download.tag == tag }
-                                is AppUpdateDownload.Downloading, is AppUpdateDownload.HandedOff -> null
+                                is AppUpdateDownload.Downloading,
+                                is AppUpdateDownload.HandedOff,
+                                is AppUpdateDownload.AwaitingRestart -> null
                                 AppUpdateDownload.Idle -> state.updateCheck.error
                             }
                         )
@@ -293,7 +296,11 @@ internal fun routeInstallUpdate(vm: SettingsViewModel, fresh: Boolean) {
 internal fun routeUpdateAction(vm: SettingsViewModel, action: AboutUpdateAction) {
     val check = vm._uiState.value.updateCheck
     when (action) {
-        AboutUpdateAction.PRIMARY -> if (check.updateAvailable) routeInstallUpdate(vm, fresh = false) else routeCheckForUpdates(vm)
+        AboutUpdateAction.PRIMARY -> when {
+            check.awaitingRestart -> vm.appUpdateManager.restartToFinish()
+            check.updateAvailable -> routeInstallUpdate(vm, fresh = false)
+            else -> routeCheckForUpdates(vm)
+        }
         AboutUpdateAction.REDOWNLOAD -> routeInstallUpdate(vm, fresh = true)
         AboutUpdateAction.CHANGELOG -> routeOpenChangelog(vm)
     }

@@ -28,6 +28,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -92,6 +93,30 @@ class AppUpdateManagerTest {
         awaitDownload { it is AppUpdateDownload.HandedOff }
 
         verify(exactly = 1) { installer.installApk(any(), any()) }
+    }
+
+    @Test
+    fun `a persistent system install stages the update for the restart instead of opening the installer`() {
+        every { installer.updatesOnRestart(any()) } returns true
+        server.enqueue(MockResponse().setBody(Buffer().write(bytes)))
+
+        manager.install(release)
+        awaitDownload { it is AppUpdateDownload.AwaitingRestart }
+
+        verify(exactly = 1) { installer.stageForRestart(any(), any()) }
+        verify(exactly = 0) { installer.installApk(any(), any()) }
+    }
+
+    @Test
+    fun `a staging the package manager refuses reports the failure`() {
+        every { installer.updatesOnRestart(any()) } returns true
+        every { installer.stageForRestart(any(), any()) } throws IOException("Failure [INSTALL_FAILED_VERIFICATION_FAILURE]")
+        server.enqueue(MockResponse().setBody(Buffer().write(bytes)))
+
+        manager.install(release)
+        val failed = awaitDownload { it is AppUpdateDownload.Failed } as AppUpdateDownload.Failed
+
+        assertEquals("Failure [INSTALL_FAILED_VERIFICATION_FAILURE]", failed.message)
     }
 
     @Test

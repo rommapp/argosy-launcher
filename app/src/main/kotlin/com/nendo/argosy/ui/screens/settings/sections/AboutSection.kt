@@ -281,6 +281,9 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                                 )
                         updateCheck.isChecking -> checkTitle to
                             stringResource(R.string.settings_about_update_subtitle_checking)
+                        updateCheck.awaitingRestart ->
+                            stringResource(R.string.settings_about_update_title_available) to
+                                stringResource(R.string.settings_about_update_subtitle_restart, latestVersion)
                         updateCheck.error != null -> checkTitle to
                             stringResource(R.string.settings_about_update_subtitle_error, updateCheck.error)
                         updateCheck.updateAvailable && updateCheck.isSkipped ->
@@ -300,10 +303,10 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                             stringResource(R.string.settings_about_update_subtitle_on_prerelease)
                         else -> checkTitle to null
                     }
-                    val primaryLabel = if (updateCheck.updateAvailable) {
-                        stringResource(R.string.settings_about_update_action_install)
-                    } else {
-                        stringResource(R.string.settings_about_update_action_check)
+                    val primaryLabel = when {
+                        updateCheck.awaitingRestart -> stringResource(R.string.settings_about_update_action_restart)
+                        updateCheck.updateAvailable -> stringResource(R.string.settings_about_update_action_install)
+                        else -> stringResource(R.string.settings_about_update_action_check)
                     }
                     val redownloadLabel = stringResource(R.string.settings_about_update_action_redownload)
                     val changelogLabel = stringResource(R.string.settings_about_update_action_changelog)

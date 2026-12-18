@@ -24,5 +24,6 @@ sealed interface AppUpdateDownload {
     data object Idle : AppUpdateDownload
     data class Downloading(val tag: String, val progress: Int) : AppUpdateDownload
     data class HandedOff(val tag: String) : AppUpdateDownload
+    data class AwaitingRestart(val tag: String) : AppUpdateDownload
     data class Failed(val tag: String, val message: String) : AppUpdateDownload
 }

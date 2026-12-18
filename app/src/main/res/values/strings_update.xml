@@ -29,6 +29,14 @@
     <string name="update_prompt_downloading">Downloading... %1$d%%</string>
     <!-- Status line when the download stopped before it finished. -->
     <string name="update_prompt_download_failed">The download did not finish. Choose Install to try again.</string>
+    <!-- Status line once the new version is installed and applies when the device restarts. -->
+    <string name="update_prompt_restart_status">Installed. The update applies when the device restarts.</string>
+    <!-- Prompt button that restarts the device to finish the update. Verb. -->
+    <string name="update_prompt_action_restart">Restart</string>
+    <!-- Button on the update row that restarts the device to finish the update. Verb. -->
+    <string name="settings_about_update_action_restart">Restart</string>
+    <!-- Second line of the update row once the new version applies on the next restart. %1$s is its version number. -->
+    <string name="settings_about_update_subtitle_restart">%1$s applies when the device restarts</string>
     <!-- Shown in the notes panel when the release has no notes. -->
     <string name="update_prompt_notes_empty">This release has no notes.</string>
     <!-- Footer hint for the stick that scrolls the release notes. Verb. -->

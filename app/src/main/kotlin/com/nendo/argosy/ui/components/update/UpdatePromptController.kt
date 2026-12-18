@@ -29,7 +29,8 @@ data class UpdatePromptState(
     val bodyScrolls: Int = 0,
     val bodyScrollDirection: Int = 0,
     val downloadProgress: Int? = null,
-    val failed: Boolean = false
+    val failed: Boolean = false,
+    val awaitingRestart: Boolean = false
 ) {
     val focusedAction: UpdatePromptAction get() = UpdatePromptAction.entries[focusIndex]
 }
@@ -64,7 +65,11 @@ class UpdatePromptController @Inject constructor(
         if (release == null) {
             if (open != null && open.downloadProgress == null) close()
         } else if (open == null && idle) {
-            _state.value = UpdatePromptState(release)
+            val staged = manager.download.value
+            _state.value = UpdatePromptState(
+                release,
+                awaitingRestart = staged is AppUpdateDownload.AwaitingRestart && staged.tag == release.tag
+            )
         }
     }
 
@@ -81,6 +86,10 @@ class UpdatePromptController @Inject constructor(
         return when (action) {
             UpdatePromptAction.INSTALL -> {
                 if (open.downloadProgress != null) return InputResult.handled(SoundType.SILENT)
+                if (open.awaitingRestart) {
+                    manager.restartToFinish()
+                    return InputResult.HANDLED
+                }
                 _state.update { it?.copy(failed = false) }
                 manager.install(open.release)
                 InputResult.HANDLED
@@ -118,6 +127,9 @@ class UpdatePromptController @Inject constructor(
                 _state.update { it?.copy(downloadProgress = download.progress, failed = false) }
             }
             is AppUpdateDownload.HandedOff -> if (download.tag == open.release.tag) close()
+            is AppUpdateDownload.AwaitingRestart -> if (download.tag == open.release.tag) {
+                _state.update { it?.copy(downloadProgress = null, failed = false, awaitingRestart = true) }
+            }
             is AppUpdateDownload.Failed -> if (download.tag == open.release.tag) {
                 _state.update { it?.copy(downloadProgress = null, failed = true) }
             }

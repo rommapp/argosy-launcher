@@ -6,7 +6,10 @@ import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import com.nendo.argosy.util.RootScriptRunner
+import com.nendo.argosy.util.RootShell
 import java.io.File
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,6 +45,27 @@ class AppInstaller @Inject constructor() {
 
         context.startActivity(intent)
     }
+
+    /**
+     * True when this install is a persistent system app, which Android refuses to update through
+     * the package installer, and a root route can stage the update for the next boot instead.
+     */
+    fun updatesOnRestart(context: Context): Boolean =
+        StagedUpdate.isPersistentSystemApp(context.applicationInfo.flags) && RootShell.isAvailable
+
+    /**
+     * Stages [apkFile] through root for the next boot, replacing an update staged earlier.
+     * Throws [IOException] when the package manager refuses it.
+     */
+    fun stageForRestart(context: Context, apkFile: File) {
+        val result = RootShell.run(context, StagedUpdate.script(context.packageName, apkFile.absolutePath))
+            ?: throw IOException("The root route did not run the update")
+        if (!StagedUpdate.succeeded(result.exitCode, result.output)) {
+            throw IOException(result.output.lastOrNull { it.isNotBlank() } ?: "The update could not be staged")
+        }
+    }
+
+    fun restart(): Boolean = RootScriptRunner.reboot()
 
     /**
      * The package installer this intent is addressed to, or null when none can be identified.

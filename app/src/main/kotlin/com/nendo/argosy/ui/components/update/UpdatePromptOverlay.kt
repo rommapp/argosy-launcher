@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -177,6 +178,7 @@ private fun UpdatePromptContent(
         val status = when {
             state.downloadProgress != null -> stringResource(R.string.update_prompt_downloading, state.downloadProgress)
             state.failed -> stringResource(R.string.update_prompt_download_failed)
+            state.awaitingRestart -> stringResource(R.string.update_prompt_restart_status)
             else -> null
         }
         if (status != null) {
@@ -192,9 +194,10 @@ private fun UpdatePromptContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             UpdatePromptAction.entries.forEach { action ->
+                val restarts = action == UpdatePromptAction.INSTALL && state.awaitingRestart
                 ActionButton(
-                    label = stringResource(action.labelRes),
-                    icon = action.icon,
+                    label = stringResource(if (restarts) R.string.update_prompt_action_restart else action.labelRes),
+                    icon = if (restarts) Icons.Default.RestartAlt else action.icon,
                     onClick = { onAction(action) },
                     focused = state.focusedAction == action,
                     primary = action == UpdatePromptAction.INSTALL,

@@ -12,6 +12,7 @@ import com.nendo.argosy.data.emulator.background.BackgroundGames
 import com.nendo.argosy.data.emulator.background.RunningApp
 import com.nendo.argosy.data.emulator.background.TaskSnapshots
 import com.nendo.argosy.data.emulator.startExternal
+import com.nendo.argosy.data.launcher.SteamLaunchers
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
@@ -42,9 +43,16 @@ class BackgroundGameLaunch @Inject constructor(
 
     enum class Clear { NOT_RUNNING, CLOSED, CANCELLED }
 
+    /**
+     * The kept-alive app still holding [gameId]. A null [emulatorPackage] is a game launched through a
+     * store launcher such as GameNative, so every known launcher is searched.
+     */
     suspend fun findLive(gameId: Long, variantFileId: Long?, emulatorPackage: String?): RunningApp? {
-        if (emulatorPackage == null || !backgroundGames.keepsAlive(emulatorPackage)) return null
-        return backgroundGames.liveGame(gameId, variantFileId, emulatorPackage)
+        val candidates = emulatorPackage?.let { listOf(it) } ?: SteamLaunchers.all.map { it.packageName }
+        return candidates.firstNotNullOfOrNull { candidate ->
+            if (!backgroundGames.keepsAlive(candidate)) null
+            else backgroundGames.liveGame(gameId, variantFileId, candidate)
+        }
     }
 
     /**

@@ -285,7 +285,14 @@ class GameSessionService : Service() {
         val ownPackage = packageName
         val watchStart = sessionStartTime
         presenceJob = serviceScope.launch {
-            var carried = emptyList<PresenceEvent>()
+            var carried = EmulatorPresenceDecision.servicesStillRunning(
+                permissionHelper.presenceEvents(
+                    this@GameSessionService,
+                    watchStart - PRESENCE_SERVICE_HISTORY_MS,
+                    System.currentTimeMillis()
+                ),
+                emulator
+            )
             var misses = 0
             while (isActive) {
                 delay(PRESENCE_TICK_MS)
@@ -837,6 +844,7 @@ class GameSessionService : Service() {
         private const val MIRROR_REFRESH_MS = 5_000L
         private const val PRESENCE_TICK_MS = 2_000L
         private const val PRESENCE_LOOKBACK_MS = 2 * 60 * 1000L
+        private const val PRESENCE_SERVICE_HISTORY_MS = 24 * 60 * 60 * 1000L
         private const val PRESENCE_WAKE_GRACE_MS = 3_000L
         private const val PRESENCE_MISSES_TO_END = 3
         private const val STARTUP_COOLDOWN_MS = 20000L

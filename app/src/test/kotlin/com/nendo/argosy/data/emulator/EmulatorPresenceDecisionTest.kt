@@ -134,6 +134,45 @@ class EmulatorPresenceDecisionTest {
         assertEquals(PresenceVerdict.OWN_APP_IN_FRONT, verdict(events))
     }
 
+    private fun seededBeforeWatch() = EmulatorPresenceDecision.servicesStillRunning(
+        listOf(
+            serviceStarted(1_000, steamService),
+            serviceStarted(1_100, gogService),
+            serviceStopped(2_000, gogService)
+        ),
+        external
+    )
+
+    @Test
+    fun `services seeded from before the watch keep only those still running`() {
+        assertEquals(listOf(serviceStarted(1_000, steamService)), seededBeforeWatch())
+    }
+
+    @Test
+    fun `a service running since before the watch keeps home from closing an adopted session`() {
+        val events = seededBeforeWatch() + listOf(
+            resumed(10_000, emulatorPackage, emulatorActivity),
+            serviceStarted(10_100, gogService),
+            paused(50_000, emulatorPackage, emulatorActivity),
+            resumed(50_010, launcherPackage, "com.other.launcher.Home"),
+            stopped(50_500, emulatorPackage, emulatorActivity),
+            serviceStopped(50_600, gogService)
+        )
+        assertEquals(PresenceVerdict.GONE, verdict(events))
+    }
+
+    @Test
+    fun `quitting an adopted session stops the seeded service and is closed`() {
+        val events = seededBeforeWatch() + listOf(
+            resumed(10_000, emulatorPackage, emulatorActivity),
+            serviceStarted(10_100, gogService),
+            stopped(50_500, emulatorPackage, emulatorActivity),
+            serviceStopped(50_600, gogService),
+            serviceStopped(50_700, steamService)
+        )
+        assertEquals(PresenceVerdict.CLOSED, verdict(events))
+    }
+
     @Test
     fun `service starts carried from an earlier window still close it`() {
         val first = EmulatorPresenceDecision.decide(launchedWithServices(), external, ownPackage, false, now, grace)

@@ -87,6 +87,9 @@ object EmulatorPresenceDecision {
         return PresenceDecision(verdict, emulatorActivities, emulatorServices)
     }
 
+    fun servicesStillRunning(events: List<PresenceEvent>, emulator: EmulatorIdentity): List<PresenceEvent> =
+        startedEmulatorServices(events, emulator).values.filter { it.kind == PresenceEventKind.SERVICE_STARTED }
+
     private fun startedEmulatorServices(
         events: List<PresenceEvent>,
         emulator: EmulatorIdentity

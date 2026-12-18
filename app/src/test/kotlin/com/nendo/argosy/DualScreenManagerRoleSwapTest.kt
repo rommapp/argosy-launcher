@@ -6,6 +6,7 @@ import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.domain.model.PresentationStat
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -497,8 +498,9 @@ class DualScreenManagerRoleSwapTest {
     }
 
     @Test
-    fun `a single-screen launcher focus holds the session and ends it when the hold runs out`() {
-        val launch = launcherFocusedDuringLaunch(liveAtStart = false, dualScreen = false)
+    fun `a launcher focus over a game Argosy keeps alive holds the session and ends it when the hold runs out`() {
+        val launch = launcherFocusedDuringLaunch(liveAtStart = false, dualScreen = true)
+        coEvery { launch.sessionEnd.holdsWhileAway(any()) } returns true
         val onExpired = slot<suspend () -> Unit>()
         every { launch.sessionTracker.holdWhileAway(capture(onExpired)) } returns Unit
 
@@ -512,6 +514,19 @@ class DualScreenManagerRoleSwapTest {
         testScope.backgroundScope.launch { onExpired.captured() }
         testScope.testScheduler.runCurrent()
 
+        verify(exactly = 1) { launch.sessionEnd.endClosedSession() }
+        verify(exactly = 1) { sessionStateStore.clearSession() }
+    }
+
+    @Test
+    fun `a launcher focus over a game Argosy cannot keep alive ends the session at once`() {
+        val launch = launcherFocusedDuringLaunch(liveAtStart = false, dualScreen = false)
+        coEvery { launch.sessionEnd.holdsWhileAway(any()) } returns false
+
+        manager.onLauncherWindowFocused(launch.activity)
+        testScope.testScheduler.runCurrent()
+
+        verify(exactly = 0) { launch.sessionTracker.holdWhileAway(any()) }
         verify(exactly = 1) { launch.sessionEnd.endClosedSession() }
         verify(exactly = 1) { sessionStateStore.clearSession() }
     }

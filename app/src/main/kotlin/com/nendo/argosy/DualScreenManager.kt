@@ -921,7 +921,7 @@ class DualScreenManager(
             return
         }
         if (_swappedCompanionState.value.externalEmulator) {
-            forceCloseExternalGame()
+            closeExternalGame()
             return
         }
         val gameId = _swappedCompanionState.value.gameId
@@ -933,29 +933,49 @@ class DualScreenManager(
 
     /**
      * Returns to Argosy from the running game, the way Home does: the launcher covers the game's
-     * display, the session ends, and the game stays in the background unless
-     * [SessionEndCoordinator.stopsAfterLeavingScreen] closes it.
+     * display, or the main display when the game's is unknown. The launcher gaining focus then puts
+     * the session on hold or ends it, by [SessionEndCoordinator.holdsWhileAway].
      */
     fun returnToArgosy() {
         if (!_swappedIsGameActive.value) return
-        val gameDisplay = emulatorDisplayId ?: sessionStateStore.getEmulatorDisplayId() ?: run {
-            Log.w(TAG, "Return to Argosy: the external game's display is unknown")
-            return
-        }
+        coverForReturn(gameDisplayForReturn())
+    }
+
+    private fun gameDisplayForReturn(): Int? {
+        val gameDisplay = emulatorDisplayId ?: sessionStateStore.getEmulatorDisplayId()
+            ?: return android.view.Display.DEFAULT_DISPLAY.also {
+                Log.w(TAG, "Return to Argosy: the game's display is unknown, covering the main display")
+            }
         val roles = displayAffinityHelper.getRoleDisplayIds(_isRolesSwapped.value)
         if (roles == null || (gameDisplay != roles.first && gameDisplay != roles.second)) {
             Log.w(TAG, "Return to Argosy: game display $gameDisplay holds no launcher role ($roles)")
+            return null
+        }
+        return gameDisplay
+    }
+
+    private fun coverForReturn(gameDisplay: Int?) {
+        if (gameDisplay == null) {
+            notificationManager.showError(
+                com.nendo.argosy.core.notification.NotificationText.Res(R.string.dual_dashboard_return_failed)
+            )
             return
         }
         coverGameDisplay(gameDisplay)
     }
 
-    private fun forceCloseExternalGame() {
-        if (!_swappedCompanionState.value.externalEmulator) return
-        val emulatorPackage = sessionStateStore.getEmulatorPackage() ?: return
+    private fun closeExternalGame() {
+        val emulatorPackage = sessionStateStore.getEmulatorPackage()
+        val gameDisplay = gameDisplayForReturn()
         activityIndependentScope.launch {
-            sessionEndCoordinator.stopBackgroundEmulator(emulatorPackage)
-            withContext(Dispatchers.Main) { returnToArgosy() }
+            if (emulatorPackage != null) {
+                runCatching { sessionEndCoordinator.stopBackgroundEmulator(emulatorPackage) }
+                    .onFailure { Log.w(TAG, "Close game: could not stop $emulatorPackage", it) }
+            }
+            withContext(Dispatchers.Main) {
+                endSessionAfterEmulatorLeft()
+                coverForReturn(gameDisplay)
+            }
         }
     }
 
@@ -2200,10 +2220,9 @@ class DualScreenManager(
         }
     }
 
-    private fun holdsSessionWhileAway(): Boolean {
-        if (_isDualScreenDevice.value) return false
+    private suspend fun holdsSessionWhileAway(): Boolean {
         val emulatorPackage = playSessionTracker.activeSession.value?.emulatorPackage ?: return false
-        return emulatorPackage != com.nendo.argosy.data.emulator.EmulatorRegistry.BUILTIN_PACKAGE
+        return sessionEndCoordinator.holdsWhileAway(emulatorPackage)
     }
 
     val homeAppsList: List<String>

@@ -38,6 +38,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import com.nendo.argosy.data.emulator.background.KeepAlivePolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -92,6 +93,8 @@ class SessionEndCoordinatorTest {
         Dispatchers.resetMain()
     }
 
+    private val keepAlivePolicy: KeepAlivePolicy = mockk(relaxed = true)
+
     private fun coordinator() = SessionEndCoordinator(
         application = mockk(relaxed = true),
         playSessionTracker = playSessionTracker,
@@ -102,8 +105,29 @@ class SessionEndCoordinatorTest {
         savePathValidator = savePathValidator,
         gameLauncher = gameLauncher,
         launchProgressTracker = launchProgressTracker,
-        keepAlivePolicy = mockk(relaxed = true)
+        keepAlivePolicy = keepAlivePolicy
     )
+
+    @Test
+    fun `an emulator Argosy can keep alive goes on hold when the player returns to Argosy`() = runTest {
+        coEvery { keepAlivePolicy.keepsAlive(emulatorPackage) } returns true
+
+        assertTrue(coordinator().holdsWhileAway(emulatorPackage))
+    }
+
+    @Test
+    fun `an emulator Argosy cannot keep alive counts as closed when the player returns to Argosy`() = runTest {
+        coEvery { keepAlivePolicy.keepsAlive(emulatorPackage) } returns false
+
+        assertFalse(coordinator().holdsWhileAway(emulatorPackage))
+    }
+
+    @Test
+    fun `a built-in game never goes on hold when the player returns to Argosy`() = runTest {
+        coEvery { keepAlivePolicy.keepsAlive(EmulatorRegistry.BUILTIN_PACKAGE) } returns true
+
+        assertFalse(coordinator().holdsWhileAway(EmulatorRegistry.BUILTIN_PACKAGE))
+    }
 
     private fun TestScope.recordRunning(coordinator: SessionEndCoordinator): List<Boolean> {
         val values = mutableListOf<Boolean>()

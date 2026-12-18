@@ -30,7 +30,6 @@
     <string name="dual_dashboard_exit_return">Zurück zu Argosy</string>
     <string name="dual_dashboard_exit_title">Spiel verlassen?</string>
     <string name="dual_dashboard_exit_message">Zurück zu Argosy lässt das Spiel im Hintergrund weiterlaufen. Spiel schließen beendet es, und alles, was im Spiel nicht gespeichert ist, geht verloren.</string>
-    <string name="dual_dashboard_exit_message_return_only">Das Spiel läuft im Hintergrund weiter, während du in Argosy bist.</string>
     <string name="dual_dashboard_exit_close">Spiel schließen</string>
     <string name="dual_dashboard_rail_page">S. %1$d</string>
     <string name="dual_dashboard_rail_percent">%1$d%%</string>

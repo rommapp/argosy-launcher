@@ -70,6 +70,7 @@ internal fun settingsRailRows(entries: List<SettingsRailEntry>): List<SettingsRa
 
 internal fun settingsRailBadgeCount(entry: SettingsRailEntry, state: SettingsUiState): Int = when (entry) {
     SettingsRailEntry.BUILTIN_EMULATOR -> state.emulators.coreUpdatesAvailable
+    SettingsRailEntry.MANAGED_INSTALLERS -> state.managedInstallers.rows.count { it.updateAvailable }
     else -> 0
 }
 

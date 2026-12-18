@@ -106,7 +106,8 @@ data class VersionInfo(
 
 @Singleton
 class UpdateRepository @Inject constructor(
-    private val appPreferencesRepository: AppPreferencesRepository
+    private val appPreferencesRepository: AppPreferencesRepository,
+    private val budgetTracker: GitHubBudgetTracker
 ) {
 
     companion object {
@@ -167,6 +168,7 @@ class UpdateRepository @Inject constructor(
 
         val client = OkHttpClient.Builder()
             .withPinnedHostTrust()
+            .addInterceptor(budgetTracker.interceptor)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .build()

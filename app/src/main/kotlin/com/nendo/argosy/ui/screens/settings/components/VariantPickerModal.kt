@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
+import com.nendo.argosy.data.emulator.ApkAssetMatcher
 import com.nendo.argosy.util.formatBytes
 import com.nendo.argosy.ui.common.variantLabelText
 import com.nendo.argosy.ui.components.FocusedScroll
@@ -84,7 +85,9 @@ private fun VariantPickerItem(
     onClick: () -> Unit
 ) {
     OptionItem(
-        label = variantLabelText(variant.variant),
+        label = ApkAssetMatcher.extractVariantFromAssetName(variant.assetName)
+            ?.let { variantLabelText(it) }
+            ?: variant.assetName,
         subtext = formatBytes(variant.fileSize),
         isFocused = isFocused,
         onClick = onClick

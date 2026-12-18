@@ -28,28 +28,17 @@ sealed class ReleaseLookup {
     data class Failed(val code: Int?) : ReleaseLookup()
 }
 
-data class GitHubBudget(
-    val remaining: Int?,
-    val limit: Int?,
-    val resetAt: Instant?
-)
-
-/**
- * The one place Argosy asks GitHub for a release.
- *
- * Unauthenticated callers share a single 60-per-hour allowance keyed on the public IP, and a
- * conditional request that answers 304 still spends from it, so an ETag buys nothing here. Holding
- * every caller behind one object is what makes the remaining allowance knowable at all: separate
- * clients each see their own responses and none of them can tell how much is left.
- */
 @Singleton
-class GitHubReleaseClient @Inject constructor() {
+class GitHubReleaseClient @Inject constructor(
+    private val budgetTracker: GitHubBudgetTracker
+) {
 
     private val api: GitHubApi = Retrofit.Builder()
         .baseUrl(API_BASE)
         .client(
             OkHttpClient.Builder()
                 .withPinnedHostTrust()
+                .addInterceptor(budgetTracker.interceptor)
                 .connectTimeout(30, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
                 .build()
@@ -60,11 +49,6 @@ class GitHubReleaseClient @Inject constructor() {
 
     private val mutex = Mutex()
     private val cache = mutableMapOf<String, CachedRelease>()
-
-    @Volatile
-    private var budget = GitHubBudget(remaining = null, limit = null, resetAt = null)
-
-    fun budget(): GitHubBudget = budget
 
     /**
      * The newest published release of [owner]/[repo]. With [includePrereleases] the newest
@@ -83,7 +67,7 @@ class GitHubReleaseClient @Inject constructor() {
                 ?.takeIf { it.isFresh() }
                 ?.let { return@withContext ReleaseLookup.Found(it.release) }
 
-            exhaustedUntil()?.let { return@withContext ReleaseLookup.RateLimited(it) }
+            budgetTracker.exhaustedUntil()?.let { return@withContext ReleaseLookup.RateLimited(it) }
 
             val lookup = try {
                 if (includePrereleases) newestListedRelease(owner, repo) else githubLatestRelease(owner, repo)
@@ -100,7 +84,6 @@ class GitHubReleaseClient @Inject constructor() {
 
     private suspend fun githubLatestRelease(owner: String, repo: String): ReleaseLookup {
         val response = api.getRepoLatestRelease(owner, repo)
-        recordBudget(response)
         return when {
             response.isSuccessful -> response.body()?.let { ReleaseLookup.Found(it) }
                 ?: ReleaseLookup.Failed(response.code())
@@ -110,7 +93,6 @@ class GitHubReleaseClient @Inject constructor() {
 
     private suspend fun newestListedRelease(owner: String, repo: String): ReleaseLookup {
         val response = api.getRepoReleases(owner, repo, perPage = PRERELEASE_PAGE_SIZE)
-        recordBudget(response)
         return when {
             response.isSuccessful -> {
                 val releases = response.body() ?: return ReleaseLookup.Failed(response.code())
@@ -122,7 +104,7 @@ class GitHubReleaseClient @Inject constructor() {
 
     private fun failedLookup(response: Response<*>): ReleaseLookup = when {
         response.code() == 404 -> ReleaseLookup.NotFound
-        isRateLimited(response) -> ReleaseLookup.RateLimited(budget.resetAt)
+        isRateLimited(response) -> ReleaseLookup.RateLimited(budgetTracker.budget().resetAt)
         else -> ReleaseLookup.Failed(response.code())
     }
 
@@ -136,28 +118,9 @@ class GitHubReleaseClient @Inject constructor() {
     private fun cacheKey(owner: String, repo: String, includePrereleases: Boolean): String =
         if (includePrereleases) "$owner/$repo+prereleases" else "$owner/$repo"
 
-    private fun exhaustedUntil(): Instant? {
-        val remaining = budget.remaining ?: return null
-        if (remaining > 0) return null
-        val resetAt = budget.resetAt ?: return null
-        return resetAt.takeIf { it.isAfter(Instant.now()) }
-    }
-
     private fun isRateLimited(response: Response<*>): Boolean {
         if (response.code() == 429) return true
-        return response.code() == 403 && budget.remaining == 0
-    }
-
-    private fun recordBudget(response: Response<*>) {
-        val headers = response.headers()
-        val remaining = headers["x-ratelimit-remaining"]?.toIntOrNull()
-        val limit = headers["x-ratelimit-limit"]?.toIntOrNull()
-        val resetAt = headers["x-ratelimit-reset"]?.toLongOrNull()?.let(Instant::ofEpochSecond)
-        if (remaining == null && limit == null && resetAt == null) return
-        budget = GitHubBudget(remaining = remaining, limit = limit, resetAt = resetAt)
-        if (remaining != null && remaining <= 5) {
-            Logger.warn(TAG, "GitHub allowance low: $remaining left, resets at $resetAt")
-        }
+        return response.code() == 403 && budgetTracker.budget().remaining == 0
     }
 
     private data class CachedRelease(val release: GitHubRelease, val fetchedAt: Instant) {

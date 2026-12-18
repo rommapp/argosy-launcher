@@ -45,7 +45,8 @@ sealed class EmulatorUpdateCheckResult {
 
 @Singleton
 class EmulatorUpdateRepository @Inject constructor(
-    private val emulatorUpdateDao: EmulatorUpdateDao
+    private val emulatorUpdateDao: EmulatorUpdateDao,
+    private val budgetTracker: GitHubBudgetTracker
 ) {
     companion object {
         private const val TAG = "EmulatorUpdateRepo"
@@ -130,6 +131,7 @@ class EmulatorUpdateRepository @Inject constructor(
 
     private val httpClient = OkHttpClient.Builder()
         .withPinnedHostTrust()
+        .addInterceptor(budgetTracker.interceptor)
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .build()
@@ -286,7 +288,8 @@ class EmulatorUpdateRepository @Inject constructor(
 
             val matchResult = ApkAssetMatcher.matchApk(
                 assets = release.assets,
-                storedVariant = storedVariant
+                storedVariant = storedVariant,
+                releaseTag = release.tagName
             )
 
             if (matchResult is ApkMatchResult.NoMatch) {
@@ -444,7 +447,7 @@ class EmulatorUpdateRepository @Inject constructor(
                     version = version,
                     variants = matchResult.assets.map { asset ->
                         VariantInfo(
-                            variant = ApkAssetMatcher.extractVariantFromAssetName(asset.name) ?: asset.name,
+                            variant = ApkAssetMatcher.variantOf(asset.name, release.tagName),
                             downloadUrl = asset.downloadUrl,
                             assetName = asset.name,
                             assetSize = asset.size

@@ -315,6 +315,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         SaveSyncWorker.schedule(this)
         SocialSyncWorker.schedule(this)
         CoreUpdateCheckWorker.schedule(this)
+        com.nendo.argosy.data.installer.ManagedInstallerUpdateWorker.schedule(this)
         com.nendo.argosy.data.quaypass.QuayPassCredentialRefreshWorker.schedule(this)
         ProcessLifecycleOwner.get().lifecycle.addObserver(foregroundObserver)
         setupStateRepository.start()

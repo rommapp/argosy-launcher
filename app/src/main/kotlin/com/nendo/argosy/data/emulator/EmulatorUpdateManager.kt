@@ -11,6 +11,7 @@ import com.nendo.argosy.data.local.dao.EmulatorUpdateDao
 import com.nendo.argosy.data.local.entity.EmulatorUpdateEntity
 import com.nendo.argosy.data.remote.github.EmulatorUpdateCheckResult
 import com.nendo.argosy.data.remote.github.EmulatorUpdateRepository
+import com.nendo.argosy.data.remote.github.GitHubBudgetTracker
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.nendo.argosy.util.SafeCoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ class EmulatorUpdateManager @Inject constructor(
     private val emulatorDetector: EmulatorDetector,
     private val emulatorUpdateDao: EmulatorUpdateDao,
     private val dataStore: DataStore<Preferences>,
+    private val budgetTracker: GitHubBudgetTracker,
     @ApplicationContext private val context: Context
 ) {
     private val packageManager: PackageManager = context.packageManager
@@ -78,7 +80,7 @@ class EmulatorUpdateManager @Inject constructor(
 
             if (lastCheck == null || Duration.between(lastCheck, now) > CHECK_INTERVAL) {
                 Log.d(TAG, "Check needed: lastCheck=$lastCheck, now=$now")
-                checkForUpdates()
+                checkForUpdates(background = true)
             } else {
                 Log.d(TAG, "Check not needed: last check was ${Duration.between(lastCheck, now).toHours()} hours ago")
             }
@@ -101,7 +103,14 @@ class EmulatorUpdateManager @Inject constructor(
         }
     }
 
-    suspend fun checkForUpdates(ignoreCache: Boolean = false): UpdateCheckState = withContext(Dispatchers.IO) {
+    /**
+     * Checks every installed emulator that has a release source. A [background] check stops at
+     * the first emulator the GitHub allowance can't spare and leaves the 24-hour mark unset.
+     */
+    suspend fun checkForUpdates(
+        ignoreCache: Boolean = false,
+        background: Boolean = false
+    ): UpdateCheckState = withContext(Dispatchers.IO) {
         if (_checkState.value is UpdateCheckState.Checking) {
             return@withContext _checkState.value
         }
@@ -132,8 +141,14 @@ class EmulatorUpdateManager @Inject constructor(
             Log.d(TAG, "Checking ${emulatorsToCheck.size} emulators for updates: ${emulatorsToCheck.map { it.id }}")
 
             var updatesFound = 0
+            var stoodDown = false
 
             for (emulatorDef in emulatorsToCheck) {
+                if (background && !budgetTracker.sparesBackgroundCheck()) {
+                    Log.d(TAG, "GitHub allowance low, leaving ${emulatorDef.id} and the rest for later")
+                    stoodDown = true
+                    break
+                }
                 val installed = installedEmulators.find { it.def.packageName == emulatorDef.packageName }
                 val installedVersion = installed?.let { getInstalledVersion(it.def.packageName) }
 
@@ -171,7 +186,7 @@ class EmulatorUpdateManager @Inject constructor(
                 }
             }
 
-            if (!ignoreCache) {
+            if (!ignoreCache && !stoodDown) {
                 setLastCheckTime(Instant.now())
             }
 

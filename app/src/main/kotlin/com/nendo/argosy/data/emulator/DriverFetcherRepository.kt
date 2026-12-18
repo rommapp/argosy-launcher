@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Environment
 import com.nendo.argosy.data.remote.github.GitHubApi
 import com.nendo.argosy.data.remote.github.GitHubAsset
+import com.nendo.argosy.data.remote.github.GitHubBudgetTracker
 import com.nendo.argosy.data.remote.github.GitHubRelease
 import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.data.storage.StorageAttributionRepository
@@ -31,7 +32,8 @@ import javax.inject.Singleton
 @Singleton
 class DriverFetcherRepository @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val attributionRepository: StorageAttributionRepository
+    private val attributionRepository: StorageAttributionRepository,
+    private val budgetTracker: GitHubBudgetTracker
 ) {
 
     enum class SortMode { Default, PublishTime }
@@ -86,6 +88,7 @@ class DriverFetcherRepository @Inject constructor(
     private val httpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .withPinnedHostTrust()
+            .addInterceptor(budgetTracker.interceptor)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
             .followRedirects(true)

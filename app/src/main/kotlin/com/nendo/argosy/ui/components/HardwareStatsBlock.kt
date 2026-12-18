@@ -38,7 +38,7 @@ import kotlin.math.roundToInt
 
 private const val METER_SCALE = 1000L
 private const val SPARKLINE_MIN_RANGE_C = 10f
-private const val SPARKLINE_MIN_RANGE_RPM = 2000f
+private const val SPARKLINE_MIN_RANGE_LOAD = 0.2f
 
 @Composable
 internal fun HardwareStatsBlock(stats: HardwareStatsUi) {
@@ -97,10 +97,10 @@ private fun CoolingTile(stats: HardwareStatsUi, modifier: Modifier) {
         label = stringResource(R.string.ui_quick_settings_stats_fan),
         tempC = stats.batteryTempC,
         load = stats.fanLoad,
-        history = stats.fanRpmHistory,
+        history = stats.fanLoadHistory,
         modifier = modifier,
         historyColor = MaterialTheme.colorScheme.primary,
-        historyMinRange = SPARKLINE_MIN_RANGE_RPM,
+        historyMinRange = SPARKLINE_MIN_RANGE_LOAD,
         tempIsBattery = true
     )
 }

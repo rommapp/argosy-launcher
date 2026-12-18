@@ -12,7 +12,7 @@ data class HardwareStatsUi(
     val gpuTempC: Float? = null,
     val gpuTempHistory: List<Float> = emptyList(),
     val fanRpm: Int? = null,
-    val fanRpmHistory: List<Float> = emptyList(),
+    val fanLoadHistory: List<Float> = emptyList(),
     val fanLoad: Float? = null,
     val batteryTempC: Float? = null,
     val batteryTempHistory: List<Float> = emptyList()
@@ -26,7 +26,7 @@ data class HardwareStatsUi(
         const val HISTORY_SIZE = 30
 
         /**
-         * Builds the next reading from [sample], appending its temperatures to the history kept in
+         * Builds the next reading from [sample], appending its temperatures and fan drive to the history kept in
          * [previous]. A null [previous] starts the history over.
          */
         fun from(sample: HardwareSample, previous: HardwareStatsUi?): HardwareStatsUi = HardwareStatsUi(
@@ -40,7 +40,7 @@ data class HardwareStatsUi(
             gpuTempC = sample.gpuTempC,
             gpuTempHistory = appended(previous?.gpuTempHistory, sample.gpuTempC),
             fanRpm = sample.fanRpm,
-            fanRpmHistory = appended(previous?.fanRpmHistory, sample.fanRpm?.toFloat()),
+            fanLoadHistory = appended(previous?.fanLoadHistory, sample.fanFraction),
             fanLoad = sample.fanFraction,
             batteryTempC = sample.batteryTempC,
             batteryTempHistory = appended(previous?.batteryTempHistory, sample.batteryTempC)

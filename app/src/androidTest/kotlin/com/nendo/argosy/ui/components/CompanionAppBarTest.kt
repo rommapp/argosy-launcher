@@ -92,7 +92,7 @@ class CompanionAppBarTest {
                     CompanionAppBar(
                         apps = apps.value,
                         onAppClick = {},
-                        maximumWidth = if (overflow) 280.dp else 600.dp,
+                        modifier = Modifier.width((if (overflow) 280.dp else 600.dp) / DOCK_MAXIMUM_WIDTH_FRACTION),
                         reorder = session.value,
                         onReorderStart = { packageName ->
                             session.value = DockReorderSession.lift(1, false, original, original, packageName)
@@ -150,11 +150,10 @@ class CompanionAppBarTest {
         compose.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides direction) {
                 MaterialTheme {
-                    Box(Modifier.width(440.dp)) {
+                    Box(Modifier.width(400.dp / DOCK_MAXIMUM_WIDTH_FRACTION)) {
                         CompanionAppBar(
                             apps = apps.value,
                             onAppClick = {},
-                            maximumWidth = 400.dp,
                             reorder = session.value,
                             onReorderStart = { packageName ->
                                 session.value = DockReorderSession.lift(1, false, original, original, packageName)
@@ -222,8 +221,9 @@ class CompanionAppBarTest {
                     CompanionAppBar(
                         apps = listOf(packageName),
                         onAppClick = { launchedPackage = it },
-                        maximumWidth = 104.dp,
-                        modifier = Modifier.padding(horizontal = Dimens.spacingMd)
+                        modifier = Modifier
+                            .width(104.dp / DOCK_MAXIMUM_WIDTH_FRACTION + Dimens.spacingMd * 2)
+                            .padding(horizontal = Dimens.spacingMd)
                     )
                 }
             }

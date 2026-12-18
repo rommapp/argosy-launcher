@@ -27,6 +27,27 @@ class LockScreenArtDrawRuleTest {
     }
 
     @Test
+    fun `an external emulator in front at sleep shows the game`() {
+        assertTrue(LockScreenArtManager.gameInFrontAtSleep("org.retroarch", isStream = false, emulatorOnScreen = true))
+    }
+
+    @Test
+    fun `an external emulator the player backed out of puts the session on hold`() {
+        assertFalse(LockScreenArtManager.gameInFrontAtSleep("org.retroarch", isStream = false, emulatorOnScreen = false))
+    }
+
+    @Test
+    fun `no usage access keeps the game on the lock screen`() {
+        assertTrue(LockScreenArtManager.gameInFrontAtSleep("org.retroarch", isStream = false, emulatorOnScreen = null))
+    }
+
+    @Test
+    fun `built-in and streamed games are never put on hold by the emulator check`() {
+        assertTrue(LockScreenArtManager.gameInFrontAtSleep("argosy.builtin.libretro", isStream = false, emulatorOnScreen = false))
+        assertTrue(LockScreenArtManager.gameInFrontAtSleep("org.retroarch", isStream = true, emulatorOnScreen = false))
+    }
+
+    @Test
     fun `outside a play session the library art may draw`() {
         assertTrue(LockScreenArtManager.mayDraw(gameId = null, shownKey = null, isLaunch = false))
     }

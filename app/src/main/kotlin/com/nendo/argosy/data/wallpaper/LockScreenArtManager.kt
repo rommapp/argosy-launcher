@@ -13,10 +13,12 @@ import android.os.SystemClock
 import android.view.Display
 import android.view.Surface
 import com.nendo.argosy.data.emulator.ActiveSession
+import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.util.PermissionHelper
 import com.nendo.argosy.util.SafeCoroutineScope
 import com.nendo.argosy.util.SecondaryHomeComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -44,6 +46,7 @@ private const val TAG = "LockScreenArt"
 private const val COVER_LOAD_BATCH = 8
 private const val LAUNCH_DRAW_BUDGET_MS = 2_000L
 private const val SLEEP_UPDATE_BUDGET_MS = 8_000L
+private const val SLEEP_DRAW_BUDGET_MS = 3_000L
 private const val STEAM_READ_BUDGET_MS = 7_000L
 private const val WAKE_LOCK_TAG = "argosy:lockscreen"
 internal const val PREVIEW_RETRY_MS = 2_000L
@@ -57,13 +60,15 @@ class LockScreenArtManager @Inject constructor(
     private val scenes: LockScreenScenes,
     private val inGame: InGameLockScreen,
     private val composer: InGameComposer,
-    private val images: LockScreenImages
+    private val images: LockScreenImages,
+    private val permissionHelper: PermissionHelper
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, TAG)
     private val mutex = Mutex()
     private var shownKey: String? = null
     @Volatile private var libraryRefresh: Job? = null
     @Volatile private var shownGame: InGameArt? = null
+    @Volatile private var onHoldGame: OnHoldGame? = null
     @Volatile private var sleepUpdate: Job? = null
     @Volatile private var lastShot: SessionShot? = null
 
@@ -75,7 +80,12 @@ class LockScreenArtManager @Inject constructor(
 
     private class LoadedScene(val scene: LockScreenScene, val game: InGameArt?)
 
+    private class OnHoldGame(val art: InGameArt, val key: String?)
+
     companion object {
+        internal fun gameInFrontAtSleep(emulatorPackage: String, isStream: Boolean, emulatorOnScreen: Boolean?): Boolean =
+            isStream || emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE || emulatorOnScreen != false
+
         internal fun mayDraw(gameId: Long?, shownKey: String?, isLaunch: Boolean): Boolean =
             isLaunch || gameId == null || shownKey?.startsWith("game:$gameId:") == true
 
@@ -104,17 +114,54 @@ class LockScreenArtManager @Inject constructor(
         val sleptAt = System.currentTimeMillis()
         sleepUpdate?.cancel()
         val session = playSessionTracker.activeSession.value
-        val game = shownGame?.takeIf { it.gameId == session?.gameId }
         sleepUpdate = scope.launch {
-            if (session != null && game != null) updateInGame(session, game, sleptAt) else refresh()
+            if (session == null) {
+                refresh()
+                return@launch
+            }
+            if (!isInFront(session)) {
+                Logger.debug(TAG, "onSleep: the game is not in front, the session is on hold | gameId=${session.gameId}")
+                holdGameArt(session)
+                refresh(gameId = null)
+                return@launch
+            }
+            updateInGame(session, sleptAt)
         }
     }
 
-    private suspend fun updateInGame(session: ActiveSession, game: InGameArt, sleptAt: Long) {
+    private fun isInFront(session: ActiveSession): Boolean {
+        val isStream = session.streamClaim != null
+        val external = !isStream && session.emulatorPackage != EmulatorRegistry.BUILTIN_PACKAGE
+        val onScreen = if (external) permissionHelper.isPackageOnScreenOrRecent(context, session.emulatorPackage) else null
+        return gameInFrontAtSleep(session.emulatorPackage, isStream, onScreen)
+    }
+
+    private suspend fun holdGameArt(session: ActiveSession) = mutex.withLock {
+        val shown = shownGame?.takeIf { it.gameId == session.gameId } ?: return@withLock
+        onHoldGame = OnHoldGame(shown, shownKey)
+    }
+
+    private suspend fun gameArtFor(session: ActiveSession): InGameArt? = mutex.withLock {
+        shownGame?.takeIf { it.gameId == session.gameId }?.let { return@withLock it }
+        val held = onHoldGame?.takeIf { it.art.gameId == session.gameId } ?: return@withLock null
+        onHoldGame = null
+        shownGame = held.art
+        shownKey = held.key
+        held.art
+    }
+
+    private suspend fun drawGameArt(session: ActiveSession): InGameArt? {
+        Logger.debug(TAG, "onSleep: no art for the game in front yet, drawing it | gameId=${session.gameId}")
+        if (!refresh(session.gameId, artLoadBudgetMs = SLEEP_DRAW_BUDGET_MS)) return null
+        return mutex.withLock { shownGame?.takeIf { it.gameId == session.gameId } }
+    }
+
+    private suspend fun updateInGame(session: ActiveSession, sleptAt: Long) {
         val wakeLock = context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
         wakeLock.acquire(SLEEP_UPDATE_BUDGET_MS)
         try {
+            val game = gameArtFor(session) ?: drawGameArt(session) ?: return
             coroutineScope {
                 val steamRead = async {
                     steamReadOnSleep.read(
@@ -169,7 +216,10 @@ class LockScreenArtManager @Inject constructor(
                 .distinctUntilChanged()
                 .drop(1)
                 .collect { gameId ->
-                    if (gameId == null) libraryRefresh = scope.launch { refresh(gameId = null) }
+                    if (gameId == null) {
+                        onHoldGame = null
+                        libraryRefresh = scope.launch { refresh(gameId = null) }
+                    }
                 }
         }
     }

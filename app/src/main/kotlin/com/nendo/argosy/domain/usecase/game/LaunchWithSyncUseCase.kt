@@ -102,7 +102,7 @@ class LaunchWithSyncUseCase @Inject constructor(
             is PreLaunchSyncResult.NoServerSave -> {
                 emit(SyncState.Complete)
             }
-            is PreLaunchSyncResult.LocalIsNewer -> {
+            is PreLaunchSyncResult.LocalIsNewer, is PreLaunchSyncResult.SnapshotSettled -> {
                 emit(SyncState.Complete)
             }
             is PreLaunchSyncResult.LocalModified -> {
@@ -301,7 +301,7 @@ class LaunchWithSyncUseCase @Inject constructor(
                 emit(SyncProgress.PreLaunch.Downloading(channelName, success = true))
                 emit(SyncProgress.PreLaunch.Launching(channelName))
             }
-            is PreLaunchSyncResult.LocalIsNewer -> {
+            is PreLaunchSyncResult.LocalIsNewer, is PreLaunchSyncResult.SnapshotSettled -> {
                 emit(SyncProgress.PreLaunch.Downloading(channelName, success = true))
                 emit(SyncProgress.PreLaunch.Launching(channelName))
             }

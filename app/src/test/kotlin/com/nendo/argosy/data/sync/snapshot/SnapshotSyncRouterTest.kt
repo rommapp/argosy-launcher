@@ -101,4 +101,24 @@ class SnapshotSyncRouterTest {
         assertTrue(modified.snapshotConflict)
         org.junit.Assert.assertEquals("/saves/lunar.srm", modified.localSavePath)
     }
+
+    @Test
+    fun `a pre-launch snapshot sync with nothing to do reports it settled`() = runBlocking {
+        coEvery { engine.isEligible(5) } returns true
+        coEvery { engine.sync(5, "argosy", null, pushesStates = false) } returns SnapshotSyncResult.UpToDate
+
+        val result = router.preLaunch(5, "argosy", null)
+
+        org.junit.Assert.assertEquals(com.nendo.argosy.data.repository.PreLaunchSyncResult.SnapshotSettled, result)
+    }
+
+    @Test
+    fun `a failed pre-launch snapshot sync launches the local save`() = runBlocking {
+        coEvery { engine.isEligible(5) } returns true
+        coEvery { engine.sync(5, "argosy", null, pushesStates = false) } returns SnapshotSyncResult.Failed("offline")
+
+        val result = router.preLaunch(5, "argosy", null)
+
+        org.junit.Assert.assertEquals(com.nendo.argosy.data.repository.PreLaunchSyncResult.LocalIsNewer, result)
+    }
 }

@@ -193,6 +193,17 @@ class LaunchWithSyncUseCaseTest {
         assertTrue("Expected Launching, got $progress", progress.any { it is SyncProgress.PreLaunch.Launching })
     }
 
+    @Test
+    fun `a settled snapshot sync emits Launching`() = runTest {
+        coEvery {
+            saveSyncRepository.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
+        } returns PreLaunchSyncResult.SnapshotSettled
+
+        val progress = useCase.invokeWithProgress(gameId).toList()
+
+        assertTrue("Expected Launching, got $progress", progress.any { it is SyncProgress.PreLaunch.Launching })
+    }
+
     private val serverSaveTime = Instant.parse("2025-01-15T12:00:00Z")
 
     private fun builtinDownloads(result: SaveSyncResult) {

@@ -68,6 +68,7 @@ sealed class PreLaunchSyncResult {
     data object TimedOut : PreLaunchSyncResult()
     data object NoServerSave : PreLaunchSyncResult()
     data object LocalIsNewer : PreLaunchSyncResult()
+    data object SnapshotSettled : PreLaunchSyncResult()
     data class ServerIsNewer(
         val serverTimestamp: Instant,
         val channelName: String?,

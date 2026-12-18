@@ -53,7 +53,7 @@ class SnapshotSyncRouter @Inject constructor(
                 PreLaunchSyncResult.LocalIsNewer
             }
             SnapshotSyncResult.UpToDate, is SnapshotSyncResult.Pushed, is SnapshotSyncResult.Applied,
-            is SnapshotSyncResult.Branched, is SnapshotSyncResult.HardcoreDowngrade -> PreLaunchSyncResult.LocalIsNewer
+            is SnapshotSyncResult.Branched, is SnapshotSyncResult.HardcoreDowngrade -> PreLaunchSyncResult.SnapshotSettled
         }
     }
 

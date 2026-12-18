@@ -92,7 +92,7 @@ private fun CoolingTile(stats: HardwareStatsUi, modifier: Modifier) {
         return
     }
     StatTile(
-        value = fanSpeedLabel(rpm),
+        value = fanSpeedLabel(rpm, stats.fanLoad),
         label = stringResource(R.string.ui_quick_settings_stats_fan),
         tempC = stats.batteryTempC,
         load = stats.fanLoad,
@@ -206,12 +206,14 @@ internal fun clockLabel(mhz: Int): String =
     }
 
 @Composable
-internal fun fanSpeedLabel(rpm: Int): String =
-    if (rpm >= 10_000) {
-        stringResource(R.string.ui_quick_settings_stats_krpm, rpm / 1000f)
-    } else {
-        stringResource(R.string.ui_quick_settings_stats_rpm, rpm)
-    }
+internal fun fanSpeedLabel(rpm: Int, load: Float?): String = when {
+    rpm == 0 && load != null && load > 0f ->
+        stringResource(R.string.ui_quick_settings_stats_fan_percent, (load * PERCENT).roundToInt())
+    rpm >= 10_000 -> stringResource(R.string.ui_quick_settings_stats_krpm, rpm / 1000f)
+    else -> stringResource(R.string.ui_quick_settings_stats_rpm, rpm)
+}
+
+private const val PERCENT = 100
 
 @Composable
 internal fun temperatureLabel(tempC: Float): String =

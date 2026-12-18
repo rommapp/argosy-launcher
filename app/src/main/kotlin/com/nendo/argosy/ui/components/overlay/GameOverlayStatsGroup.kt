@@ -11,7 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.nendo.argosy.ui.common.OverlayReadout
+import com.nendo.argosy.ui.common.icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -34,7 +38,13 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 internal sealed interface StatsReadout {
     data class Battery(val level: Int, val charging: Boolean) : StatsReadout
-    data class Label(val key: String, val text: String, val monospace: Boolean, val highlighted: Boolean) : StatsReadout
+    data class Label(
+        val key: String,
+        val text: String,
+        val monospace: Boolean,
+        val highlighted: Boolean,
+        val wallIcon: ImageVector? = null
+    ) : StatsReadout
 }
 
 @Composable
@@ -49,7 +59,15 @@ internal fun statsReadouts(layout: GameOverlayLayout, readings: GameOverlayReadi
             add(StatsReadout.Label("session", sessionText(it, now), monospace = true, highlighted = false))
         }
         if (layout.showFps) readings.fps?.let {
-            add(StatsReadout.Label("fps", fpsText(it), monospace = true, highlighted = false))
+            add(
+                StatsReadout.Label(
+                    "fps",
+                    fpsText(it),
+                    monospace = true,
+                    highlighted = false,
+                    wallIcon = OverlayReadout.FPS.icon
+                )
+            )
         }
         if (layout.showLastSave) readings.lastSaveAtMs?.let {
             val fresh = now - it < ComponentDefaults.GameOverlay.newReadoutHighlightMs
@@ -101,7 +119,8 @@ internal fun StatsGroup(
                     readout,
                     Modifier
                         .overlaySurface(fill, shape, outlined, outline)
-                        .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
+                        .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
+                    onWall = true
                 )
             }
         }
@@ -140,7 +159,7 @@ internal fun StatsGroup(
 }
 
 @Composable
-private fun ReadoutContent(readout: StatsReadout, modifier: Modifier) {
+private fun ReadoutContent(readout: StatsReadout, modifier: Modifier, onWall: Boolean = false) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     when (readout) {
@@ -169,12 +188,23 @@ private fun ReadoutContent(readout: StatsReadout, modifier: Modifier) {
                 )
             }
         }
-        is StatsReadout.Label -> Text(
-            text = readout.text,
-            style = if (readout.monospace) type.caption.copy(fontFamily = type.fact.fontFamily) else type.caption,
-            color = if (readout.highlighted) theme.accent else theme.textPrimary,
-            maxLines = 1,
-            modifier = modifier
-        )
+        is StatsReadout.Label -> {
+            val color = if (readout.highlighted) theme.accent else theme.textPrimary
+            Row(
+                modifier = modifier,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+            ) {
+                readout.wallIcon?.takeIf { onWall }?.let {
+                    Icon(imageVector = it, contentDescription = null, tint = color, modifier = Modifier.size(Dimens.iconSm))
+                }
+                Text(
+                    text = readout.text,
+                    style = if (readout.monospace) type.caption.copy(fontFamily = type.fact.fontFamily) else type.caption,
+                    color = color,
+                    maxLines = 1
+                )
+            }
+        }
     }
 }

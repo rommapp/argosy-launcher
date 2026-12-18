@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material3.Icon
@@ -30,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -183,7 +183,7 @@ private fun MeterTile(meter: PerformanceMeter, modifier: Modifier) {
             }
             is PerformanceMeter.Fan -> {
                 MeterHeader(label = stringResource(R.string.ui_quick_settings_stats_fan), trailing = null, trailingColor = theme.textSecondary)
-                Text(text = fanSpeedLabel(meter.rpm), style = type.fact, color = theme.textPrimary, maxLines = 1)
+                Text(text = fanSpeedLabel(meter.rpm, meter.load), style = type.fact, color = theme.textPrimary, maxLines = 1)
                 meter.load?.let { LoadBar(it) }
             }
             is PerformanceMeter.Pacing -> {
@@ -213,9 +213,9 @@ private fun WallMeterTile(meter: PerformanceMeter, modifier: Modifier) {
             load = meter.load
         )
         is PerformanceMeter.Fan -> WallReading(
-            icon = Icons.Default.Air,
+            icon = ImageVector.vectorResource(R.drawable.ic_fan),
             label = stringResource(R.string.ui_quick_settings_stats_fan),
-            value = fanSpeedLabel(meter.rpm),
+            value = fanSpeedLabel(meter.rpm, meter.load),
             color = theme.textPrimary,
             load = meter.load
         )

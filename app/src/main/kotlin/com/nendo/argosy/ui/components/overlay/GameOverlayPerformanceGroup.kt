@@ -5,22 +5,31 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.DeveloperBoard
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -44,7 +53,13 @@ private const val METER_SCALE = 1000L
 private const val NS_PER_MS = 1_000_000.0
 
 internal sealed interface PerformanceMeter {
-    data class Clock(val label: Int, val mhz: Int?, val tempC: Float?, val load: Float?) : PerformanceMeter
+    data class Clock(
+        val label: Int,
+        val icon: ImageVector,
+        val mhz: Int?,
+        val tempC: Float?,
+        val load: Float?
+    ) : PerformanceMeter
     data class Fan(val rpm: Int, val load: Float?) : PerformanceMeter
     data class Pacing(val window: FramePacingWindow) : PerformanceMeter
 }
@@ -55,10 +70,26 @@ internal fun performanceMeters(layout: GameOverlayLayout, readings: GameOverlayR
     return buildList {
         if (layout.showCpuGpu && hardware != null) {
             if (hardware.hasCpu) {
-                add(PerformanceMeter.Clock(R.string.ui_quick_settings_stats_cpu, hardware.cpuMhz, hardware.cpuTempC, hardware.cpuLoad))
+                add(
+                    PerformanceMeter.Clock(
+                        R.string.ui_quick_settings_stats_cpu,
+                        Icons.Default.Memory,
+                        hardware.cpuMhz,
+                        hardware.cpuTempC,
+                        hardware.cpuLoad
+                    )
+                )
             }
             if (hardware.hasGpu) {
-                add(PerformanceMeter.Clock(R.string.ui_quick_settings_stats_gpu, hardware.gpuMhz, hardware.gpuTempC, hardware.gpuLoad))
+                add(
+                    PerformanceMeter.Clock(
+                        R.string.ui_quick_settings_stats_gpu,
+                        Icons.Default.DeveloperBoard,
+                        hardware.gpuMhz,
+                        hardware.gpuTempC,
+                        hardware.gpuLoad
+                    )
+                )
             }
             hardware.fanRpm?.let { add(PerformanceMeter.Fan(it, hardware.fanLoad)) }
         }
@@ -93,7 +124,16 @@ internal fun PerformanceGroup(
         ) {
             val shape = wallShape(onStartSide)
             meters.forEach { meter ->
-                MeterTile(meter, Modifier.width(width / 2).tile(fill, shape, outlined, outline))
+                if (meter is PerformanceMeter.Pacing) {
+                    MeterTile(meter, Modifier.width(width / 2).tile(fill, shape, outlined, outline))
+                } else {
+                    WallMeterTile(
+                        meter,
+                        Modifier
+                            .overlaySurface(fill, shape, outlined, outline)
+                            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
+                    )
+                }
             }
         }
         style == OverlayStyle.CHIPS -> FlowRow(
@@ -157,6 +197,76 @@ private fun MeterTile(meter: PerformanceMeter, modifier: Modifier) {
                 PacingBars(meter.window, ComponentDefaults.GameOverlay.pacingGraphHeightDp.dp)
             }
         }
+    }
+}
+
+@Composable
+private fun WallMeterTile(meter: PerformanceMeter, modifier: Modifier) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val reading = when (meter) {
+        is PerformanceMeter.Clock -> WallReading(
+            icon = meter.icon,
+            label = stringResource(meter.label),
+            value = meter.mhz?.let { clockLabel(it) } ?: "",
+            color = meter.tempC?.let { heatColor(it) } ?: theme.textPrimary,
+            load = meter.load
+        )
+        is PerformanceMeter.Fan -> WallReading(
+            icon = Icons.Default.Air,
+            label = stringResource(R.string.ui_quick_settings_stats_fan),
+            value = fanSpeedLabel(meter.rpm),
+            color = theme.textPrimary,
+            load = meter.load
+        )
+        is PerformanceMeter.Pacing -> return
+    }
+    Column(
+        modifier = modifier.width(IntrinsicSize.Max),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+        ) {
+            Icon(
+                imageVector = reading.icon,
+                contentDescription = reading.label,
+                tint = reading.color,
+                modifier = Modifier.size(Dimens.iconSm)
+            )
+            Text(
+                text = reading.value,
+                style = type.caption.copy(fontFamily = type.fact.fontFamily),
+                color = reading.color,
+                maxLines = 1
+            )
+        }
+        reading.load?.let { WallLoadBar(it) }
+    }
+}
+
+private class WallReading(
+    val icon: ImageVector,
+    val label: String,
+    val value: String,
+    val color: Color,
+    val load: Float?
+)
+
+@Composable
+private fun WallLoadBar(load: Float) {
+    val theme = LocalArgosyTheme.current
+    val fill = theme.accent
+    val track = theme.hairlineLow
+    Canvas(modifier = Modifier.fillMaxWidth().height(ComponentDefaults.GameOverlay.wallMeterBarDp.dp)) {
+        val radius = CornerRadius(size.height / 2, size.height / 2)
+        drawRoundRect(color = track, cornerRadius = radius)
+        drawRoundRect(
+            color = fill,
+            size = Size(size.width * load.coerceIn(0f, 1f), size.height),
+            cornerRadius = radius
+        )
     }
 }
 

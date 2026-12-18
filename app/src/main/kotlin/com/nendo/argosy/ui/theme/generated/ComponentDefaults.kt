@@ -1267,6 +1267,7 @@ object ComponentDefaults {
         const val chipsWrapWidthRatio = 0.4f
         const val performanceWidthDp = 300
         const val pacingGraphHeightDp = 36
+        const val wallMeterBarDp = 3
         const val pacingBarGapDp = 1
         const val pacingTargetDashDp = 3
         const val pacingTargetStrokeDp = 1

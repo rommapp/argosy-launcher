@@ -64,12 +64,13 @@ data class ColumnsGeometry(
 }
 
 /**
- * The strip geometry for a surface [width] canvas units wide. The windows keep their drawn widths
- * until the focused one would pass its share of a narrow surface; then both shrink together.
+ * The strip geometry for a surface [width] canvas units wide. The focused window keeps its drawn
+ * width until it would pass its share of the surface. Side columns keep theirs until the focused
+ * window falls below the shrink width; then they shrink with it.
  */
 fun columnsGeometry(width: Float): ColumnsGeometry {
     val focused = min(Tokens.focusedWidthDp.toFloat(), width * Tokens.focusedMaxWidthRatio).coerceAtLeast(0f)
-    val column = focused * Tokens.columnWidthDp / Tokens.focusedWidthDp
+    val column = Tokens.columnWidthDp * min(1f, focused / Tokens.columnShrinkFromDp)
     return ColumnsGeometry(
         width = width,
         columnWidth = column,

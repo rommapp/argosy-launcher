@@ -678,7 +678,8 @@ object ComponentDefaults {
         const val waterAmplitudeRatio = 0.025f
         const val progressLabelMinPanelWidthDp = 240
         const val columnWidthDp = 115
-        const val focusedWidthDp = 461
+        const val focusedWidthDp = 692
+        const val columnShrinkFromDp = 461
         const val columnGapDp = 10
         const val focusedMaxWidthRatio = 0.6f
         const val edgeDp = 40

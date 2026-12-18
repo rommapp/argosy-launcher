@@ -11,25 +11,27 @@ class ColumnsGeometryTest {
 
     @Test
     fun `a 16 by 9 canvas keeps the drawn widths`() {
-        assertEquals(461f, wide.focusedWidth, EPSILON)
+        assertEquals(692f, wide.focusedWidth, EPSILON)
         assertEquals(115f, wide.columnWidth, EPSILON)
         assertEquals(10f, wide.gap, EPSILON)
     }
 
     @Test
-    fun `a 4 by 3 canvas keeps the same widths and shows fewer columns`() {
+    fun `a 4 by 3 canvas caps the focused window at its share and keeps side columns whole`() {
         val narrow = columnsGeometry(FOUR_BY_THREE_WIDTH)
 
-        assertEquals(wide.focusedWidth, narrow.focusedWidth, EPSILON)
+        assertEquals(FOUR_BY_THREE_WIDTH * 0.6f, narrow.focusedWidth, EPSILON)
         assertEquals(wide.columnWidth, narrow.columnWidth, EPSILON)
-        assertEquals(9, wide.slotCount)
+        assertEquals(7, wide.slotCount)
         assertEquals(5, narrow.slotCount)
     }
 
     @Test
-    fun `a narrow surface shrinks both widths together`() {
+    fun `side columns shrink only once the focused window falls below the shrink width`() {
+        val atShrink = columnsGeometry(461f / 0.6f)
         val phone = columnsGeometry(400f)
 
+        assertEquals(115f, atShrink.columnWidth, EPSILON)
         assertEquals(240f, phone.focusedWidth, EPSILON)
         assertEquals(phone.focusedWidth * 115f / 461f, phone.columnWidth, EPSILON)
         assertTrue(phone.slotCount >= 3)

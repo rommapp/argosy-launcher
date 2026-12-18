@@ -10,6 +10,7 @@ import com.nendo.argosy.data.metadata.LocalMetadataService
 import com.nendo.argosy.data.permissions.PermissionGrant
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.data.setup.SetupCoreDownloads
 import com.nendo.argosy.data.setup.SetupStateRepository
 import com.nendo.argosy.domain.model.ArgosyPermission
@@ -537,6 +538,22 @@ class SetupViewModel @Inject constructor(
     }
 
     fun swapAllowed(): Boolean = setupSwapAllowed(_core.value)
+
+    val uiScaleStep: StateFlow<UiScaleStep> = displayPreferencesRepository.preferences
+        .map { it.uiScaleStep }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UiScaleStep.DEFAULT)
+
+    fun stepUiScale(direction: Int): InputResult {
+        if (_core.value.buttonCheck.testing) return InputResult.HANDLED
+        val next = uiScaleStepped(uiScaleStep.value, direction) ?: return SILENT
+        setUiScale(next)
+        return InputResult.HANDLED
+    }
+
+    fun setUiScale(step: UiScaleStep) {
+        viewModelScope.launch { displayPreferencesRepository.setUiScaleStep(step) }
+    }
 
     private fun openField(field: SetupField): InputResult {
         _core.update { it.copy(openField = field) }

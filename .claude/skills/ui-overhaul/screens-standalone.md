@@ -63,6 +63,12 @@ layout editor, streaming, the save timeline and the social event detail.
   the full list. Platforms stamps the consoles in the library, and a new player has none
   yet, so it would draw nothing here. The controller diagrams print letters or shapes to match the layout
   and icon style, and swaps never move what is printed.
+- DECIDED (2026-12-18): Every setup page shows a text size control at the bottom left: LT,
+  an "Aa" mark, the four sizes as sm, md, lg and xl with the current one lit, and RT. LT
+  steps smaller and RT larger, stopping at either end; tapping a size picks it. It writes
+  the Interface section's UI scale, so the choice stays when setup ends. The owner's words:
+  "the Aa icon with the 3 sizes in an enum ((sm) md lg xl) on the bottom left for every
+  screen and it sticks when ending setup", with sm meaning Compact.
 - DECIDED (2026-12-12): The Controls page follows the button check. It needs a connected
   gamepad, except on a TV, where it lists the remote's keys (`input.md`, The Controls page).
 

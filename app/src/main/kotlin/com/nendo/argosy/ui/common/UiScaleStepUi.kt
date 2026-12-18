@@ -12,3 +12,12 @@ val UiScaleStep.labelRes: Int
         UiScaleStep.LARGE -> R.string.settings_interface_ui_scale_large
         UiScaleStep.EXTRA_LARGE -> R.string.settings_interface_ui_scale_extra_large
     }
+
+@get:StringRes
+val UiScaleStep.setupShortLabelRes: Int
+    get() = when (this) {
+        UiScaleStep.COMPACT -> R.string.setup_text_size_sm
+        UiScaleStep.DEFAULT -> R.string.setup_text_size_md
+        UiScaleStep.LARGE -> R.string.setup_text_size_lg
+        UiScaleStep.EXTRA_LARGE -> R.string.setup_text_size_xl
+    }

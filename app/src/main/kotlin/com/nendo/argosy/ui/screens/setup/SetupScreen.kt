@@ -42,7 +42,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nendo.argosy.DualScreenManagerHolder
-import com.nendo.argosy.ui.components.HintClusterRow
+import com.nendo.argosy.ui.components.FooterHintItem
+import com.nendo.argosy.ui.components.HintClusterRowWithState
+import com.nendo.argosy.ui.screens.setup.components.SetupTextSizeControl
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.SlotOwner
@@ -146,12 +148,21 @@ fun SetupScreen(
         }
         val swapMode = selectSwapModeState()
         val testingButtons = state.page == SetupPage.BUTTON_CHECK && state.buttonCheck.testing
-        if (state.page != SetupPage.PLATFORMS && !testingButtons && swapMode != null && setupSwapAllowed(state)) {
-            HintClusterRow(
-                hints = listOf(InputButton.SELECT to stringResource(setupSwapFooterLabel(swapMode))),
-                onHintClick = { if (it == InputButton.SELECT) DualScreenManagerHolder.instance?.swapRoles() }
-            )
-        }
+        val showSwap = state.page != SetupPage.PLATFORMS && !testingButtons && swapMode != null && setupSwapAllowed(state)
+        val uiScaleStep by viewModel.uiScaleStep.collectAsState()
+        HintClusterRowWithState(
+            hints = if (showSwap && swapMode != null) {
+                listOf(FooterHintItem(InputButton.SELECT, stringResource(setupSwapFooterLabel(swapMode))))
+            } else {
+                emptyList()
+            },
+            onHintClick = { if (it == InputButton.SELECT) DualScreenManagerHolder.instance?.swapRoles() },
+            leadingContent = if (state.loaded && !testingButtons) {
+                { SetupTextSizeControl(current = uiScaleStep, onPick = viewModel::setUiScale) }
+            } else {
+                null
+            },
+        )
     }
 
     if (state.loaded) {

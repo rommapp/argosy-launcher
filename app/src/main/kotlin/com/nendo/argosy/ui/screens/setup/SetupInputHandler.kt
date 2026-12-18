@@ -39,8 +39,8 @@ class SetupInputHandler(private val viewModel: SetupViewModel) : InputHandler {
     override fun onSecondaryAction() = InputResult.HANDLED
     override fun onPrevSection() = InputResult.HANDLED
     override fun onNextSection() = InputResult.HANDLED
-    override fun onPrevTrigger() = InputResult.HANDLED
-    override fun onNextTrigger() = InputResult.HANDLED
+    override fun onPrevTrigger(): InputResult = viewModel.stepUiScale(-1)
+    override fun onNextTrigger(): InputResult = viewModel.stepUiScale(1)
     override fun onLeftStickClick() = InputResult.HANDLED
     override fun onRightStickClick() = InputResult.HANDLED
     override fun onLongConfirm() = InputResult.HANDLED

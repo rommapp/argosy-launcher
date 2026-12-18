@@ -2,12 +2,14 @@ package com.nendo.argosy.ui.screens.setup
 
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.SelectSwapMode
+import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.domain.model.SetupFacts
 import com.nendo.argosy.domain.model.SetupItem
 import com.nendo.argosy.domain.model.SetupState
 import com.nendo.argosy.ui.screens.setup.components.SetupSegmentState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -337,5 +339,17 @@ class SetupStepsTest {
         val controls = railFor(SetupPage.CONTROLS, plan)
         assertEquals(controller.currentIndex, controls.currentIndex)
         assertEquals(2, controls.currentSubTick)
+    }
+
+    @Test
+    fun `text size steps one size at a time`() {
+        assertEquals(UiScaleStep.LARGE, uiScaleStepped(UiScaleStep.DEFAULT, 1))
+        assertEquals(UiScaleStep.COMPACT, uiScaleStepped(UiScaleStep.DEFAULT, -1))
+    }
+
+    @Test
+    fun `text size stops at either end`() {
+        assertNull(uiScaleStepped(UiScaleStep.COMPACT, -1))
+        assertNull(uiScaleStepped(UiScaleStep.EXTRA_LARGE, 1))
     }
 }

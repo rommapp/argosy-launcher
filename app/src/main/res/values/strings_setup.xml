@@ -26,6 +26,17 @@
          the selected item is shown on the other screen. -->
     <string name="setup_lead_context_on_other_screen">Details for each item show on the other screen.</string>
 
+    <!-- ===== Text size control (bottom left of every setup page) ===== -->
+
+    <!-- Accessibility description for the text size control. It sets the size of all text and
+         controls in Argosy. -->
+    <string name="setup_text_size_desc">Text size</string>
+    <string name="setup_text_size_mark" translatable="false">Aa</string>
+    <string name="setup_text_size_sm" translatable="false">sm</string>
+    <string name="setup_text_size_md" translatable="false">md</string>
+    <string name="setup_text_size_lg" translatable="false">lg</string>
+    <string name="setup_text_size_xl" translatable="false">xl</string>
+
     <!-- ===== Welcome page ===== -->
 
     <!-- Title of the first setup page. Argosy is this app's name and is not translated. -->

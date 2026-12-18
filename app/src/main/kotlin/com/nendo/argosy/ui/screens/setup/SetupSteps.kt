@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.setup
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.SelectSwapMode
+import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.domain.model.SetupFacts
 import com.nendo.argosy.domain.model.SetupItem
 import com.nendo.argosy.domain.model.SetupState
@@ -179,6 +180,12 @@ fun setupSwapAllowed(state: SetupUiState): Boolean {
     val screensIndex = state.plan.indexOf(SetupPage.SCREENS)
     return screensIndex >= 0 && state.plan.indexOf(state.page) >= screensIndex
 }
+
+/**
+ * The size one step smaller (negative [direction]) or larger than [current], or null at either end.
+ */
+fun uiScaleStepped(current: UiScaleStep, direction: Int): UiScaleStep? =
+    UiScaleStep.entries.getOrNull(current.ordinal + direction.coerceIn(-1, 1))?.takeIf { it != current }
 
 @StringRes
 fun setupSwapFooterLabel(mode: SelectSwapMode): Int = when (mode) {

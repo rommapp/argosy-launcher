@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -248,6 +249,26 @@ class DualScreenManagerRoleSwapTest {
 
         assertTrue(manager.swappedCompanionState.value.isLoaded)
         assertEquals(GAME_ID, manager.swappedCompanionState.value.gameId)
+        assertTrue(manager.presentationSlot.value is com.nendo.argosy.ui.dualscreen.PresentationSlot.InGame)
+    }
+
+    @Test
+    fun `a session on hold shows the launcher on the companion and the game again once it returns`() {
+        val away = MutableStateFlow(false)
+        val tracker = mockk<com.nendo.argosy.data.emulator.PlaySessionTracker>(relaxed = true) {
+            every { gameAway } returns away
+        }
+        manager = newManager(playSessionTracker = tracker)
+        manager.onSessionChanged(GAME_ID)
+        awaitCompanionLoaded()
+        assertTrue(manager.presentationSlot.value is com.nendo.argosy.ui.dualscreen.PresentationSlot.InGame)
+
+        away.value = true
+        testScope.testScheduler.runCurrent()
+        assertFalse(manager.presentationSlot.value is com.nendo.argosy.ui.dualscreen.PresentationSlot.InGame)
+
+        away.value = false
+        testScope.testScheduler.runCurrent()
         assertTrue(manager.presentationSlot.value is com.nendo.argosy.ui.dualscreen.PresentationSlot.InGame)
     }
 
@@ -1184,7 +1205,9 @@ class DualScreenManagerRoleSwapTest {
             mockk(relaxed = true) { every { getRoleDisplayIds(any()) } returns null },
         gameWindowMover: com.nendo.argosy.hardware.GameWindowMover = FakeGameWindowMover(arrives = false),
         attachedScreens: () -> List<com.nendo.argosy.util.AttachedScreen> = { emptyList() },
-        playSessionTracker: com.nendo.argosy.data.emulator.PlaySessionTracker = mockk(relaxed = true),
+        playSessionTracker: com.nendo.argosy.data.emulator.PlaySessionTracker = mockk(relaxed = true) {
+            every { gameAway } returns MutableStateFlow(false)
+        },
         sessionEndCoordinator: com.nendo.argosy.ui.screens.common.SessionEndCoordinator = mockk(relaxed = true),
         launchProgressTracker: com.nendo.argosy.data.emulator.LaunchProgressTracker = mockk {
             every { launchLive } returns MutableStateFlow(false)

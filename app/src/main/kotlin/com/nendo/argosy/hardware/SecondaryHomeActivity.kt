@@ -193,7 +193,7 @@ class SecondaryHomeActivity :
 
     @androidx.compose.runtime.Composable
     private fun CompanionRoleContent() {
-        val gameActive by dsm.swappedIsGameActive.collectAsState()
+        val gameActive by dsm.gameInFront.collectAsState()
         val gameDisplay by dsm.emulatorDisplay.collectAsState()
         val hereDisplayId = androidx.core.content.ContextCompat.getDisplayOrDefault(this).displayId
         val showsDashboard = gameActive && dsm.primaryShowsDashboard(hereDisplayId, gameDisplay)

@@ -1654,7 +1654,7 @@ class DualScreenManager(
         primaryDisplayId: Int?,
         gameDisplayId: Int? = emulatorDisplayId
     ): Boolean {
-        if (!_swappedIsGameActive.value) return false
+        if (!gameInFront.value) return false
         val gameDisplay = gameDisplayId ?: return false
         if (gameDisplay == primaryDisplayId) return false
         val showcase = showcaseDisplayId() ?: return true
@@ -1671,12 +1671,21 @@ class DualScreenManager(
         }
     )
 
+    /**
+     * True while a session's game is in front. False while no game runs and while the session is on
+     * hold with the player back in Argosy, where the companion shows the launcher, not the game.
+     */
+    val gameInFront: StateFlow<Boolean> =
+        kotlinx.coroutines.flow.combine(_swappedIsGameActive, playSessionTracker.gameAway) { active, away ->
+            active && !away
+        }.stateIn(activityIndependentScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
+
     val presentationSlot: StateFlow<com.nendo.argosy.ui.dualscreen.PresentationSlot> =
         kotlinx.coroutines.flow.combine(
             kotlinx.coroutines.flow.combine(
                 _presentationSlots,
                 _companionDetails,
-                _swappedIsGameActive,
+                gameInFront,
                 _swappedCompanionState,
                 _companionAchievements
             ) { slots, details, gameActive, inGame, achievements ->

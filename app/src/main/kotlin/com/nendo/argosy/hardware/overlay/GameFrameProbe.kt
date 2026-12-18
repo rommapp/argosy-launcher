@@ -1,8 +1,8 @@
 package com.nendo.argosy.hardware.overlay
 
 import android.content.Context
-import com.nendo.argosy.hardware.autotune.GameLayer
 import com.nendo.argosy.hardware.autotune.SurfaceFlingerLatency
+import com.nendo.argosy.hardware.autotune.findGameLayer
 import com.nendo.argosy.util.RootShell
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -37,10 +37,7 @@ class GameFrameProbe @Inject constructor(
         }
         while (true) {
             val pollStartNs = System.nanoTime()
-            if (layer == null) {
-                layer = RootShell.run(context, "dumpsys SurfaceFlinger --list")
-                    ?.let { GameLayer.resolve(it.output, windowMatches) }
-            }
+            if (layer == null) layer = findGameLayer(context, windowMatches)
             val current = layer
             if (current != null) {
                 val latency = RootShell.run(context, "dumpsys SurfaceFlinger --latency ${RootShell.quote(current)}")

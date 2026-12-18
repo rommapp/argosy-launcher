@@ -100,7 +100,24 @@ class TuningProbe(private val context: Context, private val cpuGroups: List<List
         RootShell.run(context, TuningProbeScript.build(cpuGroups, layer))
             ?.let { TuningProbeScript.parse(it.output, cpuGroups) }
 
-    override fun resolveLayer(windowMatches: (String) -> Boolean): String? =
-        RootShell.run(context, "dumpsys SurfaceFlinger --list")
-            ?.let { GameLayer.resolve(it.output, windowMatches) }
+    override fun resolveLayer(windowMatches: (String) -> Boolean): String? = findGameLayer(context, windowMatches)
 }
+
+/**
+ * The game's SurfaceFlinger layer by [GameLayer.resolve], preferring one with presented frames.
+ * Reads through root and blocks; null without root or a matching layer.
+ */
+fun findGameLayer(context: Context, windowMatches: (String) -> Boolean): String? {
+    val list = RootShell.run(context, "dumpsys SurfaceFlinger --list") ?: return null
+    return GameLayer.resolve(
+        list.output,
+        drawsFrames = { layer -> presentsFrames(context, layer) },
+        windowMatches = windowMatches
+    )
+}
+
+private const val MIN_PRESENTED_FRAMES = 2
+
+private fun presentsFrames(context: Context, layer: String): Boolean =
+    RootShell.run(context, "dumpsys SurfaceFlinger --latency ${RootShell.quote(layer)}")
+        ?.let { SurfaceFlingerLatency.parse(it.output).presentTimesNs.size >= MIN_PRESENTED_FRAMES } == true

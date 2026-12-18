@@ -85,22 +85,48 @@ object SurfaceFlingerLatency {
 object GameLayer {
     private val SURFACE_VIEW = Regex("^SurfaceView\\[([^\\]]+)\\](?:@\\d+)?(\\(BLAST\\))?#(\\d+)$")
     private val REQUESTED_STATE = Regex("^RequestedLayerState\\{(.+?#\\d+)(?:\\s.*)?\\}$")
+    private val WINDOW = Regex("^([^\\s\\[\\]{}]+/[^\\s#\\[\\]{}]+)#(\\d+)$")
+    private val NAMED = Regex("^([^\\s/#\\[\\]{}]+)#(\\d+)$")
 
     /**
-     * The full name of the game's SurfaceView layer in `dumpsys SurfaceFlinger --list` output whose
-     * window satisfies [windowMatches]. A (BLAST) layer wins over a plain one, then the highest
-     * layer id; null when no layer matches. Lines in the `RequestedLayerState{...}` form some
-     * builds print are read as the layer name they wrap.
+     * The full name of the game's layer in `dumpsys SurfaceFlinger --list` output whose window
+     * satisfies [windowMatches]: the first candidate [drawsFrames] accepts, else the first
+     * candidate, else null. Candidates are layers whose bare name [windowMatches] accepts, highest
+     * id first, then the window's SurfaceView layers, (BLAST) before plain
+     * and then the highest id, followed by the window's own layers, highest id first. Lines in the
+     * `RequestedLayerState{...}`
+     * form some builds print are read as the layer name they wrap.
      */
-    fun resolve(listLines: List<String>, windowMatches: (String) -> Boolean): String? =
-        listLines.mapNotNull { line ->
+    fun resolve(
+        listLines: List<String>,
+        drawsFrames: (String) -> Boolean = { true },
+        windowMatches: (String) -> Boolean
+    ): String? {
+        val names = listLines.map { line ->
             val trimmed = line.trim()
-            val name = REQUESTED_STATE.matchEntire(trimmed)?.groupValues?.get(1) ?: trimmed
+            REQUESTED_STATE.matchEntire(trimmed)?.groupValues?.get(1) ?: trimmed
+        }
+        val surfaceViews = names.mapNotNull { name ->
             val match = SURFACE_VIEW.matchEntire(name) ?: return@mapNotNull null
             if (!windowMatches(match.groupValues[1])) return@mapNotNull null
             val id = match.groupValues[3].toLongOrNull() ?: return@mapNotNull null
             Candidate(name, match.groupValues[2].isNotEmpty(), id)
-        }.maxWithOrNull(compareBy<Candidate> { it.blast }.thenBy { it.id })?.name
+        }.sortedWith(compareByDescending<Candidate> { it.blast }.thenByDescending { it.id })
+        val windows = names.mapNotNull { name ->
+            val match = WINDOW.matchEntire(name) ?: return@mapNotNull null
+            if (!windowMatches(match.groupValues[1])) return@mapNotNull null
+            val id = match.groupValues[2].toLongOrNull() ?: return@mapNotNull null
+            Candidate(name, blast = false, id)
+        }.sortedByDescending { it.id }
+        val named = names.mapNotNull { name ->
+            val match = NAMED.matchEntire(name) ?: return@mapNotNull null
+            if (!windowMatches(match.groupValues[1])) return@mapNotNull null
+            val id = match.groupValues[2].toLongOrNull() ?: return@mapNotNull null
+            Candidate(name, blast = false, id)
+        }.sortedByDescending { it.id }
+        val candidates = (named + surfaceViews + windows).map { it.name }
+        return candidates.firstOrNull(drawsFrames) ?: candidates.firstOrNull()
+    }
 
     private data class Candidate(val name: String, val blast: Boolean, val id: Long)
 }

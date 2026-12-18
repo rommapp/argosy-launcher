@@ -144,6 +144,49 @@ class TuningSignalsTest {
     }
 
     @Test
+    fun `layer pick falls back to the window layer when the game does not draw into its SurfaceView`() {
+        val gameNative = listOf(
+            "RequestedLayerState{2e1b733 app.gamenative/app.gamenative.MainActivity#21241 parentId=21236}",
+            "RequestedLayerState{SurfaceView[app.gamenative/app.gamenative.MainActivity]#21263 parentId=21262 relativeParentId=21247 z=-2}",
+            "RequestedLayerState{Bounds for - app.gamenative/app.gamenative.MainActivity#21262 parentId=21247}",
+            "RequestedLayerState{ActivityRecord{68affd u0 app.gamenative/.MainActivity#21236 parentId=21235}",
+            "RequestedLayerState{app.gamenative/app.gamenative.MainActivity#21247 parentId=21241}",
+            "RequestedLayerState{SurfaceView[app.gamenative/app.gamenative.MainActivity](BLAST)#21264 parentId=21263}"
+        )
+        val matches: (String) -> Boolean = { it.startsWith("app.gamenative/") }
+        val windowLayer = "app.gamenative/app.gamenative.MainActivity#21247"
+
+        assertEquals(windowLayer, GameLayer.resolve(gameNative, drawsFrames = { it == windowLayer }, windowMatches = matches))
+        assertEquals(
+            "SurfaceView[app.gamenative/app.gamenative.MainActivity](BLAST)#21264",
+            GameLayer.resolve(gameNative, drawsFrames = { true }, windowMatches = matches)
+        )
+        assertEquals(
+            "SurfaceView[app.gamenative/app.gamenative.MainActivity](BLAST)#21264",
+            GameLayer.resolve(gameNative, drawsFrames = { false }, windowMatches = matches)
+        )
+    }
+
+    @Test
+    fun `GameNative's scanout layer is its game layer with or without a parent`() {
+        val scanout = "gndrm-scanout#21266"
+        val portal = listOf(
+            "RequestedLayerState{SurfaceView[app.gamenative/app.gamenative.MainActivity](BLAST)#21264 parentId=21263}",
+            "RequestedLayerState{app.gamenative/app.gamenative.MainActivity#21247 parentId=21241}",
+            "RequestedLayerState{gndrm-cursor#21267}",
+            "RequestedLayerState{$scanout}",
+            "RequestedLayerState{$scanout" + "BackgroundColorLayer#2147485081 parentId=21266 !handle z=-2147483648}"
+        )
+        val odin = portal.map { it.replace("{$scanout}", "{$scanout parentId=21264}") }
+        val matches = com.nendo.argosy.hardware.overlay.gameWindowMatcher("app.gamenative")
+        val presenting = setOf(scanout, "app.gamenative/app.gamenative.MainActivity#21247")
+
+        assertEquals(scanout, GameLayer.resolve(portal, drawsFrames = { it in presenting }, windowMatches = matches))
+        assertEquals(scanout, GameLayer.resolve(odin, drawsFrames = { it in presenting }, windowMatches = matches))
+        assertNull(GameLayer.resolve(portal) { it.startsWith("org.ppsspp.ppsspp/") })
+    }
+
+    @Test
     fun `script reads every section and clears latency after reading it`() {
         val layer = "SurfaceView[$SLOT_WINDOW](BLAST)#18975"
         val script = TuningProbeScript.build(THOR_GROUPS, layer)

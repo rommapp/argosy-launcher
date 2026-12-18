@@ -152,6 +152,13 @@ class ScummvmSaveUnitTest {
     }
 
     @Test
+    fun `the first save lands in the save folder when the anchor is that folder`() = runTest {
+        val primary = resolver.expectedPrimaryPath(saves.absolutePath, "scummvm", "scummvm", rom.name, game)
+
+        assertEquals(File(saves, "tentacle.s00").absolutePath, primary)
+    }
+
+    @Test
     fun `game data files in the ROM folder are never treated as saves`() = runTest {
         val data = slot("tentacle.000", "game data", rom.parentFile!!)
 

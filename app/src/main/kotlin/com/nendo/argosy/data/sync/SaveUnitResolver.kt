@@ -264,7 +264,8 @@ class SaveUnitResolver @Inject constructor(
 
     /**
      * The absolute path the layout's primary member takes under the root an anchor path sits
-     * in, present or not, so a fresh download lands under the name the core will read.
+     * in, present or not, so a fresh download lands under the name the core will read. An
+     * anchor that is a directory is the root itself.
      */
     suspend fun expectedPrimaryPath(
         anchorPath: String,
@@ -273,7 +274,8 @@ class SaveUnitResolver @Inject constructor(
         contentName: String,
         game: GameEntity?
     ): String? {
-        val root = anchorPath.substringBeforeLast('/', "")
+        val anchorIsRoot = withContext(Dispatchers.IO) { fal.isDirectory(anchorPath) }
+        val root = if (anchorIsRoot) anchorPath.trimEnd('/') else anchorPath.substringBeforeLast('/', "")
         if (root.isEmpty()) return null
         val resolved = resolve(root, layout, platformSlug, contentName, game, hash = false)
             ?: return null

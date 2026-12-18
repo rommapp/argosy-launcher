@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
@@ -220,9 +221,10 @@ internal fun temperatureLabel(tempC: Float): String =
     stringResource(R.string.ui_quick_settings_stats_celsius, tempC.roundToInt())
 
 @Composable
-internal fun heatColor(tempC: Float?): Color = when {
-    tempC == null -> LocalArgosyTheme.current.textSecondary
-    tempC >= ComponentDefaults.QuickPanel.statsTempHotC -> MaterialTheme.colorScheme.error
-    tempC >= ComponentDefaults.QuickPanel.statsTempWarmC -> LocalArgosyTheme.current.statusWarning
-    else -> LocalArgosyTheme.current.textPrimary
+internal fun heatColor(tempC: Float?): Color {
+    if (tempC == null) return LocalArgosyTheme.current.textSecondary
+    val warm = ComponentDefaults.QuickPanel.statsTempWarmC.toFloat()
+    val hot = ComponentDefaults.QuickPanel.statsTempHotC.toFloat()
+    val heat = ((tempC - warm) / (hot - warm)).coerceIn(0f, 1f)
+    return lerp(LocalArgosyTheme.current.textPrimary, MaterialTheme.colorScheme.error, heat)
 }

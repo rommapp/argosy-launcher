@@ -30,7 +30,7 @@ class PlatformSaveHandlerRegistry @Inject constructor(
     @ApplicationContext private val context: Context,
     private val fal: FileAccessLayer,
     private val saveArchiver: SaveArchiver,
-    private val switchSaveHandler: SwitchSaveHandler,
+    val switchSaveHandler: SwitchSaveHandler,
     private val gciSaveHandler: GciSaveHandler,
     private val retroArchSaveHandler: RetroArchSaveHandler,
     private val dreamcastSaveHandler: DreamcastSaveHandler,

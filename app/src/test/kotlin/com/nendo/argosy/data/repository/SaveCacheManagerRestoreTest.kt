@@ -234,12 +234,16 @@ class SaveCacheManagerRestoreTest {
         coEvery { saveCacheDao.getById(4L) } returns entity(cachePath = cacheName)
         coEvery { gameDao.getById(100L) } returns switchGame("0100300012F2A000")
         every { saveArchiver.peekRootFolderName(any()) } returns archiveRoot
+        every { saveArchiver.peekRootEntryNames(any()) } returns setOf(archiveRoot)
         every { saveArchiver.isJksvFormat(any()) } returns false
         every { saveHandlerRegistry.getFolderHandler("switch") } returns null
+        every { saveHandlerRegistry.switchSaveHandler } returns switchSaveHandler
+        every { switchSaveHandler.placeArchive(any(), any(), any()) } returns true
         every { fal.mkdirs(any()) } returns true
         every { fal.getTransformedFile(any()) } answers { File(firstArg<String>()) }
-        every { saveArchiver.unzipSingleFolder(any(), any()) } returns true
     }
+
+    private val switchSaveHandler = mockk<com.nendo.argosy.data.sync.platform.SwitchSaveHandler>()
 
     @Test
     fun `a Switch cache rooted at another game's title id is never unpacked`() = runTest {
@@ -249,7 +253,7 @@ class SaveCacheManagerRestoreTest {
         val ok = manager.restoreSave(cacheId = 4L, targetPath = target.absolutePath, targetEmulatorId = "eden")
 
         assertFalse(ok)
-        io.mockk.verify(exactly = 0) { saveArchiver.unzipSingleFolder(any(), any()) }
+        io.mockk.verify(exactly = 0) { switchSaveHandler.placeArchive(any(), any(), any()) }
     }
 
     @Test
@@ -261,7 +265,7 @@ class SaveCacheManagerRestoreTest {
             manager.restoreSave(cacheId = 4L, targetPath = target.absolutePath, targetEmulatorId = "eden")
         }
 
-        io.mockk.verify(exactly = 2) { saveArchiver.unzipSingleFolder(any(), any()) }
+        io.mockk.verify(exactly = 2) { switchSaveHandler.placeArchive(any(), any(), any()) }
     }
 
     @Test

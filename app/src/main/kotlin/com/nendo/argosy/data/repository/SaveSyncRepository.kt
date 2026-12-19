@@ -238,6 +238,18 @@ class SaveSyncRepository @Inject constructor(
         emulatorId, platformSlug, romPath, gameId, gameTitle, cachedSaveId, emulatorPackage
     )
 
+    suspend fun switchWatchFolders(
+        savePath: String?,
+        emulatorId: String,
+        romPath: String?,
+        gameId: Long,
+        gameTitle: String,
+        cachedSaveId: String?,
+        emulatorPackage: String?
+    ): List<String> = apiClient.switchWatchFolders(
+        savePath, emulatorId, romPath, gameId, gameTitle, cachedSaveId, emulatorPackage
+    )
+
     suspend fun resolveCoreForGame(gameId: Long): String? =
         apiClient.resolveCoreForGame(gameId)
 

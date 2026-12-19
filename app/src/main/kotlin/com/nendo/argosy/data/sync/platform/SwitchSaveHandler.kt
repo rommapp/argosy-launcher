@@ -9,8 +9,10 @@ import com.nendo.argosy.data.emulator.SwitchProfileParser
 import com.nendo.argosy.data.emulator.SwitchTitleIds
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.FileInfo
+import com.nendo.argosy.data.sync.ArchiveRoot
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.util.Logger
+import com.nendo.sigil.SigilResult
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,7 +30,21 @@ class SwitchSaveHandler @Inject constructor(
     companion object {
         private const val TAG = "SwitchSaveHandler"
 
-        val DEVICE_SAVE_TITLE_IDS = setOf(
+        const val ZERO_USER_FOLDER = "0000000000000000"
+        const val ZERO_PROFILE_FOLDER = "00000000000000000000000000000000"
+
+        /**
+         * The root a save archive keeps a game's device save under, as `device/<titleId>/`
+         * beside the account save's `<titleId>/`. Sigil's yuzu-fork unit has the same shape.
+         */
+        const val DEVICE_ARCHIVE_ROOT = "device"
+
+        /**
+         * Titles whose one-folder archive, uploaded before archives carried both saves, holds the
+         * device save. The list Sigil applies to the same archives (its sync.md, "Units from
+         * before sigil"); it says nothing about which saves a game keeps today.
+         */
+        val LEGACY_DEVICE_SAVE_TITLE_IDS = setOf(
             "01006F8002326000", // Animal Crossing: New Horizons
             "0100D2F00D5C0000", // Nintendo Switch Sports
             "01000320000CC000", // 1-2-Switch
@@ -56,27 +72,56 @@ class SwitchSaveHandler @Inject constructor(
             return FLAT_LAYOUT_PACKAGES.any { normalized.endsWith("/Android/data/$it/files/saves") }
         }
 
-        fun flatSaveFolderName(titleId: String): String {
+        fun flatSaveFolderName(titleId: String, device: Boolean): String {
             val normalized = SwitchTitleIds.baseApplicationId(titleId).uppercase()
-            return if (normalized in DEVICE_SAVE_TITLE_IDS) "$normalized$FLAT_DEVICE_SUFFIX" else normalized
+            return if (device) "$normalized$FLAT_DEVICE_SUFFIX" else normalized
         }
+
+        /**
+         * The saves a game's control data declares, from the Sigil features stored for it, or
+         * null when they were never read (no keys, or a dump read before Sigil reported them).
+         */
+        fun declaredSaves(features: Int?): SwitchSaveKinds? {
+            val bits = features ?: return null
+            if (bits and SigilResult.FEATURE_SAVES_DECLARED == 0) return null
+            return SwitchSaveKinds(
+                account = bits and SigilResult.FEATURE_ACCOUNT_SAVE != 0,
+                device = bits and SigilResult.FEATURE_DEVICE_SAVE != 0
+            )
+        }
+
+        /**
+         * The saves a game keeps: what its control data declares when that was read, else the
+         * folders on disk, else an account save alone, which nearly every game declares.
+         */
+        fun savesFor(features: Int?, accountOnDisk: Boolean, deviceOnDisk: Boolean): SwitchSaveKinds =
+            declaredSaves(features)
+                ?: SwitchSaveKinds(account = accountOnDisk || !deviceOnDisk, device = deviceOnDisk)
     }
+
+    data class SwitchSaveKinds(val account: Boolean, val device: Boolean)
+
+    /**
+     * Where one game's two saves sit beside each other. [account] is null when no user profile
+     * exists to hold it yet.
+     */
+    data class SwitchSaveFolders(val titleId: String, val account: String?, val device: String)
 
     override suspend fun prepareForUpload(localPath: String, context: SaveContext): PreparedSave? =
         withContext(Dispatchers.IO) {
-            val saveFolder = fal.getTransformedFile(localPath)
-            if (!saveFolder.exists() || !saveFolder.isDirectory) {
-                Logger.debug(TAG, "prepareForUpload: Save folder does not exist or is not a directory | path=$localPath")
+            val roots = archiveRoots(localPath, context.emulatorPackage)
+            if (roots.isEmpty()) {
+                Logger.debug(TAG, "prepareForUpload: No save folder on disk | path=$localPath")
                 return@withContext null
             }
 
-            val outputFile = File(this@SwitchSaveHandler.context.cacheDir, "${saveFolder.name}.zip")
-            if (!saveArchiver.zipFolder(saveFolder, outputFile)) {
-                Logger.error(TAG, "prepareForUpload: Failed to zip folder | source=$localPath")
+            val outputFile = File(this@SwitchSaveHandler.context.cacheDir, "${File(localPath).name}.zip")
+            if (!zipArchive(roots, outputFile)) {
+                Logger.error(TAG, "prepareForUpload: Failed to zip | roots=${roots.map { it.name }}")
                 return@withContext null
             }
 
-            Logger.debug(TAG, "prepareForUpload: Created ZIP | path=${outputFile.absolutePath}, size=${outputFile.length()}")
+            Logger.debug(TAG, "prepareForUpload: Created ZIP | roots=${roots.map { it.name }}, path=${outputFile.absolutePath}, size=${outputFile.length()}")
             PreparedSave(outputFile, isTemporary = true, listOf(localPath))
         }
 
@@ -97,16 +142,8 @@ class SwitchSaveHandler @Inject constructor(
                         ?: return@withContext ExtractResult(false, null, "No emulator profile for Switch saves yet")
                 }
 
-            fal.mkdirs(targetPath)
-            val targetFolder = fal.getTransformedFile(targetPath)
-
             val success = try {
-                if (saveArchiver.isJksvFormat(tempFile)) {
-                    Logger.debug(TAG, "extractDownload: JKSV format detected, preserving structure")
-                    saveArchiver.unzipPreservingStructure(tempFile, targetFolder, JKSV_EXCLUDE_FILES)
-                } else {
-                    saveArchiver.unzipSingleFolder(tempFile, targetFolder)
-                }
+                placeArchive(tempFile, targetPath, context.emulatorPackage)
             } catch (e: com.nendo.argosy.data.sync.CorruptZipException) {
                 Logger.error(TAG, "extractDownload: Server zip is corrupt | target=$targetPath, ${e.message}")
                 return@withContext ExtractResult(false, null, "Corrupt server zip: ${e.message}", corruptZip = true)
@@ -120,6 +157,153 @@ class SwitchSaveHandler @Inject constructor(
             Logger.debug(TAG, "extractDownload: Complete | target=$targetPath")
             ExtractResult(true, targetPath)
         }
+
+    /**
+     * The two save folders of the game whose save folder is [savePath], either one. On a flat
+     * layout they are `<titleId>` and `<titleId>_device`; elsewhere the account save sits under a
+     * user profile and the device save under the all-zero profile. Null when [savePath] has
+     * neither shape.
+     */
+    fun foldersOf(savePath: String, emulatorPackage: String?): SwitchSaveFolders? {
+        val folder = File(savePath.trimEnd('/'))
+        val parent = folder.parentFile ?: return null
+        if (isFlatSaveRoot(parent.path, emulatorPackage)) {
+            val titleId = folder.name.removeSuffix(FLAT_DEVICE_SUFFIX).uppercase()
+            if (!isValidTitleId(titleId)) return null
+            return SwitchSaveFolders(
+                titleId = titleId,
+                account = "${parent.path}/$titleId",
+                device = "${parent.path}/$titleId$FLAT_DEVICE_SUFFIX"
+            )
+        }
+        val userFolder = parent.parentFile ?: return null
+        val base = userFolder.parentFile ?: return null
+        val titleId = folder.name
+        if (!isValidTitleId(titleId) || !isValidProfileFolderId(parent.name) || !isValidUserFolderId(userFolder.name)) {
+            return null
+        }
+        val device = "${userFolder.path}/$ZERO_PROFILE_FOLDER/$titleId"
+        val account = if (parent.name.all { it == '0' }) {
+            accountFolderFor(base.path, titleId, emulatorPackage)
+        } else {
+            folder.path
+        }
+        return SwitchSaveFolders(titleId, account, device)
+    }
+
+    /**
+     * The game's save folders to watch while it runs, there yet or not: the account save folder
+     * and the device save folder, each when the game keeps that save. [savePath] is either one.
+     */
+    fun watchFolders(savePath: String, emulatorPackage: String?, features: Int?): List<String> {
+        val folders = foldersOf(savePath, emulatorPackage) ?: return listOf(savePath)
+        val isFolder = { path: String -> fal.exists(path) && fal.isDirectory(path) }
+        val kinds = savesFor(features, folders.account?.let(isFolder) == true, isFolder(folders.device))
+        return listOfNotNull(
+            folders.account?.takeIf { kinds.account },
+            folders.device.takeIf { kinds.device }
+        ).ifEmpty { listOf(savePath) }
+    }
+
+    private fun accountFolderFor(basePath: String, titleId: String, emulatorPackage: String?): String? =
+        findAccountSave(basePath, titleId)
+            ?: findActiveProfileFolder(basePath, emulatorPackage)?.let { "$it/$titleId" }
+
+    /**
+     * The game's save folders on disk, each under the name an archive gives it: `<titleId>` for
+     * the account save and `device/<titleId>` for the device save. Empty when neither is there.
+     */
+    fun archiveRoots(savePath: String, emulatorPackage: String?): List<ArchiveRoot> {
+        val folders = foldersOf(savePath, emulatorPackage)
+            ?: return listOf(fal.getTransformedFile(savePath))
+                .filter { it.exists() && it.isDirectory }
+                .map { ArchiveRoot(it.name, it) }
+        val account = folders.account
+            ?.let { fal.getTransformedFile(it) }
+            ?.takeIf { it.exists() && it.isDirectory }
+            ?.let { ArchiveRoot(it.name, it) }
+        val device = fal.getTransformedFile(folders.device)
+            .takeIf { it.exists() && it.isDirectory }
+            ?.let { ArchiveRoot("$DEVICE_ARCHIVE_ROOT/${folders.titleId}", it) }
+        return listOfNotNull(account, device)
+    }
+
+    /**
+     * Zips [roots] as [archiveRoots] names them, every entry dated 1980-01-01 as Sigil dates its
+     * units, so a one-folder archive of an account save never reads as one from before archives
+     * carried both saves.
+     */
+    fun zipArchive(roots: List<ArchiveRoot>, target: File): Boolean =
+        if (roots.size == 1 && roots[0].isOwnName) {
+            saveArchiver.zipFolder(roots[0].folder, target, sigilDated = true)
+        } else {
+            saveArchiver.zipNamedFolders(roots, target, sigilDated = true)
+        }
+
+    /**
+     * Places `<titleId>/` in the account save and `device/<titleId>/` or `<titleId>_device/` in the
+     * device save. A lone `<titleId>/` of a [LEGACY_DEVICE_SAVE_TITLE_IDS] title with no entry
+     * dated 1980-01-01 is a device save. JKSV and other shapes unpack into [savePath].
+     */
+    fun placeArchive(zipFile: File, savePath: String, emulatorPackage: String?): Boolean {
+        if (saveArchiver.isJksvFormat(zipFile)) {
+            Logger.debug(TAG, "placeArchive: JKSV format detected, preserving structure")
+            fal.mkdirs(savePath)
+            return saveArchiver.unzipPreservingStructure(zipFile, fal.getTransformedFile(savePath), JKSV_EXCLUDE_FILES)
+        }
+        val folders = foldersOf(savePath, emulatorPackage)
+        val parts = folders?.let { archiveParts(zipFile, it.titleId) }
+        if (folders != null && parts == null && holdsTitleFolders(zipFile)) {
+            Logger.error(TAG, "placeArchive: the archive holds another title's save; refusing | path=$savePath, roots=${saveArchiver.peekRootEntryNames(zipFile)}")
+            return false
+        }
+        if (folders == null || parts == null) {
+            Logger.debug(TAG, "placeArchive: not a title archive, unpacking into the save folder | path=$savePath")
+            fal.mkdirs(savePath)
+            return saveArchiver.unzipSingleFolder(zipFile, fal.getTransformedFile(savePath))
+        }
+        val destinations = parts.mapValues { (_, device) -> if (device) folders.device else folders.account }
+        if (destinations.values.any { it == null }) {
+            Logger.error(TAG, "placeArchive: the archive holds an account save and no user profile exists yet | path=$savePath")
+            return false
+        }
+        Logger.debug(TAG, "placeArchive: placing | parts=$destinations")
+        return saveArchiver.unzipPrefixesTo(zipFile, destinations.mapValues { it.value!! })
+    }
+
+    private fun archiveParts(zipFile: File, titleId: String): Map<String, Boolean>? {
+        val roots = saveArchiver.peekRootEntryNames(zipFile)
+        if (roots.isEmpty()) return null
+        val parts = mutableMapOf<String, Boolean>()
+        for (root in roots) {
+            when {
+                root == DEVICE_ARCHIVE_ROOT -> {
+                    val titles = saveArchiver.listFileEntries(zipFile)
+                        .filter { it.startsWith("$root/") }
+                        .map { it.removePrefix("$root/").substringBefore('/') }
+                        .toSet()
+                    val title = titles.singleOrNull()?.takeIf { sameTitle(it, titleId) } ?: return null
+                    parts["$root/$title/"] = true
+                }
+                root.endsWith(FLAT_DEVICE_SUFFIX) && sameTitle(root.removeSuffix(FLAT_DEVICE_SUFFIX), titleId) ->
+                    parts["$root/"] = true
+                sameTitle(root, titleId) -> parts["$root/"] = false
+                else -> return null
+            }
+        }
+        val legacyDeviceSave = parts.size == 1 && parts.values.none { it } &&
+            titleId.uppercase() in LEGACY_DEVICE_SAVE_TITLE_IDS &&
+            !saveArchiver.holdsSigilDatedEntry(zipFile)
+        return if (legacyDeviceSave) parts.mapValues { true } else parts
+    }
+
+    private fun holdsTitleFolders(zipFile: File): Boolean =
+        saveArchiver.peekRootEntryNames(zipFile).any {
+            it == DEVICE_ARCHIVE_ROOT || isValidHexId(it.removeSuffix(FLAT_DEVICE_SUFFIX))
+        }
+
+    private fun sameTitle(folderName: String, titleId: String): Boolean =
+        isValidHexId(folderName) && SwitchTitleIds.baseApplicationId(folderName).equals(titleId, ignoreCase = true)
 
     private fun resolveBasePathInternal(config: SavePathConfig, emulatorPackage: String?): String? {
         val resolvedPaths = SavePathRegistry.resolvePathWithPackage(config, emulatorPackage, context.filesDir.absolutePath)
@@ -192,10 +376,6 @@ class SwitchSaveHandler @Inject constructor(
             name.all { it.isDigit() || it in 'A'..'F' || it in 'a'..'f' }
     }
 
-    fun isDeviceSave(titleId: String): Boolean {
-        return titleId.uppercase() in DEVICE_SAVE_TITLE_IDS
-    }
-
     /**
      * Shape is `<base>/save/<userFolder>/<profileFolder>/<titleId>`, where the user folder is 16
      * hex, the profile folder 16 or 32 hex, and the title id 16 hex beginning `01`.
@@ -204,7 +384,7 @@ class SwitchSaveHandler @Inject constructor(
         val folder = File(path.trimEnd('/'))
         if (folder.parent?.let { isFlatSaveRoot(it) } == true) {
             val titleId = folder.name.removeSuffix(FLAT_DEVICE_SUFFIX)
-            return isValidTitleId(titleId) && flatSaveFolderName(titleId).equals(folder.name, ignoreCase = true)
+            return isValidTitleId(titleId) && SwitchTitleIds.baseApplicationId(titleId).equals(titleId, ignoreCase = true)
         }
         val parts = path.split("/")
         if (parts.size < 4) return false
@@ -230,9 +410,7 @@ class SwitchSaveHandler @Inject constructor(
         emulatorPackage: String?,
         basePathOverride: String? = null
     ): String? {
-        val titleId = saveArchiver.peekRootFolderName(zipFile)
-            ?.takeIf { isValidHexId(it) }
-            ?: saveArchiver.parseTitleIdFromJksvMeta(zipFile)
+        val titleId = archiveTitleId(zipFile) ?: saveArchiver.parseTitleIdFromJksvMeta(zipFile)
 
         if (titleId == null) {
             Logger.debug(TAG, "resolveSaveTargetPath: no valid titleId from ZIP (tried Argosy and JKSV formats)")
@@ -248,23 +426,36 @@ class SwitchSaveHandler @Inject constructor(
         } ?: return null
 
         val normalizedTitleId = SwitchTitleIds.baseApplicationId(titleId).uppercase()
+        val deviceOnly = archiveParts(zipFile, normalizedTitleId)?.values?.all { it }
+            ?: (normalizedTitleId in LEGACY_DEVICE_SAVE_TITLE_IDS)
         if (isFlatSaveRoot(basePath, emulatorPackage)) {
-            return "${basePath.trimEnd('/')}/${flatSaveFolderName(normalizedTitleId)}"
+            return "${basePath.trimEnd('/')}/${flatSaveFolderName(normalizedTitleId, device = deviceOnly)}"
         }
-        val isDeviceSave = normalizedTitleId in DEVICE_SAVE_TITLE_IDS
 
-        val profileFolder = if (isDeviceSave) {
-            findOrCreateZeroProfileFolder(basePath)
+        val targetPath = if (deviceOnly) {
+            "${findOrCreateZeroProfileFolder(basePath)}/$normalizedTitleId"
         } else {
-            findActiveProfileFolder(basePath, emulatorPackage)
+            accountFolderFor(basePath, normalizedTitleId, emulatorPackage)
         } ?: run {
             Logger.debug(TAG, "resolveSaveTargetPath: no emulator profile yet | base=$basePath")
             return null
         }
-        val targetPath = "$profileFolder/$normalizedTitleId"
 
-        Logger.debug(TAG, "resolveSaveTargetPath: resolved to $targetPath (titleId=$normalizedTitleId, isDeviceSave=$isDeviceSave)")
+        Logger.debug(TAG, "resolveSaveTargetPath: resolved to $targetPath (titleId=$normalizedTitleId, deviceOnly=$deviceOnly)")
         return targetPath
+    }
+
+    private fun archiveTitleId(zipFile: File): String? {
+        val roots = saveArchiver.peekRootEntryNames(zipFile)
+        roots.firstOrNull { isValidHexId(it) }?.let { return it }
+        roots.firstOrNull { it.endsWith(FLAT_DEVICE_SUFFIX) && isValidHexId(it.removeSuffix(FLAT_DEVICE_SUFFIX)) }
+            ?.let { return it.removeSuffix(FLAT_DEVICE_SUFFIX) }
+        if (DEVICE_ARCHIVE_ROOT !in roots) return null
+        return saveArchiver.listFileEntries(zipFile)
+            .firstOrNull { it.startsWith("$DEVICE_ARCHIVE_ROOT/") }
+            ?.removePrefix("$DEVICE_ARCHIVE_ROOT/")
+            ?.substringBefore('/')
+            ?.takeIf { isValidHexId(it) }
     }
 
     fun findActiveProfileFolder(basePath: String, emulatorPackage: String? = null): String? {
@@ -332,7 +523,17 @@ class SwitchSaveHandler @Inject constructor(
     override fun findSaveFolderBySaveId(basePath: String, saveId: String): String? =
         findSaveFolderBySaveId(basePath, saveId, null)
 
-    fun findSaveFolderBySaveId(basePath: String, saveId: String, emulatorPackage: String?): String? {
+    /**
+     * The game's save folder under [basePath]: its account save when the game keeps one and it is
+     * there, else its device save, else whichever of the two is there. [features] are the game's
+     * stored Sigil features, whose declared saves decide which comes first.
+     */
+    fun findSaveFolderBySaveId(
+        basePath: String,
+        saveId: String,
+        emulatorPackage: String?,
+        features: Int? = null
+    ): String? {
         if (!fal.exists(basePath) || !fal.isDirectory(basePath)) {
             Logger.debug(TAG, "findSaveFolderBySaveId: base path does not exist | path=$basePath")
             return null
@@ -341,24 +542,42 @@ class SwitchSaveHandler @Inject constructor(
         val normalizedSaveId = SwitchTitleIds.baseApplicationId(saveId).uppercase()
         Logger.debug(TAG, "findSaveFolderBySaveId: scanning | path=$basePath, saveId=$normalizedSaveId")
 
-        if (isFlatSaveRoot(basePath, emulatorPackage)) {
-            val wanted = flatSaveFolderName(normalizedSaveId)
-            val match = fal.listFiles(basePath)
-                ?.firstOrNull { it.isDirectory && it.name.equals(wanted, ignoreCase = true) }
-            Logger.debug(TAG, "findSaveFolderBySaveId: flat save root | wanted=$wanted, match=${match?.path}")
-            return match?.path
+        val (account, device) = when {
+            isFlatSaveRoot(basePath, emulatorPackage) -> {
+                val children = fal.listFiles(basePath).orEmpty().filter { it.isDirectory }
+                val account = flatSaveFolderName(normalizedSaveId, device = false)
+                val device = flatSaveFolderName(normalizedSaveId, device = true)
+                children.firstOrNull { it.name.equals(account, ignoreCase = true) }?.path to
+                    children.firstOrNull { it.name.equals(device, ignoreCase = true) }?.path
+            }
+            isProfileLevel(basePath) -> {
+                val match = fal.listFiles(basePath)
+                    ?.firstOrNull { it.isDirectory && it.name.equals(normalizedSaveId, ignoreCase = true) }
+                    ?.path
+                val profile = File(basePath.trimEnd('/'))
+                if (profile.name.all { it == '0' }) {
+                    null to match
+                } else {
+                    val device = "${profile.parent}/$ZERO_PROFILE_FOLDER/$normalizedSaveId"
+                    match to device.takeIf { fal.exists(it) && fal.isDirectory(it) }
+                }
+            }
+            else -> findAccountSave(basePath, normalizedSaveId) to findDeviceSave(basePath, normalizedSaveId)
         }
+        val kinds = savesFor(features, account != null, device != null)
+        val chosen = if (kinds.account) account ?: device else device ?: account
+        Logger.debug(TAG, "findSaveFolderBySaveId: account=$account, device=$device, declared=${declaredSaves(features)}, chosen=$chosen")
+        return chosen
+    }
 
-        if (isProfileLevel(basePath)) {
-            val match = fal.listFiles(basePath)
-                ?.firstOrNull { it.isDirectory && it.name.equals(normalizedSaveId, ignoreCase = true) }
-            Logger.debug(
-                TAG,
-                "findSaveFolderBySaveId: base is a profile folder | match=${match?.path}"
-            )
-            return match?.path
-        }
+    private fun findAccountSave(basePath: String, titleId: String): String? =
+        findNestedSaves(basePath, titleId) { profile -> !profile.all { it == '0' } }
 
+    private fun findDeviceSave(basePath: String, titleId: String): String? =
+        findNestedSaves(basePath, titleId) { profile -> profile.all { it == '0' } }
+
+    private fun findNestedSaves(basePath: String, normalizedSaveId: String, takesProfile: (String) -> Boolean): String? {
+        if (!fal.exists(basePath) || !fal.isDirectory(basePath)) return null
         var bestMatchPath: String? = null
         var bestModTime = 0L
 
@@ -383,7 +602,7 @@ class SwitchSaveHandler @Inject constructor(
 
             userChildren?.forEach { profileFolder ->
                 if (!profileFolder.isDirectory) return@forEach
-                if (!isValidProfileFolderId(profileFolder.name)) {
+                if (!isValidProfileFolderId(profileFolder.name) || !takesProfile(profileFolder.name)) {
                     return@forEach
                 }
                 val profileChildren = fal.listFiles(profileFolder.path)
@@ -403,28 +622,35 @@ class SwitchSaveHandler @Inject constructor(
             }
         }
 
-        if (bestMatchPath != null) {
-            Logger.debug(TAG, "findSaveFolderBySaveId: found | path=$bestMatchPath")
-        }
         return bestMatchPath
     }
 
     override fun constructSavePath(baseDir: String, saveId: String): String? =
         if (isFlatSaveRoot(baseDir)) constructSavePath(baseDir, saveId, null) else null
 
+    /**
+     * The folder the game's save takes under [baseDir], there yet or not: the account save when
+     * the game keeps one, else the device save, decided as [findSaveFolderBySaveId] decides.
+     */
     fun constructSavePath(
         baseDir: String,
         saveId: String,
-        emulatorPackage: String?
+        emulatorPackage: String?,
+        features: Int? = null
     ): String? {
         val normalizedSaveId = SwitchTitleIds.baseApplicationId(saveId).uppercase()
-        if (isFlatSaveRoot(baseDir, emulatorPackage)) return "${baseDir.trimEnd('/')}/${flatSaveFolderName(normalizedSaveId)}"
-        val profileFolder = if (isDeviceSave(normalizedSaveId)) {
-            findOrCreateZeroProfileFolder(baseDir)
-        } else {
-            findActiveProfileFolder(baseDir, emulatorPackage)
-        } ?: return null
-        return "$profileFolder/$normalizedSaveId"
+        if (isFlatSaveRoot(baseDir, emulatorPackage)) {
+            val root = baseDir.trimEnd('/')
+            val onDisk = { device: Boolean ->
+                "$root/${flatSaveFolderName(normalizedSaveId, device)}".let { fal.exists(it) && fal.isDirectory(it) }
+            }
+            val kinds = savesFor(features, onDisk(false), onDisk(true))
+            return "$root/${flatSaveFolderName(normalizedSaveId, device = !kinds.account)}"
+        }
+        val account = findAccountSave(baseDir, normalizedSaveId)
+        val kinds = savesFor(features, account != null, findDeviceSave(baseDir, normalizedSaveId) != null)
+        if (!kinds.account) return "${findOrCreateZeroProfileFolder(baseDir)}/$normalizedSaveId"
+        return account ?: findActiveProfileFolder(baseDir, emulatorPackage)?.let { "$it/$normalizedSaveId" }
     }
 
     private fun findNewestFileTime(folderPath: String): Long {

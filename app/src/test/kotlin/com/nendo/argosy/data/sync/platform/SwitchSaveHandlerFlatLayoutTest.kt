@@ -6,6 +6,7 @@ import com.nendo.argosy.data.emulator.SwitchProfileParser
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.fixtures.realFsFal
+import com.nendo.sigil.SigilResult
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.After
@@ -67,11 +68,43 @@ class SwitchSaveHandlerFlatLayoutTest {
     }
 
     @Test
-    fun `a device-save title reads its _device folder`() {
+    fun `a game that declares only a device save reads its _device folder`() {
         File(peanutsRoot(), deviceTitleId).apply { mkdirs() }
         val expected = File(peanutsRoot(), "${deviceTitleId}_device").apply { mkdirs() }
 
-        assertEquals(expected.absolutePath, handler.findSaveFolderBySaveId(peanutsRoot().absolutePath, deviceTitleId))
+        assertEquals(
+            expected.absolutePath,
+            handler.findSaveFolderBySaveId(peanutsRoot().absolutePath, deviceTitleId, null, DEVICE_SAVE_ONLY)
+        )
+    }
+
+    @Test
+    fun `with nothing declared the account folder comes first and the _device folder stands in for it`() {
+        val device = File(peanutsRoot(), "${deviceTitleId}_device").apply { mkdirs() }
+        assertEquals(device.absolutePath, handler.findSaveFolderBySaveId(peanutsRoot().absolutePath, deviceTitleId))
+
+        val account = File(peanutsRoot(), deviceTitleId).apply { mkdirs() }
+        assertEquals(account.absolutePath, handler.findSaveFolderBySaveId(peanutsRoot().absolutePath, deviceTitleId))
+    }
+
+    @Test
+    fun `a Peanuts bundle restores each save to its own folder`() {
+        val root = peanutsRoot()
+        val account = File(root, titleId).apply { mkdirs() }
+        val device = File(root, "${titleId}_device").apply { mkdirs() }
+        File(account, "user.dat").writeText("account")
+        File(device, "shared.dat").writeText("device")
+        val roots = handler.archiveRoots(account.absolutePath, PeanutsNative.PACKAGE)
+        assertEquals(listOf(titleId, "device/$titleId"), roots.map { it.name })
+        val zip = File(tempDir, "bundle.zip")
+        SaveArchiver(mockk<AndroidDataAccessor>(relaxed = true), realFsFal()).zipNamedFolders(roots, zip)
+        account.deleteRecursively()
+        device.deleteRecursively()
+
+        assertTrue(handler.placeArchive(zip, "${root.absolutePath}/$titleId", PeanutsNative.PACKAGE))
+
+        assertEquals("account", File(account, "user.dat").readText())
+        assertEquals("device", File(device, "shared.dat").readText())
     }
 
     @Test
@@ -86,7 +119,7 @@ class SwitchSaveHandlerFlatLayoutTest {
         assertEquals("${peanutsRoot().absolutePath}/$titleId", handler.constructSavePath(peanutsRoot().absolutePath, titleId))
         assertEquals(
             "${bananaRoot().absolutePath}/${deviceTitleId}_device",
-            handler.constructSavePath(bananaRoot().absolutePath, deviceTitleId)
+            handler.constructSavePath(bananaRoot().absolutePath, deviceTitleId, null, DEVICE_SAVE_ONLY)
         )
     }
 
@@ -123,7 +156,7 @@ class SwitchSaveHandlerFlatLayoutTest {
         )
         assertEquals(
             "${pickedFolder().absolutePath}/${deviceTitleId}_device",
-            handler.constructSavePath(base, deviceTitleId, PeanutsNative.PACKAGE)
+            handler.constructSavePath(base, deviceTitleId, PeanutsNative.PACKAGE, DEVICE_SAVE_ONLY)
         )
     }
 
@@ -149,7 +182,12 @@ class SwitchSaveHandlerFlatLayoutTest {
     fun `a cached Peanuts save path is valid and a foreign root is not flat`() {
         assertTrue(handler.isValidCachedSavePath("${peanutsRoot().absolutePath}/$titleId"))
         assertTrue(handler.isValidCachedSavePath("${peanutsRoot().absolutePath}/${deviceTitleId}_device"))
-        assertFalse(handler.isValidCachedSavePath("${peanutsRoot().absolutePath}/${titleId}_device"))
+        assertTrue(handler.isValidCachedSavePath("${peanutsRoot().absolutePath}/${titleId}_device"))
+        assertFalse(handler.isValidCachedSavePath("${peanutsRoot().absolutePath}/0100A3501946E800_device"))
         assertFalse(SwitchSaveHandler.isFlatSaveRoot("${tempDir.absolutePath}/Android/data/dev.eden.eden_emulator/files/saves"))
+    }
+
+    private companion object {
+        const val DEVICE_SAVE_ONLY = SigilResult.FEATURE_SAVES_DECLARED or SigilResult.FEATURE_DEVICE_SAVE
     }
 }

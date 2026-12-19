@@ -14,7 +14,12 @@ class CartFeatureScannerTest {
 
     @Test
     fun `GBA carts are scanned for save features`() {
-        assertTrue("gba" in CartFeatureScanner.CART_FEATURE_PLATFORMS)
+        assertTrue("gba" in CartFeatureScanner.SAVE_FEATURE_PLATFORMS)
         assertTrue(scanner.appliesTo("gba"))
+    }
+
+    @Test
+    fun `Switch dumps are scanned for the saves they declare`() {
+        assertTrue(scanner.appliesTo("switch"))
     }
 }

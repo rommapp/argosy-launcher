@@ -515,7 +515,7 @@ class SavePathResolver @Inject constructor(
             triedTitleIds.add(validatedCachedSaveId.uppercase())
             Logger.debug(TAG, "[SaveSync] DISCOVER | Trying cached titleId=$validatedCachedSaveId")
             for (basePath in resolvedPaths) {
-                val saveFolder = findSaveFolderBySaveId(basePath, validatedCachedSaveId, platformSlug, emulatorPackage)
+                val saveFolder = findSaveFolderBySaveId(basePath, validatedCachedSaveId, platformSlug, emulatorPackage, storedGame?.saveFeatures)
                 if (saveFolder != null) return saveFolder
             }
             Logger.debug(TAG, "[SaveSync] DISCOVER | Cached titleId=$validatedCachedSaveId found no save")
@@ -548,7 +548,7 @@ class SavePathResolver @Inject constructor(
             }
 
             for (basePath in resolvedPaths) {
-                val saveFolder = findSaveFolderBySaveId(basePath, extractedSaveId, platformSlug, emulatorPackage)
+                val saveFolder = findSaveFolderBySaveId(basePath, extractedSaveId, platformSlug, emulatorPackage, storedGame?.saveFeatures)
                 if (saveFolder != null) {
                     val replacesStaleSaveId = gameId != null && !shouldCacheExtracted &&
                         extractionResult.fromBinary &&
@@ -588,7 +588,7 @@ class SavePathResolver @Inject constructor(
             triedTitleIds.add(candidate.uppercase())
             Logger.debug(TAG, "[SaveSync] DISCOVER | Trying candidate titleId=$candidate")
             for (basePath in resolvedPaths) {
-                val saveFolder = findSaveFolderBySaveId(basePath, candidate, platformSlug, emulatorPackage)
+                val saveFolder = findSaveFolderBySaveId(basePath, candidate, platformSlug, emulatorPackage, storedGame?.saveFeatures)
                 if (saveFolder != null) {
                     val modTime = findNewestFileTime(saveFolder)
                     Logger.debug(TAG, "[SaveSync] DISCOVER | Found match | titleId=$candidate, path=$saveFolder, modTime=$modTime")
@@ -695,7 +695,8 @@ class SavePathResolver @Inject constructor(
         basePath: String,
         titleId: String,
         platformSlug: String,
-        emulatorPackage: String?
+        emulatorPackage: String?,
+        saveFeatures: Int?
     ): String? {
         Logger.debug(TAG, "[SaveSync] DISCOVER | Scanning base path | path=$basePath, titleId=$titleId, platform=$platformSlug")
 
@@ -704,7 +705,7 @@ class SavePathResolver @Inject constructor(
                 Logger.debug(TAG, "[SaveSync] DISCOVER | Base path does not exist | path=$basePath")
                 return null
             }
-            return switchSaveHandler.findSaveFolderBySaveId(basePath, titleId, emulatorPackage)
+            return switchSaveHandler.findSaveFolderBySaveId(basePath, titleId, emulatorPackage, saveFeatures)
         }
         return saveHandlerRegistry.getFolderHandler(platformSlug)
             ?.findSaveFolderBySaveId(basePath, titleId)
@@ -1204,7 +1205,7 @@ class SavePathResolver @Inject constructor(
         Logger.debug(TAG, "[SaveSync] CONSTRUCT | Building path | baseDir=$baseDir, titleId=$titleId, platform=$platformSlug")
 
         if (platformSlug == "switch") {
-            return switchSaveHandler.constructSavePath(baseDir, titleId, emulatorPackage)
+            return switchSaveHandler.constructSavePath(baseDir, titleId, emulatorPackage, gameDao.getById(gameId)?.saveFeatures)
         }
         val folderHandler = saveHandlerRegistry.getFolderHandler(platformSlug)
         if (pcsx2Base != null) {
@@ -1242,6 +1243,26 @@ class SavePathResolver @Inject constructor(
         (gameId?.let { emulatorConfigDao.getSelectedMemcardForGame(it) }
             ?: emulatorSaveConfigDao.getByEmulator(configId)?.selectedMemcardPath)
             ?.takeIf { it.isNotBlank() }
+
+    /**
+     * The folders to watch while [gameId], a Switch game, runs: its account and device save
+     * folders, those it keeps, found from [savePath] when that is one of them, else from where
+     * its save would be placed. Empty when neither can be worked out.
+     */
+    suspend fun switchWatchFolders(
+        savePath: String?,
+        emulatorId: String,
+        romPath: String?,
+        gameId: Long,
+        gameTitle: String,
+        cachedSaveId: String?,
+        emulatorPackage: String?
+    ): List<String> {
+        val saveFolder = savePath?.takeIf { switchSaveHandler.foldersOf(it, emulatorPackage) != null }
+            ?: constructFolderSavePathWithOverride(emulatorId, "switch", romPath, gameId, gameTitle, cachedSaveId, emulatorPackage)
+            ?: return emptyList()
+        return switchSaveHandler.watchFolders(saveFolder, emulatorPackage, gameDao.getById(gameId)?.saveFeatures)
+    }
 
     suspend fun resolveSwitchSaveTargetPath(
         zipFile: File,

@@ -18,11 +18,11 @@ class CartFeatureScanner @Inject constructor(
 ) {
     companion object {
         private const val TAG = "CartFeatureScanner"
-        val CART_FEATURE_PLATFORMS = setOf("gb", "gbc", "gba", "snes")
+        val SAVE_FEATURE_PLATFORMS = setOf("gb", "gbc", "gba", "snes", "switch")
     }
 
     fun appliesTo(platformSlug: String): Boolean =
-        PlatformDefinitions.getCanonicalSlug(platformSlug) in CART_FEATURE_PLATFORMS
+        PlatformDefinitions.getCanonicalSlug(platformSlug) in SAVE_FEATURE_PLATFORMS
 
     suspend fun featuresFor(game: GameEntity): Int {
         game.saveFeatures?.let { return it }

@@ -98,7 +98,6 @@ class GameSessionService : Service() {
     private var currentGameTitle: String = "Game"
     private var sessionStartTime: Long = 0
     private var isOverlayVisible = false
-    private var isWaitingForDirectory = false
     private var watchRoot: File? = null
     private val sessionWrittenFolders = mutableSetOf<String>()
     private var lastMidGameCacheId: Long = -1
@@ -160,7 +159,7 @@ class GameSessionService : Service() {
                 return START_NOT_STICKY
             }
             else -> {
-                val watchPath = intent?.getStringExtra(EXTRA_WATCH_PATH)
+                val watchPaths = intent?.getStringArrayExtra(EXTRA_WATCH_PATHS)?.toList().orEmpty()
                 val gameTitle = intent?.getStringExtra(EXTRA_GAME_TITLE)
                     ?: getString(R.string.sync_session_game_fallback)
                 val gameId = intent?.getLongExtra(EXTRA_GAME_ID, -1) ?: -1
@@ -189,10 +188,11 @@ class GameSessionService : Service() {
 
                 broadcastSaveStateChanged(isDirty = false)
 
-                if (watchPath != null) {
+                if (watchPaths.isNotEmpty()) {
                     stopWatching()
                     removeOverlay()
-                    startWatching(watchPath)
+                    watchRoot = File(watchPaths.first())
+                    watchPaths.forEach { startWatching(File(it)) }
                     startMirrorRefresh(savePath)
                 }
 
@@ -339,30 +339,25 @@ class GameSessionService : Service() {
         screenOffReceiver = null
     }
 
-    private fun startWatching(watchPath: String) {
-        val watchDir = File(watchPath)
-        watchRoot = watchDir
-
+    private fun startWatching(watchDir: File) {
         if (!watchDir.exists()) {
             Logger.debug(TAG, "Save directory doesn't exist yet, polling: ${watchDir.absolutePath}")
-            isWaitingForDirectory = true
-            pollForDirectory(watchDir)
+            pollForDirectory(watchDir, watchGeneration)
             return
         }
 
         startFileObserver(watchDir)
     }
 
-    private fun pollForDirectory(watchDir: File) {
+    private fun pollForDirectory(watchDir: File, generation: Int) {
         handler.postDelayed({
-            if (!isWaitingForDirectory) return@postDelayed
+            if (generation != watchGeneration) return@postDelayed
 
             if (watchDir.exists()) {
                 Logger.debug(TAG, "Save directory now exists: ${watchDir.absolutePath}")
-                isWaitingForDirectory = false
                 startFileObserver(watchDir)
             } else {
-                pollForDirectory(watchDir)
+                pollForDirectory(watchDir, generation)
             }
         }, POLL_INTERVAL_MS)
     }
@@ -448,6 +443,7 @@ class GameSessionService : Service() {
 
     private fun recordWrittenFolder(dir: File, path: String) {
         val root = watchRoot ?: return
+        if (!dir.startsWith(root)) return
         val relative = if (dir == root) path else "${dir.relativeTo(root).path}/$path"
         relative.substringBefore('/').takeIf { it.isNotEmpty() }?.let { sessionWrittenFolders += it }
     }
@@ -466,7 +462,6 @@ class GameSessionService : Service() {
         mirrorRefreshJob?.cancel()
         mirrorRefreshJob = null
         watchGeneration++
-        isWaitingForDirectory = false
         watchRoot = null
         sessionWrittenFolders.clear()
         fileObservers.forEach { it.stopWatching() }
@@ -826,7 +821,7 @@ class GameSessionService : Service() {
         private const val ACTION_UPDATE_MEDIA_PLAYBACK = "com.nendo.argosy.UPDATE_GAME_SESSION_MEDIA_PLAYBACK"
         private val musicPlaying = java.util.concurrent.atomic.AtomicBoolean(false)
         private val sessionInForeground = java.util.concurrent.atomic.AtomicBoolean(false)
-        private const val EXTRA_WATCH_PATH = "watch_path"
+        private const val EXTRA_WATCH_PATHS = "watch_paths"
         private const val EXTRA_GAME_TITLE = "game_title"
         private const val EXTRA_GAME_ID = "game_id"
         private const val EXTRA_EMULATOR_ID = "emulator_id"
@@ -863,7 +858,7 @@ class GameSessionService : Service() {
 
         fun start(
             context: Context,
-            watchPath: String?,
+            watchPaths: List<String>,
             savePath: String?,
             gameId: Long,
             emulatorId: String?,
@@ -875,7 +870,7 @@ class GameSessionService : Service() {
         ) {
             Logger.debug(TAG, "Starting service for: $gameTitle (gameId=$gameId, sessionStart=$sessionStartTime)")
             val intent = Intent(context, GameSessionService::class.java).apply {
-                putExtra(EXTRA_WATCH_PATH, watchPath)
+                putExtra(EXTRA_WATCH_PATHS, watchPaths.toTypedArray())
                 putExtra(EXTRA_SAVE_PATH, savePath)
                 putExtra(EXTRA_GAME_ID, gameId)
                 putExtra(EXTRA_EMULATOR_ID, emulatorId)

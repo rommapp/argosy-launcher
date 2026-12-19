@@ -811,22 +811,37 @@ class PlaySessionTracker @Inject constructor(
             }
         } else null
 
-        val watchPath = if (savePath != null) {
+        val isSwitch = com.nendo.argosy.data.platform.PlatformDefinitions.getCanonicalSlug(game.platformSlug) == "switch"
+        val watchPaths = if (isSwitch && emulatorId != null && !isVariant) {
+            saveSyncRepository.get().switchWatchFolders(
+                savePath = savePath,
+                emulatorId = emulatorId,
+                romPath = game.localPath,
+                gameId = gameId,
+                gameTitle = game.title,
+                cachedSaveId = game.saveId ?: game.titleId,
+                emulatorPackage = emulatorPackage
+            ).map { fileAccessLayer.getLiveFile(it).absolutePath }
+        } else if (savePath != null) {
             val liveFile = fileAccessLayer.getLiveFile(savePath)
-            if (liveFile.isDirectory) {
-                liveFile.absolutePath
-            } else {
-                liveFile.parentFile?.absolutePath ?: liveFile.absolutePath
-            }
-        } else null
+            listOf(
+                if (liveFile.isDirectory) {
+                    liveFile.absolutePath
+                } else {
+                    liveFile.parentFile?.absolutePath ?: liveFile.absolutePath
+                }
+            )
+        } else {
+            emptyList()
+        }
 
         val liveHardcore = _activeSession.value?.takeIf { it.gameId == gameId }?.isHardcore ?: isHardcore
         val channelName = snapshotRouter.get().sessionChannel(gameId, liveHardcore, activeSaveRepository.getActiveChannel(gameId))
 
-        Logger.debug(TAG, "[GameSession] Starting service for gameId=$gameId | watchPath=$watchPath | savePath=$savePath | hardcore=$liveHardcore")
+        Logger.debug(TAG, "[GameSession] Starting service for gameId=$gameId | watchPaths=$watchPaths | savePath=$savePath | hardcore=$liveHardcore")
         GameSessionService.start(
             context = application,
-            watchPath = watchPath,
+            watchPaths = watchPaths,
             savePath = savePath,
             gameId = gameId,
             emulatorId = emulatorId,

@@ -5,11 +5,13 @@ import com.nendo.argosy.data.emulator.SwitchProfileParser
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.fixtures.realFsFal
 import com.nendo.argosy.data.storage.AndroidDataAccessor
+import com.nendo.sigil.SigilResult
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -81,10 +83,42 @@ class SwitchSaveHandlerIdentityTest {
     }
 
     @Test
-    fun `isDeviceSave matches BOTW DEVICE_SAVE_TITLE_IDS set members`() {
-        assertFalse("BOTW is a regular title (not device save)", handler.isDeviceSave("01007EF00011E000"))
-        assertTrue("Animal Crossing is in the device-save set", handler.isDeviceSave("01006F8002326000"))
-        assertTrue("Lookup is case-insensitive", handler.isDeviceSave("01006f8002326000"))
+    fun `the saves a game declares come from its Sigil features only when they were read`() {
+        assertEquals(
+            SwitchSaveHandler.SwitchSaveKinds(account = true, device = true),
+            SwitchSaveHandler.declaredSaves(BOTH_SAVES)
+        )
+        assertEquals(
+            SwitchSaveHandler.SwitchSaveKinds(account = false, device = true),
+            SwitchSaveHandler.declaredSaves(DEVICE_SAVE_ONLY)
+        )
+        assertNull(SwitchSaveHandler.declaredSaves(null))
+        assertNull(
+            "Save bits without the declared bit say nothing",
+            SwitchSaveHandler.declaredSaves(SigilResult.FEATURE_ACCOUNT_SAVE or SigilResult.FEATURE_DEVICE_SAVE)
+        )
+    }
+
+    @Test
+    fun `with nothing declared, the folders on disk say which saves a game keeps`() {
+        assertEquals(
+            SwitchSaveHandler.SwitchSaveKinds(account = false, device = true),
+            SwitchSaveHandler.savesFor(null, accountOnDisk = false, deviceOnDisk = true)
+        )
+        assertEquals(
+            SwitchSaveHandler.SwitchSaveKinds(account = true, device = true),
+            SwitchSaveHandler.savesFor(null, accountOnDisk = true, deviceOnDisk = true)
+        )
+        assertEquals(
+            "No folder and nothing declared is an account save",
+            SwitchSaveHandler.SwitchSaveKinds(account = true, device = false),
+            SwitchSaveHandler.savesFor(null, accountOnDisk = false, deviceOnDisk = false)
+        )
+        assertEquals(
+            "Declared saves win over the disk",
+            SwitchSaveHandler.SwitchSaveKinds(account = false, device = true),
+            SwitchSaveHandler.savesFor(DEVICE_SAVE_ONLY, accountOnDisk = true, deviceOnDisk = false)
+        )
     }
 
     @Test
@@ -131,7 +165,7 @@ class SwitchSaveHandlerIdentityTest {
     fun `constructSavePath routes an add-on content id of a device-save title to the zero profile`() {
         val base = File(tempDir, "save").apply { mkdirs() }
 
-        val path = handler.constructSavePath(base.absolutePath, "01006F8002327002", emulatorPackage = null)
+        val path = handler.constructSavePath(base.absolutePath, "01006F8002327002", emulatorPackage = null, features = DEVICE_SAVE_ONLY)
 
         assertEquals(
             "${base.absolutePath}/0000000000000000/00000000000000000000000000000000/01006F8002326000",
@@ -150,15 +184,50 @@ class SwitchSaveHandlerIdentityTest {
     }
 
     @Test
-    fun `constructSavePath places device-save title under the zero profile folder`() {
+    fun `constructSavePath places a game that declares only a device save under the zero profile folder`() {
         val base = File(tempDir, "save").apply { mkdirs() }
         val deviceTitleId = "01006F8002326000"
-        val path = handler.constructSavePath(base.absolutePath, deviceTitleId, emulatorPackage = null)
+        val path = handler.constructSavePath(base.absolutePath, deviceTitleId, emulatorPackage = null, features = DEVICE_SAVE_ONLY)
 
         assertEquals(
             "${base.absolutePath}/0000000000000000/00000000000000000000000000000000/$deviceTitleId",
             path,
         )
+    }
+
+    @Test
+    fun `constructSavePath places a game that declares both saves in its account folder`() {
+        val base = File(tempDir, "save").apply { mkdirs() }
+        val profileDir = File(base, "0000000000000000/FEDCBA9876543210FEDCBA9876543210").apply { mkdirs() }
+        File(profileDir, "marker.bin").writeBytes(byteArrayOf(1))
+        val ringFit = "01002FF008C24000"
+
+        val path = handler.constructSavePath(base.absolutePath, ringFit, emulatorPackage = null, features = BOTH_SAVES)
+
+        assertEquals("${profileDir.absolutePath}/$ringFit", path)
+    }
+
+    @Test
+    fun `constructSavePath follows a device save already on disk when nothing is declared`() {
+        val base = File(tempDir, "save").apply { mkdirs() }
+        val profileDir = File(base, "0000000000000000/FEDCBA9876543210FEDCBA9876543210").apply { mkdirs() }
+        File(profileDir, "marker.bin").writeBytes(byteArrayOf(1))
+        val device = File(base, "0000000000000000/00000000000000000000000000000000/01006F8002326000").apply { mkdirs() }
+
+        val path = handler.constructSavePath(base.absolutePath, "01006F8002326000", emulatorPackage = null)
+
+        assertEquals(device.absolutePath, path)
+    }
+
+    @Test
+    fun `a listed device-save title with nothing declared and nothing on disk takes the account folder`() {
+        val base = File(tempDir, "save").apply { mkdirs() }
+        val profileDir = File(base, "0000000000000000/FEDCBA9876543210FEDCBA9876543210").apply { mkdirs() }
+        File(profileDir, "marker.bin").writeBytes(byteArrayOf(1))
+
+        val path = handler.constructSavePath(base.absolutePath, "01006F8002326000", emulatorPackage = null)
+
+        assertEquals("${profileDir.absolutePath}/01006F8002326000", path)
     }
 
     @Test
@@ -198,11 +267,16 @@ class SwitchSaveHandlerIdentityTest {
         val base = File(tempDir, "save").apply { mkdirs() }
         val deviceTitleId = "01006f8002326000"
 
-        val path = handler.constructSavePath(base.absolutePath, deviceTitleId, emulatorPackage = null)
+        val path = handler.constructSavePath(base.absolutePath, deviceTitleId, emulatorPackage = null, features = DEVICE_SAVE_ONLY)
 
         assertTrue(
             "Title id in output must be uppercase",
             path.orEmpty().endsWith("/01006F8002326000"),
         )
+    }
+
+    private companion object {
+        const val DEVICE_SAVE_ONLY = SigilResult.FEATURE_SAVES_DECLARED or SigilResult.FEATURE_DEVICE_SAVE
+        const val BOTH_SAVES = SigilResult.FEATURE_SAVES_DECLARED or SigilResult.FEATURE_ACCOUNT_SAVE or SigilResult.FEATURE_DEVICE_SAVE
     }
 }

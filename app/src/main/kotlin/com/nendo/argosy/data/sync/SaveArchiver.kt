@@ -76,7 +76,7 @@ class SaveArchiver @Inject constructor(
         return zipFolder(sourceFolder, targetZip)
     }
 
-    fun zipFolder(sourceFolder: File, targetZip: File): Boolean {
+    fun zipFolder(sourceFolder: File, targetZip: File, sigilDated: Boolean = false): Boolean {
         val path = sourceFolder.absolutePath
         if (!fal.exists(path) || !fal.isDirectory(path)) {
             Logger.warn(TAG, "[SaveSync] ARCHIVE | Source folder invalid | path=$path, exists=${fal.exists(path)}, isDir=${fal.isDirectory(path)}")
@@ -91,7 +91,7 @@ class SaveArchiver @Inject constructor(
             var filesWritten = 0
             ZipArchiveOutputStream(BufferedOutputStream(FileOutputStream(targetZip))).use { zos ->
                 zos.setUseZip64(Zip64Mode.AsNeeded)
-                filesWritten = zipFolderRecursive(sourceFolder.absolutePath, sourceFolder.name, zos)
+                filesWritten = zipFolderRecursive(sourceFolder.absolutePath, sourceFolder.name, zos, sigilDated)
             }
             if (filesWritten == 0) {
                 Logger.warn(
@@ -121,11 +121,10 @@ class SaveArchiver @Inject constructor(
         zipNamedFolders(sourceFolders.map { ArchiveRoot(it.name, it) }, targetZip)
 
     /**
-     * Zips several folders into one archive, each under the root name its [ArchiveRoot] assigns
-     * rather than its own. A save unit spread over directories whose names identify nothing
-     * (3DS `data` beside an extdata id) needs the archive to carry names a restore can place.
+     * Zips several folders into one archive, each under the root name its [ArchiveRoot] assigns.
+     * With [sigilDated] every entry carries Sigil's 1980-01-01 entry date.
      */
-    fun zipNamedFolders(roots: List<ArchiveRoot>, targetZip: File): Boolean {
+    fun zipNamedFolders(roots: List<ArchiveRoot>, targetZip: File, sigilDated: Boolean = false): Boolean {
         val validRoots = roots.filter { fal.exists(it.folder.absolutePath) && fal.isDirectory(it.folder.absolutePath) }
         if (validRoots.isEmpty()) {
             Logger.warn(TAG, "[SaveSync] ARCHIVE | No valid folders to zip")
@@ -141,9 +140,9 @@ class SaveArchiver @Inject constructor(
             ZipArchiveOutputStream(BufferedOutputStream(FileOutputStream(targetZip))).use { zos ->
                 zos.setUseZip64(Zip64Mode.AsNeeded)
                 for (root in validRoots) {
-                    zos.putArchiveEntry(ZipArchiveEntry("${root.name}/"))
+                    zos.putArchiveEntry(newEntry("${root.name}/", sigilDated))
                     zos.closeArchiveEntry()
-                    filesWritten += zipFolderRecursive(root.folder.absolutePath, root.name, zos)
+                    filesWritten += zipFolderRecursive(root.folder.absolutePath, root.name, zos, sigilDated)
                 }
             }
             if (filesWritten == 0) {
@@ -210,7 +209,12 @@ class SaveArchiver @Inject constructor(
      * Returns how many file entries were written, so a caller can refuse an archive that
      * ended up holding nothing.
      */
-    private fun zipFolderRecursive(folderPath: String, parentPath: String, zos: ZipArchiveOutputStream): Int {
+    private fun zipFolderRecursive(
+        folderPath: String,
+        parentPath: String,
+        zos: ZipArchiveOutputStream,
+        sigilDated: Boolean = false
+    ): Int {
         val entries = fal.listFilesUnion(folderPath)
         var filesWritten = 0
 
@@ -218,16 +222,16 @@ class SaveArchiver @Inject constructor(
             val entryPath = "$parentPath/${entry.name}"
 
             if (entry.isDirectory) {
-                zos.putArchiveEntry(ZipArchiveEntry("$entryPath/"))
+                zos.putArchiveEntry(newEntry("$entryPath/", sigilDated))
                 zos.closeArchiveEntry()
-                filesWritten += zipFolderRecursive(entry.path, entryPath, zos)
+                filesWritten += zipFolderRecursive(entry.path, entryPath, zos, sigilDated)
             } else {
                 val input = fal.getInputStream(entry.path)
                 if (input == null) {
                     Logger.warn(TAG, "[SaveSync] ARCHIVE | Skipping unreadable file | path=${entry.path}")
                     continue
                 }
-                zos.putArchiveEntry(ZipArchiveEntry(entryPath))
+                zos.putArchiveEntry(newEntry(entryPath, sigilDated))
                 BufferedInputStream(input, BUFFER_SIZE).use { bis ->
                     val buffer = ByteArray(BUFFER_SIZE)
                     var count: Int
@@ -240,6 +244,33 @@ class SaveArchiver @Inject constructor(
             }
         }
         return filesWritten
+    }
+
+    private fun newEntry(name: String, sigilDated: Boolean): ZipArchiveEntry =
+        ZipArchiveEntry(name).apply { if (sigilDated) time = sigilEntryTime() }
+
+    private fun sigilEntryTime(): Long =
+        java.time.LocalDateTime.of(1980, 1, 1, 0, 0)
+            .atZone(java.time.ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli()
+
+    /**
+     * Whether any file entry of [zipFile] carries the date Sigil writes on every entry of its
+     * units, 1980-01-01, which no archive dated at the time of zipping has. Sigil's
+     * "Units from before sigil" rule reads a Switch archive by it.
+     */
+    fun holdsSigilDatedEntry(zipFile: File): Boolean = try {
+        ZipFile.builder().setFile(zipFile).get().use { zf ->
+            zf.entries.toList().any { entry ->
+                !entry.isDirectory && java.time.Instant.ofEpochMilli(entry.time)
+                    .atZone(java.time.ZoneId.systemDefault())
+                    .toLocalDate() == java.time.LocalDate.of(1980, 1, 1)
+            }
+        }
+    } catch (e: Exception) {
+        Logger.warn(TAG, "[SaveSync] ARCHIVE | Cannot read entry dates | zip=${zipFile.name}, ${e.message}")
+        false
     }
 
     private fun countFilesUnion(folderPath: String): Pair<Int, Long> {
@@ -926,6 +957,55 @@ class SaveArchiver @Inject constructor(
             true
         } catch (e: Exception) {
             Logger.error(TAG, "[SaveSync] ARCHIVE | unzipEntriesTo failed | ${e.message}")
+            false
+        }
+    }
+
+    /**
+     * Writes every entry under one of [destinations]' name prefixes (each ending in `/`) into the
+     * folder that prefix maps to, with the prefix taken off, folders with nothing in them
+     * included. Refuses the whole archive before writing when an entry falls under no prefix and
+     * is not a folder above one, so an archive of an unexpected shape never half-lands.
+     */
+    fun unzipPrefixesTo(sourceZip: File, destinations: Map<String, String>): Boolean {
+        val prefixes = destinations.keys.sortedByDescending { it.length }
+        fun prefixOf(name: String) = prefixes.firstOrNull { name.startsWith(it) }
+        return try {
+            ZipFile.builder().setFile(sourceZip).get().use { zf ->
+                val entries = zf.entries.toList()
+                val unplaceable = entries.filter { entry ->
+                    prefixOf(entry.name) == null && !(entry.isDirectory && prefixes.any { it.startsWith(entry.name) })
+                }
+                if (unplaceable.isNotEmpty()) {
+                    Logger.error(TAG, "[SaveSync] ARCHIVE | Archive holds entries with no destination; refusing to extract | entries=${unplaceable.map { it.name }}, known=$prefixes")
+                    return false
+                }
+                for (entry in entries) {
+                    val prefix = prefixOf(entry.name) ?: continue
+                    val target = destinations.getValue(prefix).trimEnd('/')
+                    val relative = entry.name.removePrefix(prefix).trimEnd('/')
+                    val path = if (relative.isEmpty()) target else "$target/$relative"
+                    if (!FileNames.isWithin(File(path), File(target))) {
+                        Logger.error(TAG, "[SaveSync] ARCHIVE | Zip path traversal detected | entry=${entry.name}, target=$target")
+                        return false
+                    }
+                    if (entry.isDirectory) {
+                        fal.mkdirs(path)
+                        continue
+                    }
+                    fal.mkdirs(path.substringBeforeLast('/'))
+                    if (!fal.writeFrom(path) { zf.getInputStream(entry) }) {
+                        Logger.error(TAG, "[SaveSync] ARCHIVE | Failed to write entry | entry=${entry.name}, target=$path")
+                        return false
+                    }
+                }
+            }
+            true
+        } catch (e: java.util.zip.ZipException) {
+            Logger.error(TAG, "[SaveSync] ARCHIVE | Corrupt zip - server copy is damaged | zip=${sourceZip.name}, ${e.message}", e)
+            throw CorruptZipException("Source zip is damaged: ${e.message}", e)
+        } catch (e: Exception) {
+            Logger.error(TAG, "[SaveSync] ARCHIVE | unzipPrefixesTo failed | ${e.message}")
             false
         }
     }

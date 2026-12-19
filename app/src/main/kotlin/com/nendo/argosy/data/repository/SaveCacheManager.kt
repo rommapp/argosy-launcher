@@ -552,13 +552,14 @@ class SaveCacheManager @Inject constructor(
             return Archived(precomputedContentHash ?: bundleHash, zip, zip)
         }
         if (fal.isDirectory(savePath)) {
-            val roots = resolveArchiveRoots(saveFile, savePath, gameDao.getById(gameId))
+            val game = gameDao.getById(gameId)
+            val roots = resolveArchiveRoots(saveFile, savePath, game)
             if (roots.isEmpty()) {
                 Logger.warn(TAG,"No save folders matched for game $gameId at $savePath -- skipping cache to avoid zipping unrelated saves")
                 return null
             }
             val zip = File(context.cacheDir, "temp_save_${System.currentTimeMillis()}.zip")
-            if (!zipArchiveRoots(roots, zip)) {
+            if (!zipArchiveRoots(roots, zip, game)) {
                 Logger.error(TAG,"Failed to zip save folder(s)")
                 zip.delete()
                 return null
@@ -859,6 +860,15 @@ class SaveCacheManager @Inject constructor(
                 val folderHandler = game?.platformSlug?.let { saveHandlerRegistry.getFolderHandler(it) }
                 Log.d(TAG, "[RESTORE] cache=$cacheId zip=${cacheFile.name} size=${cacheFile.length()} target=$targetPath transformed=${targetFile.absolutePath} exists=${targetFile.exists()} dir=${targetFile.isDirectory} preserveRoots=$preserveRoots platform=${game?.platformSlug}")
                 val ok = when {
+                    game != null && PlatformDefinitions.getCanonicalSlug(game.platformSlug) == "switch" -> {
+                        val emulatorPackage = emulatorResolver.packageForEmulator(
+                            game.id,
+                            game.platformId,
+                            game.platformSlug,
+                            targetEmulatorId
+                        )
+                        saveHandlerRegistry.switchSaveHandler.placeArchive(cacheFile, targetPath, emulatorPackage)
+                    }
                     saveArchiver.isJksvFormat(cacheFile) ->
                         saveArchiver.unzipPreservingStructure(cacheFile, targetFile, SwitchSaveHandler.JKSV_EXCLUDE_FILES)
                     preserveRoots -> saveArchiver.unzipToFolder(cacheFile, targetFile).also { placed ->
@@ -1184,15 +1194,24 @@ class SaveCacheManager @Inject constructor(
     }
 
     private fun switchArchiveHoldsTitle(cacheFile: File, saveId: String, targetPath: String): Boolean {
-        val root = saveArchiver.peekRootFolderName(cacheFile)
-            ?.takeIf { it.length == SWITCH_TITLE_ID_LENGTH && it.all { c -> c.isDigit() || c.uppercaseChar() in 'A'..'F' } }
-            ?: return true
-        val archiveTitle = SwitchTitleIds.baseApplicationId(root.uppercase())
+        val roots = saveArchiver.peekRootEntryNames(cacheFile)
+        val deviceTitles = if (SwitchSaveHandler.DEVICE_ARCHIVE_ROOT in roots) {
+            saveArchiver.listFileEntries(cacheFile)
+                .filter { it.startsWith("${SwitchSaveHandler.DEVICE_ARCHIVE_ROOT}/") }
+                .map { it.removePrefix("${SwitchSaveHandler.DEVICE_ARCHIVE_ROOT}/").substringBefore('/') }
+        } else {
+            emptyList()
+        }
+        val titles = (roots.map { it.removeSuffix("_device") } + deviceTitles)
+            .filter { it.length == SWITCH_TITLE_ID_LENGTH && it.all { c -> c.isDigit() || c.uppercaseChar() in 'A'..'F' } }
+            .map { SwitchTitleIds.baseApplicationId(it.uppercase()) }
+            .toSet()
         val gameTitle = SwitchTitleIds.baseApplicationId(saveId.uppercase())
-        if (archiveTitle == gameTitle) return true
+        val foreign = titles - gameTitle
+        if (foreign.isEmpty()) return true
         Logger.error(
             TAG,
-            "[RESTORE] refusing Switch archive rooted at another title | root=$root, saveId=$saveId, " +
+            "[RESTORE] refusing Switch archive holding another title | titles=$foreign, saveId=$saveId, " +
                 "target=$targetPath, zip=${cacheFile.name}"
         )
         return false
@@ -1208,6 +1227,7 @@ class SaveCacheManager @Inject constructor(
         val saveId = game?.saveId ?: game?.titleId
         val handler = game?.platformSlug?.let { saveHandlerRegistry.getFolderHandler(it) }
         val canonical = game?.platformSlug?.let { PlatformDefinitions.getCanonicalSlug(it) }
+        if (canonical == "switch") return saveHandlerRegistry.switchSaveHandler.archiveRoots(savePath, null)
         if (saveId == null || handler == null) return listOf(ArchiveRoot(saveFile.name, saveFile))
         if (canonical in FOLDER_PREFIX_PLATFORMS) {
             return handler.findAllSaveFoldersBySaveId(savePath, saveId)
@@ -1220,8 +1240,10 @@ class SaveCacheManager @Inject constructor(
             ?: listOf(ArchiveRoot(saveFile.name, saveFile))
     }
 
-    private fun zipArchiveRoots(roots: List<ArchiveRoot>, target: File): Boolean =
-        if (roots.size == 1 && roots[0].isOwnName) {
+    private fun zipArchiveRoots(roots: List<ArchiveRoot>, target: File, game: GameEntity?): Boolean =
+        if (game != null && PlatformDefinitions.getCanonicalSlug(game.platformSlug) == "switch") {
+            saveHandlerRegistry.switchSaveHandler.zipArchive(roots, target)
+        } else if (roots.size == 1 && roots[0].isOwnName) {
             saveArchiver.zipFolder(roots[0].folder, target)
         } else {
             saveArchiver.zipNamedFolders(roots, target)

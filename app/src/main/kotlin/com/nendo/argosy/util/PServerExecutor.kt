@@ -14,8 +14,15 @@ object PServerExecutor {
         }.getOrNull()
     }
 
+    /**
+     * Debug builds set this to make [isAvailable] report no PServer while [execute] still reaches
+     * it, so a rooted handheld can exercise the paths a device without root takes.
+     */
+    @Volatile
+    var hiddenForTesting: Boolean = false
+
     val isAvailable: Boolean
-        get() = binder != null
+        get() = binder != null && !hiddenForTesting
 
     fun execute(cmd: String): Result<String?> {
         val b = binder ?: return Result.failure(IllegalStateException("PServerBinder not available"))

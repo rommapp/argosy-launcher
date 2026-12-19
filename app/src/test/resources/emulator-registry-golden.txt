@@ -1747,6 +1747,14 @@ def super_zsnes = EmulatorDef(id=super_zsnes, packageName=com.zsnes.superzsnes, 
   state super_zsnes = null
   bios super_zsnes = null
   configId super_zsnes = super_zsnes
+def thread3d = EmulatorDef(id=thread3d, packageName=org.thread3d.app, displayName=Thread3D, supportedPlatforms=[3ds], launchAction=android.intent.action.VIEW, launchConfig=Custom(activityClass=org.thread3d.app.LaunchActivity, intentExtras={}, mimeTypeOverride=null, useAbsolutePath=false, useFileUri=false, useShellLaunch=false, defaultDataBinding=null, documentInRomFolderTree=false), defaultLaunchMethod=INTENT, downloadUrl=https://thread3d.pages.dev/download/, releaseSource=null, packagePatterns=[], drawsBothScreens=true, matchActivity=null, matchVersion=null, rootId=null)
+  save thread3d = SavePathConfig(emulatorId=thread3d, defaultPaths=[{anyStorage}/Thread3D/sdmc/Nintendo 3DS], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false)
+  save thread3d@3ds = SavePathConfig(emulatorId=thread3d, defaultPaths=[{anyStorage}/Thread3D/sdmc/Nintendo 3DS], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false)
+  layout thread3d@3ds = azahar
+  layout thread3d_3ds@3ds = null
+  state thread3d = null
+  bios thread3d = null
+  configId thread3d = thread3d
 def vita3k = EmulatorDef(id=vita3k, packageName=org.vita3k.emulator, displayName=Vita3K, supportedPlatforms=[vita], launchAction=android.intent.action.MAIN, launchConfig=Vita3K(activityClass=org.vita3k.emulator.Emulator), defaultLaunchMethod=INTENT, downloadUrl=https://github.com/Vita3K/Vita3K-Android/releases, releaseSource=GitHub(repo=Vita3K/Vita3K-Android), packagePatterns=[], drawsBothScreens=false, matchActivity=null, matchVersion=null, rootId=null)
   save vita3k = SavePathConfig(emulatorId=vita3k, defaultPaths=[{extStorage}/Android/data/org.vita3k.emulator/files/VITA/ux0/user/00/savedata], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false)
   save vita3k@vita = SavePathConfig(emulatorId=vita3k, defaultPaths=[{extStorage}/Android/data/org.vita3k.emulator/files/VITA/ux0/user/00/savedata], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false)
@@ -1884,6 +1892,7 @@ package org.ryujinx.android = ryujinx
 package org.scummvm.scummvm = scummvm
 package org.stratoemu.strato = strato
 package org.sudachi.sudachi_emu = sudachi
+package org.thread3d.app = thread3d
 package org.vita3k.emulator = vita3k
 package org.vita3k.emulator.ikhoeyZX = vita3k-zx
 package org.vita3kplus.emulator = vita3k-plus
@@ -1901,7 +1910,7 @@ prefix org.eden = eden
 prefix xyz.aethersx2 = nethersx2
 recommend 32x = [argosy, md_emu, retroarch, retroarch_64, retroarch_32]
 recommend 3do = [argosy, retroarch, retroarch_64, retroarch_32]
-recommend 3ds = [argosy, azahar, azaharplus, citra_mmj, borked3ds, citra, retroarch, retroarch_64, retroarch_32, pokedaisy]
+recommend 3ds = [argosy, azahar, azaharplus, thread3d, citra_mmj, borked3ds, citra, retroarch, retroarch_64, retroarch_32, pokedaisy]
 recommend amiga = [argosy, retroarch, retroarch_64, retroarch_32]
 recommend arcade = [argosy, mame4droid, fbalpha, retroarch, retroarch_64, retroarch_32]
 recommend arduboy = [retroarch, retroarch_64, retroarch_32]

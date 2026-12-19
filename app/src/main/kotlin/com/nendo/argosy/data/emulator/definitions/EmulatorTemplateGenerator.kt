@@ -40,7 +40,7 @@ object EmulatorTemplateGenerator {
             .forEach { put(it, CustomSaveHandler.SWITCH_YUZU) }
         listOf("ryujinx", "kenjinx").forEach { put(it, CustomSaveHandler.SWITCH_RYUJINX) }
         listOf("peanuts", BananaNative.EMULATOR_ID).forEach { put(it, CustomSaveHandler.SWITCH_PEANUTS) }
-        listOf("azahar", "citra", "citra_mmj", "lime3ds", "borked3ds")
+        listOf("azahar", "citra", "citra_mmj", "lime3ds", "borked3ds", "thread3d")
             .forEach { put(it, CustomSaveHandler.N3DS_SDMC) }
         listOf("nethersx2", "aethersx2", "pcsx2", "armsx2_refresh", "armsx2")
             .forEach { put(it, CustomSaveHandler.PS2_MEMCARD) }

@@ -436,6 +436,22 @@
       "preferredFor": []
     },
     {
+      "id": "thread3d",
+      "displayName": "Thread3D",
+      "platforms": ["3ds"],
+      "packageName": "org.thread3d.app",
+      "drawsBothScreens": true,
+      "downloadUrl": "https://thread3d.pages.dev/download/",
+      "launch": {
+        "activity": "org.thread3d.app.LaunchActivity"
+      },
+      "saves": {
+        "handler": "3ds_sdmc",
+        "defaultPaths": ["{anyStorage}/Thread3D/sdmc/Nintendo 3DS"]
+      },
+      "preferredFor": []
+    },
+    {
       "id": "citra_mmj",
       "displayName": "Citra MMJ",
       "platforms": ["3ds"],

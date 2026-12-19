@@ -2,6 +2,7 @@ package com.nendo.argosy.data.sync.platform
 
 import com.nendo.sigil.SigilFileAccess
 import com.nendo.sigil.SigilFileEntry
+import com.nendo.sigil.SigilFolderFileAccess
 import com.nendo.sigil.SigilReadable
 import com.nendo.sigil.SigilStreamFileAccess
 
@@ -54,7 +55,7 @@ object OpenSavesFolder {
 open class OpenSavesFolderAccess(
     private val delegate: SigilFileAccess,
     protected val folder: String
-) : SigilFileAccess {
+) : SigilFolderFileAccess {
 
     override fun list(root: String, path: String): List<SigilFileEntry>? {
         if (path.isEmpty()) return listOf(SigilFileEntry(OpenSavesFolder.TOP, true))
@@ -72,6 +73,9 @@ open class OpenSavesFolderAccess(
 
     override fun remove(root: String, path: String): Boolean =
         inGame(path)?.let { delegate.remove(folder, it) } ?: false
+
+    override fun makeFolder(root: String, path: String): Boolean =
+        inGame(path)?.let { (delegate as? SigilFolderFileAccess)?.makeFolder(folder, it) } ?: false
 
     private fun inFolder(path: String): String? =
         path.takeIf { it == OpenSavesFolder.TOP || it.startsWith("${OpenSavesFolder.TOP}/") }

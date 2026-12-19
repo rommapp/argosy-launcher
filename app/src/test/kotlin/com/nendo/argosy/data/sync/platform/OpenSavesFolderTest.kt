@@ -114,6 +114,17 @@ class OpenSavesFolderTest {
     }
 
     @Test
+    fun `an empty folder lands in the game's folder and nowhere else`() {
+        assertTrue(access.makeFolder("ignored", "saves/$titleId/replay"))
+        assertTrue(access.makeFolder("ignored", "saves/$titleId/replay"))
+
+        assertTrue(File(folder, "$titleId/replay").isDirectory)
+        assertFalse(access.makeFolder("ignored", "saves/Photos"))
+        assertFalse(access.makeFolder("ignored", "notes"))
+        assertFalse(File(folder, "Photos").exists())
+    }
+
+    @Test
     fun `an open route names files without the saves folder`() {
         val open = SigilRoute("peanuts", PICKED, null, null, openFolder = true)
         val packaged = SigilRoute("peanuts", FILES, null, null)

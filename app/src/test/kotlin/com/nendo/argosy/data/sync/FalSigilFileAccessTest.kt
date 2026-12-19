@@ -129,6 +129,16 @@ class FalSigilFileAccessTest {
     }
 
     @Test
+    fun `an empty folder a restore carries is made, and one already there counts as made`() {
+        val kart = "sdmc/Nintendo 3DS/title/00040000/00030800/data/00000001/replay"
+
+        assertTrue(access.makeFolder(dir.root.path, kart))
+        assertTrue(access.whole.makeFolder(dir.root.path, kart))
+
+        assertTrue(dir.root.resolve(kart).isDirectory)
+    }
+
+    @Test
     fun `a file opened for pieces reports its size and reads at any position`() {
         dir.newFile("File1.bin").writeBytes(byteArrayOf(0, 1, 2, 3, 4, 5))
         val buffer = ByteArray(2)

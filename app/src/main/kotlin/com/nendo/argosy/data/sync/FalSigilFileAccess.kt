@@ -2,8 +2,8 @@ package com.nendo.argosy.data.sync
 
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.SeekableFile
-import com.nendo.sigil.SigilFileAccess
 import com.nendo.sigil.SigilFileEntry
+import com.nendo.sigil.SigilFolderFileAccess
 import com.nendo.sigil.SigilReadable
 import com.nendo.sigil.SigilStreamFileAccess
 import java.io.IOException
@@ -19,7 +19,8 @@ import javax.inject.Singleton
  * [whole] is the same access with files read and written whole.
  */
 @Singleton
-class FalSigilFileAccess @Inject constructor(private val fal: FileAccessLayer) : SigilStreamFileAccess {
+class FalSigilFileAccess @Inject constructor(private val fal: FileAccessLayer) :
+    SigilStreamFileAccess, SigilFolderFileAccess {
 
     override fun list(root: String, path: String): List<SigilFileEntry>? {
         val dir = resolve(root, path)
@@ -57,11 +58,17 @@ class FalSigilFileAccess @Inject constructor(private val fal: FileAccessLayer) :
         return if (path.endsWith('/')) fal.deleteRecursively(target) else fal.delete(target)
     }
 
-    val whole: SigilFileAccess = object : SigilFileAccess {
+    override fun makeFolder(root: String, path: String): Boolean {
+        val target = resolve(root, path)
+        return fal.isDirectory(target) || fal.mkdirs(target)
+    }
+
+    val whole: SigilFolderFileAccess = object : SigilFolderFileAccess {
         override fun list(root: String, path: String) = this@FalSigilFileAccess.list(root, path)
         override fun read(root: String, path: String) = this@FalSigilFileAccess.read(root, path)
         override fun write(root: String, path: String, data: ByteArray) = this@FalSigilFileAccess.write(root, path, data)
         override fun remove(root: String, path: String) = this@FalSigilFileAccess.remove(root, path)
+        override fun makeFolder(root: String, path: String) = this@FalSigilFileAccess.makeFolder(root, path)
     }
 
     private fun makeParent(target: String): Boolean {

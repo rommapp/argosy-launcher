@@ -1,0 +1,10 @@
+- Arduboy support in RetroArch
+- Daily update checks for managed installers
+- Beetle SuperGrafx core for TurboGrafx-16 and TurboGrafx-CD
+- Text size control in setup
+- Fix Argosy failing to update as a rooted system app
+- Fix Switch device saves not syncing
+- Fix save restores dropping empty folders
+- Fix blank GB, GBA, DS and Genesis saves overwriting real saves
+- Fix GameNative games relaunching on resume
+- Fix lock screen showing on-hold games

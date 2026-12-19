@@ -25,6 +25,8 @@
     <string name="dual_dashboard_exit_return">返回 Argosy</string>
     <string name="dual_dashboard_exit_title">离开游戏？</string>
     <string name="dual_dashboard_exit_message">返回 Argosy 后，游戏会在后台继续运行。关闭游戏会停止它，游戏中未保存的进度将会丢失。</string>
+    <string name="dual_dashboard_exit_message_return_only">返回 Argosy 会结束本次会话。请先在游戏中存档。</string>
+    <string name="dual_dashboard_return_failed">Argosy 找不到游戏的屏幕。请使用主页键返回。</string>
     <string name="dual_dashboard_exit_close">关闭游戏</string>
     <string name="dual_dashboard_rail_page">第 %1$d 页</string>
     <string name="dual_dashboard_rail_percent">%1$d%%</string>

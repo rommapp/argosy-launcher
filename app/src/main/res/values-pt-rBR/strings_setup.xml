@@ -152,4 +152,5 @@
     <string name="ui_permission_tier_required">Obrigatórias</string>
     <string name="ui_permission_tier_recommended">Recomendadas</string>
     <string name="ui_permission_tier_other">Outras</string>
+    <string name="setup_text_size_desc">Tamanho do texto</string>
 </resources>

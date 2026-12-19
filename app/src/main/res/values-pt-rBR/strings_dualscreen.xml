@@ -67,6 +67,8 @@
     <string name="dual_dashboard_exit_return">Voltar ao Argosy</string>
     <string name="dual_dashboard_exit_title">Sair do jogo?</string>
     <string name="dual_dashboard_exit_message">Voltar ao Argosy mantém o jogo rodando em segundo plano. Fechar jogo o encerra, e o que não foi salvo no jogo será perdido.</string>
+    <string name="dual_dashboard_exit_message_return_only">Voltar ao Argosy encerra esta sessão. Salve no jogo antes.</string>
+    <string name="dual_dashboard_return_failed">O Argosy não encontrou a tela do jogo. Use Início para voltar.</string>
     <string name="dual_dashboard_exit_close">Fechar jogo</string>
     <!-- What the quit entry reads after the first tap, while it waits for a second. Instruction
          addressed to the user. Keep very short. -->

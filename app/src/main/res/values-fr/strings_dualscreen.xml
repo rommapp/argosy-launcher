@@ -30,6 +30,8 @@
     <string name="dual_dashboard_exit_return">Revenir à Argosy</string>
     <string name="dual_dashboard_exit_title">Quitter le jeu ?</string>
     <string name="dual_dashboard_exit_message">Revenir à Argosy laisse le jeu tourner en arrière-plan. Fermer le jeu l\'arrête, et tout ce qui n\'est pas sauvegardé dans le jeu est perdu.</string>
+    <string name="dual_dashboard_exit_message_return_only">Revenir à Argosy met fin à cette session. Sauvegardez d\'abord dans le jeu.</string>
+    <string name="dual_dashboard_return_failed">Argosy n\'a pas trouvé l\'écran du jeu. Utilisez Accueil pour revenir.</string>
     <string name="dual_dashboard_exit_close">Fermer le jeu</string>
     <string name="dual_dashboard_rail_page">p. %1$d</string>
     <string name="dual_dashboard_rail_percent">%1$d%%</string>

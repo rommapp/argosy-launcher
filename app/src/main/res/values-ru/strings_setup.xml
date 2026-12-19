@@ -156,4 +156,5 @@
     <string name="ui_permission_tier_required">Обязательные</string>
     <string name="ui_permission_tier_recommended">Рекомендуемые</string>
     <string name="ui_permission_tier_other">Другие</string>
+    <string name="setup_text_size_desc">Размер текста</string>
 </resources>

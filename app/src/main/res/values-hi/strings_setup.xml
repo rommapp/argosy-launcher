@@ -148,4 +148,5 @@
     <string name="ui_permission_tier_required">आवश्यक</string>
     <string name="ui_permission_tier_recommended">अनुशंसित</string>
     <string name="ui_permission_tier_other">अन्य</string>
+    <string name="setup_text_size_desc">टेक्स्ट का आकार</string>
 </resources>

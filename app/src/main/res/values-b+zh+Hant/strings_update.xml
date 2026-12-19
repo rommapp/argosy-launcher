@@ -3,6 +3,8 @@
     <string name="settings_about_update_action_redownload">重新下載</string>
     <string name="settings_about_update_subtitle_skipped">%1$s（已略過）</string>
     <string name="settings_about_update_subtitle_stored">%1$s已下載，可以安裝</string>
+    <string name="settings_about_update_action_restart">重新啟動</string>
+    <string name="settings_about_update_subtitle_restart">%1$s將在裝置重新啟動後生效</string>
 
     <string name="settings_about_debug_update_checks_title">檢查更新</string>
     <string name="settings_about_debug_update_checks_subtitle_on">此偵錯版本會檢查更新並顯示更新提示</string>
@@ -10,6 +12,8 @@
 
     <string name="update_prompt_title">Argosy %1$s 現已推出</string>
     <string name="update_prompt_action_install">安裝</string>
+    <string name="update_prompt_action_restart">重新啟動</string>
+    <string name="update_prompt_restart_status">已安裝。更新將在裝置重新啟動後生效。</string>
     <string name="update_prompt_action_skip">略過此版本</string>
     <string name="update_prompt_action_later">稍後</string>
     <string name="update_prompt_downloading">正在下載… %1$d%%</string>

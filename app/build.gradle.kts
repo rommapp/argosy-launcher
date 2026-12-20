@@ -315,6 +315,7 @@ dependencies {
     implementation(project(":sigil"))
     // Libretro (built-in emulation) - local module for customization
     implementation(project(":libretrodroid"))
+    implementation(project(":padshim"))
 
     // WorkManager
     implementation(libs.work.runtime.ktx)

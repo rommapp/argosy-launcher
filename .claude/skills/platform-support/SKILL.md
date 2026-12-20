@@ -93,6 +93,41 @@ Last verified 2026-11-26:
   (screen-filter, memory-mapping and anisotropy tokens). memory-mapping
   options are device-gated by supportedMemoryMappingMask upstream.
 
+### Controller binding sources (virtual controllers P1-P4)
+
+Argosy writes its virtual pads into each emulator's controller config, so every
+key, token and device-identity format comes from the upstream file that reads it.
+Verified 2026-12-19; the per-emulator facts, with file and line, are in
+`.local-notes/emulator-configs/controller-binding-a.md` and `-b.md`.
+
+- RetroArch v1.22.2 @ 69a4f0ea1e8aaf442ae4858f2e7f2b31a1776576 (master
+  e6120b7ad4d575bef08b59efe2cb9254d10a18fc): configuration.c, input_defines.h,
+  tasks/task_autodetect.c.
+- Dolphin tag 2609 @ f84df02055ab9610feec48e65648cac5a3c098fa.
+- Eden master @ 8aeb5cdd3d727b3040d5da1f230b005f35a3c577 (git.eden-emu.dev).
+- Azahar 2127.1 @ b354888d38e94d3d0df487ffa8be5759b1741ff4; AzaharPlus @
+  62dfaf010405446ed7b71a611646fcd3272d48f8; Borked3DS @
+  cb35de6947be7c514bc8d0b6388f78583e755097.
+- melonDS Android @ 909647ba95ce903797e0112fedae570732bfd9cc.
+- Cemu Android (info.cemu.cemu), SapphireRhodonite/Cemu @
+  8759323e5b72594665b55e02f99db3c1e1e7de8a (cemu-project master has no src/android).
+- Vita3K @ e2d52ccf861cb49e97e39887d7383f74e8434030.
+- ARMSX2 Refresh @ 46f157520540a2538b8cb48f4695398ef2908025 (PadRouter.kt,
+  ControllerMappings.kt); ARMSX1 @ 546c5d018cf088dbf4ad4f999d6e9b475a3da55f.
+- PSX2 (izzy2lost) @ ab0562659d9d2e807528aaf3a7c81bb7ac399f5e.
+- PPSSPP @ af53a71067915956c8eeb0439e30c5d23aa30bab.
+- Mupen64Plus FZ @ 33bf7021549d7873e976884370fbd1a8e7333bc7.
+- Flycast @ ec8e7148994762bc5f6778add4f460558a19c96a.
+- MD.emu / Saturn.emu (emu-ex-plus-alpha) @ 1c12fac5ce49badaadff2e2f210dcc30b89f4943.
+- MAME4droid current @ 9df33ca197df96d8e206740b94fc54be4e379550 (GameController.java).
+- AOSP frameworks/native @ 4f463a6b1de9198963dc6aff74154a504ba3f8f6
+  (InputReader.cpp, JoystickInputMapper.cpp, KeyboardInputMapper.cpp);
+  frameworks/base @ 1cdfff555f4a21f71ccc978290e2e212e2f8b168 (InputDevice.java,
+  InputManagerGlobal.java).
+- No public Android source, binding stays manual: DuckStation's Android frontend,
+  ARMSX2 Play, PCSX2, AetherSX2/NetherSX2, Redream, Yaba Sanshiro, FB Alpha,
+  DraStic, Pizza Boy.
+
 ---
 
 ## Verification Checklist

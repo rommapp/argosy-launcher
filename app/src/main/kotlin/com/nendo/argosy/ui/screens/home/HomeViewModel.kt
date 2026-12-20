@@ -585,6 +585,8 @@ class HomeViewModel @Inject constructor(
         boxArt3d = prefs.display.homeLayout.boxArt3d,
         installedOnlyHome = prefs.display.installedOnlyHome,
         newBadgePlacement = prefs.display.newBadgePlacement,
+        videoWallpaperStyle = prefs.display.videoWallpaperStyle,
+        videoWallpaperDim = prefs.display.videoWallpaperDim,
         columnsConfig = prefs.display.homeLayout.columns,
         showRecommendationsRow = prefs.display.homeLayout.rails.showRecommendations,
         layoutKind = prefs.display.homeLayout.selected

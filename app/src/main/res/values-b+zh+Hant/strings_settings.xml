@@ -531,6 +531,13 @@
         <item quantity="other">%d秒</item>
     </plurals>
     <string name="settings_home_screen_video_muted_title">靜音播放</string>
+    <string name="settings_home_screen_video_style_title">影片樣式</string>
+    <string name="settings_home_screen_video_style_full_screen">全螢幕</string>
+    <string name="settings_home_screen_video_style_behind_menu">選單後方</string>
+    <string name="settings_home_screen_video_dim_title">影片調暗</string>
+    <string name="settings_home_screen_video_dim_light">輕度</string>
+    <string name="settings_home_screen_video_dim_medium">中度</string>
+    <string name="settings_home_screen_video_dim_strong">重度</string>
 
     <string name="settings_home_screen_installed_only_title">僅限已安裝的遊戲</string>
     <string name="settings_home_screen_box_art_title">封面圖</string>

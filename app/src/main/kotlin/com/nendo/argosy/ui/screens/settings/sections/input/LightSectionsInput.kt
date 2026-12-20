@@ -6,6 +6,8 @@ import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.GripReserveMode
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
+import com.nendo.argosy.data.preferences.VideoWallpaperDim
+import com.nendo.argosy.data.preferences.VideoWallpaperStyle
 import com.nendo.argosy.data.preferences.MediaStreamingQuality
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.preferences.NotOnDeviceAction
@@ -278,6 +280,14 @@ internal class LightSectionsInput(
             HomeScreenItem.Saturation -> { viewModel.adjustBackgroundSaturation(direction * step); return InputResult.HANDLED }
             HomeScreenItem.Opacity -> { viewModel.adjustBackgroundOpacity(direction * step); return InputResult.HANDLED }
             HomeScreenItem.VideoDelay -> { viewModel.cycleVideoWallpaperDelay(direction); return InputResult.HANDLED }
+            HomeScreenItem.VideoStyle ->
+                return stepOption(VideoWallpaperStyle.entries, display.videoWallpaperStyle, direction) {
+                    viewModel.setVideoWallpaperStyle(it)
+                }
+            HomeScreenItem.VideoDim ->
+                return stepOption(VideoWallpaperDim.entries, display.videoWallpaperDim, direction) {
+                    viewModel.setVideoWallpaperDim(it)
+                }
             HomeScreenItem.RecentNewGames -> { viewModel.cycleRecentNewGamesLimit(direction); return InputResult.HANDLED }
             HomeScreenItem.NewBadge ->
                 return stepOption(NewBadgePlacement.entries, display.newBadgePlacement, direction) {

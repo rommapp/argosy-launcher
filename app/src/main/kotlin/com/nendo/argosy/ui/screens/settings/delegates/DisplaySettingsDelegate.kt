@@ -23,6 +23,8 @@ import com.nendo.argosy.data.preferences.BoxArtCornerRadius
 import com.nendo.argosy.data.preferences.BoxArtGlowStrength
 import com.nendo.argosy.data.preferences.BoxArtShape
 import com.nendo.argosy.data.preferences.NewBadgePlacement
+import com.nendo.argosy.data.preferences.VideoWallpaperDim
+import com.nendo.argosy.data.preferences.VideoWallpaperStyle
 import com.nendo.argosy.data.preferences.BoxArtInnerEffect
 import com.nendo.argosy.data.preferences.GlassBorderTint
 import com.nendo.argosy.data.preferences.BoxArtInnerEffectThickness
@@ -956,6 +958,20 @@ class DisplaySettingsDelegate @Inject constructor(
         scope.launch {
             displayPreferences.setVideoWallpaperMuted(muted)
             _state.update { it.copy(videoWallpaperMuted = muted) }
+        }
+    }
+
+    fun setVideoWallpaperStyle(scope: CoroutineScope, style: VideoWallpaperStyle) {
+        scope.launch {
+            displayPreferences.setVideoWallpaperStyle(style)
+            _state.update { it.copy(videoWallpaperStyle = style) }
+        }
+    }
+
+    fun setVideoWallpaperDim(scope: CoroutineScope, dim: VideoWallpaperDim) {
+        scope.launch {
+            displayPreferences.setVideoWallpaperDim(dim)
+            _state.update { it.copy(videoWallpaperDim = dim) }
         }
     }
 

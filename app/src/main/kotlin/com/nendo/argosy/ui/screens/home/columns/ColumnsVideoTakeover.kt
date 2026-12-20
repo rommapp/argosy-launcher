@@ -73,6 +73,8 @@ internal fun ColumnsVideoTakeover(
     onLongPress: () -> Unit,
     onCoverLoadFailed: (Long, String) -> Unit,
     onCoverLoaded: (Long, Bitmap) -> Unit,
+    expands: Boolean,
+    dimAlpha: Float,
     modifier: Modifier = Modifier
 ) {
     val videoClip = uiState.videoPreviewClip ?: return
@@ -84,9 +86,10 @@ internal fun ColumnsVideoTakeover(
     val beginTakeover by rememberUpdatedState(onBeginTakeover)
     val showInfo by rememberUpdatedState(onShowInfo)
     val finishRestore by rememberUpdatedState(onFinishRestore)
-    LaunchedEffect(phase, videoClip.key, reduced) {
+    LaunchedEffect(phase, videoClip.key, reduced, expands) {
         when (phase) {
             VideoPreviewPhase.PLAYING -> {
+                if (!expands) return@LaunchedEffect
                 if (!reduced) delay(Tokens.takeoverBeatMs.toLong())
                 beginTakeover(videoClip.key)
             }
@@ -132,7 +135,12 @@ internal fun ColumnsVideoTakeover(
                 onError = { onError(videoClip.key) },
                 modifier = Modifier.fillMaxSize()
             )
-            Box(Modifier.matchParentSize().clickableNoFocus(onClick = onTap, onLongClick = onLongPress))
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(Color.Black.copy(alpha = dimAlpha))
+                    .clickableNoFocus(onClick = onTap, onLongClick = onLongPress)
+            )
         }
         val column = uiState.columns.focusedColumn
         val item = uiState.columns.focusedItem

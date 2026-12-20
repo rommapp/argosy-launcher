@@ -162,6 +162,7 @@ fun HomeScreen(
     onMediaSelect: (String) -> Unit = {},
     onOpenGameAchievements: (gameId: Long, achievementRaId: Long?) -> Unit = { _, _ -> },
     videoPreviewBlocked: Boolean = false,
+    videoPreviewMenuOpen: Boolean = false,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -406,12 +407,15 @@ fun HomeScreen(
             ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
         ).collectAsState()
     val launchTakeover = homeLaunchTakeover(enabled = isColumns || isCarousel)
-    val previewBlocked = videoPreviewBlocked || launchTakeover != null || focusPickerOpen || uiState.showGameMenu ||
-        uiState.appBarMenu != null ||
-        uiState.showAddToCollectionModal || uiState.showCreateCollectionDialog ||
-        uiState.discPickerState != null || uiState.memcardPickerState != null ||
-        uiState.syncOverlayState != null || uiState.changelogEntry != null || uiState.inputTourOpen || siblingChoiceOpen ||
-        dockReorder != null || uiState.customGrid.isEditMode
+    val previewBlocked = homeVideoPreviewBlocked(
+        overlayOpen = videoPreviewBlocked || launchTakeover != null || focusPickerOpen ||
+            uiState.discPickerState != null || uiState.memcardPickerState != null ||
+            uiState.syncOverlayState != null || uiState.changelogEntry != null || uiState.inputTourOpen ||
+            siblingChoiceOpen || uiState.customGrid.isEditMode,
+        menuOpen = videoPreviewMenuOpen || uiState.showGameMenu || uiState.appBarMenu != null ||
+            uiState.showAddToCollectionModal || uiState.showCreateCollectionDialog || dockReorder != null,
+        style = uiState.videoWallpaperStyle
+    )
     val currentPreviewBlocked by rememberUpdatedState(previewBlocked)
     val videoReduced = reducedMotion()
 
@@ -712,6 +716,13 @@ fun HomeScreen(
                                 }
                             }
                         )
+                        if (uiState.videoBehindMenu) {
+                            Box(
+                                Modifier
+                                    .matchParentSize()
+                                    .background(Color.Black.copy(alpha = uiState.videoWallpaperDim.alpha))
+                            )
+                        }
                     }
                 }
             }
@@ -1047,7 +1058,9 @@ fun HomeScreen(
             com.nendo.argosy.ui.screens.home.columns.ColumnsVideoTakeover(
                 uiState = uiState,
                 windowBounds = { focusedColumnBounds },
-                progress = { columnsTakeover.box },
+                progress = { if (uiState.videoBehindMenu) 0f else columnsTakeover.box },
+                expands = !uiState.videoBehindMenu,
+                dimAlpha = if (uiState.videoBehindMenu) uiState.videoWallpaperDim.alpha else 0f,
                 onReady = { videoId ->
                     viewModel.activateVideoPreview(
                         videoId,

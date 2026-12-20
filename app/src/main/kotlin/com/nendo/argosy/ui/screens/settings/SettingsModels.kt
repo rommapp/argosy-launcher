@@ -54,6 +54,8 @@ import com.nendo.argosy.data.preferences.MediaAudioLanguage
 import com.nendo.argosy.data.preferences.MediaSubtitleLanguage
 import com.nendo.argosy.data.preferences.MediaSubtitleMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
+import com.nendo.argosy.data.preferences.VideoWallpaperDim
+import com.nendo.argosy.data.preferences.VideoWallpaperStyle
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.SyncFilterPreferences
 import com.nendo.argosy.data.preferences.PlatformIndicatorContent
@@ -391,6 +393,8 @@ data class DisplayState(
     val videoWallpaperEnabled: Boolean = false,
     val videoWallpaperDelaySeconds: Int = 3,
     val videoWallpaperMuted: Boolean = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Background.videoWallpaperMuted,
+    val videoWallpaperStyle: VideoWallpaperStyle = VideoWallpaperStyle.FULL_SCREEN,
+    val videoWallpaperDim: VideoWallpaperDim = VideoWallpaperDim.MEDIUM,
     val uiScaleStep: com.nendo.argosy.data.preferences.UiScaleStep =
         com.nendo.argosy.data.preferences.UiScaleStep.DEFAULT,
     val reduceAnimations: Boolean = false,

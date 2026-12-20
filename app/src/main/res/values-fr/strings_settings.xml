@@ -562,6 +562,13 @@
         <item quantity="other">%d secondes</item>
     </plurals>
     <string name="settings_home_screen_video_muted_title">Lecture sans son</string>
+    <string name="settings_home_screen_video_style_title">Style de la vidéo</string>
+    <string name="settings_home_screen_video_style_full_screen">Plein écran</string>
+    <string name="settings_home_screen_video_style_behind_menu">Derrière le menu</string>
+    <string name="settings_home_screen_video_dim_title">Assombrissement de la vidéo</string>
+    <string name="settings_home_screen_video_dim_light">Léger</string>
+    <string name="settings_home_screen_video_dim_medium">Moyen</string>
+    <string name="settings_home_screen_video_dim_strong">Fort</string>
 
     <string name="settings_home_screen_installed_only_title">Jeux installés uniquement</string>
     <string name="settings_home_screen_box_art_title">Jaquette</string>

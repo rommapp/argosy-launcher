@@ -502,6 +502,38 @@ fun HomeScreen(
         launch = launchTakeover
     )
     var focusedColumnBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    val columnsVideo: @Composable () -> Unit = {
+        com.nendo.argosy.ui.screens.home.columns.ColumnsVideoTakeover(
+            uiState = uiState,
+            windowBounds = { focusedColumnBounds },
+            progress = { if (uiState.videoBehindMenu) 0f else columnsTakeover.box },
+            expands = !uiState.videoBehindMenu,
+            dimAlpha = if (uiState.videoBehindMenu) uiState.videoWallpaperDim.alpha else 0f,
+            onReady = { videoId ->
+                viewModel.activateVideoPreview(
+                    videoId,
+                    currentPreviewBlocked,
+                    lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                )
+            },
+            onError = { videoId ->
+                if (viewModel.uiState.value.videoPreviewId == videoId) viewModel.cancelVideoPreviewLoading()
+            },
+            onBeginTakeover = viewModel::beginVideoTakeover,
+            onShowInfo = viewModel::showVideoTakeoverInfo,
+            onFinishRestore = viewModel::finishVideoTakeoverRestore,
+            onTap = {
+                viewModel.releaseAppBar()
+                if (!viewModel.restoreVideoTakeover()) inputHandler.onConfirm()
+            },
+            onLongPress = {
+                viewModel.releaseAppBar()
+                if (!viewModel.restoreVideoTakeover()) inputHandler.onTouchLongPress()
+            },
+            onCoverLoadFailed = viewModel::repairCoverImage,
+            onCoverLoaded = viewModel::extractGradientForGame
+        )
+    }
     var screenBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
 
     val saturationFraction = uiState.backgroundSaturation / 100f
@@ -914,7 +946,10 @@ fun HomeScreen(
                                 }
                             },
                             modifier = Modifier.fillMaxSize(),
-                            bottomInset = footerHeight
+                            bottomInset = footerHeight,
+                            underText = {
+                                if (!previewBlocked && uiState.videoBehindMenu) columnsVideo()
+                            }
                         )
                         isCarousel -> {
                             val carouselActions = remember(viewModel, inputHandler) {
@@ -1054,38 +1089,7 @@ fun HomeScreen(
         }
         }
 
-        if (isColumns && !previewBlocked) {
-            com.nendo.argosy.ui.screens.home.columns.ColumnsVideoTakeover(
-                uiState = uiState,
-                windowBounds = { focusedColumnBounds },
-                progress = { if (uiState.videoBehindMenu) 0f else columnsTakeover.box },
-                expands = !uiState.videoBehindMenu,
-                dimAlpha = if (uiState.videoBehindMenu) uiState.videoWallpaperDim.alpha else 0f,
-                onReady = { videoId ->
-                    viewModel.activateVideoPreview(
-                        videoId,
-                        currentPreviewBlocked,
-                        lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-                    )
-                },
-                onError = { videoId ->
-                    if (viewModel.uiState.value.videoPreviewId == videoId) viewModel.cancelVideoPreviewLoading()
-                },
-                onBeginTakeover = viewModel::beginVideoTakeover,
-                onShowInfo = viewModel::showVideoTakeoverInfo,
-                onFinishRestore = viewModel::finishVideoTakeoverRestore,
-                onTap = {
-                    viewModel.releaseAppBar()
-                    if (!viewModel.restoreVideoTakeover()) inputHandler.onConfirm()
-                },
-                onLongPress = {
-                    viewModel.releaseAppBar()
-                    if (!viewModel.restoreVideoTakeover()) inputHandler.onTouchLongPress()
-                },
-                onCoverLoadFailed = viewModel::repairCoverImage,
-                onCoverLoaded = viewModel::extractGradientForGame
-            )
-        }
+        if (isColumns && !previewBlocked && !uiState.videoBehindMenu) columnsVideo()
 
         Box(
             modifier = Modifier

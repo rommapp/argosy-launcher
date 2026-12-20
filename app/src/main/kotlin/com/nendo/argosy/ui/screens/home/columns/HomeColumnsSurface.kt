@@ -88,7 +88,8 @@ internal fun HomeColumnsSurface(
     onCoverLoaded: (Long, Bitmap) -> Unit,
     downloadIndicatorFor: (HomeRowItem) -> GameDownloadIndicator,
     modifier: Modifier = Modifier,
-    bottomInset: Dp = Dp.Hairline
+    bottomInset: Dp = Dp.Hairline,
+    underText: @Composable () -> Unit = {}
 ) {
     var root by remember { mutableStateOf(Offset.Zero) }
     var windowOrigin by remember { mutableStateOf(Offset.Zero) }
@@ -145,6 +146,7 @@ internal fun HomeColumnsSurface(
                 0.dp
             }
         )
+        Box(Modifier.matchParentSize()) { underText() }
         ColumnsScrim(
             shown = { 1f - takeover.push },
             modifier = Modifier.matchParentSize(),

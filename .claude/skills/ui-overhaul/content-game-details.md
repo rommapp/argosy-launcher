@@ -129,6 +129,9 @@ the Options panel, the sections, achievements, and Documents with RomM notes.
   badge with no frame. A row's title is the text colour on every tier. The points under the
   badge take the tier colour. Locked text sits at the 70 percent floor, not the shipped 50.
   The type (missable, progression, win condition) is an icon, not a coloured word pill.
+- PROPOSED: Every section but Overview darkens the backdrop scrim's right end from 50 to 85
+  percent (`scrimEndAlphaDense`), so locked rows stay readable over bright art. Overview
+  keeps the lighter scrim.
 - Carried: RetroAchievements has no secret flag on an achievement. Vendored rcheevos
   v12.2.1 defines four types (standard, missable, progression, win) and the only "Hidden"
   field it reads belongs to leaderboards (`rc_api_runtime.h:99`). Checked in the vendored

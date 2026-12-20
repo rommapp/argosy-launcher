@@ -1033,6 +1033,7 @@ object ComponentDefaults {
         const val backdropBlurDp = 13
         const val scrimStartAlpha = 0.9f
         const val scrimEndAlpha = 0.5f
+        const val scrimEndAlphaDense = 0.85f
         const val scrimBottomAlpha = 0.7f
         const val lockedContentAlpha = 0.7f
     }

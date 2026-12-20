@@ -72,7 +72,7 @@ internal fun GameDetailBackdrop(
                 }
             )
         }
-        DetailScrim()
+        DetailScrim(dense = uiState.detailFocus.section != DetailSection.OVERVIEW)
     }
 }
 

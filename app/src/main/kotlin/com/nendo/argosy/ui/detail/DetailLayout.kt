@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.detail
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +42,7 @@ import com.nendo.argosy.ui.primitives.NavRow
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -141,15 +144,20 @@ fun DetailRail(
  * bottom edge.
  */
 @Composable
-fun DetailScrim(modifier: Modifier = Modifier) {
+fun DetailScrim(modifier: Modifier = Modifier, dense: Boolean = false) {
     val tokens = ComponentDefaults.GameDetail
     val scrim = LocalArgosyTheme.current.surfaceBase
+    val endAlpha by animateFloatAsState(
+        targetValue = if (dense) tokens.scrimEndAlphaDense else tokens.scrimEndAlpha,
+        animationSpec = tween(Motion.durationContent, easing = Motion.argosyEase),
+        label = "detailScrimEnd"
+    )
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(
                 Brush.horizontalGradient(
-                    listOf(scrim.copy(alpha = tokens.scrimStartAlpha), scrim.copy(alpha = tokens.scrimEndAlpha))
+                    listOf(scrim.copy(alpha = tokens.scrimStartAlpha), scrim.copy(alpha = endAlpha))
                 )
             )
             .background(

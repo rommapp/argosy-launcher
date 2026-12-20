@@ -77,6 +77,7 @@
 
 # app_process starts the pad driver by class name from the installed APK
 -keep class com.nendo.argosy.hardware.pad.PadDriverMain { public static void main(java.lang.String[]); }
+-keep class com.nendo.argosy.hardware.vpad.VpadDaemonMain { public static void main(java.lang.String[]); }
 
 # app_process starts the app window capture by class name from the installed APK
 -keep class com.nendo.argosy.hardware.AppWindowCaptureMain { public static void main(java.lang.String[]); }

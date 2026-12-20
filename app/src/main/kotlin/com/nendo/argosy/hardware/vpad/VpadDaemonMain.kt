@@ -1,0 +1,413 @@
+package com.nendo.argosy.hardware.vpad
+
+import android.os.Build
+import android.util.Log
+import com.nendo.argosy.libretro.SeatPolicy
+import com.nendo.argosy.padshim.PadShim
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import kotlin.system.exitProcess
+
+/**
+ * Entry point of the gatekeeper pad daemon, run as root by the parent loop (`loop.sh`) under
+ * `app_process` with Argosy's APK on the class path. Arguments: the `vpad` directory, the path of
+ * `libargosypad.so`, and the heartbeat fifo the loop reads.
+ */
+object VpadDaemonMain {
+    @JvmStatic
+    fun main(args: Array<String>) {
+        val dir = File(args[0])
+        PadShim.load(args[1])
+        runCatching { File("/proc/self/oom_score_adj").writeText("-1000") }
+        val heartbeat = FileOutputStream(args[2])
+        exitProcess(GatekeeperDaemon(dir, heartbeat).run())
+    }
+}
+
+private class GatekeeperDaemon(
+    private val dir: File,
+    private val heartbeat: FileOutputStream
+) {
+    private val pads = mutableListOf<SourcePad>()
+    private val nodeOwners = mutableMapOf<String, SourcePad>()
+    private val skipped = mutableMapOf<String, NodeVerdict>()
+    private val skippedNames = mutableMapOf<String, String>()
+    private val unseated = mutableSetOf<String>()
+    private val deferred = mutableMapOf<String, Pair<List<String>, Long>>()
+    private var hubDevices: Map<String, EventHubDevice> = emptyMap()
+    private val policy = SeatPolicy { pads.map { it.facts() } }
+    private lateinit var outputs: VirtualOutputs
+    private var lastScan = 0L
+    private var lastStatus = ""
+    private var lastError = ""
+    private val readBuffer = IntArray(READ_BATCH * PadShim.EVENT_FIELDS)
+
+    @Volatile
+    private var lastTick = System.nanoTime()
+
+    fun run(): Int {
+        writeStatus(VpadState.STARTING)
+        outputs = VirtualOutputs.create().getOrElse {
+            lastError = "uinput_failed"
+            log("virtual pads not created: ${it.message}")
+            writeStatus(VpadState.FAILED)
+            return VpadFiles.EXIT_FAILED
+        }
+        startSupervisor()
+        log("daemon up pid=${android.os.Process.myPid()} pads=${outputs.padFds.toList()} keys=${outputs.keysFd}")
+        writeStatus(VpadState.RUNNING)
+        while (true) {
+            val now = System.nanoTime()
+            if (now - lastScan >= SCAN_INTERVAL_NANOS) {
+                lastScan = now
+                scan()
+            }
+            pollOnce()
+            lastTick = System.nanoTime()
+            if (pads.any { it.player > 0 && it.chord.update(it.held, lastTick) }) return panic()
+            writeStatus(VpadState.RUNNING)
+        }
+    }
+
+    private fun pollOnce() {
+        val sources = pads.flatMap { pad -> pad.nodes.map { pad to it } }
+        val fds = IntArray(sources.size + outputs.padFds.size)
+        sources.forEachIndexed { i, (_, node) -> fds[i] = node.fd }
+        outputs.padFds.forEachIndexed { i, fd -> fds[sources.size + i] = fd }
+        val revents = IntArray(fds.size)
+        if (PadShim.pollFds(fds, POLL_TIMEOUT_MS, revents) <= 0) return
+        sources.forEachIndexed { i, (pad, node) ->
+            if (revents[i] != 0) readSource(pad, node, revents[i])
+        }
+        outputs.padFds.forEachIndexed { i, fd ->
+            if (revents[sources.size + i] and POLLIN != 0) readForceFeedback(i + 1, fd)
+        }
+    }
+
+    private fun readSource(pad: SourcePad, node: SourceNode, revents: Int) {
+        while (true) {
+            val count = PadShim.readEvents(node.fd, readBuffer)
+            if (count < 0 || (count == 0 && revents and (POLLERR or POLLHUP) != 0)) {
+                dropNode(pad, node)
+                return
+            }
+            if (count == 0) return
+            for (i in 0 until count) {
+                val base = i * PadShim.EVENT_FIELDS
+                val out = node.translator.onEvent(readBuffer[base], readBuffer[base + 1], readBuffer[base + 2])
+                if (out.isNotEmpty()) deliver(pad, out)
+            }
+            if (count < READ_BATCH) return
+        }
+    }
+
+    private fun deliver(pad: SourcePad, events: List<OutEvent>) {
+        if (pad.player == 0 && events.any(::claimsSeat)) seat(pad)
+        outputs.emit(pad.player, events)
+    }
+
+    private fun claimsSeat(event: OutEvent): Boolean =
+        event.target == OutEvent.Target.PAD && event.value != 0 &&
+            (event.type == VirtualPadLayout.EV_KEY ||
+                event.code == VirtualPadLayout.ABS_HAT0X || event.code == VirtualPadLayout.ABS_HAT0Y)
+
+    private fun seat(pad: SourcePad) {
+        val seat = policy.claim(pad.facts(), isGamepad = true)
+        if (seat !in 0 until VirtualPadLayout.PAD_COUNT) {
+            log("${pad.name} unseated: all ${VirtualPadLayout.PAD_COUNT} players taken")
+            pad.nodes.forEach { unseated += it.path }
+            removePad(pad, releaseSeat = true)
+            return
+        }
+        assignPlayers()
+    }
+
+    private fun assignPlayers() {
+        pads.forEach { pad ->
+            val seat = policy.seatOf(pad.controllerId) ?: return@forEach
+            val player = seat + 1
+            if (pad.player != player) {
+                if (pad.player > 0) {
+                    pad.nodes.forEach { outputs.emit(pad.player, it.translator.neutral()) }
+                    PadShim.ffForget(outputs.padFds[pad.player - 1])
+                }
+                PadShim.ffForget(outputs.padFds[player - 1])
+                log("${pad.name} seated as P$player")
+                pad.player = player
+            }
+        }
+    }
+
+    private fun readForceFeedback(player: Int, padFd: Int) {
+        val rumbleFd = pads.firstOrNull { it.player == player }?.rumbleFd ?: -1
+        while (true) {
+            val count = PadShim.readEvents(padFd, readBuffer)
+            if (count <= 0) return
+            for (i in 0 until count) {
+                val base = i * PadShim.EVENT_FIELDS
+                val type = readBuffer[base]
+                val code = readBuffer[base + 1]
+                val value = readBuffer[base + 2]
+                when {
+                    type == VirtualPadLayout.EV_UINPUT && code == VirtualPadLayout.UI_FF_UPLOAD ->
+                        PadShim.ffUpload(padFd, value, rumbleFd)
+                    type == VirtualPadLayout.EV_UINPUT && code == VirtualPadLayout.UI_FF_ERASE ->
+                        PadShim.ffErase(padFd, value, rumbleFd)
+                    type == VirtualPadLayout.EV_FF -> PadShim.ffPlay(padFd, rumbleFd, code, value)
+                }
+            }
+            if (count < READ_BATCH) return
+        }
+    }
+
+    private fun scan() {
+        val present = File(INPUT_DIR).list().orEmpty()
+            .filter { it.startsWith("event") }
+            .map { "$INPUT_DIR/$it" }
+            .toSet()
+        (skipped.keys - present).forEach { skipped.remove(it); skippedNames.remove(it) }
+        unseated.retainAll(present)
+        nodeOwners.keys.filter { it !in present }.forEach { path ->
+            val pad = nodeOwners[path] ?: return@forEach
+            pad.nodes.firstOrNull { it.path == path }?.let { dropNode(pad, it) }
+        }
+        val fresh = present.filter { it !in nodeOwners && it !in skipped && it !in unseated }
+        if (fresh.isEmpty()) return
+        if (fresh.any { it !in hubDevices } || !virtualPadsListed()) hubDevices = readEventHub()
+        if (!virtualPadsListed()) return
+        fresh.sorted().forEach(::consider)
+    }
+
+    private fun virtualPadsListed(): Boolean {
+        val names = hubDevices.values.map { it.name }.toSet()
+        return (1..VirtualPadLayout.PAD_COUNT).all { VirtualPadLayout.padName(it) in names }
+    }
+
+    private fun consider(path: String) {
+        val fd = PadShim.openNode(path, true).takeIf { it >= 0 } ?: PadShim.openNode(path, false)
+        if (fd < 0) return
+        val facts = factsOf(path, fd)
+        if (facts == null) {
+            PadShim.closeFd(fd)
+            return
+        }
+        val verdict = NodeFilter.verdict(facts, Build.MODEL, Build.MANUFACTURER)
+        if (verdict != NodeVerdict.CANDIDATE) {
+            PadShim.closeFd(fd)
+            if (verdict != NodeVerdict.NOT_GAMEPAD) log("skipped $path ${facts.name}: $verdict")
+            skipped[path] = verdict
+            skippedNames[path] = facts.name
+            return
+        }
+        val hub = hubDevices[path]
+        if (hub == null) {
+            PadShim.closeFd(fd)
+            return
+        }
+        val layout = loadLayout(hub.keyLayoutFile)
+        val held = heldLabels(fd, layout)
+        val now = System.nanoTime()
+        val since = deferred[path]?.takeIf { it.first == held }?.second
+        if (held.isNotEmpty() && (since == null || now - since < STALE_HOLD_NANOS)) {
+            if (since == null) {
+                deferred[path] = held to now
+                log("deferring $path ${facts.name}: held $held")
+            }
+            PadShim.closeFd(fd)
+            return
+        }
+        if (held.isNotEmpty()) log("grabbing $path with stale held $held")
+        deferred.remove(path)
+        val grabbed = PadShim.grab(fd, true)
+        if (grabbed != 0) {
+            log("grab of $path refused errno=${-grabbed}")
+            PadShim.closeFd(fd)
+            skipped[path] = NodeVerdict.OTHER_VIRTUAL
+            return
+        }
+        val node = SourceNode(path, fd, PadTranslator(layout, rangesOf(fd)), hasRumble(fd))
+        val pad = pads.firstOrNull { it.descriptor == hub.descriptor } ?: SourcePad(
+            descriptor = hub.descriptor,
+            controllerId = "${facts.vendor}:${facts.product}:${hub.descriptor}",
+            name = facts.name,
+            isBuiltIn = NodeFilter.isBuiltIn(facts, Build.MODEL, Build.MANUFACTURER),
+            nodes = mutableListOf(),
+            hasSelect = layout.scanCodeFor("BUTTON_SELECT")?.let { it in facts.keys } == true
+        ).also { pads += it }
+        pad.nodes += node
+        nodeOwners[path] = pad
+        log("grabbed $path ${facts.name} descriptor=${hub.descriptor} layout=${hub.keyLayoutFile.ifEmpty { "Generic" }}")
+    }
+
+    private fun factsOf(path: String, fd: Int): NodeFacts? {
+        val id = PadShim.identity(fd) ?: return null
+        val types = PadShim.bits(fd, 0, EV_MAX) ?: return null
+        val keys = PadShim.bits(fd, VirtualPadLayout.EV_KEY, KEY_MAX)
+        val sysfs = runCatching { File("$SYSFS_INPUT/${path.substringAfterLast('/')}").canonicalPath }.getOrDefault("")
+        return NodeFacts(
+            path = path,
+            name = PadShim.name(fd).orEmpty(),
+            phys = PadShim.phys(fd).orEmpty(),
+            vendor = id[1],
+            product = id[2],
+            keys = keys?.let(::setBits).orEmpty(),
+            hasAbs = isSet(types, VirtualPadLayout.EV_ABS),
+            underVirtualSysfs = "/devices/virtual/" in sysfs
+        )
+    }
+
+    private fun heldLabels(fd: Int, layout: KeyLayout): List<String> {
+        val state = PadShim.keyState(fd) ?: return emptyList()
+        return setBits(state).mapNotNull(layout::keyLabel)
+    }
+
+    private fun hasRumble(fd: Int): Boolean =
+        PadShim.bits(fd, 0, EV_MAX)?.let { isSet(it, VirtualPadLayout.EV_FF) } == true
+
+    private fun rangesOf(fd: Int): Map<Int, AbsRange> {
+        val abs = PadShim.bits(fd, VirtualPadLayout.EV_ABS, ABS_MAX) ?: return emptyMap()
+        return setBits(abs).mapNotNull { code ->
+            PadShim.absInfo(fd, code)?.let { code to AbsRange(it[1], it[2]) }
+        }.toMap()
+    }
+
+    private fun loadLayout(path: String): KeyLayout {
+        val file = path.takeIf { it.isNotEmpty() }?.let(::File)?.takeIf { it.canRead() } ?: File(GENERIC_KL)
+        return runCatching { KeyLayout.parse(file.readText()) }.getOrElse { KeyLayout(emptyMap(), emptyMap()) }
+    }
+
+    private fun readEventHub(): Map<String, EventHubDevice> = runCatching {
+        val dump = ProcessBuilder("dumpsys", "input").redirectErrorStream(true).start()
+            .inputStream.bufferedReader().readLines()
+        EventHubDevices.parse(dump).associateBy { it.path }
+    }.getOrElse {
+        log("dumpsys input failed: ${it.message}")
+        hubDevices
+    }
+
+    private fun dropNode(pad: SourcePad, node: SourceNode) {
+        if (pad.player > 0) outputs.emit(pad.player, node.translator.neutral())
+        PadShim.closeFd(node.fd)
+        pad.nodes.remove(node)
+        nodeOwners.remove(node.path)
+        log("released ${node.path} (${pad.name})")
+        if (pad.nodes.isEmpty()) removePad(pad, releaseSeat = true)
+    }
+
+    private fun removePad(pad: SourcePad, releaseSeat: Boolean) {
+        if (pad.player > 0) {
+            pad.nodes.forEach { outputs.emit(pad.player, it.translator.neutral()) }
+            PadShim.ffForget(outputs.padFds[pad.player - 1])
+        }
+        pad.nodes.forEach { nodeOwners.remove(it.path) }
+        pad.release()
+        pads.remove(pad)
+        if (releaseSeat) policy.releaseDisconnected(pads.map { it.controllerId }.toSet())
+        pad.player = 0
+        assignPlayers()
+    }
+
+    private fun panic(): Int {
+        log("panic chord held: releasing every pad")
+        pads.toList().forEach { removePad(it, releaseSeat = false) }
+        outputs.destroy()
+        writeStatus(VpadState.SUSPENDED)
+        return VpadFiles.EXIT_SUSPENDED
+    }
+
+    private fun startSupervisor() {
+        Thread({
+            var lastBeat = 0L
+            while (true) {
+                Thread.sleep(SUPERVISOR_MS)
+                val now = System.nanoTime()
+                if (now - lastTick > WEDGED_NANOS) {
+                    log("main loop silent for ${(now - lastTick) / 1_000_000} ms, exiting")
+                    Runtime.getRuntime().halt(VpadFiles.EXIT_FAILED)
+                }
+                if (now - lastBeat >= HEARTBEAT_NANOS) {
+                    lastBeat = now
+                    try {
+                        heartbeat.write('\n'.code)
+                        heartbeat.flush()
+                    } catch (e: IOException) {
+                        log("parent loop gone (${e.message}), exiting")
+                        Runtime.getRuntime().halt(VpadFiles.EXIT_STOPPED)
+                    }
+                }
+            }
+        }, "vpad-supervisor").apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    private fun writeStatus(state: String) {
+        val json = JSONObject()
+            .put("schema", 1)
+            .put("state", state)
+            .put("pid", android.os.Process.myPid())
+            .put("lastError", lastError)
+            .put("pads", JSONArray().apply {
+                pads.forEach { pad ->
+                    put(JSONObject()
+                        .put("controllerId", pad.controllerId)
+                        .put("descriptor", pad.descriptor)
+                        .put("name", pad.name)
+                        .put("builtIn", pad.isBuiltIn)
+                        .put("player", pad.player)
+                        .put("nodes", JSONArray(pad.nodes.map { it.path })))
+                }
+            })
+            .put("unseated", JSONArray(unseated.sorted()))
+            .put("mapperClones", JSONArray(
+                skipped.filterValues { it == NodeVerdict.MAPPER_CLONE }.keys.mapNotNull { skippedNames[it] }.distinct()
+            ))
+            .toString()
+        if (json == lastStatus) return
+        lastStatus = json
+        runCatching {
+            val tmp = File(dir, "${VpadFiles.STATUS}.tmp")
+            tmp.writeText(json)
+            tmp.setReadable(true, false)
+            if (!tmp.renameTo(File(dir, VpadFiles.STATUS))) throw IOException("rename failed")
+        }.onFailure { log("status not written: ${it.message}") }
+    }
+
+    private fun log(message: String) {
+        Log.i(TAG, message)
+        println(message)
+    }
+
+    private companion object {
+        const val TAG = "VpadDaemon"
+        const val INPUT_DIR = "/dev/input"
+        const val SYSFS_INPUT = "/sys/class/input"
+        const val GENERIC_KL = "/system/usr/keylayout/Generic.kl"
+        const val READ_BATCH = 64
+        const val POLL_TIMEOUT_MS = 250
+        const val POLLIN = 0x1
+        const val POLLERR = 0x8
+        const val POLLHUP = 0x10
+        const val EV_MAX = 0x1f
+        const val KEY_MAX = 0x2ff
+        const val ABS_MAX = 0x3f
+        const val SCAN_INTERVAL_NANOS = 1_000_000_000L
+        const val SUPERVISOR_MS = 250L
+        const val WEDGED_NANOS = 2_000_000_000L
+        const val HEARTBEAT_NANOS = 1_000_000_000L
+        const val STALE_HOLD_NANOS = 2_000_000_000L
+
+        fun isSet(bits: ByteArray, bit: Int): Boolean =
+            bit / 8 < bits.size && (bits[bit / 8].toInt() shr (bit % 8)) and 1 == 1
+
+        fun setBits(bits: ByteArray): Set<Int> = buildSet {
+            bits.forEachIndexed { index, byte ->
+                for (b in 0 until 8) if ((byte.toInt() shr b) and 1 == 1) add(index * 8 + b)
+            }
+        }
+    }
+}

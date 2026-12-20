@@ -7,6 +7,9 @@ import android.util.Log
 import com.nendo.argosy.hardware.ClockLimitControl
 import com.nendo.argosy.hardware.ClockLimits
 import com.nendo.argosy.hardware.pad.PadDriverLauncher
+import com.nendo.argosy.hardware.vpad.AynMapperBlacklist
+import com.nendo.argosy.hardware.vpad.VirtualPadLayout
+import com.nendo.argosy.hardware.vpad.VpadLauncher
 import com.nendo.argosy.util.PServerExecutor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -78,6 +81,23 @@ class RootFileHarnessReceiver : BroadcastReceiver() {
                         Log.i(TAG, "paddriver started=$started running=${PadDriverLauncher.running(context)}")
                     }
                     "paddriverstop" -> Log.i(TAG, "paddriverstop stopped=${PadDriverLauncher.stop(context)}")
+                    "vpadstart" -> {
+                        if (AynMapperBlacklist.isPresent(context)) {
+                            Log.i(TAG, "vpadstart mapper add=${AynMapperBlacklist.add(context, VPAD_NAMES)}")
+                        }
+                        Log.i(TAG, "vpadstart refusal=${VpadLauncher.start(context)}")
+                    }
+                    "vpadstop" -> Log.i(TAG, "vpadstop stopped=${VpadLauncher.stop(context)}")
+                    "vpadstatus" -> Log.i(
+                        TAG,
+                        "vpadstatus loop=${VpadLauncher.loopState(context)} status=${VpadLauncher.status(context)}"
+                    )
+                    "mapperlist" -> Log.i(TAG, "mapperlist ${AynMapperBlacklist.list(context)}")
+                    "mapperadd" -> Log.i(TAG, "mapperadd ${name ?: return@launch} ok=${AynMapperBlacklist.add(context, listOf(name))}")
+                    "mapperremove" -> Log.i(
+                        TAG,
+                        "mapperremove ${name ?: return@launch} ok=${AynMapperBlacklist.remove(context, listOf(name))}"
+                    )
                     else -> Log.w(TAG, "unknown op $op")
                 }
             } catch (e: Exception) {
@@ -179,6 +199,7 @@ class RootFileHarnessReceiver : BroadcastReceiver() {
         const val WRAPPER_NAME = "harness-run.sh"
         const val OUTPUT_NAME = "harness-result.txt"
         const val PAD_DRIVER_SETTLE_MS = 1_000L
+        val VPAD_NAMES = (1..VirtualPadLayout.PAD_COUNT).map(VirtualPadLayout::padName) + VirtualPadLayout.KEYS_NAME
         val OCTAL_MODE_PATTERN = Regex("^[0-7]{3,4}$")
         val SYMBOLIC_MODE_PATTERN = Regex("^[ugoa]*[-+=][rwxX]+$")
         val GROUP_PATTERN = Regex("^[0-9]+$")

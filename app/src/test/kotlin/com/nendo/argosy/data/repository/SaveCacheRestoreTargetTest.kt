@@ -189,7 +189,49 @@ class SaveCacheRestoreTargetTest {
         assertFalse(root.exists())
     }
 
+    @Test
+    fun `a cache row Sigil could not read when it was cached takes the identity its restore reports`() = runTest {
+        cachedRow(SaveCacheEntity.FORMAT_NEUTRAL)
+        val route = SigilRoute("cemu", File(tempDir, "cemu").absolutePath, null, null)
+        coEvery { sigil.localRoute(GAME_ID, TARGET) } returns route
+        coEvery { sigil.restoreInto(route, GAME_ID, any(), any()) } returns
+            SigilRestore.Restored(hardcoreMarker = false, identityHash = IDENTITY)
+
+        assertTrue(manager.restoreSave(ROW_ID, route.root, TARGET))
+
+        coVerify(exactly = 1) { saveCacheDao.fillIdentityHash(ROW_ID, IDENTITY) }
+    }
+
+    @Test
+    fun `a cache row whose identity only repeats its content hash takes the identity its restore reports`() = runTest {
+        val plain = cachedRow(SaveCacheEntity.FORMAT_NEUTRAL)
+        coEvery { saveCacheDao.getById(ROW_ID) } returns plain.copy(identityHash = plain.contentHash)
+        val route = SigilRoute("cemu", File(tempDir, "cemu").absolutePath, null, null)
+        coEvery { sigil.localRoute(GAME_ID, TARGET) } returns route
+        coEvery { sigil.restoreInto(route, GAME_ID, any(), any()) } returns
+            SigilRestore.Restored(hardcoreMarker = false, identityHash = IDENTITY)
+
+        assertTrue(manager.restoreSave(ROW_ID, route.root, TARGET))
+
+        coVerify(exactly = 1) { saveCacheDao.fillIdentityHash(ROW_ID, IDENTITY) }
+    }
+
+    @Test
+    fun `a cache row that already has an identity keeps it after a restore`() = runTest {
+        val row = cachedRow(SaveCacheEntity.FORMAT_NEUTRAL).copy(identityHash = "kept")
+        coEvery { saveCacheDao.getById(ROW_ID) } returns row
+        val route = SigilRoute("cemu", File(tempDir, "cemu").absolutePath, null, null)
+        coEvery { sigil.localRoute(GAME_ID, TARGET) } returns route
+        coEvery { sigil.restoreInto(route, GAME_ID, any(), any()) } returns
+            SigilRestore.Restored(hardcoreMarker = false, identityHash = IDENTITY)
+
+        assertTrue(manager.restoreSave(ROW_ID, route.root, TARGET))
+
+        coVerify(exactly = 0) { saveCacheDao.fillIdentityHash(any(), any()) }
+    }
+
     private companion object {
+        const val IDENTITY = "c87a0b7af77d2fc8af9ba68eef25d4b1"
         const val GAME_ID = 4L
         const val ROW_ID = 31L
         const val OWNER = 3L

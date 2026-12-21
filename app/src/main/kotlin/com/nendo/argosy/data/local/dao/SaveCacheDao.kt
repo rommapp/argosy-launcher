@@ -432,6 +432,9 @@ interface SaveCacheDao {
     @Query("UPDATE save_cache SET contentHash = :contentHash WHERE id = :id")
     suspend fun updateContentHash(id: Long, contentHash: String)
 
+    @Query("UPDATE save_cache SET identityHash = :identityHash WHERE id = :id AND (identityHash IS NULL OR identityHash = contentHash)")
+    suspend fun fillIdentityHash(id: Long, identityHash: String)
+
     @Query("UPDATE save_cache SET cachedAt = :cachedAt WHERE id = :id")
     suspend fun updateCachedAt(id: Long, cachedAt: Instant)
 

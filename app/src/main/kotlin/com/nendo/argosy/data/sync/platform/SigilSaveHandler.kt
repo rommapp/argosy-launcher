@@ -134,7 +134,10 @@ internal class NativeArrangement(val layout: String, val files: Map<String, Byte
 
 sealed class SigilRestore {
     data object NotRouted : SigilRestore()
-    data class Restored(val hardcoreMarker: Boolean) : SigilRestore()
+    /**
+     * [identityHash] is the identity Sigil gives the restored unit, empty when it gave none.
+     */
+    data class Restored(val hardcoreMarker: Boolean, val identityHash: String = "") : SigilRestore()
 
     /**
      * [code] is the [SigilException] code Sigil refused with, or null for a refusal Argosy made
@@ -1191,7 +1194,7 @@ class SigilSaveHandler @Inject constructor(
             return SigilRestore.Refused("the restored files did not reach ${route.root}")
         }
         if (anchor) sigilSyncStateDao.upsert(row(stateKey, result.state, result.unowned))
-        return SigilRestore.Restored(result.hardcoreMarker)
+        return SigilRestore.Restored(result.hardcoreMarker, result.identityHash)
     }
 
     /**

@@ -838,6 +838,11 @@ class SaveCacheManager @Inject constructor(
                 }
                 is SigilRestore.Restored -> {
                     Log.d(TAG, "Restored save from cache $cacheId through Sigil (legacy hardcore marker=${sigilRestore.hardcoreMarker})")
+                    val reported = sigilRestore.identityHash
+                    val identityUnknown = entity.identityHash == null || entity.identityHash == entity.contentHash
+                    if (identityUnknown && reported.isNotEmpty() && reported != entity.identityHash) {
+                        saveCacheDao.fillIdentityHash(cacheId, reported)
+                    }
                     recordPlacement(entity, targetPath, targetEmulatorId, secureSaves)
                     return@withContext true
                 }

@@ -68,6 +68,9 @@ class SecondaryHomeActivity :
     lateinit var connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker
 
     @javax.inject.Inject
+    lateinit var launcherTriggers: com.nendo.argosy.ui.input.LauncherTriggers
+
+    @javax.inject.Inject
     lateinit var processUptime: com.nendo.argosy.util.ProcessUptime
 
     private var languageTag: String = com.nendo.argosy.core.locale.LocaleHelper.SYSTEM_LANGUAGE_TAG
@@ -437,6 +440,7 @@ class SecondaryHomeActivity :
             return true
         }
         if (::dsm.isInitialized && !dsm.claimInput(event)) return true
+        if (!launcherTriggers.admitKey(event)) return true
         if (::dsm.isInitialized && event.action == android.view.KeyEvent.ACTION_DOWN) {
             dsm.ambientAudioManager.resumeFromLauncherInput()
         }
@@ -445,12 +449,6 @@ class SecondaryHomeActivity :
         return super.dispatchKeyEvent(event)
     }
 
-    /**
-     * The companion window normally has no use for generic motion, but while it holds input focus
-     * during a playback the trigger axes land here instead of on the player, and L2/R2 would go
-     * dead. The raw event is forwarded so the player's own axis-to-key conversion runs - the same
-     * one a directly-delivered motion event gets.
-     */
     override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean {
         if (pointerGuard.consumes(event)) return true
         val isJoystick = event.isFromSource(android.view.InputDevice.SOURCE_CLASS_JOYSTICK)
@@ -470,6 +468,7 @@ class SecondaryHomeActivity :
                 return true
             }
         }
+        if (isJoystick) launcherTriggers.onMotion(event, ::dispatchKeyEvent)
         if (gamepadInputHandler.processStickMotion(event, steerRightStick = true, ::deliverStickEvent)) return true
         if (gamepadInputHandler.handleMotionEvent(event)) return true
         return super.dispatchGenericMotionEvent(event)

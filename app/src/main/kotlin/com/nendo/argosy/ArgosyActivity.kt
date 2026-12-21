@@ -122,7 +122,7 @@ class ArgosyActivity : ComponentActivity() {
     @Inject lateinit var gamepadInputHandler: GamepadInputHandler
     @Inject lateinit var connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker
     @Inject lateinit var savedPadSeatsPublisher: com.nendo.argosy.hardware.pad.SavedPadSeatsPublisher
-    @Inject lateinit var triggerAxisKeyEmitter: com.nendo.argosy.ui.input.TriggerAxisKeyEmitter
+    @Inject lateinit var launcherTriggers: com.nendo.argosy.ui.input.LauncherTriggers
     @Inject lateinit var systemKeyboards: com.nendo.argosy.ime.SystemKeyboards
     @Inject lateinit var imageCacheManager: ImageCacheManager
     @Inject lateinit var resolveGameEmulatorContext:
@@ -546,7 +546,6 @@ class ArgosyActivity : ComponentActivity() {
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
-        if (!triggerAxisKeyEmitter.admitKey(event)) return true
         if (!dualScreenManager.claimInput(event)) return true
         if (gamepadInputHandler.releaseIfRemoved(event.deviceId)) return true
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
@@ -561,6 +560,7 @@ class ArgosyActivity : ComponentActivity() {
             }
             return true
         }
+        if (!launcherTriggers.admitKey(event)) return true
 
         if (dualScreenManager.companionHoldsPrimary.value && !isOverlayFocused) {
             gamepadInputHandler.observeInput(event)
@@ -639,8 +639,6 @@ class ArgosyActivity : ComponentActivity() {
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
         if (pointerGuard.consumes(event)) return true
-        triggerAxisKeyEmitter.emit(event).forEach { dispatchKeyEvent(it) }
-
         if (!dualScreenManager.claimInput(event)) return true
         if (dualScreenManager.swappedIsGameActive.value && !isOverlayFocused && isGameOnOtherDisplay()) {
             gamepadInputHandler.resetStickMotion()
@@ -650,6 +648,7 @@ class ArgosyActivity : ComponentActivity() {
             }
             return true
         }
+        launcherTriggers.onMotion(event, ::dispatchKeyEvent)
 
         val steerRightStick = !dualScreenManager.companionHoldsPrimary.value || isOverlayFocused
         if (gamepadInputHandler.processStickMotion(event, steerRightStick, ::deliverStickEvent)) return true

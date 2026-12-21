@@ -79,7 +79,7 @@ class PlayerActivity : ComponentActivity() {
     lateinit var displayAffinityHelper: DisplayAffinityHelper
 
     @Inject
-    lateinit var triggerAxisKeyEmitter: com.nendo.argosy.ui.input.TriggerAxisKeyEmitter
+    lateinit var launcherTriggers: com.nendo.argosy.ui.input.LauncherTriggers
 
     @Inject
     lateinit var connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker
@@ -259,7 +259,7 @@ class PlayerActivity : ComponentActivity() {
      */
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (!triggerAxisKeyEmitter.admitKey(event)) return true
+        if (!launcherTriggers.admitKey(event)) return true
         val dsm = DualScreenManagerHolder.instance
         if (dsm != null && !dsm.claimInput(event)) return true
         connectedControllerTracker.noteInput(event)
@@ -271,14 +271,9 @@ class PlayerActivity : ComponentActivity() {
         return event.action == KeyEvent.ACTION_UP || super.dispatchKeyEvent(event)
     }
 
-    /**
-     * Most pads report L2 and R2 as analog axes rather than key events, so the axis crossings are
-     * converted to the L2/R2 keycodes and fed through the same dispatch the digital pads use. This
-     * is the same conversion the launcher's own window performs.
-     */
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
         connectedControllerTracker.noteInput(event)
-        triggerAxisKeyEmitter.emit(event).forEach { dispatchKeyEvent(it) }
+        launcherTriggers.onMotion(event, ::dispatchKeyEvent)
         return super.dispatchGenericMotionEvent(event)
     }
 

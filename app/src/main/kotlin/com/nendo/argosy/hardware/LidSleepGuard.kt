@@ -4,12 +4,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
-import com.nendo.argosy.util.AynThor
 import com.nendo.argosy.util.DisplayAffinityHelper
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.RootShell
@@ -25,7 +25,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Puts an AYN Thor back to sleep when its screen comes on while the lid is shut, which a
+ * Puts a clamshell with a hall-switch lid (see [LidSleepDecision.hasHallLid]) back to sleep when
+ * its screen comes on while the lid is shut, which a
  * controller button pressed during the lid-close sleep does. The lid state is the kernel lid
  * switch, read through the root route, and the sleep is a root sleep key, so the keyguard follows
  * the user's own auto-lock delay.
@@ -41,7 +42,7 @@ class LidSleepGuard @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     val isSupported: Boolean
-        get() = AynThor.matches() && RootShell.isAvailable
+        get() = LidSleepDecision.hasHallLid(Build.MODEL) && RootShell.isAvailable
 
     private var running = false
     private var enabled = false

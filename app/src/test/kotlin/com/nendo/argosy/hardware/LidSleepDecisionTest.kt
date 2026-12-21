@@ -31,6 +31,20 @@ class LidSleepDecisionTest {
     ) = LidSleepState(enabled, lidClosed, interactive, externalDisplayInUse, attemptsInWindow)
 
     @Test
+    fun `the Thor and the Pocket Duo have a hall-switch lid`() {
+        assertTrue(LidSleepDecision.hasHallLid("AYN Thor"))
+        assertTrue(LidSleepDecision.hasHallLid("Retroid Pocket Duo"))
+        assertTrue(LidSleepDecision.hasHallLid("Retroid Pocket Duo Lite"))
+    }
+
+    @Test
+    fun `other handhelds have no hall-switch lid`() {
+        assertFalse(LidSleepDecision.hasHallLid("Retroid_Pocket_6"))
+        assertFalse(LidSleepDecision.hasHallLid("Odin3"))
+        assertFalse(LidSleepDecision.hasHallLid(null))
+    }
+
+    @Test
     fun `the hall switch reports a closed lid`() {
         assertTrue(LidSleepDecision.parseLidClosed(thorDump(1))!!)
     }

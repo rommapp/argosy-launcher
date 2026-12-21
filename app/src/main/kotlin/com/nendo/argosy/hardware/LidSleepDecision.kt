@@ -1,5 +1,8 @@
 package com.nendo.argosy.hardware
 
+import com.nendo.argosy.util.AynThor
+import com.nendo.argosy.util.RetroidDuo
+
 enum class LidSleepVerdict {
     SLEEP,
     IDLE,
@@ -25,6 +28,12 @@ object LidSleepDecision {
     private val HALL_SWITCH_DEVICE = Regex("""^\s*Device \d+: hall_switch\s*$""")
     private val NEXT_DEVICE = Regex("""^\s*Device \d+: """)
     private val SWITCH_VALUES = Regex("""^\s*SwitchValues:\s*(\d+)\s*$""")
+
+    /**
+     * Whether [model] is a clamshell whose lid reports through a `hall_switch` input device: the
+     * AYN Thor and the Retroid Pocket Duo.
+     */
+    fun hasHallLid(model: String?): Boolean = AynThor.matches(model) || RetroidDuo.matches(model)
 
     /**
      * Whether the kernel lid switch reports the lid closed, read from the `hall_switch` device in a

@@ -1359,6 +1359,10 @@ private fun routeNavigationConfirm(vm: SettingsViewModel, state: SettingsUiState
             vm.startSystemComboCapture(SystemHotkeyAction.BACK)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
+        NavigationItem.SystemScreenshotCombo -> {
+            vm.startSystemComboCapture(SystemHotkeyAction.SCREENSHOT)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
         else -> {}
     }
     return InputResult.HANDLED

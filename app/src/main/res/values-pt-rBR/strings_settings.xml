@@ -620,8 +620,8 @@
     <!-- Button hint that closes that dialog without assigning. Verb. -->
     <string name="settings_navigation_shortcut_capture_hint_cancel">Cancelar</string>
     <string name="settings_navigation_section_system_buttons">Atalhos globais</string>
-    <string name="settings_navigation_system_hotkeys_title">Combinações de Início e Voltar</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">Combinações do controle que funcionam como Início e Voltar enquanto outro app está aberto</string>
+    <string name="settings_navigation_system_hotkeys_title">Combinações do sistema</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">Combinações do controle para Início, Voltar e capturas de tela. Início e Voltar funcionam enquanto outro app está aberto</string>
     <string name="settings_navigation_home_button_in_games_title">Segurar Início para trocar de jogo</string>
     <string name="settings_navigation_home_button_in_games_subtitle">Segure o botão Início do aparelho em um jogo aberto pelo Argosy para abrir o seletor de jogos. Desative para deixar o Início com o aparelho. Requer root</string>
     <string name="settings_navigation_system_hotkeys_access_title">Serviço de acessibilidade</string>
@@ -632,6 +632,8 @@
     <string name="settings_navigation_system_home_subtitle">Segure juntos por 2 segundos. Tocar no botão guia também vai para o Início</string>
     <string name="settings_navigation_system_back_title">Voltar</string>
     <string name="settings_navigation_system_back_subtitle">Segure os primeiros botões e depois aperte o último. Em um jogo, segurar a combinação por 3 segundos abre o painel rápido</string>
+    <string name="settings_navigation_system_screenshot_title">Captura de tela</string>
+    <string name="settings_navigation_system_screenshot_subtitle">Segure os primeiros botões e depois aperte o último. Funciona em qualquer app</string>
     <string name="settings_navigation_system_combo_capture_prompt">Segure 2 ou 3 botões em ordem...</string>
 
     <!-- ===== Displays section ===== -->

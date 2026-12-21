@@ -57,7 +57,8 @@ data class ControlsPreferences(
     val systemHotkeysEnabled: Boolean = true,
     val homeButtonInGames: Boolean = true,
     val systemHomeCombo: List<Int>? = null,
-    val systemBackCombo: List<Int>? = null
+    val systemBackCombo: List<Int>? = null,
+    val systemScreenshotCombo: List<Int>? = null
 ) {
     companion object {
         const val DEFAULT_HAPTIC_STRENGTH = 0.5f
@@ -117,6 +118,7 @@ class ControlsPreferencesRepository @Inject constructor(
         val HOME_BUTTON_IN_GAMES = booleanPreferencesKey("home_button_in_games")
         val SYSTEM_HOME_COMBO = stringPreferencesKey("system_home_combo")
         val SYSTEM_BACK_COMBO = stringPreferencesKey("system_back_combo")
+        val SYSTEM_SCREENSHOT_COMBO = stringPreferencesKey("system_screenshot_combo")
     }
 
     val preferences: Flow<ControlsPreferences> = dataStore.data.map { prefs ->
@@ -166,7 +168,8 @@ class ControlsPreferencesRepository @Inject constructor(
             systemHotkeysEnabled = prefs[Keys.SYSTEM_HOTKEYS_ENABLED] ?: true,
             homeButtonInGames = prefs[Keys.HOME_BUTTON_IN_GAMES] ?: true,
             systemHomeCombo = parseKeyCodes(prefs[Keys.SYSTEM_HOME_COMBO]),
-            systemBackCombo = parseKeyCodes(prefs[Keys.SYSTEM_BACK_COMBO])
+            systemBackCombo = parseKeyCodes(prefs[Keys.SYSTEM_BACK_COMBO]),
+            systemScreenshotCombo = parseKeyCodes(prefs[Keys.SYSTEM_SCREENSHOT_COMBO])
         )
     }.flowOn(Dispatchers.Default)
 
@@ -432,6 +435,10 @@ class ControlsPreferencesRepository @Inject constructor(
 
     suspend fun setSystemBackCombo(keyCodes: List<Int>?) {
         dataStore.edit { prefs -> writeKeyCodes(prefs, Keys.SYSTEM_BACK_COMBO, keyCodes) }
+    }
+
+    suspend fun setSystemScreenshotCombo(keyCodes: List<Int>?) {
+        dataStore.edit { prefs -> writeKeyCodes(prefs, Keys.SYSTEM_SCREENSHOT_COMBO, keyCodes) }
     }
 
     private fun writeKeyCodes(

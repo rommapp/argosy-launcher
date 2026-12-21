@@ -576,6 +576,7 @@ data class ControlsState(
     val homeButtonInGames: Boolean = true,
     val systemHomeCombo: List<Int>? = null,
     val systemBackCombo: List<Int>? = null,
+    val systemScreenshotCombo: List<Int>? = null,
     val systemComboCaptureTarget: com.nendo.argosy.hardware.SystemHotkeyAction? = null,
     val showNavRingModal: Boolean = false,
     val navRingFocusIndex: Int = 0,
@@ -600,12 +601,15 @@ data class ControlsState(
             com.nendo.argosy.hardware.SystemHotkeyCombos.home(systemHomeCombo)
         com.nendo.argosy.hardware.SystemHotkeyAction.BACK ->
             com.nendo.argosy.hardware.SystemHotkeyCombos.back(systemBackCombo, swapAB, swapStartSelect)
+        com.nendo.argosy.hardware.SystemHotkeyAction.SCREENSHOT ->
+            com.nendo.argosy.hardware.SystemHotkeyCombos.screenshot(systemScreenshotCombo)
     }
 
     fun isSystemComboCustom(action: com.nendo.argosy.hardware.SystemHotkeyAction): Boolean {
         val stored = when (action) {
             com.nendo.argosy.hardware.SystemHotkeyAction.HOME -> systemHomeCombo
             com.nendo.argosy.hardware.SystemHotkeyAction.BACK -> systemBackCombo
+            com.nendo.argosy.hardware.SystemHotkeyAction.SCREENSHOT -> systemScreenshotCombo
         }
         return stored != null && com.nendo.argosy.hardware.SystemHotkeyCombos.isValid(stored)
     }

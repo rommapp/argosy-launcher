@@ -167,6 +167,7 @@ object SettingsBackupKeys {
         SettingsBackupKey("home_button_in_games", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("system_home_combo", SettingsBackupType.STRING),
         SettingsBackupKey("system_back_combo", SettingsBackupType.STRING),
+        SettingsBackupKey("system_screenshot_combo", SettingsBackupType.STRING),
         SettingsBackupKey("grip_reserve_enabled", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("grip_reserve_mode", SettingsBackupType.STRING),
         SettingsBackupKey("grip_reserve_percent", SettingsBackupType.INT)

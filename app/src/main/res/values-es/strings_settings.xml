@@ -365,8 +365,8 @@
     <string name="settings_navigation_shortcut_capture_reserved">%1$s sirve para moverse por los menús y no se puede asignar</string>
     <string name="settings_navigation_shortcut_capture_hint_cancel">Cancelar</string>
     <string name="settings_navigation_section_system_buttons">Atajos globales</string>
-    <string name="settings_navigation_system_hotkeys_title">Combinaciones de Inicio y Atrás</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">Combinaciones del mando que funcionan como Inicio y Atrás mientras otra app está abierta</string>
+    <string name="settings_navigation_system_hotkeys_title">Combinaciones del sistema</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">Combinaciones del mando para Inicio, Atrás y capturas de pantalla. Inicio y Atrás funcionan mientras otra app está abierta</string>
     <string name="settings_navigation_home_button_in_games_title">Mantener Inicio para cambiar de juego</string>
     <string name="settings_navigation_home_button_in_games_subtitle">Mantén el botón Inicio del dispositivo en un juego que Argosy abrió para mostrar el selector de juegos. Desactívalo para dejar Inicio al dispositivo. Requiere root</string>
     <string name="settings_navigation_system_hotkeys_access_title">Servicio de accesibilidad</string>
@@ -377,6 +377,8 @@
     <string name="settings_navigation_system_home_subtitle">Mantenlos juntos 2 segundos. Pulsar el botón guía también va a Inicio</string>
     <string name="settings_navigation_system_back_title">Atrás</string>
     <string name="settings_navigation_system_back_subtitle">Mantén los primeros botones y pulsa el último. En un juego, mantener la combinación 3 segundos abre el panel rápido</string>
+    <string name="settings_navigation_system_screenshot_title">Captura de pantalla</string>
+    <string name="settings_navigation_system_screenshot_subtitle">Mantén los primeros botones y pulsa el último. Funciona en cualquier app</string>
     <string name="settings_navigation_system_combo_capture_prompt">Mantén 2 o 3 botones en orden...</string>
 
     <!-- ===== Displays section ===== -->

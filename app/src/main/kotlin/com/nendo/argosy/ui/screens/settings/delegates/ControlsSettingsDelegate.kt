@@ -566,6 +566,10 @@ class ControlsSettingsDelegate @Inject constructor(
                 controlsPreferences.setSystemBackCombo(keyCodes)
                 _state.update { it.copy(systemBackCombo = keyCodes) }
             }
+            SystemHotkeyAction.SCREENSHOT -> {
+                controlsPreferences.setSystemScreenshotCombo(keyCodes)
+                _state.update { it.copy(systemScreenshotCombo = keyCodes) }
+            }
         }
     }
 

@@ -353,8 +353,8 @@
     <string name="settings_navigation_shortcut_capture_reserved">%1$s मेनू में चलने के लिए है और असाइन नहीं किया जा सकता</string>
     <string name="settings_navigation_shortcut_capture_hint_cancel">रद्द करें</string>
     <string name="settings_navigation_section_system_buttons">ग्लोबल हॉटकी</string>
-    <string name="settings_navigation_system_hotkeys_title">होम और वापस कॉम्बो</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">कंट्रोलर कॉम्बो जो किसी दूसरे ऐप के खुले रहने पर होम और वापस का काम करते हैं</string>
+    <string name="settings_navigation_system_hotkeys_title">सिस्टम कॉम्बो</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">होम, वापस और स्क्रीनशॉट के लिए कंट्रोलर कॉम्बो। होम और वापस किसी दूसरे ऐप के खुले रहने पर काम करते हैं</string>
     <string name="settings_navigation_home_button_in_games_title">गेम स्विचर के लिए होम दबाए रखें</string>
     <string name="settings_navigation_home_button_in_games_subtitle">Argosy से खोले गए गेम में डिवाइस का होम बटन दबाए रखें, गेम स्विचर खुलेगा। होम को डिवाइस पर छोड़ने के लिए बंद करें। रूट ज़रूरी है</string>
     <string name="settings_navigation_system_hotkeys_access_title">एक्सेसिबिलिटी सेवा</string>
@@ -365,6 +365,8 @@
     <string name="settings_navigation_system_home_subtitle">2 सेकंड तक साथ दबाए रखें। गाइड बटन दबाने से भी होम पर जाते हैं</string>
     <string name="settings_navigation_system_back_title">वापस</string>
     <string name="settings_navigation_system_back_subtitle">पहले बटन दबाए रखें, फिर आखिरी दबाएँ। गेम में कॉम्बो को 3 सेकंड दबाए रखने से क्विक पैनल खुलता है</string>
+    <string name="settings_navigation_system_screenshot_title">स्क्रीनशॉट</string>
+    <string name="settings_navigation_system_screenshot_subtitle">पहले बटन दबाए रखें, फिर आखिरी दबाएँ। किसी भी ऐप में काम करता है</string>
     <string name="settings_navigation_system_combo_capture_prompt">क्रम से 2 या 3 बटन दबाए रखें...</string>
 
     <!-- ===== Displays section ===== -->

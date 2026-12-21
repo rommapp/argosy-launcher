@@ -3,20 +3,22 @@ package com.nendo.argosy.hardware
 import android.view.KeyEvent
 import com.nendo.argosy.core.input.HomeKeys
 
-enum class SystemHotkeyAction { HOME, BACK }
+enum class SystemHotkeyAction { HOME, BACK, SCREENSHOT }
 
 /**
- * The global Home and Back combos as physical keycodes. [homeCombo] fires once every key in it
- * has been held for [SystemHotkeyDetector.HOME_HOLD_MS]; [backCombo] completes when its last key
- * is pressed while all the keys before it are held.
+ * The global combos as physical keycodes. [homeCombo] fires once every key in it has been held
+ * for [SystemHotkeyDetector.HOME_HOLD_MS]; [backCombo] and [screenshotCombo] complete when their
+ * last key is pressed while all the keys before it are held. An empty [screenshotCombo] is unset.
  */
 data class SystemHotkeyConfig(
     val enabled: Boolean,
     val homeCombo: Set<Int>,
-    val backCombo: List<Int>
+    val backCombo: List<Int>,
+    val screenshotCombo: List<Int> = emptyList()
 ) {
     fun tracks(keyCode: Int): Boolean =
-        keyCode == KeyEvent.KEYCODE_BUTTON_MODE || keyCode in homeCombo || keyCode in backCombo
+        keyCode == KeyEvent.KEYCODE_BUTTON_MODE || keyCode in homeCombo || keyCode in backCombo ||
+            keyCode in screenshotCombo
 
     companion object {
         val DISABLED = SystemHotkeyConfig(enabled = false, homeCombo = emptySet(), backCombo = emptyList())
@@ -26,11 +28,13 @@ data class SystemHotkeyConfig(
             customHome: List<Int>?,
             customBack: List<Int>?,
             swapAB: Boolean,
-            swapStartSelect: Boolean
+            swapStartSelect: Boolean,
+            customScreenshot: List<Int>? = null
         ) = SystemHotkeyConfig(
             enabled = enabled,
             homeCombo = SystemHotkeyCombos.home(customHome).toSet(),
-            backCombo = SystemHotkeyCombos.back(customBack, swapAB, swapStartSelect)
+            backCombo = SystemHotkeyCombos.back(customBack, swapAB, swapStartSelect),
+            screenshotCombo = SystemHotkeyCombos.screenshot(customScreenshot)
         )
     }
 }
@@ -51,6 +55,8 @@ object SystemHotkeyCombos {
     fun back(custom: List<Int>?, swapAB: Boolean, swapStartSelect: Boolean): List<Int> =
         custom?.takeIf(::isValid) ?: listOf(selectIntentKey(swapStartSelect), backIntentKey(swapAB))
 
+    fun screenshot(custom: List<Int>?): List<Int> = custom?.takeIf(::isValid).orEmpty()
+
     fun backIntentKey(swapAB: Boolean): Int =
         if (swapAB) KeyEvent.KEYCODE_BUTTON_A else KeyEvent.KEYCODE_BUTTON_B
 
@@ -66,8 +72,9 @@ object SystemHotkeyCombos {
 }
 
 /**
- * Global Home, Back and quick panel from controller combos while another app is in front; true
- * marks a consumed event. While [quickPanelAvailable], the Back combo fires Back on release and
+ * Global Home, Back and quick panel from controller combos while another app is in front, and the
+ * screenshot combo over any app; true marks a consumed event. While [quickPanelAvailable], the
+ * Back combo fires Back on release and
  * opens the quick panel once held for [BACK_COMBO_HOLD_MS]. A guide tap goes Home and a guide
  * held for [GUIDE_HOLD_MS] calls [openRunning]. [config] receives the input device id of the
  * pressed key, and a chord keeps the config of the key that started it.
@@ -85,6 +92,7 @@ class SystemHotkeyDetector(
     private val held = mutableSetOf<Int>()
     private val consumedUps = mutableSetOf<Int>()
     private var chord: SystemHotkeyConfig? = null
+    private var chordOverForeignApp = false
     private var homeArmed = false
     private var backArmed = false
     private var guideHoldFired = false
@@ -111,12 +119,14 @@ class SystemHotkeyDetector(
     fun onKeyDown(keyCode: Int, isRepeat: Boolean, deviceId: Int): Boolean {
         if (isRepeat) return keyCode in consumedUps
         if (!(chord ?: config(deviceId)).tracks(keyCode)) return false
-        if (held.isEmpty()) chord = config(deviceId).takeIf { it.enabled && foreignAppInFront() }
+        if (held.isEmpty()) startChord(config(deviceId))
         held += keyCode
         val active = chord ?: return false
         return when {
+            completes(active.screenshotCombo, keyCode) -> fireScreenshot(keyCode)
+            !chordOverForeignApp -> false
             keyCode == KeyEvent.KEYCODE_BUTTON_MODE -> guideDown()
-            completesBack(active, keyCode) -> fireBack(keyCode)
+            completes(active.backCombo, keyCode) -> fireBack(keyCode)
             else -> {
                 armHome(active, keyCode)
                 false
@@ -161,10 +171,20 @@ class SystemHotkeyDetector(
         guideHoldFired = false
     }
 
-    private fun completesBack(active: SystemHotkeyConfig, keyCode: Int): Boolean =
-        active.backCombo.size >= SystemHotkeyCombos.MIN_KEYS &&
-            keyCode == active.backCombo.last() &&
-            held.containsAll(active.backCombo)
+    private fun startChord(candidate: SystemHotkeyConfig) {
+        chordOverForeignApp = candidate.enabled && foreignAppInFront()
+        chord = candidate.takeIf { chordOverForeignApp || (it.enabled && it.screenshotCombo.isNotEmpty()) }
+    }
+
+    private fun completes(combo: List<Int>, keyCode: Int): Boolean =
+        combo.size >= SystemHotkeyCombos.MIN_KEYS && keyCode == combo.last() && held.containsAll(combo)
+
+    private fun fireScreenshot(keyCode: Int): Boolean {
+        cancelHome()
+        consumedUps += keyCode
+        perform(SystemHotkeyAction.SCREENSHOT)
+        return true
+    }
 
     private fun fireBack(keyCode: Int): Boolean {
         cancelHome()

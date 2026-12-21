@@ -355,8 +355,8 @@
     <string name="settings_navigation_shortcut_capture_reserved">%1$s sert à naviguer dans les menus et ne peut pas être attribué</string>
     <string name="settings_navigation_shortcut_capture_hint_cancel">Annuler</string>
     <string name="settings_navigation_section_system_buttons">Raccourcis globaux</string>
-    <string name="settings_navigation_system_hotkeys_title">Combinaisons Accueil et Retour</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">Combinaisons de manette qui servent d\'Accueil et de Retour quand une autre application est ouverte</string>
+    <string name="settings_navigation_system_hotkeys_title">Combinaisons système</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">Combinaisons de manette pour Accueil, Retour et captures d\'écran. Accueil et Retour fonctionnent quand une autre application est ouverte</string>
     <string name="settings_navigation_home_button_in_games_title">Maintenir Accueil pour changer de jeu</string>
     <string name="settings_navigation_home_button_in_games_subtitle">Maintenez le bouton Accueil de l\'appareil dans un jeu lancé par Argosy pour ouvrir le sélecteur de jeux. Désactivez pour laisser Accueil à l\'appareil. Nécessite root</string>
     <string name="settings_navigation_system_hotkeys_access_title">Service d\'accessibilité</string>
@@ -367,6 +367,8 @@
     <string name="settings_navigation_system_home_subtitle">Maintenir ensemble 2 secondes. Appuyer sur le bouton guide ramène aussi à l\'accueil</string>
     <string name="settings_navigation_system_back_title">Retour</string>
     <string name="settings_navigation_system_back_subtitle">Maintenir les premiers boutons, puis appuyer sur le dernier. En jeu, maintenir le combo 3 secondes ouvre plutôt le panneau rapide</string>
+    <string name="settings_navigation_system_screenshot_title">Capture d\'écran</string>
+    <string name="settings_navigation_system_screenshot_subtitle">Maintenir les premiers boutons, puis appuyer sur le dernier. Fonctionne dans toutes les apps</string>
     <string name="settings_navigation_system_combo_capture_prompt">Maintenez 2 ou 3 boutons dans l\'ordre...</string>
 
     <!-- ===== Section Ecrans ===== -->

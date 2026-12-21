@@ -151,7 +151,11 @@ class FocusAccessibilityService : AccessibilityService() {
         scope.launch {
             controlsPreferencesRepository.preferences
                 .map { prefs ->
-                    Triple(prefs.systemHotkeysEnabled, prefs.systemHomeCombo to prefs.systemBackCombo, prefs.controllerProfiles)
+                    Triple(
+                        prefs.systemHotkeysEnabled,
+                        Triple(prefs.systemHomeCombo, prefs.systemBackCombo, prefs.systemScreenshotCombo),
+                        prefs.controllerProfiles
+                    )
                 }
                 .distinctUntilChanged()
                 .collect { (enabled, combos, profiles) ->
@@ -162,7 +166,8 @@ class FocusAccessibilityService : AccessibilityService() {
                             customHome = combos.first,
                             customBack = combos.second,
                             swapAB = profile.swapAB,
-                            swapStartSelect = profile.swapStartSelect
+                            swapStartSelect = profile.swapStartSelect,
+                            customScreenshot = combos.third
                         )
                     }
                 }
@@ -337,6 +342,10 @@ class FocusAccessibilityService : AccessibilityService() {
             SystemHotkeyAction.HOME ->
                 if (externalGameHoldsHome()) showArgosyWithoutTransition() else performGlobalAction(GLOBAL_ACTION_HOME)
             SystemHotkeyAction.BACK -> performGlobalAction(GLOBAL_ACTION_BACK)
+            SystemHotkeyAction.SCREENSHOT ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT)
+                }
         }
     }
 

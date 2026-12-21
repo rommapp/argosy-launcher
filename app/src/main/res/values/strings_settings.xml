@@ -792,10 +792,10 @@
     <string name="settings_navigation_shortcut_capture_hint_cancel">Cancel</string>
     <!-- Section header for controller combos that act as the Android Home and Back buttons. Noun phrase. -->
     <string name="settings_navigation_section_system_buttons">Global Hotkeys</string>
-    <!-- Switch title. On, held button combos act as the Android Home and Back buttons while another app is open. -->
-    <string name="settings_navigation_system_hotkeys_title">Home and Back Combos</string>
+    <!-- Switch title. On, held button combos act as the Android Home and Back buttons while another app is open, and take a screenshot over any app. -->
+    <string name="settings_navigation_system_hotkeys_title">System Combos</string>
     <!-- Second line of that switch. -->
-    <string name="settings_navigation_system_hotkeys_subtitle">Controller combos that work as Home and Back while another app is open</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">Controller combos for Home, Back and screenshots. Home and Back work while another app is open</string>
     <string name="settings_navigation_home_button_in_games_title">Hold Home for Game Switcher</string>
     <string name="settings_navigation_home_button_in_games_subtitle">Hold the device\'s Home button in a game Argosy launched to open the game switcher. Turn off to leave Home to the device. Needs root</string>
     <!-- Row title. Noun phrase: the Android accessibility service Argosy uses to read buttons in other apps. -->
@@ -814,6 +814,10 @@
     <string name="settings_navigation_system_back_title">Back</string>
     <!-- Second line of that row. The guide button is the logo button in the middle of the controller. -->
     <string name="settings_navigation_system_back_subtitle">Hold the first buttons, then press the last. In a game, holding the combo for 3 seconds opens the quick panel instead</string>
+    <!-- Row title: the combo that takes a screenshot of the screen. Noun. -->
+    <string name="settings_navigation_system_screenshot_title">Screenshot</string>
+    <!-- Second line of that row. -->
+    <string name="settings_navigation_system_screenshot_subtitle">Hold the first buttons, then press the last. Works in any app</string>
     <!-- Main line of the dialog that records a new combo, before any button is held. Imperative. -->
     <string name="settings_navigation_system_combo_capture_prompt">Hold 2 or 3 buttons in order...</string>
 

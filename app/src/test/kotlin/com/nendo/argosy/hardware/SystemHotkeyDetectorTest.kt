@@ -296,6 +296,76 @@ class SystemHotkeyDetectorTest {
         assertEquals(listOf(SystemHotkeyAction.HOME), performed)
     }
 
+    private fun withScreenshot(vararg keys: Int) {
+        config = SystemHotkeyConfig.resolve(
+            enabled = true,
+            customHome = null,
+            customBack = null,
+            swapAB = false,
+            swapStartSelect = false,
+            customScreenshot = keys.toList()
+        )
+    }
+
+    @Test
+    fun `the screenshot combo is unset by default`() {
+        assertTrue(config.screenshotCombo.isEmpty())
+        assertTrue(SystemHotkeyCombos.screenshot(listOf(KeyEvent.KEYCODE_BUTTON_L1)).isEmpty())
+    }
+
+    @Test
+    fun `the screenshot combo fires over argosy and swallows only its last key`() {
+        otherAppInFront = false
+        withScreenshot(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1)
+
+        assertFalse(down(KeyEvent.KEYCODE_BUTTON_L1, at = 0))
+        assertTrue(down(KeyEvent.KEYCODE_BUTTON_R1, at = 100))
+        assertEquals(listOf(SystemHotkeyAction.SCREENSHOT), performed)
+        assertTrue(up(KeyEvent.KEYCODE_BUTTON_R1, at = 200))
+        assertFalse(up(KeyEvent.KEYCODE_BUTTON_L1, at = 300))
+    }
+
+    @Test
+    fun `with argosy in front a set screenshot combo leaves home, back and guide alone`() {
+        otherAppInFront = false
+        withScreenshot(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1)
+
+        assertFalse(down(guide, at = 0))
+        assertFalse(up(guide, at = 100))
+        assertFalse(down(select, at = 200))
+        assertFalse(down(b, at = 300))
+        assertFalse(down(start, at = 400))
+        advanceTo(3000)
+
+        assertTrue(performed.isEmpty())
+        assertEquals(0, runningOpens)
+    }
+
+    @Test
+    fun `over another app the screenshot combo fires and back still works`() {
+        withScreenshot(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1)
+
+        assertFalse(down(KeyEvent.KEYCODE_BUTTON_L1, at = 0))
+        assertTrue(down(KeyEvent.KEYCODE_BUTTON_R1, at = 100))
+        up(KeyEvent.KEYCODE_BUTTON_R1, at = 200)
+        up(KeyEvent.KEYCODE_BUTTON_L1, at = 300)
+        assertFalse(down(select, at = 400))
+        assertTrue(down(b, at = 500))
+
+        assertEquals(listOf(SystemHotkeyAction.SCREENSHOT, SystemHotkeyAction.BACK), performed)
+    }
+
+    @Test
+    fun `the screenshot combo stays off with the system hotkeys setting off`() {
+        otherAppInFront = false
+        withScreenshot(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1)
+        config = config.copy(enabled = false)
+
+        assertFalse(down(KeyEvent.KEYCODE_BUTTON_L1, at = 0))
+        assertFalse(down(KeyEvent.KEYCODE_BUTTON_R1, at = 100))
+        assertTrue(performed.isEmpty())
+    }
+
     @Test
     fun `an untracked key passes without touching combo state`() {
         assertFalse(down(KeyEvent.KEYCODE_BUTTON_X, at = 0))

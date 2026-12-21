@@ -164,6 +164,12 @@ internal sealed class NavigationItem(
         labelRes = R.string.settings_navigation_system_back_title,
         visibleWhen = { it.systemHotkeysEnabled }
     )
+    data object SystemScreenshotCombo : Row(
+        key = "systemScreenshotCombo",
+        section = "system",
+        labelRes = R.string.settings_navigation_system_screenshot_title,
+        visibleWhen = { it.systemHotkeysEnabled }
+    )
 
     val shortcut: UiShortcut? get() = when (this) {
         OpenNavigationShortcut -> UiShortcut.OPEN_NAVIGATION
@@ -174,6 +180,7 @@ internal sealed class NavigationItem(
     val systemHotkeyAction: SystemHotkeyAction? get() = when (this) {
         SystemHomeCombo -> SystemHotkeyAction.HOME
         SystemBackCombo -> SystemHotkeyAction.BACK
+        SystemScreenshotCombo -> SystemHotkeyAction.SCREENSHOT
         else -> null
     }
 
@@ -209,7 +216,7 @@ internal sealed class NavigationItem(
                 OpenNavigationShortcut, OpenQuickPanelShortcut,
                 SystemSpacer, SystemHeader,
                 SystemHotkeysAccess, HomeButtonInGames, QuickPanelInEmulators,
-                SystemHotkeys, SystemHomeCombo, SystemBackCombo
+                SystemHotkeys, SystemHomeCombo, SystemBackCombo, SystemScreenshotCombo
             )
     }
 }
@@ -549,6 +556,15 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 isFocused = isFocused(item),
                 viewModel = viewModel
             )
+
+            is NavigationItem.SystemScreenshotCombo -> SystemComboPreference(
+                title = stringResource(item.labelRes),
+                subtitle = stringResource(R.string.settings_navigation_system_screenshot_subtitle),
+                action = SystemHotkeyAction.SCREENSHOT,
+                controls = controls,
+                isFocused = isFocused(item),
+                viewModel = viewModel
+            )
         }
     }
 
@@ -621,6 +637,7 @@ private fun shortcutTitleRes(shortcut: UiShortcut): Int = when (shortcut) {
 private fun systemComboTitleRes(action: SystemHotkeyAction): Int = when (action) {
     SystemHotkeyAction.HOME -> R.string.settings_navigation_system_home_title
     SystemHotkeyAction.BACK -> R.string.settings_navigation_system_back_title
+    SystemHotkeyAction.SCREENSHOT -> R.string.settings_navigation_system_screenshot_title
 }
 
 @Composable
@@ -637,9 +654,10 @@ private fun SystemComboPreference(
         title = title,
         subtitle = subtitle,
         isFocused = isFocused,
-        trailingText = when (action) {
-            SystemHotkeyAction.HOME -> HotkeyManager.formatCombo(combo)
-            SystemHotkeyAction.BACK -> combo.joinToString(" + ") { HotkeyManager.getKeyName(it) }
+        trailingText = when {
+            combo.isEmpty() -> stringResource(R.string.settings_navigation_shortcut_unassigned)
+            action == SystemHotkeyAction.HOME -> HotkeyManager.formatCombo(combo)
+            else -> combo.joinToString(" + ") { HotkeyManager.getKeyName(it) }
         },
         showResetButton = controls.isSystemComboCustom(action),
         onReset = { viewModel.resetSystemCombo(action) },

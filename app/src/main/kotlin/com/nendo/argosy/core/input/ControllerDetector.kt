@@ -2,7 +2,6 @@ package com.nendo.argosy.core.input
 
 import android.annotation.SuppressLint
 import android.view.InputDevice
-import com.nendo.argosy.hardware.vpad.VirtualPadSources
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
@@ -95,7 +94,7 @@ object ControllerDetector {
      * daemon has seated behind it.
      */
     fun detectFromDevice(device: InputDevice): DetectionResult {
-        VirtualPadSources.sourceOf(device)?.let { source ->
+        VirtualPads.physicalBehind(device)?.let { source ->
             return detect(source.vendorId, source.name) { source.isBuiltIn }
         }
         return detect(device.vendorId, device.name) { isBuiltInPad(device) }
@@ -160,7 +159,7 @@ object ControllerDetector {
      * the device's brand, or the brand's own pad name also counts.
      */
     fun isBuiltInPad(device: InputDevice): Boolean =
-        VirtualPadSources.sourceOf(device)?.isBuiltIn ?: isOwnPad(device)
+        VirtualPads.physicalBehind(device)?.isBuiltIn ?: isOwnPad(device)
 
     private fun isOwnPad(device: InputDevice): Boolean =
         (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q && !device.isExternal) ||

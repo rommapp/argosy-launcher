@@ -2,8 +2,10 @@ package com.nendo.argosy.libretro
 
 import android.view.InputDevice
 import com.nendo.argosy.core.input.ControllerDetector
+import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isArgosyKeys
+import com.nendo.argosy.core.input.isArgosyVirtual
 import com.nendo.argosy.core.input.isPhysicalGamepad
 import com.nendo.argosy.data.local.entity.ControllerOrderEntity
 import com.swordfish.libretrodroid.PortResolver
@@ -49,18 +51,35 @@ class ControllerPortResolver : PortResolver {
      */
     fun takeSeat(controllerId: String, port: Int) = policy.takeSeat(controllerId, port)
 
-    fun playerOneControllerId(): String? = policy.playerOneControllerId()
+    /**
+     * The pad hotkeys limited to player one listen to: Argosy P1 while the gatekeeper runs.
+     */
+    fun playerOneControllerId(): String? =
+        if (VirtualPads.running) virtualPlayerOne()?.let(::controllerIdOf) else policy.playerOneControllerId()
 
     override fun getPort(device: InputDevice): Int {
         if (device.id == android.view.KeyCharacterMap.VIRTUAL_KEYBOARD) return 0
         if (device.isArgosyKeys()) return NO_PORT
-        return policy.claim(factsOf(device), device.isPhysicalGamepad())
+        val isGamepad = device.isPhysicalGamepad()
+        gatekeeperPortOf(device, isGamepad)?.let { return it }
+        return policy.claim(factsOf(device), isGamepad)
     }
 
     /**
      * The port this pad holds right now. Never seats the pad, so it never takes player one.
      */
-    fun peekPort(device: InputDevice): Int? = policy.seatOf(controllerIdOf(device))
+    fun peekPort(device: InputDevice): Int? =
+        gatekeeperPortOf(device, device.isPhysicalGamepad())?.takeIf { it >= 0 } ?: policy.seatOf(controllerIdOf(device))
+
+    private fun gatekeeperPortOf(device: InputDevice, isGamepad: Boolean): Int? {
+        if (!VirtualPads.running) return null
+        return gatekeeperPort(true, device.vendorId, device.productId, isGamepad)
+    }
+
+    private fun virtualPlayerOne(): InputDevice? =
+        InputDevice.getDeviceIds().asSequence()
+            .mapNotNull { InputDevice.getDevice(it) }
+            .firstOrNull { it.isArgosyVirtual() && it.productId == 1 }
 
     fun getPort(controllerId: String, fallbackControllerNumber: Int): Int {
         return policy.seatOf(controllerId) ?: (fallbackControllerNumber - 1).coerceAtLeast(0)
@@ -83,7 +102,18 @@ class ControllerPortResolver : PortResolver {
             .filter { it.isPhysicalGamepad() }
             .map(::factsOf)
 
-    private companion object {
+    internal companion object {
         const val NO_PORT = -1
+
+        /**
+         * The fixed port while the gatekeeper is [running]: n-1 for Argosy Pn, [NO_PORT] for any
+         * other gamepad. Null leaves the device to [SeatPolicy].
+         */
+        fun gatekeeperPort(running: Boolean, vendorId: Int, productId: Int, isGamepad: Boolean): Int? = when {
+            !running -> null
+            isArgosyVirtual(vendorId, productId) -> productId - 1
+            isGamepad -> NO_PORT
+            else -> null
+        }
     }
 }

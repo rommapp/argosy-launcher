@@ -3743,7 +3743,7 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private fun promptForSeatsIfNeeded(savedOrder: List<com.nendo.argosy.data.local.entity.ControllerOrderEntity>) {
-        if (isGuestJoinedSession || netplay.inSession) return
+        if (isGuestJoinedSession || netplay.inSession || com.nendo.argosy.core.input.VirtualPads.running) return
         val connected = InputDevice.getDeviceIds().toList()
             .mapNotNull { InputDevice.getDevice(it) }
             .filter { it.isPhysicalGamepad() }

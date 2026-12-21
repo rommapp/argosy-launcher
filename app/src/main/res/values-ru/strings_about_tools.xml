@@ -57,4 +57,23 @@
     <string name="about_tools_display_role_off">Выключен</string>
     <string name="about_tools_display_role_none">Нет</string>
     <string name="about_tools_display_close">Закрыть</string>
+    <string name="about_tools_vpad_title">Виртуальные контроллеры</string>
+    <string name="about_tools_vpad_subtitle">Назначать каждому контроллеру свой виртуальный геймпад, игроки с 1 по 4</string>
+    <string name="about_tools_vpad_status_title">Состояние виртуальных контроллеров</string>
+    <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_no_seats">Пока ни один контроллер не назначен. Нажмите кнопку, чтобы занять место.</string>
+    <string name="about_tools_vpad_state_running">Работает</string>
+    <string name="about_tools_vpad_state_nso_only">Только контроллеры NSO</string>
+    <string name="about_tools_vpad_state_starting">Запускается</string>
+    <string name="about_tools_vpad_state_stopped">Остановлен</string>
+    <string name="about_tools_vpad_state_suspended">Приостановлен</string>
+    <string name="about_tools_vpad_state_failed">Сбой</string>
+    <string name="about_tools_vpad_state_stale_apk">Ожидает обновлённое приложение</string>
+    <string name="about_tools_vpad_state_package_gone">Приложение удалено</string>
+    <string name="about_tools_vpad_state_other_build">Используется другой сборкой Argosy</string>
+    <string name="about_tools_vpad_state_unknown">Неизвестно</string>
+    <string name="about_tools_vpad_refusal_no_root">Для виртуальных контроллеров нужен root-доступ</string>
+    <string name="about_tools_vpad_refusal_not_64_bit">Для виртуальных контроллеров нужна 64-битная система</string>
+    <string name="about_tools_vpad_refusal_library_missing">В этой сборке нет библиотеки виртуальных контроллеров</string>
+    <string name="about_tools_vpad_refusal_root_failed">Не удалось запустить службу виртуальных контроллеров с правами root</string>
 </resources>

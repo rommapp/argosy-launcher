@@ -80,7 +80,6 @@ import com.nendo.argosy.ui.screens.settings.sections.themeMusicItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.themeMusicMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.themeSoundsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.themeSoundsMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.aboutHasChangelog
 import com.nendo.argosy.ui.screens.settings.sections.aboutItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.aboutUpdateActions
 import com.nendo.argosy.ui.screens.settings.sections.boxArtItemAtFocusIndex
@@ -1454,8 +1453,7 @@ private fun routePermissionsConfirm(vm: SettingsViewModel, state: SettingsUiStat
 
 private fun routeAboutConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val hasLogPath = state.fileLoggingPath != null
-    val hasChangelog = aboutHasChangelog(state.updateCheck)
-    when (aboutItemAtFocusIndex(state.focusedIndex, hasLogPath, hasChangelog)) {
+    when (aboutItemAtFocusIndex(state.focusedIndex, state)) {
         AboutItem.CheckUpdates -> {
             val actions = aboutUpdateActions(state.updateCheck)
             actions.getOrNull(state.aboutUpdateActionIndex.coerceIn(0, actions.lastIndex))
@@ -1469,6 +1467,10 @@ private fun routeAboutConfirm(vm: SettingsViewModel, state: SettingsUiState): In
         AboutItem.ControllerTest -> {
             vm.aboutTools.openControllerTest()
             return InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        AboutItem.VirtualControllers -> {
+            vm.aboutTools.setVirtualControllers(!vm.aboutTools.state.value.virtualControllers.gatekeeper)
+            return InputResult.handled(SoundType.TOGGLE)
         }
         AboutItem.DisplayInfo -> {
             vm.aboutTools.openDisplayInfo()
@@ -1786,7 +1788,7 @@ private fun computeMaxFocusIndex(
     SettingsSection.BIOS -> biosMaxFocusIndex(state.bios.platformGroups, state.bios.expandedPlatformIndex)
     SettingsSection.PERMISSIONS -> permissionsMaxFocusIndex(state.permissions)
     SettingsSection.DRIVERS -> (state.drivers.groups.size - 1).coerceAtLeast(0)
-    SettingsSection.ABOUT -> aboutMaxFocusIndex(state.fileLoggingPath != null, aboutHasChangelog(state.updateCheck))
+    SettingsSection.ABOUT -> aboutMaxFocusIndex(state)
     SettingsSection.SOCIAL -> com.nendo.argosy.ui.screens.settings.sections.socialMaxFocusIndex(state.social)
 }
 

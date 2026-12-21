@@ -50,7 +50,6 @@ import com.nendo.argosy.ui.screens.settings.sections.HomeScreenItem
 import com.nendo.argosy.ui.screens.settings.sections.SavesItem
 import com.nendo.argosy.ui.screens.settings.sections.SavesLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.SyncSettingsItem
-import com.nendo.argosy.ui.screens.settings.sections.aboutHasChangelog
 import com.nendo.argosy.ui.screens.settings.sections.aboutItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.aboutSections
 import com.nendo.argosy.ui.screens.settings.sections.biosItemAtFocusIndex
@@ -418,9 +417,7 @@ internal class LightSectionsInput(
 
     private fun handleAboutLeftRight(direction: Int): InputResult {
         val state = viewModel.uiState.value
-        val hasLogPath = state.fileLoggingPath != null
-        val hasChangelog = aboutHasChangelog(state.updateCheck)
-        when (aboutItemAtFocusIndex(state.focusedIndex, hasLogPath, hasChangelog)) {
+        when (aboutItemAtFocusIndex(state.focusedIndex, state)) {
             AboutItem.CheckUpdates -> { viewModel.moveUpdateActionFocus(direction); return InputResult.HANDLED }
             AboutItem.LogLevel ->
                 return stepOption(LogLevel.entries, state.fileLogLevel, direction, viewModel::setFileLogLevel)
@@ -496,7 +493,7 @@ internal class LightSectionsInput(
             SettingsSection.METADATA_PROVIDERS -> metadataProvidersSections(state)
             SettingsSection.NAVIGATION -> navigationSections(state.controls)
             SettingsSection.AUDIO -> audioSections()
-            SettingsSection.ABOUT -> aboutSections(state.fileLoggingPath != null, aboutHasChangelog(state.updateCheck))
+            SettingsSection.ABOUT -> aboutSections(state)
             SettingsSection.EMULATOR_OPTIONS -> emulatorOptionsSections(state.emulatorOptions)
             else -> return InputResult.HANDLED
         }

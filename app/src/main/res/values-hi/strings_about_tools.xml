@@ -57,4 +57,23 @@
     <string name="about_tools_display_role_off">बंद</string>
     <string name="about_tools_display_role_none">कोई नहीं</string>
     <string name="about_tools_display_close">बंद करें</string>
+    <string name="about_tools_vpad_title">वर्चुअल कंट्रोलर</string>
+    <string name="about_tools_vpad_subtitle">हर कंट्रोलर को उसके अपने वर्चुअल पैड पर बिठाएँ, खिलाड़ी 1 से 4</string>
+    <string name="about_tools_vpad_status_title">वर्चुअल कंट्रोलर की स्थिति</string>
+    <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_no_seats">अभी कोई कंट्रोलर नहीं बैठा है। जगह लेने के लिए कोई बटन दबाएँ।</string>
+    <string name="about_tools_vpad_state_running">चल रहा है</string>
+    <string name="about_tools_vpad_state_nso_only">केवल NSO कंट्रोलर</string>
+    <string name="about_tools_vpad_state_starting">शुरू हो रहा है</string>
+    <string name="about_tools_vpad_state_stopped">रुका हुआ</string>
+    <string name="about_tools_vpad_state_suspended">निलंबित</string>
+    <string name="about_tools_vpad_state_failed">विफल</string>
+    <string name="about_tools_vpad_state_stale_apk">अपडेट किए गए ऐप की प्रतीक्षा</string>
+    <string name="about_tools_vpad_state_package_gone">ऐप अनइंस्टॉल हो गया</string>
+    <string name="about_tools_vpad_state_other_build">Argosy का दूसरा बिल्ड इसे इस्तेमाल कर रहा है</string>
+    <string name="about_tools_vpad_state_unknown">अज्ञात</string>
+    <string name="about_tools_vpad_refusal_no_root">वर्चुअल कंट्रोलर के लिए रूट एक्सेस चाहिए</string>
+    <string name="about_tools_vpad_refusal_not_64_bit">वर्चुअल कंट्रोलर के लिए 64-बिट सिस्टम चाहिए</string>
+    <string name="about_tools_vpad_refusal_library_missing">इस बिल्ड में वर्चुअल कंट्रोलर लाइब्रेरी नहीं है</string>
+    <string name="about_tools_vpad_refusal_root_failed">वर्चुअल कंट्रोलर सेवा रूट के रूप में शुरू नहीं हो सकी</string>
 </resources>

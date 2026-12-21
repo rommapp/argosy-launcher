@@ -1,10 +1,13 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
+import android.content.Context
 import android.view.InputDevice
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.core.input.VirtualPadStatus
+import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.actsAsGamepad
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.notification.NotificationDuration
@@ -22,12 +25,17 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.github.UpdateState
 import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.data.update.AppUpdateManager
+import com.nendo.argosy.hardware.vpad.VpadLauncher
+import com.nendo.argosy.hardware.vpad.VpadMode
+import com.nendo.argosy.hardware.vpad.VpadState
+import com.nendo.argosy.ui.common.messageRes
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.setup.SetupHandoff
 import com.nendo.argosy.ui.screens.setup.SetupPage
 import com.nendo.argosy.ui.screens.setup.SetupPosition
 import com.nendo.argosy.ui.screens.setup.components.ButtonCheckController
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -58,21 +66,39 @@ data class DisplayInfoState(
     val focusIndex: Int = 0
 )
 
+data class VirtualControllerSeat(
+    val player: Int,
+    val name: String
+)
+
+/**
+ * The pad daemon as the debug rows show it. [state] is a [VpadState] token; [gatekeeper] is the
+ * mode the daemon last reported.
+ */
+data class VirtualControllersState(
+    val state: String = VpadState.STOPPED,
+    val gatekeeper: Boolean = false,
+    val otherPackage: String? = null,
+    val seats: List<VirtualControllerSeat> = emptyList()
+)
+
 data class AboutToolsState(
     val controllerTestOpen: Boolean = false,
     val controllerTestPad: ControllerTestPad? = null,
     val displayInfo: DisplayInfoState? = null,
     val resetConfirmOpen: Boolean = false,
     val exporting: Boolean = false,
-    val promptLoading: Boolean = false
+    val promptLoading: Boolean = false,
+    val virtualControllers: VirtualControllersState = VirtualControllersState()
 )
 
 /**
- * The tools in Settings > About > Debug: the controller test, display info, the diagnostics
- * export, running setup again, the update prompt on demand and the one-time notice reset. Each
- * open tool holds the input stack through its own handler.
+ * The tools in Settings > About > Debug: controller test, display info, diagnostics export, setup
+ * rerun, update prompt, notice reset and the virtual controllers switch. Each open tool holds the
+ * input stack through its own handler.
  */
 class AboutToolsDelegate @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val activeControllerProfiles: ActiveControllerProfiles,
     private val inputConfigRepository: InputConfigRepository,
     private val controllerTracker: ConnectedControllerTracker,
@@ -93,6 +119,7 @@ class AboutToolsDelegate @Inject constructor(
     private lateinit var scope: CoroutineScope
     private var padLookup: Job? = null
     private var lookupDeviceId: Int? = null
+    private var vpadSwitch: Job? = null
 
     fun bind(scope: CoroutineScope) {
         this.scope = scope
@@ -102,7 +129,34 @@ class AboutToolsDelegate @Inject constructor(
                 if (_state.value.controllerTestOpen && !check.capturesKeys) closeControllerTest()
             }
         }
+        scope.launch {
+            VirtualPads.status.collect { status ->
+                _state.update { it.copy(virtualControllers = status.toUi()) }
+            }
+        }
     }
+
+    /**
+     * Restarts the pad daemon in [VpadMode.GATEKEEPER] when [enabled], else in
+     * [VpadMode.NSO_ONLY]. The row follows the mode the daemon reports.
+     */
+    fun setVirtualControllers(enabled: Boolean) {
+        if (vpadSwitch?.isActive == true) return
+        val mode = if (enabled) VpadMode.GATEKEEPER else VpadMode.NSO_ONLY
+        vpadSwitch = scope.launch {
+            val refusal = withContext(Dispatchers.IO) { VpadLauncher.start(context, mode) } ?: return@launch
+            notificationManager.showError(NotificationText.Res(refusal.messageRes))
+        }
+    }
+
+    private fun VirtualPadStatus.toUi() = VirtualControllersState(
+        state = state,
+        gatekeeper = mode == VpadMode.GATEKEEPER,
+        otherPackage = otherPackage,
+        seats = pads.filter { it.player > 0 }
+            .sortedBy { it.player }
+            .map { VirtualControllerSeat(it.player, it.name) }
+    )
 
     fun openControllerTest() {
         buttonCheck.reset()

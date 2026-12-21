@@ -115,4 +115,44 @@
     <string name="about_tools_display_role_none">None</string>
     <!-- Button that closes the display list. Verb. -->
     <string name="about_tools_display_close">Close</string>
+
+    <!-- ===== Virtual controllers (debug builds with root) ===== -->
+    <!-- Row title. Switch that routes every controller through Argosy's own virtual pads. Noun phrase. -->
+    <string name="about_tools_vpad_title">Virtual Controllers</string>
+    <!-- Second line of that row. -->
+    <string name="about_tools_vpad_subtitle">Seat every controller on its own virtual pad, player 1 to 4</string>
+    <!-- Row title. Read-only row showing what the virtual pad service is doing. Noun phrase. -->
+    <string name="about_tools_vpad_status_title">Virtual Controller Status</string>
+    <!-- One seated controller. %1$d is the player number, starting at 1. %2$s is the controller name as the system reports it. -->
+    <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <!-- Shown when the service runs but no controller has pressed a button yet. -->
+    <string name="about_tools_vpad_no_seats">No controller seated yet. Press a button to take a seat.</string>
+    <!-- Service state: virtual pads are up and every controller goes through them. Adjective. -->
+    <string name="about_tools_vpad_state_running">Running</string>
+    <!-- Service state: running, but only for Nintendo Switch Online controllers. "NSO" stays as written. -->
+    <string name="about_tools_vpad_state_nso_only">NSO controllers only</string>
+    <!-- Service state: starting up. Adjective. -->
+    <string name="about_tools_vpad_state_starting">Starting</string>
+    <!-- Service state: not running. Adjective. -->
+    <string name="about_tools_vpad_state_stopped">Stopped</string>
+    <!-- Service state: the emergency button combination released every controller. Adjective. -->
+    <string name="about_tools_vpad_state_suspended">Suspended</string>
+    <!-- Service state: it stopped after crashing several times in a row. Adjective. -->
+    <string name="about_tools_vpad_state_failed">Failed</string>
+    <!-- Service state: Argosy was updated and the service waits to restart from the new version. -->
+    <string name="about_tools_vpad_state_stale_apk">Waiting for the updated app</string>
+    <!-- Service state: the app that started the service was uninstalled. -->
+    <string name="about_tools_vpad_state_package_gone">App uninstalled</string>
+    <!-- Service state: another installed build of Argosy runs the service on this device. -->
+    <string name="about_tools_vpad_state_other_build">In use by another Argosy build</string>
+    <!-- Service state the app does not recognise. Adjective. -->
+    <string name="about_tools_vpad_state_unknown">Unknown</string>
+    <!-- Error notice when the service cannot start without root access. -->
+    <string name="about_tools_vpad_refusal_no_root">Virtual controllers need root access</string>
+    <!-- Error notice when the device runs a 32-bit system. -->
+    <string name="about_tools_vpad_refusal_not_64_bit">Virtual controllers need a 64-bit system</string>
+    <!-- Error notice when this build of Argosy lacks the native library the service runs on. -->
+    <string name="about_tools_vpad_refusal_library_missing">This build is missing the virtual controller library</string>
+    <!-- Error notice when the root command that starts the service failed. -->
+    <string name="about_tools_vpad_refusal_root_failed">The virtual controller service could not be started as root</string>
 </resources>

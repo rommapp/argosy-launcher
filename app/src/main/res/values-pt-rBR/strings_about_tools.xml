@@ -57,4 +57,23 @@
     <string name="about_tools_display_role_off">Desligada</string>
     <string name="about_tools_display_role_none">Nenhuma</string>
     <string name="about_tools_display_close">Fechar</string>
+    <string name="about_tools_vpad_title">Controles Virtuais</string>
+    <string name="about_tools_vpad_subtitle">Coloca cada controle no seu próprio controle virtual, jogador 1 a 4</string>
+    <string name="about_tools_vpad_status_title">Status dos Controles Virtuais</string>
+    <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_no_seats">Nenhum controle posicionado ainda. Aperte um botão para ocupar uma vaga.</string>
+    <string name="about_tools_vpad_state_running">Em execução</string>
+    <string name="about_tools_vpad_state_nso_only">Somente controles NSO</string>
+    <string name="about_tools_vpad_state_starting">Iniciando</string>
+    <string name="about_tools_vpad_state_stopped">Parado</string>
+    <string name="about_tools_vpad_state_suspended">Suspenso</string>
+    <string name="about_tools_vpad_state_failed">Falhou</string>
+    <string name="about_tools_vpad_state_stale_apk">Aguardando o app atualizado</string>
+    <string name="about_tools_vpad_state_package_gone">App desinstalado</string>
+    <string name="about_tools_vpad_state_other_build">Em uso por outra versão do Argosy</string>
+    <string name="about_tools_vpad_state_unknown">Desconhecido</string>
+    <string name="about_tools_vpad_refusal_no_root">Os controles virtuais precisam de acesso root</string>
+    <string name="about_tools_vpad_refusal_not_64_bit">Os controles virtuais precisam de um sistema de 64 bits</string>
+    <string name="about_tools_vpad_refusal_library_missing">Esta versão não tem a biblioteca de controles virtuais</string>
+    <string name="about_tools_vpad_refusal_root_failed">Não foi possível iniciar o serviço de controles virtuais como root</string>
 </resources>

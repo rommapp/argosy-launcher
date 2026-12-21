@@ -57,4 +57,23 @@
     <string name="about_tools_display_role_off">Éteint</string>
     <string name="about_tools_display_role_none">Aucun</string>
     <string name="about_tools_display_close">Fermer</string>
+    <string name="about_tools_vpad_title">Manettes virtuelles</string>
+    <string name="about_tools_vpad_subtitle">Place chaque manette sur sa propre manette virtuelle, joueur 1 à 4</string>
+    <string name="about_tools_vpad_status_title">État des manettes virtuelles</string>
+    <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_no_seats">Aucune manette placée pour l\'instant. Appuie sur un bouton pour prendre une place.</string>
+    <string name="about_tools_vpad_state_running">En cours</string>
+    <string name="about_tools_vpad_state_nso_only">Manettes NSO uniquement</string>
+    <string name="about_tools_vpad_state_starting">Démarrage</string>
+    <string name="about_tools_vpad_state_stopped">Arrêté</string>
+    <string name="about_tools_vpad_state_suspended">Suspendu</string>
+    <string name="about_tools_vpad_state_failed">En échec</string>
+    <string name="about_tools_vpad_state_stale_apk">En attente de l\'appli mise à jour</string>
+    <string name="about_tools_vpad_state_package_gone">Appli désinstallée</string>
+    <string name="about_tools_vpad_state_other_build">Utilisé par une autre version d\'Argosy</string>
+    <string name="about_tools_vpad_state_unknown">Inconnu</string>
+    <string name="about_tools_vpad_refusal_no_root">Les manettes virtuelles nécessitent l\'accès root</string>
+    <string name="about_tools_vpad_refusal_not_64_bit">Les manettes virtuelles nécessitent un système 64 bits</string>
+    <string name="about_tools_vpad_refusal_library_missing">Il manque à cette version la bibliothèque des manettes virtuelles</string>
+    <string name="about_tools_vpad_refusal_root_failed">Le service des manettes virtuelles n\'a pas pu démarrer en root</string>
 </resources>

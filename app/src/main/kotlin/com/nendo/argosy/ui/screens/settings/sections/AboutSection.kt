@@ -45,8 +45,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
+import com.nendo.argosy.data.model.PrivilegedReach
+import com.nendo.argosy.hardware.vpad.VpadState
 import com.nendo.argosy.ui.components.ActionPreference
+import com.nendo.argosy.ui.components.InfoPreference
 import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.ui.common.virtualPadStateLabelRes
 import com.nendo.argosy.ui.components.SegmentedPreference
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.components.preferenceContentColor
@@ -67,11 +71,16 @@ import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.util.LogLevel
 
-internal data class AboutLayoutState(val hasLogPath: Boolean, val hasChangelog: Boolean) {
+internal data class AboutLayoutState(
+    val hasLogPath: Boolean,
+    val hasChangelog: Boolean,
+    val hasRoot: Boolean
+) {
     companion object {
         fun from(state: SettingsUiState) = AboutLayoutState(
             hasLogPath = state.fileLoggingPath != null,
-            hasChangelog = aboutHasChangelog(state.updateCheck)
+            hasChangelog = aboutHasChangelog(state.updateCheck),
+            hasRoot = state.overlay.hasRoot || state.permissions.privilegedReach == PrivilegedReach.ROOT
         )
     }
 }
@@ -120,6 +129,17 @@ internal sealed class AboutItem(
     data object RestartApp : Row("restartApp", "system", R.string.settings_about_restart_title)
     data object SectionSpacer : AboutItem("spacer", "debug")
     data object ControllerTest : Row("controllerTest", "debug", R.string.about_tools_controller_title)
+    data object VirtualControllers : Row(
+        key = "virtualControllers",
+        section = "debug",
+        labelRes = R.string.about_tools_vpad_title,
+        visibleWhen = { com.nendo.argosy.BuildConfig.DEBUG && it.hasRoot }
+    )
+    data object VirtualControllersStatus : AboutItem(
+        key = "virtualControllersStatus",
+        section = "debug",
+        visibleWhen = { com.nendo.argosy.BuildConfig.DEBUG && it.hasRoot }
+    )
     data object DisplayInfo : Row("displayInfo", "debug", R.string.about_tools_display_title)
     data object ExportDiagnostics : Row("exportDiagnostics", "debug", R.string.about_tools_export_title)
     data object RunSetupAgain : Row(
@@ -172,7 +192,7 @@ internal sealed class AboutItem(
                 BackupSpacer, BackupHeader, ExportSettings, ImportSettings,
                 SystemSpacer, SystemHeader, SystemizeHelper, RestartApp,
                 SectionSpacer, DebugHeader,
-                ControllerTest, DisplayInfo, ExportDiagnostics, RunSetupAgain, ShowUpdatePrompt, ResetNotices,
+                ControllerTest, VirtualControllers, VirtualControllersStatus, DisplayInfo, ExportDiagnostics, RunSetupAgain, ShowUpdatePrompt, ResetNotices,
                 DebugUpdateChecks, FileLogging, LogLevel, SaveDebugLogging
             )
     }
@@ -194,14 +214,14 @@ internal val aboutLayout = SettingsLayout<AboutItem, AboutLayoutState>(
     }
 )
 
-internal fun aboutSections(hasLogPath: Boolean, hasChangelog: Boolean) =
-    aboutLayout.buildSections(AboutLayoutState(hasLogPath, hasChangelog))
+internal fun aboutSections(state: SettingsUiState) =
+    aboutLayout.buildSections(AboutLayoutState.from(state))
 
-internal fun aboutMaxFocusIndex(hasLogPath: Boolean, hasChangelog: Boolean): Int =
-    aboutLayout.maxFocusIndex(AboutLayoutState(hasLogPath, hasChangelog))
+internal fun aboutMaxFocusIndex(state: SettingsUiState): Int =
+    aboutLayout.maxFocusIndex(AboutLayoutState.from(state))
 
-internal fun aboutItemAtFocusIndex(focusIndex: Int, hasLogPath: Boolean, hasChangelog: Boolean): AboutItem? =
-    aboutLayout.itemAtFocusIndex(focusIndex, AboutLayoutState(hasLogPath, hasChangelog))
+internal fun aboutItemAtFocusIndex(focusIndex: Int, state: SettingsUiState): AboutItem? =
+    aboutLayout.itemAtFocusIndex(focusIndex, AboutLayoutState.from(state))
 
 internal fun aboutHasChangelog(updateCheck: UpdateCheckState): Boolean =
     updateCheck.latest?.notes != null
@@ -221,13 +241,11 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val isOnBetaVersion = BuildChannel.isPrereleaseBuild
     val tools by viewModel.aboutTools.state.collectAsState()
     val context = LocalContext.current
-    val hasLogPath = uiState.fileLoggingPath != null
-    val hasChangelog = aboutHasChangelog(updateCheck)
     var showLicensesDialog by remember { mutableStateOf(false) }
 
-    val layoutState = remember(hasLogPath, hasChangelog) { AboutLayoutState(hasLogPath, hasChangelog) }
-    val visibleItems = remember(hasLogPath, hasChangelog) { aboutLayout.visibleItems(layoutState) }
-    val sections = remember(hasLogPath, hasChangelog, context) {
+    val layoutState = AboutLayoutState.from(uiState)
+    val visibleItems = remember(layoutState) { aboutLayout.visibleItems(layoutState) }
+    val sections = remember(layoutState, context) {
         aboutLayout.buildSections(layoutState, context)
     }
 
@@ -412,6 +430,31 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     isFocused = isFocused(item),
                     onClick = { viewModel.aboutTools.openControllerTest() }
                 )
+
+                is AboutItem.VirtualControllers -> SwitchPreference(
+                    title = stringResource(item.labelRes),
+                    subtitle = stringResource(R.string.about_tools_vpad_subtitle),
+                    isEnabled = tools.virtualControllers.gatekeeper,
+                    isFocused = isFocused(item),
+                    onToggle = { viewModel.aboutTools.setVirtualControllers(it) }
+                )
+
+                is AboutItem.VirtualControllersStatus -> {
+                    val vpad = tools.virtualControllers
+                    val seats = vpad.seats.map { stringResource(R.string.about_tools_vpad_seat, it.player, it.name) }
+                    InfoPreference(
+                        title = stringResource(R.string.about_tools_vpad_status_title),
+                        value = stringResource(virtualPadStateLabelRes(vpad.state, vpad.gatekeeper)),
+                        subtitle = when {
+                            vpad.otherPackage != null -> vpad.otherPackage
+                            seats.isNotEmpty() -> seats.joinToString("\n")
+                            vpad.state == VpadState.RUNNING && vpad.gatekeeper ->
+                                stringResource(R.string.about_tools_vpad_no_seats)
+                            else -> null
+                        },
+                        isFocused = false
+                    )
+                }
 
                 is AboutItem.DisplayInfo -> ActionPreference(
                     icon = Icons.Outlined.Monitor,

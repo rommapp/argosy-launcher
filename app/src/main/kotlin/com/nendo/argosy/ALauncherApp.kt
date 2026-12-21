@@ -282,7 +282,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         appScope.launch { userCertStore.initialize() }
         appScope.launch { clientCertStore.initialize() }
         appScope.launch { com.nendo.argosy.hardware.pad.MutedPadDevices.watch(filesDir) }
-        appScope.launch { com.nendo.argosy.hardware.vpad.VirtualPadSources.watch(filesDir) }
+        appScope.launch { com.nendo.argosy.core.input.VirtualPads.watch(filesDir) }
         if (com.nendo.argosy.libretro.slot.GameSlots.isSlotProcess) {
             appScope.launch { applyStoredAbiOverride() }
             appScope.launch { customEmulatorRepository.reload() }

@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.nendo.argosy.core.input.controllerIdOf
+import com.nendo.argosy.core.input.isArgosyVirtual
 import com.nendo.argosy.data.local.entity.ControllerOrderEntity
 import com.nendo.argosy.data.local.entity.HotkeyEntity
 import com.nendo.argosy.data.repository.CoreDeviceProfiles
@@ -51,7 +52,9 @@ class InputConfigCoordinator(
             )
             onControllerOrderLoaded(controllerOrder)
 
-            val connectedDevices = connectedControllers.mapNotNull { InputDevice.getDevice(it.deviceId) }
+            val connectedDevices = connectedControllers
+                .mapNotNull { InputDevice.getDevice(it.deviceId) }
+                .filterNot { it.isArgosyVirtual() }
             portResolver.addPortClaimedListener { _, _ ->
                 hotkeyManager.setPlayer1ControllerId(portResolver.playerOneControllerId())
             }
@@ -107,7 +110,7 @@ class InputConfigCoordinator(
     suspend fun refreshInputMappings() {
         val mappings = mutableMapOf<String, Map<InputSource, Int>>()
         for (controller in inputConfigRepository.getConnectedControllers()) {
-            val device = InputDevice.getDevice(controller.deviceId) ?: continue
+            val device = InputDevice.getDevice(controller.deviceId)?.takeUnless { it.isArgosyVirtual() } ?: continue
             val mapping = inputConfigRepository.getOrCreateExtendedMappingForDevice(
                 device,
                 profileIdForDevice(device),

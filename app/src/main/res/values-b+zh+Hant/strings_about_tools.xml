@@ -57,4 +57,23 @@
     <string name="about_tools_display_role_off">關閉</string>
     <string name="about_tools_display_role_none">無</string>
     <string name="about_tools_display_close">關閉</string>
+    <string name="about_tools_vpad_title">虛擬控制器</string>
+    <string name="about_tools_vpad_subtitle">讓每個控制器各自使用一個虛擬控制器，玩家 1 到 4</string>
+    <string name="about_tools_vpad_status_title">虛擬控制器狀態</string>
+    <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_no_seats">尚無控制器入座。按任一按鈕即可入座。</string>
+    <string name="about_tools_vpad_state_running">執行中</string>
+    <string name="about_tools_vpad_state_nso_only">僅限 NSO 控制器</string>
+    <string name="about_tools_vpad_state_starting">正在啟動</string>
+    <string name="about_tools_vpad_state_stopped">已停止</string>
+    <string name="about_tools_vpad_state_suspended">已暫停</string>
+    <string name="about_tools_vpad_state_failed">失敗</string>
+    <string name="about_tools_vpad_state_stale_apk">正在等待更新後的應用程式</string>
+    <string name="about_tools_vpad_state_package_gone">應用程式已解除安裝</string>
+    <string name="about_tools_vpad_state_other_build">正由另一個 Argosy 版本使用</string>
+    <string name="about_tools_vpad_state_unknown">未知</string>
+    <string name="about_tools_vpad_refusal_no_root">虛擬控制器需要 root 權限</string>
+    <string name="about_tools_vpad_refusal_not_64_bit">虛擬控制器需要 64 位元系統</string>
+    <string name="about_tools_vpad_refusal_library_missing">此版本缺少虛擬控制器程式庫</string>
+    <string name="about_tools_vpad_refusal_root_failed">無法以 root 身分啟動虛擬控制器服務</string>
 </resources>

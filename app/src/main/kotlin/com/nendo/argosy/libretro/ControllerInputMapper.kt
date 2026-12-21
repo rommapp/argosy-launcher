@@ -3,7 +3,9 @@ package com.nendo.argosy.libretro
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
+import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.controllerIdOf
+import com.nendo.argosy.core.input.isArgosyVirtual
 import com.nendo.argosy.data.repository.InputPresets
 import com.nendo.argosy.data.repository.InputSource
 import com.nendo.argosy.data.repository.RetroButton
@@ -43,6 +45,7 @@ class ControllerInputMapper : KeyMapper {
         resolveMappedKey(mappingFor(device), keyCode, platformSlug)
 
     private fun mappingFor(device: InputDevice): Map<InputSource, Int>? {
+        if (VirtualPads.running && device.isArgosyVirtual()) return null
         val controllerId = controllerIdOf(device)
         extendedMappings[controllerId]?.let { return it }
         if (device.vendorId == 0 && device.productId == 0) return null

@@ -17,7 +17,7 @@ import com.nendo.argosy.libretro.HotkeyManager
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.core.input.DetectedLayout
-import com.nendo.argosy.core.input.actsAsGamepad
+import com.nendo.argosy.core.input.isConnectedGamepad
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.Dispatchers
@@ -616,7 +616,7 @@ class InputConfigRepository @Inject constructor(
         for (deviceId in deviceIds) {
             val device = InputDevice.getDevice(deviceId) ?: continue
 
-            if (device.actsAsGamepad()) {
+            if (device.isConnectedGamepad()) {
                 val detection = ControllerDetector.detectFromDevice(device)
                 controllers.add(
                     ControllerInfo(

@@ -57,4 +57,23 @@
     <string name="about_tools_display_role_off">Aus</string>
     <string name="about_tools_display_role_none">Keine</string>
     <string name="about_tools_display_close">Schließen</string>
+    <string name="about_tools_vpad_title">Virtuelle Controller</string>
+    <string name="about_tools_vpad_subtitle">Jeden Controller auf ein eigenes virtuelles Gamepad setzen, Spieler 1 bis 4</string>
+    <string name="about_tools_vpad_status_title">Status der virtuellen Controller</string>
+    <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_no_seats">Noch kein Controller zugewiesen. Drücke eine Taste, um einen Platz zu belegen.</string>
+    <string name="about_tools_vpad_state_running">Läuft</string>
+    <string name="about_tools_vpad_state_nso_only">Nur NSO-Controller</string>
+    <string name="about_tools_vpad_state_starting">Startet</string>
+    <string name="about_tools_vpad_state_stopped">Gestoppt</string>
+    <string name="about_tools_vpad_state_suspended">Angehalten</string>
+    <string name="about_tools_vpad_state_failed">Fehlgeschlagen</string>
+    <string name="about_tools_vpad_state_stale_apk">Wartet auf die aktualisierte App</string>
+    <string name="about_tools_vpad_state_package_gone">App deinstalliert</string>
+    <string name="about_tools_vpad_state_other_build">Von einem anderen Argosy-Build verwendet</string>
+    <string name="about_tools_vpad_state_unknown">Unbekannt</string>
+    <string name="about_tools_vpad_refusal_no_root">Virtuelle Controller benötigen Root-Zugriff</string>
+    <string name="about_tools_vpad_refusal_not_64_bit">Virtuelle Controller benötigen ein 64-Bit-System</string>
+    <string name="about_tools_vpad_refusal_library_missing">Diesem Build fehlt die Bibliothek für virtuelle Controller</string>
+    <string name="about_tools_vpad_refusal_root_failed">Der Dienst für virtuelle Controller konnte nicht als Root gestartet werden</string>
 </resources>

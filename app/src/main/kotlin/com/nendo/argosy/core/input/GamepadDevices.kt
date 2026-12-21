@@ -43,22 +43,44 @@ object VirtualPad {
 fun InputDevice.isArgosyKeys(): Boolean =
     vendorId == VirtualPadLayout.VENDOR_ID && productId == VirtualPadLayout.KEYS_PRODUCT_ID
 
-fun InputDevice.actsAsGamepad(): Boolean = isPhysicalGamepad() || (isVirtual && VirtualPad.seen)
+/**
+ * Whether this is one of the pad daemon's Argosy P1-P4. `Argosy Keys` is not.
+ */
+fun InputDevice.isArgosyVirtual(): Boolean = isArgosyVirtual(vendorId, productId)
+
+internal fun isArgosyVirtual(vendorId: Int, productId: Int): Boolean =
+    vendorId == VirtualPadLayout.VENDOR_ID && productId in 1..VirtualPadLayout.PAD_COUNT
 
 /**
- * Whether a device is a pad the launcher should act on. The source flags alone are not enough:
- * HyperOS registers a `uinput-xiaomi` device that advertises a gamepad source with no controller
- * behind it, which hid the on-screen controls and claimed player one on a bare phone. A joystick
- * source without gamepad buttons is not a pad either: a TV remote's consumer-control node reports
- * one, and could never press a button to claim a controller seat. A device the pad daemon grabbed
- * for an NSO pad it serves is not a pad either: the daemon's virtual pad stands in for it.
+ * Whether input from this device is pad input: a connected pad, or any Argosy Pn, seated or not.
  */
-fun InputDevice.isPhysicalGamepad(): Boolean {
-    val padSource = sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
-    if (!padSource || isVirtual) return false
+fun InputDevice.actsAsGamepad(): Boolean = isConnectedGamepad() || (hasGamepadSource() && isArgosyVirtual())
+
+/**
+ * Whether this device counts as a connected pad: a physical gamepad, or firmware's virtual pad
+ * once it has sent pad input. An Argosy Pn counts only while a physical pad is seated behind it.
+ */
+fun InputDevice.isConnectedGamepad(): Boolean = isPhysicalGamepad() || (isVirtual && VirtualPad.seen)
+
+/**
+ * Whether a device is a pad the launcher should act on: a gamepad source, not virtual, not an OEM
+ * `uinput-` device, not muted by the pad daemon. While the gatekeeper runs, each seated pad counts
+ * once, as its Argosy Pn.
+ */
+fun InputDevice.isPhysicalGamepad(): Boolean =
+    isPhysicalGamepadUnder(VirtualPads.status.value, MutedPadDevices.devices.value)
+
+internal fun InputDevice.isPhysicalGamepadUnder(status: VirtualPadStatus, muted: Set<PadDeviceIdentity>): Boolean {
+    if (!hasGamepadSource() || isVirtual) return false
     if (name.orEmpty().startsWith(OEM_VIRTUAL_DEVICE_PREFIX, ignoreCase = true)) return false
-    return !isMutedByPadDriver(MutedPadDevices.devices.value)
+    if (isMutedByPadDriver(muted)) return false
+    if (!status.running) return true
+    if (isArgosyVirtual()) return status.padOf(productId) != null
+    return !isMutedByPadDriver(status.seatedIdentities)
 }
+
+private fun InputDevice.hasGamepadSource(): Boolean =
+    sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
 
 internal fun InputDevice.isMutedByPadDriver(muted: Set<PadDeviceIdentity>): Boolean =
     muted.isNotEmpty() &&

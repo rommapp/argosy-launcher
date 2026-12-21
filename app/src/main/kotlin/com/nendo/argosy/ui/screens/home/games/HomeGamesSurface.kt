@@ -110,7 +110,7 @@ internal fun HomeGamesSurface(
                 scrollTrigger = row.hashCode(),
                 coverOverrides = uiState.repairedCoverPaths,
                 paneAllowed = !presentationTakesSlotsState(),
-                rowHints = gameButtonHints(GameButtonView.HOME)
+                rowHints = gameButtonHints(GameButtonView.HOME, focusedGame?.isFavorite == true)
             ),
             callbacks = callbacks,
             modifier = Modifier.padding(bottom = bottomInset),

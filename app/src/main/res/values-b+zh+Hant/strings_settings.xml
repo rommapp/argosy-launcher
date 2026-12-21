@@ -313,6 +313,7 @@
     <string name="game_buttons_action_details">詳細資料</string>
     <string name="game_buttons_action_options">選項</string>
     <string name="game_buttons_action_favorite">我的最愛</string>
+    <string name="game_buttons_action_unfavorite">取消最愛</string>
     <string name="game_buttons_action_add_to_collection">加入收藏集</string>
     <string name="game_buttons_action_filter">篩選</string>
     <string name="game_buttons_action_view_settings">檢視設定</string>

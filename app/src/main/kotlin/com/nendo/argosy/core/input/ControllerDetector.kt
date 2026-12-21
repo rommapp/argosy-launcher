@@ -2,6 +2,7 @@ package com.nendo.argosy.core.input
 
 import android.annotation.SuppressLint
 import android.view.InputDevice
+import com.nendo.argosy.hardware.vpad.VirtualPadSources
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
@@ -89,9 +90,19 @@ object ControllerDetector {
         }
     }
 
+    /**
+     * The face-button layout of [device]. An Argosy Pn reports the layout of the physical pad the
+     * daemon has seated behind it.
+     */
     fun detectFromDevice(device: InputDevice): DetectionResult {
-        val vendorId = device.vendorId
-        val deviceName = device.name?.lowercase() ?: ""
+        VirtualPadSources.sourceOf(device)?.let { source ->
+            return detect(source.vendorId, source.name) { source.isBuiltIn }
+        }
+        return detect(device.vendorId, device.name) { isBuiltInPad(device) }
+    }
+
+    private fun detect(vendorId: Int, name: String?, builtIn: () -> Boolean): DetectionResult {
+        val deviceName = name?.lowercase() ?: ""
 
         val isMultiModeDevice = MULTI_MODE_NAME_PATTERNS.any { deviceName.contains(it) }
         if (isMultiModeDevice) {
@@ -100,28 +111,28 @@ object ControllerDetector {
                 1 -> DetectedLayout.XBOX
                 else -> DetectedLayout.NINTENDO
             }
-            return DetectionResult(layout, device.name, vendorId, DetectionSource.SYSTEM_PROPERTY)
+            return DetectionResult(layout, name, vendorId, DetectionSource.SYSTEM_PROPERTY)
         }
 
         when (vendorId) {
             in NINTENDO_VIDS -> return DetectionResult(
-                DetectedLayout.NINTENDO, device.name, vendorId, DetectionSource.VENDOR_ID
+                DetectedLayout.NINTENDO, name, vendorId, DetectionSource.VENDOR_ID
             )
             in XBOX_VIDS, in SONY_VIDS -> return DetectionResult(
-                DetectedLayout.XBOX, device.name, vendorId, DetectionSource.VENDOR_ID
+                DetectedLayout.XBOX, name, vendorId, DetectionSource.VENDOR_ID
             )
         }
 
         if (vendorId in NINTENDO_LAYOUT_VIDS) {
             return DetectionResult(
-                DetectedLayout.NINTENDO, device.name, vendorId, DetectionSource.VENDOR_ID
+                DetectedLayout.NINTENDO, name, vendorId, DetectionSource.VENDOR_ID
             )
         }
 
         for (pattern in XBOX_NAME_PATTERNS) {
             if (deviceName.contains(pattern)) {
                 return DetectionResult(
-                    DetectedLayout.XBOX, device.name, vendorId, DetectionSource.DEVICE_NAME
+                    DetectedLayout.XBOX, name, vendorId, DetectionSource.DEVICE_NAME
                 )
             }
         }
@@ -129,18 +140,18 @@ object ControllerDetector {
         for (pattern in NINTENDO_NAME_PATTERNS) {
             if (deviceName.contains(pattern)) {
                 return DetectionResult(
-                    DetectedLayout.NINTENDO, device.name, vendorId, DetectionSource.DEVICE_NAME
+                    DetectedLayout.NINTENDO, name, vendorId, DetectionSource.DEVICE_NAME
                 )
             }
         }
 
-        if (isBuiltInPad(device)) {
+        if (builtIn()) {
             detectFromBuildIdentity()?.let { layout ->
-                return DetectionResult(layout, device.name, vendorId, DetectionSource.BUILD_IDENTITY)
+                return DetectionResult(layout, name, vendorId, DetectionSource.BUILD_IDENTITY)
             }
         }
 
-        return DetectionResult(null, device.name, vendorId, DetectionSource.UNKNOWN)
+        return DetectionResult(null, name, vendorId, DetectionSource.UNKNOWN)
     }
 
     /**
@@ -149,6 +160,9 @@ object ControllerDetector {
      * the device's brand, or the brand's own pad name also counts.
      */
     fun isBuiltInPad(device: InputDevice): Boolean =
+        VirtualPadSources.sourceOf(device)?.isBuiltIn ?: isOwnPad(device)
+
+    private fun isOwnPad(device: InputDevice): Boolean =
         (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q && !device.isExternal) ||
             isHandheldVendor(device.vendorId) ||
             padNamedForDevice(device.name, android.os.Build.MODEL, android.os.Build.MANUFACTURER)

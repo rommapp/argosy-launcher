@@ -155,6 +155,7 @@ fun CollectionsScreen(
 
     val uiState by viewModel.uiState.collectAsState()
     val gameMenu by viewModel.gameActions.menu.collectAsState()
+    val focusedCoverIsFavorite by viewModel.focusedCoverIsFavorite.collectAsState()
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val frame = ComponentDefaults.GamesView
@@ -283,7 +284,11 @@ fun CollectionsScreen(
         }
 
         Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-            val coverHints = gameButtonHints(GameButtonView.COLLECTIONS, missing = setOf(GameButtonAction.FILTER))
+            val coverHints = gameButtonHints(
+                GameButtonView.COLLECTIONS,
+                focusedCoverIsFavorite,
+                missing = setOf(GameButtonAction.FILTER)
+            )
             val hints = if (uiState.focusedCoverIndex != null) coverHints else buildList {
                 add(
                     InputButton.X to stringResource(

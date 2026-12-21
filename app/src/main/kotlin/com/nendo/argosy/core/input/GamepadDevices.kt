@@ -5,6 +5,7 @@ import android.view.InputEvent
 import android.view.KeyEvent
 import com.nendo.argosy.hardware.pad.MutedPadDevices
 import com.nendo.argosy.hardware.pad.PadDeviceIdentity
+import com.nendo.argosy.hardware.vpad.VirtualPadLayout
 
 private const val OEM_VIRTUAL_DEVICE_PREFIX = "uinput-"
 
@@ -34,6 +35,13 @@ object VirtualPad {
     private fun Int.isGamepadButtonCode(): Boolean =
         this in KeyEvent.KEYCODE_BUTTON_A..KeyEvent.KEYCODE_BUTTON_MODE
 }
+
+/**
+ * The `Argosy Keys` device the pad daemon emits Home, Back and the other system keys on. It
+ * carries no player input, so it never holds a controller seat.
+ */
+fun InputDevice.isArgosyKeys(): Boolean =
+    vendorId == VirtualPadLayout.VENDOR_ID && productId == VirtualPadLayout.KEYS_PRODUCT_ID
 
 fun InputDevice.actsAsGamepad(): Boolean = isPhysicalGamepad() || (isVirtual && VirtualPad.seen)
 

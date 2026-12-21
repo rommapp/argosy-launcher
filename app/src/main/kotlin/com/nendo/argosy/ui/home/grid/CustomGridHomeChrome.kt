@@ -34,6 +34,7 @@ import com.nendo.argosy.ui.screens.home.delegates.HomeInputHandler
 fun CustomGridFooterHints(
     grid: CustomGridState,
     hasFocusedGame: Boolean,
+    focusedIsFavorite: Boolean,
     pickerUi: FullScreenPickerUi?,
     viewModel: HomeViewModel,
     inputHandler: HomeInputHandler
@@ -45,7 +46,7 @@ fun CustomGridFooterHints(
     val swapScreensLabel = stringResource(R.string.home_footer_grid_swap_screens)
     val holdSwapScreensLabel = stringResource(R.string.home_footer_grid_hold_swap_screens)
     val fullscreenLabel = stringResource(R.string.home_footer_grid_engaged_fullscreen)
-    val gameHints = cornerGameButtonHints(GameButtonView.HOME)
+    val gameHints = cornerGameButtonHints(GameButtonView.HOME, focusedIsFavorite)
     val selectSwapMode = selectSwapModeState()
     val engagedIsMedia = grid.engagedTile?.target is HomeTileTargetRef.Media
     val overlayHints = (pickerUi?.footerHints() ?: grid.editorFooterHints())

@@ -576,6 +576,7 @@
     <string name="game_buttons_action_details">Detalhes</string>
     <string name="game_buttons_action_options">Opções</string>
     <string name="game_buttons_action_favorite">Favorito</string>
+    <string name="game_buttons_action_unfavorite">Desfavoritar</string>
     <string name="game_buttons_action_add_to_collection">Adicionar à Coleção</string>
     <string name="game_buttons_action_filter">Filtrar</string>
     <string name="game_buttons_action_view_settings">Configurações de Exibição</string>

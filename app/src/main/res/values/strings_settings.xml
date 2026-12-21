@@ -728,6 +728,8 @@
     <string name="game_buttons_action_options">Options</string>
     <!-- Action: mark or unmark the game as a favorite. Noun used as a verb label. -->
     <string name="game_buttons_action_favorite">Favorite</string>
+    <!-- Button hint for the Favorite action when the focused game is already a favorite. Verb, removes it from favorites. -->
+    <string name="game_buttons_action_unfavorite">Unfavorite</string>
     <!-- Action: put the game in one of the player's collections. Verb phrase. -->
     <string name="game_buttons_action_add_to_collection">Add to Collection</string>
     <!-- Action: open the filters of the game list being viewed. Verb. -->

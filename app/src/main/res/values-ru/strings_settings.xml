@@ -329,6 +329,7 @@
     <string name="game_buttons_action_details">Сведения</string>
     <string name="game_buttons_action_options">Параметры</string>
     <string name="game_buttons_action_favorite">Избранное</string>
+    <string name="game_buttons_action_unfavorite">Убрать из избранного</string>
     <string name="game_buttons_action_add_to_collection">Добавить в коллекцию</string>
     <string name="game_buttons_action_filter">Фильтр</string>
     <string name="game_buttons_action_view_settings">Настройки вида</string>

@@ -139,6 +139,7 @@ fun VirtualCategoryScreen(
         GameSetHints(
             coverFocused = uiState.listing.listing.games.isNotEmpty() && uiState.gamesFocus.onGames &&
                 !uiState.layout.isListLayout,
+            focusedIsFavorite = uiState.focusedGame?.isFavorite == true,
             swapScreens = R.string.collections_category_hint_swap_screens,
             holdSwapScreens = R.string.collections_category_hint_hold_swap_screens
         )

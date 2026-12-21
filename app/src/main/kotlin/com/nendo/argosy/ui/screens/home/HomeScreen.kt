@@ -1033,6 +1033,7 @@ fun HomeScreen(
                     com.nendo.argosy.ui.home.grid.CustomGridFooterHints(
                         grid = uiState.customGrid,
                         hasFocusedGame = focusedGame != null,
+                        focusedIsFavorite = focusedGame?.isFavorite == true,
                         pickerUi = gridPickerUi,
                         viewModel = viewModel,
                         inputHandler = inputHandler
@@ -1079,7 +1080,7 @@ fun HomeScreen(
                         (!isAutoGrid || (uiState.gamesFocus.onGames && uiState.gamesConfig.mode != GamesLayoutMode.LIST))
                     if (coverFocused) {
                         FooterHints(
-                            hints = cornerGameButtonHints(GameButtonView.HOME),
+                            hints = cornerGameButtonHints(GameButtonView.HOME, focusedGame?.isFavorite == true),
                             onHintClick = LocalHintTapDispatch.current
                         )
                     }

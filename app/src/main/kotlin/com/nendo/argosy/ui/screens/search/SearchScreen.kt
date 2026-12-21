@@ -235,7 +235,7 @@ private fun SearchGames(
         fieldFocusRequester = focusRequester
     )
     if (stops.focusedGame >= 0 && !state.showKeyboard) {
-        FooterHints(hints = cornerGameButtonHints(null), onHintClick = LocalHintTapDispatch.current)
+        FooterHints(hints = cornerGameButtonHints(null, state.focusedGame?.card?.isFavorite == true), onHintClick = LocalHintTapDispatch.current)
     }
 }
 

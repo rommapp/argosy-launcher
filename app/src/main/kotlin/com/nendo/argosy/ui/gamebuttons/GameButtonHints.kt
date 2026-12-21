@@ -8,6 +8,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.nendo.argosy.R
 import com.nendo.argosy.data.model.GameButton
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.model.GameButtonGesture
@@ -41,21 +42,31 @@ fun hintedGameButtons(
         (button to action).takeIf { action != GameButtonAction.NOTHING && action !in missing }
     }
 
+/**
+ * The X and Y hints for the focused game in [view]. Favorite reads as Unfavorite when
+ * [focusedIsFavorite].
+ */
 @Composable
 fun gameButtonHints(
     view: GameButtonView?,
+    focusedIsFavorite: Boolean,
     missing: Set<GameButtonAction> = emptySet()
 ): List<Pair<InputButton, String>> =
     hintedGameButtons(LocalGameButtons.current, view, missing).map { (button, action) ->
-        button.glyph to stringResource(action.labelRes)
+        val label = if (action == GameButtonAction.FAVORITE && focusedIsFavorite) {
+            R.string.game_buttons_action_unfavorite
+        } else {
+            action.labelRes
+        }
+        button.glyph to stringResource(label)
     }
 
 /**
  * [gameButtonHints] for the screen's corner, empty while an overlay covers the games.
  */
 @Composable
-fun cornerGameButtonHints(view: GameButtonView?): List<Pair<InputButton, String>> =
-    if (overlayShown()) emptyList() else gameButtonHints(view)
+fun cornerGameButtonHints(view: GameButtonView?, focusedIsFavorite: Boolean): List<Pair<InputButton, String>> =
+    if (overlayShown()) emptyList() else gameButtonHints(view, focusedIsFavorite)
 
 @Composable
 fun overlayShown(): Boolean = LocalModalPresence.current?.isModalShown() == true

@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -292,6 +293,16 @@ class CollectionsViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = CollectionsUiState()
     )
+
+    private val gameRepository = gameActionsDependencies.gameRepository
+
+    val focusedCoverIsFavorite: StateFlow<Boolean> = uiState
+        .map { it.focusedCover?.gameId }
+        .distinctUntilChanged()
+        .flatMapLatest { gameId ->
+            gameId?.let { id -> gameRepository.observeById(id).map { it?.isFavorite == true } } ?: flowOf(false)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     init {
         observePresentationFocus()

@@ -16,6 +16,10 @@ fun backPlaysAsSelect(mode: SelectAsBackMode, fromGamepad: Boolean, deviceHasSel
         SelectAsBackMode.AUTO -> fromGamepad && !deviceHasSelect
     }
 
+internal fun hasPadSource(sources: Int): Boolean =
+    sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD ||
+        sources and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK
+
 /**
  * [event] as a Select press when it is a Back press that [backPlaysAsSelect] hands to the game,
  * else [event] unchanged.
@@ -26,8 +30,7 @@ class BackAsSelectTranslator(private val mode: () -> SelectAsBackMode) {
     fun translate(event: KeyEvent): KeyEvent {
         if (event.keyCode != KeyEvent.KEYCODE_BACK) return event
         val device = event.device ?: return event
-        val fromGamepad = !device.isVirtual &&
-            (device.sources and (InputDevice.SOURCE_GAMEPAD or InputDevice.SOURCE_JOYSTICK)) != 0
+        val fromGamepad = !device.isVirtual && hasPadSource(device.sources)
         val hasSelect = hasSelectByDevice.getOrPut(device.id) {
             device.hasKeys(KeyEvent.KEYCODE_BUTTON_SELECT).firstOrNull() == true
         }

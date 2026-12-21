@@ -5,6 +5,7 @@ import android.hardware.input.InputManager
 import android.view.InputDevice
 import android.view.InputEvent
 import com.nendo.argosy.hardware.pad.MutedPadDevices
+import com.nendo.argosy.hardware.vpad.VirtualPadSources
 import com.nendo.argosy.util.SafeCoroutineScope
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -85,7 +86,7 @@ class ConnectedControllerTracker @Inject constructor(
      * added, changed or removed.
      */
     val activePad: StateFlow<ActivePad> =
-        combine(activeController, deviceGeneration) { active, _ -> activePadOf(active) }
+        combine(activeController, deviceGeneration, VirtualPadSources.sources) { active, _, _ -> activePadOf(active) }
             .flowOn(Dispatchers.IO)
             .stateIn(scope, SharingStarted.Eagerly, activePadOf(null))
 

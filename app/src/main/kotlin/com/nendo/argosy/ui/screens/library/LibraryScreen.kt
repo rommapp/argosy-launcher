@@ -385,7 +385,7 @@ private fun LibraryGamesHost(
             scrollTrigger = uiState.sectionJumpTrigger + uiState.currentPlatformIndex,
             coverOverrides = uiState.repairedCoverPaths,
             paneAllowed = !presentationTakesSlotsState(),
-            rowHints = gameButtonHints(GameButtonView.LIBRARY)
+            rowHints = gameButtonHints(GameButtonView.LIBRARY, uiState.focusedGame?.isFavorite == true)
         ),
         callbacks = callbacks,
         empty = {
@@ -450,7 +450,7 @@ private fun LibraryHints(uiState: LibraryUiState, viewModel: LibraryViewModel) {
     val coverFocused = uiState.focusedGame != null && uiState.gamesFocus.onGames &&
         !uiState.viewSettings.isList && (!uiState.isTouchMode || uiState.hasSelectedGame)
     if (coverFocused) {
-        FooterHints(hints = cornerGameButtonHints(GameButtonView.LIBRARY), onHintClick = LocalHintTapDispatch.current)
+        FooterHints(hints = cornerGameButtonHints(GameButtonView.LIBRARY, uiState.focusedGame?.isFavorite == true), onHintClick = LocalHintTapDispatch.current)
     }
 }
 

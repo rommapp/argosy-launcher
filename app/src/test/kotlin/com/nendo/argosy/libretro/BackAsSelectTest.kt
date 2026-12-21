@@ -1,5 +1,6 @@
 package com.nendo.argosy.libretro
 
+import android.view.InputDevice
 import com.nendo.argosy.data.local.entity.SelectAsBackMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,6 +21,14 @@ class BackAsSelectTest {
         assertTrue(backPlaysAsSelect(SelectAsBackMode.ON, fromGamepad = true, deviceHasSelect = true))
         assertTrue(backPlaysAsSelect(SelectAsBackMode.ON, fromGamepad = true, deviceHasSelect = false))
         assertFalse(backPlaysAsSelect(SelectAsBackMode.ON, fromGamepad = false, deviceHasSelect = false))
+    }
+
+    @Test
+    fun `a keyboard is not a gamepad though it shares the button class bit`() {
+        assertFalse(hasPadSource(InputDevice.SOURCE_KEYBOARD))
+        assertTrue(hasPadSource(InputDevice.SOURCE_GAMEPAD))
+        assertTrue(hasPadSource(InputDevice.SOURCE_JOYSTICK))
+        assertTrue(hasPadSource(InputDevice.SOURCE_KEYBOARD or InputDevice.SOURCE_GAMEPAD))
     }
 
     @Test

@@ -336,6 +336,7 @@
     <string name="game_buttons_action_details">Details</string>
     <string name="game_buttons_action_options">Optionen</string>
     <string name="game_buttons_action_favorite">Favorit</string>
+    <string name="game_buttons_action_unfavorite">Favorit entfernen</string>
     <string name="game_buttons_action_add_to_collection">Zur Sammlung hinzufügen</string>
     <string name="game_buttons_action_filter">Filter</string>
     <string name="game_buttons_action_view_settings">Ansichtseinstellungen</string>

@@ -3,6 +3,7 @@ package com.nendo.argosy.libretro
 import android.view.InputDevice
 import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.core.input.controllerIdOf
+import com.nendo.argosy.core.input.isArgosyKeys
 import com.nendo.argosy.core.input.isPhysicalGamepad
 import com.nendo.argosy.data.local.entity.ControllerOrderEntity
 import com.swordfish.libretrodroid.PortResolver
@@ -52,6 +53,7 @@ class ControllerPortResolver : PortResolver {
 
     override fun getPort(device: InputDevice): Int {
         if (device.id == android.view.KeyCharacterMap.VIRTUAL_KEYBOARD) return 0
+        if (device.isArgosyKeys()) return NO_PORT
         return policy.claim(factsOf(device), device.isPhysicalGamepad())
     }
 
@@ -80,4 +82,8 @@ class ControllerPortResolver : PortResolver {
             .mapNotNull { InputDevice.getDevice(it) }
             .filter { it.isPhysicalGamepad() }
             .map(::factsOf)
+
+    private companion object {
+        const val NO_PORT = -1
+    }
 }

@@ -324,6 +324,7 @@
     <string name="game_buttons_action_details">详情</string>
     <string name="game_buttons_action_options">选项</string>
     <string name="game_buttons_action_favorite">收藏</string>
+    <string name="game_buttons_action_unfavorite">取消收藏</string>
     <string name="game_buttons_action_add_to_collection">添加到合集</string>
     <string name="game_buttons_action_filter">筛选</string>
     <string name="game_buttons_action_view_settings">视图设置</string>

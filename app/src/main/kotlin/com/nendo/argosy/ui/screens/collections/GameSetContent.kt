@@ -118,7 +118,10 @@ internal fun GameSetGames(
                     showFocus = isFocusShown,
                     showPlatformBadge = true,
                     scrollTrigger = scrollTrigger,
-                    rowHints = gameButtonHints(GameButtonView.COLLECTIONS)
+                    rowHints = gameButtonHints(
+                        GameButtonView.COLLECTIONS,
+                        games.getOrNull(focusedIndex)?.isFavorite == true
+                    )
                 ),
                 callbacks = callbacks
             )
@@ -127,7 +130,12 @@ internal fun GameSetGames(
 }
 
 @Composable
-internal fun GameSetHints(coverFocused: Boolean, @StringRes swapScreens: Int, @StringRes holdSwapScreens: Int) {
+internal fun GameSetHints(
+    coverFocused: Boolean,
+    focusedIsFavorite: Boolean,
+    @StringRes swapScreens: Int,
+    @StringRes holdSwapScreens: Int
+) {
     val onTap = LocalHintTapDispatch.current
     val label = when (selectSwapModeState()) {
         SelectSwapMode.TAP -> swapScreens
@@ -136,7 +144,7 @@ internal fun GameSetHints(coverFocused: Boolean, @StringRes swapScreens: Int, @S
     }
     FooterHints(
         hints = label?.let { listOf(InputButton.SELECT to stringResource(it)) }.orEmpty() +
-            if (coverFocused) cornerGameButtonHints(GameButtonView.COLLECTIONS) else emptyList(),
+            if (coverFocused) cornerGameButtonHints(GameButtonView.COLLECTIONS, focusedIsFavorite) else emptyList(),
         onHintClick = { button ->
             if (button == InputButton.SELECT) DualScreenManagerHolder.instance?.swapRoles() else onTap?.invoke(button)
         }

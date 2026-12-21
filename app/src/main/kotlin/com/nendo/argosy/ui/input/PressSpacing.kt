@@ -25,7 +25,7 @@ class PressSpacing {
     companion object {
         const val TAP_SPACING_MS = 40L
         const val HOLD_SPACING_MS = 140L
-        const val TRIGGER_HOLD_SPACING_MS = 90L
+        const val TRIGGER_HOLD_SPACING_MS = 190L
 
         private val TRIGGERS = setOf(GamepadEvent.PrevTrigger, GamepadEvent.NextTrigger)
 

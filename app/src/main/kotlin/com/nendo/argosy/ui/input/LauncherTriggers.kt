@@ -53,7 +53,7 @@ class LauncherTriggers @Inject constructor() {
             TriggerPull.Signal.DOWN -> dispatch(keyEvent(key, KeyEvent.ACTION_DOWN, 0))
             TriggerPull.Signal.UP -> dispatch(keyEvent(key, KeyEvent.ACTION_UP, 0))
             TriggerPull.Signal.HOLD_START -> {
-                holds[key] = Hold(dispatch, nextAt = SystemClock.uptimeMillis() + REPEAT_INTERVAL_MS)
+                holds[key] = Hold(dispatch, nextAt = SystemClock.uptimeMillis() + REPEAT_DELAY_MS)
                 scheduleRepeat(key)
             }
             TriggerPull.Signal.HOLD_END -> {
@@ -104,7 +104,8 @@ class LauncherTriggers @Inject constructor() {
     }
 
     companion object {
-        const val REPEAT_INTERVAL_MS = 100L
+        const val REPEAT_DELAY_MS = 400L
+        const val REPEAT_INTERVAL_MS = 200L
         private val TRIGGER_KEYS = listOf(KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_R2)
     }
 }

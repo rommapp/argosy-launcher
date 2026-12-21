@@ -630,6 +630,19 @@ private class N3dsFolderHandler(
     override fun namedArchiveRoots(savePath: String, saveId: String): List<ArchiveRoot>? =
         unitAt(savePath, titleKeyFor(saveId))?.let(::existingComponents)
 
+    /**
+     * The title `data` folder and the extdata folder of the unit at or below [savePath]: the
+     * unit written most recently when one exists, else the one under the first id1 root.
+     */
+    override fun watchFolders(savePath: String, saveId: String): List<String> {
+        val key = titleKeyFor(saveId)
+        val unit = unitAt(savePath, key) ?: run {
+            val base = normalizeBasePath(savePath)
+            discoverUnit(base, key) ?: id1Roots(base).firstOrNull()?.let { unitUnder(it, key) }
+        } ?: return emptyList()
+        return listOfNotNull(unit.titleData, unit.extdata)
+    }
+
     override suspend fun sourcePathsFor(
         localPath: String,
         context: SaveContext

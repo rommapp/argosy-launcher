@@ -1264,6 +1264,29 @@ class SavePathResolver @Inject constructor(
         return switchSaveHandler.watchFolders(saveFolder, emulatorPackage, gameDao.getById(gameId)?.saveFeatures)
     }
 
+    /**
+     * The folders to watch while [gameId] runs when its platform's folder layout names narrower
+     * ones than [savePath], found from where its save would be placed when [savePath] is null.
+     * Empty when the layout names none or no save id is known.
+     */
+    suspend fun folderWatchFolders(
+        savePath: String?,
+        emulatorId: String,
+        platformSlug: String,
+        romPath: String?,
+        gameId: Long,
+        gameTitle: String,
+        cachedSaveId: String?,
+        emulatorPackage: String?
+    ): List<String> {
+        val saveId = cachedSaveId ?: return emptyList()
+        val handler = saveHandlerRegistry.getFolderHandler(platformSlug) ?: return emptyList()
+        val path = savePath
+            ?: constructFolderSavePathWithOverride(emulatorId, platformSlug, romPath, gameId, gameTitle, cachedSaveId, emulatorPackage)
+            ?: return emptyList()
+        return handler.watchFolders(path, saveId)
+    }
+
     suspend fun resolveSwitchSaveTargetPath(
         zipFile: File,
         config: SavePathConfig,

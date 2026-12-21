@@ -572,6 +572,19 @@ class SaveSyncApiClient @Inject constructor(
         savePath, emulatorId, romPath, gameId, gameTitle, cachedSaveId, emulatorPackage
     )
 
+    suspend fun folderWatchFolders(
+        savePath: String?,
+        emulatorId: String,
+        platformSlug: String,
+        romPath: String?,
+        gameId: Long,
+        gameTitle: String,
+        cachedSaveId: String?,
+        emulatorPackage: String?
+    ): List<String> = savePathResolver.folderWatchFolders(
+        savePath, emulatorId, platformSlug, romPath, gameId, gameTitle, cachedSaveId, emulatorPackage
+    )
+
     internal suspend fun <T> withRetry(
         maxAttempts: Int = 3,
         initialDelayMs: Long = 500,

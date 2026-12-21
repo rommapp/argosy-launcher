@@ -156,6 +156,12 @@ open class FolderSaveHandler(
     open fun pathsClearedBeforeRestore(paths: List<String>, archiveRoots: Set<String>?): List<String> = paths
 
     /**
+     * The folders to watch while the game with [saveId] runs, there yet or not, when [savePath]
+     * holds more than that game's save. Empty when the layout names no narrower folders.
+     */
+    open fun watchFolders(savePath: String, saveId: String): List<String> = emptyList()
+
+    /**
      * Default folder lookup uses case-insensitive equality. Platforms with prefix or normalized-
      * folder matching override [folderMatches].
      */

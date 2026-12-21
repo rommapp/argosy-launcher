@@ -847,7 +847,21 @@ class PlaySessionTracker @Inject constructor(
         } else null
 
         val isSwitch = com.nendo.argosy.data.platform.PlatformDefinitions.getCanonicalSlug(game.platformSlug) == "switch"
-        val watchPaths = if (isSwitch && emulatorId != null && !isVariant) {
+        val folderWatch = if (!isSwitch && emulatorId != null && !isVariant) {
+            saveSyncRepository.get().folderWatchFolders(
+                savePath = savePath,
+                emulatorId = emulatorId,
+                platformSlug = game.platformSlug,
+                romPath = game.localPath,
+                gameId = gameId,
+                gameTitle = game.title,
+                cachedSaveId = game.saveId ?: game.titleId,
+                emulatorPackage = emulatorPackage
+            ).map { fileAccessLayer.getLiveFile(it).absolutePath }
+        } else emptyList()
+        val watchPaths = if (folderWatch.isNotEmpty()) {
+            folderWatch
+        } else if (isSwitch && emulatorId != null && !isVariant) {
             saveSyncRepository.get().switchWatchFolders(
                 savePath = savePath,
                 emulatorId = emulatorId,

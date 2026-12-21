@@ -1,0 +1,9 @@
+- Thread3D support for 3DS
+- New Behind Menu style for video wallpapers
+- Save sync follows the save folder chosen in Azahar (experimental)
+- Faster save sync after returning to Argosy from a game
+- Analog triggers in menus respond to press depth
+- Button hints match the active controller's layout
+- Fix ambient LEDs dropping the game's box art colors
+- Fix custom save folders resolving to the wrong folder
+- Fix frequent save notices during 3DS games

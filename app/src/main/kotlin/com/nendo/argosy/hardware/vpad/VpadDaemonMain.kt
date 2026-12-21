@@ -43,6 +43,7 @@ private class GatekeeperDaemon(
     private var lastScan = 0L
     private var lastStatus = ""
     private var lastError = ""
+    private val ownApk: String = System.getProperty("java.class.path").orEmpty()
     private val readBuffer = IntArray(READ_BATCH * PadShim.EVENT_FIELDS)
 
     @Volatile
@@ -51,7 +52,7 @@ private class GatekeeperDaemon(
     fun run(): Int {
         writeStatus(VpadState.STARTING)
         outputs = VirtualOutputs.create().getOrElse {
-            lastError = "uinput_failed"
+            lastError = VpadError.UINPUT_FAILED
             log("virtual pads not created: ${it.message}")
             writeStatus(VpadState.FAILED)
             return VpadFiles.EXIT_FAILED
@@ -63,6 +64,7 @@ private class GatekeeperDaemon(
             val now = System.nanoTime()
             if (now - lastScan >= SCAN_INTERVAL_NANOS) {
                 lastScan = now
+                restartTarget()?.let { return restart(it) }
                 scan()
             }
             pollOnce()
@@ -318,6 +320,20 @@ private class GatekeeperDaemon(
         return VpadFiles.EXIT_SUSPENDED
     }
 
+    private fun restartTarget(): String? {
+        val config = File(dir, VpadFiles.CONFIG)
+        if (!config.isFile) return null
+        return VpadRestart.requested(runCatching { config.readText() }.getOrNull(), ownApk)
+    }
+
+    private fun restart(apk: String): Int {
+        log("restarting onto $apk from $ownApk")
+        pads.toList().forEach { removePad(it, releaseSeat = false) }
+        outputs.destroy()
+        writeStatus(VpadState.STARTING)
+        return VpadFiles.EXIT_RESTART
+    }
+
     private fun startSupervisor() {
         Thread({
             var lastBeat = 0L
@@ -326,6 +342,7 @@ private class GatekeeperDaemon(
                 val now = System.nanoTime()
                 if (now - lastTick > WEDGED_NANOS) {
                     log("main loop silent for ${(now - lastTick) / 1_000_000} ms, exiting")
+                    writeFinalStatus(VpadState.FAILED, VpadError.WEDGED)
                     Runtime.getRuntime().halt(VpadFiles.EXIT_FAILED)
                 }
                 if (now - lastBeat >= HEARTBEAT_NANOS) {
@@ -335,6 +352,8 @@ private class GatekeeperDaemon(
                         heartbeat.flush()
                     } catch (e: IOException) {
                         log("parent loop gone (${e.message}), exiting")
+                        writeFinalStatus(VpadState.STOPPED, VpadError.LOOP_GONE)
+                        writeLoopState(VpadState.STOPPED)
                         Runtime.getRuntime().halt(VpadFiles.EXIT_STOPPED)
                     }
                 }
@@ -351,6 +370,7 @@ private class GatekeeperDaemon(
             .put("state", state)
             .put("pid", android.os.Process.myPid())
             .put("lastError", lastError)
+            .put("apk", ownApk)
             .put("pads", JSONArray().apply {
                 pads.forEach { pad ->
                     put(JSONObject()
@@ -375,6 +395,38 @@ private class GatekeeperDaemon(
             tmp.setReadable(true, false)
             if (!tmp.renameTo(File(dir, VpadFiles.STATUS))) throw IOException("rename failed")
         }.onFailure { log("status not written: ${it.message}") }
+    }
+
+    private fun writeFinalStatus(state: String, error: String) {
+        val json = JSONObject()
+            .put("schema", 1)
+            .put("state", state)
+            .put("pid", android.os.Process.myPid())
+            .put("lastError", error)
+            .put("apk", ownApk)
+            .put("pads", JSONArray())
+            .toString()
+        runCatching {
+            val tmp = File(dir, "${VpadFiles.STATUS}.final.tmp")
+            tmp.writeText(json)
+            tmp.setReadable(true, false)
+            tmp.renameTo(File(dir, VpadFiles.STATUS))
+        }
+    }
+
+    private fun writeLoopState(state: String) {
+        val owner = runCatching { File(VpadFiles.OWNER).readText().trim().split(' ') }.getOrNull()
+        val ownerPid = owner?.getOrNull(2)
+        val liveLoop = ownerPid != null && runCatching {
+            File("/proc/$ownerPid/cmdline").readText().contains("${VpadFiles.DIR}/${VpadFiles.LOOP_SCRIPT}")
+        }.getOrDefault(false)
+        if (liveLoop) return
+        runCatching {
+            val tmp = File(dir, "${VpadFiles.LOOP_STATE}.tmp")
+            tmp.writeText("$state\n")
+            tmp.setReadable(true, false)
+            tmp.renameTo(File(dir, VpadFiles.LOOP_STATE))
+        }
     }
 
     private fun log(message: String) {

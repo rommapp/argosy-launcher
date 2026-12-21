@@ -7,6 +7,7 @@ package com.nendo.argosy.hardware.vpad
 object VpadFiles {
     const val DIR = "vpad"
     const val STATUS = "status.json"
+    const val CONFIG = "config.json"
     const val LOOP_STATE = "loop.state"
     const val LAUNCH_ENV = "launch.env"
     const val LOOP_SCRIPT = "loop.sh"
@@ -42,4 +43,13 @@ object VpadState {
     const val PACKAGE_GONE = "package_gone"
     const val ALREADY_RUNNING = "already_running"
     const val OWNED_BY_OTHER_BUILD = "owned_by_other_build"
+}
+
+/**
+ * The `lastError` tokens of `status.json`.
+ */
+object VpadError {
+    const val UINPUT_FAILED = "uinput_failed"
+    const val LOOP_GONE = "loop_gone"
+    const val WEDGED = "wedged"
 }

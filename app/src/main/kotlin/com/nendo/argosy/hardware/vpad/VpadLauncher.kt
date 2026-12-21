@@ -54,6 +54,18 @@ object VpadLauncher {
         writeLaunchEnv(context, dir, File(context.applicationInfo.nativeLibraryDir, PadShim.LIBRARY_FILE))
     }
 
+    /**
+     * Asks a daemon still running from an earlier APK to restart onto the installed one, unless
+     * [gameLive], since a restart briefly unplugs Argosy P1-P4.
+     */
+    fun requestRestartIfStale(context: Context, gameLive: Boolean) {
+        val dir = directory(context)
+        if (!dir.isDirectory) return
+        val apk = VpadRestart.target(status(context), context.applicationInfo.sourceDir, gameLive) ?: return
+        Logger.info(TAG, "daemon runs from an earlier APK, asking it to restart onto $apk")
+        VpadRestart.write(dir, apk)
+    }
+
     fun stop(context: Context): Boolean =
         RootShell.run(context, VpadLoopScript.stopCommand(directory(context).absolutePath, context.packageName))?.succeeded == true
 

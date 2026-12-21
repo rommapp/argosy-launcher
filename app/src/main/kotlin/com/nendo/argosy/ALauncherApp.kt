@@ -294,7 +294,12 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         appScope.launch { com.nendo.argosy.util.RootShell.isAvailable }
         appScope.launch { socialSyncCoordinator.discardQueueWithoutSocialAccount() }
         appScope.launch { variantFileCleanup.runOnce() }
-        appScope.launch { com.nendo.argosy.hardware.vpad.VpadLauncher.refreshLaunchEnv(this@ArgosyApp) }
+        appScope.launch {
+            com.nendo.argosy.hardware.vpad.VpadLauncher.refreshLaunchEnv(this@ArgosyApp)
+            playSessionTracker.hasActiveSession.collect { live ->
+                com.nendo.argosy.hardware.vpad.VpadLauncher.requestRestartIfStale(this@ArgosyApp, live)
+            }
+        }
         appScope.launch { homeAppAvailability.applyAtStartup() }
         appScope.launch {
             privilegedAccess.start(appScope)

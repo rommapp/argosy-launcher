@@ -3,11 +3,11 @@ package com.nendo.argosy.hardware.pad
 import java.io.File
 
 /**
- * Pad seats for the pad driver's player lights, keyed by Android's controller number and counted
- * from player 1. [FILE_NAME] holds the seats a built-in game in front has given its pads; the
- * game deletes it when it leaves the screen. [SAVED_FILE_NAME] holds the seats saved in the
- * controller order settings for the pads connected now. A pad lights its in-game seat first,
- * then its saved seat, then its controller number.
+ * Pad seats for the NSO pad player lights the pad daemon sets in NSO_ONLY mode, keyed by
+ * Android's controller number and counted from player 1. [FILE_NAME] holds the seats a built-in
+ * game in front has given its pads; the game deletes it when it leaves the screen.
+ * [SAVED_FILE_NAME] holds the seats saved in the controller order settings for the pads connected
+ * now. A pad lights its in-game seat first, then its saved seat, then its controller number.
  */
 object PadSeats {
     const val FILE_NAME = "pad_seats"

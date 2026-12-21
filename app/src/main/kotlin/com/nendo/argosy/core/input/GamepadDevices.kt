@@ -50,8 +50,8 @@ fun InputDevice.actsAsGamepad(): Boolean = isPhysicalGamepad() || (isVirtual && 
  * HyperOS registers a `uinput-xiaomi` device that advertises a gamepad source with no controller
  * behind it, which hid the on-screen controls and claimed player one on a bare phone. A joystick
  * source without gamepad buttons is not a pad either: a TV remote's consumer-control node reports
- * one, and could never press a button to claim a controller seat. A device the pad driver muted
- * for a pad it serves is not a pad either: the driver's virtual pad stands in for it.
+ * one, and could never press a button to claim a controller seat. A device the pad daemon grabbed
+ * for an NSO pad it serves is not a pad either: the daemon's virtual pad stands in for it.
  */
 fun InputDevice.isPhysicalGamepad(): Boolean {
     val padSource = sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD

@@ -24,12 +24,12 @@ enum class NodeVerdict {
     OURS,
     OTHER_VIRTUAL,
     MAPPER_CLONE,
-    NSO_DRIVER
+    NSO_PAD
 }
 
 /**
  * Rules 1 to 3 of which nodes the gatekeeper grabs. Rule 5 (one seat per Android descriptor) runs
- * over the candidates this returns.
+ * over the candidates this returns. An NSO pad's nodes are never candidates; [NsoPads] grabs them.
  */
 object NodeFilter {
     private val GAMEPAD_BUTTONS = 0x130..0x13e
@@ -39,7 +39,7 @@ object NodeFilter {
 
     fun verdict(node: NodeFacts, deviceModel: String?, manufacturer: String?): NodeVerdict = when {
         node.phys.startsWith(VirtualPadLayout.PHYS_PREFIX) || node.vendor == VirtualPadLayout.VENDOR_ID -> NodeVerdict.OURS
-        node.vendor == NsoPadModel.VENDOR_ID && NsoPadModel.forProduct(node.product) != null -> NodeVerdict.NSO_DRIVER
+        node.vendor == NsoPadModel.VENDOR_ID && NsoPadModel.forProduct(node.product) != null -> NodeVerdict.NSO_PAD
         node.keys.none { it in GAMEPAD_BUTTONS } || !node.hasAbs -> NodeVerdict.NOT_GAMEPAD
         node.keys.any { it in LETTER_KEYS } -> NodeVerdict.HAS_LETTER_KEYS
         node.name.startsWith(OTHER_VIRTUAL_PREFIX) -> NodeVerdict.OTHER_VIRTUAL

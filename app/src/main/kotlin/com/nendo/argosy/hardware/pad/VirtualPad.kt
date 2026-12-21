@@ -8,14 +8,26 @@ import java.nio.ByteOrder
  * Buttons of the virtual gamepad in HID button-usage order. The kernel turns usage n into
  * BTN_GAMEPAD + n - 1, which Android's Generic.kl maps to the key named here.
  */
-enum class VirtualButton(usage: Int) {
+enum class VirtualButton(val usage: Int) {
     A(1), B(2), X(4), Y(5), L1(7), R1(8), L2(9), R2(10), SELECT(11), START(12), MODE(13);
 
     val bit: Int = 1 shl (usage - 1)
 }
 
-enum class Hat(val value: Int) {
-    UP(0), UP_RIGHT(1), RIGHT(2), DOWN_RIGHT(3), DOWN(4), DOWN_LEFT(5), LEFT(6), UP_LEFT(7), CENTER(8);
+/**
+ * A hat switch position: [value] is the HID report value, [x] and [y] the -1..1 axes the kernel
+ * reports for it, with up negative.
+ */
+enum class Hat(val value: Int, val x: Int, val y: Int) {
+    UP(0, 0, -1),
+    UP_RIGHT(1, 1, -1),
+    RIGHT(2, 1, 0),
+    DOWN_RIGHT(3, 1, 1),
+    DOWN(4, 0, 1),
+    DOWN_LEFT(5, -1, 1),
+    LEFT(6, -1, 0),
+    UP_LEFT(7, -1, -1),
+    CENTER(8, 0, 0);
 
     companion object {
         /**
@@ -29,17 +41,7 @@ enum class Hat(val value: Int) {
             val left = leftByte and 0x08 != 0
             val vertical = if (up == down) 0 else if (up) -1 else 1
             val horizontal = if (left == right) 0 else if (left) -1 else 1
-            return when (vertical to horizontal) {
-                -1 to 0 -> UP
-                -1 to 1 -> UP_RIGHT
-                0 to 1 -> RIGHT
-                1 to 1 -> DOWN_RIGHT
-                1 to 0 -> DOWN
-                1 to -1 -> DOWN_LEFT
-                0 to -1 -> LEFT
-                -1 to -1 -> UP_LEFT
-                else -> CENTER
-            }
+            return entries.first { it.x == horizontal && it.y == vertical }
         }
     }
 }

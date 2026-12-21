@@ -46,7 +46,8 @@ class NodeFilterTest {
     @Test
     fun `other apps virtual pads and nso pads are left alone`() {
         assertEquals(NodeVerdict.OTHER_VIRTUAL, verdict(node(name = "uinput-goodix")))
-        assertEquals(NodeVerdict.NSO_DRIVER, verdict(node(vendor = 0x057e, product = 0x2017)))
+        assertEquals(NodeVerdict.NSO_PAD, verdict(node(vendor = 0x057e, product = 0x2017)))
+        assertEquals(NodeVerdict.NSO_PAD, verdict(node(vendor = 0x057e, product = 0x2019)))
     }
 
     @Test

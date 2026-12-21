@@ -32,13 +32,5 @@ object VpadRestart {
         return wanted.takeIf { it.isNotEmpty() && it != ownApk }
     }
 
-    fun write(dir: File, apk: String) {
-        val config = File(dir, VpadFiles.CONFIG)
-        val current = runCatching { JSONObject(config.readText()) }.getOrNull() ?: JSONObject().put("schema", 1)
-        if (current.optString(KEY) == apk) return
-        val tmp = File(dir, "${VpadFiles.CONFIG}.tmp")
-        tmp.writeText(current.put(KEY, apk).toString())
-        tmp.setReadable(true, false)
-        tmp.renameTo(config)
-    }
+    fun write(dir: File, apk: String) = VpadConfig.update(dir) { it.put(KEY, apk) }
 }

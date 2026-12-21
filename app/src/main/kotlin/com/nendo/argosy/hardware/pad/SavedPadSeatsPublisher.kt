@@ -20,7 +20,7 @@ import javax.inject.Singleton
 
 /**
  * Keeps [PadSeats.SAVED_FILE_NAME] matching the controller order settings for the pads connected
- * now, so the pad driver lights a pad's saved seat outside a game.
+ * now, so the pad daemon lights an NSO pad's saved seat outside a game.
  */
 @Singleton
 class SavedPadSeatsPublisher @Inject constructor(

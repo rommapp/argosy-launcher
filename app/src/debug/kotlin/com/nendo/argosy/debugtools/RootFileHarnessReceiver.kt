@@ -6,10 +6,10 @@ import android.content.Intent
 import android.util.Log
 import com.nendo.argosy.hardware.ClockLimitControl
 import com.nendo.argosy.hardware.ClockLimits
-import com.nendo.argosy.hardware.pad.PadDriverLauncher
 import com.nendo.argosy.hardware.vpad.HandheldMapperBlacklist
 import com.nendo.argosy.hardware.vpad.VirtualPadLayout
 import com.nendo.argosy.hardware.vpad.VpadLauncher
+import com.nendo.argosy.hardware.vpad.VpadMode
 import com.nendo.argosy.util.PServerExecutor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -75,18 +75,13 @@ class RootFileHarnessReceiver : BroadcastReceiver() {
                         intent.getIntExtra("gpu", 0)
                     )
                     "limitsclear" -> Log.i(TAG, "limitsclear applied=${ClockLimitControl().clear()}")
-                    "paddriver" -> {
-                        val started = PadDriverLauncher.restart(context)
-                        Thread.sleep(PAD_DRIVER_SETTLE_MS)
-                        Log.i(TAG, "paddriver started=$started running=${PadDriverLauncher.running(context)}")
-                    }
-                    "paddriverstop" -> Log.i(TAG, "paddriverstop stopped=${PadDriverLauncher.stop(context)}")
                     "vpadstart" -> {
                         if (HandheldMapperBlacklist.isPresent(context)) {
                             Log.i(TAG, "vpadstart mapper add=${HandheldMapperBlacklist.add(context, VPAD_NAMES)}")
                         }
-                        Log.i(TAG, "vpadstart refusal=${VpadLauncher.start(context)}")
+                        Log.i(TAG, "vpadstart refusal=${VpadLauncher.start(context, VpadMode.GATEKEEPER)}")
                     }
+                    "vpadnso" -> Log.i(TAG, "vpadnso refusal=${VpadLauncher.start(context, VpadMode.NSO_ONLY)}")
                     "vpadstop" -> Log.i(TAG, "vpadstop stopped=${VpadLauncher.stop(context)}")
                     "vpadstatus" -> Log.i(
                         TAG,
@@ -198,7 +193,6 @@ class RootFileHarnessReceiver : BroadcastReceiver() {
         const val SCRIPT_NAME = "harness-op.sh"
         const val WRAPPER_NAME = "harness-run.sh"
         const val OUTPUT_NAME = "harness-result.txt"
-        const val PAD_DRIVER_SETTLE_MS = 1_000L
         val VPAD_NAMES = (1..VirtualPadLayout.PAD_COUNT).map(VirtualPadLayout::padName) + VirtualPadLayout.KEYS_NAME
         val OCTAL_MODE_PATTERN = Regex("^[0-7]{3,4}$")
         val SYMBOLIC_MODE_PATTERN = Regex("^[ugoa]*[-+=][rwxX]+$")

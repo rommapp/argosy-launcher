@@ -1,5 +1,7 @@
 package com.nendo.argosy.hardware.vpad
 
+import com.nendo.argosy.hardware.pad.NsoHidPad
+import com.nendo.argosy.hardware.pad.VirtualPadState
 import com.nendo.argosy.libretro.PadFacts
 import com.nendo.argosy.padshim.PadShim
 
@@ -14,8 +16,31 @@ class SourceNode(
 )
 
 /**
- * One physical pad: every grabbed node Android groups under one descriptor, seated on at most one
- * Pn. [player] is 0 until the pad's first press claims a seat.
+ * An NSO pad read through its hidraw node, translated as Android would read Argosy's uhid gamepad
+ * for it. [NsoPads] owns [pad]; this only translates its states.
+ */
+class HidSource(val pad: NsoHidPad, private val translator: PadTranslator) {
+    private var last: VirtualPadState? = null
+
+    val held: Set<String> get() = translator.held
+
+    fun onState(state: VirtualPadState): List<OutEvent> {
+        val raw = NsoEvdev.encode(last, state)
+        last = state
+        val out = mutableListOf<OutEvent>()
+        for (i in raw.indices step PadShim.EVENT_FIELDS) out += translator.onEvent(raw[i], raw[i + 1], raw[i + 2])
+        return out
+    }
+
+    fun neutral(): List<OutEvent> {
+        last = null
+        return translator.neutral()
+    }
+}
+
+/**
+ * One physical pad: every grabbed node Android groups under one descriptor, or an NSO pad's
+ * [hid] source, seated on at most one Pn. [player] is 0 until the pad's first press claims a seat.
  */
 class SourcePad(
     val descriptor: String,
@@ -23,16 +48,23 @@ class SourcePad(
     val name: String,
     val isBuiltIn: Boolean,
     val nodes: MutableList<SourceNode>,
-    hasSelect: Boolean
+    hasSelect: Boolean,
+    val hid: HidSource? = null
 ) {
     var player: Int = 0
     val chord = PanicChord(hasSelect)
 
-    val held: Set<String> get() = nodes.flatMapTo(mutableSetOf()) { it.translator.held }
+    val held: Set<String>
+        get() = nodes.flatMapTo(mutableSetOf()) { it.translator.held }.apply { hid?.let { addAll(it.held) } }
 
     val rumbleFd: Int get() = nodes.firstOrNull { it.hasRumble }?.fd ?: -1
 
     fun facts() = PadFacts(controllerId, isBuiltIn)
+
+    /**
+     * Releases everything every source of this pad holds on its Pn and `Argosy Keys`.
+     */
+    fun neutral(): List<OutEvent> = nodes.flatMap { it.translator.neutral() } + hid?.neutral().orEmpty()
 
     fun release() {
         nodes.forEach { node ->

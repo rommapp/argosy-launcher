@@ -14,6 +14,7 @@ object VpadFiles {
     const val HEARTBEAT = "hb"
     const val DAEMON_LOG = "daemon.log"
     const val BREAKER = "breaker"
+    const val LEGACY_DRIVER_RETIRED = "legacy_driver_retired"
     const val OWNER_DIR = "/data/local/tmp/argosy-vpad"
     const val OWNER = "$OWNER_DIR/owner"
     const val DAEMON_CLASS = "com.nendo.argosy.hardware.vpad.VpadDaemonMain"
@@ -41,7 +42,6 @@ object VpadState {
     const val FAILED = "failed"
     const val STALE_APK = "stale_apk"
     const val PACKAGE_GONE = "package_gone"
-    const val ALREADY_RUNNING = "already_running"
     const val OWNED_BY_OTHER_BUILD = "owned_by_other_build"
 }
 

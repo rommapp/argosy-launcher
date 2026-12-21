@@ -13,18 +13,19 @@ object VpadLoopScript {
     const val PACKAGE_CHECK_BEATS = 10
     const val BREAKER_WINDOW_SECONDS = 60
 
-    fun render(vpadDir: String, packageName: String, uid: Int, dataDir: String): String = """
+    fun render(vpadDir: String, packageName: String, uid: Int, dataDir: String, mutedFile: String): String = """
         |DIR=${RootShell.quote(vpadDir)}
         |PKG=${RootShell.quote(packageName)}
         |APPUID=$uid
         |DATA=${RootShell.quote(dataDir)}
+        |MUTED=${RootShell.quote(mutedFile)}
         |OWNER=${VpadFiles.OWNER}
         |state() { echo "${'$'}1" > "${'$'}DIR/${VpadFiles.LOOP_STATE}.tmp"; chmod 644 "${'$'}DIR/${VpadFiles.LOOP_STATE}.tmp"; mv "${'$'}DIR/${VpadFiles.LOOP_STATE}.tmp" "${'$'}DIR/${VpadFiles.LOOP_STATE}"; }
         |mkdir -p ${VpadFiles.OWNER_DIR}
         |if [ -f "${'$'}OWNER" ]; then
         |  read opkg ouid opid < "${'$'}OWNER"
         |  if [ -n "${'$'}opid" ] && [ "${'$'}opid" != "$$" ] && kill -0 "${'$'}opid" 2>/dev/null && grep -q "${VpadFiles.DIR}/${VpadFiles.LOOP_SCRIPT}" "/proc/${'$'}opid/cmdline" 2>/dev/null; then
-        |    if [ "${'$'}opkg" = "${'$'}PKG" ]; then state ${VpadState.ALREADY_RUNNING}; else state "${VpadState.OWNED_BY_OTHER_BUILD} ${'$'}opkg"; fi
+        |    if [ "${'$'}opkg" != "${'$'}PKG" ]; then state "${VpadState.OWNED_BY_OTHER_BUILD} ${'$'}opkg"; fi
         |    exit 0
         |  fi
         |fi
@@ -42,7 +43,7 @@ object VpadLoopScript {
         |  rm -f "${'$'}DIR/${VpadFiles.HEARTBEAT}"
         |  mkfifo "${'$'}DIR/${VpadFiles.HEARTBEAT}"
         |  exec 3<>"${'$'}DIR/${VpadFiles.HEARTBEAT}"
-        |  app_process -Djava.class.path="${'$'}APK" /system/bin ${VpadFiles.DAEMON_CLASS} "${'$'}DIR" "${'$'}LIB" "${'$'}DIR/${VpadFiles.HEARTBEAT}" >> "${'$'}DIR/${VpadFiles.DAEMON_LOG}" 2>&1 < /dev/null 3<&- &
+        |  "${'$'}{APP_PROCESS:-app_process}" -Djava.class.path="${'$'}APK" /system/bin ${VpadFiles.DAEMON_CLASS} "${'$'}DIR" "${'$'}LIB" "${'$'}DIR/${VpadFiles.HEARTBEAT}" >> "${'$'}DIR/${VpadFiles.DAEMON_LOG}" 2>&1 < /dev/null 3<&- &
         |  pid=${'$'}!
         |  state ${VpadState.RUNNING}
         |  wait_s=$FIRST_BEAT_SECONDS
@@ -56,6 +57,7 @@ object VpadLoopScript {
         |  wait ${'$'}pid
         |  rc=${'$'}?
         |  exec 3<&-
+        |  [ -f "${'$'}MUTED" ] && : > "${'$'}MUTED"
         |  echo "loop: daemon exited rc=${'$'}rc" >> "${'$'}DIR/${VpadFiles.DAEMON_LOG}"
         |  case ${'$'}rc in
         |    ${VpadFiles.EXIT_STOPPED}) state ${VpadState.STOPPED}; release; exit 0 ;;

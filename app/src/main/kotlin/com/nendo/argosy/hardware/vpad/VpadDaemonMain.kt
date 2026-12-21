@@ -2,6 +2,11 @@ package com.nendo.argosy.hardware.vpad
 
 import android.os.Build
 import android.util.Log
+import com.nendo.argosy.hardware.pad.MutedPadDevices
+import com.nendo.argosy.hardware.pad.NsoHidNode
+import com.nendo.argosy.hardware.pad.NsoHidPad
+import com.nendo.argosy.hardware.pad.NsoPadModel
+import com.nendo.argosy.hardware.pad.VirtualPadState
 import com.nendo.argosy.libretro.SeatPolicy
 import com.nendo.argosy.padshim.PadShim
 import org.json.JSONArray
@@ -12,9 +17,10 @@ import java.io.IOException
 import kotlin.system.exitProcess
 
 /**
- * Entry point of the gatekeeper pad daemon, run as root by the parent loop (`loop.sh`) under
- * `app_process` with Argosy's APK on the class path. Arguments: the `vpad` directory, the path of
- * `libargosypad.so`, and the heartbeat fifo the loop reads.
+ * Entry point of the pad daemon, run as root by the parent loop (`loop.sh`) under `app_process`
+ * with Argosy's APK on the class path. Arguments: the `vpad` directory, the path of
+ * `libargosypad.so`, and the heartbeat fifo the loop reads. The mode comes from `config.json` at
+ * start.
  */
 object VpadDaemonMain {
     @JvmStatic
@@ -23,13 +29,14 @@ object VpadDaemonMain {
         PadShim.load(args[1])
         runCatching { File("/proc/self/oom_score_adj").writeText("-1000") }
         val heartbeat = FileOutputStream(args[2])
-        exitProcess(GatekeeperDaemon(dir, heartbeat).run())
+        exitProcess(PadDaemon(dir, heartbeat, VpadConfig.mode(VpadConfig.read(dir))).run())
     }
 }
 
-private class GatekeeperDaemon(
+private class PadDaemon(
     private val dir: File,
-    private val heartbeat: FileOutputStream
+    private val heartbeat: FileOutputStream,
+    private val mode: VpadMode
 ) {
     private val pads = mutableListOf<SourcePad>()
     private val nodeOwners = mutableMapOf<String, SourcePad>()
@@ -39,34 +46,46 @@ private class GatekeeperDaemon(
     private val deferred = mutableMapOf<String, Pair<List<String>, Long>>()
     private var hubDevices: Map<String, EventHubDevice> = emptyMap()
     private val policy = SeatPolicy { pads.map { it.facts() } }
-    private lateinit var outputs: VirtualOutputs
+    private var outputs: VirtualOutputs? = null
     private var lastScan = 0L
     private var lastStatus = ""
     private var lastError = ""
     private val ownApk: String = System.getProperty("java.class.path").orEmpty()
     private val readBuffer = IntArray(READ_BATCH * PadShim.EVENT_FIELDS)
+    private val mutedFile = File(dir.parentFile, MutedPadDevices.FILE_NAME)
+    private val genericLayout by lazy { loadLayout("") }
+    private val nso = NsoPads(
+        mutedFile,
+        if (mode == VpadMode.GATEKEEPER) SeatedNsoOutput() else UhidNsoOutput(dir.parentFile, ::controllerNumberOf, ::log),
+        ::log
+    )
 
     @Volatile
     private var lastTick = System.nanoTime()
 
     fun run(): Int {
         writeStatus(VpadState.STARTING)
-        outputs = VirtualOutputs.create().getOrElse {
-            lastError = VpadError.UINPUT_FAILED
-            log("virtual pads not created: ${it.message}")
-            writeStatus(VpadState.FAILED)
-            return VpadFiles.EXIT_FAILED
+        nso.start()
+        if (mode == VpadMode.GATEKEEPER) {
+            outputs = VirtualOutputs.create().getOrElse {
+                lastError = VpadError.UINPUT_FAILED
+                log("virtual pads not created: ${it.message}")
+                writeStatus(VpadState.FAILED)
+                return VpadFiles.EXIT_FAILED
+            }
         }
         startSupervisor()
-        log("daemon up pid=${android.os.Process.myPid()} pads=${outputs.padFds.toList()} keys=${outputs.keysFd}")
+        log("daemon up mode=${mode.token} pid=${android.os.Process.myPid()} pads=${outputs?.padFds?.toList()} keys=${outputs?.keysFd}")
         writeStatus(VpadState.RUNNING)
         while (true) {
             val now = System.nanoTime()
             if (now - lastScan >= SCAN_INTERVAL_NANOS) {
                 lastScan = now
-                restartTarget()?.let { return restart(it) }
-                scan()
+                restartReason()?.let { return restart(it) }
+                if (mode == VpadMode.GATEKEEPER) scan()
+                if (mode == VpadMode.NSO_ONLY || virtualPadsListed()) nso.scan()
             }
+            nso.adoptWoken(System.nanoTime())
             pollOnce()
             lastTick = System.nanoTime()
             if (pads.any { it.player > 0 && it.chord.update(it.held, lastTick) }) return panic()
@@ -76,16 +95,23 @@ private class GatekeeperDaemon(
 
     private fun pollOnce() {
         val sources = pads.flatMap { pad -> pad.nodes.map { pad to it } }
-        val fds = IntArray(sources.size + outputs.padFds.size)
+        val hids = nso.polled
+        val padFds = outputs?.padFds ?: IntArray(0)
+        val fds = IntArray(sources.size + hids.size + padFds.size)
         sources.forEachIndexed { i, (_, node) -> fds[i] = node.fd }
-        outputs.padFds.forEachIndexed { i, fd -> fds[sources.size + i] = fd }
+        hids.forEachIndexed { i, hid -> fds[sources.size + i] = hid.fd }
+        padFds.forEachIndexed { i, fd -> fds[sources.size + hids.size + i] = fd }
         val revents = IntArray(fds.size)
         if (PadShim.pollFds(fds, POLL_TIMEOUT_MS, revents) <= 0) return
         sources.forEachIndexed { i, (pad, node) ->
             if (revents[i] != 0) readSource(pad, node, revents[i])
         }
-        outputs.padFds.forEachIndexed { i, fd ->
-            if (revents[sources.size + i] and POLLIN != 0) readForceFeedback(i + 1, fd)
+        hids.forEachIndexed { i, hid ->
+            val event = revents[sources.size + i]
+            if (event != 0) nso.onReadable(hid, event and (POLLERR or POLLHUP) != 0, System.nanoTime())
+        }
+        padFds.forEachIndexed { i, fd ->
+            if (revents[sources.size + hids.size + i] and POLLIN != 0) readForceFeedback(i + 1, fd)
         }
     }
 
@@ -108,7 +134,7 @@ private class GatekeeperDaemon(
 
     private fun deliver(pad: SourcePad, events: List<OutEvent>) {
         if (pad.player == 0 && events.any(::claimsSeat)) seat(pad)
-        outputs.emit(pad.player, events)
+        outputs?.emit(pad.player, events)
     }
 
     private fun claimsSeat(event: OutEvent): Boolean =
@@ -120,6 +146,7 @@ private class GatekeeperDaemon(
         val seat = policy.claim(pad.facts(), isGamepad = true)
         if (seat !in 0 until VirtualPadLayout.PAD_COUNT) {
             log("${pad.name} unseated: all ${VirtualPadLayout.PAD_COUNT} players taken")
+            if (pad.hid != null) return
             pad.nodes.forEach { unseated += it.path }
             removePad(pad, releaseSeat = true)
             return
@@ -128,18 +155,28 @@ private class GatekeeperDaemon(
     }
 
     private fun assignPlayers() {
+        val out = outputs ?: return
         pads.forEach { pad ->
             val seat = policy.seatOf(pad.controllerId) ?: return@forEach
             val player = seat + 1
             if (pad.player != player) {
                 if (pad.player > 0) {
-                    pad.nodes.forEach { outputs.emit(pad.player, it.translator.neutral()) }
-                    PadShim.ffForget(outputs.padFds[pad.player - 1])
+                    out.emit(pad.player, pad.neutral())
+                    PadShim.ffForget(out.padFds[pad.player - 1])
                 }
-                PadShim.ffForget(outputs.padFds[player - 1])
+                PadShim.ffForget(out.padFds[player - 1])
                 log("${pad.name} seated as P$player")
                 pad.player = player
+                pad.hid?.let { lightPlayer(it.pad, player) }
             }
+        }
+    }
+
+    private fun lightPlayer(pad: NsoHidPad, player: Int) {
+        try {
+            pad.lightPlayer(player)
+        } catch (e: IOException) {
+            log("${pad.node.hidraw} lights not set: ${e.message}")
         }
     }
 
@@ -176,7 +213,8 @@ private class GatekeeperDaemon(
             val pad = nodeOwners[path] ?: return@forEach
             pad.nodes.firstOrNull { it.path == path }?.let { dropNode(pad, it) }
         }
-        val fresh = present.filter { it !in nodeOwners && it !in skipped && it !in unseated }
+        val nsoNodes = nso.kernelNodes
+        val fresh = present.filter { it !in nodeOwners && it !in skipped && it !in unseated && it !in nsoNodes }
         if (fresh.isEmpty()) return
         if (fresh.any { it !in hubDevices } || !virtualPadsListed()) hubDevices = readEventHub()
         if (!virtualPadsListed()) return
@@ -290,19 +328,34 @@ private class GatekeeperDaemon(
         hubDevices
     }
 
+    private fun controllerNumberOf(path: String): Int {
+        hubDevices = readEventHub()
+        return hubDevices[path]?.controllerNumber ?: 0
+    }
+
+    private fun nsoDescriptor(node: NsoHidNode, kernelNodes: List<String>): String {
+        if (kernelNodes.any { it !in hubDevices }) hubDevices = readEventHub()
+        kernelNodes.firstNotNullOfOrNull { hubDevices[it]?.descriptor?.takeIf(String::isNotEmpty) }?.let { return it }
+        val taken = pads.map { it.descriptor }.toSet()
+        return generateSequence(0) { it + 1 }
+            .map { InputDescriptor.of(NsoPadModel.VENDOR_ID, node.model.productId, node.uniq, nonce = it) }
+            .first { it !in taken }
+    }
+
     private fun dropNode(pad: SourcePad, node: SourceNode) {
-        if (pad.player > 0) outputs.emit(pad.player, node.translator.neutral())
+        if (pad.player > 0) outputs?.emit(pad.player, node.translator.neutral())
         PadShim.closeFd(node.fd)
         pad.nodes.remove(node)
         nodeOwners.remove(node.path)
         log("released ${node.path} (${pad.name})")
-        if (pad.nodes.isEmpty()) removePad(pad, releaseSeat = true)
+        if (pad.nodes.isEmpty() && pad.hid == null) removePad(pad, releaseSeat = true)
     }
 
     private fun removePad(pad: SourcePad, releaseSeat: Boolean) {
-        if (pad.player > 0) {
-            pad.nodes.forEach { outputs.emit(pad.player, it.translator.neutral()) }
-            PadShim.ffForget(outputs.padFds[pad.player - 1])
+        val out = outputs
+        if (pad.player > 0 && out != null) {
+            out.emit(pad.player, pad.neutral())
+            PadShim.ffForget(out.padFds[pad.player - 1])
         }
         pad.nodes.forEach { nodeOwners.remove(it.path) }
         pad.release()
@@ -315,21 +368,24 @@ private class GatekeeperDaemon(
     private fun panic(): Int {
         log("panic chord held: releasing every pad")
         pads.toList().forEach { removePad(it, releaseSeat = false) }
-        outputs.destroy()
+        nso.closeAll()
+        outputs?.destroy()
         writeStatus(VpadState.SUSPENDED)
         return VpadFiles.EXIT_SUSPENDED
     }
 
-    private fun restartTarget(): String? {
-        val config = File(dir, VpadFiles.CONFIG)
-        if (!config.isFile) return null
-        return VpadRestart.requested(runCatching { config.readText() }.getOrNull(), ownApk)
+    private fun restartReason(): String? {
+        val config = VpadConfig.read(dir)
+        VpadRestart.requested(config, ownApk)?.let { return "APK $it" }
+        val wanted = VpadConfig.mode(config)
+        return if (wanted != mode) "mode ${wanted.token}" else null
     }
 
-    private fun restart(apk: String): Int {
-        log("restarting onto $apk from $ownApk")
+    private fun restart(reason: String): Int {
+        log("restarting from mode ${mode.token} on $ownApk for $reason")
         pads.toList().forEach { removePad(it, releaseSeat = false) }
-        outputs.destroy()
+        nso.closeAll()
+        outputs?.destroy()
         writeStatus(VpadState.STARTING)
         return VpadFiles.EXIT_RESTART
     }
@@ -342,6 +398,7 @@ private class GatekeeperDaemon(
                 val now = System.nanoTime()
                 if (now - lastTick > WEDGED_NANOS) {
                     log("main loop silent for ${(now - lastTick) / 1_000_000} ms, exiting")
+                    NsoPads.clearMuted(mutedFile)
                     writeFinalStatus(VpadState.FAILED, VpadError.WEDGED)
                     Runtime.getRuntime().halt(VpadFiles.EXIT_FAILED)
                 }
@@ -352,6 +409,7 @@ private class GatekeeperDaemon(
                         heartbeat.flush()
                     } catch (e: IOException) {
                         log("parent loop gone (${e.message}), exiting")
+                        NsoPads.clearMuted(mutedFile)
                         writeFinalStatus(VpadState.STOPPED, VpadError.LOOP_GONE)
                         writeLoopState(VpadState.STOPPED)
                         Runtime.getRuntime().halt(VpadFiles.EXIT_STOPPED)
@@ -368,6 +426,7 @@ private class GatekeeperDaemon(
         val json = JSONObject()
             .put("schema", 1)
             .put("state", state)
+            .put("mode", mode.token)
             .put("pid", android.os.Process.myPid())
             .put("lastError", lastError)
             .put("apk", ownApk)
@@ -379,9 +438,10 @@ private class GatekeeperDaemon(
                         .put("name", pad.name)
                         .put("builtIn", pad.isBuiltIn)
                         .put("player", pad.player)
-                        .put("nodes", JSONArray(pad.nodes.map { it.path })))
+                        .put("nodes", JSONArray(pad.nodes.map { it.path } + listOfNotNull(pad.hid?.pad?.node?.hidraw))))
                 }
             })
+            .put("nsoPads", JSONArray(nso.polled.map { "${it.node.model.name} ${it.node.hidraw}" }))
             .put("unseated", JSONArray(unseated.sorted()))
             .put("mapperClones", JSONArray(
                 skipped.filterValues { it == NodeVerdict.MAPPER_CLONE }.keys.mapNotNull { skippedNames[it] }.distinct()
@@ -401,6 +461,7 @@ private class GatekeeperDaemon(
         val json = JSONObject()
             .put("schema", 1)
             .put("state", state)
+            .put("mode", mode.token)
             .put("pid", android.os.Process.myPid())
             .put("lastError", error)
             .put("apk", ownApk)
@@ -432,6 +493,37 @@ private class GatekeeperDaemon(
     private fun log(message: String) {
         Log.i(TAG, message)
         println(message)
+    }
+
+    private inner class SeatedNsoOutput : NsoOutput {
+        override fun attach(pad: NsoHidPad, kernelNodes: List<String>): Boolean {
+            val descriptor = nsoDescriptor(pad.node, kernelNodes)
+            pads += SourcePad(
+                descriptor = descriptor,
+                controllerId = "${NsoPadModel.VENDOR_ID}:${pad.node.model.productId}:$descriptor",
+                name = pad.node.hidName.ifEmpty { pad.node.model.virtualName },
+                isBuiltIn = false,
+                nodes = mutableListOf(),
+                hasSelect = pad.node.model.hasSelect,
+                hid = HidSource(pad, PadTranslator(genericLayout, NsoEvdev.RANGES))
+            )
+            log("${pad.node.model} on ${pad.node.hidraw} is a source pad, descriptor=$descriptor")
+            return true
+        }
+
+        override fun send(pad: NsoHidPad, state: VirtualPadState) {
+            val source = sourceOf(pad) ?: return
+            val events = source.hid?.onState(state).orEmpty()
+            if (events.isNotEmpty()) deliver(source, events)
+        }
+
+        override fun detach(pad: NsoHidPad) {
+            sourceOf(pad)?.let { removePad(it, releaseSeat = true) }
+        }
+
+        override fun tick() = Unit
+
+        private fun sourceOf(pad: NsoHidPad): SourcePad? = pads.firstOrNull { it.hid?.pad === pad }
     }
 
     private companion object {

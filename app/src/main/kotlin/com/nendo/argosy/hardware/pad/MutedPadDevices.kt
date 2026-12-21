@@ -16,7 +16,7 @@ import kotlin.math.abs
 data class PadDeviceIdentity(val vendorId: Int, val productId: Int, val name: String)
 
 /**
- * The input devices the pad driver has muted for the pads it serves now. The driver writes
+ * The input devices the pad daemon has grabbed for the NSO pads it serves now. The daemon writes
  * [FILE_NAME] beside the seats file whenever the set changes; every Argosy process reads it back
  * into [devices]. A file written in an earlier boot reads as empty.
  */

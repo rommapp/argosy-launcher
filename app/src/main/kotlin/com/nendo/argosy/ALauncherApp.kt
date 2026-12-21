@@ -309,11 +309,11 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         emulatorDetector.watchInstalls(appScope, appsRepository.packageChanges)
         emulatorChoiceIdBackfill.start(appScope)
         appScope.launch {
-            com.nendo.argosy.hardware.pad.PadDriverLauncher.ensureRunning(this@ArgosyApp)
+            com.nendo.argosy.hardware.vpad.VpadLauncher.start(this@ArgosyApp)
             privilegedAccess.state
                 .map { it.reach == com.nendo.argosy.data.model.PrivilegedReach.ROOT }
                 .distinctUntilChanged()
-                .collect { rooted -> if (rooted) com.nendo.argosy.hardware.pad.PadDriverLauncher.ensureRunning(this@ArgosyApp) }
+                .collect { rooted -> if (rooted) com.nendo.argosy.hardware.vpad.VpadLauncher.start(this@ArgosyApp) }
         }
         if (com.nendo.argosy.data.update.BuildChannel.selfUpdates) {
             UpdateCheckWorker.schedule(this)

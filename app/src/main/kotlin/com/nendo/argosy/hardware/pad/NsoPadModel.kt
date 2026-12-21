@@ -5,8 +5,8 @@ package com.nendo.argosy.hardware.pad
  * fills a [VirtualPadState] by printed label: the pad's A button becomes BUTTON_A, as Android's
  * own Nintendo key layouts map it.
  */
-enum class NsoPadModel(val productId: Int, val displayName: String) {
-    SNES(0x2017, "SNES Controller") {
+enum class NsoPadModel(val productId: Int, val displayName: String, val hasSelect: Boolean) {
+    SNES(0x2017, "SNES Controller", hasSelect = true) {
         override fun decode(report: ByteArray, center: StickCenter?): VirtualPadState {
             val right = report.u8(3)
             val shared = report.u8(4)
@@ -29,7 +29,7 @@ enum class NsoPadModel(val productId: Int, val displayName: String) {
             )
         }
     },
-    N64(0x2019, "N64 Controller") {
+    N64(0x2019, "N64 Controller", hasSelect = false) {
         override fun decode(report: ByteArray, center: StickCenter?): VirtualPadState {
             val right = report.u8(3)
             val shared = report.u8(4)

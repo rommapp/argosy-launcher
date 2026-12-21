@@ -375,7 +375,10 @@ class AmbientLedManager @Inject constructor(
                 } else if (currentState.leftSideColors != null && currentState.rightSideColors != null) {
                     Pair(currentState.leftSideColors.mid, currentState.rightSideColors.mid)
                 } else {
-                    Pair(currentState.uiLeftColor, currentState.uiRightColor)
+                    Pair(
+                        currentState.hoverLeftColor ?: currentState.uiLeftColor,
+                        currentState.hoverRightColor ?: currentState.uiRightColor
+                    )
                 }
             }
         }

@@ -156,7 +156,8 @@ class GameLaunchDelegateTest {
         permissionWatch = permissionWatch,
         romMRepository = mockk(relaxed = true),
         gameScreenMemory = mockk(relaxed = true),
-        fileAccess = fileAccess
+        fileAccess = fileAccess,
+        launchLedColors = mockk(relaxed = true)
     )
 
     @Test

@@ -137,7 +137,8 @@ class GameLaunchDelegate @Inject constructor(
     private val permissionWatch: com.nendo.argosy.data.permissions.PermissionWatch,
     private val romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository,
     private val gameScreenMemory: GameScreenMemory,
-    private val fileAccess: com.nendo.argosy.data.storage.FileAccessLayer
+    private val fileAccess: com.nendo.argosy.data.storage.FileAccessLayer,
+    private val launchLedColors: LaunchLedColors
 ) {
     companion object {
         private const val EMULATOR_KILL_DELAY_MS = 500L
@@ -348,6 +349,7 @@ class GameLaunchDelegate @Inject constructor(
                     onLaunchFailed()
                     return@launch
                 }
+                launchLedColors.holdFor(gameId)
                 if (isSessionEnding || playSessionTracker.pendingSessionConflict.value != null) {
                     ticket.step(LaunchStep.Save(SyncProgress.PreLaunch.CheckingSave(channelName)))
                     combine(

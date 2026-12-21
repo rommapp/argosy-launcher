@@ -178,6 +178,12 @@ class GradientExtractionDelegate @Inject constructor(
 
     fun getGradient(gameId: Long): Pair<Color, Color>? = games.flow.value[gameId]
 
+    suspend fun loadGradient(gameId: Long): Pair<Color, Color>? {
+        getGradient(gameId)?.let { return it }
+        loadPersistedGradientsImmediate(listOf(gameId))
+        return getGradient(gameId)
+    }
+
     fun hasGradient(gameId: Long): Boolean = games.has(gameId)
 
     fun getMediaGradient(itemId: String): Pair<Color, Color>? = media.flow.value[itemId]

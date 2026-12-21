@@ -8,6 +8,7 @@ import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -19,6 +20,7 @@ enum class SavePathSource {
     PER_GAME,
     USER_OVERRIDE,
     RETROARCH_CFG,
+    EMULATOR_CONFIG,
     EVALUATED_DEFAULT,
     REGISTRY_DEFAULT,
     NONE
@@ -62,6 +64,7 @@ data class SavePathResolution(
 ) {
     val isRetroArchManaged: Boolean get() = source == SavePathSource.RETROARCH_CFG
     val isEvaluatedDefault: Boolean get() = source == SavePathSource.EVALUATED_DEFAULT
+    val isEmulatorReported: Boolean get() = source == SavePathSource.EMULATOR_CONFIG
     val isFallbackDefault: Boolean
         get() = isEvaluatedDefault && preferredPath != null && basePath != preferredPath
 }
@@ -99,6 +102,11 @@ open class SavePathAuthority @Inject constructor(
         PspShapeRule(),
         FlatSaveShapeRule()
     )
+
+    /**
+     * The save-config id of every user save path set or cleared.
+     */
+    open val savePathChanges: Flow<String> get() = emulatorSaveConfigRepository.savePathChanges
 
     /**
      * The save layout for this request, always platform-aware. A multi-platform emulator resolves
@@ -175,6 +183,13 @@ open class SavePathAuthority @Inject constructor(
         }?.takeIf { it.isNotBlank() }
         if (override != null) {
             return resolution(config, configId, override, SavePathSource.USER_OVERRIDE, request)
+        }
+
+        val reported = configId
+            ?.let { emulatorSaveConfigRepository.resolveConfigSavePath(it, request.emulatorPackage) }
+            ?.takeIf { it.isNotBlank() }
+        if (reported != null) {
+            return resolution(config, configId, reported, SavePathSource.EMULATOR_CONFIG, request)
         }
 
         val candidates = candidatePaths(config, request.emulatorPackage)

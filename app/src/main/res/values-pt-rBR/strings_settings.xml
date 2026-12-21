@@ -3341,6 +3341,14 @@
     <string name="settings_platform_rom_path_title">Caminho da ROM</string>
     <string name="settings_platform_save_path_title">Caminho de saves</string>
     <string name="settings_platform_save_path_blocked">O Android bloqueia esta pasta. Escolha uma pasta de saves que o Argosy possa ler.</string>
+    <string name="settings_platform_save_path_named_title">Caminho de saves: %1$s</string>
+    <string name="settings_platform_save_path_extra_title">Caminho de saves: %1$s</string>
+    <plurals name="settings_platform_save_path_extra_games">
+        <item quantity="one">Usado por %d jogo</item>
+        <item quantity="many">Usado por %d jogos</item>
+        <item quantity="other">Usado por %d jogos</item>
+    </plurals>
+    <string name="settings_platform_save_path_builtin_layout">O Argosy adiciona %1$s dentro da pasta que você escolher</string>
     <string name="settings_platform_state_path_title">Caminho de states</string>
     <string name="settings_platform_retroarch_config_loaded">De %1$s</string>
     <string name="settings_platform_retroarch_config_unreadable">%1$s não pôde ser lido -- defina a pasta usada pelo RetroArch</string>

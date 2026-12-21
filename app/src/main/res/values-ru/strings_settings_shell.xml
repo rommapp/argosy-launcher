@@ -165,6 +165,7 @@
     <string name="settings_shell_filebrowser_peanuts_build_folder_title">Папка сборок Peanuts</string>
     <string name="settings_shell_filebrowser_save_path_title">Путь сохранения</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">Путь сохранения %1$s</string>
+    <string name="settings_shell_filebrowser_emulator_save_path_title">Путь сохранения %1$s</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">Путь состояний %1$s</string>
     <string name="settings_shell_filebrowser_builtin_save_path_title">Встроенный путь сохранения</string>
     <string name="settings_shell_filebrowser_builtin_state_path_title">Встроенный путь состояний</string>

@@ -2067,6 +2067,15 @@
     <string name="settings_platform_rom_path_title">Путь ROM</string>
     <string name="settings_platform_save_path_title">Путь сохранения</string>
     <string name="settings_platform_save_path_blocked">Android блокирует эту папку. Выберите папку сохранений, доступную Argosy.</string>
+    <string name="settings_platform_save_path_named_title">Путь сохранения: %1$s</string>
+    <string name="settings_platform_save_path_extra_title">Путь сохранения: %1$s</string>
+    <plurals name="settings_platform_save_path_extra_games">
+        <item quantity="one">Используется в %d игре</item>
+        <item quantity="few">Используется в %d играх</item>
+        <item quantity="many">Используется в %d играх</item>
+        <item quantity="other">Используется в %d игры</item>
+    </plurals>
+    <string name="settings_platform_save_path_builtin_layout">Argosy добавит %1$s внутри выбранной папки</string>
     <string name="settings_platform_state_path_title">Путь состояний</string>
     <string name="settings_platform_retroarch_config_loaded">Из %1$s</string>
     <string name="settings_platform_retroarch_config_unreadable">%1$s не удалось прочитать - задайте папку, которую использует RetroArch</string>

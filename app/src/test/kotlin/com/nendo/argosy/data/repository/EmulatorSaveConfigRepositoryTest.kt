@@ -28,7 +28,10 @@ private const val CHOSEN = "/sd/psp-saves"
 class EmulatorSaveConfigRepositoryTest {
 
     private val dao: EmulatorSaveConfigDao = mockk(relaxed = true)
-    private val repo = EmulatorSaveConfigRepository(dao)
+    private val configFolders = io.mockk.mockk<com.nendo.argosy.data.emulator.savepath.EmulatorConfigSaveFolders> {
+        io.mockk.coEvery { saveRootFor(any(), any()) } returns null
+    }
+    private val repo = EmulatorSaveConfigRepository(dao, configFolders)
 
     @Before
     fun setUp() {
@@ -125,6 +128,18 @@ class EmulatorSaveConfigRepositoryTest {
         repo.resetSavePath("ppsspp")
 
         coVerify { dao.delete("ppsspp") }
+    }
+
+    @Test
+    fun `clearing the user choice clears the row that supplied it and nothing when there is none`() = runTest {
+        coEvery { dao.getByEmulator("ppsspp") } returns userRow()
+        repo.resetUserSavePath("ppsspp", "psp")
+        coVerify { dao.delete("ppsspp") }
+
+        coEvery { dao.getByEmulator("eden") } returns null
+        coEvery { dao.getAll() } returns emptyList()
+        repo.resetUserSavePath("eden", "switch")
+        coVerify(exactly = 0) { dao.delete("eden") }
     }
 
     @Test

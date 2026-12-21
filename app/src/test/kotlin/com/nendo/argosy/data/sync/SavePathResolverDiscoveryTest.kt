@@ -94,7 +94,10 @@ class SavePathResolverDiscoveryTest {
         every { saveHandlerRegistry.getFolderHandler(any()) } returns null
         coEvery { saveUnitResolver.resolve(any(), any(), any(), any(), any(), any()) } returns null
 
-        val saveConfigRepository = com.nendo.argosy.data.repository.EmulatorSaveConfigRepository(emulatorSaveConfigDao)
+        val saveConfigRepository = com.nendo.argosy.data.repository.EmulatorSaveConfigRepository(
+            emulatorSaveConfigDao,
+            io.mockk.mockk { io.mockk.coEvery { saveRootFor(any(), any()) } returns null }
+        )
         val libretroSavePaths = com.nendo.argosy.data.emulator.LibretroSavePathResolver(
             context, platformLibretroSettingsDao, builtinPreferences
         )

@@ -248,6 +248,9 @@
     <string name="settings_shell_filebrowser_peanuts_build_folder_title">Peanuts Build Folder</string>
     <string name="settings_shell_filebrowser_save_path_title">Save Path</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">%1$s Save Path</string>
+    <!-- Title of the folder picker for one emulator's save folder. "Save" is a noun (saved game
+         data). %1$s is the emulator's name and is not translated. -->
+    <string name="settings_shell_filebrowser_emulator_save_path_title">%1$s Save Path</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">%1$s State Path</string>
     <string name="settings_shell_filebrowser_builtin_save_path_title">Built-in Save Path</string>
     <string name="settings_shell_filebrowser_builtin_state_path_title">Built-in State Path</string>

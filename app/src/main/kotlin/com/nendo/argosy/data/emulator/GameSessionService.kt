@@ -152,6 +152,20 @@ class GameSessionService : Service() {
                 Logger.debug(TAG, "Media playback type updated for gameId=$currentGameId | musicPlaying=${musicPlaying.get()}")
                 return START_NOT_STICKY
             }
+            ACTION_REWATCH -> {
+                val watchPaths = intent?.getStringArrayExtra(EXTRA_WATCH_PATHS)?.toList().orEmpty()
+                val savePath = intent?.getStringExtra(EXTRA_SAVE_PATH)
+                currentSavePath = savePath
+                stopWatching()
+                removeOverlay()
+                if (watchPaths.isNotEmpty()) {
+                    watchRoot = File(watchPaths.first())
+                    watchPaths.forEach { startWatching(File(it)) }
+                    startMirrorRefresh(savePath)
+                }
+                Logger.debug(TAG, "Save watch re-pointed for gameId=$currentGameId | watchPaths=$watchPaths")
+                return START_NOT_STICKY
+            }
             ACTION_UPDATE_HARDCORE -> {
                 currentIsHardcore = intent?.getBooleanExtra(EXTRA_IS_HARDCORE, false) ?: false
                 currentChannelName = intent?.getStringExtra(EXTRA_CHANNEL_NAME)
@@ -818,6 +832,7 @@ class GameSessionService : Service() {
         private const val ACTION_STOP = "com.nendo.argosy.STOP_GAME_SESSION"
         private val awaitingForeground = java.util.concurrent.atomic.AtomicBoolean(false)
         private const val ACTION_UPDATE_HARDCORE = "com.nendo.argosy.UPDATE_GAME_SESSION_HARDCORE"
+        private const val ACTION_REWATCH = "com.nendo.argosy.REWATCH_GAME_SESSION_SAVES"
         private const val ACTION_UPDATE_MEDIA_PLAYBACK = "com.nendo.argosy.UPDATE_GAME_SESSION_MEDIA_PLAYBACK"
         private val musicPlaying = java.util.concurrent.atomic.AtomicBoolean(false)
         private val sessionInForeground = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -889,6 +904,15 @@ class GameSessionService : Service() {
          * confirmed hardcore flag. Plain startService: the service is already in the foreground,
          * and a redelivered update must not stand in for the session start intent.
          */
+        fun rewatch(context: Context, watchPaths: List<String>, savePath: String?) {
+            val intent = Intent(context, GameSessionService::class.java).apply {
+                action = ACTION_REWATCH
+                putExtra(EXTRA_WATCH_PATHS, watchPaths.toTypedArray())
+                putExtra(EXTRA_SAVE_PATH, savePath)
+            }
+            context.startService(intent)
+        }
+
         fun updateHardcore(context: Context, isHardcore: Boolean, channelName: String?) {
             val intent = Intent(context, GameSessionService::class.java).apply {
                 action = ACTION_UPDATE_HARDCORE

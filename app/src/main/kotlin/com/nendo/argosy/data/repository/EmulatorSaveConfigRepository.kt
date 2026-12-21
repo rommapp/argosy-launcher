@@ -3,8 +3,12 @@ package com.nendo.argosy.data.repository
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.savepath.EmulatorConfigSaveFolders
 import com.nendo.argosy.data.local.dao.EmulatorSaveConfigDao
 import com.nendo.argosy.data.local.entity.EmulatorSaveConfigEntity
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import java.io.File
 import java.time.Instant
 import javax.inject.Inject
@@ -12,8 +16,16 @@ import javax.inject.Singleton
 
 @Singleton
 class EmulatorSaveConfigRepository @Inject constructor(
-    private val emulatorSaveConfigDao: EmulatorSaveConfigDao
+    private val emulatorSaveConfigDao: EmulatorSaveConfigDao,
+    private val configSaveFolders: EmulatorConfigSaveFolders
 ) {
+    private val _savePathChanges = MutableSharedFlow<String>(extraBufferCapacity = CHANGE_BUFFER)
+
+    /**
+     * The save-config id of every user save path set or cleared, as it is written.
+     */
+    val savePathChanges: SharedFlow<String> = _savePathChanges.asSharedFlow()
+
     suspend fun getByEmulator(emulatorId: String): EmulatorSaveConfigEntity? =
         emulatorSaveConfigDao.getByEmulator(emulatorId)
 
@@ -60,11 +72,21 @@ class EmulatorSaveConfigRepository @Inject constructor(
     suspend fun resolveUserSavePath(emulatorId: String, platformSlug: String?, emulatorPackage: String?): String? =
         storedUserSavePath(emulatorId, platformSlug)?.let { SavePathRegistry.pathForPackage(it, emulatorPackage) }
 
-    private suspend fun storedUserSavePath(emulatorId: String, platformSlug: String?): String? {
+    /**
+     * Clears the user choice [resolveUserSavePath] answers with for [emulatorId], including one
+     * inherited from a sibling build of the same emulator.
+     */
+    suspend fun resetUserSavePath(emulatorId: String, platformSlug: String?) {
+        val source = userSavePathSource(emulatorId, platformSlug) ?: return
+        resetSavePath(source.emulatorId)
+    }
+
+    private suspend fun storedUserSavePath(emulatorId: String, platformSlug: String?): String? =
+        userSavePathSource(emulatorId, platformSlug)?.savePathPattern
+
+    private suspend fun userSavePathSource(emulatorId: String, platformSlug: String?): EmulatorSaveConfigEntity? {
         emulatorSaveConfigDao.getByEmulator(emulatorId)
-            ?.takeIf { it.isUserOverride }
-            ?.savePathPattern
-            ?.takeIf { it.isNotBlank() }
+            ?.takeIf { it.isUserOverride && it.savePathPattern.isNotBlank() }
             ?.let { return it }
 
         if (EmulatorRegistry.getById(emulatorId) == null) return null
@@ -81,15 +103,25 @@ class EmulatorSaveConfigRepository @Inject constructor(
             .firstOrNull {
                 it.emulatorId in siblings && it.isUserOverride && it.savePathPattern.isNotBlank()
             }
-            ?.savePathPattern
     }
 
     /**
-     * The packaged folder Argosy settled on for [emulatorId] when no user choice exists. Written
-     * once by [setEvaluatedSavePath] and cleared only by [resetSavePath], so the answer holds
-     * across sessions instead of following whichever folder happens to be readable today.
+     * The folder Argosy uses for [emulatorId] when no user choice exists: the one the installed
+     * emulator reports in its own settings, else the packaged folder Argosy settled on, which
+     * [setEvaluatedSavePath] writes once and only [resetSavePath] clears.
      */
     suspend fun resolveEvaluatedSavePath(emulatorId: String, emulatorPackage: String?): String? =
+        configSaveFolders.saveRootFor(emulatorId, emulatorPackage)
+            ?: storedEvaluatedSavePath(emulatorId, emulatorPackage)
+
+    /**
+     * The folder the installed emulator reports in its own settings, or null when it reports none
+     * Argosy can read.
+     */
+    suspend fun resolveConfigSavePath(emulatorId: String, emulatorPackage: String?): String? =
+        configSaveFolders.saveRootFor(emulatorId, emulatorPackage)
+
+    private suspend fun storedEvaluatedSavePath(emulatorId: String, emulatorPackage: String?): String? =
         emulatorSaveConfigDao.getByEmulator(emulatorId)
             ?.takeIf { it.isAutoDetected && !it.isUserOverride }
             ?.savePathPattern
@@ -141,6 +173,7 @@ class EmulatorSaveConfigRepository @Inject constructor(
                 lastVerifiedAt = Instant.now()
             )
         )
+        _savePathChanges.emit(emulatorId)
     }
 
     suspend fun setSavesBesideRom(emulatorId: String, enabled: Boolean) {
@@ -171,6 +204,7 @@ class EmulatorSaveConfigRepository @Inject constructor(
         } else {
             emulatorSaveConfigDao.delete(emulatorId)
         }
+        _savePathChanges.emit(emulatorId)
     }
 
     suspend fun setStatePath(emulatorId: String, path: String) {
@@ -230,5 +264,9 @@ class EmulatorSaveConfigRepository @Inject constructor(
         } else {
             emulatorSaveConfigDao.delete(emulatorId)
         }
+    }
+
+    private companion object {
+        const val CHANGE_BUFFER = 8
     }
 }

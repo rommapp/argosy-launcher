@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
+import com.nendo.argosy.data.local.dao.GameOverridePackageCount
 import com.nendo.argosy.data.local.dao.PlatformDisplayTarget
 import com.nendo.argosy.data.local.dao.PlatformGameTargetCount
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
@@ -17,6 +18,13 @@ class EmulatorConfigRepository @Inject constructor(
 
     suspend fun getDefaultForPlatform(platformId: Long): EmulatorConfigEntity? =
         emulatorConfigDao.getDefaultForPlatform(platformId)
+
+    /**
+     * Packages that per-game overrides launch on [platformId]'s system, each with how many
+     * games use it.
+     */
+    suspend fun getGameOverridePackages(platformId: Long): List<GameOverridePackageCount> =
+        emulatorConfigDao.getGameOverridePackages(platformId)
 
     suspend fun getGlobalDefault(): EmulatorConfigEntity? =
         emulatorConfigDao.getGlobalDefault()

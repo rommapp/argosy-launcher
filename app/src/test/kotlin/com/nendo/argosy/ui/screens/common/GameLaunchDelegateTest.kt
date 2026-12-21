@@ -157,7 +157,8 @@ class GameLaunchDelegateTest {
         romMRepository = mockk(relaxed = true),
         gameScreenMemory = mockk(relaxed = true),
         fileAccess = fileAccess,
-        launchLedColors = mockk(relaxed = true)
+        launchLedColors = mockk(relaxed = true),
+        saveFolderMismatchCheck = mockk { coEvery { find(any(), any(), any()) } returns null }
     )
 
     @Test

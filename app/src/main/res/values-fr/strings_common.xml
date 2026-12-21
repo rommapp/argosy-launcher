@@ -1404,6 +1404,12 @@
     <string name="ui_launch_overlay_setup_folder_message">%1$s ne peut sauvegarder à côté des jeux que dans un dossier qui lui a été donné. Dans %1$s, ouvrez Game > Load > Pick Folder et choisissez %2$s. D\'ici là, les sauvegardes de ce jeu ne sont pas synchronisées.</string>
     <string name="ui_launch_overlay_setup_folder_play_label">Jouer maintenant</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">Les sauvegardes se synchronisent une fois le dossier choisi</string>
+    <string name="ui_launch_overlay_save_folder_title">%1$s sauvegarde ailleurs</string>
+    <string name="ui_launch_overlay_save_folder_message">%1$s sauvegarde dans %2$s. Argosy est réglé pour synchroniser %3$s.</string>
+    <string name="ui_launch_overlay_save_folder_use_label">Utiliser le dossier de %1$s</string>
+    <string name="ui_launch_overlay_save_folder_use_subtitle">Les sauvegardes se synchronisent depuis le dossier où écrit %1$s</string>
+    <string name="ui_launch_overlay_save_folder_keep_label">Garder mon dossier</string>
+    <string name="ui_launch_overlay_save_folder_keep_subtitle">Argosy continue de synchroniser le dossier que vous avez choisi</string>
     <string name="ui_launch_overlay_running_close_label">Fermer et lancer</string>
     <string name="ui_launch_overlay_running_close_subtitle">La progression non sauvegardée du jeu en cours sera perdue</string>
     <string name="ui_game_card_running">En cours</string>

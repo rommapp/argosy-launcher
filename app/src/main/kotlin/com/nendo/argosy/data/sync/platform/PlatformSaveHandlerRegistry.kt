@@ -5,6 +5,7 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.savepath.Pcsx2CardBase
+import com.nendo.argosy.data.emulator.savepath.SaveTreeSnap
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
@@ -149,13 +150,14 @@ class PlatformSaveHandlerRegistry @Inject constructor(
 
     /**
      * Resolve a path the user picked to the root their platform actually scans from, so
-     * choosing a parent or a child of it lands in the same place. Returns the path unchanged
-     * for platforms that do not define a layout.
+     * choosing a parent, a child or a sibling of it lands in the same place. Returns the path
+     * unchanged for emulators whose packaged paths describe no folder tree.
      */
-    fun normalizeUserChosenSavePath(emulatorId: String, path: String): String {
-        val handler = getFolderHandlerForEmulator(emulatorId) ?: return path
-        val config = SavePathRegistry.getConfig(emulatorId) ?: return path
-        val resolved = handler.resolveBasePath(config, path) ?: return path
+    fun normalizeUserChosenSavePath(emulatorId: String, platformSlug: String, path: String): String {
+        val config = SavePathRegistry.getConfigForPlatform(emulatorId, platformSlug) ?: return path
+        val snapped = SaveTreeSnap.snap(path, SaveTreeSnap.chainsFor(config), fal::isDirectory)
+        val handler = getFolderHandlerForEmulator(emulatorId)
+        val resolved = handler?.resolveBasePath(config, snapped) ?: snapped
         if (resolved != path) {
             Logger.debug(TAG, "normalizeUserChosenSavePath: chosen=$path, resolved=$resolved, emulator=$emulatorId")
         }

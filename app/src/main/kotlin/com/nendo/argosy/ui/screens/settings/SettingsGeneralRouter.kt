@@ -8,6 +8,7 @@ import com.nendo.argosy.data.model.GameButtonGesture
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.InstalledEmulator
 import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.savepath.SaveTreeSnap
 import com.nendo.argosy.data.remote.romm.ConnectionState
 import com.nendo.argosy.ui.input.HapticPattern
 import com.nendo.argosy.ui.components.HomeLayoutSettingField
@@ -782,9 +783,7 @@ internal fun routeSetPlatformSavePath(vm: SettingsViewModel, platformId: Long, b
     val emulatorConfig = vm.emulatorDelegate.state.value.platforms.find { it.platform.id == platformId }
     if (emulatorId == EmulatorRegistry.BUILTIN_ID) {
         vm.viewModelScope.launch {
-            val current = vm.libretroSettingsRepo.getByPlatformId(platformId)
-                ?: PlatformLibretroSettingsEntity(platformId = platformId)
-            vm.libretroSettingsRepo.upsert(current.copy(savePath = basePath))
+            routeWriteBuiltinPlatformSavePath(vm, platformId, storageConfig.platformSlug, basePath)
             val evaluatedPath = routeComputeEvaluatedSavePath(vm, platformId, null)
             vm.storageDelegate.updatePlatformSavePath(platformId, evaluatedPath?.path, true)
             vm.emulatorDelegate.setModalSavePath(emulatorId, evaluatedPath?.path, isUserOverride = true)
@@ -810,11 +809,7 @@ internal fun routeResetPlatformSavePath(vm: SettingsViewModel, platformId: Long)
     val emulatorConfig = vm.emulatorDelegate.state.value.platforms.find { it.platform.id == platformId }
     if (emulatorId == EmulatorRegistry.BUILTIN_ID) {
         vm.viewModelScope.launch {
-            vm.libretroSettingsRepo.getByPlatformId(platformId)?.let { current ->
-                val updated = current.copy(savePath = null)
-                if (updated.hasAnyOverrides()) vm.libretroSettingsRepo.upsert(updated)
-                else vm.libretroSettingsRepo.deleteByPlatformId(platformId)
-            }
+            routeClearBuiltinPlatformSavePath(vm, platformId)
             val defaultPath = routeComputeEvaluatedSavePath(vm, platformId, null)
             val stillOverridden = defaultPath != null &&
                 vm.libretroSettingsRepo.getBuiltinEmulatorSettings().first().customSavePath != null
@@ -838,6 +833,63 @@ internal fun routeResetPlatformSavePath(vm: SettingsViewModel, platformId: Long)
             isEvaluatedDefault = defaultPath?.isEvaluatedDefault == true,
             isFallbackDefault = defaultPath?.isFallbackDefault == true
         )
+    }
+}
+
+internal fun routeSetEmulatorTargetSavePath(vm: SettingsViewModel, target: EmulatorSavePathTarget, basePath: String) {
+    val entry = target.entry
+    if (entry.saveConfigId == EmulatorRegistry.BUILTIN_ID) {
+        vm.viewModelScope.launch {
+            routeWriteBuiltinPlatformSavePath(vm, target.platformId, target.platformSlug, basePath)
+            vm.loadSettings()
+        }
+        return
+    }
+    vm.emulatorDelegate.setEmulatorSavePath(
+        scope = vm.viewModelScope,
+        emulatorId = entry.emulatorId,
+        path = basePath,
+        platformSlug = target.platformSlug,
+        emulatorPackage = entry.emulatorPackage
+    ) { vm.loadSettings() }
+}
+
+internal fun routeResetEmulatorTargetSavePath(vm: SettingsViewModel, target: EmulatorSavePathTarget) {
+    val entry = target.entry
+    if (entry.saveConfigId == EmulatorRegistry.BUILTIN_ID) {
+        vm.viewModelScope.launch {
+            routeClearBuiltinPlatformSavePath(vm, target.platformId)
+            vm.loadSettings()
+        }
+        return
+    }
+    vm.emulatorDelegate.resetEmulatorSavePath(
+        scope = vm.viewModelScope,
+        emulatorId = entry.emulatorId,
+        platformSlug = target.platformSlug,
+        emulatorPackage = entry.emulatorPackage
+    ) { vm.loadSettings() }
+}
+
+private suspend fun routeWriteBuiltinPlatformSavePath(
+    vm: SettingsViewModel,
+    platformId: Long,
+    platformSlug: String,
+    basePath: String
+) {
+    val current = vm.libretroSettingsRepo.getByPlatformId(platformId)
+        ?: PlatformLibretroSettingsEntity(platformId = platformId)
+    val chains = SavePathRegistry.getConfigForPlatform(EmulatorRegistry.BUILTIN_ID, platformSlug)
+        ?.let { SaveTreeSnap.chainsFor(it) }
+        .orEmpty()
+    vm.libretroSettingsRepo.upsert(current.copy(savePath = SaveTreeSnap.baseAbove(basePath, chains)))
+}
+
+private suspend fun routeClearBuiltinPlatformSavePath(vm: SettingsViewModel, platformId: Long) {
+    vm.libretroSettingsRepo.getByPlatformId(platformId)?.let { current ->
+        val updated = current.copy(savePath = null)
+        if (updated.hasAnyOverrides()) vm.libretroSettingsRepo.upsert(updated)
+        else vm.libretroSettingsRepo.deleteByPlatformId(platformId)
     }
 }
 

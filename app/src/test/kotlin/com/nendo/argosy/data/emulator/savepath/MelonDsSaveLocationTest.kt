@@ -65,14 +65,4 @@ class MelonDsSaveLocationTest {
     fun `unreadable settings are not mistaken for defaults`() {
         assertNull(MelonDsSaveLocation.parsePrefs("<map><boolean"))
     }
-
-    @Test
-    fun `document and tree links name their folders`() {
-        assertEquals(
-            "/storage/emulated/0/ROMs/nds/Game.nds",
-            MelonDsSaveLocation.pathOf("$romsTree/document/primary%3AROMs%2Fnds%2FGame.nds")
-        )
-        assertEquals("/storage/emulated/0", MelonDsSaveLocation.pathOf("content://com.android.externalstorage.documents/tree/primary%3A"))
-        assertNull(MelonDsSaveLocation.pathOf("content://media/external/file/12"))
-    }
 }

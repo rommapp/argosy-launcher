@@ -223,7 +223,9 @@ data class PlatformEmulatorConfig(
     val hasSecondaryDisplay: Boolean = false,
     val biosEmulatorId: String? = null,
     val biosEmulatorName: String? = null,
-    val biosFolder: PlatformBiosFolder? = null
+    val biosFolder: PlatformBiosFolder? = null,
+    val extraSavePaths: List<ExtraSavePathEntry> = emptyList(),
+    val builtinSaveLayout: String? = null
 ) {
     val hasInstalledEmulators: Boolean get() = availableEmulators.isNotEmpty()
     val isRetroArchSelected: Boolean get() = selectedEmulatorPackage?.startsWith("com.retroarch") == true
@@ -234,7 +236,30 @@ data class PlatformEmulatorConfig(
     val showLegacyModeOption: Boolean get() = effectiveEmulatorId == "drastic"
     val showDisplayTargetOption: Boolean get() = com.nendo.argosy.data.emulator.EmulatorSettingScope
         .showsDisplayTarget(hasSecondaryDisplay)
+
+    fun savePathTarget(entry: ExtraSavePathEntry): EmulatorSavePathTarget =
+        EmulatorSavePathTarget(platform.id, platform.slug, entry)
 }
+
+/**
+ * A save folder for an emulator that per-game overrides launch on a platform whose own emulator
+ * is a different one. [saveConfigId] keys the save configuration; [emulatorId] is the emulator.
+ */
+data class ExtraSavePathEntry(
+    val emulatorId: String,
+    val saveConfigId: String,
+    val emulatorPackage: String,
+    val emulatorName: String,
+    val effectiveSavePath: String?,
+    val isUserOverride: Boolean,
+    val gameCount: Int
+)
+
+data class EmulatorSavePathTarget(
+    val platformId: Long,
+    val platformSlug: String,
+    val entry: ExtraSavePathEntry
+)
 
 /**
  * The BIOS folder the platform's launch emulator reads, as the BIOS section shows it. [path] is

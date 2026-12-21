@@ -358,6 +358,12 @@ private fun LaunchOverlayContent(
                     onAnswer = onAnswer,
                     onCancel = onCancel
                 )
+                is LaunchStep.SaveFolderMismatch -> SaveFolderMismatchContent(
+                    question = step,
+                    focusIndex = promptFocus,
+                    onAnswer = onAnswer,
+                    onCancel = onCancel
+                )
                 is LaunchStep.MakeRoom -> MakeRoomContent(
                     step = step,
                     focusIndex = promptFocus,
@@ -522,6 +528,38 @@ private fun EmulatorSetupContent(
                 description = stringResource(R.string.ui_launch_overlay_setup_folder_play_subtitle),
                 onClick = { onAnswer(option) }
             )
+        },
+        focusIndex = focusIndex,
+        onCancel = onCancel
+    )
+}
+
+@Composable
+private fun SaveFolderMismatchContent(
+    question: LaunchStep.SaveFolderMismatch,
+    focusIndex: Int,
+    onAnswer: (LaunchPromptOption) -> Unit,
+    onCancel: () -> Unit
+) {
+    val reported = StoragePathUtils.extractVolumeAndPath(question.reportedFolder)?.second ?: question.reportedFolder
+    val chosen = StoragePathUtils.extractVolumeAndPath(question.chosenFolder)?.second ?: question.chosenFolder
+    LaunchQuestionCard(
+        title = stringResource(R.string.ui_launch_overlay_save_folder_title, question.emulatorName),
+        message = stringResource(R.string.ui_launch_overlay_save_folder_message, question.emulatorName, reported, chosen),
+        choices = question.options.mapNotNull { option ->
+            when (option) {
+                LaunchPromptOption.USE_EMULATOR_SAVE_FOLDER -> LaunchQuestionChoice(
+                    label = stringResource(R.string.ui_launch_overlay_save_folder_use_label, question.emulatorName),
+                    description = stringResource(R.string.ui_launch_overlay_save_folder_use_subtitle, question.emulatorName),
+                    onClick = { onAnswer(option) }
+                )
+                LaunchPromptOption.KEEP_CHOSEN_SAVE_FOLDER -> LaunchQuestionChoice(
+                    label = stringResource(R.string.ui_launch_overlay_save_folder_keep_label),
+                    description = stringResource(R.string.ui_launch_overlay_save_folder_keep_subtitle),
+                    onClick = { onAnswer(option) }
+                )
+                else -> null
+            }
         },
         focusIndex = focusIndex,
         onCancel = onCancel

@@ -307,6 +307,8 @@ class SettingsViewModel @Inject constructor(
     val launchPlatformBuiltinSavePathPicker: SharedFlow<Long> = _launchPlatformBuiltinSavePathPicker
     private val _launchPlatformBuiltinStatePathPicker = MutableSharedFlow<Long>()
     val launchPlatformBuiltinStatePathPicker: SharedFlow<Long> = _launchPlatformBuiltinStatePathPicker
+    private val _launchEmulatorSavePathPicker = MutableSharedFlow<EmulatorSavePathTarget>()
+    val launchEmulatorSavePathPicker: SharedFlow<EmulatorSavePathTarget> = _launchEmulatorSavePathPicker
 
     fun openBuiltinSavePathBrowser() { viewModelScope.launch { _launchBuiltinSavePathPicker.emit(Unit) } }
     fun openBuiltinStatePathBrowser() { viewModelScope.launch { _launchBuiltinStatePathPicker.emit(Unit) } }
@@ -2669,6 +2671,16 @@ class SettingsViewModel @Inject constructor(
     fun launchSavePathPicker(platformId: Long) {
         storageDelegate.emitSavePathPicker(viewModelScope, platformId)
     }
+
+    fun launchSavePathPicker(target: EmulatorSavePathTarget) {
+        viewModelScope.launch { _launchEmulatorSavePathPicker.emit(target) }
+    }
+
+    fun setEmulatorTargetSavePath(target: EmulatorSavePathTarget, basePath: String) =
+        routeSetEmulatorTargetSavePath(this, target, basePath)
+
+    fun resetEmulatorTargetSavePath(target: EmulatorSavePathTarget) =
+        routeResetEmulatorTargetSavePath(this, target)
 
     fun launchStatePathPicker(platformId: Long) {
         storageDelegate.emitStatePathPicker(viewModelScope, platformId)

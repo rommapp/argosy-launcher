@@ -1974,6 +1974,13 @@
     <string name="settings_platform_rom_path_title">ROM-Pfad</string>
     <string name="settings_platform_save_path_title">Spielstand-Pfad</string>
     <string name="settings_platform_save_path_blocked">Android blockiert diesen Ordner. Wähle einen Spielstand-Ordner, den Argosy lesen kann.</string>
+    <string name="settings_platform_save_path_named_title">Spielstand-Pfad: %1$s</string>
+    <string name="settings_platform_save_path_extra_title">Spielstand-Pfad: %1$s</string>
+    <plurals name="settings_platform_save_path_extra_games">
+        <item quantity="one">Von %d Spiel verwendet</item>
+        <item quantity="other">Von %d Spielen verwendet</item>
+    </plurals>
+    <string name="settings_platform_save_path_builtin_layout">Argosy legt %1$s in dem Ordner an, den du wählst</string>
     <string name="settings_platform_state_path_title">Savestate-Pfad</string>
     <string name="settings_platform_retroarch_config_loaded">Aus %1$s</string>
     <string name="settings_platform_retroarch_config_unreadable">%1$s konnte nicht gelesen werden -- den von RetroArch verwendeten Ordner festlegen</string>

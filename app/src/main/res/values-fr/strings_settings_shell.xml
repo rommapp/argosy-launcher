@@ -163,6 +163,7 @@
     <string name="settings_shell_filebrowser_peanuts_build_folder_title">Dossier des compilations Peanuts</string>
     <string name="settings_shell_filebrowser_save_path_title">Chemin de sauvegarde</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">Chemin de sauvegarde de %1$s</string>
+    <string name="settings_shell_filebrowser_emulator_save_path_title">Chemin de sauvegarde de %1$s</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">Chemin des états de %1$s</string>
     <string name="settings_shell_filebrowser_builtin_save_path_title">Chemin de sauvegarde intégré</string>
     <string name="settings_shell_filebrowser_builtin_state_path_title">Chemin des états intégré</string>

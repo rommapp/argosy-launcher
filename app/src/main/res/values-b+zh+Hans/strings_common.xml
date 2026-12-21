@@ -1285,6 +1285,12 @@
     <string name="ui_launch_overlay_setup_folder_message">%1$s 只能在已授权给它的文件夹中把存档保存在游戏旁边。在 %1$s 中打开 Game > Load > Pick Folder，然后选择 %2$s。在此之前，此游戏的存档不会同步。</string>
     <string name="ui_launch_overlay_setup_folder_play_label">立即游玩</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">选择文件夹后存档即开始同步</string>
+    <string name="ui_launch_overlay_save_folder_title">%1$s 的存档在其他位置</string>
+    <string name="ui_launch_overlay_save_folder_message">%1$s 将存档保存到 %2$s。Argosy 设置为同步 %3$s。</string>
+    <string name="ui_launch_overlay_save_folder_use_label">使用 %1$s 的文件夹</string>
+    <string name="ui_launch_overlay_save_folder_use_subtitle">从 %1$s 写入的文件夹同步存档</string>
+    <string name="ui_launch_overlay_save_folder_keep_label">保留我的文件夹</string>
+    <string name="ui_launch_overlay_save_folder_keep_subtitle">Argosy 继续同步你选择的文件夹</string>
     <string name="ui_launch_overlay_running_close_label">关闭并启动</string>
     <string name="ui_launch_overlay_running_close_subtitle">正在运行的游戏中未保存的进度将会丢失</string>
     <string name="ui_game_card_running">运行中</string>

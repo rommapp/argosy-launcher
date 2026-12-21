@@ -255,7 +255,17 @@ class PlaySessionTracker @Inject constructor(
         if (!com.nendo.argosy.libretro.slot.GameSlots.isSlotProcess) {
             registerLifecycleCallbacks()
             registerScreenReceiver()
+            scope.launch { savePathAuthority.savePathChanges.collect { rewatchSaves(it) } }
         }
+    }
+
+    private suspend fun rewatchSaves(configId: String) {
+        val session = _activeSession.value ?: return
+        if (session.isStream || !sessionServiceStarted.get()) return
+        val game = gameDao.getById(session.gameId) ?: return
+        val watch = saveWatchFor(game, session.emulatorPackage, session.coreName)
+        Logger.info(TAG, "[GameSession] Save path changed mid-session | gameId=${session.gameId}, config=$configId, watchPaths=${watch.watchPaths}")
+        GameSessionService.rewatch(application, watch.watchPaths, watch.savePath)
     }
 
     private suspend fun insertPlaySessionIfAbsent(entity: PlaySessionEntity): Long? {
@@ -776,8 +786,33 @@ class PlaySessionTracker @Inject constructor(
         }
     }
 
+    private class SaveWatch(val emulatorId: String?, val savePath: String?, val watchPaths: List<String>)
+
     private suspend fun startGameSessionService(gameId: Long, emulatorPackage: String, coreName: String?, isHardcore: Boolean, sessionStartTime: Long) {
         val game = gameDao.getById(gameId) ?: return
+        val watch = saveWatchFor(game, emulatorPackage, coreName)
+
+        val liveHardcore = _activeSession.value?.takeIf { it.gameId == gameId }?.isHardcore ?: isHardcore
+        val channelName = snapshotRouter.get().sessionChannel(gameId, liveHardcore, activeSaveRepository.getActiveChannel(gameId))
+
+        Logger.debug(TAG, "[GameSession] Starting service for gameId=$gameId | watchPaths=${watch.watchPaths} | savePath=${watch.savePath} | hardcore=$liveHardcore")
+        GameSessionService.start(
+            context = application,
+            watchPaths = watch.watchPaths,
+            savePath = watch.savePath,
+            gameId = gameId,
+            emulatorId = watch.emulatorId,
+            gameTitle = game.title,
+            channelName = channelName,
+            isHardcore = liveHardcore,
+            sessionStartTime = sessionStartTime,
+            emulatorPackage = emulatorPackage
+        )
+        sessionServiceStarted.set(true)
+    }
+
+    private suspend fun saveWatchFor(game: com.nendo.argosy.data.local.entity.GameEntity, emulatorPackage: String, coreName: String?): SaveWatch {
+        val gameId = game.id
         val emulatorId = emulatorResolver.resolveEmulatorId(emulatorPackage)
         val isVariant = _activeSession.value?.variantFileId != null
 
@@ -834,24 +869,7 @@ class PlaySessionTracker @Inject constructor(
         } else {
             emptyList()
         }
-
-        val liveHardcore = _activeSession.value?.takeIf { it.gameId == gameId }?.isHardcore ?: isHardcore
-        val channelName = snapshotRouter.get().sessionChannel(gameId, liveHardcore, activeSaveRepository.getActiveChannel(gameId))
-
-        Logger.debug(TAG, "[GameSession] Starting service for gameId=$gameId | watchPaths=$watchPaths | savePath=$savePath | hardcore=$liveHardcore")
-        GameSessionService.start(
-            context = application,
-            watchPaths = watchPaths,
-            savePath = savePath,
-            gameId = gameId,
-            emulatorId = emulatorId,
-            gameTitle = game.title,
-            channelName = channelName,
-            isHardcore = liveHardcore,
-            sessionStartTime = sessionStartTime,
-            emulatorPackage = emulatorPackage
-        )
-        sessionServiceStarted.set(true)
+        return SaveWatch(emulatorId, savePath, watchPaths)
     }
 
     suspend fun endSession(stopService: Boolean = true, skipSaveSync: Boolean = false): SessionEndResult =

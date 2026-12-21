@@ -1841,6 +1841,12 @@
     <string name="settings_platform_rom_path_title">ROM路徑</string>
     <string name="settings_platform_save_path_title">存檔路徑</string>
     <string name="settings_platform_save_path_blocked">Android 封鎖了此資料夾。請選擇 Argosy 可以讀取的存檔資料夾。</string>
+    <string name="settings_platform_save_path_named_title">存檔路徑：%1$s</string>
+    <string name="settings_platform_save_path_extra_title">存檔路徑：%1$s</string>
+    <plurals name="settings_platform_save_path_extra_games">
+        <item quantity="other">%d個遊戲使用</item>
+    </plurals>
+    <string name="settings_platform_save_path_builtin_layout">Argosy 會在你選擇的資料夾內加入 %1$s</string>
     <string name="settings_platform_state_path_title">即時存檔路徑</string>
     <string name="settings_platform_retroarch_config_loaded">來自%1$s</string>
     <string name="settings_platform_retroarch_config_unreadable">無法讀取%1$s，請設定RetroArch使用的資料夾</string>

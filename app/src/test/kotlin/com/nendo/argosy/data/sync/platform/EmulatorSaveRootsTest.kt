@@ -6,6 +6,7 @@ import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import com.nendo.argosy.data.emulator.savepath.EmulatorConfigSaveFolders
 import com.nendo.argosy.data.local.dao.EmulatorSaveConfigDao
 import com.nendo.argosy.data.local.entity.EmulatorSaveConfigEntity
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
@@ -46,7 +47,46 @@ class EmulatorSaveRootsTest {
         coEvery { emulatorSaveConfigDao.getAll() } returns emptyList()
         fal = realFsFal()
         every { fal.externalStorageRoots() } returns listOf(internal.absolutePath)
-        saveRoots = EmulatorSaveRoots(context, fal, EmulatorSaveConfigRepository(emulatorSaveConfigDao))
+        coEvery { configFolders.saveRootFor(any(), any()) } returns null
+        saveRoots = EmulatorSaveRoots(context, fal, EmulatorSaveConfigRepository(emulatorSaveConfigDao, configFolders))
+    }
+
+    private val configFolders = mockk<EmulatorConfigSaveFolders>()
+
+    private suspend fun azaharRfRoot(): EmulatorSaveRoot? {
+        val config = SavePathRegistry.getConfigForPlatform("azahar", "3ds") ?: error("Azahar not registered")
+        val layout = SigilSaveHandler.layoutFor("azahar", "3ds") ?: error("Azahar has no Sigil layout")
+        return saveRoots.rootFor(config, "3ds", layout, AZAHAR_RF)
+    }
+
+    @Test
+    fun `the user folder Azahar reports wins over another install's folder`() = runTest {
+        File(internal, "Azahar/sdmc/Nintendo 3DS").mkdirs()
+        val reported = File(internal, "Documents/azaharrf").apply { File(this, "sdmc/Nintendo 3DS").mkdirs() }
+        coEvery { configFolders.saveRootFor("azahar", AZAHAR_RF) } returns "${reported.absolutePath}/sdmc/Nintendo 3DS"
+
+        assertEquals(EmulatorSaveRoot(reported.absolutePath), azaharRfRoot())
+    }
+
+    @Test
+    fun `a folder the user picked wins over the one the emulator reports`() = runTest {
+        val picked = File(internal, "Picked").apply { File(this, "sdmc/Nintendo 3DS").mkdirs() }
+        coEvery { configFolders.saveRootFor("azahar", AZAHAR_RF) } returns "${internal.absolutePath}/Documents/azaharrf/sdmc/Nintendo 3DS"
+        coEvery { emulatorSaveConfigDao.getByEmulator("azahar") } returns EmulatorSaveConfigEntity(
+            emulatorId = "azahar",
+            savePathPattern = "${picked.absolutePath}/sdmc/Nintendo 3DS",
+            isAutoDetected = false,
+            isUserOverride = true
+        )
+
+        assertEquals(EmulatorSaveRoot(picked.absolutePath), azaharRfRoot())
+    }
+
+    @Test
+    fun `with nothing reported the evaluated folder still decides`() = runTest {
+        val wrongInstall = File(internal, "Azahar").apply { File(this, "sdmc/Nintendo 3DS").mkdirs() }
+
+        assertEquals(EmulatorSaveRoot(wrongInstall.absolutePath), azaharRfRoot())
     }
 
     @After
@@ -144,5 +184,9 @@ class EmulatorSaveRootsTest {
 
         assertEquals("citra", layout)
         assertEquals(EmulatorSaveRoot(n3ds.absolutePath), root)
+    }
+
+    private companion object {
+        const val AZAHAR_RF = "io.github.rfandango.azahar"
     }
 }

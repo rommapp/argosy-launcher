@@ -316,6 +316,23 @@ class SavePathAuthorityTest {
     }
 
     @Test
+    fun `the folder the emulator reports beats the evaluated one and loses to the user's`() = runTest {
+        val auth = authority(pspCandidates)
+        nothingStored()
+        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", any()) } returns PPSSPP_SHARED
+        coEvery { saveConfigRepo.resolveConfigSavePath("ppsspp", any()) } returns SD_STICK
+
+        val reported = auth.resolve(psp)
+        assertEquals(SavePathSource.EMULATOR_CONFIG, reported.source)
+        assertEquals(SD_STICK, reported.basePath)
+
+        coEvery { saveConfigRepo.resolveUserSavePath("ppsspp", any(), any()) } returns PPSSPP_OWN
+        val chosen = auth.resolve(psp)
+        assertEquals(SavePathSource.USER_OVERRIDE, chosen.source)
+        assertEquals(PPSSPP_OWN, chosen.basePath)
+    }
+
+    @Test
     fun `a stale evaluated ppsspp folder moves to the live stick`() = runTest {
         val auth = authority(listOf(PPSSPP_SHARED, SD_STICK, PPSSPP_OWN))
         coEvery { saveConfigRepo.resolveUserSavePath(any(), any(), any()) } returns null

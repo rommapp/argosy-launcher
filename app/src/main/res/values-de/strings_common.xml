@@ -1351,6 +1351,12 @@
     <string name="ui_launch_overlay_setup_folder_message">%1$s kann nur neben Spielen in einem freigegebenen Ordner speichern. Öffne in %1$s Game > Load > Pick Folder und wähle %2$s. Bis dahin werden die Spielstände dieses Spiels nicht synchronisiert.</string>
     <string name="ui_launch_overlay_setup_folder_play_label">Jetzt spielen</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">Spielstände werden synchronisiert, sobald der Ordner gewählt ist</string>
+    <string name="ui_launch_overlay_save_folder_title">%1$s speichert woanders</string>
+    <string name="ui_launch_overlay_save_folder_message">%1$s speichert in %2$s. Argosy ist so eingestellt, dass %3$s synchronisiert wird.</string>
+    <string name="ui_launch_overlay_save_folder_use_label">Ordner von %1$s verwenden</string>
+    <string name="ui_launch_overlay_save_folder_use_subtitle">Spielstände werden aus dem Ordner synchronisiert, in den %1$s schreibt</string>
+    <string name="ui_launch_overlay_save_folder_keep_label">Meinen Ordner behalten</string>
+    <string name="ui_launch_overlay_save_folder_keep_subtitle">Argosy synchronisiert weiter den von dir gewählten Ordner</string>
     <string name="ui_launch_overlay_running_close_label">Schließen und starten</string>
     <string name="ui_launch_overlay_running_close_subtitle">Nicht gespeicherter Fortschritt im laufenden Spiel geht verloren</string>
     <string name="ui_game_card_running">Läuft</string>

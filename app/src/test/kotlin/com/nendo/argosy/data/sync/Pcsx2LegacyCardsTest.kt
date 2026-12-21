@@ -83,7 +83,10 @@ class Pcsx2LegacyCardsTest {
 
         fal = realFsFal()
         every { fal.externalStorageRoots() } returns listOf(internal.absolutePath, sd.absolutePath)
-        val repository = EmulatorSaveConfigRepository(emulatorSaveConfigDao)
+        val repository = EmulatorSaveConfigRepository(
+            emulatorSaveConfigDao,
+            io.mockk.mockk { io.mockk.coEvery { saveRootFor(any(), any()) } returns null }
+        )
         saveRoots = EmulatorSaveRoots(context, fal, repository)
         cards = Pcsx2LegacyCards(fal, repository, saveRoots)
         registry = PlatformSaveHandlerRegistry(

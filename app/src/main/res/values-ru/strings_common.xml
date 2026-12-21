@@ -1411,6 +1411,12 @@
     <string name="ui_launch_overlay_setup_folder_message">%1$s сохраняет рядом с играми только в папке, к которой ему дали доступ. В %1$s откройте Game > Load > Pick Folder и выберите %2$s. До этого сохранения этой игры не синхронизируются.</string>
     <string name="ui_launch_overlay_setup_folder_play_label">Играть сейчас</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">Сохранения начнут синхронизироваться, когда папка будет выбрана</string>
+    <string name="ui_launch_overlay_save_folder_title">%1$s сохраняет в другое место</string>
+    <string name="ui_launch_overlay_save_folder_message">%1$s сохраняет в %2$s. Argosy настроен синхронизировать %3$s.</string>
+    <string name="ui_launch_overlay_save_folder_use_label">Использовать папку %1$s</string>
+    <string name="ui_launch_overlay_save_folder_use_subtitle">Сохранения синхронизируются из папки, в которую пишет %1$s</string>
+    <string name="ui_launch_overlay_save_folder_keep_label">Оставить мою папку</string>
+    <string name="ui_launch_overlay_save_folder_keep_subtitle">Argosy продолжит синхронизировать выбранную вами папку</string>
     <string name="ui_launch_overlay_running_close_label">Закрыть и запустить</string>
     <string name="ui_launch_overlay_running_close_subtitle">Несохранённый прогресс в запущенной игре будет потерян</string>
     <string name="ui_game_card_running">Запущена</string>

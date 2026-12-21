@@ -103,6 +103,13 @@ class LaunchProgressTracker internal constructor(
             awaitAnswer(question)
 
         /**
+         * Asks which save folder [question]'s emulator syncs from and returns the chosen option, or
+         * null when the launch is cancelled instead.
+         */
+        suspend fun askSaveFolder(question: LaunchStep.SaveFolderMismatch): LaunchPromptOption? =
+            awaitAnswer(question)
+
+        /**
          * Shows what [question]'s emulator still needs set up before saves sync. True when the
          * player starts the game anyway, false when they cancel the launch.
          */

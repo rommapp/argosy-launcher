@@ -154,6 +154,7 @@
     <string name="settings_shell_filebrowser_peanuts_build_folder_title">Peanuts बिल्ड फ़ोल्डर</string>
     <string name="settings_shell_filebrowser_save_path_title">सेव पाथ</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">%1$s सेव पाथ</string>
+    <string name="settings_shell_filebrowser_emulator_save_path_title">%1$s सेव पाथ</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">%1$s स्टेट पाथ</string>
     <string name="settings_shell_filebrowser_builtin_save_path_title">बिल्ट-इन सेव पाथ</string>
     <string name="settings_shell_filebrowser_builtin_state_path_title">बिल्ट-इन स्टेट पाथ</string>

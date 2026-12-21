@@ -21,6 +21,11 @@ data class PlatformGameTargetCount(
     val gameCount: Int
 )
 
+data class GameOverridePackageCount(
+    val packageName: String,
+    val gameCount: Int
+)
+
 @Dao
 interface EmulatorConfigDao {
 
@@ -29,6 +34,14 @@ interface EmulatorConfigDao {
 
     @Query("SELECT * FROM emulator_configs WHERE gameId IS NOT NULL")
     suspend fun getGameOverrides(): List<EmulatorConfigEntity>
+
+    @Query(
+        "SELECT packageName, COUNT(DISTINCT gameId) AS gameCount FROM emulator_configs " +
+            "WHERE gameId IS NOT NULL AND packageName IS NOT NULL " +
+            "AND gameId IN (SELECT id FROM games WHERE platformId IN ($SYSTEM_PLATFORM_IDS_SQL)) " +
+            "GROUP BY packageName"
+    )
+    suspend fun getGameOverridePackages(platformId: Long): List<GameOverridePackageCount>
 
     @Query("SELECT * FROM emulator_configs WHERE platformId IS NOT NULL AND gameId IS NULL AND isDefault = 1")
     suspend fun getPlatformDefaults(): List<EmulatorConfigEntity>

@@ -120,6 +120,7 @@ import com.nendo.argosy.ui.screens.settings.sections.EmulatorsSection
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailSection
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.extraSavePathAt
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorOptionsSection
 import com.nendo.argosy.ui.screens.settings.sections.emulatorOptionsSections
 import com.nendo.argosy.ui.screens.settings.sections.FrameSection
@@ -549,6 +550,16 @@ fun SettingsScreen(
             fileBrowserTitle = platformSavePathTitleTemplate.format(platformName(platformId))
             fileBrowserCallback = { path -> viewModel.setPlatformSavePath(platformId, path) }
             fileBrowserStartPath = platformStorage(platformId)?.effectiveSavePath
+            showFileBrowser = true
+        }
+    }
+
+    val emulatorSavePathTitleTemplate = stringResource(R.string.settings_shell_filebrowser_emulator_save_path_title)
+    LaunchedEffect(Unit) {
+        viewModel.launchEmulatorSavePathPicker.collect { target ->
+            fileBrowserTitle = emulatorSavePathTitleTemplate.format(target.entry.emulatorName)
+            fileBrowserCallback = { path -> viewModel.setEmulatorTargetSavePath(target, path) }
+            fileBrowserStartPath = target.entry.effectiveSavePath
             showFileBrowser = true
         }
     }
@@ -1951,6 +1962,7 @@ private fun SettingsFooter(
                 is PlatformDetailItem.BiosFolder ->
                     config?.biosFolder?.source == com.nendo.argosy.data.emulator.BiosFolderSource.CUSTOM
                 is PlatformDetailItem.SavePath -> storageConfig?.canResetSavePath == true
+                is PlatformDetailItem.ExtraSavePath -> config?.extraSavePathAt(focusedItem)?.isUserOverride == true
                 is PlatformDetailItem.StatePath -> storageConfig?.isUserStatePathOverride == true
                 is PlatformDetailItem.MemoryCard -> storageConfig?.memcardResettable == true
                 else -> false

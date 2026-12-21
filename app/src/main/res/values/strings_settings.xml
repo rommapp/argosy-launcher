@@ -3783,6 +3783,22 @@
     <string name="settings_platform_save_path_title">Save Path</string>
     <!-- Second line of that row when Android will not let Argosy read the emulator's folder. -->
     <string name="settings_platform_save_path_blocked">Android blocks this folder. Choose a save folder Argosy can read.</string>
+    <!-- Save Path row title when the platform's games use more than one emulator. "Save" is a
+         noun (saved game data), not the verb. %1$s is the emulator's name and is not
+         translated. -->
+    <string name="settings_platform_save_path_named_title">Save Path: %1$s</string>
+    <!-- Title of an extra row for an emulator some of this platform's games are set to use.
+         "Save" is a noun (saved game data), not the verb. %1$s is the emulator's name and is
+         not translated. -->
+    <string name="settings_platform_save_path_extra_title">Save Path: %1$s</string>
+    <!-- Line under that row saying how many games are set to that emulator. -->
+    <plurals name="settings_platform_save_path_extra_games">
+        <item quantity="one">Used by %d game</item>
+        <item quantity="other">Used by %d games</item>
+    </plurals>
+    <!-- Line under the built-in emulator's save folder row. %1$s is a folder path such as
+         Azahar/sdmc/Nintendo 3DS and is not translated. -->
+    <string name="settings_platform_save_path_builtin_layout">Argosy adds %1$s inside the folder you pick</string>
     <!-- Row naming the folder its save states sit in. "State" is a snapshot of a running
          game. -->
     <string name="settings_platform_state_path_title">State Path</string>

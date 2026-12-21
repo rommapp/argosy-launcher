@@ -907,6 +907,12 @@
     <string name="ui_launch_overlay_setup_folder_message">O %1$s só consegue salvar ao lado dos jogos em uma pasta que recebeu. No %1$s, abra Game > Load > Pick Folder e escolha %2$s. Até lá, os saves deste jogo não são sincronizados.</string>
     <string name="ui_launch_overlay_setup_folder_play_label">Jogar agora</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">Os saves sincronizam quando a pasta for escolhida</string>
+    <string name="ui_launch_overlay_save_folder_title">O %1$s salva em outro lugar</string>
+    <string name="ui_launch_overlay_save_folder_message">O %1$s salva em %2$s. O Argosy está configurado para sincronizar %3$s.</string>
+    <string name="ui_launch_overlay_save_folder_use_label">Usar a pasta do %1$s</string>
+    <string name="ui_launch_overlay_save_folder_use_subtitle">Os saves sincronizam da pasta onde o %1$s grava</string>
+    <string name="ui_launch_overlay_save_folder_keep_label">Manter minha pasta</string>
+    <string name="ui_launch_overlay_save_folder_keep_subtitle">O Argosy continua sincronizando a pasta que você escolheu</string>
     <string name="ui_launch_overlay_running_close_label">Fechar e iniciar</string>
     <string name="ui_launch_overlay_running_close_subtitle">O progresso não salvo do jogo em execução é perdido</string>
     <string name="ui_launch_recap_meta">Última sessão &#183; %1$s</string>

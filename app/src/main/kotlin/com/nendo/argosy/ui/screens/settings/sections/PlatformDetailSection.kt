@@ -52,6 +52,7 @@ import com.nendo.argosy.ui.components.InfoPreference
 import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.screens.settings.ConnectionStatus
+import com.nendo.argosy.ui.screens.settings.ExtraSavePathEntry
 import com.nendo.argosy.ui.screens.settings.PlatformEmulatorConfig
 import com.nendo.argosy.ui.screens.settings.PlatformDetailState
 import com.nendo.argosy.ui.screens.settings.RetroArchConfigStatus
@@ -168,6 +169,8 @@ internal sealed class PlatformDetailItem(
     data object RomPath : Row("rom_path", "sync", R.string.settings_platform_rom_path_title, { !it.isAndroid })
     data object SavePath :
         Row("save_path", "sync", R.string.settings_platform_save_path_title, { it.showSavePath && !it.isAndroid })
+    data class ExtraSavePath(val slot: Int) :
+        Row("save_path_extra_$slot", "sync", R.string.settings_platform_save_path_title, { !it.isAndroid })
     data object MemoryCard :
         Row("memory_card", "sync", R.string.settings_platform_memcard_title, { it.showMemoryCard && !it.isAndroid })
     data object StatePath :
@@ -250,6 +253,13 @@ internal sealed class PlatformDetailItem(
                 RomPath, SavePath, MemoryCard, StatePath,
                 RemoveFiles
             )
+
+        fun withExtraSavePaths(count: Int): List<PlatformDetailItem> {
+            val items = ALL
+            if (count <= 0) return items
+            val anchor = items.indexOf(SavePath) + 1
+            return items.take(anchor) + List(count) { ExtraSavePath(it) } + items.drop(anchor)
+        }
     }
 }
 
@@ -356,8 +366,10 @@ internal data class PlatformDetailVisibility(
     }
 }
 
-internal fun createPlatformDetailLayout() = SettingsLayout<PlatformDetailItem, PlatformDetailVisibility>(
-    allItems = PlatformDetailItem.ALL,
+internal fun createPlatformDetailLayout(
+    extraSavePathCount: Int = 0
+) = SettingsLayout<PlatformDetailItem, PlatformDetailVisibility>(
+    allItems = PlatformDetailItem.withExtraSavePaths(extraSavePathCount),
     isFocusable = { it.isFocusable },
     visibleWhen = { item, state -> item.visibleWhen(state) },
     sectionOf = { it.section },
@@ -391,14 +403,18 @@ internal fun platformDetailVisibilityOf(
     ).copy(showPerformanceProfile = state.performanceProfiles.available && state.performanceProfiles.tuningEnabled)
 }
 
+internal fun createPlatformDetailLayout(config: PlatformEmulatorConfig) =
+    createPlatformDetailLayout(config.extraSavePaths.size)
+
 internal fun platformDetailMaxFocusIndex(state: SettingsUiState): Int {
     val config = state.emulators.platforms.getOrNull(state.platformDetail.platformIndex) ?: return 0
-    return createPlatformDetailLayout().maxFocusIndex(platformDetailVisibilityOf(state, config, state.platformDetail))
+    return createPlatformDetailLayout(config)
+        .maxFocusIndex(platformDetailVisibilityOf(state, config, state.platformDetail))
 }
 
 internal fun platformDetailFocusIndexOf(key: String, state: SettingsUiState): Int {
     val config = state.emulators.platforms.getOrNull(state.platformDetail.platformIndex) ?: return -1
-    return createPlatformDetailLayout()
+    return createPlatformDetailLayout(config)
         .focusableItems(platformDetailVisibilityOf(state, config, state.platformDetail))
         .indexOfFirst { it.key == key }
 }
@@ -408,7 +424,7 @@ internal fun platformDetailItemAtFocusIndex(
     state: SettingsUiState,
     config: PlatformEmulatorConfig
 ): PlatformDetailItem? =
-    createPlatformDetailLayout().itemAtFocusIndex(
+    createPlatformDetailLayout(config).itemAtFocusIndex(
         focusIndex,
         platformDetailVisibilityOf(state, config, state.platformDetail)
     )
@@ -416,9 +432,12 @@ internal fun platformDetailItemAtFocusIndex(
 internal fun platformDetailSections(
     state: SettingsUiState,
     config: PlatformEmulatorConfig
-) = createPlatformDetailLayout().buildSections(
+) = createPlatformDetailLayout(config).buildSections(
     platformDetailVisibilityOf(state, config, state.platformDetail)
 )
+
+internal fun PlatformEmulatorConfig.extraSavePathAt(item: PlatformDetailItem.ExtraSavePath): ExtraSavePathEntry? =
+    extraSavePaths.getOrNull(item.slot)
 
 // -- Composable --
 
@@ -460,9 +479,9 @@ fun PlatformDetailSection(
     val sourceLabelRes = remember(emulators.platforms, config.platform.id) {
         emulators.platforms.map { it.platform }.sourceLabelsWhereShared()[config.platform.id]
     }
-    val layout = remember { createPlatformDetailLayout() }
-    val visibleItems = remember(visibility) { layout.visibleItems(visibility) }
-    val sections = remember(visibility, context) { layout.buildSections(visibility, context) }
+    val layout = remember(config.extraSavePaths.size) { createPlatformDetailLayout(config) }
+    val visibleItems = remember(layout, visibility) { layout.visibleItems(visibility) }
+    val sections = remember(layout, visibility, context) { layout.buildSections(visibility, context) }
 
     fun isFocused(item: PlatformDetailItem): Boolean =
         uiState.focusedIndex == layout.focusIndexOf(item, visibility)
@@ -867,17 +886,26 @@ fun PlatformDetailSection(
                     val besideRom = config.savesBesideRom && !hasOverride
                     val accessBlocked = !isBuiltinEmulator && !config.effectiveEmulatorIsRetroArch &&
                         detail.packagePathAccess == PackageDataAccess.BLOCKED && !hasOverride && !besideRom
+                    val emulatorName = config.effectiveEmulatorName
+                    val pathLine = when {
+                        besideRom -> formatPath(context, storageConfig?.effectivePath)
+                        accessBlocked ->
+                            stringResource(R.string.settings_platform_save_path_blocked)
+                        config.effectiveEmulatorIsRetroArch -> retroArchPathSubtitle(
+                            context, config, storageConfig?.effectiveSavePath, hasOverride
+                        )
+                        else -> formatPath(context, storageConfig?.effectiveSavePath)
+                    }
+                    val layoutLine = config.builtinSaveLayout
+                        ?.takeIf { isBuiltinEmulator && !besideRom }
+                        ?.let { stringResource(R.string.settings_platform_save_path_builtin_layout, it) }
                     ActionPreference(
-                        title = stringResource(item.labelRes),
-                        subtitle = when {
-                            besideRom -> formatPath(context, storageConfig?.effectivePath)
-                            accessBlocked ->
-                                stringResource(R.string.settings_platform_save_path_blocked)
-                            config.effectiveEmulatorIsRetroArch -> retroArchPathSubtitle(
-                                context, config, storageConfig?.effectiveSavePath, hasOverride
-                            )
-                            else -> formatPath(context, storageConfig?.effectiveSavePath)
+                        title = if (config.extraSavePaths.isNotEmpty() && emulatorName != null) {
+                            stringResource(R.string.settings_platform_save_path_named_title, emulatorName)
+                        } else {
+                            stringResource(item.labelRes)
                         },
+                        subtitle = listOfNotNull(pathLine, layoutLine).joinToString("\n"),
                         trailingText = if (hasOverride) {
                             stringResource(R.string.settings_platform_path_custom_tag)
                         } else {
@@ -887,6 +915,15 @@ fun PlatformDetailSection(
                         onClick = { viewModel.launchSavePathPicker(config.platform.id) },
                         showResetButton = canReset,
                         onReset = { viewModel.resetPlatformSavePath(config.platform.id) }
+                    )
+                }
+                is PlatformDetailItem.ExtraSavePath -> config.extraSavePathAt(item)?.let { entry ->
+                    ExtraSavePathRow(
+                        entry = entry,
+                        builtinSaveLayout = config.builtinSaveLayout,
+                        isFocused = isFocused(item),
+                        onPick = { viewModel.launchSavePathPicker(config.savePathTarget(entry)) },
+                        onReset = { viewModel.resetEmulatorTargetSavePath(config.savePathTarget(entry)) }
                     )
                 }
                 is PlatformDetailItem.MemoryCard -> {
@@ -1225,6 +1262,39 @@ internal fun platformProfileLabel(id: String?, profiles: PerformanceProfilesStat
     com.nendo.argosy.data.model.PerformanceProfile.STOCK_ID ->
         stringResource(R.string.settings_platform_performance_profile_stock)
     else -> profiles.profile(id)?.name ?: stringResource(R.string.settings_platform_performance_profile_unavailable)
+}
+
+@Composable
+private fun ExtraSavePathRow(
+    entry: ExtraSavePathEntry,
+    builtinSaveLayout: String?,
+    isFocused: Boolean,
+    onPick: () -> Unit,
+    onReset: () -> Unit
+) {
+    val context = LocalContext.current
+    val layoutLine = builtinSaveLayout
+        ?.takeIf { entry.saveConfigId == EmulatorRegistry.BUILTIN_ID }
+        ?.let { stringResource(R.string.settings_platform_save_path_builtin_layout, it) }
+    val gamesLine = pluralStringResource(
+        R.plurals.settings_platform_save_path_extra_games,
+        entry.gameCount,
+        entry.gameCount
+    )
+    ActionPreference(
+        title = stringResource(R.string.settings_platform_save_path_extra_title, entry.emulatorName),
+        subtitle = listOfNotNull(formatPath(context, entry.effectiveSavePath), layoutLine, gamesLine)
+            .joinToString("\n"),
+        trailingText = if (entry.isUserOverride) {
+            stringResource(R.string.settings_platform_path_custom_tag)
+        } else {
+            null
+        },
+        isFocused = isFocused,
+        onClick = onPick,
+        showResetButton = entry.isUserOverride,
+        onReset = onReset
+    )
 }
 
 @Composable

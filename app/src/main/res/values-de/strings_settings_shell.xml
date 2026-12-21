@@ -161,6 +161,7 @@
     <string name="settings_shell_filebrowser_peanuts_build_folder_title">Peanuts-Build-Ordner</string>
     <string name="settings_shell_filebrowser_save_path_title">Spielstand-Pfad</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">%1$s-Spielstand-Pfad</string>
+    <string name="settings_shell_filebrowser_emulator_save_path_title">%1$s-Spielstand-Pfad</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">%1$s-Savestate-Pfad</string>
     <string name="settings_shell_filebrowser_builtin_save_path_title">Spielstand-Pfad (integriert)</string>
     <string name="settings_shell_filebrowser_builtin_state_path_title">Savestate-Pfad (integriert)</string>

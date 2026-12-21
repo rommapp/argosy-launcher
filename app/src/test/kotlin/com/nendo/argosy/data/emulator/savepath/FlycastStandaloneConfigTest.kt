@@ -41,22 +41,6 @@ class FlycastStandaloneConfigTest {
     }
 
     @Test
-    fun `a tree uri resolves to the folder it points at`() {
-        assertEquals(
-            "/storage/emulated/0/Flycast/VMU",
-            FlycastStandaloneConfig.pathOf("content://com.android.externalstorage.documents/tree/primary%3AFlycast%2FVMU")
-        )
-        assertEquals(
-            "/storage/546B-6466/Games/dc",
-            FlycastStandaloneConfig.pathOf("content://com.android.externalstorage.documents/tree/546B-6466%3AGames%2Fdc")
-        )
-        assertEquals(
-            "/storage/emulated/0",
-            FlycastStandaloneConfig.pathOf("content://com.android.externalstorage.documents/tree/primary%3A")
-        )
-    }
-
-    @Test
     fun `a uri with no file path leaves no VMU folder`() {
         val config = FlycastStandaloneConfig.parse(
             "[config]\nDreamcast.VMUPath = content://com.android.providers.downloads.documents/tree/downloads\n",

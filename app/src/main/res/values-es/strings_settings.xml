@@ -2027,6 +2027,14 @@
     <string name="settings_platform_rom_path_title">Ruta de ROM</string>
     <string name="settings_platform_save_path_title">Ruta de guardado</string>
     <string name="settings_platform_save_path_blocked">Android bloquea esta carpeta. Elige una carpeta de guardado que Argosy pueda leer.</string>
+    <string name="settings_platform_save_path_named_title">Ruta de guardado: %1$s</string>
+    <string name="settings_platform_save_path_extra_title">Ruta de guardado: %1$s</string>
+    <plurals name="settings_platform_save_path_extra_games">
+        <item quantity="one">Lo usa %d juego</item>
+        <item quantity="many">Lo usan %d juegos</item>
+        <item quantity="other">Lo usan %d juegos</item>
+    </plurals>
+    <string name="settings_platform_save_path_builtin_layout">Argosy añade %1$s dentro de la carpeta que elijas</string>
     <string name="settings_platform_state_path_title">Ruta de estado</string>
     <string name="settings_platform_retroarch_config_loaded">Desde %1$s</string>
     <string name="settings_platform_retroarch_config_unreadable">No se pudo leer %1$s: define la carpeta que usa RetroArch</string>

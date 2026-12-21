@@ -1393,6 +1393,12 @@
     <string name="ui_launch_overlay_setup_folder_message">%1$s solo puede guardar junto a los juegos en una carpeta que se le haya dado. En %1$s, abre Game > Load > Pick Folder y elige %2$s. Hasta entonces, las partidas de este juego no se sincronizan.</string>
     <string name="ui_launch_overlay_setup_folder_play_label">Jugar ahora</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">Las partidas se sincronizan cuando elijas la carpeta</string>
+    <string name="ui_launch_overlay_save_folder_title">%1$s guarda en otro lugar</string>
+    <string name="ui_launch_overlay_save_folder_message">%1$s guarda en %2$s. Argosy está configurado para sincronizar %3$s.</string>
+    <string name="ui_launch_overlay_save_folder_use_label">Usar la carpeta de %1$s</string>
+    <string name="ui_launch_overlay_save_folder_use_subtitle">Las partidas se sincronizan desde la carpeta donde escribe %1$s</string>
+    <string name="ui_launch_overlay_save_folder_keep_label">Mantener mi carpeta</string>
+    <string name="ui_launch_overlay_save_folder_keep_subtitle">Argosy sigue sincronizando la carpeta que elegiste</string>
     <string name="ui_launch_overlay_running_close_label">Cerrar e iniciar</string>
     <string name="ui_launch_overlay_running_close_subtitle">Se perderá el progreso no guardado del juego en ejecución</string>
     <string name="ui_game_card_running">En ejecución</string>

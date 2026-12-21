@@ -94,11 +94,11 @@ class UserChosenSavePathTest {
 
         assertEquals(
             sdRoot.absolutePath,
-            registry.normalizeUserChosenSavePath("azahar", File(tempDir, "Azahar").absolutePath)
+            registry.normalizeUserChosenSavePath("azahar", "3ds", File(tempDir, "Azahar").absolutePath)
         )
         assertEquals(
             sdRoot.absolutePath,
-            registry.normalizeUserChosenSavePath("azahar", File(tempDir, "Azahar/sdmc").absolutePath)
+            registry.normalizeUserChosenSavePath("azahar", "3ds", File(tempDir, "Azahar/sdmc").absolutePath)
         )
     }
 
@@ -107,14 +107,69 @@ class UserChosenSavePathTest {
         val sdRoot = File(tempDir, "Azahar/sdmc/Nintendo 3DS")
         val deep = File(sdRoot, "id0/id1/title/00040000/00033500/data").apply { mkdirs() }
 
-        assertEquals(sdRoot.absolutePath, registry.normalizeUserChosenSavePath("azahar", deep.absolutePath))
+        assertEquals(sdRoot.absolutePath, registry.normalizeUserChosenSavePath("azahar", "3ds", deep.absolutePath))
+    }
+
+    @Test
+    fun `a 3ds user folder with any name resolves into its sd tree`() {
+        val user = File(tempDir, "Documents/azaharrf")
+        File(user, "sdmc").mkdirs()
+        File(user, "config").mkdirs()
+        val expected = File(user, "sdmc/Nintendo 3DS").absolutePath
+
+        assertEquals(expected, registry.normalizeUserChosenSavePath("azahar", "3ds", user.absolutePath))
+        assertEquals(expected, registry.normalizeUserChosenSavePath("azahar", "3ds", File(user, "config").absolutePath))
+        assertEquals(expected, registry.normalizeUserChosenSavePath("azahar", "3ds", File(user, "sdmc").absolutePath))
+    }
+
+    @Test
+    fun `a switch pick anywhere in the nand tree lands on the save folder`() {
+        val files = File(tempDir, "Android/data/dev.eden.eden_emulator/files")
+        File(files, "nand/user/save").mkdirs()
+        val expected = File(files, "nand/user/save").absolutePath
+
+        assertEquals(expected, registry.normalizeUserChosenSavePath("eden", "switch", files.absolutePath))
+        assertEquals(expected, registry.normalizeUserChosenSavePath("eden", "switch", File(files, "nand").absolutePath))
+        assertEquals(expected, registry.normalizeUserChosenSavePath("eden", "switch", File(files, "nand/user").absolutePath))
+    }
+
+    @Test
+    fun `dolphin picks land on the gamecube or wii tree for the platform asked`() {
+        val files = File(tempDir, "Android/data/org.dolphinemu.dolphinemu/files")
+        File(files, "GC/USA").mkdirs()
+        File(files, "Wii/title/00010000").mkdirs()
+
+        assertEquals(File(files, "GC").absolutePath, registry.normalizeUserChosenSavePath("dolphin", "gc", files.absolutePath))
+        assertEquals(File(files, "GC").absolutePath, registry.normalizeUserChosenSavePath("dolphin", "gc", File(files, "GC/USA").absolutePath))
+        assertEquals(
+            File(files, "Wii/title/00010000").absolutePath,
+            registry.normalizeUserChosenSavePath("dolphin", "wii", File(files, "Wii").absolutePath)
+        )
+    }
+
+    @Test
+    fun `a wii u pick above mlc01 lands on the title save folder`() {
+        val files = File(tempDir, "Android/data/info.cemu.cemu/files")
+        File(files, "mlc01/usr/save/00050000").mkdirs()
+
+        assertEquals(
+            File(files, "mlc01/usr/save/00050000").absolutePath,
+            registry.normalizeUserChosenSavePath("cemu", "wiiu", files.absolutePath)
+        )
+    }
+
+    @Test
+    fun `a pick outside every known tree is kept`() {
+        val chosen = File(tempDir, "Somewhere/else").apply { mkdirs() }.absolutePath
+
+        assertEquals(chosen, registry.normalizeUserChosenSavePath("eden", "switch", chosen))
     }
 
     @Test
     fun `a platform with no layout keeps the path as picked`() {
         val chosen = File(tempDir, "RetroArch/saves").apply { mkdirs() }.absolutePath
 
-        assertEquals(chosen, registry.normalizeUserChosenSavePath("retroarch", chosen))
+        assertEquals(chosen, registry.normalizeUserChosenSavePath("retroarch", "snes", chosen))
     }
 
     @Test

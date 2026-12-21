@@ -1964,6 +1964,13 @@
     <string name="settings_platform_rom_path_title">ROM पाथ</string>
     <string name="settings_platform_save_path_title">सेव पाथ</string>
     <string name="settings_platform_save_path_blocked">Android इस फ़ोल्डर को ब्लॉक करता है। ऐसा सेव फ़ोल्डर चुनें जिसे Argosy पढ़ सके।</string>
+    <string name="settings_platform_save_path_named_title">सेव पाथ: %1$s</string>
+    <string name="settings_platform_save_path_extra_title">सेव पाथ: %1$s</string>
+    <plurals name="settings_platform_save_path_extra_games">
+        <item quantity="one">%d गेम इसका उपयोग करता है</item>
+        <item quantity="other">%d गेम इसका उपयोग करते हैं</item>
+    </plurals>
+    <string name="settings_platform_save_path_builtin_layout">Argosy आपके चुने गए फ़ोल्डर के अंदर %1$s जोड़ता है</string>
     <string name="settings_platform_state_path_title">स्टेट पाथ</string>
     <string name="settings_platform_retroarch_config_loaded">%1$s से</string>
     <string name="settings_platform_retroarch_config_unreadable">%1$s नहीं पढ़ी जा सकी -- वह फ़ोल्डर सेट करें जो RetroArch उपयोग करता है</string>

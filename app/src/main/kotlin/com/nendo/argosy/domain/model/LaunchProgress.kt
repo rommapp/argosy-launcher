@@ -42,6 +42,16 @@ sealed interface LaunchStep {
         override val options: List<LaunchPromptOption>
     ) : Question
     /**
+     * [emulatorName]'s own settings name [reportedFolder] while Argosy is set to sync
+     * [chosenFolder]; the player picks which folder save sync uses.
+     */
+    data class SaveFolderMismatch(
+        val emulatorName: String,
+        val chosenFolder: String,
+        val reportedFolder: String,
+        override val options: List<LaunchPromptOption>
+    ) : Question
+    /**
      * The built-in games' slots are full: the player picks one of [candidates] to close so the
      * game being launched, [launchingTitle], has room. [stage] moves past CHOOSE on the same step
      * while [chosenTaskId] saves and closes.
@@ -144,5 +154,7 @@ enum class LaunchPromptOption {
     START_GAME,
     LAUNCH_WITH_GAMENATIVE,
     LAUNCH_WITH_DROIDDECK,
-    CLOSE_AND_LAUNCH
+    CLOSE_AND_LAUNCH,
+    USE_EMULATOR_SAVE_FOLDER,
+    KEEP_CHOSEN_SAVE_FOLDER
 }

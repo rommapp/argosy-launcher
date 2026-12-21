@@ -2042,6 +2042,18 @@
     <string name="ui_launch_overlay_setup_folder_play_label">Play Now</string>
     <!-- Second line under that choice. -->
     <string name="ui_launch_overlay_setup_folder_play_subtitle">Saves sync once the folder is picked</string>
+    <!-- Title of the question shown before launch when the emulator's own settings name a different save folder than the one chosen in Argosy. %1$s is the emulator's name; leave it untranslated. "Saves" is a verb: the emulator writes its saves somewhere else. -->
+    <string name="ui_launch_overlay_save_folder_title">%1$s Saves Somewhere Else</string>
+    <!-- Body of that question. %1$s is the emulator's name, %2$s the folder the emulator's settings name, %3$s the folder chosen in Argosy. Both folders are paths such as Documents/azaharrf/sdmc/Nintendo 3DS; leave them as is. -->
+    <string name="ui_launch_overlay_save_folder_message">%1$s saves to %2$s. Argosy is set to sync %3$s.</string>
+    <!-- Choice that switches Argosy to the folder the emulator writes to. %1$s is the emulator's name. -->
+    <string name="ui_launch_overlay_save_folder_use_label">Use %1$s\'s Folder</string>
+    <!-- Second line under that choice. %1$s is the emulator's name. -->
+    <string name="ui_launch_overlay_save_folder_use_subtitle">Saves sync from the folder %1$s writes to</string>
+    <!-- Choice that keeps the save folder the player chose in Argosy. -->
+    <string name="ui_launch_overlay_save_folder_keep_label">Keep My Folder</string>
+    <!-- Second line under that choice. -->
+    <string name="ui_launch_overlay_save_folder_keep_subtitle">Argosy keeps syncing the folder you chose</string>
     <!-- Choice that closes the running emulator and starts the chosen game. -->
     <string name="ui_launch_overlay_running_close_label">Close and Launch</string>
     <!-- Second line under that choice. -->

@@ -1351,6 +1351,12 @@
     <string name="ui_launch_overlay_setup_folder_message">%1$s केवल उसी फ़ोल्डर में गेम के पास सेव कर सकता है जो उसे दिया गया हो। %1$s में Game > Load > Pick Folder खोलें और %2$s चुनें। तब तक इस गेम के सेव सिंक नहीं होंगे।</string>
     <string name="ui_launch_overlay_setup_folder_play_label">अभी खेलें</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">फ़ोल्डर चुनते ही सेव सिंक होंगे</string>
+    <string name="ui_launch_overlay_save_folder_title">%1$s कहीं और सेव करता है</string>
+    <string name="ui_launch_overlay_save_folder_message">%1$s %2$s में सेव करता है। Argosy %3$s को सिंक करने के लिए सेट है।</string>
+    <string name="ui_launch_overlay_save_folder_use_label">%1$s का फ़ोल्डर इस्तेमाल करें</string>
+    <string name="ui_launch_overlay_save_folder_use_subtitle">सेव उसी फ़ोल्डर से सिंक होंगे जिसमें %1$s लिखता है</string>
+    <string name="ui_launch_overlay_save_folder_keep_label">मेरा फ़ोल्डर रखें</string>
+    <string name="ui_launch_overlay_save_folder_keep_subtitle">Argosy आपके चुने फ़ोल्डर को ही सिंक करता रहेगा</string>
     <string name="ui_launch_overlay_running_close_label">बंद करें और लॉन्च करें</string>
     <string name="ui_launch_overlay_running_close_subtitle">चल रहे गेम में बिना सेव की गई प्रगति खो जाएगी</string>
     <string name="ui_game_card_running">चल रहा है</string>

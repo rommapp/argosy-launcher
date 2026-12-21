@@ -2017,6 +2017,14 @@
     <string name="settings_platform_rom_path_title">Chemin ROM</string>
     <string name="settings_platform_save_path_title">Chemin de sauvegarde</string>
     <string name="settings_platform_save_path_blocked">Android bloque ce dossier. Choisissez un dossier de sauvegarde lisible par Argosy.</string>
+    <string name="settings_platform_save_path_named_title">Chemin de sauvegarde : %1$s</string>
+    <string name="settings_platform_save_path_extra_title">Chemin de sauvegarde : %1$s</string>
+    <plurals name="settings_platform_save_path_extra_games">
+        <item quantity="one">Utilisé par %d jeu</item>
+        <item quantity="many">Utilisé par %d jeux</item>
+        <item quantity="other">Utilisé par %d jeux</item>
+    </plurals>
+    <string name="settings_platform_save_path_builtin_layout">Argosy ajoute %1$s dans le dossier que vous choisissez</string>
     <string name="settings_platform_state_path_title">Chemin d\'état</string>
     <string name="settings_platform_retroarch_config_loaded">Depuis %1$s</string>
     <string name="settings_platform_retroarch_config_unreadable">%1$s n\'a pas pu être lu -- définissez le dossier utilisé par RetroArch</string>

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.core.emulator.EmulatorDownloadState
 import com.nendo.argosy.data.cache.GradientPreset
+import com.nendo.argosy.data.emulator.BUILTIN_SAVES_TOKEN
 import com.nendo.argosy.data.emulator.BiosPathRegistry
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.RetroArchConfigSource
@@ -458,6 +459,52 @@ internal fun reindexPlatformContext(
     return if (found >= 0) found + offset else 0
 }
 
+private suspend fun routeExtraSavePathEntries(
+    vm: SettingsViewModel,
+    platformId: Long,
+    platformSlug: String,
+    effectivePackage: String?,
+    effectiveSaveConfigId: String?,
+    installedPackages: Set<String>,
+    builtinEnabled: Boolean
+): List<ExtraSavePathEntry> =
+    vm.emulatorConfigRepo.getGameOverridePackages(platformId)
+        .filter { it.packageName != effectivePackage && it.packageName in installedPackages }
+        .filter { builtinEnabled || it.packageName != EmulatorRegistry.BUILTIN_PACKAGE }
+        .mapNotNull { override ->
+            val def = vm.emulatorDetector.getByPackage(override.packageName) ?: return@mapNotNull null
+            val request = com.nendo.argosy.data.emulator.savepath.SavePathRequest(
+                platformSlug = platformSlug,
+                emulatorId = def.id,
+                emulatorPackage = def.packageName,
+                platformId = platformId
+            )
+            val saveConfig = vm.savePathAuthority.configFor(request) ?: return@mapNotNull null
+            if (saveConfig.emulatorId == effectiveSaveConfigId) return@mapNotNull null
+            if (vm.savePathAuthority.isRetroArchManaged(saveConfig)) return@mapNotNull null
+            val resolution = vm.savePathAuthority.resolve(request)
+            ExtraSavePathEntry(
+                emulatorId = def.id,
+                saveConfigId = saveConfig.emulatorId,
+                emulatorPackage = def.packageName,
+                emulatorName = def.displayName,
+                effectiveSavePath = resolution.basePath,
+                isUserOverride = resolution.source ==
+                    com.nendo.argosy.data.emulator.savepath.SavePathSource.USER_OVERRIDE,
+                gameCount = override.gameCount
+            )
+        }
+        .distinctBy { it.saveConfigId }
+
+private fun builtinSaveLayoutFor(platformSlug: String): String? =
+    SavePathRegistry.getConfigForPlatform(EmulatorRegistry.BUILTIN_ID, platformSlug)
+        ?.defaultPaths
+        ?.firstOrNull()
+        ?.takeIf { it.startsWith("$BUILTIN_SAVES_TOKEN/") }
+        ?.removePrefix("$BUILTIN_SAVES_TOKEN/")
+        ?.trim('/')
+        ?.takeIf { it.isNotEmpty() }
+
 internal fun routeStartControllerDetectionPolling(vm: SettingsViewModel) {
     vm.viewModelScope.launch {
         while (true) {
@@ -587,6 +634,16 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
             val savesBesideRom = savePathConfig != null && retroArchSave == null &&
                 vm.emulatorDelegate.savesBesideRom(savePathConfig, platform.slug)
 
+            val extraSavePaths = routeExtraSavePathEntries(
+                vm = vm,
+                platformId = platform.id,
+                platformSlug = platform.slug,
+                effectivePackage = effectiveEmulatorDef?.packageName ?: adHocConfig?.packageName,
+                effectiveSaveConfigId = effectiveSaveConfigId,
+                installedPackages = installedPackages,
+                builtinEnabled = prefs.builtinLibretroEnabled
+            )
+
             val extensionOptions = EmulatorRegistry.getExtensionOptionsForPlatform(platform.slug)
             val selectedExtension = vm.emulatorDelegate.getPreferredExtension(platform.id)
 
@@ -637,7 +694,9 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
                 hasSecondaryDisplay = vm.displayAffinityHelper.hasSecondaryDisplay,
                 biosEmulatorId = biosEmulator?.emulatorId,
                 biosEmulatorName = biosEmulator?.displayName,
-                biosFolder = biosFolder
+                biosFolder = biosFolder,
+                extraSavePaths = extraSavePaths,
+                builtinSaveLayout = builtinSaveLayoutFor(platform.slug)
             )
         }
 

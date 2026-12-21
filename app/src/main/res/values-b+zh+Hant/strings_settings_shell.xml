@@ -159,6 +159,7 @@
     <string name="settings_shell_filebrowser_peanuts_build_folder_title">Peanuts 建置資料夾</string>
     <string name="settings_shell_filebrowser_save_path_title">存檔路徑</string>
     <string name="settings_shell_filebrowser_platform_save_path_title">%1$s存檔路徑</string>
+    <string name="settings_shell_filebrowser_emulator_save_path_title">%1$s存檔路徑</string>
     <string name="settings_shell_filebrowser_platform_state_path_title">%1$s即時存檔路徑</string>
     <string name="settings_shell_filebrowser_builtin_save_path_title">內建存檔路徑</string>
     <string name="settings_shell_filebrowser_builtin_state_path_title">內建即時存檔路徑</string>

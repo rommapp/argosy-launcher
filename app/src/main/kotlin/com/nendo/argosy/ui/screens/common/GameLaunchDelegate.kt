@@ -138,7 +138,8 @@ class GameLaunchDelegate @Inject constructor(
     private val romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository,
     private val gameScreenMemory: GameScreenMemory,
     private val fileAccess: com.nendo.argosy.data.storage.FileAccessLayer,
-    private val launchLedColors: LaunchLedColors
+    private val launchLedColors: LaunchLedColors,
+    private val saveFolderMismatchCheck: com.nendo.argosy.data.emulator.savepath.SaveFolderMismatchCheck
 ) {
     companion object {
         private const val EMULATOR_KILL_DELAY_MS = 500L
@@ -242,6 +243,34 @@ class GameLaunchDelegate @Inject constructor(
             options = listOf(LaunchPromptOption.START_GAME)
         )
         return ticket.askEmulatorSetup(question)
+    }
+
+    private suspend fun saveFolderSettled(
+        ticket: LaunchProgressTracker.Ticket,
+        platformSlug: String,
+        emulatorId: String?,
+        emulatorPackage: String?
+    ): Boolean {
+        if (emulatorId == null) return true
+        val mismatch = saveFolderMismatchCheck.find(platformSlug, emulatorId, emulatorPackage) ?: return true
+        val emulatorName = EmulatorRegistry.getById(emulatorId)?.displayName ?: return true
+        val question = LaunchStep.SaveFolderMismatch(
+            emulatorName = emulatorName,
+            chosenFolder = mismatch.chosenFolder,
+            reportedFolder = mismatch.reportedFolder,
+            options = listOf(LaunchPromptOption.USE_EMULATOR_SAVE_FOLDER, LaunchPromptOption.KEEP_CHOSEN_SAVE_FOLDER)
+        )
+        return when (ticket.askSaveFolder(question)) {
+            LaunchPromptOption.USE_EMULATOR_SAVE_FOLDER -> {
+                saveFolderMismatchCheck.useReported(mismatch)
+                true
+            }
+            LaunchPromptOption.KEEP_CHOSEN_SAVE_FOLDER -> {
+                saveFolderMismatchCheck.keepChosen(mismatch)
+                true
+            }
+            else -> false
+        }
     }
 
     private suspend fun emulatorClearedForLaunch(
@@ -448,6 +477,11 @@ class GameLaunchDelegate @Inject constructor(
                 android.util.Log.d("GameLaunchDelegate", "launchGame: emulatorPackage=$emulatorPackage, emulatorId=$emulatorId, canSync=$canSync")
 
                 if (canSync && !emulatorSetUpOrPlayAnyway(ticket, emulatorId, game.localPath)) {
+                    onLaunchFailed()
+                    return@launch
+                }
+
+                if (canSync && !saveFolderSettled(ticket, game.platformSlug, emulatorId, emulatorPackage)) {
                     onLaunchFailed()
                     return@launch
                 }

@@ -393,7 +393,9 @@ class EmulatorSettingsDelegate @Inject constructor(
     ) {
         scope.launch {
             val (resolved, present) = withContext(Dispatchers.IO) {
-                val target = saveHandlerRegistry.normalizeUserChosenSavePath(emulatorId, path)
+                val target = platformSlug?.takeIf { it.isNotBlank() }
+                    ?.let { saveHandlerRegistry.normalizeUserChosenSavePath(emulatorId, it, path) }
+                    ?: path
                 target to saveHandlerRegistry.pathIsPresent(target)
             }
             val storageId = savePathStorageId(emulatorId, platformSlug, emulatorPackage)

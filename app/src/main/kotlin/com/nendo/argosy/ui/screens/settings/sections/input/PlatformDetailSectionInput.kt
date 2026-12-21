@@ -8,6 +8,7 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailVisibility
+import com.nendo.argosy.ui.screens.settings.sections.extraSavePathAt
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailSections
 
@@ -47,6 +48,13 @@ internal class PlatformDetailSectionInput(
             PlatformDetailItem.SavePath -> {
                 if (storageConfig?.canResetSavePath == true) {
                     viewModel.resetPlatformSavePath(config.platform.id)
+                    InputResult.HANDLED
+                } else InputResult.UNHANDLED
+            }
+            is PlatformDetailItem.ExtraSavePath -> {
+                val entry = config.extraSavePathAt(item)
+                if (entry?.isUserOverride == true) {
+                    viewModel.resetEmulatorTargetSavePath(config.savePathTarget(entry))
                     InputResult.HANDLED
                 } else InputResult.UNHANDLED
             }

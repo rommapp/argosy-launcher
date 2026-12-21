@@ -28,6 +28,7 @@ import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorMaxFocusInde
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.extraSavePathAt
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.biosItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.biosMaxFocusIndex
@@ -1841,6 +1842,8 @@ private fun routePlatformDetailConfirm(vm: SettingsViewModel, state: SettingsUiS
         PlatformDetailItem.RomPath -> vm.openPlatformFolderPicker(config.platform.id)
         PlatformDetailItem.PeanutsBuildFolder -> vm.openPeanutsBuildFolderPicker()
         PlatformDetailItem.SavePath -> vm.launchSavePathPicker(config.platform.id)
+        is PlatformDetailItem.ExtraSavePath ->
+            config.extraSavePathAt(item)?.let { vm.launchSavePathPicker(config.savePathTarget(it)) }
         PlatformDetailItem.MemoryCard -> vm.openMemcardPicker(config)
         PlatformDetailItem.StatePath -> vm.launchStatePathPicker(config.platform.id)
         PlatformDetailItem.SyncToggle -> {

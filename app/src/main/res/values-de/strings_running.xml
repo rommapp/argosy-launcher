@@ -31,6 +31,9 @@
     <string name="running_friends_three">%1$s, %2$s und %3$s spielen das gerade</string>
     <string name="running_friends_many">%1$s, %2$s, %3$s und weitere spielen das gerade</string>
     <string name="running_notice_game_stopped">Spiel beendet</string>
+    <string name="running_notice_game_stopped_by_cleaner">%1$s wurde vom App-Bereiniger des Geräts geschlossen</string>
+    <string name="running_notice_game_stopped_by_system">%1$s wurde von Android geschlossen, um Speicher freizugeben</string>
+    <string name="running_notice_game_stopped_by_crash">Der Emulator für %1$s ist abgestürzt</string>
     <string name="running_player_show_queue">Warteschlange anzeigen</string>
     <string name="running_player_hint_queue">Warteschlange</string>
     <string name="running_player_queue_header">Titelfolge · %1$d von %2$d</string>

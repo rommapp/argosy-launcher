@@ -90,6 +90,14 @@
     <!-- Warning notice title when a game left running in the background stopped on its own. The
          game title is shown under it. -->
     <string name="running_notice_game_stopped">Game stopped</string>
+    <!-- Line under that title when the device maker's app cleaner (a background task killer such
+         as Game Assistant) closed the emulator. %1$s is the game's title. -->
+    <string name="running_notice_game_stopped_by_cleaner">%1$s was closed by the device\'s app cleaner</string>
+    <!-- Line under that title when Android closed the emulator, usually to free memory. %1$s is
+         the game's title. -->
+    <string name="running_notice_game_stopped_by_system">%1$s was closed by Android to free memory</string>
+    <!-- Line under that title when the emulator crashed. %1$s is the game's title. -->
+    <string name="running_notice_game_stopped_by_crash">The emulator running %1$s crashed</string>
 
     <!-- One line on the music player card beside the Resume heading. %1$s is the track title,
          %2$s the artist. The dot is a separator. -->

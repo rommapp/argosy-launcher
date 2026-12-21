@@ -3,6 +3,7 @@ package com.nendo.argosy.data.emulator.config
 import android.content.Context
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.background.BackgroundGames
+import com.nendo.argosy.data.emulator.background.CleanerLists
 import com.nendo.argosy.data.storage.AndroidDataMirror
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.util.Logger
@@ -306,7 +307,8 @@ internal class ConfigWriteEngine(
             val pkg = RootShell.quote(packageName)
             repeat(STOP_CHECKS) { attempt ->
                 if (attempt > 0) pause(STOP_RETRY_MS)
-                val result = root.run("am force-stop $pkg\npidof $pkg\nexit 0") ?: return false
+                val result = root.run(CleanerLists.unlisted(packageName, "am force-stop $pkg") + "pidof $pkg\nexit 0")
+                    ?: return false
                 if (result.output.all { it.isBlank() }) return true
             }
             return false

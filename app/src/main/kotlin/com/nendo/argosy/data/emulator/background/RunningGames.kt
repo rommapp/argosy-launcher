@@ -10,7 +10,6 @@ import com.nendo.argosy.data.local.dao.GameArtDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.resolved
 import com.nendo.argosy.data.repository.PlayStatsRepository
-import com.nendo.argosy.libretro.slot.LiveSlot
 import com.nendo.argosy.libretro.slot.SlotRegistry
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
@@ -89,9 +88,12 @@ class RunningGames @Inject constructor(
         }
         scope.launch {
             slotRegistry.died.collect { slot ->
-                if (slot.taskId !in closingTaskIds.value) noticeStopped(slot)
+                if (slot.taskId !in closingTaskIds.value) noticeStopped(StoppedGame(slot.gameId, cause = null))
                 refresh()
             }
+        }
+        scope.launch {
+            backgroundGames.stopped.collect { noticeStopped(it) }
         }
     }
 
@@ -168,23 +170,27 @@ class RunningGames @Inject constructor(
         return playStatsRepository.activePlayMsSince(gameId, Instant.ofEpochMilli(startedAt))
     }
 
-    private suspend fun noticeStopped(slot: LiveSlot) {
+    private suspend fun noticeStopped(stopped: StoppedGame) {
         try {
-            val game = gameDao.getById(slot.gameId)
+            val title = gameDao.getById(stopped.gameId)?.title
             notificationManager.show(
                 title = NotificationText.Res(copy.stopped),
-                subtitle = game?.title?.let { NotificationText.Raw(it) },
+                subtitle = when {
+                    title == null -> null
+                    stopped.cause == null -> NotificationText.Raw(title)
+                    else -> NotificationText.Res(copy.stoppedBecause(stopped.cause), listOf(title))
+                },
                 type = NotificationType.WARNING,
-                images = NoticeImage.coverOf(gameArtDao.resolved(slot.gameId).coverPath),
+                images = NoticeImage.coverOf(gameArtDao.resolved(stopped.gameId).coverPath),
                 duration = NotificationDuration.LONG,
-                key = noticeKey(slot.gameId),
+                key = noticeKey(stopped.gameId),
                 immediate = true,
                 category = NotificationCategory.GENERAL
             )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Logger.error(TAG, "could not post the stopped notice for game ${slot.gameId}", e)
+            Logger.error(TAG, "could not post the stopped notice for game ${stopped.gameId}", e)
         }
     }
 

@@ -289,10 +289,11 @@ Laws:
   `onWindowFocusChanged`); the save flow runs in `SessionEndCoordinator`. Screen resume is not
   a trigger: both activities stay RESUMED on a dual-screen device. Startup orphan recovery
   runs once per process in `LauncherStartupCoordinator`.
-  Rule: foreground kills the session. Exception: single-screen devices keep a 15s grace
-  when the emulator package was foregrounded within the last 15s. Why: relaunch-to-resume
-  is legitimate there. Boundary: dual-screen devices get NO grace; a session on a
-  different display is the only survivor.
+  Rule: foreground kills the session. Exception: an external emulator's session ends
+  `BackgroundGrace.RETURN_TO_LAUNCHER_MS` (5 s) after the player returns, on every device
+  (`SessionEndCoordinator.holdsWhileAway`). Why: its last save write lands first. Boundary:
+  the built-in game ends at once; an emulator merely away from the screen is held for
+  `BackgroundGrace.GRACE_MS` (5 min) instead.
 - The `isStateShapedSave` guard (`SaveSyncApiClient`, filtered in
   `SaveSyncRepository.kt:342`) is untouchable: states and saves are different pipelines.
 

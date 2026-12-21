@@ -15,6 +15,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
+private fun String.isStop(): Boolean = lines().any { it.startsWith("am force-stop") }
+
 class EmulatorConfigWriterTest {
 
     @get:Rule
@@ -43,7 +45,7 @@ class EmulatorConfigWriterTest {
             scripts += script
             val quoted = QUOTED.findAll(script).map { it.groupValues[1] }.distinct().toList()
             return when {
-                script.startsWith("am force-stop") -> {
+                script.isStop() -> {
                     val alive = aliveChecks > 0
                     if (alive) aliveChecks--
                     RootShell.Result(0, if (alive) listOf("4242") else emptyList())
@@ -103,7 +105,8 @@ class EmulatorConfigWriterTest {
 
         assertEquals(ConfigWriteResult.Written, result)
         assertEquals("1", storedVsync())
-        assertEquals(2, root.scripts.count { it.startsWith("am force-stop") })
+        assertEquals(2, root.scripts.count { it.isStop() })
+        assertTrue(root.scripts.filter { it.isStop() }.all { "grep -vxF '$pkg'" in it })
         val backups = ConfigBackupStore(File(temp.root, "backups")).list(pkg, option.file)
         assertEquals(1, backups.size)
         assertArrayEquals(original, backups.single().readBytes())

@@ -22,7 +22,11 @@ import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.RootShell
 import com.nendo.argosy.util.SafeCoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -50,6 +54,8 @@ data class RunningApp(
     val platformSlug: String? = null
 )
 
+data class StoppedGame(val gameId: Long, val cause: GameExitCause?)
+
 /**
  * The apps and games left running. External apps are listed only on a device with a root shell,
  * where the task list and process table can be read; the built-in game left open in Argosy's own
@@ -64,13 +70,18 @@ class BackgroundGames @Inject constructor(
     private val gameLauncher: GameLauncher,
     private val slotRegistry: SlotRegistry,
     private val appsRepository: AppsRepository,
-    private val streamSessions: dagger.Lazy<StreamSessionManager>
+    private val streamSessions: dagger.Lazy<StreamSessionManager>,
+    private val vendorCleanerAllowlist: VendorCleanerAllowlist,
+    private val gameExitExplainer: GameExitExplainer
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, "BackgroundGames")
     private var started = false
 
     private val _recorded = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val recorded: SharedFlow<Unit> = _recorded.asSharedFlow()
+
+    private val _stopped = MutableSharedFlow<StoppedGame>(extraBufferCapacity = 8)
+    val stopped: SharedFlow<StoppedGame> = _stopped.asSharedFlow()
 
     val isSupported: Boolean get() = keepAlivePolicy.isSupported
 
@@ -86,10 +97,40 @@ class BackgroundGames @Inject constructor(
             playSessionTracker.activeSession.collect { current ->
                 val ended = previous
                 previous = current
-                if (current == null && ended != null) remember(ended)
+                if (current == null && ended != null) onSessionEnded(ended)
                 if (current != null) store.remove(current.emulatorPackage)
             }
         }
+        scope.launch { read()?.let(::liveRecords) }
+        scope.launch { protectFromVendorCleaners() }
+    }
+
+    private suspend fun onSessionEnded(session: ActiveSession) {
+        if (!holdsExternalGame(session)) return
+        val snapshot = read() ?: return
+        if (snapshot.processes[session.emulatorPackage] == null) {
+            reportIfKilled(session.emulatorPackage, session.gameId, session.startTime.toEpochMilli())
+        } else {
+            keep(session, snapshot)
+        }
+    }
+
+    private fun reportIfKilled(emulatorPackage: String, gameId: Long, sinceMillis: Long) {
+        scope.launch {
+            val cause = gameExitExplainer.explain(emulatorPackage, sinceMillis) ?: return@launch
+            Logger.info(TAG, "$emulatorPackage holding gameId=$gameId was stopped: $cause")
+            _stopped.emit(StoppedGame(gameId, cause))
+        }
+    }
+
+    @OptIn(FlowPreview::class)
+    private suspend fun protectFromVendorCleaners() {
+        combine(playSessionTracker.activeSession, store.packages) { session, kept ->
+            (kept + listOfNotNull(session?.emulatorPackage)) - UNPROTECTED_PACKAGES
+        }
+            .distinctUntilChanged()
+            .debounce(CLEANER_LIST_SETTLE_MS)
+            .collect { vendorCleanerAllowlist.protect(it) }
     }
 
     /**
@@ -98,9 +139,16 @@ class BackgroundGames @Inject constructor(
      * this directly.
      */
     suspend fun remember(session: ActiveSession) {
-        if (session.emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE || session.isStream) return
+        if (!holdsExternalGame(session)) return
+        read()?.let { keep(session, it) }
+    }
+
+    private fun holdsExternalGame(session: ActiveSession): Boolean =
+        session.emulatorPackage != EmulatorRegistry.BUILTIN_PACKAGE && !session.isStream
+
+    private suspend fun keep(session: ActiveSession, snapshot: Snapshot) {
         if (!keepsAlive(session.emulatorPackage)) return
-        val pid = read()?.processes?.get(session.emulatorPackage)?.pid ?: return
+        val pid = snapshot.processes[session.emulatorPackage]?.pid ?: return
         store.put(
             BackgroundGame(
                 emulatorPackage = session.emulatorPackage,
@@ -387,6 +435,7 @@ class BackgroundGames @Inject constructor(
                 live[record.emulatorPackage] = record
             } else {
                 store.remove(record.emulatorPackage)
+                reportIfKilled(record.emulatorPackage, record.gameId, record.endedAtMillis)
             }
         }
         return live
@@ -414,6 +463,8 @@ class BackgroundGames @Inject constructor(
         const val DEFAULT_TRANSITION_SCALE = 1f
         const val VM_RSS = "VmRSS:"
         const val PS_MARKER = "--argosy-ps--"
+        const val CLEANER_LIST_SETTLE_MS = 3_000L
+        val UNPROTECTED_PACKAGES = setOf(EmulatorRegistry.BUILTIN_PACKAGE, StreamSessionManager.STREAM_PACKAGE)
     }
 }
 

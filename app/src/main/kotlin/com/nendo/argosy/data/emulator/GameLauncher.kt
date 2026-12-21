@@ -10,6 +10,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.content.FileProvider
 import com.nendo.argosy.data.download.ZipExtractor
+import com.nendo.argosy.data.emulator.background.CleanerLists
 import com.nendo.argosy.data.emulator.savepath.SavePathRequest
 import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.storage.RomPathOwners
@@ -1423,12 +1424,12 @@ class GameLauncher @Inject constructor(
 
     suspend fun forceStopEmulator(packageName: String) = withContext(Dispatchers.IO) {
         if (PACKAGE_NAME.matches(packageName) && com.nendo.argosy.util.RootShell.isAvailable) {
-            val result = com.nendo.argosy.util.RootShell.execute("am force-stop $packageName")
-            if (result.isSuccess) {
+            val script = CleanerLists.unlisted(packageName, "am force-stop $packageName")
+            if (com.nendo.argosy.util.RootShell.run(context, script)?.succeeded == true) {
                 Logger.debug(TAG, "force-stop via root shell: $packageName")
                 return@withContext
             }
-            Logger.warn(TAG, "Root force-stop failed for $packageName, falling back", result.exceptionOrNull())
+            Logger.warn(TAG, "Root force-stop failed for $packageName, falling back")
         }
         try {
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager

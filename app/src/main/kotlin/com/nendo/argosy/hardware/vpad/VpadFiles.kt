@@ -16,6 +16,12 @@ object VpadFiles {
     const val OWNER_DIR = "/data/local/tmp/argosy-vpad"
     const val OWNER = "$OWNER_DIR/owner"
     const val DAEMON_CLASS = "com.nendo.argosy.hardware.vpad.VpadDaemonMain"
+    const val IDC_PARENT = "/data/system/devices"
+    const val IDC_DIR = "$IDC_PARENT/idc"
+    const val IDC_NO_WAKE = "keyboard.doNotWakeByDefault = 1"
+
+    fun idcFileName(vendor: Int, product: Int): String =
+        "Vendor_%04x_Product_%04x.idc".format(vendor, product)
 
     const val EXIT_STOPPED = 0
     const val EXIT_FAILED = 1

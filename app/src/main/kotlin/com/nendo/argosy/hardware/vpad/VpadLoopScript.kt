@@ -31,6 +31,7 @@ object VpadLoopScript {
         |echo "${'$'}PKG ${'$'}APPUID $$" > "${'$'}OWNER"
         |chmod 644 "${'$'}OWNER"
         |echo -1000 > /proc/$$/oom_score_adj
+        |${noWakeConfig()}
         |: > "${'$'}DIR/${VpadFiles.DAEMON_LOG}"
         |chmod 644 "${'$'}DIR/${VpadFiles.DAEMON_LOG}"
         |release() { read opkg ouid opid < "${'$'}OWNER"; [ "${'$'}opid" = "$$" ] && rm -f "${'$'}OWNER"; }
@@ -70,6 +71,21 @@ object VpadLoopScript {
         |  if [ ${'$'}(echo ${'$'}recent | wc -w) -ge 3 ]; then state ${VpadState.FAILED}; release; exit 0; fi
         |done
         |""".trimMargin()
+
+    /**
+     * One shell line that writes an input device config per Argosy pad and key device telling
+     * Android their presses never wake the screen, creating the system idc folder when absent.
+     */
+    fun noWakeConfig(): String {
+        val dir = VpadFiles.IDC_DIR
+        val parent = VpadFiles.IDC_PARENT
+        val files = VirtualPadLayout.productIds()
+            .joinToString(" ") { "$dir/${VpadFiles.idcFileName(VirtualPadLayout.VENDOR_ID, it)}" }
+        val line = RootShell.quote(VpadFiles.IDC_NO_WAKE)
+        return "[ -d $dir ] || { mkdir -p $dir && chown system:system $parent $dir && chmod 755 $parent $dir && restorecon $parent $dir; }; " +
+            "for f in $files; do [ \"${'$'}(cat \"${'$'}f\" 2>/dev/null)\" = $line ] || " +
+            "{ echo $line > \"${'$'}f\"; chown system:system \"${'$'}f\"; chmod 644 \"${'$'}f\"; restorecon \"${'$'}f\"; }; done"
+    }
 
     fun startCommand(scriptPath: String): String =
         "setsid nohup sh ${RootShell.quote(scriptPath)} > /dev/null 2>&1 < /dev/null &"

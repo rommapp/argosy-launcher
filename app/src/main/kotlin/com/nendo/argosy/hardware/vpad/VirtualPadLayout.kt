@@ -95,6 +95,8 @@ object VirtualPadLayout {
         "MEDIA_PREVIOUS" to 165
     )
 
+    fun productIds(): List<Int> = (1..PAD_COUNT).toList() + KEYS_PRODUCT_ID
+
     fun padName(player: Int) = "$NAME_PREFIX$player"
 
     fun padPhys(player: Int) = "${PHYS_PREFIX}vpad-$player"

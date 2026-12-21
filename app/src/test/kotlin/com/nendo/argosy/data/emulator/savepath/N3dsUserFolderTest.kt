@@ -34,12 +34,4 @@ class N3dsUserFolderTest {
         assertNull(N3dsUserFolder.saveRoot(prefs("CITRA_DIRECTORY" to ""), "CITRA_DIRECTORY"))
         assertNull(N3dsUserFolder.saveRoot("<map><string", "CITRA_DIRECTORY"))
     }
-
-    @Test
-    fun `only the azahar and borked3ds lines have a key`() {
-        assertEquals("CITRA_DIRECTORY", N3dsUserFolder.keyFor("azahar"))
-        assertEquals("CITRA_DIRECTORY", N3dsUserFolder.keyFor("azaharplus"))
-        assertEquals("BORKED3DS_DIRECTORY", N3dsUserFolder.keyFor("borked3ds"))
-        assertNull(N3dsUserFolder.keyFor("citra_mmj"))
-    }
 }

@@ -73,5 +73,17 @@ class SaveFolderMismatchCheck internal constructor(
     }
 
     private fun sameFolder(a: String, b: String): Boolean =
-        a.trimEnd('/').equals(b.trimEnd('/'), ignoreCase = true)
+        canonical(a).equals(canonical(b), ignoreCase = true)
+
+    private fun canonical(path: String): String {
+        val trimmed = path.trimEnd('/')
+        return SHARED_STORAGE_ALIASES.firstOrNull { trimmed == it || trimmed.startsWith("$it/") }
+            ?.let { PRIMARY_STORAGE + trimmed.removePrefix(it) }
+            ?: trimmed
+    }
+
+    private companion object {
+        const val PRIMARY_STORAGE = "/storage/emulated/0"
+        val SHARED_STORAGE_ALIASES = listOf("/sdcard", "/storage/self/primary", "/mnt/sdcard")
+    }
 }

@@ -66,6 +66,23 @@ class SaveFolderMismatchCheckTest {
     }
 
     @Test
+    fun `the sdcard alias of shared storage is no mismatch`() = runTest {
+        folders(chosen.replace("/storage/emulated/0", "/sdcard"), chosen)
+
+        assertNull(find())
+    }
+
+    @Test
+    fun `a folder whose name only starts like sdcard is still a mismatch`() = runTest {
+        folders("/sdcardx/Azahar/sdmc/Nintendo 3DS", "/storage/emulated/0/x/Azahar/sdmc/Nintendo 3DS")
+
+        assertEquals(
+            SaveFolderMismatch(configId, platformSlug, "/sdcardx/Azahar/sdmc/Nintendo 3DS", "/storage/emulated/0/x/Azahar/sdmc/Nintendo 3DS"),
+            find()
+        )
+    }
+
+    @Test
     fun `folders differing only by a trailing slash are no mismatch`() = runTest {
         folders("$chosen/", chosen)
 

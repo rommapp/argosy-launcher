@@ -12,6 +12,10 @@ object PpssppMemoryStick {
     private val INI_NAMES = listOf("ppsspp.ini", "ppssppvr.ini")
     private const val SAVEDATA_SUFFIX = "/PSP/SAVEDATA"
     private const val SYSTEM_SUFFIX = "/PSP/SYSTEM"
+    private const val PSP_DIR = "PSP"
+    private const val SAVEDATA_DIR = "SAVEDATA"
+    private const val BOM_CODE_POINT = 0xFEFF
+    private val BOM = Char(BOM_CODE_POINT).toString()
 
     /**
      * The `PSP/SAVEDATA` folder among [candidates] whose memory stick holds a PPSSPP config file,
@@ -26,6 +30,21 @@ object PpssppMemoryStick {
             .mapNotNull { saveData -> configModifiedAt(saveData, fal)?.let { saveData to it } }
             .maxByOrNull { it.second }
             ?.first
+    }
+
+    /**
+     * The `SAVEDATA` folder of the memory stick a `memstick_dir.txt` names, as PPSSPP's
+     * `GetPSPFolderOf` places it: a stick folder already named `PSP` holds it directly. Null when
+     * [text] names no file path.
+     */
+    fun saveDataOf(text: String): String? {
+        val stick = text.trim().removePrefix(BOM).trim().takeIf { it.isNotEmpty() }
+            ?.let { ExternalStorageUri.pathOf(it) }
+            ?.trimEnd('/')
+            ?.takeIf { it.isNotEmpty() }
+            ?: return null
+        val psp = if (stick.substringAfterLast('/').equals(PSP_DIR, ignoreCase = true)) stick else "$stick/$PSP_DIR"
+        return "$psp/$SAVEDATA_DIR"
     }
 
     private fun configModifiedAt(saveData: String, fal: FileAccessLayer): Long? {

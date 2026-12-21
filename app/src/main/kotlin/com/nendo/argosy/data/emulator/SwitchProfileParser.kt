@@ -21,21 +21,25 @@ class SwitchProfileParser @Inject constructor(
             "dev.lemon.lemon_emulator"
         )
 
-        private const val PROFILES_DAT_PATH = "nand/system/save/8000000000000010/su/avators/profiles.dat"
+        const val NAND_DIR = "nand"
+        private const val PROFILES_IN_NAND = "system/save/8000000000000010/su/avators/profiles.dat"
         private const val UUID_OFFSET = 0x10
         private const val UUID_SIZE = 16
     }
 
-    fun parseActiveProfile(emulatorPackage: String, dataPath: String): String? {
+    fun parseActiveProfile(emulatorPackage: String, dataPath: String): String? =
+        parseActiveProfileInNand(emulatorPackage, "$dataPath/$NAND_DIR")
+
+    fun parseActiveProfileInNand(emulatorPackage: String, nandPath: String): String? {
         return when {
             EDEN_PACKAGES.any { emulatorPackage.startsWith(it.substringBefore(".debug")) } ->
-                parseEdenProfile(dataPath)
+                parseEdenProfile(nandPath)
             else -> null
         }
     }
 
-    private fun parseEdenProfile(dataPath: String): String? {
-        val profilesPath = "$dataPath/$PROFILES_DAT_PATH"
+    private fun parseEdenProfile(nandPath: String): String? {
+        val profilesPath = "$nandPath/$PROFILES_IN_NAND"
         val bytes = fal.readBytes(profilesPath)
         if (bytes == null) {
             Logger.debug(TAG, "profiles.dat not found | path=$profilesPath")

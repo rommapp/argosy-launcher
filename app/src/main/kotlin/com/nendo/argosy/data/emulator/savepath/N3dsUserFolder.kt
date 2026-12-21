@@ -12,14 +12,6 @@ object N3dsUserFolder {
 
     private const val SD_TREE = "sdmc/Nintendo 3DS"
 
-    private val KEYS: Map<String, String> = mapOf(
-        "azahar" to "CITRA_DIRECTORY",
-        "azaharplus" to "CITRA_DIRECTORY",
-        "borked3ds" to "BORKED3DS_DIRECTORY"
-    )
-
-    fun keyFor(configId: String): String? = KEYS[configId]
-
     fun prefsFileName(packageName: String): String = "${packageName}_preferences.xml"
 
     /**

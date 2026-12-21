@@ -51,7 +51,8 @@ import javax.inject.Singleton
 
 /**
  * Where a game's saves are and which Sigil layout reads them. [root] is the folder on this device;
- * Sigil is given [sigilRoot] with [accessThrough]. [openFolder] marks an [OpenSavesFolder] root.
+ * Sigil is given [sigilRoot] with [accessThrough]. [openFolder] marks an [OpenSavesFolder] root,
+ * and [renamedAnchor] names the layout anchor a [RenamedAnchorFolder] root stands for.
  */
 data class SigilRoute(
     val layout: String,
@@ -60,11 +61,19 @@ data class SigilRoute(
     val profile: String?,
     val options: Map<String, String> = emptyMap(),
     val libretro: Boolean = false,
-    val openFolder: Boolean = false
+    val openFolder: Boolean = false,
+    val renamedAnchor: String? = null
 ) {
-    val sigilRoot: String get() = if (openFolder) OpenSavesFolder.SIGIL_ROOT else root
+    val sigilRoot: String
+        get() = when {
+            openFolder -> OpenSavesFolder.SIGIL_ROOT
+            renamedAnchor != null -> RenamedAnchorFolder.SIGIL_ROOT
+            else -> root
+        }
 
     fun accessThrough(files: SigilFileAccess): SigilFileAccess = when {
+        renamedAnchor != null && files is SigilStreamFileAccess -> RenamedAnchorStreamAccess(files, root, renamedAnchor)
+        renamedAnchor != null -> RenamedAnchorAccess(files, root, renamedAnchor)
         !openFolder -> files
         files is SigilStreamFileAccess -> OpenSavesFolderStreamAccess(files, root)
         else -> OpenSavesFolderAccess(files, root)
@@ -73,8 +82,11 @@ data class SigilRoute(
     /**
      * The file on this device for [relative], a path Sigil gave under [sigilRoot].
      */
-    fun fileFor(relative: String): File =
-        File(root, if (openFolder) OpenSavesFolder.inside(relative) else relative)
+    fun fileFor(relative: String): File = when {
+        openFolder -> File(root, OpenSavesFolder.inside(relative))
+        renamedAnchor != null -> File(root, RenamedAnchorFolder.inside(relative, renamedAnchor) ?: relative)
+        else -> File(root, relative)
+    }
 }
 
 /**
@@ -559,6 +571,25 @@ class SigilSaveHandler @Inject constructor(
             else -> SigilCollect.Unreadable("the save root $root can't be read")
         }
 
+        /**
+         * The root for [path], a folder an emulator's settings report, when it stands in for one
+         * of the layout's anchor folders under another name: the anchor the packaged
+         * [defaultPaths] run through, with [path] ending in the same folders below it. Null when
+         * no packaged path runs through a one-folder anchor or [path] ends differently.
+         */
+        fun renamedAnchorRoot(path: String, layout: String, defaultPaths: List<String>): EmulatorSaveRoot? {
+            val anchors = ROOT_ANCHORS[layout].orEmpty().filter { '/' !in it }
+            val (anchor, below) = defaultPaths.firstNotNullOfOrNull { default ->
+                val trimmed = default.trimEnd('/')
+                anchors.firstNotNullOfOrNull { anchor ->
+                    anchorIndex(trimmed, anchor)?.let { anchor to trimmed.substring(it + anchor.length + 1).trim('/') }
+                }
+            } ?: return null
+            val reported = path.trimEnd('/')
+            val folder = if (below.isEmpty()) reported else reported.removeSuffix("/$below").takeIf { it != reported }
+            return folder?.takeIf { it.isNotEmpty() }?.let { EmulatorSaveRoot(it, renamedAnchor = anchor) }
+        }
+
         private fun anchorIndex(path: String, anchor: String): Int? {
             val marker = "/$anchor"
             return path.indexOf("$marker/").takeIf { it >= 0 }
@@ -702,9 +733,10 @@ class SigilSaveHandler @Inject constructor(
             layout = layout,
             root = found.path,
             emulatorPackage = emulatorPackage,
-            profile = profileFor(layout, emulatorPackage, found.path),
+            profile = profileFor(layout, emulatorPackage, found),
             options = optionsFor(layout, game, config.emulatorId, found.path),
-            openFolder = found.open
+            openFolder = found.open,
+            renamedAnchor = found.renamedAnchor
         )
     }
 
@@ -805,10 +837,19 @@ class SigilSaveHandler @Inject constructor(
     private fun lacksSaveId(route: SigilRoute, game: GameEntity): Boolean =
         keyedBySaveId(route.layout, game.platformSlug) && saveIdOf(game).isBlank()
 
-    private fun profileFor(layout: String, pkg: String?, root: String): String? =
-        if (layout in PROFILE_FROM_EMULATOR_LAYOUTS && pkg != null) {
-            runCatching { switchProfileParser.parseActiveProfile(pkg, root) }.getOrNull()
-        } else null
+    private fun profileFor(layout: String, pkg: String?, found: EmulatorSaveRoot): String? {
+        if (layout !in PROFILE_FROM_EMULATOR_LAYOUTS || pkg == null) return null
+        val nand = SwitchProfileParser.NAND_DIR
+        val routed = when (found.renamedAnchor) {
+            null -> "${found.path}/$nand"
+            nand -> found.path
+            else -> null
+        }
+        val folders = listOfNotNull(routed, found.packagedRoot?.let { "$it/$nand" }).distinct()
+        return folders.firstNotNullOfOrNull { folder ->
+            runCatching { switchProfileParser.parseActiveProfileInNand(pkg, folder) }.getOrNull()
+        }
+    }
 
     /**
      * The game's unit as it is on disk now. [claimNewSaves] is for a caller that runs while or

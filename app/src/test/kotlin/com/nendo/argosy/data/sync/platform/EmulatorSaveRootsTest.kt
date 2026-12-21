@@ -186,7 +186,53 @@ class EmulatorSaveRootsTest {
         assertEquals(EmulatorSaveRoot(n3ds.absolutePath), root)
     }
 
+    @Test
+    fun `the card folder a PCSX2 build's settings name wins over the live data folder guess`() = runTest {
+        val dataRoot = File(internal, "Android/data/$AETHERSX2/files")
+        File(dataRoot, "inis").mkdirs()
+        File(dataRoot, "inis/PCSX2-Android.ini").writeText("[Folders]\nMemoryCards = memcards\n")
+        File(dataRoot, "memcards").mkdirs()
+        val moved = File(internal, "PS2 data").apply { File(this, "memcards").mkdirs() }
+        coEvery { configFolders.saveRootFor("aethersx2", AETHERSX2) } returns "${moved.absolutePath}/memcards"
+        val config = SavePathRegistry.getConfigForPlatform("aethersx2", "ps2") ?: error("AetherSX2 not registered")
+        val layout = SigilSaveHandler.layoutFor("aethersx2", "ps2") ?: error("AetherSX2 has no Sigil layout")
+
+        assertEquals(moved.absolutePath, saveRoots.rootFor(config, "ps2", layout, AETHERSX2)?.path)
+    }
+
+    @Test
+    fun `an mlc folder Cemu's settings name under another name roots as a renamed mlc01`() = runTest {
+        val files = File(internal, "Android/data/$CEMU/files").apply { File(this, "mlc01/usr/save/00050000").mkdirs() }
+        val mlc = File(internal, "CemuMlc").apply { File(this, "usr/save/00050000").mkdirs() }
+        coEvery { configFolders.saveRootFor("cemu", CEMU) } returns "${mlc.absolutePath}/usr/save/00050000"
+        val config = SavePathRegistry.getConfigForPlatform("cemu", "wiiu") ?: error("Cemu not registered")
+        val layout = SigilSaveHandler.layoutFor("cemu", "wiiu") ?: error("Cemu has no Sigil layout")
+
+        assertEquals(
+            EmulatorSaveRoot(mlc.absolutePath, renamedAnchor = "mlc01", packagedRoot = files.absolutePath),
+            saveRoots.rootFor(config, "wiiu", layout, CEMU)
+        )
+    }
+
+    @Test
+    fun `a user folder that does not hold the anchor is never treated as a renamed one`() = runTest {
+        val files = File(internal, "Android/data/$CEMU/files").apply { File(this, "mlc01/usr/save/00050000").mkdirs() }
+        val picked = File(internal, "Picked/usr/save/00050000").apply { mkdirs() }
+        coEvery { emulatorSaveConfigDao.getByEmulator("cemu") } returns EmulatorSaveConfigEntity(
+            emulatorId = "cemu",
+            savePathPattern = picked.absolutePath,
+            isAutoDetected = false,
+            isUserOverride = true
+        )
+        val config = SavePathRegistry.getConfigForPlatform("cemu", "wiiu") ?: error("Cemu not registered")
+        val layout = SigilSaveHandler.layoutFor("cemu", "wiiu") ?: error("Cemu has no Sigil layout")
+
+        assertEquals(EmulatorSaveRoot(files.absolutePath), saveRoots.rootFor(config, "wiiu", layout, CEMU))
+    }
+
     private companion object {
+        const val CEMU = "info.cemu.cemu"
         const val AZAHAR_RF = "io.github.rfandango.azahar"
+        const val AETHERSX2 = "xyz.aethersx2.android"
     }
 }

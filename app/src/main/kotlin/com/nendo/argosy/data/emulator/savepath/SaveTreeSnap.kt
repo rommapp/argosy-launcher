@@ -37,6 +37,13 @@ object SaveTreeSnap {
         return chain.takeIf { links -> links.none { it.startsWith("{") } }
     }
 
+    /**
+     * The save base a user-set folder for [config]'s emulator stands for, however far into or
+     * around the emulator's save tree it points. Every read of a stored override goes through it.
+     */
+    fun snapOverride(path: String, config: SavePathConfig, isDirectory: (String) -> Boolean): String =
+        snap(path, chainsFor(config), isDirectory)
+
     fun snap(path: String, chains: List<List<String>>, isDirectory: (String) -> Boolean): String {
         val trimmed = path.trimEnd('/')
         for (chain in chains) {
@@ -82,10 +89,15 @@ object SaveTreeSnap {
         return null
     }
 
-    private fun below(path: String, chain: List<String>, isDirectory: (String) -> Boolean): String? =
-        listOf(path, "$path/$FILES_DIR")
-            .firstOrNull { isDirectory("$it/${chain.first()}") }
-            ?.let { (listOf(it) + chain).joinToString("/") }
+    private fun below(path: String, chain: List<String>, isDirectory: (String) -> Boolean): String? {
+        for (start in chain.indices) {
+            val rest = chain.drop(start)
+            listOf(path, "$path/$FILES_DIR")
+                .firstOrNull { isDirectory("$it/${rest.first()}") }
+                ?.let { return (listOf(it) + rest).joinToString("/") }
+        }
+        return null
+    }
 
     private fun beside(path: String, chain: List<String>, isDirectory: (String) -> Boolean): String? {
         var parent = path.substringBeforeLast('/', "")

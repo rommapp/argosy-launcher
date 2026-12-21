@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.fixtures.realFsFal
@@ -24,6 +26,10 @@ class N3dsWatchFoldersTest {
     private val context = mockk<Context>(relaxed = true)
 
     private val saveId = "00040000/00054000"
+    private val config by lazy {
+        BundledEmulatorDefinitions.publish()
+        SavePathRegistry.getConfigForPlatform("azahar", "3ds")!!
+    }
 
     @Before
     fun setUp() {
@@ -61,23 +67,23 @@ class N3dsWatchFoldersTest {
     @Test
     fun `the emulator user folder narrows to the title's data and extdata folders`() {
         File(titleData()).mkdirs()
-        assertEquals(listOf(titleData(), extdata()), handler.watchFolders(userDir.absolutePath, saveId))
+        assertEquals(listOf(titleData(), extdata()), handler.watchFolders(userDir.absolutePath, saveId, config))
     }
 
     @Test
     fun `a game with no save yet watches where its first save lands`() {
-        assertEquals(listOf(titleData(), extdata()), handler.watchFolders(userDir.absolutePath, saveId))
+        assertEquals(listOf(titleData(), extdata()), handler.watchFolders(userDir.absolutePath, saveId, config))
     }
 
     @Test
     fun `a resolved data folder keeps its own unit`() {
         File(titleData()).mkdirs()
-        assertEquals(listOf(titleData(), extdata()), handler.watchFolders(titleData(), saveId))
+        assertEquals(listOf(titleData(), extdata()), handler.watchFolders(titleData(), saveId, config))
     }
 
     @Test
     fun `a folder with no sd tree names nothing to watch`() {
         val unrelated = File(tempDir, "elsewhere").apply { mkdirs() }
-        assertEquals(emptyList<String>(), handler.watchFolders(unrelated.absolutePath, saveId))
+        assertEquals(emptyList<String>(), handler.watchFolders(unrelated.absolutePath, saveId, config))
     }
 }

@@ -5,6 +5,7 @@ import com.nendo.argosy.data.emulator.GameCubeHeaderParser
 import com.nendo.argosy.data.emulator.GameCubeGameInfo
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.savepath.SaveTreeSnap
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.util.Logger
@@ -150,6 +151,10 @@ class GciSaveHandler @Inject constructor(
             }
         }
 
+    private fun basePathsFor(config: SavePathConfig, basePathOverride: String?): List<String> =
+        basePathOverride?.let { listOf(SaveTreeSnap.snapOverride(it, config) { path -> fal.exists(path) && fal.isDirectory(path) }) }
+            ?: SavePathRegistry.resolvePath(config, "ngc", context.filesDir.absolutePath)
+
     fun parseRomHeader(romPath: String): GameCubeGameInfo? {
         val romFile = fal.getTransformedFile(romPath)
         if (!romFile.exists()) {
@@ -172,11 +177,7 @@ class GciSaveHandler @Inject constructor(
 
         Logger.debug(TAG, "Parsed ROM | gameId=${gameInfo.gameId}, region=${gameInfo.region}, name=${gameInfo.gameName}")
 
-        val resolvedPaths = if (basePathOverride != null) {
-            listOf(basePathOverride)
-        } else {
-            SavePathRegistry.resolvePath(config, "ngc", context.filesDir.absolutePath)
-        }
+        val resolvedPaths = basePathsFor(config, basePathOverride)
         Logger.debug(TAG, "Searching ${resolvedPaths.size} paths for GCI saves${if (basePathOverride != null) " (user override)" else ""}")
 
         for (basePath in resolvedPaths) {
@@ -210,11 +211,7 @@ class GciSaveHandler @Inject constructor(
 
         Logger.debug(TAG, "Parsed ROM | gameId=${gameInfo.gameId}, region=${gameInfo.region}")
 
-        val resolvedPaths = if (basePathOverride != null) {
-            listOf(basePathOverride)
-        } else {
-            SavePathRegistry.resolvePath(config, "ngc", context.filesDir.absolutePath)
-        }
+        val resolvedPaths = basePathsFor(config, basePathOverride)
 
         val allGciFiles = mutableListOf<String>()
         for (basePath in resolvedPaths) {
@@ -268,8 +265,7 @@ class GciSaveHandler @Inject constructor(
             return@withContext emptyList()
         }
 
-        val basePaths = basePathOverride?.let { listOf(it) }
-            ?: SavePathRegistry.resolvePath(config, "ngc", context.filesDir.absolutePath)
+        val basePaths = basePathsFor(config, basePathOverride)
         val baseDir = basePaths.firstOrNull { fal.exists(it) && fal.isDirectory(it) }
             ?: basePaths.firstOrNull()
             ?: run {
@@ -358,8 +354,7 @@ class GciSaveHandler @Inject constructor(
             gciInfo.internalFilename
         )
 
-        val basePaths = basePathOverride?.let { listOf(it) }
-            ?: SavePathRegistry.resolvePath(config, "ngc", context.filesDir.absolutePath)
+        val basePaths = basePathsFor(config, basePathOverride)
         val baseDir = basePaths.firstOrNull { fal.exists(it) && fal.isDirectory(it) }
             ?: basePaths.firstOrNull()
             ?: return@withContext null

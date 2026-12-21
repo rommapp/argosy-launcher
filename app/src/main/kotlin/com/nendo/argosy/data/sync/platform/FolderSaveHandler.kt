@@ -3,6 +3,7 @@ package com.nendo.argosy.data.sync.platform
 import android.content.Context
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.savepath.SaveTreeSnap
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.ArchiveRoot
 import com.nendo.argosy.data.sync.SaveArchiver
@@ -159,7 +160,7 @@ open class FolderSaveHandler(
      * The folders to watch while the game with [saveId] runs, there yet or not, when [savePath]
      * holds more than that game's save. Empty when the layout names no narrower folders.
      */
-    open fun watchFolders(savePath: String, saveId: String): List<String> = emptyList()
+    open fun watchFolders(savePath: String, saveId: String, config: SavePathConfig): List<String> = emptyList()
 
     /**
      * Default folder lookup uses case-insensitive equality. Platforms with prefix or normalized-
@@ -240,7 +241,7 @@ open class FolderSaveHandler(
 
 
     override fun resolveBasePath(config: SavePathConfig, basePathOverride: String?): String? {
-        if (basePathOverride != null) return normalizeBasePath(basePathOverride)
+        if (basePathOverride != null) return SaveTreeSnap.snapOverride(basePathOverride, config, fal::isDirectory)
 
         val filesDir = if (config.usesInternalStorage) context.filesDir.absolutePath else null
         val resolvedPaths = SavePathRegistry.resolvePath(
@@ -252,13 +253,6 @@ open class FolderSaveHandler(
         return resolvedPaths.firstOrNull { fal.exists(it) && fal.isDirectory(it) }
             ?: resolvedPaths.firstOrNull()
     }
-
-    /**
-     * Lets a platform accept a base the user pointed at a parent or a child of the root it
-     * actually scans from, so picking the emulator's folder, its `sdmc`, or somewhere deeper
-     * all land on the same place. Default is to take the path as given.
-     */
-    protected open fun normalizeBasePath(path: String): String = path
 
     /**
      * Per-platform folder-name match predicate. Default is case-insensitive equality. PSP

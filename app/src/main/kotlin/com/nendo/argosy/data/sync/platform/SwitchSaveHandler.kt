@@ -7,6 +7,7 @@ import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.SwitchProfileParser
 import com.nendo.argosy.data.emulator.SwitchTitleIds
+import com.nendo.argosy.data.emulator.savepath.SaveTreeSnap
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.FileInfo
 import com.nendo.argosy.data.sync.ArchiveRoot
@@ -313,7 +314,7 @@ class SwitchSaveHandler @Inject constructor(
 
     fun resolveBasePath(config: SavePathConfig, basePathOverride: String?, emulatorPackage: String?): String? {
         if (basePathOverride != null) {
-            return resolveOverrideSaveBase(basePathOverride, emulatorPackage)
+            return resolveOverrideSaveBase(basePathOverride, config, emulatorPackage)
         }
         return resolveBasePathInternal(config, emulatorPackage)
     }
@@ -323,17 +324,11 @@ class SwitchSaveHandler @Inject constructor(
         return if (root.open) root.path else "${root.path}/${OpenSavesFolder.TOP}"
     }
 
-    private fun resolveOverrideSaveBase(overridePath: String, emulatorPackage: String?): String {
+    private fun resolveOverrideSaveBase(overridePath: String, config: SavePathConfig, emulatorPackage: String?): String {
         val normalized = overridePath.trimEnd('/')
         if (isFlatSaveRoot(normalized, emulatorPackage)) return flatSaveBase(normalized)
-        val suffixes = listOf("", "/user/save", "/nand/user/save")
-        return suffixes
-            .map { "$normalized$it" }
-            .firstOrNull { fal.exists(it) && fal.isDirectory(it) && looksLikeSaveRoot(it) }
-            ?: suffixes
-                .map { "$normalized$it" }
-                .firstOrNull { fal.exists(it) && fal.isDirectory(it) }
-            ?: normalized
+        if (fal.exists(normalized) && fal.isDirectory(normalized) && looksLikeSaveRoot(normalized)) return normalized
+        return SaveTreeSnap.snapOverride(normalized, config) { fal.exists(it) && fal.isDirectory(it) }
     }
 
     private fun looksLikeSaveRoot(path: String): Boolean {
@@ -418,7 +413,7 @@ class SwitchSaveHandler @Inject constructor(
         }
 
         val basePath = if (basePathOverride != null) {
-            resolveOverrideSaveBase(basePathOverride, emulatorPackage)
+            resolveOverrideSaveBase(basePathOverride, config, emulatorPackage)
         } else {
             val resolvedPaths = SavePathRegistry.resolvePathWithPackage(config, emulatorPackage, context.filesDir.absolutePath)
             resolvedPaths.firstOrNull { fal.exists(it) && fal.isDirectory(it) }

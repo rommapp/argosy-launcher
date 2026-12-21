@@ -1281,10 +1281,11 @@ class SavePathResolver @Inject constructor(
     ): List<String> {
         val saveId = cachedSaveId ?: return emptyList()
         val handler = saveHandlerRegistry.getFolderHandler(platformSlug) ?: return emptyList()
+        val config = SavePathRegistry.getConfigForPlatform(emulatorId, platformSlug) ?: return emptyList()
         val path = savePath
             ?: constructFolderSavePathWithOverride(emulatorId, platformSlug, romPath, gameId, gameTitle, cachedSaveId, emulatorPackage)
             ?: return emptyList()
-        return handler.watchFolders(path, saveId)
+        return handler.watchFolders(path, saveId, config)
     }
 
     suspend fun resolveSwitchSaveTargetPath(

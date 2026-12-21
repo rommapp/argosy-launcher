@@ -7,7 +7,7 @@ import android.util.Log
 import com.nendo.argosy.hardware.ClockLimitControl
 import com.nendo.argosy.hardware.ClockLimits
 import com.nendo.argosy.hardware.pad.PadDriverLauncher
-import com.nendo.argosy.hardware.vpad.AynMapperBlacklist
+import com.nendo.argosy.hardware.vpad.HandheldMapperBlacklist
 import com.nendo.argosy.hardware.vpad.VirtualPadLayout
 import com.nendo.argosy.hardware.vpad.VpadLauncher
 import com.nendo.argosy.util.PServerExecutor
@@ -82,8 +82,8 @@ class RootFileHarnessReceiver : BroadcastReceiver() {
                     }
                     "paddriverstop" -> Log.i(TAG, "paddriverstop stopped=${PadDriverLauncher.stop(context)}")
                     "vpadstart" -> {
-                        if (AynMapperBlacklist.isPresent(context)) {
-                            Log.i(TAG, "vpadstart mapper add=${AynMapperBlacklist.add(context, VPAD_NAMES)}")
+                        if (HandheldMapperBlacklist.isPresent(context)) {
+                            Log.i(TAG, "vpadstart mapper add=${HandheldMapperBlacklist.add(context, VPAD_NAMES)}")
                         }
                         Log.i(TAG, "vpadstart refusal=${VpadLauncher.start(context)}")
                     }
@@ -92,11 +92,11 @@ class RootFileHarnessReceiver : BroadcastReceiver() {
                         TAG,
                         "vpadstatus loop=${VpadLauncher.loopState(context)} status=${VpadLauncher.status(context)}"
                     )
-                    "mapperlist" -> Log.i(TAG, "mapperlist ${AynMapperBlacklist.list(context)}")
-                    "mapperadd" -> Log.i(TAG, "mapperadd ${name ?: return@launch} ok=${AynMapperBlacklist.add(context, listOf(name))}")
+                    "mapperlist" -> Log.i(TAG, "mapperlist ${HandheldMapperBlacklist.list(context)}")
+                    "mapperadd" -> Log.i(TAG, "mapperadd ${name ?: return@launch} ok=${HandheldMapperBlacklist.add(context, listOf(name))}")
                     "mapperremove" -> Log.i(
                         TAG,
-                        "mapperremove ${name ?: return@launch} ok=${AynMapperBlacklist.remove(context, listOf(name))}"
+                        "mapperremove ${name ?: return@launch} ok=${HandheldMapperBlacklist.remove(context, listOf(name))}"
                     )
                     else -> Log.w(TAG, "unknown op $op")
                 }

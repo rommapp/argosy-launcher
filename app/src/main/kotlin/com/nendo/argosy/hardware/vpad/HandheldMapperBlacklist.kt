@@ -11,39 +11,43 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * Transaction codes of the blacklist calls in one `com.odin.mapping` build: [set] takes
+ * Transaction codes of the blacklist calls in one mapper build: [set] takes
  * `(int op, String name)` with op 1 to add and 0 to remove; [list] returns the names.
  */
 data class MapperTransactions(val list: Int, val set: Int)
 
 /**
- * The pad names AYN's `com.odin.mapping` never clones, set through its exported `IServerApi`
- * binder with codes pinned per decompiled build. An unlisted build gets no binder call. Blocking;
- * call it off the main thread.
+ * The pad names a handheld vendor's mapper never clones, set through its exported `IServerApi`
+ * binder with codes pinned per decompiled build: AYN's `com.odin.mapping` and Retroid's
+ * `com.rp.mapping` share the SDK. An unlisted build gets no binder call. Blocking; call it off
+ * the main thread.
  */
-object AynMapperBlacklist {
-    const val PACKAGE = "com.odin.mapping"
+object HandheldMapperBlacklist {
+    private const val AYN_PACKAGE = "com.odin.mapping"
+    private const val RETROID_PACKAGE = "com.rp.mapping"
+    private val PACKAGES = listOf(AYN_PACKAGE, RETROID_PACKAGE)
     private const val ACTION = "com.ro.mapping.action.MAPPING_SERVICE"
     private const val DESCRIPTOR = "com.ro.mapping.sdk.IServerApi"
     private val TRANSACTIONS_BY_BUILD = mapOf(
-        "3.0(20251231_115513)" to MapperTransactions(list = 35, set = 36),
-        "3.0(20260429_153600)" to MapperTransactions(list = 37, set = 38)
+        (AYN_PACKAGE to "3.0(20251231_115513)") to MapperTransactions(list = 35, set = 36),
+        (AYN_PACKAGE to "3.0(20260429_153600)") to MapperTransactions(list = 37, set = 38),
+        (RETROID_PACKAGE to "3.0(20260615_164638)") to MapperTransactions(list = 37, set = 38)
     )
     private const val OP_ADD = 1
     private const val OP_REMOVE = 0
     private const val BIND_TIMEOUT_MS = 3_000L
-    private const val TAG = "AynMapperBlacklist"
+    private const val TAG = "HandheldMapperBlacklist"
 
-    fun isPresent(context: Context): Boolean =
-        runCatching { context.packageManager.getPackageInfo(PACKAGE, 0) }.isSuccess
+    fun isPresent(context: Context): Boolean = installedPackage(context) != null
 
     /**
      * The pinned codes for the installed mapper build, or null when no mapper is installed or its
      * build was never decompiled.
      */
     fun transactions(context: Context): MapperTransactions? {
-        val build = runCatching { context.packageManager.getPackageInfo(PACKAGE, 0).versionName }.getOrNull()
-        return TRANSACTIONS_BY_BUILD[build]
+        val pkg = installedPackage(context) ?: return null
+        val build = runCatching { context.packageManager.getPackageInfo(pkg, 0).versionName }.getOrNull()
+        return TRANSACTIONS_BY_BUILD[pkg to build]
     }
 
     fun add(context: Context, names: Collection<String>): Boolean = withBinder(context) { binder, codes ->
@@ -57,6 +61,9 @@ object AynMapperBlacklist {
     fun list(context: Context): List<String>? = withBinder(context) { binder, codes ->
         transact(binder, codes.list, {}) { it.createStringArrayList().orEmpty() }
     }
+
+    private fun installedPackage(context: Context): String? =
+        PACKAGES.firstOrNull { runCatching { context.packageManager.getPackageInfo(it, 0) }.isSuccess }
 
     private fun set(binder: IBinder, codes: MapperTransactions, op: Int, name: String): Boolean =
         transact(binder, codes.set, { it.writeInt(op); it.writeString(name) }) { true } == true
@@ -81,8 +88,9 @@ object AynMapperBlacklist {
 
     private fun <T> withBinder(caller: Context, block: (IBinder, MapperTransactions) -> T): T? {
         val context = caller.applicationContext
+        val pkg = installedPackage(context) ?: return null
         val codes = transactions(context) ?: run {
-            Logger.warn(TAG, "mapper build not pinned, no binder call")
+            Logger.warn(TAG, "mapper build not pinned, no binder call | package=$pkg")
             return null
         }
         val latch = CountDownLatch(1)
@@ -95,10 +103,10 @@ object AynMapperBlacklist {
 
             override fun onServiceDisconnected(name: ComponentName?) = Unit
         }
-        val intent = Intent(ACTION).setPackage(PACKAGE)
+        val intent = Intent(ACTION).setPackage(pkg)
         val bound = runCatching { context.bindService(intent, connection, Context.BIND_AUTO_CREATE) }.getOrDefault(false)
         if (!bound) {
-            Logger.warn(TAG, "bind refused")
+            Logger.warn(TAG, "bind refused | package=$pkg")
             return null
         }
         return try {

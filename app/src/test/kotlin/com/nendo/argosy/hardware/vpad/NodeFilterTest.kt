@@ -59,6 +59,28 @@ class NodeFilterTest {
     }
 
     @Test
+    fun `a retroid mapper clone is excluded but the built-in retroid pad is a candidate`() {
+        val retroid = { node: NodeFacts -> NodeFilter.verdict(node, "Retroid Pocket 6", "Moorechip") }
+        assertEquals(
+            NodeVerdict.MAPPER_CLONE,
+            retroid(node(name = "HORIPAD S", vendor = 0x2022, product = 0x3001, virtual = true))
+        )
+        assertEquals(
+            NodeVerdict.CANDIDATE,
+            retroid(node(name = "Retroid Pocket Controller", vendor = 0x2022, product = 0x3001, virtual = true))
+        )
+    }
+
+    @Test
+    fun `a mapper republishing one of our pads under its own id is a clone`() {
+        assertEquals(
+            NodeVerdict.MAPPER_CLONE,
+            verdict(node(name = "Argosy P1", phys = "", vendor = 0x2022, product = 0x3001, virtual = true))
+        )
+        assertEquals(NodeVerdict.MAPPER_CLONE, verdict(node(name = "Argosy P3", phys = "", vendor = 0x1234, product = 1)))
+    }
+
+    @Test
     fun `built-in follows the handheld vendor and name rules`() {
         assertTrue(NodeFilter.isBuiltIn(node(name = "Odin Controller", vendor = 0x2020, product = 0x0111), "Odin3", "AYN"))
         assertFalse(NodeFilter.isBuiltIn(node(), "Odin3", "AYN"))

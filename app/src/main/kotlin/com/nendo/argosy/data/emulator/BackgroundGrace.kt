@@ -32,18 +32,23 @@ class BackgroundGrace(
     }
 
     /**
-     * Starts the grace for the session that began at [sessionStart]. A grace already running for
-     * that session keeps its start time and end action. [onExpired] runs when the grace passes
-     * without [clear], only while [isLive] still reports the session as the live one.
+     * Starts a grace of [holdMs] for the session that began at [sessionStart]. A grace already
+     * running for that session keeps its start time, length and end action. [onExpired] runs when
+     * the grace passes without [clear], only while [isLive] still reports the session as live.
      */
-    fun begin(sessionStart: Instant, isLive: () -> Boolean, onExpired: suspend () -> Unit): Boolean {
+    fun begin(
+        sessionStart: Instant,
+        isLive: () -> Boolean,
+        holdMs: Long = graceMs,
+        onExpired: suspend () -> Unit
+    ): Boolean {
         val current = hold.get()
         if (current != null && current.sessionStart == sessionStart) return false
         val mine = Hold(sessionStart, nowMs())
         hold.set(mine)
         publish()
         scope.launch {
-            while (hold.get() === mine && nowMs() - mine.sinceMs < graceMs) delay(pollMs)
+            while (hold.get() === mine && nowMs() - mine.sinceMs < holdMs) delay(pollMs)
             if (hold.get() !== mine) return@launch
             if (!isLive()) {
                 hold.compareAndSet(mine, null)
@@ -67,6 +72,7 @@ class BackgroundGrace(
 
     companion object {
         const val GRACE_MS = 5 * 60 * 1000L
-        private const val POLL_MS = 5_000L
+        const val RETURN_TO_LAUNCHER_MS = 5_000L
+        private const val POLL_MS = 1_000L
     }
 }

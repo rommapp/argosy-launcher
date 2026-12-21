@@ -16,6 +16,7 @@ import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.repository.CollectionRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.emulator.BackgroundGrace
 import com.nendo.argosy.data.emulator.DiscOption
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
 import com.nendo.argosy.data.preferences.SessionStateStore
@@ -933,8 +934,8 @@ class DualScreenManager(
 
     /**
      * Returns to Argosy from the running game, the way Home does: the launcher covers the game's
-     * display, or the main display when the game's is unknown. The launcher gaining focus then puts
-     * the session on hold or ends it, by [SessionEndCoordinator.holdsWhileAway].
+     * display, or the main display when the game's is unknown. The launcher gaining focus then ends
+     * the session, after the wait [SessionEndCoordinator.holdsWhileAway] sets.
      */
     fun returnToArgosy() {
         if (!_swappedIsGameActive.value) return
@@ -2216,9 +2217,9 @@ class DualScreenManager(
             }
             if (launchProgressTracker.launchLive.value) return@launch
             if (holdsSessionWhileAway()) {
-                playSessionTracker.holdWhileAway {
+                playSessionTracker.holdWhileAway(BackgroundGrace.RETURN_TO_LAUNCHER_MS) {
                     withContext(Dispatchers.Main) {
-                        Log.d(TAG, "Game stayed in the background, ending session")
+                        Log.d(TAG, "Launcher stayed in front, ending session")
                         endSessionAfterEmulatorLeft()
                     }
                 }

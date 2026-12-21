@@ -41,6 +41,21 @@ class BackgroundGraceTest {
     }
 
     @Test
+    fun `a return to the launcher ends the session after its own short wait`() = runTest {
+        val grace = grace()
+        var ended = 0
+        grace.begin(sessionStart, isLive = { true }, holdMs = BackgroundGrace.RETURN_TO_LAUNCHER_MS) { ended++ }
+
+        advanceTimeBy(BackgroundGrace.RETURN_TO_LAUNCHER_MS - 2_000)
+        runCurrent()
+        assertEquals(0, ended)
+
+        advanceTimeBy(3_000)
+        runCurrent()
+        assertEquals(1, ended)
+    }
+
+    @Test
     fun `a return inside the grace keeps the session`() = runTest {
         val grace = grace()
         var ended = 0

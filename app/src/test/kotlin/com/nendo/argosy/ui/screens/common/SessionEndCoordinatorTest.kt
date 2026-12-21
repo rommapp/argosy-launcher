@@ -109,17 +109,17 @@ class SessionEndCoordinatorTest {
     )
 
     @Test
-    fun `an emulator Argosy can keep alive goes on hold when the player returns to Argosy`() = runTest {
+    fun `an emulator Argosy can keep alive waits before its session ends`() = runTest {
         coEvery { keepAlivePolicy.keepsAlive(emulatorPackage) } returns true
 
         assertTrue(coordinator().holdsWhileAway(emulatorPackage))
     }
 
     @Test
-    fun `an emulator Argosy cannot keep alive counts as closed when the player returns to Argosy`() = runTest {
+    fun `an emulator Argosy cannot keep alive also waits before its session ends`() = runTest {
         coEvery { keepAlivePolicy.keepsAlive(emulatorPackage) } returns false
 
-        assertFalse(coordinator().holdsWhileAway(emulatorPackage))
+        assertTrue(coordinator().holdsWhileAway(emulatorPackage))
     }
 
     @Test

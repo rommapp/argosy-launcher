@@ -73,12 +73,12 @@ class SessionEndCoordinator @Inject constructor(
     suspend fun stopBackgroundEmulator(packageName: String) = gameLauncher.forceStopEmulator(packageName)
 
     /**
-     * Whether a session stays on hold after the player returns to Argosy: only for an external
-     * emulator Argosy can find, resume and stop. Any other game counts as closed once Argosy is in
-     * front.
+     * Whether a session waits [BackgroundGrace.RETURN_TO_LAUNCHER_MS] after the player returns to
+     * Argosy before it ends: every external emulator, so its last save write lands first. The
+     * built-in game ends at once.
      */
-    suspend fun holdsWhileAway(emulatorPackage: String): Boolean =
-        emulatorPackage != EmulatorRegistry.BUILTIN_PACKAGE && keepAlivePolicy.keepsAlive(emulatorPackage)
+    fun holdsWhileAway(emulatorPackage: String): Boolean =
+        emulatorPackage != EmulatorRegistry.BUILTIN_PACKAGE
 
     /**
      * Whether an emulator that left its screen is stopped. The built-in game stops unless games

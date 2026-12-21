@@ -1153,14 +1153,15 @@ class PlaySessionTracker @Inject constructor(
 
     /**
      * Keeps the live session open while its game is away from the front. [onExpired] runs if the
-     * game has not come back within [BackgroundGrace.GRACE_MS]; a session that ends before then
-     * records the moment the game left as its end.
+     * game has not come back within [holdMs]; a session that ends before then records the moment
+     * the game left as its end.
      */
-    fun holdWhileAway(onExpired: suspend () -> Unit) {
+    fun holdWhileAway(holdMs: Long = BackgroundGrace.GRACE_MS, onExpired: suspend () -> Unit) {
         val session = _activeSession.value ?: return
         val started = backgroundGrace.begin(
             sessionStart = session.startTime,
             isLive = { _activeSession.value?.startTime == session.startTime },
+            holdMs = holdMs,
             onExpired = onExpired
         )
         if (started) Logger.info(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Game left the front, holding the session open")

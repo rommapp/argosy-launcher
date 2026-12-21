@@ -1,6 +1,7 @@
 package com.nendo.argosy
 
 import com.nendo.argosy.core.event.AchievementUpdateBus
+import com.nendo.argosy.data.emulator.BackgroundGrace
 import com.nendo.argosy.data.media.MediaPlaybackTracker
 import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
@@ -519,16 +520,18 @@ class DualScreenManagerRoleSwapTest {
     }
 
     @Test
-    fun `a launcher focus over a game Argosy keeps alive holds the session and ends it when the hold runs out`() {
+    fun `a launcher focus over an external game ends the session after the short return wait`() {
         val launch = launcherFocusedDuringLaunch(liveAtStart = false, dualScreen = true)
-        coEvery { launch.sessionEnd.holdsWhileAway(any()) } returns true
+        every { launch.sessionEnd.holdsWhileAway(any()) } returns true
         val onExpired = slot<suspend () -> Unit>()
-        every { launch.sessionTracker.holdWhileAway(capture(onExpired)) } returns Unit
+        every { launch.sessionTracker.holdWhileAway(any(), capture(onExpired)) } returns Unit
 
         manager.onLauncherWindowFocused(launch.activity)
         testScope.testScheduler.runCurrent()
 
-        verify(exactly = 1) { launch.sessionTracker.holdWhileAway(any()) }
+        verify(exactly = 1) {
+            launch.sessionTracker.holdWhileAway(BackgroundGrace.RETURN_TO_LAUNCHER_MS, any())
+        }
         verify(exactly = 0) { launch.sessionEnd.endClosedSession() }
         verify(exactly = 0) { sessionStateStore.clearSession() }
 
@@ -540,14 +543,14 @@ class DualScreenManagerRoleSwapTest {
     }
 
     @Test
-    fun `a launcher focus over a game Argosy cannot keep alive ends the session at once`() {
+    fun `a launcher focus over a game that does not wait ends the session at once`() {
         val launch = launcherFocusedDuringLaunch(liveAtStart = false, dualScreen = false)
-        coEvery { launch.sessionEnd.holdsWhileAway(any()) } returns false
+        every { launch.sessionEnd.holdsWhileAway(any()) } returns false
 
         manager.onLauncherWindowFocused(launch.activity)
         testScope.testScheduler.runCurrent()
 
-        verify(exactly = 0) { launch.sessionTracker.holdWhileAway(any()) }
+        verify(exactly = 0) { launch.sessionTracker.holdWhileAway(any(), any()) }
         verify(exactly = 1) { launch.sessionEnd.endClosedSession() }
         verify(exactly = 1) { sessionStateStore.clearSession() }
     }

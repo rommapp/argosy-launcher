@@ -320,6 +320,7 @@ fun Modifier.overlayPanel(
 ): Modifier {
     val glass = LocalOverlayGlass.current
     val theme = LocalArgosyTheme.current
+    val materials = LocalSurfaceMaterials.current
     val paintDepth = if (lifted) depth else LOWEST_OVERLAY_DEPTH
     val paint = overlayPanelPaint(
         base = overlayPanelColor(),
@@ -327,7 +328,8 @@ fun Modifier.overlayPanel(
         edge = overlayPanelEdge(theme.hairlineHigh, paintDepth, framed),
         canBlur = overlayCanBlur(Build.VERSION.SDK_INT, hasScreenSample = glass != null),
         depth = paintDepth,
-        solid = LocalSurfaceMaterials.current.solidChosen
+        chosen = materials.chosen,
+        strength = materials.strength
     )
     if (glass != null && paint.samplesBackdrop) SamplesOverlayGlass(glass)
     return paintSurface(

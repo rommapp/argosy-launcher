@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.components
 
 import androidx.compose.ui.graphics.Color
+import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.ui.theme.LOWEST_OVERLAY_DEPTH
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -32,7 +33,7 @@ class OverlayGlassTest {
             edge = Color.Transparent,
             canBlur = overlayCanBlur(glassSdk, hasScreenSample = false),
             depth = LOWEST_OVERLAY_DEPTH,
-            solid = false
+            chosen = SurfaceMaterial.AUTO
         )
 
         assertFalse(overGame.samplesBackdrop)
@@ -47,7 +48,7 @@ class OverlayGlassTest {
             edge = Color.Transparent,
             canBlur = overlayCanBlur(glassSdk - 1, hasScreenSample = true),
             depth = LOWEST_OVERLAY_DEPTH,
-            solid = false
+            chosen = SurfaceMaterial.AUTO
         )
 
         assertFalse(old.samplesBackdrop)
@@ -62,7 +63,7 @@ class OverlayGlassTest {
             edge = Color.Transparent,
             canBlur = overlayCanBlur(glassSdk, hasScreenSample = false),
             depth = LOWEST_OVERLAY_DEPTH + 1,
-            solid = false
+            chosen = SurfaceMaterial.AUTO
         )
 
         assertFalse(stacked.samplesBackdrop)

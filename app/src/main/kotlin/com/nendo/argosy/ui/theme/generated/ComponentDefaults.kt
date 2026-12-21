@@ -336,11 +336,6 @@ object ComponentDefaults {
         val dualScreenInputFocus = DualScreenInputFocus.AUTO
     }
 
-    object SurfaceTint {
-        const val maxSaturationRatio = 0.3f
-        const val valueLiftRatio = 0.12f
-    }
-
     object Carousel {
         const val compactWidthDp = 600
         const val headerEdgePaddingDp = 12
@@ -1375,6 +1370,10 @@ object ComponentDefaults {
 
     object Overlay {
         const val panelFillAlpha = 0.72f
+        const val panelGlassMinAlpha = 0.52f
+        const val panelGlassMaxAlpha = 0.97f
+        const val panelTranslucentMinAlpha = 0.55f
+        const val panelTranslucentMaxAlpha = 0.97f
         const val panelUnblurredFillAlpha = 0.94f
         const val panelBlurDp = 33
         const val panelSaturation = 1.2f

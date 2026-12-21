@@ -80,17 +80,6 @@ private fun darken(color: Color, factor: Float = 0.6f): Color {
     return hsvToColor(hsv)
 }
 
-internal fun tintSurface(color: Color, hue: Float, bleed: Int): Color {
-    if (bleed <= 0) return color
-    val fraction = (bleed / 100f).coerceIn(0f, 1f)
-    val hsv = colorToHsv(color)
-    hsv[0] = hue.mod(360f)
-    hsv[1] = (fraction * ComponentDefaults.SurfaceTint.maxSaturationRatio)
-        .coerceIn(0f, ComponentDefaults.SurfaceTint.maxSaturationRatio)
-    hsv[2] = hsv[2] + fraction * ComponentDefaults.SurfaceTint.valueLiftRatio * (1f - hsv[2])
-    return Color(AndroidColor.HSVToColor((color.alpha * 255).toInt(), hsv))
-}
-
 internal fun hueOf(color: Color): Float = colorToHsv(color)[0]
 
 internal fun materialBridgeScheme(tokens: ArgosyThemeTokens): ColorScheme {
@@ -333,7 +322,7 @@ private fun ProvideScaledThemeLocals(
         ),
         strength = surfaceMaterialStrength(themeState.surfaceMaterialStrength),
         isDark = palette.isDarkTheme,
-        solidChosen = themeState.surfaceMaterial == SurfaceMaterial.SOLID
+        chosen = themeState.surfaceMaterial
     )
 
     val overlayStack = LocalOverlayStack.current ?: remember { OverlayStack() }

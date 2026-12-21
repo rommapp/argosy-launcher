@@ -24,7 +24,9 @@ class SurfaceMaterialsTest {
         canBlur: Boolean = true,
         depth: Int = lowest,
         solid: Boolean = false,
-        lifted: Boolean = false
+        lifted: Boolean = false,
+        chosen: SurfaceMaterial = if (solid) SurfaceMaterial.SOLID else SurfaceMaterial.AUTO,
+        strength: Float = surfaceMaterialStrength(ComponentDefaults.SurfaceMaterial.strengthDefault)
     ): SurfacePaint {
         val theme = argosyThemeTokens(isDark)
         val base = if (isDark) ColorTokens.Domain.OverlayPanel.dark else ColorTokens.Domain.OverlayPanel.light
@@ -34,8 +36,38 @@ class SurfaceMaterialsTest {
             edge = overlayPanelEdge(theme.hairlineHigh, depth, lifted),
             canBlur = canBlur,
             depth = depth,
-            solid = solid
+            chosen = chosen,
+            strength = strength
         )
+    }
+
+    @Test
+    fun `translucent overlay panels never blur and glass ones do, both following the strength`() {
+        val overlay = ComponentDefaults.Overlay
+        listOf(true, false).forEach { canBlur ->
+            val weak = panelPaint(canBlur = canBlur, chosen = SurfaceMaterial.TRANSLUCENT, strength = 0f)
+            val strong = panelPaint(canBlur = canBlur, chosen = SurfaceMaterial.TRANSLUCENT, strength = 1f)
+
+            assertFalse(weak.samplesBackdrop)
+            assertEquals(overlay.panelTranslucentMinAlpha, weak.fill.alpha, TOLERANCE)
+            assertEquals(overlay.panelTranslucentMaxAlpha, strong.fill.alpha, TOLERANCE)
+        }
+        listOf(SurfaceMaterial.GLASS, SurfaceMaterial.AUTO).forEach { chosen ->
+            val weak = panelPaint(chosen = chosen, strength = 0f)
+            val strong = panelPaint(chosen = chosen, strength = 1f)
+
+            assertTrue(weak.samplesBackdrop)
+            assertEquals(overlay.panelGlassMinAlpha, weak.fill.alpha, TOLERANCE)
+            assertEquals(overlay.panelGlassMaxAlpha, strong.fill.alpha, TOLERANCE)
+        }
+    }
+
+    @Test
+    fun `a stacked translucent panel is opaque so the overlay under it never shows through`() {
+        val stacked = panelPaint(depth = lowest + 1, chosen = SurfaceMaterial.TRANSLUCENT)
+
+        assertFalse(stacked.samplesBackdrop)
+        assertEquals(1f, stacked.fill.alpha, TOLERANCE)
     }
 
     @Test
@@ -87,7 +119,7 @@ class SurfaceMaterialsTest {
     fun `auto resolving to solid does not count as the player choosing solid`() {
         assertFalse(SurfaceMaterials(ResolvedSurfaceMaterial.SOLID).solidChosen)
         assertTrue(
-            SurfaceMaterials(ResolvedSurfaceMaterial.SOLID, solidChosen = true)
+            SurfaceMaterials(ResolvedSurfaceMaterial.SOLID, chosen = SurfaceMaterial.SOLID)
                 .forOverlay(depth = lowest + 1)
                 .solidChosen
         )

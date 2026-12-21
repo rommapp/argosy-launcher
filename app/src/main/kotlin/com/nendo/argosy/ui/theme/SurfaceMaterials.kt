@@ -27,15 +27,17 @@ data class SurfacePaint(
 )
 
 /**
- * The surface look in force. [solidChosen] holds when the player picked the Solid material,
- * which [material] alone cannot say: Auto also resolves to solid.
+ * The surface look in force. [chosen] is the material the player picked, which [material] alone
+ * cannot say: Auto also resolves to solid or translucent.
  */
 data class SurfaceMaterials(
     val material: ResolvedSurfaceMaterial = ResolvedSurfaceMaterial.SOLID,
     val strength: Float = surfaceMaterialStrength(Defaults.strengthDefault),
     val isDark: Boolean = true,
-    val solidChosen: Boolean = false
-)
+    val chosen: SurfaceMaterial = SurfaceMaterial.AUTO
+) {
+    val solidChosen: Boolean get() = chosen == SurfaceMaterial.SOLID
+}
 
 val LocalSurfaceMaterials = staticCompositionLocalOf { SurfaceMaterials() }
 
@@ -118,10 +120,8 @@ fun surfacePaint(
 }
 
 /**
- * The paint for an overlay panel whose glass colour is [base]: [base] at the panel alpha over a
- * blurred sample of the screen, outlined by [edge]. A panel at a stacked [depth] is the same glass,
- * whose sample leaves out the overlay under it; where it cannot blur, or under the player's
- * [solid] material, it is the opaque [stackedBase]. The lowest falls back to [base].
+ * An overlay panel of [base] in the [chosen] material at [strength]: Translucent never blurs, Glass
+ * and Auto blur where [canBlur]. A stacked panel that does not blur is the opaque [stackedBase].
  */
 fun overlayPanelPaint(
     base: Color,
@@ -129,21 +129,32 @@ fun overlayPanelPaint(
     edge: Color,
     canBlur: Boolean,
     depth: Int,
-    solid: Boolean
+    chosen: SurfaceMaterial,
+    strength: Float = surfaceMaterialStrength(Defaults.strengthDefault)
 ): SurfacePaint {
-    if (isStackedOverlay(depth) && (solid || !canBlur)) {
+    val overlay = ComponentDefaults.Overlay
+    val blurs = canBlur && chosen != SurfaceMaterial.SOLID && chosen != SurfaceMaterial.TRANSLUCENT
+    if (isStackedOverlay(depth) && !blurs) {
         return SurfacePaint(stackedBase.copy(alpha = 1f), samplesBackdrop = false, edge = edge)
     }
-    if (solid) return SurfacePaint(base, samplesBackdrop = false, edge = edge)
-    val unblurred = base.copy(alpha = base.alpha * ComponentDefaults.Overlay.panelUnblurredFillAlpha)
-    if (!canBlur) return SurfacePaint(unblurred, samplesBackdrop = false, edge = edge)
+    if (chosen == SurfaceMaterial.SOLID) return SurfacePaint(base, samplesBackdrop = false, edge = edge)
+    if (chosen == SurfaceMaterial.TRANSLUCENT) {
+        val alpha = lerpAlpha(overlay.panelTranslucentMinAlpha, overlay.panelTranslucentMaxAlpha, strength)
+        return SurfacePaint(base.copy(alpha = base.alpha * alpha), samplesBackdrop = false, edge = edge)
+    }
+    val unblurred = base.copy(alpha = base.alpha * overlay.panelUnblurredFillAlpha)
+    if (!blurs) return SurfacePaint(unblurred, samplesBackdrop = false, edge = edge)
+    val glassAlpha = lerpAlpha(overlay.panelGlassMinAlpha, overlay.panelGlassMaxAlpha, strength)
     return SurfacePaint(
-        fill = base.copy(alpha = base.alpha * ComponentDefaults.Overlay.panelFillAlpha),
+        fill = base.copy(alpha = base.alpha * glassAlpha),
         samplesBackdrop = true,
         unsampledFill = unblurred,
         edge = edge
     )
 }
+
+private fun lerpAlpha(low: Float, high: Float, strength: Float): Float =
+    low + (high - low) * strength.coerceIn(0f, 1f)
 
 /**
  * The outline of an overlay panel: [hairline] on one that is [lifted] off the dim, a modal, and

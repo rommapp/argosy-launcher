@@ -82,6 +82,7 @@ class ControllerSeatController(
     private val writes = Mutex()
     private val heldShoulders = mutableMapOf<String, Set<GamepadEvent>>()
     private var replacesSavedOrder = false
+    private var openedFresh = false
     private var connected: Set<String> = emptySet()
     private var presence: Job? = null
     private val unplugTimers = mutableMapOf<String, Job>()
@@ -93,12 +94,21 @@ class ControllerSeatController(
     fun open(keeping: List<SeatHolder?>? = null) {
         close()
         replacesSavedOrder = keeping == null
+        openedFresh = keeping == null
         _state.value = keeping
             ?.let { seats -> ControllerSeatState(seats = List(ControllerSeating.PORT_COUNT) { seats.getOrNull(it) }) }
             ?: ControllerSeatState()
         presence = scope.launch {
             repository.observeSeatPads().collect { pads -> onPadsPresent(pads.mapTo(mutableSetOf()) { it.controllerId }) }
         }
+    }
+
+    /**
+     * Whether Back may close the screen. A screen opened to replace the seats always may; one
+     * opened over seats already taken may only while a seated controller is still connected.
+     */
+    fun canClose(): Boolean = openedFresh || _state.value.let { state ->
+        state.seats.any { it != null && it.controllerId !in state.unplugged }
     }
 
     fun close() {
@@ -155,8 +165,10 @@ class ControllerSeatController(
             GamepadEvent.Back -> if (pad != null && isSeated(pad.controllerId)) {
                 release(pad.controllerId)
                 SeatKeyOutcome.RELEASED
-            } else {
+            } else if (canClose()) {
                 SeatKeyOutcome.CLOSE
+            } else {
+                SeatKeyOutcome.NONE
             }
             GamepadEvent.SecondaryAction -> {
                 clearAll()

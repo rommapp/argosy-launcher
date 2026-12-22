@@ -234,6 +234,7 @@ private class PadDaemon(
         val nsoNodes = nso.kernelNodes
         val fresh = present.filter { it !in nodeOwners && it !in skipped && it !in unseated && it !in nsoNodes }
         if (fresh.isEmpty()) return
+        hubDevices = hubDevices.filterKeys { it in present }
         if (fresh.any { it !in hubDevices } || !virtualPadsListed()) hubDevices = readEventHub()
         if (!virtualPadsListed()) return
         fresh.sorted().forEach(::consider)
@@ -260,7 +261,8 @@ private class PadDaemon(
             skippedNames[path] = facts.name
             return
         }
-        val hub = hubDevices[path]
+        if (hubDevices[path]?.name != facts.name) hubDevices = readEventHub()
+        val hub = hubDevices[path]?.takeIf { it.name == facts.name }
         if (hub == null) {
             PadShim.closeFd(fd)
             return

@@ -3854,7 +3854,7 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private fun cancelSeatPrompt() {
-        if (seatPromptClosing) return
+        if (seatPromptClosing || !controllerSeats.canClose()) return
         if (!seatPromptAtLaunch) {
             closeSeatPrompt()
             return

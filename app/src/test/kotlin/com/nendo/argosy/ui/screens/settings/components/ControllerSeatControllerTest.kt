@@ -115,6 +115,27 @@ class ControllerSeatControllerTest {
     }
 
     @Test
+    fun `B keeps a reseat screen open while no seated controller is connected`() {
+        seats.open(keeping = listOf(padA, null, null, null))
+        seats.onPadsPresent(setOf("pad-b"))
+
+        assertEquals(SeatKeyOutcome.NONE, press(GamepadEvent.Back, padB))
+        assertEquals(SeatKeyOutcome.NONE, press(GamepadEvent.Back, null))
+
+        seats.onPadsPresent(setOf("pad-a", "pad-b"))
+
+        assertEquals(SeatKeyOutcome.CLOSE, press(GamepadEvent.Back, padB))
+    }
+
+    @Test
+    fun `B keeps an emptied reseat screen open`() {
+        seats.open(keeping = listOf(padA, null, null, null))
+        seats.releaseSeat(0)
+
+        assertEquals(SeatKeyOutcome.NONE, press(GamepadEvent.Back, padB))
+    }
+
+    @Test
     fun `a connected pad left unseated stays in the roster`() {
         seats.onPadsPresent(setOf("pad-a", "pad-b"))
         press(GamepadEvent.Confirm, padA)

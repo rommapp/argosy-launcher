@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.seating
 
+import android.annotation.SuppressLint
 import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
@@ -127,6 +128,7 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
         super.onDestroy()
     }
 
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode in PASSED_KEYS) return super.dispatchKeyEvent(event)
         val dsm = DualScreenManagerHolder.instance

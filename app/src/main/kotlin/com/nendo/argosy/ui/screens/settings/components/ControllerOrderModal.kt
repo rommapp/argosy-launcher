@@ -241,7 +241,8 @@ private fun SeatCard(
     val ink = theme.textPrimary
     val base = modifier.clip(shape).argosyFocusIndicators(focused, FocusIndicators.Ring, shape = shape)
     val card = if (holder != null) {
-        base.background(theme.surfaceRaised).clickableNoFocus(onClick = onRelease)
+        base.background(theme.surfaceRaised.copy(alpha = ComponentDefaults.SeatScreen.seatCardAlpha))
+            .clickableNoFocus(onClick = onRelease)
     } else {
         base.border(Dimens.borderThin, theme.hairlineHigh, shape)
     }

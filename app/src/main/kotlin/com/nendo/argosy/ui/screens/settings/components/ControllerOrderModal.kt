@@ -10,7 +10,6 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,8 +42,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -90,9 +92,9 @@ private const val PLAYER_DOT_COUNT = 4
  * Full-screen controller seating. [onDismiss] runs when a player finishes; [onCancel] runs when B
  * comes from a pad without a seat. [drawsOwnFooter] is for hosts without the app's root guide bar,
  * such as the game screen; everywhere else the hints go to that bar. [overGame] draws the seats
- * over a shade of the game behind them in place of an opaque surface, or over a blur of [gameFrame]
- * once it arrives; there the shade fades in before the seats pop in, and once [closing] the seats
- * pop out before the shade fades and [onClosed] runs.
+ * over a blur of [gameFrame], or over a shade of the game when no frame comes. While
+ * [awaitingFrame], nothing draws for a moment so the blur can lead; then the backdrop fades in and
+ * the seats pop in. Once [closing], the seats pop out, the backdrop fades and [onClosed] runs.
  */
 @Composable
 fun ControllerOrderModal(
@@ -102,6 +104,7 @@ fun ControllerOrderModal(
     drawsOwnFooter: Boolean = false,
     overGame: Boolean = false,
     gameFrame: Bitmap? = null,
+    awaitingFrame: Boolean = false,
     closing: Boolean = false,
     onClosed: () -> Unit = {}
 ) {
@@ -138,7 +141,7 @@ fun ControllerOrderModal(
 
     val theme = LocalArgosyTheme.current
     if (overGame) {
-        OverGameStage(gameFrame, closing, onClosed) { modifier ->
+        OverGameStage(gameFrame, awaitingFrame, closing, onClosed) { modifier ->
             SeatScreen(controller, state, onDismiss, drawsOwnFooter, modifier)
         }
     } else {
@@ -149,6 +152,7 @@ fun ControllerOrderModal(
 @Composable
 private fun OverGameStage(
     gameFrame: Bitmap?,
+    awaitingFrame: Boolean,
     closing: Boolean,
     onClosed: () -> Unit,
     content: @Composable (Modifier) -> Unit
@@ -157,22 +161,27 @@ private fun OverGameStage(
     val depth = rememberOverlayDepth()
     val backdrop = remember { Animatable(0f) }
     val seats = remember { Animatable(0f) }
+    val frame = remember { Animatable(0f) }
     val currentOnClosed = rememberUpdatedState(onClosed)
+    val currentAwaitingFrame = rememberUpdatedState(awaitingFrame)
     LaunchedEffect(closing) {
         if (closing) {
-            seats.animateTo(0f, tween(MotionTokens.Tween.fastMs))
-            backdrop.animateTo(0f, tween(MotionTokens.Tween.contentMs))
+            seats.animateTo(0f, tween(MotionTokens.Tween.contentMs))
+            backdrop.animateTo(0f, tween(MotionTokens.Tween.pageMs))
             currentOnClosed.value()
         } else {
-            backdrop.animateTo(1f, tween(MotionTokens.Tween.contentMs))
+            withTimeoutOrNull(ComponentDefaults.SeatScreen.frameWaitMs.toLong()) {
+                snapshotFlow { currentAwaitingFrame.value }.first { !it }
+            }
+            backdrop.animateTo(1f, tween(MotionTokens.Tween.pageMs))
             seats.animateTo(1f, MotionTokens.Spring.focusSnappy)
         }
     }
-    val frameShown by animateFloatAsState(
-        targetValue = if (gameFrame != null) 1f else 0f,
-        animationSpec = tween(MotionTokens.Tween.pageMs),
-        label = "seatGameFrame"
-    )
+    LaunchedEffect(gameFrame) {
+        if (gameFrame == null) return@LaunchedEffect
+        if (backdrop.value == 0f) frame.snapTo(1f) else frame.animateTo(1f, tween(MotionTokens.Tween.pageMs))
+    }
+    val frameShown = frame.value
     val shade = (if (theme.isDark) Color.Black else Color.White)
         .copy(alpha = ComponentDefaults.SeatScreen.overGameDimAlpha * (1f - frameShown) * backdrop.value)
     Box(modifier = Modifier.fillMaxSize()) {

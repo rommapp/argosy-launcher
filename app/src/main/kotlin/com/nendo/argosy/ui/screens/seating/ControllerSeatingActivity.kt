@@ -84,6 +84,7 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
     private val seats by lazy { ControllerSeatController(inputConfigRepository, lifecycleScope) }
     private var gameFrame by mutableStateOf<Bitmap?>(null)
     private var closing by mutableStateOf(false)
+    private var awaitingFrame by mutableStateOf(false)
 
     @Volatile
     private var controllerProfiles = ControllerProfiles()
@@ -114,6 +115,7 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
                             drawsOwnFooter = true,
                             overGame = true,
                             gameFrame = gameFrame,
+                            awaitingFrame = awaitingFrame,
                             closing = closing,
                             onClosed = ::finishWithoutTransition
                         )
@@ -133,8 +135,10 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
     private fun captureGameBehind() {
         val emulatorPackage = intent.getStringExtra(EXTRA_EMULATOR_PACKAGE) ?: return
         val displayId = intent.getIntExtra(EXTRA_DISPLAY_ID, Display.DEFAULT_DISPLAY)
+        awaitingFrame = true
         lifecycleScope.launch {
             gameFrame = saveScreenshotCapture.currentFrame(emulatorPackage, displayId)
+            awaitingFrame = false
         }
     }
 

@@ -12,7 +12,7 @@ class SeatLossDetectorTest {
     private val padA = pad(player = 1, vendor = 1)
     private val padB = pad(player = 2, vendor = 2)
 
-    private val detector = SeatLossDetector(graceMs = 2_000L, seatCooldownMs = 30_000L, quietMs = 5_000L)
+    private val detector = SeatLossDetector(graceMs = 2_000L, quietMs = 5_000L)
 
     private fun pad(player: Int, vendor: Int) =
         GrabbedPad(player = player, vendorId = vendor, productId = 1, descriptor = "d$vendor", name = "Pad $vendor", isBuiltIn = false)
@@ -21,7 +21,7 @@ class SeatLossDetectorTest {
         VirtualPadStatus(state = VpadState.RUNNING, mode = VpadMode.GATEKEEPER, pads = pads.toList())
 
     private fun watching(vararg pads: GrabbedPad) {
-        detector.reset(running(*pads), start)
+        detector.reset(running(*pads))
     }
 
     private val afterQuiet = start + 5_000L
@@ -57,17 +57,18 @@ class SeatLossDetectorTest {
     }
 
     @Test
-    fun `a seat asked about waits out its cooldown before asking again`() {
+    fun `a pad that comes back and leaves again is asked about after the grace`() {
         watching(padA)
         detector.onStatus(running(), afterQuiet)
         val asked = afterQuiet + 2_000L
         detector.takeDue(asked)
         detector.onStatus(running(padA), asked + 1_000L)
-        detector.onStatus(running(), asked + 2_000L)
+        val leftAgain = asked + 2_000L
+        detector.onStatus(running(), leftAgain)
 
-        assertEquals(asked + 30_000L, detector.nextCheckAt())
-        assertNull(detector.takeDue(asked + 29_999L))
-        assertEquals(1, detector.takeDue(asked + 30_000L))
+        assertEquals(leftAgain + 2_000L, detector.nextCheckAt())
+        assertNull(detector.takeDue(leftAgain + 1_999L))
+        assertEquals(1, detector.takeDue(leftAgain + 2_000L))
     }
 
     @Test
@@ -79,13 +80,12 @@ class SeatLossDetectorTest {
     }
 
     @Test
-    fun `nothing is due within the quiet time after a reset`() {
+    fun `a pad lost right after a reset is due after the grace alone`() {
         watching(padA)
         detector.onStatus(running(), start)
 
-        assertEquals(start + 5_000L, detector.nextCheckAt())
-        assertNull(detector.takeDue(start + 2_000L))
-        assertEquals(1, detector.takeDue(start + 5_000L))
+        assertEquals(start + 2_000L, detector.nextCheckAt())
+        assertEquals(1, detector.takeDue(start + 2_000L))
     }
 
     @Test
@@ -114,7 +114,7 @@ class SeatLossDetectorTest {
 
     @Test
     fun `nso only mode never watches`() {
-        detector.reset(VirtualPadStatus(state = VpadState.RUNNING, mode = VpadMode.NSO_ONLY, pads = listOf(padA)), start)
+        detector.reset(VirtualPadStatus(state = VpadState.RUNNING, mode = VpadMode.NSO_ONLY, pads = listOf(padA)))
         detector.onStatus(VirtualPadStatus(state = VpadState.RUNNING, mode = VpadMode.NSO_ONLY), afterQuiet)
 
         assertNull(detector.nextCheckAt())

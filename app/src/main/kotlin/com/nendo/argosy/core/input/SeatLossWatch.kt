@@ -21,7 +21,7 @@ class SeatLossWatch(
         screenOn: Flow<Boolean>,
         onSeatLost: (player: Int) -> Unit
     ) {
-        detector.reset(status.value, clock())
+        detector.reset(status.value)
         combine(status, screenOn, ::Pair).collectLatest { (current, on) ->
             detector.onScreen(on, clock())
             detector.onStatus(current, clock())

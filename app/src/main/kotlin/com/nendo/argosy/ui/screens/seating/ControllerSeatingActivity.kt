@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
+import android.view.View
 import android.view.MotionEvent
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
@@ -101,7 +102,7 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
                     ) {
                         ControllerOrderModal(
                             controller = seats,
-                            onDismiss = { finish() },
+                            onDismiss = ::closeAtOnce,
                             drawsOwnFooter = true,
                             overGame = true
                         )
@@ -116,6 +117,15 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
         }
         setContentView(keySink)
         keySink.requestFocus()
+    }
+
+    private fun closeAtOnce() {
+        window.decorView.visibility = View.INVISIBLE
+        finish()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
     }
 
     override fun onResume() {
@@ -177,7 +187,10 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
          */
         fun launchOnDisplay(context: Context, displayId: Int, keepSeats: Boolean = false) {
             val intent = Intent(context, ControllerSeatingActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+                addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION or
+                        Intent.FLAG_ACTIVITY_NO_ANIMATION
+                )
                 putExtra(EXTRA_KEEP_SEATS, keepSeats)
             }
             val options = ActivityOptions.makeCustomAnimation(context, 0, 0).setLaunchDisplayId(displayId).toBundle()

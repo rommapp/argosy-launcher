@@ -162,9 +162,36 @@ object ControllerDetector {
         VirtualPads.physicalBehind(device)?.isBuiltIn ?: isOwnPad(device)
 
     private fun isOwnPad(device: InputDevice): Boolean =
-        (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q && !device.isExternal) ||
-            isHandheldVendor(device.vendorId) ||
-            padNamedForDevice(device.name, android.os.Build.MODEL, android.os.Build.MANUFACTURER)
+        isOwnPad(
+            device.vendorId,
+            device.productId,
+            device.name,
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q && !device.isExternal,
+            android.os.Build.MODEL,
+            android.os.Build.MANUFACTURER
+        )
+
+    internal fun isOwnPad(
+        vendorId: Int,
+        productId: Int,
+        name: String?,
+        internal: Boolean,
+        deviceModel: String?,
+        manufacturer: String?
+    ): Boolean {
+        if (isMapperClone(vendorId, productId, name, deviceModel, manufacturer)) return false
+        return internal || isHandheldVendor(vendorId) || padNamedForDevice(name, deviceModel, manufacturer)
+    }
+
+    /**
+     * A handheld vendor's key mapper republishing another pad under the vendor's own pad ids, as
+     * AYN's mapper does for an external pad. The built-in pad carries the same ids under a name
+     * that belongs to the device, so the name is what tells them apart.
+     */
+    fun isMapperClone(vendorId: Int, productId: Int, name: String?, deviceModel: String?, manufacturer: String?): Boolean =
+        (vendorId to productId) in MAPPER_IDS && !padNamedForDevice(name, deviceModel, manufacturer)
+
+    private val MAPPER_IDS = setOf(0x2020 to 0x0111, 0x2022 to 0x3001)
 
     internal fun isHandheldVendor(vendorId: Int): Boolean = vendorId in HANDHELD_PAD_VENDORS
 

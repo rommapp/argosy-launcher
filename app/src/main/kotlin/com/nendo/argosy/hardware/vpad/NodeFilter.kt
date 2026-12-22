@@ -35,7 +35,6 @@ object NodeFilter {
     private val GAMEPAD_BUTTONS = 0x130..0x13e
     private val LETTER_KEYS = (16..25) + (30..38) + (44..50)
     private const val OTHER_VIRTUAL_PREFIX = "uinput-"
-    private val MAPPER_IDS = setOf(0x2020 to 0x0111, 0x2022 to 0x3001)
 
     fun verdict(node: NodeFacts, deviceModel: String?, manufacturer: String?): NodeVerdict = when {
         node.phys.startsWith(VirtualPadLayout.PHYS_PREFIX) || node.vendor == VirtualPadLayout.VENDOR_ID -> NodeVerdict.OURS
@@ -48,12 +47,11 @@ object NodeFilter {
     }
 
     fun isBuiltIn(node: NodeFacts, deviceModel: String?, manufacturer: String?): Boolean =
-        ControllerDetector.isHandheldVendor(node.vendor) ||
-            ControllerDetector.padNamedForDevice(node.name, deviceModel, manufacturer)
+        ControllerDetector.isOwnPad(node.vendor, node.product, node.name, false, deviceModel, manufacturer)
 
     private fun isMapperClone(node: NodeFacts, deviceModel: String?, manufacturer: String?): Boolean =
-        clonesOurPad(node) || node.underVirtualSysfs && (node.vendor to node.product) in MAPPER_IDS &&
-            !ControllerDetector.padNamedForDevice(node.name, deviceModel, manufacturer)
+        clonesOurPad(node) || node.underVirtualSysfs &&
+            ControllerDetector.isMapperClone(node.vendor, node.product, node.name, deviceModel, manufacturer)
 
     private fun clonesOurPad(node: NodeFacts): Boolean =
         node.name.startsWith(VirtualPadLayout.NAME_PREFIX) || node.name == VirtualPadLayout.KEYS_NAME

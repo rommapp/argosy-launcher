@@ -49,6 +49,7 @@ class PlaySessionTrackerNoticesTest {
     private val notices: SessionEndNotices = mockk(relaxed = true)
     private val screenshotScanner: SessionScreenshotScanner = mockk(relaxed = true)
     private val processUptime: ProcessUptime = mockk()
+    private val recapFacts: SessionRecapFactsRecorder = mockk(relaxed = true)
 
     private val persisted = PersistedSession(
         gameId = gameId,
@@ -94,14 +95,35 @@ class PlaySessionTrackerNoticesTest {
         sessionSaveFinalizer = sessionSaveFinalizer,
         sessionEndNotices = notices,
         snapshotRouter = lazyMock(),
-        sessionRecapFactsRecorder = mockk(relaxed = true),
+        sessionRecapFactsRecorder = recapFacts,
         sessionScreenshotScanner = screenshotScanner,
         streamClaimReleaser = lazyMock(),
         processUptime = processUptime
     )
 
-    private suspend fun trackerWithLiveSession(): PlaySessionTracker {
-        coEvery { sessionPreferences.getPersistedSession() } returns persisted
+    @Test
+    fun `a session too short to count is not recorded as play but its save is still checked`() = runTest {
+        coEvery { sessionSaveFinalizer.finalize(any()) } returns SessionSaveOutcome.NothingToSave
+
+        trackerWithLiveSession().endSession(stopService = false)
+
+        coVerify(exactly = 0) { recapFacts.factsFor(any(), any(), any(), any()) }
+        coVerify(exactly = 1) { sessionSaveFinalizer.finalize(any()) }
+    }
+
+    @Test
+    fun `a longer session, or a short one that wrote a save, is recorded as play`() = runTest {
+        coEvery { sessionSaveFinalizer.finalize(any()) } returns SessionSaveOutcome.NothingToSave
+
+        trackerWithLiveSession(startTime = Instant.now().minusSeconds(60)).endSession(stopService = false)
+        coVerify(exactly = 1) { recapFacts.factsFor(any(), any(), any(), any()) }
+
+        trackerWithLiveSession().apply { markSaveObserved() }.endSession(stopService = false)
+        coVerify(exactly = 2) { recapFacts.factsFor(any(), any(), any(), any()) }
+    }
+
+    private suspend fun trackerWithLiveSession(startTime: Instant = persisted.startTime): PlaySessionTracker {
+        coEvery { sessionPreferences.getPersistedSession() } returns persisted.copy(startTime = startTime)
         every { permissionHelper.isPackageOnScreenOrRecent(any(), any(), any()) } returns true
         val tracker = tracker()
         tracker.checkOrphanedSession()

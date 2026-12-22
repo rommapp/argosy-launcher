@@ -30,7 +30,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TAG = "SessionEnd"
-private const val SHORT_SESSION_SECONDS = 30L
 
 @Singleton
 class SessionEndCoordinator @Inject constructor(
@@ -126,9 +125,8 @@ class SessionEndCoordinator @Inject constructor(
     private suspend fun endSession(session: ActiveSession) {
         val sessionDuration = playSessionTracker.getSessionDuration()
         val sawSave = playSessionTracker.sawSaveActivity()
-        val isShort = sessionDuration != null && sessionDuration.seconds < SHORT_SESSION_SECONDS
-        if (isShort && !sawSave) {
-            Log.d(TAG, "short session (${sessionDuration?.seconds}s), cancelling without backup")
+        if (sessionDuration != null && PlaySessionTracker.isTooShortToCount(sessionDuration, sawSave)) {
+            Log.d(TAG, "short session (${sessionDuration.seconds}s), cancelling without backup")
             playSessionTracker.cancelSession()
             stopEmulatorAfterSession(session)
             return

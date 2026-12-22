@@ -129,6 +129,14 @@ class PlaySessionTracker @Inject constructor(
         private const val MIN_PLAY_SECONDS_FOR_COMPLETION = 20
         private const val MAX_SESSION_RECOVERY_ATTEMPTS = 3
         private const val RESUME_RECENCY_MS = 300_000L
+        private const val SHORT_SESSION_SECONDS = 30L
+
+        /**
+         * Whether a session of [duration] is too short to count as play. One that wrote a save,
+         * [sawSave], always counts.
+         */
+        fun isTooShortToCount(duration: Duration, sawSave: Boolean): Boolean =
+            duration.seconds < SHORT_SESSION_SECONDS && !sawSave
     }
     private val scope = SafeCoroutineScope(Dispatchers.IO, "PlaySessionTracker")
     private val backgroundGrace = BackgroundGrace(scope)
@@ -928,41 +936,8 @@ class PlaySessionTracker @Inject constructor(
                 session.emulatorPackage, session.startTime, endTime, totalMs, builtInForegroundMs(session)
             )
             Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Session ended | duration=${sessionDuration.seconds}s, activePlayMs=$activePlayMs, standbyMs=$standbyMs, emulator=${session.emulatorPackage}")
-            try {
-                val game = gameDao.getById(session.gameId)
-                val prefs = syncPreferencesRepository.preferences.first()
-                val deviceId = Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
-                val recapFacts = sessionRecapFactsRecorder.factsFor(game, session.emulatorPackage, session.startTime, endTime)
-                val sessionId = insertPlaySessionIfAbsent(
-                    PlaySessionEntity(
-                        userId = prefs.socialUserId,
-                        ownerUserId = prefs.rommUserId,
-                        gameId = session.gameId,
-                        igdbId = game?.igdbId,
-                        gameTitle = game?.title ?: "Unknown",
-                        platformSlug = game?.platformSlug ?: "unknown",
-                        startTime = session.startTime,
-                        endTime = endTime,
-                        continued = false,
-                        deviceId = deviceId,
-                        deviceManufacturer = Build.MANUFACTURER,
-                        deviceModel = Build.MODEL,
-                        activePlayMs = activePlayMs,
-                        standbyMs = standbyMs,
-                        raGameId = recapFacts.raGameId,
-                        richPresence = recapFacts.richPresence,
-                        richPresenceAt = recapFacts.richPresenceAt
-                    )
-                )
-                if (sessionId != null) {
-                    sessionRecapFactsRecorder.onSessionRecorded(
-                        scope, sessionId, session.gameId, session.emulatorPackage, recapFacts, session.startTime, endTime
-                    )
-                    Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Play session entity created | activePlayMs=$activePlayMs, standbyMs=$standbyMs")
-                    socialRepository.get().syncPlaySessions()
-                }
-            } catch (e: Exception) {
-                Logger.error(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Failed to create play session entity", e)
+            if (!isTooShortToCount(sessionDuration, sawSaveActivity())) {
+                recordPlaySession(session, endTime, activePlayMs, standbyMs)
             }
             reconcileAchievementsInBackground(session.gameId)
             queueSessionScreenshots(session.gameId, session.emulatorPackage, session.startTime, endTime, "SESSION")
@@ -1040,6 +1015,45 @@ class PlaySessionTracker @Inject constructor(
         } finally {
             if (stopServiceAfterSync) GameSessionService.stop(application)
             saveRecoveryGate.releaseSessionEnd()
+        }
+    }
+
+    private suspend fun recordPlaySession(session: ActiveSession, endTime: Instant, activePlayMs: Long, standbyMs: Long) {
+        try {
+            val game = gameDao.getById(session.gameId)
+            val prefs = syncPreferencesRepository.preferences.first()
+            val deviceId = Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
+            val recapFacts = sessionRecapFactsRecorder.factsFor(game, session.emulatorPackage, session.startTime, endTime)
+            val sessionId = insertPlaySessionIfAbsent(
+                PlaySessionEntity(
+                    userId = prefs.socialUserId,
+                    ownerUserId = prefs.rommUserId,
+                    gameId = session.gameId,
+                    igdbId = game?.igdbId,
+                    gameTitle = game?.title ?: "Unknown",
+                    platformSlug = game?.platformSlug ?: "unknown",
+                    startTime = session.startTime,
+                    endTime = endTime,
+                    continued = false,
+                    deviceId = deviceId,
+                    deviceManufacturer = Build.MANUFACTURER,
+                    deviceModel = Build.MODEL,
+                    activePlayMs = activePlayMs,
+                    standbyMs = standbyMs,
+                    raGameId = recapFacts.raGameId,
+                    richPresence = recapFacts.richPresence,
+                    richPresenceAt = recapFacts.richPresenceAt
+                )
+            )
+            if (sessionId != null) {
+                sessionRecapFactsRecorder.onSessionRecorded(
+                    scope, sessionId, session.gameId, session.emulatorPackage, recapFacts, session.startTime, endTime
+                )
+                Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Play session entity created | activePlayMs=$activePlayMs, standbyMs=$standbyMs")
+                socialRepository.get().syncPlaySessions()
+            }
+        } catch (e: Exception) {
+            Logger.error(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Failed to create play session entity", e)
         }
     }
 

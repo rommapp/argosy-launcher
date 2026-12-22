@@ -2890,6 +2890,33 @@
     <string name="common_notice_original_removed">Original file removed</string>
     <!-- Notice when a game's original dump file could not be removed. -->
     <string name="common_notice_original_remove_failed">Could not remove the original file</string>
+    <!-- Brief message when a download is asked for on a game that is already on the device. -->
+    <string name="common_notice_already_downloaded">Game already downloaded</string>
+    <!-- Brief message when a multi-disc game starts downloading. "Disc" is one physical disc of the
+         original release. -->
+    <plurals name="common_notice_discs_queued">
+        <item quantity="one">Downloading %d disc</item>
+        <item quantity="other">Downloading %d discs</item>
+    </plurals>
+    <!-- Brief message when unpacking a finished download failed. "Game details" names the page
+         reached by opening a game, where the retry lives. -->
+    <string name="common_notice_extraction_failed">Extraction failed. Open game details to retry.</string>
+    <!-- Brief message when handing an Android package to the system installer failed. "APK" is the
+         Android package file format; leave it untranslated. -->
+    <string name="common_notice_apk_install_failed">Could not install APK</string>
+    <!-- Brief message after erasing the copy of a game held on this device. "Download" is a noun,
+         the downloaded file. Past tense statement, not a command. -->
+    <string name="common_notice_download_deleted">Download deleted</string>
+    <!-- Notice after a local-library game was deleted from the device and the library. -->
+    <string name="common_notice_game_deleted">Game deleted</string>
+    <!-- Brief message after a game was removed from the library. Past tense statement. -->
+    <string name="common_notice_removed_from_library">Removed from library</string>
+    <!-- Brief message when removing a game from the library did not happen. -->
+    <string name="common_notice_remove_failed">Could not remove this game</string>
+    <!-- Brief message after fetching one game's details again. Past tense statement. -->
+    <string name="common_notice_game_data_refreshed">Game data refreshed</string>
+    <!-- Brief message when the app store had nothing to say about an installed Android app. -->
+    <string name="common_notice_app_data_failed">Could not fetch app data</string>
     <!-- Dialog title. Noun: the password protecting a .p12/.pfx certificate file. -->
     <string name="ui_client_cert_password_title">Certificate Password</string>
     <!-- Text field label. Noun. -->

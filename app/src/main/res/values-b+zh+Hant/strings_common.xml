@@ -1296,6 +1296,18 @@
     <string name="common_game_confirm_remove_original_delete_game">刪除遊戲</string>
     <string name="common_notice_original_removed">已移除原始檔案</string>
     <string name="common_notice_original_remove_failed">無法移除原始檔案</string>
+    <string name="common_notice_already_downloaded">遊戲已下載</string>
+    <plurals name="common_notice_discs_queued">
+        <item quantity="other">正在下載%d片光碟</item>
+    </plurals>
+    <string name="common_notice_extraction_failed">解壓縮失敗，請開啟遊戲詳情頁面重試。</string>
+    <string name="common_notice_apk_install_failed">無法安裝APK</string>
+    <string name="common_notice_download_deleted">下載已刪除</string>
+    <string name="common_notice_game_deleted">遊戲已刪除</string>
+    <string name="common_notice_removed_from_library">已從遊戲庫移除</string>
+    <string name="common_notice_remove_failed">無法移除此遊戲</string>
+    <string name="common_notice_game_data_refreshed">遊戲資料已重新整理</string>
+    <string name="common_notice_app_data_failed">無法取得應用程式資料</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s正在執行</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s仍在背景執行%2$s。</string>
     <string name="ui_launch_overlay_running_busy_message">%1$s仍在背景開啟。</string>

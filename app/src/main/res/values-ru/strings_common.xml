@@ -1398,6 +1398,21 @@
     <string name="common_game_confirm_remove_original_delete_game">Удалить игру</string>
     <string name="common_notice_original_removed">Исходный файл удалён</string>
     <string name="common_notice_original_remove_failed">Не удалось удалить исходный файл</string>
+    <string name="common_notice_already_downloaded">Игра уже загружена</string>
+    <plurals name="common_notice_discs_queued">
+        <item quantity="one">Загрузка %d диска</item>
+        <item quantity="few">Загрузка %d дисков</item>
+        <item quantity="many">Загрузка %d дисков</item>
+        <item quantity="other">Загрузка %d диска</item>
+    </plurals>
+    <string name="common_notice_extraction_failed">Не удалось распаковать. Откройте страницу игры, чтобы повторить.</string>
+    <string name="common_notice_apk_install_failed">Не удалось установить APK</string>
+    <string name="common_notice_download_deleted">Загрузка удалена</string>
+    <string name="common_notice_game_deleted">Игра удалена</string>
+    <string name="common_notice_removed_from_library">Удалено из библиотеки</string>
+    <string name="common_notice_remove_failed">Не удалось удалить эту игру</string>
+    <string name="common_notice_game_data_refreshed">Данные игры обновлены</string>
+    <string name="common_notice_app_data_failed">Не удалось получить данные приложения</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s работает</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s всё ещё выполняет %2$s в фоне.</string>
     <string name="ui_launch_overlay_running_busy_message">%1$s всё ещё работает в фоне.</string>

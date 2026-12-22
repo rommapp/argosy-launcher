@@ -6,12 +6,10 @@ import android.net.Uri
 import com.nendo.argosy.R
 import com.nendo.argosy.data.download.DownloadManager
 import com.nendo.argosy.data.download.DownloadState
-import com.nendo.argosy.data.scanner.AndroidAppMetadataFetcher
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.model.FilePickerRow
-import com.nendo.argosy.data.update.ApkInstallManager
 import com.nendo.argosy.domain.usecase.download.DownloadResult
 import com.nendo.argosy.ui.common.toNotificationText
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -69,8 +67,6 @@ class DownloadDelegate @Inject constructor(
     private val notificationManager: NotificationManager,
     private val soundManager: SoundFeedbackManager,
     private val romMRepository: RomMRepository,
-    private val apkInstallManager: ApkInstallManager,
-    private val androidAppMetadata: AndroidAppMetadataFetcher,
     private val gameRepository: com.nendo.argosy.data.repository.GameRepository,
     private val gameFileDao: com.nendo.argosy.data.local.dao.GameFileDao,
     private val filePickerFlow: com.nendo.argosy.domain.usecase.download.FilePickerFlowUseCase
@@ -243,39 +239,23 @@ class DownloadDelegate @Inject constructor(
         val now = System.currentTimeMillis()
         if (now - pageLoadTime < pageLoadDebounceMs) return
         scope.launch {
-            when (val result = gameActions.queueDownload(gameId)) {
-                is DownloadResult.Queued -> { }
-                is DownloadResult.AlreadyDownloaded -> {
-                    notificationManager.showSuccess(
-                        NotificationText.Res(R.string.gamedetail_notice_already_downloaded)
-                    )
-                }
-                is DownloadResult.MultiDiscQueued -> {
-                    notificationManager.showSuccess(
-                        NotificationText.Plural(
-                            R.plurals.gamedetail_notice_discs_queued,
-                            result.discCount,
-                            listOf(result.discCount)
-                        )
-                    )
-                }
-                is DownloadResult.Error -> notificationManager.showError(result.reason.toNotificationText())
-                is DownloadResult.ExtractionFailed -> {
-                    _state.update {
-                        it.copy(
-                            showExtractionFailedPrompt = true,
-                            extractionFailedInfo = ExtractionFailedInfo(
-                                gameId = result.gameId,
-                                fileName = result.fileName,
-                                errorReason = result.errorReason.toNotificationText()
-                            ),
-                            extractionPromptFocusIndex = 0
-                        )
-                    }
-                    soundManager.play(SoundType.OPEN_MODAL)
-                }
-            }
+            gameActions.queueDownload(gameId, onExtractionFailed = ::showExtractionFailedPrompt)
         }
+    }
+
+    private fun showExtractionFailedPrompt(failure: DownloadResult.ExtractionFailed) {
+        _state.update {
+            it.copy(
+                showExtractionFailedPrompt = true,
+                extractionFailedInfo = ExtractionFailedInfo(
+                    gameId = failure.gameId,
+                    fileName = failure.fileName,
+                    errorReason = failure.errorReason.toNotificationText()
+                ),
+                extractionPromptFocusIndex = 0
+            )
+        }
+        soundManager.play(SoundType.OPEN_MODAL)
     }
 
     fun resumeDownload(scope: CoroutineScope, gameId: Long) {
@@ -381,47 +361,21 @@ class DownloadDelegate @Inject constructor(
     }
 
     fun installApk(scope: CoroutineScope, gameId: Long) {
-        scope.launch {
-            val success = apkInstallManager.installApkForGame(gameId)
-            if (!success) {
-                notificationManager.showError(
-                    NotificationText.Res(R.string.gamedetail_notice_apk_install_failed)
-                )
-            }
-        }
+        scope.launch { gameActions.installApk(gameId) }
     }
 
     fun deleteLocalFile(scope: CoroutineScope, gameId: Long, withSoundtrack: Boolean, onGameDeleted: () -> Unit) {
         scope.launch {
-            when (gameActions.deleteLocalFile(gameId, withSoundtrack)) {
-                GameDeletion.LEFT_LIBRARY -> {
-                    notificationManager.showSuccess(
-                        NotificationText.Res(R.string.gamedetail_notice_game_deleted)
-                    )
-                    _launchEvents.emit(LaunchEvent.NavigateBack)
-                }
-                GameDeletion.FILES_DELETED -> {
-                    notificationManager.showSuccess(
-                        NotificationText.Res(R.string.gamedetail_notice_download_deleted)
-                    )
-                    onGameDeleted()
-                }
+            when (gameActions.deleteAndReport(gameId, withSoundtrack)) {
+                GameDeletion.LEFT_LIBRARY -> _launchEvents.emit(LaunchEvent.NavigateBack)
+                GameDeletion.FILES_DELETED -> onGameDeleted()
             }
         }
     }
 
     fun removeFromLibrary(scope: CoroutineScope, gameId: Long) {
         scope.launch {
-            if (gameActions.removeFromLibrary(gameId)) {
-                notificationManager.showSuccess(
-                    NotificationText.Res(R.string.gamedetail_notice_removed_from_library)
-                )
-                _launchEvents.emit(LaunchEvent.NavigateBack)
-            } else {
-                notificationManager.showError(
-                    NotificationText.Res(R.string.gamedetail_notice_remove_failed)
-                )
-            }
+            if (gameActions.removeFromLibrary(gameId)) _launchEvents.emit(LaunchEvent.NavigateBack)
         }
     }
 
@@ -439,42 +393,7 @@ class DownloadDelegate @Inject constructor(
         if (_state.value.isRefreshingGameData) return
         scope.launch {
             _state.update { it.copy(isRefreshingGameData = true) }
-            when (val result = gameActions.refreshGameData(gameId)) {
-                is RomMResult.Success -> {
-                    notificationManager.showSuccess(
-                        NotificationText.Res(R.string.gamedetail_notice_game_data_refreshed)
-                    )
-                    onSuccess()
-                }
-                is RomMResult.Error -> {
-                    notificationManager.showError(NotificationText.Raw(result.message))
-                }
-            }
-            _state.update { it.copy(isRefreshingGameData = false) }
-        }
-    }
-
-    fun refreshAndroidAppData(scope: CoroutineScope, gameId: Long, packageName: String, onSuccess: () -> Unit) {
-        if (_state.value.isRefreshingGameData) return
-
-        scope.launch {
-            _state.update { it.copy(isRefreshingGameData = true) }
-            try {
-                if (androidAppMetadata.fetch(gameId, packageName)) {
-                    notificationManager.showSuccess(
-                        NotificationText.Res(R.string.gamedetail_notice_android_data_refreshed)
-                    )
-                    onSuccess()
-                } else {
-                    notificationManager.showError(
-                        NotificationText.Res(R.string.gamedetail_notice_app_data_failed)
-                    )
-                }
-            } catch (e: Exception) {
-                notificationManager.showError(
-                    NotificationText.Res(R.string.gamedetail_notice_refresh_failed, listOf(e.message ?: "null"))
-                )
-            }
+            if (gameActions.refreshData(gameId)) onSuccess()
             _state.update { it.copy(isRefreshingGameData = false) }
         }
     }

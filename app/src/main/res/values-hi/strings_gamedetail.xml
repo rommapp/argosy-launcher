@@ -499,26 +499,12 @@
         <item quantity="one">%1$d डाउनलोड कतार में जोड़ा गया</item>
         <item quantity="other">%1$d डाउनलोड कतार में जोड़े गए</item>
     </plurals>
-    <string name="gamedetail_notice_already_downloaded">गेम पहले से डाउनलोड हो चुका है</string>
-    <plurals name="gamedetail_notice_discs_queued">
-        <item quantity="one">%1$d डिस्क डाउनलोड हो रही है</item>
-        <item quantity="other">%1$d डिस्क डाउनलोड हो रही हैं</item>
-    </plurals>
     <plurals name="gamedetail_notice_missing_discs_queued">
         <item quantity="one">%1$d गायब डिस्क डाउनलोड हो रही है</item>
         <item quantity="other">%1$d गायब डिस्क डाउनलोड हो रही हैं</item>
     </plurals>
     <string name="gamedetail_notice_extraction_succeeded">एक्सट्रैक्शन सफल हुआ</string>
     <string name="gamedetail_notice_redownload_started">फिर से डाउनलोड शुरू हुआ</string>
-    <string name="gamedetail_notice_apk_install_failed">APK इंस्टॉल नहीं हो सका</string>
-    <string name="gamedetail_notice_download_deleted">डाउनलोड हटाया गया</string>
-    <string name="gamedetail_notice_game_deleted">गेम हटाया गया</string>
-    <string name="gamedetail_notice_removed_from_library">लाइब्रेरी से हटाया गया</string>
-    <string name="gamedetail_notice_remove_failed">यह गेम हटाया नहीं जा सका</string>
-    <string name="gamedetail_notice_game_data_refreshed">गेम डेटा रीफ्रेश हुआ</string>
-    <string name="gamedetail_notice_android_data_refreshed">गेम डेटा रीफ्रेश हुआ</string>
-    <string name="gamedetail_notice_app_data_failed">ऐप डेटा प्राप्त नहीं हो सका</string>
-    <string name="gamedetail_notice_refresh_failed">रीफ्रेश करने में विफल: %1$s</string>
 
     <string name="gamedetail_header_platform_unknown">अज्ञात</string>
 

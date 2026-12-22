@@ -225,23 +225,6 @@
     </plurals>
     <string name="home_grid_tile_ra_unlock_meta">%1$s, %2$s</string>
 
-    <string name="home_notice_game_data_refreshed">Данные игры обновлены</string>
-    <string name="home_notice_removed_from_library">Удалено из библиотеки</string>
-    <string name="home_notice_remove_failed">Не удалось удалить эту игру</string>
-    <string name="home_notice_android_data_refreshed">Данные игры обновлены</string>
-
-    <string name="home_notice_already_downloaded">Игра уже загружена</string>
-    <plurals name="home_notice_discs_queued">
-        <item quantity="one">Загрузка %d диска</item>
-        <item quantity="few">Загрузка %d дисков</item>
-        <item quantity="many">Загрузка %d дисков</item>
-        <item quantity="other">Загрузка %d диска</item>
-    </plurals>
-    <string name="home_notice_extraction_failed">Не удалось распаковать. Откройте страницу игры, чтобы повторить.</string>
-    <string name="home_notice_apk_install_failed">Не удалось установить APK</string>
-    <string name="home_notice_download_deleted">Загрузка удалена</string>
-    <string name="home_notice_game_deleted">Игра удалена</string>
-
     <string name="home_notice_recommendations_updated">Подборка обновлена</string>
     <string name="home_notice_recommendations_insufficient">Недостаточно игр для формирования рекомендаций</string>
 

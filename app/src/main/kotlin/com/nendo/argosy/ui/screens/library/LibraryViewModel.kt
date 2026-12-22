@@ -27,7 +27,6 @@ import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.playstore.PlayStoreService
 import com.nendo.argosy.data.remote.romm.RomMRepository
-import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.data.repository.CollectionRepository
 import com.nendo.argosy.data.repository.CustomGridShapeStore
@@ -37,16 +36,13 @@ import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.repository.SaveListStatusRepository
 import com.nendo.argosy.data.social.FriendActivity
 import com.nendo.argosy.data.social.SocialRepository
-import com.nendo.argosy.data.update.ApkInstallManager
 import com.nendo.argosy.domain.model.LibraryLinkFilters
 import com.nendo.argosy.domain.model.SaveListState
 import com.nendo.argosy.domain.usecase.cache.RepairImageCacheUseCase
-import com.nendo.argosy.domain.usecase.download.DownloadResult
 import com.nendo.argosy.ui.ModalResetSignal
 import com.nendo.argosy.ui.common.GridDirection
 import com.nendo.argosy.ui.common.GridFocusNavigator
 import com.nendo.argosy.ui.common.toLibraryGameUi
-import com.nendo.argosy.ui.common.toNotificationText
 import com.nendo.argosy.ui.components.ListReorder
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
@@ -79,7 +75,6 @@ import com.nendo.argosy.ui.screens.common.GameLaunchDelegate
 import com.nendo.argosy.ui.screens.common.GameStart
 import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
 import com.nendo.argosy.ui.screens.common.PendingSiblingFocus
-import com.nendo.argosy.ui.screens.common.RefreshAndroidResult
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeGameActivation
 import com.nendo.argosy.ui.screens.home.gameActivation
@@ -146,7 +141,6 @@ class LibraryViewModel @Inject constructor(
     private val romMRepository: RomMRepository,
     private val playStoreService: PlayStoreService,
     private val imageCacheManager: ImageCacheManager,
-    private val apkInstallManager: ApkInstallManager,
     private val platformSyncQueue: com.nendo.argosy.data.sync.PlatformSyncQueue,
     private val repairImageCacheUseCase: RepairImageCacheUseCase,
     private val modalResetSignal: ModalResetSignal,
@@ -1596,8 +1590,7 @@ class LibraryViewModel @Inject constructor(
                 addGameToHomeGrid(game.id)
             }
             GameOptionId.ACTIVE_VARIANT -> openActiveVariant(game.id)
-            GameOptionId.REFRESH_DATA ->
-                if (game.isAndroidApp) refreshAndroidGameData(game.id) else refreshGameData(game.id)
+            GameOptionId.REFRESH_DATA -> refreshGameData(game.id)
             GameOptionId.RESYNC_PLATFORM -> {
                 syncCurrentPlatform()
                 closeQuickMenu()
@@ -1645,16 +1638,7 @@ class LibraryViewModel @Inject constructor(
 
     fun removeFromLibrary(gameId: Long) {
         viewModelScope.launch {
-            if (gameActions.removeFromLibrary(gameId)) {
-                notificationManager.showSuccess(
-                    NotificationText.Res(R.string.library_notice_removed_from_library)
-                )
-                loadGames()
-            } else {
-                notificationManager.showError(
-                    NotificationText.Res(R.string.library_notice_remove_failed)
-                )
-            }
+            if (gameActions.removeFromLibrary(gameId)) loadGames()
         }
     }
 
@@ -1687,17 +1671,7 @@ class LibraryViewModel @Inject constructor(
 
     fun refreshGameData(gameId: Long) {
         viewModelScope.launch {
-            when (val result = gameActions.refreshGameData(gameId)) {
-                is RomMResult.Success -> {
-                    notificationManager.showSuccess(
-                        NotificationText.Res(R.string.library_notice_game_data_refreshed)
-                    )
-                    loadGames()
-                }
-                is RomMResult.Error -> {
-                    notificationManager.showError(NotificationText.Raw(result.message))
-                }
-            }
+            if (gameActions.refreshData(gameId)) loadGames()
             closeQuickMenu()
         }
     }
@@ -1712,30 +1686,7 @@ class LibraryViewModel @Inject constructor(
 
     fun deleteLocalFile(gameId: Long) {
         gameConfirm.requestDelete(gameId) { withSoundtrack ->
-            viewModelScope.launch {
-                val notice = when (gameActions.deleteLocalFile(gameId, withSoundtrack)) {
-                    com.nendo.argosy.ui.screens.common.GameDeletion.LEFT_LIBRARY -> R.string.library_notice_game_deleted
-                    com.nendo.argosy.ui.screens.common.GameDeletion.FILES_DELETED -> R.string.library_notice_download_deleted
-                }
-                notificationManager.showSuccess(NotificationText.Res(notice))
-            }
-        }
-    }
-
-    fun refreshAndroidGameData(gameId: Long) {
-        viewModelScope.launch {
-            when (val result = gameActions.refreshAndroidGameData(gameId)) {
-                is RefreshAndroidResult.Success -> {
-                    notificationManager.showSuccess(
-                        NotificationText.Res(R.string.library_notice_android_data_refreshed)
-                    )
-                    loadGames()
-                }
-                is RefreshAndroidResult.Error -> {
-                    notificationManager.showError(NotificationText.Raw(result.message))
-                }
-            }
-            closeQuickMenu()
+            viewModelScope.launch { gameActions.deleteAndReport(gameId, withSoundtrack) }
         }
     }
 
@@ -1776,31 +1727,7 @@ class LibraryViewModel @Inject constructor(
     }
 
     private fun queueDownload(gameId: Long) {
-        viewModelScope.launch {
-            when (val result = gameActions.queueDownload(gameId)) {
-                is DownloadResult.Queued -> { }
-                is DownloadResult.AlreadyDownloaded -> {
-                    notificationManager.showSuccess(
-                        NotificationText.Res(R.string.library_notice_already_downloaded)
-                    )
-                }
-                is DownloadResult.MultiDiscQueued -> {
-                    notificationManager.showSuccess(
-                        NotificationText.Plural(
-                            R.plurals.library_notice_downloading_discs,
-                            result.discCount,
-                            listOf(result.discCount)
-                        )
-                    )
-                }
-                is DownloadResult.Error -> notificationManager.showError(result.reason.toNotificationText())
-                is DownloadResult.ExtractionFailed -> {
-                    notificationManager.showError(
-                        NotificationText.Res(R.string.library_notice_extraction_failed)
-                    )
-                }
-            }
-        }
+        viewModelScope.launch { gameActions.queueDownload(gameId) }
     }
 
     fun linkSteamLauncher(gameId: Long) {
@@ -1808,14 +1735,7 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun installApk(gameId: Long) {
-        viewModelScope.launch {
-            val success = apkInstallManager.installApkForGame(gameId)
-            if (!success) {
-                notificationManager.showError(
-                    NotificationText.Res(R.string.library_notice_apk_install_failed)
-                )
-            }
-        }
+        viewModelScope.launch { gameActions.installApk(gameId) }
     }
 
     fun toggleFavorite(gameId: Long) {

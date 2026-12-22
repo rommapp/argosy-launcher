@@ -2464,11 +2464,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun refreshGameData(gameId: Long) {
-        gameMenuDelegate.refreshGameData(viewModelScope, gameId) { refreshCurrentRowInternal() }
-    }
-
-    fun refreshAndroidGameData(gameId: Long) {
-        gameMenuDelegate.refreshAndroidGameData(viewModelScope, gameId) { refreshCurrentRowInternal() }
+        gameMenuDelegate.refreshData(viewModelScope, gameId) { refreshCurrentRowInternal() }
     }
 
     fun removeOriginal(gameId: Long) {
@@ -2612,7 +2608,7 @@ class HomeViewModel @Inject constructor(
         toggleFavorite = { gameId -> toggleFavorite(gameId) },
         addToCollection = { gameId -> showAddToCollectionModal(gameId) },
         openActiveVariant = { gameId -> openActiveVariant(gameId) },
-        refreshData = { game -> if (game.isAndroidApp) refreshAndroidGameData(game.id) else refreshGameData(game.id) },
+        refreshData = { game -> refreshGameData(game.id) },
         resyncPlatform = { platformId, platformName -> syncPlatform(platformId, platformName) },
         delete = { game ->
             if (com.nendo.argosy.ui.gameoptions.deleteUninstallsApp(game.isAndroidApp, game.isDownloaded, game.needsInstall)) {

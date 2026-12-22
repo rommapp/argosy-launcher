@@ -1300,14 +1300,6 @@
         <item quantity="one">Queued %1$d download</item>
         <item quantity="other">Queued %1$d downloads</item>
     </plurals>
-    <!-- Brief message when a download is asked for on a game that is already on the device. -->
-    <string name="gamedetail_notice_already_downloaded">Game already downloaded</string>
-    <!-- Brief message when a multi-disc game starts downloading. "Disc" is one physical disc of the
-         original release. %1$d is how many. -->
-    <plurals name="gamedetail_notice_discs_queued">
-        <item quantity="one">Downloading %1$d disc</item>
-        <item quantity="other">Downloading %1$d discs</item>
-    </plurals>
     <!-- Brief message when the discs a multi-disc game was missing start downloading. %1$d is how
          many. -->
     <plurals name="gamedetail_notice_missing_discs_queued">
@@ -1320,28 +1312,6 @@
     <!-- Brief message after a fresh download of a file that would not unpack was queued. Past tense
          statement. -->
     <string name="gamedetail_notice_redownload_started">Redownload started</string>
-    <!-- Brief message when handing an Android package to the system installer failed. "APK" is the
-         Android package file format; leave it untranslated. -->
-    <string name="gamedetail_notice_apk_install_failed">Could not install APK</string>
-    <!-- Brief message after erasing the copy of a game held on this device. Past tense statement
-         about the download. -->
-    <string name="gamedetail_notice_download_deleted">Download deleted</string>
-    <!-- Notice after a local-library game was deleted from the device and the library. -->
-    <string name="gamedetail_notice_game_deleted">Game deleted</string>
-    <!-- Brief message after dropping a game from the library altogether. Past tense statement. -->
-    <string name="gamedetail_notice_removed_from_library">Removed from library</string>
-    <!-- Brief message when that removal did not work. -->
-    <string name="gamedetail_notice_remove_failed">Could not remove this game</string>
-    <!-- Brief message after refreshing one game's metadata from the game server. Past tense
-         statement. -->
-    <string name="gamedetail_notice_game_data_refreshed">Game data refreshed</string>
-    <!-- Brief message after refreshing one installed Android app's details. Past tense
-         statement. -->
-    <string name="gamedetail_notice_android_data_refreshed">Game data refreshed</string>
-    <!-- Brief message when the app store had nothing to say about an installed Android app. -->
-    <string name="gamedetail_notice_app_data_failed">Could not fetch app data</string>
-    <!-- Brief message when that lookup threw. %1$s is the system's reason. -->
-    <string name="gamedetail_notice_refresh_failed">Failed to refresh: %1$s</string>
 
     <!-- Stands in for the platform's name in the game header when the library has no platform row
          for this game. Adjective describing the platform, not a command. -->

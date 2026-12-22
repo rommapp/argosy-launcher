@@ -102,19 +102,6 @@
     <string name="library_quickmenu_remove_original">移除原始檔案</string>
 
     <string name="library_notice_added_to_home_grid">已加入主畫面網格</string>
-    <string name="library_notice_game_data_refreshed">遊戲資料已重新整理</string>
-    <string name="library_notice_android_data_refreshed">遊戲資料已重新整理</string>
-    <string name="library_notice_download_deleted">下載已刪除</string>
-    <string name="library_notice_game_deleted">遊戲已刪除</string>
-    <string name="library_notice_removed_from_library">已從遊戲庫移除</string>
-    <string name="library_notice_remove_failed">無法移除此遊戲</string>
-    <string name="library_notice_already_downloaded">遊戲已下載</string>
-    <plurals name="library_notice_downloading_discs">
-        <item quantity="other">正在下載%d片光碟</item>
-    </plurals>
-    <string name="library_notice_extraction_failed">解壓縮失敗，請開啟遊戲詳情頁面重試。</string>
-    <string name="library_notice_apk_install_failed">無法安裝APK</string>
-
 
     <string name="library_apps_title">應用程式</string>
     <string name="library_apps_title_hidden">已隱藏的應用程式</string>

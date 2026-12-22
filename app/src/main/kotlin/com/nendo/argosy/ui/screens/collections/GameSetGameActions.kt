@@ -1,18 +1,12 @@
 package com.nendo.argosy.ui.screens.collections
 
-import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
-import com.nendo.argosy.core.notification.NotificationManager
-import com.nendo.argosy.core.notification.NotificationText
-import com.nendo.argosy.core.notification.showError
-import com.nendo.argosy.core.notification.showSuccess
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
-import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.ui.common.RunningGameUi
@@ -44,7 +38,6 @@ import com.nendo.argosy.ui.screens.common.GameActionsDelegate
 import com.nendo.argosy.ui.screens.common.GamePlayOptions
 import com.nendo.argosy.ui.screens.common.GamePlayRows
 import com.nendo.argosy.ui.screens.common.PlayGameRoute
-import com.nendo.argosy.ui.screens.common.RefreshAndroidResult
 import com.nendo.argosy.ui.screens.library.toGridDensity
 import com.nendo.argosy.ui.screens.running.RunningGameMenu
 import com.nendo.argosy.ui.screens.running.RunningMoveTarget
@@ -122,8 +115,7 @@ class GameSetGameActions private constructor(
         val gameActions: GameActionsDelegate,
         val collectionModal: CollectionModalDelegate,
         val runningGameMenu: RunningGameMenu,
-        val playOptions: GamePlayOptions.Factory,
-        val notificationManager: NotificationManager
+        val playOptions: GamePlayOptions.Factory
     ) {
         fun create(scope: CoroutineScope, focusedGameId: () -> Long?) =
             GameSetGameActions(scope, focusedGameId, this)
@@ -269,8 +261,7 @@ class GameSetGameActions private constructor(
                 if (running != null && target != null) deps.runningGameMenu.moveTo(scope, running, target, menu.title)
             }
             GameOptionId.CLOSE_GAME -> deps.runningGameMenu.requestClose(menu.running, menu.title)
-            GameOptionId.REFRESH_DATA ->
-                if (menu.game.isAndroidApp) refreshAndroidData(menu.gameId) else refreshServerData(menu.gameId)
+            GameOptionId.REFRESH_DATA -> scope.launch { deps.gameActions.refreshData(menu.gameId) }
             GameOptionId.REMOVE_FROM_COLLECTION -> hooks.onRemoveFromCollection?.invoke(menu.gameId)
             GameOptionId.FILTER -> hooks.onFilter?.invoke()
             else -> Unit
@@ -283,29 +274,6 @@ class GameSetGameActions private constructor(
             val isFavorite = deps.gameActions.toggleFavorite(gameId) ?: return@launch
             _menu.update { open ->
                 if (open?.gameId != gameId) open else open.copy(game = open.game.copy(isFavorite = isFavorite))
-            }
-        }
-    }
-
-    private fun refreshServerData(gameId: Long) {
-        scope.launch {
-            when (val result = deps.gameActions.refreshGameData(gameId)) {
-                is RomMResult.Success -> deps.notificationManager.showSuccess(
-                    NotificationText.Res(R.string.library_notice_game_data_refreshed)
-                )
-                is RomMResult.Error -> deps.notificationManager.showError(NotificationText.Raw(result.message))
-            }
-        }
-    }
-
-    private fun refreshAndroidData(gameId: Long) {
-        scope.launch {
-            when (val result = deps.gameActions.refreshAndroidGameData(gameId)) {
-                is RefreshAndroidResult.Success -> deps.notificationManager.showSuccess(
-                    NotificationText.Res(R.string.library_notice_android_data_refreshed)
-                )
-                is RefreshAndroidResult.Error ->
-                    deps.notificationManager.showError(NotificationText.Raw(result.message))
             }
         }
     }

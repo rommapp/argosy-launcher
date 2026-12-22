@@ -213,20 +213,6 @@
     </plurals>
     <string name="home_grid_tile_ra_unlock_meta">%1$s，%2$s</string>
 
-    <string name="home_notice_game_data_refreshed">游戏数据已刷新</string>
-    <string name="home_notice_removed_from_library">已从游戏库中移除</string>
-    <string name="home_notice_remove_failed">无法移除此游戏</string>
-    <string name="home_notice_android_data_refreshed">游戏数据已刷新</string>
-
-    <string name="home_notice_already_downloaded">游戏已下载</string>
-    <plurals name="home_notice_discs_queued">
-        <item quantity="other">正在下载%d张光盘</item>
-    </plurals>
-    <string name="home_notice_extraction_failed">解压失败。打开游戏详情以重试。</string>
-    <string name="home_notice_apk_install_failed">无法安装APK</string>
-    <string name="home_notice_download_deleted">下载已删除</string>
-    <string name="home_notice_game_deleted">游戏已删除</string>
-
     <string name="home_notice_recommendations_updated">推荐内容已更新</string>
     <string name="home_notice_recommendations_insufficient">游戏数量不足，无法生成推荐</string>
 

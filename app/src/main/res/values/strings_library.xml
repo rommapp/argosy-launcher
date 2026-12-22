@@ -265,33 +265,6 @@
 
     <!-- Toast confirming a game was added to the curated home grid. -->
     <string name="library_notice_added_to_home_grid">Added to home grid</string>
-    <!-- Toast confirming one game's metadata was fetched again from the game server. -->
-    <string name="library_notice_game_data_refreshed">Game data refreshed</string>
-    <!-- Toast confirming one installed Android app's metadata was read again. Same sentence
-         as the server refresh above, deliberately a separate key. -->
-    <string name="library_notice_android_data_refreshed">Game data refreshed</string>
-    <!-- Toast confirming the local copy of a game was deleted. "Download" is a noun here,
-         the downloaded file. -->
-    <string name="library_notice_download_deleted">Download deleted</string>
-    <!-- Notice after a local-library game was deleted from the device and the library. -->
-    <string name="library_notice_game_deleted">Game deleted</string>
-    <!-- Toast confirming a game was removed from the library. Past tense statement. -->
-    <string name="library_notice_removed_from_library">Removed from library</string>
-    <!-- Toast shown when removing a game from the library did not happen. -->
-    <string name="library_notice_remove_failed">Could not remove this game</string>
-    <!-- Toast shown when a download was asked for but the game is already on the device. -->
-    <string name="library_notice_already_downloaded">Game already downloaded</string>
-    <!-- Toast confirming a multi-disc game was queued. Counts the discs being fetched. -->
-    <plurals name="library_notice_downloading_discs">
-        <item quantity="one">Downloading %d disc</item>
-        <item quantity="other">Downloading %d discs</item>
-    </plurals>
-    <!-- Toast shown when a downloaded archive could not be unpacked. "game details" names
-         Argosy's game detail screen, where the retry lives. -->
-    <string name="library_notice_extraction_failed">Extraction failed. Open game details to retry.</string>
-    <!-- Toast shown when Android refused to install a downloaded app package. -->
-    <string name="library_notice_apk_install_failed">Could not install APK</string>
-
 
     <!-- Heading of the installed apps screen in its normal state. Noun, plural, the apps
          installed on the device. -->

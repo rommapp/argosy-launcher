@@ -108,20 +108,6 @@
     <string name="library_quickmenu_remove_original">Originaldatei entfernen</string>
 
     <string name="library_notice_added_to_home_grid">Zum Startraster hinzugefügt</string>
-    <string name="library_notice_game_data_refreshed">Spieldaten aktualisiert</string>
-    <string name="library_notice_android_data_refreshed">Spieldaten aktualisiert</string>
-    <string name="library_notice_download_deleted">Download gelöscht</string>
-    <string name="library_notice_game_deleted">Spiel gelöscht</string>
-    <string name="library_notice_removed_from_library">Aus Bibliothek entfernt</string>
-    <string name="library_notice_remove_failed">Spiel konnte nicht entfernt werden</string>
-    <string name="library_notice_already_downloaded">Spiel bereits heruntergeladen</string>
-    <plurals name="library_notice_downloading_discs">
-        <item quantity="one">%d Disc wird heruntergeladen</item>
-        <item quantity="other">%d Discs werden heruntergeladen</item>
-    </plurals>
-    <string name="library_notice_extraction_failed">Extraktion fehlgeschlagen. Öffnen Sie die Spieldetails, um es erneut zu versuchen.</string>
-    <string name="library_notice_apk_install_failed">APK konnte nicht installiert werden</string>
-
 
     <string name="library_apps_title">Apps</string>
     <string name="library_apps_title_hidden">Ausgeblendete Apps</string>

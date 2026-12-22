@@ -221,22 +221,6 @@
     </plurals>
     <string name="home_grid_tile_ra_unlock_meta">%1$s, %2$s</string>
 
-    <string name="home_notice_game_data_refreshed">Dados do jogo atualizados</string>
-    <string name="home_notice_android_data_refreshed">Dados do jogo atualizados</string>
-    <string name="home_notice_removed_from_library">Removido da biblioteca</string>
-    <string name="home_notice_remove_failed">Não foi possível remover este jogo</string>
-
-    <string name="home_notice_already_downloaded">Jogo já baixado</string>
-    <plurals name="home_notice_discs_queued">
-        <item quantity="one">Baixando %d disco</item>
-        <item quantity="many">Baixando %d discos</item>
-        <item quantity="other">Baixando %d discos</item>
-    </plurals>
-    <string name="home_notice_extraction_failed">Falha na extração. Abra os detalhes do jogo para tentar novamente.</string>
-    <string name="home_notice_apk_install_failed">Não foi possível instalar o APK</string>
-    <string name="home_notice_download_deleted">Download excluído</string>
-    <string name="home_notice_game_deleted">Jogo excluído</string>
-
     <string name="home_notice_recommendations_updated">Sugestões atualizadas</string>
     <string name="home_notice_recommendations_insufficient">Jogos insuficientes para gerar sugestões</string>
 

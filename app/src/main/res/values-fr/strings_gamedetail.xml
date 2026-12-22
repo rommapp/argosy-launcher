@@ -508,12 +508,6 @@
         <item quantity="many">%1$d téléchargements en file d\'attente</item>
         <item quantity="other">%1$d téléchargements en file d\'attente</item>
     </plurals>
-    <string name="gamedetail_notice_already_downloaded">Jeu déjà téléchargé</string>
-    <plurals name="gamedetail_notice_discs_queued">
-        <item quantity="one">Téléchargement de %1$d disque</item>
-        <item quantity="many">Téléchargement de %1$d disques</item>
-        <item quantity="other">Téléchargement de %1$d disques</item>
-    </plurals>
     <plurals name="gamedetail_notice_missing_discs_queued">
         <item quantity="one">Téléchargement de %1$d disque manquant</item>
         <item quantity="many">Téléchargement de %1$d disques manquants</item>
@@ -521,15 +515,6 @@
     </plurals>
     <string name="gamedetail_notice_extraction_succeeded">Extraction réussie</string>
     <string name="gamedetail_notice_redownload_started">Nouveau téléchargement démarré</string>
-    <string name="gamedetail_notice_apk_install_failed">Impossible d\'installer l\'APK</string>
-    <string name="gamedetail_notice_download_deleted">Téléchargement supprimé</string>
-    <string name="gamedetail_notice_game_deleted">Jeu supprimé</string>
-    <string name="gamedetail_notice_removed_from_library">Retiré de la bibliothèque</string>
-    <string name="gamedetail_notice_remove_failed">Impossible de retirer ce jeu</string>
-    <string name="gamedetail_notice_game_data_refreshed">Données du jeu actualisées</string>
-    <string name="gamedetail_notice_android_data_refreshed">Données du jeu actualisées</string>
-    <string name="gamedetail_notice_app_data_failed">Impossible de récupérer les données de l\'application</string>
-    <string name="gamedetail_notice_refresh_failed">Échec de l\'actualisation : %1$s</string>
 
     <string name="gamedetail_header_platform_unknown">Inconnue</string>
 

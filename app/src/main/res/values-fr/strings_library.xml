@@ -114,21 +114,6 @@
     <string name="library_quickmenu_remove_original">Retirer le fichier d\'origine</string>
 
     <string name="library_notice_added_to_home_grid">Ajouté à la grille d\'accueil</string>
-    <string name="library_notice_game_data_refreshed">Données du jeu actualisées</string>
-    <string name="library_notice_android_data_refreshed">Données du jeu actualisées</string>
-    <string name="library_notice_download_deleted">Téléchargement supprimé</string>
-    <string name="library_notice_game_deleted">Jeu supprimé</string>
-    <string name="library_notice_removed_from_library">Retiré de la bibliothèque</string>
-    <string name="library_notice_remove_failed">Impossible de retirer ce jeu</string>
-    <string name="library_notice_already_downloaded">Jeu déjà téléchargé</string>
-    <plurals name="library_notice_downloading_discs">
-        <item quantity="one">Téléchargement de %d disque</item>
-        <item quantity="many">Téléchargement de %d disques</item>
-        <item quantity="other">Téléchargement de %d disques</item>
-    </plurals>
-    <string name="library_notice_extraction_failed">Échec de l\'extraction. Ouvrez la fiche du jeu pour réessayer.</string>
-    <string name="library_notice_apk_install_failed">Impossible d\'installer l\'APK</string>
-
 
     <string name="library_apps_title">Applications</string>
     <string name="library_apps_title_hidden">Applications masquées</string>

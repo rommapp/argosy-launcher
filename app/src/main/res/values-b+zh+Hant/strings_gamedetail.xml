@@ -445,24 +445,11 @@
     <plurals name="gamedetail_notice_downloads_queued">
         <item quantity="other">已排入%1$d個下載</item>
     </plurals>
-    <string name="gamedetail_notice_already_downloaded">遊戲已下載</string>
-    <plurals name="gamedetail_notice_discs_queued">
-        <item quantity="other">正在下載%1$d片光碟</item>
-    </plurals>
     <plurals name="gamedetail_notice_missing_discs_queued">
         <item quantity="other">正在下載%1$d片缺少的光碟</item>
     </plurals>
     <string name="gamedetail_notice_extraction_succeeded">解壓縮成功</string>
     <string name="gamedetail_notice_redownload_started">已開始重新下載</string>
-    <string name="gamedetail_notice_apk_install_failed">無法安裝APK</string>
-    <string name="gamedetail_notice_download_deleted">下載已刪除</string>
-    <string name="gamedetail_notice_game_deleted">遊戲已刪除</string>
-    <string name="gamedetail_notice_removed_from_library">已從遊戲庫移除</string>
-    <string name="gamedetail_notice_remove_failed">無法移除此遊戲</string>
-    <string name="gamedetail_notice_game_data_refreshed">遊戲資料已重新整理</string>
-    <string name="gamedetail_notice_android_data_refreshed">遊戲資料已重新整理</string>
-    <string name="gamedetail_notice_app_data_failed">無法取得應用程式資料</string>
-    <string name="gamedetail_notice_refresh_failed">重新整理失敗：%1$s</string>
 
     <string name="gamedetail_header_platform_unknown">未知</string>
 

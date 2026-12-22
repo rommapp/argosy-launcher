@@ -182,7 +182,6 @@ class LibraryListingTest {
             romMRepository = mockk(relaxed = true),
             playStoreService = mockk(relaxed = true),
             imageCacheManager = mockk(relaxed = true),
-            apkInstallManager = mockk(relaxed = true),
             platformSyncQueue = mockk(relaxed = true),
             repairImageCacheUseCase = mockk(relaxed = true),
             modalResetSignal = com.nendo.argosy.ui.ModalResetSignal(),

@@ -1338,6 +1338,19 @@
     <string name="common_game_confirm_remove_original_delete_game">गेम हटाएं</string>
     <string name="common_notice_original_removed">मूल फ़ाइल हटा दी गई</string>
     <string name="common_notice_original_remove_failed">मूल फ़ाइल हटाई नहीं जा सकी</string>
+    <string name="common_notice_already_downloaded">गेम पहले से डाउनलोड हो चुका है</string>
+    <plurals name="common_notice_discs_queued">
+        <item quantity="one">%d डिस्क डाउनलोड हो रही है</item>
+        <item quantity="other">%d डिस्क डाउनलोड हो रही हैं</item>
+    </plurals>
+    <string name="common_notice_extraction_failed">एक्सट्रैक्शन विफल। फिर से कोशिश करने के लिए गेम विवरण खोलें।</string>
+    <string name="common_notice_apk_install_failed">APK इंस्टॉल नहीं हो सका</string>
+    <string name="common_notice_download_deleted">डाउनलोड हटाया गया</string>
+    <string name="common_notice_game_deleted">गेम हटाया गया</string>
+    <string name="common_notice_removed_from_library">लाइब्रेरी से हटाया गया</string>
+    <string name="common_notice_remove_failed">यह गेम हटाया नहीं जा सका</string>
+    <string name="common_notice_game_data_refreshed">गेम डेटा रीफ्रेश हुआ</string>
+    <string name="common_notice_app_data_failed">ऐप डेटा प्राप्त नहीं हो सका</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s चल रहा है</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s अभी भी बैकग्राउंड में %2$s चला रहा है।</string>
     <string name="ui_launch_overlay_running_busy_message">%1$s अभी भी बैकग्राउंड में खुला है।</string>

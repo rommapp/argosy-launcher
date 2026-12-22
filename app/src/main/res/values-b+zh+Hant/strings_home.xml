@@ -213,20 +213,6 @@
     </plurals>
     <string name="home_grid_tile_ra_unlock_meta">%1$s，%2$s</string>
 
-    <string name="home_notice_game_data_refreshed">遊戲資料已重新整理</string>
-    <string name="home_notice_removed_from_library">已從遊戲庫移除</string>
-    <string name="home_notice_remove_failed">無法移除此遊戲</string>
-    <string name="home_notice_android_data_refreshed">遊戲資料已重新整理</string>
-
-    <string name="home_notice_already_downloaded">遊戲已下載</string>
-    <plurals name="home_notice_discs_queued">
-        <item quantity="other">正在下載%d片光碟</item>
-    </plurals>
-    <string name="home_notice_extraction_failed">解壓縮失敗，請開啟遊戲詳情頁面重試。</string>
-    <string name="home_notice_apk_install_failed">無法安裝APK</string>
-    <string name="home_notice_download_deleted">下載已刪除</string>
-    <string name="home_notice_game_deleted">遊戲已刪除</string>
-
     <string name="home_notice_recommendations_updated">推薦內容已更新</string>
     <string name="home_notice_recommendations_insufficient">遊戲數量不足，無法產生推薦內容</string>
 

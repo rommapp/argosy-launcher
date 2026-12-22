@@ -488,38 +488,6 @@
     <!-- Line under an achievement's title. %1$s is its score, %2$s how long ago it was earned. -->
     <string name="home_grid_tile_ra_unlock_meta">%1$s, %2$s</string>
 
-    <!-- Brief message after refreshing one game's metadata from the game server. Past tense
-         statement, not a command. -->
-    <string name="home_notice_game_data_refreshed">Game data refreshed</string>
-    <!-- Brief message after refreshing one installed Android app's details. Past tense
-         statement. -->
-    <string name="home_notice_android_data_refreshed">Game data refreshed</string>
-    <!-- Brief message after a game was removed from the library. Past tense statement. -->
-    <string name="home_notice_removed_from_library">Removed from library</string>
-    <!-- Brief message when removing a game from the library did not happen. -->
-    <string name="home_notice_remove_failed">Could not remove this game</string>
-
-    <!-- Brief message shown when a download is asked for on a game that is already on the
-         device. -->
-    <string name="home_notice_already_downloaded">Game already downloaded</string>
-    <!-- Brief message when a multi-disc game starts downloading. "Disc" is one physical disc of
-         the original release. -->
-    <plurals name="home_notice_discs_queued">
-        <item quantity="one">Downloading %d disc</item>
-        <item quantity="other">Downloading %d discs</item>
-    </plurals>
-    <!-- Brief message when unpacking a finished download failed. "Game details" names the page
-         reached by opening a game. -->
-    <string name="home_notice_extraction_failed">Extraction failed. Open game details to retry.</string>
-    <!-- Brief message when handing an Android package to the system installer failed. "APK" is the
-         Android package file format; leave it untranslated. -->
-    <string name="home_notice_apk_install_failed">Could not install APK</string>
-    <!-- Brief message after erasing the copy of a game held on this device. Past tense statement
-         about the download, not a command. -->
-    <string name="home_notice_download_deleted">Download deleted</string>
-    <!-- Notice after a local-library game was deleted from the device and the library. -->
-    <string name="home_notice_game_deleted">Game deleted</string>
-
     <!-- Brief message after rebuilding the row of suggested games. Past tense statement. -->
     <string name="home_notice_recommendations_updated">Recommendations updated</string>
     <!-- Brief message when the library is too small to suggest anything from. -->

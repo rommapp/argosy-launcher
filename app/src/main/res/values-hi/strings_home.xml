@@ -217,21 +217,6 @@
     </plurals>
     <string name="home_grid_tile_ra_unlock_meta">%1$s, %2$s</string>
 
-    <string name="home_notice_game_data_refreshed">गेम डेटा रीफ्रेश हुआ</string>
-    <string name="home_notice_removed_from_library">लाइब्रेरी से हटाया गया</string>
-    <string name="home_notice_remove_failed">यह गेम हटाया नहीं जा सका</string>
-    <string name="home_notice_android_data_refreshed">गेम डेटा रीफ्रेश हुआ</string>
-
-    <string name="home_notice_already_downloaded">गेम पहले से डाउनलोड हो चुका है</string>
-    <plurals name="home_notice_discs_queued">
-        <item quantity="one">%d डिस्क डाउनलोड हो रही है</item>
-        <item quantity="other">%d डिस्क डाउनलोड हो रही हैं</item>
-    </plurals>
-    <string name="home_notice_extraction_failed">एक्सट्रैक्शन विफल। फिर से कोशिश करने के लिए गेम विवरण खोलें।</string>
-    <string name="home_notice_apk_install_failed">APK इंस्टॉल नहीं हो सका</string>
-    <string name="home_notice_download_deleted">डाउनलोड हटाया गया</string>
-    <string name="home_notice_game_deleted">गेम हटाया गया</string>
-
     <string name="home_notice_recommendations_updated">सुझाव अपडेट हुए</string>
     <string name="home_notice_recommendations_insufficient">सुझाव बनाने के लिए पर्याप्त गेम नहीं हैं</string>
 

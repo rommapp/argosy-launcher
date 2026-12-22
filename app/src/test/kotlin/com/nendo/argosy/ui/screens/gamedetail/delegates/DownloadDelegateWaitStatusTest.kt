@@ -30,8 +30,6 @@ class DownloadDelegateWaitStatusTest {
         notificationManager = mockk(relaxed = true),
         soundManager = mockk(relaxed = true),
         romMRepository = mockk(relaxed = true),
-        apkInstallManager = mockk(relaxed = true),
-        androidAppMetadata = mockk(relaxed = true),
         gameRepository = mockk(relaxed = true),
         gameFileDao = mockk(relaxed = true),
         filePickerFlow = mockk(relaxed = true)

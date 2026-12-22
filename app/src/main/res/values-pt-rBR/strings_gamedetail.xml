@@ -456,8 +456,6 @@
         <item quantity="other">Os discos %1$s não estão baixados.\nGostaria de baixá-los?</item>
     </plurals>
 
-    <!-- Brief message when the game is already on this device. Past tense statement. -->
-    <string name="gamedetail_notice_already_downloaded">Jogo já baixado</string>
     <!-- Brief message when the launcher cannot work out which emulator this game uses, so the saves
          cannot be restored. -->
     <string name="gamedetail_notice_no_emulator_for_restore">Não foi possível determinar o emulador para restaurar saves</string>
@@ -496,43 +494,16 @@
     <string name="gamedetail_notice_save_uploaded">Save local enviado</string>
     <!-- Brief message when a sync found nothing to do. "Saves" is a noun, plural. -->
     <string name="gamedetail_notice_saves_up_to_date">Saves estão atualizados</string>
-    <!-- Brief message after a sync of one game's settings finished. Past tense statement. -->
-    <string name="gamedetail_notice_game_data_refreshed">Dados do jogo atualizados</string>
-    <!-- Brief message after refreshing one installed Android app's details. Past tense
-         statement. -->
-    <string name="gamedetail_notice_android_data_refreshed">Dados do jogo atualizados</string>
-    <!-- Brief message when the app store had nothing to say about an installed Android app. -->
-    <string name="gamedetail_notice_app_data_failed">Não foi possível buscar dados do app</string>
-    <!-- Brief message when handing an Android package to the system installer failed. "APK" is the
-         Android package file format; leave it untranslated. -->
-    <string name="gamedetail_notice_apk_install_failed">Não foi possível instalar o APK</string>
-    <!-- Brief message after erasing the copy of a game held on this device. Past tense statement
-         about the download. -->
-    <string name="gamedetail_notice_download_deleted">Download excluído</string>
-    <string name="gamedetail_notice_game_deleted">Jogo excluído</string>
-    <!-- Brief message after dropping a game from the library altogether. Past tense statement. -->
-    <string name="gamedetail_notice_removed_from_library">Removido da biblioteca</string>
-    <!-- Brief message when that removal did not work. -->
-    <string name="gamedetail_notice_remove_failed">Não foi possível remover este jogo</string>
-    <!-- Brief message when handing an Android package to the system installer failed. "APK" is the
-         Android package file format; leave it untranslated. -->
-    <string name="gamedetail_notice_redownload_started">Baixar novamente iniciado</string>
     <!-- Brief message when the user started a fresh download of a file that would not unpack.
          Past tense statement. -->
+    <string name="gamedetail_notice_redownload_started">Baixar novamente iniciado</string>
+    <!-- Brief message after unpacking a download worked on the second try. Past tense
+         statement. -->
     <string name="gamedetail_notice_extraction_succeeded">Extração bem-sucedida</string>
 
-    <!-- Brief message when that lookup threw. %1$s is the system's reason. -->
-    <string name="gamedetail_notice_refresh_failed">Falha ao atualizar: %1$s</string>
     <!-- Brief message when the user tried to rate the game. "Rating" is a noun. -->
     <string name="gamedetail_notice_rating_saved">Avaliação salva</string>
 
-    <!-- Brief message when a multi-disc game starts downloading. "Disc" is one physical disc of the
-         original release. %1$d is how many. -->
-    <plurals name="gamedetail_notice_discs_queued">
-        <item quantity="one">%1$d disco na fila</item>
-        <item quantity="many">%1$d discos na fila</item>
-        <item quantity="other">%1$d discos na fila</item>
-    </plurals>
     <!-- Brief message when the discs a multi-disc game was missing start downloading. %1$d is how
          many. -->
     <plurals name="gamedetail_notice_missing_discs_queued">

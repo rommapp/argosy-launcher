@@ -1581,7 +1581,7 @@ class GameDetailViewModel @Inject constructor(
             MoreOptionAction.SelectVariant -> showVariantPickerFromMenu()
             MoreOptionAction.ActiveVariant -> showActiveVariantChooser()
             MoreOptionAction.Files -> showFilesPicker()
-            MoreOptionAction.RefreshData -> refreshAndroidOrRommData()
+            MoreOptionAction.RefreshData -> refreshDataFromMenu()
             MoreOptionAction.RefreshTitleId -> refreshTitleId()
             MoreOptionAction.MatchGame -> {
                 toggleMoreOptions()
@@ -2386,16 +2386,10 @@ class GameDetailViewModel @Inject constructor(
         socialRepository.toggleGameVisibility(igdbId, steamAppId, _uiState.value.isPrivate)
     }
 
-    private fun refreshAndroidOrRommData() {
-        val game = _uiState.value.game ?: return
-        if (game.isAndroidApp) {
-            val packageName = game.packageName ?: return
-            moreOptionsDelegate.reset()
-            downloadDelegate.refreshAndroidAppData(viewModelScope, currentGameId, packageName) { loadGame(currentGameId) }
-        } else {
-            moreOptionsDelegate.reset()
-            refreshGameData()
-        }
+    private fun refreshDataFromMenu() {
+        if (_uiState.value.game == null) return
+        moreOptionsDelegate.reset()
+        refreshGameData()
     }
 
     private fun refreshTitleId() {

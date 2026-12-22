@@ -1338,6 +1338,19 @@
     <string name="common_game_confirm_remove_original_delete_game">Spiel löschen</string>
     <string name="common_notice_original_removed">Originaldatei entfernt</string>
     <string name="common_notice_original_remove_failed">Originaldatei konnte nicht entfernt werden</string>
+    <string name="common_notice_already_downloaded">Spiel bereits heruntergeladen</string>
+    <plurals name="common_notice_discs_queued">
+        <item quantity="one">%d Disc wird heruntergeladen</item>
+        <item quantity="other">%d Discs werden heruntergeladen</item>
+    </plurals>
+    <string name="common_notice_extraction_failed">Extraktion fehlgeschlagen. Öffnen Sie die Spieldetails, um es erneut zu versuchen.</string>
+    <string name="common_notice_apk_install_failed">APK konnte nicht installiert werden</string>
+    <string name="common_notice_download_deleted">Download gelöscht</string>
+    <string name="common_notice_game_deleted">Spiel gelöscht</string>
+    <string name="common_notice_removed_from_library">Aus Bibliothek entfernt</string>
+    <string name="common_notice_remove_failed">Spiel konnte nicht entfernt werden</string>
+    <string name="common_notice_game_data_refreshed">Spieldaten aktualisiert</string>
+    <string name="common_notice_app_data_failed">App-Daten konnten nicht abgerufen werden</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s läuft</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s führt %2$s noch im Hintergrund aus.</string>
     <string name="ui_launch_overlay_running_busy_message">%1$s ist noch im Hintergrund geöffnet.</string>

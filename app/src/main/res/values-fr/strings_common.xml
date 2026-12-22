@@ -1391,6 +1391,20 @@
     <string name="common_game_confirm_remove_original_delete_game">Supprimer le jeu</string>
     <string name="common_notice_original_removed">Fichier d\'origine retiré</string>
     <string name="common_notice_original_remove_failed">Impossible de retirer le fichier d\'origine</string>
+    <string name="common_notice_already_downloaded">Jeu déjà téléchargé</string>
+    <plurals name="common_notice_discs_queued">
+        <item quantity="one">Téléchargement de %d disque</item>
+        <item quantity="many">Téléchargement de %d disques</item>
+        <item quantity="other">Téléchargement de %d disques</item>
+    </plurals>
+    <string name="common_notice_extraction_failed">Échec de l\'extraction. Ouvrez la fiche du jeu pour réessayer.</string>
+    <string name="common_notice_apk_install_failed">Impossible d\'installer l\'APK</string>
+    <string name="common_notice_download_deleted">Téléchargement supprimé</string>
+    <string name="common_notice_game_deleted">Jeu supprimé</string>
+    <string name="common_notice_removed_from_library">Retiré de la bibliothèque</string>
+    <string name="common_notice_remove_failed">Impossible de retirer ce jeu</string>
+    <string name="common_notice_game_data_refreshed">Données du jeu actualisées</string>
+    <string name="common_notice_app_data_failed">Impossible de récupérer les données de l\'application</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s est en cours</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s exécute toujours %2$s en arrière-plan.</string>
     <string name="ui_launch_overlay_running_busy_message">%1$s est toujours ouvert en arrière-plan.</string>

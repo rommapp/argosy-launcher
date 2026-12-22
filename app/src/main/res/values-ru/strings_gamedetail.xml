@@ -470,13 +470,6 @@
         <item quantity="many">В очередь добавлено %1$d загрузок</item>
         <item quantity="other">В очередь добавлено %1$d загрузки</item>
     </plurals>
-    <string name="gamedetail_notice_already_downloaded">Игра уже загружена</string>
-    <plurals name="gamedetail_notice_discs_queued">
-        <item quantity="one">Загрузка %1$d диска</item>
-        <item quantity="few">Загрузка %1$d дисков</item>
-        <item quantity="many">Загрузка %1$d дисков</item>
-        <item quantity="other">Загрузка %1$d диска</item>
-    </plurals>
     <plurals name="gamedetail_notice_missing_discs_queued">
         <item quantity="one">Загрузка %1$d недостающего диска</item>
         <item quantity="few">Загрузка %1$d недостающих дисков</item>
@@ -485,15 +478,6 @@
     </plurals>
     <string name="gamedetail_notice_extraction_succeeded">Распаковка выполнена успешно</string>
     <string name="gamedetail_notice_redownload_started">Повторная загрузка началась</string>
-    <string name="gamedetail_notice_apk_install_failed">Не удалось установить APK</string>
-    <string name="gamedetail_notice_download_deleted">Загрузка удалена</string>
-    <string name="gamedetail_notice_game_deleted">Игра удалена</string>
-    <string name="gamedetail_notice_removed_from_library">Удалено из библиотеки</string>
-    <string name="gamedetail_notice_remove_failed">Не удалось удалить эту игру</string>
-    <string name="gamedetail_notice_game_data_refreshed">Данные игры обновлены</string>
-    <string name="gamedetail_notice_android_data_refreshed">Данные игры обновлены</string>
-    <string name="gamedetail_notice_app_data_failed">Не удалось получить данные приложения</string>
-    <string name="gamedetail_notice_refresh_failed">Не удалось обновить: %1$s</string>
 
     <string name="gamedetail_header_platform_unknown">Неизвестно</string>
 

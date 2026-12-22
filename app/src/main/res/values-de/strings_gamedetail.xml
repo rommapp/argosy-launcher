@@ -500,26 +500,12 @@
         <item quantity="one">%1$d Download in Warteschlange</item>
         <item quantity="other">%1$d Downloads in Warteschlange</item>
     </plurals>
-    <string name="gamedetail_notice_already_downloaded">Spiel bereits heruntergeladen</string>
-    <plurals name="gamedetail_notice_discs_queued">
-        <item quantity="one">%1$d Disc wird heruntergeladen</item>
-        <item quantity="other">%1$d Discs werden heruntergeladen</item>
-    </plurals>
     <plurals name="gamedetail_notice_missing_discs_queued">
         <item quantity="one">%1$d fehlende Disc wird heruntergeladen</item>
         <item quantity="other">%1$d fehlende Discs werden heruntergeladen</item>
     </plurals>
     <string name="gamedetail_notice_extraction_succeeded">Extraktion erfolgreich</string>
     <string name="gamedetail_notice_redownload_started">Erneuter Download gestartet</string>
-    <string name="gamedetail_notice_apk_install_failed">APK konnte nicht installiert werden</string>
-    <string name="gamedetail_notice_download_deleted">Download gelöscht</string>
-    <string name="gamedetail_notice_game_deleted">Spiel gelöscht</string>
-    <string name="gamedetail_notice_removed_from_library">Aus Bibliothek entfernt</string>
-    <string name="gamedetail_notice_remove_failed">Spiel konnte nicht entfernt werden</string>
-    <string name="gamedetail_notice_game_data_refreshed">Spieldaten aktualisiert</string>
-    <string name="gamedetail_notice_android_data_refreshed">Spieldaten aktualisiert</string>
-    <string name="gamedetail_notice_app_data_failed">App-Daten konnten nicht abgerufen werden</string>
-    <string name="gamedetail_notice_refresh_failed">Aktualisierung fehlgeschlagen: %1$s</string>
 
     <string name="gamedetail_header_platform_unknown">Unbekannt</string>
 

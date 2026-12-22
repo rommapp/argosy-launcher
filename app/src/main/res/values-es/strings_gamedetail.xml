@@ -508,12 +508,6 @@
         <item quantity="many">%1$d descargas en cola</item>
         <item quantity="other">%1$d descargas en cola</item>
     </plurals>
-    <string name="gamedetail_notice_already_downloaded">Juego ya descargado</string>
-    <plurals name="gamedetail_notice_discs_queued">
-        <item quantity="one">Descargando %1$d disco</item>
-        <item quantity="many">Descargando %1$d discos</item>
-        <item quantity="other">Descargando %1$d discos</item>
-    </plurals>
     <plurals name="gamedetail_notice_missing_discs_queued">
         <item quantity="one">Descargando %1$d disco faltante</item>
         <item quantity="many">Descargando %1$d discos faltantes</item>
@@ -521,15 +515,6 @@
     </plurals>
     <string name="gamedetail_notice_extraction_succeeded">Extracción exitosa</string>
     <string name="gamedetail_notice_redownload_started">Nueva descarga iniciada</string>
-    <string name="gamedetail_notice_apk_install_failed">No se pudo instalar el APK</string>
-    <string name="gamedetail_notice_download_deleted">Descarga eliminada</string>
-    <string name="gamedetail_notice_game_deleted">Juego eliminado</string>
-    <string name="gamedetail_notice_removed_from_library">Quitado de la biblioteca</string>
-    <string name="gamedetail_notice_remove_failed">No se pudo quitar este juego</string>
-    <string name="gamedetail_notice_game_data_refreshed">Datos del juego actualizados</string>
-    <string name="gamedetail_notice_android_data_refreshed">Datos del juego actualizados</string>
-    <string name="gamedetail_notice_app_data_failed">No se pudieron obtener los datos de la app</string>
-    <string name="gamedetail_notice_refresh_failed">Error al actualizar: %1$s</string>
 
     <string name="gamedetail_header_platform_unknown">Desconocida</string>
 

@@ -87,6 +87,8 @@ data class EmulatorFamily(
  *     core-picker UI in game/platform settings.
  *  - [requiresEmulatorKill]: external emulator that does not accept a fresh-launch intent while
  *     a prior session is still alive (Vita3K). The session tracker must `forceStop` before relaunch.
+ *  - [staysOpenInBackground]: false for an emulator that hangs when resumed from the background
+ *     (RetroArch). It always launches with FLAG_ACTIVITY_NO_HISTORY, even on root.
  *  - [bindingDefaults]: per-launch-config binding labels for the Launch Args modal.
  */
 sealed class LaunchConfig {
@@ -109,6 +111,8 @@ sealed class LaunchConfig {
     open val isCoreSelectable: Boolean get() = false
 
     open val requiresEmulatorKill: Boolean get() = false
+
+    open val staysOpenInBackground: Boolean get() = true
 
     abstract fun bindingDefaults(emulator: EmulatorDef): BindingDefaults
 
@@ -149,6 +153,8 @@ sealed class LaunchConfig {
                 Intent.FLAG_ACTIVITY_NO_HISTORY
 
         override val isCoreSelectable: Boolean = true
+
+        override val staysOpenInBackground: Boolean = false
 
         override fun bindingDefaults(emulator: EmulatorDef): BindingDefaults = BindingDefaults(
             data = "None",

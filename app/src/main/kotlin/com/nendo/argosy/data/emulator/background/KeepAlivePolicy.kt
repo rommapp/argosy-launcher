@@ -30,13 +30,17 @@ class KeepAlivePolicy @Inject constructor(
         !appPreferences.preferences.first().closeEmulatorOnSessionEnd
 
     /**
-     * Never true for Argosy itself or an emulator that has to be stopped before every launch.
+     * Never true for Argosy itself, an emulator that has to be stopped before every launch, or one
+     * that cannot stay open in the background.
      */
     suspend fun keepsAlive(emulatorPackage: String): Boolean {
         if (emulatorPackage == application.packageName) return false
         if (emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE) return keepsGamesAlive()
         val emulator = emulatorResolver.resolveEmulatorId(emulatorPackage)?.let { EmulatorRegistry.getById(it) }
-        if (emulator?.launchConfig?.requiresEmulatorKill == true) return false
+        val launchConfig = emulator?.launchConfig
+        if (launchConfig != null && (launchConfig.requiresEmulatorKill || !launchConfig.staysOpenInBackground)) {
+            return false
+        }
         return isSupported && keepsGamesAlive()
     }
 

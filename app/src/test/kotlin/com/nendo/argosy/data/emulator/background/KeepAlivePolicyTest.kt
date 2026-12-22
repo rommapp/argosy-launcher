@@ -32,6 +32,7 @@ class KeepAlivePolicyTest {
     private val emulatorResolver = mockk<EmulatorResolver> {
         every { resolveEmulatorId(DUCKSTATION) } returns "duckstation"
         every { resolveEmulatorId(VITA3K) } returns "vita3k"
+        every { resolveEmulatorId(RETROARCH) } returns "retroarch"
         every { resolveEmulatorId(OWN_PACKAGE) } returns null
         every { resolveEmulatorId(EmulatorRegistry.BUILTIN_PACKAGE) } returns null
     }
@@ -100,6 +101,15 @@ class KeepAlivePolicyTest {
     }
 
     @Test
+    fun `retroarch never stays open and always launches without history`() = runTest {
+        val flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_HISTORY
+        val kept = policy(closeOnReturn = false, root = true)
+
+        assertFalse(kept.keepsAlive(RETROARCH))
+        assertEquals(flags, kept.launchFlags(RETROARCH, flags))
+    }
+
+    @Test
     fun `argosy itself never counts as a kept game`() = runTest {
         assertFalse(policy(closeOnReturn = false, root = true).keepsAlive(OWN_PACKAGE))
     }
@@ -119,5 +129,6 @@ class KeepAlivePolicyTest {
         const val OWN_PACKAGE = "com.nendo.argosy.debug"
         const val DUCKSTATION = "com.github.stenzek.duckstation"
         const val VITA3K = "org.vita3k.emulator"
+        const val RETROARCH = "com.retroarch"
     }
 }

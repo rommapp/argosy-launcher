@@ -53,6 +53,18 @@ class SaveScreenshotCapture @Inject constructor(
     }
 
     /**
+     * What [emulatorPackage]'s window on [displayId] shows now, at most [MAX_WIDTH] wide, with
+     * nothing Argosy draws over it. Null without root or when the emulator is not on screen.
+     */
+    suspend fun currentFrame(emulatorPackage: String, displayId: Int): Bitmap? = withContext(Dispatchers.IO) {
+        captureLock.withLock {
+            windowCapture(emulatorPackage, displayId)?.let { full ->
+                scale(full).also { if (it !== full) full.recycle() }
+            }
+        }
+    }
+
+    /**
      * Drops the picture waiting for [gameId]'s next save, so an older one never travels with it.
      */
     suspend fun discard(gameId: Long) {

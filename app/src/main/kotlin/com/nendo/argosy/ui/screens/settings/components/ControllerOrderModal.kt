@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.components
 
+import android.graphics.Bitmap
 import android.hardware.BatteryState
 import android.os.Build
 import android.view.InputDevice
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.em
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.isPhysicalGamepad
+import com.nendo.argosy.ui.common.BlurredBackdrop
 import com.nendo.argosy.ui.common.ControllerArt
 import com.nendo.argosy.ui.components.BatteryIcon
 import com.nendo.argosy.ui.components.FooterHintItem
@@ -94,7 +96,8 @@ fun ControllerOrderModal(
     onDismiss: () -> Unit,
     onCancel: () -> Unit = onDismiss,
     drawsOwnFooter: Boolean = false,
-    overGame: Boolean = false
+    overGame: Boolean = false,
+    gameFrame: Bitmap? = null
 ) {
     ModalPresenceEffect()
     val state by controller.state.collectAsState()
@@ -130,10 +133,16 @@ fun ControllerOrderModal(
     val theme = LocalArgosyTheme.current
     if (overGame) {
         val depth = rememberOverlayDepth()
-        val shade = (if (theme.isDark) Color.Black else Color.White)
-            .copy(alpha = ComponentDefaults.SeatScreen.overGameDimAlpha)
-        Scrim(color = shade, modifier = Modifier.fillMaxSize(), depth = depth) {
-            SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize())
+        val shade = if (gameFrame != null) {
+            Color.Transparent
+        } else {
+            (if (theme.isDark) Color.Black else Color.White).copy(alpha = ComponentDefaults.SeatScreen.overGameDimAlpha)
+        }
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (gameFrame != null) BlurredBackdrop(model = gameFrame)
+            Scrim(color = shade, modifier = Modifier.fillMaxSize(), depth = depth) {
+                SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize())
+            }
         }
     } else {
         SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize().background(theme.surfaceBase))

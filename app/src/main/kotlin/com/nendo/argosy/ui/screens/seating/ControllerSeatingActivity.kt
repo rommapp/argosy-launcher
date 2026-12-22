@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -35,6 +36,7 @@ import com.nendo.argosy.ui.input.gamepadEventFor
 import com.nendo.argosy.ui.screens.settings.components.ControllerOrderModal
 import com.nendo.argosy.ui.screens.settings.components.ControllerSeatController
 import com.nendo.argosy.ui.screens.settings.components.seatsHeldBy
+import com.nendo.argosy.hardware.SaveScreenshotCapture
 import com.nendo.argosy.ui.theme.ALauncherTheme
 import com.nendo.argosy.util.hideSystemBars
 import com.nendo.argosy.util.installImmersiveMode
@@ -76,7 +78,11 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
     @Inject
     lateinit var connectedControllerTracker: ConnectedControllerTracker
 
+    @Inject
+    lateinit var saveScreenshotCapture: SaveScreenshotCapture
+
     private val seats by lazy { ControllerSeatController(inputConfigRepository, lifecycleScope) }
+    private var gameFrame by mutableStateOf<Bitmap?>(null)
 
     @Volatile
     private var controllerProfiles = ControllerProfiles()
@@ -93,6 +99,7 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
         observeButtonSwaps()
         seats.open(keeping = seatsHeldBy(VirtualPads.status.value.pads).takeIf { intent.getBooleanExtra(EXTRA_KEEP_SEATS, false) })
         Log.d(TAG, "Seating on display ${window.decorView.display?.displayId}")
+        captureGameBehind()
         val content = ComposeView(this).apply {
             setContent {
                 ALauncherTheme {
@@ -104,7 +111,8 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
                             controller = seats,
                             onDismiss = ::closeAtOnce,
                             drawsOwnFooter = true,
-                            overGame = true
+                            overGame = true,
+                            gameFrame = gameFrame
                         )
                     }
                 }
@@ -117,6 +125,14 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
         }
         setContentView(keySink)
         keySink.requestFocus()
+    }
+
+    private fun captureGameBehind() {
+        val emulatorPackage = intent.getStringExtra(EXTRA_EMULATOR_PACKAGE) ?: return
+        val displayId = window.decorView.display?.displayId ?: return
+        lifecycleScope.launch {
+            gameFrame = saveScreenshotCapture.currentFrame(emulatorPackage, displayId)
+        }
     }
 
     private fun closeAtOnce() {
@@ -180,18 +196,26 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
         )
 
         private const val EXTRA_KEEP_SEATS = "keep_seats"
+        private const val EXTRA_EMULATOR_PACKAGE = "emulator_package"
 
         /**
          * Opens the seat screen on [displayId] above whatever holds that display. [keepSeats] starts
-         * it with the seats the pads hold now.
+         * it with the seats the pads hold now. Given [emulatorPackage], the screen blurs a root
+         * capture of that emulator's window behind it.
          */
-        fun launchOnDisplay(context: Context, displayId: Int, keepSeats: Boolean = false) {
+        fun launchOnDisplay(
+            context: Context,
+            displayId: Int,
+            keepSeats: Boolean = false,
+            emulatorPackage: String? = null
+        ) {
             val intent = Intent(context, ControllerSeatingActivity::class.java).apply {
                 addFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION or
                         Intent.FLAG_ACTIVITY_NO_ANIMATION
                 )
                 putExtra(EXTRA_KEEP_SEATS, keepSeats)
+                emulatorPackage?.let { putExtra(EXTRA_EMULATOR_PACKAGE, it) }
             }
             val options = ActivityOptions.makeCustomAnimation(context, 0, 0).setLaunchDisplayId(displayId).toBundle()
             runCatching { context.startActivity(intent, options) }

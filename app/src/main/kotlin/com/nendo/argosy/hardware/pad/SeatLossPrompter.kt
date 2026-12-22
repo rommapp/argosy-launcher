@@ -45,7 +45,12 @@ class SeatLossPrompter @Inject constructor(
                 if (displayId == null) return@collectLatest
                 watch.run(VirtualPads.status, screenInteractivity.screenOn) { player ->
                     Logger.info(TAG, "seat $player lost, opening the seat screen on display $displayId")
-                    ControllerSeatingActivity.launchOnDisplay(context, displayId, keepSeats = true)
+                    ControllerSeatingActivity.launchOnDisplay(
+                        context,
+                        displayId,
+                        keepSeats = true,
+                        emulatorPackage = playSessionTracker.activeSession.value?.emulatorPackage
+                    )
                 }
             }
         }

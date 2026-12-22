@@ -170,6 +170,12 @@ class GLRetroView(
         }
     }
 
+    var immersiveModeEnabled: Boolean by Delegates.observable(data.immersiveMode?.enabled == true) { _, _, value ->
+        runOnGLThread {
+            LibretroDroid.setImmersiveModeEnabled(value)
+        }
+    }
+
     var blackFrameInsertion: Boolean by Delegates.observable(false) { _, _, value ->
         runOnGLThread {
             LibretroDroid.setBlackFrameInsertion(value)

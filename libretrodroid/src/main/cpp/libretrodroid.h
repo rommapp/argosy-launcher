@@ -213,6 +213,7 @@ public:
         float primaryLeft, float primaryTop, float primaryRight, float primaryBottom,
         float primaryAspectRatio
     );
+    void setImmersiveModeEnabled(bool enabled);
     void setBlackFrameInsertion(bool enabled);
     void renderBlackFrame();
 

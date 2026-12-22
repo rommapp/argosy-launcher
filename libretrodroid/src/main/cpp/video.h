@@ -80,6 +80,7 @@ public:
     void setFilterMode(int mode);
     void setIntegerScaling(bool enabled);
     void setTextureCrop(float left, float top, float right, float bottom);
+    void setImmersiveModeEnabled(bool enabled);
     void setBlackFrameInsertion(bool enabled);
     void setShaderSensorState(const std::array<float, 9>& state);
     int prepareShaderAndGetSensorUsage();

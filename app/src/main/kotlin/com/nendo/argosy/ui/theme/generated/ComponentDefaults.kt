@@ -462,6 +462,10 @@ object ComponentDefaults {
         const val terminalWidthDp = 3
     }
 
+    object BlurredFill {
+        const val brightness = 0.8f
+    }
+
     object PadIcon {
         const val lengthFraction = 1.15f
         const val strokeFraction = 0.09f

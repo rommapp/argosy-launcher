@@ -530,7 +530,9 @@ class VideoSettingsManager(
             LibretroSettingDef.AudioLatency -> {
                 AudioLatencySteps.latencyMsFor(value)?.let { retroView.setAudioLatency(it) }
             }
-            LibretroSettingDef.BlurredFill,
+            LibretroSettingDef.BlurredFill -> {
+                retroView.immersiveModeEnabled = value.toBooleanStrictOrNull() ?: false
+            }
             LibretroSettingDef.SkipDuplicateFrames,
             LibretroSettingDef.LowLatencyAudio,
             LibretroSettingDef.VSync -> {

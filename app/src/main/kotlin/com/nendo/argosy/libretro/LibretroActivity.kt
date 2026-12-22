@@ -64,6 +64,7 @@ import com.nendo.argosy.ui.common.placeOverlays
 import com.nendo.argosy.ui.components.launch.LaunchStatusLine
 import com.nendo.argosy.ui.components.launch.LaunchStatusPhase
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.core.input.HomeKeys
@@ -1283,7 +1284,10 @@ open class LibretroActivity : ComponentActivity() {
                 saveRAMState = existingSram
                 rtcState = restoredRtc
                 shader = effectiveShader
-                immersiveMode = ImmersiveMode().takeIf { settings.blurredFill && settings.frame == null }
+                immersiveMode = ImmersiveMode(
+                    blurBrightness = ComponentDefaults.BlurredFill.brightness,
+                    enabled = settings.blurredFill
+                )
                 skipDuplicateFrames = settings.skipDuplicateFrames &&
                     coreName != "dolphin" &&
                     DualScreenOutput.forCore(coreName) == null

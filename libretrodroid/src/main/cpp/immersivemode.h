@@ -52,6 +52,7 @@ public:
         float blurBrightness;
         int blurSkipUpdate;
         float blendFactor;
+        bool enabled = true;
     };
 
     explicit ImmersiveMode(const Config& config = Config()) :

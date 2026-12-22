@@ -409,6 +409,10 @@ void Video::setShaderSensorState(const std::array<float, 9>& state) {
     if (shaderSensorUsage != 0) isDirty = true;
 }
 
+void Video::setImmersiveModeEnabled(bool enabled) {
+    immersiveModeEnabled = enabled;
+}
+
 void Video::setBlackFrameInsertion(bool enabled) {
     bfiEnabled = enabled;
     bfiFrameCounter = 0;

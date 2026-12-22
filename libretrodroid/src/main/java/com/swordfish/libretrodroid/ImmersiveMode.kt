@@ -6,5 +6,6 @@ data class ImmersiveMode(
     val blurMaskSize: Int = 5,
     val blurBrightness: Float = 0.5F,
     val blurSkipUpdate: Int = 2,
-    val blendFactor: Float = 0.1F
+    val blendFactor: Float = 0.1F,
+    val enabled: Boolean = true
 )

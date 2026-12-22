@@ -153,8 +153,7 @@ sealed class LibretroSettingDef(
         section = "shaders",
         title = R.string.settings_libretro_def_blurred_fill_title,
         subtitle = R.string.settings_libretro_def_blurred_fill_subtitle,
-        type = SettingType.Switch,
-        appliesOnNextLaunch = true
+        type = SettingType.Switch
     )
 
     data object BlackFrameInsertion : LibretroSettingDef(

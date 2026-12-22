@@ -521,6 +521,7 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_create(
             jfieldID blurBrightnessField = env->GetFieldID(configClass, "blurBrightness", "F");
             jfieldID blurSkipUpdateField = env->GetFieldID(configClass, "blurSkipUpdate", "I");
             jfieldID blendFactorField = env->GetFieldID(configClass, "blendFactor", "F");
+            jfieldID enabledField = env->GetFieldID(configClass, "enabled", "Z");
 
             ImmersiveMode::Config config {};
             config.downscaledWidth = env->GetIntField(immersiveMode, downscaledWidthField);
@@ -529,6 +530,7 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_create(
             config.blurBrightness = env->GetFloatField(immersiveMode, blurBrightnessField);
             config.blurSkipUpdate = env->GetIntField(immersiveMode, blurSkipUpdateField);
             config.blendFactor = env->GetFloatField(immersiveMode, blendFactorField);
+            config.enabled = env->GetBooleanField(immersiveMode, enabledField);
             parsedConfig = config;
         }
 
@@ -906,6 +908,14 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setInteger
     jboolean enabled
 ) {
     LibretroDroid::getInstance().setIntegerScaling(enabled);
+}
+
+JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setImmersiveModeEnabled(
+    JNIEnv* env,
+    jclass obj,
+    jboolean enabled
+) {
+    LibretroDroid::getInstance().setImmersiveModeEnabled(enabled);
 }
 
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setBlackFrameInsertion(

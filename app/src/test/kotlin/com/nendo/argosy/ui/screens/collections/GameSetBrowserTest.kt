@@ -44,6 +44,9 @@ class GameSetBrowserTest {
         )
     }
     private val filterMemory = LibraryFilterMemory()
+    private val coverColors = kotlinx.coroutines.flow.MutableStateFlow(
+        emptyMap<Long, Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color>>()
+    )
 
     private fun dependencies() = GameSetBrowser.Dependencies(
         gameRepository = gameRepository,
@@ -57,7 +60,11 @@ class GameSetBrowserTest {
         appPreferencesRepository = mockk(relaxed = true),
         soundManager = mockk(relaxed = true),
         filterMemory = filterMemory,
-        modalResetSignal = com.nendo.argosy.ui.ModalResetSignal()
+        modalResetSignal = com.nendo.argosy.ui.ModalResetSignal(),
+        gradients = mockk(relaxed = true) {
+            io.mockk.every { gradients } returns coverColors
+            io.mockk.every { getGradient(any()) } returns null
+        }
     )
 
     @Test
@@ -75,6 +82,21 @@ class GameSetBrowserTest {
         assertEquals(4, unfiltered.listing.games.size)
         assertEquals(listOf(2L), filtered.listing.games.map { it.id })
         assertEquals(4, filtered.totalCount)
+    }
+
+    @Test
+    fun `cover colours reach a collection's tiles as they are extracted`() = runTest {
+        val browser = dependencies().create(backgroundScope, FilterMemoryScope.collection(5))
+        val red = androidx.compose.ui.graphics.Color.Red to androidx.compose.ui.graphics.Color.Black
+        val listings = browser.listing(flowOf(entities))
+
+        val before = listings.first()
+        coverColors.value = mapOf(3L to red)
+        val after = listings.first()
+
+        assertNull(before.listing.games.first { it.id == 3L }.gradientColors)
+        assertEquals(red, after.listing.games.first { it.id == 3L }.gradientColors)
+        assertNull(after.listing.games.first { it.id == 1L }.gradientColors)
     }
 
     @Test

@@ -92,7 +92,8 @@ class CollectionDetailViewModel @Inject constructor(
     browserDependencies: GameSetBrowser.Dependencies,
     gameActionsDependencies: GameSetGameActions.Dependencies,
     downloadIndicatorSource: DownloadIndicatorSource,
-    showcaseSource: com.nendo.argosy.ui.common.PresentationShowcaseSource
+    showcaseSource: com.nendo.argosy.ui.common.PresentationShowcaseSource,
+    private val focusLeds: com.nendo.argosy.ui.screens.common.FocusLedColors
 ) : ViewModel() {
 
     private val presentation = com.nendo.argosy.ui.common.PresentationFocus(
@@ -213,6 +214,9 @@ class CollectionDetailViewModel @Inject constructor(
     }
 
     fun republishCompanionDetail() = presentation.startDescribing()
+
+    suspend fun followFocusLeds() =
+        focusLeds.follow(uiState.map { state -> state.focusedGame?.let { it.id to it.gradientColors } })
 
     fun clearCompanionDetail() = presentation.stopDescribing()
 

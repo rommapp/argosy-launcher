@@ -162,7 +162,8 @@ class LibraryViewModel @Inject constructor(
     private val launchProgressTracker: com.nendo.argosy.data.emulator.LaunchProgressTracker,
     val runningGameMenu: com.nendo.argosy.ui.screens.running.RunningGameMenu,
     streamLaunch: com.nendo.argosy.ui.screens.stream.StreamLaunchController.Factory,
-    private val filterMemory: LibraryFilterMemory
+    private val filterMemory: LibraryFilterMemory,
+    private val focusLeds: com.nendo.argosy.ui.screens.common.FocusLedColors
 ) : ViewModel() {
 
     val siblingChoiceState = siblingChoice.state
@@ -715,6 +716,9 @@ class LibraryViewModel @Inject constructor(
             }
         }
     }
+
+    suspend fun followFocusLeds() =
+        focusLeds.follow(_uiState.map { state -> state.focusedGame?.let { it.id to it.gradientColors } })
 
     fun onResume() {
         republishCompanionDetail()

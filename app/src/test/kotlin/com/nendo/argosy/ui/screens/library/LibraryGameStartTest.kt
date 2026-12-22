@@ -149,6 +149,7 @@ class LibraryGameStartTest {
         launchProgressTracker = mockk { io.mockk.every { launchLive } returns MutableStateFlow(false) },
         runningGameMenu = mockk(relaxed = true),
         streamLaunch = com.nendo.argosy.ui.screens.stream.noStreamLaunch(),
-        filterMemory = LibraryFilterMemory()
+        filterMemory = LibraryFilterMemory(),
+        focusLeds = mockk(relaxed = true)
     ).also { it.listDispatcher = dispatcher }
 }

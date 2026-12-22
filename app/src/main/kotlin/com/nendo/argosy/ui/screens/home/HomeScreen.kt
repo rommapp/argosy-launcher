@@ -265,6 +265,7 @@ fun HomeScreen(
         )
     }
 
+    LaunchedEffect(viewModel) { viewModel.followFocusLeds() }
     val lifecycleOwner = LocalLifecycleOwner.current
     val returnZoom = remember { Animatable(1f) }
     var returnZoomPivot by remember { mutableStateOf(TransformOrigin.Center) }

@@ -140,6 +140,7 @@ fun LibraryScreen(
         )
     }
 
+    LaunchedEffect(viewModel) { viewModel.followFocusLeds() }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, inputHandler) {
         val observer = LifecycleEventObserver { _, event ->

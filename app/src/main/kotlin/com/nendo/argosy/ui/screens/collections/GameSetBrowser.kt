@@ -20,6 +20,7 @@ import com.nendo.argosy.ui.common.GridDirection
 import com.nendo.argosy.ui.common.GridFocusNavigator
 import com.nendo.argosy.ui.ModalResetSignal
 import com.nendo.argosy.ui.common.toLibraryGameUi
+import com.nendo.argosy.ui.screens.common.GameGradientRequest
 import com.nendo.argosy.ui.gamesview.GamesViewDirection
 import com.nendo.argosy.ui.gamesview.GamesViewFocus
 import com.nendo.argosy.ui.gamesview.GamesViewNavHost
@@ -95,6 +96,19 @@ data class GameSetListing(
     val isLoaded: Boolean = false
 )
 
+internal fun GameSetListing.withCoverColors(
+    colors: Map<Long, Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color>>
+): GameSetListing {
+    val stale = listing.games.any { game -> colors[game.id]?.let { it != game.gradientColors } == true }
+    if (!stale) return this
+    val items = listing.gridItems.map { item ->
+        if (item !is LibraryGridItem.Game) return@map item
+        val color = colors[item.game.id]?.takeIf { it != item.game.gradientColors } ?: return@map item
+        item.copy(game = item.game.copy(gradientColors = color))
+    }
+    return copy(listing = listing.copy(gridItems = items))
+}
+
 private class GameSetBase(
     val entities: List<GameEntity>,
     val hiddenIds: Set<Long>,
@@ -123,7 +137,8 @@ class GameSetBrowser private constructor(
         val appPreferencesRepository: AppPreferencesRepository,
         val soundManager: SoundFeedbackManager,
         val filterMemory: LibraryFilterMemory,
-        val modalResetSignal: ModalResetSignal
+        val modalResetSignal: ModalResetSignal,
+        val gradients: com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
     ) {
         fun create(scope: CoroutineScope, memoryScope: FilterMemoryScope) =
             GameSetBrowser(scope, memoryScope, this)
@@ -196,12 +211,19 @@ class GameSetBrowser private constructor(
 
         val filters = _filter.map { it.panel.activeFilters }.distinctUntilChanged()
 
-        return combine(base, filters) { set, active -> set to active }
+        val listings = combine(base, filters) { set, active -> set to active }
             .flatMapLatest { (set, active) ->
                 observeLibraryFilterIds(active, deps.gameRepository, deps.collectionRepository)
                     .map { ids -> buildListing(set, active, ids) }
             }
+            .onEach { requestCoverColors(it.listing, focusedIndex = 0, columns = _layout.value.gridColumns) }
+        return combine(listings, deps.gradients.gradients) { set, colors -> set.withCoverColors(colors) }
             .flowOn(Dispatchers.Default)
+    }
+
+    private fun requestCoverColors(listing: LibraryListing, focusedIndex: Int, columns: Int) {
+        val requests = listing.games.map { GameGradientRequest(it.id, it.coverPath) }
+        deps.gradients.extractForVisibleGames(scope, requests, focusedIndex, columns.coerceAtLeast(1) * 3)
     }
 
     private suspend fun buildListing(
@@ -219,7 +241,8 @@ class GameSetBrowser private constructor(
             game.toLibraryGameUi(
                 downloadStatus = deps.downloadFileStatusRepository,
                 art = deps.imageCacheManager.artFor(game.id),
-                platformDisplayName = set.platformNames[game.platformId]
+                platformDisplayName = set.platformNames[game.platformId],
+                gradientColors = deps.gradients.getGradient(game.id)
             )
         }
         return GameSetListing(
@@ -264,6 +287,7 @@ class GameSetBrowser private constructor(
             GamesViewDirection.RIGHT -> GridDirection.RIGHT
         }
         return gridNav.navigate(gridDirection, currentIndex, rows)
+            ?.also { requestCoverColors(listing, it, columns) }
     }
 
     /**

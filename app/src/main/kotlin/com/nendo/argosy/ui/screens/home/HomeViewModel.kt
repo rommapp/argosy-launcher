@@ -29,7 +29,6 @@ import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
 import com.nendo.argosy.ui.screens.common.GameLaunchDelegate
 import com.nendo.argosy.ui.screens.common.GameStart
 import com.nendo.argosy.ui.ModalResetSignal
-import com.nendo.argosy.hardware.AmbientLedContext
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.ui.common.GridFocusNavigator
 import com.nendo.argosy.ui.common.badgeTarget
@@ -198,6 +197,7 @@ class HomeViewModel @Inject constructor(
         monthlyRecap.onHomeHidden()
     }
 
+    private val focusLeds = com.nendo.argosy.ui.screens.common.FocusLedColors(ambientLedManager, gradientExtractionDelegate)
     private val homeStarted = MutableStateFlow(false)
 
     val quickNavigationEnabled: StateFlow<Boolean> get() = quickNavigationSource.enabled
@@ -642,24 +642,12 @@ class HomeViewModel @Inject constructor(
                 if (sameGame) return@collect
                 previousGameId = focusedGame?.id
                 focusedGame?.let { backfillLogo(it) }
-                if (focusedGame != null) {
-                    ambientLedManager.setContext(AmbientLedContext.GAME_HOVER)
-                    if (ambientLedManager.coverArtEnabled) {
-                        val colors = focusedGame.gradientColors
-                            ?: gradientExtractionDelegate.getGradient(focusedGame.id)
-                        if (colors != null) {
-                            ambientLedManager.setHoverColors(colors.first, colors.second)
-                        } else {
-                            ambientLedManager.clearHoverColors()
-                        }
-                    }
-                } else {
-                    ambientLedManager.clearHoverColors()
-                    ambientLedManager.setContext(AmbientLedContext.ARGOSY_UI)
-                }
             }
         }
     }
+
+    suspend fun followFocusLeds() =
+        focusLeds.follow(_uiState.map { state -> state.focusedGame?.let { it.id to it.gradientColors } })
 
     private fun observeSiblingPicks() {
         siblingChoice.pickChanges

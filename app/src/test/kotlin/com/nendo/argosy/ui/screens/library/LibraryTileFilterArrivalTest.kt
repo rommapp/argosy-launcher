@@ -318,7 +318,8 @@ class LibraryTileFilterArrivalTest {
         launchProgressTracker = mockk { io.mockk.every { launchLive } returns MutableStateFlow(false) },
         runningGameMenu = mockk(relaxed = true),
         streamLaunch = com.nendo.argosy.ui.screens.stream.noStreamLaunch(),
-        filterMemory = filterMemory
+        filterMemory = filterMemory,
+        focusLeds = mockk(relaxed = true)
     ).also { it.listDispatcher = dispatcher }
 
     private fun LibraryViewModel.platformIds(): Set<Long> =

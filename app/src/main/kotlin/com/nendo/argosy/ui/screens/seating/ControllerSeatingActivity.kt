@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.seating
 import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
@@ -82,6 +83,10 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        }
         installImmersiveMode()
         observeButtonSwaps()
         seats.open(keeping = seatsHeldBy(VirtualPads.status.value.pads).takeIf { intent.getBooleanExtra(EXTRA_KEEP_SEATS, false) })
@@ -173,7 +178,7 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
                 putExtra(EXTRA_KEEP_SEATS, keepSeats)
             }
-            val options = ActivityOptions.makeBasic().setLaunchDisplayId(displayId).toBundle()
+            val options = ActivityOptions.makeCustomAnimation(context, 0, 0).setLaunchDisplayId(displayId).toBundle()
             runCatching { context.startActivity(intent, options) }
                 .onFailure { Log.w(TAG, "Seat screen not opened on display $displayId: ${it.message}") }
         }

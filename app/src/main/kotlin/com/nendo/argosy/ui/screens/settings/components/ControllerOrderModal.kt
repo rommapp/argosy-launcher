@@ -74,7 +74,7 @@ import com.nendo.argosy.ui.components.rememberOverlayDepth
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
-import com.nendo.argosy.ui.theme.overlayDim
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -130,7 +130,9 @@ fun ControllerOrderModal(
     val theme = LocalArgosyTheme.current
     if (overGame) {
         val depth = rememberOverlayDepth()
-        Scrim(color = overlayDim(theme.isDark, depth), modifier = Modifier.fillMaxSize(), depth = depth) {
+        val shade = (if (theme.isDark) Color.Black else Color.White)
+            .copy(alpha = ComponentDefaults.SeatScreen.overGameDimAlpha)
+        Scrim(color = shade, modifier = Modifier.fillMaxSize(), depth = depth) {
             SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize())
         }
     } else {

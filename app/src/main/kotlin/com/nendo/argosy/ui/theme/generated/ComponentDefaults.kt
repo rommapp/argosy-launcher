@@ -466,6 +466,10 @@ object ComponentDefaults {
         const val brightness = 0.8f
     }
 
+    object SeatScreen {
+        const val overGameDimAlpha = 0.85f
+    }
+
     object PadIcon {
         const val lengthFraction = 1.15f
         const val strokeFraction = 0.09f

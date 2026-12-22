@@ -4,6 +4,7 @@ import android.view.InputDevice
 import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.core.input.GrabbedPad
 import com.nendo.argosy.core.input.heldDeviceOf
+import com.nendo.argosy.core.input.physicalDeviceOf
 import com.nendo.argosy.core.input.seatedControllerIdOf
 import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.libretro.ControllerSeating
@@ -46,9 +47,14 @@ enum class SeatKeyOutcome { NONE, CLAIMED, RELEASED, CLEARED, READY, CLOSE, MOVE
  * The seats the daemon's pads hold now, indexed by port, for reopening the seat screen after a
  * seated pad left.
  */
-fun seatsHeldBy(pads: List<GrabbedPad>): List<SeatHolder?> =
+fun seatsHeldBy(
+    pads: List<GrabbedPad>,
+    deviceIdOf: (descriptor: String) -> Int? = { physicalDeviceOf(it)?.id }
+): List<SeatHolder?> =
     List(ControllerSeating.PORT_COUNT) { port ->
-        pads.firstOrNull { it.player == port + 1 }?.let { SeatHolder(it.controllerId, it.name, builtIn = it.isBuiltIn) }
+        pads.firstOrNull { it.player == port + 1 }?.let { pad ->
+            SeatHolder(pad.controllerId, pad.name, deviceIdOf(pad.descriptor), pad.isBuiltIn)
+        }
     }
 
 fun claimSeat(seats: List<SeatHolder?>, holder: SeatHolder): List<SeatHolder?> {

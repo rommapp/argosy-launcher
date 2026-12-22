@@ -1,0 +1,8 @@
+- Virtual controllers that bind across emulators automatically (experimental)
+- Immersion mode for built-in games
+- Screenshot controller combo over any app
+- New controller icons for popular gamepads
+- Fix save folders ignoring each emulator's configured location
+- Fix RetroArch freezing after staying open in the background
+- Fix folder-granted emulators opening the wrong folder
+- Fix database lock when relinking play sessions

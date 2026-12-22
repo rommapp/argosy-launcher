@@ -4,6 +4,9 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.HomeLayoutKind
+import com.nendo.argosy.domain.model.HomeTileTargetRef
+import com.nendo.argosy.ui.components.CustomGridState
+import com.nendo.argosy.ui.components.TilePickerEntry
 import com.nendo.argosy.ui.gamesview.GamesViewConfirm
 import com.nendo.argosy.ui.gamesview.GamesViewDirection
 import com.nendo.argosy.ui.gamesview.GamesViewFocus
@@ -363,6 +366,24 @@ class HomeVerticalInputTest {
         assertEquals(1, cellRow)
         assertEquals(1, fixture.row)
         assertEquals(CarouselFocusRow.COVERS, fixture.state.value.carouselRow)
+    }
+
+    @Test
+    fun `up and down leave the grid alone while the add tile prompt is open`() {
+        val fixture = Fixture(
+            HomeUiState(
+                layoutKind = HomeLayoutKind.CUSTOM_GRID,
+                customGrid = CustomGridState(
+                    pendingAdd = TilePickerEntry(target = HomeTileTargetRef.Game(5L), title = "Game", subtitle = "")
+                )
+            )
+        )
+        val handler = fixture.handler()
+
+        assertEquals(InputResult.HANDLED, handler.onUp())
+        assertEquals(InputResult.HANDLED, handler.onDown())
+
+        verify(exactly = 0) { fixture.actions.moveCustomGridFocus(any()) }
     }
 
     private class Fixture(

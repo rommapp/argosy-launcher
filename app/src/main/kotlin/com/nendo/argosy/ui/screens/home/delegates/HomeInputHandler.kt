@@ -238,6 +238,7 @@ class HomeInputHandler(
         }
         if (state.customGrid.engagedLibraryStack) return leaveStack(GridDirection2D.UP)
         if (state.customGrid.engagedTileId != null) return InputResult.handled(SoundType.BOUNDARY)
+        if (state.customGrid.pendingAdd != null) return InputResult.HANDLED
         if (state.customGrid.mediaTileNotice != null) return InputResult.HANDLED
         if (state.customGrid.isMediaSetupOpen) {
             actions.moveMediaTileSetupFocus(-1)
@@ -275,6 +276,7 @@ class HomeInputHandler(
         val state = actions.uiState.value
         if (state.customGrid.engagedLibraryStack) return leaveStack(GridDirection2D.DOWN)
         if (state.customGrid.engagedTileId != null) return InputResult.handled(SoundType.BOUNDARY)
+        if (state.customGrid.pendingAdd != null) return InputResult.HANDLED
         if (state.customGrid.mediaTileNotice != null) return InputResult.HANDLED
         if (state.customGrid.isMediaSetupOpen) {
             actions.moveMediaTileSetupFocus(1)

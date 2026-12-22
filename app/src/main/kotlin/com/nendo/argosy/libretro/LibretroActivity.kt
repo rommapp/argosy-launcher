@@ -326,6 +326,9 @@ open class LibretroActivity : ComponentActivity() {
         )
     }
     private var seatPromptVisible by mutableStateOf(false)
+    private var seatPromptClosing by mutableStateOf(false)
+    private var seatPromptFrame by mutableStateOf<Bitmap?>(null)
+    private var seatPromptAwaitingFrame by mutableStateOf(false)
     private var seatPromptAtLaunch = false
     private val seatLoss = com.nendo.argosy.core.input.SeatLossWatch()
     private var quickPanelOpen by mutableStateOf(false)
@@ -2130,7 +2133,11 @@ open class LibretroActivity : ComponentActivity() {
                         onDismiss = ::closeSeatPrompt,
                         onCancel = ::cancelSeatPrompt,
                         drawsOwnFooter = true,
-                        overGame = true
+                        overGame = true,
+                        gameFrame = seatPromptFrame,
+                        awaitingFrame = seatPromptAwaitingFrame,
+                        closing = seatPromptClosing,
+                        onClosed = ::hideSeatPrompt
                     )
                 }
                 if (returnPromptVisible) {
@@ -3811,8 +3818,19 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun openSeatScreen(atLaunch: Boolean = false, keeping: List<SeatHolder?>? = null) {
         seatPromptAtLaunch = atLaunch
+        seatPromptClosing = false
         controllerSeats.open(keeping)
         seatPromptVisible = true
+        captureSeatPromptFrame()
+    }
+
+    private fun captureSeatPromptFrame() {
+        if (!firstFrameRendered || coreDestroyed) return
+        seatPromptAwaitingFrame = true
+        lifecycleScope.launch {
+            seatPromptFrame = withContext(Dispatchers.IO) { captureFrameOrNull() }
+            seatPromptAwaitingFrame = false
+        }
     }
 
     private fun openSeatScreenForLostPad() {
@@ -3824,11 +3842,19 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private fun closeSeatPrompt() {
+        seatPromptClosing = true
+    }
+
+    private fun hideSeatPrompt() {
         seatPromptVisible = false
+        seatPromptClosing = false
         seatPromptAtLaunch = false
+        seatPromptAwaitingFrame = false
+        seatPromptFrame = null
     }
 
     private fun cancelSeatPrompt() {
+        if (seatPromptClosing) return
         if (!seatPromptAtLaunch) {
             closeSeatPrompt()
             return

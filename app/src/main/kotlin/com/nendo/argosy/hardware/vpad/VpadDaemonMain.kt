@@ -6,6 +6,7 @@ import com.nendo.argosy.hardware.pad.MutedPadDevices
 import com.nendo.argosy.hardware.pad.NsoHidNode
 import com.nendo.argosy.hardware.pad.NsoHidPad
 import com.nendo.argosy.hardware.pad.NsoPadModel
+import com.nendo.argosy.hardware.pad.PlayerLights
 import com.nendo.argosy.hardware.pad.VirtualPadState
 import com.nendo.argosy.libretro.SeatPolicy
 import com.nendo.argosy.padshim.PadShim
@@ -184,6 +185,7 @@ private class PadDaemon(
                 log("${pad.name} seated as P$player")
                 pad.player = player
                 pad.hid?.let { lightPlayer(it.pad, player) }
+                    ?: pad.nodes.forEach { PlayerLights.light(it.path, player) }
             }
         }
     }

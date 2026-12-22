@@ -120,7 +120,7 @@ class NsoHidPad private constructor(
     fun lightPlayer(player: Int) {
         if (player <= 0 || player == lit || lightsBroken) return
         try {
-            subcommand(SET_PLAYER_LIGHTS, PLAYER_LIGHTS.getOrElse(player - 1) { PLAYER_LIGHTS.last() })
+            subcommand(SET_PLAYER_LIGHTS, PlayerLights.mask(player))
         } catch (e: IOException) {
             lightsBroken = true
             throw e
@@ -158,7 +158,6 @@ class NsoHidPad private constructor(
         private const val SET_INPUT_MODE = 0x03
         private const val SET_PLAYER_LIGHTS = 0x30
         private val HANDSHAKE = intArrayOf(0x02, 0x03, 0x02, 0x04)
-        private val PLAYER_LIGHTS = intArrayOf(0x1, 0x3, 0x7, 0xF, 0x9, 0xA, 0xB, 0x6)
         private val NEUTRAL_RUMBLE = intArrayOf(0x00, 0x01, 0x40, 0x40, 0x00, 0x01, 0x40, 0x40)
 
         /**

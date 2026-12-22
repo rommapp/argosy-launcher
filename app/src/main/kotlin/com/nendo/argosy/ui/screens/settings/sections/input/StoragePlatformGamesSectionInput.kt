@@ -7,10 +7,8 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.StoragePlatformFocusZone
 import com.nendo.argosy.ui.screens.settings.sections.StoragePlatformDetailStop
-import com.nendo.argosy.ui.screens.settings.sections.createStoragePlatformGamesLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.storagePlatformDetailStops
 import com.nendo.argosy.ui.screens.settings.sections.storagePlatformFocusedGame
-import com.nendo.argosy.ui.screens.settings.sections.storagePlatformGamesMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.storagePlatformZoneAbove
 import com.nendo.argosy.ui.screens.settings.sections.storagePlatformZoneBelow
 
@@ -44,8 +42,7 @@ internal class StoragePlatformGamesSectionInput(
     }
 
     private fun moveGame(delta: Int): InputResult {
-        val maxIndex = storagePlatformGamesMaxFocusIndex(createStoragePlatformGamesLayoutInfo(viewModel.uiState.value))
-        return if (viewModel.moveFocusWrapped(delta, maxIndex)) {
+        return if (viewModel.moveFocus(delta)) {
             viewModel.resetStoragePlatformHighlightedCategory()
             InputResult.HANDLED
         } else {

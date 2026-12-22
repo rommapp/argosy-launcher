@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.settings.sections.input
 
-import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.BackdropMotion
 import com.nendo.argosy.data.preferences.BackdropVertexIcon
 import com.nendo.argosy.ui.components.DIRECTION_STEP_FINE_DEGREES
@@ -13,7 +12,6 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.themeBackdropMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSections
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
@@ -22,22 +20,6 @@ internal class ThemeBackdropSectionInput(
 ) : InputHandler {
 
     private fun layoutState() = ThemeBackdropLayoutState.from(viewModel.uiState.value)
-
-    override fun onUp(): InputResult {
-        return if (viewModel.moveFocusWrapped(-1, themeBackdropMaxFocusIndex(layoutState()))) {
-            InputResult.HANDLED
-        } else {
-            InputResult.handled(SoundType.BOUNDARY)
-        }
-    }
-
-    override fun onDown(): InputResult {
-        return if (viewModel.moveFocusWrapped(1, themeBackdropMaxFocusIndex(layoutState()))) {
-            InputResult.HANDLED
-        } else {
-            InputResult.handled(SoundType.BOUNDARY)
-        }
-    }
 
     override fun onLeft(): InputResult = adjust(-1)
 

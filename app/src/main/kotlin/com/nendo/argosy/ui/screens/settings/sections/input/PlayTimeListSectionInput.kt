@@ -10,7 +10,6 @@ import com.nendo.argosy.ui.screens.settings.sections.createPlayTimeListLayoutInf
 import com.nendo.argosy.ui.screens.settings.sections.playTimeDeleteRecordsFocused
 import com.nendo.argosy.ui.screens.settings.sections.playTimeListFocusedGameId
 import com.nendo.argosy.ui.screens.settings.sections.playTimeListKindOf
-import com.nendo.argosy.ui.screens.settings.sections.playTimeListMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.playTimeListSections
 import com.nendo.argosy.ui.screens.settings.sections.playTimeListSortFocused
 
@@ -33,9 +32,8 @@ internal class PlayTimeListSectionInput(
     override fun onDown(): InputResult = move(1)
 
     private fun move(delta: Int): InputResult {
-        val kind = kind() ?: return InputResult.UNHANDLED
         leaveDelete()
-        return if (viewModel.moveFocusWrapped(delta, playTimeListMaxFocusIndex(layoutInfo(kind)))) {
+        return if (viewModel.moveFocus(delta)) {
             InputResult.HANDLED
         } else {
             InputResult.handled(SoundType.BOUNDARY)

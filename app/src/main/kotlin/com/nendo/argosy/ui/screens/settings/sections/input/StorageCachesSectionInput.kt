@@ -12,7 +12,6 @@ import com.nendo.argosy.ui.screens.settings.sections.createStorageCachesLayoutIn
 import com.nendo.argosy.ui.screens.settings.sections.storageCachesColumnStep
 import com.nendo.argosy.ui.screens.settings.sections.storageCachesCrossTarget
 import com.nendo.argosy.ui.screens.settings.sections.storageCachesItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.storageCachesMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.storageCachesSections
 
 internal class StorageCachesSectionInput(
@@ -29,7 +28,7 @@ internal class StorageCachesSectionInput(
     private fun move(delta: Int): InputResult {
         val state = viewModel.uiState.value
         if (state.storageCaches.twoColumns) return moveInColumn(delta)
-        return if (viewModel.moveFocusWrapped(delta, storageCachesMaxFocusIndex(layoutInfo()))) {
+        return if (viewModel.moveFocus(delta)) {
             InputResult.HANDLED
         } else {
             InputResult.handled(SoundType.BOUNDARY)

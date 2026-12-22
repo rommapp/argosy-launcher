@@ -12,7 +12,6 @@ import com.nendo.argosy.ui.screens.settings.sections.createPlayTimeLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.playTimeFigureOf
 import com.nendo.argosy.ui.screens.settings.sections.playTimeHorizontalScrubOf
 import com.nendo.argosy.ui.screens.settings.sections.playTimeItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.playTimeMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.playTimeScrubStep
 import com.nendo.argosy.ui.screens.settings.sections.playTimeSteppedTab
 import com.nendo.argosy.ui.screens.settings.sections.playTimeVerticalScrubOf
@@ -51,7 +50,7 @@ internal class PlayTimeSectionInput(
             return InputResult.HANDLED
         }
         disengage()
-        return if (viewModel.moveFocusWrapped(direction, playTimeMaxFocusIndex(layoutInfo()))) {
+        return if (viewModel.moveFocus(direction)) {
             InputResult.HANDLED
         } else {
             InputResult.handled(SoundType.BOUNDARY)

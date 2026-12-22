@@ -1,13 +1,11 @@
 package com.nendo.argosy.ui.screens.settings.sections.input
 
-import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.themeMusicItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.themeMusicMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.themeMusicSections
 
 internal class ThemeMusicSectionInput(
@@ -15,22 +13,6 @@ internal class ThemeMusicSectionInput(
 ) : InputHandler {
 
     private fun layoutState() = ThemeMusicLayoutState.from(viewModel.uiState.value)
-
-    override fun onUp(): InputResult {
-        return if (viewModel.moveFocusWrapped(-1, themeMusicMaxFocusIndex(layoutState()))) {
-            InputResult.HANDLED
-        } else {
-            InputResult.handled(SoundType.BOUNDARY)
-        }
-    }
-
-    override fun onDown(): InputResult {
-        return if (viewModel.moveFocusWrapped(1, themeMusicMaxFocusIndex(layoutState()))) {
-            InputResult.HANDLED
-        } else {
-            InputResult.handled(SoundType.BOUNDARY)
-        }
-    }
 
     override fun onLeft(): InputResult = cycle(-1)
 

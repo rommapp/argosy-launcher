@@ -10,29 +10,12 @@ import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.sections.ThemeItem
 import com.nendo.argosy.ui.screens.settings.sections.themeItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.themeMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.themeSections
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 internal class ThemeSectionInput(
     private val viewModel: SettingsViewModel
 ) : InputHandler {
-
-    override fun onUp(): InputResult {
-        return if (viewModel.moveFocusWrapped(-1, themeMaxFocusIndex())) {
-            InputResult.HANDLED
-        } else {
-            InputResult.handled(SoundType.BOUNDARY)
-        }
-    }
-
-    override fun onDown(): InputResult {
-        return if (viewModel.moveFocusWrapped(1, themeMaxFocusIndex())) {
-            InputResult.HANDLED
-        } else {
-            InputResult.handled(SoundType.BOUNDARY)
-        }
-    }
 
     override fun onLeft(): InputResult = cycle(-1)
 

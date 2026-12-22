@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.settings.sections.input
 
-import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.FontSlot
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -9,7 +8,6 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.themeFontsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsSections
 
 internal class ThemeFontsSectionInput(
@@ -17,22 +15,6 @@ internal class ThemeFontsSectionInput(
 ) : InputHandler {
 
     private fun layoutState() = ThemeFontsLayoutState.from(viewModel.uiState.value)
-
-    override fun onUp(): InputResult {
-        return if (viewModel.moveFocusWrapped(-1, themeFontsMaxFocusIndex(layoutState()))) {
-            InputResult.HANDLED
-        } else {
-            InputResult.handled(SoundType.BOUNDARY)
-        }
-    }
-
-    override fun onDown(): InputResult {
-        return if (viewModel.moveFocusWrapped(1, themeFontsMaxFocusIndex(layoutState()))) {
-            InputResult.HANDLED
-        } else {
-            InputResult.handled(SoundType.BOUNDARY)
-        }
-    }
 
     override fun onLeft(): InputResult = adjust(-1)
 

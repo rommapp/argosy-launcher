@@ -1165,18 +1165,6 @@ class SettingsViewModel @Inject constructor(
 
     fun requestFocusedEnumPicker() = requestEnumPicker(FOCUSED_ROW_ENUM_PICKER_KEY)
 
-    fun moveFocusWrapped(delta: Int, maxIndex: Int): Boolean {
-        var moved = false
-        _uiState.update {
-            val newIndex = com.nendo.argosy.ui.input.InputDispatcher.computeWrappedIndex(
-                it.focusedIndex, delta, maxIndex, it.controls.menuWrapMode
-            )
-            moved = newIndex != it.focusedIndex
-            it.copy(focusedIndex = newIndex)
-        }
-        return moved
-    }
-
     fun refreshSteamSettings() = steamDelegate.loadSteamSettings(context, viewModelScope)
 
     fun refreshSteamLauncherAvailability() = viewModelScope.launch {

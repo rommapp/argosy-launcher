@@ -19,24 +19,6 @@ internal class StorageSectionInput(
     private fun layoutInfo(): StorageLayoutInfo =
         createStorageLayoutInfo(viewModel.uiState.value)
 
-    override fun onUp(): InputResult {
-        val info = layoutInfo()
-        return if (viewModel.moveFocusWrapped(-1, info.layout.maxFocusIndex(info.state))) {
-            InputResult.HANDLED
-        } else {
-            InputResult.handled(SoundType.BOUNDARY)
-        }
-    }
-
-    override fun onDown(): InputResult {
-        val info = layoutInfo()
-        return if (viewModel.moveFocusWrapped(1, info.layout.maxFocusIndex(info.state))) {
-            InputResult.HANDLED
-        } else {
-            InputResult.handled(SoundType.BOUNDARY)
-        }
-    }
-
     override fun onLeft(): InputResult = cycle(-1)
 
     override fun onRight(): InputResult = cycle(1)

@@ -8,7 +8,6 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysItem
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.displaysItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.displaysMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.displaysSections
 
 internal class DisplaysSectionInput(
@@ -16,22 +15,6 @@ internal class DisplaysSectionInput(
 ) : InputHandler {
 
     private fun layoutState() = DisplaysLayoutState.from(viewModel.uiState.value)
-
-    override fun onUp(): InputResult {
-        return if (viewModel.moveFocusWrapped(-1, displaysMaxFocusIndex(layoutState()))) {
-            InputResult.HANDLED
-        } else {
-            InputResult.handled(SoundType.BOUNDARY)
-        }
-    }
-
-    override fun onDown(): InputResult {
-        return if (viewModel.moveFocusWrapped(1, displaysMaxFocusIndex(layoutState()))) {
-            InputResult.HANDLED
-        } else {
-            InputResult.handled(SoundType.BOUNDARY)
-        }
-    }
 
     override fun onLeft(): InputResult = cycle(-1)
 

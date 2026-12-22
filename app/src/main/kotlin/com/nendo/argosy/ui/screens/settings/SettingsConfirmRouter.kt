@@ -1668,9 +1668,7 @@ internal fun routeMoveFocus(vm: SettingsViewModel, delta: Int): Boolean {
     }
     var moved = false
     vm._uiState.update { state ->
-        val isConnected = state.server.connectionStatus == ConnectionStatus.ONLINE ||
-            state.server.connectionStatus == ConnectionStatus.OFFLINE
-        val maxIndex = computeMaxFocusIndex(vm, state, isConnected)
+        val maxIndex = routeMaxFocusIndexOf(vm, state)
         val newIndex = computeWrappedIndex(state.focusedIndex, delta, maxIndex, state.controls.menuWrapMode)
         moved = newIndex != state.focusedIndex
         state.copy(focusedIndex = newIndex)
@@ -1704,13 +1702,9 @@ private fun routeResetRowSubFocus(vm: SettingsViewModel) {
  * and to keep a focus index restored by Back inside a parent whose rows changed while a
  * child was open.
  */
-internal fun routeMaxFocusIndexOf(vm: SettingsViewModel, state: SettingsUiState): Int =
-    computeMaxFocusIndex(vm, state, isConnected = false)
-
-private fun computeMaxFocusIndex(
+internal fun routeMaxFocusIndexOf(
     vm: SettingsViewModel,
-    state: SettingsUiState,
-    isConnected: Boolean
+    state: SettingsUiState
 ): Int = when (state.currentSection) {
     SettingsSection.MAIN -> if (state.railEntry == SettingsRailEntry.SEARCH) {
         SETTINGS_SEARCH_FIELD_INDEX + state.settingsSearch.results.size

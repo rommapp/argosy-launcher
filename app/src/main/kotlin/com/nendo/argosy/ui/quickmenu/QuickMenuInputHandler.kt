@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.quickmenu
 
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.gameoptions.GameOptionHandlers
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.data.model.GameButtonAction
@@ -201,19 +202,18 @@ class QuickMenuInputHandler(
     /**
      * Runs [row] of the Options menu open on [menu]'s game, then closes the menu.
      */
-    fun runGameOption(menu: GameActionsMenuState, row: GameOptionRow): InputResult {
-        viewModel.closeActions()
-        val game = menu.game
-        if (viewModel.playOptions.run(row, game.id, menu.playRows, onGamePlay) { viewModel.reload() }) {
-            return InputResult.HANDLED
-        }
-        when (row.id) {
-            GameOptionId.FAVORITE -> viewModel.toggleFavorite(game.id)
-            GameOptionId.DETAILS -> onGameSelect(game.id)
-            GameOptionId.NOT_INTERESTED -> viewModel.toggleNotInterested(game.id)
-            else -> Unit
-        }
-        return InputResult.HANDLED
+    fun runGameOption(menu: GameActionsMenuState, row: GameOptionRow): InputResult = gameOptionHandlers(menu).run(row)
+
+    internal fun gameOptionHandlers(menu: GameActionsMenuState): GameOptionHandlers {
+        val gameId = menu.game.id
+        return GameOptionHandlers(
+            closeMenu = viewModel::closeActions,
+            handlers = viewModel.playOptions.handlers(gameId, menu.playRows, onGamePlay) { viewModel.reload() } + mapOf(
+                GameOptionId.FAVORITE to { _ -> viewModel.toggleFavorite(gameId) },
+                GameOptionId.DETAILS to { _ -> onGameSelect(gameId) },
+                GameOptionId.NOT_INTERESTED to { _ -> viewModel.toggleNotInterested(gameId) }
+            )
+        )
     }
 
     override fun onBack(): InputResult = whenVisible { state ->

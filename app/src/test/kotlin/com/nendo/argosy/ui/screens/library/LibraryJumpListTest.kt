@@ -18,6 +18,7 @@ import com.nendo.argosy.ui.gameoptions.GameOptionIcon
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.GameOptionText
+import com.nendo.argosy.ui.gameoptions.everyRowOf
 import com.nendo.argosy.ui.screens.stream.noStreamLaunch
 import io.mockk.coVerify
 import io.mockk.every
@@ -331,6 +332,19 @@ class LibraryJumpListTest {
 
         verify(exactly = 0) { gameActions.resumeDownload(any()) }
         verify(exactly = 0) { siblingChoice.requestDownload(any(), any(), any()) }
+    }
+
+    @Test
+    fun `library handles every row its menu can show`() = runTest(dispatcher) {
+        val (viewModel, _) = loaded(LibraryLayout.LIST)
+        val state = viewModel.uiState.value.copy(isCustomGridHome = true)
+        val game = requireNotNull(state.focusedGame)
+            .copy(isDownloaded = true, canRemoveOriginal = true, canRemoveFromLibrary = true)
+        val online = com.nendo.argosy.data.remote.romm.ServerState.ONLINE
+
+        val shown = everyRowOf(libraryGameOptionsContext(state, game, online))
+
+        assertEquals(emptySet<GameOptionId>(), shown - viewModel.gameOptionHandlers(state, game) { }.handledIds)
     }
 
     @Test

@@ -12,6 +12,7 @@ import com.nendo.argosy.data.repository.DownloadFileStatusRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.ui.common.toHomeGameUi
+import com.nendo.argosy.ui.gameoptions.GameOptionHandlers
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.GameOptionsController
@@ -138,6 +139,8 @@ data class SearchUiState(
     internal val presentationRegions: List<FocusRegion>
         get() = listOf(FocusRegion(coverGames.size, presentationColumns))
 }
+
+private val ROWS_THAT_STAY_ON_SEARCH = setOf(GameOptionId.FAVORITE, GameOptionId.ADD_TO_COLLECTION)
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
@@ -514,22 +517,24 @@ class SearchViewModel @Inject constructor(
     fun runGameOption(row: GameOptionRow, actions: SearchGameActions): InputResult {
         val state = _uiState.value
         val menu = state.optionsMenu ?: return InputResult.HANDLED
-        val game = menu.game
-        closeOptions()
-        if (playOptions.run(row, game.gameId, menu.playRows, actions.onPlay)) {
-            rememberQuery()
-            return InputResult.HANDLED
-        }
-        when (row.id) {
-            GameOptionId.DETAILS -> {
-                rememberQuery()
-                openGame(game.gameId, state.shownGames, actions.onSelect)
-            }
-            GameOptionId.FAVORITE -> toggleFavorite(game.gameId)
-            GameOptionId.ADD_TO_COLLECTION -> collectionPicker.show(game.gameId)
-            else -> Unit
-        }
-        return InputResult.HANDLED
+        if (row.id !in ROWS_THAT_STAY_ON_SEARCH) rememberQuery()
+        return gameOptionHandlers(menu, state.shownGames, actions).run(row)
+    }
+
+    internal fun gameOptionHandlers(
+        menu: SearchOptionsMenu,
+        shownGames: List<SearchResultUi.Game>,
+        actions: SearchGameActions
+    ): GameOptionHandlers {
+        val gameId = menu.game.gameId
+        return GameOptionHandlers(
+            closeMenu = ::closeOptions,
+            handlers = playOptions.handlers(gameId, menu.playRows, actions.onPlay) + mapOf(
+                GameOptionId.DETAILS to { _ -> openGame(gameId, shownGames, actions.onSelect) },
+                GameOptionId.FAVORITE to { _ -> toggleFavorite(gameId) },
+                GameOptionId.ADD_TO_COLLECTION to { _ -> collectionPicker.show(gameId) }
+            )
+        )
     }
 
     private fun toggleFavorite(gameId: Long) {

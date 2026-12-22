@@ -2578,20 +2578,7 @@ class HomeViewModel @Inject constructor(
         gameMenuDelegate.closeGameMenu()
     }
 
-    fun requestCloseRunningGame() {
-        val state = _uiState.value
-        runningGameMenu.requestClose(state.gameMenuRunning, state.focusedGame?.title)
-    }
-
-    fun moveRunningGame(target: com.nendo.argosy.ui.screens.running.RunningMoveTarget) {
-        val state = _uiState.value
-        val running = state.gameMenuRunning ?: return
-        val title = state.focusedGame?.title ?: return
-        runningGameMenu.moveTo(viewModelScope, running, target, title)
-    }
-
     fun openActiveVariant(gameId: Long) {
-        closeGameMenu()
         siblingChoice.openActiveVariant(viewModelScope, gameId) { }
     }
 
@@ -2603,8 +2590,11 @@ class HomeViewModel @Inject constructor(
 
     fun dismissSiblingChoice() = siblingChoice.dismiss()
 
-    fun runGameOption(row: GameOptionRow, onGameSelect: (Long) -> Unit): InputResult =
-        runHomeGameOption(row, _uiState.value, gameOptionActions(onGameSelect))
+    fun runGameOption(row: GameOptionRow, onGameSelect: (Long) -> Unit): InputResult {
+        val state = _uiState.value
+        val game = state.focusedGame ?: return InputResult.HANDLED
+        return homeGameOptionHandlers(state, game, gameOptionActions(onGameSelect)).run(row)
+    }
 
     private fun gameOptionActions(onGameSelect: (Long) -> Unit) = HomeGameOptionActions(
         closeMenu = { closeGameMenu() },
@@ -2612,8 +2602,10 @@ class HomeViewModel @Inject constructor(
         download = { game -> downloadFocusedGame(game) },
         stream = { gameId -> streamLauncher.open(gameId) },
         playOnDisplay = { gameId, displayId -> playGameOnDisplay(gameId, displayId) },
-        moveRunningGame = { target -> moveRunningGame(target) },
-        closeRunningGame = { requestCloseRunningGame() },
+        moveRunningGame = { running, target, title ->
+            runningGameMenu.moveTo(viewModelScope, running, target, title)
+        },
+        closeRunningGame = { running, title -> runningGameMenu.requestClose(running, title) },
         openDetails = { gameId, siblingIds ->
             gameNavigationContext.setContext(siblingIds)
             onGameSelect(gameId)

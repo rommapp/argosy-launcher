@@ -45,6 +45,7 @@ import com.nendo.argosy.ui.common.GridFocusNavigator
 import com.nendo.argosy.ui.common.toLibraryGameUi
 import com.nendo.argosy.ui.components.ListReorder
 import com.nendo.argosy.ui.gameoptions.GameDeleteKind
+import com.nendo.argosy.ui.gameoptions.GameOptionHandlers
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.GameOptionsController
@@ -1544,106 +1545,56 @@ class LibraryViewModel @Inject constructor(
         onGameSelect(gameId)
     }
 
-    fun requestCloseRunningGame() {
-        val state = _uiState.value
-        runningGameMenu.requestClose(state.quickMenuRunning, state.focusedGame?.title)
-    }
-
-    fun moveRunningGame(target: com.nendo.argosy.ui.screens.running.RunningMoveTarget) {
-        val state = _uiState.value
-        val running = state.quickMenuRunning ?: return
-        val title = state.focusedGame?.title ?: return
-        runningGameMenu.moveTo(viewModelScope, running, target, title)
-    }
-
     fun runGameOption(row: GameOptionRow, onGameSelect: (Long) -> Unit): InputResult {
         val state = _uiState.value
         val game = state.focusedGame ?: return InputResult.HANDLED
-        if (!row.isEnabled) return InputResult.handled(SoundType.SILENT)
-        when (row.id) {
-            GameOptionId.MOVE_TO_DISPLAY -> {
-                state.quickMenuMoveTargets.getOrNull(row.slot)?.let { moveRunningGame(it) }
-                closeQuickMenu()
-            }
-            GameOptionId.RESUME, GameOptionId.PLAY -> {
-                startGame(game)
-                closeQuickMenu()
-            }
-            GameOptionId.DOWNLOAD -> {
-                startGame(game, allowStream = false)
-                closeQuickMenu()
-            }
-            GameOptionId.STREAM -> {
-                closeQuickMenu()
-                streamLauncher.open(game.id)
-            }
-            GameOptionId.PLAY_ON_DISPLAY -> {
-                state.quickMenuScreens.getOrNull(row.slot)?.let { launchGameOnScreen(game.id, it.displayId) }
-                closeQuickMenu()
-            }
-            GameOptionId.FAVORITE -> {
-                val sound = if (game.isFavorite) SoundType.UNFAVORITE else SoundType.FAVORITE
-                toggleFavorite(game.id)
-                return InputResult.handled(sound)
-            }
-            GameOptionId.DETAILS -> {
-                openDetails(game.id, onGameSelect)
-                closeQuickMenu()
-            }
-            GameOptionId.ADD_TO_COLLECTION -> {
-                closeQuickMenu()
-                showAddToCollectionModal(game.id)
-            }
-            GameOptionId.ADD_TO_HOME_GRID -> {
-                closeQuickMenu()
-                addGameToHomeGrid(game.id)
-            }
-            GameOptionId.ACTIVE_VARIANT -> openActiveVariant(game.id)
-            GameOptionId.REFRESH_DATA -> refreshGameData(game.id)
-            GameOptionId.RESYNC_PLATFORM -> {
-                syncCurrentPlatform()
-                closeQuickMenu()
-            }
-            GameOptionId.DELETE -> {
-                when (game.deleteOption?.kind) {
-                    GameDeleteKind.UNINSTALL -> uninstallAndroidApp(game.id)
-                    GameDeleteKind.UNLINK_LAUNCHER -> steamLauncherLinkController.unlinkLauncher(game.id)
-                    GameDeleteKind.DELETE_DOWNLOAD, GameDeleteKind.DELETE_GAME -> deleteLocalFile(game.id)
-                    null -> Unit
-                }
-                closeQuickMenu()
-            }
-            GameOptionId.REMOVE_ORIGINAL -> {
-                removeOriginal(game.id)
-                closeQuickMenu()
-            }
-            GameOptionId.REMOVE_FROM_LIBRARY -> {
-                closeQuickMenu()
-                removeFromLibrary(game.id)
-            }
-            GameOptionId.HIDE -> {
-                hideGame(game.id)
-                closeQuickMenu()
-            }
-            GameOptionId.SHOW -> {
-                unhideGame(game.id)
-                closeQuickMenu()
-            }
-            GameOptionId.CLOSE_GAME -> {
-                requestCloseRunningGame()
-                closeQuickMenu()
-            }
-            GameOptionId.FILTER -> {
-                closeQuickMenu()
-                toggleFilterMenu()
-            }
-            GameOptionId.LIBRARY_SETTINGS -> {
-                closeQuickMenu()
-                openViewSettings()
-            }
-            else -> Unit
+        return gameOptionHandlers(state, game, onGameSelect).run(row)
+    }
+
+    internal fun gameOptionHandlers(state: LibraryUiState, game: LibraryGameUi, onGameSelect: (Long) -> Unit) =
+        GameOptionHandlers(
+            closeMenu = ::closeQuickMenu,
+            keepsMenuOpen = setOf(GameOptionId.FAVORITE, GameOptionId.REFRESH_DATA),
+            handlers = mapOf(
+                GameOptionId.RESUME to { _ -> startGame(game) },
+                GameOptionId.PLAY to { _ -> startGame(game) },
+                GameOptionId.DOWNLOAD to { _ -> startGame(game, allowStream = false) },
+                GameOptionId.STREAM to { _ -> streamLauncher.open(game.id) },
+                GameOptionId.PLAY_ON_DISPLAY to { row ->
+                    state.quickMenuScreens.getOrNull(row.slot)?.let { launchGameOnScreen(game.id, it.displayId) }
+                },
+                GameOptionId.MOVE_TO_DISPLAY to { row -> moveRunningGame(state, game, row.slot) },
+                GameOptionId.CLOSE_GAME to { _ -> runningGameMenu.requestClose(state.quickMenuRunning, game.title) },
+                GameOptionId.DETAILS to { _ -> openDetails(game.id, onGameSelect) },
+                GameOptionId.FAVORITE to { _ -> toggleFavorite(game.id) },
+                GameOptionId.ADD_TO_COLLECTION to { _ -> showAddToCollectionModal(game.id) },
+                GameOptionId.ADD_TO_HOME_GRID to { _ -> addGameToHomeGrid(game.id) },
+                GameOptionId.ACTIVE_VARIANT to { _ -> openActiveVariant(game.id) },
+                GameOptionId.REFRESH_DATA to { _ -> refreshGameData(game.id) },
+                GameOptionId.RESYNC_PLATFORM to { _ -> syncCurrentPlatform() },
+                GameOptionId.DELETE to { _ -> deleteFromMenu(game) },
+                GameOptionId.REMOVE_ORIGINAL to { _ -> removeOriginal(game.id) },
+                GameOptionId.REMOVE_FROM_LIBRARY to { _ -> removeFromLibrary(game.id) },
+                GameOptionId.HIDE to { _ -> hideGame(game.id) },
+                GameOptionId.SHOW to { _ -> unhideGame(game.id) },
+                GameOptionId.FILTER to { _ -> toggleFilterMenu() },
+                GameOptionId.LIBRARY_SETTINGS to { _ -> openViewSettings() }
+            )
+        )
+
+    private fun moveRunningGame(state: LibraryUiState, game: LibraryGameUi, slot: Int) {
+        val running = state.quickMenuRunning ?: return
+        val target = state.quickMenuMoveTargets.getOrNull(slot) ?: return
+        runningGameMenu.moveTo(viewModelScope, running, target, game.title)
+    }
+
+    private fun deleteFromMenu(game: LibraryGameUi) {
+        when (game.deleteOption?.kind) {
+            GameDeleteKind.UNINSTALL -> uninstallAndroidApp(game.id)
+            GameDeleteKind.UNLINK_LAUNCHER -> steamLauncherLinkController.unlinkLauncher(game.id)
+            GameDeleteKind.DELETE_DOWNLOAD, GameDeleteKind.DELETE_GAME -> deleteLocalFile(game.id)
+            null -> Unit
         }
-        return InputResult.HANDLED
     }
 
     fun removeFromLibrary(gameId: Long) {
@@ -1653,7 +1604,6 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun openActiveVariant(gameId: Long) {
-        closeQuickMenu()
         siblingChoice.openActiveVariant(viewModelScope, gameId) { shownGameId ->
             followSiblingPick(gameId, shownGameId)
         }

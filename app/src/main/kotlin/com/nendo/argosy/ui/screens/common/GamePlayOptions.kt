@@ -75,27 +75,26 @@ class GamePlayOptions private constructor(
     }
 
     /**
-     * Runs [row] for [gameId] when it is one of these rows. [onVariantShown] receives the game that
-     * stands for the group after a new pick. False for every other row.
+     * What these rows do for [gameId]. [onVariantShown] receives the game that stands for the group
+     * after a new pick.
      */
-    fun run(
-        row: GameOptionRow,
+    fun handlers(
         gameId: Long,
         rows: GamePlayRows,
         play: PlayGameRoute,
         onVariantShown: (Long) -> Unit = {}
-    ): Boolean {
-        when (row.id) {
-            GameOptionId.STREAM -> streamLauncher.open(gameId)
-            GameOptionId.RESUME, GameOptionId.PLAY -> play(gameId)
-            GameOptionId.DOWNLOAD -> play.start(GamePlayRequest(gameId, allowStream = false))
-            GameOptionId.PLAY_ON_DISPLAY ->
-                rows.screens.getOrNull(row.slot)?.let { play.start(GamePlayRequest(gameId, displayId = it.displayId)) }
-            GameOptionId.ACTIVE_VARIANT -> deps.siblingChoice.openActiveVariant(scope, gameId, onVariantShown)
-            else -> return false
+    ): Map<GameOptionId, (GameOptionRow) -> Unit> = mapOf(
+        GameOptionId.STREAM to { _ -> streamLauncher.open(gameId) },
+        GameOptionId.RESUME to { _ -> play(gameId) },
+        GameOptionId.PLAY to { _ -> play(gameId) },
+        GameOptionId.DOWNLOAD to { _ -> play.start(GamePlayRequest(gameId, allowStream = false)) },
+        GameOptionId.PLAY_ON_DISPLAY to { row ->
+            rows.screens.getOrNull(row.slot)?.let { play.start(GamePlayRequest(gameId, displayId = it.displayId)) }
+        },
+        GameOptionId.ACTIVE_VARIANT to { _ ->
+            deps.siblingChoice.openActiveVariant(scope, gameId, onVariantShown)
         }
-        return true
-    }
+    )
 
     fun moveVariantFocus(delta: Int) = deps.siblingChoice.moveFocus(delta)
 

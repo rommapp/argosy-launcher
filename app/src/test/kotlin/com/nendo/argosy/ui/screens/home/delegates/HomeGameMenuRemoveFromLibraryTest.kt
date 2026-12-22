@@ -8,7 +8,7 @@ import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.screens.home.HomeGameOptionActions
 import com.nendo.argosy.ui.screens.home.HomeUiState
-import com.nendo.argosy.ui.screens.home.runHomeGameOption
+import com.nendo.argosy.ui.screens.home.homeGameOptionHandlers
 import com.nendo.argosy.ui.screens.running.RunningMoveTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,8 +24,8 @@ class HomeGameMenuRemoveFromLibraryTest {
         download = { calls += "download" },
         stream = { calls += "stream" },
         playOnDisplay = { _, displayId -> calls += "playOn:$displayId" },
-        moveRunningGame = { target -> calls += "move:${target.displayId}" },
-        closeRunningGame = { calls += "closeGame" },
+        moveRunningGame = { running, target, _ -> calls += "move:${running.taskId}:${target.displayId}" },
+        closeRunningGame = { running, _ -> calls += "closeGame:${running?.taskId}" },
         openDetails = { _, siblings -> calls += "details:$siblings" },
         toggleFavorite = { calls += "favorite" },
         addToCollection = { calls += "collection" },
@@ -45,7 +45,7 @@ class HomeGameMenuRemoveFromLibraryTest {
         calls.clear()
         val game = requireNotNull(state.focusedGame)
         val row: GameOptionRow = homeOptionRows(state, game).first { it.id == id && it.slot == slot }
-        runHomeGameOption(row, state, actions)
+        homeGameOptionHandlers(state, game, actions).run(row)
         return calls.toList()
     }
 
@@ -115,7 +115,7 @@ class HomeGameMenuRemoveFromLibraryTest {
     }
 
     @Test
-    fun `a running game resumes, moves to the chosen display and closes before the menu does`() {
+    fun `a running game resumes, moves to the chosen display and closes after the menu is gone`() {
         val game = homeGame(isDownloaded = true)
         val running = RunningGameUi(
             gameId = 1,
@@ -137,8 +137,8 @@ class HomeGameMenuRemoveFromLibraryTest {
         )
 
         assertEquals(listOf("close", "play"), run(state, GameOptionId.RESUME))
-        assertEquals(listOf("move:5", "close"), run(state, GameOptionId.MOVE_TO_DISPLAY, slot = 1))
-        assertEquals(listOf("closeGame", "close"), run(state, GameOptionId.CLOSE_GAME))
+        assertEquals(listOf("close", "move:9:5"), run(state, GameOptionId.MOVE_TO_DISPLAY, slot = 1))
+        assertEquals(listOf("close", "closeGame:9"), run(state, GameOptionId.CLOSE_GAME))
     }
 
     @Test

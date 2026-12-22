@@ -15,6 +15,7 @@ import com.nendo.argosy.ui.common.isRommGame
 import com.nendo.argosy.ui.common.needsAndroidInstall
 import com.nendo.argosy.ui.common.resolveDownloaded
 import com.nendo.argosy.ui.gamebuttons.GameButtonOverridesController
+import com.nendo.argosy.ui.gameoptions.GameOptionHandlers
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.GameOptionsContext
@@ -244,28 +245,32 @@ class GameSetGameActions private constructor(
      */
     fun runOption(row: GameOptionRow, hooks: GameSetGameHooks): InputResult {
         val menu = _menu.value ?: return InputResult.HANDLED
-        if (!row.isEnabled) return InputResult.handled(SoundType.SILENT)
-        if (row.id == GameOptionId.FAVORITE) {
-            flipFavorite(menu.gameId)
-            return InputResult.handled(SoundType.SILENT)
-        }
-        closeMenu()
-        if (playOptions.run(row, menu.gameId, menu.playRows, hooks.onGamePlay)) return InputResult.HANDLED
-        when (row.id) {
-            GameOptionId.DETAILS -> hooks.onGameSelect(menu.gameId)
-            GameOptionId.ADD_TO_COLLECTION -> collectionPicker.show(menu.gameId)
-            GameOptionId.MOVE_TO_DISPLAY -> {
-                val running = menu.running
-                val target = menu.moveTargets.getOrNull(row.slot)
-                if (running != null && target != null) deps.runningGameMenu.moveTo(scope, running, target, menu.title)
-            }
-            GameOptionId.CLOSE_GAME -> deps.runningGameMenu.requestClose(menu.running, menu.title)
-            GameOptionId.REFRESH_DATA -> scope.launch { deps.gameActions.refreshData(menu.gameId) }
-            GameOptionId.REMOVE_FROM_COLLECTION -> hooks.onRemoveFromCollection?.invoke(menu.gameId)
-            GameOptionId.FILTER -> hooks.onFilter?.invoke()
-            else -> Unit
-        }
-        return InputResult.HANDLED
+        return gameOptionHandlers(menu, hooks).run(row)
+    }
+
+    internal fun gameOptionHandlers(menu: GameSetGameMenu, hooks: GameSetGameHooks) = GameOptionHandlers(
+        closeMenu = ::closeMenu,
+        keepsMenuOpen = setOf(GameOptionId.FAVORITE),
+        handlers = playOptions.handlers(menu.gameId, menu.playRows, hooks.onGamePlay) + mapOf(
+            GameOptionId.FAVORITE to { _ -> flipFavorite(menu.gameId) },
+            GameOptionId.DETAILS to { _ -> hooks.onGameSelect(menu.gameId) },
+            GameOptionId.ADD_TO_COLLECTION to { _ -> collectionPicker.show(menu.gameId) },
+            GameOptionId.MOVE_TO_DISPLAY to { row -> moveRunningGame(menu, row.slot) },
+            GameOptionId.CLOSE_GAME to { _ -> deps.runningGameMenu.requestClose(menu.running, menu.title) },
+            GameOptionId.REFRESH_DATA to { _ -> refreshData(menu.gameId) },
+            GameOptionId.REMOVE_FROM_COLLECTION to { _ -> hooks.onRemoveFromCollection?.invoke(menu.gameId) },
+            GameOptionId.FILTER to { _ -> hooks.onFilter?.invoke() }
+        )
+    )
+
+    private fun moveRunningGame(menu: GameSetGameMenu, slot: Int) {
+        val running = menu.running ?: return
+        val target = menu.moveTargets.getOrNull(slot) ?: return
+        deps.runningGameMenu.moveTo(scope, running, target, menu.title)
+    }
+
+    private fun refreshData(gameId: Long) {
+        scope.launch { deps.gameActions.refreshData(gameId) }
     }
 
     private fun flipFavorite(gameId: Long) {

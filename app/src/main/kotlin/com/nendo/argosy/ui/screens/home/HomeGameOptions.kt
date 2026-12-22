@@ -1,9 +1,10 @@
 package com.nendo.argosy.ui.screens.home
 
-import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.domain.model.HomeLayoutKind
+import com.nendo.argosy.ui.common.RunningGameUi
+import com.nendo.argosy.ui.gameoptions.GameOptionHandlers
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.GameOptionsContext
@@ -14,7 +15,6 @@ import com.nendo.argosy.ui.gameoptions.GameOptionsResync
 import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.gameoptions.gameOptionsDelete
-import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.running.RunningMoveTarget
 
 internal fun homeGameOptionsContext(
@@ -76,8 +76,8 @@ internal class HomeGameOptionActions(
     val download: (HomeGameUi) -> Unit,
     val stream: (Long) -> Unit,
     val playOnDisplay: (Long, Int) -> Unit,
-    val moveRunningGame: (RunningMoveTarget) -> Unit,
-    val closeRunningGame: () -> Unit,
+    val moveRunningGame: (RunningGameUi, RunningMoveTarget, String) -> Unit,
+    val closeRunningGame: (RunningGameUi?, String) -> Unit,
     val openDetails: (Long, List<Long>) -> Unit,
     val toggleFavorite: (Long) -> Unit,
     val addToCollection: (Long) -> Unit,
@@ -93,79 +93,38 @@ internal class HomeGameOptionActions(
     val homeSettings: () -> Unit
 )
 
-internal fun runHomeGameOption(row: GameOptionRow, state: HomeUiState, actions: HomeGameOptionActions): InputResult {
-    val game = state.focusedGame ?: return InputResult.HANDLED
-    if (!row.isEnabled) return InputResult.handled(SoundType.SILENT)
-    when (row.id) {
-        GameOptionId.RESUME, GameOptionId.PLAY -> {
-            actions.closeMenu()
-            actions.play(game)
-        }
-        GameOptionId.DOWNLOAD -> {
-            actions.closeMenu()
-            actions.download(game)
-        }
-        GameOptionId.STREAM -> {
-            actions.closeMenu()
-            actions.stream(game.id)
-        }
-        GameOptionId.PLAY_ON_DISPLAY -> {
-            val displayId = state.gameMenuDisplays.getOrNull(row.slot)?.displayId ?: return InputResult.HANDLED
-            actions.closeMenu()
-            actions.playOnDisplay(game.id, displayId)
-        }
-        GameOptionId.MOVE_TO_DISPLAY -> {
-            state.gameMenuMoveTargets.getOrNull(row.slot)?.let(actions.moveRunningGame)
-            actions.closeMenu()
-        }
-        GameOptionId.CLOSE_GAME -> {
-            actions.closeRunningGame()
-            actions.closeMenu()
-        }
-        GameOptionId.DETAILS -> {
-            actions.closeMenu()
-            actions.openDetails(game.id, state.currentItems.filterIsInstance<HomeRowItem.Game>().map { it.game.id })
-        }
-        GameOptionId.FAVORITE -> actions.toggleFavorite(game.id)
-        GameOptionId.ADD_TO_COLLECTION -> {
-            actions.closeMenu()
-            actions.addToCollection(game.id)
-        }
-        GameOptionId.ACTIVE_VARIANT -> actions.openActiveVariant(game.id)
-        GameOptionId.REFRESH_DATA -> actions.refreshData(game)
-        GameOptionId.RESYNC_PLATFORM -> {
-            actions.closeMenu()
-            actions.resyncPlatform(game.platformId, game.platformDisplayName)
-        }
-        GameOptionId.DELETE -> {
-            actions.closeMenu()
-            actions.delete(game)
-        }
-        GameOptionId.REMOVE_ORIGINAL -> {
-            actions.closeMenu()
-            actions.removeOriginal(game.id)
-        }
-        GameOptionId.REMOVE_FROM_HOME -> {
-            actions.closeMenu()
-            actions.removeFromHome(game.id)
-        }
-        GameOptionId.REMOVE_FROM_LIBRARY -> {
-            actions.closeMenu()
-            actions.removeFromLibrary(game.id)
-        }
-        GameOptionId.HIDE -> {
-            actions.closeMenu()
-            actions.hide(game.id)
-        }
-        GameOptionId.EDIT_HOME -> {
-            actions.closeMenu()
-            actions.editHome()
-        }
-        GameOptionId.HOME_SETTINGS -> {
-            actions.closeMenu()
-            actions.homeSettings()
-        }
-        else -> Unit
-    }
-    return InputResult.HANDLED
-}
+internal fun homeGameOptionHandlers(state: HomeUiState, game: HomeGameUi, actions: HomeGameOptionActions) =
+    GameOptionHandlers(
+        closeMenu = actions.closeMenu,
+        keepsMenuOpen = setOf(GameOptionId.FAVORITE, GameOptionId.REFRESH_DATA),
+        handlers = mapOf(
+            GameOptionId.RESUME to { _ -> actions.play(game) },
+            GameOptionId.PLAY to { _ -> actions.play(game) },
+            GameOptionId.DOWNLOAD to { _ -> actions.download(game) },
+            GameOptionId.STREAM to { _ -> actions.stream(game.id) },
+            GameOptionId.PLAY_ON_DISPLAY to { row ->
+                state.gameMenuDisplays.getOrNull(row.slot)?.let { actions.playOnDisplay(game.id, it.displayId) }
+            },
+            GameOptionId.MOVE_TO_DISPLAY to { row ->
+                val running = state.gameMenuRunning
+                val target = state.gameMenuMoveTargets.getOrNull(row.slot)
+                if (running != null && target != null) actions.moveRunningGame(running, target, game.title)
+            },
+            GameOptionId.CLOSE_GAME to { _ -> actions.closeRunningGame(state.gameMenuRunning, game.title) },
+            GameOptionId.DETAILS to { _ ->
+                actions.openDetails(game.id, state.currentItems.filterIsInstance<HomeRowItem.Game>().map { it.game.id })
+            },
+            GameOptionId.FAVORITE to { _ -> actions.toggleFavorite(game.id) },
+            GameOptionId.ADD_TO_COLLECTION to { _ -> actions.addToCollection(game.id) },
+            GameOptionId.ACTIVE_VARIANT to { _ -> actions.openActiveVariant(game.id) },
+            GameOptionId.REFRESH_DATA to { _ -> actions.refreshData(game) },
+            GameOptionId.RESYNC_PLATFORM to { _ -> actions.resyncPlatform(game.platformId, game.platformDisplayName) },
+            GameOptionId.DELETE to { _ -> actions.delete(game) },
+            GameOptionId.REMOVE_ORIGINAL to { _ -> actions.removeOriginal(game.id) },
+            GameOptionId.REMOVE_FROM_HOME to { _ -> actions.removeFromHome(game.id) },
+            GameOptionId.REMOVE_FROM_LIBRARY to { _ -> actions.removeFromLibrary(game.id) },
+            GameOptionId.HIDE to { _ -> actions.hide(game.id) },
+            GameOptionId.EDIT_HOME to { _ -> actions.editHome() },
+            GameOptionId.HOME_SETTINGS to { _ -> actions.homeSettings() }
+        )
+    )

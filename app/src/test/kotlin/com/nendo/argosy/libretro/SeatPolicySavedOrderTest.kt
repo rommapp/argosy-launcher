@@ -31,6 +31,17 @@ class SeatPolicySavedOrderTest {
     }
 
     @Test
+    fun `a released claim frees its seat and leaves the saved seats alone`() {
+        policy.setSavedOrder(mapOf("a" to 0))
+        policy.claim(pads[1], isGamepad = true)
+
+        policy.releaseClaims(setOf("a", "b"))
+
+        assertEquals(0, policy.seatOf("a"))
+        assertEquals(null, policy.seatOf("b"))
+    }
+
+    @Test
     fun `a benched pad's input claims no seat until it is given one`() {
         policy.setBenched(setOf("b"))
 

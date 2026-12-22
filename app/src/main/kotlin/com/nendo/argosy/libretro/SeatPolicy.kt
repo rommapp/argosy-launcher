@@ -54,6 +54,15 @@ class SeatPolicy(private val connectedPads: () -> List<PadFacts>) {
         benched = controllerIds
     }
 
+    /**
+     * Forgets the seats these pads claimed with their own input. Their saved assignments stay.
+     */
+    fun releaseClaims(controllerIds: Set<String>) {
+        claimedPorts.keys.removeAll(controllerIds)
+        seatTakers.values.removeAll(controllerIds)
+        reseatLaunchPad()
+    }
+
     fun clearSavedOrder() {
         savedOrder = emptyMap()
         claimedPorts.clear()

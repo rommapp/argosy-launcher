@@ -434,12 +434,21 @@ private class PadDaemon(
     private fun applySavedOrder(order: Map<String, Int>) {
         if (order == appliedOrder) return
         appliedOrder = order
-        policy.setSavedOrder(order.filterValues { it in 0 until VirtualPadLayout.PAD_COUNT })
-        pads.filter { it.player > 0 && policy.seatOf(it.controllerId) == null }
-            .sortedBy { it.player }
-            .forEach { policy.claim(it.facts(), isGamepad = true) }
+        val seats = order.filterValues { it in 0 until VirtualPadLayout.PAD_COUNT }
+        policy.setSavedOrder(seats)
+        val leftOut = pads.filter { it.player > 0 && it.controllerId !in seats }
+        policy.releaseClaims(leftOut.mapTo(mutableSetOf()) { it.controllerId })
+        leftOut.forEach(::unseat)
         log("saved order now ${order.size} pads")
         assignPlayers()
+    }
+
+    private fun unseat(pad: SourcePad) {
+        val out = outputs ?: return
+        out.emit(pad.player, pad.neutral())
+        PadShim.ffForget(out.padFds[pad.player - 1])
+        log("${pad.name} left out of the saved order, unseated from P${pad.player}")
+        pad.player = 0
     }
 
     private fun restart(reason: String): Int {

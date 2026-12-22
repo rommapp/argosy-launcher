@@ -140,10 +140,12 @@ class SavePathRegistryTest {
 
     @Test
     fun `retroarch Wii resolves the dolphin core's NAND title folder`() {
-        val config = SavePathRegistry.getConfigForPlatform("retroarch_64", "wii")
-        assertNotNull(config)
-        assertEquals("retroarch_64_wii", config!!.emulatorId)
-        assertTrue(config.defaultPaths.all { it.endsWith("/User/Wii/title/00010000") })
+        listOf("retroarch", "retroarch_64", "retroarch_32").forEach { build ->
+            val config = SavePathRegistry.getConfigForPlatform(build, "wii")
+            assertNotNull(config)
+            assertEquals("${build}_wii", config!!.emulatorId)
+            assertTrue(config.defaultPaths.all { it.endsWith("/User/Wii/title/00010000") })
+        }
     }
 
     @Test

@@ -123,6 +123,18 @@ object SavePathRegistry {
             saveExtensions = listOf("gci"),
             usesGciFormat = true,
         ),
+        "retroarch_32_wii" to SavePathConfig(
+            emulatorId = "retroarch_32_wii",
+            defaultPaths = listOf(
+                "{extStorage}/RetroArch/saves/dolphin-emu/User/Wii/title/00010000",
+                "{extStorage}/Android/data/com.retroarch.ra32/files/saves/dolphin-emu/User/Wii/title/00010000",
+                "{extStorage}/RetroArch/saves/User/Wii/title/00010000",
+                "{extStorage}/Android/data/com.retroarch.ra32/files/saves/User/Wii/title/00010000"
+            ),
+            saveExtensions = listOf("*"),
+            usesFolderBasedSaves = true,
+            retroArchCoreSubpath = "User/Wii/title/00010000"
+        ),
 
         "retroarch_psp" to SavePathConfig(
             emulatorId = "retroarch_psp",

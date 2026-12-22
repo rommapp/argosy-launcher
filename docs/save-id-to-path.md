@@ -252,7 +252,7 @@ the PARAM.SFO test that keeps installed game data out of the bundle.
 the NAND's category directory `Wii/title/00010000`: under the standalone app's files for
 `dolphin_wii`, `<builtin saves>/User/Wii/title/00010000` for the built-in Dolphin core
 (`argosy_wii`), and `<RetroArch saves>/dolphin-emu/User/Wii/title/00010000` for RetroArch's
-Dolphin core (`retroarch_wii`, `retroarch_64_wii`; `saves/User/...` when RetroArch does not sort
+Dolphin core (`retroarch_wii`, `retroarch_64_wii`, `retroarch_32_wii`; `saves/User/...` when RetroArch does not sort
 saves by core). The libretro core puts its User folder at `<save directory>/User` (libretro/dolphin
 `Source/Core/DolphinLibretro/Boot.cpp`); the RetroArch entries have not been checked against a
 device yet. The folder is the low id under it, `<base>/524d4745`, with the same id rules

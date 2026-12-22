@@ -2192,6 +2192,9 @@
     <string name="settings_grip_modal_hint_adjust">Настроить</string>
     <string name="settings_grip_modal_hint_back">Назад</string>
     <string name="settings_grip_modal_mode_title">Режим</string>
+    <string name="settings_grip_modal_mode_off">Выкл</string>
+    <string name="settings_grip_modal_mode_on">Вкл</string>
+    <string name="settings_grip_modal_mode_auto">Авто</string>
     <string name="settings_grip_modal_mode_subtitle_off">Никогда не сдвигать интерфейс вверх</string>
     <string name="settings_grip_modal_mode_subtitle_on">Всегда сдвигать интерфейс вверх в портретной ориентации</string>
     <string name="settings_grip_modal_mode_subtitle_auto">Сдвигать интерфейс вверх при подключении выбранного контроллера</string>

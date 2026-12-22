@@ -267,10 +267,10 @@ data class StatusBarPreferences(
     val compact: Boolean = false
 )
 
-enum class GripReserveMode(val displayName: String) {
-    OFF("Off"),
-    ON("On"),
-    AUTO("Auto");
+enum class GripReserveMode {
+    OFF,
+    ON,
+    AUTO;
 
     companion object {
         fun fromString(value: String?): GripReserveMode =

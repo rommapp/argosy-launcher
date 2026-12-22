@@ -2024,6 +2024,9 @@
     <string name="settings_grip_modal_hint_adjust">调整</string>
     <string name="settings_grip_modal_hint_back">返回</string>
     <string name="settings_grip_modal_mode_title">模式</string>
+    <string name="settings_grip_modal_mode_off">关闭</string>
+    <string name="settings_grip_modal_mode_on">开启</string>
+    <string name="settings_grip_modal_mode_auto">自动</string>
     <string name="settings_grip_modal_mode_subtitle_off">从不上移界面</string>
     <string name="settings_grip_modal_mode_subtitle_on">竖屏时始终上移界面</string>
     <string name="settings_grip_modal_mode_subtitle_auto">连接指定手柄时上移界面</string>

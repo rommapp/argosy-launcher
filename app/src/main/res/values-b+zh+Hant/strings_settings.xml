@@ -1944,6 +1944,9 @@
     <string name="settings_grip_modal_hint_adjust">調整</string>
     <string name="settings_grip_modal_hint_back">返回</string>
     <string name="settings_grip_modal_mode_title">模式</string>
+    <string name="settings_grip_modal_mode_off">關閉</string>
+    <string name="settings_grip_modal_mode_on">開啟</string>
+    <string name="settings_grip_modal_mode_auto">自動</string>
     <string name="settings_grip_modal_mode_subtitle_off">永不上移介面</string>
     <string name="settings_grip_modal_mode_subtitle_on">直向時永遠上移介面</string>
     <string name="settings_grip_modal_mode_subtitle_auto">連接指定控制器時上移介面</string>

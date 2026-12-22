@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.components
 
 import android.view.KeyEvent
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +34,14 @@ import com.nendo.argosy.ui.theme.GRIP_RESERVE_MAX_PERCENT
 import com.nendo.argosy.ui.theme.GRIP_RESERVE_MIN_PERCENT
 
 private enum class GripSettingsRow { MODE, CONTROLLERS, RESERVED_HEIGHT }
+
+@get:StringRes
+private val GripReserveMode.modalLabelRes: Int
+    get() = when (this) {
+        GripReserveMode.OFF -> R.string.settings_grip_modal_mode_off
+        GripReserveMode.ON -> R.string.settings_grip_modal_mode_on
+        GripReserveMode.AUTO -> R.string.settings_grip_modal_mode_auto
+    }
 
 private fun rowsFor(mode: GripReserveMode): List<GripSettingsRow> = buildList {
     add(GripSettingsRow.MODE)
@@ -132,7 +141,7 @@ fun GripSettingsModal(
                 when (row) {
                     GripSettingsRow.MODE -> CyclePreference(
                         title = stringResource(R.string.settings_grip_modal_mode_title),
-                        value = mode.displayName,
+                        value = stringResource(mode.modalLabelRes),
                         subtitle = when (mode) {
                             GripReserveMode.OFF ->
                                 stringResource(R.string.settings_grip_modal_mode_subtitle_off)
@@ -143,7 +152,7 @@ fun GripSettingsModal(
                         },
                         isFocused = rowFocused,
                         onClick = { onCycleMode(1) },
-                        options = GripReserveMode.entries.map { it.displayName },
+                        options = GripReserveMode.entries.map { stringResource(it.modalLabelRes) },
                         onSelect = { onCycleMode(it - mode.ordinal) },
                         selectedIndex = mode.ordinal
                     )

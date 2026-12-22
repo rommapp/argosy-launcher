@@ -3999,6 +3999,13 @@
     <string name="settings_grip_modal_hint_back">Back</string>
     <!-- Row title in that panel. Noun: when the shift happens. -->
     <string name="settings_grip_modal_mode_title">Mode</string>
+    <!-- Value of that row: never shift. Adverb. -->
+    <string name="settings_grip_modal_mode_off">Off</string>
+    <!-- Value of that row: always shift. Adverb. -->
+    <string name="settings_grip_modal_mode_on">On</string>
+    <!-- Value of that row: shift when a chosen controller is connected. Adjective, short for
+         "automatic". -->
+    <string name="settings_grip_modal_mode_auto">Auto</string>
     <!-- Second line of that row while it never shifts. -->
     <string name="settings_grip_modal_mode_subtitle_off">Never shift the UI up</string>
     <!-- Second line of that row while it always does. "Portrait" means the screen held

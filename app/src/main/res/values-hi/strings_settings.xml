@@ -2077,6 +2077,9 @@
     <string name="settings_grip_modal_hint_adjust">समायोजित करें</string>
     <string name="settings_grip_modal_hint_back">वापस</string>
     <string name="settings_grip_modal_mode_title">मोड</string>
+    <string name="settings_grip_modal_mode_off">बंद</string>
+    <string name="settings_grip_modal_mode_on">चालू</string>
+    <string name="settings_grip_modal_mode_auto">ऑटो</string>
     <string name="settings_grip_modal_mode_subtitle_off">UI को कभी ऊपर न खिसकाएँ</string>
     <string name="settings_grip_modal_mode_subtitle_on">पोर्ट्रेट में UI को हमेशा ऊपर खिसकाएँ</string>
     <string name="settings_grip_modal_mode_subtitle_auto">चुना गया कंट्रोलर जुड़ने पर UI ऊपर खिसकाएँ</string>

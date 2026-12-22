@@ -3423,6 +3423,9 @@
     <string name="settings_grip_modal_hint_adjust">Ajustar</string>
     <string name="settings_grip_modal_hint_back">Voltar</string>
     <string name="settings_grip_modal_mode_title">Modo</string>
+    <string name="settings_grip_modal_mode_off">Desligado</string>
+    <string name="settings_grip_modal_mode_on">Ligado</string>
+    <string name="settings_grip_modal_mode_auto">Auto</string>
     <string name="settings_grip_modal_mode_subtitle_off">Nunca deslocar a interface para cima</string>
     <string name="settings_grip_modal_mode_subtitle_on">Sempre deslocar a interface para cima no modo retrato</string>
     <string name="settings_grip_modal_mode_subtitle_auto">Deslocar a interface para cima quando um controle selecionado estiver conectado</string>

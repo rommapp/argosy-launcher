@@ -2146,6 +2146,9 @@
     <string name="settings_grip_modal_hint_adjust">Ajustar</string>
     <string name="settings_grip_modal_hint_back">Atrás</string>
     <string name="settings_grip_modal_mode_title">Modo</string>
+    <string name="settings_grip_modal_mode_off">Desactivado</string>
+    <string name="settings_grip_modal_mode_on">Activado</string>
+    <string name="settings_grip_modal_mode_auto">Auto</string>
     <string name="settings_grip_modal_mode_subtitle_off">Nunca desplazar la interfaz hacia arriba</string>
     <string name="settings_grip_modal_mode_subtitle_on">Desplazar siempre la interfaz hacia arriba en vertical</string>
     <string name="settings_grip_modal_mode_subtitle_auto">Desplazar la interfaz hacia arriba cuando se conecta un mando elegido</string>

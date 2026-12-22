@@ -2136,6 +2136,9 @@
     <string name="settings_grip_modal_hint_adjust">Ajuster</string>
     <string name="settings_grip_modal_hint_back">Retour</string>
     <string name="settings_grip_modal_mode_title">Mode</string>
+    <string name="settings_grip_modal_mode_off">Désactivé</string>
+    <string name="settings_grip_modal_mode_on">Activé</string>
+    <string name="settings_grip_modal_mode_auto">Auto</string>
     <string name="settings_grip_modal_mode_subtitle_off">Ne jamais décaler l\'interface</string>
     <string name="settings_grip_modal_mode_subtitle_on">Toujours décaler l\'interface en mode portrait</string>
     <string name="settings_grip_modal_mode_subtitle_auto">Décaler l\'interface quand une manette choisie est connectée</string>

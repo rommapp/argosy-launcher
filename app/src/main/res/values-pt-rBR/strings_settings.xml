@@ -3841,6 +3841,7 @@
     <string name="settings_controller_order_ready">Pressione %1$s quando estiver pronto</string>
     <string name="settings_controller_order_hint_clear_all">Limpar tudo</string>
     <string name="settings_controller_order_default_name">Controle</string>
+    <string name="settings_controller_order_unplugged">Desconectado</string>
     <string name="settings_grip_controller_default_name">Controle</string>
     <string name="settings_grip_controller_title">Empunhadura do controle</string>
     <string name="settings_grip_controller_subtitle_capturing">Pressione qualquer botão na grip do controle</string>
@@ -3996,6 +3997,8 @@
     <string name="settings_libretro_def_overscan_crop_title">Recorte de Overscan</string>
     <string name="settings_libretro_def_frame_title">Moldura</string>
     <string name="settings_libretro_def_frame_subtitle">Moldura decorativa ao redor do jogo</string>
+    <string name="settings_libretro_def_blurred_fill_title">Modo Imersivo</string>
+    <string name="settings_libretro_def_blurred_fill_subtitle">Preenche o espaço vazio ao redor do jogo com uma cópia desfocada dele. Desligado enquanto houver uma moldura definida.</string>
     <string name="settings_libretro_def_black_frame_insertion_title">Inserção de Quadros Negros</string>
     <string name="settings_libretro_def_black_frame_insertion_subtitle">Reduz o borrão de movimento (requer tela de 120 Hz ou mais)</string>
     <string name="settings_libretro_def_fast_forward_enabled_title">Ativar Avanço Rápido</string>

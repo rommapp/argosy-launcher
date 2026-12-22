@@ -1348,7 +1348,7 @@
     <string name="ui_launch_overlay_makeroom_saving">Speichert</string>
     <string name="ui_launch_overlay_makeroom_closed">Geschlossen</string>
     <string name="ui_launch_overlay_setup_folder_title">%1$s für die Spielstand-Synchronisierung einrichten</string>
-    <string name="ui_launch_overlay_setup_folder_message">%1$s kann nur neben Spielen in einem freigegebenen Ordner speichern. Öffne in %1$s Game > Load > Pick Folder und wähle %2$s. Bis dahin werden die Spielstände dieses Spiels nicht synchronisiert.</string>
+    <string name="ui_launch_overlay_setup_folder_message">%1$s kann nur neben Spielen in einem freigegebenen Ordner speichern. Öffne in %1$s Game > Load > Pick Folder und wähle %2$s. Einmal gewählt, gilt er für jedes Spiel darin. Bis dahin werden die Spielstände dieses Spiels nicht synchronisiert.</string>
     <string name="ui_launch_overlay_setup_folder_play_label">Jetzt spielen</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">Spielstände werden synchronisiert, sobald der Ordner gewählt ist</string>
     <string name="ui_launch_overlay_save_folder_title">%1$s speichert woanders</string>
@@ -1380,6 +1380,12 @@
     <string name="ui_client_cert_password_error_unreadable">Die Datei ist kein lesbares .p12- oder .pfx-Zertifikat.</string>
     <string name="ui_client_cert_password_error_expired">Dieses Zertifikat ist abgelaufen.</string>
     <string name="ui_client_cert_password_error_unsupported_key">Dieses Gerät kann diesen Schlüsseltyp nicht speichern. Verwende einen RSA- oder EC-Schlüssel.</string>
+    <string name="ui_quick_settings_page_controllers">Controller</string>
+    <string name="ui_quick_settings_group_controller_seats">Spieler</string>
+    <string name="ui_quick_settings_controllers_player">Spieler %1$d</string>
+    <string name="ui_quick_settings_controllers_open_seat">Kein Controller</string>
+    <string name="ui_quick_settings_controllers_default_name">Controller</string>
+    <string name="ui_quick_settings_controllers_reseat">Spieler neu wählen</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">Energie</string>

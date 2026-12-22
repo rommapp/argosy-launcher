@@ -2575,6 +2575,7 @@
     <string name="settings_controller_order_ready">Drücke %1$s, wenn du bereit bist</string>
     <string name="settings_controller_order_hint_clear_all">Alle löschen</string>
     <string name="settings_controller_order_default_name">Controller</string>
+    <string name="settings_controller_order_unplugged">Getrennt</string>
 
     <!-- ===== Grip controller modal (Settings > components > GripControllerModal) ===== -->
 
@@ -2852,6 +2853,8 @@
     <string name="settings_libretro_def_overscan_crop_title">Overscan zuschneiden</string>
     <string name="settings_libretro_def_frame_title">Rahmen</string>
     <string name="settings_libretro_def_frame_subtitle">Dekorativer Rahmen um das Spiel</string>
+    <string name="settings_libretro_def_blurred_fill_title">Immersionsmodus</string>
+    <string name="settings_libretro_def_blurred_fill_subtitle">Füllt den leeren Bereich um das Spiel mit einer unscharfen Kopie davon. Aus, solange ein Rahmen gesetzt ist.</string>
     <string name="settings_libretro_def_black_frame_insertion_title">Schwarzbildeinfügung</string>
     <string name="settings_libretro_def_black_frame_insertion_subtitle">Reduziert Bewegungsunschärfe (erfordert 120-Hz-Bildschirm oder höher)</string>
     <string name="settings_libretro_def_fast_forward_enabled_title">Vorspulen aktivieren</string>

@@ -1348,7 +1348,7 @@
     <string name="ui_launch_overlay_makeroom_saving">सेव हो रहा है</string>
     <string name="ui_launch_overlay_makeroom_closed">बंद हो गया</string>
     <string name="ui_launch_overlay_setup_folder_title">सेव सिंक के लिए %1$s सेट करें</string>
-    <string name="ui_launch_overlay_setup_folder_message">%1$s केवल उसी फ़ोल्डर में गेम के पास सेव कर सकता है जो उसे दिया गया हो। %1$s में Game > Load > Pick Folder खोलें और %2$s चुनें। तब तक इस गेम के सेव सिंक नहीं होंगे।</string>
+    <string name="ui_launch_overlay_setup_folder_message">%1$s केवल उसी फ़ोल्डर में गेम के पास सेव कर सकता है जो उसे दिया गया हो। %1$s में Game > Load > Pick Folder खोलें और %2$s चुनें। इसे एक बार चुनने से इसके अंदर के सभी गेम शामिल हो जाते हैं। तब तक इस गेम के सेव सिंक नहीं होंगे।</string>
     <string name="ui_launch_overlay_setup_folder_play_label">अभी खेलें</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">फ़ोल्डर चुनते ही सेव सिंक होंगे</string>
     <string name="ui_launch_overlay_save_folder_title">%1$s कहीं और सेव करता है</string>
@@ -1380,6 +1380,12 @@
     <string name="ui_client_cert_password_error_unreadable">वह फ़ाइल पढ़ने योग्य .p12 या .pfx प्रमाणपत्र नहीं है।</string>
     <string name="ui_client_cert_password_error_expired">इस प्रमाणपत्र की अवधि समाप्त हो गई है।</string>
     <string name="ui_client_cert_password_error_unsupported_key">यह डिवाइस इस प्रकार की कुंजी संग्रहीत नहीं कर सकता। RSA या EC कुंजी का उपयोग करें।</string>
+    <string name="ui_quick_settings_page_controllers">कंट्रोलर</string>
+    <string name="ui_quick_settings_group_controller_seats">खिलाड़ी</string>
+    <string name="ui_quick_settings_controllers_player">खिलाड़ी %1$d</string>
+    <string name="ui_quick_settings_controllers_open_seat">कोई कंट्रोलर नहीं</string>
+    <string name="ui_quick_settings_controllers_default_name">कंट्रोलर</string>
+    <string name="ui_quick_settings_controllers_reseat">खिलाड़ी फिर से चुनें</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">पावर</string>

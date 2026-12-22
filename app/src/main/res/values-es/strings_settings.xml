@@ -2645,6 +2645,7 @@
     <string name="settings_controller_order_ready">Pulsa %1$s cuando estés listo</string>
     <string name="settings_controller_order_hint_clear_all">Borrar todo</string>
     <string name="settings_controller_order_default_name">Mando</string>
+    <string name="settings_controller_order_unplugged">Desconectado</string>
 
     <!-- ===== Grip controller modal (Settings > components > GripControllerModal) ===== -->
 
@@ -2927,6 +2928,8 @@
     <string name="settings_libretro_def_overscan_crop_title">Recortar overscan</string>
     <string name="settings_libretro_def_frame_title">Marco</string>
     <string name="settings_libretro_def_frame_subtitle">Marco decorativo alrededor del juego</string>
+    <string name="settings_libretro_def_blurred_fill_title">Modo inmersivo</string>
+    <string name="settings_libretro_def_blurred_fill_subtitle">Rellena el espacio vacío alrededor del juego con una copia desenfocada de él. Desactivado mientras haya un marco.</string>
     <string name="settings_libretro_def_black_frame_insertion_title">Inserción de fotograma negro</string>
     <string name="settings_libretro_def_black_frame_insertion_subtitle">Reduce el desenfoque de movimiento (requiere pantalla de 120 Hz o más)</string>
     <string name="settings_libretro_def_fast_forward_enabled_title">Activar avance rápido</string>

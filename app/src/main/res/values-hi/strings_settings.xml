@@ -2565,6 +2565,7 @@
     <string name="settings_controller_order_ready">तैयार होने पर %1$s दबाएँ</string>
     <string name="settings_controller_order_hint_clear_all">सभी हटाएँ</string>
     <string name="settings_controller_order_default_name">कंट्रोलर</string>
+    <string name="settings_controller_order_unplugged">डिस्कनेक्ट है</string>
 
     <!-- ===== Grip controller modal (Settings > components > GripControllerModal) ===== -->
 
@@ -2842,6 +2843,8 @@
     <string name="settings_libretro_def_overscan_crop_title">ओवरस्कैन क्रॉप करें</string>
     <string name="settings_libretro_def_frame_title">फ़्रेम</string>
     <string name="settings_libretro_def_frame_subtitle">गेम के चारों ओर सजावटी बेज़ेल</string>
+    <string name="settings_libretro_def_blurred_fill_title">इमर्शन मोड</string>
+    <string name="settings_libretro_def_blurred_fill_subtitle">गेम के आसपास की खाली जगह को उसकी धुंधली कॉपी से भरता है। फ़्रेम सेट होने पर बंद रहता है।</string>
     <string name="settings_libretro_def_black_frame_insertion_title">ब्लैक फ़्रेम इंसर्शन</string>
     <string name="settings_libretro_def_black_frame_insertion_subtitle">मोशन ब्लर कम करता है (120Hz+ डिस्प्ले आवश्यक)</string>
     <string name="settings_libretro_def_fast_forward_enabled_title">फ़ास्ट फ़ॉरवर्ड चालू करें</string>

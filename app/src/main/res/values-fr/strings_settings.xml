@@ -2635,6 +2635,7 @@
     <string name="settings_controller_order_ready">Appuyez sur %1$s quand vous êtes prêt</string>
     <string name="settings_controller_order_hint_clear_all">Tout effacer</string>
     <string name="settings_controller_order_default_name">Manette</string>
+    <string name="settings_controller_order_unplugged">Déconnectée</string>
 
     <!-- ===== Fenetre du grip manette ===== -->
 
@@ -2914,6 +2915,8 @@
     <string name="settings_libretro_def_overscan_crop_title">Rogner l\'overscan</string>
     <string name="settings_libretro_def_frame_title">Cadre</string>
     <string name="settings_libretro_def_frame_subtitle">Cadre décoratif autour du jeu</string>
+    <string name="settings_libretro_def_blurred_fill_title">Mode immersion</string>
+    <string name="settings_libretro_def_blurred_fill_subtitle">Remplit l\'espace vide autour du jeu avec une copie floutée de l\'image. Désactivé tant qu\'un cadre est défini.</string>
     <string name="settings_libretro_def_black_frame_insertion_title">Insertion d\'image noire</string>
     <string name="settings_libretro_def_black_frame_insertion_subtitle">Réduit le flou de mouvement (nécessite un écran 120 Hz ou plus)</string>
     <string name="settings_libretro_def_fast_forward_enabled_title">Activer l\'avance rapide</string>

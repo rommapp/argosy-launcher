@@ -2702,6 +2702,7 @@
     <string name="settings_controller_order_ready">Нажмите %1$s, когда будете готовы</string>
     <string name="settings_controller_order_hint_clear_all">Очистить все</string>
     <string name="settings_controller_order_default_name">Контроллер</string>
+    <string name="settings_controller_order_unplugged">Отключён</string>
 
     <!-- ===== Grip controller modal (Settings > components > GripControllerModal) ===== -->
 
@@ -2988,6 +2989,8 @@
     <string name="settings_libretro_def_overscan_crop_title">Обрезка overscan</string>
     <string name="settings_libretro_def_frame_title">Рамка</string>
     <string name="settings_libretro_def_frame_subtitle">Декоративная рамка вокруг игры</string>
+    <string name="settings_libretro_def_blurred_fill_title">Режим погружения</string>
+    <string name="settings_libretro_def_blurred_fill_subtitle">Заполняет пустое место вокруг игры её размытой копией. Отключено, пока задана рамка.</string>
     <string name="settings_libretro_def_black_frame_insertion_title">Вставка чёрных кадров</string>
     <string name="settings_libretro_def_black_frame_insertion_subtitle">Уменьшает смазывание движения (требуется экран 120Hz и выше)</string>
     <string name="settings_libretro_def_fast_forward_enabled_title">Включить перемотку вперёд</string>

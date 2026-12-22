@@ -2499,6 +2499,7 @@
     <string name="settings_controller_order_ready">准备好后按 %1$s</string>
     <string name="settings_controller_order_hint_clear_all">全部清除</string>
     <string name="settings_controller_order_default_name">手柄</string>
+    <string name="settings_controller_order_unplugged">已断开连接</string>
 
     <!-- ===== Grip controller modal ===== -->
 
@@ -2770,6 +2771,8 @@
     <string name="settings_libretro_def_overscan_crop_title">裁剪过扫描</string>
     <string name="settings_libretro_def_frame_title">边框</string>
     <string name="settings_libretro_def_frame_subtitle">游戏画面周围的装饰性边框</string>
+    <string name="settings_libretro_def_blurred_fill_title">沉浸模式</string>
+    <string name="settings_libretro_def_blurred_fill_subtitle">用游戏画面的模糊副本填充游戏周围的空白区域。设置了边框时关闭。</string>
     <string name="settings_libretro_def_black_frame_insertion_title">黑帧插入</string>
     <string name="settings_libretro_def_black_frame_insertion_subtitle">减少运动模糊（需要120Hz以上的显示屏）</string>
     <string name="settings_libretro_def_fast_forward_enabled_title">启用快进</string>

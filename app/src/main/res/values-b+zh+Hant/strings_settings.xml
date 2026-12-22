@@ -2385,6 +2385,7 @@
     <string name="settings_controller_order_ready">準備好後按 %1$s</string>
     <string name="settings_controller_order_hint_clear_all">全部清除</string>
     <string name="settings_controller_order_default_name">控制器</string>
+    <string name="settings_controller_order_unplugged">已中斷連線</string>
 
     <string name="settings_grip_controller_default_name">控制器</string>
     <string name="settings_grip_controller_title">控制器握把</string>
@@ -2607,6 +2608,8 @@
     <string name="settings_libretro_def_overscan_crop_title">裁切過掃描</string>
     <string name="settings_libretro_def_frame_title">邊框</string>
     <string name="settings_libretro_def_frame_subtitle">遊戲畫面周圍的裝飾邊框</string>
+    <string name="settings_libretro_def_blurred_fill_title">沉浸模式</string>
+    <string name="settings_libretro_def_blurred_fill_subtitle">用遊戲畫面的模糊副本填滿遊戲周圍的空白區域。設定邊框時關閉。</string>
     <string name="settings_libretro_def_black_frame_insertion_title">黑幀插入</string>
     <string name="settings_libretro_def_black_frame_insertion_subtitle">減少動態模糊（需要120Hz以上的顯示器）</string>
     <string name="settings_libretro_def_fast_forward_enabled_title">啟用快轉</string>

@@ -1306,7 +1306,7 @@
     <string name="ui_launch_overlay_makeroom_saving">正在儲存</string>
     <string name="ui_launch_overlay_makeroom_closed">已關閉</string>
     <string name="ui_launch_overlay_setup_folder_title">設定 %1$s 以同步存檔</string>
-    <string name="ui_launch_overlay_setup_folder_message">%1$s 只能在已授權給它的資料夾中把存檔儲存在遊戲旁邊。在 %1$s 中開啟 Game > Load > Pick Folder，然後選擇 %2$s。在此之前，此遊戲的存檔不會同步。</string>
+    <string name="ui_launch_overlay_setup_folder_message">%1$s 只能在已授權給它的資料夾中把存檔儲存在遊戲旁邊。在 %1$s 中開啟 Game > Load > Pick Folder，然後選擇 %2$s。只需選擇一次，即可涵蓋其中的所有遊戲。在此之前，此遊戲的存檔不會同步。</string>
     <string name="ui_launch_overlay_setup_folder_play_label">立即遊玩</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">選擇資料夾後存檔即開始同步</string>
     <string name="ui_launch_overlay_save_folder_title">%1$s 的存檔在其他位置</string>
@@ -1338,6 +1338,12 @@
     <string name="ui_client_cert_password_error_unreadable">該檔案不是可讀取的 .p12 或 .pfx 憑證。</string>
     <string name="ui_client_cert_password_error_expired">此憑證已過期。</string>
     <string name="ui_client_cert_password_error_unsupported_key">此裝置無法儲存此類型的金鑰。請使用 RSA 或 EC 金鑰。</string>
+    <string name="ui_quick_settings_page_controllers">控制器</string>
+    <string name="ui_quick_settings_group_controller_seats">玩家</string>
+    <string name="ui_quick_settings_controllers_player">玩家 %1$d</string>
+    <string name="ui_quick_settings_controllers_open_seat">無控制器</string>
+    <string name="ui_quick_settings_controllers_default_name">控制器</string>
+    <string name="ui_quick_settings_controllers_reseat">重新選擇玩家</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">電源</string>

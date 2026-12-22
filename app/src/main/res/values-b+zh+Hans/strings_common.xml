@@ -1282,7 +1282,7 @@
     <string name="ui_launch_overlay_makeroom_saving">正在保存</string>
     <string name="ui_launch_overlay_makeroom_closed">已关闭</string>
     <string name="ui_launch_overlay_setup_folder_title">设置 %1$s 以同步存档</string>
-    <string name="ui_launch_overlay_setup_folder_message">%1$s 只能在已授权给它的文件夹中把存档保存在游戏旁边。在 %1$s 中打开 Game > Load > Pick Folder，然后选择 %2$s。在此之前，此游戏的存档不会同步。</string>
+    <string name="ui_launch_overlay_setup_folder_message">%1$s 只能在已授权给它的文件夹中把存档保存在游戏旁边。在 %1$s 中打开 Game > Load > Pick Folder，然后选择 %2$s。只需选择一次，即可覆盖其中的所有游戏。在此之前，此游戏的存档不会同步。</string>
     <string name="ui_launch_overlay_setup_folder_play_label">立即游玩</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">选择文件夹后存档即开始同步</string>
     <string name="ui_launch_overlay_save_folder_title">%1$s 的存档在其他位置</string>
@@ -1314,6 +1314,12 @@
     <string name="ui_client_cert_password_error_unreadable">该文件不是可读取的 .p12 或 .pfx 证书。</string>
     <string name="ui_client_cert_password_error_expired">此证书已过期。</string>
     <string name="ui_client_cert_password_error_unsupported_key">此设备无法存储该类型的密钥。请使用 RSA 或 EC 密钥。</string>
+    <string name="ui_quick_settings_page_controllers">手柄</string>
+    <string name="ui_quick_settings_group_controller_seats">玩家</string>
+    <string name="ui_quick_settings_controllers_player">玩家 %1$d</string>
+    <string name="ui_quick_settings_controllers_open_seat">无手柄</string>
+    <string name="ui_quick_settings_controllers_default_name">手柄</string>
+    <string name="ui_quick_settings_controllers_reseat">重新选择玩家</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">电源</string>

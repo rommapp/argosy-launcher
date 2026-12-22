@@ -1390,7 +1390,7 @@
     <string name="ui_launch_overlay_makeroom_saving">Guardando</string>
     <string name="ui_launch_overlay_makeroom_closed">Cerrado</string>
     <string name="ui_launch_overlay_setup_folder_title">Configura %1$s para sincronizar partidas</string>
-    <string name="ui_launch_overlay_setup_folder_message">%1$s solo puede guardar junto a los juegos en una carpeta que se le haya dado. En %1$s, abre Game > Load > Pick Folder y elige %2$s. Hasta entonces, las partidas de este juego no se sincronizan.</string>
+    <string name="ui_launch_overlay_setup_folder_message">%1$s solo puede guardar junto a los juegos en una carpeta que se le haya dado. En %1$s, abre Game > Load > Pick Folder y elige %2$s. Elegirla una vez cubre todos los juegos que contiene. Hasta entonces, las partidas de este juego no se sincronizan.</string>
     <string name="ui_launch_overlay_setup_folder_play_label">Jugar ahora</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">Las partidas se sincronizan cuando elijas la carpeta</string>
     <string name="ui_launch_overlay_save_folder_title">%1$s guarda en otro lugar</string>
@@ -1422,6 +1422,12 @@
     <string name="ui_client_cert_password_error_unreadable">Este archivo no es un certificado .p12 o .pfx legible.</string>
     <string name="ui_client_cert_password_error_expired">Este certificado ha caducado.</string>
     <string name="ui_client_cert_password_error_unsupported_key">Este dispositivo no puede guardar este tipo de clave. Usa una clave RSA o EC.</string>
+    <string name="ui_quick_settings_page_controllers">Mandos</string>
+    <string name="ui_quick_settings_group_controller_seats">Jugadores</string>
+    <string name="ui_quick_settings_controllers_player">Jugador %1$d</string>
+    <string name="ui_quick_settings_controllers_open_seat">Sin mando</string>
+    <string name="ui_quick_settings_controllers_default_name">Mando</string>
+    <string name="ui_quick_settings_controllers_reseat">Elegir jugadores de nuevo</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">Energía</string>

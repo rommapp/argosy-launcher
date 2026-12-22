@@ -1408,7 +1408,7 @@
     <string name="ui_launch_overlay_makeroom_saving">Сохранение</string>
     <string name="ui_launch_overlay_makeroom_closed">Закрыто</string>
     <string name="ui_launch_overlay_setup_folder_title">Настройте %1$s для синхронизации сохранений</string>
-    <string name="ui_launch_overlay_setup_folder_message">%1$s сохраняет рядом с играми только в папке, к которой ему дали доступ. В %1$s откройте Game > Load > Pick Folder и выберите %2$s. До этого сохранения этой игры не синхронизируются.</string>
+    <string name="ui_launch_overlay_setup_folder_message">%1$s сохраняет рядом с играми только в папке, к которой ему дали доступ. В %1$s откройте Game > Load > Pick Folder и выберите %2$s. Достаточно выбрать её один раз, и это охватит все игры внутри. До этого сохранения этой игры не синхронизируются.</string>
     <string name="ui_launch_overlay_setup_folder_play_label">Играть сейчас</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">Сохранения начнут синхронизироваться, когда папка будет выбрана</string>
     <string name="ui_launch_overlay_save_folder_title">%1$s сохраняет в другое место</string>
@@ -1440,6 +1440,12 @@
     <string name="ui_client_cert_password_error_unreadable">Файл не является читаемым сертификатом .p12 или .pfx.</string>
     <string name="ui_client_cert_password_error_expired">Срок действия сертификата истёк.</string>
     <string name="ui_client_cert_password_error_unsupported_key">Устройство не может сохранить ключ этого типа. Используйте ключ RSA или EC.</string>
+    <string name="ui_quick_settings_page_controllers">Контроллеры</string>
+    <string name="ui_quick_settings_group_controller_seats">Игроки</string>
+    <string name="ui_quick_settings_controllers_player">Игрок %1$d</string>
+    <string name="ui_quick_settings_controllers_open_seat">Нет контроллера</string>
+    <string name="ui_quick_settings_controllers_default_name">Контроллер</string>
+    <string name="ui_quick_settings_controllers_reseat">Выбрать игроков заново</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">Питание</string>

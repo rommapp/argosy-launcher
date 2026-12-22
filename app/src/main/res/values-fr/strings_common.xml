@@ -1401,7 +1401,7 @@
     <string name="ui_launch_overlay_makeroom_saving">Sauvegarde en cours</string>
     <string name="ui_launch_overlay_makeroom_closed">Fermé</string>
     <string name="ui_launch_overlay_setup_folder_title">Configurer %1$s pour la synchro des sauvegardes</string>
-    <string name="ui_launch_overlay_setup_folder_message">%1$s ne peut sauvegarder à côté des jeux que dans un dossier qui lui a été donné. Dans %1$s, ouvrez Game > Load > Pick Folder et choisissez %2$s. D\'ici là, les sauvegardes de ce jeu ne sont pas synchronisées.</string>
+    <string name="ui_launch_overlay_setup_folder_message">%1$s ne peut sauvegarder à côté des jeux que dans un dossier qui lui a été donné. Dans %1$s, ouvrez Game > Load > Pick Folder et choisissez %2$s. Le choisir une fois suffit pour tous les jeux qu\'il contient. D\'ici là, les sauvegardes de ce jeu ne sont pas synchronisées.</string>
     <string name="ui_launch_overlay_setup_folder_play_label">Jouer maintenant</string>
     <string name="ui_launch_overlay_setup_folder_play_subtitle">Les sauvegardes se synchronisent une fois le dossier choisi</string>
     <string name="ui_launch_overlay_save_folder_title">%1$s sauvegarde ailleurs</string>
@@ -1433,6 +1433,12 @@
     <string name="ui_client_cert_password_error_unreadable">Ce fichier n\'est pas un certificat .p12 ou .pfx lisible.</string>
     <string name="ui_client_cert_password_error_expired">Ce certificat a expiré.</string>
     <string name="ui_client_cert_password_error_unsupported_key">Cet appareil ne peut pas stocker ce type de clé. Utilisez une clé RSA ou EC.</string>
+    <string name="ui_quick_settings_page_controllers">Manettes</string>
+    <string name="ui_quick_settings_group_controller_seats">Joueurs</string>
+    <string name="ui_quick_settings_controllers_player">Joueur %1$d</string>
+    <string name="ui_quick_settings_controllers_open_seat">Aucune manette</string>
+    <string name="ui_quick_settings_controllers_default_name">Manette</string>
+    <string name="ui_quick_settings_controllers_reseat">Choisir à nouveau les joueurs</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">Alimentation</string>

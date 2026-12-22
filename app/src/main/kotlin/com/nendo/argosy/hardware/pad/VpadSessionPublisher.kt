@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.InputDevice
 import android.view.KeyEvent
 import com.nendo.argosy.DualScreenManagerHolder
+import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isArgosyVirtual
@@ -53,7 +54,8 @@ data class ExternalFront(val packageName: String, val displayId: Int)
 
 /**
  * What a game slot reports about its session's pads: whether its game screen is in front, whether
- * a menu or capture there takes the keys, and the mapping of each physical pad by controller id.
+ * a menu or capture there takes the keys, the mapping of each physical pad by controller id, and
+ * the hotkey combos that fire for each pad, as HotkeyManager.firingCombos gives them.
  */
 data class PadSessionReport(
     val gameId: Long,
@@ -61,12 +63,14 @@ data class PadSessionReport(
     val displayId: Int,
     val inFront: Boolean,
     val suspended: Boolean,
-    val mappings: Map<String, Map<InputSource, Int>>
+    val mappings: Map<String, Map<InputSource, Int>>,
+    val hotkeyCombos: Map<String, List<List<Int>>> = emptyMap()
 )
 
 /**
  * The main process's single writer of the session fields of the pad daemon's `config.json`: which
- * mapping applies to the pads now, and which keys the daemon forwards raw for hotkeys.
+ * mapping applies to the pads now, which keys the daemon forwards raw for hotkeys, and which live
+ * combos keep their completing press off the Pn.
  */
 @Singleton
 class VpadSessionPublisher @Inject constructor(
@@ -79,6 +83,7 @@ class VpadSessionPublisher @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val externalFront = MutableStateFlow<ExternalFront?>(null)
     private val slotReports = MutableStateFlow<Map<Int, PadSessionReport>>(emptyMap())
+    private val foreignAppInFront = MutableStateFlow(false)
     private val _accessibilityBound = MutableStateFlow(false)
     private var started = false
 
@@ -89,11 +94,21 @@ class VpadSessionPublisher @Inject constructor(
 
     fun onAccessibilityBound(bound: Boolean) {
         _accessibilityBound.value = bound
-        if (!bound) externalFront.value = null
+        if (!bound) {
+            externalFront.value = null
+            foreignAppInFront.value = false
+        }
     }
 
     fun onExternalFront(front: ExternalFront?) {
         externalFront.value = front
+    }
+
+    /**
+     * Whether the system Back combo and guide act now, as SystemHotkeyDetector reads it.
+     */
+    fun onForeignAppInFront(inFront: Boolean) {
+        foreignAppInFront.value = inFront
     }
 
     fun onSlotReport(slotIndex: Int, report: PadSessionReport) = slotReports.update { it + (slotIndex to report) }
@@ -124,7 +139,45 @@ class VpadSessionPublisher @Inject constructor(
                         .onFailure { Logger.warn(TAG, "session not written", it) }
                 }
         }
+        scope.launch {
+            combine(
+                controlsPreferences.preferences,
+                _accessibilityBound,
+                foreignAppInFront,
+                VirtualPads.status.map { status -> status.pads.map { it.controllerId }.toSet() }.distinctUntilChanged(),
+                inGameCombos()
+            ) { prefs, bound, foreign, padIds, inGame ->
+                LiveCombos.resolve(
+                    systemFor = { controllerId -> systemCombos(prefs, prefs.controllerProfiles.forController(controllerId)) },
+                    systemReaderBound = bound,
+                    foreignAppInFront = foreign,
+                    padIds = padIds,
+                    inGame = inGame
+                )
+            }
+                .distinctUntilChanged()
+                .collectLatest { combos ->
+                    runCatching { VpadConfig.writeLiveCombos(dir, combos) }
+                        .onFailure { Logger.warn(TAG, "live combos not written", it) }
+                }
+        }
     }
+
+    private fun inGameCombos(): Flow<Map<String, List<List<Int>>>?> =
+        combine(slotReports, companionKeyFocus()) { reports, companionFocus ->
+            reports.values.firstOrNull { it.inFront }
+                ?.takeIf { !it.suspended && !companionFocus }
+                ?.hotkeyCombos
+        }.distinctUntilChanged()
+
+    private fun systemCombos(prefs: ControlsPreferences, profile: ControllerProfile) = SystemHotkeyConfig.resolve(
+        enabled = prefs.systemHotkeysEnabled,
+        customHome = prefs.systemHomeCombo,
+        customBack = prefs.systemBackCombo,
+        swapAB = profile.swapAB,
+        swapStartSelect = profile.swapStartSelect,
+        customScreenshot = prefs.systemScreenshotCombo
+    )
 
     private fun sessionOf(
         reports: Map<Int, PadSessionReport>,

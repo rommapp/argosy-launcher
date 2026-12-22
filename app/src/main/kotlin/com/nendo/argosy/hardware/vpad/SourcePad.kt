@@ -37,8 +37,9 @@ class HidSource(val pad: NsoHidPad, private val translator: PadTranslator) {
         return translator.neutral()
     }
 
-    fun configure(remap: PadRemap?, actionKeys: Set<Int>): List<OutEvent> {
+    fun configure(remap: PadRemap?, actionKeys: Set<Int>, liveCombos: List<EatenCombo>): List<OutEvent> {
         translator.actionKeys = actionKeys
+        translator.liveCombos = liveCombos
         return translator.applyRemap(remap)
     }
 }
@@ -72,14 +73,15 @@ class SourcePad(
     fun neutral(): List<OutEvent> = nodes.flatMap { it.translator.neutral() } + hid?.neutral().orEmpty()
 
     /**
-     * Applies the session [remap], null for identity, and the raw hotkey [actionKeys] to every
-     * source of this pad, returning what changes on its Pn now.
+     * Applies the session [remap], null for identity, the raw hotkey [actionKeys] and the
+     * [liveCombos] kept off the Pn to every source of this pad, returning what changes on its Pn now.
      */
-    fun configure(remap: PadRemap?, actionKeys: Set<Int>): List<OutEvent> =
+    fun configure(remap: PadRemap?, actionKeys: Set<Int>, liveCombos: List<EatenCombo>): List<OutEvent> =
         nodes.flatMap { node ->
             node.translator.actionKeys = actionKeys
+            node.translator.liveCombos = liveCombos
             node.translator.applyRemap(remap)
-        } + hid?.configure(remap, actionKeys).orEmpty()
+        } + hid?.configure(remap, actionKeys, liveCombos).orEmpty()
 
     fun release() {
         nodes.forEach { node ->

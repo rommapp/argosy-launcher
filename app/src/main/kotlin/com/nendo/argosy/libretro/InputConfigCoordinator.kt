@@ -30,7 +30,8 @@ class InputConfigCoordinator(
     private val controllerTypeForPort: (Int) -> Int?,
     private val scope: CoroutineScope,
     private val onHotkeysResolved: (List<HotkeyEntity>) -> Unit = {},
-    private val onMappingsResolved: (Map<String, Map<InputSource, Int>>) -> Unit = {}
+    private val onMappingsResolved: (Map<String, Map<InputSource, Int>>) -> Unit = {},
+    private val onFiringCombos: (Map<String, List<List<Int>>>) -> Unit = {}
 ) {
     lateinit var hotkeyManager: HotkeyManager
         private set
@@ -41,7 +42,7 @@ class InputConfigCoordinator(
         private set
 
     fun initialize(onControllerOrderLoaded: (List<ControllerOrderEntity>) -> Unit = {}) {
-        hotkeyManager = HotkeyManager(inputConfigRepository, scope)
+        hotkeyManager = HotkeyManager(inputConfigRepository, scope, onFiringCombos)
 
         scope.launch {
             inputConfigRepository.clearAutoDetectedMappings()

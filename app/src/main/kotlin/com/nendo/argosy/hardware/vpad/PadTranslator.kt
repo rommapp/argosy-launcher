@@ -42,6 +42,8 @@ class PadTranslator(
     private val triggerValues = mutableMapOf<TriggerSide, Int>()
     private val triggerOut = mutableMapOf<TriggerSide, Int>()
     private val triggerPressed = mutableSetOf<TriggerSide>()
+    private val rawHolds = mutableMapOf<String, Int>()
+    private val eatenSources = mutableSetOf<String>()
     private var hatAxisX = 0
     private var hatAxisY = 0
     private var lastHatX = 0
@@ -55,6 +57,13 @@ class PadTranslator(
      * Android keycodes forwarded raw as [OutEvent.Target.ACTION] events.
      */
     var actionKeys: Set<Int> = emptySet()
+
+    /**
+     * The live combos read for each new press. A press that completes one, or whose keycode an
+     * eaten press already holds, never reaches the Pn, and its release emits nothing there. A
+     * change keeps every press already decided as it was.
+     */
+    var liveCombos: List<EatenCombo> = emptyList()
 
     /**
      * Android keycode labels held right now, after the source key layout and before any remap.
@@ -102,6 +111,8 @@ class PadTranslator(
         triggerValues.clear()
         triggerOut.clear()
         triggerPressed.clear()
+        rawHolds.clear()
+        eatenSources.clear()
         hatAxisX = 0
         hatAxisY = 0
         (VirtualPadLayout.STICK_AXES.values + VirtualPadLayout.ABS_GAS + VirtualPadLayout.ABS_BRAKE).forEach {
@@ -125,8 +136,34 @@ class PadTranslator(
     private fun padKey(label: String, keyCode: Int, down: Boolean) {
         val source = "key:$label"
         forwardAction(source, keyCode, down)
-        if (down) press(source, remap?.keyOutput(keyCode) ?: keyCode, keyCode) else release(source)
+        if (down) {
+            if (!rawDown(source, keyCode)) press(source, remap?.keyOutput(keyCode) ?: keyCode, keyCode)
+        } else {
+            rawUp(source)
+            release(source)
+        }
     }
+
+    private fun rawDown(source: String, keyCode: Int): Boolean {
+        if (source in rawHolds) return source in eatenSources
+        val heldBefore = rawHolds.values.toSet()
+        val eatenKeys = eatenSources.mapNotNullTo(mutableSetOf()) { rawHolds[it] }
+        rawHolds[source] = keyCode
+        val eaten = keyCode in eatenKeys || liveCombos.any { it.completedBy(keyCode, heldBefore) }
+        if (eaten) eatenSources += source
+        return eaten
+    }
+
+    private fun rawUp(source: String) {
+        rawHolds.remove(source)
+        eatenSources.remove(source)
+    }
+
+    private fun triggerSource(side: TriggerSide) = "trigger:${side.name}"
+
+    private fun triggerEaten(side: TriggerSide): Boolean = eatenSources.any { rawHolds[it] == side.keyCode }
+
+    private fun axisEaten(axis: Int): Boolean = TriggerSide.entries.any { axis in it.axes && triggerEaten(it) }
 
     private fun passthrough(code: Int, down: Boolean) {
         if (down) {
@@ -211,11 +248,12 @@ class PadTranslator(
             val emitted = if (invert) VirtualPadLayout.TRIGGER_MAX - scaled else scaled
             val side = TriggerSide.ofAbs(out) ?: return
             triggerValues[side] = emitted
-            if (remap == null && side !in forcedTriggers) {
+            val edge = triggerEdge(side, emitted)
+            if (remap == null && side !in forcedTriggers && !triggerEaten(side)) {
                 pending += OutEvent(OutEvent.Target.PAD, EV_ABS, out, emitted)
                 triggerOut[side] = emitted
             }
-            onTrigger(side, emitted)
+            onTrigger(side, emitted, edge)
             return
         }
         when (label) {
@@ -240,33 +278,43 @@ class PadTranslator(
         listOf(true, false).forEach { positive ->
             val source = "axis:$axis:$positive"
             val beyond = if (positive) value > InputSource.ANALOG_THRESHOLD else value < -InputSource.ANALOG_THRESHOLD
-            val output = remap?.analogOutput(axis, positive)?.takeIf { beyond }
+            val output = remap?.analogOutput(axis, positive)?.takeIf { beyond && !axisEaten(axis) }
             val current = pressedAs[source]
             if (current != null && current.output != output) release(source)
             if (output != null) press(source, output, KeyEvent.KEYCODE_UNKNOWN)
         }
     }
 
-    private fun onTrigger(side: TriggerSide, value: Int) {
+    private fun triggerEdge(side: TriggerSide, value: Int): Boolean? {
         val normalized = value / VirtualPadLayout.TRIGGER_MAX.toFloat()
-        side.axes.forEach { onAnalog(it, normalized) }
         val was = side in triggerPressed
         val now = if (was) {
             normalized > TriggerAxisKeyEmitter.RELEASE_THRESHOLD
         } else {
             normalized > TriggerAxisKeyEmitter.PRESS_THRESHOLD
         }
-        if (now != was) {
-            if (now) triggerPressed += side else triggerPressed -= side
-            forwardAction("trigger:${side.name}", side.keyCode, now)
+        if (now == was) return null
+        if (now) {
+            triggerPressed += side
+            rawDown(triggerSource(side), side.keyCode)
+        } else {
+            triggerPressed -= side
+            rawUp(triggerSource(side))
         }
+        return now
+    }
+
+    private fun onTrigger(side: TriggerSide, value: Int, edge: Boolean?) {
+        val normalized = value / VirtualPadLayout.TRIGGER_MAX.toFloat()
+        side.axes.forEach { onAnalog(it, normalized) }
+        edge?.let { forwardAction(triggerSource(side), side.keyCode, it) }
         evaluateTriggerKey(side)
     }
 
     private fun evaluateTriggerKey(side: TriggerSide) {
-        val source = "trigger:${side.name}"
+        val source = triggerSource(side)
         val active = remap?.takeIf { !it.passesTrigger(side) && !it.bindsAnyAxis(side.axes) }
-        val output = active?.keyOutput(side.keyCode)?.takeIf { side in triggerPressed }
+        val output = active?.keyOutput(side.keyCode)?.takeIf { side in triggerPressed && !triggerEaten(side) }
         val current = pressedAs[source]
         if (current != null && current.output != output) release(source)
         if (output != null) press(source, output, side.keyCode)
@@ -296,7 +344,7 @@ class PadTranslator(
     private fun flushTriggers() {
         TriggerSide.entries.forEach { side ->
             val passes = remap?.passesTrigger(side) ?: true
-            val analog = if (passes) triggerValues[side] ?: 0 else 0
+            val analog = if (passes && !triggerEaten(side)) triggerValues[side] ?: 0 else 0
             val wanted = if (side in forcedTriggers) VirtualPadLayout.TRIGGER_MAX else analog
             if (wanted == (triggerOut[side] ?: 0)) return@forEach
             triggerOut[side] = wanted

@@ -177,7 +177,7 @@ class SystemHotkeyDetector(
     }
 
     private fun completes(combo: List<Int>, keyCode: Int): Boolean =
-        combo.size >= SystemHotkeyCombos.MIN_KEYS && keyCode == combo.last() && held.containsAll(combo)
+        ComboCompletion.lastKeyCompletes(combo, keyCode, held)
 
     private fun fireScreenshot(keyCode: Int): Boolean {
         cancelHome()

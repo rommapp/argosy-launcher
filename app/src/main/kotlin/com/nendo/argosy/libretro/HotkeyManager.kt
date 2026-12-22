@@ -7,15 +7,22 @@ import com.nendo.argosy.data.local.entity.CoreInputMode
 import com.nendo.argosy.data.local.entity.HotkeyAction
 import com.nendo.argosy.data.local.entity.HotkeyEntity
 import com.nendo.argosy.data.repository.InputConfigRepository
+import com.nendo.argosy.hardware.ComboCompletion
+import com.nendo.argosy.hardware.vpad.EatenCombos
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 
+/**
+ * Matches pressed keys against the resolved in-game hotkeys. [onFiringCombos] receives
+ * [firingCombos] whenever the hotkeys, the player 1 rule or the platform-mapped buttons change.
+ */
 class HotkeyManager(
     private val inputConfigRepository: InputConfigRepository,
-    private val scope: CoroutineScope? = null
+    private val scope: CoroutineScope? = null,
+    private val onFiringCombos: (Map<String, List<List<Int>>>) -> Unit = {}
 ) {
     private var hotkeys: List<HotkeyConfig> = emptyList()
     private val pressedKeys = mutableSetOf<Int>()
@@ -61,19 +68,54 @@ class HotkeyManager(
                 coreInputMode = entity.coreInputMode
             )
         }
+        onFiringCombos(firingCombos())
     }
 
     fun setLimitToPlayer1(limit: Boolean) {
         limitToPlayer1 = limit
+        onFiringCombos(firingCombos())
     }
 
     fun setPlayer1ControllerId(controllerId: String?) {
         player1ControllerId = controllerId
+        onFiringCombos(firingCombos())
     }
 
     fun setPlatformMappedButtons(buttonsByController: Map<String, Set<Int>>) {
         platformMappedButtonsByController = buttonsByController
+        onFiringCombos(firingCombos())
     }
+
+    /**
+     * The key sets whose completing press [onKeyDown] matches, per controller id that a hotkey, the
+     * player 1 rule or a platform mapping names, and under [EatenCombos.ANY_CONTROLLER] for any
+     * other pad. Each set is sorted.
+     */
+    fun firingCombos(): Map<String, List<List<Int>>> {
+        val named = platformMappedButtonsByController.keys + listOfNotNull(player1ControllerId) +
+            hotkeys.mapNotNull { it.controllerId }
+        return named.associateWith { firingCombosFor(it) } + (EatenCombos.ANY_CONTROLLER to firingCombosFor(null))
+    }
+
+    private fun firingCombosFor(controllerId: String?): List<List<Int>> {
+        if (ignoresController(controllerId)) return emptyList()
+        return hotkeys
+            .filter { hotkey ->
+                reaches(hotkey, controllerId) && hotkey.keyCodes.isNotEmpty() &&
+                    hotkey.keyCodes.all(::isHotkeyKey) && !yieldsToGameplay(hotkey, controllerId)
+            }
+            .map { it.keyCodes.sorted() }
+            .distinct()
+    }
+
+    private fun ignoresController(controllerId: String?): Boolean =
+        limitToPlayer1 && player1ControllerId != null && controllerId != player1ControllerId
+
+    private fun reaches(hotkey: HotkeyConfig, controllerId: String?): Boolean =
+        hotkey.isEnabled && (hotkey.controllerId == null || hotkey.controllerId == controllerId)
+
+    private fun yieldsToGameplay(hotkey: HotkeyConfig, controllerId: String?): Boolean =
+        hotkey.keyCodes.size == 1 && isPlatformMappedButton(hotkey.keyCodes.first(), controllerId)
 
     /**
      * Register the dispatcher used for async firing (hold-timer completion and
@@ -87,25 +129,16 @@ class HotkeyManager(
 
     fun onKeyDown(keyCode: Int, controllerId: String?): HotkeyConfig? {
         if (!isHotkeyKey(keyCode)) return null
-
-        if (limitToPlayer1 && player1ControllerId != null && controllerId != player1ControllerId) {
-            return null
-        }
+        if (ignoresController(controllerId)) return null
 
         val alreadyPressed = pressedKeys.toSet()
         pressedKeys.add(keyCode)
         triggeredConfig = null
 
         val newlyMatched = hotkeys.filter { hotkey ->
-            if (!hotkey.isEnabled) return@filter false
-            if (hotkey.controllerId != null && hotkey.controllerId != controllerId) return@filter false
-            if (hotkey.keyCodes.isEmpty()) return@filter false
-            if (!pressedKeys.containsAll(hotkey.keyCodes)) return@filter false
-            if (alreadyPressed.containsAll(hotkey.keyCodes)) return@filter false
-            if (hotkey.keyCodes.size == 1 && isPlatformMappedButton(hotkey.keyCodes.first(), controllerId)) {
-                return@filter false
-            }
-            true
+            reaches(hotkey, controllerId) &&
+                ComboCompletion.anyOrderCompletes(hotkey.keyCodes, keyCode, alreadyPressed) &&
+                !yieldsToGameplay(hotkey, controllerId)
         }
 
         if (newlyMatched.isEmpty()) return null
@@ -136,9 +169,7 @@ class HotkeyManager(
      */
     fun isPotentialComboKey(keyCode: Int, controllerId: String?): Boolean {
         if (!isHotkeyKey(keyCode)) return false
-        if (limitToPlayer1 && player1ControllerId != null && controllerId != player1ControllerId) {
-            return false
-        }
+        if (ignoresController(controllerId)) return false
         if (keyCode in pendingComboKeyCodes) return true
         return hotkeys.any { hotkey ->
             hotkey.isEnabled &&
@@ -170,9 +201,7 @@ class HotkeyManager(
      */
     fun isMenuToggleKey(keyCode: Int, controllerId: String?): Boolean {
         if (!isHotkeyKey(keyCode)) return false
-        if (limitToPlayer1 && player1ControllerId != null && controllerId != player1ControllerId) {
-            return false
-        }
+        if (ignoresController(controllerId)) return false
         if (isPlatformMappedButton(keyCode, controllerId)) return false
         return hotkeys.any { hotkey ->
             hotkey.isEnabled &&

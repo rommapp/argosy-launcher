@@ -109,9 +109,7 @@ class FocusAccessibilityService : AccessibilityService() {
         ),
         hotkeys = SystemHotkeyDetector(
             config = { deviceId -> systemHotkeysFor(deviceId) },
-            foreignAppInFront = {
-                foreground.otherAppInFront && !quickPanelOverlay.isOpen.value && !resumeOverlay.isOpen.value
-            },
+            foreignAppInFront = ::foreignAppInFront,
             scheduleHold = { task, delayMs -> handler.postDelayed(task, delayMs) },
             cancelHold = handler::removeCallbacks,
             perform = ::performSystemHotkey,
@@ -193,7 +191,11 @@ class FocusAccessibilityService : AccessibilityService() {
         val inFront = foreground.otherAppInFront && externalSessionInFront()
         val front = foreground.foregroundPackage?.takeIf { inFront }?.let { ExternalFront(it, gameDisplayId()) }
         padSessions.onExternalFront(front)
+        padSessions.onForeignAppInFront(foreignAppInFront())
     }
+
+    private fun foreignAppInFront(): Boolean =
+        foreground.otherAppInFront && !quickPanelOverlay.isOpen.value && !resumeOverlay.isOpen.value
 
     override fun onDestroy() {
         if (::padSessions.isInitialized) padSessions.onAccessibilityBound(false)

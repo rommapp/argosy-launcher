@@ -424,7 +424,8 @@ private class PadDaemon(
 
     private fun configure(pad: SourcePad) {
         val keys = if (actionCodesFree) session.hotkeys else emptySet()
-        val events = pad.configure(session.remapFor(pad.controllerId), keys)
+        val combos = if (actionCodesFree) session.combosFor(pad.controllerId) else emptyList()
+        val events = pad.configure(session.remapFor(pad.controllerId), keys, combos)
         if (events.isNotEmpty() && pad.player > 0) outputs?.emit(pad.player, events)
     }
 

@@ -12,7 +12,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Keeps the main process told whether this game screen is in front, whether a menu or capture on
- * it takes the keys ([keysTaken], read as snapshot state), and the mapping of each physical pad.
+ * it takes the keys ([keysTaken], read as snapshot state), the mapping of each physical pad, and
+ * the hotkey combos that fire for each pad.
  */
 class PadSessionReporter(
     private val scope: CoroutineScope,
@@ -24,20 +25,22 @@ class PadSessionReporter(
 ) {
     private val inFront = MutableStateFlow(false)
     private val mappings = MutableStateFlow<Map<String, Map<InputSource, Int>>>(emptyMap())
+    private val hotkeyCombos = MutableStateFlow<Map<String, List<List<Int>>>>(emptyMap())
     private var started = false
 
     fun start() {
         if (started) return
         started = true
         scope.launch {
-            combine(inFront, mappings, snapshotFlow { keysTaken() }) { front, padMappings, taken ->
+            combine(inFront, mappings, hotkeyCombos, snapshotFlow { keysTaken() }) { front, padMappings, combos, taken ->
                 PadSessionReport(
                     gameId = gameId(),
                     platformSlug = platformSlug().takeIf { it.isNotEmpty() },
                     displayId = displayId(),
                     inFront = front,
                     suspended = taken,
-                    mappings = padMappings
+                    mappings = padMappings,
+                    hotkeyCombos = combos
                 )
             }
                 .distinctUntilChanged()
@@ -51,5 +54,9 @@ class PadSessionReporter(
 
     fun onMappings(resolved: Map<String, Map<InputSource, Int>>) {
         mappings.value = resolved
+    }
+
+    fun onHotkeyCombos(firing: Map<String, List<List<Int>>>) {
+        hotkeyCombos.value = firing
     }
 }

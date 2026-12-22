@@ -3,6 +3,7 @@ package com.nendo.argosy.hardware.vpad
 import android.view.KeyEvent
 import com.nendo.argosy.data.repository.InputSource
 import com.nendo.argosy.data.repository.RetroButton
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -109,6 +110,59 @@ class VpadConfigTest {
     @Test
     fun `no field is owned twice`() {
         assertTrue((ConfigOwner.MAIN.keys intersect ConfigOwner.SLOT.keys).isEmpty())
+    }
+
+    @Test
+    fun `main owns the live combos and a slot cannot set them`() {
+        assertTrue(VpadConfig.LIVE_COMBOS_KEY in ConfigOwner.MAIN.keys)
+        assertThrows(IllegalArgumentException::class.java) {
+            VpadConfig.merge(JSONObject(), ConfigOwner.SLOT, mapOf(VpadConfig.LIVE_COMBOS_KEY to JSONObject()))
+        }
+    }
+
+    @Test
+    fun `live combos round-trip beside the session fields and survive a session write`() {
+        val dir = createTempDirectory("vpad_combos").toFile()
+        val combos = mapOf(
+            PAD to listOf(
+                EatenCombo(ComboKind.LAST_COMPLETES, listOf(KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_B)),
+                EatenCombo(ComboKind.SINGLE, listOf(KeyEvent.KEYCODE_BUTTON_MODE))
+            ),
+            EatenCombos.ANY_CONTROLLER to listOf(
+                EatenCombo(ComboKind.ANY_ORDER, listOf(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1))
+            )
+        )
+        VpadConfig.writeMode(dir, VpadMode.GATEKEEPER)
+
+        VpadConfig.writeLiveCombos(dir, combos)
+        VpadConfig.writeSession(dir, VpadForeground(active = true), VpadPadSession("snes", 1L, mapOf(PAD to swapped)))
+
+        val session = VpadSessionJson.parse(VpadConfig.read(dir))
+        assertEquals(combos, session.liveCombos)
+        assertEquals(combos.getValue(PAD), session.combosFor(PAD))
+        assertEquals(combos.getValue(EatenCombos.ANY_CONTROLLER), session.combosFor("1406:8201:other"))
+        assertEquals(VpadMode.GATEKEEPER, VpadConfig.mode(VpadConfig.read(dir)))
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun `an unknown kind or malformed key list is dropped and a missing field reads as none`() {
+        val config = JSONObject().put(
+            VpadConfig.LIVE_COMBOS_KEY,
+            JSONObject().put(
+                PAD,
+                JSONArray()
+                    .put(JSONObject().put("kind", "hold").put("keys", JSONArray(listOf(KeyEvent.KEYCODE_BUTTON_A))))
+                    .put(JSONObject().put("kind", ComboKind.SINGLE.token).put("keys", JSONArray()))
+                    .put(JSONObject().put("kind", ComboKind.SINGLE.token).put("keys", JSONArray(listOf(KeyEvent.KEYCODE_BUTTON_MODE))))
+            )
+        ).toString()
+
+        assertEquals(
+            listOf(EatenCombo(ComboKind.SINGLE, listOf(KeyEvent.KEYCODE_BUTTON_MODE))),
+            VpadSessionJson.parse(config).combosFor(PAD)
+        )
+        assertTrue(VpadSessionJson.parse("{}").combosFor(PAD).isEmpty())
     }
 
     @Test

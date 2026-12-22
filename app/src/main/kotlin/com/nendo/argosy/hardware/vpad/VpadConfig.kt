@@ -23,7 +23,16 @@ enum class VpadMode(val token: String) {
  * owns the mapping of the session it holds, which main writes on its behalf.
  */
 enum class ConfigOwner(val keys: Set<String>) {
-    MAIN(setOf(VpadConfig.MODE_KEY, VpadConfig.SAVED_ORDER_KEY, VpadRestart.KEY, VpadConfig.HOTKEYS_KEY, VpadConfig.FOREGROUND_KEY)),
+    MAIN(
+        setOf(
+            VpadConfig.MODE_KEY,
+            VpadConfig.SAVED_ORDER_KEY,
+            VpadRestart.KEY,
+            VpadConfig.HOTKEYS_KEY,
+            VpadConfig.FOREGROUND_KEY,
+            VpadConfig.LIVE_COMBOS_KEY
+        )
+    ),
     SLOT(setOf(VpadConfig.MAPPINGS_KEY, VpadConfig.SESSION_INTENT_KEY))
 }
 
@@ -36,6 +45,7 @@ object VpadConfig {
     const val SAVED_ORDER_KEY = "savedOrder"
     const val HOTKEYS_KEY = "hotkeys"
     const val FOREGROUND_KEY = "foreground"
+    const val LIVE_COMBOS_KEY = "liveCombos"
     const val MAPPINGS_KEY = "mappings"
     const val SESSION_INTENT_KEY = "sessionIntent"
     const val SEQ_KEY = "seq"
@@ -70,6 +80,10 @@ object VpadConfig {
 
     fun writeHotkeys(dir: File, keyCodes: Set<Int>) = update(dir) { config ->
         merge(config, ConfigOwner.MAIN, mapOf(HOTKEYS_KEY to VpadSessionJson.hotkeys(keyCodes)))
+    }
+
+    fun writeLiveCombos(dir: File, combos: Map<String, List<EatenCombo>>) = update(dir) { config ->
+        merge(config, ConfigOwner.MAIN, mapOf(LIVE_COMBOS_KEY to EatenCombos.toJson(combos)))
     }
 
     /**

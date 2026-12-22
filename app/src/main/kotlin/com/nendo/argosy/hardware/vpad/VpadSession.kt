@@ -30,13 +30,17 @@ data class VpadPadSession(
 )
 
 /**
- * What the daemon reads from `config.json` for remaps and raw hotkeys.
+ * What the daemon reads from `config.json` for remaps, raw hotkeys and the live combos whose
+ * completing press stays off the Pn.
  */
 data class VpadSessionConfig(
     val foreground: VpadForeground = VpadForeground(),
     val pads: VpadPadSession? = null,
-    val hotkeys: Set<Int> = emptySet()
+    val hotkeys: Set<Int> = emptySet(),
+    val liveCombos: Map<String, List<EatenCombo>> = emptyMap()
 ) {
+    fun combosFor(controllerId: String): List<EatenCombo> = EatenCombos.forController(liveCombos, controllerId)
+
     /**
      * The remap for the pad with [controllerId], or null for identity.
      */
@@ -74,7 +78,8 @@ object VpadSessionJson {
             pads = parsePads(root),
             hotkeys = root.optJSONArray(VpadConfig.HOTKEYS_KEY)?.let { array ->
                 (0 until array.length()).mapNotNull { array.optInt(it, -1).takeIf { code -> code > 0 } }.toSet()
-            }.orEmpty()
+            }.orEmpty(),
+            liveCombos = EatenCombos.parse(root.optJSONObject(VpadConfig.LIVE_COMBOS_KEY))
         )
     }
 

@@ -797,7 +797,8 @@ open class LibretroActivity : ComponentActivity() {
             onHotkeysResolved = { hotkeys ->
                 if (::retroView.isInitialized) retroView.sunSensorEnabled = SunLevel.isBound(hotkeys)
             },
-            onMappingsResolved = padSessionReporter::onMappings
+            onMappingsResolved = padSessionReporter::onMappings,
+            onFiringCombos = padSessionReporter::onHotkeyCombos
         )
         padSessionReporter.start()
         portResolver.setLaunchPad(

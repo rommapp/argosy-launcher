@@ -76,6 +76,7 @@ internal object SlotProtocol {
     const val KEY_IN_FRONT = "inFront"
     const val KEY_SUSPENDED = "suspended"
     const val KEY_MAPPINGS = "mappings"
+    const val KEY_HOTKEY_COMBOS = "hotkeyCombos"
 
     const val NONE = -1L
     const val NO_FPS = -1

@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.Display
 import android.view.KeyEvent
 import android.view.View
 import android.view.MotionEvent
@@ -129,7 +130,7 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
 
     private fun captureGameBehind() {
         val emulatorPackage = intent.getStringExtra(EXTRA_EMULATOR_PACKAGE) ?: return
-        val displayId = window.decorView.display?.displayId ?: return
+        val displayId = intent.getIntExtra(EXTRA_DISPLAY_ID, Display.DEFAULT_DISPLAY)
         lifecycleScope.launch {
             gameFrame = saveScreenshotCapture.currentFrame(emulatorPackage, displayId)
         }
@@ -197,6 +198,7 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
 
         private const val EXTRA_KEEP_SEATS = "keep_seats"
         private const val EXTRA_EMULATOR_PACKAGE = "emulator_package"
+        private const val EXTRA_DISPLAY_ID = "display_id"
 
         /**
          * Opens the seat screen on [displayId] above whatever holds that display. [keepSeats] starts
@@ -216,6 +218,7 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
                 )
                 putExtra(EXTRA_KEEP_SEATS, keepSeats)
                 emulatorPackage?.let { putExtra(EXTRA_EMULATOR_PACKAGE, it) }
+                putExtra(EXTRA_DISPLAY_ID, displayId)
             }
             val options = ActivityOptions.makeCustomAnimation(context, 0, 0).setLaunchDisplayId(displayId).toBundle()
             runCatching { context.startActivity(intent, options) }

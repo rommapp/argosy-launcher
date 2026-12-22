@@ -41,7 +41,7 @@ data class GamePlayRows(
 }
 
 /**
- * The Stream, Play on Screen and Active Variant rows of one screen's game Options menu. Each
+ * The rows of one screen's game Options menu that start, stream or swap the game. Each
  * screen holds its own instance and draws [GamePlayOptionsHost].
  */
 class GamePlayOptions private constructor(
@@ -87,7 +87,10 @@ class GamePlayOptions private constructor(
     ): Boolean {
         when (row.id) {
             GameOptionId.STREAM -> streamLauncher.open(gameId)
-            GameOptionId.PLAY_ON_DISPLAY -> rows.screens.getOrNull(row.slot)?.let { play.play(gameId, it.displayId) }
+            GameOptionId.RESUME, GameOptionId.PLAY -> play(gameId)
+            GameOptionId.DOWNLOAD -> play.start(GamePlayRequest(gameId, allowStream = false))
+            GameOptionId.PLAY_ON_DISPLAY ->
+                rows.screens.getOrNull(row.slot)?.let { play.start(GamePlayRequest(gameId, displayId = it.displayId)) }
             GameOptionId.ACTIVE_VARIANT -> deps.siblingChoice.openActiveVariant(scope, gameId, onVariantShown)
             else -> return false
         }

@@ -64,9 +64,9 @@ fun NavGraph(
         }
     }
     val playThroughDetails = remember(navController, argosyViewModel) {
-        PlayGameRoute { gameId, displayId ->
-            argosyViewModel.initiateGameLaunch(gameId, displayId = displayId)
-            navController.navigate(Screen.GameDetail.createRoute(gameId)) {
+        PlayGameRoute { request ->
+            argosyViewModel.initiateGameLaunch(request)
+            navController.navigate(Screen.GameDetail.createRoute(request.gameId)) {
                 launchSingleTop = true
             }
         }

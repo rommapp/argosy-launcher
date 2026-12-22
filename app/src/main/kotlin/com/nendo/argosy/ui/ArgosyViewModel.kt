@@ -863,7 +863,8 @@ class ArgosyViewModel @Inject constructor(
         val channelName: String? = null,
         val discId: Long? = null,
         val origin: LaunchOrigin = LaunchOrigin.INTERNAL,
-        val displayId: Int? = null
+        val displayId: Int? = null,
+        val allowStream: Boolean = true
     )
 
     private val _pendingLaunch = MutableStateFlow<PendingLaunch?>(null)
@@ -873,10 +874,17 @@ class ArgosyViewModel @Inject constructor(
         gameId: Long,
         channelName: String? = null,
         discId: Long? = null,
-        origin: LaunchOrigin = LaunchOrigin.INTERNAL,
-        displayId: Int? = null
+        origin: LaunchOrigin = LaunchOrigin.INTERNAL
     ) {
-        _pendingLaunch.value = PendingLaunch(gameId, channelName, discId, origin, displayId)
+        _pendingLaunch.value = PendingLaunch(gameId, channelName, discId, origin)
+    }
+
+    fun initiateGameLaunch(request: com.nendo.argosy.ui.screens.common.GamePlayRequest) {
+        _pendingLaunch.value = PendingLaunch(
+            gameId = request.gameId,
+            displayId = request.displayId,
+            allowStream = request.allowStream
+        )
     }
 
     fun consumePendingLaunch(): PendingLaunch? {

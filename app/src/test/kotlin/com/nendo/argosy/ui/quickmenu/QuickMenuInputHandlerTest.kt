@@ -20,7 +20,7 @@ class QuickMenuInputHandlerTest {
     private val handler = QuickMenuInputHandler(
         viewModel = viewModel,
         onGameSelect = {},
-        onGamePlay = PlayGameRoute { _, _ -> },
+        onGamePlay = PlayGameRoute { },
         onOpenSearch = {},
         onDismiss = {}
     )

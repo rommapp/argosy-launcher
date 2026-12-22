@@ -1275,15 +1275,20 @@ class GameDetailViewModel @Inject constructor(
      * Runs the page's main button: play, install, resume or download. [requestedElsewhere] marks a
      * press made on another screen that opened this page to carry it out. Such a download starts
      * however recently the page loaded, where one pressed on the page itself is ignored at first.
+     * [allowStream] is false for a download chosen where streaming comes first.
      */
-    fun primaryAction(origin: LaunchOrigin = LaunchOrigin.INTERNAL, requestedElsewhere: Boolean = false) {
+    fun primaryAction(
+        origin: LaunchOrigin = LaunchOrigin.INTERNAL,
+        requestedElsewhere: Boolean = false,
+        allowStream: Boolean = true
+    ) {
         val now = System.currentTimeMillis()
         if (now - lastActionTime < actionDebounceMs) return
         lastActionTime = now
 
         val state = _uiState.value
         if (state.running?.isClosing == true) return
-        if (state.stream?.leads == true) {
+        if (allowStream && state.stream?.leads == true) {
             streamLauncher.open(currentGameId)
             return
         }

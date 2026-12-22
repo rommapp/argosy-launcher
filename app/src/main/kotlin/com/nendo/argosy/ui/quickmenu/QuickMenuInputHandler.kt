@@ -208,7 +208,6 @@ class QuickMenuInputHandler(
             return InputResult.HANDLED
         }
         when (row.id) {
-            GameOptionId.RESUME, GameOptionId.PLAY, GameOptionId.DOWNLOAD -> onGamePlay(game.id)
             GameOptionId.FAVORITE -> viewModel.toggleFavorite(game.id)
             GameOptionId.DETAILS -> onGameSelect(game.id)
             GameOptionId.NOT_INTERESTED -> viewModel.toggleNotInterested(game.id)

@@ -252,7 +252,6 @@ class GameSetGameActions private constructor(
         closeMenu()
         if (playOptions.run(row, menu.gameId, menu.playRows, hooks.onGamePlay)) return InputResult.HANDLED
         when (row.id) {
-            GameOptionId.RESUME, GameOptionId.PLAY, GameOptionId.DOWNLOAD -> hooks.onGamePlay(menu.gameId)
             GameOptionId.DETAILS -> hooks.onGameSelect(menu.gameId)
             GameOptionId.ADD_TO_COLLECTION -> collectionPicker.show(menu.gameId)
             GameOptionId.MOVE_TO_DISPLAY -> {

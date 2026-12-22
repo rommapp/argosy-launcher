@@ -592,10 +592,10 @@ fun ArgosyApp(
     }
 
     val playFromQuickMenu = remember(navController, closeQuickMenu) {
-        com.nendo.argosy.ui.screens.common.PlayGameRoute { gameId, displayId ->
+        com.nendo.argosy.ui.screens.common.PlayGameRoute { request ->
             closeQuickMenu()
-            viewModel.initiateGameLaunch(gameId, displayId = displayId)
-            navController.navigate(Screen.GameDetail.createRoute(gameId)) {
+            viewModel.initiateGameLaunch(request)
+            navController.navigate(Screen.GameDetail.createRoute(request.gameId)) {
                 launchSingleTop = true
             }
         }

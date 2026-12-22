@@ -521,10 +521,6 @@ class SearchViewModel @Inject constructor(
             return InputResult.HANDLED
         }
         when (row.id) {
-            GameOptionId.RESUME, GameOptionId.PLAY, GameOptionId.DOWNLOAD -> {
-                rememberQuery()
-                actions.onPlay(game.gameId)
-            }
             GameOptionId.DETAILS -> {
                 rememberQuery()
                 openGame(game.gameId, state.shownGames, actions.onSelect)

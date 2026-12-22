@@ -141,7 +141,9 @@ Confirm each against a photo before drawing.
   and the C-stick low on the right.
 - Built-in controls get generic art, not one icon per device (owner, 2026-12-22). Every
   single-screen handheld (the RP series, the Odin series, Pocket Fit and the rest) shares the
-  one `handheld` design.
+  one `handheld` design. Portrait handhelds (Pocket Classic, Pocket DMG, RG Rotate, TrimUI
+  Brick) share `handheld_portrait`. The screen cannot tell them apart, so `DeviceKind.classify`
+  picks it from the device's manufacturer and model name.
 - Dual-screen handhelds share one `dual_screen` design, drawn after the AYN Thor: its sticks
   sit above the d-pad and face buttons. The Retroid Pocket Duo has them below, and it uses the
   same Thor-style icon anyway. Today's `dual_screen` art is stick-bottom and needs redrawing.

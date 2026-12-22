@@ -54,8 +54,12 @@ class ControllerArtTest {
     }
 
     @Test
-    fun `a built-in pad shows the dual-screen handheld only with two built-in screens`() {
-        assertEquals(ControllerKind.HANDHELD, ControllerArt.handheldKind(builtInScreens = 1))
-        assertEquals(ControllerKind.DUAL_SCREEN, ControllerArt.handheldKind(builtInScreens = 2))
+    fun `a built-in pad shows the handheld matching the device's form factor`() {
+        assertEquals(ControllerKind.HANDHELD, ControllerArt.handheldKind(1, "AYANEO Pocket FIT"))
+        assertEquals(ControllerKind.HANDHELD_PORTRAIT, ControllerArt.handheldKind(1, "Moorechip Retroid Pocket Classic"))
+        assertEquals(ControllerKind.HANDHELD_PORTRAIT, ControllerArt.handheldKind(1, "Anbernic RG-Rotate"))
+        assertEquals(ControllerKind.DUAL_SCREEN, ControllerArt.handheldKind(1, "AYN AYN Thor"))
+        assertEquals(ControllerKind.DUAL_SCREEN, ControllerArt.handheldKind(2, "Moorechip Retroid Pocket Classic"))
+        assertEquals(ControllerKind.DUAL_SCREEN, ControllerArt.handheldKind(2, "Unlisted Handheld"))
     }
 }

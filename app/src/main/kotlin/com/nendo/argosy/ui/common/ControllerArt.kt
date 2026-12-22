@@ -1,10 +1,12 @@
 package com.nendo.argosy.ui.common
 
 import android.content.Context
+import android.os.Build
 import android.view.InputDevice
 import androidx.annotation.DrawableRes
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.ControllerDetector
+import com.nendo.argosy.domain.model.DeviceKind
 import com.nendo.argosy.util.ScreenCatalog
 
 enum class ControllerKind(@DrawableRes val iconRes: Int) {
@@ -19,6 +21,7 @@ enum class ControllerKind(@DrawableRes val iconRes: Int) {
     GAMECUBE(R.drawable.ic_pad_gamecube),
     RETRO(R.drawable.ic_pad_retro),
     HANDHELD(R.drawable.ic_pad_handheld),
+    HANDHELD_PORTRAIT(R.drawable.ic_pad_handheld_portrait),
     DUAL_SCREEN(R.drawable.ic_pad_dual_screen)
 }
 
@@ -87,12 +90,19 @@ object ControllerArt {
 
     fun kindOf(context: Context, device: InputDevice?): ControllerKind = when {
         device == null -> ControllerKind.MODERN
-        ControllerDetector.isBuiltInPad(device) -> handheldKind(builtInScreenCount(context))
+        ControllerDetector.isBuiltInPad(device) ->
+            handheldKind(builtInScreenCount(context), "${Build.MANUFACTURER} ${Build.MODEL}")
         else -> externalKind(device.vendorId, device.productId, device.name, sdlTable(context))
     }
 
-    fun handheldKind(builtInScreens: Int): ControllerKind =
-        if (builtInScreens > 1) ControllerKind.DUAL_SCREEN else ControllerKind.HANDHELD
+    fun handheldKind(builtInScreens: Int, deviceName: String): ControllerKind {
+        val deviceKind = DeviceKind.classify(deviceName, "android", null)
+        return when {
+            builtInScreens > 1 || deviceKind == DeviceKind.DUAL_SCREEN -> ControllerKind.DUAL_SCREEN
+            deviceKind == DeviceKind.HANDHELD_VERTICAL -> ControllerKind.HANDHELD_PORTRAIT
+            else -> ControllerKind.HANDHELD
+        }
+    }
 
     private fun builtInScreenCount(context: Context): Int =
         ScreenCatalog(context.applicationContext).attachedScreens().count { it.builtIn }

@@ -71,7 +71,7 @@ data class GameSetGameMenu(
     val context: GameOptionsContext
         get() = GameOptionsContext(
             host = GameOptionsHost.QUICK_MENU,
-            game = game,
+            game = game.copy(isDownloadPaused = playRows.isDownloadPaused),
             confirmAction = confirmAction,
             running = running?.let { GameOptionsRunning(moveTargetScreens = moveTargets.map { it.screenNumber }) },
             stream = playRows.stream,

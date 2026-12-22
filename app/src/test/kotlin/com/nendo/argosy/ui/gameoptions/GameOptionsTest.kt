@@ -53,6 +53,19 @@ class GameOptionsTest {
     }
 
     @Test
+    fun `a paused download resumes from a collection's menu`() {
+        val menu = GameSetGameMenu(
+            gameId = 1L,
+            title = "Game",
+            game = GameOptionsGame(isRommGame = true),
+            confirmAction = GameButtonAction.PLAY,
+            playRows = com.nendo.argosy.ui.screens.common.GamePlayRows(isDownloadPaused = true)
+        )
+
+        assertEquals(R.string.home_quick_actions_resume_download, menu.rows.first().label.res)
+    }
+
+    @Test
     fun `an installed game plays and can be deleted`() {
         val rows = buildGameOptions(context(game = installed, delete = deleteDownload))
 

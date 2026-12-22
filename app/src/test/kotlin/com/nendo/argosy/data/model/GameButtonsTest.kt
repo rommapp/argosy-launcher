@@ -104,6 +104,19 @@ class GameButtonsTest {
     }
 
     @Test
+    fun `any override changes one slot in one view and nothing else`() {
+        val before = GameButtons()
+        for (view in GameButtonView.entries) for (slot in GameButtonSlot.ALL) for (action in view.actions) {
+            val after = before.withOverride(view, slot, action) ?: continue
+
+            assertEquals(before.resolved(view) + (slot to action), after.resolved(view))
+            for (other in GameButtonView.entries - view + null) {
+                assertEquals("$view $slot $action reached $other", before.resolved(other), after.resolved(other))
+            }
+        }
+    }
+
+    @Test
     fun `clearing an override returns the slot to the global table`() {
         val buttons = GameButtons()
             .withOverride(GameButtonView.HOME, Y_PRESS, GameButtonAction.FAVORITE)!!

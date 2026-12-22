@@ -335,6 +335,22 @@ class LibraryJumpListTest {
     }
 
     @Test
+    fun `A opens the filter in the library alone when only the library asks for it`() = runTest(dispatcher) {
+        val buttons = checkNotNull(
+            GameButtons().withOverride(GameButtonView.LIBRARY, GameButtons.A_PRESS, GameButtonAction.FILTER)
+        )
+        every { preferences.gameButtons } returns buttons
+        val (viewModel, handler) = loaded(LibraryLayout.LIST)
+
+        assertTrue(handler.onConfirm().handled)
+
+        assertTrue(viewModel.uiState.value.showFilterMenu)
+        verify(exactly = 0) { siblingChoice.requestDownload(any(), any(), any()) }
+        assertEquals(GameButtonAction.PLAY, buttons.actionFor(GameButtons.A_PRESS, GameButtonView.HOME))
+        assertEquals(GameButtonAction.PLAY, buttons.actionFor(GameButtons.A_PRESS, GameButtonView.COLLECTIONS))
+    }
+
+    @Test
     fun `library handles every row its menu can show`() = runTest(dispatcher) {
         val (viewModel, _) = loaded(LibraryLayout.LIST)
         val state = viewModel.uiState.value.copy(isCustomGridHome = true)

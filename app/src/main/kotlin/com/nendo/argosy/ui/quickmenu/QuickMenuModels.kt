@@ -543,6 +543,7 @@ fun quickMenuGameOptionsContext(
         game = GameOptionsGame(
             isDownloaded = menu.game.isDownloaded,
             needsInstall = menu.game.needsInstall,
+            isDownloadPaused = menu.playRows.isDownloadPaused,
             isFavorite = menu.game.isFavorite
         ),
         confirmAction = if (menu.section == QuickMenuOrb.RANDOM) GameButtonAction.PLAY else confirmAction,

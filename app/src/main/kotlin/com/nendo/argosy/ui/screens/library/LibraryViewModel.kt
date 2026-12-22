@@ -1462,27 +1462,28 @@ class LibraryViewModel @Inject constructor(
         val focused = _uiState.value.focusedGame ?: return
         val gameId = focused.id
         val confirmAction = gameButtonAction(GamePress.CONFIRM)
-        val stream = focused
-            .takeIf { it.isRommGame && !it.isDownloaded && !it.needsInstall }
-            ?.let { game ->
-                val partial = downloadIndicators.value[game.id]?.isShown == true
-                streamLauncher.offerFor(game.id, game.platformSlug, isOnDevice = partial)
-            }
         quickMenuOpenJob = viewModelScope.launch {
-            val hasChoice = siblingChoice.hasChoice(gameId)
+            val playRows = com.nendo.argosy.ui.screens.common.gamePlayRows(
+                gameId = gameId,
+                platformSlug = focused.platformSlug,
+                canStream = focused.isRommGame && !focused.isDownloaded && !focused.needsInstall,
+                indicator = downloadIndicators.value[gameId] ?: GameDownloadIndicator.NONE,
+                streamLauncher = streamLauncher,
+                siblingChoice = siblingChoice
+            )
             val running = runningGameMenu.markFor(gameId)
             val moveTargets = runningGameMenu.moveTargets(running)
             if (_uiState.value.focusedGame?.id != gameId) return@launch
             val opened = _uiState.updateAndGet {
                 it.copy(
                     showQuickMenu = true,
-                    quickMenuHasSiblingGroup = hasChoice,
+                    quickMenuHasSiblingGroup = playRows.hasSiblingGroup,
                     quickMenuRunning = running,
                     quickMenuMoveTargets = moveTargets,
-                    quickMenuStream = stream,
-                    quickMenuScreens = com.nendo.argosy.ui.screens.common.playableScreens(),
+                    quickMenuStream = playRows.stream,
+                    quickMenuScreens = playRows.screens,
                     quickMenuConfirmAction = confirmAction,
-                    quickMenuDownloadPaused = downloadIndicators.value[gameId]?.isPaused == true
+                    quickMenuDownloadPaused = playRows.isDownloadPaused
                 )
             }
             val context = libraryGameOptionsContext(opened, focused, serverState.value)

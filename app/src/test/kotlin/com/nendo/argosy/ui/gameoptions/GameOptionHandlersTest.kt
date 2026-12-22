@@ -11,6 +11,7 @@ import com.nendo.argosy.ui.quickmenu.quickMenuGameOptionsContext
 import com.nendo.argosy.ui.screens.collections.GameSetGameActions
 import com.nendo.argosy.ui.screens.collections.GameSetGameHooks
 import com.nendo.argosy.ui.screens.collections.GameSetGameMenu
+import com.nendo.argosy.ui.screens.common.CollectionModalDelegate
 import com.nendo.argosy.ui.screens.common.PlayGameRoute
 import com.nendo.argosy.ui.screens.common.testPlayOptions
 import com.nendo.argosy.domain.model.HomeLayoutKind
@@ -25,12 +26,32 @@ import com.nendo.argosy.ui.screens.search.searchGameOptionsContext
 import com.nendo.argosy.ui.screens.stream.StreamOffer
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class GameOptionHandlersTest {
     private val calls = mutableListOf<String>()
+
+    private val collectionModal = CollectionModalDelegate(
+        collectionRepository = mockk(relaxed = true),
+        romMRepository = mockk(relaxed = true),
+        soundManager = mockk(relaxed = true)
+    )
+
+    @Before
+    fun setUp() = Dispatchers.setMain(StandardTestDispatcher())
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
 
     private val handlers = GameOptionHandlers(
         closeMenu = { calls += "close" },
@@ -95,7 +116,7 @@ class GameOptionHandlersTest {
             downloadFileStatusRepository = mockk(relaxed = true),
             gameNavigationContext = mockk(relaxed = true),
             gameActions = mockk(relaxed = true),
-            collectionModal = mockk(relaxed = true),
+            collectionModal = collectionModal,
             playOptionsFactory = testPlayOptions(),
             downloadIndicatorSource = mockk(relaxed = true)
         )
@@ -117,7 +138,7 @@ class GameOptionHandlersTest {
             displayPreferencesRepository = mockk(relaxed = true),
             controlsPreferencesRepository = mockk(relaxed = true),
             gameActions = mockk(relaxed = true),
-            collectionModal = mockk(relaxed = true),
+            collectionModal = collectionModal,
             runningGameMenu = mockk(relaxed = true),
             playOptions = testPlayOptions()
         ).create(TestScope()) { null }

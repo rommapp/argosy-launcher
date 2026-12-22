@@ -14,6 +14,7 @@ import com.nendo.argosy.ui.common.resolveDownloaded
 import com.nendo.argosy.ui.components.AppLaunchTarget
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.stream.StreamLaunchController
 import com.nendo.argosy.ui.screens.stream.StreamLaunchHost
 import com.nendo.argosy.ui.screens.stream.StreamOffer
@@ -30,15 +31,34 @@ fun playableScreens(): List<AppLaunchTarget> =
 
 /**
  * What a game's Options menu offers beyond Play and Details: a stream, the screens it can start
- * on, and a choice of variant.
+ * on, and a choice of variant. [isDownloadPaused] makes its download row resume.
  */
 data class GamePlayRows(
     val stream: StreamOffer? = null,
     val screens: List<AppLaunchTarget> = emptyList(),
-    val hasSiblingGroup: Boolean = false
+    val hasSiblingGroup: Boolean = false,
+    val isDownloadPaused: Boolean = false
 ) {
     val screenNumbers: List<Int> get() = screens.map { it.number }
 }
+
+/**
+ * The play rows of one game as its menu opens. [canStream] holds for a server game with nothing
+ * on the device, and one with a download under way counts as on the device for stream-first.
+ */
+suspend fun gamePlayRows(
+    gameId: Long,
+    platformSlug: String,
+    canStream: Boolean,
+    indicator: GameDownloadIndicator,
+    streamLauncher: StreamLaunchController,
+    siblingChoice: SiblingChoiceDelegate
+) = GamePlayRows(
+    stream = if (canStream) streamLauncher.offerFor(gameId, platformSlug, isOnDevice = indicator.isShown) else null,
+    screens = playableScreens(),
+    hasSiblingGroup = siblingChoice.hasChoice(gameId),
+    isDownloadPaused = indicator.isPaused
+)
 
 /**
  * The rows of one screen's game Options menu that start, stream or swap the game. Each
@@ -65,12 +85,13 @@ class GamePlayOptions private constructor(
     suspend fun rowsFor(gameId: Long): GamePlayRows = withContext(Dispatchers.IO) {
         val game = deps.gameRepository.getById(gameId) ?: return@withContext GamePlayRows()
         val isDownloaded = game.resolveDownloaded(deps.downloadFileStatusRepository)
-        val streams = game.isRommGame && !isDownloaded && !game.needsAndroidInstall
-        val isPartial = deps.downloadIndicatorSource.indicators.value[gameId]?.isShown == true
-        GamePlayRows(
-            stream = if (streams) streamLauncher.offerFor(gameId, game.platformSlug, isOnDevice = isPartial) else null,
-            screens = playableScreens(),
-            hasSiblingGroup = deps.siblingChoice.hasChoice(gameId)
+        gamePlayRows(
+            gameId = gameId,
+            platformSlug = game.platformSlug,
+            canStream = game.isRommGame && !isDownloaded && !game.needsAndroidInstall,
+            indicator = deps.downloadIndicatorSource.indicators.value[gameId] ?: GameDownloadIndicator.NONE,
+            streamLauncher = streamLauncher,
+            siblingChoice = deps.siblingChoice
         )
     }
 

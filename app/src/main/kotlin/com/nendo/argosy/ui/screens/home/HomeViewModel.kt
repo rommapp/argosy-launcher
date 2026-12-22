@@ -2534,19 +2534,23 @@ class HomeViewModel @Inject constructor(
         val focused = _uiState.value.focusedGame ?: return
         val gameId = focused.id
         val indicator = downloadIndicators.value[gameId] ?: GameDownloadIndicator.NONE
-        val stream = focused
-            .takeIf { it.isRommGame && !it.isDownloaded && !it.needsInstall }
-            ?.let { game -> streamLauncher.offerFor(game.id, game.platformSlug, game.isOnDevice(indicator)) }
         gameMenuOpenJob = viewModelScope.launch {
-            val hasChoice = siblingChoice.hasChoice(gameId)
+            val playRows = com.nendo.argosy.ui.screens.common.gamePlayRows(
+                gameId = gameId,
+                platformSlug = focused.platformSlug,
+                canStream = focused.isRommGame && !focused.isDownloaded && !focused.needsInstall,
+                indicator = indicator,
+                streamLauncher = streamLauncher,
+                siblingChoice = siblingChoice
+            )
             val running = runningGameMenu.markFor(gameId)
             val moveTargets = runningGameMenu.moveTargets(running)
             if (_uiState.value.focusedGame?.id != gameId) return@launch
             _uiState.update {
                 it.copy(
-                    gameMenuDisplays = com.nendo.argosy.ui.screens.common.playableScreens(),
-                    gameMenuHasSiblingGroup = hasChoice,
-                    gameMenuStream = stream,
+                    gameMenuDisplays = playRows.screens,
+                    gameMenuHasSiblingGroup = playRows.hasSiblingGroup,
+                    gameMenuStream = playRows.stream,
                     gameMenuRunning = running,
                     gameMenuMoveTargets = moveTargets
                 )

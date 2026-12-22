@@ -90,6 +90,7 @@ fun searchGameOptionsContext(
     game = GameOptionsGame(
         isDownloaded = card.isDownloaded,
         needsInstall = card.needsInstall,
+        isDownloadPaused = playRows.isDownloadPaused,
         isFavorite = card.isFavorite
     ),
     confirmAction = confirmAction,

@@ -53,6 +53,7 @@ fun NavGraph(
     modifier: Modifier = Modifier,
     videoPreviewBlocked: Boolean = false,
     videoPreviewMenuOpen: Boolean = false,
+    videoPreviewMuted: Boolean = false,
     onPlayMedia: (itemId: String, startOver: Boolean) -> Unit = { _, _ -> }
 ) {
     val navigateToDefault = remember {
@@ -97,6 +98,7 @@ fun NavGraph(
                 isDefaultView = true,
                 videoPreviewBlocked = videoPreviewBlocked,
                 videoPreviewMenuOpen = videoPreviewMenuOpen,
+                videoPreviewMuted = videoPreviewMuted,
                 onNavigateToCollections = { collectionId ->
                     navController.navigate(
                         if (collectionId > 0) {

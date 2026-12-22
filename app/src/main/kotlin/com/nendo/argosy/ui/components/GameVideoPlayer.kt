@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.components
 
 import android.content.Context
 import android.view.LayoutInflater
+import android.view.TextureView
 import android.widget.FrameLayout
 import androidx.annotation.OptIn
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -114,14 +117,22 @@ private fun ServerVideo(
             player.release()
         }
     }
+    var playerView by remember { mutableStateOf<PlayerView?>(null) }
     AndroidView(
         factory = { viewContext ->
             (
                 LayoutInflater.from(viewContext)
                     .inflate(R.layout.game_video_player_view, FrameLayout(viewContext), false) as PlayerView
-                ).apply { this.player = player }
+                ).apply {
+                this.player = player
+                playerView = this
+            }
         },
         update = { it.player = player },
-        modifier = modifier.fillMaxSize()
+        modifier = modifier
+            .fillMaxSize()
+            .glassSampleStandIn { width, height ->
+                (playerView?.videoSurfaceView as? TextureView)?.takeIf { it.isAvailable }?.getBitmap(width, height)
+            }
     )
 }

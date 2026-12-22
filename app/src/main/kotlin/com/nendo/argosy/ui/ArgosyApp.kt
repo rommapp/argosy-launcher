@@ -1322,6 +1322,7 @@ fun ArgosyApp(
                                         monthlyRecapShowing,
                                     videoPreviewMenuOpen = isDrawerOpen || isQuickSettingsOpen ||
                                         quickMenuState.isVisible,
+                                    videoPreviewMuted = quickMenuState.isVisible,
                                     onPlayMedia = { itemId, startOver ->
                                         dsm?.playMediaItem(itemId, startOver)
                                             ?: PlayerActivity.start(

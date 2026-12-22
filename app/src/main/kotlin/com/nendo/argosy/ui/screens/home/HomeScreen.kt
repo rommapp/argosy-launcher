@@ -163,9 +163,11 @@ fun HomeScreen(
     onOpenGameAchievements: (gameId: Long, achievementRaId: Long?) -> Unit = { _, _ -> },
     videoPreviewBlocked: Boolean = false,
     videoPreviewMenuOpen: Boolean = false,
+    videoPreviewMuted: Boolean = false,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val videoMuted = uiState.muteVideoPreview || videoPreviewMuted
     val hasPresentationScreen by (
         com.nendo.argosy.DualScreenManagerHolder.instance?.hasPresentationScreen
             ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
@@ -505,6 +507,7 @@ fun HomeScreen(
     val columnsVideo: @Composable () -> Unit = {
         com.nendo.argosy.ui.screens.home.columns.ColumnsVideoTakeover(
             uiState = uiState,
+            muted = videoMuted,
             windowBounds = { focusedColumnBounds },
             progress = { if (uiState.videoBehindMenu) 0f else columnsTakeover.box },
             expands = !uiState.videoBehindMenu,
@@ -734,7 +737,7 @@ fun HomeScreen(
                     ) {
                         GameVideoPlayer(
                             clip = clip,
-                            muted = uiState.muteVideoPreview,
+                            muted = videoMuted,
                             onReady = {
                                 viewModel.activateVideoPreview(
                                     videoId,

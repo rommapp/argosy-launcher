@@ -36,8 +36,10 @@ import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -46,6 +48,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -82,6 +85,43 @@ class FrostedBackdrop internal constructor(
 }
 
 val LocalFrostedBackdrop = staticCompositionLocalOf<FrostedBackdrop?> { null }
+
+internal class GlassStandIn(val bounds: Rect, val frame: (Int, Int) -> android.graphics.Bitmap?) {
+    var cached: android.graphics.Bitmap? = null
+    var cachedAt = -1
+
+    fun frameFor(refresh: Int, width: Int, height: Int): android.graphics.Bitmap? {
+        if (cachedAt != refresh) {
+            cached = frame(width, height) ?: cached
+            cachedAt = refresh
+        }
+        return cached
+    }
+}
+
+internal object GlassSampleStandIns {
+    val entries = androidx.compose.runtime.mutableStateMapOf<Any, GlassStandIn>()
+}
+
+/**
+ * Keeps this element's live drawing out of every glass sample and puts [frame], a still copy at
+ * the requested pixel size, in its place. A TextureView drawn into a blurred sample drops frames
+ * on screen, so a playing video samples through a copy of its current frame.
+ */
+@Composable
+fun Modifier.glassSampleStandIn(frame: (Int, Int) -> android.graphics.Bitmap?): Modifier {
+    val key = remember { Any() }
+    val currentFrame by androidx.compose.runtime.rememberUpdatedState(frame)
+    DisposableEffect(key) {
+        onDispose { GlassSampleStandIns.entries.remove(key) }
+    }
+    return onGloballyPositioned { coordinates ->
+        val bounds = coordinates.boundsInRoot()
+        if (GlassSampleStandIns.entries[key]?.bounds != bounds) {
+            GlassSampleStandIns.entries[key] = GlassStandIn(bounds) { w, h -> currentFrame(w, h) }
+        }
+    }
+}
 
 /**
  * A backdrop whose sample is blurred by the overlay panel radius and saturated by [saturation],
@@ -145,10 +185,12 @@ fun Modifier.frostedBackdropSource(backdrop: FrostedBackdrop): Modifier {
     DisposableEffect(backdrop) {
         onDispose { backdrop.ready = false }
     }
+    var rootOrigin = Offset.Zero
     return onGloballyPositioned {
         val location = IntArray(2)
         view.getLocationOnScreen(location)
-        backdrop.position = it.positionInRoot() + Offset(location[0].toFloat(), location[1].toFloat())
+        rootOrigin = it.positionInRoot()
+        backdrop.position = rootOrigin + Offset(location[0].toFloat(), location[1].toFloat())
     }
         .drawWithContent {
             backdrop.recordedRefresh = backdrop.refresh
@@ -161,8 +203,29 @@ fun Modifier.frostedBackdropSource(backdrop: FrostedBackdrop): Modifier {
                 )
                 val shrinkX = sample.width / size.width
                 val shrinkY = sample.height / size.height
+                val standIns = GlassSampleStandIns.entries.values.toList()
+                val refresh = backdrop.refresh
                 backdrop.blurred.record(size = sample) {
-                    scale(shrinkX, shrinkY, pivot = Offset.Zero) { drawLayer(backdrop.source) }
+                    scale(shrinkX, shrinkY, pivot = Offset.Zero) {
+                        if (standIns.isEmpty()) {
+                            drawLayer(backdrop.source)
+                            return@scale
+                        }
+                        val holes = androidx.compose.ui.graphics.Path()
+                        standIns.forEach { holes.addRect(it.bounds.translate(-rootOrigin)) }
+                        clipPath(holes, androidx.compose.ui.graphics.ClipOp.Difference) { drawLayer(backdrop.source) }
+                        standIns.forEach { standIn ->
+                            val bounds = standIn.bounds.translate(-rootOrigin)
+                            val width = (bounds.width * shrinkX).toInt().coerceAtLeast(1)
+                            val height = (bounds.height * shrinkY).toInt().coerceAtLeast(1)
+                            val frame = standIn.frameFor(refresh, width, height) ?: return@forEach
+                            drawImage(
+                                image = frame.asImageBitmap(),
+                                dstOffset = androidx.compose.ui.unit.IntOffset(bounds.left.toInt(), bounds.top.toInt()),
+                                dstSize = androidx.compose.ui.unit.IntSize(bounds.width.toInt(), bounds.height.toInt()),
+                            )
+                        }
+                    }
                 }
                 backdrop.sampleUpscale = Offset(1f / shrinkX, 1f / shrinkY)
                 backdrop.ready = true

@@ -62,6 +62,7 @@ private val Tokens = ComponentDefaults.HomeColumns
 @Composable
 internal fun ColumnsVideoTakeover(
     uiState: HomeUiState,
+    muted: Boolean,
     windowBounds: () -> Rect?,
     progress: () -> Float,
     onReady: (String) -> Unit,
@@ -130,7 +131,7 @@ internal fun ColumnsVideoTakeover(
         ) {
             GameVideoPlayer(
                 clip = videoClip,
-                muted = uiState.muteVideoPreview,
+                muted = muted,
                 onReady = { onReady(videoClip.key) },
                 onError = { onError(videoClip.key) },
                 modifier = Modifier.fillMaxSize()

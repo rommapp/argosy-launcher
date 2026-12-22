@@ -44,7 +44,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.Alignment
@@ -141,11 +144,55 @@ fun ControllerOrderModal(
 
     val theme = LocalArgosyTheme.current
     if (overGame) {
-        OverGameStage(gameFrame, awaitingFrame, closing, onClosed) { modifier ->
-            SeatScreen(controller, state, onDismiss, drawsOwnFooter, modifier)
+        val entrance = remember { SeatEntrance(state.seats.size) }
+        OverGameStage(gameFrame, awaitingFrame, closing, onClosed, entrance) {
+            SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize(), entrance)
         }
     } else {
         SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize().background(theme.surfaceBase))
+    }
+}
+
+private class SeatEntrance(slotCount: Int) {
+    val text = Animatable(0f)
+    val slots = List(slotCount) { Animatable(0f) }
+    val drops = List(slotCount) { Animatable(0f) }
+
+    suspend fun enter() = coroutineScope {
+        launch { text.animateTo(1f, tween(MotionTokens.Tween.contentMs)) }
+        slots.forEachIndexed { port, slot ->
+            launch {
+                delay(port * ComponentDefaults.SeatScreen.slotStaggerMs.toLong())
+                slot.animateTo(1f, MotionTokens.Spring.focus)
+            }
+        }
+    }
+
+    suspend fun leave() = coroutineScope {
+        launch { text.animateTo(0f, tween(MotionTokens.Tween.contentMs)) }
+        drops.forEachIndexed { port, drop ->
+            launch {
+                delay(port * ComponentDefaults.SeatScreen.slotStaggerMs.toLong() / 2)
+                drop.animateTo(1f, tween(MotionTokens.Tween.contentMs))
+            }
+        }
+    }
+}
+
+private fun Modifier.enteringText(entrance: SeatEntrance?): Modifier =
+    if (entrance == null) this else graphicsLayer { alpha = entrance.text.value }
+
+private fun Modifier.enteringSlot(entrance: SeatEntrance?, port: Int): Modifier {
+    if (entrance == null) return this
+    val slot = entrance.slots.getOrNull(port) ?: return this
+    val drop = entrance.drops.getOrNull(port) ?: return this
+    return graphicsLayer {
+        val shown = slot.value
+        val scale = ComponentDefaults.SeatScreen.popFromScale + (1f - ComponentDefaults.SeatScreen.popFromScale) * shown
+        scaleX = scale
+        scaleY = scale
+        translationY = drop.value * Dimens.spacingLg.toPx()
+        alpha = shown.coerceIn(0f, 1f) * (1f - drop.value)
     }
 }
 
@@ -155,18 +202,18 @@ private fun OverGameStage(
     awaitingFrame: Boolean,
     closing: Boolean,
     onClosed: () -> Unit,
-    content: @Composable (Modifier) -> Unit
+    entrance: SeatEntrance,
+    content: @Composable () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
     val depth = rememberOverlayDepth()
     val backdrop = remember { Animatable(0f) }
-    val seats = remember { Animatable(0f) }
     val frame = remember { Animatable(0f) }
     val currentOnClosed = rememberUpdatedState(onClosed)
     val currentAwaitingFrame = rememberUpdatedState(awaitingFrame)
     LaunchedEffect(closing) {
         if (closing) {
-            seats.animateTo(0f, tween(MotionTokens.Tween.contentMs))
+            entrance.leave()
             backdrop.animateTo(0f, tween(MotionTokens.Tween.pageMs))
             currentOnClosed.value()
         } else {
@@ -174,7 +221,7 @@ private fun OverGameStage(
                 snapshotFlow { currentAwaitingFrame.value }.first { !it }
             }
             backdrop.animateTo(1f, tween(MotionTokens.Tween.pageMs))
-            seats.animateTo(1f, MotionTokens.Spring.focusSnappy)
+            entrance.enter()
         }
     }
     LaunchedEffect(gameFrame) {
@@ -192,16 +239,7 @@ private fun OverGameStage(
             )
         }
         Scrim(color = shade, modifier = Modifier.fillMaxSize(), depth = depth) {
-            content(
-                Modifier.fillMaxSize().graphicsLayer {
-                    val shown = seats.value
-                    val scale = ComponentDefaults.SeatScreen.popFromScale +
-                        (1f - ComponentDefaults.SeatScreen.popFromScale) * shown
-                    alpha = shown.coerceIn(0f, 1f)
-                    scaleX = scale
-                    scaleY = scale
-                }
-            )
+            content()
         }
     }
 }
@@ -212,7 +250,8 @@ private fun SeatScreen(
     state: ControllerSeatState,
     onDismiss: () -> Unit,
     drawsOwnFooter: Boolean,
-    modifier: Modifier
+    modifier: Modifier,
+    entrance: SeatEntrance? = null
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
@@ -227,12 +266,14 @@ private fun SeatScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(Dimens.spacingLg)
+                .enteringText(entrance)
         )
         Spacer(modifier = Modifier.weight(1f))
         GlyphSentence(
             template = stringResource(R.string.settings_controller_order_prompt, GLYPH_1, GLYPH_2, GLYPH_3),
             glyphs = listOf(InputButton.LB, InputButton.RB, InputButton.A),
-            style = type.screenTitle
+            style = type.screenTitle,
+            modifier = Modifier.enteringText(entrance)
         )
         Spacer(modifier = Modifier.height(Dimens.spacingXl))
         Row(
@@ -253,6 +294,7 @@ private fun SeatScreen(
                         .widthIn(max = Dimens.seatCardMaxWidth)
                         .fillMaxWidth()
                         .height(Dimens.seatCardHeight)
+                        .enteringSlot(entrance, port)
                 )
             }
         }
@@ -262,6 +304,7 @@ private fun SeatScreen(
             glyphs = listOf(InputButton.A),
             style = type.row,
             modifier = Modifier
+                .enteringText(entrance)
                 .clip(RoundedCornerShape(Dimens.radiusControl))
                 .argosyFocusIndicators(state.focus == READY_FOCUS, FocusIndicators.Ring, shape = RoundedCornerShape(Dimens.radiusControl))
                 .clickableNoFocus { onDismiss() }
@@ -273,7 +316,9 @@ private fun SeatScreen(
         )
         val onHintClick: (InputButton) -> Unit = { button -> if (button == InputButton.Y) controller.clearAll() }
         if (drawsOwnFooter) {
-            HintClusterRowWithState(hints = hints, onHintClick = onHintClick)
+            Box(modifier = Modifier.enteringText(entrance)) {
+                HintClusterRowWithState(hints = hints, onHintClick = onHintClick)
+            }
         } else {
             FooterHintsWithState(hints = hints, onHintClick = onHintClick)
             NavBarClearanceSpacer()

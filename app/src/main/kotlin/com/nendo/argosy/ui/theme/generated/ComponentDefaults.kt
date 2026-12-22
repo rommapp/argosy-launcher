@@ -469,8 +469,9 @@ object ComponentDefaults {
     object SeatScreen {
         const val overGameDimAlpha = 0.85f
         const val seatCardAlpha = 0.8f
-        const val popFromScale = 0.92f
+        const val popFromScale = 0.8f
         const val frameWaitMs = 500
+        const val slotStaggerMs = 60
     }
 
     object PadIcon {

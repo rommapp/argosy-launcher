@@ -7,6 +7,7 @@ import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isArgosyKeys
 import com.nendo.argosy.core.input.isArgosyVirtual
 import com.nendo.argosy.core.input.isPhysicalGamepad
+import com.nendo.argosy.core.input.seatedControllerIdOf
 import com.nendo.argosy.data.local.entity.ControllerOrderEntity
 import com.swordfish.libretrodroid.PortResolver
 
@@ -54,10 +55,11 @@ class ControllerPortResolver : PortResolver {
     fun takeSeat(controllerId: String, port: Int) = policy.takeSeat(controllerId, port)
 
     /**
-     * The pad hotkeys limited to player one listen to: Argosy P1 while the gatekeeper runs.
+     * The pad hotkeys limited to player one listen to: the physical pad seated as Argosy P1 while the
+     * gatekeeper runs.
      */
     fun playerOneControllerId(): String? =
-        if (VirtualPads.running) virtualPlayerOne()?.let(::controllerIdOf) else policy.playerOneControllerId()
+        if (VirtualPads.running) virtualPlayerOne()?.let(::seatedControllerIdOf) else policy.playerOneControllerId()
 
     override fun getPort(device: InputDevice): Int {
         if (device.id == android.view.KeyCharacterMap.VIRTUAL_KEYBOARD) return 0

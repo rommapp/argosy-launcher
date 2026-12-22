@@ -749,6 +749,8 @@ private class Ps2FolderHandler(
         private val BARE_SERIAL = Regex("^([A-Z]{4})(\\d+.*)$")
     }
 
+    override val bundlesMatchingFolders: Boolean = true
+
     /**
      * The save unit is the card, so an upload is rooted at the card's own name and that name
      * identifies nothing. The game's folder sits one level below it, which is what has to be

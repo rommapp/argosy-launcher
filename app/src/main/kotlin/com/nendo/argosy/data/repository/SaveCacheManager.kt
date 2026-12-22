@@ -81,11 +81,6 @@ class SaveCacheManager @Inject constructor(
         const val UNIT_CACHE_SUFFIX = ".unit.zip"
         private val RZIP_MAGIC = "#RZIPv".toByteArray(Charsets.US_ASCII)
 
-        /**
-         * Platforms whose save is a set of sibling folders sharing a prefix rather than one
-         * directory, so every match has to be archived together.
-         */
-        private val FOLDER_PREFIX_PLATFORMS = setOf("psp", "ps2")
         private const val MIN_UNLOCKED_SLOTS = 5
         const val LARGE_CACHE_COPIES = 3
         const val LARGE_CACHE_BYTES = 3L * 1024 * 1024 * 1024
@@ -677,8 +672,8 @@ class SaveCacheManager @Inject constructor(
         if (fal.listFilesUnion(savePath).isEmpty()) return false
         val game = gameDao.getById(gameId) ?: return true
         val saveId = game.saveId ?: game.titleId ?: return true
-        if (PlatformDefinitions.getCanonicalSlug(game.platformSlug) !in FOLDER_PREFIX_PLATFORMS) return true
         val handler = saveHandlerRegistry.getFolderHandler(game.platformSlug) ?: return true
+        if (!handler.bundlesMatchingFolders) return true
         if (fal.listFiles(savePath) == null) return true
         return handler.findAllSaveFoldersBySaveId(savePath, saveId).isNotEmpty()
     }
@@ -860,9 +855,8 @@ class SaveCacheManager @Inject constructor(
                 }
                 fal.mkdirs(targetPath)
                 val targetFile = fal.getTransformedFile(targetPath)
-                val preserveRoots = game?.platformSlug
-                    ?.let { PlatformDefinitions.getCanonicalSlug(it) } in FOLDER_PREFIX_PLATFORMS
                 val folderHandler = game?.platformSlug?.let { saveHandlerRegistry.getFolderHandler(it) }
+                val preserveRoots = folderHandler?.bundlesMatchingFolders == true
                 Log.d(TAG, "[RESTORE] cache=$cacheId zip=${cacheFile.name} size=${cacheFile.length()} target=$targetPath transformed=${targetFile.absolutePath} exists=${targetFile.exists()} dir=${targetFile.isDirectory} preserveRoots=$preserveRoots platform=${game?.platformSlug}")
                 val ok = when {
                     game != null && PlatformDefinitions.getCanonicalSlug(game.platformSlug) == "switch" -> {
@@ -1234,7 +1228,7 @@ class SaveCacheManager @Inject constructor(
         val canonical = game?.platformSlug?.let { PlatformDefinitions.getCanonicalSlug(it) }
         if (canonical == "switch") return saveHandlerRegistry.switchSaveHandler.archiveRoots(savePath, null)
         if (saveId == null || handler == null) return listOf(ArchiveRoot(saveFile.name, saveFile))
-        if (canonical in FOLDER_PREFIX_PLATFORMS) {
+        if (handler.bundlesMatchingFolders) {
             return handler.findAllSaveFoldersBySaveId(savePath, saveId)
                 .map { fal.getTransformedFile(it) }
                 .filter { it.exists() && it.isDirectory }

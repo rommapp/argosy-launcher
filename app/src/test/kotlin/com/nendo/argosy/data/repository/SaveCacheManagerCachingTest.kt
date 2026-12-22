@@ -261,6 +261,7 @@ class SaveCacheManagerCachingTest {
         gameFolders.forEach { File(card, it).apply { mkdirs() }.resolve("${it}_slot0").writeBytes(byteArrayOf(3, 4)) }
         val handler = mockk<com.nendo.argosy.data.sync.platform.FolderSaveHandler>(relaxed = true)
         every { saveHandlerRegistry.getFolderHandler("ps2") } returns handler
+        every { handler.bundlesMatchingFolders } returns true
         every { handler.findAllSaveFoldersBySaveId(card.path, "BASLUS-21050") } returns
             gameFolders.map { File(card, it).path }
         coEvery { gameDao.getById(9L) } returns com.nendo.argosy.data.local.entity.GameEntity(
@@ -705,6 +706,69 @@ class SaveCacheManagerCachingTest {
         val cachedZip = File(tempDir, "save_cache/${captured.captured.cachePath}")
         assertTrue("Cached zip must exist on disk", cachedZip.isFile)
         assertTrue("Cached zip must be non-empty", cachedZip.length() > 0L)
+    }
+
+    private fun ps3SaveData(): File = File(tempDir, "savedata").also { parent ->
+        listOf("BCUS99086-AUTOSAVE", "BCUS99086GAMEDATA", "BLES00001-OTHER").forEach { name ->
+            File(parent, name).mkdirs()
+            File(parent, "$name/PARAM.SFO").writeText(name)
+        }
+    }
+
+    private fun usePs3Handler() {
+        val handlers = PlatformSaveHandlerRegistry(
+            context = context,
+            fal = fal,
+            saveArchiver = archiver,
+            switchSaveHandler = mockk(relaxed = true),
+            gciSaveHandler = mockk(relaxed = true),
+            retroArchSaveHandler = mockk(relaxed = true),
+            defaultSaveHandler = mockk(relaxed = true),
+            unitSaveHandler = mockk(relaxed = true),
+            sigilSaveHandler = mockk(relaxed = true),
+            dreamcastSaveHandler = mockk(relaxed = true),
+            emulatorSaveConfigRepository = mockk(relaxed = true),
+        )
+        every { saveHandlerRegistry.getFolderHandler("ps3") } returns handlers.getFolderHandler("ps3")
+        coEvery { gameDao.getById(1L) } returns mockk(relaxed = true) {
+            every { id } returns 1L
+            every { platformSlug } returns "ps3"
+            every { saveId } returns "BCUS99086"
+        }
+    }
+
+    @Test
+    fun `caching a PS3 save takes every folder of that game and no other game's`() = runTest {
+        usePs3Handler()
+        val captured = slot<SaveCacheEntity>()
+        coEvery { saveCacheDao.insert(capture(captured)) } returns 1L
+
+        manager.cacheCurrentSave(gameId = 1L, emulatorId = "aps3e", savePath = ps3SaveData().absolutePath)
+
+        assertEquals(
+            setOf("BCUS99086-AUTOSAVE", "BCUS99086GAMEDATA"),
+            archiver.peekRootEntryNames(manager.getCacheFile(captured.captured))
+        )
+    }
+
+    @Test
+    fun `restoring a cached PS3 save puts its folders back beside the other games'`() = runTest {
+        usePs3Handler()
+        val saveData = ps3SaveData()
+        val captured = slot<SaveCacheEntity>()
+        coEvery { saveCacheDao.insert(capture(captured)) } returns 1L
+        manager.cacheCurrentSave(gameId = 1L, emulatorId = "aps3e", savePath = saveData.absolutePath)
+        coEvery { saveCacheDao.getById(1L) } returns captured.captured.copy(id = 1L)
+        File(saveData, "BCUS99086-AUTOSAVE/PARAM.SFO").writeText("played on")
+
+        assertTrue(manager.restoreSave(1L, saveData.absolutePath, "aps3e"))
+
+        assertEquals(
+            setOf("BCUS99086-AUTOSAVE", "BCUS99086GAMEDATA", "BLES00001-OTHER"),
+            saveData.list().orEmpty().toSet()
+        )
+        assertEquals("BCUS99086-AUTOSAVE", File(saveData, "BCUS99086-AUTOSAVE/PARAM.SFO").readText())
+        assertEquals("BLES00001-OTHER", File(saveData, "BLES00001-OTHER/PARAM.SFO").readText())
     }
 
     @Test

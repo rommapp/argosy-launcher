@@ -126,6 +126,12 @@ open class FolderSaveHandler(
     open val placesWithEmulatorPackage: Boolean = false
 
     /**
+     * Whether a game's save is every folder matching its save id inside a folder other games share.
+     * The save path is then that shared folder, and an archive keeps each matching folder's name.
+     */
+    open val bundlesMatchingFolders: Boolean = false
+
+    /**
      * Places an archive already matched to this save into [targetFolder]. Callers that unpack
      * outside [extractDownload] (a cache restore, a hardcore downgrade) go through here so a
      * layout whose archive spans more than one directory lands the same way everywhere.

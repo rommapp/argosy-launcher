@@ -36,6 +36,8 @@ open class PrefixBundleFolderHandler(
 
     private val appContext = context
 
+    override val bundlesMatchingFolders: Boolean = true
+
     override fun folderMatches(folderName: String, saveId: String): Boolean =
         folderName.startsWith(saveId, ignoreCase = true)
 

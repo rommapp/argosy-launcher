@@ -205,6 +205,7 @@ class SaveCacheManagerRestoreTest {
         )
         val folderHandler = mockk<com.nendo.argosy.data.sync.platform.FolderSaveHandler>(relaxed = true)
         every { saveHandlerRegistry.getFolderHandler("ps2") } returns folderHandler
+        every { folderHandler.bundlesMatchingFolders } returns true
         every { fal.mkdirs(any()) } returns true
         every { fal.getTransformedFile(any()) } answers { File(firstArg<String>()) }
         every { saveArchiver.unzipToFolder(any(), any()) } returns true

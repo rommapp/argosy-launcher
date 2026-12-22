@@ -1,12 +1,15 @@
 package com.nendo.argosy.ui.screens.settings.components
 
 import android.view.InputDevice
+import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.core.input.heldDeviceOf
 import com.nendo.argosy.core.input.seatedControllerIdOf
 import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.libretro.ControllerSeating
 import com.nendo.argosy.ui.input.GamepadEvent
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,12 +21,20 @@ import kotlinx.coroutines.sync.withLock
 data class SeatHolder(
     val controllerId: String,
     val name: String?,
-    val deviceId: Int? = null
+    val deviceId: Int? = null,
+    val builtIn: Boolean = false
 )
 
+/**
+ * The seat screen's seats. [unplugged] holds seated pads that have left and keep their seat until
+ * [UNPLUG_GRACE_MS] passes.
+ */
 data class ControllerSeatState(
-    val seats: List<SeatHolder?> = List(ControllerSeating.PORT_COUNT) { null }
+    val seats: List<SeatHolder?> = List(ControllerSeating.PORT_COUNT) { null },
+    val unplugged: Set<String> = emptySet()
 )
+
+const val UNPLUG_GRACE_MS = 10_000L
 
 enum class SeatKeyOutcome { NONE, CLAIMED, RELEASED, CLEARED, READY, CLOSE }
 
@@ -36,7 +47,9 @@ fun claimSeat(seats: List<SeatHolder?>, holder: SeatHolder): List<SeatHolder?> {
 
 /**
  * Switch-style seating: a controller takes the next open seat with L and R held together, or
- * with A. A on a seated controller finishes. Each change is written to the saved controller order.
+ * with A, and a connected controller nobody seats stays out of play. A on a seated controller
+ * finishes. Each change is written to the saved controller order, with the pads connected at the
+ * time as the seat roster. A seated pad that leaves keeps its seat for [UNPLUG_GRACE_MS].
  */
 class ControllerSeatController(
     private val repository: InputConfigRepository,
@@ -48,15 +61,56 @@ class ControllerSeatController(
     private val writes = Mutex()
     private val heldShoulders = mutableMapOf<String, Set<GamepadEvent>>()
     private var replacesSavedOrder = false
+    private var connected: Set<String> = emptySet()
+    private var presence: Job? = null
+    private val unplugTimers = mutableMapOf<String, Job>()
 
     fun open() {
+        close()
         replacesSavedOrder = true
-        heldShoulders.clear()
         _state.value = ControllerSeatState()
+        presence = scope.launch {
+            repository.observeSeatPads().collect { pads -> onPadsPresent(pads.mapTo(mutableSetOf()) { it.controllerId }) }
+        }
+    }
+
+    fun close() {
+        presence?.cancel()
+        presence = null
+        unplugTimers.values.forEach { it.cancel() }
+        unplugTimers.clear()
+        heldShoulders.clear()
+    }
+
+    /**
+     * Takes the pads connected now. A seated pad missing from [controllerIds] is marked unplugged
+     * and loses its seat after [UNPLUG_GRACE_MS] unless it returns first.
+     */
+    fun onPadsPresent(controllerIds: Set<String>) {
+        connected = controllerIds
+        val away = _state.value.seats.mapNotNullTo(mutableSetOf()) { holder ->
+            holder?.controllerId?.takeIf { it !in controllerIds }
+        }
+        (unplugTimers.keys - away).forEach { unplugTimers.remove(it)?.cancel() }
+        (away - unplugTimers.keys).forEach { id ->
+            unplugTimers[id] = scope.launch {
+                delay(UNPLUG_GRACE_MS)
+                unplugTimers.remove(id)
+                release(id)
+            }
+        }
+        _state.update { it.copy(unplugged = away) }
     }
 
     fun onPadKey(event: GamepadEvent?, isDown: Boolean, pad: InputDevice?): SeatKeyOutcome =
-        onPadKey(event, isDown, pad?.let { SeatHolder(seatedControllerIdOf(it), heldDeviceOf(it).name, it.id) })
+        onPadKey(
+            event,
+            isDown,
+            pad?.let {
+                val held = heldDeviceOf(it)
+                SeatHolder(seatedControllerIdOf(it), held.name, held.id, ControllerDetector.isBuiltInPad(it))
+            }
+        )
 
     /**
      * Applies one key transition from the seat screen, from [pad] or from a source that is not a
@@ -79,7 +133,10 @@ class ControllerSeatController(
                 SeatKeyOutcome.CLEARED
             }
             GamepadEvent.Confirm -> when {
-                pad == null || isSeated(pad.controllerId) -> SeatKeyOutcome.READY
+                pad == null || isSeated(pad.controllerId) -> {
+                    writeRoster()
+                    SeatKeyOutcome.READY
+                }
                 else -> claim(pad)
             }
             else -> SeatKeyOutcome.NONE
@@ -113,28 +170,50 @@ class ControllerSeatController(
 
     fun releaseSeat(port: Int) {
         val holder = _state.value.seats.getOrNull(port) ?: return
-        _state.update { state -> state.copy(seats = state.seats.toMutableList().also { it[port] = null }) }
+        unplugTimers.remove(holder.controllerId)?.cancel()
+        _state.update { state ->
+            state.copy(
+                seats = state.seats.toMutableList().also { it[port] = null },
+                unplugged = state.unplugged - holder.controllerId
+            )
+        }
         persist(holder.controllerId, holder.name ?: holder.controllerId, null)
     }
 
     fun clearAll() {
         replacesSavedOrder = false
-        _state.update { state -> state.copy(seats = List(ControllerSeating.PORT_COUNT) { null }) }
+        unplugTimers.values.forEach { it.cancel() }
+        unplugTimers.clear()
+        _state.value = ControllerSeatState()
+        val roster = rosterNow()
         scope.launch {
             writes.withLock {
                 repository.clearControllerOrder()
+                repository.setSeatRoster(roster)
                 onSeatsChanged()
             }
         }
     }
 
+    private fun rosterNow(): Set<String> =
+        connected + _state.value.seats.mapNotNull { holder ->
+            holder?.controllerId?.takeIf { it !in _state.value.unplugged }
+        }
+
+    private fun writeRoster() {
+        val roster = rosterNow()
+        scope.launch { writes.withLock { repository.setSeatRoster(roster) } }
+    }
+
     private fun persist(controllerId: String, name: String, port: Int?) {
         val clearFirst = replacesSavedOrder
         replacesSavedOrder = false
+        val roster = rosterNow()
         scope.launch {
             writes.withLock {
                 if (clearFirst) repository.clearControllerOrder()
                 repository.seatController(controllerId, name, port)
+                repository.setSeatRoster(roster)
                 onSeatsChanged()
             }
         }

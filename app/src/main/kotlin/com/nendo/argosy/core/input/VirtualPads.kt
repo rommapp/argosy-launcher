@@ -51,6 +51,23 @@ fun heldDeviceOf(device: InputDevice): InputDevice {
 }
 
 /**
+ * The pads a seating counts right now, built-in pads included: the gatekeeper's grabbed pads while
+ * it runs, else every connected physical gamepad. Ids match [seatedControllerIdOf].
+ */
+fun currentSeatPads(): List<ConnectedPad> {
+    val gatekeeper = VirtualPads.status.value
+    val pads = if (gatekeeper.running) {
+        gatekeeper.pads.map { ConnectedPad(it.controllerId, it.name, it.isBuiltIn) }
+    } else {
+        InputDevice.getDeviceIds().toList()
+            .mapNotNull { InputDevice.getDevice(it) }
+            .filter { it.isPhysicalGamepad() }
+            .map { ConnectedPad(controllerIdOf(it), it.name.orEmpty(), ControllerDetector.isBuiltInPad(it)) }
+    }
+    return pads.distinctBy { it.controllerId }
+}
+
+/**
  * The pad daemon as this process last read it. [state] is a [VpadState] token. [otherPackage]
  * names the build that owns the device for [VpadState.OWNED_BY_OTHER_BUILD].
  */

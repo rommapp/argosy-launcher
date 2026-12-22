@@ -317,6 +317,7 @@ open class LibretroActivity : ComponentActivity() {
         )
     }
     private var seatPromptVisible by mutableStateOf(false)
+    private var seatPromptAtLaunch = false
     private var quickPanelOpen by mutableStateOf(false)
     private var resumeOverlayOpen by mutableStateOf(false)
     private lateinit var hotkeyDispatcher: LibretroHotkeyDispatcher
@@ -837,7 +838,11 @@ open class LibretroActivity : ComponentActivity() {
         portResolver.addPortClaimedListener(seatClaimedListener)
         lifecycleScope.launch(Dispatchers.Main) {
             repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
-                launch { connectedControllerTracker.controllerEvents.collect { controllerNotices.onEvent(it) } }
+                launch {
+                    connectedControllerTracker.controllerEvents.collect {
+                        if (!seatPromptVisible) controllerNotices.onEvent(it)
+                    }
+                }
                 launch { connectedControllerTracker.controllers.collect { controllerNotices.onControllers(it) } }
             }
         }
@@ -2084,6 +2089,7 @@ open class LibretroActivity : ComponentActivity() {
                     com.nendo.argosy.ui.screens.settings.components.ControllerOrderModal(
                         controller = controllerSeats,
                         onDismiss = ::closeSeatPrompt,
+                        onCancel = ::cancelSeatPrompt,
                         drawsOwnFooter = true
                     )
                 }
@@ -3224,17 +3230,17 @@ open class LibretroActivity : ComponentActivity() {
         return stateData to saveMemory
     }
 
-    private fun quitWithAutoSave(beforeSave: suspend () -> Unit) {
+    private fun quitWithAutoSave(captureSaves: Boolean = true, beforeSave: suspend () -> Unit) {
         if (isClosing) return
         isClosing = true
         deferredMenuPause?.cancel()
-        val screenshot = pendingScreenshotCopy()
+        val screenshot = if (captureSaves) pendingScreenshotCopy() else null
         lifecycleScope.launch {
             try {
                 withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
                     try {
                         beforeSave()
-                        performAutoSaveStateAndSram(claimAutoState(), screenshot)
+                        if (captureSaves) performAutoSaveStateAndSram(claimAutoState(), screenshot)
                     } finally {
                         screenshot?.recycle()
                     }
@@ -3744,43 +3750,48 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun promptForSeatsIfNeeded(savedOrder: List<com.nendo.argosy.data.local.entity.ControllerOrderEntity>) {
         if (isGuestJoinedSession || netplay.inSession) return
-        val gatekeeper = com.nendo.argosy.core.input.VirtualPads.status.value
-        val named = if (gatekeeper.running) {
-            gatekeeper.pads.map { SeatedPad(it.controllerId, it.isBuiltIn) to it.name }
-        } else {
-            InputDevice.getDeviceIds().toList()
-                .mapNotNull { InputDevice.getDevice(it) }
-                .filter { it.isPhysicalGamepad() }
-                .map { SeatedPad(controllerIdOf(it), ControllerDetector.isBuiltInPad(it)) to it.name.orEmpty() }
-        }.distinctBy { it.first.controllerId }
-        val connected = named.map { it.first }
-        val savedIds = savedOrder.mapTo(mutableSetOf()) { it.controllerId }
-        ControllerSeating.soloSeat(connected, savedIds)?.let { solo ->
-            val name = named.first { it.first == solo }.second
-            lifecycleScope.launch {
+        lifecycleScope.launch {
+            val pads = com.nendo.argosy.core.input.currentSeatPads()
+            val connected = pads.map { SeatedPad(it.controllerId, it.builtIn) }
+            val roster = inputConfigRepository.seatRoster()
+            val known = roster + savedOrder.map { it.controllerId }
+            ControllerSeating.soloSeat(connected, known)?.let { solo ->
                 inputConfigRepository.clearControllerOrder()
-                inputConfigRepository.seatController(solo.controllerId, name, 0)
+                inputConfigRepository.seatController(solo.controllerId, pads.first { it.controllerId == solo.controllerId }.name, 0)
+                inputConfigRepository.setSeatRoster(setOf(solo.controllerId))
+                inputConfig.refreshControllerOrder()
+                return@launch
             }
-            return
+            if (!ControllerSeating.shouldPromptForSeats(connected, roster)) return@launch
+            openSeatScreen(atLaunch = true)
+            retroView.suppressAutoResume = true
+            if (firstFrameRendered) retroView.pauseEmulation()
         }
-        if (!ControllerSeating.shouldPromptForSeats(connected, savedIds)) return
-        openSeatScreen()
-        retroView.suppressAutoResume = true
-        if (firstFrameRendered) retroView.pauseEmulation()
     }
 
-    private fun openSeatScreen() {
+    private fun openSeatScreen(atLaunch: Boolean = false) {
+        seatPromptAtLaunch = atLaunch
         controllerSeats.open()
         seatPromptVisible = true
     }
 
     private fun closeSeatPrompt() {
         seatPromptVisible = false
+        seatPromptAtLaunch = false
+    }
+
+    private fun cancelSeatPrompt() {
+        if (!seatPromptAtLaunch) {
+            closeSeatPrompt()
+            return
+        }
+        closeSeatPrompt()
+        quitWithAutoSave(captureSaves = false) {}
     }
 
     private val seatPromptInputHandler = object : InputHandler {
         override fun onBack(): InputResult {
-            closeSeatPrompt()
+            cancelSeatPrompt()
             return InputResult.HANDLED
         }
     }

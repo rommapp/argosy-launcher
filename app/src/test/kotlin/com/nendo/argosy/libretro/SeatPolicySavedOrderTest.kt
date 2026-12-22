@@ -31,6 +31,27 @@ class SeatPolicySavedOrderTest {
     }
 
     @Test
+    fun `a benched pad's input claims no seat until it is given one`() {
+        policy.setBenched(setOf("b"))
+
+        assertEquals(SeatPolicy.NO_SEAT, policy.claim(pads[1], isGamepad = true))
+        assertEquals(null, policy.seatOf("b"))
+
+        policy.takeSeat("b", 1)
+
+        assertEquals(1, policy.claim(pads[1], isGamepad = true))
+    }
+
+    @Test
+    fun `a built-in pad keeps player one beside a benched pad`() {
+        val handheld = mutableListOf(PadFacts("builtin", isBuiltIn = true), PadFacts("b", isBuiltIn = false))
+        val seating = SeatPolicy { handheld }
+        seating.setBenched(setOf("b"))
+
+        assertEquals(0, seating.claim(handheld[0], isGamepad = true))
+    }
+
+    @Test
     fun `a claim on a seat no saved pad holds stays put`() {
         policy.claim(pads[0], isGamepad = true)
         policy.claim(pads[1], isGamepad = true)

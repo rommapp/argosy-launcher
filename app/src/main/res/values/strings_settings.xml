@@ -4968,6 +4968,8 @@
     <string name="settings_controller_order_hint_clear_all">Clear all</string>
     <!-- Fallback name for a controller that reports no name of its own. -->
     <string name="settings_controller_order_default_name">Controller</string>
+    <!-- Shown on a player card while its controller is disconnected, before the seat frees up. -->
+    <string name="settings_controller_order_unplugged">Disconnected</string>
 
     <!-- ===== Grip controller modal (Settings > components > GripControllerModal) =====
          "Grip" is a controller attachment that clips onto the device; the UI shifts to make

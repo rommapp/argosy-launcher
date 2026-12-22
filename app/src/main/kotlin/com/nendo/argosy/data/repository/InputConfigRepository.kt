@@ -1,7 +1,13 @@
 package com.nendo.argosy.data.repository
 
+import android.content.Context
 import android.view.InputDevice
 import android.view.KeyEvent
+import com.nendo.argosy.core.input.ConnectedPad
+import com.nendo.argosy.core.input.VirtualPads
+import com.nendo.argosy.core.input.currentSeatPads
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import com.nendo.argosy.data.local.dao.ControllerMappingDao
 import com.nendo.argosy.data.local.dao.ControllerOrderDao
 import com.nendo.argosy.data.local.dao.GameControllerMappingDao
@@ -49,6 +55,7 @@ data class ControllerInfo(
 
 @Singleton
 class InputConfigRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val controllerOrderDao: ControllerOrderDao,
     private val controllerMappingDao: ControllerMappingDao,
     private val gameControllerMappingDao: GameControllerMappingDao,
@@ -102,6 +109,29 @@ class InputConfigRepository @Inject constructor(
                 )
             )
         }
+
+    /**
+     * The pads connected when seats were last chosen, seated or not. An install that never
+     * recorded one reads its seated pads.
+     */
+    suspend fun seatRoster(): Set<String> = withContext(Dispatchers.IO) {
+        val stored = runCatching { JSONArray(File(context.filesDir, SEAT_ROSTER_FILE).readText()) }.getOrNull()
+        stored?.let { ids -> (0 until ids.length()).mapTo(mutableSetOf()) { ids.getString(it) } }
+            ?: controllerOrderDao.getAll().mapTo(mutableSetOf()) { it.controllerId }
+    }
+
+    suspend fun setSeatRoster(controllerIds: Set<String>) = withContext(Dispatchers.IO) {
+        val tmp = File(context.filesDir, "$SEAT_ROSTER_FILE.tmp")
+        runCatching {
+            tmp.writeText(JSONArray(controllerIds.sorted()).toString())
+            check(tmp.renameTo(File(context.filesDir, SEAT_ROSTER_FILE)))
+        }.onFailure { Logger.warn(TAG, "Seat roster not written: ${it.message}") }
+    }
+
+    fun observeSeatPads(): Flow<List<ConnectedPad>> =
+        combine(controllerTracker.connectedControllerIds, VirtualPads.status) { _, _ -> currentSeatPads() }
+            .distinctUntilChanged()
+            .flowOn(Dispatchers.IO)
 
     /**
      * Drops saved seats held by Argosy P1-P4 themselves, which a seat screen could record before
@@ -800,5 +830,6 @@ class InputConfigRepository @Inject constructor(
 
     companion object {
         const val MAX_PLAYERS = 4
+        private const val SEAT_ROSTER_FILE = "seat_roster.json"
     }
 }

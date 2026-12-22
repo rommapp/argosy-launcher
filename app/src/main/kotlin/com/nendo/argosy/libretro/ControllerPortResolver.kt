@@ -31,6 +31,8 @@ class ControllerPortResolver : PortResolver {
 
     fun clearControllerOrder() = policy.clearSavedOrder()
 
+    fun setBenched(controllerIds: Set<String>) = policy.setBenched(controllerIds)
+
     /**
      * Names the pad that launched this session and whether an external display was docked when it
      * started. Read once at session start.

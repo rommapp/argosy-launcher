@@ -6,6 +6,9 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -109,6 +112,53 @@ class ControllerSeatControllerTest {
 
         assertEquals(SeatKeyOutcome.CLOSE, press(GamepadEvent.Back, null))
         assertEquals(listOf(padA, null, null, null), seats.state.value.seats)
+    }
+
+    @Test
+    fun `a connected pad left unseated stays in the roster`() {
+        seats.onPadsPresent(setOf("pad-a", "pad-b"))
+        press(GamepadEvent.Confirm, padA)
+        press(GamepadEvent.Confirm, padA)
+
+        assertEquals(listOf(padA, null, null, null), seats.state.value.seats)
+        coVerify { repository.setSeatRoster(setOf("pad-a", "pad-b")) }
+    }
+
+    @Test
+    fun `a seated pad that leaves flashes unplugged and loses its seat after the grace`() = runTest {
+        val timed = ControllerSeatController(repository, backgroundScope)
+        timed.onPadsPresent(setOf("pad-a", "pad-b"))
+        timed.onPadKey(GamepadEvent.Confirm, true, padA)
+        timed.onPadKey(GamepadEvent.Confirm, true, padB)
+
+        timed.onPadsPresent(setOf("pad-b"))
+        advanceTimeBy(UNPLUG_GRACE_MS - 1)
+        runCurrent()
+
+        assertEquals(setOf("pad-a"), timed.state.value.unplugged)
+        assertEquals(listOf(padA, padB, null, null), timed.state.value.seats)
+
+        advanceTimeBy(2)
+        runCurrent()
+
+        assertEquals(emptySet<String>(), timed.state.value.unplugged)
+        assertEquals(listOf(null, padB, null, null), timed.state.value.seats)
+    }
+
+    @Test
+    fun `a pad back inside the grace keeps its seat`() = runTest {
+        val timed = ControllerSeatController(repository, backgroundScope)
+        timed.onPadsPresent(setOf("pad-a"))
+        timed.onPadKey(GamepadEvent.Confirm, true, padA)
+
+        timed.onPadsPresent(emptySet())
+        advanceTimeBy(UNPLUG_GRACE_MS / 2)
+        timed.onPadsPresent(setOf("pad-a"))
+        advanceTimeBy(UNPLUG_GRACE_MS)
+        runCurrent()
+
+        assertEquals(emptySet<String>(), timed.state.value.unplugged)
+        assertEquals(listOf(padA, null, null, null), timed.state.value.seats)
     }
 
     @Test

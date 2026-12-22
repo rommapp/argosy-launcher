@@ -4,8 +4,20 @@ import android.hardware.BatteryState
 import android.os.Build
 import android.view.InputDevice
 import android.view.KeyEvent
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.VideogameAssetOff
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.generated.MotionTokens
+import com.nendo.argosy.ui.theme.loopingFloat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,7 +61,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
-import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.core.input.isPhysicalGamepad
 import com.nendo.argosy.ui.common.ControllerArt
 import com.nendo.argosy.ui.components.BatteryIcon
@@ -71,19 +82,26 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 private const val PLAYER_DOT_COUNT = 4
 
 /**
- * Full-screen controller seating. [drawsOwnFooter] is for hosts without the app's root guide bar,
+ * Full-screen controller seating. [onDismiss] runs when a player finishes; [onCancel] runs when B
+ * comes from a pad without a seat. [drawsOwnFooter] is for hosts without the app's root guide bar,
  * such as the game screen; everywhere else the hints go to that bar.
  */
 @Composable
 fun ControllerOrderModal(
     controller: ControllerSeatController,
     onDismiss: () -> Unit,
+    onCancel: () -> Unit = onDismiss,
     drawsOwnFooter: Boolean = false
 ) {
     ModalPresenceEffect()
     val state by controller.state.collectAsState()
     val gamepadInputHandler = LocalGamepadInputHandler.current
     val currentOnDismiss = rememberUpdatedState(onDismiss)
+    val currentOnCancel = rememberUpdatedState(onCancel)
+
+    DisposableEffect(controller) {
+        onDispose { controller.close() }
+    }
 
     DisposableEffect(gamepadInputHandler, controller) {
         val listener: (KeyEvent) -> Boolean = listener@{ event ->
@@ -95,7 +113,11 @@ fun ControllerOrderModal(
             }
             val outcome = controller.onPadKey(gamepadInputHandler?.mapKeyToEvent(event.keyCode, event.deviceId), isDown, pad)
             playFeedback(outcome)
-            if (outcome == SeatKeyOutcome.READY || outcome == SeatKeyOutcome.CLOSE) currentOnDismiss.value()
+            when (outcome) {
+                SeatKeyOutcome.READY -> currentOnDismiss.value()
+                SeatKeyOutcome.CLOSE -> currentOnCancel.value()
+                else -> Unit
+            }
             true
         }
         gamepadInputHandler?.setRawKeyEventListener(listener)
@@ -136,6 +158,7 @@ fun ControllerOrderModal(
                 SeatCard(
                     port = port,
                     holder = holder,
+                    unplugged = holder != null && holder.controllerId in state.unplugged,
                     onRelease = { controller.releaseSeat(port) },
                     modifier = Modifier
                         .weight(1f, fill = false)
@@ -180,6 +203,7 @@ private fun playFeedback(outcome: SeatKeyOutcome) {
 private fun SeatCard(
     port: Int,
     holder: SeatHolder?,
+    unplugged: Boolean,
     onRelease: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -207,8 +231,8 @@ private fun SeatCard(
             holder.deviceId?.let { InputDevice.getDevice(it) }?.let { com.nendo.argosy.core.input.heldDeviceOf(it) }
         }
         val kind = remember(device) { ControllerArt.kindOf(context, device) }
-        val builtIn = device != null && ControllerDetector.isBuiltInPad(device)
-        val name = if (builtIn) Build.MODEL else holder.name ?: stringResource(R.string.settings_controller_order_default_name)
+        val name = if (holder.builtIn) Build.MODEL else holder.name ?: stringResource(R.string.settings_controller_order_default_name)
+        val flash = if (unplugged) unpluggedFlash() else 1f
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -216,22 +240,43 @@ private fun SeatCard(
         ) {
             PlayerDots(port = port)
             Icon(
-                painter = painterResource(kind.iconRes),
+                painter = if (unplugged) {
+                    rememberVectorPainter(Icons.Filled.VideogameAssetOff)
+                } else {
+                    painterResource(kind.iconRes)
+                },
                 contentDescription = null,
-                tint = ink,
-                modifier = Modifier.size(Dimens.seatArtSize)
+                tint = if (unplugged) theme.statusWarning else ink,
+                modifier = Modifier
+                    .size(Dimens.seatArtSize)
+                    .graphicsLayer { alpha = flash }
             )
             Text(
-                text = name,
+                text = if (unplugged) stringResource(R.string.settings_controller_order_unplugged) else name,
                 style = type.body,
-                color = ink,
+                color = if (unplugged) theme.statusWarning else ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center
             )
-            PadBattery(device = device, tint = theme.textSecondary)
+            if (!unplugged) PadBattery(device = device, tint = theme.textSecondary)
         }
     }
+}
+
+@Composable
+private fun unpluggedFlash(): Float {
+    val transition = rememberInfiniteTransition(label = "seatUnplugged")
+    val alpha by transition.loopingFloat(
+        initialValue = ColorTokens.Text.primaryAlpha,
+        targetValue = ColorTokens.Text.disabledAlpha,
+        animationSpec = infiniteRepeatable(
+            animation = tween(MotionTokens.Tween.pulseMs, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "seatUnpluggedAlpha"
+    )
+    return alpha
 }
 
 @Composable

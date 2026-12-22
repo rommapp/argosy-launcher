@@ -20,6 +20,7 @@ data class PadFacts(
  */
 class SeatPolicy(private val connectedPads: () -> List<PadFacts>) {
     private var savedOrder: Map<String, Int> = emptyMap()
+    private var benched: Set<String> = emptySet()
     private val claimedPorts = mutableMapOf<String, Int>()
     private val seatTakers = mutableMapOf<Int, String>()
     private var sessionSeats: Map<String, Int> = emptyMap()
@@ -43,6 +44,14 @@ class SeatPolicy(private val connectedPads: () -> List<PadFacts>) {
         displaced.forEach { claimedPorts.remove(it) }
         displaced.forEach { claimPort(it, lowestPort = 0) }
         reseatLaunchPad()
+    }
+
+    /**
+     * Pads present when seats were last chosen and left unseated. Their input claims no seat and
+     * they never take player one from a built-in pad, until a seat is given to them.
+     */
+    fun setBenched(controllerIds: Set<String>) {
+        benched = controllerIds
     }
 
     fun clearSavedOrder() {
@@ -93,12 +102,14 @@ class SeatPolicy(private val connectedPads: () -> List<PadFacts>) {
             ?: claimedPorts.entries.firstOrNull { it.value == 0 }?.key
 
     /**
-     * The seat of [pad], claiming the lowest free one on its first input. [isGamepad] is false for
-     * a device that is not a physical gamepad; such a device never yields player one.
+     * The seat of [pad], claiming the lowest free one on its first input, or [NO_SEAT] for a
+     * benched pad. [isGamepad] is false for a device that is not a physical gamepad; such a device
+     * never yields player one.
      */
     fun claim(pad: PadFacts, isGamepad: Boolean): Int {
         if (sessionSeats.isNotEmpty() && !pad.isBuiltIn) reseatLaunchPad()
         seatOf(pad.controllerId)?.let { return it }
+        if (pad.controllerId in benched) return NO_SEAT
         claimPort(pad.controllerId, lowestPort = if (isGamepad && yieldsPlayerOne(pad)) 1 else 0)
         return seatOf(pad.controllerId) ?: 0
     }
@@ -150,6 +161,10 @@ class SeatPolicy(private val connectedPads: () -> List<PadFacts>) {
 
     private fun yieldsPlayerOne(pad: PadFacts): Boolean {
         if (!pad.isBuiltIn) return false
-        return connectedPads().any { !it.isBuiltIn && seatOf(it.controllerId) == null }
+        return connectedPads().any { !it.isBuiltIn && it.controllerId !in benched && seatOf(it.controllerId) == null }
+    }
+
+    companion object {
+        const val NO_SEAT = -1
     }
 }

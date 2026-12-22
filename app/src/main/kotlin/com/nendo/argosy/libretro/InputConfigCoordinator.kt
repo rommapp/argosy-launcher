@@ -50,6 +50,7 @@ class InputConfigCoordinator(
             portResolver.setControllerOrder(
                 ControllerSeating.presentSeats(controllerOrder, connectedControllers.map { it.controllerId }.toSet())
             )
+            portResolver.setBenched(benchedPads(controllerOrder))
             onControllerOrderLoaded(controllerOrder)
 
             val connectedDevices = connectedControllers
@@ -89,8 +90,12 @@ class InputConfigCoordinator(
         val order = inputConfigRepository.getControllerOrder()
         controllerOrderCount = order.size
         portResolver.setControllerOrder(order)
+        portResolver.setBenched(benchedPads(order))
         hotkeyManager.setPlayer1ControllerId(portResolver.playerOneControllerId())
     }
+
+    private suspend fun benchedPads(order: List<ControllerOrderEntity>): Set<String> =
+        inputConfigRepository.seatRoster() - order.mapTo(mutableSetOf()) { it.controllerId }
 
     fun releaseDisconnectedControllers(): Map<String, Int> {
         val connected = inputConfigRepository.getConnectedControllers()

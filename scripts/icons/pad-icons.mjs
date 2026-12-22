@@ -6,7 +6,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SOURCE_DIR = join(ROOT, 'design-system-docs', 'icons', 'pads');
+let SOURCE_DIR = join(ROOT, 'design-system-docs', 'icons', 'pads');
 const DRAWABLE_DIR = join(ROOT, 'app', 'src', 'main', 'res', 'drawable');
 const TOKENS = join(ROOT, 'design-system-docs', 'tokens.json');
 const PREFIX = 'ic_pad_';
@@ -23,7 +23,8 @@ const usage = `pad-icons.mjs <command>
                     on the dark and light surfaces, then disconnected
       --ref <name>=<image>   Put a reference photo at the end of that icon's row
       --out <png>            Sheet path (default build/icons/pad-sheet.png)
-      --scale <n>            Pixels per dp (default 2)`;
+      --scale <n>            Pixels per dp (default 2)
+      --src <dir>            Read drafts from <dir> instead of the committed sources`;
 
 function fail(message) {
   console.error(message);
@@ -172,6 +173,8 @@ function render(args) {
       out = resolve(args[++i]);
     } else if (args[i] === '--scale') {
       scale = Number(args[++i]);
+    } else if (args[i] === '--src') {
+      SOURCE_DIR = resolve(args[++i]);
     } else {
       names.push(args[i]);
     }

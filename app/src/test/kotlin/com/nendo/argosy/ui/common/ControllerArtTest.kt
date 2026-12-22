@@ -20,30 +20,34 @@ class ControllerArtTest {
     }
 
     @Test
-    fun `playstation pads resolve by product id to the symmetric pad`() {
-        assertEquals(ControllerKind.SYMMETRIC, kind(0x054c, 0x0268))
-        assertEquals(ControllerKind.SYMMETRIC, kind(0x054c, 0x09cc))
-        assertEquals(ControllerKind.SYMMETRIC, kind(0x054c, 0x0ce6))
+    fun `every playstation generation shares the playstation pad`() {
+        assertEquals(ControllerKind.PLAYSTATION, kind(0x054c, 0x0268))
+        assertEquals(ControllerKind.PLAYSTATION, kind(0x054c, 0x09cc))
+        assertEquals(ControllerKind.PLAYSTATION, kind(0x054c, 0x0ce6))
     }
 
     @Test
-    fun `xbox and switch pro pads are the modern pad`() {
-        assertEquals(ControllerKind.MODERN, kind(0x045e, 0x028e))
-        assertEquals(ControllerKind.MODERN, kind(0x045e, 0x0b12))
-        assertEquals(ControllerKind.MODERN, kind(0x057e, 0x2009, "Pro Controller"))
+    fun `xbox and switch pro pads resolve by product id`() {
+        assertEquals(ControllerKind.XBOX, kind(0x045e, 0x028e))
+        assertEquals(ControllerKind.XBOX, kind(0x045e, 0x0b12))
+        assertEquals(ControllerKind.SWITCH_PRO, kind(0x057e, 0x2009, "Pro Controller"))
     }
 
     @Test
-    fun `joy-cons and nintendo retro pads resolve by product id`() {
+    fun `joy-cons and nintendo online pads resolve by product id`() {
         assertEquals(ControllerKind.JOYCON, kind(0x057e, 0x2006))
         assertEquals(ControllerKind.JOYCON, kind(0x057e, 0x2066))
-        assertEquals(ControllerKind.RETRO, kind(0x057e, 0x2017))
+        assertEquals(ControllerKind.SNES, kind(0x057e, 0x2017))
+        assertEquals(ControllerKind.N64, kind(0x057e, 0x2019))
         assertEquals(ControllerKind.RETRO, kind(0x057e, 0x201e))
     }
 
     @Test
     fun `an unknown pad resolves by whole words in its name, then falls back`() {
-        assertEquals(ControllerKind.RETRO, kind(0x2dc8, 0x9999, "8BitDo SN30 Pro"))
+        assertEquals(ControllerKind.SNES, kind(0x2dc8, 0x9999, "8BitDo SN30 Pro"))
+        assertEquals(ControllerKind.NES, kind(0x2dc8, 0x9997, "Retro NES Controller"))
+        assertEquals(ControllerKind.SNES, kind(0x2dc8, 0x9996, "Retro SNES Controller"))
+        assertEquals(ControllerKind.GAMECUBE, kind(0x2dc8, 0x9995, "Wired GameCube Style Controller"))
         assertEquals(ControllerKind.RETRO, kind(0x2dc8, 0x9998, "8BitDo M30 gamepad"))
         assertEquals(ControllerKind.MODERN, kind(0x1234, 0x5678, "Generic Gamepad Wireless"))
         assertEquals(ControllerKind.MODERN, kind(0x1234, 0x5678, null))

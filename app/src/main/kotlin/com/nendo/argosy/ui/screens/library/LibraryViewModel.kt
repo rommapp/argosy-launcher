@@ -1517,12 +1517,16 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
-    private fun startGame(game: LibraryGameUi) {
+    private fun startGame(game: LibraryGameUi, allowStream: Boolean = true) {
+        val indicator = downloadIndicators.value[game.id] ?: GameDownloadIndicator.NONE
+        val isOnDevice = game.isDownloaded || game.needsInstall || indicator.isShown
         val activation = gameActivation(
             needsInstall = game.needsInstall,
             isDownloaded = game.isDownloaded,
             isSteamGame = game.source == GameSource.STEAM,
-            indicator = downloadIndicators.value[game.id] ?: GameDownloadIndicator.NONE
+            indicator = indicator,
+            leadsWithStream = allowStream &&
+                streamLauncher.leadsWithStream(game.platformSlug, game.isRommGame, isOnDevice)
         )
         when (activation) {
             HomeGameActivation.INSTALL -> installApk(game.id)
@@ -1561,8 +1565,12 @@ class LibraryViewModel @Inject constructor(
                 state.quickMenuMoveTargets.getOrNull(row.slot)?.let { moveRunningGame(it) }
                 closeQuickMenu()
             }
-            GameOptionId.RESUME, GameOptionId.PLAY, GameOptionId.DOWNLOAD -> {
+            GameOptionId.RESUME, GameOptionId.PLAY -> {
                 startGame(game)
+                closeQuickMenu()
+            }
+            GameOptionId.DOWNLOAD -> {
+                startGame(game, allowStream = false)
                 closeQuickMenu()
             }
             GameOptionId.STREAM -> {

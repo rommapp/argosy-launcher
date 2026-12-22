@@ -13,6 +13,12 @@ import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
+import com.nendo.argosy.ui.gameoptions.GameOptionGroup
+import com.nendo.argosy.ui.gameoptions.GameOptionIcon
+import com.nendo.argosy.ui.gameoptions.GameOptionId
+import com.nendo.argosy.ui.gameoptions.GameOptionRow
+import com.nendo.argosy.ui.gameoptions.GameOptionText
+import com.nendo.argosy.ui.screens.stream.noStreamLaunch
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -53,6 +59,7 @@ class LibraryJumpListTest {
         mockk<com.nendo.argosy.ui.screens.common.GradientExtractionDelegate>(relaxed = true)
     private val quickNavigation = MutableStateFlow(true)
     private val downloadIndicators = MutableStateFlow<Map<Long, GameDownloadIndicator>>(emptyMap())
+    private val streamLauncher = noStreamLaunch().create(mockk())
     private val openedDetails = mutableListOf<Long>()
 
     @Before
@@ -326,6 +333,26 @@ class LibraryJumpListTest {
         verify(exactly = 0) { siblingChoice.requestDownload(any(), any(), any()) }
     }
 
+    @Test
+    fun `where streaming comes first, playing streams and the download row still downloads`() = runTest(dispatcher) {
+        every { streamLauncher.leadsWithStream(any(), any(), isOnDevice = false) } returns true
+        val (viewModel, handler) = loaded(LibraryLayout.LIST)
+
+        assertTrue(handler.onConfirm().handled)
+        verify(exactly = 1) { streamLauncher.open(1L) }
+        verify(exactly = 0) { siblingChoice.requestDownload(any(), any(), any()) }
+
+        val download = GameOptionRow(
+            id = GameOptionId.DOWNLOAD,
+            group = GameOptionGroup.PLAY,
+            label = GameOptionText(),
+            icon = GameOptionIcon.DOWNLOAD
+        )
+        viewModel.runGameOption(download, onGameSelect = {})
+        verify(exactly = 1) { siblingChoice.requestDownload(any(), 1L, any()) }
+        verify(exactly = 1) { streamLauncher.open(any()) }
+    }
+
     private fun game(id: Long, title: String) = GameListItem(
         id = id,
         platformId = 7,
@@ -401,7 +428,7 @@ class LibraryJumpListTest {
         quickNavigation = mockk { every { enabled } returns quickNavigation },
         launchProgressTracker = mockk { io.mockk.every { launchLive } returns MutableStateFlow(false) },
         runningGameMenu = mockk(relaxed = true),
-        streamLaunch = com.nendo.argosy.ui.screens.stream.noStreamLaunch(),
+        streamLaunch = mockk { every { create(any()) } returns streamLauncher },
         filterMemory = LibraryFilterMemory(),
         focusLeds = mockk(relaxed = true)
     ).also { it.listDispatcher = dispatcher }

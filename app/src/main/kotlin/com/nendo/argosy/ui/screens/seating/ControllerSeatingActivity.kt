@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.util.Log
 import android.view.Display
 import android.view.KeyEvent
-import android.view.View
 import android.view.MotionEvent
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
@@ -84,6 +83,7 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
 
     private val seats by lazy { ControllerSeatController(inputConfigRepository, lifecycleScope) }
     private var gameFrame by mutableStateOf<Bitmap?>(null)
+    private var closing by mutableStateOf(false)
 
     @Volatile
     private var controllerProfiles = ControllerProfiles()
@@ -110,10 +110,12 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
                     ) {
                         ControllerOrderModal(
                             controller = seats,
-                            onDismiss = ::closeAtOnce,
+                            onDismiss = { closing = true },
                             drawsOwnFooter = true,
                             overGame = true,
-                            gameFrame = gameFrame
+                            gameFrame = gameFrame,
+                            closing = closing,
+                            onClosed = ::finishWithoutTransition
                         )
                     }
                 }
@@ -136,8 +138,7 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
         }
     }
 
-    private fun closeAtOnce() {
-        window.decorView.visibility = View.INVISIBLE
+    private fun finishWithoutTransition() {
         finish()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             @Suppress("DEPRECATION")

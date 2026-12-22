@@ -469,6 +469,7 @@ object ComponentDefaults {
     object SeatScreen {
         const val overGameDimAlpha = 0.85f
         const val seatCardAlpha = 0.8f
+        const val popFromScale = 0.92f
     }
 
     object PadIcon {

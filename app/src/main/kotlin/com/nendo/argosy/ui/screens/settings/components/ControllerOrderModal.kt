@@ -9,6 +9,8 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -88,7 +90,9 @@ private const val PLAYER_DOT_COUNT = 4
  * Full-screen controller seating. [onDismiss] runs when a player finishes; [onCancel] runs when B
  * comes from a pad without a seat. [drawsOwnFooter] is for hosts without the app's root guide bar,
  * such as the game screen; everywhere else the hints go to that bar. [overGame] draws the seats
- * over a shade of the game behind them in place of an opaque surface.
+ * over a shade of the game behind them in place of an opaque surface, or over a blur of [gameFrame]
+ * once it arrives; there the shade fades in before the seats pop in, and once [closing] the seats
+ * pop out before the shade fades and [onClosed] runs.
  */
 @Composable
 fun ControllerOrderModal(
@@ -97,7 +101,9 @@ fun ControllerOrderModal(
     onCancel: () -> Unit = onDismiss,
     drawsOwnFooter: Boolean = false,
     overGame: Boolean = false,
-    gameFrame: Bitmap? = null
+    gameFrame: Bitmap? = null,
+    closing: Boolean = false,
+    onClosed: () -> Unit = {}
 ) {
     ModalPresenceEffect()
     val state by controller.state.collectAsState()
@@ -132,20 +138,62 @@ fun ControllerOrderModal(
 
     val theme = LocalArgosyTheme.current
     if (overGame) {
-        val depth = rememberOverlayDepth()
-        val shade = if (gameFrame != null) {
-            Color.Transparent
-        } else {
-            (if (theme.isDark) Color.Black else Color.White).copy(alpha = ComponentDefaults.SeatScreen.overGameDimAlpha)
-        }
-        Box(modifier = Modifier.fillMaxSize()) {
-            if (gameFrame != null) BlurredBackdrop(model = gameFrame)
-            Scrim(color = shade, modifier = Modifier.fillMaxSize(), depth = depth) {
-                SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize())
-            }
+        OverGameStage(gameFrame, closing, onClosed) { modifier ->
+            SeatScreen(controller, state, onDismiss, drawsOwnFooter, modifier)
         }
     } else {
         SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize().background(theme.surfaceBase))
+    }
+}
+
+@Composable
+private fun OverGameStage(
+    gameFrame: Bitmap?,
+    closing: Boolean,
+    onClosed: () -> Unit,
+    content: @Composable (Modifier) -> Unit
+) {
+    val theme = LocalArgosyTheme.current
+    val depth = rememberOverlayDepth()
+    val backdrop = remember { Animatable(0f) }
+    val seats = remember { Animatable(0f) }
+    val currentOnClosed = rememberUpdatedState(onClosed)
+    LaunchedEffect(closing) {
+        if (closing) {
+            seats.animateTo(0f, tween(MotionTokens.Tween.fastMs))
+            backdrop.animateTo(0f, tween(MotionTokens.Tween.contentMs))
+            currentOnClosed.value()
+        } else {
+            backdrop.animateTo(1f, tween(MotionTokens.Tween.contentMs))
+            seats.animateTo(1f, MotionTokens.Spring.focusSnappy)
+        }
+    }
+    val frameShown by animateFloatAsState(
+        targetValue = if (gameFrame != null) 1f else 0f,
+        animationSpec = tween(MotionTokens.Tween.pageMs),
+        label = "seatGameFrame"
+    )
+    val shade = (if (theme.isDark) Color.Black else Color.White)
+        .copy(alpha = ComponentDefaults.SeatScreen.overGameDimAlpha * (1f - frameShown) * backdrop.value)
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (gameFrame != null) {
+            BlurredBackdrop(
+                model = gameFrame,
+                modifier = Modifier.graphicsLayer { alpha = frameShown * backdrop.value }
+            )
+        }
+        Scrim(color = shade, modifier = Modifier.fillMaxSize(), depth = depth) {
+            content(
+                Modifier.fillMaxSize().graphicsLayer {
+                    val shown = seats.value
+                    val scale = ComponentDefaults.SeatScreen.popFromScale +
+                        (1f - ComponentDefaults.SeatScreen.popFromScale) * shown
+                    alpha = shown.coerceIn(0f, 1f)
+                    scaleX = scale
+                    scaleY = scale
+                }
+            )
+        }
     }
 }
 

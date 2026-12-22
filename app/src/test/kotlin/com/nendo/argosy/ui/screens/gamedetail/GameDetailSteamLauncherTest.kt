@@ -87,7 +87,7 @@ class GameDetailSteamLauncherTest {
         assertEquals(before.copy(
             steamLauncherName = GameNativeLauncher.displayName,
             steamLauncherPackage = GameNativeLauncher.packageName,
-            managingLauncherDisplayName = GameNativeLauncher.displayName
+            managingLauncherName = GameNativeLauncher.displayName
         ), refreshed)
     }
 

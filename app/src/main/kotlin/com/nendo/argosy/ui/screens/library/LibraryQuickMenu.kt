@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.screens.library
 
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.remote.romm.ServerState
-import com.nendo.argosy.ui.gameoptions.GameDeleteKind
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.GameOptionsContext
 import com.nendo.argosy.ui.gameoptions.GameOptionsDelete
@@ -11,7 +10,7 @@ import com.nendo.argosy.ui.gameoptions.GameOptionsHost
 import com.nendo.argosy.ui.gameoptions.GameOptionsResync
 import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
-import com.nendo.argosy.ui.gameoptions.deleteUninstallsApp
+import com.nendo.argosy.ui.gameoptions.gameOptionsDelete
 import com.nendo.argosy.ui.screens.stream.StreamOffer
 
 /**
@@ -53,13 +52,7 @@ fun libraryGameOptionsContext(
         serverState == ServerState.ONLINE -> GameOptionsResync.ONLINE
         else -> GameOptionsResync.OFFLINE
     },
-    delete = when {
-        !game.hasLocalFile && !game.needsInstall -> null
-        deleteUninstallsApp(game.isAndroidApp, game.isDownloaded, game.needsInstall) ->
-            GameOptionsDelete(GameDeleteKind.UNINSTALL)
-        game.source.isUserLibrary -> GameOptionsDelete(GameDeleteKind.DELETE_GAME)
-        else -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
-    },
+    delete = game.deleteOption,
     offersAddToHomeGrid = isCustomGridHome,
     offersLibraryRows = offersLibraryRows
 )
@@ -76,6 +69,15 @@ fun libraryGameOptionsContext(state: LibraryUiState, game: LibraryGameUi, server
         confirmAction = state.quickMenuConfirmAction,
         offersLibraryRows = true,
         isDownloadPaused = state.quickMenuDownloadPaused
+    )
+
+internal val LibraryGameUi.deleteOption: GameOptionsDelete?
+    get() = gameOptionsDelete(
+        hasLocalFile = hasLocalFile,
+        needsInstall = needsInstall,
+        isAndroidApp = isAndroidApp,
+        leavesLibrary = source.isUserLibrary,
+        managingLauncherName = managingLauncherName
     )
 
 fun libraryGameOptionRows(state: LibraryUiState, serverState: ServerState): List<GameOptionRow> {

@@ -166,6 +166,16 @@ class LibraryQuickMenuRowsTest {
     }
 
     @Test
+    fun `a steam game linked to a launcher unlinks in place of deleting`() {
+        val linked = game(isDownloaded = true, source = GameSource.STEAM).copy(managingLauncherName = "GameNative")
+
+        val delete = rows(linked).single { it.id == GameOptionId.DELETE }
+
+        assertEquals(R.string.gamedetail_more_options_unlink_from_launcher, delete.label.res)
+        assertEquals("GameNative", delete.label.text)
+    }
+
+    @Test
     fun `a paused download offers to resume it`() {
         val state = LibraryUiState(games = listOf(game()), showQuickMenu = true, quickMenuDownloadPaused = true)
 

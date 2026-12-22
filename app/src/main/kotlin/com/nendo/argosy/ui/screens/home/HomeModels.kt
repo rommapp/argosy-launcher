@@ -125,6 +125,7 @@ data class HomeGameUi(
     val canRemoveOriginal: Boolean = false,
     val isRommGame: Boolean = false,
     val isUserLibrary: Boolean = false,
+    val managingLauncherName: String? = null,
     val canRemoveFromLibrary: Boolean = false,
     val isSteamGame: Boolean = false,
     val rating: Float? = null,

@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.common
 
+import com.nendo.argosy.data.launcher.SteamLaunchers
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.GameListItem
 import com.nendo.argosy.data.model.GameSource
@@ -24,6 +25,12 @@ val GameEntity.isRommGame: Boolean
 
 val GameListItem.isRommGame: Boolean
     get() = rommId != null || source == GameSource.STEAM
+
+val GameEntity.managingLauncherName: String?
+    get() = steamLauncher.takeIf { isExternallyManaged }?.let(SteamLaunchers::displayNameForPackage)
+
+val GameListItem.managingLauncherName: String?
+    get() = steamLauncher.takeIf { isExternallyManaged }?.let(SteamLaunchers::displayNameForPackage)
 
 val GameEntity.canRemoveFromLibrary: Boolean
     get() = isRemovedFromRomm && localPath == null

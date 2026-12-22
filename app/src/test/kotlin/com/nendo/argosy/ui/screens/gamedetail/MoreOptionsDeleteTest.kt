@@ -47,7 +47,10 @@ class MoreOptionsDeleteTest {
     }
 
     private fun androidDeleteLabel(status: GameDownloadStatus): Int? {
-        val android = mockk<GameDetailUi>(relaxed = true) { every { isAndroidApp } returns true }
+        val android = mockk<GameDetailUi>(relaxed = true) {
+            every { isAndroidApp } returns true
+            every { managingLauncherName } returns null
+        }
         val context = GameDetailUiState(game = android, downloadStatus = status).moreOptionsContext(hasSteamBackups = false)
         return moreOptionRows(context).single { it.id == GameOptionId.DELETE }.label.res
     }

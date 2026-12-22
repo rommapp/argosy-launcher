@@ -88,6 +88,15 @@ class HomeGameMenuRemoveFromLibraryTest {
     }
 
     @Test
+    fun `a steam game linked to a launcher unlinks in place of deleting`() {
+        val linked = homeGame(isDownloaded = true).copy(isSteamGame = true, managingLauncherName = "GameNative")
+
+        val delete = homeOptionRows(homeMenuState(linked), linked).single { it.id == GameOptionId.DELETE }
+
+        assertEquals(R.string.gamedetail_more_options_unlink_from_launcher, delete.label.res)
+    }
+
+    @Test
     fun `an Android game downloaded but not installed offers to delete its download`() {
         val apk = homeGame(isDownloaded = true, isAndroidApp = true, needsInstall = true)
 

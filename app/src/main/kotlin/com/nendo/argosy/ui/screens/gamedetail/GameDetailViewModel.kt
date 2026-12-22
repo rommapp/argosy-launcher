@@ -1602,9 +1602,12 @@ class GameDetailViewModel @Inject constructor(
                         val pkg = gameUi?.packageName ?: return
                         downloadDelegate.uninstallAndroidApp(viewModelScope, pkg)
                     }
-                    gameUi?.isExternallyManaged == true -> {
-                        steamLauncherLinkController.unlinkLauncher(currentGameId)
-                        viewModelScope.launch { loadGame(currentGameId) }
+                    gameUi?.managingLauncherName != null -> {
+                        val gameId = currentGameId
+                        viewModelScope.launch {
+                            steamLauncherLinkController.unlinkLauncher(gameId).join()
+                            loadGame(gameId)
+                        }
                     }
                     else -> {
                         val gameId = currentGameId

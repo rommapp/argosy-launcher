@@ -14,6 +14,7 @@ import com.nendo.argosy.data.model.SteamMarkOption
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -88,9 +89,8 @@ class SteamLauncherLinkController @Inject constructor(
         clearPrompt()
     }
 
-    fun unlinkLauncher(gameId: Long) {
+    fun unlinkLauncher(gameId: Long): Job =
         scope.launch { gameDao.setSteamLauncher(gameId, null) }
-    }
 
     private fun clearPrompt() {
         _prompt.value = null

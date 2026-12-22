@@ -45,6 +45,7 @@ import com.nendo.argosy.ui.screens.home.games.HomeGamesController
 import com.nendo.argosy.ui.components.offersTileAudio
 import com.nendo.argosy.ui.components.sharedBackdropActions
 import com.nendo.argosy.ui.home.grid.runGridEditorCommand
+import com.nendo.argosy.ui.gameoptions.GameDeleteKind
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
@@ -2487,6 +2488,18 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    private fun deleteFromMenu(game: HomeGameUi) {
+        when (game.deleteOption?.kind) {
+            GameDeleteKind.UNINSTALL -> uninstallApp(game)
+            GameDeleteKind.UNLINK_LAUNCHER -> viewModelScope.launch {
+                steamLauncherLinkController.unlinkLauncher(game.id).join()
+                refreshCurrentRowInternal()
+            }
+            GameDeleteKind.DELETE_DOWNLOAD, GameDeleteKind.DELETE_GAME -> deleteLocalFile(game.id)
+            null -> Unit
+        }
+    }
+
     private fun uninstallApp(game: HomeGameUi) {
         val packageName = game.packageName ?: return
         requestUninstall(packageName)
@@ -2610,13 +2623,7 @@ class HomeViewModel @Inject constructor(
         openActiveVariant = { gameId -> openActiveVariant(gameId) },
         refreshData = { game -> refreshGameData(game.id) },
         resyncPlatform = { platformId, platformName -> syncPlatform(platformId, platformName) },
-        delete = { game ->
-            if (com.nendo.argosy.ui.gameoptions.deleteUninstallsApp(game.isAndroidApp, game.isDownloaded, game.needsInstall)) {
-                uninstallApp(game)
-            } else {
-                deleteLocalFile(game.id)
-            }
-        },
+        delete = { game -> deleteFromMenu(game) },
         removeOriginal = { gameId -> removeOriginal(gameId) },
         removeFromHome = { gameId -> removeFromHome(gameId) },
         removeFromLibrary = { gameId -> removeFromLibrary(gameId) },

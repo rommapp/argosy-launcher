@@ -44,6 +44,7 @@ import com.nendo.argosy.ui.common.GridDirection
 import com.nendo.argosy.ui.common.GridFocusNavigator
 import com.nendo.argosy.ui.common.toLibraryGameUi
 import com.nendo.argosy.ui.components.ListReorder
+import com.nendo.argosy.ui.gameoptions.GameDeleteKind
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.GameOptionsController
@@ -1596,10 +1597,11 @@ class LibraryViewModel @Inject constructor(
                 closeQuickMenu()
             }
             GameOptionId.DELETE -> {
-                if (com.nendo.argosy.ui.gameoptions.deleteUninstallsApp(game.isAndroidApp, game.isDownloaded, game.needsInstall)) {
-                    uninstallAndroidApp(game.id)
-                } else {
-                    deleteLocalFile(game.id)
+                when (game.deleteOption?.kind) {
+                    GameDeleteKind.UNINSTALL -> uninstallAndroidApp(game.id)
+                    GameDeleteKind.UNLINK_LAUNCHER -> steamLauncherLinkController.unlinkLauncher(game.id)
+                    GameDeleteKind.DELETE_DOWNLOAD, GameDeleteKind.DELETE_GAME -> deleteLocalFile(game.id)
+                    null -> Unit
                 }
                 closeQuickMenu()
             }

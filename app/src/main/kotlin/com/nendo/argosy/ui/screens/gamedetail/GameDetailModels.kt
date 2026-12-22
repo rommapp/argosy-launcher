@@ -9,7 +9,6 @@ import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.model.SyncState
 import com.nendo.argosy.ui.common.savechannel.SaveChannelState
 import com.nendo.argosy.ui.detail.DetailZone
-import com.nendo.argosy.ui.gameoptions.GameDeleteKind
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.GameOptionsContext
@@ -19,6 +18,7 @@ import com.nendo.argosy.ui.gameoptions.GameOptionsGame
 import com.nendo.argosy.ui.gameoptions.GameOptionsHost
 import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.gameoptions.gameOptionsDelete
 import com.nendo.argosy.ui.screens.common.SyncOverlayState
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusInfo
 import com.nendo.argosy.ui.screens.gamedetail.components.unlockedFirst
@@ -133,8 +133,7 @@ data class GameDetailUi(
     val steamLauncherName: String? = null,
     val steamLauncherPackage: String? = null,
     val steamLauncherSetManually: Boolean = false,
-    val isExternallyManaged: Boolean = false,
-    val managingLauncherDisplayName: String? = null,
+    val managingLauncherName: String? = null,
     val isAndroidApp: Boolean = false,
     val packageName: String? = null,
     val isHidden: Boolean = false,
@@ -243,7 +242,6 @@ data class MoreOptionsContext(
     val hasMusic: Boolean = false,
     val canRemoveOriginal: Boolean = false,
     val isHidden: Boolean = false,
-    val isExternallyManaged: Boolean = false,
     val managingLauncherName: String? = null,
     val steamLauncherName: String? = null,
     val titleId: String? = null,
@@ -257,6 +255,15 @@ data class MoreOptionsContext(
     val secondaryStream: com.nendo.argosy.ui.screens.stream.StreamOffer? = null
 ) {
     val hasLocalFile: Boolean get() = isDownloaded && !playableWithoutFile
+
+    val deleteOption: GameOptionsDelete?
+        get() = gameOptionsDelete(
+            hasLocalFile = hasLocalFile,
+            needsInstall = needsInstall,
+            isAndroidApp = isAndroidApp,
+            leavesLibrary = isLocalOnly,
+            managingLauncherName = managingLauncherName
+        )
 }
 
 /**
@@ -277,14 +284,7 @@ fun moreOptionRows(ctx: MoreOptionsContext): List<GameOptionRow> = buildGameOpti
         ),
         running = if (ctx.isRunning) GameOptionsRunning(moveTargetScreens = ctx.moveTargetScreens) else null,
         hasSiblingGroup = ctx.hasSiblingGroup,
-        delete = when {
-            ctx.needsInstall -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
-            !ctx.hasLocalFile -> null
-            ctx.isAndroidApp -> GameOptionsDelete(GameDeleteKind.UNINSTALL)
-            ctx.isExternallyManaged -> GameOptionsDelete(GameDeleteKind.UNLINK_LAUNCHER, ctx.managingLauncherName)
-            ctx.isLocalOnly -> GameOptionsDelete(GameDeleteKind.DELETE_GAME)
-            else -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
-        },
+        delete = ctx.deleteOption,
         details = GameOptionsDetails(
             offersDownload = ctx.offersDownload,
             launchScreenCount = ctx.launchDisplayCount,
@@ -546,8 +546,7 @@ data class GameDetailUiState(
         hasMusic = hasGameMusic,
         canRemoveOriginal = canRemoveOriginal,
         isHidden = game?.isHidden == true,
-        isExternallyManaged = game?.isExternallyManaged == true,
-        managingLauncherName = game?.managingLauncherDisplayName,
+        managingLauncherName = game?.managingLauncherName,
         steamLauncherName = game?.takeIf { it.steamLauncherSetManually }?.steamLauncherName,
         titleId = game?.titleId,
         launchDisplayNumber = launchDisplayNumbers.getOrNull(launchDisplayIndex),

@@ -180,11 +180,24 @@ enum class GameDeleteKind { DELETE_DOWNLOAD, DELETE_GAME, UNINSTALL, UNLINK_LAUN
 data class GameOptionsDelete(val kind: GameDeleteKind, val launcherName: String? = null)
 
 /**
- * Whether Delete uninstalls the game's app. A downloaded APK still waiting to be installed has no
- * app to uninstall, so Delete removes its file.
+ * The Delete row of one game, on every host. Null when nothing of the game is on the device. A
+ * downloaded APK still waiting to be installed has no app to uninstall, so Delete removes its file.
+ * [managingLauncherName] is the launcher an installed Steam game is linked to, and [leavesLibrary]
+ * holds for a game whose library entry goes with its files.
  */
-fun deleteUninstallsApp(isAndroidApp: Boolean, isDownloaded: Boolean, needsInstall: Boolean): Boolean =
-    isAndroidApp && isDownloaded && !needsInstall
+fun gameOptionsDelete(
+    hasLocalFile: Boolean,
+    needsInstall: Boolean,
+    isAndroidApp: Boolean,
+    leavesLibrary: Boolean,
+    managingLauncherName: String?
+): GameOptionsDelete? = when {
+    !hasLocalFile && !needsInstall -> null
+    isAndroidApp && !needsInstall -> GameOptionsDelete(GameDeleteKind.UNINSTALL)
+    managingLauncherName != null -> GameOptionsDelete(GameDeleteKind.UNLINK_LAUNCHER, managingLauncherName)
+    leavesLibrary -> GameOptionsDelete(GameDeleteKind.DELETE_GAME)
+    else -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
+}
 
 enum class GameOptionsResync { NONE, ONLINE, OFFLINE }
 

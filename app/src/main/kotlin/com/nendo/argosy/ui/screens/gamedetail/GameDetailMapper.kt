@@ -13,6 +13,7 @@ import com.nendo.argosy.ui.common.displayTitleId
 import com.nendo.argosy.ui.common.isAndroidApp
 import com.nendo.argosy.ui.common.isRommGame
 import com.nendo.argosy.ui.common.isSteamGame
+import com.nendo.argosy.ui.common.managingLauncherName
 
 /**
  * [isHidden] is supplied by the caller: hiding is per account and lives in `user_roms_hidden`,
@@ -85,10 +86,7 @@ fun GameEntity.toGameDetailUi(
         isSteamGame = isSteamGame,
         steamLauncherName = steamLauncherName,
         steamLauncherSetManually = hasSteamLauncherPin,
-        isExternallyManaged = isExternallyManaged,
-        managingLauncherDisplayName = steamLauncher
-            ?.takeIf { it != GameEntity.LAUNCHER_UNSPECIFIED }
-            ?.let { SteamLaunchers.displayNameForPackage(it) },
+        managingLauncherName = managingLauncherName,
         isAndroidApp = isAndroidApp,
         packageName = packageName,
         isHidden = isHidden,
@@ -139,7 +137,6 @@ internal fun GameDetailUi.withSteamLauncher(
         steamLauncherName = displayPackage?.let { SteamLaunchers.getByPackage(it)?.displayName },
         steamLauncherPackage = displayPackage,
         steamLauncherSetManually = game.hasSteamLauncherPin,
-        isExternallyManaged = game.isExternallyManaged,
-        managingLauncherDisplayName = storedPackage?.let(SteamLaunchers::displayNameForPackage)
+        managingLauncherName = game.managingLauncherName
     )
 }

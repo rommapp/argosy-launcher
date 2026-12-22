@@ -140,6 +140,7 @@ data class LibraryGameUi(
     val playableWithoutFile: Boolean = false,
     val canRemoveOriginal: Boolean = false,
     val isRommGame: Boolean,
+    val managingLauncherName: String? = null,
     val canRemoveFromLibrary: Boolean = false,
     val isAndroidApp: Boolean,
     val emulatorName: String?,

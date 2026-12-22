@@ -20,6 +20,20 @@ looked at on the sheet is not done.
     is one icon at 104, 48 and 24 dp on the dark surface, 104 and 24 on the light surface, then
     the disconnected slash on both. `--ref` puts a reference photo at the end of that row.
   - `import <drawable.xml...>` turns an existing drawable into a source, once.
+  - `render --src <dir>` previews drafts from a working folder instead of the committed sources.
+- Composer: `node scripts/icons/compose.mjs <spec.mjs> --out <dir>` turns a spec into a source
+  SVG. A spec default-exports `{ name, body, holes, blend? }` built from
+  `scripts/icons/pad-shapes.mjs`:
+  - `shape.*` (circle, ellipse, rrect, capsule, poly, path) are body parts in canvas units. They
+    are filled, merged and blended at one shared radius (`parts.blend`), so overlap them freely;
+    that is how the recipes below become one smooth outline.
+  - `hole.*` (circle, cross, pill, octagon, hook) are exact cut-outs. A hole inside a hole is a
+    filled island, which is how a stick nub sits in its octagon gate.
+  - `parts.*` are the shared sizes (d-pad, face cluster, stick, small button). Use them unless a
+    signature layout overrides them.
+  - Needs ImageMagick and potrace (`brew install imagemagick potrace`).
+- Keep specs and drafts in the session scratchpad; copy a finished SVG into the sources with the
+  file-edit tool, then `build`.
 - Write sheets to the session scratchpad with `--out`, then Read the PNG.
 - The slash is never drawn into an icon. `PadArt` (`ui/common/PadArt.kt`) draws it in code over
   any icon, and the sheet draws the same geometry from `components.padIcon` in `tokens.json`.
@@ -36,6 +50,40 @@ The tool refuses anything else.
   out of it, so the icon reads on any surface in a single tint.
 - Every point stays inside the viewBox. Art past the edge is clipped in the app.
 - Fill colour is ignored; the app tints the icon.
+
+## The design rule (owner, 2026-12-22)
+
+The icons resemble each controller closely enough to recognise it, while keeping the look of the
+rest of the set. They are not one-to-one traces. The owner's bounds on both sides: shapes must
+not be generic blobs that all look alike, and must not be "dumbed down" until "it looks like some
+child put it together".
+
+- Construction. Every body is a recognisable construction of simple shapes (the recipes below),
+  joined with smooth blends of one shared radius, never hard seams where two shapes meet. Grips
+  and prongs taper; nothing ends in a blunt blob unless the real controller does.
+- Shared parts. One d-pad, one face-button size, one stick size and one small-button size for
+  every icon, and every body fills about the same area of the canvas whatever the real
+  controller's size.
+- Signature overrides. Where a controller is recognised by an odd layout, its layout wins over
+  the shared sizes. The GameCube keeps a fat A, a small B, X and Y as hooks curving round A, and
+  a C-stick drawn as an octagon outline with a small nub in its centre. The N64 stick sits in an
+  octagon gate too.
+- Small system buttons (+, -, Home, PS, Start, the Xbox guide) are plain small circles; their
+  place is their identity. The NES and SNES select/start pills stay pills.
+- Photos confirm the overall shape and where features sit. They are not traced for the outline.
+
+### Shape recipes
+
+- PlayStation: two circles (d-pad side and button side), a bar joining them across the top, and
+  two wings hanging down from below the circles.
+- Xbox: one continuous curvy body with short grips flowing out of it, no separate parts.
+- Switch Pro: the Xbox swoosh, wider and flatter.
+- GameCube: two bulbs, the button side larger, pinched together in the middle, with handles
+  hanging down.
+- N64: a wide rounded bar on top with three prongs hanging from it.
+- SNES: two circles joined by a narrower bar.
+- NES: a rectangle with small corner radii.
+- Joy-Con: two tall rounded rectangles side by side with a gap.
 
 ## Drawing rules
 

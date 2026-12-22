@@ -35,7 +35,8 @@ import java.time.Instant
         Index("genres"),
         Index("collections"),
         Index("siblingGroupKey"),
-        Index("changeSeq")
+        Index("changeSeq"),
+        Index(value = ["igdbId", "platformSlug"])
     ]
 )
 data class GameEntity(

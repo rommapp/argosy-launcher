@@ -35,8 +35,8 @@ class Migration248To249Test {
     }
 
     @Test
-    fun `the migration is registered and ends the chain`() {
+    fun `the migration is registered in a contiguous chain`() {
         assertEquals(Migration_248_249, MigrationRegistry.byKey(248, 249))
-        MigrationRegistry.assertContiguous(249)
+        MigrationRegistry.assertContiguous(MigrationRegistry.ALL.last().endVersion)
     }
 }

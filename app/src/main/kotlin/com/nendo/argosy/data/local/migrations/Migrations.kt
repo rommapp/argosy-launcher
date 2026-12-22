@@ -4769,6 +4769,14 @@ object Migration_248_249 : Migration(248, 249) {
     }
 }
 
+object Migration_249_250 : Migration(249, 250) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_games_igdbId_platformSlug` ON `games` (`igdbId`, `platformSlug`)"
+        )
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

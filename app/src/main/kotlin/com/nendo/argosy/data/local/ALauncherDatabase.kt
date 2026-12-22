@@ -207,7 +207,7 @@ import com.nendo.argosy.data.local.entity.SteamLicenseEntity
         com.nendo.argosy.data.local.entity.SteamAchievementEntity::class,
         com.nendo.argosy.data.local.entity.GameOverlayLayoutEntity::class
     ],
-    version = 249,
+    version = 250,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

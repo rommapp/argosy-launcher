@@ -33,15 +33,12 @@ import com.nendo.argosy.core.input.ControllerPointerGuard
 import com.nendo.argosy.core.input.HomeKeys
 import com.nendo.argosy.core.input.controllerTouchpadGuarding
 import com.nendo.argosy.data.cache.ImageCacheManager
-import com.nendo.argosy.data.local.dao.DownloadQueueDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.wallpaper.LockScreenScenes
-import com.nendo.argosy.data.repository.CollectionRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
-import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.hardware.AmbientLedContext
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.hardware.ScreenCaptureManager
@@ -50,7 +47,6 @@ import com.nendo.argosy.ui.audio.AmbientAudioManager
 import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.GamepadInputHandler
 import com.nendo.argosy.ui.input.gamepadEventToKeyCode
-import com.nendo.argosy.ui.screens.common.GameActionsDelegate
 import com.nendo.argosy.ui.theme.ALauncherTheme
 import android.view.Display
 import com.nendo.argosy.hardware.SecondaryHomeActivity
@@ -112,21 +108,13 @@ class ArgosyActivity : ComponentActivity() {
 
     @Inject lateinit var gameDao: GameDao
     @Inject lateinit var gameRepository: com.nendo.argosy.data.repository.GameRepository
-    @Inject lateinit var activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository
-    @Inject lateinit var configureEmulatorUseCase: com.nendo.argosy.domain.usecase.game.ConfigureEmulatorUseCase
     @Inject lateinit var platformRepository: PlatformRepository
-    @Inject lateinit var collectionRepository: CollectionRepository
-    @Inject lateinit var socialRepositoryForDual: com.nendo.argosy.data.social.SocialRepository
-    @Inject lateinit var downloadQueueDao: DownloadQueueDao
-    @Inject lateinit var downloadQueueRepository: com.nendo.argosy.data.repository.DownloadQueueRepository
     @Inject lateinit var gamepadInputHandler: GamepadInputHandler
     @Inject lateinit var connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker
     @Inject lateinit var savedPadSeatsPublisher: com.nendo.argosy.hardware.pad.SavedPadSeatsPublisher
     @Inject lateinit var launcherTriggers: com.nendo.argosy.ui.input.LauncherTriggers
     @Inject lateinit var systemKeyboards: com.nendo.argosy.ime.SystemKeyboards
     @Inject lateinit var imageCacheManager: ImageCacheManager
-    @Inject lateinit var resolveGameEmulatorContext:
-        com.nendo.argosy.domain.usecase.emulator.ResolveGameEmulatorContextUseCase
     @Inject lateinit var hapticFeedbackManager: com.nendo.argosy.ui.input.HapticFeedbackManager
     @Inject lateinit var soundFeedbackManager: com.nendo.argosy.ui.input.SoundFeedbackManager
     @Inject lateinit var androidGameScanner: com.nendo.argosy.data.scanner.AndroidGameScanner
@@ -141,8 +129,6 @@ class ArgosyActivity : ComponentActivity() {
     @Inject lateinit var displayPreferencesRepository: com.nendo.argosy.data.preferences.DisplayPreferencesRepository
     @Inject lateinit var appPreferencesRepository: com.nendo.argosy.data.preferences.AppPreferencesRepository
     @Inject lateinit var sessionPreferencesRepository: com.nendo.argosy.data.preferences.SessionPreferencesRepository
-    @Inject lateinit var homeTileRepository: com.nendo.argosy.data.repository.HomeTileRepository
-    @Inject lateinit var homeTilePromptQueue: com.nendo.argosy.data.repository.HomeTilePromptQueue
     @Inject lateinit var appsRepository: com.nendo.argosy.data.repository.AppsRepository
     @Inject lateinit var appShortcutActions: com.nendo.argosy.ui.screens.common.AppShortcutActions
     @Inject lateinit var ambientAudioManager: AmbientAudioManager
@@ -152,38 +138,16 @@ class ArgosyActivity : ComponentActivity() {
     @Inject lateinit var displayAffinityHelper: DisplayAffinityHelper
     @Inject lateinit var permissionHelper: com.nendo.argosy.util.PermissionHelper
     @Inject lateinit var slotRegistry: com.nendo.argosy.libretro.slot.SlotRegistry
-    @Inject lateinit var gameActionsDelegate: GameActionsDelegate
-    @Inject lateinit var platformSyncQueue: com.nendo.argosy.data.sync.PlatformSyncQueue
-    @Inject lateinit var gameThemeAudioCoordinator: com.nendo.argosy.ui.audio.GameThemeAudioCoordinator
-    @Inject lateinit var getPinnedCollectionsUseCase: com.nendo.argosy.domain.usecase.collection.GetPinnedCollectionsUseCase
-    @Inject lateinit var advanceCollectionFocusUseCase: com.nendo.argosy.domain.usecase.collection.AdvanceCollectionFocusUseCase
-    @Inject lateinit var prepareCollectionQueueUseCase: com.nendo.argosy.domain.usecase.collection.PrepareCollectionQueueUseCase
-    @Inject lateinit var getGamesForPinnedCollectionUseCase: com.nendo.argosy.domain.usecase.collection.GetGamesForPinnedCollectionUseCase
     @Inject lateinit var sessionEndCoordinator: com.nendo.argosy.ui.screens.common.SessionEndCoordinator
-    @Inject lateinit var saveCacheManager: SaveCacheManager
-    @Inject lateinit var prefetchGameSaveDataUseCase:
-        com.nendo.argosy.domain.usecase.sync.PrefetchGameSaveDataUseCase
     @Inject lateinit var gameAchievements: com.nendo.argosy.data.repository.GameAchievements
-    @Inject lateinit var raTileContentRepository: com.nendo.argosy.data.repository.RaTileContentRepository
     @Inject lateinit var achievementUpdateBus: com.nendo.argosy.core.event.AchievementUpdateBus
     @Inject lateinit var gameFileDao: com.nendo.argosy.data.local.dao.GameFileDao
-    @Inject lateinit var downloadManagerInstance: com.nendo.argosy.data.download.DownloadManager
     @Inject lateinit var notificationManager: com.nendo.argosy.core.notification.NotificationManager
-    @Inject lateinit var titleIdDownloadObserver: com.nendo.argosy.data.emulator.TitleIdDownloadObserver
-    @Inject lateinit var homeGridPageRepository: com.nendo.argosy.data.repository.HomeGridPageRepository
-    @Inject lateinit var pageChooserEntrySource: com.nendo.argosy.ui.home.grid.PageChooserEntrySource
-    @Inject lateinit var emulatorConfigDao: com.nendo.argosy.data.local.dao.EmulatorConfigDao
-    @Inject lateinit var builtinCoreResolver: com.nendo.argosy.data.emulator.BuiltinCoreResolver
-    @Inject lateinit var saveHandlerRegistry: com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
-    @Inject lateinit var steamRepository: com.nendo.argosy.data.repository.SteamRepository
     @Inject lateinit var playSessionTracker: com.nendo.argosy.data.emulator.PlaySessionTracker
     @Inject lateinit var keepAlivePolicy: com.nendo.argosy.data.emulator.background.KeepAlivePolicy
-    @Inject lateinit var repairImageCacheUseCase: com.nendo.argosy.domain.usecase.cache.RepairImageCacheUseCase
-    @Inject lateinit var downloadFileStatusRepository: com.nendo.argosy.data.repository.DownloadFileStatusRepository
     @Inject lateinit var presenceManager: com.nendo.argosy.data.social.PresenceManager
     @Inject lateinit var discordPresenceManager: com.nendo.argosy.data.social.discord.DiscordPresenceManager
     @Inject lateinit var gradientExtractionDelegate: com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
-    @Inject lateinit var filePickerFlowUseCase: com.nendo.argosy.domain.usecase.download.FilePickerFlowUseCase
     @Inject lateinit var mediaRepository: com.nendo.argosy.data.repository.MediaRepository
     @Inject lateinit var getRelatedMediaUseCase:
         com.nendo.argosy.domain.usecase.media.GetRelatedMediaUseCase
@@ -192,12 +156,8 @@ class ArgosyActivity : ComponentActivity() {
     @Inject lateinit var mediaPlaybackTracker: com.nendo.argosy.data.media.MediaPlaybackTracker
     @Inject lateinit var launchProgressTracker: com.nendo.argosy.data.emulator.LaunchProgressTracker
     @Inject lateinit var mediaAvailabilityVerifier: com.nendo.argosy.data.media.MediaAvailabilityVerifier
-    @Inject lateinit var mediaDownloadDelegate:
-        com.nendo.argosy.ui.screens.media.delegates.MediaDownloadDelegate
     @Inject lateinit var mediaSeriesDelegate:
         com.nendo.argosy.ui.screens.media.delegates.MediaSeriesDelegate
-    @Inject lateinit var mediaSiblingsDelegate:
-        com.nendo.argosy.ui.screens.media.delegates.MediaSiblingsDelegate
     @Inject lateinit var runningGames: com.nendo.argosy.data.emulator.background.RunningGames
     @Inject lateinit var setupStateRepository: com.nendo.argosy.data.setup.SetupStateRepository
 
@@ -294,21 +254,10 @@ class ArgosyActivity : ComponentActivity() {
                 scope = activityScope,
                 gameDao = gameDao,
                 gameRepository = gameRepository,
-                activeSaveRepository = activeSaveRepository,
                 platformRepository = platformRepository,
-                collectionRepository = collectionRepository,
-                socialRepository = socialRepositoryForDual,
-                downloadQueueDao = downloadQueueDao,
-                downloadQueueRepository = downloadQueueRepository,
                 gameFileDao = gameFileDao,
-                downloadManager = downloadManagerInstance,
-                gameActionsDelegate = gameActionsDelegate,
-                platformSyncQueue = platformSyncQueue,
                 sessionEndCoordinator = sessionEndCoordinator,
-                saveCacheManager = saveCacheManager,
-                prefetchGameSaveDataUseCase = prefetchGameSaveDataUseCase,
                 gameAchievements = gameAchievements,
-                raTileContentRepository = raTileContentRepository,
                 achievementUpdateBus = achievementUpdateBus,
                 displayAffinityHelper = displayAffinityHelper,
                 sessionStateStore = sessionStateStore,
@@ -317,48 +266,27 @@ class ArgosyActivity : ComponentActivity() {
                 displayPreferencesRepository = displayPreferencesRepository,
                 appPreferencesRepository = appPreferencesRepository,
                 sessionPreferencesRepository = sessionPreferencesRepository,
-                homeTileRepository = homeTileRepository,
-                homeTilePromptQueue = homeTilePromptQueue,
                 appsRepository = appsRepository,
                 appShortcutActions = appShortcutActions,
                 notificationManager = notificationManager,
-                titleIdDownloadObserver = titleIdDownloadObserver,
-                homeGridPageRepository = homeGridPageRepository,
-                pageChooserEntrySource = pageChooserEntrySource,
                 ambientAudioManager = ambientAudioManager,
-                emulatorConfigDao = emulatorConfigDao,
-                configureEmulatorUseCase = configureEmulatorUseCase,
-                builtinCoreResolver = builtinCoreResolver,
-                saveHandlerRegistry = saveHandlerRegistry,
-                steamRepository = steamRepository,
                 playSessionTracker = playSessionTracker,
                 permissionHelper = permissionHelper,
                 slotRegistry = slotRegistry,
-                repairImageCacheUseCase = repairImageCacheUseCase,
-                downloadFileStatusRepository = downloadFileStatusRepository,
                 gradientExtractionDelegate = gradientExtractionDelegate,
-                filePickerFlow = filePickerFlowUseCase,
-                gameThemeAudioCoordinator = gameThemeAudioCoordinator,
-                getPinnedCollectionsUseCase = getPinnedCollectionsUseCase,
-                getGamesForPinnedCollectionUseCase = getGamesForPinnedCollectionUseCase,
-                advanceCollectionFocusUseCase = advanceCollectionFocusUseCase,
-                prepareCollectionQueueUseCase = prepareCollectionQueueUseCase,
                 mediaRepository = mediaRepository,
                 getRelatedMediaUseCase = getRelatedMediaUseCase,
                 resolveMediaPlayTargetUseCase = resolveMediaPlayTargetUseCase,
                 mediaPlaybackTracker = mediaPlaybackTracker,
                 launchProgressTracker = launchProgressTracker,
                 mediaAvailabilityVerifier = mediaAvailabilityVerifier,
-                mediaDownloadDelegate = mediaDownloadDelegate,
                 mediaSeriesDelegate = mediaSeriesDelegate,
-                mediaSiblingsDelegate = mediaSiblingsDelegate,
                 runningGames = runningGames,
                 setupStateRepository = setupStateRepository,
                 imageCacheManager = imageCacheManager,
                 romMRepository = romMRepository,
                 gameDocumentLoader = gameDocumentLoader,
                 documentHighlightStore = documentHighlightStore,
-                resolveGameEmulatorContext = resolveGameEmulatorContext,
                 hapticManager = hapticFeedbackManager,
                 soundManager = soundFeedbackManager,
                 initialRolesSwapped = sessionStateStore.isRolesSwapped()

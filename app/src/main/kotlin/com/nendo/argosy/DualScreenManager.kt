@@ -8,12 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import com.nendo.argosy.data.download.DownloadManager
-import com.nendo.argosy.data.local.dao.DownloadQueueDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.data.local.dao.GameFileDao
-import com.nendo.argosy.data.repository.CollectionRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.emulator.BackgroundGrace
@@ -22,7 +19,6 @@ import com.nendo.argosy.data.preferences.DisplayRoleOverride
 import com.nendo.argosy.data.preferences.SessionStateStore
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
-import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.hardware.CompanionGuardService
 import com.nendo.argosy.util.DisplayRoleResolver
 import com.nendo.argosy.util.Logger
@@ -37,7 +33,6 @@ import com.nendo.argosy.ui.input.InputSignature
 import com.nendo.argosy.core.game.AchievementUi
 import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.core.notification.showSuccess
-import com.nendo.argosy.ui.screens.common.GameActionsDelegate
 import com.nendo.argosy.hardware.FocusAccessibilityService
 import com.nendo.argosy.hardware.FocusDirectorActivity
 import com.nendo.argosy.hardware.SecondaryHomeActivity
@@ -75,22 +70,10 @@ class DualScreenManager(
     private var scope: CoroutineScope,
     internal val gameDao: GameDao,
     internal val gameRepository: com.nendo.argosy.data.repository.GameRepository,
-    internal val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository,
-    internal val prefetchGameSaveDataUseCase:
-        com.nendo.argosy.domain.usecase.sync.PrefetchGameSaveDataUseCase,
     internal val platformRepository: PlatformRepository,
-    internal val collectionRepository: CollectionRepository,
-    internal val socialRepository: com.nendo.argosy.data.social.SocialRepository,
-    internal val downloadQueueDao: DownloadQueueDao,
-    internal val downloadQueueRepository: com.nendo.argosy.data.repository.DownloadQueueRepository,
     internal val gameFileDao: GameFileDao,
-    internal val downloadManager: DownloadManager,
-    private val gameActionsDelegate: GameActionsDelegate,
-    private val platformSyncQueue: com.nendo.argosy.data.sync.PlatformSyncQueue,
     private val sessionEndCoordinator: com.nendo.argosy.ui.screens.common.SessionEndCoordinator,
-    private val saveCacheManager: SaveCacheManager,
     private val gameAchievements: com.nendo.argosy.data.repository.GameAchievements,
-    internal val raTileContentRepository: com.nendo.argosy.data.repository.RaTileContentRepository,
     private val achievementUpdateBus: com.nendo.argosy.core.event.AchievementUpdateBus,
     internal val displayAffinityHelper: DisplayAffinityHelper,
     internal val sessionStateStore: SessionStateStore,
@@ -99,42 +82,20 @@ class DualScreenManager(
     internal val romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository,
     private val gameDocumentLoader: com.nendo.argosy.data.repository.GameDocumentLoader,
     private val documentHighlightStore: com.nendo.argosy.data.repository.DocumentHighlightStore,
-    internal val resolveGameEmulatorContext:
-        com.nendo.argosy.domain.usecase.emulator.ResolveGameEmulatorContextUseCase,
     internal val hapticManager: com.nendo.argosy.ui.input.HapticFeedbackManager,
     internal val soundManager: com.nendo.argosy.ui.input.SoundFeedbackManager,
     internal val syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository,
     private val displayPreferencesRepository: com.nendo.argosy.data.preferences.DisplayPreferencesRepository,
     private val appPreferencesRepository: com.nendo.argosy.data.preferences.AppPreferencesRepository,
     private val sessionPreferencesRepository: com.nendo.argosy.data.preferences.SessionPreferencesRepository,
-    internal val homeTileRepository: com.nendo.argosy.data.repository.HomeTileRepository,
-    internal val homeTilePromptQueue: com.nendo.argosy.data.repository.HomeTilePromptQueue,
     internal val appsRepository: com.nendo.argosy.data.repository.AppsRepository,
     private val appShortcutActions: com.nendo.argosy.ui.screens.common.AppShortcutActions,
     val notificationManager: com.nendo.argosy.core.notification.NotificationManager,
-    private val titleIdDownloadObserver: com.nendo.argosy.data.emulator.TitleIdDownloadObserver,
-    internal val homeGridPageRepository: com.nendo.argosy.data.repository.HomeGridPageRepository,
-    internal val pageChooserEntrySource: com.nendo.argosy.ui.home.grid.PageChooserEntrySource,
     internal val ambientAudioManager: com.nendo.argosy.ui.audio.AmbientAudioManager,
-    internal val emulatorConfigDao: com.nendo.argosy.data.local.dao.EmulatorConfigDao,
-    internal val configureEmulatorUseCase: com.nendo.argosy.domain.usecase.game.ConfigureEmulatorUseCase,
-    internal val builtinCoreResolver: com.nendo.argosy.data.emulator.BuiltinCoreResolver,
-    internal val saveHandlerRegistry: com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry,
-    internal val steamRepository: com.nendo.argosy.data.repository.SteamRepository,
     internal val playSessionTracker: com.nendo.argosy.data.emulator.PlaySessionTracker,
     internal val permissionHelper: com.nendo.argosy.util.PermissionHelper,
     private val slotRegistry: com.nendo.argosy.libretro.slot.SlotRegistry,
-    internal val repairImageCacheUseCase: com.nendo.argosy.domain.usecase.cache.RepairImageCacheUseCase? = null,
-    internal val downloadFileStatusRepository: com.nendo.argosy.data.repository.DownloadFileStatusRepository,
     internal val gradientExtractionDelegate: com.nendo.argosy.ui.screens.common.GradientExtractionDelegate,
-    private val filePickerFlow: com.nendo.argosy.domain.usecase.download.FilePickerFlowUseCase,
-    private val gameThemeAudioCoordinator: com.nendo.argosy.ui.audio.GameThemeAudioCoordinator,
-    internal val getPinnedCollectionsUseCase: com.nendo.argosy.domain.usecase.collection.GetPinnedCollectionsUseCase? = null,
-    internal val getGamesForPinnedCollectionUseCase: com.nendo.argosy.domain.usecase.collection.GetGamesForPinnedCollectionUseCase? = null,
-    internal val advanceCollectionFocusUseCase:
-        com.nendo.argosy.domain.usecase.collection.AdvanceCollectionFocusUseCase,
-    internal val prepareCollectionQueueUseCase:
-        com.nendo.argosy.domain.usecase.collection.PrepareCollectionQueueUseCase,
     internal val mediaRepository: com.nendo.argosy.data.repository.MediaRepository,
     internal val getRelatedMediaUseCase:
         com.nendo.argosy.domain.usecase.media.GetRelatedMediaUseCase,
@@ -144,12 +105,8 @@ class DualScreenManager(
     private val launchProgressTracker: com.nendo.argosy.data.emulator.LaunchProgressTracker,
     internal val mediaAvailabilityVerifier:
         com.nendo.argosy.data.media.MediaAvailabilityVerifier? = null,
-    internal val mediaDownloadDelegate:
-        com.nendo.argosy.ui.screens.media.delegates.MediaDownloadDelegate? = null,
     internal val mediaSeriesDelegate:
         com.nendo.argosy.ui.screens.media.delegates.MediaSeriesDelegate? = null,
-    internal val mediaSiblingsDelegate:
-        com.nendo.argosy.ui.screens.media.delegates.MediaSiblingsDelegate? = null,
     internal val runningGames: com.nendo.argosy.data.emulator.background.RunningGames? = null,
     internal val setupStateRepository: com.nendo.argosy.data.setup.SetupStateRepository? = null,
     initialRolesSwapped: Boolean = false,

@@ -462,6 +462,12 @@ object ComponentDefaults {
         const val terminalWidthDp = 3
     }
 
+    object PadIcon {
+        const val lengthFraction = 1.15f
+        const val strokeFraction = 0.09f
+        const val gapFraction = 0.06f
+    }
+
     object MediaBackdrop {
         const val blurScale = 0.5f
         const val scrimTopAlphaDark = 0.5f

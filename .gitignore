@@ -66,3 +66,6 @@ wiki/
 
 # RomM version testbed local env
 testbed/romm/.env
+
+# Third-party controller photos used as icon references
+design-system-docs/icons/references/

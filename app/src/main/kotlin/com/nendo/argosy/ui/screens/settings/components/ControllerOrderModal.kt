@@ -11,10 +11,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.VideogameAssetOff
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import com.nendo.argosy.ui.common.PadArt
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import com.nendo.argosy.ui.theme.loopingFloat
@@ -47,10 +45,8 @@ import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -239,14 +235,11 @@ private fun SeatCard(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             PlayerDots(port = port)
-            Icon(
-                painter = if (unplugged) {
-                    rememberVectorPainter(Icons.Filled.VideogameAssetOff)
-                } else {
-                    painterResource(kind.iconRes)
-                },
-                contentDescription = null,
-                tint = if (unplugged) theme.statusWarning else ink,
+            PadArt(
+                iconRes = kind.iconRes,
+                ink = ink,
+                disconnected = unplugged,
+                slashInk = theme.statusWarning,
                 modifier = Modifier
                     .size(Dimens.seatArtSize)
                     .graphicsLayer { alpha = flash }

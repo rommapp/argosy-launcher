@@ -73,7 +73,8 @@ class DolphinDefinitionEquivalenceTest {
         ),
         saveExtensions = listOf("gci"),
         usesGciFormat = true,
-        supported = true
+        supported = true,
+        handler = CustomSaveHandler.GC_GCI
     )
 
     private val kotlinMmjrWiiSaves = SavePathConfig(
@@ -85,7 +86,8 @@ class DolphinDefinitionEquivalenceTest {
         ),
         saveExtensions = listOf("*"),
         usesFolderBasedSaves = true,
-        supported = true
+        supported = true,
+        handler = CustomSaveHandler.WII_NAND
     )
 
     private val kotlinFamily = EmulatorFamily(
@@ -108,7 +110,8 @@ class DolphinDefinitionEquivalenceTest {
         ),
         saveExtensions = listOf("gci"),
         usesGciFormat = true,
-        supported = true
+        supported = true,
+        handler = CustomSaveHandler.GC_GCI
     )
 
     private val kotlinWiiSaves = SavePathConfig(
@@ -121,7 +124,8 @@ class DolphinDefinitionEquivalenceTest {
         ),
         saveExtensions = listOf("*"),
         usesFolderBasedSaves = true,
-        supported = true
+        supported = true,
+        handler = CustomSaveHandler.WII_NAND
     )
 
     private val kotlinStates = StatePathConfig(

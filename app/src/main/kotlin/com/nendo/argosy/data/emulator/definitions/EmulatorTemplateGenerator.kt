@@ -1,7 +1,6 @@
 package com.nendo.argosy.data.emulator.definitions
 
 import android.content.Intent
-import com.nendo.argosy.data.emulator.BananaNative
 import com.nendo.argosy.data.emulator.EmulatorDef
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.SavePathRegistry
@@ -31,32 +30,6 @@ object EmulatorTemplateGenerator {
     )
     private val CARTRIDGE_SAVE_PATHS = listOf("{extStorage}/Android/data/{package}/files/saves")
     private val CARTRIDGE_SAVE_EXTENSIONS = listOf("sav", "srm")
-
-    internal val BUILTIN_SAVE_HANDLERS: Map<String, CustomSaveHandler> = buildMap {
-        listOf("cemu", "cemu_dualscreen").forEach { put(it, CustomSaveHandler.WIIU_MLC) }
-        listOf("dolphin", "dolphin_mmjr").forEach { put(it, CustomSaveHandler.GC_GCI) }
-        listOf("dolphin_wii", "dolphin_mmjr_wii").forEach { put(it, CustomSaveHandler.WII_NAND) }
-        listOf("yuzu", "eden", "eden_duo", "citron", "sudachi", "lemon")
-            .forEach { put(it, CustomSaveHandler.SWITCH_YUZU) }
-        listOf("ryujinx", "kenjinx").forEach { put(it, CustomSaveHandler.SWITCH_RYUJINX) }
-        listOf("peanuts", BananaNative.EMULATOR_ID).forEach { put(it, CustomSaveHandler.SWITCH_PEANUTS) }
-        listOf("azahar", "citra", "citra_mmj", "lime3ds", "borked3ds", "thread3d")
-            .forEach { put(it, CustomSaveHandler.N3DS_SDMC) }
-        listOf("nethersx2", "aethersx2", "pcsx2", "armsx2_refresh", "armsx2")
-            .forEach { put(it, CustomSaveHandler.PS2_MEMCARD) }
-        listOf("ppsspp", "ppsspp_gold").forEach { put(it, CustomSaveHandler.PSP_SAVEDATA) }
-        listOf("aps3e", "armsx3", "armsx3_play").forEach { put(it, CustomSaveHandler.PS3_SAVEDATA) }
-        listOf("vita3k", "vita3k-zx", "vita3k-plus").forEach { put(it, CustomSaveHandler.VITA_FOLDER) }
-        listOf("xendroid", "xendroid-plus", "ax360e", "ax360e_free")
-            .forEach { put(it, CustomSaveHandler.XBOX360_CONTENT) }
-        listOf("mupen64plus_fz", "mupen64plus_fz_pro", "m64pro_fzx_plus")
-            .forEach { put(it, CustomSaveHandler.N64_GAMEDATA) }
-        put("flycast", CustomSaveHandler.DREAMCAST_VMU)
-        listOf(
-            "drastic", "melonds", "melondualds", "pizza_boy_ds", "pizza_boy_gba", "pizza_boy_gba_pro",
-            "pizza_boy_gb", "pizza_boy_gb_pro", "md_emu", "pokedaisy"
-        ).forEach { put(it, CustomSaveHandler.SRAM_FILE) }
-    }
 
     fun generate(
         platformSlug: String,
@@ -193,7 +166,7 @@ object EmulatorTemplateGenerator {
 
     private fun builtinSaveSpec(emulator: EmulatorDef, canonical: String): SaveSpecDefinition? {
         val config = SavePathRegistry.getConfigForPlatformIncludingUnsupported(emulator.id, canonical) ?: return null
-        val handler = BUILTIN_SAVE_HANDLERS[config.emulatorId] ?: return null
+        val handler = config.handler ?: return null
         if (!handler.isValidFor(canonical) || handler.requiresBuiltin) return null
         if (!config.savesSupported || config.usesInternalStorage || config.requiresRoot) return null
         val paths = templatePaths(emulator.packageName, config.defaultPaths)

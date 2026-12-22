@@ -7,6 +7,7 @@ import com.nendo.argosy.data.emulator.SavePathRegistry
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -219,12 +220,15 @@ class EmulatorTemplateGeneratorTest {
     }
 
     @Test
-    fun `every mapped built-in save config exists and its handler serves the platforms it is mapped from`() {
-        EmulatorTemplateGenerator.BUILTIN_SAVE_HANDLERS.forEach { (configId, handler) ->
-            assertTrue("$configId is not a built-in save config", SavePathRegistry.isBuiltinConfigKey(configId))
-            assertFalse("$configId maps to a handler user files cannot use", handler.requiresBuiltin)
-            assertTrue("$configId maps to $handler, which serves no platform", handler.platforms.isNotEmpty())
-        }
+    fun `every config from a definition file names its save type, and only those do`() {
+        val named = BundledEmulatorDefinitions.layer().saveConfigs.filterValues { it.savesSupported }
+        named.forEach { (configId, config) -> assertNotNull("$configId names no save type", config.handler) }
+
+        val unnamed = SavePathRegistry.getAllConfigs().filterValues { it.handler == null }.keys
+        assertTrue(
+            "Unexpected configs without a save type: $unnamed",
+            unnamed.all { it.startsWith("retroarch") || it.startsWith("argosy") || it == "lime3ds" }
+        )
     }
 
     @Test

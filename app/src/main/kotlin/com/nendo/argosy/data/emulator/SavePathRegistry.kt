@@ -1,11 +1,16 @@
 package com.nendo.argosy.data.emulator
 
 import android.os.Environment
+import com.nendo.argosy.data.emulator.definitions.CustomSaveHandler
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.RootShell
 
+/**
+ * Where one emulator keeps its saves and what shape they have. [handler] is the save type its
+ * definition names, null for the RetroArch and built-in configs, which no definition file holds.
+ */
 data class SavePathConfig(
     val emulatorId: String,
     val defaultPaths: List<String>,
@@ -20,7 +25,8 @@ data class SavePathConfig(
     val savesBesideRom: Boolean = false,
     val retroArchCoreSubpath: String? = null,
     private val supported: Boolean = true,
-    val requiresRoot: Boolean = false
+    val requiresRoot: Boolean = false,
+    val handler: CustomSaveHandler? = null
 ) {
     internal val savesSupported: Boolean get() = supported
 

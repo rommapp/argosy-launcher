@@ -216,6 +216,7 @@ data class SaveSpecDefinition(
     fun toSavePathConfig(configId: String): SavePathConfig? {
         val built = handlerConfig(settingsKey ?: configId) ?: return null
         val config = built.copy(
+            handler = handler,
             requiresRoot = built.requiresRoot || requiresRoot,
             usesSharedMemoryCard = built.usesSharedMemoryCard || sharedMemoryCard
         )

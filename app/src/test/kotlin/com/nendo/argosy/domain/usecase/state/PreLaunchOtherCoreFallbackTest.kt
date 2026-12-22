@@ -3,7 +3,6 @@ package com.nendo.argosy.domain.usecase.state
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.StateSerialResolver
-import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferences
@@ -34,7 +33,6 @@ class PreLaunchOtherCoreFallbackTest {
     private val stateCacheManager = mockk<StateCacheManager>(relaxed = true)
     private val saveSyncRepository = mockk<SaveSyncRepository>()
     private val gameDao = mockk<GameDao>()
-    private val emulatorConfigDao = mockk<EmulatorConfigDao>()
     private val emulatorResolver = mockk<EmulatorResolver>()
     private val preferencesRepository = mockk<SyncPreferencesRepository>()
     private val stateSerialResolver = mockk<StateSerialResolver>()
@@ -58,8 +56,6 @@ class PreLaunchOtherCoreFallbackTest {
         every { preferencesRepository.preferences } returns MutableStateFlow(SyncPreferences(saveSyncEnabled = true))
         coEvery { saveSyncRepository.getApi() } returns api
         coEvery { gameDao.getById(GAME_ID) } returns game
-        coEvery { emulatorConfigDao.getByGameId(any()) } returns null
-        coEvery { emulatorConfigDao.getDefaultForPlatform(any()) } returns null
         every { emulatorResolver.resolveEmulatorId(any()) } returns EmulatorRegistry.BUILTIN_ID
         coEvery { stateSerialResolver.serialsFor(any(), any()) } returns emptySet()
 
@@ -78,7 +74,6 @@ class PreLaunchOtherCoreFallbackTest {
             stateCacheManager = stateCacheManager,
             saveSyncRepository = saveSyncRepository,
             gameDao = gameDao,
-            emulatorConfigDao = emulatorConfigDao,
             emulatorResolver = emulatorResolver,
             coreVersionExtractor = mockk(relaxed = true),
             syncPreferencesRepository = preferencesRepository,
@@ -116,6 +111,16 @@ class PreLaunchOtherCoreFallbackTest {
         val result = useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE)
 
         assertEquals(PreLaunchStateSyncUseCase.Result.Ready, result)
+    }
+
+    @Test
+    fun `states sync for the emulator being launched`() = runTest {
+        every { emulatorResolver.resolveEmulatorId("com.retroarch") } returns "retroarch"
+
+        useCase(GAME_ID, "com.retroarch")
+
+        coVerify { stateCacheManager.getByGameAndEmulator(GAME_ID, "retroarch") }
+        coVerify(exactly = 0) { stateCacheManager.getByGameAndEmulator(GAME_ID, EmulatorRegistry.BUILTIN_ID) }
     }
 
     private fun downloadReturns(state: RomMState, result: StateCloudResult) {

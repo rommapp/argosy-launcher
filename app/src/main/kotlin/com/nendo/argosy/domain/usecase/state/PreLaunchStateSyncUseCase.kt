@@ -5,7 +5,6 @@ import com.nendo.argosy.data.emulator.CoreVersionExtractor
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.StatePathRegistry
 import com.nendo.argosy.data.emulator.StateSerialResolver
-import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
@@ -65,7 +64,6 @@ class PreLaunchStateSyncUseCase @Inject constructor(
     private val stateCacheManager: StateCacheManager,
     private val saveSyncRepository: SaveSyncRepository,
     private val gameDao: GameDao,
-    private val emulatorConfigDao: EmulatorConfigDao,
     private val emulatorResolver: EmulatorResolver,
     private val coreVersionExtractor: CoreVersionExtractor,
     private val syncPreferencesRepository: SyncPreferencesRepository,
@@ -105,13 +103,9 @@ class PreLaunchStateSyncUseCase @Inject constructor(
             return Result.Ready
         }
 
-        val emulatorConfig = emulatorConfigDao.getByGameId(gameId)
-            ?: emulatorConfigDao.getDefaultForPlatform(game.platformId)
-
-        val packageToResolve = emulatorConfig?.packageName ?: emulatorPackage
-        val emulatorId = emulatorResolver.resolveEmulatorId(packageToResolve)
+        val emulatorId = emulatorResolver.resolveEmulatorId(emulatorPackage)
             ?: run {
-                Log.d(TAG, "Cannot resolve emulator for package: $packageToResolve")
+                Log.d(TAG, "Cannot resolve emulator for package: $emulatorPackage")
                 return Result.Ready
             }
 
@@ -123,7 +117,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
 
         val coreId = coreVersionExtractor.getCoreIdForEmulator(emulatorId, game)
         val coreVersion = if (coreId != null && emulatorId.startsWith("retroarch")) {
-            coreVersionExtractor.getRetroArchCoreVersion(coreId, packageToResolve)
+            coreVersionExtractor.getRetroArchCoreVersion(coreId, emulatorPackage)
         } else {
             null
         }
@@ -170,7 +164,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
                 when (
                     syncSlot(
                         serverState, localByRommId, localBySlot, channelName, api, game, gameId,
-                        emulatorId, packageToResolve, coreId, coreVersion, runningCore
+                        emulatorId, emulatorPackage, coreId, coreVersion, runningCore
                     )
                 ) {
                     SlotOutcome.DOWNLOADED -> downloadedCount++

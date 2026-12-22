@@ -48,6 +48,7 @@ private class PadDaemon(
     private val policy = SeatPolicy { pads.map { it.facts() } }
     private var outputs: VirtualOutputs? = null
     private var lastScan = 0L
+    private var lastNsoDiscover = 0L
     private var lastStatus = ""
     private var lastError = ""
     private val ownApk: String = System.getProperty("java.class.path").orEmpty()
@@ -79,11 +80,16 @@ private class PadDaemon(
         writeStatus(VpadState.RUNNING)
         while (true) {
             val now = System.nanoTime()
+            val nsoReady = mode == VpadMode.NSO_ONLY || virtualPadsListed()
             if (now - lastScan >= SCAN_INTERVAL_NANOS) {
                 lastScan = now
+                lastNsoDiscover = now
                 restartReason()?.let { return restart(it) }
                 if (mode == VpadMode.GATEKEEPER) scan()
-                if (mode == VpadMode.NSO_ONLY || virtualPadsListed()) nso.scan()
+                if (nsoReady) nso.scan()
+            } else if (nsoReady && now - lastNsoDiscover >= NSO_DISCOVER_INTERVAL_NANOS) {
+                lastNsoDiscover = now
+                nso.discover()
             }
             nso.adoptWoken(System.nanoTime())
             pollOnce()
@@ -540,6 +546,7 @@ private class PadDaemon(
         const val KEY_MAX = 0x2ff
         const val ABS_MAX = 0x3f
         const val SCAN_INTERVAL_NANOS = 1_000_000_000L
+        const val NSO_DISCOVER_INTERVAL_NANOS = 250_000_000L
         const val SUPERVISOR_MS = 250L
         const val WEDGED_NANOS = 2_000_000_000L
         const val HEARTBEAT_NANOS = 1_000_000_000L

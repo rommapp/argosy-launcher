@@ -10,6 +10,8 @@ import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.ControllerProfiles
 import com.nendo.argosy.core.input.HomeKeys
 import com.nendo.argosy.core.input.forDevice
+import com.nendo.argosy.core.input.isMutedByPadDriver
+import com.nendo.argosy.hardware.pad.MutedPadDevices
 import com.nendo.argosy.core.input.VirtualPad
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.hardware.SystemHotkeyDetector
@@ -273,12 +275,13 @@ class GamepadInputHandler @Inject constructor(
     }
 
     /**
-     * Releases the stick directions and repeats a removed [deviceId] still holds; a pad that
-     * disappears mid-press sends no neutral sample. True when the device is gone, and its input is
-     * to be swallowed.
+     * Releases the stick directions and repeats [deviceId] still holds when it was removed or the
+     * pad daemon has grabbed it; neither sends a neutral sample. True when its input is to be
+     * swallowed.
      */
     fun releaseIfRemoved(deviceId: Int?): Boolean {
-        if (deviceId == null || !controllerTracker.wasRemoved(deviceId)) return false
+        if (deviceId == null) return false
+        if (!controllerTracker.wasRemoved(deviceId) && !isMutedByPadDaemon(deviceId)) return false
         padDirections.remove(deviceId)
         if (heldDeviceId == deviceId) {
             heldDeviceId = null
@@ -288,6 +291,12 @@ class GamepadInputHandler @Inject constructor(
         }
         if (rightStickDeviceId == deviceId) releaseRightStick()
         return true
+    }
+
+    private fun isMutedByPadDaemon(deviceId: Int): Boolean {
+        val muted = MutedPadDevices.devices.value
+        if (muted.isEmpty()) return false
+        return InputDevice.getDevice(deviceId)?.isMutedByPadDriver(muted) == true
     }
 
     private fun updateDirectionRepeat(direction: GamepadEvent?, deliver: (GamepadEvent, Boolean) -> Unit) {

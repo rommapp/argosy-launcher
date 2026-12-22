@@ -24,9 +24,9 @@ interface NsoOutput {
 }
 
 /**
- * The Nintendo Switch Online pads the daemon serves. It finds them among the hidraw nodes, wakes
- * each on a short-lived thread, grabs every input node the kernel made from it (and any node
- * carrying its name, such as a vendor mapper's mirror), lists those nodes in
+ * The Nintendo Switch Online pads the daemon serves. It finds them among the hidraw nodes, grabs
+ * every input node the kernel made from each (and any node carrying its name, such as a vendor
+ * mapper's mirror) before waking it on a short-lived thread, lists those nodes in
  * [MutedPadDevices.FILE_NAME], and hands decoded states to [output]. A pad that goes away stays
  * listed for a second. Every other call runs on the daemon's poll thread.
  */
@@ -37,20 +37,22 @@ class NsoPads(
 ) {
     private class Grabbed(val fd: Int, val identity: PadDeviceIdentity?)
 
-    private class Served(val pad: NsoHidPad) {
+    private class Claim(val node: NsoHidNode) {
         val grabbed = linkedMapOf<String, Grabbed>()
         val refused = mutableSetOf<String>()
     }
 
+    private class Served(val pad: NsoHidPad, val claim: Claim)
+
     private val served = linkedMapOf<String, Served>()
-    private val waking = mutableSetOf<String>()
+    private val waking = linkedMapOf<String, Claim>()
     private val woken = ConcurrentLinkedQueue<Pair<String, NsoHidPad?>>()
     private val lingering = mutableMapOf<String, Pair<List<PadDeviceIdentity>, Long>>()
     private var published: List<PadDeviceIdentity>? = null
 
     val polled: List<NsoHidPad> get() = served.values.map { it.pad }
 
-    val kernelNodes: Set<String> get() = served.values.flatMapTo(mutableSetOf()) { it.grabbed.keys }
+    val kernelNodes: Set<String> get() = claims().flatMapTo(mutableSetOf()) { it.grabbed.keys }
 
     /**
      * Replaces whatever an earlier daemon left in [MutedPadDevices.FILE_NAME] with an empty list.
@@ -58,23 +60,32 @@ class NsoPads(
     fun start() = publish()
 
     /**
-     * Starts waking NSO pads that appeared and grabs input nodes that appeared for served ones.
+     * Claims NSO pads that appeared, grabbing their input nodes before waking them, and grabs
+     * input nodes that appeared for pads already claimed.
      */
-    fun scan() {
+    fun discover() {
         File(HIDRAW_CLASS).listFiles()?.forEach { entry ->
             val path = "/dev/${entry.name}"
             if (path in served || path in waking) return@forEach
             val node = NsoHidNode.describe(entry) ?: return@forEach
-            waking += path
+            val claim = Claim(node)
+            waking[path] = claim
+            grabAll(claim)
             Thread({ woken += path to wake(node) }, "nso-wake-${entry.name}").apply {
                 isDaemon = true
                 start()
             }
         }
-        served.values.forEach { grab(it, ownedInputs(it.pad.node)) }
-        served.values.forEach { grab(it, namedInputs(it.pad.node)) }
-        output.tick()
+        claims().forEach(::grabAll)
         publish()
+    }
+
+    /**
+     * [discover], then the once-a-second work of [output].
+     */
+    fun scan() {
+        discover()
+        output.tick()
     }
 
     /**
@@ -84,20 +95,21 @@ class NsoPads(
         var changed = false
         while (true) {
             val (path, pad) = woken.poll() ?: break
-            waking -= path
-            if (pad == null) continue
-            val entry = Served(pad)
-            grab(entry, ownedInputs(pad.node))
-            grab(entry, namedInputs(pad.node))
-            if (!output.attach(pad, entry.grabbed.keys.toList())) {
-                release(entry)
+            val claim = waking.remove(path) ?: continue
+            changed = true
+            if (pad == null) {
+                release(claim)
+                continue
+            }
+            grabAll(claim)
+            if (!output.attach(pad, claim.grabbed.keys.toList())) {
+                release(claim)
                 pad.close()
                 continue
             }
-            served[path] = entry
+            served[path] = Served(pad, claim)
             lingering.remove(path)
-            changed = true
-            log("serving ${pad.node.model} on $path, grabbed ${entry.grabbed.keys}")
+            log("serving ${pad.node.model} on $path, grabbed ${claim.grabbed.keys}")
         }
         if (lingering.entries.removeAll { it.value.second <= now }) changed = true
         if (changed) publish()
@@ -124,10 +136,12 @@ class NsoPads(
     fun closeAll() {
         served.values.forEach { entry ->
             output.detach(entry.pad)
-            release(entry)
+            release(entry.claim)
             entry.pad.close()
         }
         served.clear()
+        waking.values.forEach(::release)
+        waking.clear()
         lingering.clear()
         publish()
     }
@@ -151,41 +165,48 @@ class NsoPads(
     private fun lose(path: String, reason: String?, now: Long) {
         val entry = served.remove(path) ?: return
         output.detach(entry.pad)
-        lingering[path] = entry.grabbed.values.mapNotNull { it.identity } to now + UNPUBLISH_GRACE_NANOS
-        release(entry)
+        lingering[path] = entry.claim.grabbed.values.mapNotNull { it.identity } to now + UNPUBLISH_GRACE_NANOS
+        release(entry.claim)
         entry.pad.close()
         log("$path closed: $reason")
         publish()
     }
 
-    private fun grab(entry: Served, inputs: List<File>) {
-        entry.grabbed.keys.filter { !File(it).exists() }.forEach { path ->
-            entry.grabbed.remove(path)?.let { PadShim.closeFd(it.fd) }
+    private fun claims(): List<Claim> = served.values.map { it.claim } + waking.values
+
+    private fun grabAll(claim: Claim) {
+        grab(claim, ownedInputs(claim.node))
+        grab(claim, namedInputs(claim.node))
+    }
+
+    private fun grab(claim: Claim, inputs: List<File>) {
+        claim.grabbed.keys.filter { !File(it).exists() }.forEach { path ->
+            claim.grabbed.remove(path)?.let { PadShim.closeFd(it.fd) }
         }
         val taken = kernelNodes
         inputs.forEach { input ->
             val event = input.listFiles()?.firstOrNull { it.name.startsWith("event") } ?: return@forEach
             val path = "$INPUT_DEV/${event.name}"
-            if (path in taken || path in entry.grabbed) return@forEach
+            if (path in taken || path in claim.grabbed) return@forEach
             val fd = PadShim.openNode(path, false)
             if (fd < 0) return@forEach
             val result = PadShim.grab(fd, true)
             if (result != 0) {
                 PadShim.closeFd(fd)
-                if (entry.refused.add(path)) log("grab of $path for ${entry.pad.node.hidraw} refused errno=${-result}")
+                if (claim.refused.add(path)) log("grab of $path for ${claim.node.hidraw} refused errno=${-result}")
                 return@forEach
             }
-            entry.grabbed[path] = Grabbed(fd, identityOf(input))
-            log("grabbed $path for ${entry.pad.node.hidraw}")
+            claim.grabbed[path] = Grabbed(fd, identityOf(input))
+            log("grabbed $path for ${claim.node.hidraw}")
         }
     }
 
-    private fun release(entry: Served) {
-        entry.grabbed.values.forEach {
+    private fun release(claim: Claim) {
+        claim.grabbed.values.forEach {
             PadShim.grab(it.fd, false)
             PadShim.closeFd(it.fd)
         }
-        entry.grabbed.clear()
+        claim.grabbed.clear()
     }
 
     private fun ownedInputs(node: NsoHidNode): List<File> =
@@ -201,7 +222,7 @@ class NsoPads(
     }
 
     private fun publish() {
-        val devices = (served.values.flatMap { entry -> entry.grabbed.values.mapNotNull { it.identity } } +
+        val devices = (claims().flatMap { claim -> claim.grabbed.values.mapNotNull { it.identity } } +
             lingering.values.flatMap { it.first }).distinct()
         if (devices == published) return
         runCatching { MutedPadDevices.write(mutedFile, devices, MutedPadDevices.bootStartedAt()) }

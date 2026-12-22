@@ -40,7 +40,7 @@ fun controllerIdOf(device: InputDevice): String =
  * gone or has none. Reads only the in-process device cache and the in-memory profiles.
  */
 fun ControllerProfiles.forDevice(deviceId: Int): ControllerProfile =
-    forController(InputDevice.getDevice(deviceId)?.let(::controllerIdOf))
+    forController(InputDevice.getDevice(deviceId)?.let(::seatedControllerIdOf))
 
 @Singleton
 class ConnectedControllerTracker @Inject constructor(

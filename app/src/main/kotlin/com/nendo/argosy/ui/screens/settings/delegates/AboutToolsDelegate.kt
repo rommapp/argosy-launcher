@@ -9,7 +9,8 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.core.input.VirtualPadStatus
 import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.actsAsGamepad
-import com.nendo.argosy.core.input.controllerIdOf
+import com.nendo.argosy.core.input.heldDeviceOf
+import com.nendo.argosy.core.input.seatedControllerIdOf
 import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
@@ -185,10 +186,11 @@ class AboutToolsDelegate @Inject constructor(
 
     private suspend fun readPad(deviceId: Int): ControllerTestPad? = withContext(Dispatchers.IO) {
         val device = InputDevice.getDevice(deviceId)?.takeIf { it.actsAsGamepad() } ?: return@withContext null
-        val controllerId = controllerIdOf(device)
+        val controllerId = seatedControllerIdOf(device)
+        val held = heldDeviceOf(device)
         ControllerTestPad(
             deviceId = deviceId,
-            name = device.name.orEmpty(),
+            name = if (held === device) device.name.orEmpty() else "${device.name} / ${held.name}",
             vendorId = device.vendorId,
             productId = device.productId,
             controllerId = controllerId,

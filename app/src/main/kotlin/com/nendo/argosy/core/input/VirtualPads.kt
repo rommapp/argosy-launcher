@@ -25,7 +25,30 @@ data class GrabbedPad(
     val descriptor: String,
     val name: String,
     val isBuiltIn: Boolean
-)
+) {
+    val controllerId: String = "$vendorId:$productId:$descriptor"
+}
+
+/**
+ * The controller id of the pad a player is holding: the physical pad seated behind [device] while
+ * it is an Argosy Pn, else [device] itself. Saved profiles, controller order, mappings and
+ * hotkeys are keyed by it.
+ */
+fun seatedControllerIdOf(device: InputDevice): String =
+    VirtualPads.physicalBehind(device)?.controllerId ?: controllerIdOf(device)
+
+/**
+ * The input device a player is holding: the grabbed physical pad behind [device] while it is an
+ * Argosy Pn and Android still lists that pad, else [device]. Battery and other hardware facts are
+ * read from it.
+ */
+fun heldDeviceOf(device: InputDevice): InputDevice {
+    val pad = VirtualPads.physicalBehind(device) ?: return device
+    return InputDevice.getDeviceIds().asSequence()
+        .mapNotNull { InputDevice.getDevice(it) }
+        .firstOrNull { it.descriptor == pad.descriptor && !it.isArgosyVirtual() }
+        ?: device
+}
 
 /**
  * The pad daemon as this process last read it. [state] is a [VpadState] token. [otherPackage]

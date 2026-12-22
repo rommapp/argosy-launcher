@@ -28,8 +28,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.nendo.argosy.R
-import com.nendo.argosy.core.input.controllerIdOf
+import com.nendo.argosy.core.input.VirtualPads
+import com.nendo.argosy.core.input.actsAsGamepad
+import com.nendo.argosy.core.input.heldDeviceOf
 import com.nendo.argosy.core.input.isPhysicalGamepad
+import com.nendo.argosy.core.input.seatedControllerIdOf
 import com.nendo.argosy.domain.model.GripAutoController
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
@@ -88,8 +91,9 @@ fun GripControllerModal(
                 when {
                     capturing && isBack -> goBack()
 
-                    capturing && device != null && device.isPhysicalGamepad() -> {
-                        currentOnAdd.value(controllerIdOf(device), device.name ?: defaultControllerName)
+                    capturing && device != null && device.actsAsGamepad() &&
+                        (device.isPhysicalGamepad() || VirtualPads.physicalBehind(device) != null) -> {
+                        currentOnAdd.value(seatedControllerIdOf(device), heldDeviceOf(device).name ?: defaultControllerName)
                         capturing = false
                         focusedIndex = entries.size
                     }

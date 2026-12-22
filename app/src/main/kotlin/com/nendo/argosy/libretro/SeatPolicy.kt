@@ -38,6 +38,10 @@ class SeatPolicy(private val connectedPads: () -> List<PadFacts>) {
     fun setSavedOrder(order: Map<String, Int>) {
         savedOrder = order
         claimedPorts.keys.removeAll(savedOrder.keys)
+        val savedSeats = savedOrder.values.toSet()
+        val displaced = claimedPorts.filterValues { it in savedSeats }.entries.sortedBy { it.value }.map { it.key }
+        displaced.forEach { claimedPorts.remove(it) }
+        displaced.forEach { claimPort(it, lowestPort = 0) }
         reseatLaunchPad()
     }
 

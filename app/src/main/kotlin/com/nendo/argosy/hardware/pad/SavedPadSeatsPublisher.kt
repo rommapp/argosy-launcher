@@ -6,6 +6,8 @@ import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isPhysicalGamepad
 import com.nendo.argosy.data.repository.InputConfigRepository
+import com.nendo.argosy.hardware.vpad.VpadConfig
+import com.nendo.argosy.hardware.vpad.VpadLauncher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
@@ -20,7 +23,8 @@ import javax.inject.Singleton
 
 /**
  * Keeps [PadSeats.SAVED_FILE_NAME] matching the controller order settings for the pads connected
- * now, so the pad daemon lights an NSO pad's saved seat outside a game.
+ * now, so the pad daemon lights an NSO pad's saved seat outside a game, and gives the daemon the
+ * saved order it seats Argosy P1-P4 by.
  */
 @Singleton
 class SavedPadSeatsPublisher @Inject constructor(
@@ -42,6 +46,15 @@ class SavedPadSeatsPublisher @Inject constructor(
     fun start() {
         if (job != null) return
         val file = File(context.filesDir, PadSeats.SAVED_FILE_NAME)
+        scope.launch {
+            inputConfigRepository.dropVirtualPadSeats()
+            inputConfigRepository.observeControllerOrder()
+                .map { order -> order.associate { it.controllerId to it.port } }
+                .distinctUntilChanged()
+                .collect { order ->
+                    runCatching { VpadConfig.writeSavedOrder(VpadLauncher.directory(context), order) }
+                }
+        }
         job = scope.launch {
             combine(inputConfigRepository.observeControllerOrder(), controllerTracker.controllers) { order, _ ->
                 val seatById = order.associate { it.controllerId to it.port + 1 }

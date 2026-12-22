@@ -1,7 +1,8 @@
 package com.nendo.argosy.ui.screens.settings.components
 
 import android.view.InputDevice
-import com.nendo.argosy.core.input.controllerIdOf
+import com.nendo.argosy.core.input.heldDeviceOf
+import com.nendo.argosy.core.input.seatedControllerIdOf
 import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.libretro.ControllerSeating
 import com.nendo.argosy.ui.input.GamepadEvent
@@ -55,7 +56,7 @@ class ControllerSeatController(
     }
 
     fun onPadKey(event: GamepadEvent?, isDown: Boolean, pad: InputDevice?): SeatKeyOutcome =
-        onPadKey(event, isDown, pad?.let { SeatHolder(controllerIdOf(it), it.name, it.id) })
+        onPadKey(event, isDown, pad?.let { SeatHolder(seatedControllerIdOf(it), heldDeviceOf(it).name, it.id) })
 
     /**
      * Applies one key transition from the seat screen, from [pad] or from a source that is not a

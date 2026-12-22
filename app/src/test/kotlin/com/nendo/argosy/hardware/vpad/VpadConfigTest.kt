@@ -26,6 +26,26 @@ class VpadConfigTest {
     }
 
     @Test
+    fun `the saved order round-trips and keeps the mode`() {
+        val dir = createTempDirectory("vpad_order").toFile()
+        VpadConfig.writeMode(dir, VpadMode.GATEKEEPER)
+        val order = mapOf("1406:8201:abc" to 0, "11720:24577:def" to 1)
+
+        VpadConfig.writeSavedOrder(dir, order)
+
+        val config = VpadConfig.read(dir)
+        assertEquals(order, VpadConfig.savedOrder(config))
+        assertEquals(VpadMode.GATEKEEPER, VpadConfig.mode(config))
+    }
+
+    @Test
+    fun `a missing or malformed saved order reads as none`() {
+        assertEquals(emptyMap<String, Int>(), VpadConfig.savedOrder(null))
+        assertEquals(emptyMap<String, Int>(), VpadConfig.savedOrder("{}"))
+        assertEquals(emptyMap<String, Int>(), VpadConfig.savedOrder("""{"savedOrder":{"a":-1,"b":"x"}}"""))
+    }
+
+    @Test
     fun `writing the mode keeps the other config fields`() {
         val dir = createTempDirectory("vpad_config").toFile()
         File(dir, VpadFiles.CONFIG).writeText(

@@ -15,7 +15,7 @@ data class ActiveController(
     val controllerId: String
 )
 
-fun InputDevice.toActiveController(): ActiveController = ActiveController(id, controllerIdOf(this))
+fun InputDevice.toActiveController(): ActiveController = ActiveController(id, seatedControllerIdOf(this))
 
 private const val ACTIVATING_DEFLECTION = 0.5f
 

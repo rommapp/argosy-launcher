@@ -18,7 +18,9 @@ import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.core.input.DetectedLayout
 import com.nendo.argosy.core.input.isConnectedGamepad
-import com.nendo.argosy.core.input.controllerIdOf
+import com.nendo.argosy.core.input.heldDeviceOf
+import com.nendo.argosy.hardware.vpad.VirtualPadLayout
+import com.nendo.argosy.core.input.seatedControllerIdOf
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -101,6 +103,16 @@ class InputConfigRepository @Inject constructor(
             )
         }
 
+    /**
+     * Drops saved seats held by Argosy P1-P4 themselves, which a seat screen could record before
+     * it resolved a virtual pad to the controller behind it.
+     */
+    suspend fun dropVirtualPadSeats() = withContext(Dispatchers.IO) {
+        controllerOrderDao.getAll()
+            .filter { it.controllerId.substringBefore(':').toIntOrNull() == VirtualPadLayout.VENDOR_ID }
+            .forEach { controllerOrderDao.deleteByControllerId(it.controllerId) }
+    }
+
     suspend fun clearControllerOrder() = withContext(Dispatchers.IO) {
         Logger.info(TAG, "Clearing all controller assignments")
         controllerOrderDao.deleteAll()
@@ -110,7 +122,7 @@ class InputConfigRepository @Inject constructor(
         controllerOrderDao.getByControllerId(controllerId)?.port
 
     suspend fun getPortForDevice(device: InputDevice): Int? =
-        getPortForController(controllerIdOf(device))
+        getPortForController(seatedControllerIdOf(device))
 
     fun observeControllerMappings(): Flow<List<ControllerMappingEntity>> =
         controllerMappingDao.observeAll()
@@ -237,11 +249,11 @@ class InputConfigRepository @Inject constructor(
         }
 
     suspend fun getMappingForDevice(device: InputDevice, platformId: String? = null): Map<Int, Int>? =
-        getMappingForController(controllerIdOf(device), platformId)
+        getMappingForController(seatedControllerIdOf(device), platformId)
 
     suspend fun getOrCreateMappingForDevice(device: InputDevice, platformId: String? = null): Map<Int, Int> =
         withContext(Dispatchers.IO) {
-            val controllerId = controllerIdOf(device)
+            val controllerId = seatedControllerIdOf(device)
             val existing = findMapping(controllerId, platformId)
 
             if (existing != null) {
@@ -269,7 +281,7 @@ class InputConfigRepository @Inject constructor(
         isAutoDetected: Boolean,
         platformId: String? = null
     ) = withContext(Dispatchers.IO) {
-        val controllerId = controllerIdOf(device)
+        val controllerId = seatedControllerIdOf(device)
         val mappingJson = encodeMappingJson(mapping)
 
         updateOrInsertMapping(
@@ -312,11 +324,11 @@ class InputConfigRepository @Inject constructor(
         }
 
     suspend fun getExtendedMappingForDevice(device: InputDevice, platformId: String? = null, gameId: Long? = null): Map<InputSource, Int>? =
-        getExtendedMappingForController(controllerIdOf(device), platformId, gameId)
+        getExtendedMappingForController(seatedControllerIdOf(device), platformId, gameId)
 
     suspend fun getOrCreateExtendedMappingForDevice(device: InputDevice, platformId: String? = null, gameId: Long? = null): Map<InputSource, Int> =
         withContext(Dispatchers.IO) {
-            val controllerId = controllerIdOf(device)
+            val controllerId = seatedControllerIdOf(device)
             val existing = findMapping(controllerId, platformId, gameId)
 
             if (existing != null) {
@@ -347,7 +359,7 @@ class InputConfigRepository @Inject constructor(
         platformId: String? = null,
         gameId: Long? = null
     ): Map<InputSource, Int> = withContext(Dispatchers.IO) {
-        val controllerId = controllerIdOf(device)
+        val controllerId = seatedControllerIdOf(device)
         val lowerScope = when {
             gameId != null -> findMapping(controllerId, platformId)
             platformId != null -> controllerMappingDao.getByControllerIdGlobal(controllerId)
@@ -370,7 +382,7 @@ class InputConfigRepository @Inject constructor(
         platformId: String? = null,
         gameId: Long? = null
     ) = withContext(Dispatchers.IO) {
-        val controllerId = controllerIdOf(device)
+        val controllerId = seatedControllerIdOf(device)
         val mappingJson = encodeExtendedMappingJson(mapping)
 
         updateOrInsertMapping(
@@ -621,8 +633,8 @@ class InputConfigRepository @Inject constructor(
                 controllers.add(
                     ControllerInfo(
                         deviceId = deviceId,
-                        controllerId = controllerIdOf(device),
-                        name = device.name ?: "Unknown",
+                        controllerId = seatedControllerIdOf(device),
+                        name = heldDeviceOf(device).name ?: "Unknown",
                         vendorId = device.vendorId,
                         productId = device.productId,
                         detectedLayout = detection.layout

@@ -3827,7 +3827,7 @@ open class LibretroActivity : ComponentActivity() {
         } else if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 &&
             !isAnyMenuOpen && ::hotkeyDispatcher.isInitialized
         ) {
-            val controllerId = event.device?.let { controllerIdOf(it) }
+            val controllerId = event.device?.let { com.nendo.argosy.core.input.seatedControllerIdOf(it) }
             val forward = keyPressGate.onDown(event.deviceId, event.keyCode, source, coreBound) {
                 hotkeyDispatcher.onKeyDown(event.keyCode, controllerId)
             }
@@ -3846,7 +3846,7 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun isMenuHotkeyEvent(event: KeyEvent): Boolean {
         if (!::hotkeyDispatcher.isInitialized) return false
-        val controllerId = event.device?.let { controllerIdOf(it) }
+        val controllerId = event.device?.let { com.nendo.argosy.core.input.seatedControllerIdOf(it) }
         return hotkeyDispatcher.isMenuToggleKey(event.keyCode, controllerId)
     }
 
@@ -3879,7 +3879,7 @@ open class LibretroActivity : ComponentActivity() {
         if (event.repeatCount > 0 && keyPressGate.isWithheld(event.deviceId, keyCode)) return true
         if (event.repeatCount > 0 && deferredCoreKeys.isHolding(keyCode)) return true
         if (event.repeatCount == 0) {
-            val controllerId = event.device?.let { controllerIdOf(it) }
+            val controllerId = event.device?.let { com.nendo.argosy.core.input.seatedControllerIdOf(it) }
             if (hotkeyDispatcher.isPotentialComboKey(keyCode, controllerId)) {
                 deferredCoreKeys.hold(keyCode, event)
                 return true

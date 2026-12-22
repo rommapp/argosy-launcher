@@ -44,12 +44,15 @@ class ControllerPresence {
     }
 }
 
-fun InputDevice.toConnectedPad(): ConnectedPad = ConnectedPad(
-    controllerId = controllerIdOf(this),
-    name = name.orEmpty(),
-    builtIn = ControllerDetector.isBuiltInPad(this),
-    batteryPercent = controllerBatteryPercent(this)
-)
+fun InputDevice.toConnectedPad(): ConnectedPad {
+    val held = heldDeviceOf(this)
+    return ConnectedPad(
+        controllerId = seatedControllerIdOf(this),
+        name = held.name.orEmpty(),
+        builtIn = ControllerDetector.isBuiltInPad(this),
+        batteryPercent = controllerBatteryPercent(held)
+    )
+}
 
 /**
  * The pad's own battery level, or null where the system reports none for it or predates pad

@@ -51,6 +51,7 @@ private class PadDaemon(
     private var lastNsoDiscover = 0L
     private var lastStatus = ""
     private var lastError = ""
+    private var appliedOrder: Map<String, Int>? = null
     private val ownApk: String = System.getProperty("java.class.path").orEmpty()
     private val readBuffer = IntArray(READ_BATCH * PadShim.EVENT_FIELDS)
     private val mutedFile = File(dir.parentFile, MutedPadDevices.FILE_NAME)
@@ -286,6 +287,7 @@ private class PadDaemon(
         pad.nodes += node
         nodeOwners[path] = pad
         log("grabbed $path ${facts.name} descriptor=${hub.descriptor} layout=${hub.keyLayoutFile.ifEmpty { "Generic" }}")
+        if (pad.player == 0 && policy.seatOf(pad.controllerId) != null) assignPlayers()
     }
 
     private fun factsOf(path: String, fd: Int): NodeFacts? {
@@ -384,7 +386,20 @@ private class PadDaemon(
         val config = VpadConfig.read(dir)
         VpadRestart.requested(config, ownApk)?.let { return "APK $it" }
         val wanted = VpadConfig.mode(config)
-        return if (wanted != mode) "mode ${wanted.token}" else null
+        if (wanted != mode) return "mode ${wanted.token}"
+        if (mode == VpadMode.GATEKEEPER) applySavedOrder(VpadConfig.savedOrder(config))
+        return null
+    }
+
+    private fun applySavedOrder(order: Map<String, Int>) {
+        if (order == appliedOrder) return
+        appliedOrder = order
+        policy.setSavedOrder(order.filterValues { it in 0 until VirtualPadLayout.PAD_COUNT })
+        pads.filter { it.player > 0 && policy.seatOf(it.controllerId) == null }
+            .sortedBy { it.player }
+            .forEach { policy.claim(it.facts(), isGamepad = true) }
+        log("saved order now ${order.size} pads")
+        assignPlayers()
     }
 
     private fun restart(reason: String): Int {

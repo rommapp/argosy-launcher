@@ -35,6 +35,24 @@ object VpadConfig {
     fun writeMode(dir: File, mode: VpadMode) = update(dir) { it.put(MODE_KEY, mode.token) }
 
     /**
+     * The saved controller order in [configJson], physical controller id to zero-based seat; empty
+     * when the file or field is missing.
+     */
+    fun savedOrder(configJson: String?): Map<String, Int> {
+        val order = configJson?.let { runCatching { JSONObject(it).optJSONObject(SAVED_ORDER_KEY) }.getOrNull() }
+            ?: return emptyMap()
+        return order.keys().asSequence()
+            .mapNotNull { id -> order.optInt(id, -1).takeIf { it >= 0 }?.let { id to it } }
+            .toMap()
+    }
+
+    fun writeSavedOrder(dir: File, order: Map<String, Int>) = update(dir) { config ->
+        config.put(SAVED_ORDER_KEY, JSONObject().apply { order.forEach { (id, seat) -> put(id, seat) } })
+    }
+
+    private const val SAVED_ORDER_KEY = "savedOrder"
+
+    /**
      * Applies [change] to the current config, keeping every other field, and replaces the file
      * through a temp file and rename. Writes nothing when [change] leaves the config as it was.
      */

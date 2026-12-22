@@ -426,6 +426,7 @@ fun HomeScreen(
         uiState.focusedGame?.id,
         uiState.focusedGame?.youtubeVideoId,
         uiState.focusedGame?.videoNormalizedPath,
+        uiState.focusedGame?.downloadIndicator?.isActive,
         uiState.videoWallpaperEnabled,
         uiState.videoWallpaperDelayMs,
         uiState.layoutKind,

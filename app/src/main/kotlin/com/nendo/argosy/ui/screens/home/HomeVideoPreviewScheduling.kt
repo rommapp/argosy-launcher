@@ -21,6 +21,7 @@ internal suspend fun scheduleHomeVideoPreview(
         blocked || suppressed || reducedMotion || alreadyPlayed
     ) return
     val game = state.focusedGame ?: return
+    if (game.downloadIndicator.isActive) return
     val clip = clipFor(game) ?: return
     delay(state.videoWallpaperDelayMs)
     if (canStart(game.id)) start(game.id, clip)

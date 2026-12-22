@@ -135,6 +135,26 @@ class HomeVideoPreviewSchedulingTest {
     }
 
     @Test
+    fun `a game downloading right now never schedules a preview, and a paused one still does`() = runTest {
+        val clip = game(youtubeVideoId = "video-c")
+        val downloading = PreviewSession(
+            state = columnsState(clip.copy(downloadIndicator = GameDownloadIndicator(isDownloading = true, progress = 0.4f)))
+        )
+        val paused = PreviewSession(
+            state = columnsState(clip.copy(downloadIndicator = GameDownloadIndicator(isPaused = true, progress = 0.4f)))
+        )
+        launch { downloading.schedule() }
+        launch { paused.schedule() }
+        runCurrent()
+        advanceTimeBy(2000)
+        runCurrent()
+
+        assertTrue(downloading.loads.isEmpty())
+        assertEquals(VideoPreviewPhase.IDLE, downloading.delegate.state.value.phase)
+        assertEquals(listOf("video-c"), paused.loads)
+    }
+
+    @Test
     fun `a game with no clip never leaves idle`() = runTest {
         val preview = PreviewSession(state = columnsState(game(youtubeVideoId = null)))
         launch { preview.schedule() }

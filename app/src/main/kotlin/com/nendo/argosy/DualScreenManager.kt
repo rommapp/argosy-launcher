@@ -564,7 +564,6 @@ class DualScreenManager(
         stopStartupGuard()
         companionLaunchJob?.cancel()
         companionLaunchJob = null
-        companionWatchdogJob?.cancel()
         _isCompanionActive.value = false
         CompanionGuardService.stop(appContext)
         eachCompanion { it.finishCompanion() }
@@ -810,7 +809,6 @@ class DualScreenManager(
     fun rebind(activity: android.app.Activity, newScope: CoroutineScope) {
         activityContext = activity
         scope = newScope
-        companionWatchdogJob?.cancel()
         companionLaunchJob?.cancel()
         observePreferences()
         observeActiveAccount()
@@ -820,15 +818,8 @@ class DualScreenManager(
     }
     interface CompanionHost {
         fun onForegroundChanged(isForeground: Boolean)
-        fun onSessionStarted(gameId: Long, isHardcore: Boolean, channelName: String?)
-        fun onSessionHardcoreChanged(isHardcore: Boolean, channelName: String?)
+        fun onSessionStarted()
         fun onSessionEnded()
-        fun onLibraryRefresh()
-        fun onAccountSwitched()
-        fun onOverlayRequested(eventName: String)
-        fun onRoleSwapped(isSwapped: Boolean)
-        fun onOverlayClosed()
-        fun onBackgroundForward()
         /**
          * A key from the primary display. [action] and [repeatCount] come straight from the source
          * event because the companion cannot tell a tap from a hold without them, and a forwarded
@@ -842,7 +833,6 @@ class DualScreenManager(
             deviceId: Int
         )
         fun refocusSelf()
-        fun onDownloadCompleted(gameId: Long)
         fun finishCompanion()
     }
 
@@ -1078,16 +1068,7 @@ class DualScreenManager(
             .forEach { appScreenHosts.hostFor(it)?.releaseAppScreen() }
     }
 
-    fun notifyLibraryRefresh() {
-        eachCompanion { it.onLibraryRefresh() }
-    }
-
-    var onEmulatorDispatcherChanged: (() -> Unit)? = null
     var emulatorKeyDispatcher: ((android.view.KeyEvent) -> Boolean)? = null
-        set(value) {
-            field = value
-            onEmulatorDispatcherChanged?.invoke()
-        }
     var emulatorMotionDispatcher: ((android.view.MotionEvent) -> Boolean)? = null
 
     private val _emulatorDisplay = MutableStateFlow(
@@ -1488,7 +1469,6 @@ class DualScreenManager(
         preferencesObserverJob?.cancel()
         preferencesObserverJob = scope.launch {
             preferencesRepository.userPreferences.collect { prefs ->
-                menuWrapMode = prefs.controls.menuWrapMode
                 _presentationStyle.value = prefs.display.presentationStyle
                 _presentationBackgroundBlur.value = prefs.display.presentationBackgroundBlur
                 _selectSwapMode.value = prefs.controls.selectSwapMode
@@ -1583,11 +1563,7 @@ class DualScreenManager(
     private fun onActiveAccountChanged() {
         Log.i(TAG, "Active RomM account changed, resetting companion-visible state")
         clearCompanionAchievements()
-        eachCompanion { it.onAccountSwitched() }
     }
-
-    @Volatile private var menuWrapMode: com.nendo.argosy.data.preferences.MenuWrapMode =
-        com.nendo.argosy.data.preferences.MenuWrapMode.HARD_STOP
 
     private val _pendingOverlayEvent = MutableStateFlow<String?>(null)
     val pendingOverlayEvent: StateFlow<String?> = _pendingOverlayEvent
@@ -1595,12 +1571,7 @@ class DualScreenManager(
     private val _keyboardToggleEvent = MutableStateFlow(0L)
     val keyboardToggleEvent: StateFlow<Long> = _keyboardToggleEvent
 
-    var onOverlayFocusChanged: ((Boolean) -> Unit)? = null
     var isOverlayFocused = false
-        set(value) {
-            field = value
-            onOverlayFocusChanged?.invoke(isOverlayFocused)
-        }
 
     private val _swappedIsGameActive = MutableStateFlow(false)
     val swappedIsGameActive: StateFlow<Boolean> = _swappedIsGameActive
@@ -1924,10 +1895,8 @@ class DualScreenManager(
         }
     }
 
-    private var companionWatchdogJob: Job? = null
     private var companionLaunchJob: Job? = null
     private var startupGuardJob: Job? = null
-    private var companionPausedPending = false
     private var companionLaunchAttempts = 0
 
     private var screenDisplayIds: Set<Int> = emptySet()
@@ -2276,9 +2245,7 @@ class DualScreenManager(
 
     fun onCompanionResumed() {
         clearForeignAppOnSecondary("companionResumed")
-        companionPausedPending = false
         companionLaunchAttempts = 0
-        companionWatchdogJob?.cancel()
         _isCompanionActive.value = true
         if (!_isDualScreenDevice.value) _isDualScreenDevice.value = true
         resyncCompanionState()
@@ -2291,8 +2258,6 @@ class DualScreenManager(
      */
     fun onCompanionStopped(displayId: Int, finishing: Boolean, recreating: Boolean) {
         _isCompanionActive.value = false
-        companionPausedPending = false
-        companionWatchdogJob?.cancel()
         val display = displayFor(displayId)
         val cause = com.nendo.argosy.hardware.ForeignAppPolicy.stopCause(
             displayId = displayId,
@@ -2415,7 +2380,7 @@ class DualScreenManager(
                 }
                 refreshDashboardDocumentProgress()
             }
-            eachCompanion { it.onSessionStarted(gameId, isHardcore, channelName) }
+            eachCompanion { it.onSessionStarted() }
         } else {
             rederiveRolesFromLayout()
             if (!_swappedIsGameActive.value) return
@@ -2429,10 +2394,7 @@ class DualScreenManager(
             swappedSessionTimer?.stop(appContext)
             swappedSessionTimer = null
             Handler(Looper.getMainLooper()).post {
-                eachCompanion {
-                    it.onSessionEnded()
-                    it.onRoleSwapped(_isRolesSwapped.value)
-                }
+                eachCompanion { it.onSessionEnded() }
             }
         }
     }
@@ -2453,18 +2415,12 @@ class DualScreenManager(
     fun onSessionHardcoreChanged(isHardcore: Boolean, channelName: String?) {
         if (!_swappedIsGameActive.value) return
         _swappedCompanionState.update { it.copy(isHardcore = isHardcore, channelName = channelName) }
-        eachCompanion { it.onSessionHardcoreChanged(isHardcore, channelName) }
-    }
-
-    fun onDownloadCompleted(gameId: Long) {
-        eachCompanion { it.onDownloadCompleted(gameId) }
     }
 
     // --- Companion Sync ---
 
     fun resyncCompanionState() {
         broadcastForegroundState(true)
-        controlCompanion?.onOverlayClosed()
     }
 
     fun broadcastForegroundState(isForeground: Boolean) {
@@ -2567,12 +2523,7 @@ class DualScreenManager(
         mediaPlayerDisplayId = null
         _mediaInfoRequest.value = null
         onRoleSwapped?.invoke(newSwapped)
-        eachCompanion { it.onRoleSwapped(newSwapped) }
         if (!newSwapped && !gameMoveInProgress) controlCompanion?.refocusSelf()
-    }
-
-    fun broadcastOpenOverlay(eventName: String) {
-        controlCompanion?.onOverlayRequested(eventName)
     }
 
     fun restoreEmulatorFocus() {
@@ -2732,11 +2683,9 @@ class DualScreenManager(
             (com.nendo.argosy.util.PermissionHelper.RECENT_USE_WINDOW_MS / EMULATOR_SETTLE_MS).toInt() + 2
         private const val EMULATOR_RELEASE_ATTEMPTS = 6
         private const val EMULATOR_RELEASE_INTERVAL_MS = 5_000L
-        const val ACTION_WIZARD_STATE = "com.nendo.argosy.WIZARD_STATE"
         const val OVERLAY_MENU = "com.nendo.argosy.OVERLAY_MENU"
         const val OVERLAY_QUICK_MENU = "com.nendo.argosy.OVERLAY_QUICK_MENU"
         const val OVERLAY_QUICK_SETTINGS = "com.nendo.argosy.OVERLAY_QUICK_SETTINGS"
-        private const val COMPANION_WATCHDOG_TIMEOUT_MS = 5000L
         private const val COMPANION_LAUNCH_WAIT_MS = 500L
         private const val SESSION_CLOSE_WAIT_MS = 60_000L
         private const val SESSION_CLOSE_POLL_MS = 500L
@@ -2802,14 +2751,6 @@ class DualScreenManager(
             android.view.MotionEvent.AXIS_BRAKE,
             android.view.MotionEvent.AXIS_GAS
         )
-
-        /**
-         * How long a swap waits for the incoming screen to settle before revealing it anyway.
-         *
-         * A restore can defer indefinitely while its section list is still loading, so the wait is
-         * bounded: a swap that feels late is a nuisance, a swap that never happens is a dead button.
-         */
-        private const val SWAP_PREPARE_TIMEOUT_MS = 400L
     }
 
     fun broadcastSessionCleared() {

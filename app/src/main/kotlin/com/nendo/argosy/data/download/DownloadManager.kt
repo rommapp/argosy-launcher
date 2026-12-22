@@ -26,7 +26,6 @@ import com.nendo.argosy.data.repository.CustomGridShapeStore
 import com.nendo.argosy.data.storage.RomPathOwners
 import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
-import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.util.FileNames
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
@@ -636,15 +635,10 @@ class DownloadManager internal constructor(
                     )
                 }
                 if (result is DownloadResult.Success) {
-                    broadcastDownloadCompleted(progress.gameId)
+                    scope.launch { addToCustomHomeGrid(progress.gameId) }
                 }
             }
         }
-    }
-
-    private fun broadcastDownloadCompleted(gameId: Long) {
-        DualScreenManagerHolder.instance?.onDownloadCompleted(gameId)
-        scope.launch { addToCustomHomeGrid(gameId) }
     }
 
     /**

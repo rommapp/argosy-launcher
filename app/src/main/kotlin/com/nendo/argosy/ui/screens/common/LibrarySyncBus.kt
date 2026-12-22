@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.common
 
-import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.domain.usecase.sync.LibrarySyncNotifier
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -19,10 +18,5 @@ class LibrarySyncBus @Inject constructor() : LibrarySyncNotifier {
 
     override suspend fun emitSyncCompleted() {
         _syncCompleted.emit(Unit)
-        broadcastLibraryRefresh()
-    }
-
-    private fun broadcastLibraryRefresh() {
-        DualScreenManagerHolder.instance?.notifyLibraryRefresh()
     }
 }

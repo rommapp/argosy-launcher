@@ -22,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.font.FontFamily
 import com.nendo.argosy.ui.theme.CustomFontFamilies
 import com.nendo.argosy.ui.theme.CustomFontLoader
 import com.nendo.argosy.ui.theme.ThemeState
@@ -33,7 +32,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.nendo.argosy.DualScreenManager
 import com.nendo.argosy.DualScreenManagerHolder
-import com.nendo.argosy.core.game.AchievementUi
 import com.nendo.argosy.data.preferences.SessionStateStore
 import com.nendo.argosy.data.repository.AppsRepository
 import com.nendo.argosy.ui.dualscreen.CompanionDetail
@@ -41,7 +39,6 @@ import com.nendo.argosy.ui.dualscreen.onDisplay
 import com.nendo.argosy.ui.dualscreen.CompanionDetailScreen
 import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputResult
-import com.nendo.argosy.ui.input.SelectModifier
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.PermissionHelper
 import com.nendo.argosy.util.LauncherSystemBars
@@ -92,24 +89,11 @@ class SecondaryHomeActivity :
     }
 
     private var isInitialized by mutableStateOf(false)
-    var isArgosyForeground by mutableStateOf(false)
-        private set
-    var isGameActive by mutableStateOf(false)
-        private set
-    private var currentChannelName by mutableStateOf<String?>(null)
-    private var isHardcore by mutableStateOf(false)
-    private var companionAchievements by mutableStateOf<List<AchievementUi>>(emptyList())
-    private var companionSessionTimer: CompanionSessionTimer? = null
-    private var homeRestoreSettled = false
-
-    private var confirmHoldJob: kotlinx.coroutines.Job? = null
-    private var confirmHoldFired = false
+    private var isGameActive = false
     private var mediaDimCollectJob: kotlinx.coroutines.Job? = null
 
     private val isShowcaseRole: Boolean
         get() = ::dsm.isInitialized && dsm.isRolesSwapped.value
-
-    private val selectModifier = SelectModifier()
 
     private var displayListener: DisplayManager.DisplayListener? = null
     private val systemBars by lazy { LauncherSystemBars(window) }
@@ -168,7 +152,8 @@ class SecondaryHomeActivity :
                 if (!isInitialized) return@LaunchedEffect
                 dsm.preferencesRepository.userPreferences.collect { prefs ->
                     themeState.value = prefs.toThemeState()
-                    customFonts.value = resolveCustomFonts(prefs.display.displayFontPath, prefs.display.bodyFontPath)
+                    customFonts.value =
+                        CustomFontLoader.loadFamilies(prefs.display.displayFontPath, prefs.display.bodyFontPath)
                     statusBarItems.value = com.nendo.argosy.ui.components.statusBarItemsOf(prefs)
                 }
             }
@@ -305,10 +290,7 @@ class SecondaryHomeActivity :
     }
 
     private fun syncFromSessionStore() {
-        val store = dsm.sessionStateStore
-        isGameActive = store.hasActiveSession()
-        isHardcore = store.isHardcore()
-        currentChannelName = store.getChannelName()
+        isGameActive = dsm.sessionStateStore.hasActiveSession()
     }
 
     override fun onPause() {
@@ -349,8 +331,6 @@ class SecondaryHomeActivity :
                 .unregisterDisplayListener(it)
         }
         displayListener = null
-        companionSessionTimer?.stop(applicationContext)
-        companionSessionTimer = null
         super.onDestroy()
     }
 
@@ -512,7 +492,6 @@ class SecondaryHomeActivity :
     private fun mediaPanelIsSurfaceNow(): Boolean = false
 
     override fun onForegroundChanged(isForeground: Boolean) {
-        isArgosyForeground = isForeground
         if (isForeground && isGameActive && !sessionKeepsItsScreen()) onSessionEnded()
         isInitialized = true
     }
@@ -530,46 +509,15 @@ class SecondaryHomeActivity :
         return dsm.emulatorDisplayId?.let { it != Display.DEFAULT_DISPLAY } ?: false
     }
 
-    override fun onSessionStarted(
-        gameId: Long, isHardcore: Boolean, channelName: String?
-    ) {
+    override fun onSessionStarted() {
         isGameActive = true
-        this.isHardcore = isHardcore
-        currentChannelName = channelName
-        companionSessionTimer?.stop(applicationContext)
-        companionSessionTimer = CompanionSessionTimer().also {
-            it.start(applicationContext)
-        }
         isInitialized = true
-    }
-
-    override fun onSessionHardcoreChanged(isHardcore: Boolean, channelName: String?) {
-        runOnUiThread {
-            this.isHardcore = isHardcore
-            currentChannelName = channelName
-        }
     }
 
     override fun onSessionEnded() {
         isGameActive = false
-        isHardcore = false
-        currentChannelName = null
-        companionSessionTimer?.stop(applicationContext)
-        companionSessionTimer = null
         isInitialized = true
     }
-
-    override fun onLibraryRefresh() = Unit
-
-    override fun onAccountSwitched() = Unit
-
-    override fun onOverlayRequested(eventName: String) = Unit
-
-    override fun onRoleSwapped(isSwapped: Boolean) = Unit
-
-    override fun onOverlayClosed() = Unit
-
-    override fun onBackgroundForward() = Unit
 
     /**
      * Keys the primary display forwarded keep the media-player yield the directly-delivered ones
@@ -751,28 +699,6 @@ class SecondaryHomeActivity :
         )
     }
 
-    override fun onDownloadCompleted(gameId: Long) {
-        onLibraryRefresh()
-    }
-
-    private val fontFamilyCache = mutableMapOf<String, FontFamily>()
-
-    private suspend fun resolveCustomFonts(displayPath: String?, bodyPath: String?): CustomFontFamilies =
-        withContext(Dispatchers.IO) {
-            CustomFontFamilies(
-                display = resolveFontFamily(displayPath),
-                body = resolveFontFamily(bodyPath)
-            )
-        }
-
-    private fun resolveFontFamily(path: String?): FontFamily? {
-        if (path == null) return null
-        fontFamilyCache[path]?.let { return it }
-        val family = CustomFontLoader.loadFamily(path)
-        if (family != null) fontFamilyCache[path] = family
-        return family
-    }
-
     private fun hostDisplayId(): Int =
         androidx.core.content.ContextCompat.getDisplayOrDefault(this).displayId
 
@@ -793,32 +719,14 @@ class SecondaryHomeActivity :
         if (!isShowcaseRole) dsm.clearMediaInfoRequest()
         dsm.registerCompanionHost(hostDisplayId(), this)
         systemBars.follow(lifecycleScope, dsm.preferencesRepository.userPreferences)
-        lifecycleScope.launch { dsm.companionAchievements.collect { companionAchievements = it } }
         pointerGuard.follow(
             com.nendo.argosy.core.input.controllerTouchpadGuarding(dsm.playSessionTracker, dsm.preferencesRepository)
         )
-        lifecycleScope.launch {
-            dsm.preferencesRepository.userPreferences.collect { prefs ->
-                selectModifier.comboMap =
-                    SelectModifier.comboMapFrom(prefs.controls.selectLCombo, prefs.controls.selectRCombo)
-            }
-        }
         dimWhileMediaIdle()
     }
 
-
     private fun loadInitialState() {
-        val store = dsm.sessionStateStore
-        isArgosyForeground = store.isArgosyForeground()
-        isGameActive = store.hasActiveSession()
-        currentChannelName = store.getChannelName()
-        isHardcore = store.isHardcore()
-
-        if (isGameActive) {
-            companionSessionTimer = CompanionSessionTimer().also {
-                it.start(applicationContext)
-            }
-        }
+        syncFromSessionStore()
         isInitialized = true
     }
 
@@ -993,15 +901,6 @@ class SecondaryHomeActivity :
     }
 }
 
-private const val CONFIRM_HOLD_MS = 500L
 private const val AUDIO_FOCUS_WINDOW = "companion"
 private const val HAND_BACK_THROTTLE_MS = 1500L
-
-/**
- * How long this screen waits to settle on the restored position before it takes the driven role.
- *
- * Bounded for the reason the primary's wait is: a restore can defer while its sections load, and a
- * swap that never completes is worse than one that lands a beat late.
- */
-private const val SWAP_PREPARE_TIMEOUT_MS = 400L
 private const val SESSION_END_POLL_MS = 3000L

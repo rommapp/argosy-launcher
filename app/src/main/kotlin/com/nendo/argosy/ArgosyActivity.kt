@@ -173,8 +173,6 @@ class ArgosyActivity : ComponentActivity() {
     lateinit var dualScreenManager: DualScreenManager
         private set
 
-    var isOnHomeScreen = false
-
     fun holdStatusBarHidden(hold: Boolean) = systemBars.holdStatusBarHidden(hold)
 
     var isOverlayFocused: Boolean
@@ -299,8 +297,6 @@ class ArgosyActivity : ComponentActivity() {
         dualScreenManager.onRoleSwapped = { swapped ->
             if (swapped && !dualScreenManager.isMovingGame) refocusSelf()
         }
-        dualScreenManager.onOverlayFocusChanged = { _ -> }
-        dualScreenManager.onEmulatorDispatcherChanged = { }
         dualScreenManager.registerReceivers()
         dualScreenManager.ensureCompanionLaunched()
         dualScreenManager.startStartupGuard()
@@ -477,7 +473,7 @@ class ArgosyActivity : ComponentActivity() {
         if (!dualScreenManager.claimInput(event)) return true
         if (gamepadInputHandler.releaseIfRemoved(event.deviceId)) return true
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-            Logger.verbose(TAG) { "dispatchKeyEvent: key=${event.keyCode} isHome=$isOnHomeScreen swapped=${dualScreenManager.isRolesSwapped.value} gameOnSecondary=${dualScreenManager.swappedIsGameActive.value} companion=${dualScreenManager.isCompanionActive.value} overlay=$isOverlayFocused" }
+            Logger.verbose(TAG) { "dispatchKeyEvent: key=${event.keyCode} isHome=${dualScreenManager.primaryOnHome.value} swapped=${dualScreenManager.isRolesSwapped.value} gameOnSecondary=${dualScreenManager.swappedIsGameActive.value} companion=${dualScreenManager.isCompanionActive.value} overlay=$isOverlayFocused" }
         }
 
         if (dualScreenManager.swappedIsGameActive.value && !isOverlayFocused && isGameOnOtherDisplay()) {
@@ -607,7 +603,7 @@ class ArgosyActivity : ComponentActivity() {
         }
 
         if (!dualScreenManager.isRolesSwapped.value &&
-            isOnHomeScreen &&
+            dualScreenManager.primaryOnHome.value &&
             !isOverlayFocused &&
             !dualScreenManager.isCompanionActive.value &&
             !dualScreenManager.swappedIsGameActive.value &&
@@ -724,7 +720,7 @@ class ArgosyActivity : ComponentActivity() {
             dualScreenManager.ensureCompanionLaunched()
             return
         }
-        if (isOnHomeScreen) {
+        if (dualScreenManager.primaryOnHome.value) {
             dualScreenManager.controlCompanion?.refocusSelf()
         } else {
             dualScreenManager.onRefocusUpper()

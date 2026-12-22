@@ -215,7 +215,6 @@ fun ArgosyApp(
     }
 
     LaunchedEffect(isOnHomeScreen) {
-        activity?.isOnHomeScreen = isOnHomeScreen
         dsm?.setPrimaryOnHome(isOnHomeScreen)
     }
 
@@ -424,7 +423,6 @@ fun ArgosyApp(
             inputDispatcher.clearPendingViewSubscription(keepRoute = liveRoute)
             if (dsm.isOverlayFocused) {
                 dsm.isOverlayFocused = false
-                dsm.controlCompanion?.onOverlayClosed()
             }
             viewModel.setDrawerOpen(false)
             viewModel.quickSettings.setOpen(false)
@@ -879,7 +877,6 @@ fun ArgosyApp(
         {
             if (dsm != null && dsm.isOverlayFocused) {
                 dsm.isOverlayFocused = false
-                dsm.controlCompanion?.onOverlayClosed()
                 dsm.controlCompanion?.refocusSelf()
             }
         }
@@ -891,11 +888,7 @@ fun ArgosyApp(
         viewModel.isDrawerOpen.collect { open ->
             if (wasOpen && !open) {
                 val onHome = navController.currentDestination?.route == Screen.Home.route
-                if (onHome) {
-                    notifyOverlayClosed()
-                } else {
-                    dsm?.controlCompanion?.onBackgroundForward()
-                }
+                if (onHome) notifyOverlayClosed()
             }
             wasOpen = open
         }
@@ -919,11 +912,7 @@ fun ArgosyApp(
         viewModel.quickSettings.isOpen.collect { open ->
             if (wasOpen && !open) {
                 val onHome = navController.currentDestination?.route == Screen.Home.route
-                if (onHome) {
-                    notifyOverlayClosed()
-                } else {
-                    dsm?.controlCompanion?.onBackgroundForward()
-                }
+                if (onHome) notifyOverlayClosed()
             }
             wasOpen = open
         }
@@ -935,11 +924,7 @@ fun ArgosyApp(
         quickMenuViewModel.uiState.collect { state ->
             if (wasVisible && !state.isVisible) {
                 val onHome = navController.currentDestination?.route == Screen.Home.route
-                if (onHome) {
-                    notifyOverlayClosed()
-                } else {
-                    dsm?.controlCompanion?.onBackgroundForward()
-                }
+                if (onHome) notifyOverlayClosed()
             }
             wasVisible = state.isVisible
         }

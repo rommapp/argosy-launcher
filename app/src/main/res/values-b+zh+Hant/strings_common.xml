@@ -1343,7 +1343,7 @@
     <string name="ui_quick_settings_controllers_player">玩家 %1$d</string>
     <string name="ui_quick_settings_controllers_open_seat">無控制器</string>
     <string name="ui_quick_settings_controllers_default_name">控制器</string>
-    <string name="ui_quick_settings_controllers_reseat">重新選擇玩家</string>
+    <string name="ui_quick_settings_controllers_reseat">重新分配控制器</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">電源</string>

@@ -2929,7 +2929,7 @@
     <!-- Value of a player row on the Controllers page when the controller reports no name. -->
     <string name="ui_quick_settings_controllers_default_name">Controller</string>
     <!-- Row on the Controllers page that opens the screen where each player presses a button to pick their player number. Verb phrase. -->
-    <string name="ui_quick_settings_controllers_reseat">Choose players again</string>
+    <string name="ui_quick_settings_controllers_reseat">Reassign controllers</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <!-- Title of the quick panel page with sleep, restart and power off. Noun. -->

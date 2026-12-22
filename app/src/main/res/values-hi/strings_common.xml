@@ -1385,7 +1385,7 @@
     <string name="ui_quick_settings_controllers_player">खिलाड़ी %1$d</string>
     <string name="ui_quick_settings_controllers_open_seat">कोई कंट्रोलर नहीं</string>
     <string name="ui_quick_settings_controllers_default_name">कंट्रोलर</string>
-    <string name="ui_quick_settings_controllers_reseat">खिलाड़ी फिर से चुनें</string>
+    <string name="ui_quick_settings_controllers_reseat">कंट्रोलर फिर से असाइन करें</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">पावर</string>

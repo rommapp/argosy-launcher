@@ -1438,7 +1438,7 @@
     <string name="ui_quick_settings_controllers_player">Joueur %1$d</string>
     <string name="ui_quick_settings_controllers_open_seat">Aucune manette</string>
     <string name="ui_quick_settings_controllers_default_name">Manette</string>
-    <string name="ui_quick_settings_controllers_reseat">Choisir à nouveau les joueurs</string>
+    <string name="ui_quick_settings_controllers_reseat">Réattribuer les manettes</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">Alimentation</string>

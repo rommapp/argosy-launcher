@@ -1385,7 +1385,7 @@
     <string name="ui_quick_settings_controllers_player">Spieler %1$d</string>
     <string name="ui_quick_settings_controllers_open_seat">Kein Controller</string>
     <string name="ui_quick_settings_controllers_default_name">Controller</string>
-    <string name="ui_quick_settings_controllers_reseat">Spieler neu wählen</string>
+    <string name="ui_quick_settings_controllers_reseat">Controller neu zuweisen</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">Energie</string>

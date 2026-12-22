@@ -1445,7 +1445,7 @@
     <string name="ui_quick_settings_controllers_player">Игрок %1$d</string>
     <string name="ui_quick_settings_controllers_open_seat">Нет контроллера</string>
     <string name="ui_quick_settings_controllers_default_name">Контроллер</string>
-    <string name="ui_quick_settings_controllers_reseat">Выбрать игроков заново</string>
+    <string name="ui_quick_settings_controllers_reseat">Переназначить контроллеры</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">Питание</string>

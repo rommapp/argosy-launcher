@@ -1389,7 +1389,7 @@
     <string name="ui_quick_settings_controllers_player">Jogador %1$d</string>
     <string name="ui_quick_settings_controllers_open_seat">Nenhum controle</string>
     <string name="ui_quick_settings_controllers_default_name">Controle</string>
-    <string name="ui_quick_settings_controllers_reseat">Escolher jogadores de novo</string>
+    <string name="ui_quick_settings_controllers_reseat">Reatribuir controles</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <string name="ui_quick_settings_page_power">Energia</string>

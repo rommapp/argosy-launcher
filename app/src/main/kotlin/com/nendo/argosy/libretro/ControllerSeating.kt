@@ -49,11 +49,12 @@ object ControllerSeating {
     /**
      * Whether a session should ask every pad for a seat before play starts: two or more pads are
      * connected, built-in pads included, and they are not exactly the [roster] present when seats
-     * were last chosen. A pad added, removed or swapped for another since then asks again; a pad
-     * that was present and left unseated does not.
+     * were last chosen, or seats are [stale] because Argosy restarted or the device slept since.
+     * A pad added, removed or swapped for another since then asks again; a pad that was present
+     * and left unseated does not.
      */
-    fun shouldPromptForSeats(connected: List<SeatedPad>, roster: Set<String>): Boolean =
-        connected.size >= 2 && connected.mapTo(mutableSetOf()) { it.controllerId } != roster
+    fun shouldPromptForSeats(connected: List<SeatedPad>, roster: Set<String>, stale: Boolean = false): Boolean =
+        connected.size >= 2 && (stale || connected.mapTo(mutableSetOf()) { it.controllerId } != roster)
 
     /**
      * The pad a session seats alone as player one, so the saved order and roster shrink to it: the

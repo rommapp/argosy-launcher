@@ -3768,7 +3768,7 @@ open class LibretroActivity : ComponentActivity() {
                 inputConfig.refreshControllerOrder()
                 return@launch
             }
-            if (!ControllerSeating.shouldPromptForSeats(connected, roster)) return@launch
+            if (!ControllerSeating.shouldPromptForSeats(connected, roster, inputConfigRepository.seatsStale())) return@launch
             openSeatScreen(atLaunch = true)
             retroView.suppressAutoResume = true
             if (firstFrameRendered) retroView.pauseEmulation()

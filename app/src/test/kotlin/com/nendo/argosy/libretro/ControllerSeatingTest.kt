@@ -19,6 +19,12 @@ class ControllerSeatingTest {
     }
 
     @Test
+    fun `the same pads prompt again once seats are stale`() {
+        assertTrue(ControllerSeating.shouldPromptForSeats(listOf(builtIn, padA), setOf("builtin", "a"), stale = true))
+        assertFalse(ControllerSeating.shouldPromptForSeats(listOf(padA), setOf("a"), stale = true))
+    }
+
+    @Test
     fun `a built-in pad and a plugged-in pad never seated prompt`() {
         assertTrue(ControllerSeating.shouldPromptForSeats(listOf(builtIn, padA), emptySet()))
     }

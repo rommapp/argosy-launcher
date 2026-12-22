@@ -126,6 +126,20 @@ class InputConfigRepository @Inject constructor(
             tmp.writeText(JSONArray(controllerIds.sorted()).toString())
             check(tmp.renameTo(File(context.filesDir, SEAT_ROSTER_FILE)))
         }.onFailure { Logger.warn(TAG, "Seat roster not written: ${it.message}") }
+        File(context.filesDir, SEATS_STALE_FILE).delete()
+    }
+
+    /**
+     * Whether seats are due to be asked for again regardless of the roster: set when Argosy starts
+     * and when the device sleeps, cleared whenever seats are chosen.
+     */
+    suspend fun seatsStale(): Boolean = withContext(Dispatchers.IO) {
+        File(context.filesDir, SEATS_STALE_FILE).exists()
+    }
+
+    suspend fun markSeatsStale() = withContext(Dispatchers.IO) {
+        runCatching { File(context.filesDir, SEATS_STALE_FILE).createNewFile() }
+            .onFailure { Logger.warn(TAG, "Seat prompt marker not written: ${it.message}") }
     }
 
     fun observeSeatPads(): Flow<List<ConnectedPad>> =
@@ -831,5 +845,6 @@ class InputConfigRepository @Inject constructor(
     companion object {
         const val MAX_PLAYERS = 4
         private const val SEAT_ROSTER_FILE = "seat_roster.json"
+        private const val SEATS_STALE_FILE = "seats_stale"
     }
 }

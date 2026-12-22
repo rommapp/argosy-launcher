@@ -25,6 +25,7 @@ import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.dualscreen.PresentationSlotContent
 import com.nendo.argosy.ui.theme.CustomFontFamilies
+import com.nendo.argosy.ui.theme.CustomFontLoader
 import com.nendo.argosy.ui.theme.ThemeState
 import com.nendo.argosy.ui.theme.toThemeState
 import com.nendo.argosy.util.LauncherSystemBars
@@ -64,6 +65,8 @@ class AppScreenActivity : ComponentActivity(), DualScreenManager.AppScreenHost {
             LaunchedEffect(Unit) {
                 dsm.preferencesRepository.userPreferences.collect { prefs ->
                     themeState.value = prefs.toThemeState()
+                    fonts.value =
+                        CustomFontLoader.loadFamilies(prefs.display.displayFontPath, prefs.display.bodyFontPath)
                 }
             }
             SecondaryHomeTheme(themeState = themeState.value, fonts = fonts.value) {

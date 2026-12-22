@@ -6,6 +6,8 @@ import android.os.Build
 import androidx.compose.ui.text.font.FontFamily
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 data class CustomFontFamilies(
     val display: FontFamily? = null,
@@ -23,6 +25,18 @@ object CustomFontLoader {
      */
     fun loadFamilyCached(path: String): FontFamily? =
         loaded[path] ?: loadFamily(path)?.also { loaded[path] = it }
+
+    /**
+     * The families for [displayPath] and [bodyPath], read on an IO thread. A null path, or a font
+     * that fails to load, gives a null family.
+     */
+    suspend fun loadFamilies(displayPath: String?, bodyPath: String?): CustomFontFamilies =
+        withContext(Dispatchers.IO) {
+            CustomFontFamilies(
+                display = displayPath?.let(::loadFamilyCached),
+                body = bodyPath?.let(::loadFamilyCached)
+            )
+        }
 
     /**
      * The already-loaded families for [displayPath] and [bodyPath], or null when a non-null path

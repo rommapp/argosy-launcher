@@ -23,7 +23,6 @@ fun GameEntity.toGameDetailUi(
     screenshotRows: List<GameScreenshotEntity>,
     platformName: String,
     emulatorName: String?,
-    canPlay: Boolean,
     isRetroArch: Boolean = false,
     isBuiltIn: Boolean = false,
     hasMultipleCores: Boolean = false,
@@ -75,7 +74,6 @@ fun GameEntity.toGameDetailUi(
         videoPath = videoNormalizedPath,
         achievements = achievements,
         emulatorName = emulatorName,
-        canPlay = canPlay,
         isMultiDisc = isMultiDisc,
         lastPlayedDiscId = lastPlayedDiscId,
         isRetroArchEmulator = isRetroArch,
@@ -132,8 +130,7 @@ internal fun GameEntity.steamLaunchCandidates(
 
 internal fun GameDetailUi.withSteamLauncher(
     game: GameEntity,
-    candidates: List<String>,
-    pathExists: Boolean
+    candidates: List<String>
 ): GameDetailUi {
     if (!game.isSteamGame || id != game.id) return this
     val storedPackage = game.steamLauncher?.takeIf { it != GameEntity.LAUNCHER_UNSPECIFIED }
@@ -143,7 +140,6 @@ internal fun GameDetailUi.withSteamLauncher(
         steamLauncherPackage = displayPackage,
         steamLauncherSetManually = game.hasSteamLauncherPin,
         isExternallyManaged = game.isExternallyManaged,
-        managingLauncherDisplayName = storedPackage?.let(SteamLaunchers::displayNameForPackage),
-        canPlay = candidates.isNotEmpty() && (game.isExternallyManaged || (game.localPath != null && pathExists))
+        managingLauncherDisplayName = storedPackage?.let(SteamLaunchers::displayNameForPackage)
     )
 }

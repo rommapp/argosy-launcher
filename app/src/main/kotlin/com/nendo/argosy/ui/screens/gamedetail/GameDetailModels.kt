@@ -117,7 +117,6 @@ data class GameDetailUi(
     val videoPath: String? = null,
     val achievements: List<AchievementUi> = emptyList(),
     val emulatorName: String?,
-    val canPlay: Boolean,
     val isMultiDisc: Boolean = false,
     val lastPlayedDiscId: Long? = null,
     val isRetroArchEmulator: Boolean = false,
@@ -280,7 +279,7 @@ fun moreOptionRows(ctx: MoreOptionsContext): List<GameOptionRow> = buildGameOpti
         hasSiblingGroup = ctx.hasSiblingGroup,
         delete = when {
             ctx.needsInstall -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
-            !ctx.hasLocalFile && !ctx.isAndroidApp -> null
+            !ctx.hasLocalFile -> null
             ctx.isAndroidApp -> GameOptionsDelete(GameDeleteKind.UNINSTALL)
             ctx.isExternallyManaged -> GameOptionsDelete(GameDeleteKind.UNLINK_LAUNCHER, ctx.managingLauncherName)
             ctx.isLocalOnly -> GameOptionsDelete(GameDeleteKind.DELETE_GAME)

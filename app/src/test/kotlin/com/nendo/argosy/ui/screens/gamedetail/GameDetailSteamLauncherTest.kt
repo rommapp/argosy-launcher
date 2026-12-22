@@ -30,8 +30,7 @@ class GameDetailSteamLauncherTest {
         art = null,
         screenshotRows = emptyList(),
         platformName = "Steam",
-        emulatorName = null,
-        canPlay = true
+        emulatorName = null
     )
 
     @Test
@@ -43,13 +42,12 @@ class GameDetailSteamLauncherTest {
                 pkg == DroidDeckLauncher.packageName
             }
         )
-        val refreshed = detail().withSteamLauncher(game, candidates, pathExists = false)
+        val refreshed = detail().withSteamLauncher(game, candidates)
 
         assertTrue(candidates.isEmpty())
         assertTrue(refreshed.steamLauncherSetManually)
         assertEquals(GameNativeLauncher.displayName, refreshed.steamLauncherName)
         assertEquals(GameNativeLauncher.packageName, refreshed.steamLauncherPackage)
-        assertFalse(refreshed.canPlay)
     }
 
     @Test
@@ -59,11 +57,10 @@ class GameDetailSteamLauncherTest {
             reporting = listOf(DroidDeckLauncher.packageName),
             isInstalled = { it == DroidDeckLauncher.packageName }
         )
-        val refreshed = detail(auto).withSteamLauncher(auto, candidates, pathExists = false)
+        val refreshed = detail(auto).withSteamLauncher(auto, candidates)
 
         assertFalse(refreshed.steamLauncherSetManually)
         assertEquals(DroidDeckLauncher.displayName, refreshed.steamLauncherName)
-        assertTrue(refreshed.canPlay)
     }
 
     @Test
@@ -73,12 +70,11 @@ class GameDetailSteamLauncherTest {
             val candidates = unlinked.steamLaunchCandidates(listOf(DroidDeckLauncher.packageName)) {
                 it == DroidDeckLauncher.packageName
             }
-            val refreshed = detail(unlinked).withSteamLauncher(unlinked, candidates, pathExists = false)
+            val refreshed = detail(unlinked).withSteamLauncher(unlinked, candidates)
 
             assertFalse(refreshed.steamLauncherSetManually)
             assertEquals(DroidDeckLauncher.displayName, refreshed.steamLauncherName)
             assertEquals(listOf(DroidDeckLauncher.packageName), candidates)
-            assertFalse(refreshed.canPlay)
         }
     }
 
@@ -86,7 +82,7 @@ class GameDetailSteamLauncherTest {
     fun `launcher refresh preserves unrelated detail fields`() {
         val before = detail().copy(title = "Current title", isFavorite = true, userRating = 8)
         val candidates = game.steamLaunchCandidates(listOf(DroidDeckLauncher.packageName)) { true }
-        val refreshed = before.withSteamLauncher(game, candidates, pathExists = false)
+        val refreshed = before.withSteamLauncher(game, candidates)
 
         assertEquals(before.copy(
             steamLauncherName = GameNativeLauncher.displayName,
@@ -99,6 +95,6 @@ class GameDetailSteamLauncherTest {
     fun `launcher refresh ignores another game`() {
         val before = detail().copy(id = 2L)
 
-        assertSame(before, before.withSteamLauncher(game, emptyList(), false))
+        assertSame(before, before.withSteamLauncher(game, emptyList()))
     }
 }

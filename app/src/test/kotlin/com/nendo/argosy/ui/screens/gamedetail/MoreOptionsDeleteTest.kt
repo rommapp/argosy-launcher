@@ -35,6 +35,13 @@ class MoreOptionsDeleteTest {
     }
 
     @Test
+    fun `an android game that is not on the device offers no delete`() {
+        val remote = MoreOptionsContext(isRommGame = true, isAndroidApp = true)
+
+        assertFalse(buildMoreOptions(remote).contains(MoreOptionAction.Delete))
+    }
+
+    @Test
     fun `an installed android game offers to uninstall it`() {
         assertEquals(R.string.library_quickmenu_uninstall, androidDeleteLabel(GameDownloadStatus.DOWNLOADED))
     }

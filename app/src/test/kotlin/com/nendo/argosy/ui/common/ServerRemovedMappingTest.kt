@@ -66,8 +66,7 @@ class ServerRemovedMappingTest {
         art = null,
         screenshotRows = emptyList(),
         platformName = "Saturn",
-        emulatorName = null,
-        canPlay = false
+        emulatorName = null
     )
 
     @Test

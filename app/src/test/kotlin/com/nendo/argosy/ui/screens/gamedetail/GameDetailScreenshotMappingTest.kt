@@ -41,8 +41,7 @@ class GameDetailScreenshotMappingTest {
         art = null,
         screenshotRows = rows,
         platformName = "SNES",
-        emulatorName = null,
-        canPlay = false
+        emulatorName = null
     )
 
     @Test

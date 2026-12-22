@@ -178,8 +178,7 @@ class ArtOverridePrecedenceTest {
             art = art,
             screenshotRows = emptyList(),
             platformName = "SNES",
-            emulatorName = null,
-            canPlay = false
+            emulatorName = null
         )
 
         assertEquals(override, detail.coverPath)
@@ -193,8 +192,7 @@ class ArtOverridePrecedenceTest {
             art = null,
             screenshotRows = emptyList(),
             platformName = "SNES",
-            emulatorName = null,
-            canPlay = false
+            emulatorName = null
         )
 
         assertNull(detail.coverPath)

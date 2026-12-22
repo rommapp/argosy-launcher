@@ -712,21 +712,8 @@ class GameDetailViewModel @Inject constructor(
             val fileExists = gameRepository.validateAndDiscoverGame(gameId)
             val playableInPeanuts = game.playableInPeanuts
 
-            val steamPathExists = isSteamGame && downloadFileStatusRepository.pathExists(game.localPath)
             val steamInstalled = isSteamGame &&
                 downloadFileStatusRepository.isSteamInstalled(game.isExternallyManaged, game.localPath)
-
-            val canPlay = when {
-                game.source == GameSource.ANDROID_APP -> true
-                isAndroidApp -> game.packageName != null
-                isSteamGame -> false
-                game.isMultiDisc -> {
-                    val downloadedCount = gameDiscDao.getDownloadedDiscCount(gameId)
-                    downloadedCount > 0 && emulatorDetector.hasAnyEmulator(game.platformSlug)
-                }
-                playableInPeanuts -> true
-                else -> fileExists && emulatorDetector.hasAnyEmulator(game.platformSlug)
-            }
 
             val localStatus = when {
                 game.source == GameSource.ANDROID_APP -> GameDownloadStatus.DOWNLOADED
@@ -822,7 +809,6 @@ class GameDetailViewModel @Inject constructor(
                         platformName = platform?.name
                             ?: context.getString(R.string.gamedetail_header_platform_unknown),
                         emulatorName = emulatorName,
-                        canPlay = canPlay,
                         isRetroArch = emulatorDef?.launchConfig is LaunchConfig.RetroArch,
                         isBuiltIn = isBuiltInEmulator,
                         hasMultipleCores = hasMultipleCores,
@@ -831,7 +817,7 @@ class GameDetailViewModel @Inject constructor(
                         canManageSaves = canManageSaves,
                         canManageStates = canManageStates,
                         isHidden = isHiddenForOwner
-                    ).withSteamLauncher(game, steamCandidates, steamPathExists),
+                    ).withSteamLauncher(game, steamCandidates),
                     canSearchCovers = romMRepository.getCapabilities().supportsCoverSearch,
                     isLoading = false,
                     selectedCoreId = selectedCoreId,
@@ -1262,14 +1248,13 @@ class GameDetailViewModel @Inject constructor(
             val ownerUserId = syncPreferencesRepository.preferences.first().rommUserId
             val game = gameRepository.getById(gameId) ?: return@launch
             val candidates = steamLauncherCandidates(game)
-            val pathExists = downloadFileStatusRepository.pathExists(game.localPath)
             if (syncPreferencesRepository.preferences.first().rommUserId != ownerUserId) return@launch
             _uiState.update { state ->
                 val currentGame = state.game ?: return@update state
                 if (refreshVersion != steamLauncherRefreshVersion || currentGameId != gameId || currentGame.id != gameId) {
                     return@update state
                 }
-                state.copy(game = currentGame.withSteamLauncher(game, candidates, pathExists))
+                state.copy(game = currentGame.withSteamLauncher(game, candidates))
             }
         }
     }

@@ -25,8 +25,7 @@ class GameDetailCompanionDetailTest {
             art = null,
             screenshotRows = emptyList(),
             platformName = "SNES",
-            emulatorName = null,
-            canPlay = false
+            emulatorName = null
         ).copy(
             coverPath = "/cover.png",
             backgroundPath = "/background.png",

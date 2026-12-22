@@ -21,12 +21,32 @@ fun homeGameActivation(
     indicator: GameDownloadIndicator,
     exactRow: Boolean,
     leadsWithStream: Boolean = false
+): HomeGameActivation = gameActivation(
+    needsInstall = game.needsInstall,
+    isDownloaded = game.isDownloaded,
+    isSteamGame = game.isSteamGame,
+    indicator = indicator,
+    exactRow = exactRow,
+    leadsWithStream = leadsWithStream
+)
+
+/**
+ * What pressing a game does on any screen, from its install and download state. [exactRow] and
+ * [leadsWithStream] mean what they do for [homeGameActivation].
+ */
+fun gameActivation(
+    needsInstall: Boolean,
+    isDownloaded: Boolean,
+    isSteamGame: Boolean,
+    indicator: GameDownloadIndicator,
+    exactRow: Boolean = false,
+    leadsWithStream: Boolean = false
 ): HomeGameActivation = when {
-    game.needsInstall -> HomeGameActivation.INSTALL
-    game.isDownloaded -> HomeGameActivation.LAUNCH
+    needsInstall -> HomeGameActivation.INSTALL
+    isDownloaded -> HomeGameActivation.LAUNCH
     indicator.isPaused || indicator.isQueued -> HomeGameActivation.RESUME_DOWNLOAD
     indicator.isDownloading || indicator.isExtracting -> HomeGameActivation.IN_PROGRESS
-    game.isSteamGame -> HomeGameActivation.STEAM_LINK_LAUNCHER
+    isSteamGame -> HomeGameActivation.STEAM_LINK_LAUNCHER
     leadsWithStream -> HomeGameActivation.STREAM
     exactRow -> HomeGameActivation.DOWNLOAD_EXACT
     else -> HomeGameActivation.DOWNLOAD_WITH_CHOICE

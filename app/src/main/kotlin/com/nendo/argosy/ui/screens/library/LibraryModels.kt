@@ -168,6 +168,7 @@ data class LibraryUiState(
     val quickMenuStream: com.nendo.argosy.ui.screens.stream.StreamOffer? = null,
     val quickMenuScreens: List<com.nendo.argosy.ui.components.AppLaunchTarget> = emptyList(),
     val quickMenuConfirmAction: GameButtonAction = GameButtonAction.PLAY,
+    val quickMenuDownloadPaused: Boolean = false,
     val isCustomGridHome: Boolean = false,
     val gridDensity: GridDensity = GridDensity.NORMAL,
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,

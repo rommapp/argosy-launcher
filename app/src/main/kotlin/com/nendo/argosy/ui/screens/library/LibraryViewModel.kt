@@ -80,6 +80,9 @@ import com.nendo.argosy.ui.screens.common.GameStart
 import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
 import com.nendo.argosy.ui.screens.common.PendingSiblingFocus
 import com.nendo.argosy.ui.screens.common.RefreshAndroidResult
+import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
+import com.nendo.argosy.ui.screens.home.HomeGameActivation
+import com.nendo.argosy.ui.screens.home.gameActivation
 import com.nendo.argosy.ui.screens.home.toHomePlatformUi
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.heldWhile
@@ -1482,7 +1485,8 @@ class LibraryViewModel @Inject constructor(
                     quickMenuMoveTargets = moveTargets,
                     quickMenuStream = stream,
                     quickMenuScreens = com.nendo.argosy.ui.screens.common.playableScreens(),
-                    quickMenuConfirmAction = confirmAction
+                    quickMenuConfirmAction = confirmAction,
+                    quickMenuDownloadPaused = downloadIndicators.value[gameId]?.isPaused == true
                 )
             }
             val context = libraryGameOptionsContext(opened, focused, serverState.value)
@@ -1519,11 +1523,20 @@ class LibraryViewModel @Inject constructor(
     }
 
     private fun startGame(game: LibraryGameUi) {
-        when {
-            game.needsInstall -> installApk(game.id)
-            game.isDownloaded -> launchGame(game.id)
-            game.source == GameSource.STEAM -> linkSteamLauncher(game.id)
-            else -> downloadGame(game.id)
+        val activation = gameActivation(
+            needsInstall = game.needsInstall,
+            isDownloaded = game.isDownloaded,
+            isSteamGame = game.source == GameSource.STEAM,
+            indicator = downloadIndicators.value[game.id] ?: GameDownloadIndicator.NONE
+        )
+        when (activation) {
+            HomeGameActivation.INSTALL -> installApk(game.id)
+            HomeGameActivation.LAUNCH -> launchGame(game.id)
+            HomeGameActivation.RESUME_DOWNLOAD -> gameActions.resumeDownload(game.id)
+            HomeGameActivation.IN_PROGRESS -> Unit
+            HomeGameActivation.STEAM_LINK_LAUNCHER -> linkSteamLauncher(game.id)
+            HomeGameActivation.STREAM -> streamLauncher.open(game.id)
+            HomeGameActivation.DOWNLOAD_EXACT, HomeGameActivation.DOWNLOAD_WITH_CHOICE -> downloadGame(game.id)
         }
     }
 

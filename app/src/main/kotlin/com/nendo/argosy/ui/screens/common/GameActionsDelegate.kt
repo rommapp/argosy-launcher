@@ -5,6 +5,7 @@ import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.core.notification.showSuccess
+import com.nendo.argosy.data.download.DownloadManager
 import com.nendo.argosy.data.scanner.AndroidAppMetadataFetcher
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -44,7 +45,8 @@ class GameActionsDelegate @Inject constructor(
     private val storageBreakdown: GameStorageBreakdownUseCase,
     private val filePickerFlowUseCase: FilePickerFlowUseCase,
     private val removeOriginalDump: RemoveOriginalDumpUseCase,
-    private val notificationManager: NotificationManager
+    private val notificationManager: NotificationManager,
+    private val downloadManager: DownloadManager
 ) {
     suspend fun toggleFavorite(gameId: Long): Boolean? {
         val game = gameRepository.getById(gameId) ?: return null
@@ -123,6 +125,8 @@ class GameActionsDelegate @Inject constructor(
     suspend fun queueDownload(gameId: Long): DownloadResult {
         return downloadGameUseCase(gameId)
     }
+
+    fun resumeDownload(gameId: Long) = downloadManager.resumeDownload(gameId)
 
     suspend fun repairMissingDiscs(gameId: Long): DownloadResult {
         return downloadGameUseCase.repairMissingDiscs(gameId)

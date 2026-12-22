@@ -28,12 +28,14 @@ fun libraryGameOptionsContext(
     stream: StreamOffer? = null,
     playScreens: List<Int> = emptyList(),
     confirmAction: GameButtonAction = GameButtonAction.PLAY,
-    offersLibraryRows: Boolean = false
-): GameOptionsContext = GameOptionsContext(
+    offersLibraryRows: Boolean = false,
+    isDownloadPaused: Boolean = false
+):GameOptionsContext = GameOptionsContext(
     host = GameOptionsHost.LIBRARY,
     game = GameOptionsGame(
         isDownloaded = game.isDownloaded,
         needsInstall = game.needsInstall,
+        isDownloadPaused = isDownloadPaused,
         isRommGame = game.isRommGame,
         isAndroidApp = game.isAndroidApp,
         isFavorite = game.isFavorite,
@@ -72,7 +74,8 @@ fun libraryGameOptionsContext(state: LibraryUiState, game: LibraryGameUi, server
         stream = state.quickMenuStream,
         playScreens = state.quickMenuScreens.map { it.number },
         confirmAction = state.quickMenuConfirmAction,
-        offersLibraryRows = true
+        offersLibraryRows = true,
+        isDownloadPaused = state.quickMenuDownloadPaused
     )
 
 fun libraryGameOptionRows(state: LibraryUiState, serverState: ServerState): List<GameOptionRow> {

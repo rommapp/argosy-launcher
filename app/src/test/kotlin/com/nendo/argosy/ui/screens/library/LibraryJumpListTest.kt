@@ -12,6 +12,7 @@ import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.input.InputHandler
+import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -51,6 +52,7 @@ class LibraryJumpListTest {
     private val gradientExtractionDelegate =
         mockk<com.nendo.argosy.ui.screens.common.GradientExtractionDelegate>(relaxed = true)
     private val quickNavigation = MutableStateFlow(true)
+    private val downloadIndicators = MutableStateFlow<Map<Long, GameDownloadIndicator>>(emptyMap())
     private val openedDetails = mutableListOf<Long>()
 
     @Before
@@ -302,6 +304,28 @@ class LibraryJumpListTest {
         assertEquals(listOf(1L), openedDetails)
     }
 
+    @Test
+    fun `playing a game whose download is paused resumes it`() = runTest(dispatcher) {
+        downloadIndicators.value = mapOf(1L to GameDownloadIndicator(isPaused = true))
+        val (_, handler) = loaded(LibraryLayout.LIST)
+
+        assertTrue(handler.onConfirm().handled)
+
+        verify(exactly = 1) { gameActions.resumeDownload(1L) }
+        verify(exactly = 0) { siblingChoice.requestDownload(any(), any(), any()) }
+    }
+
+    @Test
+    fun `playing a game that is downloading does not queue it again`() = runTest(dispatcher) {
+        downloadIndicators.value = mapOf(1L to GameDownloadIndicator(isDownloading = true))
+        val (_, handler) = loaded(LibraryLayout.LIST)
+
+        assertTrue(handler.onConfirm().handled)
+
+        verify(exactly = 0) { gameActions.resumeDownload(any()) }
+        verify(exactly = 0) { siblingChoice.requestDownload(any(), any(), any()) }
+    }
+
     private fun game(id: Long, title: String) = GameListItem(
         id = id,
         platformId = 7,
@@ -365,7 +389,7 @@ class LibraryJumpListTest {
         repairImageCacheUseCase = mockk(relaxed = true),
         modalResetSignal = com.nendo.argosy.ui.ModalResetSignal(),
         gradientExtractionDelegate = gradientExtractionDelegate,
-        downloadIndicatorSource = mockk(relaxed = true),
+        downloadIndicatorSource = mockk { every { indicators } returns downloadIndicators },
         emulatorDetector = mockk(relaxed = true),
         steamLauncherLinkController = mockk(relaxed = true),
         downloadFileStatusRepository = mockk(relaxed = true),

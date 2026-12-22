@@ -166,6 +166,24 @@ class LibraryQuickMenuRowsTest {
     }
 
     @Test
+    fun `a paused download offers to resume it`() {
+        val state = LibraryUiState(games = listOf(game()), showQuickMenu = true, quickMenuDownloadPaused = true)
+
+        val play = libraryGameOptionRows(state, ServerState.ONLINE).single { it.id == GameOptionId.PLAY }
+
+        assertEquals(R.string.home_quick_actions_resume_download, play.label.res)
+    }
+
+    @Test
+    fun `an android game downloaded but not installed offers to delete its download`() {
+        val apk = game(isDownloaded = true, isAndroidApp = true).copy(needsInstall = true)
+
+        val delete = rows(apk).single { it.id == GameOptionId.DELETE }
+
+        assertEquals(R.string.library_quickmenu_delete_download, delete.label.res)
+    }
+
+    @Test
     fun `a hidden game offers show in place of hide`() {
         val rows = ids(rows(game(isHidden = true)))
 

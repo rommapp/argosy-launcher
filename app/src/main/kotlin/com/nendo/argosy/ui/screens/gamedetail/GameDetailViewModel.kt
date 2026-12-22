@@ -2800,6 +2800,8 @@ class GameDetailViewModel @Inject constructor(
         screenshotDelegate.reset()
         siblingChoice.reset()
         achievementComments.close()
+        collectionModalDelegate.reset()
+        downloadDelegate.resetPrompts()
         if (!heldForTimeline) saveManagement.saveChannelDelegate.closeFor(currentGameId)
         _uiState.update {
             it.copy(
@@ -3173,7 +3175,8 @@ class GameDetailViewModel @Inject constructor(
             val pickerState = pickerModalDelegate.state.value
             return state.showMoreOptions || state.showPlayOptions ||
                 pickerState.hasAnyPickerOpen || state.showRatingPicker || state.showStatusPicker ||
-                state.showMissingDiscPrompt || state.showScreenshotViewer ||
+                state.showMissingDiscPrompt || state.showExtractionFailedPrompt || state.showScreenshotViewer ||
+                state.showPermissionModal || state.showAddToCollectionModal || state.showRatingsStatusMenu ||
                 state.saveChannel.isVisible || state.reviewEditor != null
         }
     }

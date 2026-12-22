@@ -214,7 +214,7 @@ internal class GameDetailViewModelHarness(private val achievements: MutableState
     private val saveManagement =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.SaveManagementDelegate>(relaxed = true)
     private val playSessionTracker = mockk<com.nendo.argosy.data.emulator.PlaySessionTracker>(relaxed = true)
-    private val collectionModalDelegate =
+    val collectionModalDelegate =
         mockk<com.nendo.argosy.ui.screens.common.CollectionModalDelegate>(relaxed = true)
     private val pickerModalDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.PickerModalDelegate>(relaxed = true)
@@ -222,9 +222,9 @@ internal class GameDetailViewModelHarness(private val achievements: MutableState
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.DownloadDelegate>(relaxed = true)
     private val screenshotDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.ScreenshotDelegate>(relaxed = true)
-    private val ratingsStatus =
+    val ratingsStatus =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.RatingsStatusDelegate>(relaxed = true)
-    private val moreOptionsDelegate =
+    val moreOptionsDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.MoreOptionsDelegate>(relaxed = true)
     private val perGameSettingsDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.PerGameSettingsDelegate>(relaxed = true)

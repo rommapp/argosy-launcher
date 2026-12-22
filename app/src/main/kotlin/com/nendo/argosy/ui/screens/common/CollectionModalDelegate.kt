@@ -61,13 +61,17 @@ class CollectionModalDelegate @Inject constructor(
         }
     }
 
-    fun dismiss() {
+    fun reset() {
         _state.update {
             it.copy(
                 isVisible = false,
                 showCreateDialog = false
             )
         }
+    }
+
+    fun dismiss() {
+        reset()
         soundManager.play(SoundType.CLOSE_MODAL)
     }
 

@@ -284,6 +284,18 @@ class DownloadDelegate @Inject constructor(
         }
     }
 
+    fun resetPrompts() {
+        _state.update {
+            it.copy(
+                showExtractionFailedPrompt = false,
+                extractionFailedInfo = null,
+                extractionPromptFocusIndex = 0,
+                showMissingDiscPrompt = false,
+                missingDiscNumbers = emptyList()
+            )
+        }
+    }
+
     fun dismissExtractionPrompt() {
         _state.update {
             it.copy(

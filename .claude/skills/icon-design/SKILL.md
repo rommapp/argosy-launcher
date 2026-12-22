@@ -57,9 +57,10 @@ The tool refuses anything else.
 
 Confirm each against a photo before drawing.
 
-- PS4 / PS5: one shared PlayStation icon (owner, 2026-12-22: "close enough to not matter").
-  Both sticks low and side by side, with a wide touchpad between the d-pad and the face
-  buttons, and long grips that angle down.
+- PlayStation: one icon for the whole family, PS1 DualShock through PS5 (owner, 2026-12-22:
+  "maybe even PSn as a family can use 1"). Draw what they share: both sticks low and side by
+  side between the d-pad and the face buttons, and long grips that angle down. Leave out the
+  PS4/PS5 touchpad so the icon fits the PS1 to PS3 pads too.
 - Xbox One / Series: the left stick sits high where the d-pad would be, and the d-pad sits low
   and inside. Rounded body, shorter grips.
 - Switch Pro: Xbox-style stick layout on a wider, flatter body with chunky grips.

@@ -21,7 +21,7 @@ exception is legitimate, and the boundary where it becomes a violation again.
     violator list in the code-quality skill; do not add new ones).
 - Decomposition: ViewModels ~500 lines then extract delegates; repositories
   ~300 then extract services; routers split method routing (see
-  GameDetailViewModel + delegates/, SaveSyncRepository + services).
+  MediaDetailViewModel + media/delegates/, SaveSyncRepository + services).
 - Compose stability contract: app/compose_stability_config.conf declares
   data.model.**, data.local.entity.**, domain.model.** and the whole of ui.**
   stable, plus a few in-repo classes named one by one (AchievementUi,
@@ -72,7 +72,10 @@ exception is legitimate, and the boundary where it becomes a violation again.
   orders the two. The screen is already off when this runs. Every serialize,
   unserialize and destroyNative call in LibretroActivity and CheatSessionManager
   goes through one core lock (CoreGate), so this destroy may wait on that lock
-  for an in-flight save to finish; no other path makes main wait on it. Netplay
+  for an in-flight save to finish. It also waits for every open CoreGate
+  reservation, and the pause auto-save holds one until its state and save files
+  are written, so a finishing pause blocks main on those disk writes. No other
+  path makes main wait on the gate. Netplay
   is ended before every destroy; its per-frame calls run on the GL thread and
   never take the lock, which destroy holds while it waits on that thread. Any other blocking native
   call on main is still a violation.

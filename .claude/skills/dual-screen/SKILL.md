@@ -72,7 +72,9 @@ Both activities choose from DSM flows:
 ```
 ArgosyActivity                       SecondaryHomeActivity
   companionHoldsPrimary                isRolesSwapped
-  || game on another screen            || game shows the dashboard here
+  || game live, and this screen        || game live, and
+     lacks PRIMARY or shows               this screen shows
+     the dashboard                        the dashboard
     ? PresentationSlotContent(slot)      ? PresentationSlotContent(slot)
     : ArgosyApp()                        : ArgosyApp()
 ```
@@ -109,12 +111,15 @@ LAW: inside `ArgosyApp` and anything it hosts, reach DSM through the Holder, nev
 |---|---|
 | `Fallback` | nobody; draws wallpaper via `surfaceBackdrop(BackdropRole.WALLPAPER)` |
 | `HomeLayoutPreview` | `HomeScreenSection` via `PresentOnCompanion` |
-| `Setup` | `SetupScreen` via `PresentOnCompanion`, built by `companionFor` per setup page |
-| `PlayTime` | `PlayTimePresentation` via `PresentOnCompanion` |
-| `ScreenIdentity` | `ScreensSection`, the numbered badge |
-| `Detail` | `setCompanionDetail` from Home, Library, Media, and the Collections screens (collection detail, genre/mode game lists) through `PresentationFocus` |
-| `PlatformShowcase` | `LibraryViewModel` while the platform grid is focused; Home's custom-grid collection tiles; the Collections list and genre/mode list through `PresentationFocus` |
-| `GameHero` | `GameDetailViewModel` via `presentSlot` |
+| `Setup` | `SetupScreen` via `PresentOnCompanion`, built by `companionFor` per setup page; the controller test in About (`AboutToolsOverlays`) |
+| `PlayTime`, `PlayTimeline`, `PlayShare` | `PlayTimePresentation` via `PresentOnCompanion` |
+| `Breakdown` | Storage settings (`StoragePresentation`) and Music stats (`MusicStatsPresentation`) |
+| `Detail` | `setCompanionDetail` from Home, Library, Media, and the Collections screens (collection detail, genre/mode game lists) through `PresentationFocus`; `GameDetailViewModel` via `presentSlot`; `PresentationSection` as its preview |
+| `PlatformShowcase` | `LibraryViewModel` while the platform grid is focused; Home's custom-grid collection tiles; the Collections list and genre/mode list through `PresentationFocus`; settings sections without a slot of their own |
+| `MediaPlayback` | DSM while a video plays |
+| `Search` | `SearchScreen` via `PresentOnCompanion` |
+| `QuickMenu` | `QuickMenuOverlay` via `PresentOnCompanion` |
+| `SaveGame` | `SaveSyncPresentation` via `PresentOnCompanion` |
 | `LibraryWall` | `BuildingLibraryScreen` via `PresentOnCompanion`, while `presentationShowsHints`; the control screen then shows only the sync info |
 | `NavigationMenu` | `ArgosyApp` via `MainDrawerOnPresentation` (`PresentOnCompanion`) while the drawer is open and `navigationMenuOnPresentation` holds; outranks `MediaPlayback` |
 | `NowPlayingStage` | the Now Playing screen (`NowPlayingUiState.stageSlot`) and the Resume player card; the presentation draws no control hints over it |

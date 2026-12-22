@@ -553,7 +553,7 @@ When modifying DAOs, entities, foreign keys, or database queries:
 
 | Type | Soft Limit | Action |
 |------|-----------|--------|
-| ViewModel | ~500 lines | Extract delegates (see `GameDetailViewModel` + `delegates/`) |
+| ViewModel | ~500 lines | Extract delegates (see `MediaDetailViewModel` + `media/delegates/`) |
 | Activity | ~500 lines | Extract managers/helpers (see `SecondaryHomeActivity`) |
 | Repository | ~300 lines | Extract service classes (see `SaveSyncRepository` + services) |
 | Composable file | ~400 lines | Extract private sub-composables |

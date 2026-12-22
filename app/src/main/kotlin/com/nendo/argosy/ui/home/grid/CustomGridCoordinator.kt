@@ -61,12 +61,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * Every action the custom grid supports, held once for both home surfaces.
- *
- * The grid is the same feature on a phone and on a companion display, so the behaviour lives here
- * and the view models keep only the lens onto their own state. Two copies of this drifted the last
- * time it was written twice, and a divergence between them is silent: the surface not being tested
- * simply behaves differently.
+ * Every action Home's custom grid supports. The host view model keeps the grid's state and gives
+ * this class the means to read and write it.
  */
 class CustomGridCoordinator(
     private val context: Context,

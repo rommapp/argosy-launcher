@@ -262,7 +262,7 @@ supports. A user file that sets a non-empty `preferredFor` gets an error.
 | `xbox360_content` | `xbox360` |
 | `n64_gamedata` | `n64` |
 | `dreamcast_vmu` | `dreamcast` |
-| `xbox_udata` | refused in user files |
+| `xbox_udata`, `folder` | refused in user files |
 
 ## Built-in Definitions
 

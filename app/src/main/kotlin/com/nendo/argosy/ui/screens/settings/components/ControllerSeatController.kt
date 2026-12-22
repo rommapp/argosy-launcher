@@ -107,8 +107,7 @@ class ControllerSeatController(
             event,
             isDown,
             pad?.let {
-                val held = heldDeviceOf(it)
-                SeatHolder(seatedControllerIdOf(it), held.name, held.id, ControllerDetector.isBuiltInPad(it))
+                SeatHolder(seatedControllerIdOf(it), heldDeviceOf(it).name, it.id, ControllerDetector.isBuiltInPad(it))
             }
         )
 

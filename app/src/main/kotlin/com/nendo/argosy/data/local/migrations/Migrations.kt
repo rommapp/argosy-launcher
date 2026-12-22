@@ -4763,6 +4763,12 @@ object Migration_247_248 : Migration(247, 248) {
     }
 }
 
+object Migration_248_249 : Migration(248, 249) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE platform_libretro_settings ADD COLUMN blurredFill INTEGER")
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

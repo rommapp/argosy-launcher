@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.preferences
 
 import com.nendo.argosy.data.local.dao.PlatformLibretroSettingsDao
+import com.nendo.argosy.data.local.entity.PlatformLibretroSettingsEntity
 import com.nendo.argosy.libretro.frame.FrameRegistry
 import io.mockk.coEvery
 import io.mockk.every
@@ -39,5 +40,21 @@ class EffectiveLibretroSettingsResolverTest {
             resolver.getEffectiveSettings(7L, "snes")
         )
         verify(exactly = 1) { preferences.getBuiltinEmulatorSettings() }
+    }
+
+    @Test
+    fun `blurred fill takes the platform override over the global value`() = runTest {
+        coEvery { dao.getByPlatformId(7L) } returns PlatformLibretroSettingsEntity(platformId = 7L, blurredFill = false)
+        val global = BuiltinEmulatorSettings(blurredFill = true)
+
+        assertEquals(false, resolver.getEffectiveSettings(7L, "snes", global).blurredFill)
+    }
+
+    @Test
+    fun `blurred fill falls back to the global value without an override`() = runTest {
+        coEvery { dao.getByPlatformId(7L) } returns PlatformLibretroSettingsEntity(platformId = 7L)
+        val global = BuiltinEmulatorSettings(blurredFill = true)
+
+        assertEquals(true, resolver.getEffectiveSettings(7L, "snes", global).blurredFill)
     }
 }

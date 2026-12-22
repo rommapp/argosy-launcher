@@ -98,6 +98,9 @@ class LibretroSettingsRepository @Inject constructor(
     suspend fun setBuiltinBlackFrameInsertion(enabled: Boolean) =
         builtinPrefs.setBuiltinBlackFrameInsertion(enabled)
 
+    suspend fun setBuiltinBlurredFill(enabled: Boolean) =
+        builtinPrefs.setBuiltinBlurredFill(enabled)
+
     suspend fun setBuiltinFramesEnabled(enabled: Boolean) =
         builtinPrefs.setBuiltinFramesEnabled(enabled)
 

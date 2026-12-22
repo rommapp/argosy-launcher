@@ -53,6 +53,7 @@ class VideoSettingsManager(
     var currentRotation by mutableStateOf("Auto")
     var currentOverscanCrop by mutableStateOf("Off")
     var currentBFI by mutableStateOf(false)
+    var currentBlurredFill by mutableStateOf(false)
     var currentFastForwardEnabled by mutableStateOf(true)
     var currentFastForwardSpeed by mutableStateOf("4x")
     var currentRewindEnabled by mutableStateOf(true)
@@ -106,6 +107,7 @@ class VideoSettingsManager(
         currentRotation = settings.rotationDisplay
         currentOverscanCrop = settings.overscanCropDisplay
         currentBFI = settings.blackFrameInsertion
+        currentBlurredFill = settings.blurredFill
         currentFastForwardEnabled = settings.fastForwardEnabled
         currentFastForwardSpeed = settings.fastForwardSpeedDisplay
         currentRewindEnabled = settings.rewindEnabled
@@ -164,6 +166,7 @@ class VideoSettingsManager(
         LibretroSettingDef.Frame -> currentFrame?.let {
             frameRegistry.findById(it)?.displayName
         } ?: "None"
+        LibretroSettingDef.BlurredFill -> currentBlurredFill.toString()
         LibretroSettingDef.BlackFrameInsertion -> currentBFI.toString()
         LibretroSettingDef.FastForwardEnabled -> currentFastForwardEnabled.toString()
         LibretroSettingDef.FastForwardSpeed -> currentFastForwardSpeed
@@ -191,6 +194,7 @@ class VideoSettingsManager(
         LibretroSettingDef.Frame -> getGlobalFrameForPlatform()?.let {
             frameRegistry.findById(it)?.displayName
         } ?: "None"
+        LibretroSettingDef.BlurredFill -> globalSettings.blurredFill.toString()
         LibretroSettingDef.BlackFrameInsertion -> globalSettings.blackFrameInsertion.toString()
         LibretroSettingDef.FastForwardEnabled -> globalSettings.fastForwardEnabled.toString()
         LibretroSettingDef.FastForwardSpeed -> globalSettings.fastForwardSpeedDisplay
@@ -323,6 +327,10 @@ class VideoSettingsManager(
                 currentBFI = globalSettings.blackFrameInsertion
                 applyVideoSettingChange(setting, currentBFI.toString())
             }
+            LibretroSettingDef.BlurredFill -> {
+                currentBlurredFill = globalSettings.blurredFill
+                applyVideoSettingChange(setting, currentBlurredFill.toString())
+            }
             LibretroSettingDef.RewindEnabled -> {
                 currentRewindEnabled = globalSettings.rewindEnabled
                 applyVideoSettingChange(setting, currentRewindEnabled.toString())
@@ -362,6 +370,7 @@ class VideoSettingsManager(
                 LibretroSettingDef.Rotation -> current.copy(rotation = null)
                 LibretroSettingDef.OverscanCrop -> current.copy(overscanCrop = null)
                 LibretroSettingDef.Frame -> current.copy(frame = null)
+                LibretroSettingDef.BlurredFill -> current.copy(blurredFill = null)
                 LibretroSettingDef.BlackFrameInsertion -> current.copy(blackFrameInsertion = null)
                 LibretroSettingDef.FastForwardEnabled -> current.copy(fastForwardEnabled = null)
                 LibretroSettingDef.FastForwardSpeed -> current.copy(fastForwardSpeed = null)
@@ -416,6 +425,10 @@ class VideoSettingsManager(
             LibretroSettingDef.BlackFrameInsertion -> {
                 currentBFI = !currentBFI
                 applyVideoSettingChange(setting, currentBFI.toString())
+            }
+            LibretroSettingDef.BlurredFill -> {
+                currentBlurredFill = !currentBlurredFill
+                applyVideoSettingChange(setting, currentBlurredFill.toString())
             }
             LibretroSettingDef.RewindEnabled -> {
                 currentRewindEnabled = !currentRewindEnabled
@@ -517,6 +530,7 @@ class VideoSettingsManager(
             LibretroSettingDef.AudioLatency -> {
                 AudioLatencySteps.latencyMsFor(value)?.let { retroView.setAudioLatency(it) }
             }
+            LibretroSettingDef.BlurredFill,
             LibretroSettingDef.SkipDuplicateFrames,
             LibretroSettingDef.LowLatencyAudio,
             LibretroSettingDef.VSync -> {
@@ -600,6 +614,7 @@ class VideoSettingsManager(
                 LibretroSettingDef.OverscanCrop -> current.copy(overscanCrop = parseOverscan(value))
                 LibretroSettingDef.Frame ->
                     current.copy(frame = if (value == "None") FrameRegistry.NO_FRAME_ID else currentFrame)
+                LibretroSettingDef.BlurredFill -> current.copy(blurredFill = value.toBooleanStrictOrNull())
                 LibretroSettingDef.BlackFrameInsertion -> current.copy(blackFrameInsertion = value.toBooleanStrictOrNull())
                 LibretroSettingDef.FastForwardEnabled -> current.copy(fastForwardEnabled = value.toBooleanStrictOrNull())
                 LibretroSettingDef.FastForwardSpeed -> current.copy(fastForwardSpeed = value.removeSuffix("x").toIntOrNull())

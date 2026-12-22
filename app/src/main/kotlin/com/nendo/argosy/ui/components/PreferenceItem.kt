@@ -440,10 +440,12 @@ fun SwitchPreference(
     isCustom: Boolean = false,
     showResetButton: Boolean = false,
     onReset: (() -> Unit)? = null,
-    subtitleColor: Color? = null
+    subtitleColor: Color? = null,
+    isInteractive: Boolean = true
 ) {
     SettingsRow(
         isFocused = isFocused,
+        isEnabled = isInteractive,
         onClick = onLabelClick ?: { onToggle(!isEnabled) }
     ) {
         if (icon != null) RowIcon(icon = icon, focused = isFocused)
@@ -461,7 +463,7 @@ fun SwitchPreference(
                 contentDescription = stringResource(R.string.ui_toggle_preference_reset_to_global)
             )
         }
-        ArgosyToggle(checked = isEnabled, onToggle = onToggle, focused = isFocused)
+        ArgosyToggle(checked = isEnabled, onToggle = onToggle, focused = isFocused, enabled = isInteractive)
     }
 }
 

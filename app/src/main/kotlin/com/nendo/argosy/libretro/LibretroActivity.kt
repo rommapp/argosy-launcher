@@ -173,6 +173,7 @@ import com.nendo.argosy.util.installImmersiveMode
 import com.nendo.argosy.util.isOnMainDisplay
 import com.swordfish.libretrodroid.GLRetroView
 import com.swordfish.libretrodroid.GLRetroViewData
+import com.swordfish.libretrodroid.ImmersiveMode
 import com.swordfish.libretrodroid.LibretroDroid
 import com.swordfish.libretrodroid.Variable
 import com.swordfish.libretrodroid.VulkanDriver
@@ -1282,6 +1283,7 @@ open class LibretroActivity : ComponentActivity() {
                 saveRAMState = existingSram
                 rtcState = restoredRtc
                 shader = effectiveShader
+                immersiveMode = ImmersiveMode().takeIf { settings.blurredFill && settings.frame == null }
                 skipDuplicateFrames = settings.skipDuplicateFrames &&
                     coreName != "dolphin" &&
                     DualScreenOutput.forCore(coreName) == null

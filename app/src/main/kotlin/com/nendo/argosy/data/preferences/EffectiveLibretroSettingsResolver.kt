@@ -51,7 +51,8 @@ class EffectiveLibretroSettingsResolver @Inject constructor(
                 ?: global.audioLatencyMs,
             blackFrameInsertion = perPlatform?.blackFrameInsertion ?: global.blackFrameInsertion,
             framesEnabled = global.framesEnabled,
-            frame = resolveEffectiveFrame(global.framesEnabled, platformSlug, perPlatform?.frame),
+            frame = frameRegistry.effectiveFrameId(global.framesEnabled, platformSlug, perPlatform?.frame),
+            blurredFill = perPlatform?.blurredFill ?: global.blurredFill,
             fastForwardEnabled = perPlatform?.fastForwardEnabled ?: global.fastForwardEnabled,
             fastForwardSpeed = perPlatform?.fastForwardSpeed ?: global.fastForwardSpeed,
             fastForwardMode = global.fastForwardMode,
@@ -76,18 +77,5 @@ class EffectiveLibretroSettingsResolver @Inject constructor(
             preferNewerServerSave = perPlatform?.preferNewerServerSave ?: global.preferNewerServerSave,
             hwCoreSaveStatesEnabled = perPlatform?.hwCoreSaveStates ?: global.hwCoreSaveStatesEnabled
         )
-    }
-
-    private fun resolveEffectiveFrame(
-        framesEnabled: Boolean,
-        platformSlug: String,
-        platformOverride: String?
-    ): String? {
-        if (!framesEnabled) return null
-        return when (platformOverride) {
-            null -> frameRegistry.getFramesForPlatform(platformSlug).firstOrNull()?.id
-            FrameRegistry.NO_FRAME_ID -> null
-            else -> platformOverride
-        }
     }
 }

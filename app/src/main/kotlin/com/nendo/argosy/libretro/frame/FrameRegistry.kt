@@ -408,6 +408,15 @@ class FrameRegistry @Inject constructor(@ApplicationContext private val context:
         return catalogFrames.filter { canonical in it.platforms }
     }
 
+    fun effectiveFrameId(framesEnabled: Boolean, platformSlug: String, platformOverride: String?): String? {
+        if (!framesEnabled) return null
+        return when (platformOverride) {
+            null -> getFramesForPlatform(platformSlug).firstOrNull()?.id
+            NO_FRAME_ID -> null
+            else -> platformOverride
+        }
+    }
+
     fun getAllFrames(): List<FrameEntry> = catalogFrames + getCustomFrames()
 
     /**

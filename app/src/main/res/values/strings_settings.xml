@@ -5483,6 +5483,11 @@
     <string name="settings_libretro_def_frame_title">Frame</string>
     <!-- Second line of that row. Same "Frame" sense as the title: the decorative bezel. -->
     <string name="settings_libretro_def_frame_subtitle">Decorative bezel around the game</string>
+    <!-- Row title. A switch that fills the empty bars beside the game with a blurred copy of
+         the game picture. "Fill" is a noun here. -->
+    <string name="settings_libretro_def_blurred_fill_title">Blurred fill</string>
+    <!-- Second line of that row. "Frame" here is the decorative bezel from the row above. -->
+    <string name="settings_libretro_def_blurred_fill_subtitle">Fills the empty space around the game with a blurred copy of it. Off while a frame is set.</string>
     <!-- Row title. "Frame" here means a single rendered video frame, not the bezel image. -->
     <string name="settings_libretro_def_black_frame_insertion_title">Black Frame Insertion</string>
     <!-- Second line of that row. -->

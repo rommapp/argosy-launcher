@@ -54,7 +54,8 @@ data class PlatformLibretroSettingsEntity(
     val preferNewerServerSave: Boolean? = null,
     val graphicsApi: String? = null,
     val gpuDriver: String? = null,
-    val motionEnabled: Boolean? = null
+    val motionEnabled: Boolean? = null,
+    val blurredFill: Boolean? = null
 ) {
     fun hasAnyOverrides(): Boolean =
         hasAnyVideoOverrides() || hasAnyControlOverrides() || hasAnyPathOverrides() || hasAnySavingOverrides()
@@ -75,6 +76,7 @@ data class PlatformLibretroSettingsEntity(
         overscanCrop != null ||
         blackFrameInsertion != null ||
         frame != null ||
+        blurredFill != null ||
         fastForwardEnabled != null ||
         fastForwardSpeed != null ||
         rewindEnabled != null ||

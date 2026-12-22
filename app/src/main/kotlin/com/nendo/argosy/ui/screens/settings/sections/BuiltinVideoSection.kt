@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.PlatformLibretroSettingsEntity
+import com.nendo.argosy.libretro.frame.FrameRegistry
 import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.settings.BuiltinVideoState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -92,6 +93,8 @@ fun BuiltinVideoSection(
         uiState.platformLibretro.platformSettings[it.platformId]
     }
     val showResetAll = builtinVideoShowsResetAll(videoState, uiState.platformLibretro.platformSettings)
+    val frameRegistry = remember { viewModel.getFrameRegistry() }
+    val frameActive = builtinVideoFrameActive(videoState, platformSettings, frameRegistry)
 
     val graphicsRows = builtinGraphicsRows(videoState)
     val maxSettingsFocusIndex = libretroSettingsMaxFocusIndex(
@@ -100,7 +103,7 @@ fun BuiltinVideoSection(
     )
     val resetAllFocusIndex = graphicsRows.size + maxSettingsFocusIndex + 1
 
-    val accessor = remember(videoState, platformSettings) {
+    val accessor = remember(videoState, platformSettings, frameActive) {
         if (isGlobal) {
             GlobalLibretroSettingsAccessor(
                 state = videoState,
@@ -129,6 +132,7 @@ fun BuiltinVideoSection(
                 onToggle = { setting, enabled ->
                     when (setting) {
                         LibretroSettingDef.Frame -> viewModel.setBuiltinFramesEnabled(enabled)
+                        LibretroSettingDef.BlurredFill -> viewModel.setBuiltinBlurredFill(enabled)
                         LibretroSettingDef.BlackFrameInsertion -> viewModel.setBuiltinBlackFrameInsertion(enabled)
                         LibretroSettingDef.FastForwardEnabled -> viewModel.setBuiltinFastForwardEnabled(enabled)
                         LibretroSettingDef.RewindEnabled -> viewModel.setBuiltinRewindEnabled(enabled)
@@ -139,7 +143,8 @@ fun BuiltinVideoSection(
                 },
                 onActionCallback = { setting ->
                     if (setting.key == "filter") viewModel.openShaderChainConfig()
-                }
+                },
+                frameActive = frameActive
             )
         } else {
             PlatformLibretroSettingsAccessor(
@@ -152,7 +157,8 @@ fun BuiltinVideoSection(
                         LibretroSettingDef.Filter -> viewModel.openShaderChainConfig()
                         else -> {}
                     }
-                }
+                },
+                frameActive = frameActive
             )
         }
     }
@@ -195,6 +201,15 @@ fun builtinVideoShowsResetAll(
     if (state.isGlobalContext) return false
     val platformId = state.currentPlatformContext?.platformId ?: return false
     return platformSettings[platformId]?.hasAnyVideoOverrides() == true
+}
+
+internal fun builtinVideoFrameActive(
+    state: BuiltinVideoState,
+    platformSettings: PlatformLibretroSettingsEntity?,
+    frameRegistry: FrameRegistry
+): Boolean {
+    val platformSlug = state.currentPlatformContext?.platformSlug ?: return state.framesEnabled
+    return frameRegistry.effectiveFrameId(state.framesEnabled, platformSlug, platformSettings?.frame) != null
 }
 
 fun builtinVideoMaxFocusIndex(state: BuiltinVideoState, platformSettings: Map<Long, com.nendo.argosy.data.local.entity.PlatformLibretroSettingsEntity>): Int {

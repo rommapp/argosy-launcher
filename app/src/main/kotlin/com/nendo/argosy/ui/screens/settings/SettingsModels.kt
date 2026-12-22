@@ -1031,6 +1031,7 @@ data class BuiltinVideoState(
     val rotation: String = "Auto",
     val overscanCrop: String = "Off",
     val framesEnabled: Boolean = false,
+    val blurredFill: Boolean = false,
     val lowLatencyAudio: Boolean = true,
     val audioVolume: String = "100%",
     val audioLatency: String = com.nendo.argosy.core.emulator.AudioLatencySteps.AUTO_TOKEN,

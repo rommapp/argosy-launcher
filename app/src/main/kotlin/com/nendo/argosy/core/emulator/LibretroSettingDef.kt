@@ -148,6 +148,15 @@ sealed class LibretroSettingDef(
         )
     )
 
+    data object BlurredFill : LibretroSettingDef(
+        key = "blurredFill",
+        section = "shaders",
+        title = R.string.settings_libretro_def_blurred_fill_title,
+        subtitle = R.string.settings_libretro_def_blurred_fill_subtitle,
+        type = SettingType.Switch,
+        appliesOnNextLaunch = true
+    )
+
     data object BlackFrameInsertion : LibretroSettingDef(
         key = "blackFrameInsertion",
         section = "display",
@@ -344,6 +353,7 @@ sealed class LibretroSettingDef(
                 Shader,
                 Filter,
                 Frame,
+                BlurredFill,
                 AspectRatio,
                 PortraitPosition,
                 Rotation,

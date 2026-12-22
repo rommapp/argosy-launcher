@@ -134,6 +134,7 @@ data class BuiltinEmulatorSettings(
     val blackFrameInsertion: Boolean = false,
     val framesEnabled: Boolean = false,
     val frame: String? = null,
+    val blurredFill: Boolean = false,
     val limitHotkeysToPlayer1: Boolean = true,
     val confirmReturnHome: Boolean = true,
     val analogAsDpad: Boolean = false,

@@ -71,7 +71,8 @@ fun LibretroSettingItem(
             isCustom = isPerPlatform && hasOverride,
             showResetButton = isPerPlatform && hasOverride && isFocused,
             onToggle = { accessor.toggle(setting) },
-            onReset = { accessor.reset(setting) }
+            onReset = { accessor.reset(setting) },
+            isInteractive = !accessor.isLocked(setting)
         )
     } else if (setting.isSegmented) {
         val cycleType = setting.type as LibretroSettingDef.SettingType.Cycle

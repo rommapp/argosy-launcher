@@ -41,6 +41,7 @@ class BuiltinEmulatorPreferencesRepository @Inject constructor(
         val BUILTIN_GYRO_AIM_INVERT_Y = booleanPreferencesKey("builtin_gyro_aim_invert_y")
         val BUILTIN_GYRO_AIM_SENSITIVITY = intPreferencesKey("builtin_gyro_aim_sensitivity")
         val BUILTIN_BLACK_FRAME_INSERTION = booleanPreferencesKey("builtin_black_frame_insertion")
+        val BUILTIN_BLURRED_FILL = booleanPreferencesKey("builtin_blurred_fill")
         val BUILTIN_LIMIT_HOTKEYS_TO_PLAYER1 = booleanPreferencesKey("builtin_limit_hotkeys_to_player1")
         val BUILTIN_CONFIRM_RETURN_HOME = booleanPreferencesKey("builtin_confirm_return_home")
         val BUILTIN_ANALOG_AS_DPAD = booleanPreferencesKey("builtin_analog_as_dpad")
@@ -112,6 +113,7 @@ class BuiltinEmulatorPreferencesRepository @Inject constructor(
             gyroAimSensitivity = prefs[Keys.BUILTIN_GYRO_AIM_SENSITIVITY] ?: GyroAimSensitivity.DEFAULT,
             blackFrameInsertion = prefs[Keys.BUILTIN_BLACK_FRAME_INSERTION] ?: false,
             framesEnabled = prefs[Keys.BUILTIN_FRAMES_ENABLED] ?: false,
+            blurredFill = prefs[Keys.BUILTIN_BLURRED_FILL] ?: false,
             limitHotkeysToPlayer1 = prefs[Keys.BUILTIN_LIMIT_HOTKEYS_TO_PLAYER1] ?: true,
             confirmReturnHome = prefs[Keys.BUILTIN_CONFIRM_RETURN_HOME] ?: true,
             analogAsDpad = prefs[Keys.BUILTIN_ANALOG_AS_DPAD] ?: false,
@@ -257,6 +259,10 @@ class BuiltinEmulatorPreferencesRepository @Inject constructor(
 
     suspend fun setBuiltinBlackFrameInsertion(enabled: Boolean) {
         dataStore.edit { it[Keys.BUILTIN_BLACK_FRAME_INSERTION] = enabled }
+    }
+
+    suspend fun setBuiltinBlurredFill(enabled: Boolean) {
+        dataStore.edit { it[Keys.BUILTIN_BLURRED_FILL] = enabled }
     }
 
     suspend fun setBuiltinLimitHotkeysToPlayer1(enabled: Boolean) {

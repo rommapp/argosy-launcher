@@ -198,6 +198,7 @@ object SettingsBackupKeys {
         SettingsBackupKey("builtin_portrait_position", SettingsBackupType.STRING),
         SettingsBackupKey("builtin_overscan_crop", SettingsBackupType.INT),
         SettingsBackupKey("builtin_black_frame_insertion", SettingsBackupType.BOOLEAN),
+        SettingsBackupKey("builtin_blurred_fill", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("builtin_skip_duplicate_frames", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("builtin_force_software_timing", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("builtin_frames_enabled", SettingsBackupType.BOOLEAN),

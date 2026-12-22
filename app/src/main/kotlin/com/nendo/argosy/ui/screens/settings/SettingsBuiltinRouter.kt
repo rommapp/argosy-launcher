@@ -592,6 +592,13 @@ internal fun routeSetBuiltinBlackFrameInsertion(vm: SettingsViewModel, enabled: 
     }
 }
 
+internal fun routeSetBuiltinBlurredFill(vm: SettingsViewModel, enabled: Boolean) {
+    vm._uiState.update { it.copy(builtinVideo = it.builtinVideo.copy(blurredFill = enabled)) }
+    vm.viewModelScope.launch {
+        vm.libretroSettingsRepo.setBuiltinBlurredFill(enabled)
+    }
+}
+
 internal fun routeCycleBuiltinShader(vm: SettingsViewModel, direction: Int) {
     val options = listOf("None", "Sharp", "CUT", "CUT2", "CUT3", "CRT", "LCD", "Custom")
     val current = vm._uiState.value.builtinVideo.shader
@@ -762,6 +769,7 @@ internal fun routeUpdatePlatformLibretroSetting(vm: SettingsViewModel, setting: 
                 }
                 current.copy(frame = value)
             }
+            LibretroSettingDef.BlurredFill -> current.copy(blurredFill = value?.toBooleanStrictOrNull())
             LibretroSettingDef.BlackFrameInsertion -> current.copy(blackFrameInsertion = value?.toBooleanStrictOrNull())
             LibretroSettingDef.FastForwardEnabled -> current.copy(fastForwardEnabled = value?.toBooleanStrictOrNull())
             LibretroSettingDef.FastForwardSpeed -> current.copy(fastForwardSpeed = routeParseFastForwardValue(value))
@@ -793,7 +801,8 @@ internal fun routeResetAllPlatformLibretroSettings(vm: SettingsViewModel) {
         val current = vm.libretroSettingsRepo.getByPlatformId(platformContext.platformId) ?: return@launch
         val updated = current.copy(
             shader = null, shaderChain = null, filter = null, aspectRatio = null, portraitPosition = null, rotation = null,
-            overscanCrop = null, frame = null, blackFrameInsertion = null, fastForwardEnabled = null, fastForwardSpeed = null,
+            overscanCrop = null, frame = null, blurredFill = null, blackFrameInsertion = null,
+            fastForwardEnabled = null, fastForwardSpeed = null,
             rewindEnabled = null, rewindSpeed = null, rewindBufferDuration = null,
             skipDuplicateFrames = null, lowLatencyAudio = null, audioVolume = null, audioLatencyMs = null, vsync = null,
             graphicsApi = null, gpuDriver = null

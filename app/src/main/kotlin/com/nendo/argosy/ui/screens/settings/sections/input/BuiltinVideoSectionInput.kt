@@ -20,6 +20,7 @@ import com.nendo.argosy.ui.screens.settings.sections.builtinGpuDriverBlock
 import com.nendo.argosy.ui.screens.settings.sections.builtinGraphicsRowAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.builtinGraphicsRowHasOverride
 import com.nendo.argosy.ui.screens.settings.sections.builtinGraphicsRows
+import com.nendo.argosy.ui.screens.settings.sections.builtinVideoFrameActive
 import com.nendo.argosy.ui.screens.settings.sections.builtinVideoItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.builtinVideoShowsResetAll
 
@@ -53,6 +54,11 @@ internal class BuiltinVideoSectionInput(
         }
 
         val setting = builtinVideoItemAtFocusIndex(state.focusedIndex, videoState) ?: return InputResult.UNHANDLED
+        if (setting == LibretroSettingDef.BlurredFill &&
+            builtinVideoFrameActive(videoState, platformSettings, viewModel.frameRegistry)
+        ) {
+            return InputResult.handled(SoundType.SILENT)
+        }
         if (isGlobal) {
             return confirmGlobal(setting, videoState)
         }
@@ -127,6 +133,10 @@ internal class BuiltinVideoSectionInput(
         }
         LibretroSettingDef.BlackFrameInsertion -> {
             viewModel.setBuiltinBlackFrameInsertion(!videoState.blackFrameInsertion)
+            InputResult.handled(SoundType.TOGGLE)
+        }
+        LibretroSettingDef.BlurredFill -> {
+            viewModel.setBuiltinBlurredFill(!videoState.blurredFill)
             InputResult.handled(SoundType.TOGGLE)
         }
         LibretroSettingDef.RewindEnabled -> {

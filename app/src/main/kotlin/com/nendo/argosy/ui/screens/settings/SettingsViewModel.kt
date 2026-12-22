@@ -977,6 +977,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setBuiltinBlackFrameInsertion(enabled: Boolean) = routeSetBuiltinBlackFrameInsertion(this, enabled)
+    fun setBuiltinBlurredFill(enabled: Boolean) = routeSetBuiltinBlurredFill(this, enabled)
     fun cycleBuiltinShader(direction: Int) = routeCycleBuiltinShader(this, direction)
 
     internal val _shaderRegistry by lazy {

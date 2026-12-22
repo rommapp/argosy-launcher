@@ -683,13 +683,8 @@ class GameDetailViewModel @Inject constructor(
 
             val prefs = preferencesRepository.userPreferences.first()
 
-            val emulatorName = gameSpecificConfig?.displayName
-                ?: platformDefaultConfig?.displayName
-                ?: emulatorDetector.getPreferredEmulator(game.platformSlug, prefs.builtinLibretroEnabled)?.def?.displayName
-
-            val configuredPackage = gameSpecificConfig?.packageName ?: platformDefaultConfig?.packageName
-            val emulatorDef = configuredPackage?.let { emulatorDetector.getByPackage(it) }
-                ?: emulatorDetector.getPreferredEmulator(game.platformSlug, prefs.builtinLibretroEnabled)?.def
+            val emulatorDef = emulatorResolver.resolveEmulatorForGame(gameId, game.platformId, game.platformSlug)
+            val emulatorName = emulatorDef?.displayName
             val isCoreSelectable = emulatorDef?.launchConfig?.isCoreSelectable == true
             val isBuiltInEmulator = emulatorDef?.launchConfig is LaunchConfig.BuiltIn
 

@@ -190,6 +190,7 @@ class GameDetailAchievementEntryTest {
 
 internal class GameDetailViewModelHarness(private val achievements: MutableStateFlow<List<AchievementUi>>) {
     val gameRepository = mockk<com.nendo.argosy.data.repository.GameRepository>(relaxed = true)
+    val emulatorResolver = mockk<com.nendo.argosy.data.emulator.EmulatorResolver>(relaxed = true)
     private val gameLaunchDelegate =
         mockk<com.nendo.argosy.ui.screens.common.GameLaunchDelegate>(relaxed = true)
     private val playOptionsDelegate =
@@ -294,7 +295,7 @@ internal class GameDetailViewModelHarness(private val achievements: MutableState
         emulatorDetector = mockk(relaxed = true) {
             every { installedEmulators } returns MutableStateFlow(emptyList())
         },
-        emulatorResolver = mockk(relaxed = true),
+        emulatorResolver = emulatorResolver,
         retroArchSideloadCores = mockk(relaxed = true),
         stateSupportResolver = mockk(relaxed = true),
         prefetchGameSaveDataUseCase = mockk(relaxed = true),

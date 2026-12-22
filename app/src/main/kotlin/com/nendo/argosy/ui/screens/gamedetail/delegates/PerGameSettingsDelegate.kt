@@ -30,7 +30,6 @@ import com.nendo.argosy.data.emulator.LaunchConfig
 import com.nendo.argosy.data.emulator.RetroArchPathResolver
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
-import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
 import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
@@ -194,17 +193,6 @@ class PerGameSettingsDelegate @Inject constructor(
     val state: StateFlow<PerGameSettingsState> = _state.asStateFlow()
 
     var menuWrapMode: MenuWrapMode = MenuWrapMode.HARD_STOP
-
-    /**
-     * The emulator's current name, preferring what the registry says now over the name stored
-     * when the override was made. A stored name is a snapshot, and a variant whose label has since
-     * been corrected would otherwise show its old one until the user reselects the emulator.
-     */
-    private fun liveEmulatorName(config: EmulatorConfigEntity?): String? {
-        val stored = config?.displayName
-        val pkg = config?.packageName ?: return stored
-        return emulatorDetector.getByPackage(pkg)?.displayName ?: stored
-    }
 
     suspend fun show(gameId: Long) {
         val loaded = buildState(gameId) ?: return
@@ -429,15 +417,12 @@ class PerGameSettingsDelegate @Inject constructor(
         if (emulatorDetector.installedEmulators.value.isEmpty()) {
             emulatorDetector.detectEmulators()
         }
-        val builtinLibretroEnabled = builtinEmulatorPreferencesRepository.isBuiltinLibretroEnabled().first()
 
         val gameConfig = emulatorConfigDao.getByGameId(gameId)
         val platformConfig = emulatorConfigDao.getDefaultForPlatform(game.platformId)
 
-        val emulatorName = liveEmulatorName(gameConfig) ?: liveEmulatorName(platformConfig)
-            ?: emulatorDetector.getPreferredEmulator(game.platformSlug, builtinLibretroEnabled)?.def?.displayName
-
         val emulatorDef = emulatorResolver.resolveEmulatorForGame(gameId, game.platformId, game.platformSlug)
+        val emulatorName = emulatorDef?.displayName
         val isBuiltIn = emulatorDef?.launchConfig is LaunchConfig.BuiltIn
         val isCoreSelectable = emulatorDef?.launchConfig?.isCoreSelectable == true
         val cores = EmulatorRegistry.getSelectableCores(game.platformSlug, isBuiltIn)

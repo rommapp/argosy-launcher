@@ -274,9 +274,9 @@ class SettingsRailFocusTest {
 
     @Test
     fun `the rail stays at 4 by 3 and gives way inside box art`() {
-        val wide = settingsFrameLayout(AspectRatioClass.WIDE, 1280.dp, SettingsSection.BOX_ART, railFocused = false, hasParent = true)
-        val standard = settingsFrameLayout(AspectRatioClass.STANDARD, 960.dp, SettingsSection.THEME, railFocused = false, hasParent = false)
-        val boxArt = settingsFrameLayout(AspectRatioClass.STANDARD, 960.dp, SettingsSection.BOX_ART, railFocused = false, hasParent = true)
+        val wide = settingsFrameLayout(AspectRatioClass.WIDE, 1280.dp, 720.dp, SettingsSection.BOX_ART, railFocused = false, hasParent = true)
+        val standard = settingsFrameLayout(AspectRatioClass.STANDARD, 960.dp, 720.dp, SettingsSection.THEME, railFocused = false, hasParent = false)
+        val boxArt = settingsFrameLayout(AspectRatioClass.STANDARD, 960.dp, 720.dp, SettingsSection.BOX_ART, railFocused = false, hasParent = true)
 
         assertTrue(wide.railVisible)
         assertFalse(wide.narrow)
@@ -289,17 +289,25 @@ class SettingsRailFocusTest {
 
     @Test
     fun `a portrait screen shows the rail or the rows, whichever holds focus`() {
-        assertOnePane(AspectRatioClass.TALL, 720.dp)
+        assertOnePane(AspectRatioClass.TALL, 720.dp, 1280.dp)
     }
 
     @Test
     fun `a screen too narrow for two columns shows the rail or the rows`() {
-        assertOnePane(AspectRatioClass.STANDARD, 470.dp)
+        assertOnePane(AspectRatioClass.STANDARD, 470.dp, 360.dp)
     }
 
-    private fun assertOnePane(aspect: AspectRatioClass, width: Dp) {
-        val onRail = settingsFrameLayout(aspect, width, SettingsSection.THEME, railFocused = true, hasParent = false)
-        val onRows = settingsFrameLayout(aspect, width, SettingsSection.THEME, railFocused = false, hasParent = false)
+    @Test
+    fun `a square screen shows the rail or the rows, and 5 by 4 keeps both`() {
+        assertOnePane(AspectRatioClass.STANDARD, 720.dp, 720.dp)
+        val fiveByFour = settingsFrameLayout(AspectRatioClass.STANDARD, 900.dp, 720.dp, SettingsSection.THEME, railFocused = false, hasParent = false)
+        assertTrue(fiveByFour.railVisible)
+        assertTrue(fiveByFour.columnVisible)
+    }
+
+    private fun assertOnePane(aspect: AspectRatioClass, width: Dp, height: Dp) {
+        val onRail = settingsFrameLayout(aspect, width, height, SettingsSection.THEME, railFocused = true, hasParent = false)
+        val onRows = settingsFrameLayout(aspect, width, height, SettingsSection.THEME, railFocused = false, hasParent = false)
 
         assertTrue(onRail.railVisible)
         assertFalse(onRail.columnVisible)

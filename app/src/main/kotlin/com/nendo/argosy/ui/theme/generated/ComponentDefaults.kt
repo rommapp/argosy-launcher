@@ -1679,6 +1679,7 @@ object ComponentDefaults {
         const val railWidthDp = 243
         const val railWidthNarrowDp = 200
         const val twoPaneMinWidthDp = 560
+        const val twoPaneMinAspect = 1.2f
         const val railSettleMs = 180
         const val skeletonRows = 6
         const val railRowHeightDp = 40

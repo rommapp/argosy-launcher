@@ -32,6 +32,9 @@ Storage section has its own file, content-storage.md.
   is dropped and not to be built.
 - DECIDED: The section rail is text only at every size. It never collapses to icons. At
   4:3 it stays and narrows. On phones it is a drawer.
+- DECIDED (2026-12-22, RG Rotate): A square screen uses the phone rule, the rail or the rows,
+  never both. Below `settingsFrame.twoPaneMinAspect` (1.2, between 1:1 and 5:4) the frame is
+  one pane.
 - DECIDED (2026-12-13): A press on the rail opens its section at once. During a held direction or
   presses closer than `settingsFrame.railSettleMs`, skeleton rows stand in and the section opens
   when the cursor rests or the player enters it. The old section's rows never stay up.

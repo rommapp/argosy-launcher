@@ -66,13 +66,15 @@ internal data class SettingsFrameLayout(
 internal fun settingsFrameLayout(
     aspect: AspectRatioClass,
     width: Dp,
+    height: Dp,
     section: SettingsSection,
     railFocused: Boolean,
     hasParent: Boolean
 ): SettingsFrameLayout {
     val wide = aspect == AspectRatioClass.ULTRA_WIDE || aspect == AspectRatioClass.WIDE
     val onePane = aspect == AspectRatioClass.TALL || aspect == AspectRatioClass.ULTRA_TALL ||
-        width < ComponentDefaults.SettingsFrame.twoPaneMinWidthDp.dp
+        width < ComponentDefaults.SettingsFrame.twoPaneMinWidthDp.dp ||
+        width / height < ComponentDefaults.SettingsFrame.twoPaneMinAspect
     val railVisible = when {
         onePane -> railFocused
         !wide && (section == SettingsSection.BOX_ART || section == SettingsSection.GAME_OVERLAY) -> false
@@ -127,6 +129,7 @@ internal fun SettingsFrame(
             val layout = settingsFrameLayout(
                 aspect = LocalUiScale.current.aspectRatioClass,
                 width = maxWidth,
+                height = maxHeight,
                 section = section,
                 railFocused = uiState.railFocused,
                 hasParent = uiState.backStack.isNotEmpty()

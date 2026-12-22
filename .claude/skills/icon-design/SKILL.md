@@ -57,8 +57,9 @@ The tool refuses anything else.
 
 Confirm each against a photo before drawing.
 
-- PS4 / PS5: both sticks low and side by side, with a wide touchpad between the d-pad and the
-  face buttons. Long grips that angle down. The PS5 is rounder and its grips are thicker.
+- PS4 / PS5: one shared PlayStation icon (owner, 2026-12-22: "close enough to not matter").
+  Both sticks low and side by side, with a wide touchpad between the d-pad and the face
+  buttons, and long grips that angle down.
 - Xbox One / Series: the left stick sits high where the d-pad would be, and the d-pad sits low
   and inside. Rounded body, shorter grips.
 - Switch Pro: Xbox-style stick layout on a wider, flatter body with chunky grips.
@@ -68,11 +69,12 @@ Confirm each against a photo before drawing.
 - N64: three prongs, left, centre and right, with the stick on the centre prong.
 - GameCube: an asymmetric body with a big A button, a kidney-shaped B, X and Y curving round A,
   and the C-stick low on the right.
-- Built-in handheld and dual screen: the existing `handheld` and `dual_screen` are the house
-  style for "the device itself". Keep it.
-- Dual-screen devices differ by stick position (owner, 2026-12-22): the Thor has its sticks
-  above the d-pad and face buttons, the Duo has them below. Today's `dual_screen` icon is
-  stick-bottom, so it fits the Duo; the Thor needs a stick-top variant, picked by device model.
+- Built-in controls get generic art, not one icon per device (owner, 2026-12-22). Every
+  single-screen handheld (the RP series, the Odin series, Pocket Fit and the rest) shares the
+  one `handheld` design.
+- Dual-screen handhelds share one `dual_screen` design, drawn after the AYN Thor: its sticks
+  sit above the d-pad and face buttons. The Retroid Pocket Duo has them below, and it uses the
+  same Thor-style icon anyway. Today's `dual_screen` art is stick-bottom and needs redrawing.
 
 ## Reference photos
 

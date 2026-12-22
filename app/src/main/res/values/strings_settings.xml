@@ -5138,6 +5138,16 @@
     <!-- Note explaining the subfolder structure under a chosen save folder. %1$s is the
          subfolder pattern name. -->
     <string name="settings_save_path_modal_note_shape">Each game\'s save sits under %1$s below this folder.</string>
+    <!-- Warnings under a save folder the player picked that does not look right. Folder names such
+         as title, USA, SAVEDATA, PSP, sdmc and Nintendo 3DS are real names on disk and stay as
+         they are. -->
+    <string name="settings_save_path_problem_not_a_folder">That\'s a file, not a folder.</string>
+    <!-- "NAND" is the console\'s internal storage. "title" is a folder name. -->
+    <string name="settings_save_path_problem_wii">This doesn\'t look like a Wii NAND folder. Pick the emulator\'s Wii folder, the one holding title.</string>
+    <string name="settings_save_path_problem_gc_region">This is a region folder. Pick the one above it, holding USA, EUR, JAP or KOR.</string>
+    <string name="settings_save_path_problem_gc_cards">No memory card folders here. Pick the folder holding USA, EUR, JAP or KOR.</string>
+    <string name="settings_save_path_problem_psp">No SAVEDATA folder here. Pick the memory stick folder, its PSP folder, or SAVEDATA inside it.</string>
+    <string name="settings_save_path_problem_3ds">No Nintendo 3DS folder here. Pick the emulator\'s sdmc folder or the one inside it.</string>
     <!-- Row title. Verb phrase: also look for/write saves next to the ROM file. Noun "ROM" is
          the game file. -->
     <string name="settings_save_path_modal_beside_rom_title">Save Beside ROM</string>

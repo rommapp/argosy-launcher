@@ -14,7 +14,19 @@ import com.nendo.argosy.data.storage.FileAccessLayer
 sealed class SavePathVerdict {
     data object Ok : SavePathVerdict()
     data object Unreadable : SavePathVerdict()
-    data class LooksWrong(val reason: String) : SavePathVerdict()
+    data class LooksWrong(val problem: SavePathProblem) : SavePathVerdict()
+}
+
+/**
+ * What is wrong with a folder chosen to hold a platform's saves.
+ */
+enum class SavePathProblem {
+    NOT_A_FOLDER,
+    NOT_A_WII_NAND,
+    GAMECUBE_REGION_FOLDER,
+    NO_GAMECUBE_CARDS,
+    NO_PSP_SAVEDATA,
+    NO_NINTENDO_3DS_FOLDER
 }
 
 /**
@@ -51,7 +63,7 @@ private fun listDirectories(fal: FileAccessLayer, path: String): Listing = when 
 private fun Listing.verdictOr(onEntries: (List<String>) -> SavePathVerdict): SavePathVerdict =
     when (this) {
         is Listing.Entries -> if (names.isEmpty()) SavePathVerdict.Ok else onEntries(names)
-        Listing.NotADirectory -> SavePathVerdict.LooksWrong("That's a file, not a folder.")
+        Listing.NotADirectory -> SavePathVerdict.LooksWrong(SavePathProblem.NOT_A_FOLDER)
         Listing.Unreadable -> SavePathVerdict.Unreadable
     }
 
@@ -79,10 +91,7 @@ class WiiNandShapeRule : SavePathShapeRule {
                 "title" in lower -> SavePathVerdict.Ok
                 entries.any { isEightHex(it) } -> SavePathVerdict.Ok
                 "data" in lower || "content" in lower -> SavePathVerdict.Ok
-                else -> SavePathVerdict.LooksWrong(
-                    "This doesn't look like a Wii NAND folder. Pick the emulator's Wii folder, " +
-                        "the one holding title."
-                )
+                else -> SavePathVerdict.LooksWrong(SavePathProblem.NOT_A_WII_NAND)
             }
         }
 }
@@ -106,12 +115,9 @@ class GciShapeRule : SavePathShapeRule {
             val lower = entries.map { it.lowercase() }
             when {
                 lower.any { it in regions } -> SavePathVerdict.Ok
-                lower.any { it.startsWith("card") } -> SavePathVerdict.LooksWrong(
-                    "This is a region folder. Pick the one above it, holding USA, EUR, JAP or KOR."
-                )
-                else -> SavePathVerdict.LooksWrong(
-                    "No memory card folders here. Pick the folder holding USA, EUR, JAP or KOR."
-                )
+                lower.any { it.startsWith("card") } ->
+                    SavePathVerdict.LooksWrong(SavePathProblem.GAMECUBE_REGION_FOLDER)
+                else -> SavePathVerdict.LooksWrong(SavePathProblem.NO_GAMECUBE_CARDS)
             }
         }
 }
@@ -132,9 +138,7 @@ class PspShapeRule : SavePathShapeRule {
             if ("savedata" in lower || "psp" in lower) {
                 SavePathVerdict.Ok
             } else {
-                SavePathVerdict.LooksWrong(
-                    "No SAVEDATA folder here. Pick the memory stick folder, its PSP folder, or SAVEDATA inside it."
-                )
+                SavePathVerdict.LooksWrong(SavePathProblem.NO_PSP_SAVEDATA)
             }
         }
     }
@@ -154,9 +158,7 @@ class N3dsShapeRule : SavePathShapeRule {
             if (lower.any { it == "nintendo 3ds" || it == "sdmc" }) {
                 SavePathVerdict.Ok
             } else {
-                SavePathVerdict.LooksWrong(
-                    "No Nintendo 3DS folder here. Pick the emulator's sdmc folder or the one inside it."
-                )
+                SavePathVerdict.LooksWrong(SavePathProblem.NO_NINTENDO_3DS_FOLDER)
             }
         }
     }
@@ -173,7 +175,7 @@ class FlatSaveShapeRule : SavePathShapeRule {
     override fun validate(path: String, config: SavePathConfig, fal: FileAccessLayer): SavePathVerdict {
         if (!fal.exists(path)) return SavePathVerdict.Unreadable
         if (!fal.isDirectory(path)) {
-            return SavePathVerdict.LooksWrong("That's a file, not a folder.")
+            return SavePathVerdict.LooksWrong(SavePathProblem.NOT_A_FOLDER)
         }
         return SavePathVerdict.Ok
     }

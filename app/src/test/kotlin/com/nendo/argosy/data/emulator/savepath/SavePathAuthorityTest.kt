@@ -179,8 +179,10 @@ class SavePathAuthorityTest {
         val config = auth.configFor(SavePathRequest("wii", "dolphin", DOLPHIN_PKG))
         dirs("/sd/files", "Cache", "Config", "Logs")
 
-        val verdict = auth.validate("/sd/files", config, "wii")
-        assertTrue("expected a warning, got $verdict", verdict is SavePathVerdict.LooksWrong)
+        assertEquals(
+            SavePathVerdict.LooksWrong(SavePathProblem.NOT_A_WII_NAND),
+            auth.validate("/sd/files", config, "wii")
+        )
     }
 
     /**
@@ -205,7 +207,16 @@ class SavePathAuthorityTest {
         assertEquals(SavePathVerdict.Ok, auth.validate("/sd/GC", config, "gc"))
 
         dirs("/sd/wrong", "Cache", "Logs")
-        assertTrue(auth.validate("/sd/wrong", config, "gc") is SavePathVerdict.LooksWrong)
+        assertEquals(
+            SavePathVerdict.LooksWrong(SavePathProblem.NO_GAMECUBE_CARDS),
+            auth.validate("/sd/wrong", config, "gc")
+        )
+
+        dirs("/sd/GC/USA", "Card A")
+        assertEquals(
+            SavePathVerdict.LooksWrong(SavePathProblem.GAMECUBE_REGION_FOLDER),
+            auth.validate("/sd/GC/USA", config, "gc")
+        )
     }
 
     /**
@@ -498,7 +509,10 @@ class SavePathAuthorityTest {
         val config = auth.configFor(psp)
 
         dirs("/sd/Downloads", "Cache", "Logs")
-        assertTrue(auth.validate("/sd/Downloads", config, "psp") is SavePathVerdict.LooksWrong)
+        assertEquals(
+            SavePathVerdict.LooksWrong(SavePathProblem.NO_PSP_SAVEDATA),
+            auth.validate("/sd/Downloads", config, "psp")
+        )
 
         unlistable("/sd/gone")
         assertEquals(SavePathVerdict.Unreadable, auth.validate("/sd/gone", config, "psp"))

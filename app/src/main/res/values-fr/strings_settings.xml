@@ -2729,6 +2729,12 @@
     <string name="settings_save_path_modal_note_found_elsewhere">Les sauvegardes de %1$s se trouvent ici plutôt que dans son propre dossier. Réinitialisez pour vérifier à nouveau.</string>
     <string name="settings_save_path_modal_note_moved">Déplacé vers l\'endroit où %1$s stocke réellement ses sauvegardes, sous le dossier que vous avez choisi.</string>
     <string name="settings_save_path_modal_note_shape">La sauvegarde de chaque jeu se trouve sous %1$s dans ce dossier.</string>
+    <string name="settings_save_path_problem_not_a_folder">C\'est un fichier, pas un dossier.</string>
+    <string name="settings_save_path_problem_wii">Ce dossier ne ressemble pas à une NAND Wii. Choisissez le dossier Wii de l\'émulateur, celui qui contient title.</string>
+    <string name="settings_save_path_problem_gc_region">C\'est un dossier de région. Choisissez celui du dessus, qui contient USA, EUR, JAP ou KOR.</string>
+    <string name="settings_save_path_problem_gc_cards">Aucun dossier de carte mémoire ici. Choisissez le dossier qui contient USA, EUR, JAP ou KOR.</string>
+    <string name="settings_save_path_problem_psp">Aucun dossier SAVEDATA ici. Choisissez le dossier du Memory Stick, son dossier PSP ou le dossier SAVEDATA qu\'il contient.</string>
+    <string name="settings_save_path_problem_3ds">Aucun dossier Nintendo 3DS ici. Choisissez le dossier sdmc de l\'émulateur ou celui qu\'il contient.</string>
     <string name="settings_save_path_modal_beside_rom_title">Sauvegarder à côté de la ROM</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_builtin">Stocker les sauvegardes dans le dossier de chaque jeu.</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_external">Chercher les sauvegardes dans le dossier de chaque jeu. Configurez votre émulateur pour aussi sauvegarder à côté de la ROM.</string>

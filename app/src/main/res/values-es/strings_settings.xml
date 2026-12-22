@@ -2740,6 +2740,12 @@
     <string name="settings_save_path_modal_note_found_elsewhere">Los guardados de %1$s están aquí y no en su propia carpeta. Restablece para comprobarlo de nuevo.</string>
     <string name="settings_save_path_modal_note_moved">Se movió a donde %1$s realmente guarda las partidas, dentro de la carpeta que elegiste.</string>
     <string name="settings_save_path_modal_note_shape">El guardado de cada juego se encuentra en %1$s, dentro de esta carpeta.</string>
+    <string name="settings_save_path_problem_not_a_folder">Eso es un archivo, no una carpeta.</string>
+    <string name="settings_save_path_problem_wii">Esta no parece una carpeta NAND de Wii. Elige la carpeta Wii del emulador, la que contiene title.</string>
+    <string name="settings_save_path_problem_gc_region">Esta es una carpeta de región. Elige la que está por encima, la que contiene USA, EUR, JAP o KOR.</string>
+    <string name="settings_save_path_problem_gc_cards">Aquí no hay carpetas de tarjetas de memoria. Elige la carpeta que contiene USA, EUR, JAP o KOR.</string>
+    <string name="settings_save_path_problem_psp">Aquí no hay ninguna carpeta SAVEDATA. Elige la carpeta de la Memory Stick, su carpeta PSP o la carpeta SAVEDATA que contiene.</string>
+    <string name="settings_save_path_problem_3ds">Aquí no hay ninguna carpeta Nintendo 3DS. Elige la carpeta sdmc del emulador o la que hay dentro.</string>
     <string name="settings_save_path_modal_beside_rom_title">Guardar junto a la ROM</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_builtin">Guardar las partidas en la carpeta de cada juego.</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_external">Buscar guardados en la carpeta de cada juego. Configura también tu emulador para que guarde junto a la ROM.</string>

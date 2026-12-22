@@ -3902,6 +3902,12 @@
     <string name="settings_save_path_modal_note_found_elsewhere">Os saves do %1$s estão aqui em vez de na pasta própria. Resetar para verificar novamente.</string>
     <string name="settings_save_path_modal_note_moved">Movido para onde os saves de %1$s realmente ficam, abaixo da pasta escolhida.</string>
     <string name="settings_save_path_modal_note_shape">O save de cada jogo fica em %1$s abaixo desta pasta.</string>
+    <string name="settings_save_path_problem_not_a_folder">Isso é um arquivo, não uma pasta.</string>
+    <string name="settings_save_path_problem_wii">Esta não parece ser uma pasta NAND do Wii. Escolha a pasta Wii do emulador, a que contém title.</string>
+    <string name="settings_save_path_problem_gc_region">Esta é uma pasta de região. Escolha a que fica acima dela, contendo USA, EUR, JAP ou KOR.</string>
+    <string name="settings_save_path_problem_gc_cards">Não há pastas de cartão de memória aqui. Escolha a pasta que contém USA, EUR, JAP ou KOR.</string>
+    <string name="settings_save_path_problem_psp">Não há pasta SAVEDATA aqui. Escolha a pasta do Memory Stick, a pasta PSP dele ou a SAVEDATA dentro dela.</string>
+    <string name="settings_save_path_problem_3ds">Não há pasta Nintendo 3DS aqui. Escolha a pasta sdmc do emulador ou a que fica dentro dela.</string>
     <string name="settings_save_path_modal_beside_rom_title">Save ao lado da ROM</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_builtin">Armazene os saves na pasta de cada jogo.</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_external">Procure os saves na pasta de cada jogo. Configure o emulador para salvar ao lado da ROM também.</string>

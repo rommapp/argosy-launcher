@@ -2800,6 +2800,12 @@
     <string name="settings_save_path_modal_note_found_elsewhere">Сохранения %1$s находятся здесь, а не в его собственной папке. Сбросьте, чтобы проверить снова.</string>
     <string name="settings_save_path_modal_note_moved">Перемещено туда, где реально находятся сохранения %1$s, внутри выбранной вами папки.</string>
     <string name="settings_save_path_modal_note_shape">Сохранение каждой игры находится в %1$s внутри этой папки.</string>
+    <string name="settings_save_path_problem_not_a_folder">Это файл, а не папка.</string>
+    <string name="settings_save_path_problem_wii">Это не похоже на папку NAND Wii. Выберите папку Wii эмулятора, в которой находится title.</string>
+    <string name="settings_save_path_problem_gc_region">Это папка региона. Выберите папку уровнем выше, в которой находятся USA, EUR, JAP или KOR.</string>
+    <string name="settings_save_path_problem_gc_cards">Здесь нет папок карт памяти. Выберите папку, в которой находятся USA, EUR, JAP или KOR.</string>
+    <string name="settings_save_path_problem_psp">Здесь нет папки SAVEDATA. Выберите папку карты Memory Stick, папку PSP в ней или вложенную папку SAVEDATA.</string>
+    <string name="settings_save_path_problem_3ds">Здесь нет папки Nintendo 3DS. Выберите папку sdmc эмулятора или папку внутри неё.</string>
     <string name="settings_save_path_modal_beside_rom_title">Сохранять рядом с ROM</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_builtin">Хранить сохранения в папке каждой игры.</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_external">Искать сохранения в папке каждой игры. Также настройте эмулятор сохранять рядом с ROM.</string>

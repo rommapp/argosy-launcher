@@ -2585,6 +2585,12 @@
     <string name="settings_save_path_modal_note_found_elsewhere">%1$s 的存档在此处，而不在它自己的文件夹中。重置以重新检查。</string>
     <string name="settings_save_path_modal_note_moved">已移动到%1$s存档实际所在的位置，位于你所选文件夹之下。</string>
     <string name="settings_save_path_modal_note_shape">每个游戏的存档都位于此文件夹下的%1$s中。</string>
+    <string name="settings_save_path_problem_not_a_folder">这是文件，不是文件夹。</string>
+    <string name="settings_save_path_problem_wii">这不像是 Wii NAND 文件夹。请选择模拟器的 Wii 文件夹，即包含 title 的那个。</string>
+    <string name="settings_save_path_problem_gc_region">这是地区文件夹。请选择其上一级，即包含 USA、EUR、JAP 或 KOR 的文件夹。</string>
+    <string name="settings_save_path_problem_gc_cards">此处没有记忆卡文件夹。请选择包含 USA、EUR、JAP 或 KOR 的文件夹。</string>
+    <string name="settings_save_path_problem_psp">此处没有 SAVEDATA 文件夹。请选择记忆棒文件夹、其中的 PSP 文件夹或其中的 SAVEDATA。</string>
+    <string name="settings_save_path_problem_3ds">此处没有 Nintendo 3DS 文件夹。请选择模拟器的 sdmc 文件夹或其中的文件夹。</string>
     <string name="settings_save_path_modal_beside_rom_title">存档放在ROM旁</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_builtin">将存档保存在每个游戏各自的文件夹中。</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_external">在每个游戏各自的文件夹中查找存档。请同时将你的模拟器设置为将存档保存在ROM旁边。</string>

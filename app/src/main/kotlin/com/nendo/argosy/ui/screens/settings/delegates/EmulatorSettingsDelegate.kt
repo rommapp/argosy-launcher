@@ -16,6 +16,7 @@ import com.nendo.argosy.data.local.entity.EmulatorSaveConfigEntity
 import com.nendo.argosy.data.repository.CoreVersionRepository
 import com.nendo.argosy.data.repository.EmulatorConfigRepository
 import com.nendo.argosy.data.emulator.savepath.SavePathRequest
+import com.nendo.argosy.data.emulator.savepath.SavePathProblem
 import com.nendo.argosy.data.emulator.savepath.SavePathVerdict
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
 import com.nendo.argosy.domain.usecase.game.ConfigureEmulatorUseCase
@@ -515,7 +516,7 @@ class EmulatorSettingsDelegate @Inject constructor(
      * What the save-path row should say about a folder beyond the path itself: whether it looks
      * like this platform's save location, and what the platform appends below it per game.
      */
-    private data class SavePathShapeInfo(val warning: String?, val remainder: String?)
+    private data class SavePathShapeInfo(val warning: SavePathProblem?, val remainder: String?)
 
     private suspend fun describeSavePathShape(
         emulatorId: String,
@@ -526,7 +527,7 @@ class EmulatorSettingsDelegate @Inject constructor(
         val resolution = savePathAuthority.resolve(request)
         val verdict = savePathAuthority.validate(path, resolution.config, platformSlug)
         return SavePathShapeInfo(
-            warning = (verdict as? SavePathVerdict.LooksWrong)?.reason,
+            warning = (verdict as? SavePathVerdict.LooksWrong)?.problem,
             remainder = resolution.unresolvedShape
         )
     }

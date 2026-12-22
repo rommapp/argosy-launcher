@@ -2656,6 +2656,12 @@
     <string name="settings_save_path_modal_note_found_elsewhere">%1$s के सेव इसके अपने फ़ोल्डर के बजाय यहाँ हैं। दोबारा जाँचने के लिए रीसेट करें।</string>
     <string name="settings_save_path_modal_note_moved">%1$s वाकई जहाँ सेव रखता है वहाँ ले जाया गया, आपके चुने गए फ़ोल्डर के नीचे।</string>
     <string name="settings_save_path_modal_note_shape">हर गेम का सेव इस फ़ोल्डर के नीचे %1$s में रहता है।</string>
+    <string name="settings_save_path_problem_not_a_folder">यह एक फ़ाइल है, फ़ोल्डर नहीं।</string>
+    <string name="settings_save_path_problem_wii">यह Wii NAND फ़ोल्डर नहीं लगता। एमुलेटर का Wii फ़ोल्डर चुनें, जिसमें title है।</string>
+    <string name="settings_save_path_problem_gc_region">यह एक क्षेत्र का फ़ोल्डर है। इसके ऊपर वाला चुनें, जिसमें USA, EUR, JAP या KOR है।</string>
+    <string name="settings_save_path_problem_gc_cards">यहाँ मेमोरी कार्ड का कोई फ़ोल्डर नहीं है। वह फ़ोल्डर चुनें जिसमें USA, EUR, JAP या KOR है।</string>
+    <string name="settings_save_path_problem_psp">यहाँ SAVEDATA फ़ोल्डर नहीं है। मेमोरी स्टिक का फ़ोल्डर, उसका PSP फ़ोल्डर या उसके अंदर का SAVEDATA चुनें।</string>
+    <string name="settings_save_path_problem_3ds">यहाँ Nintendo 3DS फ़ोल्डर नहीं है। एमुलेटर का sdmc फ़ोल्डर या उसके अंदर वाला फ़ोल्डर चुनें।</string>
     <string name="settings_save_path_modal_beside_rom_title">ROM के बगल में सेव करें</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_builtin">हर गेम के अपने फ़ोल्डर में सेव स्टोर करें।</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_external">हर गेम के अपने फ़ोल्डर में सेव ढूँढें। अपने एमुलेटर को भी ROM के बगल में सेव करने के लिए सेट करें।</string>

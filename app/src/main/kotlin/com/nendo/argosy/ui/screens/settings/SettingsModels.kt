@@ -26,6 +26,7 @@ import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.emulator.ExtensionOption
 import com.nendo.argosy.data.emulator.InstalledEmulator
 import com.nendo.argosy.data.emulator.RetroArchCore
+import com.nendo.argosy.data.emulator.savepath.SavePathProblem
 import com.nendo.argosy.data.local.entity.GameListItem
 import com.nendo.argosy.data.local.entity.MissingLocalGame
 import com.nendo.argosy.data.local.entity.PlatformEntity
@@ -1280,7 +1281,7 @@ data class SavePathModalInfo(
      * Advisory: the path is still used, because a legitimate layout can sit outside the shapes
      * Argosy knows about.
      */
-    val shapeWarning: String? = null,
+    val shapeWarning: SavePathProblem? = null,
     /**
      * What gets appended below [savePath] once a game is known, for platforms whose saves sit in a
      * per-game directory. Shown so the folder on screen matches what a file browser reveals.

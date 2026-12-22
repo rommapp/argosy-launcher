@@ -2666,6 +2666,12 @@
     <string name="settings_save_path_modal_note_found_elsewhere">Die Spielstände von %1$s liegen hier statt im eigenen Ordner. Zurücksetzen, um es erneut zu prüfen.</string>
     <string name="settings_save_path_modal_note_moved">Verschoben dorthin, wo %1$s Spielstände tatsächlich ablegt, unterhalb des gewählten Ordners.</string>
     <string name="settings_save_path_modal_note_shape">Der Spielstand jedes Spiels liegt unter %1$s innerhalb dieses Ordners.</string>
+    <string name="settings_save_path_problem_not_a_folder">Das ist eine Datei, kein Ordner.</string>
+    <string name="settings_save_path_problem_wii">Das sieht nicht nach einem Wii-NAND-Ordner aus. Wähle den Wii-Ordner des Emulators, der title enthält.</string>
+    <string name="settings_save_path_problem_gc_region">Das ist ein Regionsordner. Wähle den Ordner darüber, der USA, EUR, JAP oder KOR enthält.</string>
+    <string name="settings_save_path_problem_gc_cards">Hier sind keine Speicherkartenordner. Wähle den Ordner, der USA, EUR, JAP oder KOR enthält.</string>
+    <string name="settings_save_path_problem_psp">Hier ist kein SAVEDATA-Ordner. Wähle den Memory-Stick-Ordner, dessen PSP-Ordner oder SAVEDATA darin.</string>
+    <string name="settings_save_path_problem_3ds">Hier ist kein Ordner namens Nintendo 3DS. Wähle den sdmc-Ordner des Emulators oder den darin.</string>
     <string name="settings_save_path_modal_beside_rom_title">Neben ROM speichern</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_builtin">Spielstände im Ordner jedes Spiels ablegen.</string>
     <string name="settings_save_path_modal_beside_rom_subtitle_external">Nach Spielständen im Ordner jedes Spiels suchen. Stellen Sie Ihren Emulator zusätzlich so ein, dass er neben der ROM speichert.</string>

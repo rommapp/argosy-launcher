@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.emulator.EmulatorRegistry
+import com.nendo.argosy.ui.common.messageRes
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.primitives.ActionButton
@@ -58,7 +59,7 @@ fun SavePathModal(
             note = when {
                 info.savePath != null && !info.pathPresent ->
                     stringResource(R.string.settings_save_path_modal_note_missing)
-                info.shapeWarning != null -> info.shapeWarning
+                info.shapeWarning != null -> stringResource(info.shapeWarning.messageRes)
                 info.isFallbackDefault && !info.isPreferredReadable ->
                     stringResource(R.string.settings_save_path_modal_note_fallback, info.emulatorName)
                 info.isFallbackDefault ->

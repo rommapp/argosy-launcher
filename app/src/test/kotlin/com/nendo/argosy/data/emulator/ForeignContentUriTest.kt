@@ -29,12 +29,39 @@ class ForeignContentUriTest {
     }
 
     @Test
-    fun `a rom's document tree is rooted at the rom's own folder`() {
+    fun `a rom's document tree is rooted at the rom's own folder when no granted folder holds it`() {
         assertEquals(
             "primary:Games/snes" to "primary:Games/snes/Super Mario World (USA).sfc",
-            romFolderTreeDocumentIds("primary", "Games/snes/Super Mario World (USA).sfc")
+            romFolderTreeDocumentIds("primary", "Games/snes/Super Mario World (USA).sfc", emptyList())
         )
-        assertEquals("1A2B-3C4D:" to "1A2B-3C4D:game.sfc", romFolderTreeDocumentIds("1A2B-3C4D", "game.sfc"))
+        assertEquals("1A2B-3C4D:" to "1A2B-3C4D:game.sfc", romFolderTreeDocumentIds("1A2B-3C4D", "game.sfc", emptyList()))
+    }
+
+    @Test
+    fun `a rom's document tree is rooted at the deepest granted folder holding it`() {
+        val grants = listOf(
+            GrantedTree("primary:Games", "primary", "Games"),
+            GrantedTree("primary:Games/snes", "primary", "Games/snes"),
+            GrantedTree("1A2B-3C4D:Games/snes/Super Mario World", "1A2B-3C4D", "Games/snes/Super Mario World")
+        )
+
+        assertEquals(
+            "primary:Games/snes" to "primary:Games/snes/Super Mario World/Super Mario World (USA).sfc",
+            romFolderTreeDocumentIds("primary", "Games/snes/Super Mario World/Super Mario World (USA).sfc", grants)
+        )
+    }
+
+    @Test
+    fun `a granted folder elsewhere leaves the tree at the rom's own folder`() {
+        val grants = listOf(
+            GrantedTree("primary:Games/nes", "primary", "Games/nes"),
+            GrantedTree("primary:Games/sn", "primary", "Games/sn")
+        )
+
+        assertEquals(
+            "primary:Games/snes/Zelda" to "primary:Games/snes/Zelda/Zelda (USA).sfc",
+            romFolderTreeDocumentIds("primary", "Games/snes/Zelda/Zelda (USA).sfc", grants)
+        )
     }
 
     private val newTask = android.content.Intent.FLAG_ACTIVITY_NEW_TASK

@@ -5,7 +5,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.provider.DocumentsContract
 import com.nendo.argosy.util.Logger
 
 private const val TAG = "LaunchCommand"
@@ -178,18 +177,20 @@ internal fun launchIntentFlags(commandFlags: Int, hasContentUri: Boolean, dataUr
     else -> commandFlags
 }
 
-internal fun romFolderTreeDocumentIds(volumeId: String, relativePath: String): Pair<String, String> {
+internal fun romFolderTreeDocumentIds(
+    volumeId: String,
+    relativePath: String,
+    grantedTrees: List<GrantedTree>
+): Pair<String, String> {
     val folder = relativePath.substringBeforeLast('/', missingDelimiterValue = "")
-    return "$volumeId:$folder" to "$volumeId:$relativePath"
+    val treeId = nearestGrantedTree(grantedTrees, volumeId, folder)?.documentId ?: "$volumeId:$folder"
+    return treeId to "$volumeId:$relativePath"
 }
 
-internal fun romFolderTreeDocumentUri(volumeId: String, relativePath: String): Uri {
-    val (treeId, documentId) = romFolderTreeDocumentIds(volumeId, relativePath)
-    val tree = DocumentsContract.buildTreeDocumentUri(EXTERNAL_STORAGE_AUTHORITY, treeId)
-    return DocumentsContract.buildDocumentUriUsingTree(tree, documentId)
+internal fun romFolderTreeDocumentUri(volumeId: String, relativePath: String, grantedTrees: List<GrantedTree>): Uri {
+    val (treeId, documentId) = romFolderTreeDocumentIds(volumeId, relativePath, grantedTrees)
+    return Uri.parse(treeDocumentUriString(treeId, documentId))
 }
-
-private const val EXTERNAL_STORAGE_AUTHORITY = "com.android.externalstorage.documents"
 
 internal fun Uri?.isForeignContentUri(context: Context): Boolean =
     this != null && scheme == "content" && authority != "${context.packageName}.fileprovider"

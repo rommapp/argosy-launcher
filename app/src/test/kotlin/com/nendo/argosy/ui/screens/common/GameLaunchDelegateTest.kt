@@ -122,7 +122,9 @@ class GameLaunchDelegateTest {
         preferences: com.nendo.argosy.data.preferences.SyncPreferencesRepository = mockk(relaxed = true),
         builtinPreferences: com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository = mockk(relaxed = true),
         variants: com.nendo.argosy.data.emulator.VariantResolver = mockk(relaxed = true),
-        fileAccess: com.nendo.argosy.data.storage.FileAccessLayer = mockk(relaxed = true)
+        fileAccess: com.nendo.argosy.data.storage.FileAccessLayer = mockk(relaxed = true),
+        treeGrants: List<com.nendo.argosy.data.emulator.GrantedTree>? = null,
+        platformRoots: List<java.io.File> = emptyList()
     ) = GameLaunchDelegate(
         slotRegistry = com.nendo.argosy.libretro.slot.SlotRegistry(),
         application = mockk(relaxed = true),
@@ -156,7 +158,11 @@ class GameLaunchDelegateTest {
         permissionWatch = permissionWatch,
         romMRepository = mockk(relaxed = true),
         gameScreenMemory = mockk(relaxed = true),
-        fileAccess = fileAccess,
+        emulatorSetupCheck = com.nendo.argosy.data.emulator.EmulatorSetupCheck(
+            fileAccess,
+            mockk { coEvery { treesHeldBy(any()) } returns treeGrants },
+            mockk { coEvery { romRootsForPlatform(any(), any()) } returns platformRoots }
+        ),
         launchLedColors = mockk(relaxed = true),
         saveFolderMismatchCheck = mockk { coEvery { find(any(), any(), any()) } returns null }
     )
@@ -660,7 +666,9 @@ class GameLaunchDelegateTest {
     private fun TestScope.superZsnesDelegate(
         tracker: LaunchProgressTracker,
         saveSyncEnabled: Boolean = true,
-        fileAccess: com.nendo.argosy.data.storage.FileAccessLayer = folderHolding("Zelda (USA).sfc" to false)
+        fileAccess: com.nendo.argosy.data.storage.FileAccessLayer = folderHolding("Zelda (USA).sfc" to false),
+        treeGrants: List<com.nendo.argosy.data.emulator.GrantedTree>? = null,
+        platformRoots: List<java.io.File> = emptyList()
     ) = delegate(
         tracker,
         router(),
@@ -673,8 +681,57 @@ class GameLaunchDelegateTest {
             )
         },
         variants = mockk { coEvery { resolveVariant(any()) } returns null },
-        fileAccess = fileAccess
+        fileAccess = fileAccess,
+        treeGrants = treeGrants,
+        platformRoots = platformRoots
     )
+
+    @Test
+    fun `with root, a granted platform folder holding the game launches super zsnes without asking`() = runTest {
+        stubSuperZsnesGame()
+        every { game.localPath } returns "$snesFolder/Super Mario World/Super Mario World (USA).sfc"
+        val tracker = tracker()
+        val steps = recordSteps(tracker)
+        val fileAccess = folderHolding()
+
+        launchGame(
+            superZsnesDelegate(
+                tracker,
+                fileAccess = fileAccess,
+                treeGrants = listOf(
+                    com.nendo.argosy.data.emulator.GrantedTree("primary:Games/snes", "primary", "Games/snes")
+                )
+            )
+        )
+        tracker.progress.first { it?.step == LaunchStep.Launching }
+
+        assertTrue(steps.none { it?.step is LaunchStep.EmulatorSetup })
+        verify(exactly = 0) { fileAccess.listFiles(any()) }
+    }
+
+    @Test
+    fun `with root and no granted folder holding the game, super zsnes asks for the platform folder`() = runTest {
+        stubSuperZsnesGame()
+        every { game.localPath } returns "$snesFolder/Super Mario World/Super Mario World (USA).sfc"
+        val tracker = tracker()
+
+        launchGame(
+            superZsnesDelegate(
+                tracker,
+                fileAccess = folderHolding("Mario (USA).data.szsnes" to true),
+                treeGrants = listOf(
+                    com.nendo.argosy.data.emulator.GrantedTree("primary:Games/nes", "primary", "Games/nes")
+                ),
+                platformRoots = listOf(java.io.File(snesFolder))
+            )
+        )
+        val asked = tracker.progress.first { it?.step is LaunchStep.EmulatorSetup }?.step as LaunchStep.EmulatorSetup
+
+        assertEquals(snesFolder, asked.folder)
+
+        tracker.answer(com.nendo.argosy.domain.model.LaunchPromptOption.START_GAME)
+        tracker.progress.first { it?.step == LaunchStep.Launching }
+    }
 
     @Test
     fun `super zsnes without its game folder picked asks before syncing and play now launches`() = runTest {

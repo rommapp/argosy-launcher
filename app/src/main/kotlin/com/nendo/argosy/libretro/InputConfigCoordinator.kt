@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.heldDeviceOf
 import com.nendo.argosy.core.input.isArgosyVirtual
@@ -17,6 +18,8 @@ import com.nendo.argosy.data.repository.InputSource
 import com.nendo.argosy.data.repository.MappingPlatform
 import com.nendo.argosy.data.repository.MappingPlatforms
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class InputConfigCoordinator(
@@ -76,6 +79,11 @@ class InputConfigCoordinator(
             hotkeyManager.setPlayer1ControllerId(portResolver.playerOneControllerId())
 
             Log.d(TAG, "Input config loaded: ${controllerOrder.size} port assignments, ${mappings.size} mappings, ${hotkeys.size} hotkeys")
+
+            VirtualPads.status
+                .map { it.running to it.padOf(1)?.controllerId }
+                .distinctUntilChanged()
+                .collect { hotkeyManager.setPlayer1ControllerId(portResolver.playerOneControllerId()) }
         }
     }
 

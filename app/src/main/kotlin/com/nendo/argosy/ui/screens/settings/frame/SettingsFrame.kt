@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.navigation.depthEntryMotion
 import com.nendo.argosy.ui.primitives.LocalFocusedEnumPickerToken
+import com.nendo.argosy.ui.primitives.LocalValueEdit
 import com.nendo.argosy.ui.screens.settings.BUILTIN_PLATFORM_CONTEXT_SECTIONS
 import com.nendo.argosy.ui.screens.settings.FOCUSED_ROW_ENUM_PICKER_KEY
 import com.nendo.argosy.ui.screens.settings.FULL_SCREEN_SECTIONS
@@ -113,7 +114,8 @@ internal fun SettingsFrame(
             onExitTouchMode = onExitTouchMode
         ),
         LocalFocusedEnumPickerToken provides
-            if (uiState.enumPickerKey == FOCUSED_ROW_ENUM_PICKER_KEY) uiState.enumPickerToken else 0
+            if (uiState.enumPickerKey == FOCUSED_ROW_ENUM_PICKER_KEY) uiState.enumPickerToken else 0,
+        LocalValueEdit provides viewModel.valueEdit
     ) {
         val section = uiState.currentSection
         if (section in FULL_SCREEN_SECTIONS) {

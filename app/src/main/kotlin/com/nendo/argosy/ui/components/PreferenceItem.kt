@@ -63,6 +63,8 @@ import com.nendo.argosy.ui.primitives.RowText
 import com.nendo.argosy.ui.primitives.RowValue
 import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.primitives.StepperControl
+import com.nendo.argosy.ui.primitives.ValueRowClaim
+import com.nendo.argosy.ui.primitives.ValueRowKind
 import com.nendo.argosy.ui.primitives.enumForm
 import com.nendo.argosy.ui.primitives.rowFrameModifier
 import com.nendo.argosy.ui.primitives.rowLabelColor
@@ -206,6 +208,7 @@ private fun EnumPreferenceRow(
     val form = formOverride ?: remember(options, host) { enumForm(options, host) }
     val picker = rememberEnumPickerVisible(pickerRequestToken, canOpen = form == EnumForm.List)
     FocusedEnumPickerRequest(isFocused = isFocused, canOpen = form == EnumForm.List) { picker.value = true }
+    ValueRowClaim(focused = isFocused && form == EnumForm.List, kind = ValueRowKind.Picker)
     val labelBlock: @Composable RowScope.(Modifier) -> Unit = { modifier ->
         RowText(label = title, supporting = subtitle, focused = isFocused, modifier = modifier)
         if (onReset != null) PreferenceResetButton(onReset)
@@ -645,6 +648,7 @@ fun HueSliderPreference(
     defaultLabel: String = stringResource(R.string.ui_hue_slider_default)
 ) {
     val theme = LocalArgosyTheme.current
+    val editing = ValueRowClaim(isFocused, ValueRowKind.Adjust)
     fun swatch(hue: Float): Color {
         val raw = Color(ColorUtils.HSLToColor(floatArrayOf(hue, saturation, lightness)))
         return if (readableOnTheme) readableAccent(raw, theme.isDark) else raw
@@ -695,7 +699,7 @@ fun HueSliderPreference(
                             modifier = Modifier
                                 .align(Alignment.CenterEnd)
                                 .size(ComponentDefaults.HueSlider.thumbWidthDp.dp, thumbHeight)
-                                .background(theme.textPrimary, thumbShape)
+                                .background(if (editing) theme.accent else theme.textPrimary, thumbShape)
                                 .border(Dimens.borderThin, theme.surfaceBase, thumbShape)
                         )
                     }

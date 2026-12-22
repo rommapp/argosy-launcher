@@ -40,6 +40,10 @@ import com.nendo.argosy.ui.detail.DetailZone
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
+import com.nendo.argosy.ui.primitives.ValueEditState
+import com.nendo.argosy.ui.primitives.ValueRowHorizontal
+import com.nendo.argosy.ui.primitives.ValueRowKind
+import com.nendo.argosy.ui.primitives.valueEditResult
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.navigation.GameNavigationContext
 import com.nendo.argosy.R
@@ -1894,12 +1898,19 @@ class GameDetailViewModel @Inject constructor(
     // --- Per-game settings ---
 
     fun showPerGameSettings() {
+        perGameValueEdit.leave()
         viewModelScope.launch { perGameSettingsDelegate.show(currentGameId) }
     }
 
-    fun dismissPerGameSettings() = perGameSettingsDelegate.dismiss()
+    fun dismissPerGameSettings() {
+        perGameValueEdit.leave()
+        perGameSettingsDelegate.dismiss()
+    }
 
-    fun movePerGameSettingsFocus(delta: Int) = perGameSettingsDelegate.moveFocus(delta)
+    fun movePerGameSettingsFocus(delta: Int) {
+        perGameValueEdit.leave()
+        perGameSettingsDelegate.moveFocus(delta)
+    }
 
     fun openPerGameSavePathBrowser() = perGameSettingsDelegate.openPathBrowser()
 
@@ -1977,9 +1988,7 @@ class GameDetailViewModel @Inject constructor(
                 _uiState.value.game?.platformId?.let(onNavigateToPlatformSettings)
             }
             PerGameSettingsRow.MEMCARD -> openPerGameMemcardPicker()
-            PerGameSettingsRow.DISPLAY_TARGET -> cyclePerGameDisplayTarget(1)
-            PerGameSettingsRow.EXTENSION -> cyclePerGameExtension(1)
-            PerGameSettingsRow.BACKEND -> cyclePerGameBackend(1)
+            PerGameSettingsRow.DISPLAY_TARGET, PerGameSettingsRow.EXTENSION, PerGameSettingsRow.BACKEND -> {}
             PerGameSettingsRow.GPU_DRIVER -> openPerGameGpuDriverPicker()
             PerGameSettingsRow.PERFORMANCE_PROFILE -> openPerGameProfilePicker()
             PerGameSettingsRow.PLATFORM_SETTINGS -> {
@@ -1987,6 +1996,21 @@ class GameDetailViewModel @Inject constructor(
                 _uiState.value.game?.platformId?.let(onNavigateToPlatformSettings)
             }
             null -> {}
+        }
+    }
+
+    val perGameValueEdit = ValueEditState()
+
+    private fun perGameValueRowKind(): ValueRowKind? = when (_uiState.value.perGameSettings.focusedRow) {
+        PerGameSettingsRow.DISPLAY_TARGET, PerGameSettingsRow.EXTENSION, PerGameSettingsRow.BACKEND ->
+            ValueRowKind.Adjust
+        PerGameSettingsRow.GPU_DRIVER -> ValueRowKind.Picker
+        else -> null
+    }
+
+    private fun horizontalPerGameSetting(direction: Int) {
+        if (perGameValueEdit.horizontal(perGameValueRowKind()) != ValueRowHorizontal.Navigate) {
+            adjustPerGameSetting(direction)
         }
     }
 
@@ -2031,13 +2055,13 @@ class GameDetailViewModel @Inject constructor(
 
         override fun onLeft(): InputResult {
             if (perGameSettingsDelegate.state.value.showMemcardPicker) return InputResult.HANDLED
-            if (!pickerModalDelegate.state.value.hasAnyPickerOpen) adjustPerGameSetting(-1)
+            if (!pickerModalDelegate.state.value.hasAnyPickerOpen) horizontalPerGameSetting(-1)
             return InputResult.HANDLED
         }
 
         override fun onRight(): InputResult {
             if (perGameSettingsDelegate.state.value.showMemcardPicker) return InputResult.HANDLED
-            if (!pickerModalDelegate.state.value.hasAnyPickerOpen) adjustPerGameSetting(1)
+            if (!pickerModalDelegate.state.value.hasAnyPickerOpen) horizontalPerGameSetting(1)
             return InputResult.HANDLED
         }
 
@@ -2048,6 +2072,7 @@ class GameDetailViewModel @Inject constructor(
                 picker.showAppPicker -> pickerModalDelegate.confirmAppPickerSelection()
                 picker.showEmulatorPicker -> confirmEmulatorSelection()
                 picker.showCorePicker -> confirmCoreSelection()
+                perGameValueEdit.confirm(perGameValueRowKind()) -> return valueEditResult(perGameValueEdit.editing)
                 else -> confirmPerGameSetting(onNavigateToPlatformSettings)
             }
             return InputResult.HANDLED
@@ -2060,6 +2085,7 @@ class GameDetailViewModel @Inject constructor(
                 picker.showAppPicker -> pickerModalDelegate.dismissAppPicker()
                 picker.showEmulatorPicker -> dismissEmulatorPicker()
                 picker.showCorePicker -> dismissCorePicker()
+                perGameValueEdit.back() -> return valueEditResult(entered = false)
                 else -> dismissPerGameSettings()
             }
             return InputResult.HANDLED

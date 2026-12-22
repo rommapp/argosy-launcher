@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.ui.common.GradientColorExtractor
+import com.nendo.argosy.ui.primitives.ValueEditState
 import com.nendo.argosy.ui.common.toHomeGameUi
 import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.buttonGlyphs
@@ -255,6 +256,8 @@ class SettingsViewModel @Inject constructor(
     val networkConnectionsInput = QuickConnectionsInputHandler(networkConnections) {
         _uiState.value.controls.menuWrapMode
     }
+
+    val valueEdit = ValueEditState()
 
     internal val _openUrlEvent = MutableSharedFlow<String>()
     val openUrlEvent: SharedFlow<String> = _openUrlEvent.asSharedFlow()

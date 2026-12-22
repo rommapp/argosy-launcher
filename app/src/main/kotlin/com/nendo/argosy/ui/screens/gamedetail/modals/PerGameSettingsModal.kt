@@ -42,6 +42,7 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 fun PerGameSettingsModal(
     gameTitle: String,
     state: PerGameSettingsState,
+    valueEditing: Boolean,
     onEmulatorClick: () -> Unit,
     onCoreClick: () -> Unit,
     onChangeSavePath: () -> Unit,
@@ -64,14 +65,14 @@ fun PerGameSettingsModal(
 
     fun isFocused(row: PerGameSettingsRow) = focusedRow == row
 
-    val adjustHint = stringResource(R.string.gamedetail_per_game_footer_adjust)
+    fun isEditing(row: PerGameSettingsRow) = valueEditing && focusedRow == row
+
     val changeResetHint = stringResource(R.string.gamedetail_per_game_footer_change_reset)
     val selectHint = stringResource(R.string.gamedetail_per_game_footer_select)
     val changeSavePathHint = stringResource(R.string.gamedetail_per_game_footer_change_save_path)
     val openSaveLocationHint =
         stringResource(R.string.gamedetail_per_game_footer_open_save_location)
     val changeMemcardHint = stringResource(R.string.gamedetail_per_game_footer_change_memcard)
-    val cycleHint = stringResource(R.string.gamedetail_per_game_footer_cycle)
     val openHint = stringResource(R.string.gamedetail_per_game_footer_open)
     val backHint = stringResource(R.string.gamedetail_per_game_footer_back)
     val optionsHint = stringResource(R.string.gamedetail_per_game_footer_gpu_driver_options)
@@ -83,23 +84,15 @@ fun PerGameSettingsModal(
         onDismiss = onDismiss,
         footerHints = buildList {
             val gpuDriverAdjustable = focusedRow == PerGameSettingsRow.GPU_DRIVER && state.gpuDriverBlock == null
-            when (focusedRow) {
-                PerGameSettingsRow.DISPLAY_TARGET, PerGameSettingsRow.EXTENSION, PerGameSettingsRow.BACKEND ->
-                    add(InputButton.DPAD_HORIZONTAL to adjustHint)
-                PerGameSettingsRow.GPU_DRIVER ->
-                    if (gpuDriverAdjustable) add(InputButton.DPAD_HORIZONTAL to adjustHint)
-                PerGameSettingsRow.SAVE_PATH ->
-                    if (state.isSavePathOverride) {
-                        add(InputButton.DPAD_HORIZONTAL to changeResetHint)
-                    }
-                else -> {}
+            if (focusedRow == PerGameSettingsRow.SAVE_PATH && state.isSavePathOverride) {
+                add(InputButton.DPAD_HORIZONTAL to changeResetHint)
             }
             val aHint = when (focusedRow) {
                 PerGameSettingsRow.EMULATOR, PerGameSettingsRow.CORE, PerGameSettingsRow.PERFORMANCE_PROFILE -> selectHint
                 PerGameSettingsRow.SAVE_PATH -> changeSavePathHint
                 PerGameSettingsRow.SAVE_BASE_PATH -> openSaveLocationHint
                 PerGameSettingsRow.MEMCARD -> changeMemcardHint
-                PerGameSettingsRow.DISPLAY_TARGET, PerGameSettingsRow.EXTENSION, PerGameSettingsRow.BACKEND -> cycleHint
+                PerGameSettingsRow.DISPLAY_TARGET, PerGameSettingsRow.EXTENSION, PerGameSettingsRow.BACKEND -> null
                 PerGameSettingsRow.GPU_DRIVER -> optionsHint.takeIf { gpuDriverAdjustable }
                 PerGameSettingsRow.PLATFORM_SETTINGS, null -> openHint
             }
@@ -174,7 +167,8 @@ fun PerGameSettingsModal(
                         ),
                     isOverride = state.displayTarget != null,
                     isFocused = isFocused(row),
-                    onClick = { onCycleDisplayTarget(1) }
+                    onClick = { onCycleDisplayTarget(1) },
+                    editing = isEditing(row)
                 )
 
                 PerGameSettingsRow.EXTENSION -> ValueConfigItem(
@@ -192,7 +186,8 @@ fun PerGameSettingsModal(
                     ),
                     isOverride = state.preferredExtension != null,
                     isFocused = isFocused(row),
-                    onClick = { onCycleExtension(1) }
+                    onClick = { onCycleExtension(1) },
+                    editing = isEditing(row)
                 )
 
                 PerGameSettingsRow.BACKEND -> ValueConfigItem(
@@ -204,7 +199,8 @@ fun PerGameSettingsModal(
                         ),
                     isOverride = state.gameBackend != null,
                     isFocused = isFocused(row),
-                    onClick = { onCycleBackend(1) }
+                    onClick = { onCycleBackend(1) },
+                    editing = isEditing(row)
                 )
 
                 PerGameSettingsRow.GPU_DRIVER -> ValueConfigItem(
@@ -337,24 +333,32 @@ private fun ValueConfigItem(
     value: String,
     isOverride: Boolean,
     isFocused: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    editing: Boolean = false
 ) {
-    val contentColor = if (isFocused) {
+    val contentColor = if (editing) {
+        LocalArgosyTheme.current.onAccent
+    } else if (isFocused) {
         MaterialTheme.colorScheme.onPrimaryContainer
     } else {
         MaterialTheme.colorScheme.onSurface
     }
-    val secondaryColor = if (isFocused) {
+    val secondaryColor = if (editing) {
+        LocalArgosyTheme.current.onAccent
+    } else if (isFocused) {
         MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
-    val backgroundColor = if (isFocused) {
+    val backgroundColor = if (editing) {
+        LocalArgosyTheme.current.accent
+    } else if (isFocused) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
         Color.Transparent
     }
     val valueColor = when {
+        editing -> LocalArgosyTheme.current.onAccent
         isOverride && isFocused -> MaterialTheme.colorScheme.onPrimaryContainer
         isOverride -> LocalArgosyTheme.current.accentInk
         else -> secondaryColor

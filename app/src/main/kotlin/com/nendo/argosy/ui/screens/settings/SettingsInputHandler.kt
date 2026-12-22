@@ -3,6 +3,9 @@ package com.nendo.argosy.ui.screens.settings
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.primitives.ValueRowHorizontal
+import com.nendo.argosy.ui.primitives.valueEditAdjustResult
+import com.nendo.argosy.ui.primitives.valueEditResult
 import com.nendo.argosy.ui.screens.settings.sections.input.BoxArtSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.BuiltinControlsSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.BuiltinSavesSectionInput
@@ -111,6 +114,7 @@ class SettingsInputHandler(
         railStep(state, method)?.let { return it }
         if (state.railFocused) return railInput(method)
         val handler = handlers[state.currentSection]
+        valueEditGate(method, handler)?.let { return it }
         return handler?.let {
             val result = when (pageMethod(method, state.controls.quickNavigation, stepsRail(state))) {
                 InputMethod.UP -> it.onUp()
@@ -133,6 +137,23 @@ class SettingsInputHandler(
             }
             if (result != InputResult.UNHANDLED) result else fallback()
         } ?: fallback()
+    }
+
+    private fun valueEditGate(method: InputMethod, handler: InputHandler?): InputResult? {
+        val edit = viewModel.valueEdit
+        return when (method) {
+            InputMethod.CONFIRM -> if (edit.confirm()) valueEditResult(edit.editing) else null
+            InputMethod.RIGHT -> when (edit.horizontal()) {
+                ValueRowHorizontal.Adjust -> valueEditAdjustResult(handler?.onRight() ?: InputResult.UNHANDLED)
+                ValueRowHorizontal.Navigate -> InputResult.UNHANDLED
+                ValueRowHorizontal.Pass -> null
+            }
+            InputMethod.LEFT, InputMethod.BACK -> null
+            else -> {
+                edit.leave()
+                null
+            }
+        }
     }
 
     private fun railStep(state: SettingsUiState, method: InputMethod): InputResult? {
@@ -168,8 +189,12 @@ class SettingsInputHandler(
         val state = viewModel.uiState.value
         modalRouter.intercept(state, InputMethod.LEFT)?.let { return it }
         if (state.railFocused) return railInput(InputMethod.LEFT)
-        val result = handlers[state.currentSection]?.onLeft() ?: InputResult.UNHANDLED
-        return routeSettleRowLeft(viewModel, result)
+        val handler = handlers[state.currentSection]
+        return when (viewModel.valueEdit.horizontal()) {
+            ValueRowHorizontal.Adjust -> valueEditAdjustResult(handler?.onLeft() ?: InputResult.UNHANDLED)
+            ValueRowHorizontal.Navigate -> routeSettleRowLeft(viewModel, InputResult.UNHANDLED)
+            ValueRowHorizontal.Pass -> routeSettleRowLeft(viewModel, handler?.onLeft() ?: InputResult.UNHANDLED)
+        }
     }
 
     override fun onRight(): InputResult = dispatch(InputMethod.RIGHT) {
@@ -188,6 +213,7 @@ class SettingsInputHandler(
         viewModel.exitTouchMode()
         val state = viewModel.uiState.value
         modalRouter.intercept(state, InputMethod.BACK)?.let { return it }
+        if (viewModel.valueEdit.back()) return valueEditResult(entered = false)
         if (state.railFocused) {
             onBackNavigation()
             return InputResult.HANDLED

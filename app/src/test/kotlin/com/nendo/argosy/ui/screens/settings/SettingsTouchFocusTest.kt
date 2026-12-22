@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings
 
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.primitives.ValueEditState
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -91,6 +92,7 @@ class SettingsTouchFocusTest {
             SettingsUiState(currentSection = SettingsSection.SAVES, railFocused = railFocused)
         )
         every { vm.navigateBack() } returns navigatesBack
+        every { vm.valueEdit } returns ValueEditState()
         return vm
     }
 }

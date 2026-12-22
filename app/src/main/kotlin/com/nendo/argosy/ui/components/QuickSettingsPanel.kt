@@ -71,6 +71,7 @@ import java.util.Locale
 import androidx.compose.ui.platform.LocalContext
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.LocalFocusedEnumPickerToken
+import com.nendo.argosy.ui.primitives.LocalValueEdit
 import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.primitives.OverlayEdge
 import com.nendo.argosy.ui.primitives.OverlayTier
@@ -168,15 +169,17 @@ fun QuickSettingsPanel(
                                     hardware = state.hardwareStats,
                                     controller = controller
                                 )
-                                else -> QuickSettingsList(
-                                    page = activePage,
-                                    state = state,
-                                    focusedIndex = focusedIndex,
-                                    controller = controller,
-                                    onDismiss = onDismiss,
-                                    onOpenDeviceAccess = onOpenDeviceAccess,
-                                    onOpenRoute = onOpenRoute
-                                )
+                                else -> CompositionLocalProvider(LocalValueEdit provides controller.valueEdit) {
+                                    QuickSettingsList(
+                                        page = activePage,
+                                        state = state,
+                                        focusedIndex = focusedIndex,
+                                        controller = controller,
+                                        onDismiss = onDismiss,
+                                        onOpenDeviceAccess = onOpenDeviceAccess,
+                                        onOpenRoute = onOpenRoute
+                                    )
+                                }
                             }
                         }
                     }

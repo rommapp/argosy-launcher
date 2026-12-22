@@ -92,6 +92,7 @@ internal fun GameDetailModals(
         PerGameSettingsModal(
             gameTitle = game.title,
             state = uiState.perGameSettings,
+            valueEditing = viewModel.perGameValueEdit.editing,
             onEmulatorClick = viewModel::showEmulatorPicker,
             onCoreClick = viewModel::showCorePicker,
             onChangeSavePath = viewModel::openPerGameSavePathBrowser,

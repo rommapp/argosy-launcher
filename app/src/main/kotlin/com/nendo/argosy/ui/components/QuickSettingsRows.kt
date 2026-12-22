@@ -48,6 +48,8 @@ import com.nendo.argosy.ui.primitives.RowValue
 import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.primitives.SwitchChip
 import com.nendo.argosy.ui.primitives.SwitchedTrackSlider
+import com.nendo.argosy.ui.primitives.ValueRowClaim
+import com.nendo.argosy.ui.primitives.ValueRowKind
 import com.nendo.argosy.ui.primitives.enumForm
 import com.nendo.argosy.ui.primitives.rememberSwitchedPhase
 import com.nendo.argosy.ui.primitives.rowFrameModifier
@@ -202,6 +204,7 @@ internal fun QuickProfileRow(
     onSave: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
+    ValueRowClaim(focused = isFocused && enabled, kind = ValueRowKind.Picker)
     QuickRowFrame(isFocused = isFocused, onClick = onClick, enabled = enabled, twoLine = true) {
         QuickLabelLine(
             label = label,
@@ -459,6 +462,7 @@ internal fun QuickSegmentedRow(
             listOpen = true
         }
         FocusedEnumPickerRequest(isFocused = isFocused, canOpen = enabled) { listOpen = true }
+        ValueRowClaim(focused = isFocused && enabled, kind = ValueRowKind.Picker)
         QuickRowFrame(isFocused = isFocused, onClick = open, enabled = enabled) {
             QuickLabelLine(
                 label = label,

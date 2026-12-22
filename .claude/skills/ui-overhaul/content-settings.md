@@ -54,7 +54,9 @@ Storage section has its own file, content-storage.md.
   rest. The shipped subtitles sit under the labels. The switch is boxy with a narrow knob.
   The stepper is the plain "- value +". The segmented pill's selected segment is dark at
   rest and solid accent while its row has focus. Input follows section 7, not the shipped
-  behaviour. Confirm flips a switch, and Left from a switch returns to the rail. An enum
+  behaviour. Confirm flips a switch. Left from any row outside edit mode, a switch or a
+  value row alike, returns to the rail; Confirm on a value row enters edit mode, in which
+  Left and Right change the value (DECIDED, owner, 2026-12-22, `input.md`). An enum
   is a sliding pill when its options fit the 40-character budget and a value with a down
   chevron that opens a list when they do not. The shipped triangle form of the cycling
   enum is dropped and not to be built, and Left and Right do not set a switch. This
@@ -91,13 +93,13 @@ Storage section has its own file, content-storage.md.
 
 - PROPOSED: In the quick panel a slider follows the wide-pill rule. Its track drops under
   the label and spans the row, and the value stays on the label line.
-- DECIDED: The quick panel's page rail shows no LB/RB guide. The shoulders still page, and
-  Right from the rows moves focus into the rail. This closes the known gap where the rail
-  changed only with the shoulder buttons.
-- DECIDED: On a quick panel row whose control uses left and right, such as a slider or a
-  sliding pill, Right moves to the rail only when the control is already at its last
-  value. From a row with no horizontal control Right always moves to the rail. It mirrors
-  Settings, where Left returns to the rail only when the row has nothing to move.
+- DECIDED: The quick panel's page rail shows no LB/RB guide.
+- DECIDED (owner, 2026-12-22): Only L1 and R1 move between the quick panel's pages. Right
+  from the rows no longer moves focus into the rail, from any row. Value rows use the
+  edit mode in `input.md`: A enters it, Left and Right then change the value, and B, A,
+  Up and Down leave it. Superseded: "Right from the rows moves focus into the rail" and
+  "Right moves to the rail only when the control is already at its last value"
+  (`conflicts.md`).
 
 - DECIDED (2026-12-15): The quick panel's overlay readouts are a chip grid (option 1 of
   https://claude.ai/artifact/FQr549xHEnVxjBRDZT3Th7), not a list of switches. Each chip shows
@@ -142,8 +144,9 @@ Storage section has its own file, content-storage.md.
   previews a visual setting. A navigation row opens its sub-screen in the same column
   under a breadcrumb, and the rail stays. Nine row types are drawn: switch, segmented
   choice, value that opens a list, stepper, hue bar, navigation, action, info and a row
-  with two buttons. Left and Right change a row's value, except on a switch, which
-  Confirm flips. Left from a row with nothing to change, or Back, returns to the rail.
+  with two buttons. In the draft Left and Right change a row's value, except on a switch,
+  which Confirm flips, and Left from a row with nothing to change, or Back, returns to the
+  rail. The 2026-12-22 edit-mode ruling in `input.md` supersedes the draft's value input.
   The shoulders step the rail. The accent hue recolours the whole draft live. Seven
   sections carry their shipped rows (Theme with its Backdrop sub-screen, Interface,
   Navigation, Displays, Saves, Storage, About). The Navigation section includes the new

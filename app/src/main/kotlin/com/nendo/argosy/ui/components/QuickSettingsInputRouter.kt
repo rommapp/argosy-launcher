@@ -6,8 +6,7 @@ import com.nendo.argosy.ui.input.InputResult
 /**
  * Sends each button to the handler in [pageHandlers] for [controller]'s active page and falls back
  * to [panelHandler] for anything that page leaves unhandled, such as page switching and closing
- * the panel. While the rail holds focus every button goes straight to [panelHandler]. A Right
- * press a page did not move on is settled by [QuickSettingsController.settleRight].
+ * the panel. While the rail holds focus every button goes straight to [panelHandler].
  */
 class QuickSettingsInputRouter(
     private val panelHandler: InputHandler,
@@ -30,11 +29,7 @@ class QuickSettingsInputRouter(
     override fun onUp() = route { it.onUp() }
     override fun onDown() = route { it.onDown() }
     override fun onLeft() = route { it.onLeft() }
-
-    override fun onRight(): InputResult {
-        val pageHandler = pageHandler() ?: return panelHandler.onRight()
-        return controller.settleRight(pageHandler.onRight())
-    }
+    override fun onRight() = route { it.onRight() }
 
     override fun onConfirm() = route { it.onConfirm() }
     override fun onBack() = route { it.onBack() }

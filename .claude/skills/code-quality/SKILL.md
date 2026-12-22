@@ -99,8 +99,11 @@ from the focused control; the inline affordance carries the interaction.
 - When space is limited, shed OBVIOUS guides first (d-pad, then A/B); never drop a
   non-obvious hint to keep an obvious one. `FooterHint.hidePriority()` implements this
   order (X/Y highest keep priority, A/B low, d-pad lowest).
-- A/Confirm means enter/commit/toggle, NEVER adjust; sliders/steppers/enums adjust on
-  Left/Right only.
+- Value rows use edit mode (DECIDED, owner, 2026-12-22): A on a slider, stepper, sliding
+  pill, hue bar or switched slider enters it, Left/Right change the value only inside it,
+  and B, A, Up and Down leave it (Up/Down also move focus). A on a list enum opens its list;
+  A on a toggle flips it. A never changes a value by itself. Hosts share one mechanism,
+  `ValueEditState` and `LocalValueEdit` in `ui/primitives/ValueEdit.kt`.
 
 ### 3. Lazy List Scrolling
 A scrolling collection of repeated items uses LazyColumn, LazyRow or LazyVerticalGrid.
@@ -296,7 +299,7 @@ swaps are resolved at exactly two points -- never by choosing a different enum v
 
 | InputButton | Handler Method | Typical Use |
 |-------------|----------------|-------------|
-| `A` | `onConfirm()` | Select/Confirm (never adjust) |
+| `A` | `onConfirm()` | Select/Confirm; enters or leaves edit mode on a value row |
 | `B` | `onBack()` | Back/Cancel |
 | `X` | `onContextMenu()` | Favorite on a game; a screen's main extra action elsewhere |
 | `Y` | `onSecondaryAction()` | Second quick action (add, delete) |

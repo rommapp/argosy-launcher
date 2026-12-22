@@ -200,8 +200,10 @@ object either way.
 
 ## Interaction principles
 
-- A/Confirm means enter / commit / toggle - NEVER adjust. Sliders, steppers, and inline enums
-  adjust on Left/Right only, so A's meaning stays constant everywhere.
+- A/Confirm means enter / commit / toggle, and on a value row it enters edit mode. Sliders,
+  steppers and inline enums adjust on Left/Right only while in edit mode; B, A, Up and Down
+  leave it. A never changes a value by itself. Superseded 2026-12-22 by the owner's edit-mode
+  ruling in `.claude/skills/ui-overhaul/input.md`.
 - The input axis is shown by the control itself (triangles, knob, plus/minus), not by words.
 
 ## Footer philosophy: the control is the guide

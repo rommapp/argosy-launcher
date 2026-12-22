@@ -83,6 +83,7 @@ fun SwitchedTrackSlider(
     focused: Boolean = false,
 ) {
     val theme = LocalArgosyTheme.current
+    val editing = ValueRowClaim(focused, ValueRowKind.Adjust)
     val trackHeight = ComponentDefaults.TrackSlider.trackHeight
     val trackRadius = ComponentDefaults.TrackSlider.trackRadius
     val thumbSize = ComponentDefaults.TrackSlider.thumbSize
@@ -147,14 +148,16 @@ fun SwitchedTrackSlider(
         }
         if (thumbScale > 0f) {
             val thumbHeight = thumbPx * thumbScale
-            drawRoundRect(
-                color = theme.textPrimary,
+            drawSliderThumb(
                 topLeft = Offset(
                     (fillWidth - thumbPx / 2f).coerceIn(0f, size.width - thumbPx),
                     centerY - thumbHeight / 2f
                 ),
                 size = Size(thumbPx, thumbHeight),
                 cornerRadius = radius,
+                editing = editing,
+                rest = theme.textPrimary,
+                active = theme.accent,
             )
         }
     }

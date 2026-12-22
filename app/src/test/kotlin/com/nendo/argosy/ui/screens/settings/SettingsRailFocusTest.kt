@@ -227,7 +227,7 @@ class SettingsRailFocusTest {
     }
 
     @Test
-    fun `a left that adjusted a slider keeps focus on the row`() {
+    fun `a left that moved focus between a row's buttons keeps focus on the row`() {
         val state = MutableStateFlow(rows(SettingsSection.NAVIGATION, focus = 2))
 
         val result = routeSettleRowLeft(viewModelOn(state), InputResult.HANDLED)
@@ -237,7 +237,7 @@ class SettingsRailFocusTest {
     }
 
     @Test
-    fun `a left on a slider at its first value hands focus to the rail`() {
+    fun `a left on a row already on its first button hands focus to the rail`() {
         val state = MutableStateFlow(rows(SettingsSection.NAVIGATION, focus = 2))
 
         routeSettleRowLeft(viewModelOn(state), InputResult.handled(SoundType.BOUNDARY))

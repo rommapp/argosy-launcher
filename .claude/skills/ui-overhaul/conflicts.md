@@ -31,6 +31,15 @@ the same breath.
 - The intro is titled "Unified Controls" and carries two paragraphs and the lit pad. The earlier
   same-day lines titled it New Controls and gave it an index of the five cards; the later rework
   ruling replaced both, and the cropped pad views on the split cards went with it.
+- Value rows have an edit mode (owner, 2026-12-22, `input.md`). A enters it on a slider,
+  stepper, sliding pill, hue bar or switched slider; Left and Right change the value only
+  inside it; B, A, Up and Down leave it. It replaces the Carried lines "A never adjusts"
+  and "Left and right adjust sliders, steppers and enums", the PROPOSED pill line "left and
+  right move the pill", "Left from a switch returns to the rail" (now any row outside edit
+  mode), and the Settings Draft's direct Left/Right value input.
+- Only L1 and R1 page the quick panel (owner, 2026-12-22). The two DECIDED lines that sent
+  Right from the rows into the page rail (always from a row with no horizontal control, and
+  from a control at its last value) are gone.
 
 ## Foundations
 

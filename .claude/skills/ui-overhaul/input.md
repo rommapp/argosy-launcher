@@ -5,8 +5,30 @@ where button hints may appear.
 
 ## Core controls
 
-- Carried: A enters, commits or toggles. It never adjusts.
-- Carried: Left and right adjust sliders, steppers and enums.
+- DECIDED (owner, 2026-12-22): Value rows have an edit mode, the same on every screen. "If
+  it works one way in the UI, it should work that way throughout the whole UI." "A to
+  enter _edit mode_, B to exit edit mode. An enum that opens a modal uses the modal as the
+  state manager."
+  - A on a slider, stepper, sliding pill, hue bar or switched slider enters edit mode. In
+    edit mode left and right change the value live.
+  - B, A, up and down leave edit mode and keep the value. Up and down also move focus to
+    the previous or next row in the same press, as they do outside edit mode.
+  - Outside edit mode left and right on a value row do what they do on any other row.
+  - A on a list enum opens its list, and the list is its edit state. A on a toggle flips
+    it. Touch is unchanged.
+  - A never changes a value by itself. Edit mode is how a value row is adjusted.
+  - DECIDED (owner, 2026-12-22): no ring on an edited control ("I hate the UI ring"). A
+    focused pill stays in its unfocused look ("leave the enum at the unhighlighted state
+    until activated"), and A turns its selected segment full accent.
+  - PROPOSED: The row in edit mode keeps its place, size and focus fill. Only its control
+    takes the accent: a slider's thumb turns accent, and a per-game value row fills accent.
+  - DECIDED (owner, 2026-12-22): a stepper at rest shows only its number. Edit mode makes
+    the number bigger and adds the minus and plus signs beside it.
+  - DECIDED (owner, 2026-12-22): the quick panel (the R3 menu) is the exception. Left and
+    right adjust its focused value directly, A keeps its old toggles, and only L1/R1 change
+    pages.
+- Superseded (2026-12-22): "A enters, commits or toggles. It never adjusts." and "Left and
+  right adjust sliders, steppers and enums." See `conflicts.md`.
 - DECIDED: Left and right no longer set a toggle. A flips it. This also frees left and
   right on toggle rows for navigation.
 - Carried: Shape encodes role. A rounded rectangle is a command and a pill is a value or
@@ -32,8 +54,9 @@ where button hints may appear.
 - DECIDED: An enum takes one of two forms. A short set of options is a sliding pill. A
   longer list is chosen in a modal. The cycling form with triangles on either side of the
   value, which `CONTROL-FOUNDATIONS.md` defines, is not used. Do not build it.
-- PROPOSED: On the sliding pill, left and right move the pill. On the modal form, A opens
-  the list, which is a List tier overlay (`containers-settings.md`).
+- DECIDED (owner, 2026-12-22): On the sliding pill, A enters edit mode and left and right
+  then move the pill (see "Core controls"). On the modal form, A opens the list, which is
+  a List tier overlay (`containers-settings.md`).
 - DECIDED: Width decides whether an enum is a sliding pill or a list, not the number of
   options. Ratios such as "16:9" are short, so five of them can fit where three long words
   cannot.

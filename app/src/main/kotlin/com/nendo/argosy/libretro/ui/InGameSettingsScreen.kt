@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -63,7 +64,14 @@ import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.primitives.RowText
 import com.nendo.argosy.ui.primitives.StepperControl
+import com.nendo.argosy.ui.primitives.LocalValueEdit
+import com.nendo.argosy.ui.primitives.ValueEditState
+import com.nendo.argosy.ui.primitives.ValueRowHorizontal
+import com.nendo.argosy.ui.primitives.ValueRowKind
 import com.nendo.argosy.ui.primitives.enumForm
+import com.nendo.argosy.ui.primitives.valueEditAdjustResult
+import com.nendo.argosy.ui.primitives.valueEditResult
+import com.nendo.argosy.ui.primitives.valueRowKind
 import com.nendo.argosy.ui.primitives.rowFrameModifier
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -368,6 +376,7 @@ fun InGameSettingsScreen(
     var showHotkeysModal by remember { mutableStateOf(false) }
     var showGripSettingsModal by remember { mutableStateOf(false) }
     var stripFocused by remember { mutableStateOf(false) }
+    val valueEdit = remember { ValueEditState() }
     val context = LocalContext.current
     val liveScrim = LocalInGameLiveScrim.current
     DisposableEffect(liveScrim, currentTab) {
@@ -538,7 +547,7 @@ fun InGameSettingsScreen(
         onSelect = { currentOnControlsAction.value(InGameControlsAction.SetSelectAsBack(SelectAsBackMode.entries[it])) }
     )
 
-    fun listFormAdjust(direction: Int): InputResult =
+    fun plainRowHorizontal(direction: Int): InputResult =
         if (direction < 0) InputResult.UNHANDLED else InputResult.handled(SoundType.SILENT)
 
     fun handleOverlayEntryConfirm(entry: InGameOverlayEntry): InputResult = when (entry) {
@@ -801,6 +810,63 @@ fun InGameSettingsScreen(
         }
     }
 
+    fun focusedValueKind(): ValueRowKind? = when (currentTab) {
+        InGameSettingsTab.VIDEO -> getSettingAtIndex(focusedIndex)
+            ?.takeIf {
+                getOverlayEntryAtIndex(focusedIndex) == null && !accessor.isActionItem(it) &&
+                    it.type is LibretroSettingDef.SettingType.Cycle
+            }
+            ?.let { if (videoListForm(it) != null) ValueRowKind.Picker else ValueRowKind.Adjust }
+        InGameSettingsTab.CONTROLS -> when (val item = controlsLayout.itemAtFocusIndex(focusedIndex, controlsVisibility)) {
+            is InGameControlsItem.ControllerType -> controllerPortAt(item)?.let(::controllerTypeForm)?.valueRowKind()
+            InGameControlsItem.GyroAimSensitivity -> ValueRowKind.Adjust
+            InGameControlsItem.SelectAsBack -> enumForm(currentSelectAsBackLabels.value).valueRowKind()
+            else -> null
+        }
+        InGameSettingsTab.CORE_OPTIONS -> coreOptionAt(focusedIndex)?.let(::coreOptionForm)?.valueRowKind()
+    }
+
+    fun rowLeft(): InputResult {
+        if (currentTab == InGameSettingsTab.CORE_OPTIONS) {
+            if (currentPerGameSupported.value && focusedIndex == 0) {
+                return InputResult.handled(SoundType.SILENT)
+            }
+            return stepCoreOption(-1)
+        }
+        if (currentTab == InGameSettingsTab.CONTROLS) {
+            return if (cycleControlsItem(-1)) InputResult.HANDLED else InputResult.UNHANDLED
+        }
+        if (getOverlayEntryAtIndex(focusedIndex) != null) return InputResult.handled(SoundType.SILENT)
+        val setting = getSettingAtIndex(focusedIndex) ?: return InputResult.UNHANDLED
+        if (accessor.isActionItem(setting)) return InputResult.UNHANDLED
+        return accessor.step(setting, -1)
+    }
+
+    fun rowRight(): InputResult {
+        if (currentTab == InGameSettingsTab.CORE_OPTIONS) {
+            if (currentPerGameSupported.value && focusedIndex == 0) {
+                return InputResult.handled(SoundType.SILENT)
+            }
+            val stepped = stepCoreOption(1)
+            return if (stepped.handled) stepped else InputResult.handled(SoundType.SILENT)
+        }
+        if (currentTab == InGameSettingsTab.CONTROLS) {
+            cycleControlsItem(1)
+            return InputResult.HANDLED
+        }
+        if (getOverlayEntryAtIndex(focusedIndex) != null) return InputResult.handled(SoundType.SILENT)
+        val setting = getSettingAtIndex(focusedIndex) ?: return InputResult.HANDLED
+        if (accessor.isActionItem(setting)) return InputResult.HANDLED
+        if (setting.type is LibretroSettingDef.SettingType.Cycle) return accessor.step(setting, 1)
+        return InputResult.HANDLED
+    }
+
+    fun rowHorizontal(direction: Int): InputResult = when (valueEdit.horizontal(focusedValueKind())) {
+        ValueRowHorizontal.Adjust -> valueEditAdjustResult(if (direction < 0) rowLeft() else rowRight())
+        ValueRowHorizontal.Navigate -> plainRowHorizontal(direction)
+        ValueRowHorizontal.Pass -> if (direction < 0) rowLeft() else rowRight()
+    }
+
     val inputHandler = remember {
         object : InputHandler {
             override fun onUp(): InputResult {
@@ -808,6 +874,7 @@ fun InGameSettingsScreen(
                 if (overlayClearFocus != null) return overlayClearInput()
                 if (overlayPageOpen) return overlayPageVertical(-1)
                 if (stripFocused) return InputResult.HANDLED
+                valueEdit.leave()
                 if (focusedIndex == 0) {
                     stripFocused = true
                     return InputResult.HANDLED
@@ -827,6 +894,7 @@ fun InGameSettingsScreen(
                     stripFocused = false
                     return InputResult.HANDLED
                 }
+                valueEdit.leave()
                 val newIndex = com.nendo.argosy.ui.input.InputDispatcher.computeWrappedIndex(
                     focusedIndex, 1, getMaxFocusIndex(), menuWrapMode
                 )
@@ -841,20 +909,7 @@ fun InGameSettingsScreen(
                     return if (switchTabBounded(-1)) InputResult.HANDLED else InputResult.UNHANDLED
                 }
                 if (overlayPageOpen) return overlayPageHorizontal(-1)
-                if (currentTab == InGameSettingsTab.CORE_OPTIONS) {
-                    if (currentPerGameSupported.value && focusedIndex == 0) {
-                        return InputResult.handled(SoundType.SILENT)
-                    }
-                    return stepCoreOption(-1)
-                }
-                if (currentTab == InGameSettingsTab.CONTROLS) {
-                    return if (cycleControlsItem(-1)) InputResult.HANDLED else InputResult.UNHANDLED
-                }
-                if (getOverlayEntryAtIndex(focusedIndex) != null) return InputResult.handled(SoundType.SILENT)
-                val setting = getSettingAtIndex(focusedIndex) ?: return InputResult.UNHANDLED
-                if (accessor.isActionItem(setting)) return InputResult.UNHANDLED
-                if (videoListForm(setting) != null) return listFormAdjust(-1)
-                return accessor.step(setting, -1)
+                return rowHorizontal(-1)
             }
 
             override fun onRight(): InputResult {
@@ -864,23 +919,7 @@ fun InGameSettingsScreen(
                     return if (switchTabBounded(1)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
                 }
                 if (overlayPageOpen) return overlayPageHorizontal(1)
-                if (currentTab == InGameSettingsTab.CORE_OPTIONS) {
-                    if (currentPerGameSupported.value && focusedIndex == 0) {
-                        return InputResult.handled(SoundType.SILENT)
-                    }
-                    val stepped = stepCoreOption(1)
-                    return if (stepped.handled) stepped else InputResult.handled(SoundType.SILENT)
-                }
-                if (currentTab == InGameSettingsTab.CONTROLS) {
-                    cycleControlsItem(1)
-                    return InputResult.HANDLED
-                }
-                if (getOverlayEntryAtIndex(focusedIndex) != null) return InputResult.handled(SoundType.SILENT)
-                val setting = getSettingAtIndex(focusedIndex) ?: return InputResult.HANDLED
-                if (accessor.isActionItem(setting)) return InputResult.HANDLED
-                if (videoListForm(setting) != null) return listFormAdjust(1)
-                if (setting.type is LibretroSettingDef.SettingType.Cycle) return accessor.step(setting, 1)
-                return InputResult.HANDLED
+                return rowHorizontal(1)
             }
 
             override fun onConfirm(): InputResult {
@@ -891,6 +930,7 @@ fun InGameSettingsScreen(
                     return InputResult.HANDLED
                 }
                 if (overlayPageOpen) return overlayPageConfirm()
+                if (valueEdit.confirm(focusedValueKind())) return valueEditResult(valueEdit.editing)
                 when (currentTab) {
                     InGameSettingsTab.VIDEO -> {
                         val overlayEntry = getOverlayEntryAtIndex(focusedIndex)
@@ -952,16 +992,19 @@ fun InGameSettingsScreen(
                     stripFocused = false
                     return InputResult.handled(SoundType.BACK)
                 }
+                if (valueEdit.back()) return valueEditResult(entered = false)
                 currentOnDismiss.value()
                 return InputResult.HANDLED
             }
 
             override fun onPrevSection(): InputResult {
+                valueEdit.leave()
                 if (optionList == null && overlayClearFocus == null) switchTab(-1)
                 return InputResult.HANDLED
             }
 
             override fun onNextSection(): InputResult {
+                valueEdit.leave()
                 if (optionList == null && overlayClearFocus == null) switchTab(1)
                 return InputResult.HANDLED
             }
@@ -1019,6 +1062,7 @@ fun InGameSettingsScreen(
                     .scrollEdgeFade(currentListState, length =Dimens.spacingXl)
                     .focusProperties { canFocus = false }
             ) {
+                CompositionLocalProvider(LocalValueEdit provides valueEdit.takeUnless { overlayPageOpen }) {
                 when (currentTab) {
                     InGameSettingsTab.VIDEO -> if (overlayPageOpen) {
                         InGameOverlayPage(
@@ -1102,6 +1146,7 @@ fun InGameSettingsScreen(
                             onTogglePerGame = onTogglePerGameSettings
                         )
                     }
+                }
                 }
             }
 

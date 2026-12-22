@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,7 +37,13 @@ import com.nendo.argosy.ui.primitives.OverlayTier
 import com.nendo.argosy.ui.primitives.PillRowLayout
 import com.nendo.argosy.ui.primitives.RowChevron
 import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.LocalValueEdit
 import com.nendo.argosy.ui.primitives.SegmentedControl
+import com.nendo.argosy.ui.primitives.ValueEditState
+import com.nendo.argosy.ui.primitives.ValueRowHorizontal
+import com.nendo.argosy.ui.primitives.ValueRowKind
+import com.nendo.argosy.ui.primitives.valueEditAdjustResult
+import com.nendo.argosy.ui.primitives.valueEditResult
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -153,14 +160,29 @@ fun GamesViewSettingsPanel(
     val currentSettings by rememberUpdatedState(settings)
     val currentOnChange by rememberUpdatedState(onChange)
     val currentOnDismiss by rememberUpdatedState(onDismiss)
+    val valueEdit = remember { ValueEditState() }
 
     val inputHandler = remember(controller, buttons) {
         object : CapturingInputHandler {
             private fun focusedRow(): GamesViewSettingRow? =
                 controller.focusIndex.value?.let { currentRows.getOrNull(it.coerceAtMost(currentRows.lastIndex)) }
 
-            private fun moved(delta: Int): InputResult =
-                if (controller.move(delta, currentRows.size)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
+            private fun focusedKind(): ValueRowKind? = when (focusedRow()) {
+                GamesViewSettingRow.LAYOUT,
+                GamesViewSettingRow.DENSITY,
+                GamesViewSettingRow.SCROLL,
+                GamesViewSettingRow.COUNT -> ValueRowKind.Adjust
+                else -> null
+            }
+
+            private fun moved(delta: Int): InputResult {
+                valueEdit.leave()
+                return if (controller.move(delta, currentRows.size)) {
+                    InputResult.HANDLED
+                } else {
+                    InputResult.handled(SoundType.BOUNDARY)
+                }
+            }
 
             private fun step(delta: Int): InputResult {
                 val row = focusedRow() ?: return InputResult.HANDLED
@@ -169,13 +191,20 @@ fun GamesViewSettingsPanel(
                 return InputResult.HANDLED
             }
 
+            private fun horizontal(delta: Int): InputResult = when (valueEdit.horizontal(focusedKind())) {
+                ValueRowHorizontal.Adjust -> valueEditAdjustResult(step(delta))
+                ValueRowHorizontal.Navigate -> InputResult.handled(SoundType.BOUNDARY)
+                ValueRowHorizontal.Pass -> step(delta)
+            }
+
             override fun onUp(): InputResult = moved(-1)
             override fun onDown(): InputResult = moved(1)
-            override fun onLeft(): InputResult = step(-1)
-            override fun onRight(): InputResult = step(1)
+            override fun onLeft(): InputResult = horizontal(-1)
+            override fun onRight(): InputResult = horizontal(1)
 
             override fun onConfirm(): InputResult {
                 val row = focusedRow() ?: return InputResult.HANDLED
+                if (valueEdit.confirm(focusedKind())) return valueEditResult(valueEdit.editing)
                 if (row == GamesViewSettingRow.BUTTONS) {
                     buttons.open()
                     return InputResult.handled(SoundType.OPEN_MODAL)
@@ -186,6 +215,7 @@ fun GamesViewSettingsPanel(
             }
 
             override fun onBack(): InputResult {
+                if (valueEdit.back()) return valueEditResult(entered = false)
                 currentOnDismiss()
                 return InputResult.HANDLED
             }
@@ -212,6 +242,7 @@ fun GamesViewSettingsPanel(
         LaunchedEffect(shownFocus) {
             if (shownFocus >= 0) listState.animateScrollToItemCentered(shownFocus, reduced)
         }
+        CompositionLocalProvider(LocalValueEdit provides valueEdit) {
         Column(modifier = Modifier.fillMaxSize().padding(Dimens.spacingLg)) {
             Text(
                 text = title,
@@ -239,6 +270,7 @@ fun GamesViewSettingsPanel(
                     )
                 }
             }
+        }
         }
     }
     GameButtonOverridesPanel(buttons)

@@ -46,8 +46,8 @@ import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.theme.AccentHue
 import com.nendo.argosy.ui.input.HapticPattern
-import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputDispatcher.Companion.computeWrappedIndex
+import com.nendo.argosy.ui.primitives.ValueEditState
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -169,6 +169,8 @@ class QuickSettingsController(
      * Bumped on each Confirm that lands on a panel row, so a focused enum in list form opens.
      */
     val enumPickerToken: StateFlow<Int> = _enumPickerToken.asStateFlow()
+
+    val valueEdit = ValueEditState(direct = true)
 
     private val device = MutableStateFlow(DeviceSettings())
     private var performance: DevicePerformance? = null
@@ -433,27 +435,13 @@ class QuickSettingsController(
     }
 
     /**
-     * Settles a Right press on a row from its [result]. A press that moved nothing, on a row with
-     * no horizontal control or one already at its last value, moves focus to the page rail. A held
-     * repeat never crosses over.
-     */
-    fun settleRight(result: InputResult): InputResult = settleTowardRail(result)
-
-    /**
      * True while the overlay page has moved the sheet, and its rail with it, to the start edge.
      */
     val railOnStart: Boolean
         get() = overlayPageShown && state.value.overlay.page.focusedGroupOnSheetSide(overlayPage.focus.value)
 
-    private fun settleTowardRail(result: InputResult): InputResult {
-        val moved = result.handled && result.soundOverride != SoundType.BOUNDARY
-        if (moved) return result
-        if (InputDispatcher.currentIsRepeat) {
-            return if (result.handled) result else InputResult.handled(SoundType.SILENT)
-        }
-        _railFocused.update { true }
-        return InputResult.HANDLED
-    }
+    private fun rowHorizontal(delta: Int): InputResult =
+        adjust(delta).takeIf { it.handled } ?: InputResult.handled(SoundType.SILENT)
 
     fun setThemeMode(mode: ThemeMode) {
         scope.launch { displayPreferencesRepository.setThemeMode(mode) }
@@ -922,17 +910,15 @@ class QuickSettingsController(
         override fun onLeft(): InputResult = when {
             _railFocused.value && railOnStart -> InputResult.handled(SoundType.BOUNDARY)
             _railFocused.value -> leaveRail()
-            railOnStart -> settleTowardRail(overlayPage.onLeft())
             overlayPageShown -> overlayPage.onLeft()
-            else -> adjust(-1)
+            else -> rowHorizontal(-1)
         }
 
         override fun onRight(): InputResult = when {
             _railFocused.value && railOnStart -> leaveRail()
             _railFocused.value -> InputResult.handled(SoundType.BOUNDARY)
-            railOnStart -> overlayPage.onRight()
-            overlayPageShown -> settleTowardRail(overlayPage.onRight())
-            else -> settleTowardRail(adjust(1))
+            overlayPageShown -> overlayPage.onRight()
+            else -> rowHorizontal(1)
         }
 
         override fun onPrevSection(): InputResult = cyclePage(-1)

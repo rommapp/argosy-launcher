@@ -47,12 +47,17 @@ object ControllerSeating {
             .mapIndexed { seat, order -> order.copy(port = seat) }
 
     /**
-     * Whether a session should ask every pad for a seat before play starts: more than two pads, or
-     * two with neither built in, and at least one of them without a saved seat.
+     * Whether a session should ask every pad for a seat before play starts: two or more pads are
+     * connected, built-in pads included, and they are not exactly the pads last seated. A pad
+     * added, removed or swapped for another since then asks again.
      */
-    fun shouldPromptForSeats(connected: List<SeatedPad>, savedSeatIds: Set<String>): Boolean {
-        val crowded = connected.size > 2 || (connected.size == 2 && connected.none { it.isBuiltIn })
-        if (!crowded) return false
-        return connected.any { it.controllerId !in savedSeatIds }
-    }
+    fun shouldPromptForSeats(connected: List<SeatedPad>, savedSeatIds: Set<String>): Boolean =
+        connected.size >= 2 && connected.mapTo(mutableSetOf()) { it.controllerId } != savedSeatIds
+
+    /**
+     * The pad a session seats alone as player one, so the saved order shrinks to it: the only
+     * connected pad, when the saved order is anything else. Null when no rewrite is due.
+     */
+    fun soloSeat(connected: List<SeatedPad>, savedSeatIds: Set<String>): SeatedPad? =
+        connected.singleOrNull()?.takeIf { savedSeatIds != setOf(it.controllerId) }
 }

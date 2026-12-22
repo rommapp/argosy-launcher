@@ -3743,13 +3743,26 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private fun promptForSeatsIfNeeded(savedOrder: List<com.nendo.argosy.data.local.entity.ControllerOrderEntity>) {
-        if (isGuestJoinedSession || netplay.inSession || com.nendo.argosy.core.input.VirtualPads.running) return
-        val connected = InputDevice.getDeviceIds().toList()
-            .mapNotNull { InputDevice.getDevice(it) }
-            .filter { it.isPhysicalGamepad() }
-            .map { SeatedPad(controllerIdOf(it), ControllerDetector.isBuiltInPad(it)) }
-            .distinctBy { it.controllerId }
+        if (isGuestJoinedSession || netplay.inSession) return
+        val gatekeeper = com.nendo.argosy.core.input.VirtualPads.status.value
+        val named = if (gatekeeper.running) {
+            gatekeeper.pads.map { SeatedPad(it.controllerId, it.isBuiltIn) to it.name }
+        } else {
+            InputDevice.getDeviceIds().toList()
+                .mapNotNull { InputDevice.getDevice(it) }
+                .filter { it.isPhysicalGamepad() }
+                .map { SeatedPad(controllerIdOf(it), ControllerDetector.isBuiltInPad(it)) to it.name.orEmpty() }
+        }.distinctBy { it.first.controllerId }
+        val connected = named.map { it.first }
         val savedIds = savedOrder.mapTo(mutableSetOf()) { it.controllerId }
+        ControllerSeating.soloSeat(connected, savedIds)?.let { solo ->
+            val name = named.first { it.first == solo }.second
+            lifecycleScope.launch {
+                inputConfigRepository.clearControllerOrder()
+                inputConfigRepository.seatController(solo.controllerId, name, 0)
+            }
+            return
+        }
         if (!ControllerSeating.shouldPromptForSeats(connected, savedIds)) return
         openSeatScreen()
         retroView.suppressAutoResume = true

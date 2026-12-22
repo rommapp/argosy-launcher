@@ -90,7 +90,9 @@ fun ControllerOrderModal(
             val isDown = event.action == KeyEvent.ACTION_DOWN
             if (isDown && event.repeatCount > 0) return@listener true
             if (!isDown && event.action != KeyEvent.ACTION_UP) return@listener true
-            val pad = event.device?.takeIf { it.isPhysicalGamepad() }
+            val pad = event.device?.takeIf {
+                it.isPhysicalGamepad() || com.nendo.argosy.core.input.VirtualPads.physicalBehind(it) != null
+            }
             val outcome = controller.onPadKey(gamepadInputHandler?.mapKeyToEvent(event.keyCode, event.deviceId), isDown, pad)
             playFeedback(outcome)
             if (outcome == SeatKeyOutcome.READY || outcome == SeatKeyOutcome.CLOSE) currentOnDismiss.value()
@@ -201,7 +203,9 @@ private fun SeatCard(
             return@Box
         }
         val context = LocalContext.current
-        val device = remember(holder.deviceId) { holder.deviceId?.let { InputDevice.getDevice(it) } }
+        val device = remember(holder.deviceId) {
+            holder.deviceId?.let { InputDevice.getDevice(it) }?.let { com.nendo.argosy.core.input.heldDeviceOf(it) }
+        }
         val kind = remember(device) { ControllerArt.kindOf(context, device) }
         val builtIn = device != null && ControllerDetector.isBuiltInPad(device)
         val name = if (builtIn) Build.MODEL else holder.name ?: stringResource(R.string.settings_controller_order_default_name)

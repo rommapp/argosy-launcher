@@ -179,6 +179,13 @@ enum class GameDeleteKind { DELETE_DOWNLOAD, DELETE_GAME, UNINSTALL, UNLINK_LAUN
  */
 data class GameOptionsDelete(val kind: GameDeleteKind, val launcherName: String? = null)
 
+/**
+ * Whether Delete uninstalls the game's app. A downloaded APK still waiting to be installed has no
+ * app to uninstall, so Delete removes its file.
+ */
+fun deleteUninstallsApp(isAndroidApp: Boolean, isDownloaded: Boolean, needsInstall: Boolean): Boolean =
+    isAndroidApp && isDownloaded && !needsInstall
+
 enum class GameOptionsResync { NONE, ONLINE, OFFLINE }
 
 /**

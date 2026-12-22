@@ -88,6 +88,15 @@ class HomeGameMenuRemoveFromLibraryTest {
     }
 
     @Test
+    fun `an Android game downloaded but not installed offers to delete its download`() {
+        val apk = homeGame(isDownloaded = true, isAndroidApp = true, needsInstall = true)
+
+        val delete = homeOptionRows(homeMenuState(apk), apk).single { it.id == GameOptionId.DELETE }
+
+        assertEquals(R.string.library_quickmenu_delete_download, delete.label.res)
+    }
+
+    @Test
     fun `favorite and refresh leave the menu open`() {
         val game = homeGame()
         val state = homeMenuState(game)

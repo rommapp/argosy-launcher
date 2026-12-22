@@ -2614,7 +2614,13 @@ class HomeViewModel @Inject constructor(
         openActiveVariant = { gameId -> openActiveVariant(gameId) },
         refreshData = { game -> if (game.isAndroidApp) refreshAndroidGameData(game.id) else refreshGameData(game.id) },
         resyncPlatform = { platformId, platformName -> syncPlatform(platformId, platformName) },
-        delete = { game -> if (game.isAndroidApp && game.isDownloaded) uninstallApp(game) else deleteLocalFile(game.id) },
+        delete = { game ->
+            if (com.nendo.argosy.ui.gameoptions.deleteUninstallsApp(game.isAndroidApp, game.isDownloaded, game.needsInstall)) {
+                uninstallApp(game)
+            } else {
+                deleteLocalFile(game.id)
+            }
+        },
         removeOriginal = { gameId -> removeOriginal(gameId) },
         removeFromHome = { gameId -> removeFromHome(gameId) },
         removeFromLibrary = { gameId -> removeFromLibrary(gameId) },

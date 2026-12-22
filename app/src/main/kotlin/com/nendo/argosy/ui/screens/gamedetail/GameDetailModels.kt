@@ -227,6 +227,7 @@ data class MoreOptionsContext(
     val isRommGame: Boolean = false,
     val isLocalOnly: Boolean = false,
     val isAndroidApp: Boolean = false,
+    val needsInstall: Boolean = false,
     val isSteamGame: Boolean = false,
     val canRemoveFromLibrary: Boolean = false,
     val canManageSaves: Boolean = false,
@@ -278,6 +279,7 @@ fun moreOptionRows(ctx: MoreOptionsContext): List<GameOptionRow> = buildGameOpti
         running = if (ctx.isRunning) GameOptionsRunning(moveTargetScreens = ctx.moveTargetScreens) else null,
         hasSiblingGroup = ctx.hasSiblingGroup,
         delete = when {
+            ctx.needsInstall -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
             !ctx.hasLocalFile && !ctx.isAndroidApp -> null
             ctx.isAndroidApp -> GameOptionsDelete(GameDeleteKind.UNINSTALL)
             ctx.isExternallyManaged -> GameOptionsDelete(GameDeleteKind.UNLINK_LAUNCHER, ctx.managingLauncherName)
@@ -528,6 +530,7 @@ data class GameDetailUiState(
         isRommGame = game?.isRommGame == true,
         isLocalOnly = game?.isLocalOnly == true,
         isAndroidApp = game?.isAndroidApp == true,
+        needsInstall = downloadStatus == GameDownloadStatus.NEEDS_INSTALL,
         isSteamGame = game?.isSteamGame == true,
         canRemoveFromLibrary = game?.canRemoveFromLibrary == true,
         canManageSaves = game?.canManageSaves == true,

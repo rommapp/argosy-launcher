@@ -14,6 +14,7 @@ import com.nendo.argosy.ui.gameoptions.GameOptionsHost
 import com.nendo.argosy.ui.gameoptions.GameOptionsResync
 import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
+import com.nendo.argosy.ui.gameoptions.deleteUninstallsApp
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.running.RunningMoveTarget
 
@@ -51,7 +52,8 @@ internal fun homeGameOptionsContext(
         },
         delete = when {
             !game.hasLocalFile && !game.needsInstall -> null
-            game.isAndroidApp && game.isDownloaded -> GameOptionsDelete(GameDeleteKind.UNINSTALL)
+            deleteUninstallsApp(game.isAndroidApp, game.isDownloaded, game.needsInstall) ->
+                GameOptionsDelete(GameDeleteKind.UNINSTALL)
             game.isUserLibrary -> GameOptionsDelete(GameDeleteKind.DELETE_GAME)
             else -> GameOptionsDelete(GameDeleteKind.DELETE_DOWNLOAD)
         },

@@ -1611,8 +1611,9 @@ class GameDetailViewModel @Inject constructor(
             MoreOptionAction.Delete -> {
                 toggleMoreOptions()
                 val gameUi = _uiState.value.game
+                val needsInstall = _uiState.value.downloadStatus == GameDownloadStatus.NEEDS_INSTALL
                 when {
-                    isAndroidApp -> {
+                    isAndroidApp && !needsInstall -> {
                         val pkg = gameUi?.packageName ?: return
                         downloadDelegate.uninstallAndroidApp(viewModelScope, pkg)
                     }

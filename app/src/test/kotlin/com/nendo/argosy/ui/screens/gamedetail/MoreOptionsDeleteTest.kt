@@ -1,5 +1,10 @@
 package com.nendo.argosy.ui.screens.gamedetail
 
+import com.nendo.argosy.R
+import com.nendo.argosy.ui.gameoptions.GameOptionId
+import io.mockk.every
+import io.mockk.mockk
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -22,6 +27,22 @@ class MoreOptionsDeleteTest {
         )
 
         assertTrue(options.contains(MoreOptionAction.Delete))
+    }
+
+    @Test
+    fun `an android game waiting to be installed offers to delete its download`() {
+        assertEquals(R.string.library_quickmenu_delete_download, androidDeleteLabel(GameDownloadStatus.NEEDS_INSTALL))
+    }
+
+    @Test
+    fun `an installed android game offers to uninstall it`() {
+        assertEquals(R.string.library_quickmenu_uninstall, androidDeleteLabel(GameDownloadStatus.DOWNLOADED))
+    }
+
+    private fun androidDeleteLabel(status: GameDownloadStatus): Int? {
+        val android = mockk<GameDetailUi>(relaxed = true) { every { isAndroidApp } returns true }
+        val context = GameDetailUiState(game = android, downloadStatus = status).moreOptionsContext(hasSteamBackups = false)
+        return moreOptionRows(context).single { it.id == GameOptionId.DELETE }.label.res
     }
 
     @Test

@@ -1590,7 +1590,11 @@ class LibraryViewModel @Inject constructor(
                 closeQuickMenu()
             }
             GameOptionId.DELETE -> {
-                if (game.isAndroidApp) uninstallAndroidApp(game.id) else deleteLocalFile(game.id)
+                if (com.nendo.argosy.ui.gameoptions.deleteUninstallsApp(game.isAndroidApp, game.isDownloaded, game.needsInstall)) {
+                    uninstallAndroidApp(game.id)
+                } else {
+                    deleteLocalFile(game.id)
+                }
                 closeQuickMenu()
             }
             GameOptionId.REMOVE_ORIGINAL -> {

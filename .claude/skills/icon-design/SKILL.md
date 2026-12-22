@@ -25,8 +25,8 @@ looked at on the sheet is not done.
   SVG. A spec default-exports `{ name, body, holes, blend? }` built from
   `scripts/icons/pad-shapes.mjs`:
   - `shape.*` (circle, ellipse, rrect, capsule, poly, path) are body parts in canvas units. They
-    are filled, merged and blended at one shared radius (`parts.blend`), so overlap them freely;
-    that is how the recipes below become one smooth outline.
+    are filled, merged and blended at one shared radius (`blend`). A traced outline goes in as
+    one `shape.path`, and the blend smooths it.
   - `hole.*` (circle, cross, pill, octagon, hook) are exact cut-outs. A hole inside a hole is a
     filled island, which is how a stick nub sits in its octagon gate.
   - `parts.*` are the shared sizes (d-pad, face cluster, stick, small button). Use them unless a
@@ -58,9 +58,8 @@ rest of the set. They are not one-to-one traces. The owner's bounds on both side
 not be generic blobs that all look alike, and must not be "dumbed down" until "it looks like some
 child put it together".
 
-- Construction. Every body is a recognisable construction of simple shapes (the recipes below),
-  joined with smooth blends of one shared radius, never hard seams where two shapes meet. Grips
-  and prongs taper; nothing ends in a blunt blob unless the real controller does.
+- Finish. Outlines are smooth, with no hard seams or steps; grips and prongs taper; nothing ends
+  in a blunt blob unless the real controller does.
 - Shared parts. One d-pad, one face-button size, one stick size and one small-button size for
   every icon, and every body fills about the same area of the canvas whatever the real
   controller's size.
@@ -70,9 +69,24 @@ child put it together".
   octagon gate too.
 - Small system buttons (+, -, Home, PS, Start, the Xbox guide) are plain small circles; their
   place is their identity. The NES and SNES select/start pills stay pills.
-- Photos confirm the overall shape and where features sit. They are not traced for the outline.
+- The outline is traced from a straight-on reference, then cleaned up. Bodies built from
+  circles and bars came out as generic blobs and were rejected; traced outlines were accepted.
+  The method that produced the accepted set:
+  1. Find a clean straight-on reference: a flat drawing on white is best (VerzatileDev's CC0
+     packs on itch.io cover PlayStation, Xbox, NES, SNES, N64 and Joy-Con), otherwise a
+     top-down photo of an all-black pad on a plain light background. Angled or multicoloured
+     photos and busy backgrounds do not mask cleanly.
+  2. Mask it with ImageMagick: flood-fill the background from a corner (white drawings), or
+     threshold by brightness (dark pads), then fill the interior. Watch for shadows joining
+     the mask; mask the bottom at a lower threshold if they do.
+  3. Trace the mask with potrace, scale it into the 96 by 64 box centred on the canvas so the
+     set keeps one visual weight, and blur and re-threshold at the blend radius to smooth it.
+  4. Cut the shared button holes at the positions the reference puts them, read off the
+     reference laid on the 120 by 80 grid.
 
-### Shape recipes
+### What each outline must read as
+
+Check a traced outline against these; they name what makes each one recognisable.
 
 - PlayStation: two circles (d-pad side and button side), a bar joining them across the top, and
   two wings hanging down from below the circles.
@@ -92,8 +106,13 @@ child put it together".
   will. Fix the outline before cutting any holes.
 - Proportions come from the reference photo, not memory. Put the photo beside the icon with
   `--ref` and compare width to height, grip angle and length, and where the sticks and d-pad sit.
-- Cut only the features that tell this controller apart. Leave out shoulder buttons, logos,
-  screws, small labels and anything under about 3 units wide; at 24 dp they turn to noise.
+- Cut only the features that tell this controller apart. Leave out logos, screws, small labels
+  and anything under about 3 units wide; at 24 dp they turn to noise.
+- Hide the triggers, keep the shoulders (owner, 2026-12-22). Shoulder buttons that are part of
+  the outline stay. Triggers that stick up like ears are cut off with one flat horizontal cut
+  just above the shoulder buttons, then the new corners are rounded with a blend of about 2.5
+  units, never left as a hard step. The same flat-cut-and-round fix applies to any top
+  protrusion, such as the SNES shoulder nubs.
 - Holes at least 3 units across, and bridges between holes at least 2.5 units, so nothing closes
   up at 24 dp. Check the 24 dp column for every change.
 - Fill the canvas the way the other icons do: the art spans most of the width and sits centred.

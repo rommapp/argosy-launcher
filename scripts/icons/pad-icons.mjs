@@ -185,6 +185,7 @@ function render(args) {
   const rows = [];
   for (const name of sourceNames(names)) {
     const icon = readSource(name);
+    const cellWidth = Math.ceil(cell * Math.max(1, icon.width / icon.height));
     const tiles = [];
     const tile = (palette, heightDp, disconnected) => {
       const svgFile = join(work, `${name}-${tiles.length}.svg`);
@@ -192,7 +193,7 @@ function render(args) {
       writeFileSync(svgFile, tintedSvg(icon, palette.ink, disconnected, slash, palette.slash));
       execFileSync('rsvg-convert', ['-h', String(Math.round(heightDp * scale)), '-b', 'none', '-o', png, svgFile]);
       const framed = join(work, `${name}-${tiles.length}-tile.png`);
-      magick([png, '-background', palette.surface, '-gravity', 'center', '-extent', `${cell}x${cell}`, framed]);
+      magick([png, '-background', palette.surface, '-gravity', 'center', '-extent', `${cellWidth}x${cell}`, framed]);
       tiles.push(framed);
     };
     PREVIEW_HEIGHTS.forEach((h) => tile(dark, h, false));

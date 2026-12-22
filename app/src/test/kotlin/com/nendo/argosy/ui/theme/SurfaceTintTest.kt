@@ -44,6 +44,16 @@ class SurfaceTintTest {
         assertTrue(full.blue > full.red && full.blue > full.green)
     }
 
+    @Test
+    fun `a small bleed barely moves a coloured surface off its own hue`() {
+        val tealSurface = Color(0xFF14302C)
+        val redHue = 0f
+        val slight = tintSurface(tealSurface, redHue, 10)
+        assertTrue(slight.green > slight.red)
+        val full = tintSurface(tealSurface, redHue, 100)
+        assertTrue(full.red > full.green && full.red > full.blue)
+    }
+
     private companion object {
         const val TOLERANCE = 0.005f
     }

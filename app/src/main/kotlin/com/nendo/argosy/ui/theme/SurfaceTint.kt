@@ -14,7 +14,23 @@ internal fun tintSurface(color: Color, hue: Float, bleed: Int): Color {
     val spread = 1f - abs(2f * lightness - 1f)
     val ownSaturation = if (spread > 0f) ((high - low) / spread).coerceIn(0f, 1f) else 0f
     val saturation = ownSaturation + (1f - ownSaturation) * fraction
-    return hslColor(hue.mod(360f), saturation, lightness, color.alpha)
+    val blendedHue = if (high - low > 0f) lerpHue(hueOf(color, high, low), hue.mod(360f), fraction) else hue.mod(360f)
+    return hslColor(blendedHue, saturation, lightness, color.alpha)
+}
+
+private fun hueOf(color: Color, high: Float, low: Float): Float {
+    val delta = high - low
+    val sector = when (high) {
+        color.red -> ((color.green - color.blue) / delta).mod(6f)
+        color.green -> (color.blue - color.red) / delta + 2f
+        else -> (color.red - color.green) / delta + 4f
+    }
+    return (sector * 60f).mod(360f)
+}
+
+private fun lerpHue(from: Float, to: Float, fraction: Float): Float {
+    val turn = ((to - from + 540f).mod(360f)) - 180f
+    return (from + turn * fraction).mod(360f)
 }
 
 private fun hslColor(hue: Float, saturation: Float, lightness: Float, alpha: Float): Color {

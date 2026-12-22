@@ -2,6 +2,8 @@ package com.nendo.argosy.ui.components
 
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.core.input.VirtualPadStatus
+import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
 import com.nendo.argosy.data.repository.GameOverlayLayoutRepository
 import com.nendo.argosy.ui.common.OverlayPageUi
@@ -57,9 +59,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -145,8 +151,17 @@ class QuickSettingsController(
     private val wrapMode: () -> MenuWrapMode,
     private val scope: CoroutineScope,
     private val deviceDispatcher: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1),
-    private val overlayLive: OverlayLiveSource = OverlayLiveSource.None
+    private val overlayLive: OverlayLiveSource = OverlayLiveSource.None,
+    padStatus: Flow<VirtualPadStatus> = VirtualPads.status
 ) {
+    private val _reseatRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /**
+     * Emits when a player asks to reseat from the Controllers page. The host opens the seat screen
+     * on its own display and closes the panel.
+     */
+    val reseatRequests: SharedFlow<Unit> = _reseatRequests.asSharedFlow()
+
     private val _isOpen = MutableStateFlow(false)
     val isOpen: StateFlow<Boolean> = _isOpen.asStateFlow()
 
@@ -238,13 +253,15 @@ class QuickSettingsController(
     val overlayLiveInputs: StateFlow<OverlayLiveInputs> = overlayLive.inputs()
         .stateIn(scope, SharingStarted.WhileSubscribed(5000), OverlayLiveInputs())
 
+    private val controllers = padStatus.map(::quickControllersOf).distinctUntilChanged()
+
     val state: StateFlow<QuickSettingsState> = combine(
-        combine(preferencesRepository.userPreferences, activeControllerProfiles.active, ::Pair),
+        combine(preferencesRepository.userPreferences, activeControllerProfiles.active, controllers, ::Triple),
         overlay,
         socialRepository.connectionState,
         combine(device, deviceLevels.levels, dualScreen, hardware, ::DeviceReadings),
         combine(power.state, activityWhileOpen, tuningControls.panel, ::PageReadings)
-    ) { (prefs, activeController), overlayUi, social, (deviceSettings, displayLevels, screens, hardwareStats), (powerState, activityState, tuningPanel) ->
+    ) { (prefs, activeController, controllersUi), overlayUi, social, (deviceSettings, displayLevels, screens, hardwareStats), (powerState, activityState, tuningPanel) ->
         val controllerProfile = activeController.profile
         QuickSettingsState(
             themeMode = prefs.display.themeMode,
@@ -283,7 +300,8 @@ class QuickSettingsController(
             powerSleepAvailable = powerState.sleepAvailable,
             openGames = powerState.openGames,
             activity = activityState,
-            tuning = tuningPanel?.toQuickUi()
+            tuning = tuningPanel?.toQuickUi(),
+            controllers = controllersUi
         )
     }.stateIn(
         scope = scope,
@@ -387,6 +405,12 @@ class QuickSettingsController(
         _page.update { page }
         _focusIndex.update { 0 }
         quickFriends.resetFocus()
+    }
+
+    fun requestReseat() {
+        if (state.value.controllers == null) return
+        focusItem(QuickSettingsItem.ControllersReseat)
+        _reseatRequests.tryEmit(Unit)
     }
 
     fun openOverlayPage() {
@@ -795,6 +819,10 @@ class QuickSettingsController(
             QuickSettingsItem.OverlayCustomize -> {
                 openOverlayPage()
                 InputResult.HANDLED
+            }
+            QuickSettingsItem.ControllersReseat -> {
+                requestReseat()
+                InputResult.handled(SoundType.OPEN_MODAL)
             }
             QuickSettingsItem.PowerSleep -> {
                 power.sleep(onDismiss)

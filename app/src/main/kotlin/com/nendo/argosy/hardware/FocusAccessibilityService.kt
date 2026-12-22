@@ -450,7 +450,8 @@ class FocusAccessibilityService : AccessibilityService() {
         private val ARGOSY_INPUT_SURFACES = setOf(
             ArgosyActivity::class.java.name,
             LibretroActivity::class.java.name,
-            PlayerActivity::class.java.name
+            PlayerActivity::class.java.name,
+            com.nendo.argosy.ui.screens.seating.ControllerSeatingActivity::class.java.name
         ) + GameSlots.activities.map { it.name }
 
         var instance: FocusAccessibilityService? = null

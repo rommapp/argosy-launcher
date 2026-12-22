@@ -55,7 +55,9 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
         vm._uiState.update { it.copy(previewGame = previewGame) }
     }.launchIn(vm.viewModelScope)
 
-    vm.controlsDelegate.state.onEach { controls ->
+    combine(vm.controlsDelegate.state, vm.virtualControllers.state) { controls, virtualControllers ->
+        controls.copy(virtualControllers = virtualControllers)
+    }.onEach { controls ->
         vm._uiState.update { it.copy(controls = controls) }
     }.launchIn(vm.viewModelScope)
 

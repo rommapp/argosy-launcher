@@ -184,6 +184,7 @@ class SettingsViewModel @Inject constructor(
     val driversDelegate: com.nendo.argosy.ui.screens.settings.delegates.DriversSettingsDelegate,
     val emulatorOptionsDelegate: com.nendo.argosy.ui.screens.settings.delegates.EmulatorOptionsDelegate,
     val aboutTools: com.nendo.argosy.ui.screens.settings.delegates.AboutToolsDelegate,
+    val virtualControllers: com.nendo.argosy.ui.screens.settings.delegates.VirtualControllersDelegate,
     internal val modalResetSignal: ModalResetSignal,
     internal val gradientColorExtractor: GradientColorExtractor,
     internal val coreManager: LibretroCoreManager,
@@ -357,6 +358,7 @@ class SettingsViewModel @Inject constructor(
 
     init {
         aboutTools.bind(viewModelScope)
+        virtualControllers.bind(viewModelScope)
         routeObserveDelegateStates(this)
         routeObserveDelegateEvents(this)
         routeObserveModalResetSignal(this)

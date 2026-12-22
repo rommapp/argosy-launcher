@@ -92,6 +92,11 @@ class VpadSessionPublisher @Inject constructor(
      */
     val accessibilityBound: StateFlow<Boolean> = _accessibilityBound.asStateFlow()
 
+    /**
+     * The external emulator in front during its own session, or null while anything else is.
+     */
+    val externalInFront: StateFlow<ExternalFront?> = externalFront.asStateFlow()
+
     fun onAccessibilityBound(bound: Boolean) {
         _accessibilityBound.value = bound
         if (!bound) {

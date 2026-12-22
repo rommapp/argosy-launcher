@@ -193,6 +193,7 @@ class QuickPanelOverlay @Inject constructor(
         val windowContext = windowContextFor(displayId) ?: return false
         val next = Session(
             windowContext,
+            displayId,
             resultOwner ?: DeclinedResultRegistryOwner(),
             tuningControls ?: tuningSession,
             overlayLive ?: OverlayLiveSource.of(playSessionTracker.get())
@@ -242,6 +243,7 @@ class QuickPanelOverlay @Inject constructor(
 
     private inner class Session(
         private val windowContext: Context,
+        private val displayId: Int,
         private val resultOwner: ActivityResultRegistryOwner,
         private val tuningControls: com.nendo.argosy.hardware.PerformanceTuningControls,
         private val overlayLive: OverlayLiveSource
@@ -327,6 +329,12 @@ class QuickPanelOverlay @Inject constructor(
             }
             settings.setOpen(true)
             dispatcher.subscribeDrawer(router)
+            scope.launch {
+                settings.reseatRequests.collect {
+                    hide()
+                    com.nendo.argosy.ui.screens.seating.ControllerSeatingActivity.launchOnDisplay(context, displayId)
+                }
+            }
             val view = ComposeView(windowContext).apply {
                 setViewTreeLifecycleOwner(owner)
                 setViewTreeSavedStateRegistryOwner(owner)

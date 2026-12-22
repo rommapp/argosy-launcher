@@ -2036,8 +2036,8 @@
     <string name="ui_launch_overlay_makeroom_closed">Closed</string>
     <!-- Title of the note shown before launch when an emulator still needs its game folder picked inside it before saves can sync. %1$s is the emulator's name; leave it untranslated. -->
     <string name="ui_launch_overlay_setup_folder_title">Set Up %1$s for Save Sync</string>
-    <!-- Body of that note. %1$s is the emulator's name, %2$s the game folder, such as Games/snes. "Game > Load > Pick Folder" names menus inside the emulator, which is in English; keep it as is. -->
-    <string name="ui_launch_overlay_setup_folder_message">%1$s can only save beside games in a folder it was given. In %1$s, open Game > Load > Pick Folder and choose %2$s. Until then, this game\'s saves don\'t sync.</string>
+    <!-- Body of that note. %1$s is the emulator's name, %2$s the platform's game folder that holds every game of that platform, such as Games/snes. "Game > Load > Pick Folder" names menus inside the emulator, which is in English; keep it as is. -->
+    <string name="ui_launch_overlay_setup_folder_message">%1$s can only save beside games in a folder it was given. In %1$s, open Game > Load > Pick Folder and choose %2$s. Picking it once covers every game inside it. Until then, this game\'s saves don\'t sync.</string>
     <!-- Choice that starts the game anyway. -->
     <string name="ui_launch_overlay_setup_folder_play_label">Play Now</string>
     <!-- Second line under that choice. -->
@@ -2916,6 +2916,20 @@
     <string name="ui_client_cert_password_error_expired">This certificate has expired.</string>
     <!-- Error: the device keystore refused the key. RSA and EC are key algorithm names, do not translate. -->
     <string name="ui_client_cert_password_error_unsupported_key">This device cannot store this key type. Use an RSA or EC key.</string>
+
+    <!-- Quick panel Controllers page (ui/components/QuickControllersRows.kt) -->
+    <!-- Title of the quick panel page listing which controller plays as each player. Noun, plural. -->
+    <string name="ui_quick_settings_page_controllers">Controllers</string>
+    <!-- Section heading on the Controllers page over the four player rows. Noun, plural. Shown in capitals. -->
+    <string name="ui_quick_settings_group_controller_seats">Players</string>
+    <!-- Row label for one player slot on the Controllers page. %1$d is the player number, 1 to 4. -->
+    <string name="ui_quick_settings_controllers_player">Player %1$d</string>
+    <!-- Value of a player row on the Controllers page when no controller plays as that player. -->
+    <string name="ui_quick_settings_controllers_open_seat">No controller</string>
+    <!-- Value of a player row on the Controllers page when the controller reports no name. -->
+    <string name="ui_quick_settings_controllers_default_name">Controller</string>
+    <!-- Row on the Controllers page that opens the screen where each player presses a button to pick their player number. Verb phrase. -->
+    <string name="ui_quick_settings_controllers_reseat">Choose players again</string>
 
     <!-- Quick panel Power page (ui/components/QuickPowerRows.kt) -->
     <!-- Title of the quick panel page with sleep, restart and power off. Noun. -->

@@ -162,6 +162,31 @@ class ControllerSeatControllerTest {
     }
 
     @Test
+    fun `the D-pad walks the seats and the ready line and wraps`() {
+        assertEquals(null, seats.state.value.focus)
+        assertEquals(SeatKeyOutcome.MOVED, press(GamepadEvent.Right, null))
+        assertEquals(0, seats.state.value.focus)
+        press(GamepadEvent.Left, null)
+        assertEquals(READY_FOCUS, seats.state.value.focus)
+        press(GamepadEvent.Left, null)
+        assertEquals(READY_FOCUS - 1, seats.state.value.focus)
+        press(GamepadEvent.Down, null)
+        assertEquals(READY_FOCUS, seats.state.value.focus)
+        press(GamepadEvent.Up, null)
+        assertEquals(0, seats.state.value.focus)
+    }
+
+    @Test
+    fun `A from a remote frees the focused taken seat and finishes on an empty one`() {
+        press(GamepadEvent.Confirm, padA)
+        press(GamepadEvent.Up, null)
+
+        assertEquals(SeatKeyOutcome.RELEASED, press(GamepadEvent.Confirm, null))
+        assertEquals(empty, seats.state.value.seats)
+        assertEquals(SeatKeyOutcome.READY, press(GamepadEvent.Confirm, null))
+    }
+
+    @Test
     fun `other buttons and key releases change nothing`() {
         assertEquals(SeatKeyOutcome.NONE, press(GamepadEvent.ContextMenu, padA))
         assertEquals(SeatKeyOutcome.NONE, release(GamepadEvent.Confirm, padA))

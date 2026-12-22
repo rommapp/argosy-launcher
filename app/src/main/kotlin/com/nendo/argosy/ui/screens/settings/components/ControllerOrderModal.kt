@@ -69,7 +69,12 @@ import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
 import com.nendo.argosy.ui.input.ModalPresenceEffect
+import com.nendo.argosy.ui.components.Scrim
+import com.nendo.argosy.ui.components.rememberOverlayDepth
+import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.InputGlyph
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.theme.overlayDim
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -80,14 +85,16 @@ private const val PLAYER_DOT_COUNT = 4
 /**
  * Full-screen controller seating. [onDismiss] runs when a player finishes; [onCancel] runs when B
  * comes from a pad without a seat. [drawsOwnFooter] is for hosts without the app's root guide bar,
- * such as the game screen; everywhere else the hints go to that bar.
+ * such as the game screen; everywhere else the hints go to that bar. [overGame] draws the seats
+ * over a shade of the game behind them in place of an opaque surface.
  */
 @Composable
 fun ControllerOrderModal(
     controller: ControllerSeatController,
     onDismiss: () -> Unit,
     onCancel: () -> Unit = onDismiss,
-    drawsOwnFooter: Boolean = false
+    drawsOwnFooter: Boolean = false,
+    overGame: Boolean = false
 ) {
     ModalPresenceEffect()
     val state by controller.state.collectAsState()
@@ -121,12 +128,28 @@ fun ControllerOrderModal(
     }
 
     val theme = LocalArgosyTheme.current
+    if (overGame) {
+        val depth = rememberOverlayDepth()
+        Scrim(color = overlayDim(theme.isDark, depth), modifier = Modifier.fillMaxSize(), depth = depth) {
+            SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize())
+        }
+    } else {
+        SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize().background(theme.surfaceBase))
+    }
+}
+
+@Composable
+private fun SeatScreen(
+    controller: ControllerSeatController,
+    state: ControllerSeatState,
+    onDismiss: () -> Unit,
+    drawsOwnFooter: Boolean,
+    modifier: Modifier
+) {
+    val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(theme.surfaceBase)
-            .clickableNoFocus {},
+        modifier = modifier.clickableNoFocus {},
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -154,6 +177,7 @@ fun ControllerOrderModal(
                 SeatCard(
                     port = port,
                     holder = holder,
+                    focused = state.focus == port,
                     unplugged = holder != null && holder.controllerId in state.unplugged,
                     onRelease = { controller.releaseSeat(port) },
                     modifier = Modifier
@@ -169,7 +193,11 @@ fun ControllerOrderModal(
             template = stringResource(R.string.settings_controller_order_ready, GLYPH_1),
             glyphs = listOf(InputButton.A),
             style = type.row,
-            modifier = Modifier.clickableNoFocus { onDismiss() }
+            modifier = Modifier
+                .clip(RoundedCornerShape(Dimens.radiusControl))
+                .argosyFocusIndicators(state.focus == READY_FOCUS, FocusIndicators.Ring, shape = RoundedCornerShape(Dimens.radiusControl))
+                .clickableNoFocus { onDismiss() }
+                .padding(Dimens.spacingSm)
         )
         Spacer(modifier = Modifier.weight(1f))
         val hints = listOf(
@@ -190,6 +218,7 @@ private fun playFeedback(outcome: SeatKeyOutcome) {
         SeatKeyOutcome.CLAIMED, SeatKeyOutcome.READY -> GamepadEvent.Confirm
         SeatKeyOutcome.CLOSE, SeatKeyOutcome.RELEASED -> GamepadEvent.Back
         SeatKeyOutcome.CLEARED -> GamepadEvent.SecondaryAction
+        SeatKeyOutcome.MOVED -> GamepadEvent.Right
         SeatKeyOutcome.NONE -> return
     }
     DualScreenManagerHolder.instance?.inputFeedback?.play(event, InputResult.HANDLED)
@@ -199,6 +228,7 @@ private fun playFeedback(outcome: SeatKeyOutcome) {
 private fun SeatCard(
     port: Int,
     holder: SeatHolder?,
+    focused: Boolean,
     unplugged: Boolean,
     onRelease: () -> Unit,
     modifier: Modifier = Modifier
@@ -207,7 +237,7 @@ private fun SeatCard(
     val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusContainer)
     val ink = theme.textPrimary
-    val base = modifier.clip(shape)
+    val base = modifier.clip(shape).argosyFocusIndicators(focused, FocusIndicators.Ring, shape = shape)
     val card = if (holder != null) {
         base.background(theme.surfaceRaised).clickableNoFocus(onClick = onRelease)
     } else {
@@ -290,7 +320,7 @@ private fun PlayerDots(port: Int) {
 private data class PadBatteryReading(val level: Int, val isCharging: Boolean)
 
 @Composable
-private fun PadBattery(device: InputDevice?, tint: Color) {
+internal fun PadBattery(device: InputDevice?, tint: Color) {
     var reading by remember(device) { mutableStateOf<PadBatteryReading?>(null) }
     LaunchedEffect(device) {
         reading = withContext(Dispatchers.IO) { device?.let(::readPadBattery) }

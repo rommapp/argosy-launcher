@@ -44,11 +44,16 @@ fun seatedControllerIdOf(device: InputDevice): String =
  */
 fun heldDeviceOf(device: InputDevice): InputDevice {
     val pad = VirtualPads.physicalBehind(device) ?: return device
-    return InputDevice.getDeviceIds().asSequence()
-        .mapNotNull { InputDevice.getDevice(it) }
-        .firstOrNull { it.descriptor == pad.descriptor && !it.isArgosyVirtual() }
-        ?: device
+    return physicalDeviceOf(pad.descriptor) ?: device
 }
+
+/**
+ * The input device Android lists for a grabbed pad's [descriptor], or null when it lists none.
+ */
+fun physicalDeviceOf(descriptor: String): InputDevice? =
+    InputDevice.getDeviceIds().asSequence()
+        .mapNotNull { InputDevice.getDevice(it) }
+        .firstOrNull { it.descriptor == descriptor && !it.isArgosyVirtual() }
 
 /**
  * The pads a seating counts right now, built-in pads included: the gatekeeper's grabbed pads while

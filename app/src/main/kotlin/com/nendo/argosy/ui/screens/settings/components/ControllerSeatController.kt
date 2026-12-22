@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.settings.components
 
 import android.view.InputDevice
 import com.nendo.argosy.core.input.ControllerDetector
+import com.nendo.argosy.core.input.GrabbedPad
 import com.nendo.argosy.core.input.heldDeviceOf
 import com.nendo.argosy.core.input.seatedControllerIdOf
 import com.nendo.argosy.data.repository.InputConfigRepository
@@ -27,16 +28,28 @@ data class SeatHolder(
 
 /**
  * The seat screen's seats. [unplugged] holds seated pads that have left and keep their seat until
- * [UNPLUG_GRACE_MS] passes.
+ * [UNPLUG_GRACE_MS] passes. [focus] is the seat a remote or D-pad points at, [READY_FOCUS] for
+ * the ready line, or null before the D-pad is used.
  */
 data class ControllerSeatState(
     val seats: List<SeatHolder?> = List(ControllerSeating.PORT_COUNT) { null },
-    val unplugged: Set<String> = emptySet()
+    val unplugged: Set<String> = emptySet(),
+    val focus: Int? = null
 )
 
 const val UNPLUG_GRACE_MS = 10_000L
+const val READY_FOCUS = ControllerSeating.PORT_COUNT
 
-enum class SeatKeyOutcome { NONE, CLAIMED, RELEASED, CLEARED, READY, CLOSE }
+enum class SeatKeyOutcome { NONE, CLAIMED, RELEASED, CLEARED, READY, CLOSE, MOVED }
+
+/**
+ * The seats the daemon's pads hold now, indexed by port, for reopening the seat screen after a
+ * seated pad left.
+ */
+fun seatsHeldBy(pads: List<GrabbedPad>): List<SeatHolder?> =
+    List(ControllerSeating.PORT_COUNT) { port ->
+        pads.firstOrNull { it.player == port + 1 }?.let { SeatHolder(it.controllerId, it.name, builtIn = it.isBuiltIn) }
+    }
 
 fun claimSeat(seats: List<SeatHolder?>, holder: SeatHolder): List<SeatHolder?> {
     if (seats.any { it?.controllerId == holder.controllerId }) return seats
@@ -49,7 +62,9 @@ fun claimSeat(seats: List<SeatHolder?>, holder: SeatHolder): List<SeatHolder?> {
  * Switch-style seating: a controller takes the next open seat with L and R held together, or
  * with A, and a connected controller nobody seats stays out of play. A on a seated controller
  * finishes. Each change is written to the saved controller order, with the pads connected at the
- * time as the seat roster. A seated pad that leaves keeps its seat for [UNPLUG_GRACE_MS].
+ * time as the seat roster. A seated pad that leaves keeps its seat for [UNPLUG_GRACE_MS]. The
+ * D-pad moves [ControllerSeatState.focus]; A from a source that is not a controller, such as a TV
+ * remote, frees the focused seat when it is taken and finishes otherwise.
  */
 class ControllerSeatController(
     private val repository: InputConfigRepository,
@@ -65,10 +80,16 @@ class ControllerSeatController(
     private var presence: Job? = null
     private val unplugTimers = mutableMapOf<String, Job>()
 
-    fun open() {
+    /**
+     * Opens the seat screen. With [keeping], the screen starts with those seats taken and later
+     * changes edit the saved order; without it, the first claim replaces the saved order.
+     */
+    fun open(keeping: List<SeatHolder?>? = null) {
         close()
-        replacesSavedOrder = true
-        _state.value = ControllerSeatState()
+        replacesSavedOrder = keeping == null
+        _state.value = keeping
+            ?.let { seats -> ControllerSeatState(seats = List(ControllerSeating.PORT_COUNT) { seats.getOrNull(it) }) }
+            ?: ControllerSeatState()
         presence = scope.launch {
             repository.observeSeatPads().collect { pads -> onPadsPresent(pads.mapTo(mutableSetOf()) { it.controllerId }) }
         }
@@ -121,6 +142,10 @@ class ControllerSeatController(
         }
         if (!isDown) return SeatKeyOutcome.NONE
         return when (event) {
+            GamepadEvent.Left -> moveFocus(-1)
+            GamepadEvent.Right -> moveFocus(1)
+            GamepadEvent.Up -> if ((_state.value.focus ?: READY_FOCUS) == READY_FOCUS) focusOn(0) else SeatKeyOutcome.NONE
+            GamepadEvent.Down -> if (_state.value.focus != READY_FOCUS) focusOn(READY_FOCUS) else SeatKeyOutcome.NONE
             GamepadEvent.Back -> if (pad != null && isSeated(pad.controllerId)) {
                 release(pad.controllerId)
                 SeatKeyOutcome.RELEASED
@@ -132,6 +157,10 @@ class ControllerSeatController(
                 SeatKeyOutcome.CLEARED
             }
             GamepadEvent.Confirm -> when {
+                pad == null && focusedSeat() != null -> {
+                    focusedSeat()?.let(::releaseSeat)
+                    SeatKeyOutcome.RELEASED
+                }
                 pad == null || isSeated(pad.controllerId) -> {
                     writeRoster()
                     SeatKeyOutcome.READY
@@ -148,6 +177,18 @@ class ControllerSeatController(
         heldShoulders[pad.controllerId] = now
         val chord = isDown && GamepadEvent.PrevSection in now && GamepadEvent.NextSection in now
         return if (chord) claim(pad) else SeatKeyOutcome.NONE
+    }
+
+    private fun moveFocus(delta: Int): SeatKeyOutcome =
+        focusOn(((_state.value.focus ?: READY_FOCUS) + delta).mod(READY_FOCUS + 1))
+
+    private fun focusOn(focus: Int): SeatKeyOutcome {
+        _state.update { it.copy(focus = focus) }
+        return SeatKeyOutcome.MOVED
+    }
+
+    private fun focusedSeat(): Int? = _state.value.let { state ->
+        state.focus?.takeIf { state.seats.getOrNull(it) != null }
     }
 
     private fun isSeated(controllerId: String): Boolean =

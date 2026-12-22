@@ -585,7 +585,9 @@ data class ControlsState(
     val navRingHidden: Set<String> = emptySet(),
     val drawerHiddenPages: Set<String> = emptySet(),
     val showDrawerPagesModal: Boolean = false,
-    val drawerPagesFocusIndex: Int = 0
+    val drawerPagesFocusIndex: Int = 0,
+    val virtualControllers: com.nendo.argosy.ui.screens.settings.delegates.VirtualControllersUi =
+        com.nendo.argosy.ui.screens.settings.delegates.VirtualControllersUi()
 ) {
     val navRingVisible: List<String>
         get() = com.nendo.argosy.ui.navigation.NavRing.visible(navRingRoutes, navRingHidden)

@@ -304,11 +304,9 @@ internal class ConfigWriteEngine(
 
     private inner class RootChannel : ConfigFileChannel {
         override suspend fun stop(packageName: String): Boolean {
-            val pkg = RootShell.quote(packageName)
             repeat(STOP_CHECKS) { attempt ->
                 if (attempt > 0) pause(STOP_RETRY_MS)
-                val result = root.run(CleanerLists.unlisted(packageName, "am force-stop $pkg") + "pidof $pkg\nexit 0")
-                    ?: return false
+                val result = root.run(ConfigRootScripts.stop(packageName)) ?: return false
                 if (result.output.all { it.isBlank() }) return true
             }
             return false
@@ -367,6 +365,11 @@ internal object ConfigRootScripts {
     const val WORK_DIR = "emulator-config"
     private const val TEMP_SUFFIX = ".argosy-tmp"
     private const val READ_PREFIX = "read-"
+
+    fun stop(packageName: String): String {
+        val pkg = RootShell.quote(packageName)
+        return CleanerLists.unlisted(packageName, "am force-stop $pkg") + "pidof $pkg\nexit 0"
+    }
 
     /**
      * [path] read through [runner] by way of a staging copy in [workDir].

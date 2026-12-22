@@ -775,6 +775,9 @@ fun SettingsScreen(
         )
 
         com.nendo.argosy.ui.screens.settings.components.AboutToolsOverlays(tools = viewModel.aboutTools)
+        com.nendo.argosy.ui.screens.settings.components.VirtualControllersOverlays(
+            controllers = viewModel.virtualControllers
+        )
 
         uiState.rootScriptDialog?.let { dialog ->
             com.nendo.argosy.ui.screens.settings.dialogs.RootScriptDialog(

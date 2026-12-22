@@ -105,6 +105,8 @@ import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.data.repository.InputSource
 import com.nendo.argosy.ui.screens.settings.components.ScopedMapping
+import com.nendo.argosy.ui.screens.settings.components.SeatHolder
+import com.nendo.argosy.ui.screens.settings.components.seatsHeldBy
 import com.nendo.argosy.data.repository.MappingPlatforms
 import com.nendo.argosy.data.repository.RetroButton
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
@@ -325,6 +327,7 @@ open class LibretroActivity : ComponentActivity() {
     }
     private var seatPromptVisible by mutableStateOf(false)
     private var seatPromptAtLaunch = false
+    private val seatLoss = com.nendo.argosy.core.input.SeatLossWatch()
     private var quickPanelOpen by mutableStateOf(false)
     private var resumeOverlayOpen by mutableStateOf(false)
     private lateinit var hotkeyDispatcher: LibretroHotkeyDispatcher
@@ -871,6 +874,11 @@ open class LibretroActivity : ComponentActivity() {
                     }
                 }
                 launch { connectedControllerTracker.controllers.collect { controllerNotices.onControllers(it) } }
+                launch {
+                    seatLoss.run(com.nendo.argosy.core.input.VirtualPads.status, kotlinx.coroutines.flow.flowOf(true)) {
+                        openSeatScreenForLostPad()
+                    }
+                }
             }
         }
     }
@@ -2121,7 +2129,8 @@ open class LibretroActivity : ComponentActivity() {
                         controller = controllerSeats,
                         onDismiss = ::closeSeatPrompt,
                         onCancel = ::cancelSeatPrompt,
-                        drawsOwnFooter = true
+                        drawsOwnFooter = true,
+                        overGame = true
                     )
                 }
                 if (returnPromptVisible) {
@@ -3800,10 +3809,18 @@ open class LibretroActivity : ComponentActivity() {
         }
     }
 
-    private fun openSeatScreen(atLaunch: Boolean = false) {
+    private fun openSeatScreen(atLaunch: Boolean = false, keeping: List<SeatHolder?>? = null) {
         seatPromptAtLaunch = atLaunch
-        controllerSeats.open()
+        controllerSeats.open(keeping)
         seatPromptVisible = true
+    }
+
+    private fun openSeatScreenForLostPad() {
+        if (seatPromptVisible || !firstFrameRendered || isGuestJoinedSession) return
+        if (::netplay.isInitialized && netplay.inSession) return
+        openSeatScreen(keeping = seatsHeldBy(VirtualPads.status.value.pads))
+        retroView.suppressAutoResume = true
+        retroView.pauseEmulation()
     }
 
     private fun closeSeatPrompt() {

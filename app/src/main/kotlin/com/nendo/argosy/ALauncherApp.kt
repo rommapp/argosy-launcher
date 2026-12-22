@@ -197,7 +197,13 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var vpadSessionPublisher: dagger.Lazy<com.nendo.argosy.hardware.pad.VpadSessionPublisher>
 
     @Inject
+    lateinit var virtualControllersSwitch: dagger.Lazy<com.nendo.argosy.hardware.pad.VirtualControllersSwitch>
+
+    @Inject
     lateinit var seatPromptRefresh: dagger.Lazy<com.nendo.argosy.hardware.pad.SeatPromptRefresh>
+
+    @Inject
+    lateinit var seatLossPrompter: dagger.Lazy<com.nendo.argosy.hardware.pad.SeatLossPrompter>
 
     @Inject
     lateinit var siblingGroupRepository: com.nendo.argosy.data.repository.SiblingGroupRepository
@@ -315,12 +321,13 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         emulatorDetector.watchInstalls(appScope, appsRepository.packageChanges)
         emulatorChoiceIdBackfill.start(appScope)
         appScope.launch {
-            com.nendo.argosy.hardware.vpad.VpadLauncher.start(this@ArgosyApp)
+            virtualControllersSwitch.get().startDaemon()
             privilegedAccess.state
                 .map { it.reach == com.nendo.argosy.data.model.PrivilegedReach.ROOT }
                 .distinctUntilChanged()
-                .collect { rooted -> if (rooted) com.nendo.argosy.hardware.vpad.VpadLauncher.start(this@ArgosyApp) }
+                .collect { rooted -> if (rooted) virtualControllersSwitch.get().startDaemon() }
         }
+        virtualControllersSwitch.get().start(appScope)
         if (com.nendo.argosy.data.update.BuildChannel.selfUpdates) {
             UpdateCheckWorker.schedule(this)
             appUpdateManager.startupPass()
@@ -348,6 +355,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         savedPadSeatsPublisher.get().start()
         vpadSessionPublisher.get().start()
         seatPromptRefresh.get().start()
+        seatLossPrompter.get().start()
         gameSessionAudioCoordinator.get().start()
         steamSaveBackupTriggers.get().start()
         clientCertCoordinator.start()

@@ -88,7 +88,7 @@ class SettingsBackupKeysTest {
         "performance_tuning_restore_fan_mode", "performance_tuning_restore_fan_duty",
         "performance_tuning_restore_refresh_hz",
         "performance_root_granted", "shizuku_access_enabled", "privileged_access_prompt_answered",
-        "builtin_mic_permission_asked"
+        "builtin_mic_permission_asked", "virtual_controllers_enabled"
     )
 
     private val perDeviceScreenChoices = setOf(

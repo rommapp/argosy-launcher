@@ -163,9 +163,11 @@ class GameLauncher @Inject constructor(
     private val emulatorResolver: EmulatorResolver,
     private val keepAlivePolicy: com.nendo.argosy.data.emulator.background.KeepAlivePolicy,
     private val emulatorEditLocks: com.nendo.argosy.data.emulator.config.EmulatorEditLocks,
+    private val documentTreeGrants: DocumentTreeGrantReader,
     private val peanutsBuilds: dagger.Lazy<PeanutsBuilds>,
     private val steamSaveBackups: dagger.Lazy<com.nendo.argosy.data.sync.steam.SteamSaveBackupTriggers>,
-    private val playSessionTracker: dagger.Lazy<PlaySessionTracker>
+    private val playSessionTracker: dagger.Lazy<PlaySessionTracker>,
+    private val controllerBindings: dagger.Lazy<com.nendo.argosy.data.emulator.config.binding.ControllerBindings>
 ) {
     private val retroArchCores = RetroArchCoreResolver(emulatorConfigDao)
 
@@ -1015,6 +1017,7 @@ class GameLauncher @Inject constructor(
             return buildBuiltInIntent(romFile, game, variantFileId, discM3uPath)
         }
 
+        if (!forResume) controllerBindings.get().ensureForLaunch(emulator.id, emulator.packageName)
         val built = buildEffectiveCommand(emulator, romFile, game, forResume) ?: return null
         val command = built.pinnedPastPathPattern(romFile.extension) { path -> resolveViewActivity(built, path) }
         return dispatch(command)
@@ -1154,7 +1157,12 @@ class GameLauncher @Inject constructor(
                     ?: emulatorConfigDao.getDefaultForPlatform(game.platformId)
                 val legacyUseFileUri = platformConfig?.useFileUri == true
                 val effectiveConfig = if (legacyUseFileUri) config.copy(useFileUri = true) else config
-                commandForCustom(emulator, romFile, game.platformSlug, effectiveConfig, forResume, game.titleId)
+                val grantedTrees = if (effectiveConfig.documentInRomFolderTree) {
+                    documentTreeGrants.treesHeldBy(emulator.packageName).orEmpty()
+                } else {
+                    emptyList()
+                }
+                commandForCustom(emulator, romFile, game.platformSlug, effectiveConfig, forResume, grantedTrees, game.titleId)
             }
             is LaunchConfig.RetroArch -> commandForRetroArch(emulator, romFile, game, config, forResume)
             is LaunchConfig.CustomScheme -> commandForCustomScheme(emulator, romFile, config, forResume)
@@ -1372,10 +1380,10 @@ class GameLauncher @Inject constructor(
         forResume: Boolean
     ): EffectiveLaunchCommand? {
         val retroArchPackage = emulator.packageName
-        val dataDir = "/data/data/$retroArchPackage"
+        val dataDir = RetroArchLaunchPaths.dataDir(retroArchPackage)
         val primaryRoot = StoragePathUtils.primaryExternalRoot
-        val externalDir = "$primaryRoot/Android/data/$retroArchPackage/files"
-        val configPath = "$externalDir/retroarch.cfg"
+        val externalDir = RetroArchLaunchPaths.externalDir(retroArchPackage)
+        val configPath = RetroArchLaunchPaths.configFile(retroArchPackage)
 
         Logger.debug(TAG, "RetroArch: package=$retroArchPackage, activity=${config.activityClass}")
 
@@ -1468,6 +1476,7 @@ class GameLauncher @Inject constructor(
         platformSlug: String,
         config: LaunchConfig.Custom,
         forResume: Boolean,
+        grantedTrees: List<GrantedTree>,
         titleId: String? = null
     ): EffectiveLaunchCommand? {
         if (config.useFileUri && emulator.launchAction == Intent.ACTION_VIEW) {
@@ -1562,7 +1571,7 @@ class GameLauncher @Inject constructor(
             val document = when {
                 !bindsDocument -> null
                 documentUri != null -> documentUri
-                config.documentInRomFolderTree -> getRomFolderTreeDocumentUri(romFile)
+                config.documentInRomFolderTree -> getRomFolderTreeDocumentUri(romFile, grantedTrees)
                 else -> getDocumentUri(romFile)
             }
             val notGranted = config.defaultDataBinding == RomBindingFormat.ABSOLUTE_PATH || document != null
@@ -1615,7 +1624,7 @@ class GameLauncher @Inject constructor(
             }
             RomBindingFormat.DOCUMENT_URI -> {
                 val docUri = documentUri ?: if (config.documentInRomFolderTree) {
-                    getRomFolderTreeDocumentUri(romFile)
+                    getRomFolderTreeDocumentUri(romFile, grantedTrees)
                 } else {
                     getDocumentUri(romFile)
                 }
@@ -1845,13 +1854,13 @@ class GameLauncher @Inject constructor(
         )
     }
 
-    private fun getRomFolderTreeDocumentUri(file: File): Uri? {
+    private fun getRomFolderTreeDocumentUri(file: File, grantedTrees: List<GrantedTree>): Uri? {
         val (volumeId, relativePath) = StoragePathUtils.extractVolumeAndPath(file.absolutePath)
             ?: run {
                 Logger.warn(TAG, "Cannot build document URI for non-documentable path: ${file.absolutePath}")
                 return null
             }
-        return romFolderTreeDocumentUri(volumeId, relativePath)
+        return romFolderTreeDocumentUri(volumeId, relativePath, grantedTrees)
     }
 
     private fun resolveViewActivity(command: EffectiveLaunchCommand, pathOverride: String?): String? {

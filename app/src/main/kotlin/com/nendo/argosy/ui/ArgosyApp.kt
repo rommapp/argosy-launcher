@@ -575,6 +575,17 @@ fun ArgosyApp(
         }
     }
 
+    val seatingHostView = androidx.compose.ui.platform.LocalView.current
+    LaunchedEffect(viewModel, seatingHostView) {
+        viewModel.quickSettings.reseatRequests.collect {
+            closeQuickSettings()
+            com.nendo.argosy.ui.screens.seating.ControllerSeatingActivity.launchOnDisplay(
+                context,
+                seatingHostView.display?.displayId ?: android.view.Display.DEFAULT_DISPLAY
+            )
+        }
+    }
+
     val closeQuickMenu = remember {
         {
             inputDispatcher.unsubscribeDrawer()

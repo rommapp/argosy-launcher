@@ -79,6 +79,9 @@ class GameLauncherTest {
     private val steamInstallReports = mockk<com.nendo.argosy.data.launcher.SteamInstallReports>(relaxed = true)
     private val appsRepository = mockk<com.nendo.argosy.data.repository.AppsRepository>(relaxed = true)
     private val peanutsBuilds = mockk<PeanutsBuilds>(relaxed = true)
+    private val documentTreeGrants = mockk<DocumentTreeGrantReader> {
+        coEvery { treesHeldBy(any()) } returns null
+    }
     private val activeSession = kotlinx.coroutines.flow.MutableStateFlow<ActiveSession?>(null)
     private val playSessionTracker = mockk<PlaySessionTracker> {
         every { activeSession } returns this@GameLauncherTest.activeSession
@@ -201,9 +204,11 @@ class GameLauncherTest {
                 coEvery { launchFlags(any(), any()) } answers { secondArg() }
             },
             emulatorEditLocks = com.nendo.argosy.data.emulator.config.EmulatorEditLocks(),
+            documentTreeGrants = documentTreeGrants,
             peanutsBuilds = dagger.Lazy { peanutsBuilds },
             steamSaveBackups = dagger.Lazy { mockk(relaxed = true) },
-            playSessionTracker = dagger.Lazy { playSessionTracker }
+            playSessionTracker = dagger.Lazy { playSessionTracker },
+            controllerBindings = dagger.Lazy { mockk(relaxed = true) }
         )
     }
 
@@ -1042,22 +1047,24 @@ class GameLauncherTest {
     private val superZsnesConfig by lazy { superZsnes.launchConfig as LaunchConfig.Custom }
     private val snesRom = File("/storage/emulated/0/Games/snes/Zelda (USA).sfc")
 
-    private fun customCommand(config: LaunchConfig.Custom): EffectiveLaunchCommand =
-        launcher.commandForCustom(superZsnes.copy(launchConfig = config), snesRom, "snes", config, forResume = false)!!
+    private fun customCommand(
+        config: LaunchConfig.Custom,
+        rom: File = snesRom,
+        grantedTrees: List<GrantedTree> = emptyList()
+    ): EffectiveLaunchCommand =
+        launcher.commandForCustom(superZsnes.copy(launchConfig = config), rom, "snes", config, forResume = false, grantedTrees = grantedTrees)!!
 
     @Test
     fun `super zsnes opens the rom through a document tree rooted at its folder, with no grant or clip data`() {
+        mockkStatic(Uri::class)
         mockkStatic(android.provider.DocumentsContract::class)
         try {
-            val tree = mockk<Uri>()
             val document = mockk<Uri>()
             every {
-                android.provider.DocumentsContract.buildTreeDocumentUri(
-                    "com.android.externalstorage.documents", "primary:Games/snes"
+                Uri.parse(
+                    "content://com.android.externalstorage.documents/tree/primary%3AGames%2Fsnes" +
+                        "/document/primary%3AGames%2Fsnes%2FZelda%20(USA).sfc"
                 )
-            } returns tree
-            every {
-                android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, "primary:Games/snes/Zelda (USA).sfc")
             } returns document
 
             val command = customCommand(superZsnesConfig)
@@ -1069,6 +1076,31 @@ class GameLauncherTest {
             verify(exactly = 0) { android.provider.DocumentsContract.buildDocumentUri(any(), any()) }
         } finally {
             io.mockk.unmockkStatic(android.provider.DocumentsContract::class)
+            io.mockk.unmockkStatic(Uri::class)
+        }
+    }
+
+    @Test
+    fun `super zsnes roots the document tree at the platform folder it was granted when the game sits in its own folder`() {
+        mockkStatic(Uri::class)
+        try {
+            val document = mockk<Uri>()
+            every {
+                Uri.parse(
+                    "content://com.android.externalstorage.documents/tree/primary%3AGames%2Fsnes" +
+                        "/document/primary%3AGames%2Fsnes%2FSuper%20Mario%20World%2FSuper%20Mario%20World%20(USA).sfc"
+                )
+            } returns document
+
+            val command = customCommand(
+                superZsnesConfig,
+                rom = File("/storage/emulated/0/Games/snes/Super Mario World/Super Mario World (USA).sfc"),
+                grantedTrees = listOf(GrantedTree("primary:Games/snes", "primary", "Games/snes"))
+            )
+
+            assertEquals(document, command.dataUri)
+        } finally {
+            io.mockk.unmockkStatic(Uri::class)
         }
     }
 

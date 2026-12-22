@@ -1272,6 +1272,18 @@ private fun routeAmbientLedConfirm(vm: SettingsViewModel, state: SettingsUiState
 
 private fun routeNavigationConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     when (navigationItemAtFocusIndex(state.focusedIndex, state.controls)) {
+        NavigationItem.VirtualControllers -> {
+            val enabled = state.controls.virtualControllers.enabled
+            vm.virtualControllers.toggle()
+            return if (enabled) InputResult.toggled(false) else InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        NavigationItem.CloseGameAndTurnOff -> vm.virtualControllers.closeGameAndTurnOff()
+        NavigationItem.VirtualControllersStatus -> return InputResult.handled(SoundType.SILENT)
+        NavigationItem.EmulatorBindings -> {
+            vm.virtualControllers.openBindingsList()
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        NavigationItem.RestoreEmulatorControls -> vm.virtualControllers.restoreNow()
         NavigationItem.HapticFeedback -> {
             val newEnabled = !state.controls.hapticEnabled
             vm.setHapticEnabled(newEnabled)
@@ -1467,10 +1479,6 @@ private fun routeAboutConfirm(vm: SettingsViewModel, state: SettingsUiState): In
         AboutItem.ControllerTest -> {
             vm.aboutTools.openControllerTest()
             return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        AboutItem.VirtualControllers -> {
-            vm.aboutTools.setVirtualControllers(!vm.aboutTools.state.value.virtualControllers.gatekeeper)
-            return InputResult.handled(SoundType.TOGGLE)
         }
         AboutItem.DisplayInfo -> {
             vm.aboutTools.openDisplayInfo()

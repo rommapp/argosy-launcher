@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.outlined.Group
@@ -14,10 +15,12 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.VirtualPadStatus
 import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.model.ResolvedOverlayLayout
 import com.nendo.argosy.data.preferences.ControlsPreferences
@@ -26,6 +29,7 @@ import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.hardware.FanController
 import com.nendo.argosy.hardware.PerformanceMode
 import com.nendo.argosy.hardware.PowerRoute
+import com.nendo.argosy.hardware.vpad.VirtualPadLayout
 import com.nendo.argosy.ui.common.OverlayPageUi
 import com.nendo.argosy.ui.components.activity.QuickActivityState
 import com.nendo.argosy.ui.components.power.QuickOpenGame
@@ -107,7 +111,8 @@ data class QuickSettingsState(
     val powerSleepAvailable: Boolean = false,
     val openGames: List<QuickOpenGame> = emptyList(),
     val activity: QuickActivityState = QuickActivityState(),
-    val tuning: QuickTuningUi? = null
+    val tuning: QuickTuningUi? = null,
+    val controllers: QuickControllersUi? = null
 ) {
     val deviceControlsLocked: Boolean get() = deviceSettingsSupported && !deviceSettingsEnabled
     val activityIdle: Boolean get() = activity.downloads.isEmpty() && activity.sync == null
@@ -125,6 +130,37 @@ data class QuickOverlayUi(
     val pageOpen: Boolean = false
 ) {
     val layout: GameOverlayLayout get() = resolved.layout
+}
+
+/**
+ * One Argosy Pn seat on the Controllers page. [controllerId] is null while the seat is open;
+ * [descriptor] finds the physical pad's input device for its art and battery.
+ */
+data class QuickSeatUi(
+    val player: Int,
+    val controllerId: String? = null,
+    val name: String? = null,
+    val descriptor: String? = null,
+    val builtIn: Boolean = false
+)
+
+/**
+ * The Controllers page while the gatekeeper runs: one entry per Argosy Pn, P1 first.
+ */
+data class QuickControllersUi(val seats: List<QuickSeatUi>)
+
+/**
+ * The Controllers page for [status]: null unless the gatekeeper runs.
+ */
+fun quickControllersOf(status: VirtualPadStatus): QuickControllersUi? {
+    if (!status.running) return null
+    return QuickControllersUi(
+        (1..VirtualPadLayout.PAD_COUNT).map { player ->
+            status.padOf(player)
+                ?.let { QuickSeatUi(player, it.controllerId, it.name, it.descriptor, it.isBuiltIn) }
+                ?: QuickSeatUi(player)
+        }
+    )
 }
 
 enum class QuickTuningSource(@StringRes val labelRes: Int) {
@@ -208,6 +244,7 @@ enum class QuickSettingsPage(val icon: ImageVector, val outlineIcon: ImageVector
     ACTIVITY(Icons.Filled.History, Icons.Outlined.History, R.string.ui_quick_settings_page_activity),
     PERFORMANCE(Icons.Filled.Speed, Icons.Outlined.Speed, R.string.ui_quick_settings_page_performance),
     CONNECTIONS(Icons.Filled.Wifi, Icons.Outlined.Wifi, R.string.ui_quick_settings_page_connections),
+    CONTROLLERS(Icons.Filled.SportsEsports, Icons.Outlined.SportsEsports, R.string.ui_quick_settings_page_controllers),
     MUSIC(Icons.Filled.MusicNote, Icons.Outlined.MusicNote, R.string.ui_quick_settings_page_music),
     POWER(
         Icons.Filled.PowerSettingsNew,
@@ -226,6 +263,7 @@ enum class QuickSettingsGroup(val page: QuickSettingsPage, @StringRes val titleR
     LIMITS(QuickSettingsPage.PERFORMANCE, R.string.ui_quick_settings_group_limits),
     FAN(QuickSettingsPage.PERFORMANCE, R.string.ui_quick_settings_group_fan),
     OVERLAY(QuickSettingsPage.PERFORMANCE, R.string.ui_quick_settings_group_overlay),
+    CONTROLLER_SEATS(QuickSettingsPage.CONTROLLERS, R.string.ui_quick_settings_group_controller_seats),
     POWER_ACTIONS(QuickSettingsPage.POWER, R.string.ui_quick_settings_group_power_actions),
     OPEN_GAMES(QuickSettingsPage.POWER, R.string.ui_quick_settings_group_open_games)
 }
@@ -365,6 +403,18 @@ sealed class QuickSettingsItem(
 
     data object ConnectionsPage : QuickSettingsItem("connectionsPage", QuickSettingsPage.CONNECTIONS)
 
+    class ControllerSeat(val player: Int) : QuickSettingsItem(
+        "controllerSeat$player", QuickSettingsPage.CONTROLLERS, QuickSettingsGroup.CONTROLLER_SEATS,
+        visibleWhen = { it.controllers != null }
+    ) {
+        override fun isFocusable(state: QuickSettingsState): Boolean = false
+    }
+
+    data object ControllersReseat : QuickSettingsItem(
+        "controllersReseat", QuickSettingsPage.CONTROLLERS,
+        visibleWhen = { it.controllers != null }
+    )
+
     data object MusicPlayer : QuickSettingsItem("musicPlayer", QuickSettingsPage.MUSIC)
 
     data object ActivityDownloads : QuickSettingsItem(
@@ -423,6 +473,8 @@ sealed class QuickSettingsItem(
         val CpuLimits: List<CpuLimit> = List(MAX_CPU_GROUPS) { CpuLimit(it) }
         private val FanHeader = Header(QuickSettingsGroup.FAN)
         private val OverlayHeader = Header(QuickSettingsGroup.OVERLAY)
+        private val ControllerSeatsHeader = Header(QuickSettingsGroup.CONTROLLER_SEATS)
+        val ControllerSeats: List<ControllerSeat> = List(VirtualPadLayout.PAD_COUNT) { ControllerSeat(it + 1) }
         private val PowerActionsHeader = Header(QuickSettingsGroup.POWER_ACTIONS)
         private val OpenGamesHeader = Header(QuickSettingsGroup.OPEN_GAMES)
 
@@ -442,6 +494,7 @@ sealed class QuickSettingsItem(
                 FanHeader, Fan, FanSpeed,
                 OverlayHeader, OverlayEnabled, OverlayCustomize,
                 ConnectionsPage,
+                ControllerSeatsHeader, *ControllerSeats.toTypedArray(), ControllersReseat,
                 MusicPlayer,
                 PowerAccess,
                 PowerActionsHeader, PowerSleep, PowerRestart, PowerOff, PowerMenu,

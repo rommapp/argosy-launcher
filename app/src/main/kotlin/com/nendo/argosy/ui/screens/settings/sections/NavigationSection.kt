@@ -26,8 +26,12 @@ import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.hardware.SystemHotkeyAction
 import com.nendo.argosy.libretro.HotkeyManager
 import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.hardware.vpad.VpadState
+import com.nendo.argosy.ui.common.virtualPadStateLabelRes
 import com.nendo.argosy.ui.components.ActionPreference
+import com.nendo.argosy.ui.components.InfoPreference
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.screens.settings.delegates.VirtualControllersUi
 import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.screens.setup.components.ButtonCheckPanel
 import com.nendo.argosy.ui.components.SegmentedPreference
@@ -75,6 +79,37 @@ internal sealed class NavigationItem(
         @StringRes override val labelRes: Int,
         visibleWhen: (ControlsState) -> Boolean = { true }
     ) : NavigationItem(key, section, visibleWhen), SearchableSetting
+
+    data object VirtualControllers : Row(
+        key = "virtualControllers",
+        section = "vcontrollers",
+        labelRes = R.string.settings_vpad_toggle_title,
+        visibleWhen = { it.virtualControllers.available }
+    )
+    data object CloseGameAndTurnOff : Row(
+        key = "virtualControllersCloseGame",
+        section = "vcontrollers",
+        labelRes = R.string.settings_vpad_close_and_turn_off_title,
+        visibleWhen = { it.virtualControllers.available && it.virtualControllers.turnOffPending }
+    )
+    data object VirtualControllersStatus : Row(
+        key = "virtualControllersStatus",
+        section = "vcontrollers",
+        labelRes = R.string.settings_vpad_status_title,
+        visibleWhen = { it.virtualControllers.available }
+    )
+    data object EmulatorBindings : Row(
+        key = "emulatorBindings",
+        section = "vcontrollers",
+        labelRes = R.string.settings_vpad_bindings_title,
+        visibleWhen = { it.virtualControllers.available }
+    )
+    data object RestoreEmulatorControls : Row(
+        key = "restoreEmulatorControls",
+        section = "vcontrollers",
+        labelRes = R.string.settings_vpad_restore_title,
+        visibleWhen = { it.virtualControllers.available && it.virtualControllers.showsRestore }
+    )
 
     data object ControllerLayout :
         Row("layout", "controller", R.string.settings_navigation_controller_layout_title)
@@ -185,6 +220,14 @@ internal sealed class NavigationItem(
     }
 
     companion object {
+        private val VirtualControllersHeader = Header(
+            "virtualControllersHeader",
+            "vcontrollers",
+            R.string.settings_vpad_section,
+            visibleWhen = { it.virtualControllers.available }
+        )
+        private val ControllerSpacer =
+            SectionSpacer("controllerSpacer", "controller", visibleWhen = { it.virtualControllers.available })
         private val ControllerHeader =
             Header("controllerHeader", "controller", R.string.settings_navigation_section_controller)
         private val FeedbackSpacer = SectionSpacer("feedbackSpacer", "feedback")
@@ -203,7 +246,10 @@ internal sealed class NavigationItem(
             Header("systemHeader", "system", R.string.settings_navigation_section_system_buttons)
         val ALL: List<NavigationItem>
             get() = listOf(
-                ControllerHeader,
+                VirtualControllersHeader,
+                VirtualControllers, CloseGameAndTurnOff, VirtualControllersStatus, EmulatorBindings,
+                RestoreEmulatorControls,
+                ControllerSpacer, ControllerHeader,
                 ControllerLayout, ButtonIcons, SwapAB, SwapXY, SwapStartSelect, ForgetController,
                 CheckButtons, IgnoreControllerTouchpad,
                 FeedbackSpacer, FeedbackHeader,
@@ -228,6 +274,7 @@ internal val navigationLayout = SettingsLayout<NavigationItem, ControlsState>(
     sectionOf = { it.section },
     sectionTitleRes = {
         when (it) {
+            "vcontrollers" -> R.string.settings_vpad_section
             "controller" -> R.string.settings_navigation_section_controller
             "feedback" -> R.string.settings_navigation_section_feedback
             "menus" -> R.string.settings_navigation_section_menus
@@ -257,15 +304,16 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val controls = uiState.controls
     val context = LocalContext.current
 
+    val vpad = controls.virtualControllers
     val visibleItems = remember(
         controls.hapticEnabled, controls.hasSecondaryDisplay, controls.quickNavigation, controls.systemHotkeysEnabled,
-        controls.controllerProfileSaved
+        controls.controllerProfileSaved, vpad.available, vpad.turnOffPending, vpad.showsRestore
     ) {
         navigationLayout.visibleItems(controls)
     }
     val sections = remember(
         controls.hapticEnabled, controls.hasSecondaryDisplay, controls.quickNavigation, controls.systemHotkeysEnabled,
-        controls.controllerProfileSaved, context
+        controls.controllerProfileSaved, vpad.available, vpad.turnOffPending, vpad.showsRestore, context
     ) {
         navigationLayout.buildSections(controls, context)
     }
@@ -292,6 +340,52 @@ fun NavigationSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 inset = false
             )
             is NavigationItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
+
+            is NavigationItem.VirtualControllers -> SwitchPreference(
+                title = stringResource(item.labelRes),
+                subtitle = if (vpad.turnOffPending) {
+                    stringResource(R.string.settings_vpad_toggle_turns_off_later)
+                } else {
+                    stringResource(R.string.settings_vpad_toggle_subtitle)
+                },
+                isEnabled = vpad.enabled,
+                isFocused = isFocused(item),
+                onToggle = { viewModel.virtualControllers.toggle() }
+            )
+
+            is NavigationItem.CloseGameAndTurnOff -> ActionPreference(
+                title = stringResource(item.labelRes),
+                subtitle = stringResource(R.string.settings_vpad_close_and_turn_off_subtitle),
+                isFocused = isFocused(item),
+                onClick = { viewModel.virtualControllers.closeGameAndTurnOff() }
+            )
+
+            is NavigationItem.VirtualControllersStatus -> VirtualControllersStatusRow(
+                title = stringResource(item.labelRes),
+                vpad = vpad,
+                isFocused = isFocused(item)
+            )
+
+            is NavigationItem.EmulatorBindings -> NavigationPreference(
+                icon = Icons.Outlined.Gamepad,
+                title = stringResource(item.labelRes),
+                subtitle = stringResource(R.string.settings_vpad_bindings_subtitle),
+                isFocused = isFocused(item),
+                onClick = { viewModel.virtualControllers.openBindingsList() }
+            )
+
+            is NavigationItem.RestoreEmulatorControls -> ActionPreference(
+                title = stringResource(item.labelRes),
+                subtitle = stringResource(
+                    if (vpad.restoreAfterFailure) {
+                        R.string.settings_vpad_restore_after_failure
+                    } else {
+                        R.string.settings_vpad_restore_subtitle
+                    }
+                ),
+                isFocused = isFocused(item),
+                onClick = { viewModel.virtualControllers.restoreNow() }
+            )
 
             is NavigationItem.ControllerLayout -> {
                 val detected = controls.detectedLayout
@@ -662,6 +756,25 @@ private fun SystemComboPreference(
         showResetButton = controls.isSystemComboCustom(action),
         onReset = { viewModel.resetSystemCombo(action) },
         onClick = { viewModel.startSystemComboCapture(action) }
+    )
+}
+
+@Composable
+private fun VirtualControllersStatusRow(title: String, vpad: VirtualControllersUi, isFocused: Boolean) {
+    val seats = vpad.seats.map { stringResource(R.string.settings_vpad_status_seat, it.player, it.name) }
+    val seatLines = when {
+        vpad.otherPackage != null -> vpad.otherPackage
+        seats.isNotEmpty() -> seats.joinToString("\n")
+        vpad.state == VpadState.RUNNING && vpad.gatekeeper -> stringResource(R.string.settings_vpad_status_no_seats)
+        else -> null
+    }
+    val remapsNote = stringResource(R.string.settings_vpad_status_external_remaps_off).takeIf { vpad.externalRemapsOff }
+    val rootNote = stringResource(R.string.settings_vpad_status_root_lost).takeIf { vpad.rootLost }
+    InfoPreference(
+        title = title,
+        value = stringResource(virtualPadStateLabelRes(vpad.state, vpad.gatekeeper)),
+        subtitle = listOfNotNull(seatLines, remapsNote, rootNote).joinToString("\n").ifEmpty { null },
+        isFocused = isFocused
     )
 }
 

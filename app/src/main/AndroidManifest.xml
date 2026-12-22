@@ -346,6 +346,15 @@
             android:exported="false" android:excludeFromRecents="true"
             android:taskAffinity="" android:theme="@style/Theme.Argosy.FocusDirector" />
 
+        <activity
+            android:name=".ui.screens.seating.ControllerSeatingActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|colorMode|keyboard|keyboardHidden|navigation|touchscreen|fontScale|fontWeightAdjustment"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Argosy.FocusDirector" />
+
         <service
             android:name=".hardware.FocusAccessibilityService"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"

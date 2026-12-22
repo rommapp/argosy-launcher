@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===== Settings > Controls, virtual controllers group (rooted devices only) ===== -->
+    <!-- Heading over the virtual controller rows. "Virtual controllers" are four software gamepads, Argosy P1 to P4, that Argosy creates and feeds from the real controllers. Noun phrase. -->
+    <string name="settings_vpad_section">Virtual Controllers</string>
+    <!-- Switch title for the same feature. Noun phrase. -->
+    <string name="settings_vpad_toggle_title">Virtual Controllers</string>
+    <!-- Second line of that switch. "Argosy P1 to P4" are the names of the four virtual gamepads and stay as written. -->
+    <string name="settings_vpad_toggle_subtitle">Every controller reaches games as Argosy P1 to P4, in your seat order and with your button mappings</string>
+    <!-- Second line of the switch after the player turned it off while a game is still running. -->
+    <string name="settings_vpad_toggle_turns_off_later">Turns off when the game closes</string>
+    <!-- Row title. Closes the running game so virtual controllers can turn off. Verb phrase. -->
+    <string name="settings_vpad_close_and_turn_off_title">Close Game and Turn Off</string>
+    <!-- Second line of that row. -->
+    <string name="settings_vpad_close_and_turn_off_subtitle">Ends the running game, then puts every emulator\'s own controller settings back</string>
+    <!-- Row title. Read-only row showing what the virtual controller service is doing. Noun. -->
+    <string name="settings_vpad_status_title">Status</string>
+    <!-- One seated controller in the status row. %1$d is the player number, starting at 1. %2$s is the controller name as the system reports it. -->
+    <string name="settings_vpad_status_seat">P%1$d %2$s</string>
+    <!-- Status row text while the service runs but no controller has pressed a button yet. -->
+    <string name="settings_vpad_status_no_seats">No controller seated yet. Press a button to take a seat.</string>
+    <!-- Status row text while Argosy's accessibility service is off. Other emulators then get every button as pressed, with no Argosy button mapping. -->
+    <string name="settings_vpad_status_external_remaps_off">Button mappings reach other emulators only while Argosy\'s accessibility service is on</string>
+    <!-- Status row text when Argosy changed emulator controller settings and can no longer reach root to put them back. -->
+    <string name="settings_vpad_status_root_lost">Argosy needs root access to put emulator controller settings back. Restore root access, or set up the controllers again inside each emulator.</string>
+    <!-- Row title. Opens the list of installed emulators and how each one reaches the virtual controllers. Noun phrase. -->
+    <string name="settings_vpad_bindings_title">Emulator Bindings</string>
+    <!-- Second line of that row. -->
+    <string name="settings_vpad_bindings_subtitle">How each emulator reaches Argosy P1 to P4</string>
+    <!-- Row title. Puts every emulator's own controller settings back the way they were before Argosy changed them. Verb phrase. -->
+    <string name="settings_vpad_restore_title">Restore Emulator Controls</string>
+    <!-- Second line of that row after the virtual controller service crashed several times in a row. -->
+    <string name="settings_vpad_restore_after_failure">Virtual controllers stopped working. Put each emulator\'s own controller settings back.</string>
+    <!-- Second line of that row in every other case. -->
+    <string name="settings_vpad_restore_subtitle">Puts each emulator\'s own controller settings back</string>
+
+    <!-- ===== Emulator bindings list ===== -->
+    <!-- Title of the emulator bindings list. Noun phrase. -->
+    <string name="settings_vpad_bindings_modal_title">Emulator Bindings</string>
+    <!-- Shown while Argosy reads each emulator's settings. -->
+    <string name="settings_vpad_bindings_loading">Checking installed emulators</string>
+    <!-- Shown when no emulator is installed. -->
+    <string name="settings_vpad_bindings_empty">No emulators installed</string>
+    <!-- Row title in the bindings list. Sets up every emulator Argosy configures again now. Verb phrase. -->
+    <string name="settings_vpad_bindings_rebind_title">Set Up Again Now</string>
+    <!-- Row title in the bindings list. Same action as the Restore Emulator Controls row. Verb phrase. -->
+    <string name="settings_vpad_bindings_restore_title">Restore Emulator Controls</string>
+    <!-- Binding state: Argosy has set up this emulator for the virtual controllers. -->
+    <string name="settings_vpad_binding_state_bound">Set up</string>
+    <!-- Binding state: Argosy sets up this emulator the next time a game starts in it. -->
+    <string name="settings_vpad_binding_state_pending">Sets up at next launch</string>
+    <!-- Binding state: the emulator reads any controller as player 1 and needs nothing. -->
+    <string name="settings_vpad_binding_state_keycode_only">Works with no setup</string>
+    <!-- Binding state: the emulator takes players in the order their controllers are first pressed. -->
+    <string name="settings_vpad_binding_state_press_order">Seats by first press</string>
+    <!-- Binding state: the player maps the virtual controllers once inside the emulator. -->
+    <string name="settings_vpad_binding_state_manual">Map once in the emulator</string>
+    <!-- Binding state: Argosy tried to set up this emulator and could not. -->
+    <string name="settings_vpad_binding_state_failed">Could not set up</string>
+    <!-- Instruction under an emulator Argosy cannot set up, telling the player to do it in that emulator's controller settings. %1$s and %2$s are the first and last virtual controller names, "Argosy P1" and "Argosy P4", kept as written. -->
+    <string name="settings_vpad_instruction_manual">Map %1$s through %2$s to players 1 through 4 in its controller settings</string>
+    <!-- Instruction for an emulator that seats players by first press. %1$s and %2$s are the names of the first two virtual controllers, "Argosy P1" and "Argosy P2", kept as written. -->
+    <string name="settings_vpad_instruction_press_order">Press a button on %1$s first, then %2$s</string>
+    <!-- Line under an emulator naming its own remap and override files whose controller settings Argosy sets aside while virtual controllers are on. %1$s is a list of file names. -->
+    <string name="settings_vpad_binding_neutralised">Set aside: %1$s</string>
+    <!-- Reason an emulator could not be set up: the device has no root access. -->
+    <string name="settings_vpad_failure_no_root">Needs root access</string>
+    <!-- Reason: the emulator could not be closed. -->
+    <string name="settings_vpad_failure_emulator_running">The emulator would not close</string>
+    <!-- Reason: the emulator is running a game. -->
+    <string name="settings_vpad_failure_game_running">A game is running in it</string>
+    <!-- Reason: its settings file could not be read. -->
+    <string name="settings_vpad_failure_unreadable">Its settings could not be read</string>
+    <!-- Reason: its settings file could not be written. -->
+    <string name="settings_vpad_failure_write_failed">Its settings could not be written</string>
+    <!-- Reason: the written settings did not read back as written. -->
+    <string name="settings_vpad_failure_verify_failed">Its settings did not save</string>
+
+    <!-- ===== Turn on dialog ===== -->
+    <!-- Dialog title. Question. -->
+    <string name="settings_vpad_enable_title">Turn On Virtual Controllers?</string>
+    <!-- First paragraph. "Argosy P1 to P4" stays as written. -->
+    <string name="settings_vpad_enable_intro">Argosy takes every controller and passes it to games as Argosy P1 to P4. The seat order and button mappings you set in Argosy then apply in every emulator.</string>
+    <!-- Shown while Argosy reads the installed emulators. -->
+    <string name="settings_vpad_enable_loading">Checking installed emulators</string>
+    <!-- Paragraph naming the emulators Argosy sets up itself. %1$s is a list of emulator names. -->
+    <string name="settings_vpad_enable_written">Argosy sets up the controllers in %1$s.</string>
+    <!-- Paragraph describing what changes in RetroArch. "RetroArch" is a product name. "Android disconnect workaround" is the name of a RetroArch setting. -->
+    <string name="settings_vpad_enable_retroarch_detail">In RetroArch, players 1 to 4 are reserved for Argosy P1 to P4, each gets its own controller profile, and the Android disconnect workaround setting is turned on.</string>
+    <!-- Paragraph naming emulator settings Argosy sets aside. %1$s is a list of file names. -->
+    <string name="settings_vpad_enable_neutralised">These remaps and overrides are set aside while virtual controllers are on, and put back when you turn them off: %1$s</string>
+    <!-- Paragraph naming emulators that need nothing. %1$s is a list of emulator names. -->
+    <string name="settings_vpad_enable_keycode_only">No setup needed in %1$s.</string>
+    <!-- Paragraph naming emulators that seat players by first press. %1$s is a list of emulator names. %2$s is the instruction sentence. -->
+    <string name="settings_vpad_enable_press_order">In %1$s: %2$s.</string>
+    <!-- Paragraph naming emulators the player sets up once by hand. %1$s is a list of emulator names. %2$s and %3$s are "Argosy P1" and "Argosy P4", kept as written. -->
+    <string name="settings_vpad_enable_manual">In %1$s, map %2$s through %3$s to players 1 through 4 once.</string>
+    <!-- Warning paragraph. -->
+    <string name="settings_vpad_enable_uninstall">Turn this off before you uninstall Argosy. Otherwise emulators stay set up for controllers that no longer exist.</string>
+    <!-- Note paragraph about touch controls drawn on the screen. -->
+    <string name="settings_vpad_enable_touch_overlay">Argosy P1 to P4 always count as connected. Emulators that hide their on-screen controls while a controller is connected keep them hidden.</string>
+    <!-- Note paragraph about Argosy's accessibility service. -->
+    <string name="settings_vpad_enable_accessibility">Button mappings reach other emulators only while Argosy\'s accessibility service is on.</string>
+    <!-- Dialog button. Verb phrase. -->
+    <string name="settings_vpad_enable_confirm">Turn On</string>
+    <!-- Dialog button. Verb. -->
+    <string name="settings_vpad_enable_cancel">Cancel</string>
+
+    <!-- ===== Notices ===== -->
+    <!-- Notice after the restore finished. -->
+    <string name="settings_vpad_restore_done">Emulator controller settings restored</string>
+    <!-- Notice when some settings were left as they were. -->
+    <string name="settings_vpad_restore_partial">Settings you changed since Argosy set them were left as they are</string>
+    <!-- Notice when a restore waits for a running game. -->
+    <string name="settings_vpad_restore_deferred">Emulator controller settings are restored when the game closes</string>
+    <!-- Notice when a restore could not finish. -->
+    <string name="settings_vpad_restore_failed">Some emulator controller settings could not be restored</string>
+    <!-- Notice after the player turned virtual controllers off while a game runs. -->
+    <string name="settings_vpad_turn_off_deferred">Virtual controllers turn off when the game closes</string>
+    <!-- Notice title when one emulator could not be set up. %1$s is the emulator name. The reason shows on the line below. -->
+    <string name="settings_vpad_bind_failed">%1$s could not be set up</string>
+</resources>

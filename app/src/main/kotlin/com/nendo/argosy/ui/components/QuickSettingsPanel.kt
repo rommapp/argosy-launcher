@@ -195,7 +195,7 @@ fun QuickSettingsPanel(
 private fun quickPanelWidthFor(page: QuickSettingsPage): Dp = when (page) {
     QuickSettingsPage.MUSIC -> Dimens.quickPanelWidthMedia
     QuickSettingsPage.FRIENDS, QuickSettingsPage.QUICK, QuickSettingsPage.ACTIVITY, QuickSettingsPage.PERFORMANCE,
-    QuickSettingsPage.CONNECTIONS, QuickSettingsPage.POWER -> Dimens.quickPanelWidthWide
+    QuickSettingsPage.CONNECTIONS, QuickSettingsPage.CONTROLLERS, QuickSettingsPage.POWER -> Dimens.quickPanelWidthWide
 }
 
 internal fun quickHeaderStatusWidestFirst(items: StatusBarItems): List<StatusBarItems> {
@@ -641,6 +641,17 @@ private fun QuickSettingsItemRow(
                 controller.openOverlayPage()
             },
             enabled = state.overlay.layout.enabled
+        )
+
+        is QuickSettingsItem.ControllerSeat -> state.controllers?.seats?.getOrNull(item.player - 1)?.let { seat ->
+            QuickControllerSeatRow(seat)
+        }
+
+        QuickSettingsItem.ControllersReseat -> QuickDetailRow(
+            icon = Icons.Default.SportsEsports,
+            label = stringResource(R.string.ui_quick_settings_controllers_reseat),
+            isFocused = isFocused,
+            onClick = controller::requestReseat
         )
 
         QuickSettingsItem.FriendsPage, QuickSettingsItem.ConnectionsPage, QuickSettingsItem.MusicPlayer -> Unit

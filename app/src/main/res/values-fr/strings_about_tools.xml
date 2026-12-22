@@ -61,6 +61,7 @@
     <string name="about_tools_vpad_subtitle">Place chaque manette sur sa propre manette virtuelle, joueur 1 à 4</string>
     <string name="about_tools_vpad_status_title">État des manettes virtuelles</string>
     <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_external_remaps_off">Les assignations de boutons n\'atteignent les autres émulateurs que lorsque le service d\'accessibilité d\'Argosy est activé</string>
     <string name="about_tools_vpad_no_seats">Aucune manette placée pour l\'instant. Appuie sur un bouton pour prendre une place.</string>
     <string name="about_tools_vpad_state_running">En cours</string>
     <string name="about_tools_vpad_state_nso_only">Manettes NSO uniquement</string>

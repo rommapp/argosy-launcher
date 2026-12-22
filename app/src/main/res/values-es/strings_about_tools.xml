@@ -61,6 +61,7 @@
     <string name="about_tools_vpad_subtitle">Asigna cada mando a su propio mando virtual, jugador 1 a 4</string>
     <string name="about_tools_vpad_status_title">Estado de los mandos virtuales</string>
     <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_external_remaps_off">Las asignaciones de botones solo llegan a otros emuladores mientras el servicio de accesibilidad de Argosy está activado</string>
     <string name="about_tools_vpad_no_seats">Aún no hay ningún mando asignado. Pulsa un botón para ocupar un puesto.</string>
     <string name="about_tools_vpad_state_running">En ejecución</string>
     <string name="about_tools_vpad_state_nso_only">Solo mandos NSO</string>

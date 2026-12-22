@@ -61,6 +61,7 @@
     <string name="about_tools_vpad_subtitle">हर कंट्रोलर को उसके अपने वर्चुअल पैड पर बिठाएँ, खिलाड़ी 1 से 4</string>
     <string name="about_tools_vpad_status_title">वर्चुअल कंट्रोलर की स्थिति</string>
     <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_external_remaps_off">बटन मैपिंग अन्य एमुलेटर तक तभी पहुँचती है जब Argosy की सुलभता सेवा चालू हो</string>
     <string name="about_tools_vpad_no_seats">अभी कोई कंट्रोलर नहीं बैठा है। जगह लेने के लिए कोई बटन दबाएँ।</string>
     <string name="about_tools_vpad_state_running">चल रहा है</string>
     <string name="about_tools_vpad_state_nso_only">केवल NSO कंट्रोलर</string>

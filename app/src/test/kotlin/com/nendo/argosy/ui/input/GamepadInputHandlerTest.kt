@@ -281,6 +281,7 @@ class GamepadInputHandlerTest {
         removedDevices += PAD_A
         val repeat = mockk<KeyEvent> {
             every { deviceId } returns PAD_A
+            every { keyCode } returns KeyEvent.KEYCODE_BUTTON_A
         }
 
         assertTrue(handler.handleKeyEvent(repeat))

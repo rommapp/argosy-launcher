@@ -45,8 +45,8 @@ class TriggerAxisKeyEmitter @Inject constructor() {
     }
 
     companion object {
-        private const val PRESS_THRESHOLD = 0.6f
-        private const val RELEASE_THRESHOLD = 0.3f
+        internal const val PRESS_THRESHOLD = 0.6f
+        internal const val RELEASE_THRESHOLD = 0.3f
         internal val TRIGGER_AXES = listOf(
             MotionEvent.AXIS_LTRIGGER to KeyEvent.KEYCODE_BUTTON_L2,
             MotionEvent.AXIS_BRAKE to KeyEvent.KEYCODE_BUTTON_L2,

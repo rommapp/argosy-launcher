@@ -26,6 +26,7 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.github.UpdateState
 import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.data.update.AppUpdateManager
+import com.nendo.argosy.hardware.pad.VpadSessionPublisher
 import com.nendo.argosy.hardware.vpad.VpadLauncher
 import com.nendo.argosy.hardware.vpad.VpadMode
 import com.nendo.argosy.hardware.vpad.VpadState
@@ -43,6 +44,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -80,7 +82,8 @@ data class VirtualControllersState(
     val state: String = VpadState.STOPPED,
     val gatekeeper: Boolean = false,
     val otherPackage: String? = null,
-    val seats: List<VirtualControllerSeat> = emptyList()
+    val seats: List<VirtualControllerSeat> = emptyList(),
+    val externalRemapsOff: Boolean = false
 )
 
 data class AboutToolsState(
@@ -109,7 +112,8 @@ class AboutToolsDelegate @Inject constructor(
     private val setupHandoff: SetupHandoff,
     private val displayDiagnostics: DisplayDiagnostics,
     private val diagnosticsExporter: DiagnosticsExporter,
-    private val notificationManager: NotificationManager
+    private val notificationManager: NotificationManager,
+    private val padSessions: VpadSessionPublisher
 ) {
     private val _state = MutableStateFlow(AboutToolsState())
     val state: StateFlow<AboutToolsState> = _state.asStateFlow()
@@ -131,9 +135,8 @@ class AboutToolsDelegate @Inject constructor(
             }
         }
         scope.launch {
-            VirtualPads.status.collect { status ->
-                _state.update { it.copy(virtualControllers = status.toUi()) }
-            }
+            combine(VirtualPads.status, padSessions.accessibilityBound) { status, bound -> status.toUi(bound) }
+                .collect { ui -> _state.update { it.copy(virtualControllers = ui) } }
         }
     }
 
@@ -150,13 +153,14 @@ class AboutToolsDelegate @Inject constructor(
         }
     }
 
-    private fun VirtualPadStatus.toUi() = VirtualControllersState(
+    private fun VirtualPadStatus.toUi(accessibilityBound: Boolean) = VirtualControllersState(
         state = state,
         gatekeeper = mode == VpadMode.GATEKEEPER,
         otherPackage = otherPackage,
         seats = pads.filter { it.player > 0 }
             .sortedBy { it.player }
-            .map { VirtualControllerSeat(it.player, it.name) }
+            .map { VirtualControllerSeat(it.player, it.name) },
+        externalRemapsOff = running && !accessibilityBound
     )
 
     fun openControllerTest() {

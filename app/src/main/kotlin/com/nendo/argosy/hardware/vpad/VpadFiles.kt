@@ -8,6 +8,7 @@ object VpadFiles {
     const val DIR = "vpad"
     const val STATUS = "status.json"
     const val CONFIG = "config.json"
+    const val CONFIG_LOCK = "config.lock"
     const val LOOP_STATE = "loop.state"
     const val LAUNCH_ENV = "launch.env"
     const val LOOP_SCRIPT = "loop.sh"
@@ -50,6 +51,7 @@ object VpadState {
  */
 object VpadError {
     const val UINPUT_FAILED = "uinput_failed"
+    const val ACTION_CODES_MAPPED = "action_codes_mapped"
     const val LOOP_GONE = "loop_gone"
     const val WEDGED = "wedged"
 }

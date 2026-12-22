@@ -68,9 +68,13 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.core.input.HomeKeys
+import com.nendo.argosy.core.input.actionKey
 import com.nendo.argosy.core.input.controllerIdOf
+import com.nendo.argosy.core.input.isArgosyKeys
 import com.nendo.argosy.core.input.isPhysicalGamepad
+import com.nendo.argosy.core.input.isRemappedPadKey
 import com.nendo.argosy.core.input.VirtualPad
+import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.buttonGlyphs
@@ -232,6 +236,7 @@ open class LibretroActivity : ComponentActivity() {
     @Inject lateinit var gameFrameProbe: com.nendo.argosy.hardware.overlay.GameFrameProbe
     @Inject lateinit var performanceProfileSession: com.nendo.argosy.hardware.PerformanceProfileSession
     @Inject lateinit var resumeOverlay: dagger.Lazy<com.nendo.argosy.ui.screens.running.ResumeOverlay>
+    @Inject lateinit var vpadSessionPublisher: dagger.Lazy<com.nendo.argosy.hardware.pad.VpadSessionPublisher>
     @Inject lateinit var hapticManager: com.nendo.argosy.ui.input.HapticFeedbackManager
     @Inject lateinit var soundManager: com.nendo.argosy.ui.input.SoundFeedbackManager
     @Inject lateinit var preferencesRepository: UserPreferencesRepository
@@ -520,6 +525,22 @@ open class LibretroActivity : ComponentActivity() {
     private val speedrunTimer = com.nendo.argosy.libretro.speedrun.SpeedrunTimerEngine()
     private var speedrunStartOnReset = true
     private val keyPressGate = KeyPressGate()
+    private val actionKeyInput = ActionKeyInput(
+        keyPressGate = keyPressGate,
+        hotkeys = { if (::hotkeyDispatcher.isInitialized) hotkeyDispatcher else null },
+        menuOpen = { isAnyMenuOpen },
+        onGuide = { pressed -> onSystemGuideKey(pressed) }
+    )
+    private val padSessionReporter by lazy {
+        PadSessionReporter(
+            scope = lifecycleScope,
+            link = { sessionLink },
+            gameId = { gameId },
+            platformSlug = { platformSlug },
+            displayId = ::gameDisplayId,
+            keysTaken = { isAnyMenuOpen }
+        )
+    }
     private val coreHeldKeys = mutableMapOf<Int, KeyEvent>()
     private val deferredCoreKeys = DeferredCoreKeys<KeyEvent>(
         scope = lifecycleScope,
@@ -567,7 +588,8 @@ open class LibretroActivity : ComponentActivity() {
                 lifecycleScope,
                 onGuideKey = ::onSystemGuideKey,
                 onNotice = ::showLauncherNotice,
-                resumeOverlay = { resumeOverlay.get() }
+                resumeOverlay = { resumeOverlay.get() },
+                padSessions = { vpadSessionPublisher.get() }
             )
         }
         liveInstances.incrementAndGet()
@@ -774,8 +796,10 @@ open class LibretroActivity : ComponentActivity() {
             scope = lifecycleScope,
             onHotkeysResolved = { hotkeys ->
                 if (::retroView.isInitialized) retroView.sunSensorEnabled = SunLevel.isBound(hotkeys)
-            }
+            },
+            onMappingsResolved = padSessionReporter::onMappings
         )
+        padSessionReporter.start()
         portResolver.setLaunchPad(
             controllerId = intent.getStringExtra(EXTRA_LAUNCH_CONTROLLER_ID),
             isDocked = isDockedDark()
@@ -3835,6 +3859,10 @@ open class LibretroActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val rawHotkey = event.actionKey()
+        if (rawHotkey != null) {
+            return !VirtualPads.status.value.readsActionKeys || actionKeyInput.onKey(rawHotkey, event)
+        }
         if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
         observeVirtualPad(event)
         connectedControllerTracker.noteInput(event)
@@ -3850,16 +3878,19 @@ open class LibretroActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi")
     private fun dispatchKeyFrom(event: KeyEvent, source: KeyPressGate.Source, coreBound: Boolean): Boolean {
+        val hotkeysReadRaw = event.isRemappedPadKey()
         if (event.action == KeyEvent.ACTION_UP) {
             val release = keyPressGate.onUp(event.deviceId, event.keyCode, source)
-            if (release.toHotkeys && ::hotkeyDispatcher.isInitialized) hotkeyDispatcher.onKeyUp(event.keyCode)
+            if (release.toHotkeys && !hotkeysReadRaw && ::hotkeyDispatcher.isInitialized) {
+                hotkeyDispatcher.onKeyUp(event.keyCode)
+            }
             if (!release.toCore && !isAnyMenuOpen) return true
         } else if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 &&
             !isAnyMenuOpen && ::hotkeyDispatcher.isInitialized
         ) {
             val controllerId = event.device?.let { com.nendo.argosy.core.input.seatedControllerIdOf(it) }
             val forward = keyPressGate.onDown(event.deviceId, event.keyCode, source, coreBound) {
-                hotkeyDispatcher.onKeyDown(event.keyCode, controllerId)
+                !hotkeysReadRaw && hotkeyDispatcher.onKeyDown(event.keyCode, controllerId)
             }
             if (!forward) return true
         }
@@ -3918,7 +3949,7 @@ open class LibretroActivity : ComponentActivity() {
 
         if (shouldFilterShoulderButton(keyCode, event.device)) return true
 
-        val handled = retroView.onKeyDown(keyCode, event)
+        val handled = event.device?.isArgosyKeys() != true && retroView.onKeyDown(keyCode, event)
         if (handled) {
             coreHeldKeys[keyCode] = event
             return true
@@ -3928,7 +3959,7 @@ open class LibretroActivity : ComponentActivity() {
             if (event.repeatCount == 0) startBackHold()
             return true
         }
-        if (HomeKeys.isHome(event)) {
+        if (HomeKeys.isHome(event) && !event.isRemappedPadKey()) {
             if (event.repeatCount == 0) startGuideHold()
             return true
         }
@@ -4082,7 +4113,7 @@ open class LibretroActivity : ComponentActivity() {
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK && releaseBackHold()) return true
-        if (HomeKeys.isHome(event) && releaseGuideHold()) return true
+        if (HomeKeys.isHome(event) && !event.isRemappedPadKey() && releaseGuideHold()) return true
         if (isAnyMenuOpen) return super.onKeyUp(keyCode, event)
 
         if (deferredCoreKeys.release(keyCode, event)) return true
@@ -4090,7 +4121,7 @@ open class LibretroActivity : ComponentActivity() {
         if (shouldFilterShoulderButton(keyCode, event.device)) return true
 
         coreHeldKeys.remove(keyCode)
-        return retroView.onKeyUp(keyCode, event) ||
+        return (event.device?.isArgosyKeys() != true && retroView.onKeyUp(keyCode, event)) ||
             HomeKeys.isHome(event) ||
             super.onKeyUp(keyCode, event)
     }
@@ -4197,6 +4228,7 @@ open class LibretroActivity : ComponentActivity() {
         leavingForHome = false
         reopenPlaySessionIfEnded()
         sessionLink.onResumed()
+        padSessionReporter.onInFront(true)
         if (::padSeats.isInitialized) padSeats.publish()
         refreshKeepsGameOpen()
         autoSaveStateCaptured.set(false)
@@ -4383,6 +4415,7 @@ open class LibretroActivity : ComponentActivity() {
 
     override fun onPause() {
         sessionLink.onPaused()
+        padSessionReporter.onInFront(false)
         if (::padSeats.isInitialized) padSeats.clear()
         gyroAim.stop()
         releaseCoreHeldKeys()

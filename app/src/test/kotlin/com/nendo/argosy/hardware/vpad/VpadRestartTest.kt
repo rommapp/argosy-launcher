@@ -48,7 +48,8 @@ class VpadRestartTest {
 
         val written = JSONObject(File(dir, VpadFiles.CONFIG).readText())
         assertEquals(NEW, written.getString(VpadRestart.KEY))
-        assertEquals(4, written.getInt("seq"))
+        assertEquals(1, written.getInt("schema"))
+        assertEquals(5, written.getInt("seq"))
         dir.deleteRecursively()
     }
 

@@ -127,6 +127,8 @@
     <string name="about_tools_vpad_seat">P%1$d %2$s</string>
     <!-- Shown when the service runs but no controller has pressed a button yet. -->
     <string name="about_tools_vpad_no_seats">No controller seated yet. Press a button to take a seat.</string>
+    <!-- Shown under the virtual controller status while Argosy's accessibility service is off. Other emulators then get every button as pressed, with no Argosy button mapping. -->
+    <string name="about_tools_vpad_external_remaps_off">Button mappings reach other emulators only while Argosy\'s accessibility service is on</string>
     <!-- Service state: virtual pads are up and every controller goes through them. Adjective. -->
     <string name="about_tools_vpad_state_running">Running</string>
     <!-- Service state: running, but only for Nintendo Switch Online controllers. "NSO" stays as written. -->

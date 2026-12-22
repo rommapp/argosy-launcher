@@ -293,6 +293,7 @@ class SecondaryHomeActivity :
         super.onResume()
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
             pointerGuard.onInFrontChanged(true)
+            if (::dsm.isInitialized) dsm.onCompanionTopResumed(true)
         }
         if (releaseUnsupportedDisplay()) return
         applyDockedOrientation()
@@ -314,12 +315,14 @@ class SecondaryHomeActivity :
         super.onPause()
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
             pointerGuard.onInFrontChanged(false)
+            if (::dsm.isInitialized) dsm.onCompanionTopResumed(false)
         }
     }
 
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
         super.onTopResumedActivityChanged(isTopResumedActivity)
         pointerGuard.onInFrontChanged(isTopResumedActivity)
+        if (::dsm.isInitialized) dsm.onCompanionTopResumed(isTopResumedActivity)
     }
 
     private fun setWindowTouchable(touchable: Boolean) {

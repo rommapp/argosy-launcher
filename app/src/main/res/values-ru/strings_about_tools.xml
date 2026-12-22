@@ -61,6 +61,7 @@
     <string name="about_tools_vpad_subtitle">Назначать каждому контроллеру свой виртуальный геймпад, игроки с 1 по 4</string>
     <string name="about_tools_vpad_status_title">Состояние виртуальных контроллеров</string>
     <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_external_remaps_off">Назначения кнопок работают в других эмуляторах только при включённой службе специальных возможностей Argosy</string>
     <string name="about_tools_vpad_no_seats">Пока ни один контроллер не назначен. Нажмите кнопку, чтобы занять место.</string>
     <string name="about_tools_vpad_state_running">Работает</string>
     <string name="about_tools_vpad_state_nso_only">Только контроллеры NSO</string>

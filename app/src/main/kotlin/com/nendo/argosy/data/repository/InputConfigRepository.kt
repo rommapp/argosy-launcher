@@ -42,7 +42,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TAG = "InputConfigRepository"
-private const val MAPPING_FORMAT_VERSION = 2
 
 data class ControllerInfo(
     val deviceId: Int,
@@ -764,77 +763,15 @@ class InputConfigRepository @Inject constructor(
 
     private fun parseExtendedMappingJson(jsonStr: String): Map<InputSource, Int> {
         return try {
-            val trimmed = jsonStr.trim()
-            if (trimmed.startsWith("[")) {
-                parseLegacyMappingToExtended(trimmed)
-            } else {
-                parseVersionedMappingJson(trimmed)
-            }
+            MappingJson.decode(jsonStr)
         } catch (e: Exception) {
             Logger.error(TAG, "Failed to parse extended mapping JSON: ${e.message}")
             emptyMap()
         }
     }
 
-    private fun parseLegacyMappingToExtended(jsonStr: String): Map<InputSource, Int> {
-        val result = mutableMapOf<InputSource, Int>()
-        val jsonArray = JSONArray(jsonStr)
-        for (i in 0 until jsonArray.length()) {
-            val obj = jsonArray.getJSONObject(i)
-            val androidKeyCode = obj.getInt("androidKeyCode")
-            val retroButton = obj.getInt("retroButton")
-            result[InputSource.Button(androidKeyCode)] = retroButton
-        }
-        return result
-    }
-
-    private fun parseVersionedMappingJson(jsonStr: String): Map<InputSource, Int> {
-        val result = mutableMapOf<InputSource, Int>()
-        val root = JSONObject(jsonStr)
-        val mappings = root.getJSONArray("mappings")
-
-        for (i in 0 until mappings.length()) {
-            val obj = mappings.getJSONObject(i)
-            val retroButton = obj.getInt("retroButton")
-            val type = obj.getString("type")
-
-            val source = when (type) {
-                "button" -> InputSource.Button(obj.getInt("keyCode"))
-                "analog" -> InputSource.AnalogDirection(
-                    axis = obj.getInt("axis"),
-                    positive = obj.getBoolean("positive")
-                )
-                else -> continue
-            }
-            result[source] = retroButton
-        }
-        return result
-    }
-
-    private fun encodeExtendedMappingJson(mapping: Map<InputSource, Int>): String {
-        val root = JSONObject()
-        root.put("version", MAPPING_FORMAT_VERSION)
-
-        val mappingsArray = JSONArray()
-        for ((source, retroButton) in mapping) {
-            val obj = JSONObject()
-            obj.put("retroButton", retroButton)
-            when (source) {
-                is InputSource.Button -> {
-                    obj.put("type", "button")
-                    obj.put("keyCode", source.keyCode)
-                }
-                is InputSource.AnalogDirection -> {
-                    obj.put("type", "analog")
-                    obj.put("axis", source.axis)
-                    obj.put("positive", source.positive)
-                }
-            }
-            mappingsArray.put(obj)
-        }
-        root.put("mappings", mappingsArray)
-        return root.toString()
-    }
+    private fun encodeExtendedMappingJson(mapping: Map<InputSource, Int>): String =
+        MappingJson.encode(mapping).toString()
 
     fun extendedMappingToLegacy(mapping: Map<InputSource, Int>): Map<Int, Int> {
         return mapping.entries

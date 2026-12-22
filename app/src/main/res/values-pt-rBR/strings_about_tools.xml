@@ -61,6 +61,7 @@
     <string name="about_tools_vpad_subtitle">Coloca cada controle no seu próprio controle virtual, jogador 1 a 4</string>
     <string name="about_tools_vpad_status_title">Status dos Controles Virtuais</string>
     <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_external_remaps_off">Os mapeamentos de botões só chegam a outros emuladores enquanto o serviço de acessibilidade do Argosy está ativado</string>
     <string name="about_tools_vpad_no_seats">Nenhum controle posicionado ainda. Aperte um botão para ocupar uma vaga.</string>
     <string name="about_tools_vpad_state_running">Em execução</string>
     <string name="about_tools_vpad_state_nso_only">Somente controles NSO</string>

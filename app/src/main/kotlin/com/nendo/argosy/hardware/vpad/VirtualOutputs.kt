@@ -13,12 +13,19 @@ class VirtualOutputs private constructor(
     private val buffer = IntArray(MAX_BATCH * PadShim.EVENT_FIELDS)
 
     /**
-     * Writes [events] to Pn [player] and to `Argosy Keys`. Pad events are dropped when [player]
-     * is 0, an unseated pad.
+     * Writes [events] to `Argosy Keys`, then to Pn [player]. Pad and action events are dropped when
+     * [player] is 0, an unseated pad.
      */
     fun emit(player: Int, events: List<OutEvent>) {
+        val keys = events.mapNotNull { event ->
+            when (event.target) {
+                OutEvent.Target.KEYS -> event
+                OutEvent.Target.ACTION -> ActionCodes.encode(player, event.code)?.let { event.copy(code = it) }
+                OutEvent.Target.PAD -> null
+            }
+        }
+        emitTo(keysFd, keys)
         if (player in 1..padFds.size) emitTo(padFds[player - 1], events.filter { it.target == OutEvent.Target.PAD })
-        emitTo(keysFd, events.filter { it.target == OutEvent.Target.KEYS })
     }
 
     fun destroy() {
@@ -47,9 +54,10 @@ class VirtualOutputs private constructor(
 
         /**
          * Creates P1..P4 and `Argosy Keys`, or returns the negative errno of the first failure
-         * after destroying whatever was created.
+         * after destroying whatever was created. `Argosy Keys` declares [ActionCodes.ALL] only
+         * when [withActionCodes].
          */
-        fun create(): Result<VirtualOutputs> {
+        fun create(withActionCodes: Boolean): Result<VirtualOutputs> {
             val created = mutableListOf<Int>()
             val buttons = VirtualPadLayout.BUTTON_CODES.values.toIntArray()
             val axes = VirtualPadLayout.padAxes()
@@ -75,7 +83,7 @@ class VirtualOutputs private constructor(
                 VirtualPadLayout.KEYS_PRODUCT_ID,
                 VirtualPadLayout.VERSION,
                 VirtualPadLayout.KEYS_PHYS,
-                VirtualPadLayout.PASSTHROUGH_CODES.values.toIntArray(),
+                (VirtualPadLayout.PASSTHROUGH_CODES.values + if (withActionCodes) ActionCodes.ALL else emptyList()).toIntArray(),
                 IntArray(0),
                 0
             )

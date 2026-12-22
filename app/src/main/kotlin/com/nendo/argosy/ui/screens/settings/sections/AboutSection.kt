@@ -442,16 +442,19 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 is AboutItem.VirtualControllersStatus -> {
                     val vpad = tools.virtualControllers
                     val seats = vpad.seats.map { stringResource(R.string.about_tools_vpad_seat, it.player, it.name) }
+                    val remapsNote = stringResource(R.string.about_tools_vpad_external_remaps_off)
+                        .takeIf { vpad.externalRemapsOff }
+                    val seatLines = when {
+                        vpad.otherPackage != null -> vpad.otherPackage
+                        seats.isNotEmpty() -> seats.joinToString("\n")
+                        vpad.state == VpadState.RUNNING && vpad.gatekeeper ->
+                            stringResource(R.string.about_tools_vpad_no_seats)
+                        else -> null
+                    }
                     InfoPreference(
                         title = stringResource(R.string.about_tools_vpad_status_title),
                         value = stringResource(virtualPadStateLabelRes(vpad.state, vpad.gatekeeper)),
-                        subtitle = when {
-                            vpad.otherPackage != null -> vpad.otherPackage
-                            seats.isNotEmpty() -> seats.joinToString("\n")
-                            vpad.state == VpadState.RUNNING && vpad.gatekeeper ->
-                                stringResource(R.string.about_tools_vpad_no_seats)
-                            else -> null
-                        },
+                        subtitle = listOfNotNull(seatLines, remapsNote).joinToString("\n").ifEmpty { null },
                         isFocused = false
                     )
                 }

@@ -52,6 +52,9 @@ private class PadDaemon(
     private var lastStatus = ""
     private var lastError = ""
     private var appliedOrder: Map<String, Int>? = null
+    private var session = VpadSessionConfig()
+    private var configStamp = 0L to 0L
+    private var actionCodesFree = false
     private val ownApk: String = System.getProperty("java.class.path").orEmpty()
     private val readBuffer = IntArray(READ_BATCH * PadShim.EVENT_FIELDS)
     private val mutedFile = File(dir.parentFile, MutedPadDevices.FILE_NAME)
@@ -69,7 +72,12 @@ private class PadDaemon(
         writeStatus(VpadState.STARTING)
         nso.start()
         if (mode == VpadMode.GATEKEEPER) {
-            outputs = VirtualOutputs.create().getOrElse {
+            actionCodesFree = ActionCodes.ALL.none { genericLayout.keyLabel(it) != null }
+            if (!actionCodesFree) {
+                lastError = VpadError.ACTION_CODES_MAPPED
+                log("Generic.kl maps a raw hotkey code, raw hotkeys are off")
+            }
+            outputs = VirtualOutputs.create(actionCodesFree).getOrElse {
                 lastError = VpadError.UINPUT_FAILED
                 log("virtual pads not created: ${it.message}")
                 writeStatus(VpadState.FAILED)
@@ -110,6 +118,7 @@ private class PadDaemon(
         padFds.forEachIndexed { i, fd -> fds[sources.size + hids.size + i] = fd }
         val revents = IntArray(fds.size)
         if (PadShim.pollFds(fds, POLL_TIMEOUT_MS, revents) <= 0) return
+        refreshSession()
         sources.forEachIndexed { i, (pad, node) ->
             if (revents[i] != 0) readSource(pad, node, revents[i])
         }
@@ -286,6 +295,7 @@ private class PadDaemon(
         ).also { pads += it }
         pad.nodes += node
         nodeOwners[path] = pad
+        configure(pad)
         log("grabbed $path ${facts.name} descriptor=${hub.descriptor} layout=${hub.keyLayoutFile.ifEmpty { "Generic" }}")
         if (pad.player == 0 && policy.seatOf(pad.controllerId) != null) assignPlayers()
     }
@@ -387,8 +397,35 @@ private class PadDaemon(
         VpadRestart.requested(config, ownApk)?.let { return "APK $it" }
         val wanted = VpadConfig.mode(config)
         if (wanted != mode) return "mode ${wanted.token}"
-        if (mode == VpadMode.GATEKEEPER) applySavedOrder(VpadConfig.savedOrder(config))
+        if (mode == VpadMode.GATEKEEPER) {
+            applySavedOrder(VpadConfig.savedOrder(config))
+            applySession(config)
+        }
         return null
+    }
+
+    private fun refreshSession() {
+        if (mode != VpadMode.GATEKEEPER) return
+        val file = File(dir, VpadFiles.CONFIG)
+        val stamp = file.lastModified() to file.length()
+        if (stamp == configStamp) return
+        configStamp = stamp
+        applySession(VpadConfig.read(dir))
+    }
+
+    private fun applySession(configJson: String?) {
+        val next = VpadSessionJson.parse(configJson)
+        if (next == session) return
+        val remapsBefore = session.foreground.remaps
+        session = next
+        if (remapsBefore != next.foreground.remaps) log("session remaps ${if (next.foreground.remaps) "on" else "off"}")
+        pads.forEach(::configure)
+    }
+
+    private fun configure(pad: SourcePad) {
+        val keys = if (actionCodesFree) session.hotkeys else emptySet()
+        val events = pad.configure(session.remapFor(pad.controllerId), keys)
+        if (events.isNotEmpty() && pad.player > 0) outputs?.emit(pad.player, events)
     }
 
     private fun applySavedOrder(order: Map<String, Int>) {
@@ -451,6 +488,7 @@ private class PadDaemon(
             .put("pid", android.os.Process.myPid())
             .put("lastError", lastError)
             .put("apk", ownApk)
+            .put("actionKeys", actionCodesFree && outputs != null)
             .put("pads", JSONArray().apply {
                 pads.forEach { pad ->
                     put(JSONObject()
@@ -519,7 +557,7 @@ private class PadDaemon(
     private inner class SeatedNsoOutput : NsoOutput {
         override fun attach(pad: NsoHidPad, kernelNodes: List<String>): Boolean {
             val descriptor = nsoDescriptor(pad.node, kernelNodes)
-            pads += SourcePad(
+            val source = SourcePad(
                 descriptor = descriptor,
                 controllerId = "${NsoPadModel.VENDOR_ID}:${pad.node.model.productId}:$descriptor",
                 name = pad.node.hidName.ifEmpty { pad.node.model.virtualName },
@@ -528,6 +566,8 @@ private class PadDaemon(
                 hasSelect = pad.node.model.hasSelect,
                 hid = HidSource(pad, PadTranslator(genericLayout, NsoEvdev.RANGES))
             )
+            pads += source
+            configure(source)
             log("${pad.node.model} on ${pad.node.hidraw} is a source pad, descriptor=$descriptor")
             return true
         }

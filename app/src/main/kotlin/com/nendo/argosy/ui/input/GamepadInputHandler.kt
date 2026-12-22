@@ -9,6 +9,7 @@ import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.ControllerProfiles
 import com.nendo.argosy.core.input.HomeKeys
+import com.nendo.argosy.core.input.actionKey
 import com.nendo.argosy.core.input.forDevice
 import com.nendo.argosy.core.input.isMutedByPadDriver
 import com.nendo.argosy.hardware.pad.MutedPadDevices
@@ -356,6 +357,7 @@ class GamepadInputHandler @Inject constructor(
      * past the threshold opens the quick panel instead of going back.
      */
     fun handleKeyEvent(event: KeyEvent): Boolean {
+        if (event.actionKey() != null) return false
         if (releaseIfRemoved(event.deviceId)) return true
         if (event.action == KeyEvent.ACTION_DOWN) {
             observeInput(event)

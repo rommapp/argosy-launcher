@@ -15,6 +15,7 @@ import androidx.core.os.bundleOf
 import com.nendo.argosy.core.notification.ResolvedNotice
 import com.nendo.argosy.hardware.SaveTargets
 import com.nendo.argosy.hardware.TuningPanel
+import com.nendo.argosy.hardware.pad.PadSessionReport
 import com.nendo.argosy.libretro.slot.SlotProtocol.optionalLong
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.CompletableDeferred
@@ -138,6 +139,8 @@ class RemoteGameSessionLink(
         SlotProtocol.MENU_PAUSE,
         bundleOf(SlotProtocol.KEY_GAME_ID to gameId, SlotProtocol.KEY_ENABLED to paused)
     )
+
+    override fun reportPadSession(report: PadSessionReport) = send(SlotProtocol.PAD_SESSION, PadSessionWire.toBundle(report))
 
     override fun reportContentFps(gameId: Long, fps: Int?) = send(
         SlotProtocol.CONTENT_FPS,

@@ -32,5 +32,5 @@ object VpadRestart {
         return wanted.takeIf { it.isNotEmpty() && it != ownApk }
     }
 
-    fun write(dir: File, apk: String) = VpadConfig.update(dir) { it.put(KEY, apk) }
+    fun write(dir: File, apk: String) = VpadConfig.update(dir) { VpadConfig.merge(it, ConfigOwner.MAIN, mapOf(KEY to apk)) }
 }

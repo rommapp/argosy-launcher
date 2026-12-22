@@ -61,6 +61,7 @@
     <string name="about_tools_vpad_subtitle">让每个手柄各自使用一个虚拟手柄，玩家 1 到 4</string>
     <string name="about_tools_vpad_status_title">虚拟手柄状态</string>
     <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_external_remaps_off">仅当 Argosy 的无障碍服务开启时，按键映射才会作用于其他模拟器</string>
     <string name="about_tools_vpad_no_seats">还没有手柄入座。按任意按键即可入座。</string>
     <string name="about_tools_vpad_state_running">运行中</string>
     <string name="about_tools_vpad_state_nso_only">仅 NSO 手柄</string>

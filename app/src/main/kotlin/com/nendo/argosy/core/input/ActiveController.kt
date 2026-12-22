@@ -56,7 +56,7 @@ class ActiveControllerState {
         if (_active.value?.deviceId == deviceId) return
         if (event is MotionEvent && !event.isDeflected()) return
         val device = event.device ?: return
-        if (!device.actsAsGamepad()) return
+        if (!device.actsAsGamepad() || device.isArgosyKeys()) return
         _active.value = device.toActiveController()
     }
 

@@ -61,6 +61,7 @@
     <string name="about_tools_vpad_subtitle">讓每個控制器各自使用一個虛擬控制器，玩家 1 到 4</string>
     <string name="about_tools_vpad_status_title">虛擬控制器狀態</string>
     <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_external_remaps_off">僅當 Argosy 的無障礙服務開啟時，按鈕對應才會套用於其他模擬器</string>
     <string name="about_tools_vpad_no_seats">尚無控制器入座。按任一按鈕即可入座。</string>
     <string name="about_tools_vpad_state_running">執行中</string>
     <string name="about_tools_vpad_state_nso_only">僅限 NSO 控制器</string>

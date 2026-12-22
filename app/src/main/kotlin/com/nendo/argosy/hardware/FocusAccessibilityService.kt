@@ -21,11 +21,17 @@ import com.nendo.argosy.ArgosyActivity
 import com.nendo.argosy.ArgosyHomeIntent
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.input.HomeKeys
+import com.nendo.argosy.core.input.VirtualPads
+import com.nendo.argosy.core.input.actionKey
 import com.nendo.argosy.core.input.forDevice
+import com.nendo.argosy.core.input.isRemappedPadKey
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.background.BackgroundGames
+import com.nendo.argosy.libretro.slot.GameSlots
 import com.nendo.argosy.libretro.slot.ResumedGameRouter
+import com.nendo.argosy.hardware.pad.ExternalFront
+import com.nendo.argosy.hardware.pad.VpadSessionPublisher
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.libretro.LibretroActivity
 import com.nendo.argosy.ui.quickpanel.QuickPanelOverlay
@@ -41,6 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -56,6 +63,7 @@ class FocusAccessibilityService : AccessibilityService() {
     @Inject lateinit var quickPanelOverlay: QuickPanelOverlay
     @Inject lateinit var resumeOverlay: ResumeOverlay
     @Inject lateinit var backgroundGames: BackgroundGames
+    @Inject lateinit var padSessions: VpadSessionPublisher
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val handler = Handler(Looper.getMainLooper())
@@ -117,6 +125,7 @@ class FocusAccessibilityService : AccessibilityService() {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val source = event.packageName?.toString() ?: return
         foreground.onWindowStateChanged(source, event.className?.toString())
+        publishPadSessionFront()
         Logger.info(
             TAG,
             "window $source/${event.className} foreground=${foreground.foregroundPackage} " +
@@ -172,10 +181,22 @@ class FocusAccessibilityService : AccessibilityService() {
                     }
                 }
         }
+        padSessions.onAccessibilityBound(true)
+        scope.launch {
+            combine(quickPanelOverlay.isOpen, resumeOverlay.isOpen, playSessionTracker.activeSession) { _, _, _ -> }
+                .collect { publishPadSessionFront() }
+        }
         Logger.info(TAG, "Accessibility service connected in $packageName")
     }
 
+    private fun publishPadSessionFront() {
+        val inFront = foreground.otherAppInFront && externalSessionInFront()
+        val front = foreground.foregroundPackage?.takeIf { inFront }?.let { ExternalFront(it, gameDisplayId()) }
+        padSessions.onExternalFront(front)
+    }
+
     override fun onDestroy() {
+        if (::padSessions.isInitialized) padSessions.onAccessibilityBound(false)
         instance = null
         handler.removeCallbacks(homeHold)
         handler.removeCallbacks(argosyHomeHold)
@@ -188,6 +209,13 @@ class FocusAccessibilityService : AccessibilityService() {
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
+        if (VirtualPads.status.value.readsActionKeys) {
+            event.actionKey()?.let { raw ->
+                val taken = keyFilter.onKey(raw.keyCode, event.action, event.repeatCount, raw.padDeviceId ?: event.deviceId)
+                return taken || foreground.otherAppInFront
+            }
+            if (event.isRemappedPadKey()) return false
+        }
         val systemHome = HomeKeys.isSystemHome(event)
         if (systemHome && RetroidDuo.matches()) {
             return takesHomeOnDuo(event).also { taken ->
@@ -421,7 +449,7 @@ class FocusAccessibilityService : AccessibilityService() {
             ArgosyActivity::class.java.name,
             LibretroActivity::class.java.name,
             PlayerActivity::class.java.name
-        )
+        ) + GameSlots.activities.map { it.name }
 
         var instance: FocusAccessibilityService? = null
             private set

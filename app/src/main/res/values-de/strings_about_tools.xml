@@ -61,6 +61,7 @@
     <string name="about_tools_vpad_subtitle">Jeden Controller auf ein eigenes virtuelles Gamepad setzen, Spieler 1 bis 4</string>
     <string name="about_tools_vpad_status_title">Status der virtuellen Controller</string>
     <string name="about_tools_vpad_seat">P%1$d %2$s</string>
+    <string name="about_tools_vpad_external_remaps_off">Tastenbelegungen erreichen andere Emulatoren nur, solange der Bedienungshilfendienst von Argosy aktiv ist</string>
     <string name="about_tools_vpad_no_seats">Noch kein Controller zugewiesen. Drücke eine Taste, um einen Platz zu belegen.</string>
     <string name="about_tools_vpad_state_running">Läuft</string>
     <string name="about_tools_vpad_state_nso_only">Nur NSO-Controller</string>

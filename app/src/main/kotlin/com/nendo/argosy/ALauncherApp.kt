@@ -194,6 +194,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var savedPadSeatsPublisher: dagger.Lazy<com.nendo.argosy.hardware.pad.SavedPadSeatsPublisher>
 
     @Inject
+    lateinit var vpadSessionPublisher: dagger.Lazy<com.nendo.argosy.hardware.pad.VpadSessionPublisher>
+
+    @Inject
     lateinit var seatPromptRefresh: dagger.Lazy<com.nendo.argosy.hardware.pad.SeatPromptRefresh>
 
     @Inject
@@ -343,6 +346,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         batteryNoticePoster.get().start()
         controllerNoticePoster.get().start()
         savedPadSeatsPublisher.get().start()
+        vpadSessionPublisher.get().start()
         seatPromptRefresh.get().start()
         gameSessionAudioCoordinator.get().start()
         steamSaveBackupTriggers.get().start()

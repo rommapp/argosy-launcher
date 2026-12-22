@@ -1,9 +1,12 @@
 package com.nendo.argosy.hardware.vpad
 
+import android.view.KeyEvent
+import com.nendo.argosy.data.repository.InputSource
 import com.nendo.argosy.hardware.vpad.VirtualPadLayout.EV_ABS
 import com.nendo.argosy.hardware.vpad.VirtualPadLayout.EV_KEY
 import com.nendo.argosy.hardware.vpad.VirtualPadLayout.EV_SYN
 import com.nendo.argosy.hardware.vpad.VirtualPadLayout.SYN_REPORT
+import com.nendo.argosy.ui.input.TriggerAxisKeyEmitter
 
 /**
  * The range one source absolute axis reports, from `EVIOCGABS`.
@@ -11,24 +14,34 @@ import com.nendo.argosy.hardware.vpad.VirtualPadLayout.SYN_REPORT
 data class AbsRange(val min: Int, val max: Int)
 
 /**
- * One evdev event bound for a Pn ([Target.PAD]) or for `Argosy Keys` ([Target.KEYS]).
+ * One evdev event for a Pn, for `Argosy Keys`, or for its raw hotkey channel, where [code] is an
+ * Android keycode encoded with the seat through [ActionCodes].
  */
 data class OutEvent(val target: Target, val type: Int, val code: Int, val value: Int) {
-    enum class Target { PAD, KEYS }
+    enum class Target { PAD, KEYS, ACTION }
 }
 
 /**
- * Turns one source node's evdev events, read through its own key layout, into Pn and
- * `Argosy Keys` events that Android reports as the same keycodes and axes. An up is emitted only
- * for a down this translator emitted.
+ * Turns one source node's evdev events into Pn and `Argosy Keys` events, through the source key
+ * layout and the [PadRemap] last applied. A press keeps its output until released.
  */
 class PadTranslator(
     private val layout: KeyLayout,
     private val ranges: Map<Int, AbsRange>
 ) {
-    private val padDown = mutableSetOf<Int>()
+    private class Press(val output: Int, val forcesTrigger: Boolean)
+
+    private val buttonHolds = mutableMapOf<Int, Int>()
     private val keysDown = mutableSetOf<Int>()
-    private val dpad = mutableSetOf<String>()
+    private val actionHolds = mutableMapOf<Int, Int>()
+    private val actionSources = mutableMapOf<String, Int>()
+    private val dpadHolds = mutableMapOf<String, Int>()
+    private val forcedTriggers = mutableMapOf<TriggerSide, Int>()
+    private val pressedAs = mutableMapOf<String, Press>()
+    private val analogValues = mutableMapOf<Int, Float>()
+    private val triggerValues = mutableMapOf<TriggerSide, Int>()
+    private val triggerOut = mutableMapOf<TriggerSide, Int>()
+    private val triggerPressed = mutableSetOf<TriggerSide>()
     private var hatAxisX = 0
     private var hatAxisY = 0
     private var lastHatX = 0
@@ -36,9 +49,15 @@ class PadTranslator(
     private val pending = mutableListOf<OutEvent>()
     private val heldLabels = mutableSetOf<String>()
     private val rightStickFromRx = layout.mappedAxisLabels.none { it == "Z" || it == "RZ" }
+    private var remap: PadRemap? = null
 
     /**
-     * Android keycode labels held right now, after the source key layout.
+     * Android keycodes forwarded raw as [OutEvent.Target.ACTION] events.
+     */
+    var actionKeys: Set<Int> = emptySet()
+
+    /**
+     * Android keycode labels held right now, after the source key layout and before any remap.
      */
     val held: Set<String> get() = heldLabels
 
@@ -52,16 +71,37 @@ class PadTranslator(
     }
 
     /**
+     * Switches the session mapping, null for identity, and returns what changes on the Pn now:
+     * analog bindings and trigger pass-through re-evaluated against the latest source values.
+     */
+    fun applyRemap(next: PadRemap?): List<OutEvent> {
+        if (next == remap) return emptyList()
+        remap = next
+        analogValues.keys.toList().forEach(::evaluateAnalog)
+        TriggerSide.entries.forEach(::evaluateTriggerKey)
+        return flush()
+    }
+
+    /**
      * Releases everything this source holds on the Pn and `Argosy Keys` and centres every axis.
      */
     fun neutral(): List<OutEvent> {
         pending.clear()
-        padDown.forEach { pending += OutEvent(OutEvent.Target.PAD, EV_KEY, it, 0) }
+        buttonHolds.keys.forEach { pending += OutEvent(OutEvent.Target.PAD, EV_KEY, it, 0) }
         keysDown.forEach { pending += OutEvent(OutEvent.Target.KEYS, EV_KEY, it, 0) }
-        padDown.clear()
+        actionHolds.keys.forEach { pending += OutEvent(OutEvent.Target.ACTION, EV_KEY, it, 0) }
+        buttonHolds.clear()
         keysDown.clear()
+        actionHolds.clear()
+        actionSources.clear()
         heldLabels.clear()
-        dpad.clear()
+        dpadHolds.clear()
+        forcedTriggers.clear()
+        pressedAs.clear()
+        analogValues.clear()
+        triggerValues.clear()
+        triggerOut.clear()
+        triggerPressed.clear()
         hatAxisX = 0
         hatAxisY = 0
         (VirtualPadLayout.STICK_AXES.values + VirtualPadLayout.ABS_GAS + VirtualPadLayout.ABS_BRAKE).forEach {
@@ -75,19 +115,61 @@ class PadTranslator(
         val down = value != 0
         if (value == 2) return
         if (down) heldLabels += label else heldLabels -= label
+        val keyCode = AndroidCodes.keyCodeOf(label)
         when {
-            label in VirtualPadLayout.DPAD_LABELS -> if (down) dpad += label else dpad -= label
-            label in VirtualPadLayout.BUTTON_CODES -> key(OutEvent.Target.PAD, VirtualPadLayout.BUTTON_CODES.getValue(label), down, padDown)
-            label in VirtualPadLayout.PASSTHROUGH_CODES -> key(OutEvent.Target.KEYS, VirtualPadLayout.PASSTHROUGH_CODES.getValue(label), down, keysDown)
+            keyCode != null -> padKey(label, keyCode, down)
+            label in VirtualPadLayout.PASSTHROUGH_CODES -> passthrough(VirtualPadLayout.PASSTHROUGH_CODES.getValue(label), down)
         }
     }
 
-    private fun key(target: OutEvent.Target, code: Int, down: Boolean, downSet: MutableSet<Int>) {
+    private fun padKey(label: String, keyCode: Int, down: Boolean) {
+        val source = "key:$label"
+        forwardAction(source, keyCode, down)
+        if (down) press(source, remap?.keyOutput(keyCode) ?: keyCode, keyCode) else release(source)
+    }
+
+    private fun passthrough(code: Int, down: Boolean) {
         if (down) {
-            if (downSet.add(code)) pending += OutEvent(target, EV_KEY, code, 1)
-        } else if (downSet.remove(code)) {
-            pending += OutEvent(target, EV_KEY, code, 0)
+            if (keysDown.add(code)) pending += OutEvent(OutEvent.Target.KEYS, EV_KEY, code, 1)
+        } else if (keysDown.remove(code)) {
+            pending += OutEvent(OutEvent.Target.KEYS, EV_KEY, code, 0)
         }
+    }
+
+    private fun forwardAction(source: String, keyCode: Int, down: Boolean) {
+        if (down) {
+            if (keyCode !in actionKeys || source in actionSources) return
+            actionSources[source] = keyCode
+            if (actionHolds.adjust(keyCode, 1) == 1) pending += OutEvent(OutEvent.Target.ACTION, EV_KEY, keyCode, 1)
+        } else {
+            val held = actionSources.remove(source) ?: return
+            if (actionHolds.adjust(held, -1) == 0) pending += OutEvent(OutEvent.Target.ACTION, EV_KEY, held, 0)
+        }
+    }
+
+    private fun press(source: String, output: Int, sourceKeyCode: Int) {
+        if (source in pressedAs) return
+        val forces = output != sourceKeyCode && TriggerSide.ofKey(output) != null
+        pressedAs[source] = Press(output, forces)
+        hold(output, forces, 1)
+    }
+
+    private fun release(source: String) {
+        val press = pressedAs.remove(source) ?: return
+        hold(press.output, press.forcesTrigger, -1)
+    }
+
+    private fun hold(output: Int, forcesTrigger: Boolean, delta: Int) {
+        if (forcesTrigger) TriggerSide.ofKey(output)?.let { forcedTriggers.adjust(it, delta) }
+        val label = AndroidCodes.labelOf(output) ?: return
+        if (label in VirtualPadLayout.DPAD_LABELS) {
+            dpadHolds.adjust(label, delta)
+            return
+        }
+        val code = VirtualPadLayout.BUTTON_CODES[label] ?: return
+        val count = buttonHolds.adjust(code, delta)
+        if (delta > 0 && count == 1) pending += OutEvent(OutEvent.Target.PAD, EV_KEY, code, 1)
+        if (delta < 0 && count == 0) pending += OutEvent(OutEvent.Target.PAD, EV_KEY, code, 0)
     }
 
     private fun onAbs(code: Int, value: Int) {
@@ -119,23 +201,88 @@ class PadTranslator(
         }
         VirtualPadLayout.STICK_AXES[stickLabel]?.let { out ->
             val scaled = AxisScale.centered(value, range, VirtualPadLayout.STICK_MAX)
-            pending += OutEvent(OutEvent.Target.PAD, EV_ABS, out, if (invert) -scaled else scaled)
+            val emitted = if (invert) -scaled else scaled
+            pending += OutEvent(OutEvent.Target.PAD, EV_ABS, out, emitted)
+            AndroidCodes.AXES[stickLabel]?.let { onAnalog(it, emitted / VirtualPadLayout.STICK_MAX.toFloat()) }
             return
         }
         VirtualPadLayout.TRIGGER_AXES[label]?.let { out ->
             val scaled = AxisScale.positive(value, range, VirtualPadLayout.TRIGGER_MAX)
-            pending += OutEvent(OutEvent.Target.PAD, EV_ABS, out, if (invert) VirtualPadLayout.TRIGGER_MAX - scaled else scaled)
+            val emitted = if (invert) VirtualPadLayout.TRIGGER_MAX - scaled else scaled
+            val side = TriggerSide.ofAbs(out) ?: return
+            triggerValues[side] = emitted
+            if (remap == null && side !in forcedTriggers) {
+                pending += OutEvent(OutEvent.Target.PAD, EV_ABS, out, emitted)
+                triggerOut[side] = emitted
+            }
+            onTrigger(side, emitted)
             return
         }
         when (label) {
-            "HAT_X" -> hatAxisX = AxisScale.sign(value, range).let { if (invert) -it else it }
-            "HAT_Y" -> hatAxisY = AxisScale.sign(value, range).let { if (invert) -it else it }
+            "HAT_X" -> {
+                hatAxisX = AxisScale.sign(value, range).let { if (invert) -it else it }
+                onAnalog(AndroidCodes.AXES.getValue("HAT_X"), hatAxisX.toFloat())
+            }
+            "HAT_Y" -> {
+                hatAxisY = AxisScale.sign(value, range).let { if (invert) -it else it }
+                onAnalog(AndroidCodes.AXES.getValue("HAT_Y"), hatAxisY.toFloat())
+            }
         }
     }
 
+    private fun onAnalog(axis: Int, normalized: Float) {
+        analogValues[axis] = normalized
+        evaluateAnalog(axis)
+    }
+
+    private fun evaluateAnalog(axis: Int) {
+        val value = analogValues[axis] ?: 0f
+        listOf(true, false).forEach { positive ->
+            val source = "axis:$axis:$positive"
+            val beyond = if (positive) value > InputSource.ANALOG_THRESHOLD else value < -InputSource.ANALOG_THRESHOLD
+            val output = remap?.analogOutput(axis, positive)?.takeIf { beyond }
+            val current = pressedAs[source]
+            if (current != null && current.output != output) release(source)
+            if (output != null) press(source, output, KeyEvent.KEYCODE_UNKNOWN)
+        }
+    }
+
+    private fun onTrigger(side: TriggerSide, value: Int) {
+        val normalized = value / VirtualPadLayout.TRIGGER_MAX.toFloat()
+        side.axes.forEach { onAnalog(it, normalized) }
+        val was = side in triggerPressed
+        val now = if (was) {
+            normalized > TriggerAxisKeyEmitter.RELEASE_THRESHOLD
+        } else {
+            normalized > TriggerAxisKeyEmitter.PRESS_THRESHOLD
+        }
+        if (now != was) {
+            if (now) triggerPressed += side else triggerPressed -= side
+            forwardAction("trigger:${side.name}", side.keyCode, now)
+        }
+        evaluateTriggerKey(side)
+    }
+
+    private fun evaluateTriggerKey(side: TriggerSide) {
+        val source = "trigger:${side.name}"
+        val active = remap?.takeIf { !it.passesTrigger(side) && !it.bindsAnyAxis(side.axes) }
+        val output = active?.keyOutput(side.keyCode)?.takeIf { side in triggerPressed }
+        val current = pressedAs[source]
+        if (current != null && current.output != output) release(source)
+        if (output != null) press(source, output, side.keyCode)
+    }
+
     private fun flush(forceHat: Boolean = false): List<OutEvent> {
-        val hatX = if (hatAxisX != 0) hatAxisX else dpadValue("DPAD_LEFT", "DPAD_RIGHT")
-        val hatY = if (hatAxisY != 0) hatAxisY else dpadValue("DPAD_UP", "DPAD_DOWN")
+        flushTriggers()
+        val hatX: Int
+        val hatY: Int
+        if (remap == null) {
+            hatX = if (hatAxisX != 0) hatAxisX else dpadValue("DPAD_LEFT", "DPAD_RIGHT")
+            hatY = if (hatAxisY != 0) hatAxisY else dpadValue("DPAD_UP", "DPAD_DOWN")
+        } else {
+            hatX = mergedHat(hatAxisX, "DPAD_LEFT", "DPAD_RIGHT")
+            hatY = mergedHat(hatAxisY, "DPAD_UP", "DPAD_DOWN")
+        }
         if (forceHat || hatX != lastHatX) pending += OutEvent(OutEvent.Target.PAD, EV_ABS, VirtualPadLayout.ABS_HAT0X, hatX)
         if (forceHat || hatY != lastHatY) pending += OutEvent(OutEvent.Target.PAD, EV_ABS, VirtualPadLayout.ABS_HAT0Y, hatY)
         lastHatX = hatX
@@ -146,8 +293,31 @@ class PadTranslator(
         return out
     }
 
+    private fun flushTriggers() {
+        TriggerSide.entries.forEach { side ->
+            val passes = remap?.passesTrigger(side) ?: true
+            val analog = if (passes) triggerValues[side] ?: 0 else 0
+            val wanted = if (side in forcedTriggers) VirtualPadLayout.TRIGGER_MAX else analog
+            if (wanted == (triggerOut[side] ?: 0)) return@forEach
+            triggerOut[side] = wanted
+            pending += OutEvent(OutEvent.Target.PAD, EV_ABS, side.absCode, wanted)
+        }
+    }
+
     private fun dpadValue(negative: String, positive: String): Int =
-        (if (positive in dpad) 1 else 0) - (if (negative in dpad) 1 else 0)
+        (if (positive in dpadHolds) 1 else 0) - (if (negative in dpadHolds) 1 else 0)
+
+    private fun mergedHat(axis: Int, negative: String, positive: String): Int {
+        val high = axis > 0 || positive in dpadHolds
+        val low = axis < 0 || negative in dpadHolds
+        return (if (high) 1 else 0) - (if (low) 1 else 0)
+    }
+
+    private fun <K> MutableMap<K, Int>.adjust(key: K, delta: Int): Int {
+        val count = (this[key] ?: 0) + delta
+        if (count > 0) this[key] = count else remove(key)
+        return count.coerceAtLeast(0)
+    }
 }
 
 /**

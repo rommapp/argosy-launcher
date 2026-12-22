@@ -3,7 +3,7 @@ package com.nendo.argosy.libretro
 import android.view.InputDevice
 import android.view.KeyEvent
 import com.nendo.argosy.core.input.controllerIdOf
-import com.nendo.argosy.data.repository.RetroButton
+import com.nendo.argosy.data.repository.MappedKeys
 import com.swordfish.libretrodroid.KeyMapper
 
 class ControllerKeyMapper : KeyMapper {
@@ -45,26 +45,6 @@ class ControllerKeyMapper : KeyMapper {
     }
 
     companion object {
-        fun retroButtonToAndroidKeyCode(retroButton: Int): Int {
-            return when (retroButton) {
-                RetroButton.A -> KeyEvent.KEYCODE_BUTTON_A
-                RetroButton.B -> KeyEvent.KEYCODE_BUTTON_B
-                RetroButton.X -> KeyEvent.KEYCODE_BUTTON_X
-                RetroButton.Y -> KeyEvent.KEYCODE_BUTTON_Y
-                RetroButton.START -> KeyEvent.KEYCODE_BUTTON_START
-                RetroButton.SELECT -> KeyEvent.KEYCODE_BUTTON_SELECT
-                RetroButton.L -> KeyEvent.KEYCODE_BUTTON_L1
-                RetroButton.R -> KeyEvent.KEYCODE_BUTTON_R1
-                RetroButton.L2 -> KeyEvent.KEYCODE_BUTTON_L2
-                RetroButton.R2 -> KeyEvent.KEYCODE_BUTTON_R2
-                RetroButton.L3 -> KeyEvent.KEYCODE_BUTTON_THUMBL
-                RetroButton.R3 -> KeyEvent.KEYCODE_BUTTON_THUMBR
-                RetroButton.UP -> KeyEvent.KEYCODE_DPAD_UP
-                RetroButton.DOWN -> KeyEvent.KEYCODE_DPAD_DOWN
-                RetroButton.LEFT -> KeyEvent.KEYCODE_DPAD_LEFT
-                RetroButton.RIGHT -> KeyEvent.KEYCODE_DPAD_RIGHT
-                else -> KeyEvent.KEYCODE_UNKNOWN
-            }
-        }
+        fun retroButtonToAndroidKeyCode(retroButton: Int): Int = MappedKeys.keyCodeOf(retroButton)
     }
 }

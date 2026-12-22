@@ -19,6 +19,7 @@ internal object SlotProtocol {
     const val TUNING_CALL = 14
     const val CONTENT_FPS = 15
     const val MENU_PAUSE = 16
+    const val PAD_SESSION = 17
 
     const val SESSION_STATE = 101
     const val SAVE_WRITTEN_PUSH = 102
@@ -72,6 +73,9 @@ internal object SlotProtocol {
     const val KEY_ENABLED = "enabled"
     const val KEY_FPS = "fps"
     const val KEY_OK = "ok"
+    const val KEY_IN_FRONT = "inFront"
+    const val KEY_SUSPENDED = "suspended"
+    const val KEY_MAPPINGS = "mappings"
 
     const val NONE = -1L
     const val NO_FPS = -1

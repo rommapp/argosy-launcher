@@ -1179,6 +1179,17 @@ class DualScreenManager(
     private val _isCompanionActive = MutableStateFlow(false)
     val isCompanionActive: StateFlow<Boolean> = _isCompanionActive
 
+    private val _companionKeyFocus = MutableStateFlow(false)
+
+    /**
+     * Whether the companion is the top resumed activity, the one controller keys reach.
+     */
+    val companionKeyFocus: StateFlow<Boolean> = _companionKeyFocus
+
+    fun onCompanionTopResumed(isTopResumed: Boolean) {
+        _companionKeyFocus.value = isTopResumed
+    }
+
     /**
      * Whether the companion window is the one hosting the launcher. What each activity renders and
      * where each activity sends its key events both read this, so a screen cannot end up drawing a

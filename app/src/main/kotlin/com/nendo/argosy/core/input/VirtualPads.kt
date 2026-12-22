@@ -69,19 +69,27 @@ fun currentSeatPads(): List<ConnectedPad> {
 
 /**
  * The pad daemon as this process last read it. [state] is a [VpadState] token. [otherPackage]
- * names the build that owns the device for [VpadState.OWNED_BY_OTHER_BUILD].
+ * names the build that owns the device for [VpadState.OWNED_BY_OTHER_BUILD]. [actionKeys] says
+ * `Argosy Keys` carries the raw hotkey channel ([com.nendo.argosy.hardware.vpad.ActionCodes]).
  */
 data class VirtualPadStatus(
     val state: String = VpadState.STOPPED,
     val mode: VpadMode = VpadMode.NSO_ONLY,
     val pads: List<GrabbedPad> = emptyList(),
-    val otherPackage: String? = null
+    val otherPackage: String? = null,
+    val actionKeys: Boolean = false
 ) {
     /**
      * Whether Argosy P1-P4 stand in for every grabbed pad: the daemon is up in
      * [VpadMode.GATEKEEPER].
      */
     val running: Boolean = state == VpadState.RUNNING && mode == VpadMode.GATEKEEPER
+
+    /**
+     * Whether in-game hotkey readers take their keys from the raw hotkey channel in place of the
+     * Pn keys, which may carry a remap.
+     */
+    val readsActionKeys: Boolean = running && actionKeys
 
     val seatedIdentities: Set<PadDeviceIdentity> = pads
         .filter { it.player > 0 }
@@ -146,7 +154,7 @@ object VirtualPads {
         }
         val state = root?.optString("state")?.takeIf { it.isNotEmpty() } ?: VpadState.STOPPED
         val pads = if (state == VpadState.RUNNING) padsOf(root) else emptyList()
-        return VirtualPadStatus(state = state, mode = mode, pads = pads)
+        return VirtualPadStatus(state = state, mode = mode, pads = pads, actionKeys = root?.optBoolean("actionKeys") == true)
     }
 
     private fun padsOf(root: JSONObject?): List<GrabbedPad> {

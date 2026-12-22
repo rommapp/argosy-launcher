@@ -6,9 +6,8 @@ import android.view.MotionEvent
 import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isArgosyVirtual
-import com.nendo.argosy.data.repository.InputPresets
 import com.nendo.argosy.data.repository.InputSource
-import com.nendo.argosy.data.repository.RetroButton
+import com.nendo.argosy.data.repository.MappedKeys
 import com.swordfish.libretrodroid.KeyMapper
 
 data class SyntheticKeyEvent(
@@ -123,44 +122,9 @@ class ControllerInputMapper : KeyMapper {
     }
 
     companion object {
-        /**
-         * A resolved mapping is the complete binding set for that controller, so a bindable button
-         * the user left unbound must reach the core as nothing at all; the raw keycode would hand
-         * the core the button's default meaning and make every cleared binding a no-op. Two cases
-         * keep their defaults instead: a null or empty mapping, which means no binding set was
-         * resolved at all rather than an empty one, and a keycode outside
-         * [InputPresets.BINDABLE_KEYCODES], which the editor never offered the user any control
-         * over. A six-button pad's C and Z have no default binding, so unbound they reach the
-         * button [platformSlug] labels C or Z ([InputPresets.sixButtonTarget]) rather than nothing.
-         */
-        fun resolveMappedKey(mapping: Map<InputSource, Int>?, keyCode: Int, platformSlug: String? = null): Int {
-            val bound = mapping?.get(InputSource.Button(keyCode))
-            if (bound != null) return retroButtonToAndroidKeyCode(bound)
-            InputPresets.sixButtonTarget(keyCode, platformSlug)?.let { return retroButtonToAndroidKeyCode(it) }
-            if (mapping.isNullOrEmpty()) return keyCode
-            return if (keyCode in InputPresets.BINDABLE_KEYCODES) KeyEvent.KEYCODE_UNKNOWN else keyCode
-        }
+        fun resolveMappedKey(mapping: Map<InputSource, Int>?, keyCode: Int, platformSlug: String? = null): Int =
+            MappedKeys.resolve(mapping, keyCode, platformSlug)
 
-        fun retroButtonToAndroidKeyCode(retroButton: Int): Int {
-            return when (retroButton) {
-                RetroButton.A -> KeyEvent.KEYCODE_BUTTON_A
-                RetroButton.B -> KeyEvent.KEYCODE_BUTTON_B
-                RetroButton.X -> KeyEvent.KEYCODE_BUTTON_X
-                RetroButton.Y -> KeyEvent.KEYCODE_BUTTON_Y
-                RetroButton.START -> KeyEvent.KEYCODE_BUTTON_START
-                RetroButton.SELECT -> KeyEvent.KEYCODE_BUTTON_SELECT
-                RetroButton.L -> KeyEvent.KEYCODE_BUTTON_L1
-                RetroButton.R -> KeyEvent.KEYCODE_BUTTON_R1
-                RetroButton.L2 -> KeyEvent.KEYCODE_BUTTON_L2
-                RetroButton.R2 -> KeyEvent.KEYCODE_BUTTON_R2
-                RetroButton.L3 -> KeyEvent.KEYCODE_BUTTON_THUMBL
-                RetroButton.R3 -> KeyEvent.KEYCODE_BUTTON_THUMBR
-                RetroButton.UP -> KeyEvent.KEYCODE_DPAD_UP
-                RetroButton.DOWN -> KeyEvent.KEYCODE_DPAD_DOWN
-                RetroButton.LEFT -> KeyEvent.KEYCODE_DPAD_LEFT
-                RetroButton.RIGHT -> KeyEvent.KEYCODE_DPAD_RIGHT
-                else -> KeyEvent.KEYCODE_UNKNOWN
-            }
-        }
+        fun retroButtonToAndroidKeyCode(retroButton: Int): Int = MappedKeys.keyCodeOf(retroButton)
     }
 }

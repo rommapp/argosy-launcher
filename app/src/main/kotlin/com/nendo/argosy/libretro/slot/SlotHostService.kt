@@ -19,6 +19,7 @@ import com.nendo.argosy.hardware.PerformanceProfileSession
 import com.nendo.argosy.hardware.PerformanceTuningControls
 import com.nendo.argosy.hardware.SaveTargets
 import com.nendo.argosy.hardware.TuningPanel
+import com.nendo.argosy.hardware.pad.VpadSessionPublisher
 import kotlinx.coroutines.flow.combine
 import org.json.JSONObject
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -53,6 +54,7 @@ class SlotHostService : Service() {
     @Inject lateinit var romMRepository: RomMRepository
     @Inject lateinit var documentLoader: GameDocumentLoader
     @Inject lateinit var tuning: PerformanceProfileSession
+    @Inject lateinit var padSessions: VpadSessionPublisher
 
     private val documentRemote by lazy { RomMDocumentRemote(gameRepository, romMRepository) }
 
@@ -151,6 +153,7 @@ class SlotHostService : Service() {
                 val ended = registry.slots.value[slotIndex]
                 ended?.let { forgetFrame(it.taskId) }
                 registry.remove(slotIndex)
+                padSessions.onSlotGone(slotIndex)
                 ended?.let { retireProcess(it) }
             }
             SlotProtocol.SHOW_RESUME -> showResume(slotIndex, data.getInt(SlotProtocol.KEY_DISPLAY_ID))
@@ -161,6 +164,7 @@ class SlotHostService : Service() {
             SlotProtocol.MENU_PAUSE -> scope.launch {
                 tuning.reportMenuPause(data.getLong(SlotProtocol.KEY_GAME_ID), data.getBoolean(SlotProtocol.KEY_ENABLED))
             }
+            SlotProtocol.PAD_SESSION -> PadSessionWire.fromBundle(data)?.let { padSessions.onSlotReport(slotIndex, it) }
             SlotProtocol.TUNING_CALL -> scope.launch {
                 reply(slotIndex, data, bundleOf(SlotProtocol.KEY_OK to runTuningCall(tuning, data)))
             }
@@ -197,6 +201,7 @@ class SlotHostService : Service() {
             Logger.warn(TAG, "slot ${slot.slotIndex} process ${slot.pid} died holding game ${slot.gameId}")
             if (registry.slots.value[slot.slotIndex]?.pid == slot.pid) {
                 registry.remove(slot.slotIndex)
+                padSessions.onSlotGone(slot.slotIndex)
                 ResumedGameRouter.release(resumedOwner(slot.slotIndex))
                 registry.reportDied(slot)
             }

@@ -36,6 +36,11 @@ class HidSource(val pad: NsoHidPad, private val translator: PadTranslator) {
         last = null
         return translator.neutral()
     }
+
+    fun configure(remap: PadRemap?, actionKeys: Set<Int>): List<OutEvent> {
+        translator.actionKeys = actionKeys
+        return translator.applyRemap(remap)
+    }
 }
 
 /**
@@ -65,6 +70,16 @@ class SourcePad(
      * Releases everything every source of this pad holds on its Pn and `Argosy Keys`.
      */
     fun neutral(): List<OutEvent> = nodes.flatMap { it.translator.neutral() } + hid?.neutral().orEmpty()
+
+    /**
+     * Applies the session [remap], null for identity, and the raw hotkey [actionKeys] to every
+     * source of this pad, returning what changes on its Pn now.
+     */
+    fun configure(remap: PadRemap?, actionKeys: Set<Int>): List<OutEvent> =
+        nodes.flatMap { node ->
+            node.translator.actionKeys = actionKeys
+            node.translator.applyRemap(remap)
+        } + hid?.configure(remap, actionKeys).orEmpty()
 
     fun release() {
         nodes.forEach { node ->

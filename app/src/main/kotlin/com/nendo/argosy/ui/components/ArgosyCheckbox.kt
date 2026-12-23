@@ -20,7 +20,6 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 enum class ArgosyCheckState { CHECKED, UNCHECKED, PARTIAL }
 
-/** Standard boxed check control per CONTROL-FOUNDATIONS: checkbox + mark, toggled by A/tap. */
 @Composable
 fun ArgosyCheckbox(
     state: ArgosyCheckState,

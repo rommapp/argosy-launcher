@@ -10,9 +10,8 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 
 /**
- * Vesica mark for QuayPass per design-handoff/QUAYPASS-ICON.md. Two circles
- * are two people; the filled lens between them is an encounter. Tint at the
- * usage site; white is the tintable base.
+ * The QuayPass mark: two circles for two people, and a filled lens where they meet. White, for the
+ * caller to tint.
  */
 object QuayPassIcons {
 

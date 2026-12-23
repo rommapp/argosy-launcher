@@ -352,7 +352,9 @@ with `invalid argument`, so `SigilSaveHandler.saveIdOf` gives it the application
 id when the row stores a title id alone.
 
 A running game commits its `.work` copy over a restore, so the layout restores
-only while Peanuts is closed (`CLOSED_EMULATOR_LAYOUTS`). The `saves` anchor
+only while no game runs (`RestoreGuard`). The app itself may be open, because a
+game has its own `:game` process. Without root, Argosy goes by whether it has a
+game open in that emulator. The `saves` anchor
 marks a path as a protected save root only inside the Peanuts package folder;
 RetroArch and other emulators use a `saves` folder of their own.
 

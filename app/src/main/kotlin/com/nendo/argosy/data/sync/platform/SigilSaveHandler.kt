@@ -35,7 +35,6 @@ import com.nendo.argosy.data.sync.FalSigilFileAccess
 import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.titledb.TitleDbRepository
 import com.nendo.argosy.util.Logger
-import com.nendo.argosy.util.RootShell
 import com.nendo.sigil.PosixFileAccess
 import com.nendo.sigil.Sigil
 import com.nendo.sigil.SigilException
@@ -248,8 +247,6 @@ class SigilSaveHandler @Inject constructor(
         val CONFIGURED_FOLDER_ROOT_LAYOUTS = setOf(FLYCAST_STANDALONE_LAYOUT, MGBA_STANDALONE_LAYOUT)
 
         private const val PCSX2_SLOT1_OPTION = "Slot1_Filename"
-
-        private val CLOSED_EMULATOR_LAYOUTS = setOf("ryujinx", "kenjinx", "peanuts")
 
         private val SAVE_ID_PLATFORMS =
             setOf("wii", "wiiu", "3ds", "n3ds", "switch", BananaNative.PLATFORM_SLUG, "vita", "ps3", "psp")
@@ -997,9 +994,8 @@ class SigilSaveHandler @Inject constructor(
         withContext(Dispatchers.IO) {
             val game = gameDao.getById(gameId)?.let { withSaveId(route, it) }
                 ?: return@withContext SigilRestore.NotRouted
-            if (route.layout in CLOSED_EMULATOR_LAYOUTS && !emulatorIsClosed(route.emulatorPackage)) {
-                return@withContext SigilRestore.Refused("the emulator must be closed before its saves are restored")
-            }
+            RestoreGuard(context).blocker(route.layout, route.emulatorPackage)
+                ?.let { return@withContext SigilRestore.Refused(it) }
             if (!fal.prepareSaveAccess(*accessPaths(route))) {
                 return@withContext SigilRestore.Refused(SAVE_ACCESS_NOT_PREPARED)
             }
@@ -1187,12 +1183,6 @@ class SigilSaveHandler @Inject constructor(
             unowned = unowned.joinToString("\n"),
             updatedAt = System.currentTimeMillis()
         )
-
-    private fun emulatorIsClosed(pkg: String?): Boolean {
-        if (pkg == null || !RootShell.isAvailable) return false
-        val pid = RootShell.execute("pidof ${RootShell.quote(pkg)}").getOrNull()?.trim()
-        return pid.isNullOrEmpty()
-    }
 
     private suspend fun titleIdCandidates(game: GameEntity): List<String> =
         if (game.titleId.isNullOrBlank() && PlatformDefinitions.getCanonicalSlug(game.platformSlug) == "switch") {

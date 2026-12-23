@@ -223,7 +223,6 @@ class SetupViewModel @Inject constructor(
             SetupPage.ACCESSIBILITY -> access.enterAccessibility()
             SetupPage.FOLDERS -> folders.enter()
             SetupPage.SAVE_SYNC -> showSavedSaveSyncAnswer(onlyWhenAnswered = true)
-            SetupPage.SCREENS -> refreshScreens()
             SetupPage.BUTTON_CHECK -> buttonCheck.reset()
             SetupPage.DONE -> {
                 folders.enter()
@@ -231,10 +230,6 @@ class SetupViewModel @Inject constructor(
             }
             else -> Unit
         }
-    }
-
-    private fun refreshScreens() {
-        viewModelScope.launch { resolveScreens() }
     }
 
     private suspend fun resolveScreens() {
@@ -246,12 +241,12 @@ class SetupViewModel @Inject constructor(
     private fun followLiveScreenRoles() {
         viewModelScope.launch {
             combine(
+                _core.map { it.page == SetupPage.SCREENS }.distinctUntilChanged(),
                 DualScreenManagerHolder.instanceFlow.flatMapLatest { it?.isRolesSwapped ?: flowOf(false) },
                 displayPreferencesRepository.preferences.map { it.screenLayouts }.distinctUntilChanged()
-            ) { swapped, layouts -> swapped to layouts }
+            ) { onScreensPage, swapped, layouts -> Triple(onScreensPage, swapped, layouts) }
                 .distinctUntilChanged()
-                .drop(1)
-                .collectLatest { if (_core.value.page == SetupPage.SCREENS) resolveScreens() }
+                .collectLatest { (onScreensPage) -> if (onScreensPage) resolveScreens() }
         }
     }
 

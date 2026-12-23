@@ -55,6 +55,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -711,6 +712,38 @@ class SetupViewModelTest {
 
             assertEquals(ScreenRole.PRIMARY, vm.currentState().screens.first { it.key == "bottom" }.role)
             assertEquals(ScreenRole.PRESENTATION, vm.currentState().screens.first { it.key == "top" }.role)
+        } finally {
+            DualScreenManagerHolder.instance = null
+        }
+    }
+
+    @Test
+    fun `a slow read from before a swap never replaces the swapped roles`() = runTest(dispatcher) {
+        val swapped = MutableStateFlow(false)
+        val manager = mockk<DualScreenManager>(relaxed = true)
+        every { manager.isRolesSwapped } returns swapped
+        coEvery { manager.resolveScreenLayout() } coAnswers {
+            if (swapped.value) {
+                twoScreens(primary = "bottom")
+            } else {
+                delay(500)
+                twoScreens(primary = "top")
+            }
+        }
+        DualScreenManagerHolder.instance = manager
+        try {
+            val vm = viewModel(requiredMet.copy(dualScreenDevice = true, defaultHome = true))
+            advanceUntilIdle()
+            vm.tap(SetupTarget.Action(SetupActionId.PRIMARY))
+            advanceUntilIdle()
+            vm.tap(SetupTarget.Action(SetupActionId.PRIMARY))
+            runCurrent()
+            assertEquals(SetupPage.SCREENS, vm.currentState().page)
+
+            swapped.value = true
+            advanceUntilIdle()
+
+            assertEquals(ScreenRole.PRIMARY, vm.currentState().screens.first { it.key == "bottom" }.role)
         } finally {
             DualScreenManagerHolder.instance = null
         }

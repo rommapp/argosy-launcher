@@ -56,6 +56,60 @@ class BackgroundGraceTest {
     }
 
     @Test
+    fun `a return to the launcher cuts short a longer wait already running`() = runTest {
+        val grace = grace()
+        val ended = mutableListOf<String>()
+        grace.begin(sessionStart, isLive = { true }) { ended += "away" }
+        advanceTimeBy(20_000)
+        assertFalse(
+            grace.begin(sessionStart, isLive = { true }, holdMs = BackgroundGrace.RETURN_TO_LAUNCHER_MS) { ended += "launcher" }
+        )
+
+        advanceTimeBy(BackgroundGrace.RETURN_TO_LAUNCHER_MS - 2_000)
+        runCurrent()
+        assertEquals(emptyList<String>(), ended)
+
+        advanceTimeBy(3_000)
+        runCurrent()
+        assertEquals(listOf("launcher"), ended)
+        assertEquals("play time still stops when the game was left", Instant.ofEpochMilli(0), grace.leftAt(sessionStart))
+
+        advanceTimeBy(graceMs)
+        runCurrent()
+        assertEquals(listOf("launcher"), ended)
+    }
+
+    @Test
+    fun `a wait that would end later changes nothing`() = runTest {
+        val grace = grace()
+        val ended = mutableListOf<String>()
+        grace.begin(sessionStart, isLive = { true }) { ended += "first" }
+        advanceTimeBy(graceMs - 3_000)
+        grace.begin(sessionStart, isLive = { true }, holdMs = BackgroundGrace.RETURN_TO_LAUNCHER_MS) { ended += "second" }
+
+        advanceTimeBy(4_000)
+        runCurrent()
+
+        assertEquals(listOf("first"), ended)
+    }
+
+    @Test
+    fun `going back to the game after the wait was cut short keeps the session`() = runTest {
+        val grace = grace()
+        var ended = 0
+        grace.begin(sessionStart, isLive = { true }) { ended++ }
+        grace.begin(sessionStart, isLive = { true }, holdMs = BackgroundGrace.RETURN_TO_LAUNCHER_MS) { ended++ }
+
+        advanceTimeBy(2_000)
+        grace.clear()
+        advanceTimeBy(graceMs)
+        runCurrent()
+
+        assertEquals(0, ended)
+        assertFalse(grace.isHolding)
+    }
+
+    @Test
     fun `a return inside the grace keeps the session`() = runTest {
         val grace = grace()
         var ended = 0

@@ -20,7 +20,7 @@ class BackgroundGrace(
     private val graceMs: Long = GRACE_MS,
     private val pollMs: Long = POLL_MS
 ) {
-    private class Hold(val sessionStart: Instant, val sinceMs: Long)
+    private class Hold(val sessionStart: Instant, val sinceMs: Long, val endsMs: Long)
 
     private val hold = AtomicReference<Hold?>(null)
     private val _holding = MutableStateFlow(false)
@@ -32,9 +32,10 @@ class BackgroundGrace(
     }
 
     /**
-     * Starts a grace of [holdMs] for the session that began at [sessionStart]. A grace already
-     * running for that session keeps its start time, length and end action. [onExpired] runs when
-     * the grace passes without [clear], only while [isLive] still reports the session as live.
+     * Starts a grace of [holdMs] for the session that began at [sessionStart]. [onExpired] runs when
+     * the grace passes without [clear], only while [isLive] still reports the session as live. With
+     * a grace already running for that session, the one that ends sooner stays, and the departure
+     * time stays the first one. True only when no grace was running.
      */
     fun begin(
         sessionStart: Instant,
@@ -42,13 +43,15 @@ class BackgroundGrace(
         holdMs: Long = graceMs,
         onExpired: suspend () -> Unit
     ): Boolean {
+        val now = nowMs()
         val current = hold.get()
-        if (current != null && current.sessionStart == sessionStart) return false
-        val mine = Hold(sessionStart, nowMs())
-        hold.set(mine)
+        val running = current?.takeIf { it.sessionStart == sessionStart }
+        if (running != null && running.endsMs <= now + holdMs) return false
+        val mine = Hold(sessionStart, running?.sinceMs ?: now, now + holdMs)
+        if (!hold.compareAndSet(current, mine)) return false
         publish()
         scope.launch {
-            while (hold.get() === mine && nowMs() - mine.sinceMs < holdMs) delay(pollMs)
+            while (hold.get() === mine && nowMs() < mine.endsMs) delay(pollMs)
             if (hold.get() !== mine) return@launch
             if (!isLive()) {
                 hold.compareAndSet(mine, null)
@@ -57,7 +60,7 @@ class BackgroundGrace(
             }
             onExpired()
         }
-        return true
+        return running == null
     }
 
     fun clear() {

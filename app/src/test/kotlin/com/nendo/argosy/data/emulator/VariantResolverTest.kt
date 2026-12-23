@@ -74,6 +74,23 @@ class VariantResolverTest {
     )
 
     @Test
+    fun `the discs of a multi-disc game are not versions of it`() = runTest {
+        val discs = listOf(
+            variant(2L, category = "game", fileName = "Game_CD1.chd"),
+            variant(3L, category = "game", fileName = "Game_CD2.chd")
+        )
+        coEvery { dao.getVariantsForGame(1L) } returns discs
+
+        assertNull(resolver.getVariantOptions(game().copy(isMultiDisc = true)))
+
+        coEvery { dao.getVariantsForGame(1L) } returns discs + variant(4L, fileName = "Game (T-En) (Disc 1).chd")
+        assertEquals(
+            listOf(null, 4L),
+            resolver.getVariantOptions(game().copy(isMultiDisc = true))?.map { it.fileId }
+        )
+    }
+
+    @Test
     fun `getVariantOptions returns null when there are no variants`() = runTest {
         coEvery { dao.getVariantsForGame(1L) } returns emptyList()
         assertNull(resolver.getVariantOptions(game()))

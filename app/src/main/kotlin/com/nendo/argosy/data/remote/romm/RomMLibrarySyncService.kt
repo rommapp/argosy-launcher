@@ -1667,27 +1667,13 @@ class RomMLibrarySyncService @Inject constructor(
         )
     }
 
-    /**
-     * Registers the discs of a folder-based multi-disc rom.
-     *
-     * RomM has two multi-disc shapes: separate roms per disc, handled by
-     * [consolidateMultiDiscGroup], and one rom whose folder holds every disc, which reached this
-     * far as ordinary files. Without a disc model those files are indistinguishable from version
-     * variants, so the launcher treats a disc as a variant, isolates its saves under
-     * `saves/variants/<fileId>` and offers neither the disc picker nor the in-game disc menu, and
-     * no m3u is written because the generator requires the game to already be multi-disc.
-     *
-     * Disc numbers come from the file's own `(Disc N)` tag, the same source
-     * [consolidateMultiDiscGroup] uses. Files with no disc tag are extras that happen to share the
-     * folder and are left alone.
-     */
     private suspend fun promoteFolderDiscsToDiscModel(
         gameId: Long,
         rommId: Long,
         files: List<RomMRomFile>
     ) {
         val discFiles = files.filter { it.isDiscVariant }
-        if (discFiles.size < 2) return
+        if (discFiles.size < 2 || !RomMRom.holdsDiscs(discFiles)) return
 
         val game = gameDao.getById(gameId) ?: return
         val existingDiscs = gameDiscDao.getDiscsForGame(gameId)

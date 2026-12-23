@@ -68,7 +68,11 @@ class TitleIdDownloadObserver @Inject constructor(
             return
         }
 
-        val romFile = File(event.localPath)
+        val romFile = if (game.isMultiDisc) titleIdReader.gameFile(game) else File(event.localPath)
+        if (romFile == null) {
+            Logger.debug(TAG, "First disc of game ${event.gameId} is not on this device yet, skipping extraction")
+            return
+        }
         if (!romFile.exists()) {
             Logger.warn(TAG, "ROM file not found: ${event.localPath}")
             return

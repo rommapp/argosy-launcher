@@ -13,6 +13,7 @@ import com.nendo.argosy.data.permissions.PermissionWatch
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.LibraryPointerRepair
 import com.nendo.argosy.data.sync.CrossEmulatorSaveMigrator
+import com.nendo.argosy.data.sync.SaveNameRepair
 import com.nendo.argosy.data.wallpaper.LockScreenArtManager
 import com.nendo.argosy.domain.model.LaunchStep
 import javax.inject.Inject
@@ -31,7 +32,8 @@ class LaunchGameUseCase @Inject constructor(
     private val launchProgressTracker: LaunchProgressTracker,
     private val gameRepository: GameRepository,
     private val crossEmulatorSaveMigrator: CrossEmulatorSaveMigrator,
-    private val permissionWatch: PermissionWatch
+    private val permissionWatch: PermissionWatch,
+    private val saveNameRepair: SaveNameRepair
 ) {
     suspend operator fun invoke(
         gameId: Long,
@@ -75,6 +77,7 @@ class LaunchGameUseCase @Inject constructor(
         sessionAtWindow: Boolean
     ): LaunchResult {
         libraryPointerRepair.await()
+        if (!forResume) saveNameRepair.repair(gameId)
         if (!forResume && !permissionWatch.clearForLaunch()) return LaunchResult.Cancelled
         if (!forResume && !savesPrepared) crossEmulatorSaveMigrator.migrateBeforeLaunch(gameId)
         val result = gameLauncher.launch(gameId, discId, forResume, selectedDiscPath, variantFileId, skipVariantPrompt, allowVariantPrompt, prefetchedGame)

@@ -10,6 +10,7 @@ import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.permissions.PermissionWatch
 import com.nendo.argosy.data.repository.LibraryPointerRepair
 import com.nendo.argosy.data.sync.CrossEmulatorSaveMigrator
+import com.nendo.argosy.data.sync.SaveNameRepair
 import com.nendo.argosy.data.wallpaper.LockScreenArtManager
 import com.nendo.argosy.domain.model.LaunchStep
 import io.mockk.coVerifyOrder
@@ -35,6 +36,7 @@ class LaunchGameUseCaseTest {
     private lateinit var tracker: LaunchProgressTracker
     private lateinit var migrator: CrossEmulatorSaveMigrator
     private lateinit var permissionWatch: PermissionWatch
+    private val saveNameRepair = mockk<SaveNameRepair>(relaxed = true)
     private lateinit var useCase: LaunchGameUseCase
 
     @Before
@@ -56,8 +58,23 @@ class LaunchGameUseCaseTest {
             tracker,
             mockk(relaxed = true),
             migrator,
-            permissionWatch
+            permissionWatch,
+            saveNameRepair
         )
+    }
+
+    @Test
+    fun `a fresh launch settles the save's name before anything opens, and a resume leaves it alone`() = runTest {
+        coEvery { gameLauncher.launch(123L, null, any(), any(), any(), any(), any(), any()) } returns LaunchResult.NoEmulator("psx")
+
+        useCase(123L, forResume = true)
+        coVerify(exactly = 0) { saveNameRepair.repair(any()) }
+
+        useCase(123L, savesPrepared = true)
+        coVerifyOrder {
+            saveNameRepair.repair(123L)
+            gameLauncher.launch(123L, null, false, any(), any(), any(), any(), any())
+        }
     }
 
     @Test

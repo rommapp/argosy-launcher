@@ -5,16 +5,12 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
-import com.nendo.argosy.data.local.dao.SnapshotChannelDao
 import com.nendo.argosy.data.local.dao.getByIdsChunked
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.repository.ActiveSaveRepository
-import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.runCatchingCancellable
-import dagger.Lazy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -28,6 +24,7 @@ import javax.inject.Singleton
  * wrote them under the file it opened from it. A save only sync had is copied to the player's
  * name. Where both exist and differ, the player's becomes the active save and the game forgets
  * what it last synced, so the next sync asks which to keep. No save file is changed or removed.
+ * Disc sets [PlaylistSaveMove] knows go the other way, to the playlist's name.
  */
 @Singleton
 class SaveNameRepair @Inject constructor(
@@ -35,10 +32,9 @@ class SaveNameRepair @Inject constructor(
     private val emulatorResolver: EmulatorResolver,
     private val builtinSaveBase: BuiltinSaveBase,
     private val saveUnitResolver: SaveUnitResolver,
-    private val saveCacheManager: Lazy<SaveCacheManager>,
-    private val activeSaveRepository: ActiveSaveRepository,
+    private val playedSaveKeeper: PlayedSaveKeeper,
+    private val playlistSaveMove: PlaylistSaveMove,
     private val saveSyncDao: SaveSyncDao,
-    private val snapshotChannelDao: SnapshotChannelDao,
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val fal: FileAccessLayer
 ) {
@@ -76,6 +72,11 @@ class SaveNameRepair @Inject constructor(
         val rom = game.localPath?.let(::File) ?: return
         if (rom.extension.lowercase() !in CONTAINER_EXTENSIONS) return
         val root = builtinSaveBase.forGame(game)
+        playlistSaveMove.firstDiscOf(rom)?.let { disc ->
+            if (!isBuiltinGame(game) || isNameOfAnotherGame(rom, game)) return
+            playlistSaveMove.carry(game, rom, disc, root)
+            return settle(game)
+        }
         val names = listings.getOrPut(root) { fal.listFiles(root).orEmpty().filter { it.isFile }.map { it.name } }
         val syncedPrefix = "${rom.nameWithoutExtension}."
         if (names.none { it.startsWith(syncedPrefix) }) return
@@ -100,29 +101,16 @@ class SaveNameRepair @Inject constructor(
             targets.values.toSet() == played.toSet() && targets.all { (from, to) -> holdSameBytes(from, to) } -> Unit
             else -> {
                 Logger.info(TAG, "[SaveSync] MIGRATE | gameId=${game.id} played and synced saves differ, asking at the next sync | played=$played synced=$synced")
-                activatePlayed(game, played.first())
-                snapshotChannelDao.deleteAllForGame(game.id)
+                playedSaveKeeper.activate(game, played.first())
+                playedSaveKeeper.forgetSynced(game)
             }
         }
-        saveSyncDao.clearLocalPathsForGame(game.id)
-        syncPreferencesRepository.markSaveNameSettled(game.id)
+        settle(game)
     }
 
-    private suspend fun activatePlayed(game: GameEntity, path: String) {
-        val active = activeSaveRepository.getActiveRow(game.id)
-        if (active?.isHardcore == true) return
-        val cached = saveCacheManager.get().cacheCurrentSave(
-            gameId = game.id,
-            emulatorId = EmulatorRegistry.BUILTIN_ID,
-            savePath = path,
-            channelName = activeSaveRepository.getActiveChannel(game.id)
-        )
-        val cacheId = when (cached) {
-            is SaveCacheManager.CacheResult.Created -> cached.cacheId
-            is SaveCacheManager.CacheResult.Duplicate -> cached.cacheId
-            else -> error("could not cache the save at $path")
-        }
-        activeSaveRepository.activateCache(game.id, cacheId)
+    private suspend fun settle(game: GameEntity) {
+        saveSyncDao.clearLocalPathsForGame(game.id)
+        syncPreferencesRepository.markSaveNameSettled(game.id)
     }
 
     private suspend fun isBuiltinGame(game: GameEntity): Boolean =

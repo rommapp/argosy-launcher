@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.remote.romm
 
+import com.nendo.argosy.data.emulator.DiscNames
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
@@ -190,7 +191,7 @@ data class RomMRom(
         get() = (files?.size ?: 0) > 1
 
     val isFolderMultiDisc: Boolean
-        get() = hasMultipleFiles && files?.any { it.isDiscVariant } == true
+        get() = hasMultipleFiles && files?.let(::holdsDiscs) == true
 
     val hasDiscSiblings: Boolean
         get() = isFolderMultiDisc || (isDiscVariant && sameGameSiblings.any { sibling ->
@@ -203,6 +204,11 @@ data class RomMRom(
     companion object {
         private val DISC_TAG_REGEX = Regex("Disc \\d+", RegexOption.IGNORE_CASE)
         private val DISC_NUMBER_REGEX = Regex("\\d+")
+
+        fun holdsDiscs(files: List<RomMRomFile>): Boolean {
+            val discs = files.filter { it.isDiscVariant }
+            return discs.any { it.hasDiscTag } || DiscNames.isSet(discs.map { it.fileName })
+        }
     }
 }
 
@@ -256,12 +262,13 @@ data class RomMRomFile(
     @Json(name = "doc_meta") val docMeta: RomMDocMeta? = null
 ) {
     val discNumber: Int?
-        get() = DISC_NUMBER_REGEX.find(
-            DISC_TAG_REGEX.find(fileName)?.value ?: ""
-        )?.value?.toIntOrNull()
+        get() = if (category == null || category == GAME_CATEGORY) DiscNames.numberOf(fileName) else null
 
     val isDiscVariant: Boolean
         get() = discNumber != null
+
+    val hasDiscTag: Boolean
+        get() = fileName.contains(DISC_TAG_REGEX)
 
     /**
      * Whether this row is part of the game rather than something the storage put beside it.
@@ -281,7 +288,7 @@ data class RomMRomFile(
 
     companion object {
         private val DISC_TAG_REGEX = Regex("\\(Disc \\d+\\)", RegexOption.IGNORE_CASE)
-        private val DISC_NUMBER_REGEX = Regex("\\d+")
+        private const val GAME_CATEGORY = "game"
 
         /**
          * Directories the storage writes inside a game's own folder. Never game content, and

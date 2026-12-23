@@ -428,6 +428,7 @@ class SaveSyncRepository @Inject constructor(
         channelName: String?,
         secureSaves: Boolean
     ): SaveSyncOrchestrator.DiskCheck = withContext(Dispatchers.IO) {
+        snapshotRouter.get().settleSaves()
         val syncChannel = snapshotRouter.get().launchChannel(gameId, channelName)
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         saveRecoveryGate.awaitSettled()

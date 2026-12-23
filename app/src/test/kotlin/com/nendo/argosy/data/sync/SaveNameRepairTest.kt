@@ -4,6 +4,7 @@ import com.nendo.argosy.data.emulator.ArchiveRomNaming
 import com.nendo.argosy.data.emulator.BuiltinSaveBase
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.LibretroStatePathResolver
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.dao.SnapshotChannelDao
@@ -13,6 +14,7 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.FileInfo
 import com.nendo.sigil.SigilSaveMember
@@ -48,7 +50,9 @@ class SaveNameRepairTest {
     private val prefs = mockk<SyncPreferencesRepository>()
     private val fal = mockk<FileAccessLayer>()
     private val settled = mutableSetOf<Long>()
+    private val stateCache = mockk<StateCacheManager>()
     private lateinit var saves: File
+    private lateinit var states: File
     private lateinit var game: GameEntity
     private lateinit var repair: SaveNameRepair
 
@@ -91,7 +95,21 @@ class SaveNameRepairTest {
             File(firstArg<String>()).copyTo(File(secondArg<String>()), overwrite = true)
             true
         }
-        repair = SaveNameRepair(gameDao, emulators, base, units, { cache }, active, saveSyncDao, channelDao, prefs, fal)
+        every { fal.exists(any()) } answers { File(firstArg<String>()).exists() }
+        every { fal.isListable(any()) } answers { File(firstArg<String>()).isDirectory }
+        every { fal.listFilesUnion(any()) } answers {
+            File(firstArg<String>()).listFiles().orEmpty().map {
+                FileInfo(it.absolutePath, it.name, it.isDirectory, it.isFile, it.length(), it.lastModified())
+            }
+        }
+        states = temp.newFolder("states")
+        val statePaths = mockk<LibretroStatePathResolver>()
+        coEvery { statePaths.liveStateBaseDir(GAME) } returns states
+        every { stateCache.displaceLiveState(any(), any()) } answers { firstArg<File>().delete() }
+        coEvery { cache.protectBeforeOverwrite(any(), any(), any()) } returns true
+        val keeper = PlayedSaveKeeper({ cache }, active, channelDao)
+        val move = PlaylistSaveMove(statePaths, { stateCache }, keeper, fal)
+        repair = SaveNameRepair(gameDao, emulators, base, units, keeper, move, saveSyncDao, prefs, fal)
     }
 
     @Test
@@ -129,15 +147,90 @@ class SaveNameRepairTest {
 
     @Test
     fun `a playlist the player opens by its first disc settles the same way`() = runBlocking {
-        playlistGame("Chrono_Cross_CD1_[SLUS-01041].chd", "Chrono_Cross_CD2_[SLUS-01080].chd")
+        playlistGame("Chrono [SLUS-01041].chd", "Chrono [SLUS-01080].chd")
         save("Chrono Cross.srm", 1)
-        save("Chrono_Cross_CD1_[SLUS-01041].srm", 2)
+        save("Chrono [SLUS-01041].srm", 2)
 
         repair.repair(GAME)
 
         coVerify { channelDao.deleteAllForGame(GAME) }
         assertArrayEquals(byteArrayOf(1), File(saves, "Chrono Cross.srm").readBytes())
-        assertArrayEquals(byteArrayOf(2), File(saves, "Chrono_Cross_CD1_[SLUS-01041].srm").readBytes())
+        assertArrayEquals(byteArrayOf(2), File(saves, "Chrono [SLUS-01041].srm").readBytes())
+    }
+
+    @Test
+    fun `a set known by other disc names carries the played save and states to the playlist`() = runBlocking {
+        playlistGame("Chrono_CD1_[SLUS-01041].chd", "Chrono_CD2_[SLUS-01080].chd")
+        save("Chrono Cross.srm", 1)
+        save("Chrono_CD1_[SLUS-01041].srm", 2)
+        File(states, "Chrono Cross.state1").writeBytes(byteArrayOf(3))
+        File(states, "Chrono Cross.state1.sram").writeBytes(byteArrayOf(6))
+        File(states, "Chrono_CD1_[SLUS-01041].state1").writeBytes(byteArrayOf(4))
+        File(states, "Chrono_CD1_[SLUS-01041].state1.png").writeBytes(byteArrayOf(5))
+
+        repair.repair(GAME)
+
+        assertArrayEquals(byteArrayOf(2), File(saves, "Chrono Cross.srm").readBytes())
+        assertArrayEquals(byteArrayOf(2), File(saves, "Chrono_CD1_[SLUS-01041].srm").readBytes())
+        assertArrayEquals(byteArrayOf(4), File(states, "Chrono Cross.state1").readBytes())
+        assertArrayEquals(byteArrayOf(5), File(states, "Chrono Cross.state1.png").readBytes())
+        val playlistSave = File(saves, "Chrono Cross.srm").absolutePath
+        coVerifyOrder {
+            cache.protectBeforeOverwrite(GAME, EmulatorRegistry.BUILTIN_ID, playlistSave)
+            channelDao.deleteAllForGame(GAME)
+            stateCache.displaceLiveState(File(states, "Chrono Cross.state1"), EmulatorRegistry.BUILTIN_ID)
+            stateCache.displaceLiveState(File(states, "Chrono Cross.state1.sram"), EmulatorRegistry.BUILTIN_ID)
+            fal.copyFile(any(), playlistSave)
+            cache.cacheCurrentSave(GAME, EmulatorRegistry.BUILTIN_ID, playlistSave, any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+        assertEquals(setOf(GAME), settled)
+    }
+
+    @Test
+    fun `a carry that fails after copying still leaves the next sync to ask`() = runBlocking {
+        playlistGame("Chrono_CD1.chd", "Chrono_CD2.chd")
+        save("Chrono Cross.srm", 1)
+        save("Chrono_CD1.srm", 2)
+        coEvery { cache.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
+            SaveCacheManager.CacheResult.Failed
+
+        repair.repair(GAME)
+
+        assertArrayEquals(byteArrayOf(2), File(saves, "Chrono Cross.srm").readBytes())
+        coVerify { channelDao.deleteAllForGame(GAME) }
+        assertEquals(emptySet<Long>(), settled)
+    }
+
+    @Test
+    fun `a set with nothing to carry is settled, and one whose folder can't be read is not`() = runBlocking {
+        playlistGame("Chrono_CD1.chd", "Chrono_CD2.chd")
+        save("Chrono Cross.srm", 1)
+        every { fal.listFiles(saves.absolutePath) } returns null
+
+        repair.repair(GAME)
+        assertEquals(emptySet<Long>(), settled)
+
+        every { fal.listFiles(saves.absolutePath) } returns emptyList()
+        repair.repair(GAME)
+        assertEquals(setOf(GAME), settled)
+        assertArrayEquals(byteArrayOf(1), File(saves, "Chrono Cross.srm").readBytes())
+        coVerify(exactly = 0) { channelDao.deleteAllForGame(any()) }
+    }
+
+    @Test
+    fun `a played save alone is carried without a question, and nothing is overwritten without a backup`() = runBlocking {
+        playlistGame("Chrono_CD1_[SLUS-01041].chd", "Chrono_CD2_[SLUS-01080].chd")
+        save("Chrono_CD1_[SLUS-01041].srm", 2)
+        repair.repair(GAME)
+        assertArrayEquals(byteArrayOf(2), File(saves, "Chrono Cross.srm").readBytes())
+        coVerify(exactly = 0) { channelDao.deleteAllForGame(any()) }
+
+        settled.clear()
+        save("Chrono Cross.srm", 1)
+        coEvery { cache.protectBeforeOverwrite(any(), any(), any()) } returns false
+        repair.repair(GAME)
+        assertArrayEquals(byteArrayOf(1), File(saves, "Chrono Cross.srm").readBytes())
+        assertEquals(emptySet<Long>(), settled)
     }
 
     @Test

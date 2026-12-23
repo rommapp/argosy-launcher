@@ -73,6 +73,7 @@ class GameLauncherTest {
 
     private lateinit var libretroStatePathResolver: LibretroStatePathResolver
     private lateinit var libretroSavePathResolver: LibretroSavePathResolver
+    private lateinit var baseRomFileResolver: BaseRomFileResolver
     private lateinit var launcher: GameLauncher
     private val overlayWriter = mockk<com.nendo.argosy.data.repository.GameUserOverlayWriter>(relaxed = true)
     private val launchProgressTracker = mockk<LaunchProgressTracker>(relaxed = true)
@@ -146,6 +147,7 @@ class GameLauncherTest {
             storagePreferencesRepository = storagePreferencesRepository
         )
 
+        baseRomFileResolver = io.mockk.spyk(BaseRomFileResolver(gameDao, platformFolderResolver))
         launcher = GameLauncher(
             context = context,
             gameDao = gameDao,
@@ -183,10 +185,7 @@ class GameLauncherTest {
             attributionRepository = mockk(relaxed = true),
             accountSwitchMarkerStore = mockk(relaxed = true),
             extContentOrganizer = mockk(relaxed = true),
-            baseRomFileResolver = BaseRomFileResolver(
-                gameDao = gameDao,
-                platformFolderResolver = platformFolderResolver
-            ),
+            baseRomFileResolver = baseRomFileResolver,
             platformFolderResolver = platformFolderResolver,
             volumeHealth = mockk(relaxed = true),
             dreamcastVmuMigrator = mockk(relaxed = true),
@@ -1685,7 +1684,7 @@ class GameLauncherTest {
         val result = launcher.launch(gameId = 1L, variantFileId = 50L)
 
         assertTrue(result is LaunchResult.NoEmulator)
-        coVerify { gameDiscDao.getDiscsForGame(1L) }
+        coVerify { baseRomFileResolver.resolve(game, any()) }
         coVerify(exactly = 0) { gameDao.updateLastPlayedFileId(any(), any()) }
     }
 
@@ -1698,7 +1697,7 @@ class GameLauncherTest {
 
         launcher.launch(gameId = 1L, variantFileId = 20L)
 
-        coVerify { gameDiscDao.getDiscsForGame(1L) }
+        coVerify { baseRomFileResolver.resolve(game, any()) }
     }
 
     @Test
@@ -1711,7 +1710,7 @@ class GameLauncherTest {
 
         launcher.launch(gameId = 1L, variantFileId = 10L)
 
-        coVerify { gameDiscDao.getDiscsForGame(1L) }
+        coVerify { baseRomFileResolver.resolve(game, any()) }
     }
 
     @Test
@@ -1723,12 +1722,31 @@ class GameLauncherTest {
 
         launcher.launch(gameId = 1L, variantFileId = 30L)
 
-        coVerify(exactly = 0) { gameDiscDao.getDiscsForGame(any()) }
+        coVerify(exactly = 0) { baseRomFileResolver.resolve(any(), any()) }
     }
 
     // -----------------------------------------------------------------------
     // Multi-disc routing
     // -----------------------------------------------------------------------
+
+    @Test
+    fun `a set named by CD number is registered before versions are offered`() = runTest {
+        val game = createGame(localPath = romFile(), platformSlug = "psx")
+        coEvery { gameDao.getById(1L) } returns game
+        coEvery { gameFileDao.getFilesForGame(1L) } returns listOf(
+            fileRow(2L, "game", "/roms/Game_CD1.chd"),
+            fileRow(3L, "game", "/roms/Game_CD2.chd"),
+            fileRow(4L, "soundtrack", "/roms/soundtrack/CD3 - 01 Theme.flac")
+        )
+        coEvery { variantResolver.getVariantOptions(any()) } returns null
+
+        launcher.launch(1L)
+
+        coVerify {
+            gameDiscDao.insertAll(match { discs -> discs.map { it.discNumber } == listOf(1, 2) })
+            variantResolver.getVariantOptions(match { it.isMultiDisc })
+        }
+    }
 
     @Test
     fun `multi-disc games route to disc selection`() = runTest {

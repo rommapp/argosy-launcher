@@ -26,7 +26,11 @@ fun GameFileEntity.isLaunchableVariantOf(game: GameEntity): Boolean =
         isLaunchTarget &&
         VariantCategory.fromKey(category).isLaunchTarget &&
         fileName != game.primaryFileName &&
+        !isDiscOf(game) &&
         (localPath == null || localPath != game.localPath)
+
+private fun GameFileEntity.isDiscOf(game: GameEntity): Boolean =
+    game.isMultiDisc && VariantCategory.fromKey(category) == VariantCategory.GAME && DiscNames.numberOf(fileName) != null
 
 data class VariantOption(
     val fileId: Long?,

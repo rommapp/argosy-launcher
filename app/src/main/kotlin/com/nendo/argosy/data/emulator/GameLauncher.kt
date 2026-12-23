@@ -58,6 +58,7 @@ import javax.inject.Singleton
 private const val TAG = "GameLauncher"
 private val PACKAGE_NAME = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$")
 internal const val EXTRA_ALREADY_LAUNCHED = "argosy.already_launched"
+private val DISC_CATEGORIES = setOf(VariantCategory.GAME, VariantCategory.UNKNOWN)
 
 data class DiscOption(
     val fileName: String,
@@ -264,8 +265,9 @@ class GameLauncher @Inject constructor(
             )
         }
 
+        val multiDiscGame = backfillDiscModel(game)
         if (variantFileId == null && !skipVariantPrompt && allowVariantPrompt) {
-            val options = variantResolver.getVariantOptions(game)
+            val options = variantResolver.getVariantOptions(multiDiscGame)
             if (options != null) {
                 return LaunchResult.SelectVariant(gameId, options)
             }
@@ -278,7 +280,7 @@ class GameLauncher @Inject constructor(
         }
 
         if (variantFileId != null) {
-            val variantFile = gameFileDao.getById(variantFileId)?.takeIf { it.isLaunchableVariantOf(game) }
+            val variantFile = gameFileDao.getById(variantFileId)?.takeIf { it.isLaunchableVariantOf(multiDiscGame) }
             if (variantFile != null) {
                 val result = launchVariantFile(game, variantFile, forResume)
                 if (result is LaunchResult.Success) {
@@ -289,7 +291,6 @@ class GameLauncher @Inject constructor(
             Logger.info(TAG, "launch: file $variantFileId is not a launchable variant of gameId=$gameId; launching the primary rom")
         }
 
-        val multiDiscGame = backfillDiscModel(game)
         if (multiDiscGame.isMultiDisc) {
             return launchMultiDiscGame(multiDiscGame, discId, forResume)
         }
@@ -528,8 +529,9 @@ class GameLauncher @Inject constructor(
         }
 
         val discFiles = gameFileDao.getFilesForGame(game.id)
+            .filter { VariantCategory.fromKey(it.category) in DISC_CATEGORIES }
             .mapNotNull { file ->
-                val number = M3uManager.discNumberOf(file.fileName) ?: return@mapNotNull null
+                val number = DiscNames.numberOf(file.fileName) ?: return@mapNotNull null
                 number to file
             }
             .distinctBy { it.first }

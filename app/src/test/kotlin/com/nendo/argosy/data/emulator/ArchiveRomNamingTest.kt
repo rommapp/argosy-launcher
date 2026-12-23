@@ -64,11 +64,11 @@ class ArchiveRomNamingTest {
 
     @Test
     fun `a playlist's saves go by its first disc unless the player opens the playlist`() {
-        val untagged = playlist("Chrono Cross.m3u", "Chrono_CD1_[SLUS-01041].chd", "Chrono_CD2_[SLUS-01080].chd")
-        val tagged = playlist("Xenogears.m3u", "Xenogears (Disc 1).chd", "Xenogears (Disc 2).chd")
+        val untagged = playlist("Chrono Cross.m3u", "Chrono [SLUS-01041].chd", "Chrono [SLUS-01080].chd")
+        val tagged = playlist("Xenogears.m3u", "Xenogears_CD1.chd", "Xenogears_CD2.chd")
 
-        assertEquals("Chrono_CD1_[SLUS-01041].chd", ArchiveRomNaming.contentName(untagged, "psx", EmulatorRegistry.BUILTIN_ID, false))
-        assertEquals("Chrono_CD1_[SLUS-01041]", ArchiveRomNaming.liveBaseName(untagged, "psx", false))
+        assertEquals("Chrono [SLUS-01041].chd", ArchiveRomNaming.contentName(untagged, "psx", EmulatorRegistry.BUILTIN_ID, false))
+        assertEquals("Chrono [SLUS-01041]", ArchiveRomNaming.liveBaseName(untagged, "psx", false))
         assertEquals("Chrono Cross.m3u", ArchiveRomNaming.contentName(untagged, "psx", EmulatorRegistry.BUILTIN_ID, true))
         assertEquals("Chrono Cross.m3u", ArchiveRomNaming.contentName(untagged, "psx", "retroarch", false))
         assertEquals("Xenogears.m3u", ArchiveRomNaming.contentName(tagged, "psx", EmulatorRegistry.BUILTIN_ID, false))

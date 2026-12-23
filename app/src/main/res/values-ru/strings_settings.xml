@@ -1032,8 +1032,7 @@
 
     <string name="settings_led_section_general">Общее</string>
     <string name="settings_led_section_cover_art">Обложка</string>
-    <string name="settings_led_section_reactive_audio">Реакция на звук</string>
-    <string name="settings_led_section_reactive_screen">Реакция на экран</string>
+    <string name="settings_led_section_reactive">Звук и экран</string>
 
     <string name="settings_led_enable_title">Включить LED</string>
     <string name="settings_led_brightness_title">Яркость</string>
@@ -2216,8 +2215,9 @@
     <string name="settings_library_grid_density_small">Мелкая</string>
 
     <string name="settings_library_default_sort_title">Сортировка по умолчанию</string>
-    <string name="settings_library_default_sort_value_ascending">%1$s ^</string>
-    <string name="settings_library_default_sort_value_descending">%1$s v</string>
+    <string name="settings_library_default_sort_direction_title">Направление сортировки</string>
+    <string name="settings_library_default_sort_direction_ascending">По возрастанию</string>
+    <string name="settings_library_default_sort_direction_descending">По убыванию</string>
 
     <string name="settings_library_installed_first_title">Установленные сначала</string>
     <string name="settings_library_favorites_first_title">Избранное сначала</string>

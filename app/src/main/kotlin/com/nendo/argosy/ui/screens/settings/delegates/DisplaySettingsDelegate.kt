@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
 import com.nendo.argosy.data.cache.GradientPreset
+import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.preferences.GripReserveMode
 import com.nendo.argosy.data.preferences.RecentNewGamesLimit
 import com.nendo.argosy.domain.model.GripAutoControllers
@@ -60,6 +61,7 @@ import com.nendo.argosy.ui.screens.settings.ControlScreenNumbers
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.LaunchTargetScreens
 import com.nendo.argosy.ui.screens.settings.SettingsPreviewGame
+import com.nendo.argosy.ui.screens.settings.librarySortOption
 import com.nendo.argosy.ui.screens.settings.toSettingsPreviewGame
 import com.nendo.argosy.util.HomeAppAvailability
 import kotlinx.coroutines.CoroutineScope
@@ -793,24 +795,21 @@ class DisplaySettingsDelegate @Inject constructor(
         }
     }
 
-    fun setLibraryDefaultSortIndex(scope: CoroutineScope, index: Int) {
-        val option = com.nendo.argosy.data.model.SortOption.entries
-            .getOrElse(index / 2) { com.nendo.argosy.data.model.SortOption.TITLE }
-        val descending = index % 2 == 1
-        scope.launch {
-            displayPreferences.setLibraryDefaultSort(option.name, descending)
-            _state.update { it.copy(libraryDefaultSort = option.name, libraryDefaultSortDescending = descending) }
-        }
+    fun setLibraryDefaultSort(scope: CoroutineScope, option: SortOption) {
+        if (option != _state.value.librarySortOption) storeLibrarySort(scope, option, option.defaultDescending)
     }
 
+    fun setLibraryDefaultSortDescending(scope: CoroutineScope, descending: Boolean) =
+        storeLibrarySort(scope, _state.value.librarySortOption, descending)
+
     fun cycleLibraryDefaultSort(scope: CoroutineScope, direction: Int) {
-        val entries = com.nendo.argosy.data.model.SortOption.entries
-        val current = entries.firstOrNull { it.name == _state.value.libraryDefaultSort }
-            ?: com.nendo.argosy.data.model.SortOption.TITLE
-        val descending = _state.value.libraryDefaultSortDescending ?: current.defaultDescending
-        val total = entries.size * 2
-        val next = ((entries.indexOf(current) * 2 + (if (descending) 1 else 0)) + direction).mod(total)
-        setLibraryDefaultSortIndex(scope, next)
+        val next = (_state.value.librarySortOption.ordinal + direction).mod(SortOption.entries.size)
+        setLibraryDefaultSort(scope, SortOption.entries[next])
+    }
+
+    private fun storeLibrarySort(scope: CoroutineScope, option: SortOption, descending: Boolean) {
+        _state.update { it.copy(libraryDefaultSort = option.name, libraryDefaultSortDescending = descending) }
+        scope.launch { displayPreferences.setLibraryDefaultSort(option.name, descending) }
     }
 
     fun setSortInstalledFirst(scope: CoroutineScope, enabled: Boolean) {

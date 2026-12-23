@@ -19,6 +19,8 @@ import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
+import com.nendo.argosy.ui.screens.settings.librarySortDescending
+import com.nendo.argosy.ui.screens.settings.librarySortOption
 import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
@@ -28,8 +30,6 @@ private const val SOURCE_ALL = "ALL"
 private const val SOURCE_PLAYABLE = "PLAYABLE"
 private const val SOURCE_FAVORITES = "FAVORITES"
 private val SOURCES = listOf(SOURCE_ALL, SOURCE_PLAYABLE, SOURCE_FAVORITES)
-
-private val SORT_POSITIONS = (0 until SortOption.entries.size * 2).toList()
 
 private val PLAYER_BUCKETS: List<PlayerCountBucket?> = listOf<PlayerCountBucket?>(null) + PlayerCountBucket.entries
 
@@ -78,15 +78,23 @@ internal val librarySettings = SettingsSectionList(
             key = "libraryDefaults",
             titleRes = R.string.settings_library_section_defaults,
             items = listOf(
-                SettingsRow.ListChoice(
+                SettingsRow.ListChoice<SortOption>(
                     key = "libraryDefaultSort",
                     labelRes = R.string.settings_library_default_sort_title,
-                    options = { SORT_POSITIONS },
-                    optionLabel = ::librarySortLabel,
-                    current = { librarySortPosition(it.display) },
+                    options = { SortOption.entries },
+                    optionLabel = resourceLabel { it.labelRes },
+                    current = { it.display.librarySortOption },
                     step = { vm, places -> vm.displayDelegate.cycleLibraryDefaultSort(vm.viewModelScope, places) },
-                    select = { vm, position ->
-                        vm.displayDelegate.setLibraryDefaultSortIndex(vm.viewModelScope, position)
+                    select = { vm, option -> vm.displayDelegate.setLibraryDefaultSort(vm.viewModelScope, option) }
+                ),
+                SettingsRow.Choice(
+                    key = "libraryDefaultSortDirection",
+                    labelRes = R.string.settings_library_default_sort_direction_title,
+                    options = listOf(false, true),
+                    optionLabelRes = ::librarySortDirectionLabelRes,
+                    current = { it.display.librarySortDescending },
+                    change = { vm, descending ->
+                        vm.displayDelegate.setLibraryDefaultSortDescending(vm.viewModelScope, descending)
                     }
                 ),
                 SettingsRow.Toggle(
@@ -180,20 +188,12 @@ private fun libraryDefaultPlatform(state: SettingsUiState): LibraryPlatformOptio
         libraryPlatformOptions(state).firstOrNull { it != null && stored in it.memberIds }
     }
 
-private fun librarySortPosition(display: DisplayState): Int {
-    val option = SortOption.entries.firstOrNull { it.name == display.libraryDefaultSort } ?: SortOption.TITLE
-    val descending = display.libraryDefaultSortDescending ?: option.defaultDescending
-    return option.ordinal * 2 + if (descending) 1 else 0
+@StringRes
+private fun librarySortDirectionLabelRes(descending: Boolean): Int = if (descending) {
+    R.string.settings_library_default_sort_direction_descending
+} else {
+    R.string.settings_library_default_sort_direction_ascending
 }
-
-private fun librarySortLabel(context: Context, position: Int): String = context.getString(
-    if (position % 2 == 1) {
-        R.string.settings_library_default_sort_value_descending
-    } else {
-        R.string.settings_library_default_sort_value_ascending
-    },
-    context.getString(SortOption.entries[position / 2].labelRes)
-)
 
 @StringRes
 private fun libraryPlayersLabelRes(bucket: PlayerCountBucket?): Int = when (bucket) {

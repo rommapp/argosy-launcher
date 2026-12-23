@@ -17,20 +17,10 @@ internal class SettingsGroup(
     val drawsHeading: Boolean = true
 )
 
-/**
- * The rows of one settings section. Drawing, touch, gamepad input, focus limits and search all
- * read this list.
- *
- * [spacedGroups] puts a spacer above every group after the first. [compactHeadings] draws headings
- * indented and without vertical padding. [pinnedHeadings] keeps the current group's heading at the
- * top of the list while its rows scroll. [focusesOnTouch] focuses a switch, choice or slider when
- * touch changes it. [wideRowGaps] draws a larger gap between items.
- */
 internal class SettingsSectionList(
     groups: List<SettingsGroup>,
     spacedGroups: Boolean = false,
     val compactHeadings: Boolean = false,
-    val pinnedHeadings: Boolean = true,
     val focusesOnTouch: Boolean = false,
     val wideRowGaps: Boolean = false,
     val stackedChoices: Boolean = false

@@ -1973,10 +1973,8 @@
     <string name="settings_led_section_general">General</string>
     <!-- Heading over the rows that take colours from a game's artwork. Noun phrase. -->
     <string name="settings_led_section_cover_art">Cover Art</string>
-    <!-- Heading over the rows that follow the music. Adjective plus noun. -->
-    <string name="settings_led_section_reactive_audio">Reactive Audio</string>
-    <!-- Heading over the rows that follow what is on screen. Adjective plus noun. -->
-    <string name="settings_led_section_reactive_screen">Reactive Screen</string>
+    <!-- Heading over the rows that make the lights follow the sound and the picture. Nouns. -->
+    <string name="settings_led_section_reactive">Sound and Screen</string>
 
     <!-- Row title. Verb phrase: turn the lights on. -->
     <string name="settings_led_enable_title">Enable LEDs</string>
@@ -4050,12 +4048,12 @@
 
     <!-- Row title. Noun phrase: the sort order the library starts in. -->
     <string name="settings_library_default_sort_title">Default Sort</string>
-    <!-- Value of that row when the order runs from smallest or earliest upwards. %1$s is the sort
-         name. The caret is an up arrow drawn in text; keep a mark meaning "ascending". -->
-    <string name="settings_library_default_sort_value_ascending">%1$s ^</string>
-    <!-- Value of that row when the order runs the other way. %1$s is the sort name. The letter v
-         stands in for a down arrow; keep a mark meaning "descending". -->
-    <string name="settings_library_default_sort_value_descending">%1$s v</string>
+    <!-- Row title. Noun phrase: which way that sort order runs. -->
+    <string name="settings_library_default_sort_direction_title">Sort Direction</string>
+    <!-- Value of that row: from A to Z, or from the lowest or oldest up. -->
+    <string name="settings_library_default_sort_direction_ascending">Ascending</string>
+    <!-- Value of that row: from Z to A, or from the highest or newest down. -->
+    <string name="settings_library_default_sort_direction_descending">Descending</string>
 
     <!-- Row title. Adjective phrase describing games already on the device, put at the top of the
          list. Not a command to install anything. -->

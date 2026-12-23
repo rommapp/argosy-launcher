@@ -81,8 +81,7 @@ class AmbientLedSectionListTest {
             listOf(
                 "generalHeader", "enable", "brightness", "customColor", "customColorHue", "achievementFlash",
                 "coverArtHeader", "coverArtColors", "transitionSpeed",
-                "reactiveAudioHeader", "audioBrightness", "audioColors",
-                "reactiveScreenHeader", "screenColors", "screenColorMode"
+                "reactiveHeader", "audioBrightness", "audioColors", "screenColors", "screenColorMode"
             ),
             keys(everything)
         )
@@ -93,11 +92,6 @@ class AmbientLedSectionListTest {
         assertFalse("customColorHue" in keys(everything.copy(ambientLedCustomColor = false)))
         assertFalse("transitionSpeed" in keys(everything.copy(ambientLedCoverArtEnabled = false)))
         assertFalse("screenColorMode" in keys(everything.copy(ambientLedScreenEnabled = false)))
-    }
-
-    @Test
-    fun `headings scroll with the rows`() {
-        assertFalse(ambientLedSettings.pinnedHeadings)
     }
 
     @Test

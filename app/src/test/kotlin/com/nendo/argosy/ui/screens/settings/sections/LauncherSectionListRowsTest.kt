@@ -75,8 +75,8 @@ class LauncherSectionListRowsTest {
     @Test
     fun `library rows follow the layout and the 3D box art offer`() {
         val defaults = listOf(
-            "libraryDefaultsHeader", "libraryDefaultSort", "sortInstalledFirst", "sortFavoritesFirst",
-            "libraryDefaultPlatform", "libraryDefaultSource", "libraryDefaultRegion", "libraryDefaultPlayers"
+            "libraryDefaultsHeader", "libraryDefaultSort", "libraryDefaultSortDirection", "sortInstalledFirst",
+            "sortFavoritesFirst", "libraryDefaultPlatform", "libraryDefaultSource", "libraryDefaultRegion", "libraryDefaultPlayers"
         )
         val grid = listOf("libraryLayoutHeader", "libraryLayout", "libraryGridDensity")
 

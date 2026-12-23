@@ -99,10 +99,11 @@ internal val presentationSettings = SettingsSectionList(
                 SettingsRow.Slider(
                     key = "presentationBackgroundBlur",
                     labelRes = R.string.settings_presentation_background_blur_title,
-                    value = { it.display.presentationBackgroundBlur / 10 },
-                    range = 0..10,
+                    value = { it.display.presentationBackgroundBlur },
+                    range = 0..100,
                     stepSize = SettingsInputHandler.SLIDER_STEP,
                     change = ::routeAdjustPresentationBackgroundBlur,
+                    suffix = "%",
                     visibleWhen = { it.style.scrim == PresentationScrim.GRADIENT }
                 )
             )

@@ -997,8 +997,7 @@
 
     <string name="settings_led_section_general">सामान्य</string>
     <string name="settings_led_section_cover_art">कवर आर्ट</string>
-    <string name="settings_led_section_reactive_audio">रिएक्टिव ऑडियो</string>
-    <string name="settings_led_section_reactive_screen">रिएक्टिव स्क्रीन</string>
+    <string name="settings_led_section_reactive">साउंड और स्क्रीन</string>
 
     <string name="settings_led_enable_title">LED चालू करें</string>
     <string name="settings_led_brightness_title">ब्राइटनेस</string>
@@ -2101,8 +2100,9 @@
     <string name="settings_library_grid_density_small">छोटा</string>
 
     <string name="settings_library_default_sort_title">डिफ़ॉल्ट सॉर्ट</string>
-    <string name="settings_library_default_sort_value_ascending">%1$s ^</string>
-    <string name="settings_library_default_sort_value_descending">%1$s v</string>
+    <string name="settings_library_default_sort_direction_title">सॉर्ट की दिशा</string>
+    <string name="settings_library_default_sort_direction_ascending">आरोही</string>
+    <string name="settings_library_default_sort_direction_descending">अवरोही</string>
 
     <string name="settings_library_installed_first_title">पहले इंस्टॉल किए गए</string>
     <string name="settings_library_favorites_first_title">पहले फ़ेवरेट</string>

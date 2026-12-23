@@ -29,7 +29,6 @@ private const val DEFAULT_HUE = 200
 private val TRANSITION_STEPS_MS = listOf(0, 100, 250, 500, 1000)
 
 internal val ambientLedSettings = SettingsSectionList(
-    pinnedHeadings = false,
     groups = listOf(
         SettingsGroup(
             key = "general",
@@ -81,8 +80,8 @@ internal val ambientLedSettings = SettingsSectionList(
             )
         ),
         SettingsGroup(
-            key = "reactiveAudio",
-            titleRes = R.string.settings_led_section_reactive_audio,
+            key = "reactive",
+            titleRes = R.string.settings_led_section_reactive,
             items = listOf(
                 ledSwitch(
                     key = "audioBrightness",
@@ -97,13 +96,7 @@ internal val ambientLedSettings = SettingsSectionList(
                     isOn = { it.ambientLedAudioColors },
                     change = DisplaySettingsDelegate::setAmbientLedAudioColors,
                     subtitle = { stringResource(R.string.settings_led_audio_colors_subtitle) }
-                )
-            )
-        ),
-        SettingsGroup(
-            key = "reactiveScreen",
-            titleRes = R.string.settings_led_section_reactive_screen,
-            items = listOf(
+                ),
                 SettingsRow.Toggle(
                     key = "screenColors",
                     labelRes = R.string.settings_led_screen_colors_title,

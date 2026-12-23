@@ -154,7 +154,8 @@ private fun screenSafetyGroup() = SettingsGroup(
             value = { it.storage.screenDimmerLevel },
             range = 40..70,
             stepSize = 1,
-            change = ::routeAdjustScreenDimmerLevel
+            change = ::routeAdjustScreenDimmerLevel,
+            suffix = "%"
         ),
         SettingsRow.Toggle(
             key = "lidSleep",

@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.platform.PlatformSystemId
 import com.nendo.argosy.data.preferences.BackdropEdgeStyle
 import com.nendo.argosy.data.preferences.BackdropMotion
@@ -245,7 +246,7 @@ class LauncherSectionListInputTest {
         librarySettings.listChoice("libraryDefaultSort").selectAt(picked.vm, picked.state.value, 3)
         librarySettings.listChoice("libraryDefaultPlatform").selectAt(picked.vm, picked.state.value, 2)
         librarySettings.listChoice("libraryDefaultPlayers").selectAt(picked.vm, picked.state.value, 2)
-        verify(exactly = 1) { picked.delegate.setLibraryDefaultSortIndex(scope, 3) }
+        verify(exactly = 1) { picked.delegate.setLibraryDefaultSort(scope, SortOption.entries[3]) }
         verify(exactly = 1) { picked.delegate.setLibraryDefaultPlatform(scope, 1L) }
         verify(exactly = 1) { picked.delegate.setLibraryDefaultPlayers(scope, PlayerCountBucket.TWO) }
     }
@@ -271,14 +272,26 @@ class LauncherSectionListInputTest {
     }
 
     @Test
-    fun `the default sort row counts ascending and descending as separate positions`() {
-        fun position(display: DisplayState) =
-            librarySettings.listChoice("libraryDefaultSort").current(SettingsUiState(display = display))
+    fun `default sort lists each order once and its direction has a row of its own`() {
+        val sort = librarySettings.listChoice("libraryDefaultSort")
+        val direction = librarySettings.item("libraryDefaultSortDirection") as SettingsRow.Choice<*>
+        fun shown(display: DisplayState) =
+            SettingsUiState(display = display).let { sort.current(it) to direction.current(it) }
 
-        assertEquals(0, position(DisplayState(libraryDefaultSort = "TITLE")))
-        assertEquals(1, position(DisplayState(libraryDefaultSort = "TITLE", libraryDefaultSortDescending = true)))
-        assertEquals(3, position(DisplayState(libraryDefaultSort = "RATING")))
-        assertEquals(0, position(DisplayState(libraryDefaultSort = "GONE")))
+        assertEquals(SortOption.entries, sort.options(SettingsUiState()))
+        assertEquals(SortOption.TITLE to false, shown(DisplayState(libraryDefaultSort = "TITLE")))
+        assertEquals(
+            SortOption.TITLE to true,
+            shown(DisplayState(libraryDefaultSort = "TITLE", libraryDefaultSortDescending = true))
+        )
+        assertEquals(SortOption.RATING to true, shown(DisplayState(libraryDefaultSort = "RATING")))
+        assertEquals(SortOption.TITLE to false, shown(DisplayState(libraryDefaultSort = "GONE")))
+        library("libraryDefaultSortDirection").adjusts(1, InputResult.HANDLED) {
+            verify(exactly = 1) { delegate.setLibraryDefaultSortDescending(scope, true) }
+        }
+        library("libraryDefaultSortDirection").adjusts(-1, boundaryResult) {
+            verify(exactly = 0) { delegate.setLibraryDefaultSortDescending(any(), any()) }
+        }
     }
 
     @Test

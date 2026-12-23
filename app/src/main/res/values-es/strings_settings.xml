@@ -1026,8 +1026,7 @@
 
     <string name="settings_led_section_general">General</string>
     <string name="settings_led_section_cover_art">Carátula</string>
-    <string name="settings_led_section_reactive_audio">Audio reactivo</string>
-    <string name="settings_led_section_reactive_screen">Pantalla reactiva</string>
+    <string name="settings_led_section_reactive">Sonido y pantalla</string>
 
     <string name="settings_led_enable_title">Activar LED</string>
     <string name="settings_led_brightness_title">Brillo</string>
@@ -2170,8 +2169,9 @@
     <string name="settings_library_grid_density_small">Pequeña</string>
 
     <string name="settings_library_default_sort_title">Orden predeterminado</string>
-    <string name="settings_library_default_sort_value_ascending">%1$s ^</string>
-    <string name="settings_library_default_sort_value_descending">%1$s v</string>
+    <string name="settings_library_default_sort_direction_title">Dirección del orden</string>
+    <string name="settings_library_default_sort_direction_ascending">Ascendente</string>
+    <string name="settings_library_default_sort_direction_descending">Descendente</string>
 
     <string name="settings_library_installed_first_title">Instalados primero</string>
     <string name="settings_library_favorites_first_title">Favoritos primero</string>

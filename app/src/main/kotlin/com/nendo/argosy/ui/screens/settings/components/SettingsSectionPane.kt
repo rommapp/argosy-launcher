@@ -50,7 +50,7 @@ internal fun SettingsSectionPane(
         focusToListIndex = { layout.focusToListIndex(it, uiState) },
         itemKey = { it.key },
         isNavItem = { it is SettingsItem.GroupSpacer },
-        isHeader = { section.pinnedHeadings && it is SettingsItem.Header },
+        isHeader = { it is SettingsItem.Header },
         onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(

@@ -362,10 +362,11 @@ private fun artLayerSlider(
 ) = SettingsRow.Slider(
     key = key,
     labelRes = labelRes,
-    value = { percent(it.display) / SettingsInputHandler.SLIDER_STEP },
-    range = 0..10,
+    value = { percent(it.display) },
+    range = 0..100,
     stepSize = SettingsInputHandler.SLIDER_STEP,
     change = change,
+    suffix = "%",
     subtitle = subtitle,
     visibleWhen = { drawsBackgroundArt(it.display) && it.display.homeBackground != HomeBackground.BACKDROP }
 )

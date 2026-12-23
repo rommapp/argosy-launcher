@@ -3,6 +3,10 @@ package com.nendo.argosy.libretro
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -100,6 +104,35 @@ class CoreGateTest {
         assertFalse(destroyer.isAlive)
         assertTrue(releasedAfterSave.get())
         assertTrue(gate.isDestroyed)
+    }
+
+    @Test
+    fun aScreenClosedDuringAReservedLoadWaitsForItToFinish() {
+        val gate = CoreGate()
+        val loadEntered = CountDownLatch(1)
+        val finishLoad = CountDownLatch(1)
+        val loaded = AtomicBoolean(false)
+        val releasedAfterLoad = AtomicBoolean(false)
+        val screen = CoroutineScope(Dispatchers.Default)
+        screen.launch {
+            gate.reserveOffMain {
+                loadEntered.countDown()
+                finishLoad.await(5, TimeUnit.SECONDS)
+                loaded.set(true)
+            }
+        }
+        assertTrue(loadEntered.await(5, TimeUnit.SECONDS))
+        screen.cancel()
+
+        val destroyer = Thread { gate.destroy { releasedAfterLoad.set(loaded.get()) } }
+        destroyer.start()
+        destroyer.join(200)
+        assertTrue(destroyer.isAlive)
+
+        finishLoad.countDown()
+        destroyer.join(5_000)
+        assertFalse(destroyer.isAlive)
+        assertTrue(releasedAfterLoad.get())
     }
 
     @Test

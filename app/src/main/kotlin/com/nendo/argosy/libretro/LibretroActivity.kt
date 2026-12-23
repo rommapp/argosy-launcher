@@ -301,6 +301,7 @@ open class LibretroActivity : ComponentActivity() {
     }
     private var readerKind by mutableStateOf<com.nendo.argosy.libretro.ui.InGameDocumentKind?>(null)
 
+    private var gameReady = false
     @Volatile private var coreLoadedSuccessfully = false
     private var tuningSignalsJob: kotlinx.coroutines.Job? = null
 
@@ -664,11 +665,12 @@ open class LibretroActivity : ComponentActivity() {
             getRaSessionManager = { achievementBridge.sessionManager }
         )
 
-        if (!parseIntentExtras()) return
+        window.decorView.holdDrawingUntil { gameReady || isFinishing }
+        lifecycleScope.launch { startGame() }
+    }
 
-        val romFile = File(romPath)
-        if (!validateRomFile(romFile)) return
-
+    private suspend fun startGame() {
+        if (!parseIntentExtras() || !validateRomFile(File(romPath))) return
         val systemDir = intent.getStringExtra(EXTRA_SYSTEM_DIR)
             ?.let { File(it) }
             ?: AppPaths.libretroSystemDir(filesDir)
@@ -688,7 +690,7 @@ open class LibretroActivity : ComponentActivity() {
             statesDir = variantIsolatedDir(baseStatesDir).apply { mkdirs() }
         }
 
-        val game = kotlinx.coroutines.runBlocking { gameDao.getById(gameId) }
+        val game = gameDao.getById(gameId)
         platformId = game?.platformId ?: -1L
         platformSlug = intent.getStringExtra(EXTRA_PLATFORM_SLUG)?.takeIf { it.isNotBlank() }
             ?: game?.platformSlug ?: ""
@@ -703,21 +705,19 @@ open class LibretroActivity : ComponentActivity() {
                 hardcore = live.hardcore
             )
         }
-        activeSaveChannel = kotlinx.coroutines.runBlocking {
-            activeSaveRepository.getActiveChannel(gameId)
-        }
+        activeSaveChannel = activeSaveRepository.getActiveChannel(gameId)
         perGameSettingsEnabled = game?.perGameSettingsEnabled == true
         perGameControlsEnabled = game?.perGameControlsEnabled == true
+        val globalSettings = builtinPreferencesRepository.getBuiltinEmulatorSettings().first()
+        val settings = effectiveLibretroSettingsResolver.getEffectiveSettings(platformId, platformSlug, globalSettings)
+        corePath = intent.getStringExtra(EXTRA_CORE_PATH)!!
+        resolvedCoreId = resolveCoreIdFromPath(corePath)
+        if (DsScreenLayoutOptions.appliesTo(resolvedCoreId)) dsScreenLayouts = dsScreenLayoutPreferences.layouts.first()
 
         initializeSaveState(savesDir, statesDir, game, activeSaveChannel)
+        if (isFinishing) return
         if (hardcoreMode) {
             com.nendo.argosy.DualScreenManagerHolder.instance?.sessionQuickActions = null
-        }
-        val globalSettings = kotlinx.coroutines.runBlocking {
-            builtinPreferencesRepository.getBuiltinEmulatorSettings().first()
-        }
-        val settings = kotlinx.coroutines.runBlocking {
-            effectiveLibretroSettingsResolver.getEffectiveSettings(platformId, platformSlug, globalSettings)
         }
         touchSettingsState = globalSettings
         var lastLockOrientation = globalSettings.touchControlsLockOrientation
@@ -761,11 +761,6 @@ open class LibretroActivity : ComponentActivity() {
         initializeVideoSettings(globalSettings, settings)
         detectBFICapability()
 
-        corePath = intent.getStringExtra(EXTRA_CORE_PATH)!!
-        resolvedCoreId = resolveCoreIdFromPath(corePath)
-        if (DsScreenLayoutOptions.appliesTo(resolvedCoreId)) {
-            dsScreenLayouts = kotlinx.coroutines.runBlocking { dsScreenLayoutPreferences.layouts.first() }
-        }
         if (!isHwCore) {
             com.nendo.argosy.DualScreenManagerHolder.instance?.registerLiveMoveHost(liveMoveHost)
         }
@@ -852,6 +847,9 @@ open class LibretroActivity : ComponentActivity() {
             observeInGameAchievements()
             offerRaSignIn()
         }
+        lifecycle.addObserver(retroView)
+        gameReady = true
+        if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) resumeGame()
     }
 
     private fun offerRaSignIn() {
@@ -972,7 +970,7 @@ open class LibretroActivity : ComponentActivity() {
         }
     }
 
-    private fun parseIntentExtras(): Boolean {
+    private suspend fun parseIntentExtras(): Boolean {
         romPath = intent.getStringExtra(EXTRA_ROM_PATH) ?: run { finish(); return false }
         intent.getStringExtra(EXTRA_CORE_PATH) ?: run { finish(); return false }
         gameName = intent.getStringExtra(EXTRA_GAME_NAME) ?: File(romPath).nameWithoutExtension
@@ -992,9 +990,7 @@ open class LibretroActivity : ComponentActivity() {
         coreName = intent.getStringExtra(EXTRA_CORE_NAME)
         launchMode = LaunchMode.fromString(intent.getStringExtra(LaunchMode.EXTRA_LAUNCH_MODE))
         launchOrigin = LaunchOrigin.fromString(intent.getStringExtra(LaunchOrigin.EXTRA_LAUNCH_ORIGIN))
-        launchPreferences = kotlinx.coroutines.runBlocking {
-            preferencesRepository.preferences.first()
-        }
+        launchPreferences = preferencesRepository.preferences.first()
         secureSavesEnabled = launchPreferences.sync.secureSaves
         if (!secureSavesEnabled && launchMode.isHardcore) {
             launchMode = if (launchMode == LaunchMode.RESUME_HARDCORE) LaunchMode.RESUME else LaunchMode.NEW_CASUAL
@@ -1078,7 +1074,7 @@ open class LibretroActivity : ComponentActivity() {
         }
     }
 
-    private fun initializeSaveState(
+    private suspend fun initializeSaveState(
         savesDir: File,
         statesDir: File,
         game: com.nendo.argosy.data.local.entity.GameEntity?,
@@ -1086,7 +1082,7 @@ open class LibretroActivity : ComponentActivity() {
     ) {
         val sramPath = File(savesDir, "${File(romPath).nameWithoutExtension}.srm").absolutePath
         val primarySavePath = coreName?.let { layout ->
-            kotlinx.coroutines.runBlocking {
+            withContext(Dispatchers.IO) {
                 saveUnitResolver.expectedPrimaryPath(sramPath, layout, platformSlug, File(romPath).name, game)
             }
         } ?: sramPath
@@ -1126,10 +1122,11 @@ open class LibretroActivity : ComponentActivity() {
             saveStateManager.watchOwnedSaveNames(coreName?.let { layout -> saveUnitResolver.ownedNames(layout, game) })
             saveStateManager.watchCoreSaveFiles(sigilSaveHandler.liveSaveFiles(gameId, EmulatorRegistry.BUILTIN_ID))
         }
-        saveStateManager.adoptLegacySaveIfMissing()
-        if (coreName == "genesis_plus_gx" && isSegaCd()) saveStateManager.adoptSharedSegaCdBramIfMissing()
-        val restoreResult = kotlinx.coroutines.runBlocking {
+        val restoreResult = coreGate.reserveOffMain {
+            saveStateManager.adoptLegacySaveIfMissing()
+            if (coreName == "genesis_plus_gx" && isSegaCd()) saveStateManager.adoptSharedSegaCdBramIfMissing()
             saveStateManager.withRtcFromDisk(saveStateManager.restoreSaveForLaunchMode(launchMode))
+                .also { saveStateManager.initializeFromExistingSave(it.sramData) }
         }
         restoredSram = restoreResult.sramData
         restoredRtc = restoreResult.rtcData
@@ -1137,7 +1134,6 @@ open class LibretroActivity : ComponentActivity() {
         if (restoreResult.switchToHardcore && secureSavesEnabled) {
             hardcoreMode = true
         }
-        saveStateManager.initializeFromExistingSave(restoreResult.sramData)
         lifecycleScope.launch {
             snapshotFlow { hardcoreMode }.collect { publishSessionControls() }
         }
@@ -1345,7 +1341,6 @@ open class LibretroActivity : ComponentActivity() {
         if (coreVariablesFromIntent().any { it.key == DOLPHIN_WAIT_FOR_SHADERS && it.value == ENABLED_VALUE }) {
             launchStatus = LaunchStatusPhase.COMPILING_SHADERS
         }
-        lifecycle.addObserver(retroView)
     }
 
     private fun stepSunLevel(direction: Int) {
@@ -3090,6 +3085,10 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private fun handleMenuAction(action: InGameMenuAction) {
+        if (!gameReady) {
+            if (action == InGameMenuAction.Quit) finish()
+            return
+        }
         when (action) {
             InGameMenuAction.SwapDisc -> openDiscMenu()
             InGameMenuAction.Resume -> hideMenu()
@@ -3517,12 +3516,14 @@ open class LibretroActivity : ComponentActivity() {
             wrapMode = { menuWrapMode }
         )
 
-        val settings = kotlinx.coroutines.runBlocking {
-            effectiveLibretroSettingsResolver.getEffectiveSettings(platformId, platformSlug, touchSettingsState)
+        lifecycleScope.launch {
+            val settings =
+                effectiveLibretroSettingsResolver.getEffectiveSettings(platformId, platformSlug, touchSettingsState)
+            if (isClosing || coreDestroyed) return@launch
+            manager.loadChain(settings.shaderChainJson)
+            inGameShaderChainManager = manager
+            shaderChainEditorVisible = true
         }
-        manager.loadChain(settings.shaderChainJson)
-        inGameShaderChainManager = manager
-        shaderChainEditorVisible = true
     }
 
     private fun applyShaderChain(config: ShaderChainConfig) {
@@ -3765,6 +3766,7 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private fun showMenu() {
+        if (!gameReady) return
         if (!netplay.inSession) {
             menuOpenedAtMs = System.currentTimeMillis()
             pauseForMenu()
@@ -3904,6 +3906,7 @@ open class LibretroActivity : ComponentActivity() {
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!gameReady) return true
         val rawHotkey = event.actionKey()
         if (rawHotkey != null) {
             return !VirtualPads.status.value.readsActionKeys || actionKeyInput.onKey(rawHotkey, event)
@@ -4038,7 +4041,7 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private fun onGuideHeld() {
-        if (isAnyMenuOpen) return
+        if (isAnyMenuOpen || !gameReady) return
         if (backgroundsOnReturn) openResumeOverlay() else requestReturn()
     }
 
@@ -4172,6 +4175,7 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if (!gameReady) return true
         observeVirtualPad(event)
         connectedControllerTracker.noteInput(event)
         val device = event.device
@@ -4274,10 +4278,14 @@ open class LibretroActivity : ComponentActivity() {
         reopenPlaySessionIfEnded()
         sessionLink.onResumed()
         padSessionReporter.onInFront(true)
-        if (::padSeats.isInitialized) padSeats.publish()
         refreshKeepsGameOpen()
         autoSaveStateCaptured.set(false)
         window.hideSystemBars()
+        if (gameReady) resumeGame()
+    }
+
+    private fun resumeGame() {
+        padSeats.publish()
         retroView.onResume()
         syncGyroAim()
         setUpSecondScreen()
@@ -4767,7 +4775,7 @@ open class LibretroActivity : ComponentActivity() {
                     return@runOnUiThread
                 }
                 lifecycleScope.launch(Dispatchers.IO) {
-                    val ok = saveFrameToGallery(frame)
+                    val ok = contentResolver.saveGameFrameToGallery(frame)
                     notifyQuickAction(
                         ok,
                         getString(R.string.ingame_libretro_quickaction_screenshot_success),
@@ -4791,29 +4799,6 @@ open class LibretroActivity : ComponentActivity() {
                 category = com.nendo.argosy.core.notification.NotificationCategory.SAVE
             )
         )
-    }
-
-    private fun saveFrameToGallery(frame: android.graphics.Bitmap): Boolean {
-        return try {
-            val values = android.content.ContentValues().apply {
-                put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "argosy_${System.currentTimeMillis()}.png")
-                put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
-                put(
-                    android.provider.MediaStore.Images.Media.RELATIVE_PATH,
-                    com.nendo.argosy.data.emulator.ScreenshotFolderRegistry.BUILTIN_RELATIVE_FOLDER
-                )
-            }
-            val uri = contentResolver.insert(
-                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values
-            ) ?: return false
-            contentResolver.openOutputStream(uri)?.use { out ->
-                frame.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
-            } ?: return false
-            true
-        } catch (e: Exception) {
-            Log.e(TAG, "saveFrameToGallery failed", e)
-            false
-        }
     }
 
     override fun onDestroy() {

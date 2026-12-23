@@ -1,5 +1,8 @@
 package com.nendo.argosy.libretro
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -24,6 +27,17 @@ class CoreGate {
     fun reserve(): Reservation {
         lock.withLock { openReservations++ }
         return Reservation()
+    }
+
+    suspend fun <T> reserveOffMain(work: suspend () -> T): T {
+        val reservation = reserve()
+        return withContext(Dispatchers.IO + NonCancellable) {
+            try {
+                work()
+            } finally {
+                reservation.release()
+            }
+        }
     }
 
     fun destroy(release: () -> Unit) {

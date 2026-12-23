@@ -565,7 +565,7 @@ fun HomeScreen(
             val art = rememberHomeBackgroundArt(game)
             backgroundIsScreenshot = art?.isScreenshot == true
             art?.path
-        }
+        } ?: uiState.focusedMedia?.let { it.backdropUrl ?: it.posterUrl.takeIf(String::isNotEmpty) }
     } else {
         uiState.customBackgroundPath
     }

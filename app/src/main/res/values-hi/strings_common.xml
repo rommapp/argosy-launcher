@@ -1540,7 +1540,6 @@
     <string name="overlay_setting_fps">FPS</string>
     <string name="overlay_setting_cpu_gpu">CPU और GPU</string>
     <string name="overlay_setting_frame_pacing">फ़्रेम पेसिंग</string>
-    <string name="overlay_setting_save_per_game">बदलाव सेव करें</string>
     <string name="overlay_setting_clear_per_game">इस गेम का लेआउट हटाएँ</string>
     <string name="overlay_page_customize">ओवरले कस्टमाइज़ करें</string>
     <string name="overlay_page_title">गेम ओवरले</string>

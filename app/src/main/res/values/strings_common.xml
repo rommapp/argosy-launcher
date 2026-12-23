@@ -1363,8 +1363,6 @@
     <string name="overlay_setting_cpu_gpu">CPU and GPU</string>
     <!-- Toggle: a bar per frame, green when on time and red when late. -->
     <string name="overlay_setting_frame_pacing">Frame pacing</string>
-    <!-- Action: keep the edits made to this game's own overlay layout. "Save" is a verb. -->
-    <string name="overlay_setting_save_per_game">Save changes</string>
     <!-- Action: delete this game's own overlay layout and use the shared one again. -->
     <string name="overlay_setting_clear_per_game">Clear per-game layout</string>
     <!-- Row that opens the page for laying out the game overlay. -->

@@ -74,7 +74,7 @@ internal fun routeRunOverlayCommand(vm: SettingsViewModel, command: OverlayPageC
             command.turnedOn?.let { InputResult.toggled(it) } ?: InputResult.HANDLED
         }
         is OverlayPageCommand.OpenPlaces -> InputResult.handled(SoundType.OPEN_MODAL)
-        is OverlayPageCommand.SetScope, OverlayPageCommand.Save, OverlayPageCommand.AskClear ->
+        is OverlayPageCommand.SetScope, OverlayPageCommand.AskClear ->
             InputResult.handled(SoundType.SILENT)
     }
 

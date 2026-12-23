@@ -12,7 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.OpenWith
 import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.runtime.Composable
@@ -208,16 +207,6 @@ private fun QuickOverlayPageRow(
             isFocused = isFocused,
             onFocus = focusRow,
             onToggle = controller::setDraggable
-        )
-
-        OverlayPageRow.SaveChanges -> QuickDetailRow(
-            icon = Icons.Default.Save,
-            label = stringResource(R.string.overlay_setting_save_per_game),
-            isFocused = isFocused,
-            onClick = {
-                focusRow()
-                controller.run(OverlayPageCommand.Save)
-            }
         )
 
         OverlayPageRow.ClearPerGame -> QuickDetailRow(

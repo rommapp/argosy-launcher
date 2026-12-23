@@ -9,6 +9,7 @@ import com.nendo.argosy.data.preferences.GameOverlayPreferencesRepository
 import com.nendo.argosy.data.repository.GameOverlayLayoutRepository.Companion.toEntity
 import com.nendo.argosy.data.repository.GameOverlayLayoutRepository.Companion.toModel
 import com.nendo.argosy.ui.common.OverlayScope
+import com.nendo.argosy.ui.common.applyScope
 import com.nendo.argosy.ui.common.editIn
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -44,26 +46,45 @@ class GameOverlayLayoutRepositoryScopeTest {
     private val expand: (GameOverlayLayout) -> GameOverlayLayout = { it.copy(detail = OverlayDetail.EXPANDED) }
 
     @Test
-    fun `the first This game edit gives the game its own copy of the universal layout`() = runTest {
+    fun `This game edits are stored on that game as they are made`() = runTest {
         repository.editIn(OverlayScope.THIS_GAME, gameId, expand)
+        repository.editIn(OverlayScope.THIS_GAME, gameId) { it.copy(showClock = false) }
 
-        assertEquals(universal, row.value?.toModel())
-        val resolved = repository.resolved(gameId).first()
-        assertTrue(resolved.perGame)
-        assertTrue(resolved.unsaved)
-        assertEquals(OverlayDetail.EXPANDED, resolved.layout.detail)
+        val stored = row.value?.toModel()
+        assertEquals(OverlayDetail.EXPANDED, stored?.detail)
+        assertEquals(false, stored?.showClock)
+        assertTrue(repository.resolved(gameId).first().perGame)
         coVerify(exactly = 0) { preferences.update(any()) }
     }
 
     @Test
-    fun `a later This game edit builds on the draft instead of copying again`() = runTest {
-        repository.editIn(OverlayScope.THIS_GAME, gameId, expand)
-        repository.editIn(OverlayScope.THIS_GAME, gameId) { it.copy(showClock = false) }
+    fun `after choosing This game, moving the overlay or switching it off stays on that game`() = runTest {
+        repository.applyScope(OverlayScope.THIS_GAME, gameId)
 
-        val resolved = repository.resolved(gameId).first()
-        assertEquals(OverlayDetail.EXPANDED, resolved.layout.detail)
-        assertEquals(false, resolved.layout.showClock)
-        coVerify(exactly = 1) { dao.upsert(any()) }
+        repository.edit(gameId) { it.copy(enabled = false) }
+
+        assertEquals(false, row.value?.enabled)
+        coVerify(exactly = 0) { preferences.update(any()) }
+    }
+
+    @Test
+    fun `choosing This game keeps a layout the game already has`() = runTest {
+        row.value = expand(universal).toEntity(gameId)
+
+        repository.applyScope(OverlayScope.THIS_GAME, gameId)
+
+        assertEquals(OverlayDetail.EXPANDED, row.value?.toModel()?.detail)
+    }
+
+    @Test
+    fun `going back to All games drops an unchanged copy and keeps a changed one`() = runTest {
+        repository.applyScope(OverlayScope.THIS_GAME, gameId)
+        repository.applyScope(OverlayScope.ALL_GAMES, gameId)
+        assertNull(row.value)
+
+        repository.editIn(OverlayScope.THIS_GAME, gameId, expand)
+        repository.applyScope(OverlayScope.ALL_GAMES, gameId)
+        assertEquals(OverlayDetail.EXPANDED, row.value?.toModel()?.detail)
     }
 
     @Test

@@ -1614,7 +1614,6 @@
     <string name="overlay_setting_fps">FPS</string>
     <string name="overlay_setting_cpu_gpu">CPU и GPU</string>
     <string name="overlay_setting_frame_pacing">Равномерность кадров</string>
-    <string name="overlay_setting_save_per_game">Сохранить изменения</string>
     <string name="overlay_setting_clear_per_game">Удалить раскладку для игры</string>
     <string name="overlay_page_customize">Настроить оверлей</string>
     <string name="overlay_page_title">Игровой оверлей</string>

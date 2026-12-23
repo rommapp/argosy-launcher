@@ -57,6 +57,7 @@ import com.nendo.argosy.ui.notification.bandEdgeInsets
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.common.OverlayKind
 import com.nendo.argosy.ui.common.OverlayRequest
+import com.nendo.argosy.ui.common.applyScope
 import com.nendo.argosy.ui.common.editIn
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.overlayAlignment
@@ -3724,8 +3725,8 @@ open class LibretroActivity : ComponentActivity() {
                     gameOverlayLayouts.editIn(action.scope, gameId.takeIf { it != -1L }, action.transform)
                 }
             }
-            InGameControlsAction.SaveOverlayPerGame -> {
-                lifecycleScope.launch { gameOverlayLayouts.savePerGame(gameId) }
+            is InGameControlsAction.SetOverlayScope -> if (gameId != -1L) {
+                lifecycleScope.launch { gameOverlayLayouts.applyScope(action.scope, gameId) }
             }
             InGameControlsAction.ClearOverlayPerGame -> {
                 lifecycleScope.launch { gameOverlayLayouts.clearPerGame(gameId) }

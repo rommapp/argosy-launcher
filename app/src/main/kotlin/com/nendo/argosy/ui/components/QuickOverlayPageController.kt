@@ -13,6 +13,7 @@ import com.nendo.argosy.ui.common.OverlayPageUi
 import com.nendo.argosy.ui.common.OverlayPlace
 import com.nendo.argosy.ui.common.OverlayReadout
 import com.nendo.argosy.ui.common.OverlayScope
+import com.nendo.argosy.ui.common.applyScope
 import com.nendo.argosy.ui.common.editIn
 import com.nendo.argosy.ui.input.InputResult
 import kotlinx.coroutines.CoroutineScope
@@ -71,11 +72,13 @@ class QuickOverlayPageController(
         val current = overlay()
         when (command) {
             null, is OverlayPageCommand.OpenPlaces -> Unit
-            is OverlayPageCommand.SetScope -> _chosenScope.update { command.scope }
+            is OverlayPageCommand.SetScope -> {
+                _chosenScope.update { command.scope }
+                current.gameId?.let { id -> scope.launch { overlayLayouts.applyScope(command.scope, id) } }
+            }
             is OverlayPageCommand.Edit -> scope.launch {
                 overlayLayouts.editIn(current.page.scope, current.gameId, command.transform)
             }
-            OverlayPageCommand.Save -> current.gameId?.let { id -> scope.launch { overlayLayouts.savePerGame(id) } }
             OverlayPageCommand.AskClear -> _clearPrompt.update { true }
         }
     }
@@ -91,6 +94,7 @@ class QuickOverlayPageController(
     fun confirmClear() {
         _clearPrompt.update { false }
         val gameId = overlay().gameId ?: return
+        _chosenScope.update { null }
         scope.launch { overlayLayouts.clearPerGame(gameId) }
     }
 

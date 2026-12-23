@@ -71,13 +71,11 @@ data class GameOverlayLayout(
 }
 
 /**
- * The layout a game runs with: [layout], whether it is that game's own ([perGame]), and whether it
- * holds edits not yet saved to that game ([unsaved]).
+ * The layout a game runs with: [layout], and whether it is that game's own ([perGame]).
  */
 data class ResolvedOverlayLayout(
     val layout: GameOverlayLayout,
-    val perGame: Boolean = false,
-    val unsaved: Boolean = false
+    val perGame: Boolean = false
 )
 
 /**

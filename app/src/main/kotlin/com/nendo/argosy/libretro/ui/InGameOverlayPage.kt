@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -196,13 +195,6 @@ private fun InGameOverlayPageRow(
             isEnabled = page.layout.draggable,
             isFocused = isFocused,
             onToggle = { onRun(OverlayPageActions.setDraggable(it)) }
-        )
-
-        OverlayPageRow.SaveChanges -> ActionPreference(
-            title = stringResource(R.string.overlay_setting_save_per_game),
-            icon = Icons.Default.Save,
-            isFocused = isFocused,
-            onClick = { onRun(OverlayPageCommand.Save) }
         )
 
         OverlayPageRow.ClearPerGame -> ActionPreference(

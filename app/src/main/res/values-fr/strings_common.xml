@@ -1600,7 +1600,6 @@
     <string name="overlay_setting_fps">FPS</string>
     <string name="overlay_setting_cpu_gpu">CPU et GPU</string>
     <string name="overlay_setting_frame_pacing">Régularité des images</string>
-    <string name="overlay_setting_save_per_game">Enregistrer les modifications</string>
     <string name="overlay_setting_clear_per_game">Supprimer la disposition de ce jeu</string>
     <string name="overlay_page_customize">Personnaliser la surimpression</string>
     <string name="overlay_page_title">Surimpression en jeu</string>

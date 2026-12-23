@@ -1491,7 +1491,6 @@
     <string name="overlay_setting_fps">FPS</string>
     <string name="overlay_setting_cpu_gpu">CPU 和 GPU</string>
     <string name="overlay_setting_frame_pacing">影格節奏</string>
-    <string name="overlay_setting_save_per_game">儲存變更</string>
     <string name="overlay_setting_clear_per_game">清除此遊戲的版面配置</string>
     <string name="overlay_page_customize">自訂疊加層</string>
     <string name="overlay_page_title">遊戲疊加層</string>

@@ -1551,7 +1551,6 @@
     <string name="overlay_setting_fps">FPS</string>
     <string name="overlay_setting_cpu_gpu">CPU e GPU</string>
     <string name="overlay_setting_frame_pacing">Ritmo de quadros</string>
-    <string name="overlay_setting_save_per_game">Salvar alterações</string>
     <string name="overlay_setting_clear_per_game">Remover layout deste jogo</string>
     <string name="overlay_page_customize">Personalizar sobreposição</string>
     <string name="overlay_page_title">Sobreposição do jogo</string>

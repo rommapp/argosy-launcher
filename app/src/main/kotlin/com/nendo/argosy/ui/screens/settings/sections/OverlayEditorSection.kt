@@ -226,7 +226,7 @@ private fun OverlayEditorRow(
             }
         )
 
-        OverlayPageRow.Scope, OverlayPageRow.SaveChanges, OverlayPageRow.ClearPerGame -> Unit
+        OverlayPageRow.Scope, OverlayPageRow.ClearPerGame -> Unit
     }
 }
 

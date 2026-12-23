@@ -1540,7 +1540,6 @@
     <string name="overlay_setting_fps">FPS</string>
     <string name="overlay_setting_cpu_gpu">CPU und GPU</string>
     <string name="overlay_setting_frame_pacing">Frame-Pacing</string>
-    <string name="overlay_setting_save_per_game">Änderungen speichern</string>
     <string name="overlay_setting_clear_per_game">Layout für dieses Spiel entfernen</string>
     <string name="overlay_page_customize">Overlay anpassen</string>
     <string name="overlay_page_title">Spiel-Overlay</string>

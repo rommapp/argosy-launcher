@@ -99,11 +99,6 @@ sealed interface OverlayPageRow {
         override val section = OverlayPageSection.MORE
     }
 
-    data object SaveChanges : OverlayPageRow {
-        override val key = "overlaySave"
-        override val section = OverlayPageSection.MORE
-    }
-
     data object ClearPerGame : OverlayPageRow {
         override val key = "overlayClear"
         override val section = OverlayPageSection.MORE
@@ -118,15 +113,14 @@ fun OverlayPageRow.groupOrNull(): OverlayGroup? = when (this) {
 
 /**
  * What the overlay page shows. [layout] is the layout [scope] edits. [inSession] is true while a
- * game runs, which is the only time [scope] can be This game. [perGame] and [unsaved] describe the
- * running game's own layout.
+ * game runs, which is the only time [scope] can be This game. [perGame] is true when the running
+ * game has its own layout.
  */
 data class OverlayPageUi(
     val layout: GameOverlayLayout,
     val scope: OverlayScope = OverlayScope.ALL_GAMES,
     val inSession: Boolean = false,
     val perGame: Boolean = false,
-    val unsaved: Boolean = false,
     val canDrag: Boolean = true,
     val hasRoot: Boolean = false
 ) {
@@ -141,10 +135,7 @@ data class OverlayPageUi(
             groups.forEach { add(OverlayPageRow.Position(it)) }
             groups.forEach { add(OverlayPageRow.Readouts(it)) }
             if (canDrag) add(OverlayPageRow.Drag)
-            if (inSession && scope == OverlayScope.THIS_GAME && perGame) {
-                if (unsaved) add(OverlayPageRow.SaveChanges)
-                add(OverlayPageRow.ClearPerGame)
-            }
+            if (inSession && scope == OverlayScope.THIS_GAME && perGame) add(OverlayPageRow.ClearPerGame)
         }
 
     fun readouts(group: OverlayGroup): List<OverlayReadout> =
@@ -281,8 +272,6 @@ sealed interface OverlayPageCommand {
 
     data class OpenPlaces(val group: OverlayGroup) : OverlayPageCommand
 
-    data object Save : OverlayPageCommand
-
     data object AskClear : OverlayPageCommand
 }
 
@@ -352,7 +341,6 @@ object OverlayPageActions {
                 val on = !page.layout.draggable
                 OverlayPageCommand.Edit({ it.copy(draggable = !it.draggable) }, turnedOn = on)
             }
-            OverlayPageRow.SaveChanges -> OverlayPageCommand.Save
             OverlayPageRow.ClearPerGame -> OverlayPageCommand.AskClear
             else -> null
         }
@@ -379,6 +367,15 @@ suspend fun GameOverlayLayoutRepository.editIn(
 }
 
 /**
+ * Makes [scope] the layout [gameId] shows from now on. This game gives it a layout of its own, and
+ * All games takes away one that was never changed.
+ */
+suspend fun GameOverlayLayoutRepository.applyScope(scope: OverlayScope, gameId: Long) = when (scope) {
+    OverlayScope.THIS_GAME -> startPerGame(gameId)
+    OverlayScope.ALL_GAMES -> clearUnchangedPerGame(gameId)
+}
+
+/**
  * The overlay page in [chosen] scope. With no scope chosen it opens on This game when [resolved] is
  * the running game's own layout, and on All games when it is not.
  */
@@ -402,7 +399,6 @@ fun overlayPageUi(
         scope = scope,
         inSession = inSession,
         perGame = resolved.perGame,
-        unsaved = resolved.unsaved,
         canDrag = canDrag,
         hasRoot = hasRoot
     )

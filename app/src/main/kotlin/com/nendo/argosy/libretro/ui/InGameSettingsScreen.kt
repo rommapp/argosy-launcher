@@ -213,7 +213,7 @@ sealed class InGameControlsAction {
         val scope: OverlayScope,
         val transform: (GameOverlayLayout) -> GameOverlayLayout
     ) : InGameControlsAction()
-    data object SaveOverlayPerGame : InGameControlsAction()
+    data class SetOverlayScope(val scope: OverlayScope) : InGameControlsAction()
     data object ClearOverlayPerGame : InGameControlsAction()
 }
 
@@ -522,14 +522,17 @@ fun InGameSettingsScreen(
         when (command) {
             null, is OverlayPageCommand.OpenPlaces -> Unit
             is OverlayPageCommand.Edit -> action(InGameControlsAction.EditOverlay(page.scope, command.transform))
-            is OverlayPageCommand.SetScope -> overlayChosenScope = command.scope
-            OverlayPageCommand.Save -> action(InGameControlsAction.SaveOverlayPerGame)
+            is OverlayPageCommand.SetScope -> {
+                overlayChosenScope = command.scope
+                action(InGameControlsAction.SetOverlayScope(command.scope))
+            }
             OverlayPageCommand.AskClear -> overlayClearFocus = 0
         }
     }
 
     fun confirmOverlayClear() {
         overlayClearFocus = null
+        overlayChosenScope = null
         currentOnControlsAction.value(InGameControlsAction.ClearOverlayPerGame)
     }
 

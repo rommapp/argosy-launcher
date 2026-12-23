@@ -41,7 +41,7 @@ private fun rowLabel(row: OverlayPageRow): Int? = when (row) {
     OverlayPageRow.Style -> R.string.overlay_setting_style
     is OverlayPageRow.Position -> row.group.nameRes
     OverlayPageRow.Drag -> R.string.overlay_setting_draggable
-    is OverlayPageRow.Readouts, OverlayPageRow.Scope, OverlayPageRow.SaveChanges, OverlayPageRow.ClearPerGame -> null
+    is OverlayPageRow.Readouts, OverlayPageRow.Scope, OverlayPageRow.ClearPerGame -> null
 }
 
 private fun editorKeys(page: OverlayPageUi): List<Pair<String, Int>> = page.rows.flatMap { row ->

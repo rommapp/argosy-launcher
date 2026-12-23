@@ -166,16 +166,787 @@
       }
     },
 
+    // ---- GameCube / Wii ----
+    "dolphin": {
+      "saves": {
+        "handler": "gc_gci",
+        "defaultPaths": [
+          "{extStorage}/Android/data/org.dolphinemu.dolphinemu/files/GC",
+          "{extStorage}/Android/data/org.dolphinemu.handheld/files/GC",
+          "{extStorage}/Android/data/com.joeyos.dolphinemu/files/GC",
+          "{extStorage}/dolphin-emu/GC"
+        ]
+      },
+      "platformSaves": {
+        "wii": {
+          "handler": "wii_nand",
+          "defaultPaths": [
+            "{extStorage}/Android/data/org.dolphinemu.dolphinemu/files/Wii/title/00010000",
+            "{extStorage}/Android/data/org.dolphinemu.handheld/files/Wii/title/00010000",
+            "{extStorage}/Android/data/com.joeyos.dolphinemu/files/Wii/title/00010000",
+            "{extStorage}/dolphin-emu/Wii/title/00010000"
+          ]
+        }
+      },
+      "states": {
+        "handler": "custom",
+        "pattern": "name_and_slot",
+        "separator": ".s",
+        "maxSlots": 10,
+        "defaultPaths": [
+          "{extStorage}/Android/data/org.dolphinemu.dolphinemu/files/StateSaves",
+          "{extStorage}/Android/data/com.joeyos.dolphinemu/files/StateSaves",
+          "{extStorage}/dolphin-emu/StateSaves"
+        ],
+        "sync": false
+      }
+    },
+    "dolphin_mmjr": {
+      "saves": {
+        "handler": "gc_gci",
+        "defaultPaths": [
+          "{extStorage}/Android/data/org.dolphinemu.mmjr/files/GC",
+          "{extStorage}/mmjr/GC",
+          "{extStorage}/mmjr2-vbi/GC"
+        ]
+      },
+      "platformSaves": {
+        "wii": {
+          "handler": "wii_nand",
+          "defaultPaths": [
+            "{extStorage}/Android/data/org.dolphinemu.mmjr/files/Wii/title/00010000",
+            "{extStorage}/mmjr/Wii/title/00010000",
+            "{extStorage}/mmjr2-vbi/Wii/title/00010000"
+          ]
+        }
+      }
+    },
+
+    // ---- Game Boy / Game Boy Color ----
+    "pizza_boy_gb_pro": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": [
+          "{extStorage}/PizzaBoy/saves",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboypro/files/saves"
+        ]
+      },
+      "states": {
+        "handler": "pizzaboy_state",
+        "defaultPaths": [
+          "{extStorage}/PizzaBoy/states",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboypro/files/states"
+        ]
+      }
+    },
+    "pizza_boy_gb": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": [
+          "{extStorage}/PizzaBoy/saves",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboy/files/saves"
+        ]
+      },
+      "states": {
+        "handler": "pizzaboy_state",
+        "defaultPaths": [
+          "{extStorage}/PizzaBoy/states",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboy/files/states"
+        ]
+      }
+    },
+
+    // ---- Game Boy Advance ----
+    "pizza_boy_gba_pro": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": [
+          "{extStorage}/PizzaBoyGBA/saves",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboygbapro/files/saves"
+        ]
+      },
+      "states": {
+        "handler": "pizzaboy_state",
+        "defaultPaths": [
+          "{extStorage}/PizzaBoyGBA/states",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboygbapro/files/states"
+        ]
+      }
+    },
+    "pizza_boy_gba": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": [
+          "{extStorage}/PizzaBoyGBA/saves",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboygba/files/saves"
+        ]
+      },
+      "states": {
+        "handler": "pizzaboy_state",
+        "defaultPaths": [
+          "{extStorage}/PizzaBoyGBA/states",
+          "{extStorage}/Android/data/it.dbtecno.pizzaboygba/files/states"
+        ]
+      }
+    },
+
+    // ---- Game Boy / Game Boy Color / Game Boy Advance ----
+    "linkboy": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": ["{extStorage}/Android/data/com.pixelrespawn.linkboy/files/saves"],
+        "sync": false
+      }
+    },
+
+    // ---- Nintendo DS ----
+    "drastic": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["dsv", "sav"],
+        "defaultPaths": [
+          "{extStorage}/DraStic/backup",
+          "{extStorage}/Android/data/com.dsemu.drastic/files/backup"
+        ]
+      },
+      "states": {
+        "handler": "drastic_dss",
+        "defaultPaths": [
+          "{extStorage}/DraStic/savestates",
+          "{extStorage}/Android/data/com.dsemu.drastic/files/savestates"
+        ]
+      }
+    },
+    "seedlessds": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["dsv", "sav"],
+        "savesBesideRom": true
+      }
+    },
+    "melonds": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": [
+          "{extStorage}/Android/data/me.magnum.melonds/files/saves",
+          "{extStorage}/melonDS/saves"
+        ]
+      },
+      "states": {
+        "handler": "melonds_mln",
+        "defaultPaths": [
+          "{extStorage}/melonDS/states",
+          "{extStorage}/Android/data/me.magnum.melonds/files/states"
+        ]
+      }
+    },
+    "melondualds": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": [
+          "{extStorage}/Android/data/me.magnum.melondualds/files/saves",
+          "{extStorage}/melonDS/saves"
+        ]
+      },
+      "states": {
+        "handler": "melonds_mln",
+        "defaultPaths": [
+          "{extStorage}/melonDS/states",
+          "{extStorage}/Android/data/me.magnum.melondualds/files/states"
+        ]
+      }
+    },
+    "pizza_boy_ds": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "defaultPaths": ["{extStorage}/Android/data/com.pizzaemulators.pbds/files/save"]
+      }
+    },
+
     // ---- Nintendo 3DS ----
+    "azahar": {
+      "saves": {
+        "handler": "3ds_sdmc",
+        "defaultPaths": [
+          "{anyStorage}/Azahar/sdmc/Nintendo 3DS",
+          "{extStorage}/Android/data/org.azahar_emu.azahar/files/sdmc/Nintendo 3DS",
+          "{extStorage}/Android/data/io.github.lime3ds.android/files/sdmc/Nintendo 3DS",
+          "{extStorage}/Android/data/io.github.azahar_emu.azahar/files/sdmc/Nintendo 3DS",
+          "{extStorage}/Android/data/io.github.rfandango.azahar/files/sdmc/Nintendo 3DS"
+        ]
+      }
+    },
+    "thread3d": {
+      "saves": {
+        "handler": "3ds_sdmc",
+        "defaultPaths": ["{anyStorage}/Thread3D/sdmc/Nintendo 3DS"]
+      }
+    },
+    "citra_mmj": {
+      "saves": {
+        "handler": "3ds_sdmc",
+        "defaultPaths": [
+          "{extStorage}/citra-emu/sdmc/Nintendo 3DS",
+          "{extStorage}/Android/data/org.citra.emu/files/citra-emu/sdmc/Nintendo 3DS"
+        ],
+        "layout": "citra"
+      }
+    },
+    "borked3ds": {
+      "saves": {
+        "handler": "3ds_sdmc",
+        "defaultPaths": ["{extStorage}/Android/data/io.github.borked3ds.android/files/sdmc/Nintendo 3DS"],
+        "layout": "citra"
+      }
+    },
+    "citra": {
+      "saves": {
+        "handler": "3ds_sdmc",
+        "defaultPaths": ["{extStorage}/Android/data/org.citra.citra_emu/files/sdmc/Nintendo 3DS"],
+        "layout": "citra"
+      }
+    },
     // Lime3DS has no emulator entry. Players who used it still have saves under this id.
     "lime3ds": {
       "platforms": ["3ds"],
       "saves": {
         "handler": "3ds_sdmc",
-        "defaultPaths": [
-          "{extStorage}/Android/data/io.github.lime3ds.android/files/sdmc/Nintendo 3DS"
-        ],
+        "defaultPaths": ["{extStorage}/Android/data/io.github.lime3ds.android/files/sdmc/Nintendo 3DS"],
         "layout": "lime3ds"
+      }
+    },
+
+    // ---- Game Boy / Game Boy Advance / Nintendo DS / Nintendo 3DS ----
+    "pokedaisy": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav", "srm"],
+        "defaultPaths": ["{extStorage}/Android/data/com.pokedaisy.app/files/saves"]
+      },
+      "platformSaves": {
+        "gba": {
+          "handler": "sram_file",
+          "extensions": ["sav", "srm"],
+          "defaultPaths": ["{extStorage}/Android/data/com.pokedaisy.app/files/saves"],
+          "layout": "mgba_standalone",
+          "settingsKey": "pokedaisy"
+        },
+        "nds": {
+          "handler": "sram_file",
+          "extensions": ["sav", "srm"],
+          "defaultPaths": ["{extStorage}/Android/data/com.pokedaisy.app/files/saves"],
+          "savesBesideRom": true,
+          "settingsKey": "pokedaisy"
+        },
+        "3ds": {
+          "handler": "3ds_sdmc",
+          "defaultPaths": ["{extStorage}/Android/data/com.pokedaisy.app/files/n3ds/sdmc/Nintendo 3DS"],
+          "layout": "citra",
+          "settingsKey": "pokedaisy"
+        }
+      }
+    },
+
+    // ---- PICO-8 ----
+    "picpic": {
+      "saves": {
+        "handler": "folder",
+        "extensions": ["p8d.txt"],
+        "defaultPaths": ["/data/data/com.sa_moo_rai.picpic/files/saves"],
+        "requiresRoot": true,
+        "sync": false
+      }
+    },
+    "pico8_android": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["p8d.txt"],
+        "defaultPaths": ["{extStorage}/Documents/pico8/data/cdata"],
+        "sync": false
+      }
+    },
+
+    // ---- Nintendo 64 ----
+    "joey64": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["srm"],
+        "defaultPaths": ["{anyStorage}/Joey64/saves"]
+      }
+    },
+    "mupen64plus_fz": {
+      "saves": {
+        "handler": "n64_gamedata",
+        "defaultPaths": ["{extStorage}/Android/data/org.mupen64plusae.v3.fzurita/files/GameData"]
+      },
+      "states": {
+        "handler": "custom",
+        "pattern": "suffix_number",
+        "extension": "st",
+        "defaultPaths": ["{extStorage}/Android/data/org.mupen64plusae.v3.fzurita/files/GameData"],
+        "sync": false
+      }
+    },
+    "mupen64plus_fz_pro": {
+      "saves": {
+        "handler": "n64_gamedata",
+        "defaultPaths": ["{extStorage}/Android/data/org.mupen64plusae.v3.fzurita.pro/files/GameData"]
+      },
+      "states": {
+        "handler": "custom",
+        "pattern": "suffix_number",
+        "extension": "st",
+        "defaultPaths": ["{extStorage}/Android/data/org.mupen64plusae.v3.fzurita.pro/files/GameData"],
+        "sync": false
+      }
+    },
+    "m64pro_fzx_plus": {
+      "saves": {
+        "handler": "n64_gamedata",
+        "defaultPaths": ["{extStorage}/Android/data/com.m64.fx.plus.emulate/files/GameData"]
+      },
+      "states": {
+        "handler": "custom",
+        "pattern": "suffix_number",
+        "extension": "st",
+        "defaultPaths": ["{extStorage}/Android/data/com.m64.fx.plus.emulate/files/GameData"],
+        "sync": false
+      }
+    },
+
+    // ---- Super Nintendo ----
+    "super_zsnes": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["srm"],
+        "savesBesideRom": true
+      }
+    },
+
+    // ---- Genesis / Master System / Game Gear / Sega CD / 32X ----
+    "md_emu": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["srm", "sav"],
+        "defaultPaths": ["{extStorage}/Android/data/com.explusalpha.MdEmu/files"]
+      }
+    },
+
+    // ---- Saturn ----
+    "yabasanshiro": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["ram"],
+        "defaultPaths": [
+          "{extStorage}/Android/data/org.devmiyax.yabasanshioro2/files/yabause/memory",
+          "{extStorage}/yabause/memory"
+        ],
+        "sharedMemoryCard": true,
+        "sync": false
+      }
+    },
+    "yabasanshiro_pro": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["ram"],
+        "defaultPaths": [
+          "{extStorage}/Android/data/org.devmiyax.yabasanshioro2.pro/files/yabause/memory",
+          "{extStorage}/yabause/memory"
+        ],
+        "sharedMemoryCard": true,
+        "sync": false
+      }
+    },
+    "saturn_emu": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["srm", "sav"],
+        "defaultPaths": ["{extStorage}/Android/data/com.explusalpha.SaturnEmu/files"],
+        "sync": false
+      }
+    },
+
+    // ---- Dreamcast / NAOMI / Atomiswave ----
+    "redream": {
+      "saves": {
+        "handler": "dreamcast_vmu",
+        "defaultPaths": ["{extStorage}/Android/data/io.recompiled.redream/files"],
+        "layout": "none",
+        "sync": false
+      }
+    },
+    "flycast": {
+      "saves": {
+        "handler": "dreamcast_vmu",
+        "defaultPaths": [
+          "{extStorage}/Android/data/com.flycast.emulator/files/data",
+          "{extStorage}/Flycast/data"
+        ],
+        "layout": "none"
+      },
+      "platformSaves": {
+        "dreamcast": {
+          "handler": "dreamcast_vmu",
+          "defaultPaths": [
+            "{extStorage}/Android/data/com.flycast.emulator/files/data",
+            "{extStorage}/Flycast/data"
+          ],
+          "layout": "flycast_standalone",
+          "settingsKey": "flycast"
+        }
+      }
+    },
+
+    // ---- Arcade / MAME / FBNeo / CPS / Neo Geo ----
+    "mame4droid": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["nv"],
+        "defaultPaths": ["{extStorage}/Android/data/com.seleuco.mame4droid/files/nvram"],
+        "sync": false
+      }
+    },
+
+    // ---- DOS ----
+    "magic_dosbox": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["*"],
+        "defaultPaths": ["{extStorage}/Android/data/bruenor.magicbox/files"],
+        "sync": false
+      }
+    },
+    "dosbox_turbo": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["*"],
+        "defaultPaths": ["{extStorage}/Android/data/com.fishstix.dosbox/files"],
+        "sync": false
+      }
+    },
+
+    // ---- ScummVM ----
+    "scummvm": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["*"],
+        "defaultPaths": ["{extStorage}/Android/data/org.scummvm.scummvm/files/saves"],
+        "sync": false
+      }
+    },
+
+    // ---- PlayStation ----
+    "duckstation": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["mcd"],
+        "defaultPaths": [
+          "{extStorage}/Android/data/com.github.stenzek.duckstation/files/memcards",
+          "{extStorage}/duckstation/memcards"
+        ],
+        "requiresRoot": true,
+        "layout": "duckstation"
+      },
+      "states": {
+        "handler": "duckstation_sav",
+        "defaultPaths": [
+          "{extStorage}/duckstation/savestates",
+          "{extStorage}/Android/data/com.github.stenzek.duckstation/files/savestates"
+        ]
+      }
+    },
+    "armsx1": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["mcd"],
+        "defaultPaths": ["{extStorage}/Android/data/com.nanodata.armsx/files/psxlab/cards"],
+        "layout": "armsx1"
+      }
+    },
+
+    // ---- PlayStation 2 ----
+    "nethersx2": {
+      "saves": {
+        "handler": "ps2_memcard",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/memcards"]
+      }
+    },
+    "aethersx2": {
+      "saves": {
+        "handler": "ps2_memcard",
+        "defaultPaths": ["{extStorage}/Android/data/xyz.aethersx2.android/files/memcards"]
+      }
+    },
+    "armsx2_refresh": {
+      "saves": {
+        "handler": "ps2_memcard",
+        "defaultPaths": ["{extStorage}/Android/data/com.armsx2/files/memcards"]
+      }
+    },
+    "armsx2": {
+      "saves": {
+        "handler": "ps2_memcard",
+        "defaultPaths": ["{extStorage}/Android/data/come.nanodata.armsx2/files/memcards"]
+      }
+    },
+    "psx2": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["ps2"],
+        "defaultPaths": ["{extStorage}/Android/data/com.izzy2lost.psx2/files/memcards"],
+        "sharedMemoryCard": true,
+        "sync": false
+      }
+    },
+    "pcsx2": {
+      "saves": {
+        "handler": "ps2_memcard",
+        "defaultPaths": ["{extStorage}/Android/data/net.pcsx2.emulator/files/memcards"]
+      }
+    },
+
+    // ---- PlayStation Portable ----
+    "ppsspp": {
+      "saves": {
+        "handler": "psp_savedata",
+        "defaultPaths": [
+          "{anyStorage}/PSP/SAVEDATA",
+          "{extStorage}/Android/data/org.ppsspp.ppsspp/files/PSP/SAVEDATA"
+        ]
+      },
+      "states": {
+        "handler": "ppsspp_ppst",
+        "defaultPaths": [
+          "{extStorage}/PSP/PPSSPP_STATE",
+          "{extStorage}/Android/data/org.ppsspp.ppsspp/files/PSP/PPSSPP_STATE"
+        ]
+      }
+    },
+    "ppsspp_gold": {
+      "saves": {
+        "handler": "psp_savedata",
+        "defaultPaths": [
+          "{anyStorage}/PSP/SAVEDATA",
+          "{extStorage}/Android/data/org.ppsspp.ppssppgold/files/PSP/SAVEDATA"
+        ]
+      },
+      "states": {
+        "handler": "ppsspp_ppst",
+        "defaultPaths": [
+          "{extStorage}/PSP/PPSSPP_STATE",
+          "{extStorage}/Android/data/org.ppsspp.ppssppgold/files/PSP/PPSSPP_STATE"
+        ]
+      }
+    },
+    "ppsspp_legacy": {
+      "states": {
+        "handler": "ppsspp_ppst",
+        "defaultPaths": [
+          "{extStorage}/PSP/PPSSPP_STATE",
+          "{extStorage}/Android/data/org.ppsspp.ppsspplegacy/files/PSP/PPSSPP_STATE"
+        ]
+      }
+    },
+
+    // ---- PlayStation 3 ----
+    "armsx3": {
+      "saves": {
+        "handler": "ps3_savedata",
+        "defaultPaths": ["{extStorage}/Android/data/com.armsx3/files/config/dev_hdd0/home/00000001/savedata"]
+      }
+    },
+    "armsx3_play": {
+      "saves": {
+        "handler": "ps3_savedata",
+        "defaultPaths": ["{extStorage}/Android/data/com.armsx3.play/files/config/dev_hdd0/home/00000001/savedata"]
+      }
+    },
+    "aps3e": {
+      "saves": {
+        "handler": "ps3_savedata",
+        "defaultPaths": ["{extStorage}/Android/data/aenu.aps3e/files/aps3e/config/dev_hdd0/home/00000001/savedata"],
+        "layout": "aps3e"
+      }
+    },
+
+    // ---- Nintendo Switch ----
+    "eden": {
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
+        "layout": "eden"
+      }
+    },
+    "eden_duo": {
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
+        "layout": "eden"
+      }
+    },
+    "peanuts": {
+      "saves": {
+        "handler": "switch_peanuts",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/saves"]
+      }
+    },
+    "lemon": {
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
+        "layout": "lemon"
+      }
+    },
+    "citron": {
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
+        "layout": "citron"
+      }
+    },
+    "sudachi": {
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
+        "layout": "sudachi"
+      }
+    },
+    "ryujinx": {
+      "saves": {
+        "handler": "switch_ryujinx",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/bis/user/save"]
+      }
+    },
+    "yuzu": {
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"]
+      }
+    },
+    "strato": {
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/switch/nand/user/save"],
+        "layout": "strato"
+      }
+    },
+    "skyline": {
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/switch/nand/user/save"],
+        "layout": "skyline"
+      }
+    },
+    "kenjinx": {
+      "saves": {
+        "handler": "switch_ryujinx",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/bis/user/save"],
+        "layout": "kenjinx"
+      }
+    },
+
+    // ---- Nintendo Switch 2 ----
+    "eden_nx2": {
+      "saves": {
+        "handler": "switch_yuzu",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
+        "layout": "none",
+        "sync": false
+      }
+    },
+    "banana_native": {
+      "saves": {
+        "handler": "switch_peanuts",
+        "defaultPaths": ["{extStorage}/Android/data/{package}/files/saves"]
+      }
+    },
+
+    // ---- PlayStation Vita ----
+    "vita3k-zx": {
+      "saves": {
+        "handler": "vita_folder",
+        "defaultPaths": ["{extStorage}/Android/data/org.vita3k.emulator.ikhoeyZX/files/VITA/ux0/user/00/savedata"]
+      }
+    },
+    "vita3k": {
+      "saves": {
+        "handler": "vita_folder",
+        "defaultPaths": ["{extStorage}/Android/data/org.vita3k.emulator/files/VITA/ux0/user/00/savedata"]
+      }
+    },
+    "vita3k-plus": {
+      "saves": {
+        "handler": "vita_folder",
+        "defaultPaths": ["{extStorage}/Android/data/org.vita3kplus.emulator/files/VITA/ux0/user/00/savedata"]
+      }
+    },
+
+    // ---- Wii U ----
+    "cemu": {
+      "saves": {
+        "handler": "wiiu_mlc",
+        "defaultPaths": ["{extStorage}/Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000"]
+      }
+    },
+    "cemu_dualscreen": {
+      "saves": {
+        "handler": "wiiu_mlc",
+        "defaultPaths": ["{extStorage}/Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000"]
+      }
+    },
+
+    // ---- Xbox ----
+    "hakux": {
+      "saves": {
+        "handler": "xbox_udata",
+        "defaultPaths": ["/data/data/com.rfandango.haku_x/files/native/hdd/Partition1/UDATA"]
+      }
+    },
+
+    // ---- Xbox 360 ----
+    "xendroid": {
+      "saves": {
+        "handler": "xbox360_content",
+        "defaultPaths": ["{extStorage}/Android/data/xendroid.compose/files/compose/content"]
+      }
+    },
+    "ax360e": {
+      "saves": {
+        "handler": "xbox360_content",
+        "defaultPaths": ["{extStorage}/Android/data/aenu.ax360e/files/ax360e/content"],
+        "sync": false
+      }
+    },
+    "ax360e_free": {
+      "saves": {
+        "handler": "xbox360_content",
+        "defaultPaths": ["{extStorage}/Android/data/aenu.ax360e.free/files/ax360e/content"],
+        "sync": false
+      }
+    },
+    "xendroid-plus": {
+      "saves": {
+        "handler": "xbox360_content",
+        "defaultPaths": ["{extStorage}/Android/data/xendroid.compose.fork/files/compose/content"]
+      }
+    },
+
+    // ---- Multi-platform ----
+    "phobos": {
+      "saves": {
+        "handler": "folder",
+        "extensions": ["ram", "srm", "eeprom", "card", "sav", "fla", "flash", "rtc", "pak"],
+        "defaultPaths": ["/data/data/com.phobos.emulator/files/saves"],
+        "requiresRoot": true,
+        "sync": false
       }
     }
   },

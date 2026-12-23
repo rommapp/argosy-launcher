@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/rommapp/argosy-launcher/main/docs/save-rules.schema.json",
+  "title": "Argosy save rules",
+  "description": "app/src/main/assets/save-rules.jsonc: where each emulator keeps its saves and save states. The format is explained in docs/save-rules.md.",
+  "type": "object",
+  "required": ["schemaVersion", "emulators", "layouts", "cores", "platforms"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": {
+      "description": "The Argosy release that can read this file. Raise it only for a new field, handler or meaning.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+    },
+    "emulators": {
+      "description": "Save paths by emulator id. The id matches an entry in emulators.jsonc.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9_-]{1,49}$" },
+      "additionalProperties": { "$ref": "#/$defs/emulator" }
+    },
+    "layouts": {
+      "description": "Sigil save layouts by name.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/layout" }
+    },
+    "cores": {
+      "description": "Libretro cores by core id.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/core" }
+    },
+    "platforms": {
+      "description": "The cores Sigil has a save layout for, by platform.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/platform" }
+    }
+  },
+  "$defs": {
+    "strings": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "paths": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^(?!.*(^|/)\\.\\.?(/|$))(\\{extStorage\\}/|\\{anyStorage\\}/|/data/data/).*[^/]$"
+      }
+    },
+    "emulator": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "platforms": {
+          "description": "Only for an id with no entry in emulators.jsonc: the platforms its layout applies to.",
+          "$ref": "#/$defs/strings"
+        },
+        "saves": { "$ref": "#/$defs/saves" },
+        "platformSaves": {
+          "description": "Saves for one platform that replace the emulator's own.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/saves" }
+        },
+        "states": { "$ref": "#/$defs/states" }
+      }
+    },
+    "saves": {
+      "type": "object",
+      "required": ["handler"],
+      "additionalProperties": false,
+      "properties": {
+        "handler": {
+          "type": "string",
+          "enum": [
+            "none", "sram_file", "wiiu_mlc", "gc_gci", "wii_nand", "switch_yuzu", "switch_ryujinx",
+            "switch_peanuts", "3ds_sdmc", "ps2_memcard", "psp_savedata", "ps3_savedata", "vita_folder",
+            "xbox360_content", "xbox_udata", "n64_gamedata", "dreamcast_vmu", "folder"
+          ]
+        },
+        "defaultPaths": { "$ref": "#/$defs/paths" },
+        "extensions": { "$ref": "#/$defs/strings" },
+        "savesBesideRom": { "type": "boolean" },
+        "sync": { "type": "boolean", "default": true },
+        "requiresRoot": { "type": "boolean" },
+        "sharedMemoryCard": { "type": "boolean" },
+        "layout": { "type": "string", "minLength": 1 },
+        "settingsKey": { "type": "string", "minLength": 1 },
+        "coreSubpath": { "type": "string", "minLength": 1 }
+      }
+    },
+    "states": {
+      "type": "object",
+      "required": ["handler"],
+      "additionalProperties": false,
+      "properties": {
+        "handler": {
+          "type": "string",
+          "enum": [
+            "none", "retroarch_state", "drastic_dss", "melonds_mln", "pizzaboy_state", "ppsspp_ppst",
+            "duckstation_sav", "azahar_cst", "custom"
+          ]
+        },
+        "pattern": { "type": "string", "enum": ["suffix_number", "name_and_slot", "serial_and_slot"] },
+        "extension": { "type": "string" },
+        "separator": { "type": "string" },
+        "autoSlotSuffix": { "type": "string" },
+        "maxSlots": { "type": "integer", "minimum": -1 },
+        "defaultPaths": { "$ref": "#/$defs/paths" },
+        "sync": { "type": "boolean", "default": true }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "required": ["folders"],
+      "additionalProperties": false,
+      "properties": {
+        "folders": { "$ref": "#/$defs/strings", "minItems": 1 },
+        "packages": { "$ref": "#/$defs/strings" },
+        "coreFolder": { "type": "string", "minLength": 1 }
+      }
+    },
+    "core": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "folder": { "type": "string", "minLength": 1 },
+        "layout": { "type": "string", "minLength": 1 },
+        "sync": { "type": "boolean", "default": true }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "cores": { "$ref": "#/$defs/strings" },
+        "builtinCores": { "$ref": "#/$defs/strings" }
+      }
+    }
+  }
+}

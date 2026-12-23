@@ -79,12 +79,13 @@ exception is legitimate, and the boundary where it becomes a violation again.
   is ended before every destroy; its per-frame calls run on the GL thread and
   never take the lock, which destroy holds while it waits on that thread. Any other blocking native
   call on main is still a violation.
-  Exception: Application.onCreate reads and parses the trusted emulator definitions on main
-  (CustomEmulatorRepository.publishTrustedAtStartup). Every registry read in every component
-  assumes them, and Android creates no activity, service or receiver until onCreate returns, so
-  this is the one point that orders the load before all readers. It reads only the bundled asset
-  or the downloaded copy in filesDir; the user's files on shared storage still load on IO through
-  reload(). Adding any other read to that startup call is a violation.
+  Exception: Application.onCreate reads and parses the trusted emulator definitions and save
+  rules on main (CustomEmulatorRepository.publishTrustedAtStartup). Every registry read in every
+  component assumes them, and Android creates no activity, service or receiver until onCreate
+  returns, so this is the one point that orders the load before all readers. It reads only the
+  two files of TrustedFile, each from the bundled asset or the downloaded copy in filesDir, and
+  parses each once; the user's files on shared storage still load on IO through reload(). Adding
+  any other read to that startup call is a violation.
 
 ## Feature completeness (what "done" means)
 
@@ -152,15 +153,21 @@ folder resolution); "tidying" them breaks resolution.
   unscoped glob picks up worktrees and build output. Core three:
   PlatformDefinitions, EmulatorRegistry, LibretroCoreRegistry - PlatformDefinitions
   does NOT match the glob, so finding 14 is not finding everything.
-- Built-in emulator definitions live in app/src/main/assets/emulators.jsonc. Kotlin keeps
-  only the built-in libretro host, RetroArch (retroarch, _64, _32) with its per-core
-  configs, and the legacy `lime3ds` save key and Sigil layout. Installed apps fetch the
-  asset from main daily, so merging it ships it. A change that makes an older app read
-  the asset differently sets its schemaVersion to the release that ships the change;
-  adding an emulator with existing fields does not. EmulatorRegistrySnapshotTest pins
-  every registry answer against app/src/test/resources/emulator-registry-golden.txt; a
-  change to the asset re-records the golden (ARGOSY_RECORD_GOLDEN=1) and the diff is
-  reviewed line by line. docs/custom-emulators.md has the user format.
+- Built-in emulator definitions live in app/src/main/assets/emulators.jsonc: identity,
+  launch, matching and BIOS. Kotlin keeps only the defs of the built-in libretro host and
+  RetroArch (retroarch, _64, _32). Where saves and states live is in
+  app/src/main/assets/save-rules.jsonc, keyed by emulator id, with the Sigil layout
+  folders, libretro core folders and per-platform core layouts; Kotlin keeps only the
+  built-in host's own save folders. A fact goes in the file, a procedure stays in Kotlin
+  or Sigil. Built-in emulators never carry `saves` or `states` inline; user files do.
+  Installed apps fetch both assets from main daily, so merging one ships it. A change
+  that makes an older app read an asset differently sets that file's schemaVersion to the
+  release that ships the change; adding an entry with existing fields does not.
+  EmulatorRegistrySnapshotTest and SaveRulesSnapshotTest pin every answer against
+  app/src/test/resources/emulator-registry-golden.txt and save-rules-golden.txt; a change
+  to either asset re-records both goldens (ARGOSY_RECORD_GOLDEN=1) and the diff is
+  reviewed line by line. docs/custom-emulators.md has the user format and docs/save-rules.md
+  the save rules format.
 - One emulator resolver: EmulatorResolver.resolveEmulatorForGame. GameLauncher
   launches with its def and save sync reads its package; never add a second
   precedence chain beside it.

@@ -1,6 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/rommapp/argosy-launcher/main/docs/custom-emulator.schema.json",
-  "schemaVersion": "3.8.0",
+  "schemaVersion": "3.12.0",
+  // Where each emulator keeps its saves and save states is in save-rules.jsonc, under the same id.
   "emulators": [
     // ---- GameCube / Wii ----
     {
@@ -15,38 +16,6 @@
         "uriType": "file_provider",
         "extraRomKey": "AutoStartFile",
         "launchMethod": "shell"
-      },
-      "saves": {
-        "handler": "gc_gci",
-        "defaultPaths": [
-          "{extStorage}/Android/data/org.dolphinemu.dolphinemu/files/GC",
-          "{extStorage}/Android/data/org.dolphinemu.handheld/files/GC",
-          "{extStorage}/Android/data/com.joeyos.dolphinemu/files/GC",
-          "{extStorage}/dolphin-emu/GC"
-        ]
-      },
-      "platformSaves": {
-        "wii": {
-          "handler": "wii_nand",
-          "defaultPaths": [
-            "{extStorage}/Android/data/org.dolphinemu.dolphinemu/files/Wii/title/00010000",
-            "{extStorage}/Android/data/org.dolphinemu.handheld/files/Wii/title/00010000",
-            "{extStorage}/Android/data/com.joeyos.dolphinemu/files/Wii/title/00010000",
-            "{extStorage}/dolphin-emu/Wii/title/00010000"
-          ]
-        }
-      },
-      "states": {
-        "handler": "custom",
-        "pattern": "name_and_slot",
-        "separator": ".s",
-        "maxSlots": 10,
-        "defaultPaths": [
-          "{extStorage}/Android/data/org.dolphinemu.dolphinemu/files/StateSaves",
-          "{extStorage}/Android/data/com.joeyos.dolphinemu/files/StateSaves",
-          "{extStorage}/dolphin-emu/StateSaves"
-        ],
-        "sync": false
       },
       "preferredFor": []
     },
@@ -78,24 +47,6 @@
       "offerDownload": false,
       "downloadUrl": "https://dolphin-emu.org/download/",
       "launch": { "launchMethod": "intent" },
-      "saves": {
-        "handler": "gc_gci",
-        "defaultPaths": [
-          "{extStorage}/Android/data/org.dolphinemu.mmjr/files/GC",
-          "{extStorage}/mmjr/GC",
-          "{extStorage}/mmjr2-vbi/GC"
-        ]
-      },
-      "platformSaves": {
-        "wii": {
-          "handler": "wii_nand",
-          "defaultPaths": [
-            "{extStorage}/Android/data/org.dolphinemu.mmjr/files/Wii/title/00010000",
-            "{extStorage}/mmjr/Wii/title/00010000",
-            "{extStorage}/mmjr2-vbi/Wii/title/00010000"
-          ]
-        }
-      },
       "preferredFor": []
     },
     // ---- Game Boy / Game Boy Color ----
@@ -112,21 +63,6 @@
         "extraRomKey": "rom_uri",
         "extraRomAsString": true
       },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["sav"],
-        "defaultPaths": [
-          "{extStorage}/PizzaBoy/saves",
-          "{extStorage}/Android/data/it.dbtecno.pizzaboypro/files/saves"
-        ]
-      },
-      "states": {
-        "handler": "pizzaboy_state",
-        "defaultPaths": [
-          "{extStorage}/PizzaBoy/states",
-          "{extStorage}/Android/data/it.dbtecno.pizzaboypro/files/states"
-        ]
-      },
       "preferredFor": []
     },
     {
@@ -140,21 +76,6 @@
         "activity": "it.dbtecno.pizzaboy.MainActivity",
         "extraRomKey": "rom_uri",
         "extraRomAsString": true
-      },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["sav"],
-        "defaultPaths": [
-          "{extStorage}/PizzaBoy/saves",
-          "{extStorage}/Android/data/it.dbtecno.pizzaboy/files/saves"
-        ]
-      },
-      "states": {
-        "handler": "pizzaboy_state",
-        "defaultPaths": [
-          "{extStorage}/PizzaBoy/states",
-          "{extStorage}/Android/data/it.dbtecno.pizzaboy/files/states"
-        ]
       },
       "preferredFor": []
     },
@@ -171,21 +92,6 @@
         "activity": "it.dbtecno.pizzaboygbapro.MainActivity",
         "extraRomKey": "rom_uri",
         "extraRomAsString": true
-      },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["sav"],
-        "defaultPaths": [
-          "{extStorage}/PizzaBoyGBA/saves",
-          "{extStorage}/Android/data/it.dbtecno.pizzaboygbapro/files/saves"
-        ]
-      },
-      "states": {
-        "handler": "pizzaboy_state",
-        "defaultPaths": [
-          "{extStorage}/PizzaBoyGBA/states",
-          "{extStorage}/Android/data/it.dbtecno.pizzaboygbapro/files/states"
-        ]
       },
       "bios": {
         "defaultPaths": [
@@ -208,21 +114,6 @@
         "extraRomKey": "rom_uri",
         "extraRomAsString": true
       },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["sav"],
-        "defaultPaths": [
-          "{extStorage}/PizzaBoyGBA/saves",
-          "{extStorage}/Android/data/it.dbtecno.pizzaboygba/files/saves"
-        ]
-      },
-      "states": {
-        "handler": "pizzaboy_state",
-        "defaultPaths": [
-          "{extStorage}/PizzaBoyGBA/states",
-          "{extStorage}/Android/data/it.dbtecno.pizzaboygba/files/states"
-        ]
-      },
       "bios": {
         "defaultPaths": [
           "{extStorage}/PizzaBoyGBA",
@@ -244,12 +135,6 @@
         "scheme": "linkboy",
         "authority": "emulator"
       },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["sav"],
-        "defaultPaths": ["{extStorage}/Android/data/com.pixelrespawn.linkboy/files/saves"],
-        "sync": false
-      },
       "preferredFor": []
     },
     // ---- Nintendo DS ----
@@ -265,21 +150,6 @@
         "useFileUri": true,
         "useShellLaunch": true
       },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["dsv", "sav"],
-        "defaultPaths": [
-          "{extStorage}/DraStic/backup",
-          "{extStorage}/Android/data/com.dsemu.drastic/files/backup"
-        ]
-      },
-      "states": {
-        "handler": "drastic_dss",
-        "defaultPaths": [
-          "{extStorage}/DraStic/savestates",
-          "{extStorage}/Android/data/com.dsemu.drastic/files/savestates"
-        ]
-      },
       "preferredFor": []
     },
     {
@@ -293,11 +163,6 @@
         "activity": "com.seedlessds.app.LaunchGame",
         "uriType": "file_path",
         "extraRomKey": "rom_path"
-      },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["dsv", "sav"],
-        "savesBesideRom": true
       },
       "preferredFor": []
     },
@@ -314,21 +179,6 @@
         "uriType": "file_provider",
         "extraRomKey": "uri",
         "dataBinding": "file_provider"
-      },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["sav"],
-        "defaultPaths": [
-          "{extStorage}/Android/data/me.magnum.melonds/files/saves",
-          "{extStorage}/melonDS/saves"
-        ]
-      },
-      "states": {
-        "handler": "melonds_mln",
-        "defaultPaths": [
-          "{extStorage}/melonDS/states",
-          "{extStorage}/Android/data/me.magnum.melonds/files/states"
-        ]
       },
       "bios": {
         "defaultPaths": [
@@ -354,21 +204,6 @@
         "extraRomKey": "uri",
         "dataBinding": "file_provider"
       },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["sav"],
-        "defaultPaths": [
-          "{extStorage}/Android/data/me.magnum.melondualds/files/saves",
-          "{extStorage}/melonDS/saves"
-        ]
-      },
-      "states": {
-        "handler": "melonds_mln",
-        "defaultPaths": [
-          "{extStorage}/melonDS/states",
-          "{extStorage}/Android/data/me.magnum.melondualds/files/states"
-        ]
-      },
       "bios": {
         "defaultPaths": [
           "{extStorage}/melonDS/bios",
@@ -390,11 +225,6 @@
         "extraRomKey": "rom_uri",
         "extraRomAsString": true
       },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["sav"],
-        "defaultPaths": ["{extStorage}/Android/data/com.pizzaemulators.pbds/files/save"]
-      },
       "preferredFor": []
     },
     // ---- Nintendo 3DS ----
@@ -411,16 +241,6 @@
         "uriType": "file_path",
         "extraRomKey": "SelectedGame",
         "launchMethod": "shell"
-      },
-      "saves": {
-        "handler": "3ds_sdmc",
-        "defaultPaths": [
-          "{anyStorage}/Azahar/sdmc/Nintendo 3DS",
-          "{extStorage}/Android/data/org.azahar_emu.azahar/files/sdmc/Nintendo 3DS",
-          "{extStorage}/Android/data/io.github.lime3ds.android/files/sdmc/Nintendo 3DS",
-          "{extStorage}/Android/data/io.github.azahar_emu.azahar/files/sdmc/Nintendo 3DS",
-          "{extStorage}/Android/data/io.github.rfandango.azahar/files/sdmc/Nintendo 3DS"
-        ]
       },
       "preferredFor": []
     },
@@ -445,10 +265,6 @@
       "launch": {
         "activity": "org.thread3d.app.LaunchActivity"
       },
-      "saves": {
-        "handler": "3ds_sdmc",
-        "defaultPaths": ["{anyStorage}/Thread3D/sdmc/Nintendo 3DS"]
-      },
       "preferredFor": []
     },
     {
@@ -464,14 +280,6 @@
         "uriType": "file_path",
         "extraRomKey": "GamePath"
       },
-      "saves": {
-        "handler": "3ds_sdmc",
-        "defaultPaths": [
-          "{extStorage}/citra-emu/sdmc/Nintendo 3DS",
-          "{extStorage}/Android/data/org.citra.emu/files/citra-emu/sdmc/Nintendo 3DS"
-        ],
-        "layout": "citra"
-      },
       "preferredFor": []
     },
     {
@@ -484,11 +292,6 @@
       "launch": {
         "activity": "io.github.borked3ds.android.activities.EmulationActivity"
       },
-      "saves": {
-        "handler": "3ds_sdmc",
-        "defaultPaths": ["{extStorage}/Android/data/io.github.borked3ds.android/files/sdmc/Nintendo 3DS"],
-        "layout": "citra"
-      },
       "preferredFor": []
     },
     {
@@ -500,11 +303,6 @@
         "activity": "org.citra.citra_emu.activities.EmulationActivity",
         "uriType": "file_path",
         "extraRomKey": "SelectedGame"
-      },
-      "saves": {
-        "handler": "3ds_sdmc",
-        "defaultPaths": ["{extStorage}/Android/data/org.citra.citra_emu/files/sdmc/Nintendo 3DS"],
-        "layout": "citra"
       },
       "preferredFor": []
     },
@@ -523,33 +321,6 @@
         "uriType": "file_path",
         "extraRomKey": "rom"
       },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["sav", "srm"],
-        "defaultPaths": ["{extStorage}/Android/data/com.pokedaisy.app/files/saves"]
-      },
-      "platformSaves": {
-        "gba": {
-          "handler": "sram_file",
-          "extensions": ["sav", "srm"],
-          "defaultPaths": ["{extStorage}/Android/data/com.pokedaisy.app/files/saves"],
-          "layout": "mgba_standalone",
-          "settingsKey": "pokedaisy"
-        },
-        "nds": {
-          "handler": "sram_file",
-          "extensions": ["sav", "srm"],
-          "defaultPaths": ["{extStorage}/Android/data/com.pokedaisy.app/files/saves"],
-          "savesBesideRom": true,
-          "settingsKey": "pokedaisy"
-        },
-        "3ds": {
-          "handler": "3ds_sdmc",
-          "defaultPaths": ["{extStorage}/Android/data/com.pokedaisy.app/files/n3ds/sdmc/Nintendo 3DS"],
-          "layout": "citra",
-          "settingsKey": "pokedaisy"
-        }
-      },
       "preferredFor": [],
       "lastFor": ["gb", "gbc", "gba", "nds", "3ds"]
     },
@@ -562,13 +333,6 @@
       "downloadUrl": "https://play.google.com/store/apps/details?id=com.sa_moo_rai.picpic",
       "launch": {
         "activity": "com.sa_moo_rai.picpic.MainActivity"
-      },
-      "saves": {
-        "handler": "folder",
-        "extensions": ["p8d.txt"],
-        "defaultPaths": ["/data/data/com.sa_moo_rai.picpic/files/saves"],
-        "requiresRoot": true,
-        "sync": false
       },
       "preferredFor": []
     },
@@ -583,12 +347,6 @@
         "activity": "com.godot.game.GodotAppLauncher",
         "dataBinding": "absolute_path"
       },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["p8d.txt"],
-        "defaultPaths": ["{extStorage}/Documents/pico8/data/cdata"],
-        "sync": false
-      },
       "preferredFor": []
     },
     // ---- Nintendo 64 ----
@@ -599,11 +357,6 @@
       "packageName": "com.joeysretro.joey64",
       "downloadUrl": "https://github.com/JoeysRetroHandhelds/Joey64/releases",
       "releaseSource": { "type": "github", "repo": "JoeysRetroHandhelds/Joey64" },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["srm"],
-        "defaultPaths": ["{anyStorage}/Joey64/saves"]
-      },
       "preferredFor": []
     },
     {
@@ -614,17 +367,6 @@
       "downloadUrl": "https://play.google.com/store/apps/details?id=org.mupen64plusae.v3.fzurita",
       "launch": {
         "activity": "paulscode.android.mupen64plusae.SplashActivity"
-      },
-      "saves": {
-        "handler": "n64_gamedata",
-        "defaultPaths": ["{extStorage}/Android/data/org.mupen64plusae.v3.fzurita/files/GameData"]
-      },
-      "states": {
-        "handler": "custom",
-        "pattern": "suffix_number",
-        "extension": "st",
-        "defaultPaths": ["{extStorage}/Android/data/org.mupen64plusae.v3.fzurita/files/GameData"],
-        "sync": false
       },
       "preferredFor": []
     },
@@ -638,17 +380,6 @@
       "launch": {
         "activity": "paulscode.android.mupen64plusae.SplashActivity"
       },
-      "saves": {
-        "handler": "n64_gamedata",
-        "defaultPaths": ["{extStorage}/Android/data/org.mupen64plusae.v3.fzurita.pro/files/GameData"]
-      },
-      "states": {
-        "handler": "custom",
-        "pattern": "suffix_number",
-        "extension": "st",
-        "defaultPaths": ["{extStorage}/Android/data/org.mupen64plusae.v3.fzurita.pro/files/GameData"],
-        "sync": false
-      },
       "preferredFor": []
     },
     {
@@ -660,17 +391,6 @@
       "offerDownload": false,
       "launch": {
         "activity": "paulscode.android.mupen64plusae.SplashActivity"
-      },
-      "saves": {
-        "handler": "n64_gamedata",
-        "defaultPaths": ["{extStorage}/Android/data/com.m64.fx.plus.emulate/files/GameData"]
-      },
-      "states": {
-        "handler": "custom",
-        "pattern": "suffix_number",
-        "extension": "st",
-        "defaultPaths": ["{extStorage}/Android/data/com.m64.fx.plus.emulate/files/GameData"],
-        "sync": false
       },
       "recommended": false,
       "preferredFor": []
@@ -687,11 +407,6 @@
         "dataBinding": "document_uri",
         "documentInRomFolderTree": true
       },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["srm"],
-        "savesBesideRom": true
-      },
       "preferredFor": [],
       "lastFor": ["snes"]
     },
@@ -703,11 +418,6 @@
       "packageName": "com.explusalpha.MdEmu",
       "downloadUrl": "https://play.google.com/store/apps/details?id=com.explusalpha.MdEmu",
       "offerDownload": false,
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["srm", "sav"],
-        "defaultPaths": ["{extStorage}/Android/data/com.explusalpha.MdEmu/files"]
-      },
       "preferredFor": []
     },
     // ---- Saturn ----
@@ -724,16 +434,6 @@
           "org.uoyabause.android.FileNameUri": { "type": "file_uri_string" }
         }
       },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["ram"],
-        "defaultPaths": [
-          "{extStorage}/Android/data/org.devmiyax.yabasanshioro2/files/yabause/memory",
-          "{extStorage}/yabause/memory"
-        ],
-        "sharedMemoryCard": true,
-        "sync": false
-      },
       "preferredFor": []
     },
     {
@@ -748,16 +448,6 @@
           "org.uoyabause.android.FileNameUri": { "type": "file_uri_string" }
         }
       },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["ram"],
-        "defaultPaths": [
-          "{extStorage}/Android/data/org.devmiyax.yabasanshioro2.pro/files/yabause/memory",
-          "{extStorage}/yabause/memory"
-        ],
-        "sharedMemoryCard": true,
-        "sync": false
-      },
       "preferredFor": []
     },
     {
@@ -767,12 +457,6 @@
       "packageName": "com.explusalpha.SaturnEmu",
       "downloadUrl": "https://play.google.com/store/apps/details?id=com.explusalpha.SaturnEmu",
       "offerDownload": false,
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["srm", "sav"],
-        "defaultPaths": ["{extStorage}/Android/data/com.explusalpha.SaturnEmu/files"],
-        "sync": false
-      },
       "bios": {
         "defaultPaths": ["{extStorage}/Android/data/com.explusalpha.SaturnEmu/files"],
         "platforms": ["saturn"]
@@ -788,12 +472,6 @@
       "downloadUrl": "https://play.google.com/store/apps/details?id=io.recompiled.redream",
       "launch": {
         "activity": "io.recompiled.redream.MainActivity"
-      },
-      "saves": {
-        "handler": "dreamcast_vmu",
-        "defaultPaths": ["{extStorage}/Android/data/io.recompiled.redream/files"],
-        "layout": "none",
-        "sync": false
       },
       "bios": {
         "defaultPaths": ["{extStorage}/Android/data/io.recompiled.redream/files"],
@@ -812,25 +490,6 @@
         "dataBinding": "absolute_path",
         "launchMethod": "shell"
       },
-      "saves": {
-        "handler": "dreamcast_vmu",
-        "defaultPaths": [
-          "{extStorage}/Android/data/com.flycast.emulator/files/data",
-          "{extStorage}/Flycast/data"
-        ],
-        "layout": "none"
-      },
-      "platformSaves": {
-        "dreamcast": {
-          "handler": "dreamcast_vmu",
-          "defaultPaths": [
-            "{extStorage}/Android/data/com.flycast.emulator/files/data",
-            "{extStorage}/Flycast/data"
-          ],
-          "layout": "flycast_standalone",
-          "settingsKey": "flycast"
-        }
-      },
       "bios": {
         "defaultPaths": [
           "{extStorage}/Android/data/com.flycast.emulator/files/data",
@@ -847,12 +506,6 @@
       "platforms": ["arcade", "mame"],
       "packageName": "com.seleuco.mame4droid",
       "downloadUrl": "https://play.google.com/store/apps/details?id=com.seleuco.mame4droid",
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["nv"],
-        "defaultPaths": ["{extStorage}/Android/data/com.seleuco.mame4droid/files/nvram"],
-        "sync": false
-      },
       "preferredFor": []
     },
     {
@@ -872,12 +525,6 @@
       "packageName": "bruenor.magicbox",
       "downloadUrl": "https://play.google.com/store/apps/details?id=bruenor.magicbox",
       "offerDownload": false,
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["*"],
-        "defaultPaths": ["{extStorage}/Android/data/bruenor.magicbox/files"],
-        "sync": false
-      },
       "preferredFor": []
     },
     {
@@ -887,12 +534,6 @@
       "packageName": "com.fishstix.dosbox",
       "downloadUrl": "https://play.google.com/store/apps/details?id=com.fishstix.dosbox",
       "offerDownload": false,
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["*"],
-        "defaultPaths": ["{extStorage}/Android/data/com.fishstix.dosbox/files"],
-        "sync": false
-      },
       "preferredFor": []
     },
     // ---- ScummVM ----
@@ -904,12 +545,6 @@
       "downloadUrl": "https://play.google.com/store/apps/details?id=org.scummvm.scummvm",
       "launch": {
         "type": "scummvm"
-      },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["*"],
-        "defaultPaths": ["{extStorage}/Android/data/org.scummvm.scummvm/files/saves"],
-        "sync": false
       },
       "preferredFor": []
     },
@@ -927,23 +562,6 @@
           "bootPath": { "type": "path_from_build", "minBuild": 10000 },
           "resumeState": false
         }
-      },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["mcd"],
-        "defaultPaths": [
-          "{extStorage}/Android/data/com.github.stenzek.duckstation/files/memcards",
-          "{extStorage}/duckstation/memcards"
-        ],
-        "requiresRoot": true,
-        "layout": "duckstation"
-      },
-      "states": {
-        "handler": "duckstation_sav",
-        "defaultPaths": [
-          "{extStorage}/duckstation/savestates",
-          "{extStorage}/Android/data/com.github.stenzek.duckstation/files/savestates"
-        ]
       },
       "bios": {
         "defaultPaths": ["{extStorage}/Android/data/com.github.stenzek.duckstation/files/bios"],
@@ -964,12 +582,6 @@
         "uriType": "file_path",
         "extraRomKey": "path"
       },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["mcd"],
-        "defaultPaths": ["{extStorage}/Android/data/com.nanodata.armsx/files/psxlab/cards"],
-        "layout": "armsx1"
-      },
       "bios": {
         "defaultPaths": ["{extStorage}/Android/data/com.nanodata.armsx/files/bios"],
         "platforms": ["psx"]
@@ -984,10 +596,6 @@
       "packageName": "xyz.aethersx2.android",
       "downloadUrl": "https://github.com/Trixarian/NetherSX2-patch/releases",
       "releaseSource": { "type": "github", "repo": "Trixarian/NetherSX2-patch" },
-      "saves": {
-        "handler": "ps2_memcard",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/memcards"]
-      },
       "bios": {
         "defaultPaths": ["{extStorage}/Android/data/xyz.aethersx2.android/files/bios"],
         "platforms": ["ps2"]
@@ -1005,10 +613,6 @@
         "extraRomKey": "bootPath",
         "extraRomAsString": true
       },
-      "saves": {
-        "handler": "ps2_memcard",
-        "defaultPaths": ["{extStorage}/Android/data/xyz.aethersx2.android/files/memcards"]
-      },
       "recommended": false,
       "preferredFor": []
     },
@@ -1022,10 +626,6 @@
       "launch": {
         "activity": "com.armsx2.MainActivity",
         "launchMethod": "shell"
-      },
-      "saves": {
-        "handler": "ps2_memcard",
-        "defaultPaths": ["{extStorage}/Android/data/com.armsx2/files/memcards"]
       },
       "bios": {
         "defaultPaths": ["{extStorage}/Android/data/com.armsx2/files/bios"],
@@ -1043,10 +643,6 @@
         "activity": "kr.co.iefriends.pcsx2.activities.MainActivity",
         "launchMethod": "shell"
       },
-      "saves": {
-        "handler": "ps2_memcard",
-        "defaultPaths": ["{extStorage}/Android/data/come.nanodata.armsx2/files/memcards"]
-      },
       "preferredFor": []
     },
     {
@@ -1056,13 +652,6 @@
       "packageName": "com.izzy2lost.psx2",
       "downloadUrl": "https://github.com/izzy2lost/PSX2/releases",
       "releaseSource": { "type": "github", "repo": "izzy2lost/PSX2" },
-      "saves": {
-        "handler": "sram_file",
-        "extensions": ["ps2"],
-        "defaultPaths": ["{extStorage}/Android/data/com.izzy2lost.psx2/files/memcards"],
-        "sharedMemoryCard": true,
-        "sync": false
-      },
       "preferredFor": []
     },
     {
@@ -1072,10 +661,6 @@
       "packageName": "net.pcsx2.emulator",
       "downloadUrl": "https://github.com/PCSX2/pcsx2/releases",
       "releaseSource": { "type": "github", "repo": "PCSX2/pcsx2" },
-      "saves": {
-        "handler": "ps2_memcard",
-        "defaultPaths": ["{extStorage}/Android/data/net.pcsx2.emulator/files/memcards"]
-      },
       "preferredFor": []
     },
     // ---- PlayStation Portable ----
@@ -1088,20 +673,6 @@
       "launch": {
         "activity": "org.ppsspp.ppsspp.PpssppActivity",
         "launchMethod": "shell"
-      },
-      "saves": {
-        "handler": "psp_savedata",
-        "defaultPaths": [
-          "{anyStorage}/PSP/SAVEDATA",
-          "{extStorage}/Android/data/org.ppsspp.ppsspp/files/PSP/SAVEDATA"
-        ]
-      },
-      "states": {
-        "handler": "ppsspp_ppst",
-        "defaultPaths": [
-          "{extStorage}/PSP/PPSSPP_STATE",
-          "{extStorage}/Android/data/org.ppsspp.ppsspp/files/PSP/PPSSPP_STATE"
-        ]
       },
       "preferredFor": []
     },
@@ -1116,20 +687,6 @@
         "activity": "org.ppsspp.ppsspp.PpssppActivity",
         "launchMethod": "shell"
       },
-      "saves": {
-        "handler": "psp_savedata",
-        "defaultPaths": [
-          "{anyStorage}/PSP/SAVEDATA",
-          "{extStorage}/Android/data/org.ppsspp.ppssppgold/files/PSP/SAVEDATA"
-        ]
-      },
-      "states": {
-        "handler": "ppsspp_ppst",
-        "defaultPaths": [
-          "{extStorage}/PSP/PPSSPP_STATE",
-          "{extStorage}/Android/data/org.ppsspp.ppssppgold/files/PSP/PPSSPP_STATE"
-        ]
-      },
       "preferredFor": []
     },
     {
@@ -1141,13 +698,6 @@
       "launch": {
         "activity": "org.ppsspp.ppsspp.PpssppActivity",
         "launchMethod": "shell"
-      },
-      "states": {
-        "handler": "ppsspp_ppst",
-        "defaultPaths": [
-          "{extStorage}/PSP/PPSSPP_STATE",
-          "{extStorage}/Android/data/org.ppsspp.ppsspplegacy/files/PSP/PPSSPP_STATE"
-        ]
       },
       "preferredFor": []
     },
@@ -1166,10 +716,6 @@
           "path": { "type": "path_or_installed_title", "titleIdKey": "title_id" }
         }
       },
-      "saves": {
-        "handler": "ps3_savedata",
-        "defaultPaths": ["{extStorage}/Android/data/com.armsx3/files/config/dev_hdd0/home/00000001/savedata"]
-      },
       "preferredFor": []
     },
     {
@@ -1185,10 +731,6 @@
           "path": { "type": "path_or_installed_title", "titleIdKey": "title_id" }
         }
       },
-      "saves": {
-        "handler": "ps3_savedata",
-        "defaultPaths": ["{extStorage}/Android/data/com.armsx3.play/files/config/dev_hdd0/home/00000001/savedata"]
-      },
       "preferredFor": []
     },
     {
@@ -1203,11 +745,6 @@
         "extraRomKey": "iso_uri",
         "extraRomAsString": true
       },
-      "saves": {
-        "handler": "ps3_savedata",
-        "defaultPaths": ["{extStorage}/Android/data/aenu.aps3e/files/aps3e/config/dev_hdd0/home/00000001/savedata"],
-        "layout": "aps3e"
-      },
       "preferredFor": []
     },
     // ---- Nintendo Switch ----
@@ -1221,11 +758,6 @@
       "launch": {
         "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity",
         "launchMethod": "shell"
-      },
-      "saves": {
-        "handler": "switch_yuzu",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
-        "layout": "eden"
       },
       "bios": {
         "defaultPaths": ["{extStorage}/Android/data/dev.eden.eden_emulator/files"],
@@ -1244,11 +776,6 @@
         "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity",
         "launchMethod": "shell"
       },
-      "saves": {
-        "handler": "switch_yuzu",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
-        "layout": "eden"
-      },
       "preferredFor": []
     },
     {
@@ -1262,10 +789,6 @@
       "launch": {
         "type": "peanuts",
         "action": "android.intent.action.MAIN"
-      },
-      "saves": {
-        "handler": "switch_peanuts",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/saves"]
       },
       "preferredFor": []
     },
@@ -1281,11 +804,6 @@
         "activity": "dev.lemon.lemon_emu.activities.EmulationActivity",
         "launchMethod": "shell"
       },
-      "saves": {
-        "handler": "switch_yuzu",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
-        "layout": "lemon"
-      },
       "preferredFor": []
     },
     {
@@ -1295,11 +813,6 @@
       "packageName": "org.citron.emu",
       "launch": {
         "activity": "org.citron.citron_emu.activities.EmulationActivity"
-      },
-      "saves": {
-        "handler": "switch_yuzu",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
-        "layout": "citron"
       },
       "preferredFor": []
     },
@@ -1311,11 +824,6 @@
       "launch": {
         "activity": "org.sudachi.sudachi_emu.activities.EmulationActivity"
       },
-      "saves": {
-        "handler": "switch_yuzu",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
-        "layout": "sudachi"
-      },
       "preferredFor": []
     },
     {
@@ -1323,10 +831,6 @@
       "displayName": "Ryujinx",
       "platforms": ["switch"],
       "packageName": "org.ryujinx.android",
-      "saves": {
-        "handler": "switch_ryujinx",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/bis/user/save"]
-      },
       "preferredFor": []
     },
     {
@@ -1337,10 +841,6 @@
       "launch": {
         "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity"
       },
-      "saves": {
-        "handler": "switch_yuzu",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"]
-      },
       "preferredFor": []
     },
     {
@@ -1348,11 +848,6 @@
       "displayName": "Strato",
       "platforms": ["switch"],
       "packageName": "org.stratoemu.strato",
-      "saves": {
-        "handler": "switch_yuzu",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/switch/nand/user/save"],
-        "layout": "strato"
-      },
       "preferredFor": []
     },
     {
@@ -1360,11 +855,6 @@
       "displayName": "Skyline",
       "platforms": ["switch"],
       "packageName": "skyline.emu",
-      "saves": {
-        "handler": "switch_yuzu",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/switch/nand/user/save"],
-        "layout": "skyline"
-      },
       "preferredFor": []
     },
     {
@@ -1374,11 +864,6 @@
       "packageName": "org.kenjinx.android",
       "downloadUrl": "https://git.ryujinx.app/kenji-nx/android/-/releases",
       "releaseSource": { "type": "gitlab", "baseUrl": "https://git.ryujinx.app", "projectPath": "kenji-nx/android" },
-      "saves": {
-        "handler": "switch_ryujinx",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/bis/user/save"],
-        "layout": "kenjinx"
-      },
       "recommended": false,
       "preferredFor": []
     },
@@ -1393,12 +878,6 @@
       "launch": {
         "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity",
         "launchMethod": "shell"
-      },
-      "saves": {
-        "handler": "switch_yuzu",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/nand/user/save"],
-        "layout": "none",
-        "sync": false
       },
       "preferredFor": []
     },
@@ -1415,10 +894,6 @@
         "uriType": "file_path",
         "extraRomKey": "game"
       },
-      "saves": {
-        "handler": "switch_peanuts",
-        "defaultPaths": ["{extStorage}/Android/data/{package}/files/saves"]
-      },
       "preferredFor": []
     },
     // ---- PlayStation Vita ----
@@ -1433,10 +908,6 @@
         "type": "vita3k",
         "action": "android.intent.action.MAIN"
       },
-      "saves": {
-        "handler": "vita_folder",
-        "defaultPaths": ["{extStorage}/Android/data/org.vita3k.emulator.ikhoeyZX/files/VITA/ux0/user/00/savedata"]
-      },
       "preferredFor": []
     },
     {
@@ -1450,10 +921,6 @@
         "type": "vita3k",
         "action": "android.intent.action.MAIN"
       },
-      "saves": {
-        "handler": "vita_folder",
-        "defaultPaths": ["{extStorage}/Android/data/org.vita3k.emulator/files/VITA/ux0/user/00/savedata"]
-      },
       "preferredFor": []
     },
     {
@@ -1466,10 +933,6 @@
       "launch": {
         "type": "vita3k",
         "action": "android.intent.action.MAIN"
-      },
-      "saves": {
-        "handler": "vita_folder",
-        "defaultPaths": ["{extStorage}/Android/data/org.vita3kplus.emulator/files/VITA/ux0/user/00/savedata"]
       },
       "preferredFor": []
     },
@@ -1485,10 +948,6 @@
       "launch": {
         "activity": "info.cemu.cemu.emulation.EmulationActivity"
       },
-      "saves": {
-        "handler": "wiiu_mlc",
-        "defaultPaths": ["{extStorage}/Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000"]
-      },
       "preferredFor": []
     },
     {
@@ -1499,10 +958,6 @@
       "match": { "version": "^[^.]+\\.[^.]+\\." },
       "downloadUrl": "https://github.com/SapphireRhodonite/Cemu/releases",
       "releaseSource": { "type": "github", "repo": "SapphireRhodonite/Cemu" },
-      "saves": {
-        "handler": "wiiu_mlc",
-        "defaultPaths": ["{extStorage}/Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000"]
-      },
       "preferredFor": []
     },
     // ---- Xbox ----
@@ -1513,10 +968,6 @@
       "packageName": "com.rfandango.haku_x",
       "downloadUrl": "https://github.com/rfandango/hakuX/releases",
       "releaseSource": { "type": "github", "repo": "rfandango/hakuX" },
-      "saves": {
-        "handler": "xbox_udata",
-        "defaultPaths": ["/data/data/com.rfandango.haku_x/files/native/hdd/Partition1/UDATA"]
-      },
       "bios": {
         "defaultPaths": ["{extStorage}/Android/data/com.rfandango.haku_x/files/x1box"],
         "platforms": ["xbox"],
@@ -1545,10 +996,6 @@
         "extraRomKey": "game_uri",
         "launchMethod": "shell"
       },
-      "saves": {
-        "handler": "xbox360_content",
-        "defaultPaths": ["{extStorage}/Android/data/xendroid.compose/files/compose/content"]
-      },
       "preferredFor": []
     },
     {
@@ -1564,11 +1011,6 @@
         "extraRomKey": "game_uri",
         "extraRomAsString": true
       },
-      "saves": {
-        "handler": "xbox360_content",
-        "defaultPaths": ["{extStorage}/Android/data/aenu.ax360e/files/ax360e/content"],
-        "sync": false
-      },
       "preferredFor": []
     },
     {
@@ -1582,11 +1024,6 @@
         "activity": "aenu.ax360e.EmulatorActivity",
         "extraRomKey": "game_uri",
         "extraRomAsString": true
-      },
-      "saves": {
-        "handler": "xbox360_content",
-        "defaultPaths": ["{extStorage}/Android/data/aenu.ax360e.free/files/ax360e/content"],
-        "sync": false
       },
       "preferredFor": []
     },
@@ -1603,10 +1040,6 @@
         "uriType": "file_path",
         "extraRomKey": "game_uri",
         "launchMethod": "shell"
-      },
-      "saves": {
-        "handler": "xbox360_content",
-        "defaultPaths": ["{extStorage}/Android/data/xendroid.compose.fork/files/compose/content"]
       },
       "preferredFor": []
     },
@@ -1655,13 +1088,6 @@
         "extras": {
           "platform": { "type": "platform" }
         }
-      },
-      "saves": {
-        "handler": "folder",
-        "extensions": ["ram", "srm", "eeprom", "card", "sav", "fla", "flash", "rtc", "pak"],
-        "defaultPaths": ["/data/data/com.phobos.emulator/files/saves"],
-        "requiresRoot": true,
-        "sync": false
       },
       "recommended": false,
       "preferredFor": []

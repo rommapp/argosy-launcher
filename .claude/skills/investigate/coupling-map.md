@@ -114,7 +114,8 @@ Lockstep set (13 registries):
 - `libretro/coreoptions/CoreControlManifestRegistry.kt`, `libretro/touch/TouchLayoutRegistry.kt`,
   `libretro/shader/ShaderRegistry.kt`, `libretro/frame/FrameRegistry.kt` (per-core control/touch/
   shader/frame coverage for built-in cores).
-- `data/emulator/SavePathRegistry.kt`, `StatePathRegistry.kt`, `BiosPathRegistry.kt`
+- `assets/save-rules.jsonc` (save and state paths, Sigil layouts, core save folders), read
+  through `data/emulator/SavePathRegistry.kt` and `StatePathRegistry.kt`; `BiosPathRegistry.kt`
   (+ GameLauncher `mandatoryBios`), `data/sync/platform/PlatformSaveHandlerRegistry.kt`.
 - `data/platform/PlatformWeightRegistry.kt` (platform ordering/weighting).
 - `data/emulator/M3uManager.kt` (multi-disc), `CoreSystemDataManager.kt` (Dolphin/PPSSPP assets).

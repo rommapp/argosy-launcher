@@ -266,12 +266,12 @@ supports. A user file that sets a non-empty `preferredFor` gets an error.
 
 ## Built-in Definitions
 
-For contributors. Some built-in emulators, Dolphin first, are defined in
+For contributors. Built-in emulators are defined in
 [`app/src/main/assets/emulators.jsonc`](../app/src/main/assets/emulators.jsonc) rather than in
-Kotlin. That file uses this same format, but it may use built-in ids, packages and patterns,
-root-only handlers and any save path: none of the rules under **What a User File May Do** apply
-to it. An entry there replaces the Kotlin entry with the same id (emulator, family by `baseId`,
-save and state config, Sigil layout). User files treat every entry there as built-in.
+Kotlin. That file uses this same format, but it may use built-in ids, packages and patterns: none
+of the rules under **What a User File May Do** apply to it. It has no `saves`, `platformSaves` or
+`states`. Those are in `save-rules.jsonc` under the same id, see [save-rules.md](save-rules.md).
+User files treat every entry in both files as built-in.
 
 Installed apps fetch this file from the `main` branch once a day. A copy that loads without an
 error replaces the bundled one whole, so a change merged to `main` reaches released builds

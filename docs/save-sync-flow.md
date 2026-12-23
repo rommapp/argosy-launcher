@@ -587,8 +587,8 @@ social screen); `GameLaunchDelegate.launchGame` passes `savesPrepared` so it run
   channels are left alone. The row carries no core, so a core change under one emulator is not
   a trigger.
 - Routes come from `SigilSaveHandler.localRoute`, independent of the server's unit support. A
-  built-in or RetroArch core with no layout of its own on the platform (in neither
-  `LIBRETRO_LAYOUTS` nor `BUILTIN_LIBRETRO_LAYOUTS`) gets Sigil's generic `libretro` layout
+  built-in or RetroArch core with no layout of its own on the platform (in neither `cores`
+  nor `builtinCores` of the platform in `save-rules.jsonc`) gets Sigil's generic `libretro` layout
   (`{stem}.srm`, `{stem}.rtc`), rooted at the built-in save base or at the save folder RetroArch
   resolves for the real core. The generic layout is local only: `route()`, which decides what
   travels to RomM, never returns it. A built-in-only core gets no generic route under RetroArch.

@@ -123,7 +123,7 @@ and `scripts/ci/smell-rules.json` fails the build on one (AS-7).
   `<area>_<component>_<role>` for the usage site.
 - **Identical English at two usage sites gets two keys.** Never deduplicate. Seven
   `LibretroCoreRegistry` display names are byte-identical to save-tree folder names
-  in `EmulatorRegistry.retroArchSaveDirByCore`; fusing them breaks save-path
+  in the `cores` section of `save-rules.jsonc`; fusing them breaks save-path
   resolution for every user who already has saves on a server.
 - **A string is a label or a token, never both** (AS-8). Anything compared, stored
   in DataStore, used as a map key, an `options.indexOf(...)` entry, a route or a

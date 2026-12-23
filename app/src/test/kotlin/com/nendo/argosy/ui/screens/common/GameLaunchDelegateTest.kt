@@ -139,8 +139,6 @@ class GameLaunchDelegateTest {
         hapticManager = mockk(relaxed = true),
         notificationManager = mockk(relaxed = true),
         sessionEndCoordinator = sessionEndCoordinator,
-        saveSyncRepository = mockk(relaxed = true),
-        saveCacheManager = mockk(relaxed = true),
         activeSaveRepository = mockk(relaxed = true),
         variantResolver = variants,
         emulatorSaveConfigRepository = mockk(relaxed = true),
@@ -151,7 +149,7 @@ class GameLaunchDelegateTest {
             tracker, mockk(relaxed = true), router, playSessionTracker, mockk(relaxed = true),
             com.nendo.argosy.ui.components.launch.LaunchHeroOrigins(), holdMs, { null }
         ),
-        resolveSnapshotConflict = mockk(relaxed = true),
+        resolveLaunchSaveConflict = mockk(relaxed = true),
         connectedControllerTracker = connectedControllerTracker,
         preLaunchRecapStep = preLaunchRecapStep,
         backgroundGameLaunch = background,

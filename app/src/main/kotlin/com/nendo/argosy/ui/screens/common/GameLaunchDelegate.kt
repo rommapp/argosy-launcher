@@ -16,16 +16,16 @@ import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.HardcoreResolutionChoice
-import com.nendo.argosy.data.repository.SaveCacheManager
-import com.nendo.argosy.data.repository.SaveSyncRepository
-import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.domain.model.LaunchPromptOption
 import com.nendo.argosy.domain.model.LaunchStep
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.model.SyncState
 import com.nendo.argosy.domain.usecase.game.LaunchGameUseCase
+import com.nendo.argosy.domain.usecase.game.LaunchSaveAnswer
 import com.nendo.argosy.domain.usecase.game.LaunchWithSyncUseCase
+import com.nendo.argosy.domain.usecase.game.LocalModifiedChoice
+import com.nendo.argosy.domain.usecase.game.ResolveLaunchSaveConflictUseCase
 import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.input.HapticPattern
 import com.nendo.argosy.libretro.LaunchMode
@@ -53,9 +53,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-enum class HardcoreConflictChoice { KEEP_HARDCORE, DOWNGRADE_TO_CASUAL, KEEP_LOCAL }
-enum class LocalModifiedChoice { KEEP_LOCAL, RESTORE_SELECTED, LAUNCH_WITHOUT_SYNC }
 
 data class LaunchResultCallbacks(
     val start: GameStart,
@@ -121,8 +118,6 @@ class GameLaunchDelegate @Inject constructor(
     private val hapticManager: HapticFeedbackManager,
     private val notificationManager: NotificationManager,
     private val sessionEndCoordinator: SessionEndCoordinator,
-    private val saveSyncRepository: SaveSyncRepository,
-    private val saveCacheManager: SaveCacheManager,
     private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository,
     private val variantResolver: com.nendo.argosy.data.emulator.VariantResolver,
     private val emulatorSaveConfigRepository: com.nendo.argosy.data.repository.EmulatorSaveConfigRepository,
@@ -130,7 +125,7 @@ class GameLaunchDelegate @Inject constructor(
     private val getUnifiedSavesUseCase: com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase,
     private val launchProgressTracker: LaunchProgressTracker,
     private val launchHandoff: LaunchHandoff,
-    private val resolveSnapshotConflict: com.nendo.argosy.domain.usecase.savechannel.ResolveSnapshotConflictUseCase,
+    private val resolveLaunchSaveConflict: ResolveLaunchSaveConflictUseCase,
     private val connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker,
     private val preLaunchRecapStep: PreLaunchRecapStep,
     private val backgroundGameLaunch: BackgroundGameLaunch,
@@ -342,6 +337,47 @@ class GameLaunchDelegate @Inject constructor(
         return result
     }
 
+    private suspend fun askHardcore(
+        ticket: LaunchProgressTracker.Ticket,
+        conflict: SyncProgress.HardcoreConflict
+    ): LaunchSaveAnswer? {
+        val choice = when (ticket.ask(conflict, HARDCORE_CONFLICT_OPTIONS)) {
+            LaunchPromptOption.KEEP_HARDCORE -> HardcoreResolutionChoice.KEEP_HARDCORE
+            LaunchPromptOption.DOWNGRADE_TO_CASUAL -> HardcoreResolutionChoice.DOWNGRADE_TO_CASUAL
+            LaunchPromptOption.SKIP_HARDCORE_SAVE -> HardcoreResolutionChoice.KEEP_LOCAL
+            else -> return null
+        }
+        return LaunchSaveAnswer.Hardcore(conflict, choice)
+    }
+
+    private suspend fun askLocalModified(
+        ticket: LaunchProgressTracker.Ticket,
+        conflict: SyncProgress.LocalModified
+    ): LaunchSaveAnswer? {
+        if (conflict.snapshotConflict) {
+            val choice = when (ticket.ask(conflict, SNAPSHOT_CONFLICT_OPTIONS)) {
+                LaunchPromptOption.KEEP_MINE -> SnapshotConflictChoice.MINE
+                LaunchPromptOption.TAKE_THEIRS -> SnapshotConflictChoice.THEIRS
+                LaunchPromptOption.BRANCH_LOCAL -> SnapshotConflictChoice.BRANCH
+                LaunchPromptOption.REVERT_LOCAL -> SnapshotConflictChoice.REVERT
+                else -> return null
+            }
+            return LaunchSaveAnswer.Snapshot(conflict, choice)
+        }
+        val options = when {
+            conflict.noEmulatorUser -> NO_EMULATOR_USER_OPTIONS
+            conflict.restoreFailed -> RESTORE_FAILED_OPTIONS
+            else -> LOCAL_MODIFIED_OPTIONS
+        }
+        val choice = when (ticket.ask(conflict, options)) {
+            LaunchPromptOption.APPLY_LOCAL -> LocalModifiedChoice.KEEP_LOCAL
+            LaunchPromptOption.RESTORE_SERVER -> LocalModifiedChoice.RESTORE_SELECTED
+            LaunchPromptOption.LAUNCH_WITHOUT_SYNC -> LocalModifiedChoice.LAUNCH_WITHOUT_SYNC
+            else -> return null
+        }
+        return LaunchSaveAnswer.LocalModified(conflict, choice)
+    }
+
     suspend fun rememberScreen(gameId: Long, displayId: Int) = gameScreenMemory.remember(gameId, displayId)
 
     fun launchGame(
@@ -491,49 +527,12 @@ class GameLaunchDelegate @Inject constructor(
                     ticket.step(LaunchStep.Save(SyncProgress.PreLaunch.CheckingSave(channelName)))
                 }
 
-                var hardcoreConflictInfo: SyncProgress.HardcoreConflict? = null
-                var hardcoreConflictChoice: HardcoreConflictChoice? = null
-                var localModifiedInfo: SyncProgress.LocalModified? = null
-                var localModifiedChoice: LocalModifiedChoice? = null
-                var snapshotConflictChoice: SnapshotConflictChoice? = null
-
+                val answers = mutableListOf<LaunchSaveAnswer>()
                 launchWithSyncUseCase.invokeWithProgress(gameId, channelName, skipPreLaunchSync || resolvedVariantId != null).collect { progress ->
                     if (canSync && progress != SyncProgress.Skipped && progress != SyncProgress.Idle) {
                         when (progress) {
-                            is SyncProgress.HardcoreConflict -> {
-                                hardcoreConflictInfo = progress
-                                hardcoreConflictChoice = when (ticket.ask(progress, HARDCORE_CONFLICT_OPTIONS)) {
-                                    LaunchPromptOption.KEEP_HARDCORE -> HardcoreConflictChoice.KEEP_HARDCORE
-                                    LaunchPromptOption.DOWNGRADE_TO_CASUAL -> HardcoreConflictChoice.DOWNGRADE_TO_CASUAL
-                                    LaunchPromptOption.SKIP_HARDCORE_SAVE -> HardcoreConflictChoice.KEEP_LOCAL
-                                    else -> null
-                                }
-                                android.util.Log.d("GameLaunchDelegate", "Hardcore conflict resolved: $hardcoreConflictChoice")
-                            }
-                            is SyncProgress.LocalModified -> if (progress.snapshotConflict) {
-                                localModifiedInfo = progress
-                                snapshotConflictChoice = when (ticket.ask(progress, SNAPSHOT_CONFLICT_OPTIONS)) {
-                                    LaunchPromptOption.KEEP_MINE -> SnapshotConflictChoice.MINE
-                                    LaunchPromptOption.TAKE_THEIRS -> SnapshotConflictChoice.THEIRS
-                                    LaunchPromptOption.BRANCH_LOCAL -> SnapshotConflictChoice.BRANCH
-                                    LaunchPromptOption.REVERT_LOCAL -> SnapshotConflictChoice.REVERT
-                                    else -> null
-                                }
-                            } else {
-                                localModifiedInfo = progress
-                                val options = when {
-                                    progress.noEmulatorUser -> NO_EMULATOR_USER_OPTIONS
-                                    progress.restoreFailed -> RESTORE_FAILED_OPTIONS
-                                    else -> LOCAL_MODIFIED_OPTIONS
-                                }
-                                localModifiedChoice = when (ticket.ask(progress, options)) {
-                                    LaunchPromptOption.APPLY_LOCAL -> LocalModifiedChoice.KEEP_LOCAL
-                                    LaunchPromptOption.RESTORE_SERVER -> LocalModifiedChoice.RESTORE_SELECTED
-                                    LaunchPromptOption.LAUNCH_WITHOUT_SYNC -> LocalModifiedChoice.LAUNCH_WITHOUT_SYNC
-                                    else -> null
-                                }
-                                android.util.Log.d("GameLaunchDelegate", "LocalModified resolved: $localModifiedChoice")
-                            }
+                            is SyncProgress.HardcoreConflict -> askHardcore(ticket, progress)?.let(answers::add)
+                            is SyncProgress.LocalModified -> askLocalModified(ticket, progress)?.let(answers::add)
                             else -> ticket.step(LaunchStep.Save(progress))
                         }
                     }
@@ -543,72 +542,9 @@ class GameLaunchDelegate @Inject constructor(
                     return@launch
                 }
 
-                if (hardcoreConflictInfo != null && hardcoreConflictChoice != null) {
-                    val resolution = SaveSyncResult.NeedsHardcoreResolution(
-                        tempFilePath = hardcoreConflictInfo!!.tempFilePath,
-                        unitName = hardcoreConflictInfo!!.unitName,
-                        gameId = hardcoreConflictInfo!!.gameId,
-                        gameName = hardcoreConflictInfo!!.gameName,
-                        emulatorId = hardcoreConflictInfo!!.emulatorId,
-                        targetPath = hardcoreConflictInfo!!.targetPath,
-                        isFolderBased = hardcoreConflictInfo!!.isFolderBased,
-                        channelName = hardcoreConflictInfo!!.channelName
-                    )
-                    val repoChoice = when (hardcoreConflictChoice!!) {
-                        HardcoreConflictChoice.KEEP_HARDCORE -> HardcoreResolutionChoice.KEEP_HARDCORE
-                        HardcoreConflictChoice.DOWNGRADE_TO_CASUAL -> HardcoreResolutionChoice.DOWNGRADE_TO_CASUAL
-                        HardcoreConflictChoice.KEEP_LOCAL -> HardcoreResolutionChoice.KEEP_LOCAL
-                    }
-                    val resolveResult = saveSyncRepository.resolveHardcoreConflict(resolution, repoChoice)
-                    android.util.Log.d("GameLaunchDelegate", "Resolution result: $resolveResult")
-                }
-
-                val snapshotChoice = snapshotConflictChoice
-                if (localModifiedInfo != null && snapshotChoice != null && emulatorId != null) {
-                    resolveSnapshotConflict(gameId, emulatorId, localModifiedInfo!!.channelName, snapshotChoice)
-                }
-
-                if (localModifiedInfo != null && localModifiedChoice != null) {
-                    val info = localModifiedInfo!!
-                    when (localModifiedChoice!!) {
-                        LocalModifiedChoice.KEEP_LOCAL -> {
-                            android.util.Log.d("GameLaunchDelegate", "User chose to keep local save - caching and uploading as new authoritative version")
-                            if (emulatorId != null) {
-                                val cacheResult = saveCacheManager.cacheCurrentSave(
-                                    gameId = gameId,
-                                    emulatorId = emulatorId,
-                                    savePath = info.localSavePath,
-                                    channelName = info.channelName
-                                )
-                                android.util.Log.d("GameLaunchDelegate", "Cache result after LocalModified keep: $cacheResult")
-                                if (cacheResult is SaveCacheManager.CacheResult.Created) {
-                                    activeSaveRepository.activateCache(gameId, cacheResult.cacheId)
-                                }
-                                activeSaveRepository.setActiveSaveApplied(gameId, true)
-                                val uploadResult = saveSyncRepository.uploadSave(
-                                    gameId = gameId,
-                                    emulatorId = emulatorId,
-                                    channelName = info.channelName,
-                                    forceOverwrite = true
-                                )
-                                android.util.Log.d("GameLaunchDelegate", "Upload after LocalModified keep: $uploadResult")
-                            }
-                        }
-                        LocalModifiedChoice.RESTORE_SELECTED -> {
-                            android.util.Log.d("GameLaunchDelegate", "User chose to restore selected save - backing up local first")
-                            if (emulatorId != null) {
-                                saveCacheManager.cacheAsRollback(gameId, emulatorId, info.localSavePath)
-                                val downloadResult = saveSyncRepository.downloadSave(
-                                    gameId, emulatorId, info.channelName,
-                                    knownServerSaveId = info.serverSaveId
-                                )
-                                android.util.Log.d("GameLaunchDelegate", "Download result after LocalModified restore: $downloadResult")
-                                activeSaveRepository.setActiveSaveApplied(gameId, true)
-                            }
-                        }
-                        LocalModifiedChoice.LAUNCH_WITHOUT_SYNC ->
-                            android.util.Log.d("GameLaunchDelegate", "User chose to launch with the save on disk; nothing uploaded")
-                    }
+                answers.forEach { answer ->
+                    android.util.Log.d("GameLaunchDelegate", "Save conflict answered: $answer")
+                    resolveLaunchSaveConflict(gameId, emulatorId, answer)
                 }
 
                 if (ticket.isCancelled) {
@@ -616,9 +552,12 @@ class GameLaunchDelegate @Inject constructor(
                     return@launch
                 }
 
+                val keepsHardcoreSave = answers.any {
+                    it is LaunchSaveAnswer.Hardcore && it.choice == HardcoreResolutionChoice.KEEP_HARDCORE
+                }
                 val launchMode = when {
                     !prefs.secureSaves -> overrideLaunchMode?.takeUnless { it.isHardcore }
-                    hardcoreConflictChoice == HardcoreConflictChoice.KEEP_HARDCORE -> LaunchMode.RESUME_HARDCORE
+                    keepsHardcoreSave -> LaunchMode.RESUME_HARDCORE
                     overrideLaunchMode != null -> overrideLaunchMode
                     isActiveSaveHardcore(gameId) -> LaunchMode.RESUME_HARDCORE
                     shouldDefaultToHardcore(emulatorPackage, game) -> LaunchMode.RESUME_HARDCORE

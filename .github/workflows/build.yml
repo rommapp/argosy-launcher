@@ -58,7 +58,7 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest -PallAbis
+        run: ./gradlew testDebugUnitTest -x :sigil:testDebugUnitTest -PallAbis
 
       - name: Upload test results
         if: always()

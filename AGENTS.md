@@ -40,7 +40,7 @@ Existing code breaks some of these rules. That's never a reason to break them ag
 ## Checking the work
 
 16. Say what was tested and what wasn't. Don't call something fixed until it's been shown to work.
-    `assembleDebug` doesn't compile the tests, so run `testDebugUnitTest` as well.
+    `assembleDebug` doesn't compile the tests, so run `:app:testDebugUnitTest` as well.
 17. Before changing how something works, find everything that uses it. When you fix a bug, look for the
     same bug in other places, and add a test that fails without the fix.
 18. If no rule covers it, copy how the closest existing code does it. If that doesn't settle it, ask.

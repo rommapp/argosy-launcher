@@ -79,6 +79,14 @@ small screens. The navigation menu and the quick panel stay drawers at any size,
 
 ## Second screen
 
+Each screen has a role, and the roles have standard names. Use these everywhere, in the app and in docs:
+
+- **Control screen:** the one with the menus, driven by the gamepad (`ScreenRole.PRIMARY`)
+- **Presentation screen:** the one that shows the selected game (`ScreenRole.PRESENTATION`)
+- **App screen:** where games and apps open (`ScreenRole.APP_TARGET`)
+
+Don't call them main, companion, primary or second screen in anything the player reads.
+
 19. `DualScreenManager` holds the shared state, and no activity keeps its own copy. Reach it through
     `DualScreenManagerHolder`, never by casting to an activity.
 20. Lists and buttons go on the control screen. The other screen is for looking at: art, titles and

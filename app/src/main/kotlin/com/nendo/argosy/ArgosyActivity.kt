@@ -814,9 +814,8 @@ class ArgosyActivity : ComponentActivity() {
     private suspend fun shouldOfferLiveWallpaper(prefs: UserPreferences): Boolean =
         LockScreenScenes.canOffer(this, prefs.display.lockScreen.showsArt) &&
             !LockScreenScenes.isLiveActive(this) &&
-            !displayPreferencesRepository.isLiveWallpaperOffered()
-
-
+            !displayPreferencesRepository.isLiveWallpaperOffered() &&
+            !setupStateRepository.needsSetup.first()
 
     private fun handleDeepLink(intent: Intent): Boolean {
         val resolved = deepLinkOf(intent) ?: return false

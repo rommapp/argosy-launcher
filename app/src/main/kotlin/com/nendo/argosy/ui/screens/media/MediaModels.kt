@@ -192,6 +192,8 @@ data class MediaItemUi(
     val itemId: String,
     val libraryId: String? = null,
     val title: String,
+    val sortTitle: String = title,
+    val addedAtMillis: Long = 0,
     val posterUrl: String,
     val backdropUrl: String,
     val thumbUrl: String,
@@ -231,86 +233,6 @@ data class MediaItemUi(
      * The item whose detail page describes this one: an episode's show, or the item itself.
      */
     val detailItemId: String get() = seriesId ?: itemId
-}
-
-sealed interface MediaLibraryTab {
-    val key: String
-
-    data object UpNext : MediaLibraryTab {
-        override val key: String get() = UP_NEXT_TAB_KEY
-    }
-
-    data class Library(val library: MediaLibraryUi) : MediaLibraryTab {
-        override val key: String get() = library.libraryId
-    }
-}
-
-enum class MediaLibraryView { UP_NEXT, POSTERS }
-
-enum class MediaLibraryZone { HEADER, CONTENT }
-
-enum class MediaShelfKind { CONTINUE_WATCHING, NEXT_UP }
-
-data class MediaShelfUi(
-    val kind: MediaShelfKind,
-    val items: List<MediaItemUi>,
-    val focusedIndex: Int = 0
-) {
-    val focusedItem: MediaItemUi? get() = items.getOrNull(focusedIndex)
-}
-
-/**
- * The media library. [selectedTabKey] is null until the player picks a tab, which shows the first
- * one. Header stops are the tabs in order and then the Search button. [items] is the open
- * library's titles.
- */
-data class MediaLibraryUiState(
-    val libraries: List<MediaLibraryUi> = emptyList(),
-    val shelves: List<MediaShelfUi> = emptyList(),
-    val selectedTabKey: String? = null,
-    val zone: MediaLibraryZone = MediaLibraryZone.CONTENT,
-    val headerIndex: Int = 0,
-    val shelfIndex: Int = 0,
-    val items: List<MediaItemUi> = emptyList(),
-    val focusedIndex: Int = 0,
-    val columnsCount: Int = DEFAULT_GRID_COLUMNS,
-    val transfers: Map<String, MediaTransferProgress> = emptyMap(),
-    val isSignedIn: Boolean = true,
-    val isLoading: Boolean = true,
-    val isRefreshing: Boolean = false,
-    @StringRes val refreshLabel: Int? = null,
-    val errorMessage: String? = null
-) {
-    val tabs: List<MediaLibraryTab>
-        get() = buildList {
-            if (shelves.isNotEmpty()) add(MediaLibraryTab.UpNext)
-            libraries.forEach { add(MediaLibraryTab.Library(it)) }
-        }
-
-    val selectedTabIndex: Int get() = tabs.indexOfFirst { it.key == selectedTabKey }.coerceAtLeast(0)
-
-    val selectedTab: MediaLibraryTab? get() = tabs.getOrNull(selectedTabIndex)
-
-    val selectedLibrary: MediaLibraryUi? get() = (selectedTab as? MediaLibraryTab.Library)?.library
-
-    val view: MediaLibraryView
-        get() = if (selectedTab == MediaLibraryTab.UpNext) MediaLibraryView.UP_NEXT else MediaLibraryView.POSTERS
-
-    val searchHeaderIndex: Int get() = tabs.size
-
-    val focusedShelf: MediaShelfUi? get() = shelves.getOrNull(shelfIndex)
-
-    /**
-     * The item the cursor is on: a shelf card or a poster.
-     */
-    val focusedItem: MediaItemUi?
-        get() = when (view) {
-            MediaLibraryView.UP_NEXT -> focusedShelf?.focusedItem
-            MediaLibraryView.POSTERS -> items.getOrNull(focusedIndex)
-        }
-
-    val isEmpty: Boolean
-        get() = !isLoading && errorMessage == null && view != MediaLibraryView.UP_NEXT && items.isEmpty()
 }
 
 /**

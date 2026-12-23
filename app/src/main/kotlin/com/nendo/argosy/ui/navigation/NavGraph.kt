@@ -393,8 +393,7 @@ fun NavGraph(
                 onItemSelect = { itemId ->
                     navController.navigate(Screen.MediaDetail.createRoute(itemId))
                 },
-                onPlay = onPlayMedia,
-                onOpenSearch = { navController.navigate(Screen.Search.route) }
+                onPlay = onPlayMedia
             )
         }
 

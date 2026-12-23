@@ -162,6 +162,22 @@
     <string name="media_library_shelf_next_up">अगले एपिसोड</string>
     <string name="media_library_fact_time_left">%1$s बाकी</string>
     <string name="media_library_hint_details">विवरण</string>
+    <string name="media_library_hint_filter">फ़िल्टर</string>
+    <string name="media_library_header_filter">फ़िल्टर</string>
+    <string name="media_library_header_filter_active">फ़िल्टर (%1$d)</string>
+    <string name="media_library_filtered_out_title">फ़िल्टर से कुछ मेल नहीं खाता</string>
+    <string name="media_library_search_back_desc">वापस</string>
+    <string name="media_library_search_placeholder">फ़िल्में और शो खोजें</string>
+    <string name="media_library_search_no_results">कोई फ़िल्म या शो नहीं मिला</string>
+    <string name="media_filter_category_sort">सॉर्ट</string>
+    <string name="media_filter_category_show">दिखाएं</string>
+    <string name="media_filter_category_genre">जॉनर</string>
+    <string name="media_filter_show_all">सब कुछ</string>
+    <string name="media_filter_show_unwatched">नहीं देखा गया</string>
+    <string name="media_filter_show_in_progress">अधूरा देखा</string>
+    <string name="media_filter_show_watched">देखा गया</string>
+    <string name="media_filter_show_favorites">पसंदीदा</string>
+    <string name="media_filter_show_downloaded">डाउनलोड हो चुका</string>
 
     <string name="media_rail_overview">अवलोकन</string>
     <string name="media_detail_back_desc">वापस</string>

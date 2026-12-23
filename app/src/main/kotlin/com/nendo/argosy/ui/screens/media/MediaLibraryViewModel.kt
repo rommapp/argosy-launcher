@@ -5,17 +5,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
-import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.local.entity.MediaItemEntity
 import com.nendo.argosy.data.media.MediaAvailabilityVerifier
 import com.nendo.argosy.data.remote.jellyfin.JellyfinResult
 import com.nendo.argosy.data.repository.MediaRepository
 import com.nendo.argosy.domain.model.MediaPlayTarget
 import com.nendo.argosy.domain.usecase.media.ResolveMediaPlayTargetUseCase
-import com.nendo.argosy.ui.input.InputHandler
-import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.gamesview.GamesViewDirection
+import com.nendo.argosy.ui.gamesview.gamesViewLaneMove
 import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
+import com.nendo.argosy.ui.screens.media.delegates.MediaFilterDelegate
 import com.nendo.argosy.ui.screens.media.delegates.MediaItemMenu
+import com.nendo.argosy.ui.screens.media.delegates.MediaSearchDelegate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,6 +38,7 @@ class MediaLibraryViewModel @Inject constructor(
     private val mediaRepository: MediaRepository,
     private val availabilityVerifier: MediaAvailabilityVerifier,
     val itemMenu: MediaItemMenu,
+    val filter: MediaFilterDelegate,
     private val gradientExtractionDelegate: GradientExtractionDelegate,
     private val resolveMediaPlayTarget: ResolveMediaPlayTargetUseCase,
     private val quickNavigation: com.nendo.argosy.data.preferences.QuickNavigationSource,
@@ -52,6 +55,11 @@ class MediaLibraryViewModel @Inject constructor(
     val backdropSettings: StateFlow<MediaBackdropSettings> = _backdropSettings.asStateFlow()
 
     private val openLibrary = MutableStateFlow(OpenLibrary())
+    private val loadedItems = MutableStateFlow<List<MediaItemUi>?>(null)
+
+    val search = MediaSearchDelegate(viewModelScope, _uiState, ::findItems)
+
+    val quickNavigationEnabled: StateFlow<Boolean> get() = quickNavigation.enabled
 
     init {
         itemMenu.bind(viewModelScope, onChanged = ::refreshWatchState, onRefreshLibrary = ::refresh)
@@ -59,6 +67,7 @@ class MediaLibraryViewModel @Inject constructor(
         observeLibraries()
         observeShelves()
         observeItems()
+        observeListing()
         observeGradients()
         observeTransfers()
         observeFocusForCompanion()
@@ -96,7 +105,9 @@ class MediaLibraryViewModel @Inject constructor(
 
     private fun syncSelectedLibrary() {
         val state = _uiState.value
-        openLibrary.update { it.copy(libraryId = state.selectedLibrary?.libraryId) }
+        val libraryId = state.selectedLibrary?.libraryId
+        filter.showLibrary(libraryId)
+        openLibrary.update { it.copy(libraryId = libraryId) }
         if (state.view == MediaLibraryView.UP_NEXT && state.isLoading) {
             _uiState.update { it.copy(isLoading = false) }
         }
@@ -150,44 +161,48 @@ class MediaLibraryViewModel @Inject constructor(
             openLibrary
                 .items { libraryId -> mediaRepository.observeLibraryItems(libraryId) }
                 .combine(availabilityVerifier.availability) { entities, verified -> entities to verified }
-                .map { (entities, verified) ->
-                    gradientExtractionDelegate.loadPersistedMediaGradients(
-                        viewModelScope,
-                        entities.map { it.itemId }
-                    )
-                    val userData = mediaRepository.getUserDataFor(entities.map { it.itemId })
-                    val gradients = gradientExtractionDelegate.mediaGradients.value
-                    entities.map {
-                        it.toMediaItemUi(mediaRepository, userData[it.itemId], verified, gradients)
-                    }
-                }
+                .map { (entities, verified) -> toItems(entities, verified) }
                 .flowOn(Dispatchers.Default)
                 .collect { items ->
-                    _uiState.update { state ->
-                        state.copy(
-                            items = items,
-                            focusedIndex = state.focusedIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0)),
-                            isLoading = false
-                        )
-                    }
+                    filter.setLibraryItems(items)
+                    loadedItems.value = items
                 }
         }
+    }
+
+    private fun observeListing() {
+        viewModelScope.launch {
+            val filters = filter.state.map { it.panel.filters }.distinctUntilChanged()
+            combine(loadedItems, filters) { items, chosen -> items?.let { mediaListingOf(it, chosen) to chosen } }
+                .flowOn(Dispatchers.Default)
+                .collect { listed ->
+                    val (listing, chosen) = listed ?: return@collect
+                    val gradients = gradientExtractionDelegate.mediaGradients.value
+                    _uiState.update { it.withListing(listing, chosen).withGradients(gradients) }
+                }
+        }
+    }
+
+    private suspend fun toItems(
+        entities: List<MediaItemEntity>,
+        verified: Map<String, com.nendo.argosy.data.media.MediaAvailability>
+    ): List<MediaItemUi> {
+        val ids = entities.map { it.itemId }
+        gradientExtractionDelegate.loadPersistedMediaGradients(viewModelScope, ids)
+        val userData = mediaRepository.getUserDataFor(ids)
+        val gradients = gradientExtractionDelegate.mediaGradients.value
+        return entities.map { it.toMediaItemUi(mediaRepository, userData[it.itemId], verified, gradients) }
+    }
+
+    private suspend fun findItems(query: String): List<MediaItemUi> = withContext(Dispatchers.Default) {
+        toItems(mediaRepository.search(query), availabilityVerifier.availability.value)
     }
 
     private fun observeGradients() {
         viewModelScope.launch(Dispatchers.Default) {
             gradientExtractionDelegate.mediaGradients.collect { gradients ->
                 if (gradients.isEmpty()) return@collect
-                _uiState.update { state ->
-                    state.copy(
-                        items = state.items.map { item ->
-                            gradients[item.itemId]
-                                ?.takeIf { it != item.gradientColors }
-                                ?.let { item.copy(gradientColors = it) }
-                                ?: item
-                        }
-                    )
-                }
+                _uiState.update { it.withGradients(gradients) }
             }
         }
     }
@@ -225,9 +240,13 @@ class MediaLibraryViewModel @Inject constructor(
                 selectedTabKey = target.key,
                 focusedIndex = 0,
                 items = emptyList(),
+                sections = emptyList(),
+                isFilteredOut = false,
                 isLoading = target is MediaLibraryTab.Library
             )
         }
+        loadedItems.value = null
+        filter.showLibrary((target as? MediaLibraryTab.Library)?.library?.libraryId)
         openLibrary.update { it.reopenedAs((target as? MediaLibraryTab.Library)?.library?.libraryId) }
     }
 
@@ -241,27 +260,52 @@ class MediaLibraryViewModel @Inject constructor(
         selectTab(index)
     }
 
-    private fun cycleTab(direction: Int) {
+    fun cycleTab(direction: Int) {
         val state = _uiState.value
         if (state.tabs.size < 2) return
         selectTab(state.selectedTabIndex + direction)
-        _uiState.update { if (it.zone == MediaLibraryZone.HEADER) it.copy(headerIndex = it.selectedTabIndex) else it }
+        _uiState.update {
+            when (it.zone) {
+                MediaLibraryZone.HEADER -> it.copy(headerIndex = it.selectedTabIndex)
+                MediaLibraryZone.JUMP_LIST -> it.copy(zone = MediaLibraryZone.CONTENT)
+                MediaLibraryZone.CONTENT -> it
+            }
+        }
     }
 
     /**
-     * A tap on a header stop: a tab is shown, and the Search button is focused for the caller to
-     * open.
+     * A tap on a header stop: a tab is shown and a button is pressed.
      */
     fun tapHeader(index: Int) {
         val state = _uiState.value
+        val button = state.headerButtonAt(index)
         if (index < state.tabs.size) selectTab(index)
         _uiState.update { it.copy(zone = MediaLibraryZone.HEADER, headerIndex = index) }
+        button?.let(::pressHeaderButton)
+    }
+
+    /**
+     * Opens the filter over the library in view. False on a tab with nothing to filter.
+     */
+    fun openFilter(): Boolean {
+        if (!filter.open()) return false
+        _uiState.update {
+            if (it.zone == MediaLibraryZone.JUMP_LIST) it.copy(zone = MediaLibraryZone.CONTENT) else it
+        }
+        return true
+    }
+
+    fun pressHeaderButton(button: MediaHeaderButton) {
+        when (button) {
+            MediaHeaderButton.FILTER -> openFilter()
+            MediaHeaderButton.SEARCH -> search.open()
+        }
     }
 
     private fun moveHeader(dx: Int): Boolean {
         val state = _uiState.value
         val target = state.headerIndex + dx
-        if (target < 0 || target > state.searchHeaderIndex) return false
+        if (target < 0 || target >= state.tabs.size + state.headerButtons.size) return false
         if (target < state.tabs.size) selectTab(target)
         _uiState.update { it.copy(headerIndex = target) }
         return true
@@ -271,7 +315,7 @@ class MediaLibraryViewModel @Inject constructor(
         _uiState.update { it.copy(zone = MediaLibraryZone.HEADER, headerIndex = it.selectedTabIndex) }
     }
 
-    private fun enterContent(): Boolean {
+    fun enterContent(): Boolean {
         if (_uiState.value.focusedItem == null) return false
         _uiState.update { it.copy(zone = MediaLibraryZone.CONTENT) }
         return true
@@ -296,12 +340,47 @@ class MediaLibraryViewModel @Inject constructor(
         _uiState.update { it.copy(zone = MediaLibraryZone.CONTENT, focusedIndex = index.coerceIn(0, size - 1)) }
     }
 
-    private fun moveContent(dx: Int, dy: Int): Boolean {
+    /**
+     * One d-pad step among the header, the jump list and the titles. False when nothing moved.
+     */
+    fun move(direction: GamesViewDirection): Boolean {
         val state = _uiState.value
-        return when (state.view) {
-            MediaLibraryView.UP_NEXT -> moveOnShelves(state, dx, dy)
-            MediaLibraryView.POSTERS -> moveOnGrid(state, dx, dy)
+        val dx = when (direction) {
+            GamesViewDirection.LEFT -> -1
+            GamesViewDirection.RIGHT -> 1
+            else -> 0
         }
+        val dy = when (direction) {
+            GamesViewDirection.UP -> -1
+            GamesViewDirection.DOWN -> 1
+            else -> 0
+        }
+        return when {
+            state.zone == MediaLibraryZone.HEADER -> if (dx != 0) moveHeader(dx) else dy > 0 && enterContent()
+            state.zone == MediaLibraryZone.JUMP_LIST -> if (dy != 0) moveToSection(dy) else dx > 0 && enterContent()
+            state.view == MediaLibraryView.UP_NEXT -> moveOnShelves(state, dx, dy)
+            else -> moveOnGrid(state, direction)
+        }
+    }
+
+    /**
+     * Moves focus [delta] groups of the sort away, onto the first title there.
+     */
+    fun jumpSection(delta: Int): Boolean {
+        if (!moveToSection(delta)) return false
+        _uiState.update { it.copy(zone = MediaLibraryZone.CONTENT) }
+        return true
+    }
+
+    fun tapSection(label: String) {
+        val start = _uiState.value.sections.firstOrNull { it.label == label } ?: return
+        setFocusedIndex(start.index)
+    }
+
+    private fun moveToSection(delta: Int): Boolean {
+        val next = _uiState.value.withSectionJump(delta) ?: return false
+        _uiState.update { it.copy(focusedIndex = next.focusedIndex) }
+        return true
     }
 
     private fun moveOnShelves(state: MediaLibraryUiState, dx: Int, dy: Int): Boolean {
@@ -319,31 +398,31 @@ class MediaLibraryViewModel @Inject constructor(
         return true
     }
 
-    private fun moveOnGrid(state: MediaLibraryUiState, dx: Int, dy: Int): Boolean {
-        val size = state.items.size
-        if (size == 0) {
-            if (dy < 0) { enterHeader(); return true }
-            return false
-        }
-        if (dx != 0) {
-            _uiState.update { it.copy(focusedIndex = (it.focusedIndex + dx).mod(size)) }
-            return true
-        }
-        val columns = state.columnsCount.coerceAtLeast(1)
-        val target = state.focusedIndex + dy * columns
+    private fun moveOnGrid(state: MediaLibraryUiState, direction: GamesViewDirection): Boolean {
+        val target = gamesViewLaneMove(
+            index = state.focusedIndex,
+            count = state.items.size,
+            lanes = state.columnsCount,
+            direction = direction,
+            horizontal = false
+        )
         when {
-            target in 0 until size -> _uiState.update { it.copy(focusedIndex = target) }
-            dy < 0 -> enterHeader()
-            state.focusedIndex / columns < (size - 1) / columns -> _uiState.update { it.copy(focusedIndex = size - 1) }
+            target != null -> _uiState.update { it.copy(focusedIndex = target) }
+            direction == GamesViewDirection.UP -> enterHeader()
+            direction == GamesViewDirection.LEFT && state.showsJumpList ->
+                _uiState.update { it.copy(zone = MediaLibraryZone.JUMP_LIST) }
             else -> return false
         }
         return true
     }
 
     /**
-     * Reads the open library again without clearing it, so watched marks and progress are current.
+     * Reads the titles in view again without clearing them, for current watched marks and progress.
      */
-    fun refreshWatchState() = openLibrary.update { it.reopenedAs(it.libraryId) }
+    fun refreshWatchState() {
+        openLibrary.update { it.reopenedAs(it.libraryId) }
+        search.refresh()
+    }
 
     private fun observeFocusForCompanion() {
         viewModelScope.launch {
@@ -415,76 +494,4 @@ class MediaLibraryViewModel @Inject constructor(
      * Raises Options over the focused item, or over the library alone when nothing is focused.
      */
     fun openMenu() = itemMenu.open(_uiState.value.focusedItem)
-
-    fun createInputHandler(
-        onBack: () -> Unit,
-        onItemSelect: (String) -> Unit,
-        onPlay: (String) -> Unit,
-        onSearch: () -> Unit
-    ): InputHandler = object : InputHandler {
-
-        private fun result(moved: Boolean): InputResult =
-            if (moved) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
-
-        private val inHeader: Boolean get() = _uiState.value.zone == MediaLibraryZone.HEADER
-
-        override fun onUp(): InputResult = result(!inHeader && moveContent(0, -1))
-
-        override fun onDown(): InputResult = result(if (inHeader) enterContent() else moveContent(0, 1))
-
-        override fun onLeft(): InputResult = result(if (inHeader) moveHeader(-1) else moveContent(-1, 0))
-
-        override fun onRight(): InputResult = result(if (inHeader) moveHeader(1) else moveContent(1, 0))
-
-        override fun onConfirm(): InputResult {
-            val state = _uiState.value
-            if (inHeader) {
-                if (state.headerIndex == state.searchHeaderIndex) {
-                    onSearch()
-                    return InputResult.HANDLED
-                }
-                return result(enterContent())
-            }
-            val item = state.focusedItem ?: return InputResult.handled(SoundType.BOUNDARY)
-            play(item, onPlay, onItemSelect)
-            return InputResult.HANDLED
-        }
-
-        override fun onSecondaryAction(): InputResult {
-            val item = _uiState.value.focusedItem?.takeIf { !inHeader }
-                ?: return InputResult.handled(SoundType.BOUNDARY)
-            onItemSelect(item.detailItemId)
-            return InputResult.HANDLED
-        }
-
-        override fun onSelect(): InputResult {
-            if (com.nendo.argosy.ui.dualscreen.selectSwapsRoles()) return InputResult.UNHANDLED
-            openMenu()
-            return InputResult.HANDLED
-        }
-
-        override fun onLongConfirm(): InputResult {
-            openMenu()
-            return InputResult.HANDLED
-        }
-
-        override fun onBack(): InputResult {
-            onBack()
-            return InputResult.HANDLED
-        }
-
-        override fun onPrevTrigger(): InputResult = tabButton(-1, onBumper = false)
-
-        override fun onNextTrigger(): InputResult = tabButton(1, onBumper = false)
-
-        override fun onPrevSection(): InputResult = tabButton(-1, onBumper = true)
-
-        override fun onNextSection(): InputResult = tabButton(1, onBumper = true)
-
-        private fun tabButton(direction: Int, onBumper: Boolean): InputResult {
-            if (onBumper == quickNavigation.enabled.value) return InputResult.UNHANDLED
-            cycleTab(direction)
-            return InputResult.HANDLED
-        }
-    }
 }

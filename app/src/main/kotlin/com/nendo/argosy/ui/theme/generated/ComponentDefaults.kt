@@ -518,6 +518,7 @@ object ComponentDefaults {
 
     object MediaLibrary {
         const val edgeDp = 40
+        const val searchFieldWidthDp = 360
         const val compactMaxHeightDp = 760
         const val leadTopDp = 26
         const val leadTopCompactDp = 14

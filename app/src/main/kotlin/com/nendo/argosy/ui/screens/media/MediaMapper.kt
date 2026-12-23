@@ -55,6 +55,8 @@ fun MediaItemEntity.toMediaItemUi(
         itemId = itemId,
         libraryId = libraryId,
         title = name,
+        sortTitle = sortName,
+        addedAtMillis = dateCreated?.toEpochMilli() ?: 0,
         posterUrl = repository.posterUrl(itemId, primaryImageTag),
         backdropUrl = heroImageUrl(repository),
         thumbUrl = wideImageUrl(repository),

@@ -331,6 +331,35 @@
     <!-- Corner hint in the media library. Noun, plural: opens the page describing the focused
          title. -->
     <string name="media_library_hint_details">Details</string>
+    <!-- Corner hint in a library of films or shows. Verb: opens the filter panel. -->
+    <string name="media_library_hint_filter">Filter</string>
+    <!-- Button in the media library's header. Verb: opens the filter panel. -->
+    <string name="media_library_header_filter">Filter</string>
+    <!-- The same button while filters are on. %1$d is how many. -->
+    <string name="media_library_header_filter_active">Filter (%1$d)</string>
+    <!-- Shown in place of a library's posters when its filters hide every title. -->
+    <string name="media_library_filtered_out_title">Nothing matches the filter</string>
+    <!-- Spoken description of the arrow that closes the media search. Verb. -->
+    <string name="media_library_search_back_desc">Back</string>
+    <!-- Hint inside the empty media search field. -->
+    <string name="media_library_search_placeholder">Search films and shows</string>
+    <!-- Shown when a media search finds nothing. -->
+    <string name="media_library_search_no_results">No films or shows found</string>
+
+    <!-- ===================== Library filter ===================== -->
+
+    <!-- Rows of the filter panel: how titles are ordered, which ones are shown, and their genre.
+         Show is a verb here, not a television show. -->
+    <string name="media_filter_category_sort">Sort</string>
+    <string name="media_filter_category_show">Show</string>
+    <string name="media_filter_category_genre">Genre</string>
+    <!-- Choices under Show, each naming the films or shows that stay listed. -->
+    <string name="media_filter_show_all">Everything</string>
+    <string name="media_filter_show_unwatched">Unwatched</string>
+    <string name="media_filter_show_in_progress">In Progress</string>
+    <string name="media_filter_show_watched">Watched</string>
+    <string name="media_filter_show_favorites">Favorites</string>
+    <string name="media_filter_show_downloaded">Downloaded</string>
 
     <!-- ===================== Detail page sections and status ===================== -->
 

@@ -152,6 +152,22 @@
     <string name="media_library_shelf_next_up">Следующие серии</string>
     <string name="media_library_fact_time_left">осталось %1$s</string>
     <string name="media_library_hint_details">Подробнее</string>
+    <string name="media_library_hint_filter">Фильтр</string>
+    <string name="media_library_header_filter">Фильтр</string>
+    <string name="media_library_header_filter_active">Фильтр (%1$d)</string>
+    <string name="media_library_filtered_out_title">Под фильтр ничего не подходит</string>
+    <string name="media_library_search_back_desc">Назад</string>
+    <string name="media_library_search_placeholder">Поиск фильмов и сериалов</string>
+    <string name="media_library_search_no_results">Фильмы и сериалы не найдены</string>
+    <string name="media_filter_category_sort">Сортировка</string>
+    <string name="media_filter_category_show">Показывать</string>
+    <string name="media_filter_category_genre">Жанр</string>
+    <string name="media_filter_show_all">Всё</string>
+    <string name="media_filter_show_unwatched">Непросмотренное</string>
+    <string name="media_filter_show_in_progress">Начатое</string>
+    <string name="media_filter_show_watched">Просмотренное</string>
+    <string name="media_filter_show_favorites">Избранное</string>
+    <string name="media_filter_show_downloaded">Загруженное</string>
 
     <string name="media_rail_overview">Обзор</string>
     <string name="media_detail_back_desc">Назад</string>

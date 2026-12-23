@@ -118,7 +118,9 @@ class MediaMenuAndLibraryStateTest {
         assertEquals(MediaLibraryView.POSTERS, bare.view)
         assertEquals(listOf(UP_NEXT_TAB_KEY, "movies", "shows"), withShelf.tabs.map { it.key })
         assertEquals(MediaLibraryView.UP_NEXT, withShelf.view)
-        assertEquals(3, withShelf.searchHeaderIndex)
+        assertEquals(listOf(MediaHeaderButton.SEARCH), withShelf.headerButtons)
+        assertEquals(listOf(MediaHeaderButton.FILTER, MediaHeaderButton.SEARCH), bare.headerButtons)
+        assertEquals(MediaHeaderButton.SEARCH, withShelf.headerButtonAt(3))
     }
 
     @Test

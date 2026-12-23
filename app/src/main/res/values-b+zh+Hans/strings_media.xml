@@ -140,6 +140,22 @@
     <string name="media_library_shelf_next_up">即将播放</string>
     <string name="media_library_fact_time_left">剩余%1$s</string>
     <string name="media_library_hint_details">详情</string>
+    <string name="media_library_hint_filter">筛选</string>
+    <string name="media_library_header_filter">筛选</string>
+    <string name="media_library_header_filter_active">筛选 (%1$d)</string>
+    <string name="media_library_filtered_out_title">没有符合筛选条件的内容</string>
+    <string name="media_library_search_back_desc">返回</string>
+    <string name="media_library_search_placeholder">搜索电影和剧集</string>
+    <string name="media_library_search_no_results">未找到电影或剧集</string>
+    <string name="media_filter_category_sort">排序</string>
+    <string name="media_filter_category_show">显示</string>
+    <string name="media_filter_category_genre">类型</string>
+    <string name="media_filter_show_all">全部</string>
+    <string name="media_filter_show_unwatched">未观看</string>
+    <string name="media_filter_show_in_progress">观看中</string>
+    <string name="media_filter_show_watched">已观看</string>
+    <string name="media_filter_show_favorites">收藏</string>
+    <string name="media_filter_show_downloaded">已下载</string>
 
     <string name="media_rail_overview">概览</string>
     <string name="media_detail_back_desc">返回</string>

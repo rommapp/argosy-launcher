@@ -148,6 +148,22 @@
     <string name="media_library_shelf_next_up">Próximos episodios</string>
     <string name="media_library_fact_time_left">quedan %1$s</string>
     <string name="media_library_hint_details">Detalles</string>
+    <string name="media_library_hint_filter">Filtrar</string>
+    <string name="media_library_header_filter">Filtrar</string>
+    <string name="media_library_header_filter_active">Filtrar (%1$d)</string>
+    <string name="media_library_filtered_out_title">Nada coincide con el filtro</string>
+    <string name="media_library_search_back_desc">Atrás</string>
+    <string name="media_library_search_placeholder">Buscar películas y series</string>
+    <string name="media_library_search_no_results">No se encontraron películas ni series</string>
+    <string name="media_filter_category_sort">Ordenar</string>
+    <string name="media_filter_category_show">Mostrar</string>
+    <string name="media_filter_category_genre">Género</string>
+    <string name="media_filter_show_all">Todo</string>
+    <string name="media_filter_show_unwatched">Sin ver</string>
+    <string name="media_filter_show_in_progress">Empezado</string>
+    <string name="media_filter_show_watched">Visto</string>
+    <string name="media_filter_show_favorites">Favoritos</string>
+    <string name="media_filter_show_downloaded">Descargado</string>
 
     <string name="media_rail_overview">Resumen</string>
     <string name="media_detail_back_desc">Atrás</string>

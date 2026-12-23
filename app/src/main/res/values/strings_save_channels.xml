@@ -76,6 +76,8 @@
 
     <!-- Action on a backup row: put this save on top of one of the user's channels. -->
     <string name="save_channels_backup_action_copy_to">Copy to…</string>
+    <!-- Shown after the time on a backup row: this save is kept on this device and the server has no copy of it. -->
+    <string name="save_channels_backup_on_device">On this device</string>
 
     <!-- ============================ Snapshot detail ============================ -->
 
@@ -125,6 +127,8 @@
     <string name="save_channels_copy_picker_title">Copy to</string>
     <!-- First row of the copy picker for a backup: put the backup in a channel created for it. -->
     <string name="save_channels_copy_picker_new_channel">New channel</string>
+    <!-- Row of the copy picker for a backup kept on this device, under the title "Copy to": put the save back in play here. -->
+    <string name="save_channels_copy_picker_this_device">This device</string>
 
     <!-- ============================ Channel actions ============================ -->
 

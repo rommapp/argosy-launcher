@@ -380,7 +380,7 @@ internal fun SnapshotBackupRow(
         SnapshotThumb(backup.thumbnailUrl, coverPath, Modifier.width(HISTORY_THUMB_WIDTH))
         RowText(
             label = backup.fileName,
-            supporting = snapshotRelativeTime(backup.savedAt),
+            supporting = snapshotBackupLine(backup),
             focused = isFocused,
             labelMaxLines = 1,
             supportingMaxLines = 1,

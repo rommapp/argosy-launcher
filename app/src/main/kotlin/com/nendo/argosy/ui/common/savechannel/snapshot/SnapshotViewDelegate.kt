@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.common.savechannel.snapshot
 
 import com.nendo.argosy.R
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannels
+import com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource
 import com.nendo.argosy.ui.common.savechannel.SaveChannelStateHolder
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CONFIRM_BUTTON
@@ -59,7 +60,7 @@ class SnapshotViewDelegate @Inject constructor(
                 state.labelEntry.focus.buttonIndex == TEXT_ENTRY_CANCEL_BUTTON -> dismissLabel()
                 else -> confirmLabel(scope)
             }
-            state.copyPicker != null -> confirmCopyTarget(scope)
+            state.copyPicker != null -> confirmCopyTarget(scope, onSaveStatusChanged)
             state.channelMenu != null -> runChannelAction(scope, onSaveStatusChanged)
             state.detail != null -> runDetailAction(scope, onSaveStatusChanged)
             else -> confirmStop(scope, state)
@@ -213,7 +214,7 @@ class SnapshotViewDelegate @Inject constructor(
             return
         }
         when (entry.mode) {
-            SnapshotLabelMode.NEW_CHANNEL -> runner.newChannel(scope, label, entry.backupSaveId)
+            SnapshotLabelMode.NEW_CHANNEL -> runner.newChannel(scope, label, entry.backup)
             SnapshotLabelMode.RENAME -> entry.channelId?.let { runner.rename(scope, it, label) }
             SnapshotLabelMode.FORK -> {
                 val romFileId = entry.romFileId ?: return
@@ -351,26 +352,34 @@ class SnapshotViewDelegate @Inject constructor(
             SnapshotDetailAction.SHARE -> runner.setPublic(scope, detail.channelId, snapshotId ?: return, public = true)
             SnapshotDetailAction.UNSHARE -> runner.setPublic(scope, detail.channelId, snapshotId ?: return, public = false)
             SnapshotDetailAction.MAKE_SNAPSHOT ->
-                runner.push(scope, SnapshotPush.MakeSnapshot(channel, detail.card.saveId ?: return))
+                runner.push(scope, SnapshotPush.MakeSnapshot(channel, SnapshotSaveSource.ServerSave(detail.card.saveId ?: return)))
         }
     }
 
-    private fun confirmCopyTarget(scope: CoroutineScope) {
+    private fun confirmCopyTarget(scope: CoroutineScope, onSaveStatusChanged: (SaveStatusEvent) -> Unit) {
         val picker = snapshot?.copyPicker ?: return
         val source = picker.source
-        if (picker.isNewChannelFocused && source is SnapshotCopySource.Backup) {
-            holder.updateSnapshot {
-                it.copy(
-                    copyPicker = null,
-                    labelEntry = SnapshotLabelEntryUi(mode = SnapshotLabelMode.NEW_CHANNEL, backupSaveId = source.saveId)
-                )
+        val backup = (source as? SnapshotCopySource.Backup)?.save
+        when (picker.focusedLeadingRow) {
+            SnapshotCopyRow.THIS_DEVICE -> {
+                (backup as? SnapshotSaveSource.LocalCopy)?.let { runner.useLocalCopy(scope, it.cacheId, onSaveStatusChanged) }
+                return
             }
-            return
+            SnapshotCopyRow.NEW_CHANNEL -> {
+                holder.updateSnapshot {
+                    it.copy(
+                        copyPicker = null,
+                        labelEntry = SnapshotLabelEntryUi(mode = SnapshotLabelMode.NEW_CHANNEL, backup = backup)
+                    )
+                }
+                return
+            }
+            null -> Unit
         }
         val target = picker.focusedTarget?.let { runner.entryOf(it.channelId)?.channel } ?: return
         when (source) {
             is SnapshotCopySource.Snapshot -> runner.push(scope, SnapshotPush.CopyOver(source.snapshotId, target))
-            is SnapshotCopySource.Backup -> runner.push(scope, SnapshotPush.MakeSnapshot(target, source.saveId))
+            is SnapshotCopySource.Backup -> runner.push(scope, SnapshotPush.MakeSnapshot(target, source.save))
         }
     }
 
@@ -417,10 +426,12 @@ class SnapshotViewDelegate @Inject constructor(
     private fun openBackupCopy(index: Int) {
         val state = snapshot ?: return
         val backup = state.backups.getOrNull(index) ?: return
-        val targets = runner.ownChannels().map { SnapshotPickTargetUi(it.id, it.label) }
-        if (targets.isEmpty() && !state.canCreateChannel) return
-        holder.updateSnapshot {
-            it.copy(copyPicker = SnapshotCopyPickerUi(source = SnapshotCopySource.Backup(backup.saveId), targets = targets))
-        }
+        val picker = SnapshotCopyPickerUi(
+            source = SnapshotCopySource.Backup(backup.source),
+            targets = runner.ownChannels().map { SnapshotPickTargetUi(it.id, it.label) },
+            canCreateChannel = state.canCreateChannel
+        )
+        if (picker.rowCount == 0) return
+        holder.updateSnapshot { it.copy(copyPicker = picker) }
     }
 }

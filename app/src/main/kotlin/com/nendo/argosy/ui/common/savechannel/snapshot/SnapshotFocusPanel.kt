@@ -129,8 +129,14 @@ private fun panelLine(subject: SnapshotPanelSubject): String = when (subject) {
             joinedFact(time, subject.tile.device?.label())
         }
     }
-    is SnapshotPanelSubject.Backup -> snapshotRelativeTime(subject.backup.savedAt).orEmpty()
+    is SnapshotPanelSubject.Backup -> snapshotBackupLine(subject.backup)
 }
+
+@Composable
+internal fun snapshotBackupLine(backup: SnapshotBackupUi): String = joinedFact(
+    snapshotRelativeTime(backup.savedAt),
+    if (backup.isOnDevice) stringResource(R.string.save_channels_backup_on_device) else null
+)
 
 @Composable
 private fun joinedFact(first: String?, second: String?): String = when {

@@ -54,6 +54,8 @@
     <string name="save_channels_detail_action_make_snapshot">建立快照</string>
     <string name="save_channels_copy_picker_title">複製到</string>
     <string name="save_channels_copy_picker_new_channel">新增存檔槽</string>
+    <string name="save_channels_copy_picker_this_device">本裝置</string>
+    <string name="save_channels_backup_on_device">在本裝置上</string>
 
     <string name="save_channels_menu_action_use_on_device">啟用</string>
     <string name="save_channels_menu_action_rename">重新命名</string>

@@ -724,6 +724,10 @@ class SnapshotSyncEngine @Inject constructor(
         return PackedSave.Packed(unit, cacheId)
     }
 
+    suspend fun unitFromHistory(row: SaveCacheEntity): SnapshotUnit? = withContext(Dispatchers.IO) {
+        unitFromCache(saveCacheManager.get().getCacheFile(row), row.saveFormat ?: SaveCacheEntity.FORMAT_NATIVE)
+    }
+
     private fun unitFromCache(file: File, format: String): SnapshotUnit? {
         if (!file.isFile || file.length() == 0L) return null
         if (!saveArchiver.hasHardcoreTrailer(file)) {

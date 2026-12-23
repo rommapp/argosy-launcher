@@ -113,7 +113,7 @@ private fun SnapshotSections(
                 item(key = ROW_BACKUPS_HEADER) {
                     SectionHeader(stringResource(R.string.save_channels_section_backups_title))
                 }
-                itemsIndexed(state.backups, key = { _, backup -> "$ROW_BACKUP_PREFIX${backup.saveId}" }) { index, backup ->
+                itemsIndexed(state.backups, key = { _, backup -> "$ROW_BACKUP_PREFIX${backup.key}" }) { index, backup ->
                     SnapshotBackupRow(
                         backup = backup,
                         coverPath = coverPath,
@@ -170,7 +170,7 @@ internal fun snapshotListKeys(state: SnapshotViewState): List<String> = buildLis
     if (state.canCreateChannel) add(ROW_NEW_CHANNEL)
     if (state.backups.isNotEmpty()) {
         add(ROW_BACKUPS_HEADER)
-        state.backups.forEach { add("$ROW_BACKUP_PREFIX${it.saveId}") }
+        state.backups.forEach { add("$ROW_BACKUP_PREFIX${it.key}") }
     }
     if (state.community.isNotEmpty()) {
         add(ROW_COMMUNITY_HEADER)
@@ -191,7 +191,7 @@ internal fun snapshotFocusedKey(state: SnapshotViewState): String? =
                 else -> open.focusedCard?.let { saveKey(open, it) } ?: channelKey(open.isMine, open.channelId)
             }
         }
-        is SnapshotStop.Backup -> state.backups.getOrNull(stop.index)?.let { "$ROW_BACKUP_PREFIX${it.saveId}" }
+        is SnapshotStop.Backup -> state.backups.getOrNull(stop.index)?.let { "$ROW_BACKUP_PREFIX${it.key}" }
     }
 
 private fun LazyListScope.channelRows(

@@ -62,7 +62,6 @@ import java.time.Instant
 import java.time.OffsetDateTime
 
 private val PICKER_MAX_HEIGHT = DimensionTokens.Layout.slotPickerListMaxHeight.dp
-private const val PICKER_NEW_CHANNEL_KEY = "new_channel"
 
 @Composable
 internal fun SnapshotOverlays(state: SnapshotViewState, coverPath: String?, actions: SnapshotViewActions) {
@@ -93,16 +92,14 @@ internal fun SnapshotOverlays(state: SnapshotViewState, coverPath: String?, acti
                 modifier = Modifier.heightIn(max = PICKER_MAX_HEIGHT),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
             ) {
-                val offset = if (picker.offersNewChannel) 1 else 0
-                if (picker.offersNewChannel) {
-                    item(key = PICKER_NEW_CHANNEL_KEY) {
-                        SnapshotOverlayRow(
-                            label = stringResource(R.string.save_channels_copy_picker_new_channel),
-                            isFocused = state.confirm == null && picker.isNewChannelFocused,
-                            onClick = { actions.tapOverlayRow(0) },
-                            icon = Icons.Filled.Add
-                        )
-                    }
+                val offset = picker.leadingRows.size
+                itemsIndexed(picker.leadingRows, key = { _, row -> row.name }) { index, row ->
+                    SnapshotOverlayRow(
+                        label = row.label(),
+                        isFocused = state.confirm == null && picker.focusIndex == index,
+                        onClick = { actions.tapOverlayRow(index) },
+                        icon = row.icon
+                    )
                 }
                 itemsIndexed(picker.targets, key = { _, target -> target.channelId }) { index, target ->
                     SnapshotOverlayRow(
@@ -321,6 +318,20 @@ private fun SnapshotDetailAction.label(): String = stringResource(
         SnapshotDetailAction.SHARE -> R.string.save_channels_detail_action_share
         SnapshotDetailAction.UNSHARE -> R.string.save_channels_detail_action_unshare
         SnapshotDetailAction.MAKE_SNAPSHOT -> R.string.save_channels_detail_action_make_snapshot
+    }
+)
+
+private val SnapshotCopyRow.icon: ImageVector
+    get() = when (this) {
+        SnapshotCopyRow.THIS_DEVICE -> Icons.Filled.PhoneAndroid
+        SnapshotCopyRow.NEW_CHANNEL -> Icons.Filled.Add
+    }
+
+@Composable
+private fun SnapshotCopyRow.label(): String = stringResource(
+    when (this) {
+        SnapshotCopyRow.THIS_DEVICE -> R.string.save_channels_copy_picker_this_device
+        SnapshotCopyRow.NEW_CHANNEL -> R.string.save_channels_copy_picker_new_channel
     }
 )
 

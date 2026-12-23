@@ -14,6 +14,9 @@ import com.nendo.argosy.data.sync.snapshot.SnapshotActionResult
 import com.nendo.argosy.data.sync.snapshot.SnapshotFailure
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelEntry
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelService
+import com.nendo.argosy.data.sync.snapshot.SnapshotLibrary
+import com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource
+import com.nendo.argosy.domain.usecase.savechannel.UseLocalSaveCopyUseCase
 import com.nendo.argosy.domain.usecase.savechannel.UseSnapshotChannelOnDeviceUseCase
 import com.nendo.argosy.hardware.SaveScreenshotCapture
 import com.nendo.argosy.ui.common.savechannel.SaveChannelStateHolder
@@ -34,7 +37,7 @@ sealed class SnapshotPush(val done: NotificationText) {
         SnapshotPush(NotificationText.Res(R.string.save_channels_notice_forked))
     class CopyOver(val snapshotId: Long, val target: RomMChannel) :
         SnapshotPush(NotificationText.Res(R.string.save_channels_notice_copied))
-    class MakeSnapshot(val channel: RomMChannel, val saveId: Long) :
+    class MakeSnapshot(val channel: RomMChannel, val source: SnapshotSaveSource) :
         SnapshotPush(NotificationText.Res(R.string.save_channels_notice_made_snapshot))
 }
 
@@ -47,6 +50,7 @@ class SnapshotActionRunner @Inject constructor(
     private val holder: SaveChannelStateHolder,
     private val service: SnapshotChannelService,
     private val useChannelOnDevice: UseSnapshotChannelOnDeviceUseCase,
+    private val useLocalSaveCopy: UseLocalSaveCopyUseCase,
     romMRepository: RomMRepository,
     saveScreenshots: SaveScreenshotCapture,
     private val notificationManager: NotificationManager
@@ -66,17 +70,18 @@ class SnapshotActionRunner @Inject constructor(
         focusDeviceChannel = true
         holder.state.update { it.copy(snapshot = SnapshotViewState(showsTimeline = showsTimeline)) }
         scope.launch {
-            service.cached(holder.currentGameId)?.let(::show)
+            service.cached(holder.currentGameId)?.let { show(it) }
             reload()
         }
     }
 
     private var focusDeviceChannel = false
 
-    private fun show(library: com.nendo.argosy.data.sync.snapshot.SnapshotLibrary) {
+    private suspend fun show(library: SnapshotLibrary) {
+        val localCopies = service.localCopies(holder.currentGameId, library)
         holder.snapshotLibrary.value = library
         holder.updateSnapshot { state ->
-            val applied = mapper.applyLibrary(state, library)
+            val applied = mapper.applyLibrary(state, library, localCopies)
             if (!focusDeviceChannel) return@updateSnapshot applied
             val index = applied.mine.indexOfFirst { it.channelId == library.deviceChannelId }
             if (index < 0) applied else applied.copy(stop = SnapshotStop.MineTiles, mineIndex = index)
@@ -129,10 +134,10 @@ class SnapshotActionRunner @Inject constructor(
         pending = null
     }
 
-    fun newChannel(scope: CoroutineScope, label: String, fromBackupId: Long?) {
+    fun newChannel(scope: CoroutineScope, label: String, from: SnapshotSaveSource?) {
         val romFileId = holder.snapshotLibrary.value?.romFileId ?: return
         call(scope, NotificationText.Res(R.string.save_channels_notice_created)) {
-            service.newChannel(romFileId, label, fromBackupId)
+            service.newChannel(romFileId, label, from)
         }
     }
 
@@ -232,6 +237,16 @@ class SnapshotActionRunner @Inject constructor(
         }
     }
 
+    fun useLocalCopy(scope: CoroutineScope, cacheId: Long, onSaveStatusChanged: (SaveStatusEvent) -> Unit) {
+        val emulatorId = holder.state.value.emulatorId ?: return
+        val channel = holder.state.value.activeChannel
+        call(scope, NotificationText.Res(R.string.ui_save_channel_notice_restored)) {
+            useLocalSaveCopy(holder.currentGameId, emulatorId, cacheId).also { result ->
+                if (result == SnapshotActionResult.Done) onSaveStatusChanged(SaveStatusEvent(channelName = channel, timestamp = null))
+            }
+        }
+    }
+
     private fun call(
         scope: CoroutineScope,
         done: NotificationText,
@@ -255,7 +270,7 @@ class SnapshotActionRunner @Inject constructor(
                 ?.let { service.copyOver(push.snapshotId, push.target, it, approve) }
                 ?: SnapshotActionResult.Failed(SnapshotFailure.NOT_FOUND)
             is SnapshotPush.MakeSnapshot -> romFileIdFor(push.channel)
-                ?.let { service.makeSnapshot(push.channel, push.saveId, it, approve) }
+                ?.let { service.makeSnapshot(push.channel, push.source, it, approve) }
                 ?: SnapshotActionResult.Failed(SnapshotFailure.NOT_FOUND)
         }
 

@@ -34,8 +34,14 @@ data class SnapshotLibrary(
     val mine: List<SnapshotChannelEntry>,
     val community: List<SnapshotChannelEntry>,
     val backups: List<RomMSave>,
-    val deviceChannelId: String?
+    val deviceChannelId: String?,
+    val serverSaves: ServerSaveKeys? = null
 )
+
+sealed interface SnapshotSaveSource {
+    data class ServerSave(val saveId: Long) : SnapshotSaveSource
+    data class LocalCopy(val cacheId: Long) : SnapshotSaveSource
+}
 
 enum class SnapshotFailure {
     OFFLINE,
@@ -67,7 +73,7 @@ sealed class SnapshotActionResult {
 /**
  * The channel view's data and actions on RomM's snapshot API, as RomM's web UI applies them:
  * restores, forks and copies are manifest-only pushes naming a parent, and a legacy save or a
- * backup becomes a snapshot through `copy_of`.
+ * backup becomes a snapshot through `copy_of`. A save only this device has is sent with its bytes.
  */
 @Singleton
 class SnapshotChannelService @Inject constructor(
@@ -80,7 +86,8 @@ class SnapshotChannelService @Inject constructor(
     private val pusher: SnapshotPusher,
     private val fileResolver: SnapshotFileResolver,
     private val saveScreenshots: SaveScreenshotCapture,
-    private val libraryCache: SnapshotLibraryCache
+    private val libraryCache: SnapshotLibraryCache,
+    private val localSaves: LocalSaveCopies
 ) {
     suspend fun isAvailable(gameId: Long): Boolean = engine.isEligible(gameId)
 
@@ -109,8 +116,13 @@ class SnapshotChannelService @Inject constructor(
             mine = channels.filter { it.isOwn }.map(::entry),
             community = channels.filter { !it.isOwn }.map { SnapshotChannelEntry(it, emptyList()) },
             backups = ownSaves.filter { it.channelId == null }.sortedByDescending { it.updatedAt },
-            deviceChannelId = deviceChannelId(gameId, file.id, channels)
+            deviceChannelId = deviceChannelId(gameId, file.id, channels),
+            serverSaves = ServerSaveKeys.of(saves)
         ).also { libraryCache.put(ownerUserId(), gameId, it) }
+    }
+
+    suspend fun localCopies(gameId: Long, library: SnapshotLibrary): List<LocalSaveCopy> = withContext(Dispatchers.IO) {
+        library.serverSaves?.let { localSaves.missingFrom(it, gameId) }.orEmpty()
     }
 
     suspend fun history(channelId: String, before: Long?): List<RomMSnapshot>? = withContext(Dispatchers.IO) {
@@ -144,13 +156,21 @@ class SnapshotChannelService @Inject constructor(
 
     suspend fun makeSnapshot(
         channel: RomMChannel,
-        saveId: Long,
+        source: SnapshotSaveSource,
         romFileId: Long,
         approveHardcoreDowngrade: Boolean = false
-    ): SnapshotActionResult =
-        push(intoChannel(channel, romFileId).put("save", JSONObject().put("copy_of", saveId)), approveHardcoreDowngrade)
+    ): SnapshotActionResult {
+        val manifest = intoChannel(channel, romFileId)
+        return when (source) {
+            is SnapshotSaveSource.ServerSave ->
+                push(manifest.put("save", JSONObject().put("copy_of", source.saveId)), approveHardcoreDowngrade)
+            is SnapshotSaveSource.LocalCopy ->
+                localSaves.withUnit(source.cacheId, manifest) { push(manifest, approveHardcoreDowngrade, it) }
+                    ?: SnapshotActionResult.Failed(SnapshotFailure.NOT_FOUND)
+        }
+    }
 
-    suspend fun newChannel(romFileId: Long, label: String, fromBackupId: Long?): SnapshotActionResult {
+    suspend fun newChannel(romFileId: Long, label: String, from: SnapshotSaveSource?): SnapshotActionResult {
         val api = apiClient.get().getApi() ?: return SnapshotActionResult.Offline
         val response = runCatchingCancellable { api.postChannel(RomMChannelCreate(romFileId, label)) }.getOrElse {
             Logger.warn(TAG, "[SaveSync] SNAPSHOT | creating channel $label failed: ${it.message}")
@@ -160,7 +180,7 @@ class SnapshotChannelService @Inject constructor(
             Logger.warn(TAG, "[SaveSync] SNAPSHOT | creating channel $label answered ${response.code()}")
             return SnapshotActionResult.Failed(SnapshotFailure.ofStatus(response.code()))
         }
-        return fromBackupId?.let { makeSnapshot(channel, it, romFileId) } ?: SnapshotActionResult.Done
+        return from?.let { makeSnapshot(channel, it, romFileId) } ?: SnapshotActionResult.Done
     }
 
     suspend fun setPinned(snapshotId: Long, pinned: Boolean): SnapshotActionResult =
@@ -199,12 +219,16 @@ class SnapshotChannelService @Inject constructor(
             .put("channel_id", channel.id)
             .put("expected_current_id", channel.currentSnapshotId ?: JSONObject.NULL)
 
-    private suspend fun push(manifest: JSONObject, approveHardcoreDowngrade: Boolean): SnapshotActionResult {
+    private suspend fun push(
+        manifest: JSONObject,
+        approveHardcoreDowngrade: Boolean,
+        save: SnapshotUnit? = null
+    ): SnapshotActionResult {
         val client = apiClient.get()
         val api = client.getApi() ?: return SnapshotActionResult.Offline
         val deviceId = client.getDeviceId() ?: return SnapshotActionResult.Offline
         if (approveHardcoreDowngrade) manifest.put("approve_hardcore_downgrade", true)
-        return when (val outcome = pusher.push(api, deviceId, manifest)) {
+        return when (val outcome = pusher.push(api, deviceId, manifest, save)) {
             is PushOutcome.Written -> {
                 manifest.optLong(PARENT_KEY, NO_PARENT).takeIf { it != NO_PARENT }
                     ?.let { saveScreenshots.carrySnapshotThumb(it, outcome.snapshot.id) }

@@ -54,6 +54,8 @@
     <string name="save_channels_detail_action_make_snapshot">Создать снимок</string>
     <string name="save_channels_copy_picker_title">Копировать в</string>
     <string name="save_channels_copy_picker_new_channel">Новый канал</string>
+    <string name="save_channels_copy_picker_this_device">Это устройство</string>
+    <string name="save_channels_backup_on_device">На этом устройстве</string>
 
     <string name="save_channels_menu_action_use_on_device">Активировать</string>
     <string name="save_channels_menu_action_rename">Переименовать</string>

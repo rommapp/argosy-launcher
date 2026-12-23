@@ -34,7 +34,7 @@ class SnapshotPanelSubjectTest {
         isHardcore = false
     )
 
-    private val backup = SnapshotBackupUi(saveId = 7, fileName = "old.srm", savedAt = null, thumbnailUrl = null)
+    private val backup = SnapshotBackupUi(source = com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource.ServerSave(7), fileName = "old.srm", savedAt = null, thumbnailUrl = null)
 
     private val open = SnapshotExpandedUi(
         channelId = "main",

@@ -1,0 +1,78 @@
+package com.nendo.argosy.data.sync.snapshot
+
+import com.nendo.argosy.data.local.dao.GameDao
+import com.nendo.argosy.data.local.entity.SaveCacheEntity
+import com.nendo.argosy.data.remote.romm.RomMSave
+import com.nendo.argosy.data.repository.ActiveSaveRepository
+import com.nendo.argosy.data.repository.SaveCacheManager
+import com.squareup.moshi.JsonClass
+import dagger.Lazy
+import org.json.JSONObject
+import java.time.Instant
+import javax.inject.Inject
+import javax.inject.Singleton
+
+data class LocalSaveCopy(val cacheId: Long, val fileName: String, val cachedAt: Instant)
+
+/**
+ * The ids and content hashes of every save a server holds for one game.
+ */
+@JsonClass(generateAdapter = true)
+data class ServerSaveKeys(val ids: List<Long>, val hashes: List<String>) {
+    fun has(row: SaveCacheEntity): Boolean = row.rommSaveId in ids || row.contentHash in hashes
+
+    companion object {
+        fun of(saves: List<RomMSave>) = ServerSaveKeys(saves.map { it.id }, saves.mapNotNull { it.contentHash }.distinct())
+    }
+}
+
+/**
+ * The saves in a game's history on this device that its RomM server doesn't have.
+ */
+@Singleton
+class LocalSaveCopies @Inject constructor(
+    private val saveCacheManager: Lazy<SaveCacheManager>,
+    private val activeSaveRepository: ActiveSaveRepository,
+    private val gameDao: GameDao,
+    private val engine: SnapshotSyncEngine,
+    private val emulatorStamper: SnapshotEmulatorStamper
+) {
+    /**
+     * Newest first, one per distinct save. The save in play is left out.
+     */
+    suspend fun missingFrom(server: ServerSaveKeys, gameId: Long): List<LocalSaveCopy> {
+        val cache = saveCacheManager.get()
+        val rows = cache.getCachesForGameOnce(gameId, activeSaveRepository.activeOwnerId())
+        val inPlay = rows.firstOrNull { it.isActive }
+        return rows
+            .filterNot { it.isActive || server.has(it) || (it.contentHash != null && it.contentHash == inPlay?.contentHash) }
+            .sortedByDescending { it.cachedAt }
+            .distinctBy { it.contentHash ?: it.cachePath }
+            .mapNotNull { row ->
+                cache.getCacheFile(row).takeIf { it.isFile }?.let { LocalSaveCopy(row.id, it.name, row.cachedAt) }
+            }
+    }
+
+    /**
+     * Runs [push] with the save in history row [cacheId] and [manifest] describing it. Null when
+     * the row or its file is gone.
+     */
+    suspend fun withUnit(
+        cacheId: Long,
+        manifest: JSONObject,
+        push: suspend (SnapshotUnit) -> SnapshotActionResult
+    ): SnapshotActionResult? {
+        val row = saveCacheManager.get().getCacheById(cacheId) ?: return null
+        val game = gameDao.getById(row.gameId) ?: return null
+        val unit = engine.unitFromHistory(row) ?: return null
+        return try {
+            manifest
+                .put("save", JSONObject().put("hash", unit.contentHash).put("shape", unit.shape).put("format", unit.format))
+                .put("is_hardcore", row.isHardcore)
+            emulatorStamper.stampFor(game, row.emulatorId).writeTo(manifest)
+            push(unit)
+        } finally {
+            unit.bytes.release()
+        }
+    }
+}

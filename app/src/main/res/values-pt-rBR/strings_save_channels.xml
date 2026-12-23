@@ -54,6 +54,8 @@
     <string name="save_channels_detail_action_make_snapshot">Criar snapshot</string>
     <string name="save_channels_copy_picker_title">Copiar para</string>
     <string name="save_channels_copy_picker_new_channel">Novo canal</string>
+    <string name="save_channels_copy_picker_this_device">Este dispositivo</string>
+    <string name="save_channels_backup_on_device">Neste dispositivo</string>
 
     <string name="save_channels_menu_action_use_on_device">Ativar</string>
     <string name="save_channels_menu_action_rename">Renomear</string>

@@ -54,6 +54,8 @@
     <string name="save_channels_detail_action_make_snapshot">स्नैपशॉट बनाएं</string>
     <string name="save_channels_copy_picker_title">यहाँ कॉपी करें</string>
     <string name="save_channels_copy_picker_new_channel">नया चैनल</string>
+    <string name="save_channels_copy_picker_this_device">यह डिवाइस</string>
+    <string name="save_channels_backup_on_device">इस डिवाइस पर</string>
 
     <string name="save_channels_menu_action_use_on_device">सक्रिय करें</string>
     <string name="save_channels_menu_action_rename">नाम बदलें</string>

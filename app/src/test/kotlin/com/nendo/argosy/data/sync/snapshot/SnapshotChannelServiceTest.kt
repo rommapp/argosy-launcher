@@ -46,9 +46,12 @@ class SnapshotChannelServiceTest {
             pusher = SnapshotPusher(moshi),
             fileResolver = SnapshotFileResolver(),
             saveScreenshots = screenshots,
-            libraryCache = mockk(relaxed = true)
+            libraryCache = mockk(relaxed = true),
+            localSaves = localSaves
         )
     }
+
+    private val localSaves = mockk<LocalSaveCopies>()
 
     private val screenshots = mockk<com.nendo.argosy.hardware.SaveScreenshotCapture>(relaxed = true)
     private val gameDao = mockk<com.nendo.argosy.data.local.dao.GameDao>(relaxed = true)
@@ -113,8 +116,12 @@ class SnapshotChannelServiceTest {
 
     private fun manifest(): JSONObject {
         assertEquals("a manifest-only push carries no file part", 1, parts.captured.size)
+        return manifestPart()
+    }
+
+    private fun manifestPart(): JSONObject {
         val buffer = Buffer()
-        parts.captured.single().body.writeTo(buffer)
+        parts.captured.first().body.writeTo(buffer)
         return JSONObject(buffer.readUtf8())
     }
 
@@ -143,9 +150,31 @@ class SnapshotChannelServiceTest {
 
     @Test
     fun `an older client's save becomes a snapshot by copy_of`() = runBlocking {
-        assertEquals(SnapshotActionResult.Done, service.makeSnapshot(channel, 1907, 99))
+        assertEquals(SnapshotActionResult.Done, service.makeSnapshot(channel, SnapshotSaveSource.ServerSave(1907), 99))
         assertEquals(1907L, manifest().getJSONObject("save").getLong("copy_of"))
         io.mockk.verify(exactly = 0) { screenshots.carrySnapshotThumb(any(), any()) }
+    }
+
+    @Test
+    fun `a save only this device has goes on top with its bytes`() = runBlocking {
+        val file = java.io.File.createTempFile("copy", ".srm").apply { writeBytes(byteArrayOf(1, 2)); deleteOnExit() }
+        val unit = SnapshotUnit(com.nendo.argosy.data.sync.SaveBytes.Stored(file), "copy.srm", "h", "h", "SINGLE", "native")
+        coEvery { localSaves.withUnit(5L, any(), any()) } coAnswers {
+            thirdArg<suspend (SnapshotUnit) -> SnapshotActionResult>().invoke(unit)
+        }
+
+        assertEquals(SnapshotActionResult.Done, service.makeSnapshot(channel, SnapshotSaveSource.LocalCopy(5L), 99))
+
+        assertEquals("c-default", manifestPart().getString("channel_id"))
+        assertEquals(42L, manifestPart().getLong("expected_current_id"))
+        assertTrue("a copy takes no states from a parent", !manifestPart().has("parent_snapshot_id"))
+        assertEquals(2, parts.captured.size)
+
+        coEvery { localSaves.withUnit(6L, any(), any()) } returns null
+        assertEquals(
+            SnapshotActionResult.Failed(SnapshotFailure.NOT_FOUND),
+            service.makeSnapshot(channel, SnapshotSaveSource.LocalCopy(6L), 99)
+        )
     }
 
     @Test

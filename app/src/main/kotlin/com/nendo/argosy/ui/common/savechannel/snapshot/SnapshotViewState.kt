@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.common.savechannel.snapshot
 
 import androidx.annotation.StringRes
+import com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource
 import com.nendo.argosy.ui.components.TextEntryFocus
 
 sealed interface SnapshotDeviceUi {
@@ -56,11 +57,18 @@ data class SnapshotExpandedUi(
 }
 
 data class SnapshotBackupUi(
-    val saveId: Long,
+    val source: SnapshotSaveSource,
     val fileName: String,
     val savedAt: String?,
     val thumbnailUrl: String?
-)
+) {
+    val key: String
+        get() = when (source) {
+            is SnapshotSaveSource.ServerSave -> "server_${source.saveId}"
+            is SnapshotSaveSource.LocalCopy -> "local_${source.cacheId}"
+        }
+    val isOnDevice: Boolean get() = source is SnapshotSaveSource.LocalCopy
+}
 
 data class SnapshotCoreStatesUi(val core: String, val slots: List<String>)
 
@@ -94,19 +102,26 @@ data class SnapshotPickTargetUi(val channelId: String, val label: String)
 
 sealed interface SnapshotCopySource {
     data class Snapshot(val snapshotId: Long) : SnapshotCopySource
-    data class Backup(val saveId: Long) : SnapshotCopySource
+    data class Backup(val save: SnapshotSaveSource) : SnapshotCopySource
 }
+
+enum class SnapshotCopyRow { THIS_DEVICE, NEW_CHANNEL }
 
 data class SnapshotCopyPickerUi(
     val source: SnapshotCopySource,
     val targets: List<SnapshotPickTargetUi>,
+    val canCreateChannel: Boolean = true,
     val focusIndex: Int = 0
 ) {
-    val offersNewChannel: Boolean get() = source is SnapshotCopySource.Backup
-    val rowCount: Int get() = targets.size + if (offersNewChannel) 1 else 0
-    val isNewChannelFocused: Boolean get() = offersNewChannel && focusIndex == 0
-    val focusedTarget: SnapshotPickTargetUi?
-        get() = targets.getOrNull(focusIndex - if (offersNewChannel) 1 else 0)
+    val leadingRows: List<SnapshotCopyRow>
+        get() = buildList {
+            if (source !is SnapshotCopySource.Backup) return@buildList
+            if (source.save is SnapshotSaveSource.LocalCopy) add(SnapshotCopyRow.THIS_DEVICE)
+            if (canCreateChannel) add(SnapshotCopyRow.NEW_CHANNEL)
+        }
+    val rowCount: Int get() = targets.size + leadingRows.size
+    val focusedLeadingRow: SnapshotCopyRow? get() = leadingRows.getOrNull(focusIndex)
+    val focusedTarget: SnapshotPickTargetUi? get() = targets.getOrNull(focusIndex - leadingRows.size)
 }
 
 enum class SnapshotLabelMode { NEW_CHANNEL, RENAME, FORK }
@@ -117,7 +132,7 @@ data class SnapshotLabelEntryUi(
     val channelId: String? = null,
     val snapshotId: Long? = null,
     val romFileId: Long? = null,
-    val backupSaveId: Long? = null,
+    val backup: SnapshotSaveSource? = null,
     @StringRes val error: Int? = null,
     val focus: TextEntryFocus = TextEntryFocus()
 )

@@ -4,8 +4,10 @@ import com.nendo.argosy.data.remote.romm.RomMChannel
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.remote.romm.RomMSnapshotDevice
+import com.nendo.argosy.data.sync.snapshot.LocalSaveCopy
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelEntry
 import com.nendo.argosy.data.sync.snapshot.SnapshotLibrary
+import com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource
 
 class SnapshotUiMapper(
     private val mediaUrl: (String?) -> String?,
@@ -41,10 +43,18 @@ class SnapshotUiMapper(
 
     fun backup(save: RomMSave): SnapshotBackupUi =
         SnapshotBackupUi(
-            saveId = save.id,
+            source = SnapshotSaveSource.ServerSave(save.id),
             fileName = save.fileName,
             savedAt = save.updatedAt,
             thumbnailUrl = mediaUrl(save.screenshot?.downloadPath)
+        )
+
+    private fun localBackup(copy: LocalSaveCopy): SnapshotBackupUi =
+        SnapshotBackupUi(
+            source = SnapshotSaveSource.LocalCopy(copy.cacheId),
+            fileName = copy.fileName,
+            savedAt = copy.cachedAt.toString(),
+            thumbnailUrl = null
         )
 
     fun snapshotCard(snapshot: RomMSnapshot, channel: RomMChannel): SnapshotCardUi =
@@ -87,7 +97,11 @@ class SnapshotUiMapper(
             .sortedBy { it.key }
             .map { (core, slots) -> SnapshotCoreStatesUi(core, slots.keys.toList()) }
 
-    fun applyLibrary(state: SnapshotViewState, library: SnapshotLibrary): SnapshotViewState {
+    fun applyLibrary(
+        state: SnapshotViewState,
+        library: SnapshotLibrary,
+        localCopies: List<LocalSaveCopy> = emptyList()
+    ): SnapshotViewState {
         val mine = library.mine.map { tile(it, library.deviceChannelId) }
         val community = library.community.map { tile(it, library.deviceChannelId) }
         val expanded = state.expanded?.takeIf { open ->
@@ -98,7 +112,7 @@ class SnapshotUiMapper(
             loadFailed = false,
             canCreateChannel = true,
             mine = mine,
-            backups = library.backups.map(::backup),
+            backups = localCopies.map(::localBackup) + library.backups.map(::backup),
             community = community,
             expanded = expanded,
             mineIndex = state.mineIndex.coerceIn(0, (mine.size - 1).coerceAtLeast(0)),

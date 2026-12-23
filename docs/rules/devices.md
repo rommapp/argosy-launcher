@@ -11,8 +11,9 @@ device give us? Is Argosy the home app?
 | App data | Some devices without root | Reach other apps' folders in Android/data, through the Unicode path or Shizuku. Good for saves, but no control over the system. |
 | Root | Rooted devices, and handhelds that can run commands as root, such as AYN, Retroid and Ayaneo | The full console experience. |
 
-1. Read the access Argosy has already found, through `RootShell` and `PrivilegedAccess`. A feature
-   never looks for root itself.
+1. Read the access Argosy has already found. `DeviceAccess.state` has the level and whether Argosy is
+   the home app, and tells a screen when either changes. Code that only runs a command asks
+   `RootShell`. A feature never looks for root itself.
 2. Never guess from the brand or model. A device without `su` can still have root.
 3. With root, use root first. Don't show a permission prompt or ask for accessibility access for
    something root can already do.

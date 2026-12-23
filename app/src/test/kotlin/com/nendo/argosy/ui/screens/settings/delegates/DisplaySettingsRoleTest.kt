@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
+import com.nendo.argosy.data.model.DeviceAccessState
 import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
@@ -23,6 +24,8 @@ class DisplaySettingsRoleTest {
         every { preferences } returns stored
     }
 
+    private val access = MutableStateFlow(DeviceAccessState())
+
     private val delegate = DisplaySettingsDelegate(
         displayPreferences = preferences,
         controlsPreferences = mockk(relaxed = true),
@@ -32,8 +35,22 @@ class DisplaySettingsRoleTest {
         ledController = mockk(relaxed = true),
         screenCaptureManager = mockk(relaxed = true),
         homeLayoutWriter = mockk(relaxed = true),
-        homeAppAvailability = mockk(relaxed = true)
+        homeAppAvailability = mockk(relaxed = true),
+        deviceAccess = mockk { every { state } returns access }
     )
+
+    @Test
+    fun `the home app row follows a change made in Android's settings`() = runTest {
+        delegate.observeDefaultHome(backgroundScope)
+        runCurrent()
+        assertEquals(false, delegate.state.value.isDefaultHome)
+
+        access.value = DeviceAccessState(isHomeApp = true)
+        runCurrent()
+
+        assertEquals(true, delegate.state.value.isDefaultHome)
+        assertEquals(true, delegate.isDefaultHome)
+    }
 
     @Test
     fun `a swap made outside Settings changes the Control Screen row`() = runTest {

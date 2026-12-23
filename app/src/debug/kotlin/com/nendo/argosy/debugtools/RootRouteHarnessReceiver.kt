@@ -18,6 +18,7 @@ class RootRouteHarnessReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.hasExtra(EXTRA_HIDE)) {
             PServerExecutor.hiddenForTesting = intent.getBooleanExtra(EXTRA_HIDE, false)
+            RootShell.checkRoutes()
         }
         android.util.Log.i(
             TAG,

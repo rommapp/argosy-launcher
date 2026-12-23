@@ -223,7 +223,7 @@ class QuickSettingsController(
         if (open) activity.state else flowOf(QuickActivityState())
     }
 
-    private val overlayRoot = MutableStateFlow(false)
+    private val overlayRoot = RootShell.routes.map { it.root }.distinctUntilChanged()
 
     val overlayPage = QuickOverlayPageController(overlayLayouts, wrapMode, scope) { state.value.overlay }
 
@@ -367,7 +367,6 @@ class QuickSettingsController(
             _focusIndex.update { 0 }
             _railFocused.update { false }
             quickFriends.resetFocus()
-            refreshOverlayRoot()
             loadDeviceSettings()
             refreshDisplayLevels()
             power.refreshRoute()
@@ -519,10 +518,6 @@ class QuickSettingsController(
 
     fun setSwapStartSelect(enabled: Boolean) {
         scope.launch { activeControllerProfiles.setSwapStartSelect(enabled) }
-    }
-
-    private fun refreshOverlayRoot() {
-        scope.launch(deviceDispatcher) { overlayRoot.update { RootShell.isAvailable } }
     }
 
     fun setOverlayEnabled(enabled: Boolean) {

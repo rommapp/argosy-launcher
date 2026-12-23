@@ -2,6 +2,9 @@ package com.nendo.argosy.util
 
 import android.content.Context
 import android.os.ParcelFileDescriptor
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 
 /**
@@ -25,6 +28,15 @@ object RootShell {
     data class Result(val exitCode: Int?, val output: List<String>) {
         val succeeded: Boolean get() = exitCode == 0
     }
+
+    data class Routes(val root: Boolean = false, val appData: Boolean = false)
+
+    private val _routes = MutableStateFlow(Routes())
+
+    /**
+     * The routes in use, as of the last [checkRoutes] or [adopt].
+     */
+    val routes: StateFlow<Routes> = _routes.asStateFlow()
 
     private const val WORK_DIR = "root-shell"
     private const val SCRIPT_NAME = "root-op.sh"
@@ -55,6 +67,19 @@ object RootShell {
     fun adopt(root: RootCommandRunner?, appData: AppDataShell?) {
         enabledRoot = root
         appDataShell = appData
+        publishRoutes()
+    }
+
+    /**
+     * Asks the vendor route to prove itself, then updates [routes]. Blocks on the route.
+     */
+    fun checkRoutes() {
+        PServerExecutor.checkRoot()
+        publishRoutes()
+    }
+
+    private fun publishRoutes() {
+        _routes.value = Routes(root = isAvailable, appData = appDataShell != null)
     }
 
     fun execute(command: String): kotlin.Result<String?> = when {

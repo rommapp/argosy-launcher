@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.delegates
 
+import com.nendo.argosy.data.access.DeviceAccess
 import com.nendo.argosy.data.cache.GradientPreset
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.preferences.GripReserveMode
@@ -86,7 +87,8 @@ class DisplaySettingsDelegate @Inject constructor(
     private val ledController: LEDController,
     private val screenCaptureManager: ScreenCaptureManager,
     private val homeLayoutWriter: HomeLayoutWriter,
-    private val homeAppAvailability: HomeAppAvailability
+    private val homeAppAvailability: HomeAppAvailability,
+    private val deviceAccess: DeviceAccess
 ) {
     private val _state = MutableStateFlow(DisplayState())
     val state: StateFlow<DisplayState> = _state.asStateFlow()
@@ -620,12 +622,11 @@ class DisplaySettingsDelegate @Inject constructor(
         }
     }
 
-    suspend fun isDefaultHome(): Boolean = homeAppAvailability.isDefaultHome()
+    val isDefaultHome: Boolean get() = deviceAccess.state.value.isHomeApp
 
-    fun refreshDefaultHome(scope: CoroutineScope) {
+    fun observeDefaultHome(scope: CoroutineScope) {
         scope.launch {
-            val isDefaultHome = homeAppAvailability.isDefaultHome()
-            _state.update { it.copy(isDefaultHome = isDefaultHome) }
+            deviceAccess.state.collect { access -> _state.update { it.copy(isDefaultHome = access.isHomeApp) } }
         }
     }
 

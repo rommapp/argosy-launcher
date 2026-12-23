@@ -6,6 +6,10 @@ import java.nio.charset.Charset
 
 object PServerExecutor {
 
+    private const val TAG = "PServerExecutor"
+    private const val USER_ID_COMMAND = "id -u"
+    private const val ROOT_USER_ID = 0
+
     private val binder: IBinder? by lazy {
         runCatching {
             val serviceManager = Class.forName("android.os.ServiceManager")
@@ -21,8 +25,28 @@ object PServerExecutor {
     @Volatile
     var hiddenForTesting: Boolean = false
 
+    @Volatile
+    private var refusesRoot: Boolean = false
+
     val isAvailable: Boolean
-        get() = binder != null && !hiddenForTesting
+        get() = binder != null && !refusesRoot && !hiddenForTesting
+
+    /**
+     * Runs a command to see whether the service really answers as root, which decides
+     * [isAvailable]. Blocks on the service.
+     */
+    fun checkRoot() {
+        if (binder == null) return
+        val answer = execute(USER_ID_COMMAND).recoverCatching { execute(USER_ID_COMMAND).getOrThrow() }
+        val refused = provesNoRoot(answer)
+        if (refused != refusesRoot) Logger.info(TAG, "PServer refusesRoot=$refused answer=$answer")
+        refusesRoot = refused
+    }
+
+    internal fun provesNoRoot(answer: Result<String?>): Boolean = answer.fold(
+        onSuccess = { userId -> userId?.trim()?.toIntOrNull()?.let { it != ROOT_USER_ID } ?: false },
+        onFailure = { true }
+    )
 
     fun execute(cmd: String): Result<String?> {
         val b = binder ?: return Result.failure(IllegalStateException("PServerBinder not available"))

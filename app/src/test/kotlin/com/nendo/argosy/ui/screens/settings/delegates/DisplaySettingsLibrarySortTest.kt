@@ -25,7 +25,8 @@ class DisplaySettingsLibrarySortTest {
         ledController = mockk(relaxed = true),
         screenCaptureManager = mockk(relaxed = true),
         homeLayoutWriter = mockk(relaxed = true),
-        homeAppAvailability = mockk(relaxed = true)
+        homeAppAvailability = mockk(relaxed = true),
+        deviceAccess = mockk(relaxed = true)
     )
 
     private fun shown() = delegate.state.value.let { it.librarySortOption to it.librarySortDescending }

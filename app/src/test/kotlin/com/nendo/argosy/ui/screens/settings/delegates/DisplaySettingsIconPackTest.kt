@@ -36,7 +36,8 @@ class DisplaySettingsIconPackTest {
             homeTileRepository = mockk(relaxed = true),
             syncPreferencesRepository = mockk(relaxed = true)
         ),
-        homeAppAvailability = mockk(relaxed = true)
+        homeAppAvailability = mockk(relaxed = true),
+        deviceAccess = mockk(relaxed = true)
     )
 
     private fun hydrate(selected: String?) {

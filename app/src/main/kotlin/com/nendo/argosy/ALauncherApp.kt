@@ -260,6 +260,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var privilegedAccess: com.nendo.argosy.data.access.PrivilegedAccess
 
     @Inject
+    lateinit var deviceAccess: com.nendo.argosy.data.access.DeviceAccess
+
+    @Inject
     lateinit var setupStateRepository: com.nendo.argosy.data.setup.SetupStateRepository
 
     @Inject
@@ -298,6 +301,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         appScope.launch { clientCertStore.initialize() }
         appScope.launch { com.nendo.argosy.hardware.pad.MutedPadDevices.watch(filesDir) }
         appScope.launch { com.nendo.argosy.core.input.VirtualPads.watch(filesDir) }
+        appScope.launch { com.nendo.argosy.util.RootShell.checkRoutes() }
         if (com.nendo.argosy.libretro.slot.GameSlots.isSlotProcess) {
             appScope.launch { applyStoredAbiOverride() }
             appScope.launch { customEmulatorRepository.reload() }
@@ -306,7 +310,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         clearForegroundFromEarlierProcess()
         val customEmulatorsLoaded = appScope.launch { customEmulatorRepository.reload() }
         trustedDefinitionUpdater.start(appScope)
-        appScope.launch { com.nendo.argosy.util.RootShell.isAvailable }
+        deviceAccess.start(appScope)
         appScope.launch { socialSyncCoordinator.discardQueueWithoutSocialAccount() }
         appScope.launch { variantFileCleanup.runOnce() }
         appScope.launch {

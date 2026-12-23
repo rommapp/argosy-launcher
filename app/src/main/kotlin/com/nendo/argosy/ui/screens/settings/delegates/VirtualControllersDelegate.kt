@@ -156,9 +156,10 @@ class VirtualControllersDelegate @Inject constructor(
     fun bind(scope: CoroutineScope) {
         this.scope = scope
         scope.launch {
-            val root = withContext(Dispatchers.IO) { RootShell.isAvailable }
-            val available = root && android.os.Process.is64Bit()
-            _state.update { it.copy(available = available, rootAvailable = root) }
+            RootShell.routes.collect { routes ->
+                val available = routes.root && android.os.Process.is64Bit()
+                _state.update { it.copy(available = available, rootAvailable = routes.root) }
+            }
         }
         scope.launch {
             combine(

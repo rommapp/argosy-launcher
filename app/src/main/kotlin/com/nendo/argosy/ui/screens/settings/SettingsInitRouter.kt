@@ -127,11 +127,10 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
         }
     }.launchIn(vm.viewModelScope)
 
-    vm.viewModelScope.launch {
-        val canDrag = !vm.context.isTelevision()
-        val hasRoot = withContext(Dispatchers.IO) { RootShell.isAvailable }
-        vm._uiState.update { it.copy(overlay = it.overlay.copy(canDrag = canDrag, hasRoot = hasRoot)) }
-    }
+    val canDrag = !vm.context.isTelevision()
+    RootShell.routes.onEach { routes ->
+        vm._uiState.update { it.copy(overlay = it.overlay.copy(canDrag = canDrag, hasRoot = routes.root)) }
+    }.launchIn(vm.viewModelScope)
 
     vm.emulatorDelegate.observeCoreUpdateCount().onEach { count ->
         vm.emulatorDelegate.updateCoreUpdatesAvailable(count)
@@ -791,7 +790,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
             quickPanelInEmulators = prefs.controls.quickPanelInEmulators,
             lockScreen = prefs.display.lockScreen,
             homeAppAvailable = prefs.display.homeAppAvailable,
-            isDefaultHome = vm.displayDelegate.isDefaultHome(),
+            isDefaultHome = vm.displayDelegate.isDefaultHome,
             preLaunchRecaps = prefs.app.preLaunchRecapsEnabled,
             monthlyRecap = prefs.app.monthlyRecapEnabled,
             notificationsEnabled = prefs.app.notificationsEnabled,

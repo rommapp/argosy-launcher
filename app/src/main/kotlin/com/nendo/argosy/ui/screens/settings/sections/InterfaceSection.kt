@@ -62,7 +62,6 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             viewModel.refreshUsageStatsPermission()
-            viewModel.refreshDefaultHome()
             viewModel.refreshArgosyKeyboard()
         }
     }

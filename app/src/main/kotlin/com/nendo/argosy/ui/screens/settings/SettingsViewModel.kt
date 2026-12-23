@@ -373,6 +373,7 @@ class SettingsViewModel @Inject constructor(
         displayDelegate.loadPreviewGame(viewModelScope)
         displayDelegate.observeScreenCapturePermission(viewModelScope)
         displayDelegate.observeDisplayRole(viewModelScope)
+        displayDelegate.observeDefaultHome(viewModelScope)
         permissionsDelegate.observeLockScreenArt(viewModelScope)
         permissionsDelegate.observePrivilegedAccess(viewModelScope)
         routeStartControllerDetectionPolling(this)
@@ -1185,7 +1186,6 @@ class SettingsViewModel @Inject constructor(
         displayDelegate.dismissAccessibilityPrompt()
         permissionsDelegate.openAccessibilitySettings()
     }
-    fun refreshDefaultHome() = displayDelegate.refreshDefaultHome(viewModelScope)
     fun refreshArgosyKeyboard() = argosyKeyboardDelegate.refreshStatus(viewModelScope)
     fun selectDsScreenLayout(
         orientation: com.nendo.argosy.data.preferences.DsScreenOrientation,

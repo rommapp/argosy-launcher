@@ -43,10 +43,6 @@ class HomeAppAvailability @Inject constructor(
         const val TAG = "HomeAppAvailability"
     }
 
-    suspend fun isDefaultHome(): Boolean = withContext(Dispatchers.IO) {
-        SecondaryHomeComponent.isDefaultHome(context)
-    }
-
     suspend fun setAvailable(available: Boolean): Boolean = withContext(Dispatchers.IO) {
         val isDefaultHome = SecondaryHomeComponent.isDefaultHome(context)
         val applied = HomeAppComponent.componentEnabled(available, isDefaultHome)

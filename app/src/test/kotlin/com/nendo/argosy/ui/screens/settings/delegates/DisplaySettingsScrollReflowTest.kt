@@ -45,7 +45,8 @@ class DisplaySettingsScrollReflowTest {
             homeTileRepository = homeTileRepository,
             syncPreferencesRepository = syncPreferences
         ),
-        homeAppAvailability = mockk(relaxed = true)
+        homeAppAvailability = mockk(relaxed = true),
+        deviceAccess = mockk(relaxed = true)
     )
 
     private fun start(grid: CustomGridConfig): HomeLayoutSettings {

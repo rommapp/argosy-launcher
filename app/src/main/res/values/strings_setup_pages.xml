@@ -27,9 +27,9 @@
     <string name="setup_screens_line">You can swap them any time.</string>
     <!-- Main button that moves to the next setup page. Verb. -->
     <string name="setup_screens_button_next">Next</string>
-    <!-- Role label on a screen card: this screen shows Argosy's menus. Noun, plural. -->
+    <!-- What the Control screen shows, under its name on a screen card. Noun, plural. -->
     <string name="setup_screens_role_menus">Menus</string>
-    <!-- Role label on a screen card: this screen shows games and game details. -->
+    <!-- What the Presentation screen shows, under its name on a screen card. -->
     <string name="setup_screens_role_games">Games and details</string>
     <!-- Footer hint beside the Select button glyph: swaps which screen shows menus. Verb phrase. -->
     <string name="setup_screens_footer_swap">Swap screens</string>
@@ -40,9 +40,9 @@
     <string name="setup_screens_swap_row">Swap screens</string>
     <!-- Heading on the presentation screen while the Screens page is open. -->
     <string name="setup_screens_companion_title">Your two screens</string>
-    <!-- What the games screen shows, under its role name on the presentation screen. -->
+    <!-- What the Presentation screen shows, under its name while setup runs on the other screen. -->
     <string name="setup_screens_companion_games_blurb">Box art, game info, achievements and media</string>
-    <!-- What the menus screen shows, under its role name on the presentation screen. -->
+    <!-- What the Control screen shows, under its name on the Presentation screen. -->
     <string name="setup_screens_companion_menus_blurb">Lists, settings and navigation</string>
 
     <!-- ===== Controller ===== -->

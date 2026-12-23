@@ -204,7 +204,7 @@ internal fun ScreenCard(
     perPixel: Dp,
     isFocused: Boolean,
     onClick: () -> Unit,
-    roleLabelRes: Int = screenRoleTitleRes(screen.role)
+    detailRes: Int? = null
 ) {
     val dimmed = screen.role == ScreenRole.OFF
     Box(
@@ -232,13 +232,25 @@ internal fun ScreenCard(
                 .align(Alignment.TopStart)
                 .padding(Dimens.spacingSm)
         )
-        Text(
-            text = stringResource(roleLabelRes),
-            style = LocalArgosyType.current.body,
-            color = LocalArgosyTheme.current.textPrimary,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(Dimens.spacingSm)
-        )
+        Column(
+            modifier = Modifier.padding(Dimens.spacingSm),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = stringResource(screenRoleTitleRes(screen.role)),
+                style = LocalArgosyType.current.body,
+                color = LocalArgosyTheme.current.textPrimary,
+                textAlign = TextAlign.Center
+            )
+            if (detailRes != null) {
+                Text(
+                    text = stringResource(detailRes),
+                    style = LocalArgosyType.current.caption,
+                    color = LocalArgosyTheme.current.textSecondary,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
     }
 }
 

@@ -13,6 +13,9 @@ import com.nendo.argosy.ui.screens.setup.components.ButtonCheckState
 import com.nendo.argosy.ui.screens.setup.components.PadReading
 import com.nendo.argosy.ui.screens.setup.components.SetupCompanionBody
 import com.nendo.argosy.ui.screens.setup.components.SetupScreenBlock
+import com.nendo.argosy.ui.screens.settings.sections.screenRoleTitleRes
+import com.nendo.argosy.ui.screens.setup.components.screenRoleBlurbRes
+import com.nendo.argosy.ui.screens.setup.components.screenRoleDetailRes
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -156,6 +159,18 @@ class SetupCompanionBodyTest {
             ),
             companion.body
         )
+    }
+
+    @Test
+    fun `setup uses the standard role names and describes only the two launcher screens`() {
+        assertEquals(R.string.settings_screens_role_primary, screenRoleTitleRes(ScreenRole.PRIMARY))
+        assertEquals(R.string.settings_screens_role_presentation, screenRoleTitleRes(ScreenRole.PRESENTATION))
+        assertEquals(R.string.setup_screens_role_menus, screenRoleDetailRes(ScreenRole.PRIMARY))
+        assertEquals(R.string.setup_screens_role_games, screenRoleDetailRes(ScreenRole.PRESENTATION))
+        listOf(ScreenRole.APP_TARGET, ScreenRole.OFF).forEach { role ->
+            assertEquals(null, screenRoleDetailRes(role))
+            assertEquals(null, screenRoleBlurbRes(role))
+        }
     }
 
     @Test

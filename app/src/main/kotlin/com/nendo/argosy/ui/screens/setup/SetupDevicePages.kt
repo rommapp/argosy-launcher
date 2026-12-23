@@ -82,7 +82,7 @@ import com.nendo.argosy.ui.screens.setup.components.SetupCompanionBody
 import com.nendo.argosy.ui.screens.setup.components.SetupCompanionState
 import com.nendo.argosy.ui.screens.setup.components.SetupScreenBlock
 import com.nendo.argosy.ui.screens.setup.components.SetupStepBody
-import com.nendo.argosy.ui.screens.setup.components.screenRoleLabelRes
+import com.nendo.argosy.ui.screens.setup.components.screenRoleDetailRes
 import com.nendo.argosy.ui.screens.setup.components.setupLabelStyle
 import com.nendo.argosy.ui.screens.setup.components.setupRowTitleStyle
 import com.nendo.argosy.ui.theme.AccentHue
@@ -254,7 +254,7 @@ private fun ColumnScope.ScreenSketch(screens: List<ScreenAssignment>, focus: Set
                     perPixel = perPixel,
                     isFocused = focus == SetupTarget.Screen(screen.key),
                     onClick = { viewModel.tap(SetupTarget.Screen(screen.key)) },
-                    roleLabelRes = screenRoleLabelRes(screen.role),
+                    detailRes = screenRoleDetailRes(screen.role),
                 )
             }
         }

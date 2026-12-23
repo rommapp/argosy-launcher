@@ -51,6 +51,7 @@ import com.nendo.argosy.ui.components.PermissionRow
 import com.nendo.argosy.ui.components.ScreenNumberBadge
 import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
+import com.nendo.argosy.ui.screens.settings.sections.screenRoleTitleRes
 import com.nendo.argosy.ui.screens.setup.AccessibilityContext
 import com.nendo.argosy.ui.screens.setup.AccessibilitySteps
 import com.nendo.argosy.ui.screens.setup.AccessibilityVariant
@@ -312,15 +313,17 @@ private fun ScreenBlock(block: SetupScreenBlock) {
         ScreenNumberBadge(number = block.number)
         Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
             Text(
-                text = stringResource(screenRoleLabelRes(block.role)),
+                text = stringResource(screenRoleTitleRes(block.role)),
                 style = LocalArgosyType.current.sectionTitle,
                 color = theme.textPrimary,
             )
-            Text(
-                text = stringResource(screenRoleBlurbRes(block.role)),
-                style = LocalArgosyType.current.row,
-                color = theme.textSecondary,
-            )
+            screenRoleBlurbRes(block.role)?.let { blurb ->
+                Text(
+                    text = stringResource(blurb),
+                    style = LocalArgosyType.current.row,
+                    color = theme.textSecondary,
+                )
+            }
         }
     }
 }
@@ -333,9 +336,15 @@ private fun CompanionContextText(content: @Composable () -> Unit) {
 }
 
 @StringRes
-fun screenRoleLabelRes(role: ScreenRole): Int =
-    if (role == ScreenRole.PRIMARY) R.string.setup_screens_role_menus else R.string.setup_screens_role_games
+internal fun screenRoleDetailRes(role: ScreenRole): Int? = when (role) {
+    ScreenRole.PRIMARY -> R.string.setup_screens_role_menus
+    ScreenRole.PRESENTATION -> R.string.setup_screens_role_games
+    ScreenRole.APP_TARGET, ScreenRole.OFF -> null
+}
 
 @StringRes
-private fun screenRoleBlurbRes(role: ScreenRole): Int =
-    if (role == ScreenRole.PRIMARY) R.string.setup_screens_companion_menus_blurb else R.string.setup_screens_companion_games_blurb
+internal fun screenRoleBlurbRes(role: ScreenRole): Int? = when (role) {
+    ScreenRole.PRIMARY -> R.string.setup_screens_companion_menus_blurb
+    ScreenRole.PRESENTATION -> R.string.setup_screens_companion_games_blurb
+    ScreenRole.APP_TARGET, ScreenRole.OFF -> null
+}

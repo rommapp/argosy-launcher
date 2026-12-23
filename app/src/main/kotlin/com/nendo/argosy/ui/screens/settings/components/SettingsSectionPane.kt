@@ -35,9 +35,8 @@ internal fun SettingsSectionPane(
 ) {
     val context = LocalContext.current
     val layout = section.layout
-    val shownRowsKey = section.shownRowsKey(uiState)
-    val items = remember(section, shownRowsKey) { layout.visibleItems(uiState) }
-    val groups = remember(section, shownRowsKey, context) { layout.buildSections(uiState, context) }
+    val items = remember(section, uiState) { layout.visibleItems(uiState) }
+    val groups = remember(section, items, context) { layout.buildSections(uiState, context) }
 
     SectionPaneLayout(
         items = items,

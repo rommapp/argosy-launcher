@@ -19,13 +19,11 @@ internal class SettingsGroup(
  * The rows of one settings section. Drawing, touch, gamepad input, focus limits and search all
  * read this list.
  *
- * [spacedGroups] puts a spacer above every group after the first. The pane rebuilds its drawn rows
- * only when [shownRowsKey] returns a different value; focus and input always use the live state.
+ * [spacedGroups] puts a spacer above every group after the first.
  */
 internal class SettingsSectionList(
     groups: List<SettingsGroup>,
-    spacedGroups: Boolean = false,
-    val shownRowsKey: (SettingsUiState) -> Any = { Unit }
+    spacedGroups: Boolean = false
 ) {
     val layout: SettingsLayout<SettingsItem, SettingsUiState>
 

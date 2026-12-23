@@ -59,7 +59,6 @@ import com.nendo.argosy.ui.screens.settings.routeAdjustHomeLayoutField
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 internal val homeScreenSettings = SettingsSectionList(
-    shownRowsKey = { shownHomeRowsKey(it.display) },
     groups = listOf(
         SettingsGroup(
             key = "layout",
@@ -345,17 +344,6 @@ private fun artLayerSlider(
     stepSize = SettingsInputHandler.SLIDER_STEP,
     change = change,
     visibleWhen = { showsArtLayer(it.display) }
-)
-
-private fun shownHomeRowsKey(display: DisplayState): List<Any> = listOf(
-    display.useGameBackground,
-    display.videoWallpaperEnabled,
-    display.videoWallpaperStyle,
-    display.surfaceBackdrop.enabled,
-    display.homeBackgroundMode,
-    display.homeLayout.selected,
-    display.box3dCapableGames,
-    display.homeLayout.boxArt3d
 )
 
 private fun showsArtLayer(display: DisplayState): Boolean =

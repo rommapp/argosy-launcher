@@ -232,6 +232,7 @@ public:
 private:
     bool unserializeStateWithPolicy(int8_t *data, size_t size, StateLoadPolicy policy);
     void updateAudioSampleRateMultiplier();
+    void refreshAudioTiming();
     float findDefaultAspectRatio(const retro_system_av_info &system_av_info);
     void afterGameLoad();
     void refreshTimingFromCoreIfFollowingGeometry();

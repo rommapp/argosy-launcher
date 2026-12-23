@@ -42,3 +42,12 @@ target_include_directories(achievement_tests PRIVATE
 )
 
 target_sources(achievement_tests PRIVATE ${RCHEEVOS_SOURCES})
+
+add_executable(fpssync_tests
+    fpssync_test.cpp
+    ../fpssync.cpp
+)
+
+target_include_directories(fpssync_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/..
+)

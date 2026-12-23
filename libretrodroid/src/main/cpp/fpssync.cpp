@@ -17,7 +17,11 @@
 
 #include <cmath>
 #include "fpssync.h"
+#ifdef HOST_BUILD
+#include "tests/log_host.h"
+#else
 #include "log.h"
+#endif
 
 namespace libretrodroid {
 
@@ -45,9 +49,21 @@ FPSSync::FPSSync(double contentRefreshRate, double screenRefreshRate, bool force
     this->contentRefreshRate = contentRefreshRate;
     this->screenRefreshRate = screenRefreshRate;
     this->forceSoftwareTiming = forceSoftwareTiming;
-    this->useVSync = !forceSoftwareTiming && std::abs(contentRefreshRate - screenRefreshRate) < FPS_TOLERANCE;
+    this->useVSync = shouldUseVSync();
     this->sampleInterval = std::chrono::microseconds((long) ((1000000L / contentRefreshRate)));
     reset();
+}
+
+double FPSSync::gameRefreshRate() const {
+    return blackFrameInsertion ? screenRefreshRate / 2.0 : screenRefreshRate;
+}
+
+bool FPSSync::matchesScreen() const {
+    return std::abs(contentRefreshRate - gameRefreshRate()) < FPS_TOLERANCE;
+}
+
+bool FPSSync::shouldUseVSync() const {
+    return !forceSoftwareTiming && (blackFrameInsertion || matchesScreen());
 }
 
 void FPSSync::start() {
@@ -60,7 +76,7 @@ void FPSSync::reset() {
 }
 
 double FPSSync::getTimeStretchFactor() {
-    return useVSync ? contentRefreshRate / screenRefreshRate : 1.0;
+    return useVSync && matchesScreen() ? contentRefreshRate / gameRefreshRate() : 1.0;
 }
 
 void FPSSync::wait() {
@@ -73,14 +89,9 @@ void FPSSync::wait() {
     std::this_thread::sleep_until(lastFrame);
 }
 
-void FPSSync::setExternalTimingControl(bool enabled) {
-    if (forceSoftwareTiming) {
-        useVSync = false;
-    } else if (enabled) {
-        useVSync = true;
-    } else {
-        useVSync = std::abs(contentRefreshRate - screenRefreshRate) < FPS_TOLERANCE;
-    }
+void FPSSync::setBlackFrameInsertion(bool enabled) {
+    blackFrameInsertion = enabled;
+    useVSync = shouldUseVSync();
     reset();
 }
 
@@ -88,7 +99,7 @@ void FPSSync::updateContentRefreshRate(double newContentRefreshRate) {
     LOGI("Updating content refresh rate from %f to %f", contentRefreshRate, newContentRefreshRate);
     contentRefreshRate = newContentRefreshRate;
     sampleInterval = std::chrono::microseconds((long) ((1000000L / contentRefreshRate)));
-    useVSync = !forceSoftwareTiming && std::abs(contentRefreshRate - screenRefreshRate) < FPS_TOLERANCE;
+    useVSync = shouldUseVSync();
     reset();
 }
 

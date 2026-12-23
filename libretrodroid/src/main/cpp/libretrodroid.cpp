@@ -93,6 +93,14 @@ void LibretroDroid::updateAudioSampleRateMultiplier() {
     }
 }
 
+void LibretroDroid::refreshAudioTiming() {
+    if (!audio || !fpsSync) return;
+    double fps = Environment::getInstance().getGameTimingFps();
+    double sampleRate = Environment::getInstance().getGameTimingSampleRate() * fpsSync->getTimeStretchFactor();
+    audio->updateTiming((int32_t) std::lround(sampleRate), fps);
+    updateAudioSampleRateMultiplier();
+}
+
 // TODO... Do we really need this?
 void LibretroDroid::resetGlobalVariables() {
     core = nullptr;
@@ -867,18 +875,8 @@ void LibretroDroid::step() {
     if (audio && fpsSync && Environment::getInstance().isGameTimingUpdated()) {
         Environment::getInstance().clearGameTimingUpdated();
 
-        double newFps = Environment::getInstance().getGameTimingFps();
-        double newSampleRate = Environment::getInstance().getGameTimingSampleRate();
-
-        fpsSync->updateContentRefreshRate(newFps);
-
-        if (bfiEnabled) {
-            fpsSync->setExternalTimingControl(true);
-        }
-
-        double effectiveSampleRate = newSampleRate * fpsSync->getTimeStretchFactor();
-        audio->updateTiming((int32_t) std::lround(effectiveSampleRate), newFps);
-        updateAudioSampleRateMultiplier();
+        fpsSync->updateContentRefreshRate(Environment::getInstance().getGameTimingFps());
+        refreshAudioTiming();
     }
 }
 
@@ -952,14 +950,8 @@ void LibretroDroid::stepForNetplay() {
     if (audio && fpsSync && Environment::getInstance().isGameTimingUpdated()) {
         Environment::getInstance().clearGameTimingUpdated();
 
-        double newFps = Environment::getInstance().getGameTimingFps();
-        double newSampleRate = Environment::getInstance().getGameTimingSampleRate();
-
-        fpsSync->updateContentRefreshRate(newFps);
-
-        double effectiveSampleRate = newSampleRate * fpsSync->getTimeStretchFactor();
-        audio->updateTiming((int32_t) std::lround(effectiveSampleRate), newFps);
-        updateAudioSampleRateMultiplier();
+        fpsSync->updateContentRefreshRate(Environment::getInstance().getGameTimingFps());
+        refreshAudioTiming();
     }
 }
 
@@ -1163,12 +1155,14 @@ void LibretroDroid::setImmersiveModeEnabled(bool enabled) {
 }
 
 void LibretroDroid::setBlackFrameInsertion(bool enabled) {
+    bool changed = bfiEnabled != enabled;
     bfiEnabled = enabled;
     if (video) {
         video->setBlackFrameInsertion(enabled);
     }
-    if (fpsSync) {
-        fpsSync->setExternalTimingControl(enabled);
+    if (fpsSync && changed) {
+        fpsSync->setBlackFrameInsertion(enabled);
+        refreshAudioTiming();
     }
 }
 
@@ -1312,7 +1306,7 @@ void LibretroDroid::afterGameLoad() {
     Environment::getInstance().clearGameTimingUpdated();
 
     if (bfiEnabled) {
-        fpsSync->setExternalTimingControl(true);
+        fpsSync->setBlackFrameInsertion(true);
     }
 
     double inputSampleRate = system_av_info.timing.sample_rate * fpsSync->getTimeStretchFactor();

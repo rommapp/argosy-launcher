@@ -35,14 +35,18 @@ public:
     unsigned advanceFrames();
     void wait();
     double getTimeStretchFactor();
-    void setExternalTimingControl(bool enabled);
+    void setBlackFrameInsertion(bool enabled);
     void updateContentRefreshRate(double newContentRefreshRate);
 private:
+    double gameRefreshRate() const;
+    bool matchesScreen() const;
+    bool shouldUseVSync() const;
 
     double screenRefreshRate;
     double contentRefreshRate;
     bool useVSync;
     bool forceSoftwareTiming;
+    bool blackFrameInsertion = false;
     const double FPS_TOLERANCE = 5;
 
     const TimePoint MIN_TIME = TimePoint::min();

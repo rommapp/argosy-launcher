@@ -16,8 +16,8 @@ import com.nendo.argosy.ui.dualscreen.CompanionDetail
 import com.nendo.argosy.ui.screens.home.HomeMediaUi
 import com.nendo.argosy.ui.screens.home.toHomeMediaUi
 import com.nendo.argosy.ui.screens.media.MediaLibraryUi
+import com.nendo.argosy.ui.screens.media.companionDetailOf
 import com.nendo.argosy.ui.screens.media.delegates.MediaItemMenu
-import com.nendo.argosy.ui.screens.media.toCompanionDetail
 import com.nendo.argosy.ui.screens.media.toMediaItemUi
 import com.nendo.argosy.ui.screens.media.toMediaLibraryUi
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -417,10 +417,9 @@ class HomeMediaDelegate @Inject constructor(
     }
 
     suspend fun companionDetailOf(media: HomeMediaUi): CompanionDetail? {
-        val item = mediaRepository.getItem(media.itemId) ?: return null
-        return item
-            .toMediaItemUi(mediaRepository, mediaRepository.getUserData(media.itemId), availabilityVerifier.availability.value)
-            .toCompanionDetail(context)
+        val entity = mediaRepository.getItem(media.itemId) ?: return null
+        val item = entity.toMediaItemUi(mediaRepository, mediaRepository.getUserData(media.itemId))
+        return mediaRepository.companionDetailOf(item, context)
     }
 
     fun openMenu(media: HomeMediaUi) =

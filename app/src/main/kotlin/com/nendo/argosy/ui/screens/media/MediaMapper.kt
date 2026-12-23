@@ -124,6 +124,22 @@ fun MediaItemUi.toCompanionDetail(context: Context): CompanionDetail =
         facts = companionFacts(context).map { (label, value) -> CompanionFact(context.getString(label), value) }
     )
 
+/**
+ * [item] as the presentation screen describes it, with an episode's missing description, genres,
+ * studio and age rating taken from its show.
+ */
+suspend fun MediaRepository.companionDetailOf(item: MediaItemUi, context: Context): CompanionDetail {
+    val show = item.seriesId?.takeIf { it != item.itemId }?.let { getItem(it) }?.toMediaItemUi(this, userData = null)
+    return item.filledFrom(show).toCompanionDetail(context)
+}
+
+internal fun MediaItemUi.filledFrom(show: MediaItemUi?): MediaItemUi = if (show == null) this else copy(
+    overview = overview ?: show.overview,
+    genres = genres ?: show.genres,
+    studios = studios ?: show.studios,
+    officialRating = officialRating ?: show.officialRating
+)
+
 private fun MediaItemUi.companionFacts(context: Context): List<Pair<Int, String>> = listOfNotNull(
     year?.let { R.string.media_companion_fact_year to it.toString() },
     childCount?.takeIf { isSeries && it > 0 }?.let { R.string.media_companion_fact_seasons to it.toString() },

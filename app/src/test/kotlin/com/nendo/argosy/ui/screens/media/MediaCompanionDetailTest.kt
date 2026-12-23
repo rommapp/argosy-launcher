@@ -60,6 +60,28 @@ class MediaCompanionDetailTest {
     }
 
     @Test
+    fun `an episode borrows only what it doesn't have from its show`() {
+        val show = film.copy(itemId = "show", overview = "About the show", communityRating = 8f, year = 1970)
+        val episode = MediaItemUi(
+            itemId = "episode",
+            title = "Episode",
+            posterUrl = "",
+            backdropUrl = "",
+            thumbUrl = "",
+            genres = "Comedy",
+            year = 1984
+        )
+        val filled = episode.filledFrom(show)
+
+        assertEquals("About the show", filled.overview)
+        assertEquals("Comedy", filled.genres)
+        assertEquals("First, Second", filled.studios)
+        assertEquals(1984, filled.year)
+        assertEquals(null, filled.communityRating)
+        assertEquals("Its own", episode.copy(overview = "Its own").filledFrom(show).overview)
+    }
+
+    @Test
     fun `a title with nothing known has no facts`() {
         val bare = MediaItemUi(itemId = "a", title = "A", posterUrl = "", backdropUrl = "", thumbUrl = "")
 

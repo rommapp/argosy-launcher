@@ -20,12 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.PresentationStyle
 import com.nendo.argosy.ui.theme.AspectRatioClass
 import com.nendo.argosy.ui.theme.Dimens
@@ -49,8 +48,7 @@ fun CompanionDetailScreen(
     style: PresentationStyle = PresentationStyle(),
     bottomInset: Dp = 0.dp,
     backgroundBlur: Int = 0,
-    onVideoPlayingChange: (Boolean) -> Unit = {},
-    footerHints: @Composable (() -> Unit)? = null
+    onVideoPlayingChange: (Boolean) -> Unit = {}
 ) {
     if (detail.isGameTitle) {
         GameShowcase(
@@ -64,6 +62,7 @@ fun CompanionDetailScreen(
         return
     }
     val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
     val isWideDisplay = LocalUiScale.current.aspectRatioClass.let {
         it == AspectRatioClass.WIDE || it == AspectRatioClass.ULTRA_WIDE
     }
@@ -124,7 +123,7 @@ fun CompanionDetailScreen(
                 detail.subtitle?.let { subtitle ->
                     Text(
                         text = subtitle,
-                        style = LocalArgosyType.current.body,
+                        style = if (isWideDisplay) type.row else type.body,
                         color = theme.accentInk,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -132,7 +131,7 @@ fun CompanionDetailScreen(
                 }
                 Text(
                     text = detail.title,
-                    style = LocalArgosyType.current.hero,
+                    style = type.hero,
                     color = theme.textPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -146,14 +145,14 @@ fun CompanionDetailScreen(
                             Column {
                                 Text(
                                     text = fact.label,
-                                    style = LocalArgosyType.current.caption,
+                                    style = if (isWideDisplay) type.body else type.caption,
                                     color = theme.textFaint,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = fact.value,
-                                    style = LocalArgosyType.current.row,
+                                    style = if (isWideDisplay) type.sectionTitle else type.row,
                                     color = theme.textPrimary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -165,7 +164,7 @@ fun CompanionDetailScreen(
                 detail.overview?.let { overview ->
                     Text(
                         text = overview,
-                        style = LocalArgosyType.current.body,
+                        style = if (isWideDisplay) type.row.copy(fontWeight = FontWeight.Normal) else type.body,
                         color = theme.textSecondary,
                         maxLines = if (isWideDisplay) OVERVIEW_LINES_WIDE else OVERVIEW_LINES_NARROW,
                         overflow = TextOverflow.Ellipsis,
@@ -174,62 +173,11 @@ fun CompanionDetailScreen(
                 }
             }
         }
-
-        footerHints?.let { hints ->
-            Box(modifier = Modifier.align(Alignment.BottomCenter)) { hints() }
-        }
     }
 }
 
 private const val ART_WEIGHT = 0.4f
 private const val TEXT_WEIGHT = 1f
-/**
- * What the buttons do on the screen being driven, spelled out on the screen describing it.
- *
- * The showcase takes no input of its own, so these name the other screen's actions; a viewer
- * looking at the description still needs to be told what pressing A over there will do.
- */
-@Composable
-fun companionDetailHints(
-    detail: CompanionDetail,
-    viewMode: String = ""
-): List<Pair<com.nendo.argosy.ui.components.InputButton, String>> = when {
-    detail.isGameTitle -> listOf(
-        com.nendo.argosy.ui.components.InputButton.A to
-            stringResource(R.string.dual_detail_hint_game_open),
-        com.nendo.argosy.ui.components.InputButton.B to
-            stringResource(R.string.dual_detail_hint_game_back)
-    )
-    viewMode == "MEDIA_GRID" -> listOf(
-        com.nendo.argosy.ui.components.InputButton.Y to
-            stringResource(R.string.dual_detail_hint_media_grid_resume),
-        com.nendo.argosy.ui.components.InputButton.X to
-            stringResource(R.string.dual_detail_hint_media_grid_options),
-        com.nendo.argosy.ui.components.InputButton.A to
-            stringResource(R.string.dual_detail_hint_media_grid_play),
-        com.nendo.argosy.ui.components.InputButton.B to
-            stringResource(R.string.dual_detail_hint_media_grid_back)
-    )
-    viewMode == "MEDIA_INFO" -> listOf(
-        com.nendo.argosy.ui.components.InputButton.DPAD_HORIZONTAL to
-            stringResource(R.string.dual_detail_hint_media_info_season),
-        com.nendo.argosy.ui.components.InputButton.A to
-            stringResource(R.string.dual_detail_hint_media_info_watch),
-        com.nendo.argosy.ui.components.InputButton.B to
-            stringResource(R.string.dual_detail_hint_media_info_back)
-    )
-    else -> listOf(
-        com.nendo.argosy.ui.components.InputButton.Y to
-            stringResource(R.string.dual_detail_hint_default_favorite),
-        com.nendo.argosy.ui.components.InputButton.X to
-            stringResource(R.string.dual_detail_hint_default_options),
-        com.nendo.argosy.ui.components.InputButton.A to
-            stringResource(R.string.dual_detail_hint_default_play),
-        com.nendo.argosy.ui.components.InputButton.B to
-            stringResource(R.string.dual_detail_hint_default_back)
-    )
-}
-
 private const val SCRIM_TOP_ALPHA = 0.55f
 private const val SCRIM_BOTTOM_ALPHA = 0.92f
 private const val WIDE_ART_HEIGHT = 0.72f

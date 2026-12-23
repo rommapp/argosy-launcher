@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
@@ -429,21 +430,20 @@ class MediaLibraryViewModel @Inject constructor(
             _uiState
                 .map { it.focusedItem }
                 .distinctUntilChanged()
-                .collect { publishCompanionDetail(it) }
+                .collectLatest(::publishCompanionDetail)
         }
     }
 
     fun republishCompanionDetail() {
         isDescribing = true
-        publishCompanionDetail(_uiState.value.focusedItem)
+        viewModelScope.launch { publishCompanionDetail(_uiState.value.focusedItem) }
     }
 
-    private fun publishCompanionDetail(item: MediaItemUi?) {
+    private suspend fun publishCompanionDetail(item: MediaItemUi?) {
         if (!isDescribing) return
-        DualScreenManagerHolder.instance?.setCompanionDetail(
-            companionOwner,
-            item?.toCompanionDetail(context)
-        )
+        val detail = item?.let { mediaRepository.companionDetailOf(it, context) }
+        if (!isDescribing || item?.itemId != _uiState.value.focusedItem?.itemId) return
+        DualScreenManagerHolder.instance?.setCompanionDetail(companionOwner, detail)
     }
 
     fun clearCompanionDetail() {

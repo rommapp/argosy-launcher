@@ -45,6 +45,7 @@ class RomMLibrarySyncChangesTest {
     private val steamLibrarySync: RomMSteamLibrarySync = mockk(relaxed = true)
     private lateinit var database: ALauncherDatabase
     private lateinit var service: RomMLibrarySyncService
+    private val pace = LibrarySyncPace(playingPauseMs = 0L)
 
     private val platform = RomMPlatform(id = 1L, slug = "snes", name = "SNES", fsSlug = "snes", romCount = 1)
 
@@ -141,7 +142,8 @@ class RomMLibrarySyncChangesTest {
             variantFileCleanup = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             gameScreenshotDao = mockk(relaxed = true),
-            steamLibrarySync = steamLibrarySync
+            steamLibrarySync = steamLibrarySync,
+            pace = pace
         )
     }
 
@@ -587,7 +589,44 @@ class RomMLibrarySyncChangesTest {
         coVerify { preferencesRepository.setRommChangesWatermark(recorded.captured) }
     }
 
+    @Test
+    fun `a changes pass that outlasts the game asks for every rom once`() = runTest {
+        val requests = serveRomsAndQuitTheGameAfterTheFirstPage()
+
+        service.syncLibraryChanges(since)
+
+        assertEquals(listOf("50" to "0", "100" to "50"), requests)
+    }
+
+    @Test
+    fun `a full pass that outlasts the game asks for every rom once`() = runTest {
+        coEvery { preferencesRepository.getSyncResumeGeneration() } returns null
+        val requests = serveRomsAndQuitTheGameAfterTheFirstPage()
+
+        service.syncLibrary()
+
+        assertEquals(listOf("50" to "0", "100" to "50"), requests)
+    }
+
+    private fun serveRomsAndQuitTheGameAfterTheFirstPage(): List<Pair<String?, String?>> {
+        val requests = mutableListOf<Pair<String?, String?>>()
+        val roms = (1L..ROMS_ON_SERVER).map { rom(id = it) }
+        pace.slowForPlay(true)
+        coEvery { api.getRoms(any()) } answers {
+            val params = firstArg<Map<String, String>>()
+            val limit = params.getValue("limit")
+            val offset = params.getValue("offset")
+            requests += limit to offset
+            pace.slowForPlay(false)
+            Response.success(
+                RomMRomPage(items = roms.drop(offset.toInt()).take(limit.toInt()), total = roms.size)
+            )
+        }
+        return requests
+    }
+
     private companion object {
         const val OWNER = 5L
+        const val ROMS_ON_SERVER = 120L
     }
 }

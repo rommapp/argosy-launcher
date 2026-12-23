@@ -141,6 +141,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var imageCacheManager: com.nendo.argosy.data.cache.ImageCacheManager
 
     @Inject
+    lateinit var librarySyncPace: com.nendo.argosy.data.remote.romm.LibrarySyncPace
+
+    @Inject
     lateinit var coreCrashController: CoreCrashController
 
     @Inject
@@ -385,7 +388,10 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             playSessionTracker.activeSession
                 .map { it != null }
                 .distinctUntilChanged()
-                .collect(imageCacheManager::holdForPlay)
+                .collect { isPlaying ->
+                    imageCacheManager.holdForPlay(isPlaying)
+                    librarySyncPace.slowForPlay(isPlaying)
+                }
         }
         appScope.launch {
             customEmulatorsLoaded.join()

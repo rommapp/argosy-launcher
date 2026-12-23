@@ -54,7 +54,6 @@ import kotlinx.coroutines.delay
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private const val SYNC_PAGE_SIZE = 100
 private const val UNSEEN_PATH_IS_PRESENT = true
 private const val SYNC_RESUME_TTL_HOURS = 24L
 private const val PLATFORM_FETCH_ATTEMPTS = 3
@@ -102,7 +101,8 @@ class RomMLibrarySyncService @Inject constructor(
     private val variantFileCleanup: com.nendo.argosy.data.emulator.VariantFileCleanup,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
     private val gameScreenshotDao: com.nendo.argosy.data.local.dao.GameScreenshotDao,
-    private val steamLibrarySync: RomMSteamLibrarySync
+    private val steamLibrarySync: RomMSteamLibrarySync,
+    private val pace: LibrarySyncPace = LibrarySyncPace()
 ) {
     private val api: RomMApi? get() = connectionManager.getApi()
     private val syncMutex = Mutex()
@@ -204,9 +204,10 @@ class RomMLibrarySyncService @Inject constructor(
             var offset = 0
             var fetched = 0
             while (true) {
+                val pageSize = pace.nextPageSize()
                 val response = currentApi.getRoms(
                     apiClient.buildRomsQueryParams(
-                        limit = SYNC_PAGE_SIZE,
+                        limit = pageSize,
                         offset = offset,
                         includeFiles = true,
                         updatedAfter = queryFrom
@@ -231,10 +232,10 @@ class RomMLibrarySyncService @Inject constructor(
                     touchedStorageIds += storagePlatformId(platform)
                     syncRomInBatch(rom, filters, scope, batch, inPageTransaction, paths)
                 }
-                if (page.items.size < SYNC_PAGE_SIZE) break
+                if (page.items.size < pageSize) break
                 val total = page.total
                 if (total != null && fetched >= total) break
-                offset += SYNC_PAGE_SIZE
+                offset += pageSize
             }
 
             consolidateMultiDiscGames(currentApi, batch.multiDiscGroups, scope)
@@ -1621,10 +1622,11 @@ class RomMLibrarySyncService @Inject constructor(
         val storageId = storagePlatformId(platform)
 
         while (true) {
+            val pageSize = pace.nextPageSize()
             val romsResponse = api.getRoms(
                 apiClient.buildRomsQueryParams(
                     platformId = platform.id,
-                    limit = SYNC_PAGE_SIZE,
+                    limit = pageSize,
                     offset = offset,
                     includeFiles = true
                 )
@@ -1653,10 +1655,10 @@ class RomMLibrarySyncService @Inject constructor(
             }
             processedRoms = pageStart + pageCount
 
-            if (pageCount < SYNC_PAGE_SIZE) break
+            if (pageCount < pageSize) break
             val knownTotal = platformTotal
             if (knownTotal != null && totalFetched >= knownTotal) break
-            offset += SYNC_PAGE_SIZE
+            offset += pageSize
         }
 
         return PlatformSyncResult(

@@ -173,16 +173,13 @@ import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropSection
 import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsSection
 import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicSection
 import com.nendo.argosy.ui.screens.settings.sections.ThemeSection
-import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsItem
-import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsSection
-import com.nendo.argosy.ui.screens.settings.sections.themeSoundsItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.focusedSoundType
 import com.nendo.argosy.ui.screens.settings.sections.input.builtinSavesFocusedOverrideResettable
 import com.nendo.argosy.ui.screens.settings.sections.input.focusedBuiltinFolderRow
 import com.nendo.argosy.ui.screens.settings.sections.isResettableFolder
-import com.nendo.argosy.ui.screens.settings.sections.themeMusicItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicItem
-import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicLayoutState
+import com.nendo.argosy.ui.screens.settings.sections.themeMusicLocationRow
+import com.nendo.argosy.ui.screens.settings.sections.themeMusicSettings
 import com.nendo.argosy.ui.icons.InputIcons
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -1852,20 +1849,18 @@ private fun SettingsFooter(
                 add(InputButton.Y to resetSystemComboHint)
             }
         }
-        if (uiState.currentSection == SettingsSection.THEME_SOUNDS && uiState.sounds.enabled) {
-            val soundsLayout = ThemeSoundsLayoutState.from(uiState)
-            val focusedSoundItem = themeSoundsItemAtFocusIndex(uiState.focusedIndex, soundsLayout)
-            if (focusedSoundItem is ThemeSoundsItem.SoundTypeItem) {
+        if (uiState.currentSection == SettingsSection.THEME_SOUNDS) {
+            val soundType = focusedSoundType(uiState)
+            if (soundType != null) {
                 add(InputButton.X to sampleHint)
-                if (uiState.sounds.soundConfigs.containsKey(focusedSoundItem.soundType)) {
+                if (uiState.sounds.soundConfigs.containsKey(soundType)) {
                     add(InputButton.Y to resetToDefaultThemeSoundsHint)
                 }
             }
         }
         if (uiState.currentSection == SettingsSection.THEME_MUSIC &&
             uiState.ambientAudio.isCustomMusicLocation &&
-            themeMusicItemAtFocusIndex(uiState.focusedIndex, ThemeMusicLayoutState.from(uiState)) ==
-            ThemeMusicItem.MusicLocation
+            themeMusicSettings.focusedRow(uiState) == themeMusicLocationRow
         ) {
             add(InputButton.Y to resetToDefaultThemeMusicHint)
         }

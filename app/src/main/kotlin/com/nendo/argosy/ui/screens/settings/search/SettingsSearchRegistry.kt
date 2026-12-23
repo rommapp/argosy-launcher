@@ -25,9 +25,7 @@ import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
 import com.nendo.argosy.ui.screens.settings.sections.controlsGuideLayout
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsLayout
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailVisibilityOf
-import com.nendo.argosy.ui.screens.settings.sections.presentationLayout
-import com.nendo.argosy.ui.screens.settings.sections.DisplaysItem
-import com.nendo.argosy.ui.screens.settings.sections.DisplaysLayoutState
+import com.nendo.argosy.ui.screens.settings.sections.presentationSettings
 import com.nendo.argosy.ui.screens.settings.sections.AboutLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.JellyfinLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
@@ -48,19 +46,16 @@ import com.nendo.argosy.ui.screens.settings.sections.rommLayout
 import com.nendo.argosy.ui.screens.settings.sections.savesLayout
 import com.nendo.argosy.ui.screens.settings.sections.socialLayout
 import com.nendo.argosy.ui.screens.settings.sections.syncSettingsLayout
-import com.nendo.argosy.ui.screens.settings.sections.ambientLedLayout
+import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioMusicRow
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioSoundsRow
-import com.nendo.argosy.ui.screens.settings.sections.displaysFocusIndexOf
-import com.nendo.argosy.ui.screens.settings.sections.displaysLayout
+import com.nendo.argosy.ui.screens.settings.sections.displaysAmbientLedRow
+import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
 import com.nendo.argosy.ui.screens.settings.sections.StorageCachesLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.StorageItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.biosSettingsLayout
 import com.nendo.argosy.ui.screens.settings.sections.boxArtLayout
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
@@ -77,9 +72,9 @@ import com.nendo.argosy.ui.screens.settings.sections.storageLayout
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropRow
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsRow
-import com.nendo.argosy.ui.screens.settings.sections.themeFontsLayout
-import com.nendo.argosy.ui.screens.settings.sections.themeMusicLayout
-import com.nendo.argosy.ui.screens.settings.sections.themeSoundsLayout
+import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
+import com.nendo.argosy.ui.screens.settings.sections.themeMusicSettings
+import com.nendo.argosy.ui.screens.settings.sections.themeSoundsSettings
 
 internal enum class SettingsSearchProvider {
     ENABLED_PLATFORMS,
@@ -255,8 +250,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.THEME_SOUNDS -> SettingsSearchSource.Rows(
         section = SettingsSection.THEME_SOUNDS,
         path = listOf(R.string.settings_search_crumb_audio, R.string.settings_search_crumb_sounds),
-        layout = themeSoundsLayout,
-        stateOf = { ThemeSoundsLayoutState.from(it) },
+        layout = themeSoundsSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.AUDIO)
@@ -267,8 +262,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.THEME_MUSIC -> SettingsSearchSource.Rows(
         section = SettingsSection.THEME_MUSIC,
         path = listOf(R.string.settings_search_crumb_audio, R.string.settings_search_crumb_music),
-        layout = themeMusicLayout,
-        stateOf = { ThemeMusicLayoutState.from(it) },
+        layout = themeMusicSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.AUDIO)
@@ -279,8 +274,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.THEME_FONTS -> SettingsSearchSource.Rows(
         section = SettingsSection.THEME_FONTS,
         path = listOf(R.string.settings_search_crumb_theme, R.string.settings_search_crumb_fonts),
-        layout = themeFontsLayout,
-        stateOf = { ThemeFontsLayoutState.from(it) },
+        layout = themeFontsSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.THEME)
@@ -347,8 +342,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.PRESENTATION -> SettingsSearchSource.Rows(
         section = SettingsSection.PRESENTATION,
         path = listOf(R.string.settings_search_crumb_interface, R.string.settings_search_crumb_presentation),
-        layout = presentationLayout,
-        stateOf = { it.display.presentationStyle },
+        layout = presentationSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         reachable = { interfaceSettings.layout.focusIndexOf(interfacePresentationRow, it) >= 0 },
         open = { vm ->
@@ -372,8 +367,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.DISPLAYS -> SettingsSearchSource.Rows(
         section = SettingsSection.DISPLAYS,
         path = listOf(R.string.settings_search_crumb_displays),
-        layout = displaysLayout,
-        stateOf = { DisplaysLayoutState.from(it) },
+        layout = displaysSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.DISPLAYS) }
     )
@@ -382,15 +377,13 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.AMBIENT_LED -> SettingsSearchSource.Rows(
         section = SettingsSection.AMBIENT_LED,
         path = listOf(R.string.settings_search_crumb_displays, R.string.settings_search_crumb_ambient_led),
-        layout = ambientLedLayout,
-        stateOf = { it.display },
+        layout = ambientLedSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         reachable = { it.display.ambientLedAvailable },
         open = { vm ->
             vm.navigateToSection(SettingsSection.DISPLAYS)
-            vm.setFocusIndex(
-                displaysFocusIndexOf(DisplaysItem.AmbientLedSettings, DisplaysLayoutState.from(vm.uiState.value))
-            )
+            vm.setFocusIndex(displaysSettings.layout.focusIndexOf(displaysAmbientLedRow, vm.uiState.value))
             vm.navigateToAmbientLed()
         }
     )

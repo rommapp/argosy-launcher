@@ -129,8 +129,8 @@ val isWideDisplay = aspectRatioClass == AspectRatioClass.ULTRA_WIDE ||
                     aspectRatioClass == AspectRatioClass.WIDE
 ```
 
-**Examples:** LED brightness. `AmbientLedSection` is the only user of
-`TrackSliderPreference`. The quick settings panel has its own `QuickSliderRow`
+**Examples:** LED brightness (a `Custom` row in `AmbientLedSection`) and the limits in
+`PerformanceProfilesSection`. The quick settings panel has its own `QuickSliderRow`
 (`ui/components/QuickSettingsRows.kt`), shared by every slider on that panel.
 
 ---
@@ -400,6 +400,8 @@ fun MySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 - Call the owning delegate from the row. Do not add a one-line forward to `SettingsViewModel`.
 - A group with a null `titleRes` draws no heading.
 - `Toggle`, `Slider`, `Link` and `Action` take a `confirmResult` when A needs another sound.
+- X and Y on a row are the `onContextMenu` and `onSecondaryAction` of a `Custom` row. Return null
+  when the button does nothing in that state. The footer finds the row with `focusedRow(state)`.
 - A row that search also lists is a named `val` declared above the section list, and the search
   registry refers to that `val`.
 
@@ -808,9 +810,9 @@ override fun onNextSection(): InputResult {
 }
 ```
 
-`SectionListInput` does this for every section list. `StorageSectionInput` and
-`AmbientLedSectionInput` in `ui/screens/settings/sections/input/` do it for sections not yet
-converted. `EmulatorsSectionInput` still hand-rolls the scan
+`SectionListInput` does this for every section list. `StorageSectionInput` in
+`ui/screens/settings/sections/input/` does it for a section not yet converted.
+`EmulatorsSectionInput` still hand-rolls the scan
 because it builds its layout info from live platform state; it is the exception, not the
 model to copy.
 

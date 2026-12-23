@@ -3,28 +3,30 @@ package com.nendo.argosy.ui.screens.settings
 import com.nendo.argosy.libretro.ui.InGameControlsItem
 import com.nendo.argosy.ui.components.QuickSettingsItem
 import com.nendo.argosy.ui.screens.settings.sections.AboutItem
-import com.nendo.argosy.ui.screens.settings.sections.AmbientLedItem
 import com.nendo.argosy.ui.screens.settings.sections.BoxArtItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinControlsItem
-import com.nendo.argosy.ui.screens.settings.sections.DisplaysItem
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
 import com.nendo.argosy.ui.screens.settings.sections.SavesItem
 import com.nendo.argosy.ui.screens.settings.sections.SocialItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageCachesItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageItem
-import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsItem
-import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicItem
-import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsItem
+import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioSoundsRow
+import com.nendo.argosy.ui.screens.settings.sections.displaysAmbientLedRow
+import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
 import com.nendo.argosy.ui.screens.settings.sections.interfaceBoxArtRow
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
 import com.nendo.argosy.ui.screens.settings.sections.librarySettings
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsRow
+import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
+import com.nendo.argosy.ui.screens.settings.sections.themeMusicLocationRow
+import com.nendo.argosy.ui.screens.settings.sections.themeMusicSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
+import com.nendo.argosy.ui.screens.settings.sections.themeSoundsSettings
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -48,8 +50,8 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `ambient led item list survives an item-first class init`() {
-        touchItemFirst(AmbientLedItem.Enable)
-        assertUsableList("AmbientLedItem", AmbientLedItem.ALL)
+        touchItemFirst(ambientLedSettings)
+        assertUsableList("ambientLedSettings", ambientLedSettings.layout.allItems)
     }
 
     @Test
@@ -73,8 +75,9 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `displays item list survives an item-first class init`() {
-        touchItemFirst(DisplaysItem.ScreenDimmer)
-        assertUsableList("DisplaysItem", DisplaysItem.ALL)
+        touchItemFirst(displaysAmbientLedRow)
+        assertUsableList("displaysSettings", displaysSettings.layout.allItems)
+        assertTrue(displaysSettings.layout.allItems.contains(displaysAmbientLedRow))
     }
 
     @Test
@@ -159,20 +162,21 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `theme fonts item list survives an item-first class init`() {
-        touchItemFirst(ThemeFontsItem.DisplaySlot)
-        assertUsableList("ThemeFontsItem", ThemeFontsItem.ALL)
+        touchItemFirst(themeFontsSettings)
+        assertUsableList("themeFontsSettings", themeFontsSettings.layout.allItems)
     }
 
     @Test
     fun `theme music item list survives an item-first class init`() {
-        touchItemFirst(ThemeMusicItem.BgmToggle)
-        assertUsableList("ThemeMusicItem", ThemeMusicItem.ALL)
+        touchItemFirst(themeMusicLocationRow)
+        assertUsableList("themeMusicSettings", themeMusicSettings.layout.allItems)
+        assertTrue(themeMusicSettings.layout.allItems.contains(themeMusicLocationRow))
     }
 
     @Test
     fun `theme sounds item list survives an item-first class init`() {
-        touchItemFirst(ThemeSoundsItem.UiSoundsToggle)
-        assertUsableList("ThemeSoundsItem", ThemeSoundsItem.ALL)
+        touchItemFirst(themeSoundsSettings)
+        assertUsableList("themeSoundsSettings", themeSoundsSettings.layout.allItems)
     }
 
     private fun touchItemFirst(item: Any) {

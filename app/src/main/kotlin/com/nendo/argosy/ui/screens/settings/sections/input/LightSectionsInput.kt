@@ -13,15 +13,10 @@ import com.nendo.argosy.ui.screens.settings.ARCHITECTURE_OPTIONS
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.stepOption
-import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.rommConfigIndices
 import com.nendo.argosy.ui.screens.settings.sections.AboutItem
-import com.nendo.argosy.ui.screens.settings.sections.PresentationItem
-import com.nendo.argosy.ui.screens.settings.sections.adjustPresentationItem
-import com.nendo.argosy.ui.screens.settings.sections.presentationItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.presentationSections
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
@@ -112,7 +107,6 @@ internal class LightSectionsInput(
             SettingsSection.SAVES -> handleSavesLeftRight(direction)
             SettingsSection.GAME_BUTTONS -> handleGameButtonsLeftRight(direction)
             SettingsSection.CONTROLS -> handleControlsGuideLeftRight(direction)
-            SettingsSection.PRESENTATION -> handlePresentationLeftRight(direction)
             SettingsSection.NAVIGATION -> handleNavigationLeftRight(direction)
             SettingsSection.SYNC_SETTINGS -> handleSyncSettingsLeftRight(direction)
             SettingsSection.STEAM_SETTINGS -> handleSteamLeftRight(direction)
@@ -204,20 +198,6 @@ internal class LightSectionsInput(
             return InputResult.HANDLED
         }
         return InputResult.UNHANDLED
-    }
-
-    private fun handlePresentationLeftRight(direction: Int): InputResult {
-        val style = viewModel.uiState.value.display.presentationStyle
-        val item = presentationItemAtFocusIndex(viewModel.uiState.value.focusedIndex, style)
-            ?: return InputResult.UNHANDLED
-        if (item == PresentationItem.BackgroundBlur) {
-            viewModel.adjustPresentationBackgroundBlur(direction * SettingsInputHandler.SLIDER_STEP)
-            return InputResult.HANDLED
-        }
-        val adjusted = adjustPresentationItem(style, item, direction) ?: return InputResult.UNHANDLED
-        if (adjusted == style) return InputResult.handled(SoundType.BOUNDARY)
-        viewModel.setPresentationStyle(adjusted)
-        return InputResult.HANDLED
     }
 
     private fun handleNavigationLeftRight(direction: Int): InputResult {
@@ -358,7 +338,6 @@ internal class LightSectionsInput(
         val sections = when (state.currentSection) {
             SettingsSection.GAME_BUTTONS -> gameButtonsSections(state.controls)
             SettingsSection.CONTROLS -> controlsGuideSections(state.controls)
-            SettingsSection.PRESENTATION -> presentationSections(state.display.presentationStyle)
             SettingsSection.BIOS -> biosSections(state.bios.platformGroups, state.bios.expandedPlatformIndex)
             SettingsSection.ROMM -> rommSections(RomMLayoutState.from(state))
             SettingsSection.SAVES -> savesSections(SavesLayoutState.from(state))

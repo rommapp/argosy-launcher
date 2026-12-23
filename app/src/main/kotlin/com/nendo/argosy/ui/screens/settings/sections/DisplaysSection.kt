@@ -2,217 +2,278 @@ package com.nendo.argosy.ui.screens.settings.sections
 
 import android.content.Context
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Monitor
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material.icons.outlined.WbTwilight
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
-import com.nendo.argosy.hardware.DisplayBadgeSize
-import com.nendo.argosy.ui.components.CyclePreference
-import com.nendo.argosy.ui.components.NavigationPreference
-import com.nendo.argosy.ui.components.SliderPreference
-import com.nendo.argosy.ui.components.SwitchPreference
-import com.nendo.argosy.ui.screens.settings.DisplayState
-import com.nendo.argosy.ui.screens.settings.LaunchTargetScreens
-import com.nendo.argosy.ui.screens.settings.NavigationMenuChoices
 import com.nendo.argosy.domain.model.DockPin
 import com.nendo.argosy.domain.model.NavigationMenuPin
+import com.nendo.argosy.hardware.DisplayBadgeSize
+import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.screens.settings.LaunchTargetKind
+import com.nendo.argosy.ui.screens.settings.LaunchTargetScreens
+import com.nendo.argosy.ui.screens.settings.NavigationMenuChoices
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
+import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
+import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
+import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.screens.settings.menu.resourceLabel
+import com.nendo.argosy.ui.screens.settings.routeAdjustScreenDimmerLevel
+import com.nendo.argosy.ui.screens.settings.routeAdjustScreenDimmerTimeout
+import com.nendo.argosy.ui.screens.settings.routeCycleDisplayRoleOverride
+import com.nendo.argosy.ui.screens.settings.routeCycleDockPin
+import com.nendo.argosy.ui.screens.settings.routeCycleLaunchTarget
+import com.nendo.argosy.ui.screens.settings.routeCycleNavigationMenu
+import com.nendo.argosy.ui.screens.settings.routeSelectDockPin
+import com.nendo.argosy.ui.screens.settings.routeSelectLaunchTarget
+import com.nendo.argosy.ui.screens.settings.routeSelectNavigationMenu
+import com.nendo.argosy.ui.screens.settings.routeSetDisplayRoleOverride
+import com.nendo.argosy.ui.screens.settings.routeSetDualScreenEnabled
 import com.nendo.argosy.ui.screens.settings.screenRole
-import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
-import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
-import com.nendo.argosy.ui.primitives.GroupHeader
-import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
-internal data class DisplaysLayoutState(
-    val display: DisplayState,
-    val hasPhysicalSecondaryDisplay: Boolean = false,
-    val dualScreenEnabled: Boolean = false
-) {
-    companion object {
-        fun from(state: SettingsUiState) = DisplaysLayoutState(
-            display = state.display,
-            hasPhysicalSecondaryDisplay = state.display.hasPhysicalSecondaryDisplay,
-            dualScreenEnabled = state.display.dualScreenEnabled
-        )
-    }
-}
+private val DIM_AFTER_MINUTES = (1..5).toList()
 
-internal sealed class DisplaysItem(
-    val key: String,
-    val section: String,
-    val visibleWhen: (DisplaysLayoutState) -> Boolean = { true }
-) {
-    val isFocusable: Boolean get() = this is SearchableSetting
+private data class NavigationMenuOption(val pin: NavigationMenuPin, val choices: NavigationMenuChoices)
 
-    class Header(
-        key: String,
-        section: String,
-        val titleRes: Int,
-        visibleWhen: (DisplaysLayoutState) -> Boolean = { true }
-    ) : DisplaysItem(key, section, visibleWhen)
+private data class LaunchTargetOption(val target: EmulatorDisplayTarget, val screens: LaunchTargetScreens)
 
-    class SectionSpacer(key: String, section: String, visibleWhen: (DisplaysLayoutState) -> Boolean = { true })
-        : DisplaysItem(key, section, visibleWhen)
-
-    sealed class Row(
-        key: String,
-        section: String,
-        @StringRes override val labelRes: Int,
-        visibleWhen: (DisplaysLayoutState) -> Boolean = { true }
-    ) : DisplaysItem(key, section, visibleWhen), SearchableSetting
-
-    data object ScreenDimmer :
-        Row("screenDimmer", "screenSafety", R.string.settings_displays_screen_dimmer_title)
-    data object DimAfter : Row("dimAfter", "screenSafety", R.string.settings_displays_dim_after_title)
-    data object DimLevel : Row("dimLevel", "screenSafety", R.string.settings_displays_dim_level_title)
-    data object LidSleep : Row(
-        key = "lidSleep",
-        section = "screenSafety",
-        labelRes = R.string.settings_displays_lid_sleep_title,
-        visibleWhen = { it.display.lidSleepSupported }
-    )
-
-    data object DualScreenEnabled :
-        Row("dualScreenEnabled", "displays", R.string.settings_displays_dual_screen_title)
-    data object DisplayRoles : Row(
-        key = "displayRoles",
-        section = "displays",
-        labelRes = R.string.settings_displays_display_roles_title,
-        visibleWhen = { it.dualScreenEnabled && !it.display.secondaryDisplayUnsupported }
-    )
-    data object NavigationMenu : Row(
-        key = "navigationMenu",
-        section = "displays",
-        labelRes = R.string.settings_displays_navigation_menu_title,
-        visibleWhen = { it.dualScreenEnabled && !it.display.secondaryDisplayUnsupported }
-    )
-    data object Dock : Row(
-        key = "dock",
-        section = "displays",
-        labelRes = R.string.settings_displays_dock_title,
-        visibleWhen = { it.dualScreenEnabled && !it.display.secondaryDisplayUnsupported }
-    )
-    data object DualScreenMatchSize : Row(
-        key = "dualScreenMatchSize",
-        section = "displays",
-        labelRes = R.string.settings_displays_match_screen_size_title,
-        visibleWhen = { it.dualScreenEnabled && it.display.dualScreenMatchSizeAvailable }
-    )
-    data object ScreenLayout : Row(
-        key = "screenLayout",
-        section = "displays",
-        labelRes = R.string.settings_displays_screens_title,
-        visibleWhen = { it.hasPhysicalSecondaryDisplay }
-    )
-    data object AmbientLedSettings : Row(
-        key = "ambientLedSettings",
-        section = "displays",
-        labelRes = R.string.settings_displays_ambient_led_title,
-        visibleWhen = { it.display.ambientLedAvailable }
-    )
-
-    data object GamesTarget : Row(
-        key = "gamesTarget",
-        section = DISPLAY_TARGETS_SECTION,
-        labelRes = R.string.settings_displays_games_target_title,
-        visibleWhen = { it.hasPhysicalSecondaryDisplay }
-    )
-    data object AppsTarget : Row(
-        key = "appsTarget",
-        section = DISPLAY_TARGETS_SECTION,
-        labelRes = R.string.settings_displays_apps_target_title,
-        visibleWhen = { it.hasPhysicalSecondaryDisplay }
-    )
-    data object ByPlatformAndApp : Row(
-        key = "byPlatformAndApp",
-        section = DISPLAY_TARGETS_SECTION,
-        labelRes = R.string.settings_displays_by_platform_and_app_title,
-        visibleWhen = { it.hasPhysicalSecondaryDisplay }
-    )
-
-    companion object {
-        private val ScreenSafetyHeader =
-            Header("screenSafetyHeader", "screenSafety", R.string.settings_displays_section_screen_safety)
-        private val DisplaysSpacer = SectionSpacer("displaysSpacer", "displays")
-        private val DisplaysHeader =
-            Header("displaysHeader", "displays", R.string.settings_displays_section_displays)
-        private val DisplayTargetsSpacer = SectionSpacer(
-            "displayTargetsSpacer",
-            DISPLAY_TARGETS_SECTION,
-            visibleWhen = { it.hasPhysicalSecondaryDisplay }
-        )
-        private val DisplayTargetsHeader = Header(
-            "displayTargetsHeader",
-            DISPLAY_TARGETS_SECTION,
-            R.string.settings_displays_section_display_targets,
-            visibleWhen = { it.hasPhysicalSecondaryDisplay }
-        )
-
-        val ALL: List<DisplaysItem>
-            get() = listOf(
-                ScreenSafetyHeader,
-                ScreenDimmer, DimAfter, DimLevel, LidSleep,
-                DisplaysSpacer, DisplaysHeader,
-                DualScreenEnabled, DisplayRoles, NavigationMenu, Dock, DualScreenMatchSize, ScreenLayout,
-                AmbientLedSettings,
-                DisplayTargetsSpacer, DisplayTargetsHeader,
-                GamesTarget, AppsTarget, ByPlatformAndApp
-            )
-    }
-}
-
-private const val DISPLAY_TARGETS_SECTION = "displayTargets"
-
-internal val displaysLayout = SettingsLayout<DisplaysItem, DisplaysLayoutState>(
-    allItems = DisplaysItem.ALL,
-    isFocusable = { it.isFocusable },
-    visibleWhen = { item, state -> item.visibleWhen(state) },
-    sectionOf = { it.section },
-    sectionTitleRes = {
-        when (it) {
-            "screenSafety" -> R.string.settings_displays_section_screen_safety
-            "displays" -> R.string.settings_displays_section_displays
-            DISPLAY_TARGETS_SECTION -> R.string.settings_displays_section_display_targets
-            else -> null
-        }
-    }
+internal val displaysAmbientLedRow = SettingsRow.Link(
+    key = "ambientLedSettings",
+    labelRes = R.string.settings_displays_ambient_led_title,
+    icon = Icons.Outlined.WbTwilight,
+    open = { it.navigateToAmbientLed() },
+    visibleWhen = { it.display.ambientLedAvailable }
 )
 
-private fun displayRoleLabelRes(mode: DisplayRoleOverride): Int = when (mode) {
-    DisplayRoleOverride.AUTO -> R.string.settings_displays_display_roles_auto
-    DisplayRoleOverride.STANDARD -> R.string.settings_displays_display_roles_standard
-    DisplayRoleOverride.SWAPPED -> R.string.settings_displays_display_roles_swapped
+internal val displaysSettings = SettingsSectionList(
+    spacedGroups = true,
+    groups = listOf(screenSafetyGroup(), displaysGroup(), displayTargetsGroup())
+)
+
+@Composable
+fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
+    SettingsSectionPane(displaysSettings, uiState, viewModel)
 }
 
-private fun dockPinLabelRes(pin: DockPin): Int = when (pin) {
-    DockPin.CONTROL -> R.string.settings_displays_dock_control
-    DockPin.PRESENTATION -> R.string.settings_displays_dock_presentation
+private fun screenSafetyGroup() = SettingsGroup(
+    key = "screenSafety",
+    titleRes = R.string.settings_displays_section_screen_safety,
+    items = listOf(
+        SettingsRow.Toggle(
+            key = "screenDimmer",
+            labelRes = R.string.settings_displays_screen_dimmer_title,
+            isOn = { it.storage.screenDimmerEnabled },
+            change = { vm, _ -> vm.storageDelegate.toggleScreenDimmer(vm.viewModelScope) },
+            subtitle = { stringResource(R.string.settings_displays_screen_dimmer_subtitle) },
+            confirmResult = { InputResult.HANDLED }
+        ),
+        SettingsRow.ListChoice(
+            key = "dimAfter",
+            labelRes = R.string.settings_displays_dim_after_title,
+            options = { DIM_AFTER_MINUTES },
+            optionLabel = ::dimAfterLabel,
+            current = { it.storage.screenDimmerTimeoutMinutes },
+            step = ::routeAdjustScreenDimmerTimeout,
+            select = { vm, minutes ->
+                routeAdjustScreenDimmerTimeout(vm, minutes - vm.uiState.value.storage.screenDimmerTimeoutMinutes)
+            }
+        ),
+        SettingsRow.Slider(
+            key = "dimLevel",
+            labelRes = R.string.settings_displays_dim_level_title,
+            value = { it.storage.screenDimmerLevel },
+            range = 40..70,
+            stepSize = 1,
+            change = ::routeAdjustScreenDimmerLevel
+        ),
+        SettingsRow.Toggle(
+            key = "lidSleep",
+            labelRes = R.string.settings_displays_lid_sleep_title,
+            isOn = { it.display.lidSleepEnabled },
+            change = { vm, on -> vm.displayDelegate.setLidSleepEnabled(vm.viewModelScope, on) },
+            subtitle = { stringResource(R.string.settings_displays_lid_sleep_subtitle) },
+            confirmResult = { InputResult.HANDLED },
+            visibleWhen = { it.display.lidSleepSupported }
+        )
+    )
+)
+
+private fun displaysGroup() = SettingsGroup(
+    key = "displays",
+    titleRes = R.string.settings_displays_section_displays,
+    items = listOf(
+        SettingsRow.Toggle(
+            key = "dualScreenEnabled",
+            labelRes = R.string.settings_displays_dual_screen_title,
+            isOn = { it.display.dualScreenEnabled },
+            change = ::routeSetDualScreenEnabled,
+            subtitle = { uiState ->
+                if (uiState.display.secondaryDisplayUnsupported) {
+                    stringResource(R.string.settings_displays_dual_screen_subtitle_unsupported)
+                } else {
+                    null
+                }
+            },
+            confirmResult = { InputResult.HANDLED }
+        ),
+        SettingsRow.ListChoice(
+            key = "displayRoles",
+            labelRes = R.string.settings_displays_display_roles_title,
+            options = { DisplayRoleOverride.entries },
+            optionLabel = resourceLabel(::displayRoleLabelRes),
+            current = { it.display.displayRoleOverride },
+            step = ::routeCycleDisplayRoleOverride,
+            select = ::routeSetDisplayRoleOverride,
+            subtitle = { stringResource(R.string.settings_displays_display_roles_subtitle) },
+            stepsWhileHeld = false,
+            visibleWhen = ::usesSecondScreen
+        ),
+        SettingsRow.ListChoice(
+            key = "navigationMenu",
+            labelRes = R.string.settings_displays_navigation_menu_title,
+            options = { state ->
+                val choices = state.display.navigationMenu
+                choices.options.map { NavigationMenuOption(it, choices) }
+            },
+            optionLabel = { context, option -> navigationMenuLabel(context, option.pin, option.choices) },
+            current = { NavigationMenuOption(it.display.navigationMenu.pin, it.display.navigationMenu) },
+            step = ::routeCycleNavigationMenu,
+            select = { vm, option ->
+                val options = vm.uiState.value.display.navigationMenu.options
+                routeSelectNavigationMenu(vm, options.indexOf(option.pin))
+            },
+            subtitle = { stringResource(R.string.settings_displays_navigation_menu_subtitle) },
+            onListVisible = ::showScreenNumbers,
+            visibleWhen = ::usesSecondScreen
+        ),
+        SettingsRow.ListChoice(
+            key = "dock",
+            labelRes = R.string.settings_displays_dock_title,
+            options = { DockPin.entries },
+            optionLabel = resourceLabel(::dockPinLabelRes),
+            current = { it.display.dockPin },
+            step = ::routeCycleDockPin,
+            select = { vm, pin -> routeSelectDockPin(vm, pin.ordinal) },
+            subtitle = { stringResource(R.string.settings_displays_dock_subtitle) },
+            visibleWhen = ::usesSecondScreen
+        ),
+        SettingsRow.Toggle(
+            key = "dualScreenMatchSize",
+            labelRes = R.string.settings_displays_match_screen_size_title,
+            isOn = { it.display.dualScreenMatchSize },
+            change = { vm, on -> vm.displayDelegate.setDualScreenMatchSize(vm.viewModelScope, on) },
+            subtitle = { stringResource(R.string.settings_displays_match_screen_size_subtitle) },
+            confirmResult = { InputResult.HANDLED },
+            visibleWhen = { it.display.dualScreenEnabled && it.display.dualScreenMatchSizeAvailable }
+        ),
+        SettingsRow.Link(
+            key = "screenLayout",
+            labelRes = R.string.settings_displays_screens_title,
+            icon = Icons.Outlined.Monitor,
+            open = { it.navigateToScreens() },
+            subtitle = { stringResource(R.string.settings_displays_screens_subtitle) },
+            visibleWhen = { it.display.hasPhysicalSecondaryDisplay }
+        ),
+        displaysAmbientLedRow
+    )
+)
+
+private fun displayTargetsGroup() = SettingsGroup(
+    key = "displayTargets",
+    titleRes = R.string.settings_displays_section_display_targets,
+    items = listOf(
+        launchTargetRow(
+            key = "gamesTarget",
+            labelRes = R.string.settings_displays_games_target_title,
+            kind = LaunchTargetKind.GAMES,
+            stored = { it.display.gamesLaunchTarget }
+        ),
+        launchTargetRow(
+            key = "appsTarget",
+            labelRes = R.string.settings_displays_apps_target_title,
+            kind = LaunchTargetKind.APPS,
+            stored = { it.display.appsLaunchTarget }
+        ),
+        SettingsRow.Link(
+            key = "byPlatformAndApp",
+            labelRes = R.string.settings_displays_by_platform_and_app_title,
+            icon = Icons.Outlined.Tv,
+            open = { it.navigateToLaunchTargets() },
+            subtitle = { launchTargetCountLabel(it.display.launchTargetSetCount) },
+            visibleWhen = { it.display.hasPhysicalSecondaryDisplay }
+        )
+    )
+)
+
+private fun launchTargetRow(
+    key: String,
+    @StringRes labelRes: Int,
+    kind: LaunchTargetKind,
+    stored: (SettingsUiState) -> EmulatorDisplayTarget
+) = SettingsRow.ListChoice(
+    key = key,
+    labelRes = labelRes,
+    options = { state ->
+        val screens = state.display.launchTargetScreens
+        screens.options.map { LaunchTargetOption(it, screens) }
+    },
+    optionLabel = { context, option -> launchTargetLabel(context, option.target, option.screens) },
+    current = { state ->
+        val screens = state.display.launchTargetScreens
+        LaunchTargetOption(screens.shown(stored(state)), screens)
+    },
+    step = { vm, places -> routeCycleLaunchTarget(vm, kind, places) },
+    select = { vm, option ->
+        val options = vm.uiState.value.display.launchTargetScreens.options
+        routeSelectLaunchTarget(vm, kind, options.indexOf(option.target))
+    },
+    subtitle = { state -> noAppScreenLabel(state.display.launchTargetScreens, stored(state)) },
+    onListVisible = ::showScreenNumbers,
+    visibleWhen = { it.display.hasPhysicalSecondaryDisplay }
+)
+
+private fun usesSecondScreen(state: SettingsUiState): Boolean =
+    state.display.dualScreenEnabled && !state.display.secondaryDisplayUnsupported
+
+private fun showScreenNumbers(visible: Boolean) {
+    val manager = DualScreenManagerHolder.instance
+    if (visible) manager?.showScreenNumbers(DisplayBadgeSize.SMALL) else manager?.hideScreenNumbers()
 }
+
+private fun dimAfterLabel(context: Context, minutes: Int): String =
+    context.resources.getQuantityString(R.plurals.settings_displays_dim_after_value, minutes, minutes)
 
 private fun launchTargetLabel(context: Context, target: EmulatorDisplayTarget, screens: LaunchTargetScreens): String {
     val role = context.getString(screenRoleTitleRes(target.screenRole))
     val number = screens.numberFor(target) ?: return role
     return context.getString(R.string.settings_displays_launch_target_value, role, number)
+}
+
+@Composable
+private fun noAppScreenLabel(screens: LaunchTargetScreens, stored: EmulatorDisplayTarget): String? {
+    if (!screens.lacksAppScreen(screens.shown(stored))) return null
+    return stringResource(
+        R.string.settings_displays_launch_target_no_app_screen,
+        launchTargetLabel(LocalContext.current, EmulatorDisplayTarget.PRESENTATION, screens)
+    )
+}
+
+@Composable
+private fun launchTargetCountLabel(count: Int): String = if (count == 0) {
+    stringResource(R.string.settings_displays_by_platform_and_app_none)
+} else {
+    pluralStringResource(R.plurals.settings_displays_by_platform_and_app_count, count, count)
 }
 
 private fun navigationMenuLabel(context: Context, pin: NavigationMenuPin, choices: NavigationMenuChoices): String =
@@ -224,288 +285,15 @@ private fun navigationMenuLabel(context: Context, pin: NavigationMenuPin, choice
         NavigationMenuPin.Control -> context.getString(R.string.settings_displays_navigation_menu_control)
     }
 
-@Composable
-private fun NavigationMenuPreference(
-    title: String,
-    choices: NavigationMenuChoices,
-    isFocused: Boolean,
-    onSelect: (Int) -> Unit,
-    pickerRequestToken: Int
-) {
-    val context = LocalContext.current
-    val value = remember(choices, context) { navigationMenuLabel(context, choices.pin, choices) }
-    val options = remember(choices, context) { choices.options.map { navigationMenuLabel(context, it, choices) } }
-    CyclePreference(
-        title = title,
-        value = value,
-        subtitle = stringResource(R.string.settings_displays_navigation_menu_subtitle),
-        isFocused = isFocused,
-        options = options,
-        onSelect = onSelect,
-        pickerRequestToken = pickerRequestToken,
-        onPickerVisibilityChange = { visible ->
-            val manager = DualScreenManagerHolder.instance
-            if (visible) manager?.showScreenNumbers(DisplayBadgeSize.SMALL) else manager?.hideScreenNumbers()
-        }
-    )
+@StringRes
+private fun displayRoleLabelRes(mode: DisplayRoleOverride): Int = when (mode) {
+    DisplayRoleOverride.AUTO -> R.string.settings_displays_display_roles_auto
+    DisplayRoleOverride.STANDARD -> R.string.settings_displays_display_roles_standard
+    DisplayRoleOverride.SWAPPED -> R.string.settings_displays_display_roles_swapped
 }
 
-@Composable
-private fun LaunchTargetPreference(
-    title: String,
-    stored: EmulatorDisplayTarget,
-    screens: LaunchTargetScreens,
-    isFocused: Boolean,
-    onSelect: (Int) -> Unit,
-    pickerRequestToken: Int
-) {
-    val context = LocalContext.current
-    val shown = screens.shown(stored)
-    val value = remember(shown, screens, context) { launchTargetLabel(context, shown, screens) }
-    val noAppScreenSubtitle = remember(shown, screens, context) {
-        if (screens.lacksAppScreen(shown)) {
-            context.getString(
-                R.string.settings_displays_launch_target_no_app_screen,
-                launchTargetLabel(context, EmulatorDisplayTarget.PRESENTATION, screens)
-            )
-        } else {
-            null
-        }
-    }
-    val options = remember(screens, context) { screens.options.map { launchTargetLabel(context, it, screens) } }
-    CyclePreference(
-        title = title,
-        value = value,
-        subtitle = noAppScreenSubtitle,
-        isFocused = isFocused,
-        options = options,
-        onSelect = onSelect,
-        pickerRequestToken = pickerRequestToken,
-        onPickerVisibilityChange = { visible ->
-            val manager = DualScreenManagerHolder.instance
-            if (visible) manager?.showScreenNumbers(DisplayBadgeSize.SMALL) else manager?.hideScreenNumbers()
-        }
-    )
+@StringRes
+private fun dockPinLabelRes(pin: DockPin): Int = when (pin) {
+    DockPin.CONTROL -> R.string.settings_displays_dock_control
+    DockPin.PRESENTATION -> R.string.settings_displays_dock_presentation
 }
-
-internal fun displaysMaxFocusIndex(state: DisplaysLayoutState): Int = displaysLayout.maxFocusIndex(state)
-
-internal fun displaysItemAtFocusIndex(index: Int, state: DisplaysLayoutState): DisplaysItem? =
-    displaysLayout.itemAtFocusIndex(index, state)
-
-internal fun displaysSections(state: DisplaysLayoutState) = displaysLayout.buildSections(state)
-
-internal fun displaysFocusIndexOf(item: DisplaysItem, state: DisplaysLayoutState): Int =
-    displaysLayout.focusIndexOf(item, state)
-
-@Composable
-fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
-    val display = uiState.display
-    val storage = uiState.storage
-    val context = LocalContext.current
-
-    val layoutState = remember(
-        display.ambientLedAvailable,
-        display.hasPhysicalSecondaryDisplay,
-        display.dualScreenEnabled,
-        display.secondaryDisplayUnsupported,
-        display.lidSleepSupported,
-        display.lidSleepEnabled
-    ) {
-        DisplaysLayoutState(
-            display,
-            display.hasPhysicalSecondaryDisplay,
-            display.dualScreenEnabled
-        )
-    }
-
-    val visibleItems = remember(layoutState) {
-        displaysLayout.visibleItems(layoutState)
-    }
-    val sections = remember(layoutState, context) {
-        displaysLayout.buildSections(layoutState, context)
-    }
-
-    fun isFocused(item: DisplaysItem): Boolean =
-        uiState.focusedIndex == displaysLayout.focusIndexOf(item, layoutState)
-
-    fun openFrom(item: DisplaysItem, enter: () -> Unit) {
-        viewModel.setFocusIndex(displaysLayout.focusIndexOf(item, layoutState))
-        enter()
-    }
-
-    fun pickerToken(item: DisplaysItem): Int =
-        if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
-
-    SectionPaneLayout(
-        items = visibleItems,
-        sections = sections,
-        focusedIndex = uiState.focusedIndex,
-        focusToListIndex = { displaysLayout.focusToListIndex(it, layoutState) },
-        itemKey = { it.key },
-        isNavItem = { it is DisplaysItem.SectionSpacer },
-        isHeader = { it is DisplaysItem.Header },
-        onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-        modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) { item ->
-        when (item) {
-            is DisplaysItem.Header -> GroupHeader(
-                title = stringResource(item.titleRes),
-                modifier = Modifier.padding(vertical = Dimens.spacingXs),
-                inset = false
-            )
-            is DisplaysItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
-
-            is DisplaysItem.ScreenDimmer -> SwitchPreference(
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_displays_screen_dimmer_subtitle),
-                isEnabled = storage.screenDimmerEnabled,
-                isFocused = isFocused(item),
-                onToggle = { viewModel.toggleScreenDimmer() }
-            )
-
-            is DisplaysItem.DimAfter -> CyclePreference(
-                title = stringResource(item.labelRes),
-                value = pluralStringResource(
-                    R.plurals.settings_displays_dim_after_value,
-                    storage.screenDimmerTimeoutMinutes,
-                    storage.screenDimmerTimeoutMinutes
-                ),
-                isFocused = isFocused(item),
-                options = remember(context) {
-                    (1..5).map {
-                        context.resources.getQuantityString(
-                            R.plurals.settings_displays_dim_after_value,
-                            it,
-                            it
-                        )
-                    }
-                },
-                onSelect = { viewModel.adjustScreenDimmerTimeout((it + 1) - storage.screenDimmerTimeoutMinutes) },
-                pickerRequestToken = pickerToken(item)
-            )
-
-            is DisplaysItem.DimLevel -> SliderPreference(
-                title = stringResource(item.labelRes),
-                value = storage.screenDimmerLevel,
-                minValue = 40,
-                maxValue = 70,
-                isFocused = isFocused(item),
-                step = 10,
-                onAdjust = { viewModel.adjustScreenDimmerLevel(if (it < 0) -1 else 1) }
-            )
-
-            is DisplaysItem.LidSleep -> SwitchPreference(
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_displays_lid_sleep_subtitle),
-                isEnabled = display.lidSleepEnabled,
-                isFocused = isFocused(item),
-                onToggle = { viewModel.setLidSleepEnabled(it) }
-            )
-
-            is DisplaysItem.DualScreenEnabled -> SwitchPreference(
-                title = stringResource(item.labelRes),
-                subtitle = if (display.secondaryDisplayUnsupported) {
-                    stringResource(R.string.settings_displays_dual_screen_subtitle_unsupported)
-                } else {
-                    null
-                },
-                isEnabled = display.dualScreenEnabled,
-                isFocused = isFocused(item),
-                onToggle = { viewModel.setDualScreenEnabled(it) }
-            )
-
-
-            is DisplaysItem.DisplayRoles -> CyclePreference(
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_displays_display_roles_subtitle),
-                value = stringResource(displayRoleLabelRes(display.displayRoleOverride)),
-                isFocused = isFocused(item),
-                options = remember(context) {
-                    DisplayRoleOverride.entries.map { context.getString(displayRoleLabelRes(it)) }
-                },
-                onSelect = { viewModel.setDisplayRoleOverride(DisplayRoleOverride.entries[it]) },
-                pickerRequestToken = pickerToken(item)
-            )
-
-            is DisplaysItem.NavigationMenu -> NavigationMenuPreference(
-                title = stringResource(item.labelRes),
-                choices = display.navigationMenu,
-                isFocused = isFocused(item),
-                onSelect = { viewModel.selectNavigationMenu(it) },
-                pickerRequestToken = pickerToken(item)
-            )
-
-            is DisplaysItem.Dock -> CyclePreference(
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_displays_dock_subtitle),
-                value = stringResource(dockPinLabelRes(display.dockPin)),
-                isFocused = isFocused(item),
-                options = remember(context) {
-                    DockPin.entries.map { context.getString(dockPinLabelRes(it)) }
-                },
-                onSelect = { viewModel.selectDockPin(it) },
-                pickerRequestToken = pickerToken(item)
-            )
-
-            is DisplaysItem.DualScreenMatchSize -> SwitchPreference(
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_displays_match_screen_size_subtitle),
-                isEnabled = display.dualScreenMatchSize,
-                isFocused = isFocused(item),
-                onToggle = { viewModel.setDualScreenMatchSize(it) }
-            )
-
-            is DisplaysItem.ScreenLayout -> NavigationPreference(
-                icon = Icons.Outlined.Monitor,
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_displays_screens_subtitle),
-                isFocused = isFocused(item),
-                onClick = { openFrom(item) { viewModel.navigateToScreens() } }
-            )
-
-            is DisplaysItem.AmbientLedSettings -> NavigationPreference(
-                icon = Icons.Outlined.WbTwilight,
-                title = stringResource(item.labelRes),
-                isFocused = isFocused(item),
-                onClick = { openFrom(item) { viewModel.navigateToAmbientLed() } }
-            )
-
-            is DisplaysItem.GamesTarget -> LaunchTargetPreference(
-                title = stringResource(item.labelRes),
-                stored = display.gamesLaunchTarget,
-                screens = display.launchTargetScreens,
-                isFocused = isFocused(item),
-                onSelect = { viewModel.selectGamesLaunchTarget(it) },
-                pickerRequestToken = pickerToken(item)
-            )
-
-            is DisplaysItem.AppsTarget -> LaunchTargetPreference(
-                title = stringResource(item.labelRes),
-                stored = display.appsLaunchTarget,
-                screens = display.launchTargetScreens,
-                isFocused = isFocused(item),
-                onSelect = { viewModel.selectAppsLaunchTarget(it) },
-                pickerRequestToken = pickerToken(item)
-            )
-
-            is DisplaysItem.ByPlatformAndApp -> NavigationPreference(
-                icon = Icons.Outlined.Tv,
-                title = stringResource(item.labelRes),
-                subtitle = if (display.launchTargetSetCount == 0) {
-                    stringResource(R.string.settings_displays_by_platform_and_app_none)
-                } else {
-                    pluralStringResource(
-                        R.plurals.settings_displays_by_platform_and_app_count,
-                        display.launchTargetSetCount,
-                        display.launchTargetSetCount
-                    )
-                },
-                isFocused = isFocused(item),
-                onClick = { openFrom(item) { viewModel.navigateToLaunchTargets() } }
-            )
-        }
-    }
-}
-

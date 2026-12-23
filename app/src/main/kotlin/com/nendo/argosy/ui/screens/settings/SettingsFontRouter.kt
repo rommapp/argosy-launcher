@@ -8,8 +8,7 @@ import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
 import com.nendo.argosy.data.preferences.FontSlot
-import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.themeFontsMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
 import com.nendo.argosy.ui.theme.CustomFontLoader
 import com.nendo.argosy.R
 import kotlinx.coroutines.Dispatchers
@@ -59,13 +58,12 @@ internal fun routeRevertFont(vm: SettingsViewModel, slot: FontSlot) {
         vm.displayPreferences.setCustomFont(slot, null, null)
         vm.updateFontNameState(slot, null)
         if (vm._uiState.value.currentSection == SettingsSection.THEME_FONTS) {
-            val reverted = ThemeFontsLayoutState.from(vm._uiState.value).let {
-                when (slot) {
-                    FontSlot.DISPLAY -> it.copy(displayCustom = false)
-                    FontSlot.BODY -> it.copy(bodyCustom = false)
-                }
+            val current = vm._uiState.value
+            val reverted = when (slot) {
+                FontSlot.DISPLAY -> current.display.copy(displayFontName = null)
+                FontSlot.BODY -> current.display.copy(bodyFontName = null)
             }
-            val maxIndex = themeFontsMaxFocusIndex(reverted)
+            val maxIndex = themeFontsSettings.layout.maxFocusIndex(current.copy(display = reverted))
             vm._uiState.update { it.copy(focusedIndex = it.focusedIndex.coerceIn(0, maxIndex)) }
         }
     }

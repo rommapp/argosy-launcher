@@ -5,8 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -16,211 +14,143 @@ import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.FontSlot
-import com.nendo.argosy.ui.components.ActionPreference
-import com.nendo.argosy.ui.components.SliderPreference
+import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.primitives.rowRestFill
+import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
-import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
-import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.GroupHeader
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
+import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
+import com.nendo.argosy.ui.screens.settings.menu.SettingsItem
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
+import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.screens.settings.routeRevertFont
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 
-internal data class ThemeFontsLayoutState(
-    val displayCustom: Boolean,
-    val bodyCustom: Boolean
-) {
-    companion object {
-        fun from(state: SettingsUiState) = ThemeFontsLayoutState(
-            displayCustom = state.display.displayFontName != null,
-            bodyCustom = state.display.bodyFontName != null
-        )
-    }
-}
-
-internal sealed class ThemeFontsItem(
-    val key: String,
-    val section: String,
-    val visibleWhen: (ThemeFontsLayoutState) -> Boolean = { true }
-) {
-    val isFocusable: Boolean get() = this is SearchableSetting
-
-    class Header(key: String, section: String, val titleRes: Int) : ThemeFontsItem(key, section)
-
-    class SectionSpacer(key: String, section: String) : ThemeFontsItem(key, section)
-
-    sealed class Row(
-        key: String,
-        section: String,
-        @StringRes override val labelRes: Int,
-        visibleWhen: (ThemeFontsLayoutState) -> Boolean = { true }
-    ) : ThemeFontsItem(key, section, visibleWhen), SearchableSetting
-
-    data object DisplaySlot : Row("displayFont", "display", R.string.settings_fonts_display_slot_title)
-    data object DisplayScale : Row("displayScale", "display", R.string.settings_fonts_display_scale_title)
-    data object DisplayRevert :
-        Row("displayRevert", "display", R.string.settings_fonts_display_revert_title, { it.displayCustom })
-    data object BodySlot : Row("bodyFont", "body", R.string.settings_fonts_body_slot_title)
-    data object BodyScale : Row("bodyScale", "body", R.string.settings_fonts_body_scale_title)
-    data object BodyRevert :
-        Row("bodyRevert", "body", R.string.settings_fonts_body_revert_title, { it.bodyCustom })
-    data object Guidelines : ThemeFontsItem("fontGuidelines", "preview")
-    data object Preview : ThemeFontsItem("fontPreview", "preview")
-
-    companion object {
-        private val DisplayHeader =
-            Header("displayHeader", "display", R.string.settings_fonts_section_display)
-        private val BodySpacer = SectionSpacer("bodySpacer", "body")
-        private val BodyHeader = Header("bodyHeader", "body", R.string.settings_fonts_section_body)
-        private val PreviewSpacer = SectionSpacer("previewSpacer", "preview")
-        private val PreviewHeader =
-            Header("previewHeader", "preview", R.string.settings_fonts_section_preview)
-
-        val ALL: List<ThemeFontsItem>
-            get() = listOf(
-                DisplayHeader, DisplaySlot, DisplayScale, DisplayRevert,
-                BodySpacer, BodyHeader, BodySlot, BodyScale, BodyRevert,
-                PreviewSpacer, PreviewHeader, Guidelines, Preview
+internal val themeFontsSettings = SettingsSectionList(
+    spacedGroups = true,
+    groups = listOf(
+        SettingsGroup(
+            key = "display",
+            titleRes = R.string.settings_fonts_section_display,
+            items = listOf(
+                fontSlotRow(
+                    key = "displayFont",
+                    labelRes = R.string.settings_fonts_display_slot_title,
+                    subtitleRes = R.string.settings_fonts_display_slot_subtitle,
+                    slot = FontSlot.DISPLAY,
+                    fontName = { it.display.displayFontName }
+                ),
+                fontScaleRow(
+                    key = "displayScale",
+                    labelRes = R.string.settings_fonts_display_scale_title,
+                    slot = FontSlot.DISPLAY,
+                    scale = { it.display.displayFontScale }
+                ),
+                fontRevertRow(
+                    key = "displayRevert",
+                    labelRes = R.string.settings_fonts_display_revert_title,
+                    slot = FontSlot.DISPLAY,
+                    fontName = { it.display.displayFontName }
+                )
             )
-    }
-}
-
-internal val themeFontsLayout = SettingsLayout<ThemeFontsItem, ThemeFontsLayoutState>(
-    allItems = ThemeFontsItem.ALL,
-    isFocusable = { it.isFocusable },
-    visibleWhen = { item, state -> item.visibleWhen(state) },
-    sectionOf = { it.section },
-    sectionTitleRes = {
-        when (it) {
-            "display" -> R.string.settings_fonts_section_display
-            "body" -> R.string.settings_fonts_section_body
-            "preview" -> R.string.settings_fonts_section_preview
-            else -> null
-        }
-    }
+        ),
+        SettingsGroup(
+            key = "body",
+            titleRes = R.string.settings_fonts_section_body,
+            items = listOf(
+                fontSlotRow(
+                    key = "bodyFont",
+                    labelRes = R.string.settings_fonts_body_slot_title,
+                    subtitleRes = R.string.settings_fonts_body_slot_subtitle,
+                    slot = FontSlot.BODY,
+                    fontName = { it.display.bodyFontName }
+                ),
+                fontScaleRow(
+                    key = "bodyScale",
+                    labelRes = R.string.settings_fonts_body_scale_title,
+                    slot = FontSlot.BODY,
+                    scale = { it.display.bodyFontScale }
+                ),
+                fontRevertRow(
+                    key = "bodyRevert",
+                    labelRes = R.string.settings_fonts_body_revert_title,
+                    slot = FontSlot.BODY,
+                    fontName = { it.display.bodyFontName }
+                )
+            )
+        ),
+        SettingsGroup(
+            key = "preview",
+            titleRes = R.string.settings_fonts_section_preview,
+            items = listOf(
+                SettingsItem.Display(key = "fontGuidelines") { FontGuidelines() },
+                SettingsItem.Display(key = "fontPreview") { FontPreviewPanel() }
+            )
+        )
+    )
 )
-
-internal fun themeFontsMaxFocusIndex(state: ThemeFontsLayoutState): Int =
-    themeFontsLayout.maxFocusIndex(state)
-
-internal fun themeFontsItemAtFocusIndex(index: Int, state: ThemeFontsLayoutState): ThemeFontsItem? =
-    themeFontsLayout.itemAtFocusIndex(index, state)
-
-internal fun themeFontsSections(state: ThemeFontsLayoutState) = themeFontsLayout.buildSections(state)
 
 @Composable
 fun ThemeFontsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
-    val display = uiState.display
-    val context = LocalContext.current
-
-    val layoutState = remember(display.displayFontName, display.bodyFontName) {
-        ThemeFontsLayoutState(
-            displayCustom = display.displayFontName != null,
-            bodyCustom = display.bodyFontName != null
-        )
-    }
-
-    val visibleItems = remember(layoutState) { themeFontsLayout.visibleItems(layoutState) }
-    val sections = remember(layoutState, context) { themeFontsLayout.buildSections(layoutState, context) }
-
-    fun isFocused(item: ThemeFontsItem): Boolean =
-        uiState.focusedIndex == themeFontsLayout.focusIndexOf(item, layoutState)
-
-    SectionPaneLayout(
-        items = visibleItems,
-        sections = sections,
-        focusedIndex = uiState.focusedIndex,
-        focusToListIndex = { themeFontsLayout.focusToListIndex(it, layoutState) },
-        itemKey = { it.key },
-        isNavItem = { it is ThemeFontsItem.SectionSpacer },
-        isHeader = { it is ThemeFontsItem.Header },
-        onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-        modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) { item ->
-        when (item) {
-            is ThemeFontsItem.Header -> GroupHeader(
-                title = stringResource(item.titleRes),
-                modifier = Modifier.padding(vertical = Dimens.spacingXs),
-                inset = false
-            )
-            is ThemeFontsItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
-
-            is ThemeFontsItem.DisplaySlot -> ActionPreference(
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_fonts_display_slot_subtitle),
-                icon = Icons.Outlined.TextFields,
-                trailingText = display.displayFontName
-                    ?: stringResource(R.string.settings_fonts_slot_default),
-                isFocused = isFocused(item),
-                onClick = { viewModel.openFontPicker(FontSlot.DISPLAY) }
-            )
-
-            is ThemeFontsItem.DisplayScale -> SliderPreference(
-                title = stringResource(item.labelRes),
-                value = display.displayFontScale,
-                minValue = 50,
-                maxValue = 150,
-                step = 5,
-                suffix = "%",
-                isFocused = isFocused(item),
-                onAdjust = { viewModel.adjustFontScale(FontSlot.DISPLAY, it) }
-            )
-
-            is ThemeFontsItem.DisplayRevert -> ActionPreference(
-                title = stringResource(item.labelRes),
-                icon = Icons.Outlined.RestartAlt,
-                isFocused = isFocused(item),
-                onClick = { viewModel.revertFont(FontSlot.DISPLAY) }
-            )
-
-            is ThemeFontsItem.BodySlot -> ActionPreference(
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_fonts_body_slot_subtitle),
-                icon = Icons.Outlined.TextFields,
-                trailingText = display.bodyFontName
-                    ?: stringResource(R.string.settings_fonts_slot_default),
-                isFocused = isFocused(item),
-                onClick = { viewModel.openFontPicker(FontSlot.BODY) }
-            )
-
-            is ThemeFontsItem.BodyScale -> SliderPreference(
-                title = stringResource(item.labelRes),
-                value = display.bodyFontScale,
-                minValue = 50,
-                maxValue = 150,
-                step = 5,
-                suffix = "%",
-                isFocused = isFocused(item),
-                onAdjust = { viewModel.adjustFontScale(FontSlot.BODY, it) }
-            )
-
-            is ThemeFontsItem.BodyRevert -> ActionPreference(
-                title = stringResource(item.labelRes),
-                icon = Icons.Outlined.RestartAlt,
-                isFocused = isFocused(item),
-                onClick = { viewModel.revertFont(FontSlot.BODY) }
-            )
-
-            ThemeFontsItem.Guidelines -> FontGuidelines()
-
-            ThemeFontsItem.Preview -> FontPreviewPanel()
-        }
-    }
+    SettingsSectionPane(themeFontsSettings, uiState, viewModel)
 }
+
+private fun fontSlotRow(
+    key: String,
+    @StringRes labelRes: Int,
+    @StringRes subtitleRes: Int,
+    slot: FontSlot,
+    fontName: (SettingsUiState) -> String?
+) = SettingsRow.Action(
+    key = key,
+    labelRes = labelRes,
+    icon = Icons.Outlined.TextFields,
+    perform = { it.openFontPicker(slot) },
+    subtitle = { stringResource(subtitleRes) },
+    trailingText = { fontName(it) ?: stringResource(R.string.settings_fonts_slot_default) },
+    confirmResult = InputResult.handled(SoundType.OPEN_MODAL)
+)
+
+private fun fontScaleRow(
+    key: String,
+    @StringRes labelRes: Int,
+    slot: FontSlot,
+    scale: (SettingsUiState) -> Int
+) = SettingsRow.Slider(
+    key = key,
+    labelRes = labelRes,
+    value = scale,
+    range = 50..150,
+    stepSize = SettingsInputHandler.FONT_SCALE_STEP,
+    change = { vm, delta -> vm.displayDelegate.adjustFontScale(vm.viewModelScope, slot, delta) },
+    suffix = "%"
+)
+
+private fun fontRevertRow(
+    key: String,
+    @StringRes labelRes: Int,
+    slot: FontSlot,
+    fontName: (SettingsUiState) -> String?
+) = SettingsRow.Action(
+    key = key,
+    labelRes = labelRes,
+    icon = Icons.Outlined.RestartAlt,
+    perform = { routeRevertFont(it, slot) },
+    visibleWhen = { fontName(it) != null }
+)
 
 @Composable
 private fun FontGuidelines() {

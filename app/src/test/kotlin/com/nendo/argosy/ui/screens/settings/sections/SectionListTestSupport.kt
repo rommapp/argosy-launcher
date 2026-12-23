@@ -10,8 +10,11 @@ import com.nendo.argosy.ui.screens.settings.SettingsNavEntry
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
+import com.nendo.argosy.ui.screens.settings.delegates.AmbientAudioSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.delegates.ArgosyKeyboardSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.delegates.DisplaySettingsDelegate
+import com.nendo.argosy.ui.screens.settings.delegates.SoundSettingsDelegate
+import com.nendo.argosy.ui.screens.settings.delegates.StorageSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.menu.SettingsItem
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
@@ -64,6 +67,9 @@ internal class SectionListHarness(
 ) {
     val delegate = mockk<DisplaySettingsDelegate>(relaxed = true)
     val keyboard = mockk<ArgosyKeyboardSettingsDelegate>(relaxed = true)
+    val sounds = mockk<SoundSettingsDelegate>(relaxed = true)
+    val music = mockk<AmbientAudioSettingsDelegate>(relaxed = true)
+    val storage = mockk<StorageSettingsDelegate>(relaxed = true)
     val edit = ValueEditState()
     val state: MutableStateFlow<SettingsUiState>
     val vm = mockk<SettingsViewModel>(relaxed = true)
@@ -85,6 +91,9 @@ internal class SectionListHarness(
         every { vm.valueEdit } returns edit
         every { vm.displayDelegate } returns delegate
         every { vm.argosyKeyboardDelegate } returns keyboard
+        every { vm.soundsDelegate } returns sounds
+        every { vm.ambientAudioDelegate } returns music
+        every { vm.storageDelegate } returns storage
         every { vm.viewModelScope } returns settingsTestScope
         every { vm.handleConfirm() } answers { routeConfirm(vm) }
         handler = SettingsInputHandler(vm) {}
@@ -106,6 +115,36 @@ internal class SectionListHarness(
         assertEquals(expected, if (direction < 0) handler.onLeft() else handler.onRight())
         effect()
         assertTrue(edit.editing)
+    }
+
+    /**
+     * Shoulder presses with no further group: the section offers its own groups to the jump and
+     * the press is swallowed. Needs a parent section, since a rail section gives shoulders to the
+     * rail.
+     */
+    fun swallowsGroupJumpsPastTheEnds() {
+        every { vm.jumpToNextSection(any()) } returns false
+        every { vm.jumpToPrevSection(any()) } returns false
+        state.value = state.value.let { it.copy(controls = it.controls.copy(quickNavigation = false)) }
+        val groups = list.layout.buildSections(state.value)
+
+        assertEquals(InputResult.HANDLED, handler.onNextSection())
+        assertEquals(InputResult.HANDLED, handler.onPrevSection())
+
+        verify(exactly = 1) { vm.jumpToNextSection(groups) }
+        verify(exactly = 1) { vm.jumpToPrevSection(groups) }
+    }
+}
+
+/**
+ * Runs [block] with the functions of the file class [fileClass] open to stubbing.
+ */
+internal fun withStaticMock(fileClass: String, block: () -> Unit) {
+    mockkStatic(fileClass)
+    try {
+        block()
+    } finally {
+        unmockkStatic(fileClass)
     }
 }
 

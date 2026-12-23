@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.stepOption
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -71,6 +72,16 @@ internal sealed class SettingsRow(
         InputResult.UNHANDLED
 
     /**
+     * An X press. Null means the row has nothing on X in this state.
+     */
+    open fun contextMenu(viewModel: SettingsViewModel, state: SettingsUiState): InputResult? = null
+
+    /**
+     * A Y press. Null means the row has nothing on Y in this state.
+     */
+    open fun secondaryAction(viewModel: SettingsViewModel, state: SettingsUiState): InputResult? = null
+
+    /**
      * A switch. [confirmResult] answers the A press and receives the new value.
      */
     class Toggle(
@@ -115,7 +126,9 @@ internal sealed class SettingsRow(
      *
      * A row with [tapWithoutOptions] offers no list while it has a single option: A and Left or
      * Right do nothing, and a tap runs [tapWithoutOptions]. [alwaysList] keeps the list form at any
-     * width, and [optionLeading] draws ahead of each option in the list.
+     * width, and [optionLeading] draws ahead of each option in the list. [onListVisible] hears the
+     * list open and close. With [stepsWhileHeld] false, a held Left or Right changes nothing after
+     * its first press.
      */
     class ListChoice<T>(
         key: String,
@@ -129,6 +142,8 @@ internal sealed class SettingsRow(
         val subtitle: SettingsRowText? = null,
         val alwaysList: Boolean = false,
         val optionLeading: (@Composable (T) -> Unit)? = null,
+        val onListVisible: ((Boolean) -> Unit)? = null,
+        private val stepsWhileHeld: Boolean = true,
         visibleWhen: (SettingsUiState) -> Boolean = { true }
     ) : SettingsRow(key, labelRes, visibleWhen) {
         fun offersList(state: SettingsUiState): Boolean = tapWithoutOptions == null || options(state).size > 1
@@ -141,6 +156,7 @@ internal sealed class SettingsRow(
 
         override fun adjust(viewModel: SettingsViewModel, state: SettingsUiState, direction: Int): InputResult {
             if (!offersList(state)) return InputResult.handled(SoundType.BOUNDARY)
+            if (!stepsWhileHeld && InputDispatcher.currentIsRepeat) return InputResult.handled(SoundType.SILENT)
             step(viewModel, direction)
             return InputResult.HANDLED
         }
@@ -158,7 +174,8 @@ internal sealed class SettingsRow(
     /**
      * A stepped number. [value] and [range] are in display units; [change] receives a signed
      * amount in stored units, [stepSize] per press. [confirmResult] answers an A press that reaches
-     * the row.
+     * the row. With [boundarySound], a Left or Right press at the end of [range] skips [change] and
+     * plays the boundary sound.
      */
     class Slider(
         key: String,
@@ -169,6 +186,7 @@ internal sealed class SettingsRow(
         private val change: (SettingsViewModel, Int) -> Unit,
         val suffix: String? = null,
         private val confirmResult: InputResult = InputResult.handled(SoundType.SILENT),
+        private val boundarySound: Boolean = false,
         visibleWhen: (SettingsUiState) -> Boolean = { true }
     ) : SettingsRow(key, labelRes, visibleWhen) {
         fun step(viewModel: SettingsViewModel, direction: Int) = change(viewModel, direction * stepSize)
@@ -176,6 +194,8 @@ internal sealed class SettingsRow(
         override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult = confirmResult
 
         override fun adjust(viewModel: SettingsViewModel, state: SettingsUiState, direction: Int): InputResult {
+            val end = if (direction < 0) range.first else range.last
+            if (boundarySound && value(state) == end) return InputResult.handled(SoundType.BOUNDARY)
             step(viewModel, direction)
             return InputResult.HANDLED
         }
@@ -228,7 +248,7 @@ internal sealed class SettingsRow(
 
     /**
      * Performs [perform]. [confirmResult] answers the A press; [focusesOnTap] makes a tap focus the
-     * row before performing it.
+     * row before performing it. [trailingText] is a value drawn at the end of the row.
      */
     class Action(
         key: String,
@@ -236,6 +256,7 @@ internal sealed class SettingsRow(
         val icon: ImageVector,
         val perform: (SettingsViewModel) -> Unit,
         val subtitle: SettingsRowText? = null,
+        val trailingText: SettingsRowText? = null,
         val focusesOnTap: Boolean = false,
         private val confirmResult: InputResult = InputResult.HANDLED,
         visibleWhen: (SettingsUiState) -> Boolean = { true }
@@ -247,13 +268,16 @@ internal sealed class SettingsRow(
     }
 
     /**
-     * A row that supplies its own drawing, touch handling and gamepad behaviour.
+     * A row that supplies its own drawing, touch handling and gamepad behaviour. [onContextMenu] is
+     * X and [onSecondaryAction] is Y; either answers null when it has nothing to do.
      */
     class Custom(
         key: String,
         @StringRes labelRes: Int,
         private val onConfirm: (SettingsViewModel, SettingsUiState) -> InputResult,
         private val onAdjust: (SettingsViewModel, SettingsUiState, Int) -> InputResult,
+        private val onContextMenu: (SettingsViewModel, SettingsUiState) -> InputResult? = { _, _ -> null },
+        private val onSecondaryAction: (SettingsViewModel, SettingsUiState) -> InputResult? = { _, _ -> null },
         visibleWhen: (SettingsUiState) -> Boolean = { true },
         val content: SettingsRowContent
     ) : SettingsRow(key, labelRes, visibleWhen) {
@@ -262,5 +286,11 @@ internal sealed class SettingsRow(
 
         override fun adjust(viewModel: SettingsViewModel, state: SettingsUiState, direction: Int): InputResult =
             onAdjust(viewModel, state, direction)
+
+        override fun contextMenu(viewModel: SettingsViewModel, state: SettingsUiState): InputResult? =
+            onContextMenu(viewModel, state)
+
+        override fun secondaryAction(viewModel: SettingsViewModel, state: SettingsUiState): InputResult? =
+            onSecondaryAction(viewModel, state)
     }
 }

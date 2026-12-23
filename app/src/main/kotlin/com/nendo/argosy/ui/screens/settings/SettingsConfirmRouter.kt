@@ -13,12 +13,8 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.core.emulator.LibretroSettingDef
 import com.nendo.argosy.libretro.frame.FrameRegistry
 import com.nendo.argosy.ui.screens.settings.sections.AboutItem
-import com.nendo.argosy.ui.screens.settings.sections.PresentationItem
-import com.nendo.argosy.ui.screens.settings.sections.presentationItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.presentationMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.AmbientLedItem
-import com.nendo.argosy.ui.screens.settings.sections.ambientLedItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.ambientLedMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.presentationSettings
+import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorLayout
@@ -41,8 +37,6 @@ import com.nendo.argosy.ui.screens.settings.sections.performanceProfilesItemAtFo
 import com.nendo.argosy.ui.screens.settings.sections.performanceProfilesMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.installerItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.installersMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.DisplaysItem
-import com.nendo.argosy.ui.screens.settings.sections.DisplaysLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.AccountsItem
 import com.nendo.argosy.ui.screens.settings.sections.accountsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.accountsMaxFocusIndex
@@ -53,27 +47,16 @@ import com.nendo.argosy.ui.screens.settings.sections.MissingRomItem
 import com.nendo.argosy.ui.screens.settings.sections.missingRomItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.missingRomsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.StorageItem
-import com.nendo.argosy.data.preferences.FontSlot
-import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsItem
-import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicItem
-import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsItem
-import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
-import com.nendo.argosy.ui.screens.settings.sections.themeFontsItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.themeFontsMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
-import com.nendo.argosy.ui.screens.settings.sections.themeMusicItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.themeMusicMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.themeSoundsItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.themeSoundsMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.themeMusicSettings
+import com.nendo.argosy.ui.screens.settings.sections.themeSoundsSettings
 import com.nendo.argosy.ui.screens.settings.sections.aboutItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.aboutUpdateActions
 import com.nendo.argosy.ui.screens.settings.sections.boxArtItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.navigationItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.displaysItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.createStorageLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
@@ -89,7 +72,7 @@ import com.nendo.argosy.ui.screens.settings.sections.builtinControlsMaxFocusInde
 import com.nendo.argosy.ui.screens.settings.sections.builtinVideoMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.builtinSavesMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.navigationMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.displaysMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.screensMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorsItem
 import com.nendo.argosy.ui.screens.settings.sections.CustomEmulatorsItem
@@ -268,20 +251,20 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.PLAY_TIME_GAMES -> InputResult.HANDLED
         SettingsSection.THEME -> themeSettings.confirm(vm, state)
         SettingsSection.AUDIO -> audioSettings.confirm(vm, state)
-        SettingsSection.THEME_SOUNDS -> routeThemeSoundsConfirm(vm, state)
-        SettingsSection.THEME_MUSIC -> routeThemeMusicConfirm(vm, state)
-        SettingsSection.THEME_FONTS -> routeThemeFontsConfirm(vm, state)
+        SettingsSection.THEME_SOUNDS -> themeSoundsSettings.confirm(vm, state)
+        SettingsSection.THEME_MUSIC -> themeMusicSettings.confirm(vm, state)
+        SettingsSection.THEME_FONTS -> themeFontsSettings.confirm(vm, state)
         SettingsSection.THEME_BACKDROP -> themeBackdropSettings.confirm(vm, state)
         SettingsSection.INTERFACE -> interfaceSettings.confirm(vm, state)
         SettingsSection.CONTROLLER_GRIP -> controllerGripSettings.confirm(vm, state)
         SettingsSection.GAME_BUTTONS -> routeGameButtonsConfirm(vm, state)
         SettingsSection.CONTROLS -> routeControlsGuideConfirm(vm, state)
         SettingsSection.HOME_SCREEN -> homeScreenSettings.confirm(vm, state)
-        SettingsSection.PRESENTATION -> routePresentationConfirm(vm, state)
+        SettingsSection.PRESENTATION -> presentationSettings.confirm(vm, state)
         SettingsSection.LIBRARY_VIEW -> librarySettings.confirm(vm, state)
         SettingsSection.BOX_ART -> routeBoxArtConfirm(vm, state)
-        SettingsSection.DISPLAYS -> routeDisplaysConfirm(vm, state)
-        SettingsSection.AMBIENT_LED -> routeAmbientLedConfirm(vm, state)
+        SettingsSection.DISPLAYS -> displaysSettings.confirm(vm, state)
+        SettingsSection.AMBIENT_LED -> ambientLedSettings.confirm(vm, state)
         SettingsSection.SCREENS -> {
             vm.openScreenRoleModal()
             InputResult.handled(SoundType.OPEN_MODAL)
@@ -884,125 +867,6 @@ private fun routeStorageCachesConfirm(vm: SettingsViewModel, state: SettingsUiSt
     return InputResult.HANDLED
 }
 
-private fun routeDisplaysConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    val layoutState = DisplaysLayoutState.from(state)
-    when (displaysItemAtFocusIndex(state.focusedIndex, layoutState)) {
-        DisplaysItem.ScreenDimmer -> vm.toggleScreenDimmer()
-        DisplaysItem.DimAfter -> {
-            vm.requestEnumPicker(DisplaysItem.DimAfter.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        DisplaysItem.DimLevel -> return InputResult.handled(SoundType.SILENT)
-        DisplaysItem.LidSleep -> vm.setLidSleepEnabled(!state.display.lidSleepEnabled)
-        DisplaysItem.DualScreenEnabled -> vm.setDualScreenEnabled(!state.display.dualScreenEnabled)
-        DisplaysItem.DualScreenMatchSize -> vm.setDualScreenMatchSize(!state.display.dualScreenMatchSize)
-        DisplaysItem.DisplayRoles -> {
-            vm.requestEnumPicker(DisplaysItem.DisplayRoles.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        DisplaysItem.NavigationMenu -> {
-            vm.requestEnumPicker(DisplaysItem.NavigationMenu.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        DisplaysItem.Dock -> {
-            vm.requestEnumPicker(DisplaysItem.Dock.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        DisplaysItem.ScreenLayout -> vm.navigateToScreens()
-        DisplaysItem.AmbientLedSettings -> vm.navigateToAmbientLed()
-        DisplaysItem.GamesTarget -> {
-            vm.requestEnumPicker(DisplaysItem.GamesTarget.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        DisplaysItem.AppsTarget -> {
-            vm.requestEnumPicker(DisplaysItem.AppsTarget.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        DisplaysItem.ByPlatformAndApp -> vm.navigateToLaunchTargets()
-        else -> {}
-    }
-    return InputResult.HANDLED
-}
-
-private fun routePresentationConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    val style = state.display.presentationStyle
-    return when (val item = presentationItemAtFocusIndex(state.focusedIndex, style)) {
-        PresentationItem.Layout, PresentationItem.Scrim, PresentationItem.Art,
-        PresentationItem.BackgroundBlur -> InputResult.handled(SoundType.SILENT)
-        is PresentationItem.Stat -> {
-            vm.setPresentationStyle(style.withStat(item.stat, !style.shows(item.stat)))
-            InputResult.handled(SoundType.TOGGLE)
-        }
-        else -> InputResult.HANDLED
-    }
-}
-
-private fun routeThemeMusicConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    val layoutState = ThemeMusicLayoutState.from(state)
-    when (themeMusicItemAtFocusIndex(state.focusedIndex, layoutState)) {
-        ThemeMusicItem.BgmToggle -> {
-            val newEnabled = !state.ambientAudio.enabled
-            vm.setAmbientAudioEnabled(newEnabled)
-            return InputResult.toggled(newEnabled, if (newEnabled) SoundType.TOGGLE else SoundType.SILENT)
-        }
-        ThemeMusicItem.BgmVolume, ThemeMusicItem.GameMusicVolume -> return InputResult.handled(SoundType.SILENT)
-        ThemeMusicItem.BgmPlaylist -> vm.openBgmPlaylistManager()
-        ThemeMusicItem.BrowseServerMusic -> vm.openMusicBrowserBgm()
-        ThemeMusicItem.BrowseLocalMusic -> vm.openBgmAddMusicBrowser()
-        ThemeMusicItem.MusicLocation -> vm.openMusicLocationPicker()
-        ThemeMusicItem.BgmShuffle -> {
-            val shuffle = !state.ambientAudio.shuffle
-            vm.setAmbientAudioShuffle(shuffle)
-            return InputResult.toggled(shuffle)
-        }
-        ThemeMusicItem.GameThemeToggle -> {
-            val enabled = !state.ambientAudio.gameDetailThemeEnabled
-            vm.setGameDetailThemeEnabled(enabled)
-            return InputResult.toggled(enabled)
-        }
-        is ThemeMusicItem.Header, is ThemeMusicItem.SectionSpacer, null -> {}
-    }
-    return InputResult.HANDLED
-}
-
-private fun routeThemeSoundsConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    val layoutState = ThemeSoundsLayoutState.from(state)
-    when (val item = themeSoundsItemAtFocusIndex(state.focusedIndex, layoutState)) {
-        ThemeSoundsItem.UiSoundsToggle -> {
-            val newEnabled = !state.sounds.enabled
-            vm.setSoundEnabled(newEnabled)
-            if (newEnabled) {
-                vm.soundManager.setEnabled(true)
-                vm.soundManager.playSound(SoundType.TOGGLE)
-            }
-            return InputResult.toggled(newEnabled, SoundType.SILENT)
-        }
-        ThemeSoundsItem.UiSoundsVolume -> return InputResult.handled(SoundType.SILENT)
-        is ThemeSoundsItem.SoundTypeItem -> vm.showSoundPicker(item.soundType)
-        else -> {}
-    }
-    return InputResult.HANDLED
-}
-
-private fun routeThemeFontsConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    val layoutState = ThemeFontsLayoutState.from(state)
-    when (themeFontsItemAtFocusIndex(state.focusedIndex, layoutState)) {
-        ThemeFontsItem.DisplaySlot -> {
-            vm.openFontPicker(FontSlot.DISPLAY)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        ThemeFontsItem.DisplayScale, ThemeFontsItem.BodyScale -> return InputResult.handled(SoundType.SILENT)
-        ThemeFontsItem.DisplayRevert -> vm.revertFont(FontSlot.DISPLAY)
-        ThemeFontsItem.BodySlot -> {
-            vm.openFontPicker(FontSlot.BODY)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        ThemeFontsItem.BodyRevert -> vm.revertFont(FontSlot.BODY)
-        else -> {}
-    }
-    return InputResult.HANDLED
-}
-
 private fun routeGameButtonsConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val item = gameButtonsItemAtFocusIndex(state.focusedIndex, state.controls) ?: return InputResult.HANDLED
     vm.openGameButtonsPicker(gameButtonsFocusedSlot(item, state.controls.gameButtonsGesture))
@@ -1036,33 +900,6 @@ private fun routeBoxArtConfirm(vm: SettingsViewModel, state: SettingsUiState): I
         BoxArtItem.GradientAdvanced -> {
             vm.toggleGradientAdvancedMode()
             return InputResult.handled(SoundType.TOGGLE)
-        }
-        else -> {}
-    }
-    return InputResult.HANDLED
-}
-
-private fun routeAmbientLedConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    when (ambientLedItemAtFocusIndex(state.focusedIndex, state.display)) {
-        AmbientLedItem.Enable -> vm.setAmbientLedEnabled(!state.display.ambientLedEnabled)
-        AmbientLedItem.CustomColor -> vm.setAmbientLedCustomColor(!state.display.ambientLedCustomColor)
-        AmbientLedItem.AchievementFlash -> vm.setAmbientLedAchievementFlash(!state.display.ambientLedAchievementFlash)
-        AmbientLedItem.CoverArtColors -> vm.setAmbientLedCoverArtEnabled(!state.display.ambientLedCoverArtEnabled)
-        AmbientLedItem.TransitionSpeed -> {
-            vm.requestEnumPicker(AmbientLedItem.TransitionSpeed.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        AmbientLedItem.AudioBrightness -> vm.setAmbientLedAudioBrightness(!state.display.ambientLedAudioBrightness)
-        AmbientLedItem.AudioColors -> vm.setAmbientLedAudioColors(!state.display.ambientLedAudioColors)
-        AmbientLedItem.ScreenColors -> {
-            if (!state.display.ambientLedScreenEnabled && !state.display.hasScreenCapturePermission) {
-                vm.requestScreenCapturePermission()
-            }
-            vm.setAmbientLedScreenEnabled(!state.display.ambientLedScreenEnabled)
-        }
-        AmbientLedItem.ScreenColorMode -> {
-            vm.requestEnumPicker(AmbientLedItem.ScreenColorMode.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
         }
         else -> {}
     }
@@ -1530,20 +1367,20 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.PLAY_TIME_GAMES -> playTimeListMaxFocusIndex(createPlayTimeListLayoutInfo(state, PlayTimeListKind.GAMES))
     SettingsSection.THEME -> themeSettings.layout.maxFocusIndex(state)
     SettingsSection.AUDIO -> audioSettings.layout.maxFocusIndex(state)
-    SettingsSection.THEME_SOUNDS -> themeSoundsMaxFocusIndex(ThemeSoundsLayoutState.from(state))
-    SettingsSection.THEME_MUSIC -> themeMusicMaxFocusIndex(ThemeMusicLayoutState.from(state))
-    SettingsSection.THEME_FONTS -> themeFontsMaxFocusIndex(ThemeFontsLayoutState.from(state))
+    SettingsSection.THEME_SOUNDS -> themeSoundsSettings.layout.maxFocusIndex(state)
+    SettingsSection.THEME_MUSIC -> themeMusicSettings.layout.maxFocusIndex(state)
+    SettingsSection.THEME_FONTS -> themeFontsSettings.layout.maxFocusIndex(state)
     SettingsSection.THEME_BACKDROP -> themeBackdropSettings.layout.maxFocusIndex(state)
     SettingsSection.INTERFACE -> interfaceSettings.layout.maxFocusIndex(state)
     SettingsSection.CONTROLLER_GRIP -> controllerGripSettings.layout.maxFocusIndex(state)
     SettingsSection.GAME_BUTTONS -> gameButtonsMaxFocusIndex(state.controls)
     SettingsSection.CONTROLS -> controlsGuideMaxFocusIndex(state.controls)
     SettingsSection.HOME_SCREEN -> homeScreenSettings.layout.maxFocusIndex(state)
-    SettingsSection.PRESENTATION -> presentationMaxFocusIndex(state.display.presentationStyle)
+    SettingsSection.PRESENTATION -> presentationSettings.layout.maxFocusIndex(state)
     SettingsSection.LIBRARY_VIEW -> librarySettings.layout.maxFocusIndex(state)
     SettingsSection.BOX_ART -> boxArtMaxFocusIndex(state.display)
-    SettingsSection.DISPLAYS -> displaysMaxFocusIndex(DisplaysLayoutState.from(state))
-    SettingsSection.AMBIENT_LED -> ambientLedMaxFocusIndex(state.display)
+    SettingsSection.DISPLAYS -> displaysSettings.layout.maxFocusIndex(state)
+    SettingsSection.AMBIENT_LED -> ambientLedSettings.layout.maxFocusIndex(state)
     SettingsSection.SCREENS -> screensMaxFocusIndex(state.display.screens)
     SettingsSection.LAUNCH_TARGETS -> launchTargetsLayout(state.launchTargets).maxFocusIndex
     SettingsSection.NAVIGATION -> navigationMaxFocusIndex(state.controls)

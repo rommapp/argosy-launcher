@@ -1225,26 +1225,13 @@ class SettingsViewModel @Inject constructor(
     fun moveColorFocus(delta: Int) = routeMoveColorFocus(this, delta)
 
     fun selectFocusedColor() = displayDelegate.selectFocusedColor(viewModelScope)
-    fun cycleSurfaceTintBleed() = displayDelegate.cycleSurfaceTintBleed(viewModelScope)
-    fun cycleBackdropCellSize() = displayDelegate.cycleBackdropCellSize(viewModelScope)
-    fun cycleBackdropScatter() = displayDelegate.cycleBackdropScatter(viewModelScope)
-    fun cycleBackdropScaleJitter() = displayDelegate.cycleBackdropScaleJitter(viewModelScope)
-    fun cycleBackdropStrength() = displayDelegate.cycleBackdropStrength(viewModelScope)
-    fun cycleBackdropMotionSpeed() = displayDelegate.cycleBackdropMotionSpeed(viewModelScope)
-    fun adjustFontScale(slot: FontSlot, delta: Int) = displayDelegate.adjustFontScale(viewModelScope, slot, delta)
     fun cycleFontScale(slot: FontSlot) = displayDelegate.cycleFontScale(viewModelScope, slot)
 
     fun setHomeBoxArt3d(enabled: Boolean) =
         setHomeLayout(uiState.value.display.homeLayout.copy(boxArt3d = enabled))
 
-    fun cycleBackgroundSaturation() = routeCycleBackgroundSaturation(this)
-    fun cycleBackgroundOpacity() = routeCycleBackgroundOpacity(this)
-
     fun setHomeLayout(settings: com.nendo.argosy.domain.model.HomeLayoutSettings) =
         displayDelegate.setHomeLayout(viewModelScope, settings)
-    fun setPresentationStyle(style: com.nendo.argosy.domain.model.PresentationStyle) =
-        displayDelegate.setPresentationStyle(viewModelScope, style)
-    fun adjustPresentationBackgroundBlur(delta: Int) = routeAdjustPresentationBackgroundBlur(this, delta)
     fun setQuickPanelInEmulators(enabled: Boolean) {
         permissionsDelegate.refreshPermissions()
         displayDelegate.setQuickPanelInEmulators(
@@ -1474,7 +1461,6 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun importFont(slot: FontSlot, uri: Uri) = routeImportFont(this, slot, uri)
-    fun revertFont(slot: FontSlot) = routeRevertFont(this, slot)
 
     internal fun updateFontNameState(slot: FontSlot, name: String?) {
         val display = _uiState.value.display
@@ -1516,21 +1502,7 @@ class SettingsViewModel @Inject constructor(
     fun setBoxArtInnerEffectThickness(thickness: com.nendo.argosy.data.preferences.BoxArtInnerEffectThickness) =
         displayDelegate.setBoxArtInnerEffectThickness(viewModelScope, thickness)
     fun navigateToLibraryView() = routeNavigateToLibraryView(this)
-    fun setAmbientLedEnabled(enabled: Boolean) = displayDelegate.setAmbientLedEnabled(viewModelScope, enabled)
-    fun setAmbientLedBrightness(brightness: Int) = displayDelegate.setAmbientLedBrightness(viewModelScope, brightness)
-    fun stepAmbientLedBrightness(direction: Int) = displayDelegate.stepAmbientLedBrightness(viewModelScope, direction)
-    fun setAmbientLedAudioBrightness(enabled: Boolean) = displayDelegate.setAmbientLedAudioBrightness(viewModelScope, enabled)
-    fun setAmbientLedAudioColors(enabled: Boolean) = displayDelegate.setAmbientLedAudioColors(viewModelScope, enabled)
-    fun cycleAmbientLedColorMode(direction: Int = 1) = displayDelegate.cycleAmbientLedColorMode(viewModelScope, direction)
-    fun setAmbientLedCoverArtEnabled(enabled: Boolean) = displayDelegate.setAmbientLedCoverArtEnabled(viewModelScope, enabled)
-    fun setAmbientLedCustomColor(enabled: Boolean) = displayDelegate.setAmbientLedCustomColor(viewModelScope, enabled)
-    fun setAmbientLedCustomColorHue(hue: Int) = displayDelegate.setAmbientLedCustomColorHue(viewModelScope, hue)
-    fun adjustAmbientLedCustomColorHue(delta: Int) = displayDelegate.adjustAmbientLedCustomColorHue(viewModelScope, delta)
-    fun cycleAmbientLedTransitionMs(direction: Int) = displayDelegate.cycleAmbientLedTransitionMs(viewModelScope, direction)
     fun cycleAmbientLedTransitionMsWrap() = displayDelegate.cycleAmbientLedTransitionMsWrap(viewModelScope)
-    fun setAmbientLedTransitionMs(ms: Int) = displayDelegate.setAmbientLedTransitionMs(viewModelScope, ms)
-    fun setAmbientLedScreenEnabled(enabled: Boolean) = displayDelegate.setAmbientLedScreenEnabled(viewModelScope, enabled)
-    fun setAmbientLedAchievementFlash(enabled: Boolean) = displayDelegate.setAmbientLedAchievementFlash(viewModelScope, enabled)
 
     fun loadPreviewGames() = routeLoadPreviewGames(this)
     fun cyclePrevPreviewGame() = routeCyclePrevPreviewGame(this)
@@ -1552,36 +1524,8 @@ class SettingsViewModel @Inject constructor(
 
     fun adjustVibrationStrength(delta: Float) = routeAdjustVibrationStrength(this, delta)
 
-    fun setSoundEnabled(enabled: Boolean) = soundsDelegate.setSoundEnabled(viewModelScope, enabled)
-
     fun setBetaUpdatesEnabled(enabled: Boolean) = routeSetBetaUpdatesEnabled(this, enabled)
     fun setDebugUpdateChecksEnabled(enabled: Boolean) = routeSetDebugUpdateChecksEnabled(this, enabled)
-    fun setDualScreenEnabled(enabled: Boolean) = routeSetDualScreenEnabled(this, enabled)
-    fun setLidSleepEnabled(enabled: Boolean) = displayDelegate.setLidSleepEnabled(viewModelScope, enabled)
-
-    fun setDualScreenMatchSize(enabled: Boolean) = displayDelegate.setDualScreenMatchSize(viewModelScope, enabled)
-
-
-    fun cycleDisplayRoleOverride(direction: Int = 1) = routeCycleDisplayRoleOverride(this, direction)
-
-    fun setDisplayRoleOverride(value: com.nendo.argosy.data.preferences.DisplayRoleOverride) =
-        routeSetDisplayRoleOverride(this, value)
-
-    fun cycleGamesLaunchTarget(direction: Int = 1) = routeCycleLaunchTarget(this, LaunchTargetKind.GAMES, direction)
-
-    fun cycleAppsLaunchTarget(direction: Int = 1) = routeCycleLaunchTarget(this, LaunchTargetKind.APPS, direction)
-
-    fun selectGamesLaunchTarget(index: Int) = routeSelectLaunchTarget(this, LaunchTargetKind.GAMES, index)
-
-    fun selectAppsLaunchTarget(index: Int) = routeSelectLaunchTarget(this, LaunchTargetKind.APPS, index)
-
-    fun cycleNavigationMenu(direction: Int = 1) = routeCycleNavigationMenu(this, direction)
-
-    fun selectNavigationMenu(index: Int) = routeSelectNavigationMenu(this, index)
-
-    fun cycleDockPin(direction: Int = 1) = routeCycleDockPin(this, direction)
-
-    fun selectDockPin(index: Int) = routeSelectDockPin(this, index)
 
     fun navigateToLaunchTargets() = routeNavigateToLaunchTargets(this)
 
@@ -1602,30 +1546,19 @@ class SettingsViewModel @Inject constructor(
 
     fun setSoundVolume(volume: Int) = soundsDelegate.setSoundVolume(viewModelScope, volume)
 
-    fun adjustSoundVolume(delta: Int) = routeAdjustSoundVolume(this, delta)
     fun cycleSoundVolume() = routeCycleSoundVolume(this)
 
-    fun showSoundPicker(type: SoundType) = soundsDelegate.showSoundPicker(type)
     fun dismissSoundPicker() = soundsDelegate.dismissSoundPicker()
     fun moveSoundPickerFocus(delta: Int) = soundsDelegate.moveSoundPickerFocus(delta)
-    fun resetSoundToDefault(type: SoundType) = soundsDelegate.resetSoundToDefault(viewModelScope, type)
     fun confirmSoundPickerSelection() = soundsDelegate.confirmSoundPickerSelection(viewModelScope)
     fun confirmSoundPickerSelectionAt(index: Int) = soundsDelegate.confirmSoundPickerSelectionAt(viewModelScope, index)
     fun setCustomSoundFile(type: SoundType, filePath: String, fromRomm: Boolean = false) =
         soundsDelegate.setCustomSoundFile(viewModelScope, type, filePath, fromRomm)
-    fun setAmbientAudioEnabled(enabled: Boolean) = ambientAudioDelegate.setEnabled(viewModelScope, enabled)
     fun setAmbientAudioVolume(volume: Int) = ambientAudioDelegate.setVolume(viewModelScope, volume)
 
-    fun adjustAmbientAudioVolume(delta: Int) = routeAdjustAmbientAudioVolume(this, delta)
     fun cycleAmbientAudioVolume() = routeCycleAmbientAudioVolume(this)
-    fun adjustAmbientAudioGameVolume(delta: Int) = routeAdjustAmbientAudioGameVolume(this, delta)
 
-    fun setAmbientAudioShuffle(shuffle: Boolean) = ambientAudioDelegate.setShuffle(viewModelScope, shuffle)
-    fun setGameDetailThemeEnabled(enabled: Boolean) = ambientAudioDelegate.setGameDetailTheme(viewModelScope, enabled)
     fun addBgmPlaylistEntry(path: String) = ambientAudioDelegate.addPlaylistEntry(viewModelScope, path)
-    fun openBgmPlaylistManager() = ambientAudioDelegate.openPlaylistManager(viewModelScope)
-    fun openBgmAddMusicBrowser() = ambientAudioDelegate.openAddMusicBrowser(viewModelScope)
-    fun openMusicBrowserBgm() = ambientAudioDelegate.openMusicBrowser(viewModelScope)
     fun openMusicLocationPicker() = ambientAudioDelegate.openMusicLocationPicker(viewModelScope)
     fun onMusicLocationSelected(path: String) = ambientAudioDelegate.onMusicLocationSelected(viewModelScope, path)
     fun resetMusicLocation() = ambientAudioDelegate.resetMusicLocation(viewModelScope)
@@ -1804,7 +1737,6 @@ class SettingsViewModel @Inject constructor(
 
     fun enablePrivilegedAccess() = permissionsDelegate.enablePrivilegedAccess()
 
-    fun requestScreenCapturePermission() = routeRequestScreenCapturePermission(this)
     fun refreshPermissions() = permissionsDelegate.refreshPermissions()
 
     fun showSyncFiltersModal() = routeShowSyncFiltersModal(this)
@@ -2015,14 +1947,9 @@ class SettingsViewModel @Inject constructor(
     fun confirmPlatformFolderNames() = storageDelegate.confirmPlatformFolderNames(viewModelScope)
     fun cancelPlatformFolderNames() = storageDelegate.cancelPlatformFolderNames()
 
-    fun toggleScreenDimmer() = storageDelegate.toggleScreenDimmer(viewModelScope)
     fun cycleScreenDimmerTimeout() = storageDelegate.cycleScreenDimmerTimeout(viewModelScope)
 
-    fun adjustScreenDimmerTimeout(delta: Int) = routeAdjustScreenDimmerTimeout(this, delta)
-
     fun cycleScreenDimmerLevel() = storageDelegate.cycleScreenDimmerLevel(viewModelScope)
-
-    fun adjustScreenDimmerLevel(delta: Int) = routeAdjustScreenDimmerLevel(this, delta)
 
     fun openFolderPicker() = storageDelegate.openFolderPicker()
     fun clearFolderPickerFlag() = storageDelegate.clearFolderPickerFlag()

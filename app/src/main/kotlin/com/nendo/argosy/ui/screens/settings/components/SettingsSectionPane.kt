@@ -47,7 +47,7 @@ internal fun SettingsSectionPane(
         focusToListIndex = { layout.focusToListIndex(it, uiState) },
         itemKey = { it.key },
         isNavItem = { it is SettingsItem.GroupSpacer },
-        isHeader = { it is SettingsItem.Header },
+        isHeader = { section.pinnedHeadings && it is SettingsItem.Header },
         onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
         modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
@@ -68,7 +68,8 @@ internal fun SettingsSectionPane(
                 row = item,
                 uiState = uiState,
                 viewModel = viewModel,
-                focusIndex = layout.focusIndexOf(item, uiState)
+                focusIndex = layout.focusIndexOf(item, uiState),
+                focusesOnTouch = section.focusesOnTouch
             )
         }
     }
@@ -79,19 +80,24 @@ private fun SettingsRowPreference(
     row: SettingsRow,
     uiState: SettingsUiState,
     viewModel: SettingsViewModel,
-    focusIndex: Int
+    focusIndex: Int,
+    focusesOnTouch: Boolean
 ) {
     val isFocused = uiState.focusedIndex == focusIndex
     val title = stringResource(row.labelRes)
+    val onTouchChange = { if (focusesOnTouch) viewModel.setFocusIndex(focusIndex) }
     when (row) {
         is SettingsRow.Toggle -> SwitchPreference(
             title = title,
             subtitle = row.subtitle?.invoke(uiState),
             isEnabled = row.isOn(uiState),
             isFocused = isFocused,
-            onToggle = { row.change(viewModel, it) }
+            onToggle = {
+                onTouchChange()
+                row.change(viewModel, it)
+            }
         )
-        is SettingsRow.Choice<*> -> ChoiceRow(row, title, uiState, viewModel, isFocused)
+        is SettingsRow.Choice<*> -> ChoiceRow(row, title, uiState, viewModel, isFocused, onTouchChange)
         is SettingsRow.ListChoice<*> -> ListChoiceRow(row, title, uiState, viewModel, isFocused, focusIndex)
         is SettingsRow.Slider -> SliderPreference(
             title = title,
@@ -100,7 +106,10 @@ private fun SettingsRowPreference(
             maxValue = row.range.last,
             suffix = row.suffix,
             isFocused = isFocused,
-            onAdjust = { direction -> row.step(viewModel, direction) }
+            onAdjust = { direction ->
+                onTouchChange()
+                row.step(viewModel, direction)
+            }
         )
         is SettingsRow.Hue -> HueSliderPreference(
             title = title,
@@ -125,6 +134,7 @@ private fun SettingsRowPreference(
             icon = row.icon,
             title = title,
             subtitle = row.subtitle?.invoke(uiState),
+            trailingText = row.trailingText?.invoke(uiState),
             isFocused = isFocused,
             onClick = {
                 if (row.focusesOnTap) viewModel.setFocusIndex(focusIndex)
@@ -141,7 +151,8 @@ private fun <T> ChoiceRow(
     title: String,
     uiState: SettingsUiState,
     viewModel: SettingsViewModel,
-    isFocused: Boolean
+    isFocused: Boolean,
+    onTouchChange: () -> Unit
 ) {
     SegmentedPreference(
         title = title,
@@ -149,7 +160,10 @@ private fun <T> ChoiceRow(
         options = row.options.map { stringResource(row.optionLabelRes(it)) },
         selectedIndex = row.options.indexOf(row.current(uiState)),
         isFocused = isFocused,
-        onSelect = { index -> row.change(viewModel, row.options[index]) }
+        onSelect = { index ->
+            onTouchChange()
+            row.change(viewModel, row.options[index])
+        }
     )
 }
 
@@ -189,6 +203,7 @@ private fun <T> ListChoiceRow(
         options = labels.takeIf { row.offersList(uiState) },
         onSelect = { index -> row.selectAt(viewModel, uiState, index) },
         pickerRequestToken = uiState.pickerTokenFor(row.key),
+        onPickerVisibilityChange = row.onListVisible,
         formOverride = if (row.alwaysList) EnumForm.List else null,
         optionLeading = optionLeading
     )

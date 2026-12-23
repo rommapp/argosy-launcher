@@ -22,21 +22,17 @@ import com.nendo.argosy.ui.screens.media.delegates.showsFor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class MediaLibraryViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -58,7 +54,7 @@ class MediaLibraryViewModel @Inject constructor(
     private val _backdropSettings = MutableStateFlow(MediaBackdropSettings())
     val backdropSettings: StateFlow<MediaBackdropSettings> = _backdropSettings.asStateFlow()
 
-    private val selectedLibraryId = MutableStateFlow<String?>(null)
+    private val openLibrary = MutableStateFlow(OpenLibrary())
     private var promptItem: MediaItemUi? = null
 
     val shows = MediaShowsDelegate(
@@ -112,7 +108,7 @@ class MediaLibraryViewModel @Inject constructor(
 
     private fun syncSelectedLibrary() {
         val state = _uiState.value
-        selectedLibraryId.value = state.selectedLibrary?.libraryId
+        openLibrary.update { it.copy(libraryId = state.selectedLibrary?.libraryId) }
         if (state.view == MediaLibraryView.UP_NEXT && state.isLoading) {
             _uiState.update { it.copy(isLoading = false) }
         }
@@ -163,10 +159,8 @@ class MediaLibraryViewModel @Inject constructor(
 
     private fun observeItems() {
         viewModelScope.launch {
-            selectedLibraryId
-                .filterNotNull()
-                .flatMapLatest { libraryId -> mediaRepository.observeLibraryItems(libraryId) }
-                .distinctUntilChanged(::sameApartFromGradients)
+            openLibrary
+                .items { libraryId -> mediaRepository.observeLibraryItems(libraryId) }
                 .combine(availabilityVerifier.availability) { entities, verified -> entities to verified }
                 .map { (entities, verified) ->
                     gradientExtractionDelegate.loadPersistedMediaGradients(
@@ -192,11 +186,6 @@ class MediaLibraryViewModel @Inject constructor(
                 }
         }
     }
-
-    private fun sameApartFromGradients(old: List<MediaItemEntity>, new: List<MediaItemEntity>): Boolean =
-        old.size == new.size && old.indices.all { i ->
-            old[i] == new[i] || old[i].copy(gradientColors = null) == new[i].copy(gradientColors = null)
-        }
 
     private fun observeGradients() {
         viewModelScope.launch(Dispatchers.Default) {
@@ -254,7 +243,7 @@ class MediaLibraryViewModel @Inject constructor(
                 isLoading = target is MediaLibraryTab.Library
             )
         }
-        selectedLibraryId.value = (target as? MediaLibraryTab.Library)?.library?.libraryId
+        openLibrary.update { it.reopenedAs((target as? MediaLibraryTab.Library)?.library?.libraryId) }
     }
 
     /**

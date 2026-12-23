@@ -7,6 +7,12 @@
     <string name="media_companion_fact_runtime">Продолжительность</string>
     <string name="media_companion_fact_rated">Возраст</string>
     <string name="media_companion_fact_rating">Рейтинг</string>
+    <string name="media_companion_fact_seasons">Сезоны</string>
+    <string name="media_companion_fact_time_left">Осталось</string>
+    <string name="media_companion_fact_genre">Жанр</string>
+    <string name="media_companion_fact_studio">Студия</string>
+    <string name="media_companion_fact_status">Статус</string>
+    <string name="media_companion_status_watched">Просмотрено</string>
 
     <!-- ================= Media item labels (season/episode tag, runtime) ================= -->
 

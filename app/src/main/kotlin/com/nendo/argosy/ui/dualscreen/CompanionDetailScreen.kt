@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +41,7 @@ import com.nendo.argosy.ui.theme.reducedMotion
  *
  * A game draws as [GameShowcase] in [style]; every other destination keeps the plain layout.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CompanionDetailScreen(
     detail: CompanionDetail,
@@ -135,9 +138,12 @@ fun CompanionDetailScreen(
                     overflow = TextOverflow.Ellipsis
                 )
                 if (detail.facts.isNotEmpty()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXl),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+                    ) {
                         detail.facts.forEach { fact ->
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column {
                                 Text(
                                     text = fact.label,
                                     style = LocalArgosyType.current.caption,

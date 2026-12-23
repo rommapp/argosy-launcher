@@ -18,6 +18,7 @@ private const val TICKS_PER_SECOND = MediaRepository.TICKS_PER_SECOND
 private const val SECONDS_PER_MINUTE = 60
 private const val MINUTES_PER_HOUR = 60
 private const val FINISHED_FRACTION = 0.95f
+private const val COMPANION_GENRES = 2
 
 fun MediaLibraryEntity.toMediaLibraryUi(): MediaLibraryUi = MediaLibraryUi(
     libraryId = libraryId,
@@ -60,6 +61,9 @@ fun MediaItemEntity.toMediaItemUi(
         posterUrl = repository.posterUrl(itemId, primaryImageTag),
         backdropUrl = heroImageUrl(repository),
         thumbUrl = wideImageUrl(repository),
+        showPosterUrl = seriesId
+            ?.takeIf { MediaItemType.fromWire(itemType) == MediaItemType.EPISODE }
+            ?.let { repository.posterUrl(it, null) },
         overview = overview?.let(::plainText)?.takeIf { it.isNotBlank() },
         year = productionYear,
         communityRating = communityRating,
@@ -106,33 +110,34 @@ private fun MediaItemEntity.wideImageUrl(repository: MediaRepository): String {
 }
 
 /**
- * How this title reads on the screen that is describing rather than driving.
+ * This title as the presentation screen describes it.
  *
- * Facts are chosen for legibility from a distance rather than completeness: a runtime and a year
- * answer "is this the one I meant", where a genre list read across a room answers nothing.
+ * An episode is drawn with its show's poster. A fact the server never gave is left out.
  */
 fun MediaItemUi.toCompanionDetail(context: Context): CompanionDetail =
     CompanionDetail(
         title = title,
         subtitle = listOfNotNull(seriesName, episodeLabel(context)).joinToString(" - ").takeIf { it.isNotBlank() },
         overview = overview,
-        artUrl = posterUrl.takeIf { it.isNotBlank() },
+        artUrl = (showPosterUrl ?: posterUrl).takeIf { it.isNotBlank() },
         backdropUrl = backdropUrl.takeIf { it.isNotBlank() },
-        facts = buildList {
-            year?.let {
-                add(CompanionFact(context.getString(R.string.media_companion_fact_year), it.toString()))
-            }
-            runtimeLabel(context)?.let {
-                add(CompanionFact(context.getString(R.string.media_companion_fact_runtime), it))
-            }
-            officialRating?.let {
-                add(CompanionFact(context.getString(R.string.media_companion_fact_rated), it))
-            }
-            communityRating?.let {
-                add(CompanionFact(context.getString(R.string.media_companion_fact_rating), "%.1f".format(it)))
-            }
-        }
+        facts = companionFacts(context).map { (label, value) -> CompanionFact(context.getString(label), value) }
     )
+
+private fun MediaItemUi.companionFacts(context: Context): List<Pair<Int, String>> = listOfNotNull(
+    year?.let { R.string.media_companion_fact_year to it.toString() },
+    childCount?.takeIf { isSeries && it > 0 }?.let { R.string.media_companion_fact_seasons to it.toString() },
+    runtimeLabel(context)?.let { R.string.media_companion_fact_runtime to it },
+    remainingTicks?.let { R.string.media_companion_fact_time_left to formatRuntime(context, it) },
+    officialRating?.let { R.string.media_companion_fact_rated to it },
+    communityRating?.let { R.string.media_companion_fact_rating to "%.1f".format(it) },
+    genreList.take(COMPANION_GENRES).takeIf { it.isNotEmpty() }
+        ?.let { R.string.media_companion_fact_genre to it.joinToString(", ") },
+    studios?.substringBefore(",")?.let { R.string.media_companion_fact_studio to it },
+    R.string.media_companion_fact_status
+        .takeIf { played }
+        ?.let { it to context.getString(R.string.media_companion_status_watched) }
+)
 
 /**
  * The season/episode tag a season or episode row leads with, e.g. "S1 E4". Absent for a movie,

@@ -12,10 +12,13 @@ import com.nendo.argosy.data.repository.MediaTransferProgress
 import com.nendo.argosy.domain.model.MediaPlayTarget
 import com.nendo.argosy.domain.usecase.media.ResolveMediaPlayTargetUseCase
 import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
+import com.nendo.argosy.ui.dualscreen.CompanionDetail
 import com.nendo.argosy.ui.screens.home.HomeMediaUi
 import com.nendo.argosy.ui.screens.home.toHomeMediaUi
 import com.nendo.argosy.ui.screens.media.MediaLibraryUi
 import com.nendo.argosy.ui.screens.media.delegates.MediaItemMenu
+import com.nendo.argosy.ui.screens.media.toCompanionDetail
+import com.nendo.argosy.ui.screens.media.toMediaItemUi
 import com.nendo.argosy.ui.screens.media.toMediaLibraryUi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -411,6 +414,13 @@ class HomeMediaDelegate @Inject constructor(
             isSeries = standsForSeries,
             isLocal = localPath != null
         )
+    }
+
+    suspend fun companionDetailOf(media: HomeMediaUi): CompanionDetail? {
+        val item = mediaRepository.getItem(media.itemId) ?: return null
+        return item
+            .toMediaItemUi(mediaRepository, mediaRepository.getUserData(media.itemId), availabilityVerifier.availability.value)
+            .toCompanionDetail(context)
     }
 
     fun openMenu(media: HomeMediaUi) =

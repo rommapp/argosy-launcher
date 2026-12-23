@@ -7,6 +7,12 @@
     <string name="media_companion_fact_runtime">Durée</string>
     <string name="media_companion_fact_rated">Classification</string>
     <string name="media_companion_fact_rating">Note</string>
+    <string name="media_companion_fact_seasons">Saisons</string>
+    <string name="media_companion_fact_time_left">Temps restant</string>
+    <string name="media_companion_fact_genre">Genre</string>
+    <string name="media_companion_fact_studio">Studio</string>
+    <string name="media_companion_fact_status">Statut</string>
+    <string name="media_companion_status_watched">Vu</string>
 
     <!-- ================= Media item labels (season/episode tag, runtime) ================= -->
 

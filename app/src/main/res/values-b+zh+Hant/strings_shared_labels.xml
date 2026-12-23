@@ -10,6 +10,12 @@
     <string name="media_companion_fact_rated">分級</string>
     <!-- Fact label on the dual-screen showcase. Noun: the community score out of 10, not the verb "to rate". -->
     <string name="media_companion_fact_rating">評分</string>
+    <string name="media_companion_fact_seasons">季數</string>
+    <string name="media_companion_fact_time_left">剩餘時間</string>
+    <string name="media_companion_fact_genre">類型</string>
+    <string name="media_companion_fact_studio">製作公司</string>
+    <string name="media_companion_fact_status">狀態</string>
+    <string name="media_companion_status_watched">已觀看</string>
 
     <!-- ================= Media item labels (season/episode tag, runtime) ================= -->
 

@@ -644,6 +644,9 @@ class HomeViewModel @Inject constructor(
                 focusedGame?.let { backfillLogo(it) }
             }
         }
+        viewModelScope.launch {
+            _uiState.map { it.focusedMedia }.distinctUntilChanged().collectLatest(::publishMediaDetail)
+        }
     }
 
     suspend fun followFocusLeds() =
@@ -686,15 +689,7 @@ class HomeViewModel @Inject constructor(
                 subtitle = context.getString(R.string.home_grid_tile_app_subtitle)
             )
         }
-        is HomeTileTargetRef.Media -> state.tileMedia[target.itemId]?.let { media ->
-            detail(
-                title = media.title,
-                subtitle = media.subtitle,
-                overview = media.overview,
-                artUrl = media.posterUrl,
-                backdropUrl = media.backdropUrl
-            )
-        }
+        is HomeTileTargetRef.Media -> null
         is HomeTileTargetRef.LocalMedia -> detail(
             title = target.filePath.substringAfterLast('/').substringBeforeLast('.'),
             subtitle = context.getString(R.string.home_grid_tile_local_media_subtitle),
@@ -713,17 +708,13 @@ class HomeViewModel @Inject constructor(
     private fun detail(
         title: String,
         subtitle: String? = null,
-        overview: String? = null,
         artUrl: String? = null,
-        backdropUrl: String? = null,
         facts: List<com.nendo.argosy.ui.dualscreen.CompanionFact> = emptyList()
     ) = com.nendo.argosy.ui.dualscreen.PresentationSlot.Detail(
         com.nendo.argosy.ui.dualscreen.CompanionDetail(
             title = title,
             subtitle = subtitle,
-            overview = overview,
             artUrl = artUrl,
-            backdropUrl = backdropUrl,
             facts = facts
         )
     )
@@ -787,16 +778,28 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun publishCompanionDetail(game: HomeGameUi?) {
-        if (!isDescribing) return
+        if (!isDescribing || (game == null && _uiState.value.focusedMedia != null)) return
         DualScreenManagerHolder.instance?.setCompanionDetail(
             companionOwner,
             game?.toCompanionDetail(_uiState.value.friendsFor(game))
         )
     }
 
+    private suspend fun publishMediaDetail(media: HomeMediaUi?) {
+        if (media == null) {
+            if (_uiState.value.focusedGame == null) publishCompanionDetail(null)
+            return
+        }
+        if (!isDescribing) return
+        val detail = mediaDelegate.companionDetailOf(media)
+        if (!isDescribing || _uiState.value.focusedMedia?.itemId != media.itemId) return
+        DualScreenManagerHolder.instance?.setCompanionDetail(companionOwner, detail)
+    }
+
     fun republishCompanionDetail() {
         isDescribing = true
         publishCompanionDetail(_uiState.value.focusedGame)
+        viewModelScope.launch { publishMediaDetail(_uiState.value.focusedMedia) }
         publishTileShowcase(_uiState.value)
         gridEditorChrome.show()
     }

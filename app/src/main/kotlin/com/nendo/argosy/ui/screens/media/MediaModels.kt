@@ -197,6 +197,7 @@ data class MediaItemUi(
     val posterUrl: String,
     val backdropUrl: String,
     val thumbUrl: String,
+    val showPosterUrl: String? = null,
     val overview: String? = null,
     val year: Int? = null,
     val communityRating: Float? = null,

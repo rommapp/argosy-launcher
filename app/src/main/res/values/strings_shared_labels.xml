@@ -10,6 +10,15 @@
     <string name="media_companion_fact_rated">Rated</string>
     <!-- Fact label on the dual-screen showcase. Noun: the community score out of 10, not the verb "to rate". -->
     <string name="media_companion_fact_rating">Rating</string>
+    <!-- Fact labels on the dual-screen showcase. Nouns: how many seasons a show has, how much of a
+         part-watched title is left, its genre, and the studio that made it. -->
+    <string name="media_companion_fact_seasons">Seasons</string>
+    <string name="media_companion_fact_time_left">Time Left</string>
+    <string name="media_companion_fact_genre">Genre</string>
+    <string name="media_companion_fact_studio">Studio</string>
+    <!-- Fact label and its value on the dual-screen showcase, for a title already seen. -->
+    <string name="media_companion_fact_status">Status</string>
+    <string name="media_companion_status_watched">Watched</string>
 
     <!-- ================= Media item labels (season/episode tag, runtime) ================= -->
 

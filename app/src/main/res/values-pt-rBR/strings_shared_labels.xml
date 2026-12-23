@@ -4,6 +4,12 @@
     <string name="media_companion_fact_runtime">Duração</string>
     <string name="media_companion_fact_rated">Classificação</string>
     <string name="media_companion_fact_rating">Avaliação</string>
+    <string name="media_companion_fact_seasons">Temporadas</string>
+    <string name="media_companion_fact_time_left">Tempo restante</string>
+    <string name="media_companion_fact_genre">Gênero</string>
+    <string name="media_companion_fact_studio">Estúdio</string>
+    <string name="media_companion_fact_status">Status</string>
+    <string name="media_companion_status_watched">Assistido</string>
 
     <string name="media_item_episode_label">S%1$d E%2$d</string>
     <string name="media_item_runtime_hours_minutes">%1$dh %2$dm</string>

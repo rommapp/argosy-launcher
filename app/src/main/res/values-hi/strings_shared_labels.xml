@@ -7,6 +7,12 @@
     <string name="media_companion_fact_runtime">अवधि</string>
     <string name="media_companion_fact_rated">सर्टिफिकेट</string>
     <string name="media_companion_fact_rating">रेटिंग</string>
+    <string name="media_companion_fact_seasons">सीज़न</string>
+    <string name="media_companion_fact_time_left">बाकी समय</string>
+    <string name="media_companion_fact_genre">जॉनर</string>
+    <string name="media_companion_fact_studio">स्टूडियो</string>
+    <string name="media_companion_fact_status">स्थिति</string>
+    <string name="media_companion_status_watched">देखा गया</string>
 
     <!-- ================= Media item labels (season/episode tag, runtime) ================= -->
 

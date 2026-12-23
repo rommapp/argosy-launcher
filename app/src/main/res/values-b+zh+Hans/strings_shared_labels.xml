@@ -7,6 +7,12 @@
     <string name="media_companion_fact_runtime">时长</string>
     <string name="media_companion_fact_rated">分级</string>
     <string name="media_companion_fact_rating">评分</string>
+    <string name="media_companion_fact_seasons">季数</string>
+    <string name="media_companion_fact_time_left">剩余时间</string>
+    <string name="media_companion_fact_genre">类型</string>
+    <string name="media_companion_fact_studio">制作公司</string>
+    <string name="media_companion_fact_status">状态</string>
+    <string name="media_companion_status_watched">已观看</string>
 
     <!-- ================= Media item labels (season/episode tag, runtime) ================= -->
 

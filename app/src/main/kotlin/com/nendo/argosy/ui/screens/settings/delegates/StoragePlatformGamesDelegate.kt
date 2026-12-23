@@ -128,7 +128,7 @@ class StoragePlatformGamesDelegate @Inject constructor(
             it.copy(removeOriginalConfirm = null, focusZone = it.focusZone.leavingDetail(), highlightedCategoryIndex = 0)
         }
         scope.launch {
-            gameActions.removeOriginal(gameId)
+            gameActions.removal.removeOriginal(gameId)
             reload(scope, onPlatformEmpty)
         }
     }
@@ -173,7 +173,7 @@ class StoragePlatformGamesDelegate @Inject constructor(
             it.copy(deleteConfirm = null, focusZone = it.focusZone.leavingDetail(), highlightedCategoryIndex = 0)
         }
         scope.launch {
-            gameActions.deleteLocalFile(gameId, withSoundtrack)
+            gameActions.removal.deleteLocalFile(gameId, withSoundtrack)
             reload(scope, onPlatformEmpty)
         }
     }

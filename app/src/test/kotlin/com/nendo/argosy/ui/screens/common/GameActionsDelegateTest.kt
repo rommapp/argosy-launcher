@@ -43,20 +43,31 @@ class GameActionsDelegateTest {
         }
     }
 
-    private val delegate = GameActionsDelegate(
+    private val downloads = GameDownloadActions(
+        downloadGameUseCase = downloadGame,
+        downloadManager = mockk(relaxed = true),
+        apkInstallManager = apkInstall,
+        notificationManager = notifications
+    )
+
+    private val removal = GameRemovalActions(
         gameRepository = gameRepository,
         deleteGameUseCase = deleteGame,
         removeServerRemovedGame = removeServerRemoved,
-        downloadGameUseCase = downloadGame,
-        soundManager = mockk(relaxed = true),
-        romMRepository = romM,
-        androidAppMetadata = androidMetadata,
         storageBreakdown = mockk(relaxed = true),
         filePickerFlowUseCase = mockk(relaxed = true),
         removeOriginalDump = mockk(relaxed = true),
-        notificationManager = notifications,
-        downloadManager = mockk(relaxed = true),
-        apkInstallManager = apkInstall
+        notificationManager = notifications
+    )
+
+    private val delegate = GameActionsDelegate(
+        downloads = downloads,
+        removal = removal,
+        gameRepository = gameRepository,
+        soundManager = mockk(relaxed = true),
+        romMRepository = romM,
+        androidAppMetadata = androidMetadata,
+        notificationManager = notifications
     )
 
     private fun game(source: GameSource, packageName: String? = null) = GameEntity(
@@ -80,7 +91,7 @@ class GameActionsDelegateTest {
     fun `a queued download says nothing`() = runTest {
         coEvery { downloadGame(GAME_ID) } returns DownloadResult.Queued
 
-        delegate.queueDownload(GAME_ID)
+        downloads.queueDownload(GAME_ID)
 
         assertTrue(notices.isEmpty())
     }
@@ -89,7 +100,7 @@ class GameActionsDelegateTest {
     fun `a multi-disc download says how many discs are coming`() = runTest {
         coEvery { downloadGame(GAME_ID) } returns DownloadResult.MultiDiscQueued(3)
 
-        delegate.queueDownload(GAME_ID)
+        downloads.queueDownload(GAME_ID)
 
         assertEquals(
             listOf(
@@ -105,12 +116,12 @@ class GameActionsDelegateTest {
         val failure = DownloadResult.ExtractionFailed(GAME_ID, "game.zip", mockk<DownloadFailureReason>())
         coEvery { downloadGame(GAME_ID) } returns failure
 
-        delegate.queueDownload(GAME_ID)
+        downloads.queueDownload(GAME_ID)
         assertEquals(listOf(error(R.string.common_notice_extraction_failed)), notices)
 
         notices.clear()
         var prompted: DownloadResult.ExtractionFailed? = null
-        delegate.queueDownload(GAME_ID) { prompted = it }
+        downloads.queueDownload(GAME_ID) { prompted = it }
         assertEquals(failure, prompted)
         assertTrue(notices.isEmpty())
     }
@@ -144,10 +155,10 @@ class GameActionsDelegateTest {
     fun `removing from the library reports both outcomes`() = runTest {
         coEvery { removeServerRemoved(GAME_ID) } returns false
         coEvery { deleteGame.removeFromLibrary(GAME_ID) } returns true
-        assertTrue(delegate.removeFromLibrary(GAME_ID))
+        assertTrue(removal.removeFromLibrary(GAME_ID))
 
         coEvery { deleteGame.removeFromLibrary(GAME_ID) } returns false
-        assertFalse(delegate.removeFromLibrary(GAME_ID))
+        assertFalse(removal.removeFromLibrary(GAME_ID))
 
         assertEquals(
             listOf(
@@ -161,11 +172,11 @@ class GameActionsDelegateTest {
     @Test
     fun `only a failed install is reported`() = runTest {
         coEvery { apkInstall.installApkForGame(GAME_ID) } returns true
-        delegate.installApk(GAME_ID)
+        downloads.installApk(GAME_ID)
         assertTrue(notices.isEmpty())
 
         coEvery { apkInstall.installApkForGame(GAME_ID) } returns false
-        delegate.installApk(GAME_ID)
+        downloads.installApk(GAME_ID)
         assertEquals(listOf(error(R.string.common_notice_apk_install_failed)), notices)
     }
 

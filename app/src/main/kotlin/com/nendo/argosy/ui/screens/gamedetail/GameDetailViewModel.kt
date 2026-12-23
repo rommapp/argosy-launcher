@@ -61,6 +61,9 @@ import com.nendo.argosy.util.openStorageAccessSettings
 import com.nendo.argosy.ui.screens.common.CollectionModalDelegate
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
 import com.nendo.argosy.ui.screens.common.GameLaunchDelegate
+import com.nendo.argosy.ui.screens.common.GameStart
+import com.nendo.argosy.ui.screens.common.LaunchCallbacks
+import com.nendo.argosy.ui.screens.common.LaunchRequest
 import com.nendo.argosy.core.event.GameUpdateBus
 import com.nendo.argosy.ui.screens.gamedetail.delegates.AchievementDelegate
 import com.nendo.argosy.ui.screens.gamedetail.delegates.ArtworkDelegate
@@ -180,8 +183,8 @@ class GameDetailViewModel @Inject constructor(
     private val sessionStateStore by lazy { com.nendo.argosy.data.preferences.SessionStateStore(context) }
 
     val gameConfirm = com.nendo.argosy.ui.common.GameConfirmController(
-        gameActions::deleteDownloadConfirm, gameActions::hideConfirm, viewModelScope,
-        gameActions::removeOriginalConfirm
+        gameActions.removal::deleteDownloadConfirm, gameActions::hideConfirm, viewModelScope,
+        gameActions.removal::removeOriginalConfirm
     )
 
     private val _uiState = MutableStateFlow(GameDetailUiState())
@@ -643,12 +646,10 @@ class GameDetailViewModel @Inject constructor(
                 if (gameLaunchDelegate.isSessionEndBusy) return
                 gameLaunchDelegate.launchFresh(
                     scope = viewModelScope,
-                    gameId = currentGameId,
+                    request = launchRequest(),
                     variantFileId = selection.variantFileId,
                     skipVariantPrompt = true,
-                    origin = pendingLaunchOrigin,
-                    start = gameStart(),
-                    onProblem = ::answerLaunchProblem
+                    callbacks = launchCallbacks
                 )
             }
         }
@@ -1333,12 +1334,9 @@ class GameDetailViewModel @Inject constructor(
 
             gameLaunchDelegate.launchGame(
                 scope = viewModelScope,
-                gameId = currentGameId,
-                discId = discId,
+                request = launchRequest(displayId).copy(discId = discId),
                 allowVariantPrompt = false,
-                origin = pendingLaunchOrigin,
-                start = gameStart(displayId),
-                onProblem = ::answerLaunchProblem
+                callbacks = launchCallbacks
             )
         }
     }
@@ -1398,36 +1396,31 @@ class GameDetailViewModel @Inject constructor(
         if (isResume) {
             gameLaunchDelegate.launchGame(
                 scope = viewModelScope,
-                gameId = currentGameId,
+                request = launchRequest().copy(launchMode = launchMode),
                 skipPreLaunchSync = skipPreLaunchSync,
-                overrideLaunchMode = launchMode,
                 allowVariantPrompt = false,
-                origin = pendingLaunchOrigin,
-                start = gameStart(),
-                onProblem = ::answerLaunchProblem
+                callbacks = launchCallbacks
             )
         } else {
             gameLaunchDelegate.launchFresh(
                 scope = viewModelScope,
-                gameId = currentGameId,
-                launchMode = launchMode,
-                origin = pendingLaunchOrigin,
-                start = gameStart(),
-                onProblem = ::answerLaunchProblem
+                request = launchRequest().copy(launchMode = launchMode),
+                callbacks = launchCallbacks
             )
         }
     }
 
-    private fun gameStart(overrideDisplayId: Int? = null) = com.nendo.argosy.ui.screens.common.GameStart(
-        gameId = currentGameId,
-        overrideDisplayId = overrideDisplayId,
-        onFailure = { e ->
-            notificationManager.showError(
-                e.message?.let { reason ->
-                    NotificationText.Res(R.string.gamedetail_notice_launch_failed, listOf(reason))
-                } ?: NotificationText.Res(R.string.notif_gamelaunch_launch_failed)
-            )
-        }
+    private val launchCallbacks get() = LaunchCallbacks(onProblem = ::answerLaunchProblem)
+
+    private fun launchRequest(overrideDisplayId: Int? = null) = LaunchRequest(
+        start = GameStart(currentGameId, overrideDisplayId, onFailure = ::showStartFailed),
+        origin = pendingLaunchOrigin
+    )
+
+    private fun showStartFailed(error: Throwable) = notificationManager.showError(
+        error.message?.let { reason ->
+            NotificationText.Res(R.string.gamedetail_notice_launch_failed, listOf(reason))
+        } ?: NotificationText.Res(R.string.notif_gamelaunch_launch_failed)
     )
 
     private fun answerLaunchProblem(result: LaunchResult): Boolean {
@@ -1512,11 +1505,9 @@ class GameDetailViewModel @Inject constructor(
         toggleMoreOptions()
         gameLaunchDelegate.launchGame(
             scope = viewModelScope,
-            gameId = currentGameId,
+            request = launchRequest(displayId),
             allowVariantPrompt = false,
-            origin = pendingLaunchOrigin,
-            start = gameStart(displayId),
-            onProblem = ::answerLaunchProblem
+            callbacks = launchCallbacks
         )
     }
 
@@ -1624,7 +1615,7 @@ class GameDetailViewModel @Inject constructor(
                 val gameId = currentGameId
                 gameConfirm.requestRemoveOriginal(gameId) {
                     viewModelScope.launch {
-                        if (gameActions.removeOriginal(gameId)) loadGame(gameId)
+                        if (gameActions.removal.removeOriginal(gameId)) loadGame(gameId)
                     }
                 }
             }

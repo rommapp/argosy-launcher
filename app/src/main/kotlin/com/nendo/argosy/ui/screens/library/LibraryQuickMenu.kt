@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.library
 
-import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.remote.romm.ServerState
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.GameOptionsContext
@@ -11,30 +10,21 @@ import com.nendo.argosy.ui.gameoptions.GameOptionsResync
 import com.nendo.argosy.ui.gameoptions.GameOptionsRunning
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.gameoptions.gameOptionsDelete
-import com.nendo.argosy.ui.screens.stream.StreamOffer
 
 /**
- * What the Library's Options menu for [game] is built from. [confirmAction] is what Confirm does
- * to a Library game, so the menu opens on the other of Play and Details. [moveTargetScreens] is
- * null for a game that is not running, and [offersLibraryRows] adds Filter and Library Settings.
+ * What the Library's Options menu for [game] is built from. The menu opens on whichever of Play and
+ * Details the Confirm button does not do.
  */
 fun libraryGameOptionsContext(
+    state: LibraryUiState,
     game: LibraryGameUi,
-    isCustomGridHome: Boolean,
-    hasSiblingGroup: Boolean,
-    serverState: ServerState,
-    moveTargetScreens: List<Int>? = null,
-    stream: StreamOffer? = null,
-    playScreens: List<Int> = emptyList(),
-    confirmAction: GameButtonAction = GameButtonAction.PLAY,
-    offersLibraryRows: Boolean = false,
-    isDownloadPaused: Boolean = false
-):GameOptionsContext = GameOptionsContext(
+    serverState: ServerState
+): GameOptionsContext = GameOptionsContext(
     host = GameOptionsHost.LIBRARY,
     game = GameOptionsGame(
         isDownloaded = game.isDownloaded,
         needsInstall = game.needsInstall,
-        isDownloadPaused = isDownloadPaused,
+        isDownloadPaused = state.quickMenuDownloadPaused,
         isRommGame = game.isRommGame,
         isAndroidApp = game.isAndroidApp,
         isFavorite = game.isFavorite,
@@ -42,34 +32,22 @@ fun libraryGameOptionsContext(
         canRemoveOriginal = game.canRemoveOriginal,
         canRemoveFromLibrary = game.canRemoveFromLibrary
     ),
-    confirmAction = confirmAction,
-    running = moveTargetScreens?.let { GameOptionsRunning(moveTargetScreens = it) },
-    stream = stream,
-    playScreens = playScreens,
-    hasSiblingGroup = hasSiblingGroup,
+    confirmAction = state.quickMenuConfirmAction,
+    running = state.quickMenuRunning?.let {
+        GameOptionsRunning(moveTargetScreens = state.quickMenuMoveTargets.map { target -> target.screenNumber })
+    },
+    stream = state.quickMenuStream,
+    playScreens = state.quickMenuScreens.map { it.number },
+    hasSiblingGroup = state.quickMenuHasSiblingGroup,
     resync = when {
         !serverState.isConfigured -> GameOptionsResync.NONE
         serverState == ServerState.ONLINE -> GameOptionsResync.ONLINE
         else -> GameOptionsResync.OFFLINE
     },
     delete = game.deleteOption,
-    offersAddToHomeGrid = isCustomGridHome,
-    offersLibraryRows = offersLibraryRows
+    offersAddToHomeGrid = state.isCustomGridHome,
+    offersLibraryRows = true
 )
-
-fun libraryGameOptionsContext(state: LibraryUiState, game: LibraryGameUi, serverState: ServerState): GameOptionsContext =
-    libraryGameOptionsContext(
-        game = game,
-        isCustomGridHome = state.isCustomGridHome,
-        hasSiblingGroup = state.quickMenuHasSiblingGroup,
-        serverState = serverState,
-        moveTargetScreens = state.quickMenuRunning?.let { state.quickMenuMoveTargets.map { target -> target.screenNumber } },
-        stream = state.quickMenuStream,
-        playScreens = state.quickMenuScreens.map { it.number },
-        confirmAction = state.quickMenuConfirmAction,
-        offersLibraryRows = true,
-        isDownloadPaused = state.quickMenuDownloadPaused
-    )
 
 internal val LibraryGameUi.deleteOption: GameOptionsDelete?
     get() = gameOptionsDelete(

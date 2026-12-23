@@ -319,7 +319,7 @@ class LibraryJumpListTest {
 
         assertTrue(handler.onConfirm().handled)
 
-        verify(exactly = 1) { gameActions.resumeDownload(1L) }
+        verify(exactly = 1) { gameActions.downloads.resumeDownload(1L) }
         verify(exactly = 0) { siblingChoice.requestDownload(any(), any(), any()) }
     }
 
@@ -330,7 +330,7 @@ class LibraryJumpListTest {
 
         assertTrue(handler.onConfirm().handled)
 
-        verify(exactly = 0) { gameActions.resumeDownload(any()) }
+        verify(exactly = 0) { gameActions.downloads.resumeDownload(any()) }
         verify(exactly = 0) { siblingChoice.requestDownload(any(), any(), any()) }
     }
 

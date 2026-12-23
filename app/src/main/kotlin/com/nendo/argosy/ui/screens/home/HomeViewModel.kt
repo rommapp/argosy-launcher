@@ -28,6 +28,7 @@ import com.nendo.argosy.ui.screens.common.CollectionModalDelegate
 import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
 import com.nendo.argosy.ui.screens.common.GameLaunchDelegate
 import com.nendo.argosy.ui.screens.common.GameStart
+import com.nendo.argosy.ui.screens.common.LaunchRequest
 import com.nendo.argosy.ui.ModalResetSignal
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.ui.common.GridFocusNavigator
@@ -172,8 +173,8 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel(), HomeInputActions {
 
     val gameConfirm = com.nendo.argosy.ui.common.GameConfirmController(
-        gameActions::deleteDownloadConfirm, gameActions::hideConfirm, viewModelScope,
-        gameActions::removeOriginalConfirm
+        gameActions.removal::deleteDownloadConfirm, gameActions::hideConfirm, viewModelScope,
+        gameActions.removal::removeOriginalConfirm
     )
 
     val streamLauncher = streamLaunch.create(viewModelScope)
@@ -2398,10 +2399,11 @@ class HomeViewModel @Inject constructor(
         launchingGameId = gameId
         gameLaunchDelegate.launchGame(
             scope = viewModelScope,
-            gameId = gameId,
-            channelName = channelName,
-            allowVariantPrompt = false,
-            start = GameStart(gameId, onFailure = { showLaunchFailed() })
+            request = LaunchRequest(
+                start = GameStart(gameId, onFailure = { showLaunchFailed() }),
+                channelName = channelName
+            ),
+            allowVariantPrompt = false
         )
     }
 
@@ -2412,9 +2414,10 @@ class HomeViewModel @Inject constructor(
         launchingGameId = gameId
         gameLaunchDelegate.launchGame(
             scope = viewModelScope,
-            gameId = gameId,
-            allowVariantPrompt = false,
-            start = GameStart(gameId = gameId, overrideDisplayId = displayId, onFailure = { showLaunchFailed() })
+            request = LaunchRequest(
+                GameStart(gameId = gameId, overrideDisplayId = displayId, onFailure = { showLaunchFailed() })
+            ),
+            allowVariantPrompt = false
         )
     }
 
@@ -2470,7 +2473,7 @@ class HomeViewModel @Inject constructor(
     fun removeOriginal(gameId: Long) {
         gameConfirm.requestRemoveOriginal(gameId) {
             viewModelScope.launch {
-                if (gameActions.removeOriginal(gameId)) {
+                if (gameActions.removal.removeOriginal(gameId)) {
                     libraryDelegate.invalidateRecentGamesCache()
                     refreshCurrentRowInternal()
                 }

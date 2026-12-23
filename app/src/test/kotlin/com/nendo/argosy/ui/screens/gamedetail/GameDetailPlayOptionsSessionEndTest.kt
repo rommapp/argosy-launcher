@@ -230,7 +230,7 @@ class GameDetailPlayOptionsSessionEndTest {
 
             coVerify(exactly = 0) { activeSaveRepository.clearActive(any()) }
             verify(exactly = 0) {
-                gameLaunchDelegate.launchFresh(any(), any(), any(), any(), any(), any(), any(), any(), any())
+                gameLaunchDelegate.launchFresh(any(), any(), any(), any(), any())
             }
         }
 
@@ -247,7 +247,11 @@ class GameDetailPlayOptionsSessionEndTest {
             verify(exactly = 0) { pickerModalDelegate.showDiscPicker(any()) }
 
             question.value = com.nendo.argosy.ui.screens.common.DiscPickerState(
-                gameId = 1L, discs = discs, start = com.nendo.argosy.ui.screens.common.GameStart(1L)
+                gameId = 1L,
+                discs = discs,
+                request = com.nendo.argosy.ui.screens.common.LaunchRequest(
+                    com.nendo.argosy.ui.screens.common.GameStart(1L)
+                )
             )
             advanceUntilIdle()
             verify(exactly = 1) { pickerModalDelegate.showDiscPicker(discs) }
@@ -273,7 +277,7 @@ class GameDetailPlayOptionsSessionEndTest {
             coVerify(exactly = 1) { activeSaveRepository.clearActive(any()) }
             verify(exactly = 1) {
                 gameLaunchDelegate.launchFresh(
-                    any(), any(), any(), any(), LaunchMode.NEW_CASUAL, any(), any(), any(), any()
+                    any(), match { it.launchMode == LaunchMode.NEW_CASUAL }, any(), any(), any()
                 )
             }
         }

@@ -31,6 +31,7 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.screens.common.GameLaunchDelegate
 import com.nendo.argosy.ui.screens.common.GameStart
+import com.nendo.argosy.ui.screens.common.LaunchRequest
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.AttachedScreen
 import com.nendo.argosy.util.ScreenCatalog
@@ -422,9 +423,8 @@ class RunningAppsController private constructor(
         if (gameId != null && app.packageName != StreamSessionManager.STREAM_PACKAGE) {
             gameLaunchDelegate.launchGame(
                 scope = launchScope,
-                gameId = gameId,
-                allowVariantPrompt = false,
-                start = GameStart(gameId, onFailure = { showGameLaunchFailed() })
+                request = LaunchRequest(GameStart(gameId, onFailure = { showGameLaunchFailed() })),
+                allowVariantPrompt = false
             )
             return
         }

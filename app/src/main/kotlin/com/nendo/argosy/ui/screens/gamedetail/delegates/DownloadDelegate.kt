@@ -239,7 +239,7 @@ class DownloadDelegate @Inject constructor(
         val now = System.currentTimeMillis()
         if (now - pageLoadTime < pageLoadDebounceMs) return
         scope.launch {
-            gameActions.queueDownload(gameId, onExtractionFailed = ::showExtractionFailedPrompt)
+            gameActions.downloads.queueDownload(gameId, onExtractionFailed = ::showExtractionFailedPrompt)
         }
     }
 
@@ -303,7 +303,7 @@ class DownloadDelegate @Inject constructor(
         scope.launch {
             when (focusIndex) {
                 0 -> {
-                    when (val result = gameActions.retryExtraction(info.gameId)) {
+                    when (val result = gameActions.downloads.retryExtraction(info.gameId)) {
                         is DownloadResult.Queued -> notificationManager.showSuccess(
                             NotificationText.Res(R.string.gamedetail_notice_extraction_succeeded)
                         )
@@ -312,7 +312,7 @@ class DownloadDelegate @Inject constructor(
                     }
                 }
                 1 -> {
-                    when (val result = gameActions.redownload(info.gameId)) {
+                    when (val result = gameActions.downloads.redownload(info.gameId)) {
                         is DownloadResult.Queued -> notificationManager.showSuccess(
                             NotificationText.Res(R.string.gamedetail_notice_redownload_started)
                         )
@@ -342,7 +342,7 @@ class DownloadDelegate @Inject constructor(
         scope.launch {
             _state.update { it.copy(showMissingDiscPrompt = false, missingDiscNumbers = emptyList()) }
 
-            when (val result = gameActions.repairMissingDiscs(gameId)) {
+            when (val result = gameActions.downloads.repairMissingDiscs(gameId)) {
                 is DownloadResult.MultiDiscQueued -> {
                     notificationManager.showSuccess(
                         NotificationText.Plural(
@@ -361,12 +361,12 @@ class DownloadDelegate @Inject constructor(
     }
 
     fun installApk(scope: CoroutineScope, gameId: Long) {
-        scope.launch { gameActions.installApk(gameId) }
+        scope.launch { gameActions.downloads.installApk(gameId) }
     }
 
     fun deleteLocalFile(scope: CoroutineScope, gameId: Long, withSoundtrack: Boolean, onGameDeleted: () -> Unit) {
         scope.launch {
-            when (gameActions.deleteAndReport(gameId, withSoundtrack)) {
+            when (gameActions.removal.deleteAndReport(gameId, withSoundtrack)) {
                 GameDeletion.LEFT_LIBRARY -> _launchEvents.emit(LaunchEvent.NavigateBack)
                 GameDeletion.FILES_DELETED -> onGameDeleted()
             }
@@ -375,7 +375,7 @@ class DownloadDelegate @Inject constructor(
 
     fun removeFromLibrary(scope: CoroutineScope, gameId: Long) {
         scope.launch {
-            if (gameActions.removeFromLibrary(gameId)) _launchEvents.emit(LaunchEvent.NavigateBack)
+            if (gameActions.removal.removeFromLibrary(gameId)) _launchEvents.emit(LaunchEvent.NavigateBack)
         }
     }
 

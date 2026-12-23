@@ -70,12 +70,7 @@ class LibraryPeanutsBuiltTest {
     }
 
     private fun optionIds(game: LibraryGameUi): List<GameOptionId> = buildGameOptions(
-        libraryGameOptionsContext(
-            game,
-            isCustomGridHome = false,
-            hasSiblingGroup = false,
-            serverState = ServerState.ONLINE
-        )
+        libraryGameOptionsContext(LibraryUiState(), game, ServerState.ONLINE)
     ).map { it.id }
 
     @Test

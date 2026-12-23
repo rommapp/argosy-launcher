@@ -36,7 +36,7 @@ class LibraryGameStartTest {
         mockk<com.nendo.argosy.ui.screens.common.CollectionModalDelegate>(relaxed = true)
     private val gradientExtractionDelegate =
         mockk<com.nendo.argosy.ui.screens.common.GradientExtractionDelegate>(relaxed = true)
-    private val gameStart = slot<com.nendo.argosy.ui.screens.common.GameStart>()
+    private val launchRequest = slot<com.nendo.argosy.ui.screens.common.LaunchRequest>()
     private val notificationManager =
         mockk<com.nendo.argosy.core.notification.NotificationManager>(relaxed = true)
 
@@ -48,9 +48,7 @@ class LibraryGameStartTest {
         every { gameLaunchDelegate.variantPickerState } returns MutableStateFlow(null)
         every { gameLaunchDelegate.memcardPickerState } returns MutableStateFlow(null)
         every {
-            gameLaunchDelegate.launchGame(
-                any(), any(), any(), any(), any(), any(), any(), any(), capture(gameStart), any()
-            )
+            gameLaunchDelegate.launchGame(any(), capture(launchRequest), any(), any(), any())
         } returns Unit
         every { collectionModalDelegate.state } returns MutableStateFlow(
             com.nendo.argosy.ui.screens.common.CollectionModalDelegate.State()
@@ -77,8 +75,8 @@ class LibraryGameStartTest {
             viewModel.launchGame(5L)
             advanceUntilIdle()
 
-            assertEquals(5L, gameStart.captured.gameId)
-            assertNull(gameStart.captured.overrideDisplayId)
+            assertEquals(5L, launchRequest.captured.gameId)
+            assertNull(launchRequest.captured.start.overrideDisplayId)
         }
 
     @Test
@@ -89,7 +87,7 @@ class LibraryGameStartTest {
 
             viewModel.launchGame(5L)
             advanceUntilIdle()
-            gameStart.captured.onFailure!!.invoke(SecurityException("denied"))
+            launchRequest.captured.start.onFailure!!.invoke(SecurityException("denied"))
 
             verify(exactly = 1) {
                 notificationManager.show(

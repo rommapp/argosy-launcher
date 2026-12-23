@@ -227,8 +227,8 @@ class GameLaunchDelegateTest {
         coEvery { background.closeSlotHolding(any(), any()) } returns false
 
         delegate(tracker(), router(), background).launchGame(
-            this, gameId, overrideLaunchMode = com.nendo.argosy.libretro.LaunchMode.RESUME_HARDCORE,
-            start = GameStart(gameId)
+            this,
+            LaunchRequest(GameStart(gameId), launchMode = com.nendo.argosy.libretro.LaunchMode.RESUME_HARDCORE)
         )
         runCurrent()
 
@@ -266,11 +266,8 @@ class GameLaunchDelegateTest {
         onLaunchFailed: () -> Unit = {}
     ) = delegate.launchFresh(
         this,
-        gameId,
-        launchMode = launchMode,
-        start = GameStart(gameId, onFailure = onFailure),
-        onProblem = onProblem,
-        onLaunchFailed = onLaunchFailed
+        LaunchRequest(GameStart(gameId, onFailure = onFailure), launchMode = launchMode),
+        callbacks = LaunchCallbacks(onProblem, onLaunchFailed)
     )
 
     private fun syncOff(): com.nendo.argosy.data.preferences.SyncPreferencesRepository = mockk(relaxed = true) {
@@ -352,7 +349,7 @@ class GameLaunchDelegateTest {
             launchFresh(delegate(tracker(), router()), onProblem = onProblem, onLaunchFailed = { failedCalls++ })
             runCurrent()
             delegate(tracker(), router(), preferences = syncOff()).launchGame(
-                this, gameId, start = GameStart(gameId), onProblem = onProblem, onLaunchFailed = { failedCalls++ }
+                this, LaunchRequest(GameStart(gameId)), callbacks = LaunchCallbacks(onProblem) { failedCalls++ }
             )
             runCurrent()
 
@@ -506,7 +503,9 @@ class GameLaunchDelegateTest {
     }
 
     private fun TestScope.launchGame(delegate: GameLaunchDelegate, onLaunchFailed: () -> Unit = {}) =
-        delegate.launchGame(this, gameId, start = GameStart(gameId), onLaunchFailed = onLaunchFailed)
+        delegate.launchGame(
+            this, LaunchRequest(GameStart(gameId)), callbacks = LaunchCallbacks(onFailed = onLaunchFailed)
+        )
 
     private fun TestScope.recordSteps(tracker: LaunchProgressTracker): List<LaunchProgress?> {
         val values = mutableListOf<LaunchProgress?>()
@@ -641,7 +640,7 @@ class GameLaunchDelegateTest {
         sessionEndRunning.value = true
         val tracker = tracker()
 
-        delegate(tracker, router()).launchGame(this, gameId, channelName = "Slot 2", start = GameStart(gameId))
+        delegate(tracker, router()).launchGame(this, LaunchRequest(GameStart(gameId), channelName = "Slot 2"))
         runCurrent()
 
         assertEquals(LaunchStep.Save(SyncProgress.PreLaunch.CheckingSave("Slot 2")), tracker.progress.value?.step)

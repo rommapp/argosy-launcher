@@ -73,7 +73,7 @@ class HomeGameMenuDelegate @Inject constructor(
 
     fun removeFromLibrary(scope: CoroutineScope, gameId: Long, onComplete: suspend () -> Unit) {
         scope.launch {
-            if (gameActions.removeFromLibrary(gameId)) onComplete()
+            if (gameActions.removal.removeFromLibrary(gameId)) onComplete()
         }
     }
 

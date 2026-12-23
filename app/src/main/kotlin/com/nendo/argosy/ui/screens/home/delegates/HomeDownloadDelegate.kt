@@ -41,20 +41,20 @@ class HomeDownloadDelegate @Inject constructor(
         if (now - lastDownloadQueueTime < downloadQueueDebounceMs) return
         lastDownloadQueueTime = now
 
-        scope.launch { gameActions.queueDownload(gameId) }
+        scope.launch { gameActions.downloads.queueDownload(gameId) }
     }
 
     fun installApk(scope: CoroutineScope, gameId: Long) {
-        scope.launch { gameActions.installApk(gameId) }
+        scope.launch { gameActions.downloads.installApk(gameId) }
     }
 
     fun resumeDownload(gameId: Long) {
-        gameActions.resumeDownload(gameId)
+        gameActions.downloads.resumeDownload(gameId)
     }
 
     fun deleteLocalFile(scope: CoroutineScope, gameId: Long, withSoundtrack: Boolean, onComplete: suspend () -> Unit) {
         scope.launch {
-            gameActions.deleteAndReport(gameId, withSoundtrack)
+            gameActions.removal.deleteAndReport(gameId, withSoundtrack)
             onComplete()
         }
     }

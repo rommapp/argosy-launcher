@@ -75,6 +75,7 @@ import com.nendo.argosy.ui.screens.common.GameActionsDelegate
 import com.nendo.argosy.ui.screens.common.GameGradientRequest
 import com.nendo.argosy.ui.screens.common.GameLaunchDelegate
 import com.nendo.argosy.ui.screens.common.GameStart
+import com.nendo.argosy.ui.screens.common.LaunchRequest
 import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
 import com.nendo.argosy.ui.screens.common.PendingSiblingFocus
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
@@ -168,8 +169,8 @@ class LibraryViewModel @Inject constructor(
     val siblingChoiceState = siblingChoice.state
 
     val gameConfirm = com.nendo.argosy.ui.common.GameConfirmController(
-        gameActions::deleteDownloadConfirm, gameActions::hideConfirm, viewModelScope,
-        gameActions::removeOriginalConfirm
+        gameActions.removal::deleteDownloadConfirm, gameActions::hideConfirm, viewModelScope,
+        gameActions.removal::removeOriginalConfirm
     )
 
     val streamLauncher = streamLaunch.create(viewModelScope)
@@ -1533,7 +1534,7 @@ class LibraryViewModel @Inject constructor(
         when (activation) {
             HomeGameActivation.INSTALL -> installApk(game.id)
             HomeGameActivation.LAUNCH -> launchGame(game.id)
-            HomeGameActivation.RESUME_DOWNLOAD -> gameActions.resumeDownload(game.id)
+            HomeGameActivation.RESUME_DOWNLOAD -> gameActions.downloads.resumeDownload(game.id)
             HomeGameActivation.IN_PROGRESS -> Unit
             HomeGameActivation.STEAM_LINK_LAUNCHER -> linkSteamLauncher(game.id)
             HomeGameActivation.STREAM -> streamLauncher.open(game.id)
@@ -1600,7 +1601,7 @@ class LibraryViewModel @Inject constructor(
 
     fun removeFromLibrary(gameId: Long) {
         viewModelScope.launch {
-            if (gameActions.removeFromLibrary(gameId)) loadGames()
+            if (gameActions.removal.removeFromLibrary(gameId)) loadGames()
         }
     }
 
@@ -1640,14 +1641,14 @@ class LibraryViewModel @Inject constructor(
     fun removeOriginal(gameId: Long) {
         gameConfirm.requestRemoveOriginal(gameId) {
             viewModelScope.launch {
-                if (gameActions.removeOriginal(gameId)) loadGames()
+                if (gameActions.removal.removeOriginal(gameId)) loadGames()
             }
         }
     }
 
     fun deleteLocalFile(gameId: Long) {
         gameConfirm.requestDelete(gameId) { withSoundtrack ->
-            viewModelScope.launch { gameActions.deleteAndReport(gameId, withSoundtrack) }
+            viewModelScope.launch { gameActions.removal.deleteAndReport(gameId, withSoundtrack) }
         }
     }
 
@@ -1667,11 +1668,12 @@ class LibraryViewModel @Inject constructor(
     fun launchGame(gameId: Long, channelName: String? = null, displayId: Int? = null) {
         gameLaunchDelegate.launchGame(
             scope = viewModelScope,
-            gameId = gameId,
-            channelName = channelName,
-            start = GameStart(gameId, overrideDisplayId = displayId, onFailure = {
-                notificationManager.showError(NotificationText.Res(R.string.notif_gamelaunch_launch_failed))
-            })
+            request = LaunchRequest(
+                start = GameStart(gameId, overrideDisplayId = displayId, onFailure = {
+                    notificationManager.showError(NotificationText.Res(R.string.notif_gamelaunch_launch_failed))
+                }),
+                channelName = channelName
+            )
         )
     }
 
@@ -1688,7 +1690,7 @@ class LibraryViewModel @Inject constructor(
     }
 
     private fun queueDownload(gameId: Long) {
-        viewModelScope.launch { gameActions.queueDownload(gameId) }
+        viewModelScope.launch { gameActions.downloads.queueDownload(gameId) }
     }
 
     fun linkSteamLauncher(gameId: Long) {
@@ -1696,7 +1698,7 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun installApk(gameId: Long) {
-        viewModelScope.launch { gameActions.installApk(gameId) }
+        viewModelScope.launch { gameActions.downloads.installApk(gameId) }
     }
 
     fun toggleFavorite(gameId: Long) {

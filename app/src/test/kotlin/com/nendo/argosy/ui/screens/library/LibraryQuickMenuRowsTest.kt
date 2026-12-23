@@ -4,12 +4,15 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.data.remote.romm.ServerState
+import com.nendo.argosy.ui.components.AppLaunchTarget
 import com.nendo.argosy.ui.gameoptions.GameOptionGroup
 import com.nendo.argosy.ui.gameoptions.GameOptionId
 import com.nendo.argosy.ui.gameoptions.GameOptionRow
 import com.nendo.argosy.ui.gameoptions.buildGameOptions
 import com.nendo.argosy.ui.gameoptions.gameOptionsOpeningFocus
+import com.nendo.argosy.ui.screens.running.RunningMoveTarget
 import com.nendo.argosy.ui.screens.stream.StreamOffer
+import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -44,13 +47,10 @@ class LibraryQuickMenuRowsTest {
 
     private fun rows(
         game: LibraryGameUi = game(),
-        isCustomGridHome: Boolean = false,
-        hasSiblingGroup: Boolean = false,
-        serverState: ServerState = ServerState.ONLINE,
-        moveTargetScreens: List<Int>? = null,
-        stream: StreamOffer? = null
+        state: LibraryUiState = LibraryUiState(),
+        serverState: ServerState = ServerState.ONLINE
     ): List<GameOptionRow> = buildGameOptions(
-        libraryGameOptionsContext(game, isCustomGridHome, hasSiblingGroup, serverState, moveTargetScreens, stream)
+        libraryGameOptionsContext(state, game, serverState).copy(offersLibraryRows = false)
     )
 
     private fun ids(rows: List<GameOptionRow>) = rows.map { it.id }
@@ -74,7 +74,7 @@ class LibraryQuickMenuRowsTest {
                 GameOptionId.RESYNC_PLATFORM,
                 GameOptionId.HIDE
             ),
-            ids(rows(isCustomGridHome = true, hasSiblingGroup = true))
+            ids(rows(state = LibraryUiState(isCustomGridHome = true, quickMenuHasSiblingGroup = true)))
         )
     }
 
@@ -110,7 +110,7 @@ class LibraryQuickMenuRowsTest {
 
         assertEquals(
             listOf(GameOptionId.PLAY, GameOptionId.DETAILS, GameOptionId.STREAM),
-            ids(rows(stream = offer)).take(3)
+            ids(rows(state = LibraryUiState(quickMenuStream = offer))).take(3)
         )
         assertFalse(ids(rows()).contains(GameOptionId.STREAM))
     }
@@ -119,8 +119,9 @@ class LibraryQuickMenuRowsTest {
     fun `a downloaded game offers each screen only when there is more than one`() {
         fun screens(isDownloaded: Boolean, vararg numbers: Int) = buildGameOptions(
             libraryGameOptionsContext(
-                game(isDownloaded = isDownloaded), false, false, ServerState.ONLINE,
-                playScreens = numbers.toList()
+                LibraryUiState(quickMenuScreens = numbers.map { AppLaunchTarget(displayId = it, number = it) }),
+                game(isDownloaded = isDownloaded),
+                ServerState.ONLINE
             )
         ).filter { it.id == GameOptionId.PLAY_ON_DISPLAY }.map { it.label.number }
 
@@ -131,7 +132,8 @@ class LibraryQuickMenuRowsTest {
 
     @Test
     fun `stream mode puts the stream row on top and download second`() {
-        val rows = ids(rows(stream = StreamOffer(containerLabel = "Box", isLive = false, leads = true)))
+        val offer = StreamOffer(containerLabel = "Box", isLive = false, leads = true)
+        val rows = ids(rows(state = LibraryUiState(quickMenuStream = offer)))
 
         assertEquals(listOf(GameOptionId.STREAM, GameOptionId.DOWNLOAD), rows.take(2))
         assertEquals(1, rows.count { it == GameOptionId.STREAM })
@@ -147,7 +149,11 @@ class LibraryQuickMenuRowsTest {
 
     @Test
     fun `a running game leads with resume, its move targets and close`() {
-        val rows = rows(game(isDownloaded = true), moveTargetScreens = listOf(2))
+        val running = LibraryUiState(
+            quickMenuRunning = mockk(),
+            quickMenuMoveTargets = listOf(RunningMoveTarget(displayId = 4, screenNumber = 2, swapsRoles = false))
+        )
+        val rows = rows(game(isDownloaded = true), running)
 
         assertEquals(
             listOf(GameOptionId.RESUME, GameOptionId.MOVE_TO_DISPLAY, GameOptionId.CLOSE_GAME, GameOptionId.DETAILS),
@@ -203,11 +209,11 @@ class LibraryQuickMenuRowsTest {
 
     @Test
     fun `the menu opens on whichever of play and details confirm does not do`() {
-        val confirmPlays = libraryGameOptionsContext(game(isDownloaded = true), false, false, ServerState.ONLINE)
-        val confirmOpensDetails = libraryGameOptionsContext(
-            game(isDownloaded = true), false, false, ServerState.ONLINE,
-            confirmAction = GameButtonAction.DETAILS
+        fun context(confirmAction: GameButtonAction) = libraryGameOptionsContext(
+            LibraryUiState(quickMenuConfirmAction = confirmAction), game(isDownloaded = true), ServerState.ONLINE
         )
+        val confirmPlays = context(GameButtonAction.PLAY)
+        val confirmOpensDetails = context(GameButtonAction.DETAILS)
 
         val playsRows = buildGameOptions(confirmPlays)
         val detailsRows = buildGameOptions(confirmOpensDetails)
@@ -219,7 +225,7 @@ class LibraryQuickMenuRowsTest {
     @Test
     fun `the library's own menu ends with filter and library settings`() {
         val rows = buildGameOptions(
-            libraryGameOptionsContext(game(), false, false, ServerState.ONLINE, offersLibraryRows = true)
+            libraryGameOptionsContext(LibraryUiState(), game(), ServerState.ONLINE)
         )
 
         assertEquals(
@@ -230,6 +236,5 @@ class LibraryQuickMenuRowsTest {
             listOf(GameOptionGroup.LIBRARY, GameOptionGroup.LIBRARY),
             rows.takeLast(2).map { it.group }
         )
-        assertFalse(ids(rows()).contains(GameOptionId.FILTER))
     }
 }

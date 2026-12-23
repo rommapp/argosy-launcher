@@ -44,6 +44,8 @@ import com.nendo.argosy.ui.common.GridDirection
 import com.nendo.argosy.ui.common.GridFocusNavigator
 import com.nendo.argosy.ui.common.toLibraryGameUi
 import com.nendo.argosy.ui.components.ListReorder
+import com.nendo.argosy.ui.components.filter.FilterPanelOutcome
+import com.nendo.argosy.ui.components.filter.FilterPanelPress
 import com.nendo.argosy.ui.gameoptions.GameDeleteKind
 import com.nendo.argosy.ui.gameoptions.GameOptionHandlers
 import com.nendo.argosy.ui.gameoptions.GameOptionId

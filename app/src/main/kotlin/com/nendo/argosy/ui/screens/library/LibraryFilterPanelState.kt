@@ -6,17 +6,7 @@ import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.model.SourceFilter
 import com.nendo.argosy.domain.model.PlayerCountBucket
 import com.nendo.argosy.ui.common.labelRes
-
-internal const val FILTER_OPTION_PAGE = 5
-
-enum class FilterPanelPress { UP, DOWN, LEFT, RIGHT, CONFIRM, BACK, PAGE_UP, PAGE_DOWN }
-
-sealed interface FilterPanelOutcome {
-    data class Moved(val panel: FilterPanelState) : FilterPanelOutcome
-    data object Confirm : FilterPanelOutcome
-    data object ClearAll : FilterPanelOutcome
-    data object Close : FilterPanelOutcome
-}
+import com.nendo.argosy.ui.components.filter.FilterCursor
 
 /**
  * The filter drawer's cursor and what it filters. [onClearAll] puts the cursor on the Clear All
@@ -30,16 +20,18 @@ data class FilterPanelState(
     val optionIndex: Int = 0,
     val recentSearches: List<String> = emptyList(),
     val hiddenGameCount: Int = 0,
-    val inOptions: Boolean = false,
+    override val inOptions: Boolean = false,
     val onClearAll: Boolean = false
-) {
+) : FilterCursor<FilterPanelState> {
+    override val self: FilterPanelState get() = this
+
     val currentFilterCategory: FilterCategory
         get() = FilterCategory.entries.getOrElse(categoryIndex) { FilterCategory.SOURCE }
 
     val showsClearAll: Boolean
         get() = activeFilters.activeCount > 0
 
-    val isClearAllFocused: Boolean
+    override val isClearAllFocused: Boolean
         get() = onClearAll && !inOptions && showsClearAll
 
     val filterLeadingStops: Int
@@ -116,47 +108,15 @@ data class FilterPanelState(
             }
         }
 
-    val currentStopCount: Int
+    override val currentStopCount: Int
         get() = currentOptionCount + filterLeadingStops
 
     fun opened(): FilterPanelState = withCategory(FilterCategory.entries.first()).copy(inOptions = false)
 
-    /**
-     * What [press] does to the two-column panel: Up and Down move in the column that holds
-     * focus, Right or Confirm enters the options, Left or Back returns to the categories and
-     * then closes. Down from the last category reaches Clear All while any filter is on.
-     */
-    fun pressed(press: FilterPanelPress): FilterPanelOutcome = when {
-        inOptions -> when (press) {
-            FilterPanelPress.UP -> FilterPanelOutcome.Moved(movedOption(-1))
-            FilterPanelPress.DOWN -> FilterPanelOutcome.Moved(movedOption(1))
-            FilterPanelPress.PAGE_UP -> FilterPanelOutcome.Moved(movedOption(-FILTER_OPTION_PAGE))
-            FilterPanelPress.PAGE_DOWN -> FilterPanelOutcome.Moved(movedOption(FILTER_OPTION_PAGE))
-            FilterPanelPress.CONFIRM -> FilterPanelOutcome.Confirm
-            FilterPanelPress.LEFT, FilterPanelPress.BACK ->
-                FilterPanelOutcome.Moved(copy(inOptions = false, onClearAll = false))
-            FilterPanelPress.RIGHT -> FilterPanelOutcome.Moved(this)
-        }
-        isClearAllFocused -> when (press) {
-            FilterPanelPress.UP -> FilterPanelOutcome.Moved(copy(onClearAll = false))
-            FilterPanelPress.CONFIRM -> FilterPanelOutcome.ClearAll
-            FilterPanelPress.LEFT, FilterPanelPress.BACK -> FilterPanelOutcome.Close
-            FilterPanelPress.DOWN,
-            FilterPanelPress.RIGHT,
-            FilterPanelPress.PAGE_UP,
-            FilterPanelPress.PAGE_DOWN -> FilterPanelOutcome.Moved(this)
-        }
-        else -> when (press) {
-            FilterPanelPress.UP -> FilterPanelOutcome.Moved(movedCategory(-1))
-            FilterPanelPress.DOWN -> FilterPanelOutcome.Moved(movedCategory(1))
-            FilterPanelPress.RIGHT, FilterPanelPress.CONFIRM ->
-                FilterPanelOutcome.Moved(if (currentStopCount > 0) copy(inOptions = true) else this)
-            FilterPanelPress.LEFT, FilterPanelPress.BACK -> FilterPanelOutcome.Close
-            FilterPanelPress.PAGE_UP, FilterPanelPress.PAGE_DOWN -> FilterPanelOutcome.Moved(this)
-        }
-    }
+    override fun withFocus(inOptions: Boolean, onClearAll: Boolean): FilterPanelState =
+        copy(inOptions = inOptions, onClearAll = onClearAll)
 
-    fun movedCategory(delta: Int): FilterPanelState {
+    override fun movedCategory(delta: Int): FilterPanelState {
         val categories = availableCategories
         val current = categories.indexOfFirst { it == currentFilterCategory }
         if (delta > 0 && current == categories.lastIndex && showsClearAll) return copy(onClearAll = true)
@@ -183,7 +143,7 @@ data class FilterPanelState(
         FilterCategory.SERIES -> 0
     }
 
-    fun movedOption(delta: Int): FilterPanelState {
+    override fun movedOption(delta: Int): FilterPanelState {
         val stopCount = currentOptionCount + filterLeadingStops
         if (stopCount == 0) return this
         return copy(optionIndex = (optionIndex + delta).coerceIn(0, stopCount - 1))

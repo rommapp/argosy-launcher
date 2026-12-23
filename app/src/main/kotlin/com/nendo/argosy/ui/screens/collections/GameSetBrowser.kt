@@ -34,8 +34,8 @@ import com.nendo.argosy.ui.screens.library.DEFAULT_GRID_COLUMNS
 import com.nendo.argosy.ui.screens.library.FilterCategory
 import com.nendo.argosy.ui.screens.library.FilterMemoryScope
 import com.nendo.argosy.ui.screens.library.FilterOptions
-import com.nendo.argosy.ui.screens.library.FilterPanelOutcome
-import com.nendo.argosy.ui.screens.library.FilterPanelPress
+import com.nendo.argosy.ui.components.filter.FilterPanelOutcome
+import com.nendo.argosy.ui.components.filter.FilterPanelPress
 import com.nendo.argosy.ui.screens.library.FilterPanelState
 import com.nendo.argosy.ui.screens.library.LibraryFilterIds
 import com.nendo.argosy.ui.screens.library.LibraryFilterMemory

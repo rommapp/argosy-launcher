@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.screens.library
 
+import com.nendo.argosy.ui.components.filter.FilterPanelOutcome
+import com.nendo.argosy.ui.components.filter.FilterPanelPress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

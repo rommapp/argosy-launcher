@@ -15,8 +15,7 @@ import com.nendo.argosy.domain.usecase.media.ResolveMediaPlayTargetUseCase
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
-import com.nendo.argosy.ui.screens.media.delegates.MediaDownloadDelegate
-import com.nendo.argosy.ui.screens.media.delegates.MediaDownloadPromptOutcome
+import com.nendo.argosy.ui.screens.media.delegates.MediaItemMenu
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +35,7 @@ class MediaLibraryViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val mediaRepository: MediaRepository,
     private val availabilityVerifier: MediaAvailabilityVerifier,
-    private val downloadDelegate: MediaDownloadDelegate,
+    val itemMenu: MediaItemMenu,
     private val gradientExtractionDelegate: GradientExtractionDelegate,
     private val resolveMediaPlayTarget: ResolveMediaPlayTargetUseCase,
     private val quickNavigation: com.nendo.argosy.data.preferences.QuickNavigationSource,
@@ -53,9 +52,9 @@ class MediaLibraryViewModel @Inject constructor(
     val backdropSettings: StateFlow<MediaBackdropSettings> = _backdropSettings.asStateFlow()
 
     private val openLibrary = MutableStateFlow(OpenLibrary())
-    private var promptItem: MediaItemUi? = null
 
     init {
+        itemMenu.bind(viewModelScope, onChanged = ::refreshWatchState, onRefreshLibrary = ::refresh)
         observeSignInState()
         observeLibraries()
         observeShelves()
@@ -396,12 +395,12 @@ class MediaLibraryViewModel @Inject constructor(
     }
 
     /**
-     * Plays [item]: a resume prompt for a film or episode stopped part way, playback for any other,
-     * and for a show the episode the viewer is up to, or its detail page when none is known.
+     * Plays [item] from where it was left, or for a show the episode the viewer is up to, or its
+     * detail page when none is known.
      */
     fun play(item: MediaItemUi, onPlay: (String) -> Unit, onOpenDetails: (String) -> Unit) {
         if (!item.isSeries) {
-            if (!openResumePrompt(item)) onPlay(item.itemId)
+            onPlay(item.itemId)
             return
         }
         viewModelScope.launch {
@@ -412,174 +411,10 @@ class MediaLibraryViewModel @Inject constructor(
         }
     }
 
-    private fun openResumePrompt(item: MediaItemUi): Boolean {
-        if (!item.isPlayable || !item.hasResumePosition) return false
-        _uiState.update {
-            it.copy(
-                resumePrompt = MediaResumePrompt(
-                    itemId = item.itemId,
-                    title = item.title,
-                    subtitle = item.episodeLabel(context) ?: item.year?.toString(),
-                    resumeTicks = item.resumeTicks
-                )
-            )
-        }
-        return true
-    }
-
-    fun dismissResumePrompt() {
-        _uiState.update { it.copy(resumePrompt = null) }
-    }
-
     /**
      * Raises Options over the focused item, or over the library alone when nothing is focused.
      */
-    fun openMenu() {
-        val item = _uiState.value.focusedItem
-        promptItem = item
-        val actions = buildMediaMenu(
-            MediaMenuContext(
-                target = MediaMenuTarget.LIBRARY_ITEM,
-                hasItem = item != null,
-                isSeries = item?.isSeries == true,
-                isDownloaded = item?.isDownloaded == true
-            )
-        )
-        _uiState.update {
-            it.copy(
-                menu = MediaMenuState(
-                    targetItemId = item?.itemId.orEmpty(),
-                    title = item?.title ?: context.getString(R.string.media_library_title),
-                    subtitle = item?.let { focused -> focused.seriesName ?: focused.year?.toString() },
-                    target = MediaMenuTarget.LIBRARY_ITEM,
-                    targetIsSeries = item?.isSeries == true,
-                    actions = actions,
-                    targetPlayed = item?.played == true,
-                    targetIsFavorite = item?.isFavorite == true
-                )
-            )
-        }
-    }
-
-    fun dismissMenu() = _uiState.update { it.copy(menu = null) }
-
-    fun moveMenuFocus(delta: Int) {
-        _uiState.update { state ->
-            val menu = state.menu ?: return@update state
-            if (menu.actions.isEmpty()) return@update state
-            state.copy(menu = menu.copy(focusedIndex = (menu.focusedIndex + delta).mod(menu.actions.size)))
-        }
-    }
-
-    fun focusMenuOption(index: Int) {
-        _uiState.update { state ->
-            val menu = state.menu ?: return@update state
-            if (menu.actions.isEmpty()) return@update state
-            state.copy(menu = menu.copy(focusedIndex = index.coerceIn(0, menu.actions.lastIndex)))
-        }
-    }
-
-    fun confirmMenuOption(onOpenDetails: (String) -> Unit) {
-        val menu = _uiState.value.menu ?: return
-        if (menu.isBusy) return
-        val item = promptItem
-        dismissMenu()
-        when (menu.focusedAction) {
-            MediaMenuAction.OpenDetails -> item?.let { onOpenDetails(it.detailItemId) }
-            MediaMenuAction.ToggleWatched -> {
-                val played = !menu.targetPlayed
-                viewModelScope.launch {
-                    mediaRepository.setPlayed(menu.targetItemId, played)
-                    refreshWatchState()
-                }
-            }
-            MediaMenuAction.ToggleFavorite -> {
-                val favorite = !menu.targetIsFavorite
-                viewModelScope.launch {
-                    mediaRepository.setFavorite(menu.targetItemId, favorite)
-                    refreshWatchState()
-                }
-            }
-            MediaMenuAction.Download -> item?.let { openDownloadPrompt(it) }
-            MediaMenuAction.RemoveDownloads -> item?.let { target ->
-                viewModelScope.launch {
-                    val prompt = downloadDelegate.openRemovalPrompt(target)
-                    _uiState.update { it.copy(downloadPrompt = prompt) }
-                }
-            }
-            MediaMenuAction.RefreshLibrary -> refresh()
-            MediaMenuAction.StartOver,
-            MediaMenuAction.DownloadSeason,
-            MediaMenuAction.RemoveSeasonDownloads,
-            MediaMenuAction.RefreshSeries,
-            MediaMenuAction.GoToLibrary,
-            null -> Unit
-        }
-    }
-
-    private fun openDownloadPrompt(item: MediaItemUi) {
-        viewModelScope.launch {
-            when (val outcome = downloadDelegate.openPrompt(item)) {
-                is MediaDownloadPromptOutcome.Ready ->
-                    _uiState.update { it.copy(downloadPrompt = outcome.prompt) }
-                is MediaDownloadPromptOutcome.Refused ->
-                    _uiState.update { it.copy(errorMessage = outcome.reason) }
-            }
-        }
-    }
-
-    fun moveDownloadFocus(delta: Int) {
-        _uiState.update { state ->
-            val prompt = state.downloadPrompt ?: return@update state
-            state.copy(downloadPrompt = downloadDelegate.moveFocus(prompt, delta))
-        }
-    }
-
-    fun focusDownloadOption(index: Int) {
-        _uiState.update { state ->
-            val prompt = state.downloadPrompt ?: return@update state
-            state.copy(downloadPrompt = downloadDelegate.focus(prompt, index))
-        }
-    }
-
-    fun moveDownloadSideways(towardsEnd: Boolean) {
-        _uiState.update { state ->
-            val prompt = state.downloadPrompt ?: return@update state
-            if (prompt.step != MediaDownloadStep.EPISODES) return@update state
-            state.copy(downloadPrompt = downloadDelegate.moveSideways(prompt, towardsEnd))
-        }
-    }
-
-    fun confirmDownloadOption() {
-        val prompt = _uiState.value.downloadPrompt ?: return
-        val item = promptItem ?: return
-        if (prompt.step == MediaDownloadStep.EPISODES) {
-            when {
-                prompt.episodes.isCancelFocused -> dismissDownloadPrompt()
-                prompt.episodes.isConfirmFocused -> commitEpisodeSelection()
-                else -> _uiState.update {
-                    it.copy(downloadPrompt = downloadDelegate.toggleEpisode(prompt))
-                }
-            }
-            return
-        }
-        viewModelScope.launch {
-            val next = downloadDelegate.advance(prompt, item)
-            _uiState.update { it.copy(downloadPrompt = next) }
-        }
-    }
-
-    fun commitEpisodeSelection() {
-        val prompt = _uiState.value.downloadPrompt ?: return
-        if (prompt.step != MediaDownloadStep.EPISODES) return
-        if (!prompt.episodes.hasSelection) return
-        viewModelScope.launch {
-            val next = downloadDelegate.confirmEpisodeSelection(prompt)
-            _uiState.update { it.copy(downloadPrompt = next) }
-        }
-    }
-
-    fun dismissDownloadPrompt() = _uiState.update { it.copy(downloadPrompt = null) }
+    fun openMenu() = itemMenu.open(_uiState.value.focusedItem)
 
     fun createInputHandler(
         onBack: () -> Unit,

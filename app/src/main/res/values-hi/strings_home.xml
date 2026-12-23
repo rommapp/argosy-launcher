@@ -134,9 +134,7 @@
     <string name="home_footer_grid_hold_swap_screens">स्क्रीन बदलने के लिए दबाए रखें</string>
 
     <string name="home_footer_media_refresh">रीफ्रेश</string>
-    <string name="home_footer_media_resume">रिज़्यूम</string>
-    <string name="home_footer_media_play">प्ले</string>
-    <string name="home_footer_media_unfavorite">पसंदीदा हटाएं</string>
+    <string name="home_footer_media_details">विवरण</string>
 
 
 

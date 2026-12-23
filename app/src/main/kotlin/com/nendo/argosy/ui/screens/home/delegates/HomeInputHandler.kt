@@ -162,14 +162,12 @@ interface HomeInputActions {
     fun queueDownload(gameId: Long)
     fun linkSteamLauncher(gameId: Long)
     fun navigateToLibrary(platformId: Long?, sourceFilter: String?)
-    fun unfavoriteMedia(itemId: String)
     fun setNavigationContext(gameIds: List<Long>)
     fun scrollToFirst(): Boolean
     fun navigateToContinuePlaying(): Boolean
     fun syncFromRomm()
-    fun playFocusedMedia(startOver: Boolean = false)
     fun confirmFocusedMedia()
-    fun openMediaResumePrompt(): Boolean
+    fun openMediaMenu()
     fun openFocusedMediaDetail()
     fun refreshMediaRails()
 
@@ -1004,7 +1002,12 @@ class HomeInputHandler(
             if (gridBusy || state.focusedGame == null) return InputResult.UNHANDLED
             return pressFocusedGame(GamePress.SELECT) ?: InputResult.UNHANDLED
         }
-        if (onCarouselSections(state) || state.isMediaRow || onGamesChrome(state)) return InputResult.HANDLED
+        if (onCarouselSections(state) || onGamesChrome(state)) return InputResult.HANDLED
+        if (focusedIsMedia(state)) {
+            actions.openMediaMenu()
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        if (state.isMediaRow) return InputResult.HANDLED
         return pressFocusedGame(GamePress.SELECT) ?: InputResult.HANDLED
     }
 
@@ -1062,7 +1065,7 @@ class HomeInputHandler(
     /**
      * A held confirm. On a game a pad's hold runs the action Confirm is not set to and a remote's
      * opens Options; on the dock it opens the app menu, on a grid cell with no game the tile menu,
-     * and on a title with something stored it asks to start over.
+     * and on a film or show its Options.
      */
     override fun onLongConfirm(): InputResult = holdConfirm(holdPress(confirmSource()))
 
@@ -1100,15 +1103,13 @@ class HomeInputHandler(
             val game = state.focusedGame ?: return InputResult.UNHANDLED
             return pressGame(game, press, state)
         }
-        if (actions.openMediaResumePrompt()) return InputResult.handled(SoundType.OPEN_MODAL)
-        actions.playFocusedMedia()
-        return InputResult.HANDLED
+        actions.openMediaMenu()
+        return InputResult.handled(SoundType.OPEN_MODAL)
     }
 
     /**
-     * Glyph Y. On a game it runs the player's Y binding. On a media rail it is the second way to
-     * the Start Over prompt, and on the Favorites row it takes a title back out; on a grid tile it
-     * advances a queue, re-rolls a pick or opens a tracked game's achievements.
+     * Glyph Y. On a game it runs the player's Y binding, and on a film or show it opens Details; on
+     * a grid tile it advances a queue, re-rolls a pick or opens a tracked game's achievements.
      */
     override fun onSecondaryAction(): InputResult = faceButton(GamePress.Y)
 
@@ -1160,16 +1161,11 @@ class HomeInputHandler(
         }
         if (!gridOverlayOpen(state)) boundGamePress(press)?.let { return it }
         if (press == GamePress.HOLD_Y) return InputResult.handled(SoundType.BOUNDARY)
-        if (!isCustomGrid(state) && focusedIsMedia(state)) {
-            val media = state.focusedMedia ?: return InputResult.UNHANDLED
-            if (!isColumns(state) && state.currentRow == HomeRow.Favorites) {
-                actions.unfavoriteMedia(media.itemId)
-                return InputResult.HANDLED
-            }
-            if (actions.openMediaResumePrompt()) return InputResult.handled(SoundType.OPEN_MODAL)
-            return InputResult.handled(SoundType.BOUNDARY)
+        if (state.focusedMedia == null || gridOverlayOpen(state) || state.customGrid.engagedTileId != null) {
+            return InputResult.UNHANDLED
         }
-        return InputResult.UNHANDLED
+        actions.openFocusedMediaDetail()
+        return InputResult.HANDLED
     }
 
     override fun onPrevTrigger(): InputResult = trigger(-1)
@@ -1255,10 +1251,7 @@ class HomeInputHandler(
             if (gridOverlayOpen(state)) return InputResult.HANDLED
             return actions.editorToggleStrip().result()
         }
-        if (state.focusedMedia != null) {
-            actions.openFocusedMediaDetail()
-            return InputResult.HANDLED
-        }
+        if (state.focusedMedia != null) return InputResult.handled(SoundType.BOUNDARY)
         return InputResult.UNHANDLED
     }
 }

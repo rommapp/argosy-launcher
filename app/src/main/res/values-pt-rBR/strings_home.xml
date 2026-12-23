@@ -136,9 +136,7 @@
     <string name="home_footer_grid_hold_swap_screens">Segure para trocar telas</string>
 
     <string name="home_footer_media_refresh">Atualizar</string>
-    <string name="home_footer_media_resume">Retomar</string>
-    <string name="home_footer_media_play">Tocar</string>
-    <string name="home_footer_media_unfavorite">Desfavorecer</string>
+    <string name="home_footer_media_details">Detalhes</string>
 
 
 

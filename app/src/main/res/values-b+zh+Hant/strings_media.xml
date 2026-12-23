@@ -93,10 +93,6 @@
     <string name="media_episode_row_now_playing">正在播放</string>
     <string name="media_episode_row_watched">已觀看</string>
 
-    <string name="media_resume_start_over_label">從頭開始</string>
-    <string name="media_resume_start_over_supporting">從頭開始播放</string>
-    <string name="media_resume_resume_label">繼續播放</string>
-    <string name="media_resume_resume_supporting">從%1$s繼續</string>
 
     <string name="media_download_episodes_subtitle">選擇集數</string>
     <string name="media_download_episodes_confirm">下載</string>

@@ -484,8 +484,7 @@ class HomeViewModel @Inject constructor(
                         isMediaLoading = media.isLoading,
                         showNextUpRow = media.showNextUp,
                         showContinueWatchingRow = media.showContinueWatching,
-                        showMediaLibraryRows = media.showLibraries,
-                        mediaResumePrompt = media.resumePrompt
+                        showMediaLibraryRows = media.showLibraries
                     )
                     if (updated.holdsCurrentRow && updated.isPlatformRowLoading) {
                         updated
@@ -1121,10 +1120,10 @@ class HomeViewModel @Inject constructor(
         saveCurrentState()
     }
 
-    private fun startMedia(media: HomeMediaUi, startOver: Boolean) {
+    private fun startMedia(media: HomeMediaUi) {
         viewModelScope.launch {
             when (val target = mediaDelegate.resolvePlayTarget(media)) {
-                is MediaPlayTarget.Play -> playMedia(target.itemId, startOver)
+                is MediaPlayTarget.Play -> playMedia(target.itemId, startOver = false)
                 is MediaPlayTarget.OpenDetail ->
                     _events.emit(HomeEvent.NavigateToMediaDetail(target.itemId))
             }
@@ -2139,7 +2138,7 @@ class HomeViewModel @Inject constructor(
             viewModelScope.launch { _events.emit(HomeEvent.NavigateToMediaDetail(itemId)) }
             return
         }
-        startMedia(media, startOver = false)
+        startMedia(media)
     }
 
     override fun engageFocusedTile(): Boolean {
@@ -2312,10 +2311,7 @@ class HomeViewModel @Inject constructor(
     }
 
     /**
-     * Touch's equivalent of holding confirm. On a game it opens quick actions; on a media tile it
-     * asks whether to start over, which is the only way a touch user reaches that choice. A tile with
-     * nothing to resume has no second answer to give, so the hold plays it rather than opening a
-     * prompt that offers the same thing twice.
+     * Touch's equivalent of holding confirm: the menu of the game, film or show at [index].
      */
     fun handleItemLongPress(index: Int) {
         val state = _uiState.value
@@ -2327,9 +2323,7 @@ class HomeViewModel @Inject constructor(
                 _uiState.update { it.copy(focusedGameIndex = index) }
                 saveCurrentState()
             }
-            if (!mediaDelegate.openResumePrompt(item.media)) {
-                startMedia(item.media, startOver = false)
-            }
+            mediaDelegate.openMenu(item.media)
             return
         }
         if (item !is HomeRowItem.Game) return
@@ -2438,15 +2432,6 @@ class HomeViewModel @Inject constructor(
 
     fun toggleFavorite(gameId: Long) {
         gameMenuDelegate.toggleFavorite(viewModelScope, gameId) { refreshCurrentRowInternal() }
-    }
-
-    /**
-     * Unmarks the title under the cursor. Only the Favorites row reaches this, so the answer is
-     * always to remove: the row is the set, and the button that put a title in it is the button that
-     * takes it back out. The row rebuilds itself from the stored flag, so nothing has to be told.
-     */
-    override fun unfavoriteMedia(itemId: String) {
-        viewModelScope.launch { mediaDelegate.unfavorite(itemId) }
     }
 
     fun hideGame(gameId: Long) {
@@ -2647,19 +2632,13 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { _events.emit(HomeEvent.PlayMedia(itemId, startOver)) }
     }
 
-    override fun playFocusedMedia(startOver: Boolean) {
-        val media = _uiState.value.focusedMedia ?: return
-        startMedia(media, startOver)
-    }
-
     override fun confirmFocusedMedia() {
         val media = _uiState.value.focusedMedia ?: return
-        startMedia(media, startOver = false)
+        startMedia(media)
     }
 
-    override fun openMediaResumePrompt(): Boolean {
-        val media = _uiState.value.focusedMedia ?: return false
-        return mediaDelegate.openResumePrompt(media)
+    override fun openMediaMenu() {
+        _uiState.value.focusedMedia?.let(mediaDelegate::openMenu)
     }
 
     override fun openFocusedMediaDetail() {
@@ -2679,17 +2658,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun dismissMediaResumePrompt() = mediaDelegate.dismissResumePrompt()
-
-    fun resumeMedia(itemId: String) {
-        mediaDelegate.dismissResumePrompt()
-        playMedia(itemId, startOver = false)
-    }
-
-    fun startMediaOver(itemId: String) {
-        mediaDelegate.dismissResumePrompt()
-        playMedia(itemId, startOver = true)
-    }
+    fun startMediaOver(itemId: String) = playMedia(itemId, startOver = true)
 
     // --- Public API: Collection Modal ---
 

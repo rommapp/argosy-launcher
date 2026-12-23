@@ -138,9 +138,7 @@
     <string name="home_footer_grid_hold_swap_screens">Удерживайте, чтобы поменять экраны</string>
 
     <string name="home_footer_media_refresh">Обновить</string>
-    <string name="home_footer_media_resume">Продолжить</string>
-    <string name="home_footer_media_play">Воспроизвести</string>
-    <string name="home_footer_media_unfavorite">Убрать из избранного</string>
+    <string name="home_footer_media_details">Подробнее</string>
 
 
 

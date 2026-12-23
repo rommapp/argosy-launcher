@@ -336,7 +336,6 @@ data class HomeUiState(
     val showContinueWatchingRow: Boolean = false,
     val showMediaLibraryRows: Boolean = true,
     val showRecommendationsRow: Boolean = true,
-    val mediaResumePrompt: com.nendo.argosy.ui.screens.media.MediaResumePrompt? = null,
     val currentRow: HomeRow = HomeRow.Continue,
     val carouselConfig: com.nendo.argosy.domain.model.CarouselConfig =
         com.nendo.argosy.domain.model.CarouselConfig(),

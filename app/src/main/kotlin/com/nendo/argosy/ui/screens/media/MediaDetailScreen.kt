@@ -27,7 +27,6 @@ import com.nendo.argosy.ui.screens.media.layout.MediaDetailBackdrop
 import com.nendo.argosy.ui.screens.media.layout.MediaDetailContent
 import com.nendo.argosy.ui.screens.media.modals.MediaDetailMenuModalHost
 import com.nendo.argosy.ui.screens.media.modals.MediaDownloadModalHost
-import com.nendo.argosy.ui.screens.media.modals.MediaResumeModalHost
 
 /**
  * The detail page for a movie or a show, on the layout Game Details uses: a rail of sections
@@ -86,7 +85,7 @@ fun MediaDetailScreen(
             )
         }
 
-        val overlayOpen = uiState.menu != null || uiState.downloadPrompt != null || uiState.resumePrompt != null
+        val overlayOpen = uiState.menu != null || uiState.downloadPrompt != null
         if (item != null && !overlayOpen && uiState.shownFocus.section != MediaDetailSection.OVERVIEW) {
             val favoriteHint = if (item.isFavorite) {
                 stringResource(R.string.media_detail_footer_unfavorite)
@@ -99,19 +98,6 @@ fun MediaDetailScreen(
             )
         }
     }
-
-    MediaResumeModalHost(
-        prompt = uiState.resumePrompt,
-        onResume = { id ->
-            viewModel.dismissResumePrompt()
-            onPlay(id, false)
-        },
-        onStartOver = { id ->
-            viewModel.dismissResumePrompt()
-            onPlay(id, true)
-        },
-        onDismiss = viewModel::dismissResumePrompt
-    )
 
     MediaDownloadModalHost(
         prompt = uiState.downloadPrompt,

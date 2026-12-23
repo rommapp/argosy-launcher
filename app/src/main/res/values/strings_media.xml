@@ -230,16 +230,6 @@
          the episode. -->
     <string name="media_episode_row_watched">Watched</string>
 
-    <!-- ===================== Resume prompt ===================== -->
-
-    <!-- Row of the resume prompt that restarts the title. Verb phrase. -->
-    <string name="media_resume_start_over_label">Start Over</string>
-    <!-- Second line under that row. -->
-    <string name="media_resume_start_over_supporting">Play from the beginning</string>
-    <!-- Row of the resume prompt that picks the title up where it was left. Verb. -->
-    <string name="media_resume_resume_label">Resume</string>
-    <!-- Second line under that row. %1$s is a clock reading such as 12:34. -->
-    <string name="media_resume_resume_supporting">Continue from %1$s</string>
 
     <!-- ===================== Download prompt ===================== -->
 

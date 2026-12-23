@@ -97,10 +97,6 @@
     <string name="media_episode_row_now_playing">En cours de lecture</string>
     <string name="media_episode_row_watched">Vu</string>
 
-    <string name="media_resume_start_over_label">Recommencer</string>
-    <string name="media_resume_start_over_supporting">Lire depuis le début</string>
-    <string name="media_resume_resume_label">Reprendre</string>
-    <string name="media_resume_resume_supporting">Continuer à partir de %1$s</string>
 
     <string name="media_download_episodes_subtitle">Choisir les épisodes</string>
     <string name="media_download_episodes_confirm">Télécharger</string>

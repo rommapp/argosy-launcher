@@ -603,10 +603,6 @@ class MediaDetailViewModel @Inject constructor(
         setFavorite(item.itemId, !item.isFavorite)
     }
 
-    fun dismissResumePrompt() {
-        _uiState.update { it.copy(resumePrompt = null) }
-    }
-
     /**
      * Plays what Play points at. A press on a show whose episodes have not arrived is held for the
      * first target the season produces.

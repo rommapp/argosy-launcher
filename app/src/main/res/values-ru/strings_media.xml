@@ -99,10 +99,6 @@
     <string name="media_episode_row_now_playing">Сейчас воспроизводится</string>
     <string name="media_episode_row_watched">Просмотрено</string>
 
-    <string name="media_resume_start_over_label">Начать заново</string>
-    <string name="media_resume_start_over_supporting">Воспроизвести с начала</string>
-    <string name="media_resume_resume_label">Продолжить</string>
-    <string name="media_resume_resume_supporting">Продолжить с %1$s</string>
 
     <string name="media_download_episodes_subtitle">Выберите эпизоды</string>
     <string name="media_download_episodes_confirm">Скачать</string>

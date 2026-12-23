@@ -104,6 +104,7 @@ fun buildMediaMenu(ctx: MediaMenuContext): List<MediaMenuAction> = buildList {
         MediaMenuTarget.LIBRARY_ITEM -> {
             if (ctx.hasItem) {
                 add(MediaMenuAction.OpenDetails)
+                if (ctx.canStartOver) add(MediaMenuAction.StartOver)
                 add(MediaMenuAction.ToggleWatched)
                 add(MediaMenuAction.ToggleFavorite)
                 add(MediaMenuAction.Download)
@@ -232,16 +233,6 @@ data class MediaItemUi(
     val detailItemId: String get() = seriesId ?: itemId
 }
 
-/**
- * What the resume prompt needs to draw itself, free of any screen's state.
- */
-data class MediaResumePrompt(
-    val itemId: String,
-    val title: String,
-    val subtitle: String? = null,
-    val resumeTicks: Long = 0
-)
-
 sealed interface MediaLibraryTab {
     val key: String
 
@@ -288,10 +279,7 @@ data class MediaLibraryUiState(
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     @StringRes val refreshLabel: Int? = null,
-    val errorMessage: String? = null,
-    val resumePrompt: MediaResumePrompt? = null,
-    val menu: MediaMenuState? = null,
-    val downloadPrompt: MediaDownloadPrompt? = null
+    val errorMessage: String? = null
 ) {
     val tabs: List<MediaLibraryTab>
         get() = buildList {
@@ -357,7 +345,6 @@ data class MediaDetailUiState(
     val errorMessage: String? = null,
     val episodesErrorMessage: String? = null,
     val seasonsRefresh: SeasonsRefresh = SeasonsRefresh.DONE,
-    val resumePrompt: MediaResumePrompt? = null,
     val downloadSummary: MediaDownloadSummary = MediaDownloadSummary(),
     val downloadPrompt: MediaDownloadPrompt? = null,
     val menu: MediaMenuState? = null

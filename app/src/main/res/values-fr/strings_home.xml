@@ -136,9 +136,7 @@
     <string name="home_footer_grid_hold_swap_screens">Maintenir pour inverser les écrans</string>
 
     <string name="home_footer_media_refresh">Actualiser</string>
-    <string name="home_footer_media_resume">Reprendre</string>
-    <string name="home_footer_media_play">Lecture</string>
-    <string name="home_footer_media_unfavorite">Retirer des favoris</string>
+    <string name="home_footer_media_details">Détails</string>
 
 
 

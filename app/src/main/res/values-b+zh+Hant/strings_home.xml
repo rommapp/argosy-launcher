@@ -132,9 +132,7 @@
     <string name="home_footer_grid_hold_swap_screens">長按交換螢幕</string>
 
     <string name="home_footer_media_refresh">重新整理</string>
-    <string name="home_footer_media_resume">繼續播放</string>
-    <string name="home_footer_media_play">播放</string>
-    <string name="home_footer_media_unfavorite">取消最愛</string>
+    <string name="home_footer_media_details">詳細資料</string>
 
 
 

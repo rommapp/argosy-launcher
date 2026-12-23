@@ -109,12 +109,6 @@
     <string name="media_episode_row_now_playing">अभी चल रहा है</string>
     <string name="media_episode_row_watched">देखा गया</string>
 
-    <!-- ===================== Resume prompt ===================== -->
-
-    <string name="media_resume_start_over_label">फिर से शुरू करें</string>
-    <string name="media_resume_start_over_supporting">शुरुआत से चलाएं</string>
-    <string name="media_resume_resume_label">रिज़्यूम</string>
-    <string name="media_resume_resume_supporting">%1$s से जारी रखें</string>
 
     <!-- ===================== Download prompt ===================== -->
 

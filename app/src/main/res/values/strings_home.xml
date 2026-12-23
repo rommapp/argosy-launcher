@@ -318,15 +318,8 @@
     <!-- Footer hint on an empty row of films and episodes. Verb: fetches the row again from the
          media server. -->
     <string name="home_footer_media_refresh">Refresh</string>
-    <!-- Footer hint on a film or episode that was stopped part way through. Verb: starts playing
-         again from where it was left. -->
-    <string name="home_footer_media_resume">Resume</string>
-    <!-- Footer hint on a film or episode that has not been started. Verb: begins playback. Not the
-         noun "a play". -->
-    <string name="home_footer_media_play">Play</string>
-    <!-- Footer hint on a film or episode in the favourites row. Verb: takes the title back out of
-         the favourites. -->
-    <string name="home_footer_media_unfavorite">Unfavorite</string>
+    <!-- Footer hint on a film, show or episode. Noun: opens its details page. -->
+    <string name="home_footer_media_details">Details</string>
 
 
 

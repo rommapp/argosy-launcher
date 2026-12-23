@@ -93,10 +93,6 @@
     <string name="media_episode_row_now_playing">正在播放</string>
     <string name="media_episode_row_watched">已观看</string>
 
-    <string name="media_resume_start_over_label">从头开始</string>
-    <string name="media_resume_start_over_supporting">从头开始播放</string>
-    <string name="media_resume_resume_label">继续观看</string>
-    <string name="media_resume_resume_supporting">从%1$s继续</string>
 
     <string name="media_download_episodes_subtitle">选择剧集</string>
     <string name="media_download_episodes_confirm">下载</string>

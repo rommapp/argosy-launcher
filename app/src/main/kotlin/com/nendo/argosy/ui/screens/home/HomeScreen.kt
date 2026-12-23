@@ -129,7 +129,7 @@ import com.nendo.argosy.ui.components.hasStatusBarContent
 import com.nendo.argosy.ui.components.GameVideoPlayer
 import com.nendo.argosy.ui.input.ChangelogInputHandler
 import com.nendo.argosy.ui.input.DiscPickerInputHandler
-import com.nendo.argosy.ui.screens.media.modals.MediaResumeModalHost
+import com.nendo.argosy.ui.screens.media.modals.MediaItemMenuHost
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ColorTokens
@@ -1049,32 +1049,19 @@ fun HomeScreen(
                 } else if (uiState.isMediaRow || uiState.focusedMedia != null) {
                     val focusedMedia = uiState.focusedMedia
                     val mediaRefreshLabel = stringResource(R.string.home_footer_media_refresh)
-                    val mediaResumeLabel = stringResource(R.string.home_footer_media_resume)
-                    val mediaPlayLabel = stringResource(R.string.home_footer_media_play)
-                    val mediaUnfavoriteLabel =
-                        stringResource(R.string.home_footer_media_unfavorite)
+                    val mediaDetailsLabel = stringResource(R.string.home_footer_media_details)
                     FooterHints(
-                        hints = buildList {
+                        hints = listOf(
                             if (focusedMedia == null) {
-                                add(InputButton.A to mediaRefreshLabel)
+                                InputButton.A to mediaRefreshLabel
                             } else {
-                                add(
-                                    InputButton.A to if (focusedMedia.hasResumePosition) {
-                                        mediaResumeLabel
-                                    } else {
-                                        mediaPlayLabel
-                                    }
-                                )
-                                if (uiState.currentRow == HomeRow.Favorites) {
-                                    add(InputButton.Y to mediaUnfavoriteLabel)
-                                }
+                                InputButton.Y to mediaDetailsLabel
                             }
-                        },
+                        ),
                         onHintClick = { button ->
                             when (button) {
                                 InputButton.A -> inputHandler.onConfirm()
                                 InputButton.Y -> inputHandler.onSecondaryAction()
-                                InputButton.X -> inputHandler.onContextMenu()
                                 else -> Unit
                             }
                         }
@@ -1439,11 +1426,10 @@ fun HomeScreen(
             )
         }
 
-        MediaResumeModalHost(
-            prompt = uiState.mediaResumePrompt,
-            onStartOver = viewModel::startMediaOver,
-            onResume = viewModel::resumeMedia,
-            onDismiss = viewModel::dismissMediaResumePrompt
+        MediaItemMenuHost(
+            itemMenu = viewModel.mediaDelegate.itemMenu,
+            onOpenDetails = onMediaSelect,
+            onStartOver = viewModel::startMediaOver
         )
 
         uiState.changelogEntry?.let { entry ->

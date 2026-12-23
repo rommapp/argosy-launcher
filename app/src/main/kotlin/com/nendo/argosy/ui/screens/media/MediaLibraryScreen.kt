@@ -34,9 +34,7 @@ import com.nendo.argosy.ui.screens.media.components.MediaLibrarySkeleton
 import com.nendo.argosy.ui.screens.media.components.MediaPosterGrid
 import com.nendo.argosy.ui.screens.media.components.MediaSignedOutState
 import com.nendo.argosy.ui.screens.media.components.MediaUpNextShelves
-import com.nendo.argosy.ui.screens.media.modals.MediaDetailMenuModalHost
-import com.nendo.argosy.ui.screens.media.modals.MediaDownloadModalHost
-import com.nendo.argosy.ui.screens.media.modals.MediaResumeModalHost
+import com.nendo.argosy.ui.screens.media.modals.MediaItemMenuHost
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -117,8 +115,8 @@ fun MediaLibraryScreen(
             }
         }
 
-        val overlayOpen = uiState.menu != null || uiState.downloadPrompt != null || uiState.resumePrompt != null
-        if (inContent && focusedItem != null && !overlayOpen) {
+        val itemMenu by viewModel.itemMenu.state.collectAsState()
+        if (inContent && focusedItem != null && !itemMenu.isOpen) {
             FooterHints(
                 hints = listOf(InputButton.Y to stringResource(R.string.media_library_hint_details)),
                 onHintClick = { button ->
@@ -128,35 +126,10 @@ fun MediaLibraryScreen(
         }
     }
 
-    MediaResumeModalHost(
-        prompt = uiState.resumePrompt,
-        onResume = { itemId ->
-            viewModel.dismissResumePrompt()
-            onPlay(itemId, false)
-        },
-        onStartOver = { itemId ->
-            viewModel.dismissResumePrompt()
-            onPlay(itemId, true)
-        },
-        onDismiss = viewModel::dismissResumePrompt
-    )
-
-    MediaDownloadModalHost(
-        prompt = uiState.downloadPrompt,
-        onMove = viewModel::moveDownloadFocus,
-        onFocus = viewModel::focusDownloadOption,
-        onConfirm = viewModel::confirmDownloadOption,
-        onDismiss = viewModel::dismissDownloadPrompt,
-        onCollapseSeason = viewModel::moveDownloadSideways,
-        onCommitSelection = viewModel::commitEpisodeSelection
-    )
-
-    MediaDetailMenuModalHost(
-        menu = uiState.menu,
-        onMove = viewModel::moveMenuFocus,
-        onFocus = viewModel::focusMenuOption,
-        onConfirm = { viewModel.confirmMenuOption(onItemSelect) },
-        onDismiss = viewModel::dismissMenu
+    MediaItemMenuHost(
+        itemMenu = viewModel.itemMenu,
+        onOpenDetails = onItemSelect,
+        onStartOver = { itemId -> onPlay(itemId, true) }
     )
 }
 

@@ -136,9 +136,7 @@
     <string name="home_footer_grid_hold_swap_screens">Mantén para cambiar pantallas</string>
 
     <string name="home_footer_media_refresh">Actualizar</string>
-    <string name="home_footer_media_resume">Reanudar</string>
-    <string name="home_footer_media_play">Reproducir</string>
-    <string name="home_footer_media_unfavorite">Quitar de favoritos</string>
+    <string name="home_footer_media_details">Detalles</string>
 
 
 

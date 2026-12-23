@@ -15,7 +15,7 @@ import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
 import com.nendo.argosy.ui.screens.home.HomeMediaUi
 import com.nendo.argosy.ui.screens.home.toHomeMediaUi
 import com.nendo.argosy.ui.screens.media.MediaLibraryUi
-import com.nendo.argosy.ui.screens.media.MediaResumePrompt
+import com.nendo.argosy.ui.screens.media.delegates.MediaItemMenu
 import com.nendo.argosy.ui.screens.media.toMediaLibraryUi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -65,8 +65,7 @@ data class HomeMediaState(
     val isLoading: Boolean = false,
     val showNextUp: Boolean = true,
     val showContinueWatching: Boolean = false,
-    val showLibraries: Boolean = true,
-    val resumePrompt: MediaResumePrompt? = null
+    val showLibraries: Boolean = true
 )
 
 /**
@@ -96,9 +95,13 @@ class HomeMediaDelegate @Inject constructor(
     private val displayPreferencesRepository: DisplayPreferencesRepository,
     private val availabilityVerifier: MediaAvailabilityVerifier,
     private val gradientExtractionDelegate: GradientExtractionDelegate,
-    private val resolveMediaPlayTarget: ResolveMediaPlayTargetUseCase
+    private val resolveMediaPlayTarget: ResolveMediaPlayTargetUseCase,
+    val itemMenu: MediaItemMenu
 ) {
     private var gradientScope: CoroutineScope? = null
+    private val watchStateReads = MutableStateFlow(0)
+    private val availability: Flow<Map<String, MediaAvailability>> =
+        combine(availabilityVerifier.availability, watchStateReads) { verified, _ -> verified }
 
     private val _state = MutableStateFlow(HomeMediaState())
     val state: StateFlow<HomeMediaState> = _state.asStateFlow()
@@ -109,6 +112,7 @@ class HomeMediaDelegate @Inject constructor(
 
     fun observe(scope: CoroutineScope) {
         gradientScope = scope
+        itemMenu.bind(scope, onChanged = { refresh(scope) }, onRefreshLibrary = { refreshLibraries(scope) })
         scope.launch {
             mediaRepository.isSignedIn.collect { signedIn ->
                 _state.update { it.copy(isSignedIn = signedIn, isLoading = signedIn && it.isEmptyRails) }
@@ -128,7 +132,7 @@ class HomeMediaDelegate @Inject constructor(
         scope.launch {
             combine(
                 mediaRepository.observeNextUp(),
-                availabilityVerifier.availability
+                availability
             ) { entities, verified -> toTiles(entities, verified) }.collect { tiles ->
                 _state.update { it.copy(nextUp = tiles, isLoading = false) }
             }
@@ -136,7 +140,7 @@ class HomeMediaDelegate @Inject constructor(
         scope.launch {
             combine(
                 mediaRepository.observeContinueWatching(),
-                availabilityVerifier.availability
+                availability
             ) { entities, verified -> toTiles(entities, verified) }.collect { tiles ->
                 _state.update { it.copy(continueWatching = tiles, isLoading = false) }
             }
@@ -170,7 +174,7 @@ class HomeMediaDelegate @Inject constructor(
                 .map { rows -> rows.map { it.itemId } }
                 .distinctUntilChanged()
                 .orderedItems()
-                .combine(availabilityVerifier.availability) { items, verified ->
+                .combine(availability) { items, verified ->
                     toTiles(items, verified)
                 }
                 .combine(inProgressEpisodes()) { tiles, inProgress ->
@@ -191,7 +195,7 @@ class HomeMediaDelegate @Inject constructor(
         scope.launch {
             tileItemIds
                 .orderedItems()
-                .combine(availabilityVerifier.availability) { items, verified ->
+                .combine(availability) { items, verified ->
                     toTiles(items, verified)
                 }
                 .combine(inProgressEpisodes()) { tiles, inProgress ->
@@ -255,7 +259,7 @@ class HomeMediaDelegate @Inject constructor(
         scope.launch {
             selectedLibraryId
                 .flatMapLatest { libraryId -> libraryItemsOf(libraryId) }
-                .combine(availabilityVerifier.availability) { batch, verified ->
+                .combine(availability) { batch, verified ->
                     LibraryTiles(batch.libraryId, toTiles(batch.entities, verified))
                 }
                 .combine(inProgressEpisodes()) { batch, inProgress ->
@@ -323,6 +327,7 @@ class HomeMediaDelegate @Inject constructor(
     fun refresh(scope: CoroutineScope) {
         if (!_state.value.isSignedIn) return
         availabilityVerifier.verifyOnOpen()
+        watchStateReads.update { it + 1 }
         scope.launch { mediaRepository.refreshNextUp() }
         scope.launch { mediaRepository.refreshContinueWatching() }
     }
@@ -408,40 +413,8 @@ class HomeMediaDelegate @Inject constructor(
         )
     }
 
-    /**
-     * Raises the Start Over prompt for one tile. A tile with no stored position has no choice to
-     * offer, so it answers false and the caller plays instead of showing a prompt with one real
-     * option in it.
-     *
-     * The prompt names the episode, never the show: a series tile that reached here is one whose
-     * resumable episode is already known, and it is that episode the two answers apply to.
-     */
-    fun openResumePrompt(media: HomeMediaUi): Boolean {
-        if (!media.hasResumePosition) return false
-        _state.update {
-            it.copy(
-                resumePrompt = MediaResumePrompt(
-                    itemId = media.resumeTargetId,
-                    title = media.title,
-                    subtitle = media.subtitle,
-                    resumeTicks = media.resumeTicks
-                )
-            )
-        }
-        return true
-    }
-
-    fun dismissResumePrompt() {
-        _state.update { it.copy(resumePrompt = null) }
-    }
-
-    /**
-     * Clears the favourite flag on one title, locally and on the server. The favourites row observes
-     * the flag, so it empties the tile out on its own rather than being told to.
-     */
-    suspend fun unfavorite(itemId: String) {
-        mediaRepository.setFavorite(itemId, isFavorite = false)
-    }
+    fun openMenu(media: HomeMediaUi) =
+        itemMenu.open(media.itemId, startOverItemId = media.resumeTargetId.takeIf { media.hasResumePosition })
 
     /**
      * Carries a tile's playback position into the stored one, so the fullscreen player opens where

@@ -97,10 +97,6 @@
     <string name="media_episode_row_now_playing">Reproduciendo ahora</string>
     <string name="media_episode_row_watched">Visto</string>
 
-    <string name="media_resume_start_over_label">Empezar de nuevo</string>
-    <string name="media_resume_start_over_supporting">Reproducir desde el principio</string>
-    <string name="media_resume_resume_label">Reanudar</string>
-    <string name="media_resume_resume_supporting">Continuar desde %1$s</string>
 
     <string name="media_download_episodes_subtitle">Elige episodios</string>
     <string name="media_download_episodes_confirm">Descargar</string>

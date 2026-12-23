@@ -28,7 +28,7 @@ class ConflictResolutionServiceTest {
 
     private fun givenSlot(vararg versions: com.nendo.argosy.data.local.entity.SaveCacheEntity) {
         coEvery { gameDao.getById(1L) } returns mockk(relaxed = true) { io.mockk.every { rommId } returns 100L }
-        coEvery { saveCacheManager.getCachesForGameOnce(1L) } returns versions.toList()
+        coEvery { saveCacheManager.getCachesForGameOnce(1L, any()) } returns versions.toList()
         versions.forEach { v -> io.mockk.every { saveCacheManager.getCacheFile(v) } returns java.io.File("/cache/${v.id}") }
         coEvery { saveSyncRepository.uploadCacheEntry(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns SaveSyncResult.Success(rommSaveId = 11L)
     }
@@ -99,6 +99,15 @@ class ConflictResolutionServiceTest {
             saveSyncRepository.downloadAndCacheSave(9L, 1L, "Before boss", false)
             saveSyncRepository.uploadCacheEntry(any(), any(), any(), any(), any(), any(), any(), 21L, any())
         }
+    }
+
+    @Test
+    fun `the versions come from the account the conflict belongs to`() = runTest {
+        givenSlot(version(21L, 2, "b"))
+
+        service.resolve(conflict.copy(slot = "Before boss", ownerUserId = 7L), ConflictResolution.KEEP_LOCAL)
+
+        coVerify(exactly = 1) { saveCacheManager.getCachesForGameOnce(1L, 7L) }
     }
 
     @Test

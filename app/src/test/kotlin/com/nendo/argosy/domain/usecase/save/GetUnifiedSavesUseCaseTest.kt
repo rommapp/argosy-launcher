@@ -28,6 +28,8 @@ class GetUnifiedSavesUseCaseTest {
     private lateinit var gameDao: GameDao
     private lateinit var useCase: GetUnifiedSavesUseCase
 
+    private val activeAccount = 7L
+    private val otherAccount = 8L
     private val gameId = 1L
     private val rommId = 100L
     private val romBaseName = "Super Mario World (USA)"
@@ -53,8 +55,21 @@ class GetUnifiedSavesUseCaseTest {
             saveCacheManager,
             saveSyncRepository,
             gameDao,
-            mockk(relaxed = true)
+            mockk(relaxed = true) { coEvery { activeOwnerId() } returns activeAccount }
         )
+    }
+
+    @Test
+    fun `only the active account's cached saves are listed, online or off`() = runTest {
+        val mine = createLocalCache(id = 1, note = "checkpoint", isLocked = true)
+        val theirs = createLocalCache(id = 2, note = "checkpoint", isLocked = true)
+        setupMocks(localCaches = listOf(mine), serverSaves = emptyList())
+        coEvery { saveCacheManager.getCachesForGameOnce(gameId, otherAccount) } returns listOf(theirs)
+
+        assertEquals(listOf(1L), useCase(gameId).map { it.localCacheId })
+        assertEquals(listOf(1L), useCase.localOnly(gameId).map { it.localCacheId })
+        val active = useCase.resolveActive(gameId, activeChannel = "checkpoint", activeSaveTimestamp = null, includeServer = true)
+        assertEquals(1L, active?.localCacheId)
     }
 
     @Test
@@ -432,7 +447,7 @@ class GetUnifiedSavesUseCaseTest {
         val gameWithoutRomm = testGame.copy(rommId = null)
         val localCache = createLocalCache(id = 1, note = "checkpoint", isLocked = true)
         coEvery { gameDao.getById(gameId) } returns gameWithoutRomm
-        coEvery { saveCacheManager.getCachesForGameOnce(gameId) } returns listOf(localCache)
+        coEvery { saveCacheManager.getCachesForGameOnce(gameId, activeAccount) } returns listOf(localCache)
 
         val entries = useCase(gameId)
 
@@ -462,7 +477,7 @@ class GetUnifiedSavesUseCaseTest {
         serverSaves: List<RomMSave>
     ) {
         coEvery { gameDao.getById(accentGameId) } returns accentGame
-        coEvery { saveCacheManager.getCachesForGameOnce(accentGameId) } returns localCaches
+        coEvery { saveCacheManager.getCachesForGameOnce(accentGameId, activeAccount) } returns localCaches
         coEvery { saveSyncRepository.checkSavesForGame(accentGameId, accentRommId) } returns serverSaves
     }
 
@@ -692,7 +707,7 @@ class GetUnifiedSavesUseCaseTest {
         serverSaves: List<RomMSave>
     ) {
         coEvery { gameDao.getById(gameId) } returns testGame
-        coEvery { saveCacheManager.getCachesForGameOnce(gameId) } returns localCaches
+        coEvery { saveCacheManager.getCachesForGameOnce(gameId, activeAccount) } returns localCaches
         coEvery { saveSyncRepository.checkSavesForGame(gameId, rommId) } returns serverSaves
     }
 

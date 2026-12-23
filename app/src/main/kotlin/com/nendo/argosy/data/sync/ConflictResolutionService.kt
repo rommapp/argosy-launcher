@@ -94,8 +94,8 @@ class ConflictResolutionService @Inject constructor(
         val owner = conflict.ownerUserId.takeIf { it != PendingConflictEntity.UNATTRIBUTED }
         val rommId = gameDao.getById(conflict.gameId)?.rommId
             ?: return SaveSyncResult.Error("Game ${conflict.gameId} is not on the server")
-        val versions = saveCacheManager.get().getCachesForGameOnce(conflict.gameId)
-            .filter { (it.ownerUserId == null || it.ownerUserId == owner) && !it.isRollback }
+        val versions = saveCacheManager.get().getCachesForGameOnce(conflict.gameId, owner)
+            .filterNot { it.isRollback }
             .filter { SaveSyncApiClient.syncKeyOf(it.channelName) == SaveSyncApiClient.syncKeyOf(slot) }
         val chain = unsyncedChain(versions)
         if (chain.isEmpty()) {

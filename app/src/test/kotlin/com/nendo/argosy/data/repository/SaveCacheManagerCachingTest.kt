@@ -348,7 +348,7 @@ class SaveCacheManagerCachingTest {
         val unsent = row(3L, rommSaveId = 41L, dirty = true)
         val cacheRoot = File(tempDir, "save_cache")
         listOf(held, localOnly, unsent).forEach { File(cacheRoot, it.cachePath).apply { parentFile?.mkdirs(); writeBytes(byteArrayOf(1, 2, 3)) } }
-        coEvery { saveCacheDao.getByGame(7L) } returns listOf(held, localOnly, unsent)
+        coEvery { saveCacheDao.getByGameForEveryOwner(7L) } returns listOf(held, localOnly, unsent)
 
         assertEquals(2, manager.deleteServerHeldCachesForGame(7L))
         coVerify { saveCacheDao.deleteByIds(listOf(1L)) }
@@ -491,7 +491,7 @@ class SaveCacheManagerCachingTest {
             saveSize = 1, cachePath = "a/save.srm", contentHash = "same", channelName = "autosave", isActive = true
         )
         val lockedTwin = active.copy(id = 11L, cachePath = "b/save.srm", isActive = false, isLocked = true, rommSaveId = 77L)
-        coEvery { saveCacheDao.getByGame(1L) } returns listOf(active, lockedTwin)
+        coEvery { saveCacheDao.getByGameForEveryOwner(1L) } returns listOf(active, lockedTwin)
 
         manager.dedupeIdenticalCaches(1L)
 
@@ -509,7 +509,7 @@ class SaveCacheManagerCachingTest {
             isActive = true, ownerUserId = 1L
         )
         val theirs = mine.copy(id = 11L, cachePath = "b/save.srm", ownerUserId = 2L, rommSaveId = 88L)
-        coEvery { saveCacheDao.getByGame(1L) } returns listOf(mine, theirs)
+        coEvery { saveCacheDao.getByGameForEveryOwner(1L) } returns listOf(mine, theirs)
 
         manager.dedupeIdenticalCaches(1L)
 

@@ -186,7 +186,7 @@ class ReconcileEffectApplierTest {
                 id = id, gameId = game.id, emulatorId = "mgba", cachedAt = java.time.Instant.ofEpochSecond(at),
                 saveSize = 1, cachePath = "x/$id", channelName = channel, isRollback = rollback
             )
-        coEvery { saveCacheManager.getCachesForGameOnce(game.id) } returns listOf(
+        coEvery { saveCacheManager.getCachesForGameOnce(game.id, any()) } returns listOf(
             cache(1L, "main-save", 10), cache(2L, "main-save", 20), cache(3L, "main-save", 30, rollback = true), cache(4L, "autosave", 40)
         )
 
@@ -198,7 +198,7 @@ class ReconcileEffectApplierTest {
 
     @Test
     fun `UPLOAD for a named slot with no cached version is skipped instead of failing in the queue`() = runTest {
-        coEvery { saveCacheManager.getCachesForGameOnce(game.id) } returns emptyList()
+        coEvery { saveCacheManager.getCachesForGameOnce(game.id, any()) } returns emptyList()
 
         val outcome = applier.apply(op(ReconcileAction.UPLOAD, slot = "main-save"), sessionId = 9L)
 

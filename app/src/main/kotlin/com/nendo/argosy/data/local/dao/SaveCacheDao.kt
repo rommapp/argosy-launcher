@@ -23,17 +23,27 @@ data class OwnerPendingUploads(
 @Dao
 interface SaveCacheDao {
 
-    @Query("SELECT * FROM save_cache WHERE gameId = :gameId ORDER BY cachedAt DESC")
-    fun observeByGame(gameId: Long): Flow<List<SaveCacheEntity>>
+    @Query("""
+        SELECT * FROM save_cache
+        WHERE gameId = :gameId
+          AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
+        ORDER BY cachedAt DESC
+    """)
+    fun observeByGame(gameId: Long, ownerUserId: Long?): Flow<List<SaveCacheEntity>>
+
+    @Query("""
+        SELECT * FROM save_cache
+        WHERE gameId = :gameId
+          AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
+        ORDER BY cachedAt DESC
+    """)
+    suspend fun getByGame(gameId: Long, ownerUserId: Long?): List<SaveCacheEntity>
 
     @Query("SELECT * FROM save_cache WHERE gameId = :gameId ORDER BY cachedAt DESC")
-    suspend fun getByGame(gameId: Long): List<SaveCacheEntity>
+    suspend fun getByGameForEveryOwner(gameId: Long): List<SaveCacheEntity>
 
     @Query("SELECT * FROM save_cache WHERE id = :id")
     suspend fun getById(id: Long): SaveCacheEntity?
-
-    @Query("SELECT * FROM save_cache WHERE gameId = :gameId AND channelName = :channelName LIMIT 1")
-    suspend fun getByGameAndChannel(gameId: Long, channelName: String): SaveCacheEntity?
 
     @Query("""
         SELECT * FROM save_cache
@@ -91,8 +101,13 @@ interface SaveCacheDao {
     """)
     suspend fun getLatestByGameAndIdentity(gameId: Long, ownerUserId: Long?, identityHash: String): SaveCacheEntity?
 
-    @Query("SELECT * FROM save_cache WHERE gameId = :gameId AND slotName = :slotName LIMIT 1")
-    suspend fun getByGameAndSlot(gameId: Long, slotName: String): SaveCacheEntity?
+    @Query("""
+        SELECT * FROM save_cache
+        WHERE gameId = :gameId AND slotName = :slotName
+          AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
+        LIMIT 1
+    """)
+    suspend fun getByGameAndSlot(gameId: Long, ownerUserId: Long?, slotName: String): SaveCacheEntity?
 
     @Query("""
         SELECT * FROM save_cache
@@ -110,23 +125,6 @@ interface SaveCacheDao {
         )
     """)
     suspend fun hasHardcoreSave(gameId: Long, ownerUserId: Long?): Boolean
-
-    @Query("""
-        SELECT * FROM save_cache
-        WHERE gameId = :gameId AND isHardcore = 0
-        ORDER BY cachedAt DESC
-        LIMIT 1
-    """)
-    suspend fun getLatestCasualSave(gameId: Long): SaveCacheEntity?
-
-    @Query("""
-        SELECT * FROM save_cache
-        WHERE gameId = :gameId AND isHardcore = 0 AND channelName = :channelName
-          AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
-        ORDER BY cachedAt DESC
-        LIMIT 1
-    """)
-    suspend fun getLatestCasualSaveInChannel(gameId: Long, ownerUserId: Long?, channelName: String): SaveCacheEntity?
 
     @Update
     suspend fun update(entity: SaveCacheEntity)
@@ -172,9 +170,6 @@ interface SaveCacheDao {
         pinnedIds: List<Long>
     ): List<SaveCacheEntity>
 
-    @Query("SELECT COUNT(*) FROM save_cache WHERE gameId = :gameId AND cachedAt >= :sinceMillis")
-    suspend fun countByGameSince(gameId: Long, sinceMillis: Long): Int
-
     @Insert
     suspend fun insert(entity: SaveCacheEntity): Long
 
@@ -217,9 +212,6 @@ interface SaveCacheDao {
         ORDER BY cachedAt DESC LIMIT 1
     """)
     suspend fun getMostRecentNonRollback(gameId: Long, ownerUserId: Long?): SaveCacheEntity?
-
-    @Query("SELECT * FROM save_cache WHERE gameId = :gameId AND cachedAt = :timestamp LIMIT 1")
-    suspend fun getByTimestamp(gameId: Long, timestamp: Long): SaveCacheEntity?
 
     @Query("""
         SELECT * FROM save_cache
@@ -290,9 +282,6 @@ interface SaveCacheDao {
 
     @Query("SELECT * FROM save_cache WHERE needsRemoteSync = 1 ORDER BY cachedAt DESC")
     suspend fun getNeedingRemoteSync(): List<SaveCacheEntity>
-
-    @Query("SELECT * FROM save_cache WHERE gameId = :gameId AND needsRemoteSync = 1 ORDER BY cachedAt DESC LIMIT 1")
-    suspend fun getLatestNeedingSync(gameId: Long): SaveCacheEntity?
 
     /**
      * Stops one entry asking to be uploaded, keeping the row and its file. For a cache whose
@@ -408,10 +397,11 @@ interface SaveCacheDao {
             WHERE gameId = :gameId
               AND needsRemoteSync = 1
               AND IFNULL(channelName, '') = IFNULL(:channelName, '')
+              AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
               AND gameId IN ($SERVER_BACKED_GAME_IDS_SQL)
         )
     """)
-    suspend fun hasNeedingRemoteSync(gameId: Long, channelName: String?): Boolean
+    suspend fun hasNeedingRemoteSync(gameId: Long, ownerUserId: Long?, channelName: String?): Boolean
 
     @Query("SELECT COUNT(*) FROM save_cache WHERE needsRemoteSync = 1 AND gameId IN ($SERVER_BACKED_GAME_IDS_SQL)")
     fun observeNeedingRemoteSyncCount(): Flow<Int>

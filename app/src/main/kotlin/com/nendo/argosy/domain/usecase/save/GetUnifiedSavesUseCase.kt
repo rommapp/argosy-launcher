@@ -38,8 +38,7 @@ class GetUnifiedSavesUseCase @Inject constructor(
         expandHistory: Boolean,
         includeServer: Boolean
     ): List<UnifiedSaveEntry> {
-        saveCacheManager.dedupeIdenticalCaches(gameId)
-        val localCaches = saveCacheManager.getCachesForGameOnce(gameId)
+        val localCaches = cachedForActiveAccount(gameId)
         val rommId = game?.rommId
         val romBaseName = game?.localPath?.let { File(it).nameWithoutExtension }
 
@@ -78,9 +77,13 @@ class GetUnifiedSavesUseCase @Inject constructor(
         return sorted
     }
 
-    suspend fun localOnly(gameId: Long): List<UnifiedSaveEntry> {
+    private suspend fun cachedForActiveAccount(gameId: Long): List<SaveCacheEntity> {
         saveCacheManager.dedupeIdenticalCaches(gameId)
-        val localCaches = saveCacheManager.getCachesForGameOnce(gameId)
+        return saveCacheManager.getCachesForGameOnce(gameId, activeSaveRepository.activeOwnerId())
+    }
+
+    suspend fun localOnly(gameId: Long): List<UnifiedSaveEntry> {
+        val localCaches = cachedForActiveAccount(gameId)
         val romBaseName = gameDao.getById(gameId)?.localPath?.let {
             File(it).nameWithoutExtension
         }

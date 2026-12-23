@@ -148,8 +148,8 @@ class ReconcileEffectApplier @Inject constructor(
         val pinnedCacheId = if (slot == SaveSyncApiClient.AUTOSAVE_SLOT_NAME) {
             null
         } else {
-            saveCacheManager.get().getCachesForGameOnce(game.id)
-                .filter { (it.ownerUserId == null || it.ownerUserId == ownerUserId) && !it.isRollback }
+            saveCacheManager.get().getCachesForGameOnce(game.id, ownerUserId)
+                .filterNot { it.isRollback }
                 .filter { SaveSyncApiClient.syncKeyOf(it.channelName) == slot }
                 .maxByOrNull { it.cachedAt }
                 ?.id

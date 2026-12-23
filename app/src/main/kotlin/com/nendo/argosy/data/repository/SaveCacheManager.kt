@@ -42,7 +42,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.Instant
@@ -244,7 +246,7 @@ class SaveCacheManager @Inject constructor(
             val saveSize = cachedFile.length()
 
             if (slotName != null) {
-                val existing = saveCacheDao.getByGameAndSlot(gameId, slotName)
+                val existing = saveCacheDao.getByGameAndSlot(gameId, ownerUserId, slotName)
                 if (existing != null) {
                     val oldFile = File(cacheBaseDir, existing.cachePath)
                     oldFile.delete()
@@ -1082,9 +1084,8 @@ class SaveCacheManager @Inject constructor(
             )
         }
 
-    suspend fun channelExists(gameId: Long, channelName: String): Boolean = withContext(Dispatchers.IO) {
-        saveCacheDao.getByGameAndChannel(gameId, channelName) != null
-    }
+    suspend fun channelExists(gameId: Long, channelName: String): Boolean =
+        getMostRecentInChannel(gameId, channelName) != null
 
     suspend fun contentHashOf(cacheId: Long): String? = withContext(Dispatchers.IO) {
         saveCacheDao.getById(cacheId)?.contentHash
@@ -1156,8 +1157,9 @@ class SaveCacheManager @Inject constructor(
 
     suspend fun deleteSave(cacheId: Long) = deleteCachedSave(cacheId)
 
-    fun getCachesForGame(gameId: Long): Flow<List<SaveCacheEntity>> =
-        saveCacheDao.observeByGame(gameId)
+    fun getCachesForGame(gameId: Long): Flow<List<SaveCacheEntity>> = flow {
+        emitAll(saveCacheDao.observeByGame(gameId, syncPreferencesRepository.getRommUserId()))
+    }
 
     /**
      * A restore unpacks straight over the live save directory, so an archive that does not
@@ -1279,7 +1281,7 @@ class SaveCacheManager @Inject constructor(
     }
 
     suspend fun dedupeIdenticalCaches(gameId: Long): Int = withContext(Dispatchers.IO) {
-        val all = saveCacheDao.getByGame(gameId)
+        val all = saveCacheDao.getByGameForEveryOwner(gameId)
             .filter { !it.contentHash.isNullOrBlank() }
         val groups = all.groupBy { listOf(it.ownerUserId, it.contentHash, it.channelName, it.isHardcore) }
         var deleted = 0
@@ -1322,8 +1324,8 @@ class SaveCacheManager @Inject constructor(
         deleted
     }
 
-    suspend fun getCachesForGameOnce(gameId: Long): List<SaveCacheEntity> =
-        saveCacheDao.getByGame(gameId)
+    suspend fun getCachesForGameOnce(gameId: Long, ownerUserId: Long?): List<SaveCacheEntity> =
+        saveCacheDao.getByGame(gameId, ownerUserId)
 
     /**
      * Trims a game's cache to the configured limit, or for large saves to the newest
@@ -1442,20 +1444,8 @@ class SaveCacheManager @Inject constructor(
         connectionManager.get().snapshotsEnabled() || saveArchiver.hasHardcoreTrailer(cacheFile)
     }
 
-    suspend fun getLatestCasualSave(gameId: Long, channelName: String?): SaveCacheEntity? {
-        val ownerUserId = syncPreferencesRepository.getRommUserId()
-        return if (channelName != null) {
-            saveCacheDao.getLatestCasualSaveInChannel(gameId, ownerUserId, channelName)
-        } else {
-            saveCacheDao.getLatestCasualSave(gameId)
-        }
-    }
-
     suspend fun getMostRecentSave(gameId: Long): SaveCacheEntity? =
         saveCacheDao.getMostRecentNonRollback(gameId, syncPreferencesRepository.getRommUserId())
-
-    suspend fun getByTimestamp(gameId: Long, timestampMillis: Long): SaveCacheEntity? =
-        saveCacheDao.getByTimestamp(gameId, timestampMillis)
 
     suspend fun getMostRecentInChannel(gameId: Long, channelName: String): SaveCacheEntity? =
         saveCacheDao.getMostRecentInChannel(gameId, syncPreferencesRepository.getRommUserId(), channelName)
@@ -1506,7 +1496,7 @@ class SaveCacheManager @Inject constructor(
      * on this device. Returns the number of versions kept.
      */
     suspend fun deleteServerHeldCachesForGame(gameId: Long): Int = withContext(Dispatchers.IO) {
-        val (localOnly, serverHeld) = saveCacheDao.getByGame(gameId)
+        val (localOnly, serverHeld) = saveCacheDao.getByGameForEveryOwner(gameId)
             .partition { it.rommSaveId == null || it.needsRemoteSync }
         for (cache in serverHeld) {
             val cacheFile = File(cacheBaseDir, cache.cachePath)

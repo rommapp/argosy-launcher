@@ -509,7 +509,7 @@ class SaveSyncRepository @Inject constructor(
             .filter { save -> save.slot != null && SaveSyncApiClient.equalsNormalized(save.slot, effectiveChannel) }
             .maxByOrNull { SaveSyncApiClient.parseTimestamp(it.updatedAt) }
         val localDirty = SaveSlotClassifier.storedChannelsFor(effectiveChannel)
-            .any { stored -> saveCacheDao.hasNeedingRemoteSync(gameId, stored) }
+            .any { stored -> saveCacheDao.hasNeedingRemoteSync(gameId, ownerUserId, stored) }
 
         if (active == null) {
             val decision = if (localDirty) PreLaunchSyncResult.LocalIsNewer else PreLaunchSyncResult.NoServerSave

@@ -6,21 +6,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.outlined.Article
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -32,18 +29,26 @@ import com.nendo.argosy.data.update.BuildChannel
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.routeToggleFileLogging
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.SystemAppState
 import com.nendo.argosy.util.SystemAppStatus
 
-/**
- * Opens the licenses dialog that the About section owns.
- */
-internal val LocalOpenLicenses = staticCompositionLocalOf<() -> Unit> { {} }
+internal fun licensesRow() = SettingsRow.Custom(
+    key = "licenses",
+    labelRes = R.string.settings_about_licenses_label,
+    onConfirm = { vm, _ ->
+        vm.aboutTools.setLicensesOpen(true)
+        InputResult.handled(SoundType.OPEN_MODAL)
+    },
+    onAdjust = { _, _, _ -> InputResult.UNHANDLED },
+    content = { uiState, viewModel, isFocused, _ ->
+        VersionInfoRow(uiState, isFocused, onLicenses = { viewModel.aboutTools.setLicensesOpen(true) })
+    }
+)
 
 internal fun systemizeRow() = SettingsRow.Custom(
     key = "systemizeHelper",
@@ -136,10 +141,11 @@ internal fun fileLoggingRow() = SettingsRow.Custom(
     onConfirm = { vm, state ->
         if (state.fileLoggingPath != null) {
             routeToggleFileLogging(vm, !state.fileLoggingEnabled)
+            InputResult.handled(SoundType.TOGGLE)
         } else {
             vm.openLogFolderPicker()
+            InputResult.handled(SoundType.OPEN_MODAL)
         }
-        InputResult.handled(SoundType.TOGGLE)
     },
     onAdjust = { _, _, _ -> InputResult.UNHANDLED },
     content = { uiState, viewModel, isFocused, _ ->
@@ -166,7 +172,7 @@ internal fun fileLoggingRow() = SettingsRow.Custom(
 )
 
 @Composable
-internal fun VersionInfoRow(uiState: SettingsUiState) {
+private fun VersionInfoRow(uiState: SettingsUiState, isFocused: Boolean, onLicenses: () -> Unit) {
     val rommVersion = uiState.server.rommVersion
     Row(
         modifier = Modifier
@@ -189,7 +195,12 @@ internal fun VersionInfoRow(uiState: SettingsUiState) {
                 )
             }
         }
-        LicensesButton(onClick = LocalOpenLicenses.current)
+        ActionButton(
+            label = stringResource(R.string.settings_about_licenses_label),
+            icon = Icons.Outlined.Article,
+            onClick = onLicenses,
+            focused = isFocused
+        )
     }
 }
 
@@ -205,29 +216,6 @@ private fun VersionColumn(label: String, version: String) {
             text = version,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
-private fun LicensesButton(onClick: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-        modifier = Modifier
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
-    ) {
-        Text(
-            text = stringResource(R.string.settings_about_licenses_label),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Icon(
-            imageVector = Icons.Outlined.Article,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(Dimens.iconSm)
         )
     }
 }

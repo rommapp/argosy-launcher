@@ -38,11 +38,21 @@ internal fun rememberStickyHeaderMask(listState: LazyListState, headerListIndice
     }
     val pinned = remember(listState) {
         derivedStateOf {
-            pinnedHeaderListIndex(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset, headers)
+            val covered = listState.layoutInfo.visibleItemsInfo
+                .filter { it.index in headers }
+                .lastOrNull { headerCovered(it.offset, it.size) }
+                ?.index
+            pinnedHeaderListIndex(
+                firstVisibleIndex = maxOf(listState.firstVisibleItemIndex, covered ?: 0),
+                firstVisibleOffset = listState.firstVisibleItemScrollOffset,
+                headerListIndices = headers
+            )
         }
     }
     return remember(pinned, fadePx) { StickyHeaderMask({ pinned.value }, fadePx) }
 }
+
+internal fun headerCovered(offset: Int, size: Int): Boolean = offset * 2 <= size
 
 internal fun stickyHeaderPinned(firstVisibleIndex: Int, firstVisibleOffset: Int, headerListIndices: Set<Int>): Boolean {
     val scrolled = firstVisibleIndex > 0 || firstVisibleOffset > 0

@@ -31,7 +31,7 @@ internal fun routeRefreshLaunchTargets(vm: SettingsViewModel) {
             )
             val effective = effectivePlatformDisplayTargets(vm)
             val platformsSet = listedLaunchTargetPlatforms(vm).count {
-                (effective[it.id] ?: EmulatorDisplayTarget.DEFAULT) != EmulatorDisplayTarget.DEFAULT
+                (effective[it.platform.id] ?: EmulatorDisplayTarget.DEFAULT) != EmulatorDisplayTarget.DEFAULT
             }
             val appsSet = vm.preferencesRepository.userPreferences.first().app.appDisplayTargets.keys
                 .count { isLaunchTargetApp(vm, it) }
@@ -227,7 +227,7 @@ private suspend fun readLaunchTargetInputs(vm: SettingsViewModel): LaunchTargetI
 }
 
 private suspend fun listedLaunchTargetPlatforms(vm: SettingsViewModel) = launchTargetPlatforms(
-    platforms = vm.platformRepository.getAllPlatformsOrdered(),
+    systems = vm.platformRepository.getAllPlatformSystems(),
     showsDisplayTarget = EmulatorSettingScope.showsDisplayTarget(vm.displayAffinityHelper.hasSecondaryDisplay)
 )
 
@@ -249,14 +249,14 @@ private suspend fun platformEntries(
     val stored = effectivePlatformDisplayTargets(vm)
     val overrides = vm.emulatorConfigRepo.getGameDisplayTargetCounts()
         .associate { it.platformId to it.gameCount }
-    return listedLaunchTargetPlatforms(vm).map { platform ->
+    return listedLaunchTargetPlatforms(vm).map { (platform, memberIds) ->
         val target = stored[platform.id] ?: EmulatorDisplayTarget.DEFAULT
         LaunchTargetPlatformEntry(
             platformId = platform.id,
             slug = platform.slug,
             label = platform.getDisplayName(),
             stored = target,
-            gameOverrides = overrides[platform.id] ?: 0,
+            gameOverrides = memberIds.sumOf { overrides[it] ?: 0 },
             displayId = vm.emulatorLaunchTargetResolver.placementDisplayId(
                 stored = target,
                 gamesDefault = inputs.gamesDefault,

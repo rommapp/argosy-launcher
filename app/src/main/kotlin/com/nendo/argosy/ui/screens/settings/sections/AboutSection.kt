@@ -9,12 +9,10 @@ import androidx.compose.material.icons.outlined.Monitor
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.R
@@ -30,7 +28,6 @@ import com.nendo.argosy.ui.screens.settings.UpdateCheckState
 import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
 import com.nendo.argosy.ui.screens.settings.dialogs.LicensesDialog
 import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
-import com.nendo.argosy.ui.screens.settings.menu.SettingsItem
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
 import com.nendo.argosy.ui.screens.settings.routeExportSettings
@@ -49,7 +46,7 @@ internal val aboutSettings = SettingsSectionList(
             key = "version",
             titleRes = R.string.settings_about_section_version,
             items = listOf(
-                SettingsItem.Display(key = "versionInfo", content = { VersionInfoRow(it) }),
+                licensesRow(),
                 checkUpdatesRow(),
                 changelogPreviewRow(),
                 SettingsRow.Toggle(
@@ -184,8 +181,7 @@ internal fun aboutUpdateActions(updateCheck: UpdateCheckState): List<AboutUpdate
 @Composable
 fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val updateCheck = uiState.updateCheck
-    var showLicensesDialog by remember { mutableStateOf(false) }
-    val openLicenses = remember { { showLicensesDialog = true } }
+    val tools by viewModel.aboutTools.state.collectAsState()
 
     LaunchedEffect(Unit) {
         if (!updateCheck.isChecking && !updateCheck.isDownloading) {
@@ -193,11 +189,13 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         }
     }
 
-    if (showLicensesDialog) {
-        LicensesDialog(onDismiss = { showLicensesDialog = false })
+    DisposableEffect(Unit) {
+        onDispose { viewModel.aboutTools.setLicensesOpen(false) }
     }
 
-    CompositionLocalProvider(LocalOpenLicenses provides openLicenses) {
-        SettingsSectionPane(aboutSettings, uiState, viewModel)
+    if (tools.licensesOpen) {
+        LicensesDialog(onDismiss = { viewModel.aboutTools.setLicensesOpen(false) })
     }
+
+    SettingsSectionPane(aboutSettings, uiState, viewModel)
 }

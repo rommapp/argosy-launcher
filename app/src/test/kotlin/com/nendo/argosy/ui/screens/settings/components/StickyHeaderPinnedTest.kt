@@ -28,6 +28,14 @@ class StickyHeaderPinnedTest {
     }
 
     @Test
+    fun aHeadingMostlyUnderThePinnedOneTakesOver() {
+        assertTrue(headerCovered(offset = 0, size = 40))
+        assertTrue(headerCovered(offset = 20, size = 40))
+        assertFalse(headerCovered(offset = 21, size = 40))
+        assertFalse(headerCovered(offset = 300, size = 40))
+    }
+
+    @Test
     fun aListWithoutHeadersPinsNothing() {
         assertFalse(stickyHeaderPinned(firstVisibleIndex = 6, firstVisibleOffset = 30, headerListIndices = emptySet()))
     }

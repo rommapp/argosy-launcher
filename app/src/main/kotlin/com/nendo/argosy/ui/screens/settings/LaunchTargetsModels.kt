@@ -1,6 +1,6 @@
 package com.nendo.argosy.ui.screens.settings
 
-import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.model.PlatformSystem
 import com.nendo.argosy.data.platform.LocalPlatformIds
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
 import com.nendo.argosy.domain.model.ScreenRole
@@ -161,14 +161,14 @@ internal fun currentScreenRole(
 }
 
 internal fun launchTargetPlatforms(
-    platforms: List<PlatformEntity>,
+    systems: List<PlatformSystem>,
     showsDisplayTarget: Boolean
-): List<PlatformEntity> =
+): List<PlatformSystem> =
     if (!showsDisplayTarget) {
         emptyList()
     } else {
-        platforms.inPlatformsListOrder { it }
-            .filter { it.gameCount > 0 && it.id != LocalPlatformIds.ANDROID }
+        systems.inPlatformsListOrder { it.platform }
+            .filter { it.platform.gameCount > 0 && it.platform.id != LocalPlatformIds.ANDROID }
     }
 
 internal fun LaunchTargetsState.groups(): List<LaunchTargetGroup> {

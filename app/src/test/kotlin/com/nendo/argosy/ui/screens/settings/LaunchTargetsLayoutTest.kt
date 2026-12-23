@@ -2,6 +2,8 @@ package com.nendo.argosy.ui.screens.settings
 
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.platform.LocalPlatformIds
+import com.nendo.argosy.data.platform.PlatformSystemId
+import com.nendo.argosy.data.platform.PlatformSystems
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
 import com.nendo.argosy.domain.model.ScreenRole
 import org.junit.Assert.assertEquals
@@ -145,9 +147,23 @@ class LaunchTargetsLayoutTest {
             platformEntity(5, "gba", gameCount = 2, syncEnabled = false),
             platformEntity(6, "psx", gameCount = 1)
         )
+        val systems = PlatformSystems.group(platforms, emptyList())
 
-        assertEquals(listOf(1L, 6L, 5L), launchTargetPlatforms(platforms, showsDisplayTarget = true).map { it.id })
-        assertTrue(launchTargetPlatforms(platforms, showsDisplayTarget = false).isEmpty())
+        assertEquals(listOf(1L, 6L, 5L), launchTargetPlatforms(systems, showsDisplayTarget = true).map { it.platform.id })
+        assertTrue(launchTargetPlatforms(systems, showsDisplayTarget = false).isEmpty())
+    }
+
+    @Test
+    fun `a platform on the server and on the device is one entry covering both`() {
+        val systems = PlatformSystems.group(
+            rows = listOf(platformEntity(-1001, "nes", gameCount = 46), platformEntity(10, "nes", gameCount = 1997)),
+            systemIds = listOf(PlatformSystemId(-1001, 10), PlatformSystemId(10, 10))
+        )
+
+        val listed = launchTargetPlatforms(systems, showsDisplayTarget = true).single()
+
+        assertEquals(10L, listed.platform.id)
+        assertEquals(setOf(-1001L, 10L), listed.memberIds.toSet())
     }
 
     @Test

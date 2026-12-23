@@ -25,7 +25,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -394,6 +397,26 @@ internal fun routeObserveConnectionState(vm: SettingsViewModel) {
             supportsQuickConnect = capabilities?.supportsQuickConnect == true
         )
     }.launchIn(vm.viewModelScope)
+}
+
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+internal fun routeObserveSecondScreen(vm: SettingsViewModel) {
+    com.nendo.argosy.DualScreenManagerHolder.instanceFlow
+        .flatMapLatest { it?.isDualScreenDevice ?: flowOf(false) }
+        .distinctUntilChanged()
+        .drop(1)
+        .onEach { hasSecondary ->
+            vm.displayDelegate.updateState(
+                vm.displayDelegate.state.value.copy(
+                    hasSecondaryDisplay = hasSecondary,
+                    hasPhysicalSecondaryDisplay = vm.displayAffinityHelper.hasPhysicalSecondaryDisplay
+                )
+            )
+            vm.controlsDelegate.updateState(vm.controlsDelegate.state.value.copy(hasSecondaryDisplay = hasSecondary))
+            routeRefreshLaunchTargets(vm)
+            routeRefreshScreenPins(vm)
+        }
+        .launchIn(vm.viewModelScope)
 }
 
 internal fun routeObservePlatformLibretroSettings(vm: SettingsViewModel) {
@@ -924,6 +947,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
         val currentEmulatorState = vm.emulatorDelegate.state.value
         vm.emulatorDelegate.updateState(EmulatorState(
             platforms = filteredPlatformConfigs,
+            systemIds = vm.platformRepository.getPlatformSystemIds(),
             installedEmulators = installedEmulators,
             platformSubFocusIndex = currentEmulatorState.platformSubFocusIndex,
             builtinLibretroEnabled = prefs.builtinLibretroEnabled,

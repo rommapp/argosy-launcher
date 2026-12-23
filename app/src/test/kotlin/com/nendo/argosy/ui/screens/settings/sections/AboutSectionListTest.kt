@@ -4,15 +4,18 @@ import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.model.AppUpdateRelease
 import com.nendo.argosy.data.model.RootScript
 import com.nendo.argosy.data.update.BuildChannel
+import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ValueRowKind
 import com.nendo.argosy.ui.screens.settings.AboutUpdateAction
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
+import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.UpdateCheckState
 import com.nendo.argosy.ui.screens.settings.delegates.AboutToolsDelegate
 import com.nendo.argosy.ui.screens.settings.routeExportSettings
 import com.nendo.argosy.ui.screens.settings.routeMoveUpdateActionFocus
+import com.nendo.argosy.ui.screens.settings.routeNavigateToSection
 import com.nendo.argosy.ui.screens.settings.routeOpenChangelog
 import com.nendo.argosy.ui.screens.settings.routeRequestImportSettings
 import com.nendo.argosy.ui.screens.settings.routeSetBetaUpdatesEnabled
@@ -28,6 +31,7 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -62,7 +66,7 @@ class AboutSectionListTest {
     private val updateRows = listOf("checkUpdates", "betaUpdates")
     private val prereleaseRows = listOf("runSetupAgain", "showUpdatePrompt", "resetNotices")
     private val alwaysShown = listOf(
-        "exportSettings", "importSettings", "systemizeHelper", "restartApp",
+        "licenses", "exportSettings", "importSettings", "systemizeHelper", "restartApp",
         "controllerTest", "displayInfo", "exportDiagnostics", "fileLogging"
     )
 
@@ -84,7 +88,7 @@ class AboutSectionListTest {
     fun `every item is declared in order`() {
         assertEquals(
             listOf(
-                "versionHeader", "versionInfo", "checkUpdates", "changelogPreview", "betaUpdates",
+                "versionHeader", "licenses", "checkUpdates", "changelogPreview", "betaUpdates",
                 "backupSpacer", "backupHeader", "exportSettings", "importSettings",
                 "systemSpacer", "systemHeader", "systemizeHelper", "restartApp",
                 "debugSpacer", "debugHeader", "controllerTest", "displayInfo", "exportDiagnostics", "runSetupAgain",
@@ -92,7 +96,37 @@ class AboutSectionListTest {
             ),
             aboutSettings.layout.allItems.map { it.key }
         )
-        assertFalse("versionInfo" in aboutSettings.focusableKeys(everything))
+    }
+
+    @Test
+    fun `about opens on the update row, with licenses one press above it`() {
+        val state = MutableStateFlow(everything)
+        val vm = mockk<SettingsViewModel>(relaxed = true) { every { _uiState } returns state }
+
+        routeNavigateToSection(vm, SettingsSection.ABOUT)
+
+        val focusable = aboutSettings.focusableKeys(state.value)
+        assertEquals("licenses", focusable.first())
+        assertEquals(focusable[1], aboutSettings.focusedRow(state.value)?.key)
+        if (BuildChannel.selfUpdates) assertEquals("checkUpdates", focusable[1])
+    }
+
+    @Test
+    fun `licenses opens its window on A and ignores Right`() {
+        row("licenses").confirms(openListResult) { verify(exactly = 1) { tools.setLicensesOpen(true) } }
+        ignoresRight("licenses")
+    }
+
+    @Test
+    fun `an update button drawn as disabled does nothing on A`() {
+        if (!BuildChannel.selfUpdates) return
+        withStaticMock(ABOUT_ROUTER_KT) {
+            every { routeUpdateAction(any(), any()) } returns Unit
+            val busy = everything.copy(updateCheck = everything.updateCheck.copy(isDownloading = true))
+            row("checkUpdates", busy).confirms(InputResult.handled(SoundType.BOUNDARY)) {
+                verify(exactly = 0) { routeUpdateAction(any(), any()) }
+            }
+        }
     }
 
     @Test
@@ -103,7 +137,6 @@ class AboutSectionListTest {
         updateRows.forEach { key -> assertEquals(key, BuildChannel.selfUpdates, shown(bare, key)) }
         prereleaseRows.forEach { key -> assertEquals(key, BuildChannel.isPrereleaseBuild, shown(bare, key)) }
         assertEquals(BuildConfig.DEBUG, shown(bare, "debugUpdateChecks"))
-        assertEquals(BuildChannel.selfUpdates, shown(bare, "versionInfo"))
         listOf("changelogPreview", "logLevel", "saveDebugLogging").forEach { key ->
             assertFalse(key, shown(bare, key))
             assertTrue(key, shown(everything, key))
@@ -170,7 +203,7 @@ class AboutSectionListTest {
     fun `file logging without a folder asks for one`() {
         withStaticMock(ABOUT_ROUTER_KT) {
             every { routeToggleFileLogging(any(), any()) } returns Unit
-            row("fileLogging", SettingsUiState()).confirms(toggleResult) {
+            row("fileLogging", SettingsUiState()).confirms(openListResult) {
                 verify(exactly = 1) { vm.openLogFolderPicker() }
                 verify(exactly = 0) { routeToggleFileLogging(vm, any()) }
             }

@@ -23,6 +23,7 @@ class ThemeFontsSectionListTest {
 
     private val scope = settingsTestScope
     private val custom = DisplayState(displayFontName = "Display A", bodyFontName = "Body A")
+    private val previewItems = listOf("previewSpacer", "previewHeader", "fontGuidelines", "fontPreview")
 
     private fun keys(display: DisplayState) = themeFontsSettings.visibleKeys(SettingsUiState(display = display))
 
@@ -37,7 +38,8 @@ class ThemeFontsSectionListTest {
     @Test
     fun `the default fonts have no revert row`() {
         assertEquals(
-            listOf("displayHeader", "displayFont", "displayScale", "bodySpacer", "bodyHeader", "bodyFont", "bodyScale"),
+            listOf("displayHeader", "displayFont", "displayScale", "bodySpacer", "bodyHeader", "bodyFont", "bodyScale") +
+                previewItems,
             keys(DisplayState())
         )
     }
@@ -55,14 +57,12 @@ class ThemeFontsSectionListTest {
     }
 
     @Test
-    fun `the preview group has no focusable row and stays off screen`() {
-        val declared = themeFontsSettings.layout.allItems.map { it.key }
-
+    fun `the preview shows at the end and takes no focus`() {
+        assertEquals(previewItems, keys(custom).takeLast(previewItems.size))
         assertEquals(
-            listOf("previewSpacer", "previewHeader", "fontGuidelines", "fontPreview"),
-            declared.takeLast(4)
+            emptyList<String>(),
+            themeFontsSettings.focusableKeys(SettingsUiState(display = custom)).filter { it in previewItems }
         )
-        assertEquals(emptyList<String>(), keys(custom).filter { it in declared.takeLast(4) })
     }
 
     @Test

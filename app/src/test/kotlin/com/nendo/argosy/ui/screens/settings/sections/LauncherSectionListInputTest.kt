@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import com.nendo.argosy.data.local.entity.PlatformEntity
+import com.nendo.argosy.data.platform.PlatformSystemId
 import com.nendo.argosy.data.preferences.BackdropEdgeStyle
 import com.nendo.argosy.data.preferences.BackdropMotion
 import com.nendo.argosy.data.preferences.BackdropPreset
@@ -16,6 +17,7 @@ import com.nendo.argosy.ui.screens.settings.EmulatorState
 import com.nendo.argosy.ui.screens.settings.PlatformEmulatorConfig
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.theme.backdrop.BackdropConfig
 import io.mockk.confirmVerified
 import io.mockk.verify
@@ -233,7 +235,10 @@ class LauncherSectionListInputTest {
             verify(exactly = 1) { delegate.cycleLibraryDefaultPlayers(scope, -1) }
         }
         library("libraryDefaultPlatform", platforms = platforms).adjusts(1, InputResult.HANDLED) {
-            verify(exactly = 1) { delegate.cycleLibraryDefaultPlatform(scope, 1, listOf(null, 2L, 1L)) }
+            verify(exactly = 1) { delegate.setLibraryDefaultPlatform(scope, 2L) }
+        }
+        library("libraryDefaultPlatform", platforms = platforms).adjusts(-1, InputResult.HANDLED) {
+            verify(exactly = 1) { delegate.setLibraryDefaultPlatform(scope, 1L) }
         }
 
         val picked = library("libraryDefaultSort", platforms = platforms)
@@ -243,6 +248,26 @@ class LauncherSectionListInputTest {
         verify(exactly = 1) { picked.delegate.setLibraryDefaultSortIndex(scope, 3) }
         verify(exactly = 1) { picked.delegate.setLibraryDefaultPlatform(scope, 1L) }
         verify(exactly = 1) { picked.delegate.setLibraryDefaultPlayers(scope, PlayerCountBucket.TWO) }
+    }
+
+    @Test
+    fun `a platform on the server and on the device is listed once, whichever one is stored`() {
+        val serverId = 25L
+        val localId = -1020L
+        fun state(stored: Long?) = SettingsUiState(
+            display = DisplayState(libraryDefaultPlatformId = stored),
+            emulators = EmulatorState(
+                platforms = listOf(platform(localId, "Arcade", true), platform(serverId, "Arcade", true)),
+                systemIds = listOf(PlatformSystemId(localId, serverId), PlatformSystemId(serverId, serverId))
+            )
+        )
+        fun <T> SettingsRow.ListChoice<T>.shown(state: SettingsUiState) = options(state).indexOf(current(state))
+        val row = librarySettings.listChoice("libraryDefaultPlatform")
+
+        assertEquals(2, row.options(state(null)).size)
+        assertEquals(0, row.shown(state(null)))
+        assertEquals(1, row.shown(state(serverId)))
+        assertEquals(1, row.shown(state(localId)))
     }
 
     @Test

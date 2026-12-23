@@ -24,6 +24,7 @@ import com.nendo.argosy.data.update.BuildChannel
 import com.nendo.argosy.ui.components.preferenceContentColor
 import com.nendo.argosy.ui.components.preferenceModifier
 import com.nendo.argosy.ui.components.preferenceSecondaryColor
+import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.screens.settings.AboutUpdateAction
@@ -40,8 +41,13 @@ internal fun checkUpdatesRow() = SettingsRow.Custom(
     labelRes = R.string.settings_about_update_title_check,
     onConfirm = { vm, state ->
         val actions = aboutUpdateActions(state.updateCheck)
-        routeUpdateAction(vm, actions[state.aboutUpdateActionIndex.coerceIn(0, actions.lastIndex)])
-        InputResult.HANDLED
+        val action = actions[state.aboutUpdateActionIndex.coerceIn(0, actions.lastIndex)]
+        if (updateActionEnabled(action, state.updateCheck)) {
+            routeUpdateAction(vm, action)
+            InputResult.HANDLED
+        } else {
+            InputResult.handled(SoundType.BOUNDARY)
+        }
     },
     onAdjust = { vm, _, direction ->
         routeMoveUpdateActionFocus(vm, direction)
@@ -123,7 +129,7 @@ private fun updateActionLabel(action: AboutUpdateAction, updateCheck: UpdateChec
     }
 )
 
-private fun updateActionEnabled(action: AboutUpdateAction, updateCheck: UpdateCheckState): Boolean {
+internal fun updateActionEnabled(action: AboutUpdateAction, updateCheck: UpdateCheckState): Boolean {
     val busy = updateCheck.isChecking || updateCheck.isDownloading
     return when (action) {
         AboutUpdateAction.PRIMARY -> !busy && (updateCheck.updateAvailable || !BuildConfig.DEBUG)

@@ -49,6 +49,8 @@ import com.nendo.argosy.util.AppPaths
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+private const val ABOUT_ENTRY_FOCUS = 1
+
 // --- Navigation ---
 
 /**
@@ -205,6 +207,7 @@ internal fun routeApplySectionEntry(vm: SettingsViewModel, section: SettingsSect
         SettingsSection.LAUNCH_TARGETS -> routeEnterLaunchTargets(vm)
         SettingsSection.MANAGED_INSTALLERS -> vm.openManagedInstallers()
         SettingsSection.CUSTOM_EMULATORS -> vm.reloadCustomEmulators()
+        SettingsSection.ABOUT -> vm._uiState.update { it.copy(focusedIndex = ABOUT_ENTRY_FOCUS) }
         else -> {}
     }
 }
@@ -606,9 +609,8 @@ internal fun routeAdjustVibrationStrength(vm: SettingsViewModel, delta: Float) {
 // --- Sound & Volume ---
 
 internal fun routeAdjustSoundVolume(vm: SettingsViewModel, delta: Int) {
-    val volumeLevels = listOf(50, 70, 85, 95, 100)
-    val current = vm.uiState.value.sounds.volume
-    val currentIndex = volumeLevels.indexOfFirst { it >= current }.takeIf { it >= 0 } ?: 0
+    val volumeLevels = VolumeLevels.UI_SOUNDS
+    val currentIndex = levelIndexIn(vm.uiState.value.sounds.volume, volumeLevels)
     val newIndex = (currentIndex + delta).coerceIn(0, volumeLevels.lastIndex)
     if (newIndex == currentIndex && delta != 0) {
         vm.hapticManager.vibrate(HapticPattern.BOUNDARY_HIT)

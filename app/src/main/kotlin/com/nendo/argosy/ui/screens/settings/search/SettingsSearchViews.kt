@@ -91,7 +91,7 @@ internal fun SettingsSearchResultsList(
                 onClick = onSearchTap
             )
         }
-        if (search.results.isEmpty()) {
+        if (search.results.isEmpty() && search.query.isNotBlank()) {
             item(key = EMPTY_ROW_KEY) {
                 Text(
                     text = stringResource(R.string.settings_search_no_results, search.query.trim()),

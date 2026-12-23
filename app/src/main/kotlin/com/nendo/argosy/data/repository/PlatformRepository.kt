@@ -3,6 +3,7 @@ package com.nendo.argosy.data.repository
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.PlatformSystem
+import com.nendo.argosy.data.platform.PlatformSystemId
 import com.nendo.argosy.data.platform.PlatformSystems
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -69,8 +70,10 @@ class PlatformRepository @Inject constructor(
     suspend fun getAllPlatformIds(): Set<Long> =
         platformDao.getAllPlatforms().mapTo(HashSet()) { it.id }
 
-    suspend fun getAllPlatformsOrdered(): List<PlatformEntity> =
-        platformDao.getAllPlatformsOrdered()
+    suspend fun getAllPlatformSystems(): List<PlatformSystem> =
+        PlatformSystems.group(platformDao.getAllPlatformsOrdered(), platformDao.getSystemIds())
+
+    suspend fun getPlatformSystemIds(): List<PlatformSystemId> = platformDao.getSystemIds()
 
     suspend fun getSyncEnabledPlatforms(): List<PlatformEntity> =
         platformDao.getSyncEnabledPlatforms()

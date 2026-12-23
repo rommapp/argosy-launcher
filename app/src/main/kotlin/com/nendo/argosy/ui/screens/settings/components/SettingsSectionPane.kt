@@ -228,6 +228,7 @@ private fun <T> ListChoiceRow(
         isFocused = isFocused,
         onClick = onClick,
         options = labels.takeIf { row.offersList(uiState) },
+        selectedIndex = options.indexOf(row.current(uiState)).takeIf { it >= 0 },
         onSelect = { index -> row.selectAt(viewModel, uiState, index) },
         pickerRequestToken = uiState.pickerTokenFor(row.key),
         onPickerVisibilityChange = row.onListVisible,

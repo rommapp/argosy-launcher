@@ -802,6 +802,7 @@ data class OverlaySettingsState(
 
 data class EmulatorState(
     val platforms: List<PlatformEmulatorConfig> = emptyList(),
+    val systemIds: List<com.nendo.argosy.data.platform.PlatformSystemId> = emptyList(),
     val installedEmulators: List<InstalledEmulator> = emptyList(),
     val platformSubFocusIndex: Int = 0,
     val showEmulatorPicker: Boolean = false,

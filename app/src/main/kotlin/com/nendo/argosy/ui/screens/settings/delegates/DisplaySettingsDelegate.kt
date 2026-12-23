@@ -841,12 +841,6 @@ class DisplaySettingsDelegate @Inject constructor(
         }
     }
 
-    fun cycleLibraryDefaultPlatform(scope: CoroutineScope, direction: Int, tokens: List<Long?>) {
-        if (tokens.isEmpty()) return
-        val current = tokens.indexOf(_state.value.libraryDefaultPlatformId).coerceAtLeast(0)
-        setLibraryDefaultPlatform(scope, tokens[(current + direction).mod(tokens.size)])
-    }
-
     fun toggleLibraryDefaultRegion(scope: CoroutineScope, region: String) {
         val current = _state.value.libraryDefaultRegions
         val updated = if (region in current) current - region else current + region

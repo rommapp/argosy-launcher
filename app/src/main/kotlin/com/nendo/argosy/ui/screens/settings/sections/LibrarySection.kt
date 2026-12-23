@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.data.model.SortOption
+import com.nendo.argosy.data.platform.PlatformSystems
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.domain.model.PlayerCountBucket
@@ -32,7 +33,7 @@ private val SORT_POSITIONS = (0 until SortOption.entries.size * 2).toList()
 
 private val PLAYER_BUCKETS: List<PlayerCountBucket?> = listOf<PlayerCountBucket?>(null) + PlayerCountBucket.entries
 
-private data class LibraryPlatformOption(val id: Long, val name: String)
+private data class LibraryPlatformOption(val id: Long, val name: String, val memberIds: List<Long>)
 
 internal val librarySettings = SettingsSectionList(
     compactHeadings = true,
@@ -107,14 +108,13 @@ internal val librarySettings = SettingsSectionList(
                     optionLabel = { context, platform ->
                         platform?.name ?: context.getString(R.string.settings_library_default_platform_all)
                     },
-                    current = { state ->
-                        libraryPlatformOptions(state).firstOrNull { it?.id == state.display.libraryDefaultPlatformId }
-                    },
+                    current = ::libraryDefaultPlatform,
                     step = { vm, places ->
-                        vm.displayDelegate.cycleLibraryDefaultPlatform(
+                        val options = libraryPlatformOptions(vm.uiState.value)
+                        val next = options.indexOf(libraryDefaultPlatform(vm.uiState.value)) + places
+                        vm.displayDelegate.setLibraryDefaultPlatform(
                             vm.viewModelScope,
-                            places,
-                            libraryPlatformOptions(vm.uiState.value).map { it?.id }
+                            options[next.mod(options.size)]?.id
                         )
                     },
                     select = { vm, platform ->
@@ -168,11 +168,17 @@ private fun regionSummary(context: Context, selected: Set<String>): String = whe
     )
 }
 
-private fun libraryPlatformOptions(state: SettingsUiState): List<LibraryPlatformOption?> =
-    listOf<LibraryPlatformOption?>(null) + state.emulators.platforms
-        .filter { it.platform.syncEnabled }
-        .map { LibraryPlatformOption(it.platform.id, it.platform.getDisplayName()) }
+private fun libraryPlatformOptions(state: SettingsUiState): List<LibraryPlatformOption?> {
+    val listed = state.emulators.platforms.map { it.platform }.filter { it.syncEnabled }
+    return listOf<LibraryPlatformOption?>(null) + PlatformSystems.group(listed, state.emulators.systemIds)
+        .map { LibraryPlatformOption(it.platform.id, it.platform.getDisplayName(), it.memberIds) }
         .sortedBy { it.name }
+}
+
+private fun libraryDefaultPlatform(state: SettingsUiState): LibraryPlatformOption? =
+    state.display.libraryDefaultPlatformId?.let { stored ->
+        libraryPlatformOptions(state).firstOrNull { it != null && stored in it.memberIds }
+    }
 
 private fun librarySortPosition(display: DisplayState): Int {
     val option = SortOption.entries.firstOrNull { it.name == display.libraryDefaultSort } ?: SortOption.TITLE

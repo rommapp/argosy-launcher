@@ -63,6 +63,7 @@ data class AboutToolsState(
     val controllerTestOpen: Boolean = false,
     val controllerTestPad: ControllerTestPad? = null,
     val displayInfo: DisplayInfoState? = null,
+    val licensesOpen: Boolean = false,
     val resetConfirmOpen: Boolean = false,
     val exporting: Boolean = false,
     val promptLoading: Boolean = false
@@ -104,6 +105,8 @@ class AboutToolsDelegate @Inject constructor(
             }
         }
     }
+
+    fun setLicensesOpen(open: Boolean) = _state.update { it.copy(licensesOpen = open) }
 
     fun openControllerTest() {
         buttonCheck.reset()

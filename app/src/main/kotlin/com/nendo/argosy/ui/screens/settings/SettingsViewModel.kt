@@ -365,6 +365,7 @@ class SettingsViewModel @Inject constructor(
         routeObserveControllerOrder(this)
         routeObserveAppUpdate(this)
         loadSettings()
+        routeObserveSecondScreen(this)
         driversDelegate.loadGpuInfo()
         raDelegate.initialize(viewModelScope)
         metadataProvidersDelegate.initialize(viewModelScope)

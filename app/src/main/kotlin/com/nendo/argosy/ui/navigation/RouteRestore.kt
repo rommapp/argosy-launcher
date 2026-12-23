@@ -5,7 +5,6 @@ import androidx.navigation.NavBackStackEntry
 
 object RouteRestore {
     private val unrestorable = setOf(
-        Screen.FirstRun.route,
         Screen.Doodle.route,
         Screen.AvatarDoodle.route,
         Screen.PostEditor.route

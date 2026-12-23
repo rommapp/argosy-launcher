@@ -42,9 +42,15 @@ class RouteRestoreTest {
 
     @Test
     fun `flows that cannot resume are never carried`() {
-        assertNull(RouteRestore.concreteRoute(Screen.FirstRun.route, emptyMap(), identity))
         assertNull(RouteRestore.concreteRoute(Screen.AvatarDoodle.route, emptyMap(), identity))
         assertNull(RouteRestore.concreteRoute(Screen.PostEditor.route, emptyMap(), identity))
+    }
+
+    @Test
+    fun `setup stays open across a screen swap`() {
+        val route = RouteRestore.concreteRoute(Screen.FirstRun.route, emptyMap(), identity)
+        assertEquals(Screen.FirstRun.route, route)
+        assertEquals(listOf(Screen.FirstRun.route), route?.let(RouteRestore::restoreStack))
     }
 
     @Test

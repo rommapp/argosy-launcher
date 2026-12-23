@@ -7,11 +7,11 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 
 /**
  * Rows under one heading. [key] is unique within the section and prefixes the keys of the group's
- * heading and spacer.
+ * heading and spacer. A null [titleRes] draws no heading and leaves the group unnamed.
  */
 internal class SettingsGroup(
     val key: String,
-    @StringRes val titleRes: Int,
+    @StringRes val titleRes: Int?,
     val items: List<SettingsItem>
 )
 
@@ -19,11 +19,13 @@ internal class SettingsGroup(
  * The rows of one settings section. Drawing, touch, gamepad input, focus limits and search all
  * read this list.
  *
- * [spacedGroups] puts a spacer above every group after the first.
+ * [spacedGroups] puts a spacer above every group after the first. [compactHeadings] draws headings
+ * indented and without vertical padding.
  */
 internal class SettingsSectionList(
     groups: List<SettingsGroup>,
-    spacedGroups: Boolean = false
+    spacedGroups: Boolean = false,
+    val compactHeadings: Boolean = false
 ) {
     val layout: SettingsLayout<SettingsItem, SettingsUiState>
 
@@ -31,7 +33,7 @@ internal class SettingsSectionList(
         val itemsByGroup: List<Pair<String, List<SettingsItem>>> = groups.mapIndexed { index, group ->
             val leading = listOfNotNull<SettingsItem>(
                 if (spacedGroups && index > 0) SettingsItem.GroupSpacer("${group.key}Spacer") else null,
-                SettingsItem.Header("${group.key}Header", group.titleRes)
+                group.titleRes?.let { SettingsItem.Header("${group.key}Header", it) }
             )
             group.key to (leading + group.items)
         }

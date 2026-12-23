@@ -147,8 +147,9 @@ enum/model -> data-class field + default -> DataStore key -> read path -> write 
 area `Preferences` data class (the setter lives on the area repo, never on
 `UserPreferencesRepository`) -> `SettingsModels.kt` UI state ->
 `SettingsInitRouter.kt` hydrate -> the owning delegate/router (sync toggles:
-`SyncSettingsDelegate.kt`; builtin: `SettingsBuiltinRouter.kt`; gamepad A-press
-routes through `SettingsConfirmRouter.kt`, NOT the section file) ->
+`SyncSettingsDelegate.kt`; builtin: `SettingsBuiltinRouter.kt`; in a section that is
+not a `SettingsSectionList`, gamepad A-press routes through `SettingsConfirmRouter.kt`,
+NOT the section file) ->
 `SettingsViewModel.kt` method -> section `CyclePreference/SwitchPreference/...` render ->
 CONSUMPTION SITE (where behavior actually changes) -> `SessionStateStore.kt` (if dual-screen/
 in-game) -> RetroArch propagation (`RetroArchConfigParser.kt`, if it must reach the emulator) ->

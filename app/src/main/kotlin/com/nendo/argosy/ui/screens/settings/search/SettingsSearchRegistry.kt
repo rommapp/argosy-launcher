@@ -12,7 +12,6 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinSavesLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinVideoLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.LibraryLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.builtinControlsLayout
 import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorLayout
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorLayoutState
@@ -20,7 +19,7 @@ import com.nendo.argosy.ui.screens.settings.sections.builtinSavesLayout
 import com.nendo.argosy.ui.screens.settings.sections.builtinVideoLayout
 import com.nendo.argosy.ui.screens.settings.sections.createPlatformDetailLayout
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
-import com.nendo.argosy.ui.screens.settings.sections.libraryLayout
+import com.nendo.argosy.ui.screens.settings.sections.librarySettings
 import com.nendo.argosy.ui.screens.settings.sections.navigationLayout
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
 import com.nendo.argosy.ui.screens.settings.sections.controlsGuideLayout
@@ -50,31 +49,32 @@ import com.nendo.argosy.ui.screens.settings.sections.savesLayout
 import com.nendo.argosy.ui.screens.settings.sections.socialLayout
 import com.nendo.argosy.ui.screens.settings.sections.syncSettingsLayout
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedLayout
-import com.nendo.argosy.ui.screens.settings.sections.audioLayout
+import com.nendo.argosy.ui.screens.settings.sections.audioMusicRow
+import com.nendo.argosy.ui.screens.settings.sections.audioSettings
+import com.nendo.argosy.ui.screens.settings.sections.audioSoundsRow
 import com.nendo.argosy.ui.screens.settings.sections.displaysFocusIndexOf
 import com.nendo.argosy.ui.screens.settings.sections.displaysLayout
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
-import com.nendo.argosy.ui.screens.settings.sections.AudioItem
-import com.nendo.argosy.ui.screens.settings.sections.InterfaceItem
-import com.nendo.argosy.ui.screens.settings.sections.InterfaceLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.StorageCachesLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.StorageItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.audioFocusIndexOf
 import com.nendo.argosy.ui.screens.settings.sections.biosSettingsLayout
 import com.nendo.argosy.ui.screens.settings.sections.boxArtLayout
-import com.nendo.argosy.ui.screens.settings.sections.controllerGripLayout
+import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
 import com.nendo.argosy.ui.screens.settings.sections.createStorageLayoutInfo
-import com.nendo.argosy.ui.screens.settings.sections.interfaceFocusIndexOf
-import com.nendo.argosy.ui.screens.settings.sections.interfaceLayout
+import com.nendo.argosy.ui.screens.settings.sections.interfaceBoxArtRow
+import com.nendo.argosy.ui.screens.settings.sections.interfaceControllerGripRow
+import com.nendo.argosy.ui.screens.settings.sections.interfaceHomeScreenRow
+import com.nendo.argosy.ui.screens.settings.sections.interfaceLibraryViewRow
+import com.nendo.argosy.ui.screens.settings.sections.interfacePresentationRow
+import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
 import com.nendo.argosy.ui.screens.settings.sections.storageCachesLayout
 import com.nendo.argosy.ui.screens.settings.sections.storageFocusIndexOf
 import com.nendo.argosy.ui.screens.settings.sections.storageLayout
-import com.nendo.argosy.ui.screens.settings.sections.themeBackdropLayout
+import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropRow
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsRow
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsLayout
@@ -247,8 +247,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.AUDIO -> SettingsSearchSource.Rows(
         section = SettingsSection.AUDIO,
         path = listOf(R.string.settings_search_crumb_audio),
-        layout = audioLayout,
-        stateOf = { },
+        layout = audioSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.AUDIO) }
     )
@@ -260,7 +260,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.AUDIO)
-            vm.setFocusIndex(audioFocusIndexOf(AudioItem.Sounds))
+            vm.setFocusIndex(audioSettings.layout.focusIndexOf(audioSoundsRow, vm.uiState.value))
             vm.navigateToThemeSounds()
         }
     )
@@ -272,7 +272,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.AUDIO)
-            vm.setFocusIndex(audioFocusIndexOf(AudioItem.Music))
+            vm.setFocusIndex(audioSettings.layout.focusIndexOf(audioMusicRow, vm.uiState.value))
             vm.navigateToThemeMusic()
         }
     )
@@ -291,8 +291,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.THEME_BACKDROP -> SettingsSearchSource.Rows(
         section = SettingsSection.THEME_BACKDROP,
         path = listOf(R.string.settings_search_crumb_theme, R.string.settings_search_crumb_backdrop),
-        layout = themeBackdropLayout,
-        stateOf = { ThemeBackdropLayoutState.from(it) },
+        layout = themeBackdropSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.THEME)
@@ -303,8 +303,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.INTERFACE -> SettingsSearchSource.Rows(
         section = SettingsSection.INTERFACE,
         path = listOf(R.string.settings_search_crumb_interface),
-        layout = interfaceLayout,
-        stateOf = { InterfaceLayoutState.from(it) },
+        layout = interfaceSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.INTERFACE) }
     )
@@ -316,23 +316,19 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.INTERFACE)
-            vm.setFocusIndex(
-                interfaceFocusIndexOf(InterfaceItem.BoxArt, InterfaceLayoutState.from(vm.uiState.value))
-            )
+            vm.setFocusIndex(interfaceSettings.layout.focusIndexOf(interfaceBoxArtRow, vm.uiState.value))
             vm.navigateToBoxArt()
         }
     )
     SettingsSection.CONTROLLER_GRIP -> SettingsSearchSource.Rows(
         section = SettingsSection.CONTROLLER_GRIP,
         path = listOf(R.string.settings_search_crumb_interface, R.string.settings_search_crumb_controller_grip),
-        layout = controllerGripLayout,
-        stateOf = { it.display },
+        layout = controllerGripSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.INTERFACE)
-            vm.setFocusIndex(
-                interfaceFocusIndexOf(InterfaceItem.ControllerGrip, InterfaceLayoutState.from(vm.uiState.value))
-            )
+            vm.setFocusIndex(interfaceSettings.layout.focusIndexOf(interfaceControllerGripRow, vm.uiState.value))
             vm.navigateToControllerGrip()
         }
     )
@@ -344,9 +340,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.INTERFACE)
-            vm.setFocusIndex(
-                interfaceFocusIndexOf(InterfaceItem.HomeScreen, InterfaceLayoutState.from(vm.uiState.value))
-            )
+            vm.setFocusIndex(interfaceSettings.layout.focusIndexOf(interfaceHomeScreenRow, vm.uiState.value))
             vm.navigateToHomeScreen()
         }
     )
@@ -356,26 +350,22 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         layout = presentationLayout,
         stateOf = { it.display.presentationStyle },
         keyOf = { it.key },
-        reachable = { interfaceFocusIndexOf(InterfaceItem.Presentation, InterfaceLayoutState.from(it)) >= 0 },
+        reachable = { interfaceSettings.layout.focusIndexOf(interfacePresentationRow, it) >= 0 },
         open = { vm ->
             vm.navigateToSection(SettingsSection.INTERFACE)
-            vm.setFocusIndex(
-                interfaceFocusIndexOf(InterfaceItem.Presentation, InterfaceLayoutState.from(vm.uiState.value))
-            )
+            vm.setFocusIndex(interfaceSettings.layout.focusIndexOf(interfacePresentationRow, vm.uiState.value))
             vm.navigateToPresentation()
         }
     )
     SettingsSection.LIBRARY_VIEW -> SettingsSearchSource.Rows(
         section = SettingsSection.LIBRARY_VIEW,
         path = listOf(R.string.settings_search_crumb_interface, R.string.settings_search_crumb_library_view),
-        layout = libraryLayout,
-        stateOf = { LibraryLayoutState.from(it) },
+        layout = librarySettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.INTERFACE)
-            vm.setFocusIndex(
-                interfaceFocusIndexOf(InterfaceItem.LibraryView, InterfaceLayoutState.from(vm.uiState.value))
-            )
+            vm.setFocusIndex(interfaceSettings.layout.focusIndexOf(interfaceLibraryViewRow, vm.uiState.value))
             vm.navigateToLibraryView()
         }
     )

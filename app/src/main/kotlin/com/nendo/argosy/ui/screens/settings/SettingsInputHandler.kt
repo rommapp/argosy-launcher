@@ -6,7 +6,12 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ValueRowHorizontal
 import com.nendo.argosy.ui.primitives.valueEditAdjustResult
 import com.nendo.argosy.ui.primitives.valueEditResult
+import com.nendo.argosy.ui.screens.settings.sections.audioSettings
+import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
+import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
+import com.nendo.argosy.ui.screens.settings.sections.librarySettings
+import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
 import com.nendo.argosy.ui.screens.settings.sections.input.SectionListInput
 import com.nendo.argosy.ui.screens.settings.sections.input.BoxArtSectionInput
@@ -22,7 +27,6 @@ import com.nendo.argosy.ui.screens.settings.sections.input.CoreOptionsSectionInp
 import com.nendo.argosy.ui.screens.settings.sections.input.DisplaysSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.ScreensSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.DriversSectionInput
-import com.nendo.argosy.ui.screens.settings.sections.input.InterfaceSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.LaunchTargetsSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.LightSectionsInput
 import com.nendo.argosy.ui.screens.settings.sections.input.NetworkSectionInput
@@ -34,7 +38,6 @@ import com.nendo.argosy.ui.screens.settings.sections.input.StorageGamesSectionIn
 import com.nendo.argosy.ui.screens.settings.sections.input.StorageMediaSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.StoragePlatformGamesSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.StorageSectionInput
-import com.nendo.argosy.ui.screens.settings.sections.input.ThemeBackdropSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.ThemeFontsSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.ThemeMusicSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.ThemeSoundsSectionInput
@@ -60,17 +63,25 @@ class SettingsInputHandler(
         put(SettingsSection.BUILTIN_CONTROLS, BuiltinControlsSectionInput(viewModel))
         put(SettingsSection.BUILTIN_SAVES, BuiltinSavesSectionInput(viewModel))
         put(SettingsSection.BOX_ART, BoxArtSectionInput(viewModel))
-        put(SettingsSection.INTERFACE, InterfaceSectionInput(viewModel))
         put(SettingsSection.DISPLAYS, DisplaysSectionInput(viewModel))
-        put(SettingsSection.THEME, SectionListInput(viewModel, themeSettings, pastLastGroup = InputResult.UNHANDLED))
-        put(
-            SettingsSection.HOME_SCREEN,
-            SectionListInput(viewModel, homeScreenSettings, pastLastGroup = InputResult.HANDLED)
-        )
+        for ((section, list) in listOf(
+            SettingsSection.THEME to themeSettings,
+            SettingsSection.THEME_BACKDROP to themeBackdropSettings,
+            SettingsSection.INTERFACE to interfaceSettings
+        )) {
+            put(section, SectionListInput(viewModel, list, pastLastGroup = InputResult.UNHANDLED))
+        }
+        for ((section, list) in listOf(
+            SettingsSection.HOME_SCREEN to homeScreenSettings,
+            SettingsSection.AUDIO to audioSettings,
+            SettingsSection.CONTROLLER_GRIP to controllerGripSettings,
+            SettingsSection.LIBRARY_VIEW to librarySettings
+        )) {
+            put(section, SectionListInput(viewModel, list, pastLastGroup = InputResult.HANDLED))
+        }
         put(SettingsSection.THEME_SOUNDS, ThemeSoundsSectionInput(viewModel))
         put(SettingsSection.THEME_MUSIC, ThemeMusicSectionInput(viewModel))
         put(SettingsSection.THEME_FONTS, ThemeFontsSectionInput(viewModel))
-        put(SettingsSection.THEME_BACKDROP, ThemeBackdropSectionInput(viewModel))
         put(SettingsSection.AMBIENT_LED, AmbientLedSectionInput(viewModel))
         put(SettingsSection.SCREENS, ScreensSectionInput(viewModel))
         put(SettingsSection.LAUNCH_TARGETS, LaunchTargetsSectionInput(viewModel))
@@ -99,10 +110,9 @@ class SettingsInputHandler(
             SettingsSection.MAIN,
             SettingsSection.ACCOUNTS,
             SettingsSection.BIOS, SettingsSection.ROMM, SettingsSection.SAVES,
-            SettingsSection.CONTROLLER_GRIP, SettingsSection.GAME_BUTTONS,
-            SettingsSection.CONTROLS,
-            SettingsSection.PRESENTATION, SettingsSection.LIBRARY_VIEW,
-            SettingsSection.NAVIGATION, SettingsSection.AUDIO, SettingsSection.SYNC_SETTINGS,
+            SettingsSection.GAME_BUTTONS, SettingsSection.CONTROLS,
+            SettingsSection.PRESENTATION,
+            SettingsSection.NAVIGATION, SettingsSection.SYNC_SETTINGS,
             SettingsSection.ABOUT, SettingsSection.STEAM_SETTINGS, SettingsSection.JELLYFIN,
             SettingsSection.NAVIDROME, SettingsSection.METADATA_PROVIDERS,
             SettingsSection.CORE_MANAGEMENT,

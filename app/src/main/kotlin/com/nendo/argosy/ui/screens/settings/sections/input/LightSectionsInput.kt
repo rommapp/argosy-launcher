@@ -3,20 +3,16 @@ package com.nendo.argosy.ui.screens.settings.sections.input
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.preferences.ControlsPreferences
-import com.nendo.argosy.data.preferences.GripReserveMode
 import com.nendo.argosy.data.preferences.MediaStreamingQuality
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.preferences.NotOnDeviceAction
 import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.ui.screens.settings.delegates.ControlsSettingsDelegate
 import com.nendo.argosy.util.LogLevel
-import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.ui.screens.settings.ARCHITECTURE_OPTIONS
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.stepOption
-import com.nendo.argosy.ui.screens.settings.sections.LIBRARY_GRID_DENSITIES
-import com.nendo.argosy.ui.screens.settings.sections.librarySourceKeys
 import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -29,10 +25,6 @@ import com.nendo.argosy.ui.screens.settings.sections.presentationSections
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
-import com.nendo.argosy.ui.screens.settings.sections.ControllerGripItem
-import com.nendo.argosy.ui.screens.settings.sections.GRIP_RESERVE_PERCENT_STEP
-import com.nendo.argosy.ui.screens.settings.sections.controllerGripItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.controllerGripSections
 import com.nendo.argosy.ui.screens.settings.sections.ControlsGuideItem
 import com.nendo.argosy.ui.screens.settings.sections.controlsGuideItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.controlsGuideSections
@@ -55,7 +47,6 @@ import com.nendo.argosy.ui.screens.settings.sections.JellyfinItem
 import com.nendo.argosy.ui.screens.settings.sections.JellyfinLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.jellyfinItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.jellyfinSections
-import com.nendo.argosy.ui.screens.settings.sections.audioSections
 import com.nendo.argosy.ui.screens.settings.sections.navigationItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.navigationSections
 import com.nendo.argosy.ui.screens.settings.sections.RomMItem
@@ -68,11 +59,6 @@ import com.nendo.argosy.ui.screens.settings.sections.SteamItem
 import com.nendo.argosy.ui.screens.settings.sections.steamItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.steamSections
 import com.nendo.argosy.ui.screens.settings.sections.syncSettingsItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.librarySections
-import com.nendo.argosy.ui.screens.settings.sections.libraryPlatformTokens
-import com.nendo.argosy.ui.screens.settings.sections.libraryItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.LibraryLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.LibraryItem
 import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersSections
 
 internal class LightSectionsInput(
@@ -124,11 +110,9 @@ internal class LightSectionsInput(
             SettingsSection.BIOS -> handleBiosLeftRight(direction)
             SettingsSection.ROMM -> handleRomMLeftRight(direction)
             SettingsSection.SAVES -> handleSavesLeftRight(direction)
-            SettingsSection.CONTROLLER_GRIP -> handleControllerGripLeftRight(direction)
             SettingsSection.GAME_BUTTONS -> handleGameButtonsLeftRight(direction)
             SettingsSection.CONTROLS -> handleControlsGuideLeftRight(direction)
             SettingsSection.PRESENTATION -> handlePresentationLeftRight(direction)
-            SettingsSection.LIBRARY_VIEW -> handleLibraryViewLeftRight(direction)
             SettingsSection.NAVIGATION -> handleNavigationLeftRight(direction)
             SettingsSection.SYNC_SETTINGS -> handleSyncSettingsLeftRight(direction)
             SettingsSection.STEAM_SETTINGS -> handleSteamLeftRight(direction)
@@ -220,23 +204,6 @@ internal class LightSectionsInput(
             return InputResult.HANDLED
         }
         return InputResult.UNHANDLED
-    }
-
-    private fun handleControllerGripLeftRight(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        return when (controllerGripItemAtFocusIndex(state.focusedIndex, state.display)) {
-            ControllerGripItem.Mode -> stepOption(
-                GripReserveMode.entries,
-                state.display.gripReserveMode,
-                direction,
-                viewModel::setGripReserveMode
-            )
-            ControllerGripItem.ReservedHeight -> {
-                viewModel.adjustGripReservePercent(direction * GRIP_RESERVE_PERCENT_STEP)
-                InputResult.HANDLED
-            }
-            else -> InputResult.UNHANDLED
-        }
     }
 
     private fun handlePresentationLeftRight(direction: Int): InputResult {
@@ -367,32 +334,6 @@ internal class LightSectionsInput(
         return InputResult.UNHANDLED
     }
 
-    private fun handleLibraryViewLeftRight(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        val layoutState = LibraryLayoutState.from(state)
-        val display = state.display
-        when (libraryItemAtFocusIndex(state.focusedIndex, layoutState)) {
-            LibraryItem.LayoutItem ->
-                return stepOption(LibraryLayout.entries, display.libraryLayout, direction, viewModel::setLibraryLayout)
-            LibraryItem.GridDensityItem ->
-                return stepOption(LIBRARY_GRID_DENSITIES, display.gridDensity, direction, viewModel::setGridDensity)
-            LibraryItem.BoxArtItem ->
-                return stepOption(listOf(false, true), display.libraryBoxArt3d, direction, viewModel::setLibraryBoxArt3d)
-            LibraryItem.DefaultSort -> viewModel.cycleLibraryDefaultSort(direction)
-            LibraryItem.DefaultPlatform ->
-                viewModel.cycleLibraryDefaultPlatform(direction, libraryPlatformTokens(layoutState))
-            LibraryItem.DefaultSource -> return stepOption(
-                librarySourceKeys(),
-                display.libraryDefaultSource,
-                direction,
-                viewModel::setLibraryDefaultSource
-            )
-            LibraryItem.DefaultPlayers -> viewModel.cycleLibraryDefaultPlayers(direction)
-            else -> return InputResult.UNHANDLED
-        }
-        return InputResult.HANDLED
-    }
-
     private fun handleBuiltinEmulatorLeftRight(direction: Int): InputResult {
         val state = viewModel.uiState.value
         if (!state.emulators.builtinLibretroEnabled) return InputResult.UNHANDLED
@@ -415,11 +356,9 @@ internal class LightSectionsInput(
     private fun handleSectionJump(direction: Int): InputResult {
         val state = viewModel.uiState.value
         val sections = when (state.currentSection) {
-            SettingsSection.CONTROLLER_GRIP -> controllerGripSections(state.display)
             SettingsSection.GAME_BUTTONS -> gameButtonsSections(state.controls)
             SettingsSection.CONTROLS -> controlsGuideSections(state.controls)
             SettingsSection.PRESENTATION -> presentationSections(state.display.presentationStyle)
-            SettingsSection.LIBRARY_VIEW -> librarySections(LibraryLayoutState.from(state))
             SettingsSection.BIOS -> biosSections(state.bios.platformGroups, state.bios.expandedPlatformIndex)
             SettingsSection.ROMM -> rommSections(RomMLayoutState.from(state))
             SettingsSection.SAVES -> savesSections(SavesLayoutState.from(state))
@@ -432,7 +371,6 @@ internal class LightSectionsInput(
             SettingsSection.SOCIAL -> socialSections(hasAvatarDoodle = state.social.avatarDoodle != null)
             SettingsSection.METADATA_PROVIDERS -> metadataProvidersSections(state)
             SettingsSection.NAVIGATION -> navigationSections(state.controls)
-            SettingsSection.AUDIO -> audioSections()
             SettingsSection.ABOUT -> aboutSections(state)
             SettingsSection.EMULATOR_OPTIONS -> emulatorOptionsSections(state.emulatorOptions)
             else -> return InputResult.HANDLED

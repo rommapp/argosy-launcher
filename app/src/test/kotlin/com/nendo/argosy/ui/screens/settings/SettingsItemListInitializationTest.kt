@@ -4,23 +4,25 @@ import com.nendo.argosy.libretro.ui.InGameControlsItem
 import com.nendo.argosy.ui.components.QuickSettingsItem
 import com.nendo.argosy.ui.screens.settings.sections.AboutItem
 import com.nendo.argosy.ui.screens.settings.sections.AmbientLedItem
-import com.nendo.argosy.ui.screens.settings.sections.AudioItem
 import com.nendo.argosy.ui.screens.settings.sections.BoxArtItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinControlsItem
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysItem
-import com.nendo.argosy.ui.screens.settings.sections.InterfaceItem
-import com.nendo.argosy.ui.screens.settings.sections.LibraryItem
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
 import com.nendo.argosy.ui.screens.settings.sections.SavesItem
 import com.nendo.argosy.ui.screens.settings.sections.SocialItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageCachesItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageItem
-import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsItem
+import com.nendo.argosy.ui.screens.settings.sections.audioSettings
+import com.nendo.argosy.ui.screens.settings.sections.audioSoundsRow
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
+import com.nendo.argosy.ui.screens.settings.sections.interfaceBoxArtRow
+import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
+import com.nendo.argosy.ui.screens.settings.sections.librarySettings
+import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsRow
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
 import org.junit.Assert.assertNotNull
@@ -52,8 +54,9 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `audio item list survives an item-first class init`() {
-        touchItemFirst(AudioItem.Sounds)
-        assertUsableList("AudioItem", AudioItem.ALL)
+        touchItemFirst(audioSoundsRow)
+        assertUsableList("audioSettings", audioSettings.layout.allItems)
+        assertTrue(audioSettings.layout.allItems.contains(audioSoundsRow))
     }
 
     @Test
@@ -88,14 +91,15 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `interface item list survives an item-first class init`() {
-        touchItemFirst(InterfaceItem.UiScale)
-        assertUsableList("InterfaceItem", InterfaceItem.ALL)
+        touchItemFirst(interfaceBoxArtRow)
+        assertUsableList("interfaceSettings", interfaceSettings.layout.allItems)
+        assertTrue(interfaceSettings.layout.allItems.contains(interfaceBoxArtRow))
     }
 
     @Test
     fun `library item list survives an item-first class init`() {
-        touchItemFirst(LibraryItem.GridDensityItem)
-        assertUsableList("LibraryItem", LibraryItem.ALL)
+        touchItemFirst(librarySettings)
+        assertUsableList("librarySettings", librarySettings.layout.allItems)
     }
 
     @Test
@@ -149,8 +153,8 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `theme backdrop item list survives an item-first class init`() {
-        touchItemFirst(ThemeBackdropItem.Enabled)
-        assertUsableList("ThemeBackdropItem", ThemeBackdropItem.ALL)
+        touchItemFirst(themeBackdropSettings)
+        assertUsableList("themeBackdropSettings", themeBackdropSettings.layout.allItems)
     }
 
     @Test

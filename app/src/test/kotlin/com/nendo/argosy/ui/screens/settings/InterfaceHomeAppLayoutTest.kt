@@ -4,10 +4,12 @@ import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.domain.model.PermissionAvailability
 import com.nendo.argosy.domain.model.PermissionSnapshot
 import com.nendo.argosy.ime.ArgosyKeyboardStatus
-import com.nendo.argosy.ui.screens.settings.sections.InterfaceItem
-import com.nendo.argosy.ui.screens.settings.sections.InterfaceLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.interfaceFocusIndexOf
-import com.nendo.argosy.ui.screens.settings.sections.interfaceItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.focusIndexOfKey
+import com.nendo.argosy.ui.screens.settings.sections.focusableKeys
+import com.nendo.argosy.ui.screens.settings.sections.headingAbove
+import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
+import com.nendo.argosy.ui.screens.settings.sections.item
+import com.nendo.argosy.ui.screens.settings.sections.visibleKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,59 +17,64 @@ import org.junit.Test
 
 class InterfaceHomeAppLayoutTest {
 
-    private val notHome = InterfaceLayoutState(display = DisplayState(isDefaultHome = false))
-    private val home = InterfaceLayoutState(display = DisplayState(isDefaultHome = true))
+    private val notHome = SettingsUiState(display = DisplayState(isDefaultHome = false))
+    private val home = SettingsUiState(display = DisplayState(isDefaultHome = true))
+
+    private fun shows(key: String, state: SettingsUiState) = key in interfaceSettings.visibleKeys(state)
+
+    private fun declaredIndex(key: String) = interfaceSettings.layout.allItems.indexOfFirst { it.key == key }
 
     @Test
     fun `the switch row is reachable while argosy is not the default home`() {
-        assertTrue(InterfaceItem.HomeApp.visibleWhen(notHome))
-        assertFalse(InterfaceItem.HomeAppLocked.visibleWhen(notHome))
-        val index = interfaceFocusIndexOf(InterfaceItem.HomeApp, notHome)
-        assertEquals(InterfaceItem.HomeApp, interfaceItemAtFocusIndex(index, notHome))
+        assertTrue(shows("homeApp", notHome))
+        assertFalse(shows("homeAppLocked", notHome))
+        assertTrue("homeApp" in interfaceSettings.focusableKeys(notHome))
     }
 
     @Test
     fun `the locked row replaces the switch and takes no focus while argosy is the default home`() {
-        assertFalse(InterfaceItem.HomeApp.visibleWhen(home))
-        assertTrue(InterfaceItem.HomeAppLocked.visibleWhen(home))
-        assertFalse(InterfaceItem.HomeAppLocked.isFocusable)
-        assertEquals(-1, interfaceFocusIndexOf(InterfaceItem.HomeApp, home))
-        assertEquals(-1, interfaceFocusIndexOf(InterfaceItem.HomeAppLocked, home))
+        assertFalse(shows("homeApp", home))
+        assertTrue(shows("homeAppLocked", home))
+        assertFalse(interfaceSettings.layout.isFocusable(interfaceSettings.item("homeAppLocked")))
+        assertEquals(-1, interfaceSettings.focusIndexOfKey("homeApp", home))
+        assertEquals(-1, interfaceSettings.focusIndexOfKey("homeAppLocked", home))
     }
 
     @Test
     fun `the home app row sits in the screens group after the lock screen rows`() {
-        val lockScreenArt = InterfaceItem.ALL.indexOf(InterfaceItem.LockScreenArt)
-        assertEquals(lockScreenArt + 1, InterfaceItem.ALL.indexOf(InterfaceItem.LockScreenStyle))
-        assertEquals(lockScreenArt + 2, InterfaceItem.ALL.indexOf(InterfaceItem.HomeApp))
-        assertEquals(InterfaceItem.LockScreenArt.section, InterfaceItem.HomeApp.section)
-        assertEquals(InterfaceItem.LockScreenArt.section, InterfaceItem.HomeAppLocked.section)
+        val lockScreenArt = declaredIndex("lockScreenArt")
+        assertEquals(lockScreenArt + 1, declaredIndex("lockScreenStyle"))
+        assertEquals(lockScreenArt + 2, declaredIndex("homeApp"))
+        listOf("lockScreenArt", "homeApp", "homeAppLocked").forEach { key ->
+            assertEquals("screensHeader", interfaceSettings.headingAbove(key))
+        }
     }
 
     @Test
     fun `the keyboard rows follow the home app rows and show by keyboard status`() {
-        fun state(isHome: Boolean, status: ArgosyKeyboardStatus) =
-            InterfaceLayoutState(display = DisplayState(isDefaultHome = isHome), keyboardStatus = status)
+        fun state(isHome: Boolean, status: ArgosyKeyboardStatus) = SettingsUiState(
+            display = DisplayState(isDefaultHome = isHome),
+            argosyKeyboard = ArgosyKeyboardSettingsState(status = status)
+        )
 
-        val homeAppLocked = InterfaceItem.ALL.indexOf(InterfaceItem.HomeAppLocked)
-        assertEquals(homeAppLocked + 1, InterfaceItem.ALL.indexOf(InterfaceItem.ArgosyKeyboard))
-        assertEquals(homeAppLocked + 2, InterfaceItem.ALL.indexOf(InterfaceItem.KeyboardSize))
+        val homeAppLocked = declaredIndex("homeAppLocked")
+        assertEquals(homeAppLocked + 1, declaredIndex("argosyKeyboard"))
+        assertEquals(homeAppLocked + 2, declaredIndex("keyboardSize"))
 
-        assertFalse(InterfaceItem.ArgosyKeyboard.visibleWhen(state(true, ArgosyKeyboardStatus.UNAVAILABLE)))
-        assertFalse(InterfaceItem.ArgosyKeyboard.visibleWhen(state(false, ArgosyKeyboardStatus.OFF)))
-        assertTrue(InterfaceItem.ArgosyKeyboard.visibleWhen(state(true, ArgosyKeyboardStatus.OFF)))
-        assertTrue(InterfaceItem.ArgosyKeyboard.visibleWhen(state(true, ArgosyKeyboardStatus.ACTIVE)))
+        assertFalse(shows("argosyKeyboard", state(true, ArgosyKeyboardStatus.UNAVAILABLE)))
+        assertFalse(shows("argosyKeyboard", state(false, ArgosyKeyboardStatus.OFF)))
+        assertTrue(shows("argosyKeyboard", state(true, ArgosyKeyboardStatus.OFF)))
+        assertTrue(shows("argosyKeyboard", state(true, ArgosyKeyboardStatus.ACTIVE)))
 
         listOf(true, false).forEach { isHome ->
             ArgosyKeyboardStatus.entries.forEach { status ->
-                assertTrue(InterfaceItem.KeyboardSize.visibleWhen(state(isHome, status)))
+                assertTrue(shows("keyboardSize", state(isHome, status)))
             }
         }
 
-        val enabled = state(true, ArgosyKeyboardStatus.ENABLED)
-        val keyboard = interfaceFocusIndexOf(InterfaceItem.ArgosyKeyboard, enabled)
-        assertEquals(InterfaceItem.ArgosyKeyboard, interfaceItemAtFocusIndex(keyboard, enabled))
-        assertEquals(InterfaceItem.KeyboardSize, interfaceItemAtFocusIndex(keyboard + 1, enabled))
+        val enabled = interfaceSettings.focusableKeys(state(true, ArgosyKeyboardStatus.ENABLED))
+        assertTrue("argosyKeyboard" in enabled)
+        assertEquals("keyboardSize", enabled[enabled.indexOf("argosyKeyboard") + 1])
     }
 
     @Test
@@ -78,8 +85,7 @@ class InterfaceHomeAppLayoutTest {
                 availability = mapOf(ArgosyPermission.LIVE_WALLPAPER to availability),
                 relevant = if (relevant) setOf(ArgosyPermission.LIVE_WALLPAPER) else emptySet()
             )
-            val state = SettingsUiState(permissions = PermissionsState(snapshot = snapshot))
-            return InterfaceItem.LockScreenStyle.visibleWhen(InterfaceLayoutState.from(state))
+            return shows("lockScreenStyle", SettingsUiState(permissions = PermissionsState(snapshot = snapshot)))
         }
 
         assertTrue(showsStyle(relevant = true, granted = true))

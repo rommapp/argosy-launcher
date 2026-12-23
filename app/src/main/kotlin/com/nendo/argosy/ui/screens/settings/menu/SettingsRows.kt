@@ -21,6 +21,19 @@ internal typealias SettingsRowContent = @Composable (
 ) -> Unit
 
 /**
+ * An option label for [SettingsRow.ListChoice] whose text is the string resource of each option.
+ */
+internal fun <T> resourceLabel(labelRes: (T) -> Int): (Context, T) -> String =
+    { context, option -> context.getString(labelRes(option)) }
+
+/**
+ * The list request counter for the row keyed [rowKey], which is 0 while the last request was for
+ * another row.
+ */
+internal fun SettingsUiState.pickerTokenFor(rowKey: String): Int =
+    if (enumPickerKey == rowKey) enumPickerToken else 0
+
+/**
  * One entry of a settings section list. [key] is unique within its section.
  */
 internal sealed class SettingsItem(
@@ -57,17 +70,22 @@ internal sealed class SettingsRow(
     open fun adjust(viewModel: SettingsViewModel, state: SettingsUiState, direction: Int): InputResult =
         InputResult.UNHANDLED
 
+    /**
+     * A switch. [confirmResult] answers the A press and receives the new value.
+     */
     class Toggle(
         key: String,
         @StringRes labelRes: Int,
         val isOn: (SettingsUiState) -> Boolean,
         val change: (SettingsViewModel, Boolean) -> Unit,
         val subtitle: SettingsRowText? = null,
+        private val confirmResult: (Boolean) -> InputResult = { InputResult.handled(SoundType.TOGGLE) },
         visibleWhen: (SettingsUiState) -> Boolean = { true }
     ) : SettingsRow(key, labelRes, visibleWhen) {
         override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult {
-            change(viewModel, !isOn(state))
-            return InputResult.handled(SoundType.TOGGLE)
+            val turnedOn = !isOn(state)
+            change(viewModel, turnedOn)
+            return confirmResult(turnedOn)
         }
     }
 
@@ -94,8 +112,10 @@ internal sealed class SettingsRow(
     /**
      * An option list opened by A. [step] moves the value by a signed number of places and owns what
      * happens past either end. A picked option goes to [select], or through [step] when that is null.
-     * With a single option there is no list: A and Left or Right do nothing, and
-     * [tapWithoutOptions] is what a tap runs.
+     *
+     * A row with [tapWithoutOptions] offers no list while it has a single option: A and Left or
+     * Right do nothing, and a tap runs [tapWithoutOptions]. [alwaysList] keeps the list form at any
+     * width, and [optionLeading] draws ahead of each option in the list.
      */
     class ListChoice<T>(
         key: String,
@@ -107,16 +127,20 @@ internal sealed class SettingsRow(
         val select: ((SettingsViewModel, T) -> Unit)? = null,
         val tapWithoutOptions: ((SettingsViewModel) -> Unit)? = null,
         val subtitle: SettingsRowText? = null,
+        val alwaysList: Boolean = false,
+        val optionLeading: (@Composable (T) -> Unit)? = null,
         visibleWhen: (SettingsUiState) -> Boolean = { true }
     ) : SettingsRow(key, labelRes, visibleWhen) {
+        fun offersList(state: SettingsUiState): Boolean = tapWithoutOptions == null || options(state).size > 1
+
         override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult {
-            if (options(state).size <= 1) return InputResult.handled(SoundType.SILENT)
+            if (!offersList(state)) return InputResult.handled(SoundType.SILENT)
             viewModel.requestEnumPicker(key)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
 
         override fun adjust(viewModel: SettingsViewModel, state: SettingsUiState, direction: Int): InputResult {
-            if (options(state).size <= 1) return InputResult.handled(SoundType.BOUNDARY)
+            if (!offersList(state)) return InputResult.handled(SoundType.BOUNDARY)
             step(viewModel, direction)
             return InputResult.HANDLED
         }
@@ -133,7 +157,8 @@ internal sealed class SettingsRow(
 
     /**
      * A stepped number. [value] and [range] are in display units; [change] receives a signed
-     * amount in stored units, [stepSize] per press.
+     * amount in stored units, [stepSize] per press. [confirmResult] answers an A press that reaches
+     * the row.
      */
     class Slider(
         key: String,
@@ -143,12 +168,12 @@ internal sealed class SettingsRow(
         private val stepSize: Int,
         private val change: (SettingsViewModel, Int) -> Unit,
         val suffix: String? = null,
+        private val confirmResult: InputResult = InputResult.handled(SoundType.SILENT),
         visibleWhen: (SettingsUiState) -> Boolean = { true }
     ) : SettingsRow(key, labelRes, visibleWhen) {
         fun step(viewModel: SettingsViewModel, direction: Int) = change(viewModel, direction * stepSize)
 
-        override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult =
-            InputResult.handled(SoundType.SILENT)
+        override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult = confirmResult
 
         override fun adjust(viewModel: SettingsViewModel, state: SettingsUiState, direction: Int): InputResult {
             step(viewModel, direction)
@@ -182,7 +207,8 @@ internal sealed class SettingsRow(
     }
 
     /**
-     * Opens another settings section. A tap focuses the row first, and Back returns to it.
+     * Opens another settings section or a modal, drawn with a chevron. [confirmResult] answers the
+     * A press; [focusesOnTap] makes a tap focus the row first, so Back returns to it.
      */
     class Link(
         key: String,
@@ -190,11 +216,13 @@ internal sealed class SettingsRow(
         val icon: ImageVector,
         val open: (SettingsViewModel) -> Unit,
         val subtitle: SettingsRowText? = null,
+        val focusesOnTap: Boolean = true,
+        private val confirmResult: InputResult = InputResult.HANDLED,
         visibleWhen: (SettingsUiState) -> Boolean = { true }
     ) : SettingsRow(key, labelRes, visibleWhen) {
         override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult {
             open(viewModel)
-            return InputResult.HANDLED
+            return confirmResult
         }
     }
 

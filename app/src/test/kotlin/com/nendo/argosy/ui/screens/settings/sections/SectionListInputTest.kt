@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
-import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.model.IconPack
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
@@ -19,45 +18,33 @@ import com.nendo.argosy.ui.components.homeRailFields
 import com.nendo.argosy.ui.components.isToggle
 import com.nendo.argosy.ui.components.toggleHomeLayoutField
 import com.nendo.argosy.ui.input.InputResult
-import com.nendo.argosy.ui.primitives.ValueEditState
 import com.nendo.argosy.ui.primitives.ValueRowKind
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
-import com.nendo.argosy.ui.screens.settings.SettingsNavEntry
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.delegates.DisplaySettingsDelegate
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
-import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
-import com.nendo.argosy.ui.screens.settings.routeConfirm
 import com.nendo.argosy.ui.screens.settings.sections.input.SectionListInput
 import com.nendo.argosy.ui.theme.backdrop.BackdropConfig
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkStatic
-import io.mockk.unmockkStatic
 import io.mockk.verify
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
-
-private const val VIEW_MODEL_KT = "androidx.lifecycle.ViewModelKt"
 
 class SectionListInputTest {
 
-    private val scope = CoroutineScope(Job())
-    private val silent = InputResult.handled(SoundType.SILENT)
-    private val toggled = InputResult.handled(SoundType.TOGGLE)
-    private val opensList = InputResult.handled(SoundType.OPEN_MODAL)
-    private val boundary = InputResult.handled(SoundType.BOUNDARY)
+    private val scope = settingsTestScope
+    private val silent = silentResult
+    private val toggled = toggleResult
+    private val opensList = openListResult
+    private val boundary = boundaryResult
 
     private val pack = IconPack(packageName = "pack.a", label = "Pack A")
     private val videoHome = DisplayState(
@@ -75,79 +62,19 @@ class SectionListInputTest {
         videoWallpaperDim = VideoWallpaperDim.LIGHT
     )
 
-    @Before
-    fun setUp() {
-        mockkStatic(VIEW_MODEL_KT)
-    }
-
-    @After
-    fun tearDown() {
-        unmockkStatic(VIEW_MODEL_KT)
-    }
-
-    private inner class Harness(section: SettingsSection, key: String, display: DisplayState) {
-        val delegate = mockk<DisplaySettingsDelegate>(relaxed = true)
-        val edit = ValueEditState()
-        val state = MutableStateFlow(
-            SettingsUiState(
-                currentSection = section,
-                display = display,
-                railFocused = false,
-                backStack = if (section == SettingsSection.HOME_SCREEN) {
-                    listOf(SettingsNavEntry(SettingsSection.INTERFACE, 0))
-                } else {
-                    emptyList()
-                }
-            ).let { ui ->
-                val index = section.rows().layout.focusableItems(ui).indexOfFirst { it.key == key }
-                assertTrue("$key is not on screen", index >= 0)
-                ui.copy(focusedIndex = index)
-            }
-        )
-        val vm = mockk<SettingsViewModel>(relaxed = true)
-        val handler: SettingsInputHandler
-
-        init {
-            every { vm.uiState } returns state
-            every { vm._uiState } returns state
-            every { vm.valueEdit } returns edit
-            every { vm.displayDelegate } returns delegate
-            every { vm.viewModelScope } returns scope
-            every { vm.handleConfirm() } answers { routeConfirm(vm) }
-            handler = SettingsInputHandler(vm) {}
-        }
-
-        fun claim(kind: ValueRowKind) = edit.claim(Any(), kind)
-
-        fun enterEdit() {
-            claim(ValueRowKind.Adjust)
-            assertEquals(InputResult.handled(SoundType.SELECT), handler.onConfirm())
-            assertTrue(edit.editing)
-            verify(exactly = 0) { vm.handleConfirm() }
-        }
-    }
-
-    private fun SettingsSection.rows(): SettingsSectionList =
-        if (this == SettingsSection.THEME) themeSettings else homeScreenSettings
+    @get:Rule
+    val viewModelScopeRule = ViewModelScopeRule()
 
     private fun theme(key: String, display: DisplayState = DisplayState()) =
-        Harness(SettingsSection.THEME, key, display)
+        SectionListHarness(SettingsSection.THEME, themeSettings, key, SettingsUiState(display = display))
 
-    private fun home(key: String, display: DisplayState = videoHome) =
-        Harness(SettingsSection.HOME_SCREEN, key, display)
-
-    private fun Harness.confirms(expected: InputResult, effect: Harness.() -> Unit) {
-        assertEquals(expected, handler.onConfirm())
-        effect()
-        assertFalse(edit.editing)
-    }
-
-    private fun Harness.adjusts(direction: Int, expected: InputResult, effect: Harness.() -> Unit) {
-        enterEdit()
-        assertEquals(expected, if (direction < 0) handler.onLeft() else handler.onRight())
-        effect()
-        assertTrue(edit.editing)
-    }
+    private fun home(key: String, display: DisplayState = videoHome) = SectionListHarness(
+        SettingsSection.HOME_SCREEN,
+        homeScreenSettings,
+        key,
+        SettingsUiState(display = display),
+        parent = SettingsSection.INTERFACE
+    )
 
     @Test
     fun `theme choices step in edit mode and stop at the ends`() {
@@ -224,8 +151,8 @@ class SectionListInputTest {
         val packs = theme("iconPack", DisplayState(iconPacks = listOf(pack), iconPack = "pack.a"))
         val games = home("recentNewGames", videoHome.copy(recentNewGamesLimit = 3))
 
-        listChoice(themeSettings, "iconPack").selectAt(packs.vm, packs.state.value, 0)
-        listChoice(homeScreenSettings, "recentNewGames").selectAt(games.vm, games.state.value, 4)
+        themeSettings.listChoice("iconPack").selectAt(packs.vm, packs.state.value, 0)
+        homeScreenSettings.listChoice("recentNewGames").selectAt(games.vm, games.state.value, 4)
 
         verify(exactly = 1) { packs.delegate.setIconPack(scope, null) }
         verify(exactly = 1) { games.delegate.cycleRecentNewGamesLimit(scope, 3) }
@@ -396,8 +323,7 @@ class SectionListInputTest {
     @Test
     fun `every row answers A, and every value row answers Right`() {
         listOf(theme("theme"), home("blur")).forEach { harness ->
-            val section = harness.state.value.currentSection.rows()
-            section.layout.allItems.filterIsInstance<SettingsRow>().forEach { row ->
+            harness.list.layout.allItems.filterIsInstance<SettingsRow>().forEach { row ->
                 assertTrue(row.key, row.confirm(harness.vm, harness.state.value).handled)
                 val adjusts = row.adjust(harness.vm, harness.state.value, 1).handled
                 when (row) {
@@ -410,7 +336,4 @@ class SectionListInputTest {
             }
         }
     }
-
-    private fun listChoice(section: SettingsSectionList, key: String): SettingsRow.ListChoice<*> =
-        section.layout.allItems.first { it.key == key } as SettingsRow.ListChoice<*>
 }

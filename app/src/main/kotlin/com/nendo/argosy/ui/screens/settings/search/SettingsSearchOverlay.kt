@@ -12,10 +12,9 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.InterfaceItem
-import com.nendo.argosy.ui.screens.settings.sections.InterfaceLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorLayout
-import com.nendo.argosy.ui.screens.settings.sections.interfaceFocusIndexOf
+import com.nendo.argosy.ui.screens.settings.sections.interfaceOverlayEditorRow
+import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
 
 private const val CHIP_SEPARATOR = ":"
 
@@ -34,7 +33,7 @@ private fun editorRowFocusIndex(host: SettingsSection, ui: SettingsUiState): Int
     if (host == SettingsSection.BUILTIN_EMULATOR) {
         builtinEmulatorLayout.focusIndexOf(BuiltinEmulatorItem.OVERLAY_EDITOR, BuiltinEmulatorLayoutState.from(ui))
     } else {
-        interfaceFocusIndexOf(InterfaceItem.GameOverlayEditor, InterfaceLayoutState.from(ui))
+        interfaceSettings.layout.focusIndexOf(interfaceOverlayEditorRow, ui)
     }
 
 @StringRes

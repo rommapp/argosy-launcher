@@ -27,7 +27,6 @@ import com.nendo.argosy.data.repository.PlatformRepository
 import android.net.Uri
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.preferences.FontSlot
-import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
@@ -1227,46 +1226,16 @@ class SettingsViewModel @Inject constructor(
 
     fun selectFocusedColor() = displayDelegate.selectFocusedColor(viewModelScope)
     fun cycleSurfaceTintBleed() = displayDelegate.cycleSurfaceTintBleed(viewModelScope)
-    fun setBackdropEnabled(enabled: Boolean) = displayDelegate.setBackdropEnabled(viewModelScope, enabled)
-    fun setBackdropPreset(preset: com.nendo.argosy.data.preferences.BackdropPreset) = displayDelegate.setBackdropPreset(viewModelScope, preset)
-    fun cycleBackdropPreset(direction: Int = 1) = displayDelegate.cycleBackdropPreset(viewModelScope, direction)
-    fun adjustBackdropCellSize(delta: Int) = displayDelegate.adjustBackdropCellSize(viewModelScope, delta)
     fun cycleBackdropCellSize() = displayDelegate.cycleBackdropCellSize(viewModelScope)
-    fun adjustBackdropScatter(delta: Int) = displayDelegate.adjustBackdropScatter(viewModelScope, delta)
     fun cycleBackdropScatter() = displayDelegate.cycleBackdropScatter(viewModelScope)
-    fun adjustBackdropScaleJitter(delta: Int) = displayDelegate.adjustBackdropScaleJitter(viewModelScope, delta)
     fun cycleBackdropScaleJitter() = displayDelegate.cycleBackdropScaleJitter(viewModelScope)
-    fun adjustBackdropStrength(delta: Int) = displayDelegate.adjustBackdropStrength(viewModelScope, delta)
     fun cycleBackdropStrength() = displayDelegate.cycleBackdropStrength(viewModelScope)
-    fun setBackdropEdgeStyle(style: com.nendo.argosy.data.preferences.BackdropEdgeStyle) = displayDelegate.setBackdropEdgeStyle(viewModelScope, style)
-    fun cycleBackdropEdgeStyle(direction: Int = 1) = displayDelegate.cycleBackdropEdgeStyle(viewModelScope, direction)
-    fun setBackdropVertexIcons(icons: com.nendo.argosy.data.preferences.BackdropVertexIcon) = displayDelegate.setBackdropVertexIcons(viewModelScope, icons)
-    fun setBackdropMotion(motion: com.nendo.argosy.data.preferences.BackdropMotion) = displayDelegate.setBackdropMotion(viewModelScope, motion)
-    fun adjustBackdropMotionSpeed(delta: Int) = displayDelegate.adjustBackdropMotionSpeed(viewModelScope, delta)
     fun cycleBackdropMotionSpeed() = displayDelegate.cycleBackdropMotionSpeed(viewModelScope)
-    fun setBackdropDriftAngle(angle: Float) = displayDelegate.setBackdropDriftAngle(viewModelScope, angle)
-    fun adjustBackdropDriftAngle(deltaDegrees: Float) = displayDelegate.adjustBackdropDriftAngle(viewModelScope, deltaDegrees)
-    fun reshuffleBackdropSeed() = displayDelegate.reshuffleBackdropSeed(viewModelScope)
     fun adjustFontScale(slot: FontSlot, delta: Int) = displayDelegate.adjustFontScale(viewModelScope, slot, delta)
     fun cycleFontScale(slot: FontSlot) = displayDelegate.cycleFontScale(viewModelScope, slot)
-    fun setGridDensity(density: GridDensity) = displayDelegate.setGridDensity(viewModelScope, density)
-
-    fun setLibraryLayout(layout: com.nendo.argosy.data.preferences.LibraryLayout) =
-        displayDelegate.setLibraryLayout(viewModelScope, layout)
-
-    fun setLibraryBoxArt3d(enabled: Boolean) = displayDelegate.setLibraryBoxArt3d(viewModelScope, enabled)
 
     fun setHomeBoxArt3d(enabled: Boolean) =
         setHomeLayout(uiState.value.display.homeLayout.copy(boxArt3d = enabled))
-
-    fun setUiScaleStep(step: com.nendo.argosy.data.preferences.UiScaleStep) =
-        displayDelegate.setUiScaleStep(viewModelScope, step)
-    fun cycleUiScaleStep(direction: Int = 1) =
-        displayDelegate.cycleUiScaleStep(viewModelScope, direction)
-
-    fun setReduceAnimations(enabled: Boolean) = displayDelegate.setReduceAnimations(viewModelScope, enabled)
-
-    fun adjustGripReservePercent(delta: Int) = routeAdjustGripReservePercent(this, delta)
 
     fun cycleBackgroundSaturation() = routeCycleBackgroundSaturation(this)
     fun cycleBackgroundOpacity() = routeCycleBackgroundOpacity(this)
@@ -1276,17 +1245,6 @@ class SettingsViewModel @Inject constructor(
     fun setPresentationStyle(style: com.nendo.argosy.domain.model.PresentationStyle) =
         displayDelegate.setPresentationStyle(viewModelScope, style)
     fun adjustPresentationBackgroundBlur(delta: Int) = routeAdjustPresentationBackgroundBlur(this, delta)
-    fun setHideSystemNavigationBar(hide: Boolean) =
-        displayDelegate.setHideSystemNavigationBar(viewModelScope, hide)
-    fun setHideSystemStatusBar(hide: Boolean) = displayDelegate.setHideSystemStatusBar(viewModelScope, hide)
-    fun setScreenOrientation(mode: com.nendo.argosy.data.preferences.ScreenOrientationMode) =
-        displayDelegate.setScreenOrientation(viewModelScope, mode)
-    fun cycleScreenOrientation(direction: Int = 1) =
-        displayDelegate.cycleScreenOrientation(viewModelScope, direction)
-    fun setFilePicker(mode: com.nendo.argosy.data.preferences.FilePickerMode) =
-        displayDelegate.setFilePicker(viewModelScope, mode)
-    fun cycleFilePicker(direction: Int = 1) =
-        displayDelegate.cycleFilePicker(viewModelScope, direction)
     fun setQuickPanelInEmulators(enabled: Boolean) {
         permissionsDelegate.refreshPermissions()
         displayDelegate.setQuickPanelInEmulators(
@@ -1300,36 +1258,8 @@ class SettingsViewModel @Inject constructor(
         displayDelegate.dismissAccessibilityPrompt()
         permissionsDelegate.openAccessibilitySettings()
     }
-    fun setLockScreenArt(enabled: Boolean) = displayDelegate.setLockScreenArt(viewModelScope, enabled)
-    fun setLockScreenStyle(style: com.nendo.argosy.data.preferences.LockScreenStyle) =
-        displayDelegate.setLockScreenStyle(viewModelScope, style)
-    fun cycleLockScreenStyle(direction: Int = 1) =
-        displayDelegate.cycleLockScreenStyle(viewModelScope, direction)
-    fun setPreLaunchRecaps(enabled: Boolean) = displayDelegate.setPreLaunchRecaps(viewModelScope, enabled)
-    fun setMonthlyRecap(enabled: Boolean) = displayDelegate.setMonthlyRecap(viewModelScope, enabled)
-    fun setNotificationsEnabled(enabled: Boolean) =
-        displayDelegate.setNotificationsEnabled(viewModelScope, enabled)
-    fun setNotifyDownloadsFinished(enabled: Boolean) =
-        displayDelegate.setNotifyDownloadsFinished(viewModelScope, enabled)
-    fun setNotifyBattery(enabled: Boolean) =
-        displayDelegate.setNotifyBattery(viewModelScope, enabled)
-    fun setNotifyCharging(enabled: Boolean) =
-        displayDelegate.setNotifyCharging(viewModelScope, enabled)
-    fun setNotifyControllers(enabled: Boolean) =
-        displayDelegate.setNotifyControllers(viewModelScope, enabled)
-    fun setNoticeCorner(corner: com.nendo.argosy.data.preferences.NoticeCorner) =
-        displayDelegate.setNoticeCorner(viewModelScope, corner)
-    fun cycleNoticeCorner(direction: Int = 1) =
-        displayDelegate.cycleNoticeCorner(viewModelScope, direction)
-    fun setHomeAppAvailable(available: Boolean) =
-        displayDelegate.setHomeAppAvailable(viewModelScope, available)
     fun refreshDefaultHome() = displayDelegate.refreshDefaultHome(viewModelScope)
     fun refreshArgosyKeyboard() = argosyKeyboardDelegate.refreshStatus(viewModelScope)
-    fun activateArgosyKeyboard() = argosyKeyboardDelegate.activate(viewModelScope)
-    fun setSystemKeyboardSize(size: com.nendo.argosy.data.preferences.SystemKeyboardSize) =
-        argosyKeyboardDelegate.setSize(viewModelScope, size)
-    fun cycleSystemKeyboardSize(direction: Int = 1) =
-        argosyKeyboardDelegate.cycleSize(viewModelScope, direction)
     fun selectDsScreenLayout(
         orientation: com.nendo.argosy.data.preferences.DsScreenOrientation,
         layout: com.nendo.argosy.data.preferences.DsScreenLayout
@@ -1337,12 +1267,7 @@ class SettingsViewModel @Inject constructor(
     fun cycleDsScreenLayout(orientation: com.nendo.argosy.data.preferences.DsScreenOrientation, direction: Int) =
         dsScreenLayoutDelegate.cycle(viewModelScope, orientation, direction)
 
-    fun showGripControllerModal() = displayDelegate.showGripControllerModal()
-
     fun hideGripControllerModal() = displayDelegate.hideGripControllerModal()
-
-    fun setGripReserveMode(mode: com.nendo.argosy.data.preferences.GripReserveMode) =
-        displayDelegate.setGripReserveMode(viewModelScope, mode)
 
     fun addGripAutoController(controllerId: String, controllerName: String) =
         displayDelegate.addGripAutoController(viewModelScope, controllerId, controllerName)
@@ -1590,21 +1515,6 @@ class SettingsViewModel @Inject constructor(
     fun cycleBoxArtInnerEffect(direction: Int = 1) = displayDelegate.cycleBoxArtInnerEffect(viewModelScope, direction)
     fun setBoxArtInnerEffectThickness(thickness: com.nendo.argosy.data.preferences.BoxArtInnerEffectThickness) =
         displayDelegate.setBoxArtInnerEffectThickness(viewModelScope, thickness)
-    fun setLibraryDefaultSortIndex(index: Int) = displayDelegate.setLibraryDefaultSortIndex(viewModelScope, index)
-    fun cycleLibraryDefaultSort(direction: Int) = displayDelegate.cycleLibraryDefaultSort(viewModelScope, direction)
-    fun setSortInstalledFirst(enabled: Boolean) = displayDelegate.setSortInstalledFirst(viewModelScope, enabled)
-    fun setSortFavoritesFirst(enabled: Boolean) = displayDelegate.setSortFavoritesFirst(viewModelScope, enabled)
-    fun setLibraryDefaultSource(source: String) = displayDelegate.setLibraryDefaultSource(viewModelScope, source)
-    fun setLibraryDefaultPlatform(platformId: Long?) =
-        displayDelegate.setLibraryDefaultPlatform(viewModelScope, platformId)
-    fun cycleLibraryDefaultPlatform(direction: Int, tokens: List<Long?>) =
-        displayDelegate.cycleLibraryDefaultPlatform(viewModelScope, direction, tokens)
-    fun toggleLibraryDefaultRegion(region: String) =
-        displayDelegate.toggleLibraryDefaultRegion(viewModelScope, region)
-    fun setLibraryDefaultPlayers(bucket: com.nendo.argosy.domain.model.PlayerCountBucket?) =
-        displayDelegate.setLibraryDefaultPlayers(viewModelScope, bucket)
-    fun cycleLibraryDefaultPlayers(direction: Int) =
-        displayDelegate.cycleLibraryDefaultPlayers(viewModelScope, direction)
     fun navigateToLibraryView() = routeNavigateToLibraryView(this)
     fun setAmbientLedEnabled(enabled: Boolean) = displayDelegate.setAmbientLedEnabled(viewModelScope, enabled)
     fun setAmbientLedBrightness(brightness: Int) = displayDelegate.setAmbientLedBrightness(viewModelScope, brightness)
@@ -1621,14 +1531,6 @@ class SettingsViewModel @Inject constructor(
     fun setAmbientLedTransitionMs(ms: Int) = displayDelegate.setAmbientLedTransitionMs(viewModelScope, ms)
     fun setAmbientLedScreenEnabled(enabled: Boolean) = displayDelegate.setAmbientLedScreenEnabled(viewModelScope, enabled)
     fun setAmbientLedAchievementFlash(enabled: Boolean) = displayDelegate.setAmbientLedAchievementFlash(viewModelScope, enabled)
-
-    fun setShowStatusClock(show: Boolean) = displayDelegate.setShowStatusClock(viewModelScope, show)
-
-    fun setShowStatusBattery(show: Boolean) = displayDelegate.setShowStatusBattery(viewModelScope, show)
-
-    fun setShowStatusNetwork(show: Boolean) = displayDelegate.setShowStatusNetwork(viewModelScope, show)
-
-    fun setCompactStatusBar(compact: Boolean) = displayDelegate.setCompactStatusBar(viewModelScope, compact)
 
     fun loadPreviewGames() = routeLoadPreviewGames(this)
     fun cyclePrevPreviewGame() = routeCyclePrevPreviewGame(this)
@@ -1654,9 +1556,6 @@ class SettingsViewModel @Inject constructor(
 
     fun setBetaUpdatesEnabled(enabled: Boolean) = routeSetBetaUpdatesEnabled(this, enabled)
     fun setDebugUpdateChecksEnabled(enabled: Boolean) = routeSetDebugUpdateChecksEnabled(this, enabled)
-    fun setAppLanguage(tag: String) = routeSetAppLanguage(this, tag)
-    fun cycleAppLanguage(direction: Int = 1) = routeCycleAppLanguage(this, direction)
-
     fun setDualScreenEnabled(enabled: Boolean) = routeSetDualScreenEnabled(this, enabled)
     fun setLidSleepEnabled(enabled: Boolean) = displayDelegate.setLidSleepEnabled(viewModelScope, enabled)
 

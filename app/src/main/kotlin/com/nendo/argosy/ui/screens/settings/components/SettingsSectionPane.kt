@@ -17,12 +17,14 @@ import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.components.SegmentedPreference
 import com.nendo.argosy.ui.components.SliderPreference
 import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.primitives.EnumForm
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.menu.SettingsItem
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.screens.settings.menu.pickerTokenFor
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.colorIntToHue
 import com.nendo.argosy.ui.theme.hueToColorInt
@@ -51,11 +53,15 @@ internal fun SettingsSectionPane(
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) { item ->
         when (item) {
-            is SettingsItem.Header -> GroupHeader(
-                title = stringResource(item.titleRes),
-                modifier = Modifier.padding(vertical = Dimens.spacingXs),
-                inset = false
-            )
+            is SettingsItem.Header -> if (section.compactHeadings) {
+                GroupHeader(title = stringResource(item.titleRes))
+            } else {
+                GroupHeader(
+                    title = stringResource(item.titleRes),
+                    modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                    inset = false
+                )
+            }
             is SettingsItem.GroupSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
             is SettingsItem.Display -> item.content(uiState)
             is SettingsRow -> SettingsRowPreference(
@@ -111,7 +117,7 @@ private fun SettingsRowPreference(
             subtitle = row.subtitle?.invoke(uiState),
             isFocused = isFocused,
             onClick = {
-                viewModel.setFocusIndex(focusIndex)
+                if (row.focusesOnTap) viewModel.setFocusIndex(focusIndex)
                 row.open(viewModel)
             }
         )
@@ -168,14 +174,22 @@ private fun <T> ListChoiceRow(
             tapWithoutOptions(viewModel)
         }
     }
+    val leading = row.optionLeading
+    val optionLeading: (@Composable (Int) -> Unit)? = if (leading == null) {
+        null
+    } else {
+        { index -> leading(options[index]) }
+    }
     CyclePreference(
         title = title,
         subtitle = row.subtitle?.invoke(uiState),
         value = row.optionLabel(context, row.current(uiState)),
         isFocused = isFocused,
         onClick = onClick,
-        options = labels.takeIf { it.size > 1 },
+        options = labels.takeIf { row.offersList(uiState) },
         onSelect = { index -> row.selectAt(viewModel, uiState, index) },
-        pickerRequestToken = if (uiState.enumPickerKey == row.key) uiState.enumPickerToken else 0
+        pickerRequestToken = uiState.pickerTokenFor(row.key),
+        formOverride = if (row.alwaysList) EnumForm.List else null,
+        optionLeading = optionLeading
     )
 }

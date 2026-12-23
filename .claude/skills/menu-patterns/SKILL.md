@@ -227,8 +227,10 @@ Read-only display values.
 | All inputs | No click/confirm handling |
 
 `InfoPreference` takes `isFocused: Boolean` and renders a focused state. Focusability is
-decided by the sealed item's `isFocusable`, not by the component, and Info rows are commonly
-focusable - see `SteamItem.GnStatus`, `InstallTriage` and `AccountInfo` in
+decided by the section's row list, not by the component. In a section list a
+`SettingsItem.Display` takes no focus and a `SettingsRow.Custom` does. In sections that still
+use a sealed item class, its `isFocusable` decides, and Info rows are commonly focusable - see
+`SteamItem.GnStatus`, `InstallTriage` and `AccountInfo` in
 `ui/screens/settings/sections/SteamSection.kt`.
 
 **Examples:** Version number, stats, storage usage
@@ -339,7 +341,86 @@ The controller holds the panel's `ValueEditState` (`QuickSettingsController.valu
 
 ## Construction Patterns
 
-### Sealed Class Item Hierarchy
+### Section List (build every new settings section this way)
+
+A settings section is one `SettingsSectionList` (`ui/screens/settings/menu/`). Drawing, touch,
+A, Left/Right, focus limits, section jumps and search all read that list, so a row is written
+once:
+```kotlin
+internal val mySettings = SettingsSectionList(
+    groups = listOf(
+        SettingsGroup(
+            key = "general",
+            titleRes = R.string.settings_my_section_general,
+            items = listOf(
+                SettingsRow.Toggle(
+                    key = "myToggle",
+                    labelRes = R.string.settings_my_toggle_title,
+                    isOn = { it.display.myToggle },
+                    change = { vm, on -> vm.displayDelegate.setMyToggle(vm.viewModelScope, on) }
+                ),
+                SettingsRow.Slider(
+                    key = "myLevel",
+                    labelRes = R.string.settings_my_level_title,
+                    value = { it.display.myLevel },
+                    range = 0..100,
+                    stepSize = SettingsInputHandler.SLIDER_STEP,
+                    change = { vm, delta -> vm.displayDelegate.adjustMyLevel(vm.viewModelScope, delta) },
+                    suffix = "%",
+                    visibleWhen = { it.display.myToggle }
+                )
+            )
+        )
+    )
+)
+
+@Composable
+fun MySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
+    SettingsSectionPane(mySettings, uiState, viewModel)
+}
+```
+
+| Row type | Use for | A | LEFT / RIGHT |
+|----------|---------|---|--------------|
+| `Toggle` | On/off | Flips | Unhandled |
+| `Choice` | A short fixed enum | Edit mode | Step, boundary sound at the ends |
+| `ListChoice` | An enum with many, long or live options | Opens the list | Calls `step`, which owns wrapping |
+| `Slider` | A stepped number | Edit mode | Moves by `stepSize` |
+| `Hue` | A colour picked by hue | Edit mode | Moves the hue |
+| `Link` | Opens a section or modal | Opens | Unhandled |
+| `Action` | Runs something | Runs | Unhandled |
+| `Custom` | A control none of the above draws | `onConfirm` | `onAdjust` |
+
+`SettingsItem.Display` is for something drawn among the rows that takes no focus.
+
+- `key` is unique in the section and doubles as the picker key. A group's heading and spacer
+  take the group key plus `Header` or `Spacer`.
+- Every lambda reads the `SettingsUiState` it is given. Live options (platforms, icon packs)
+  come from there too, never from a value captured when the list was built.
+- Call the owning delegate from the row. Do not add a one-line forward to `SettingsViewModel`.
+- A group with a null `titleRes` draws no heading.
+- `Toggle`, `Slider`, `Link` and `Action` take a `confirmResult` when A needs another sound.
+- A row that search also lists is a named `val` declared above the section list, and the search
+  registry refers to that `val`.
+
+Wire the section in four places:
+1. `SettingsInputHandler`: add it to a `SectionListInput` loop. `pastLastGroup` is what a group
+   jump returns when there is no further group.
+2. `SettingsConfirmRouter`: `SettingsSection.MINE -> mySettings.confirm(vm, state)` in
+   `routeConfirm`, and `mySettings.layout.maxFocusIndex(state)` where the other sections give
+   their focus limit.
+3. `SettingsSearchRegistry`: add the list's rows.
+4. `SettingsScreen`: draw the section composable.
+
+Tests use `SectionListHarness` (`SectionListTestSupport.kt`, beside `SectionListInputTest`):
+the rows on screen per state, then A and Left/Right for every focusable row in and out of edit
+mode.
+
+The next three patterns, `route*Confirm` functions and the per-section `*SectionInput` classes
+serve sections not yet converted to a list. Follow them when changing such a section, never for
+a new one.
+
+### Sealed Class Item Hierarchy (sections not yet converted)
 ```kotlin
 private sealed class SectionItem(
     val key: String,
@@ -356,7 +437,8 @@ private sealed class SectionItem(
 }
 ```
 
-### Layout Manager
+### Layout Manager (sections not yet converted)
+`SettingsSectionList` builds its own `SettingsLayout`. An unconverted section declares one:
 ```kotlin
 private val sectionLayout = SettingsLayout<SectionItem, SectionState>(
     allItems = SectionItem.ALL,
@@ -370,8 +452,8 @@ private val sectionLayout = SettingsLayout<SectionItem, SectionState>(
 `SectionPaneLayout` (`ui/screens/settings/components/SectionPaneLayout.kt`) is the shell
 settings sections render into. It owns `SectionFocusedScroll` and switches between a
 split-pane layout (wide displays with 2+ named sections: nav rail on the left, content on
-the right) and a plain sticky-header LazyColumn. A new section renders through it rather
-than building its own LazyColumn.
+the right) and a plain sticky-header LazyColumn. `SettingsSectionPane` draws a section list
+through it, so a new section never builds its own LazyColumn.
 
 Touch mode: a touch-down anywhere in the section content (the box under the settings header,
 `observeTouchDown` in `SettingsScreen`) calls `enterTouchMode` and sets
@@ -397,7 +479,7 @@ settings back stack exactly as B does (modal first, then `navigateBack`, then le
 settings). A screen-specific back action belongs in that path, never in a second tap handler on
 the arrow.
 
-### Focus Check Pattern
+### Focus Check Pattern (sections not yet converted)
 ```kotlin
 fun isFocused(item: SectionItem): Boolean =
     uiState.focusedIndex == sectionLayout.focusIndexOf(item, state)
@@ -413,11 +495,15 @@ LEFT/RIGHT to the section handler only in edit mode, sends them to rail movement
 and ends edit mode on every other button. A section handler owns LEFT/RIGHT adjust and
 section-specific buttons, and needs no edit-mode code of its own. It does not own A or Back:
 - A falls through to `viewModel.handleConfirm()`, which is `routeConfirm` in
-  `SettingsConfirmRouter`. Wire a confirmable row there, never in the section handler.
+  `SettingsConfirmRouter`. For a section list that calls the focused row's own `confirm`. In an
+  unconverted section, wire a confirmable row there, never in the section handler.
 - Back never reaches a section handler. `SettingsInputHandler.onBack` asks
   `ModalInputRouter` and then calls `viewModel.navigateBack()` (see Settings Back Stack below).
 
-Section handler, LEFT/RIGHT only (shape of `LightSectionsInput`):
+A section list needs no handler of its own: `SectionListInput` sends LEFT/RIGHT to the focused
+row and jumps between groups.
+
+Section handler in an unconverted section, LEFT/RIGHT only (shape of `LightSectionsInput`):
 ```kotlin
 override fun onLeft(): InputResult = handleLeftRight(-1)
 
@@ -441,8 +527,10 @@ private fun handleLeftRight(direction: Int): InputResult {
 
 Confirm, in `routeConfirm`:
 ```kotlin
+SettingsSection.LIBRARY_VIEW -> librarySettings.confirm(vm, state)
 SettingsSection.JELLYFIN -> routeJellyfinConfirm(vm, state)
 ```
+The first is a section list, the second a section not yet converted.
 
 ---
 
@@ -562,16 +650,18 @@ or `materialColor(role)`; never write `background(colorScheme.surface)` for a ne
 - `ModalInputRouter` (`ui/screens/settings/ModalInputRouter.kt`) routes gamepad input to
   whichever settings modal is open, before section handlers see it.
 - `SettingsConfirmRouter` (`ui/screens/settings/SettingsConfirmRouter.kt`) routes
-  `onConfirm` per section via file-level `routeConfirm(vm)` + per-section
-  `route*Confirm` functions -- trace it before wiring a new confirmable row.
+  `onConfirm` per section via file-level `routeConfirm(vm)`. A section list gets one line there.
+  The per-section `route*Confirm` functions serve sections not yet converted -- trace them
+  before wiring a new confirmable row in one.
+- `SectionListInput` (`ui/screens/settings/sections/input/SectionListInput.kt`) is the handler
+  for every section list.
 - `SettingsGeneralRouter` (`ui/screens/settings/SettingsGeneralRouter.kt`) owns the section
   back stack (`routePushSection`, `routePopSection`, `routeStartAtSection`) and the LEFT/RIGHT
   adjust routes, including the `HapticPattern.BOUNDARY_HIT` fired when a value is already
   clamped.
 - `LightSectionsInput` (`ui/screens/settings/sections/input/LightSectionsInput.kt`) is the
   shared handler `SettingsInputHandler` installs for every section in its `lightHandler`
-  loop. A section that only needs
-  standard up/down/confirm needs NO new handler file - add it to that list instead.
+  loop. It serves sections not yet converted; a new section goes in a `SectionListInput` loop.
 - `Overlay` and `Modal` are visuals only; pair them with one of the capture mechanisms from the
   code-quality skill (modal input capture rules).
 
@@ -657,6 +747,9 @@ the grip settings modal, keep Left/Right adjust without edit mode.
 
 ## Section Navigation (LB/RB)
 
+In a section list each `SettingsGroup` is one section and `SectionListInput` does the jumps.
+The next two blocks are for sections not yet converted.
+
 ### Section Definition
 ```kotlin
 private sealed class SectionItem(
@@ -701,22 +794,23 @@ The idiom is to hand the section list to the ViewModel and let it move focus. Do
 hand-roll the search. `onPrevSection` is LB and `onNextSection` is RB:
 ```kotlin
 override fun onPrevSection(): InputResult {
-    if (viewModel.jumpToPrevSection(themeSections())) {
+    if (viewModel.jumpToPrevSection(mySections())) {
         return InputResult.HANDLED
     }
     return InputResult.UNHANDLED
 }
 
 override fun onNextSection(): InputResult {
-    if (viewModel.jumpToNextSection(themeSections())) {
+    if (viewModel.jumpToNextSection(mySections())) {
         return InputResult.HANDLED
     }
     return InputResult.UNHANDLED
 }
 ```
 
-Followed by `ThemeSectionInput`, `StorageSectionInput` and `AmbientLedSectionInput` in
-`ui/screens/settings/sections/input/`. `EmulatorsSectionInput` still hand-rolls the scan
+`SectionListInput` does this for every section list. `StorageSectionInput` and
+`AmbientLedSectionInput` in `ui/screens/settings/sections/input/` do it for sections not yet
+converted. `EmulatorsSectionInput` still hand-rolls the scan
 because it builds its layout info from live platform state; it is the exception, not the
 model to copy.
 
@@ -815,8 +909,9 @@ through the `clickableNoFocus(onClick, onLongClick)` overload and double tap thr
 `doubleTapNoFocus`.
 
 Touch alone is never enough. Every element with a `clickableNoFocus` also has a gamepad path
-through its screen's InputHandler and a ViewModel-owned focus index, and in settings the A
-press for it is wired in `SettingsConfirmRouter`.
+through its screen's InputHandler and a ViewModel-owned focus index. In a settings section list
+the row supplies both; in a section not yet converted the A press is wired in
+`SettingsConfirmRouter`.
 
 ---
 
@@ -834,10 +929,15 @@ press for it is wired in `SettingsConfirmRouter`.
 | `ui/primitives/ConfirmModal.kt` | ArgosyConfirmModalHost |
 | `ui/primitives/Overlay.kt` | Overlay, OverlayPanel, OverlayBackdrop (visuals only) |
 | `ui/primitives/Focus.kt` | FocusIndicators presets, argosyFocusIndicators |
+| `ui/screens/settings/menu/SettingsRows.kt` | Row types of a section list |
+| `ui/screens/settings/menu/SettingsSectionList.kt` | SettingsGroup, SettingsSectionList |
+| `ui/screens/settings/components/SettingsSectionPane.kt` | Draws a section list |
+| `ui/screens/settings/sections/input/SectionListInput.kt` | LEFT/RIGHT and group jumps for a section list |
+| `ui/screens/settings/sections/LibrarySection.kt` | Section list example with live options and a Custom row |
 | `ui/screens/settings/menu/SettingsLayout.kt` | Layout manager |
 | `ui/screens/settings/components/SectionPaneLayout.kt` | Section render shell (split-pane / sticky-header list) |
 | `ui/screens/settings/SettingsInputHandler.kt` | Per-section handler map, dispatch, fallbacks |
-| `ui/screens/settings/sections/input/LightSectionsInput.kt` | Shared handler for plain sections |
+| `ui/screens/settings/sections/input/LightSectionsInput.kt` | Shared handler for plain sections not yet converted |
 | `ui/screens/settings/ModalInputRouter.kt` | Modal-first input routing |
 | `ui/screens/settings/SettingsConfirmRouter.kt` | Per-section confirm routing |
 | `ui/screens/settings/SettingsGeneralRouter.kt` | Section back stack, LEFT/RIGHT adjust, boundary haptics |

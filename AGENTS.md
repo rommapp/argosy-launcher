@@ -38,9 +38,12 @@ exception is legitimate, and the boundary where it becomes a violation again.
   Non-negotiable.
 - Settings chain: DataStore key -> domain prefs repo -> UserPreferences
   aggregation -> SettingsModels state -> SettingsInitRouter hydrate -> owning
-  delegate/router (gamepad A-press routes via SettingsConfirmRouter, not the
-  section file) -> section render -> CONSUMPTION SITE. A setting with no
-  consumption-site change is a ghost setting; trace the full chain.
+  delegate/router -> section row -> CONSUMPTION SITE. A section built as a
+  SettingsSectionList declares its rows once, and drawing, touch, A, Left/Right
+  and search all read them; new sections are built that way. In a section not
+  yet converted, the gamepad A-press routes via SettingsConfirmRouter, not the
+  section file. A setting with no consumption-site change is a ghost setting;
+  trace the full chain.
 - Label vs token: every user-facing string is a resource id; every stored,
   compared, routed or path-forming string is a literal token. One string must
   never be both, because renaming a label to read better then invalidates rows

@@ -30,6 +30,9 @@ The backdrop the player picked in Theme is the default background of every scree
 when it has something of its own that has to be there, such as a game's art on game details. Don't paint a
 plain color over it.
 
+The Cover Glow backdrop takes its colors from the selected game's cover. A screen where a game can be
+selected reports it with `ReportCoverGlowFocus`, or the glow keeps the wrong colors.
+
 ## Popups
 
 What's inside a popup decides which kind it is. Set the `OverlayTier`, and `Overlay` picks the container.

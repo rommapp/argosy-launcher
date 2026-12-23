@@ -45,7 +45,6 @@ import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.boxArtFrame
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.media.MediaBackdropSettings
@@ -384,13 +383,14 @@ private fun MediaShelfCard(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
+            MediaTileBadges(
+                item = item,
+                modifier = Modifier.align(Alignment.TopEnd).padding(Dimens.spacingXs)
+            )
             if (item.progressFraction > 0f) {
-                ArgosyProgressBar(
-                    progress = item.progressFraction,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(ComponentDefaults.GameDetail.progressHeightDp.dp)
+                MediaProgressBar(
+                    fraction = item.progressFraction,
+                    modifier = Modifier.align(Alignment.BottomCenter)
                 )
             }
         }

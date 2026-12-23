@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.screens.media
 
 import android.content.Context
 import com.nendo.argosy.R
-import com.nendo.argosy.data.local.entity.MediaCollectionType
 import com.nendo.argosy.data.local.entity.MediaCreditEntity
 import com.nendo.argosy.data.local.entity.MediaItemEntity
 import com.nendo.argosy.data.local.entity.MediaItemType
@@ -23,7 +22,6 @@ private const val FINISHED_FRACTION = 0.95f
 fun MediaLibraryEntity.toMediaLibraryUi(): MediaLibraryUi = MediaLibraryUi(
     libraryId = libraryId,
     name = name,
-    isSeriesLibrary = MediaCollectionType.fromWire(collectionType) == MediaCollectionType.TV_SHOWS,
     itemCount = itemCount
 )
 

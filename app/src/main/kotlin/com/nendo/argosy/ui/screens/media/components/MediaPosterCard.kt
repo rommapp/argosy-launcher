@@ -6,13 +6,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Movie
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.nendo.argosy.R
@@ -116,7 +118,7 @@ fun MediaPosterCard(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(Dimens.spacingXs))
+        Spacer(modifier = Modifier.height(Dimens.spacingMd))
         val type = LocalArgosyType.current
         Text(
             text = item.title,
@@ -138,7 +140,7 @@ fun MediaPosterCard(
 }
 
 @Composable
-private fun MediaTileBadges(item: MediaItemUi, modifier: Modifier = Modifier) {
+internal fun MediaTileBadges(item: MediaItemUi, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
     Column(modifier = modifier, horizontalAlignment = Alignment.End) {
         if (item.played) {
@@ -158,15 +160,17 @@ fun MediaProgressBar(fraction: Float, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
     Box(
         modifier = modifier
+            .padding(Dimens.spacingSm)
             .fillMaxWidth()
-            .height(Dimens.borderThick)
-            .background(theme.hairlineLow)
+            .height(ComponentDefaults.GameDetail.progressHeightDp.dp)
+            .clip(CircleShape)
+            .background(theme.surfaceOverlay)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                .height(Dimens.borderThick)
-                .background(theme.accent)
+                .fillMaxHeight()
+                .background(theme.accent, CircleShape)
         )
     }
 }

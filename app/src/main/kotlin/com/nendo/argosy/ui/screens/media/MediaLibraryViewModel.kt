@@ -10,15 +10,13 @@ import com.nendo.argosy.data.local.entity.MediaItemEntity
 import com.nendo.argosy.data.media.MediaAvailabilityVerifier
 import com.nendo.argosy.data.remote.jellyfin.JellyfinResult
 import com.nendo.argosy.data.repository.MediaRepository
+import com.nendo.argosy.domain.model.MediaPlayTarget
 import com.nendo.argosy.domain.usecase.media.ResolveMediaPlayTargetUseCase
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
-import com.nendo.argosy.ui.screens.home.ColumnsState
 import com.nendo.argosy.ui.screens.media.delegates.MediaDownloadDelegate
 import com.nendo.argosy.ui.screens.media.delegates.MediaDownloadPromptOutcome
-import com.nendo.argosy.ui.screens.media.delegates.MediaShowsDelegate
-import com.nendo.argosy.ui.screens.media.delegates.showsFor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +38,7 @@ class MediaLibraryViewModel @Inject constructor(
     private val availabilityVerifier: MediaAvailabilityVerifier,
     private val downloadDelegate: MediaDownloadDelegate,
     private val gradientExtractionDelegate: GradientExtractionDelegate,
-    resolveMediaPlayTarget: ResolveMediaPlayTargetUseCase,
+    private val resolveMediaPlayTarget: ResolveMediaPlayTargetUseCase,
     private val quickNavigation: com.nendo.argosy.data.preferences.QuickNavigationSource,
     displayPreferencesRepository: com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 ) : ViewModel() {
@@ -57,14 +55,6 @@ class MediaLibraryViewModel @Inject constructor(
     private val openLibrary = MutableStateFlow(OpenLibrary())
     private var promptItem: MediaItemUi? = null
 
-    val shows = MediaShowsDelegate(
-        state = _uiState,
-        scope = viewModelScope,
-        mediaRepository = mediaRepository,
-        availabilityVerifier = availabilityVerifier,
-        resolveMediaPlayTarget = resolveMediaPlayTarget
-    )
-
     init {
         observeSignInState()
         observeLibraries()
@@ -72,7 +62,6 @@ class MediaLibraryViewModel @Inject constructor(
         observeItems()
         observeGradients()
         observeTransfers()
-        shows.start()
         observeFocusForCompanion()
         availabilityVerifier.verifyOnOpen()
         viewModelScope.launch {
@@ -179,7 +168,6 @@ class MediaLibraryViewModel @Inject constructor(
                         state.copy(
                             items = items,
                             focusedIndex = state.focusedIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0)),
-                            shows = state.showsFor(items, state.showEpisodes),
                             isLoading = false
                         )
                     }
@@ -238,8 +226,6 @@ class MediaLibraryViewModel @Inject constructor(
                 selectedTabKey = target.key,
                 focusedIndex = 0,
                 items = emptyList(),
-                shows = ColumnsState(slotCount = it.shows.slotCount),
-                showEpisodes = emptyMap(),
                 isLoading = target is MediaLibraryTab.Library
             )
         }
@@ -316,7 +302,6 @@ class MediaLibraryViewModel @Inject constructor(
         return when (state.view) {
             MediaLibraryView.UP_NEXT -> moveOnShelves(state, dx, dy)
             MediaLibraryView.POSTERS -> moveOnGrid(state, dx, dy)
-            MediaLibraryView.SHOWS -> moveOnColumns(state, dx, dy)
         }
     }
 
@@ -356,15 +341,10 @@ class MediaLibraryViewModel @Inject constructor(
         return true
     }
 
-    private fun moveOnColumns(state: MediaLibraryUiState, dx: Int, dy: Int): Boolean {
-        val next = if (dx != 0) state.shows.movedBy(dx) else state.shows.steppedBy(dy)
-        if (next == null) {
-            if (dy < 0) { enterHeader(); return true }
-            return false
-        }
-        _uiState.update { it.copy(shows = next) }
-        return true
-    }
+    /**
+     * Reads the open library again without clearing it, so watched marks and progress are current.
+     */
+    fun refreshWatchState() = openLibrary.update { it.reopenedAs(it.libraryId) }
 
     private fun observeFocusForCompanion() {
         viewModelScope.launch {
@@ -424,7 +404,12 @@ class MediaLibraryViewModel @Inject constructor(
             if (!openResumePrompt(item)) onPlay(item.itemId)
             return
         }
-        shows.playShow(item.itemId, onPlay, onOpenDetails)
+        viewModelScope.launch {
+            when (val target = resolveMediaPlayTarget(item.itemId)) {
+                is MediaPlayTarget.Play -> onPlay(target.itemId)
+                is MediaPlayTarget.OpenDetail -> onOpenDetails(target.itemId)
+            }
+        }
     }
 
     private fun openResumePrompt(item: MediaItemUi): Boolean {
@@ -505,12 +490,15 @@ class MediaLibraryViewModel @Inject constructor(
                 val played = !menu.targetPlayed
                 viewModelScope.launch {
                     mediaRepository.setPlayed(menu.targetItemId, played)
-                    shows.reloadFocusedShow()
+                    refreshWatchState()
                 }
             }
             MediaMenuAction.ToggleFavorite -> {
                 val favorite = !menu.targetIsFavorite
-                viewModelScope.launch { mediaRepository.setFavorite(menu.targetItemId, favorite) }
+                viewModelScope.launch {
+                    mediaRepository.setFavorite(menu.targetItemId, favorite)
+                    refreshWatchState()
+                }
             }
             MediaMenuAction.Download -> item?.let { openDownloadPrompt(it) }
             MediaMenuAction.RemoveDownloads -> item?.let { target ->

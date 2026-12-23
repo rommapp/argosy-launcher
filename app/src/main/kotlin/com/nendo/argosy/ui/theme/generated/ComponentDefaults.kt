@@ -536,11 +536,6 @@ object ComponentDefaults {
         const val shelfCardHeightDp = 155
         const val shelfGapDp = 14
         const val shelfHeaderHeightDp = 26
-        const val showsLoadDebounceMs = 250
-        const val showsBandBottomDp = 26
-        const val showsBandPosterWidthDp = 116
-        const val showsBandPosterHeightDp = 174
-        const val showsBandTextWidthDp = 640
     }
 
     object BoxArtBorder {

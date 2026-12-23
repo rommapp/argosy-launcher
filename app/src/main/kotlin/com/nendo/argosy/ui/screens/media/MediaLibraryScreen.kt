@@ -21,7 +21,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.LocalNavBarClearance
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.LocalInputDispatcher
@@ -33,7 +32,6 @@ import com.nendo.argosy.ui.screens.media.components.MediaLibraryHeader
 import com.nendo.argosy.ui.screens.media.components.MediaLibraryLead
 import com.nendo.argosy.ui.screens.media.components.MediaLibrarySkeleton
 import com.nendo.argosy.ui.screens.media.components.MediaPosterGrid
-import com.nendo.argosy.ui.screens.media.components.MediaShowsColumns
 import com.nendo.argosy.ui.screens.media.components.MediaSignedOutState
 import com.nendo.argosy.ui.screens.media.components.MediaUpNextShelves
 import com.nendo.argosy.ui.screens.media.modals.MediaDetailMenuModalHost
@@ -44,9 +42,9 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 
 /**
- * The media library: an Up Next tab of shelves ahead of one tab per server library. A library of
- * films is a grid of posters and a library of shows is columns. Confirm plays the focused item,
- * the top face button opens its details and Select opens Options.
+ * The media library: an Up Next tab of shelves ahead of one tab per server library, each a grid of
+ * posters. The focused item's art and facts lead every tab. Confirm plays the focused item, the
+ * top face button opens its details and Select opens Options.
  */
 @Composable
 fun MediaLibraryScreen(
@@ -81,7 +79,7 @@ fun MediaLibraryScreen(
             if (event == Lifecycle.Event.ON_RESUME) {
                 inputDispatcher.subscribeView(inputHandler, forRoute = Screen.ROUTE_MEDIA_LIBRARY)
                 viewModel.republishCompanionDetail()
-                viewModel.shows.reloadFocusedShow()
+                viewModel.refreshWatchState()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -94,49 +92,28 @@ fun MediaLibraryScreen(
 
     val inContent = uiState.zone == MediaLibraryZone.CONTENT
     val focusedItem = uiState.focusedItem
-    val showsReady = uiState.view == MediaLibraryView.SHOWS && uiState.isSignedIn && uiState.items.isNotEmpty()
-    val header: @Composable () -> Unit = {
-        MediaLibraryHeader(
-            tabs = uiState.tabs,
-            selectedIndex = uiState.selectedTabIndex,
-            focusedIndex = if (inContent) -1 else uiState.headerIndex,
-            onStop = { index ->
-                viewModel.tapHeader(index)
-                if (index == uiState.searchHeaderIndex) onOpenSearch()
-            }
-        )
-    }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        if (showsReady) {
-            MediaShowsColumns(
-                uiState = uiState,
-                onSlotCount = viewModel.shows::setSlotCount,
-                onColumnTap = { offset ->
-                    if (offset != 0) {
-                        viewModel.shows.focusColumn(offset)
-                    } else {
-                        focusedItem?.let { viewModel.play(it, playItem, onItemSelect) }
-                    }
-                },
-                onColumnLongPress = viewModel::openMenu,
-                bottomInset = LocalNavBarClearance.current
-            )
-            header()
-        } else {
-            MediaLibraryArt(imageUrl = focusedItem?.backdropUrl.orEmpty(), settings = backdropSettings)
-            Column(modifier = Modifier.fillMaxSize()) {
-                header()
-                MediaLibraryLead(item = focusedItem)
-                Box(modifier = Modifier.fillMaxSize()) {
-                    MediaLibraryContent(
-                        uiState = uiState,
-                        inContent = inContent,
-                        viewModel = viewModel,
-                        onPlay = playItem,
-                        onItemSelect = onItemSelect
-                    )
+        MediaLibraryArt(imageUrl = focusedItem?.backdropUrl.orEmpty(), settings = backdropSettings)
+        Column(modifier = Modifier.fillMaxSize()) {
+            MediaLibraryHeader(
+                tabs = uiState.tabs,
+                selectedIndex = uiState.selectedTabIndex,
+                focusedIndex = if (inContent) -1 else uiState.headerIndex,
+                onStop = { index ->
+                    viewModel.tapHeader(index)
+                    if (index == uiState.searchHeaderIndex) onOpenSearch()
                 }
+            )
+            MediaLibraryLead(item = focusedItem)
+            Box(modifier = Modifier.fillMaxSize()) {
+                MediaLibraryContent(
+                    uiState = uiState,
+                    inContent = inContent,
+                    viewModel = viewModel,
+                    onPlay = playItem,
+                    onItemSelect = onItemSelect
+                )
             }
         }
 
@@ -231,7 +208,7 @@ private fun MediaLibraryContent(
                 contentPadding = PaddingValues(
                     start = edge,
                     end = edge,
-                    top = Dimens.spacingSm,
+                    top = Dimens.spacingMd,
                     bottom = bottomPadding
                 ),
                 onColumnsChanged = viewModel::setColumnsCount,

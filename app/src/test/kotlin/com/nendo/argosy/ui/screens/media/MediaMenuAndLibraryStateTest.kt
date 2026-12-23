@@ -1,10 +1,6 @@
 package com.nendo.argosy.ui.screens.media
 
-import com.nendo.argosy.ui.screens.home.ColumnsState
-import com.nendo.argosy.ui.screens.home.HomeRowItem
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MediaMenuAndLibraryStateTest {
@@ -19,8 +15,8 @@ class MediaMenuAndLibraryStateTest {
         seriesId = seriesId
     )
 
-    private val movies = MediaLibraryUi(libraryId = "movies", name = "Movies", isSeriesLibrary = false, itemCount = 2)
-    private val shows = MediaLibraryUi(libraryId = "shows", name = "Shows", isSeriesLibrary = true, itemCount = 1)
+    private val movies = MediaLibraryUi(libraryId = "movies", name = "Movies", itemCount = 2)
+    private val shows = MediaLibraryUi(libraryId = "shows", name = "Shows", itemCount = 1)
     private val shelf = MediaShelfUi(MediaShelfKind.CONTINUE_WATCHING, listOf(item("ep", seriesId = "show")))
 
     @Test
@@ -126,46 +122,24 @@ class MediaMenuAndLibraryStateTest {
     }
 
     @Test
-    fun `a library of shows is the columns view and an unknown tab key shows the first tab`() {
+    fun `every library is a poster grid and an unknown tab key shows the first tab`() {
         val state = MediaLibraryUiState(libraries = listOf(movies, shows))
 
-        assertEquals(MediaLibraryView.SHOWS, state.copy(selectedTabKey = "shows").view)
+        assertEquals(MediaLibraryView.POSTERS, state.copy(selectedTabKey = "movies").view)
+        assertEquals(MediaLibraryView.POSTERS, state.copy(selectedTabKey = "shows").view)
         assertEquals(1, state.copy(selectedTabKey = "shows").selectedTabIndex)
         assertEquals(0, state.copy(selectedTabKey = "gone").selectedTabIndex)
     }
 
     @Test
-    fun `a show's column holds the show until its episodes load`() {
-        val show = item("show", isSeries = true)
-        val episodes = listOf(item("e1", seriesId = "show"), item("e2", seriesId = "show"))
-
-        val resting = buildShowColumns(listOf(show), emptyMap()).single()
-        val loaded = buildShowColumns(listOf(show), mapOf("show" to episodes)).single()
-
-        assertEquals(listOf("show"), resting.items.map { (it as HomeRowItem.Media).media.itemId })
-        assertEquals(listOf("e1", "e2"), loaded.items.map { (it as HomeRowItem.Media).media.itemId })
-        assertTrue(loaded.items.all { (it as HomeRowItem.Media).media.seriesId == "show" })
-        assertEquals("thumb/e1", (loaded.items.first() as HomeRowItem.Media).media.backdropUrl)
-        assertNull((resting.items.first() as HomeRowItem.Media).media.backdropUrl)
-    }
-
-    @Test
-    fun `the shows cursor names the episode its column is turned to`() {
-        val show = item("show", isSeries = true)
-        val episodes = listOf(item("e1", seriesId = "show"), item("e2", seriesId = "show"))
-        val loaded = mapOf("show" to episodes)
-        val columns = ColumnsState().rebuiltWith(buildShowColumns(listOf(show), loaded))
+    fun `the cursor in a library of shows is on the show, and an episode's details are its show's`() {
         val state = MediaLibraryUiState(
             libraries = listOf(shows),
-            items = listOf(show),
-            shows = columns,
-            showEpisodes = loaded
+            items = listOf(item("a", isSeries = true), item("b", isSeries = true)),
+            focusedIndex = 1
         )
 
-        assertEquals("show", state.focusedShow?.itemId)
-        assertEquals("e1", state.focusedItem?.itemId)
-        assertEquals("e2", state.copy(shows = columns.copy(itemIndex = mapOf("show" to 1))).focusedItem?.itemId)
-        assertEquals("show", state.copy(showEpisodes = emptyMap()).focusedItem?.itemId)
-        assertEquals("show", episodes.first().detailItemId)
+        assertEquals("b", state.focusedItem?.itemId)
+        assertEquals("show", item("e1", seriesId = "show").detailItemId)
     }
 }

@@ -4,13 +4,9 @@ import androidx.annotation.StringRes
 import com.nendo.argosy.data.media.MediaAvailability
 import com.nendo.argosy.data.preferences.MediaDownloadQuality
 import com.nendo.argosy.data.repository.MediaTransferProgress
-import com.nendo.argosy.domain.model.HomeColumnLabel
 import com.nendo.argosy.ui.components.EpisodePickerState
 import com.nendo.argosy.ui.detail.DetailZone
-import com.nendo.argosy.ui.screens.home.ColumnsState
-import com.nendo.argosy.ui.screens.home.HomeColumnUi
 import com.nendo.argosy.ui.screens.home.HomeMediaUi
-import com.nendo.argosy.ui.screens.home.HomeRowItem
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 enum class MediaDetailMode { MOVIE, SERIES }
@@ -177,7 +173,6 @@ data class MediaBackdropSettings(
 data class MediaLibraryUi(
     val libraryId: String,
     val name: String,
-    val isSeriesLibrary: Boolean,
     val itemCount: Int
 )
 
@@ -259,7 +254,7 @@ sealed interface MediaLibraryTab {
     }
 }
 
-enum class MediaLibraryView { UP_NEXT, POSTERS, SHOWS }
+enum class MediaLibraryView { UP_NEXT, POSTERS }
 
 enum class MediaLibraryZone { HEADER, CONTENT }
 
@@ -276,7 +271,7 @@ data class MediaShelfUi(
 /**
  * The media library. [selectedTabKey] is null until the player picks a tab, which shows the first
  * one. Header stops are the tabs in order and then the Search button. [items] is the open
- * library's titles, and [shows] the same titles as columns when the library holds shows.
+ * library's titles.
  */
 data class MediaLibraryUiState(
     val libraries: List<MediaLibraryUi> = emptyList(),
@@ -288,8 +283,6 @@ data class MediaLibraryUiState(
     val items: List<MediaItemUi> = emptyList(),
     val focusedIndex: Int = 0,
     val columnsCount: Int = DEFAULT_GRID_COLUMNS,
-    val shows: ColumnsState = ColumnsState(),
-    val showEpisodes: Map<String, List<MediaItemUi>> = emptyMap(),
     val transfers: Map<String, MediaTransferProgress> = emptyMap(),
     val isSignedIn: Boolean = true,
     val isLoading: Boolean = true,
@@ -313,59 +306,23 @@ data class MediaLibraryUiState(
     val selectedLibrary: MediaLibraryUi? get() = (selectedTab as? MediaLibraryTab.Library)?.library
 
     val view: MediaLibraryView
-        get() = when (val tab = selectedTab) {
-            MediaLibraryTab.UpNext -> MediaLibraryView.UP_NEXT
-            is MediaLibraryTab.Library ->
-                if (tab.library.isSeriesLibrary) MediaLibraryView.SHOWS else MediaLibraryView.POSTERS
-            null -> MediaLibraryView.POSTERS
-        }
+        get() = if (selectedTab == MediaLibraryTab.UpNext) MediaLibraryView.UP_NEXT else MediaLibraryView.POSTERS
 
     val searchHeaderIndex: Int get() = tabs.size
 
     val focusedShelf: MediaShelfUi? get() = shelves.getOrNull(shelfIndex)
 
     /**
-     * The show under the columns cursor, or null outside the Shows view.
-     */
-    val focusedShow: MediaItemUi?
-        get() = shows.focusedColumn?.id
-            ?.takeIf { view == MediaLibraryView.SHOWS }
-            ?.let { id -> items.firstOrNull { it.itemId == id } }
-
-    /**
-     * The item the cursor is on: a shelf card, a poster, or the episode a show's column is turned
-     * to, falling back to the show while its episodes are not loaded.
+     * The item the cursor is on: a shelf card or a poster.
      */
     val focusedItem: MediaItemUi?
         get() = when (view) {
             MediaLibraryView.UP_NEXT -> focusedShelf?.focusedItem
             MediaLibraryView.POSTERS -> items.getOrNull(focusedIndex)
-            MediaLibraryView.SHOWS -> focusedShow?.let { show ->
-                val column = shows.focusedColumn
-                val episode = column?.let { showEpisodes[show.itemId]?.getOrNull(shows.itemIndexOf(it)) }
-                episode ?: show
-            }
         }
 
     val isEmpty: Boolean
         get() = !isLoading && errorMessage == null && view != MediaLibraryView.UP_NEXT && items.isEmpty()
-}
-
-/**
- * The Shows columns: one per show, holding its loaded [episodes] or the show itself until they
- * arrive.
- */
-fun buildShowColumns(
-    shows: List<MediaItemUi>,
-    episodes: Map<String, List<MediaItemUi>>
-): List<HomeColumnUi> = shows.map { show ->
-    val loaded = episodes[show.itemId].orEmpty()
-    HomeColumnUi(
-        id = show.itemId,
-        label = HomeColumnLabel.Platform(name = show.title, shortName = show.title),
-        items = if (loaded.isEmpty()) listOf(show.toShowColumnItem()) else loaded.map { it.toEpisodeColumnItem(show) },
-        count = show.childCount ?: 0
-    )
 }
 
 /**
@@ -382,27 +339,6 @@ fun MediaItemUi.toTileUi(): HomeMediaUi = HomeMediaUi(
     resumeTicks = if (hasResumePosition) resumeTicks else 0,
     progressFraction = progressFraction,
     gradientColors = gradientColors
-)
-
-/**
- * A show as its column draws it at rest: the poster through the window.
- */
-fun MediaItemUi.toShowColumnItem(): HomeRowItem = HomeRowItem.Media(toTileUi())
-
-private fun MediaItemUi.toEpisodeColumnItem(show: MediaItemUi): HomeRowItem = HomeRowItem.Media(
-    HomeMediaUi(
-        itemId = itemId,
-        title = title,
-        subtitle = null,
-        posterUrl = show.posterUrl,
-        overview = overview,
-        backdropUrl = thumbUrl.takeIf { it.isNotBlank() } ?: show.backdropUrl.takeIf { it.isNotBlank() },
-        seriesId = show.itemId,
-        isEpisode = true,
-        availability = availability,
-        resumeTicks = resumeTicks,
-        progressFraction = progressFraction
-    )
 )
 
 data class MediaDetailUiState(

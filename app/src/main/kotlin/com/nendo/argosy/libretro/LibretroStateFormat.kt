@@ -37,12 +37,18 @@ object LibretroStateFormat {
     private fun ByteArray.startsWith(prefix: ByteArray): Boolean =
         size >= prefix.size && prefix.indices.all { this[it] == prefix[it] }
 
+    /**
+     * The first bytes the core wrote in [file], read from inside a RetroArch state file when it is
+     * one. Empty when the file can't be read.
+     */
     fun headerOf(file: File): ByteArray =
         runCatching {
             file.inputStream().use { input ->
-                val buffer = ByteArray(HEADER_BYTES)
+                val buffer = ByteArray(RetroArchStateFile.CORE_STATE_OFFSET + HEADER_BYTES)
                 val read = input.read(buffer)
-                if (read <= 0) ByteArray(0) else buffer.copyOf(read)
+                val head = if (read <= 0) ByteArray(0) else buffer.copyOf(read)
+                val start = if (RetroArchStateFile.startsWithCoreState(head)) RetroArchStateFile.CORE_STATE_OFFSET else 0
+                head.copyOfRange(start, minOf(start + HEADER_BYTES, head.size))
             }
         }.getOrDefault(ByteArray(0))
 }

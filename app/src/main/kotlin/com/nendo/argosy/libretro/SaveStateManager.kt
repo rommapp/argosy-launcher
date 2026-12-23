@@ -802,7 +802,7 @@ class SaveStateManager(
         return try {
             val stateFile = getSlotFile(slotNumber)
             if (stateFile.exists()) {
-                val stateData = stateFile.readBytes()
+                val stateData = RetroArchStateFile.coreStateIn(stateFile.readBytes())
                 if (!retroView.unserializePersistedState(stateData)) {
                     Log.e(TAG, "Core rejected state from slot $slotNumber (${stateData.size} bytes)")
                     return false
@@ -841,7 +841,8 @@ class SaveStateManager(
     }
 
     private fun autoStateCarriesOtherSave(): Boolean = try {
-        val carried = getSlotFile(AUTO_SLOT).takeIf { it.isFile }?.readBytes()?.let(MgbaStateSave::of)
+        val carried = getSlotFile(AUTO_SLOT).takeIf { it.isFile }?.readBytes()
+            ?.let(RetroArchStateFile::coreStateIn)?.let(MgbaStateSave::of)
         val disk = coreBytes(getSramFile().takeIf { it.isFile }?.readBytes())
         carried != null && disk != null && !MgbaStateSave.sameCartridge(carried, disk)
     } catch (e: Exception) {

@@ -1,201 +1,120 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
-import android.content.Context
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Login
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.components.ActionPreference
-import com.nendo.argosy.ui.components.NavigationPreference
+import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.NavidromeConnectionStatus
 import com.nendo.argosy.ui.screens.settings.NavidromeState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.NavidromeConfigForm
 import com.nendo.argosy.ui.screens.settings.components.NavidromeSignInForm
-import com.nendo.argosy.ui.primitives.GroupHeader
-import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
-import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
-import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
-import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
+import com.nendo.argosy.ui.screens.settings.menu.ActionStatus
+import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
+import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
 
-internal data class NavidromeLayoutState(
-    val hasServer: Boolean,
-    val isSignedIn: Boolean
-) {
-    companion object {
-        fun from(state: SettingsUiState): NavidromeLayoutState = from(state.navidrome)
-
-        fun from(navidrome: NavidromeState): NavidromeLayoutState = NavidromeLayoutState(
-            hasServer = navidrome.hasServer,
-            isSignedIn = navidrome.isSignedIn
-        )
-    }
-}
-
-internal sealed class NavidromeItem(
-    val key: String,
-    val section: String,
-    val visibleWhen: (NavidromeLayoutState) -> Boolean = { true }
-) {
-    val isFocusable: Boolean get() = this is SearchableSetting
-
-    class Header(
-        key: String,
-        section: String,
-        val titleRes: Int
-    ) : NavidromeItem(key, section)
-
-    sealed class Row(
-        key: String,
-        section: String,
-        @StringRes override val labelRes: Int,
-        visibleWhen: (NavidromeLayoutState) -> Boolean = { true }
-    ) : NavidromeItem(key, section, visibleWhen), SearchableSetting
-
-    data object MusicServer : Row("navidromeServer", "server", R.string.settings_navidrome_server_title)
-    data object Account : Row(
-        "navidromeAccount", "server", R.string.settings_navidrome_account_label,
-        { it.hasServer }
-    )
-    data object Connection : Row(
-        "navidromeConnection", "server", R.string.settings_navidrome_connection_title,
-        { it.isSignedIn }
-    )
-
-    companion object {
-        val ALL: List<NavidromeItem>
-            get() = listOf(
-                Header("navidromeServerHeader", "server", R.string.settings_navidrome_section_server),
-                MusicServer, Account, Connection
+internal val navidromeSettings = SettingsSectionList(
+    compactHeadings = true,
+    groups = listOf(
+        SettingsGroup(
+            key = "navidromeServer",
+            titleRes = R.string.settings_navidrome_section_server,
+            items = listOf(
+                SettingsRow.Link(
+                    key = "navidromeServer",
+                    labelRes = R.string.settings_navidrome_server_title,
+                    icon = Icons.Default.Dns,
+                    open = { it.startNavidromeConfig() },
+                    subtitle = {
+                        it.navidrome.serverUrl.ifBlank {
+                            stringResource(R.string.settings_navidrome_server_unconfigured)
+                        }
+                    }
+                ),
+                accountRow(),
+                connectionRow()
             )
-    }
-}
-
-internal val navidromeLayout = SettingsLayout<NavidromeItem, NavidromeLayoutState>(
-    allItems = NavidromeItem.ALL,
-    isFocusable = { it.isFocusable },
-    visibleWhen = { item, state -> item.visibleWhen(state) },
-    sectionOf = { it.section },
-    sectionTitleRes = {
-        when (it) {
-            "server" -> R.string.settings_navidrome_section_server
-            else -> null
-        }
-    }
+        )
+    )
 )
 
-internal fun navidromeItemAtFocusIndex(index: Int, state: NavidromeLayoutState): NavidromeItem? =
-    navidromeLayout.itemAtFocusIndex(index, state)
+private fun accountRow(): SettingsRow = SettingsRow.StatusAction(
+    key = "navidromeAccount",
+    labelRes = R.string.settings_navidrome_account_label,
+    status = { state ->
+        if (state.navidrome.isSignedIn) {
+            ActionStatus(
+                titleRes = R.string.settings_navidrome_account_sign_out,
+                icon = Icons.AutoMirrored.Filled.Logout,
+                isDangerous = true,
+                confirmResult = InputResult.handled(SoundType.OPEN_MODAL)
+            )
+        } else {
+            ActionStatus(
+                titleRes = R.string.settings_navidrome_account_sign_in,
+                icon = Icons.Default.Login
+            )
+        }
+    },
+    perform = { vm, state ->
+        if (state.navidrome.isSignedIn) vm.navidromeDelegate.requestSignOut() else vm.showNavidromeLoginForm()
+    },
+    subtitle = {
+        if (it.navidrome.isSignedIn) {
+            stringResource(R.string.settings_navidrome_account_signed_in_as, it.navidrome.userName)
+        } else {
+            stringResource(R.string.settings_navidrome_account_password)
+        }
+    },
+    visibleWhen = { it.navidrome.hasServer }
+)
 
-internal fun navidromeMaxFocusIndex(state: NavidromeLayoutState): Int =
-    navidromeLayout.maxFocusIndex(state)
+private fun connectionRow(): SettingsRow = SettingsRow.StatusAction(
+    key = "navidromeConnection",
+    labelRes = R.string.settings_navidrome_connection_title,
+    status = { state ->
+        val connection = state.navidrome.connectionStatus
+        ActionStatus(
+            icon = Icons.Default.Sync,
+            isEnabled = connection != NavidromeConnectionStatus.CHECKING,
+            isBusy = connection == NavidromeConnectionStatus.CHECKING,
+            hasFailed = connection == NavidromeConnectionStatus.FAILED
+        )
+    },
+    perform = { vm, _ -> vm.navidromeDelegate.checkConnection(vm.viewModelScope) },
+    subtitle = { connectionSubtitle(it.navidrome) },
+    visibleWhen = { it.navidrome.isSignedIn }
+)
 
-private fun accountSubtitle(context: Context, navidrome: NavidromeState): String =
-    if (navidrome.isSignedIn) {
-        context.getString(R.string.settings_navidrome_account_signed_in_as, navidrome.userName)
-    } else {
-        context.getString(R.string.settings_navidrome_account_password)
-    }
+internal fun navidromeFormOpen(state: SettingsUiState): Boolean =
+    state.navidrome.configuring || state.navidrome.showLoginForm
 
-private fun connectionSubtitle(context: Context, navidrome: NavidromeState): String =
-    when (navidrome.connectionStatus) {
-        NavidromeConnectionStatus.CHECKING -> context.getString(R.string.settings_navidrome_connection_checking)
-        NavidromeConnectionStatus.CONNECTED -> navidrome.serverVersion?.takeIf { it.isNotBlank() }
-            ?.let { context.getString(R.string.settings_navidrome_connection_connected_version, it) }
-            ?: context.getString(R.string.settings_navidrome_connection_connected)
-        NavidromeConnectionStatus.FAILED -> navidrome.connectionError
-            ?: context.getString(R.string.settings_navidrome_signin_error_unreachable)
-        NavidromeConnectionStatus.UNKNOWN -> context.getString(R.string.settings_navidrome_connection_unknown)
-    }
+@Composable
+private fun connectionSubtitle(navidrome: NavidromeState): String = when (navidrome.connectionStatus) {
+    NavidromeConnectionStatus.CHECKING -> stringResource(R.string.settings_navidrome_connection_checking)
+    NavidromeConnectionStatus.CONNECTED -> navidrome.serverVersion?.takeIf { it.isNotBlank() }
+        ?.let { stringResource(R.string.settings_navidrome_connection_connected_version, it) }
+        ?: stringResource(R.string.settings_navidrome_connection_connected)
+    NavidromeConnectionStatus.FAILED -> navidrome.connectionError
+        ?: stringResource(R.string.settings_navidrome_signin_error_unreachable)
+    NavidromeConnectionStatus.UNKNOWN -> stringResource(R.string.settings_navidrome_connection_unknown)
+}
 
 @Composable
 fun NavidromeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     when {
         uiState.navidrome.configuring -> NavidromeConfigForm(uiState, viewModel)
         uiState.navidrome.showLoginForm -> NavidromeSignInForm(uiState, viewModel)
-        else -> NavidromeContent(uiState, viewModel)
-    }
-}
-
-@Composable
-private fun NavidromeContent(uiState: SettingsUiState, viewModel: SettingsViewModel) {
-    val navidrome = uiState.navidrome
-    val context = LocalContext.current
-    val layoutState = remember(navidrome) { NavidromeLayoutState.from(navidrome) }
-    val visibleItems = remember(layoutState) { navidromeLayout.visibleItems(layoutState) }
-    val sections = remember(layoutState, context) { navidromeLayout.buildSections(layoutState, context) }
-
-    fun isFocused(item: NavidromeItem): Boolean =
-        uiState.focusedIndex == navidromeLayout.focusIndexOf(item, layoutState)
-
-    SectionPaneLayout(
-        items = visibleItems,
-        sections = sections,
-        focusedIndex = uiState.focusedIndex,
-        focusToListIndex = { navidromeLayout.focusToListIndex(it, layoutState) },
-        itemKey = { it.key },
-        isNavItem = { false },
-        isHeader = { it is NavidromeItem.Header },
-        onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-        modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) { item ->
-        when (item) {
-            is NavidromeItem.Header -> GroupHeader(stringResource(item.titleRes))
-
-            is NavidromeItem.MusicServer -> NavigationPreference(
-                icon = Icons.Default.Dns,
-                title = stringResource(item.labelRes),
-                subtitle = navidrome.serverUrl.ifBlank {
-                    stringResource(R.string.settings_navidrome_server_unconfigured)
-                },
-                isFocused = isFocused(item),
-                onClick = { viewModel.startNavidromeConfig() }
-            )
-
-            is NavidromeItem.Account -> ActionPreference(
-                icon = if (navidrome.isSignedIn) Icons.AutoMirrored.Filled.Logout else Icons.Default.Login,
-                title = if (navidrome.isSignedIn) {
-                    stringResource(R.string.settings_navidrome_account_sign_out)
-                } else {
-                    stringResource(R.string.settings_navidrome_account_sign_in)
-                },
-                subtitle = accountSubtitle(context, navidrome),
-                isFocused = isFocused(item),
-                isDangerous = navidrome.isSignedIn,
-                onClick = {
-                    if (navidrome.isSignedIn) viewModel.requestNavidromeSignOut()
-                    else viewModel.showNavidromeLoginForm()
-                }
-            )
-
-            is NavidromeItem.Connection -> ActionPreference(
-                icon = Icons.Default.Sync,
-                title = stringResource(item.labelRes),
-                subtitle = connectionSubtitle(context, navidrome),
-                isFocused = isFocused(item),
-                isEnabled = navidrome.connectionStatus != NavidromeConnectionStatus.CHECKING,
-                iconTint = if (navidrome.connectionStatus == NavidromeConnectionStatus.FAILED) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    null
-                },
-                spinIcon = navidrome.connectionStatus == NavidromeConnectionStatus.CHECKING,
-                onClick = { viewModel.checkNavidromeConnection() }
-            )
-        }
+        else -> SettingsSectionPane(navidromeSettings, uiState, viewModel)
     }
 }

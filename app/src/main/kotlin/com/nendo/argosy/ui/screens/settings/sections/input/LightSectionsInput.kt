@@ -1,14 +1,10 @@
 package com.nendo.argosy.ui.screens.settings.sections.input
 
 import com.nendo.argosy.core.input.SoundType
-import com.nendo.argosy.data.preferences.MediaStreamingQuality
-import com.nendo.argosy.data.preferences.NotOnDeviceAction
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
-import com.nendo.argosy.ui.input.stepOption
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.rommConfigIndices
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
 import com.nendo.argosy.ui.screens.settings.sections.biosItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.biosSections
@@ -16,19 +12,9 @@ import com.nendo.argosy.ui.screens.settings.delegates.EmulatorOptionAdjust
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorOptionsRow
 import com.nendo.argosy.ui.screens.settings.sections.emulatorOptionsRowAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.emulatorOptionsSections
-import com.nendo.argosy.ui.screens.settings.sections.RomMLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.JellyfinItem
-import com.nendo.argosy.ui.screens.settings.sections.JellyfinLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.jellyfinItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.jellyfinSections
-import com.nendo.argosy.ui.screens.settings.sections.RomMItem
-import com.nendo.argosy.ui.screens.settings.sections.rommItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.rommSections
-import com.nendo.argosy.ui.screens.settings.sections.socialSections
 import com.nendo.argosy.ui.screens.settings.sections.SteamItem
 import com.nendo.argosy.ui.screens.settings.sections.steamItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.steamSections
-import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersSections
 
 internal class LightSectionsInput(
     private val viewModel: SettingsViewModel
@@ -59,9 +45,7 @@ internal class LightSectionsInput(
         return when (state.currentSection) {
             SettingsSection.ACCOUNTS -> handleAccountsLeftRight(direction)
             SettingsSection.BIOS -> handleBiosLeftRight(direction)
-            SettingsSection.ROMM -> handleRomMLeftRight(direction)
             SettingsSection.STEAM_SETTINGS -> handleSteamLeftRight(direction)
-            SettingsSection.JELLYFIN -> handleJellyfinLeftRight(direction)
             SettingsSection.CORE_MANAGEMENT -> handleCoreManagementLeftRight(direction)
             SettingsSection.EMULATOR_OPTIONS -> handleEmulatorOptionsLeftRight(direction)
             else -> InputResult.UNHANDLED
@@ -114,30 +98,6 @@ internal class LightSectionsInput(
         return InputResult.UNHANDLED
     }
 
-    private fun handleRomMLeftRight(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        if (state.server.rommConfiguring && !state.server.rommDevicePairing) {
-            val indices = rommConfigIndices(state.server)
-            if (state.focusedIndex == indices.authMethodIndex) {
-                val methods = com.nendo.argosy.ui.screens.settings.RomMAuthMethod.entries
-                val next = methods[(methods.indexOf(state.server.rommAuthMethod) + direction).mod(methods.size)]
-                viewModel.setRommAuthMethod(next)
-                return InputResult.HANDLED
-            }
-            return InputResult.UNHANDLED
-        }
-        if (state.server.rommConfiguring) return InputResult.UNHANDLED
-        if (rommItemAtFocusIndex(state.focusedIndex, RomMLayoutState.from(state)) == RomMItem.NotOnDevice) {
-            return stepOption(
-                NotOnDeviceAction.entries,
-                state.server.notOnDeviceAction,
-                direction,
-                viewModel::setNotOnDeviceAction
-            )
-        }
-        return InputResult.UNHANDLED
-    }
-
     private fun handleSteamLeftRight(direction: Int): InputResult {
         val state = viewModel.uiState.value
         if (steamItemAtFocusIndex(state.focusedIndex, state.steam) == SteamItem.GameNativeLibrary &&
@@ -146,26 +106,6 @@ internal class LightSectionsInput(
             return InputResult.HANDLED
         }
         return InputResult.UNHANDLED
-    }
-
-    private fun handleJellyfinLeftRight(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        if (state.jellyfin.configuring || state.jellyfin.showLoginForm) return InputResult.UNHANDLED
-        val layoutState = JellyfinLayoutState.from(state)
-        when (jellyfinItemAtFocusIndex(state.focusedIndex, layoutState)) {
-            JellyfinItem.StreamingQuality -> return stepOption(
-                MediaStreamingQuality.entries,
-                state.jellyfin.streamingQuality,
-                direction,
-                viewModel::setJellyfinStreamingQuality
-            )
-            JellyfinItem.AudioLanguage -> viewModel.cycleJellyfinAudioLanguage(direction)
-            JellyfinItem.Subtitles -> viewModel.cycleJellyfinSubtitleMode(direction)
-            JellyfinItem.SubtitleLanguage -> viewModel.cycleJellyfinSubtitleLanguage(direction)
-            JellyfinItem.DownloadQuality -> viewModel.cycleJellyfinDownloadQuality(direction)
-            else -> return InputResult.UNHANDLED
-        }
-        return InputResult.HANDLED
     }
 
     private fun handleCoreManagementLeftRight(direction: Int): InputResult {
@@ -177,15 +117,7 @@ internal class LightSectionsInput(
         val state = viewModel.uiState.value
         val sections = when (state.currentSection) {
             SettingsSection.BIOS -> biosSections(state.bios.platformGroups, state.bios.expandedPlatformIndex)
-            SettingsSection.ROMM -> rommSections(RomMLayoutState.from(state))
             SettingsSection.STEAM_SETTINGS -> steamSections(state.steam)
-            SettingsSection.JELLYFIN -> if (state.jellyfin.configuring || state.jellyfin.showLoginForm) {
-                return InputResult.HANDLED
-            } else {
-                jellyfinSections(JellyfinLayoutState.from(state))
-            }
-            SettingsSection.SOCIAL -> socialSections(hasAvatarDoodle = state.social.avatarDoodle != null)
-            SettingsSection.METADATA_PROVIDERS -> metadataProvidersSections(state)
             SettingsSection.EMULATOR_OPTIONS -> emulatorOptionsSections(state.emulatorOptions)
             else -> return InputResult.HANDLED
         }

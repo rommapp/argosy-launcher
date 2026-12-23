@@ -36,6 +36,16 @@ internal fun <T> resourceLabel(labelRes: (T) -> Int): (Context, T) -> String =
 internal fun SettingsUiState.pickerTokenFor(rowKey: String): Int =
     if (enumPickerKey == rowKey) enumPickerToken else 0
 
+internal class ActionStatus(
+    @StringRes val titleRes: Int? = null,
+    val icon: ImageVector? = null,
+    val isEnabled: Boolean = true,
+    val isDangerous: Boolean = false,
+    val isBusy: Boolean = false,
+    val hasFailed: Boolean = false,
+    val confirmResult: InputResult = InputResult.HANDLED
+)
+
 /**
  * One entry of a settings section list. [key] is unique within its section.
  */
@@ -317,6 +327,23 @@ internal sealed class SettingsRow(
         override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult {
             perform(viewModel)
             return confirmResult
+        }
+    }
+
+    class StatusAction(
+        key: String,
+        @StringRes labelRes: Int,
+        val status: (SettingsUiState) -> ActionStatus,
+        val perform: (SettingsViewModel, SettingsUiState) -> Unit,
+        val subtitle: SettingsRowText? = null,
+        val trailingText: SettingsRowText? = null,
+        visibleWhen: (SettingsUiState) -> Boolean = { true }
+    ) : SettingsRow(key, labelRes, visibleWhen) {
+        override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult {
+            val current = status(state)
+            if (!current.isEnabled) return InputResult.handled(SoundType.SILENT)
+            perform(viewModel, state)
+            return current.confirmResult
         }
     }
 

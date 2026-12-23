@@ -1,8 +1,7 @@
 package com.nendo.argosy.ui.screens.settings
 
-import com.nendo.argosy.ui.screens.settings.sections.MetadataProvidersItem
-import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.focusableKeys
+import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersSettings
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,9 +18,9 @@ class MetadataProvidersFocusTest {
 
     @Test
     fun `every row of the default section is reachable`() {
-        assertEquals(7, metadataProvidersMaxFocusIndex(defaultState))
-        assertEquals(MetadataProvidersItem.IgdbClientId, metadataProvidersItemAtFocusIndex(0, defaultState))
-        assertEquals(MetadataProvidersItem.ScanForGames, metadataProvidersItemAtFocusIndex(7, defaultState))
+        assertEquals(7, metadataProvidersSettings.layout.maxFocusIndex(defaultState))
+        assertEquals("igdbClientId", metadataProvidersSettings.focusableKeys(defaultState)[0])
+        assertEquals("scanForGames", metadataProvidersSettings.focusableKeys(defaultState)[7])
     }
 
     @Test
@@ -29,7 +28,7 @@ class MetadataProvidersFocusTest {
         val entered = SettingsUiState(focusedIndex = 5).pushedSection(SettingsSection.METADATA_PROVIDERS)
 
         assertEquals(0, entered.focusedIndex)
-        assertEquals(MetadataProvidersItem.IgdbClientId, metadataProvidersItemAtFocusIndex(0, entered))
+        assertEquals("igdbClientId", metadataProvidersSettings.focusedRow(entered)?.key)
     }
 
     @Test

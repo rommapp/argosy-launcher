@@ -29,24 +29,21 @@ import com.nendo.argosy.ui.screens.settings.sections.controlsGuideSettings
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsSettings
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailVisibilityOf
 import com.nendo.argosy.ui.screens.settings.sections.presentationSettings
-import com.nendo.argosy.ui.screens.settings.sections.JellyfinLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
-import com.nendo.argosy.ui.screens.settings.sections.RomMItem
-import com.nendo.argosy.ui.screens.settings.sections.RomMLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.SocialLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.aboutSettings
-import com.nendo.argosy.ui.screens.settings.sections.jellyfinLayout
-import com.nendo.argosy.ui.screens.settings.sections.NavidromeLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.navidromeLayout
-import com.nendo.argosy.ui.screens.settings.sections.MetadataProvidersLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersLayout
+import com.nendo.argosy.ui.screens.settings.sections.hasRommConnection
+import com.nendo.argosy.ui.screens.settings.sections.jellyfinFormOpen
+import com.nendo.argosy.ui.screens.settings.sections.jellyfinSettings
+import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersSettings
+import com.nendo.argosy.ui.screens.settings.sections.navidromeFormOpen
+import com.nendo.argosy.ui.screens.settings.sections.navidromeSettings
 import com.nendo.argosy.ui.screens.settings.sections.permissionsLayout
-import com.nendo.argosy.ui.screens.settings.sections.raLayout
-import com.nendo.argosy.ui.screens.settings.sections.rommFocusIndexOf
-import com.nendo.argosy.ui.screens.settings.sections.rommLayout
+import com.nendo.argosy.ui.screens.settings.sections.raFormOpen
+import com.nendo.argosy.ui.screens.settings.sections.raSettings
+import com.nendo.argosy.ui.screens.settings.sections.rommSettings
+import com.nendo.argosy.ui.screens.settings.sections.rommSyncSettingsRow
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
-import com.nendo.argosy.ui.screens.settings.sections.socialLayout
+import com.nendo.argosy.ui.screens.settings.sections.socialSettings
 import com.nendo.argosy.ui.screens.settings.sections.syncSettingsList
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioCustomizeSoundsRow
@@ -131,8 +128,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.ROMM -> SettingsSearchSource.Rows(
         section = SettingsSection.ROMM,
         path = listOf(R.string.settings_search_crumb_romm),
-        layout = rommLayout,
-        stateOf = { RomMLayoutState.from(it) },
+        layout = rommSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         reachable = { !it.server.rommConfiguring },
         open = { it.navigateToSection(SettingsSection.ROMM) }
@@ -151,9 +148,9 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         layout = syncSettingsList.layout,
         stateOf = { it },
         keyOf = { it.key },
-        reachable = { RomMLayoutState.from(it).isConnected && !it.server.rommConfiguring },
+        reachable = { hasRommConnection(it.server) && !it.server.rommConfiguring },
         open = { vm ->
-            val parentFocus = rommFocusIndexOf(RomMItem.SyncSettings, RomMLayoutState.from(vm.uiState.value))
+            val parentFocus = rommSettings.layout.focusIndexOf(rommSyncSettingsRow, vm.uiState.value)
             vm.navigateToSection(SettingsSection.ROMM)
             vm.setFocusIndex(parentFocus)
             vm.navigateToSection(SettingsSection.SYNC_SETTINGS)
@@ -163,36 +160,36 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.JELLYFIN -> SettingsSearchSource.Rows(
         section = SettingsSection.JELLYFIN,
         path = listOf(R.string.settings_search_crumb_jellyfin),
-        layout = jellyfinLayout,
-        stateOf = { JellyfinLayoutState.from(it) },
+        layout = jellyfinSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
-        reachable = { !it.jellyfin.configuring && !it.jellyfin.showLoginForm },
+        reachable = { !jellyfinFormOpen(it) },
         open = { it.navigateToSection(SettingsSection.JELLYFIN) }
     )
     SettingsSection.NAVIDROME -> SettingsSearchSource.Rows(
         section = SettingsSection.NAVIDROME,
         path = listOf(R.string.settings_navidrome_search_crumb),
-        layout = navidromeLayout,
-        stateOf = { NavidromeLayoutState.from(it) },
+        layout = navidromeSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
-        reachable = { !it.navidrome.configuring && !it.navidrome.showLoginForm },
+        reachable = { !navidromeFormOpen(it) },
         open = { it.navigateToSection(SettingsSection.NAVIDROME) }
     )
     SettingsSection.NETWORK_BLUETOOTH -> SettingsSearchSource.NotSearchable(SettingsSection.NETWORK_BLUETOOTH)
     SettingsSection.RETRO_ACHIEVEMENTS -> SettingsSearchSource.Rows(
         section = SettingsSection.RETRO_ACHIEVEMENTS,
         path = listOf(R.string.settings_search_crumb_retroachievements),
-        layout = raLayout,
-        stateOf = { RALayoutState.from(it) },
+        layout = raSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
-        reachable = { !it.retroAchievements.showLoginForm },
+        reachable = { !raFormOpen(it) },
         open = { it.navigateToSection(SettingsSection.RETRO_ACHIEVEMENTS) }
     )
     SettingsSection.METADATA_PROVIDERS -> SettingsSearchSource.Rows(
         section = SettingsSection.METADATA_PROVIDERS,
         path = listOf(R.string.settings_metadata_search_crumb),
-        layout = metadataProvidersLayout,
-        stateOf = { MetadataProvidersLayoutState.from(it) },
+        layout = metadataProvidersSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         reachable = { it.metadataProviders.igdbEditor == null },
         open = { it.navigateToSection(SettingsSection.METADATA_PROVIDERS) }
@@ -484,8 +481,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.SOCIAL ->SettingsSearchSource.Rows(
         section = SettingsSection.SOCIAL,
         path = listOf(R.string.settings_search_crumb_social),
-        layout = socialLayout,
-        stateOf = { SocialLayoutState.from(it) },
+        layout = socialSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.SOCIAL) }
     )

@@ -98,12 +98,10 @@ import com.nendo.argosy.ui.screens.settings.sections.AccountsSection
 import com.nendo.argosy.ui.screens.settings.sections.BiosSection
 import com.nendo.argosy.ui.screens.settings.sections.BiosDownloadFailureModal
 import com.nendo.argosy.ui.screens.settings.sections.DistributeResultModal
-import com.nendo.argosy.ui.screens.settings.sections.RomMItem
-import com.nendo.argosy.ui.screens.settings.sections.RomMLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.rommFocusIndexOf
-import com.nendo.argosy.ui.screens.settings.sections.raFocusIndexOf
-import com.nendo.argosy.ui.screens.settings.sections.RAItem
-import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
+import com.nendo.argosy.ui.screens.settings.sections.rommSettings
+import com.nendo.argosy.ui.screens.settings.sections.rommSyncLibraryRow
+import com.nendo.argosy.ui.screens.settings.sections.raSettings
+import com.nendo.argosy.ui.screens.settings.sections.raWebApiKeyRow
 import com.nendo.argosy.ui.screens.settings.sections.DriversSection
 import com.nendo.argosy.ui.screens.settings.sections.AmbientLedSection
 import com.nendo.argosy.ui.screens.settings.sections.AudioSection
@@ -218,10 +216,10 @@ fun SettingsScreen(
                 when (initialAction) {
                     "rommConfig" -> viewModel.startRommConfig()
                     "syncLibrary" -> viewModel.setFocusIndex(
-                        rommFocusIndexOf(RomMItem.SyncLibrary, RomMLayoutState.from(viewModel.uiState.value))
+                        rommSettings.layout.focusIndexOf(rommSyncLibraryRow, viewModel.uiState.value)
                     )
                     SETTINGS_ACTION_RA_WEB_API_KEY ->
-                        raFocusIndexOf(RAItem.WebApiKey, RALayoutState.from(viewModel.uiState.value))
+                        raSettings.layout.focusIndexOf(raWebApiKeyRow, viewModel.uiState.value)
                             .takeIf { it >= 0 }
                             ?.let(viewModel::setFocusIndex)
                 }

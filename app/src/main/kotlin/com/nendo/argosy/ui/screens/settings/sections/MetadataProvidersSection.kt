@@ -1,11 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -14,14 +9,12 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.components.ActionPreference
-import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.IgdbConnectionStatus
 import com.nendo.argosy.ui.screens.settings.IgdbCredentialField
 import com.nendo.argosy.ui.screens.settings.MetadataProvidersState
@@ -29,78 +22,151 @@ import com.nendo.argosy.ui.screens.settings.RescanNotice
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.primitives.GroupHeader
-import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
-import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
-import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
-import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
+import com.nendo.argosy.ui.screens.settings.menu.ActionStatus
+import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
+import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
 
-internal sealed class MetadataProvidersItem(val key: String, val section: String) {
-    val isFocusable: Boolean get() = this is SearchableSetting
-
-    class Header(key: String, section: String, @StringRes val titleRes: Int) : MetadataProvidersItem(key, section)
-
-    sealed class Row(
-        key: String,
-        section: String,
-        @StringRes override val labelRes: Int
-    ) : MetadataProvidersItem(key, section), SearchableSetting
-
-    data object IgdbClientId : Row("igdbClientId", "igdb", R.string.settings_metadata_igdb_client_id_title)
-    data object IgdbSecret : Row("igdbSecret", "igdb", R.string.settings_metadata_igdb_secret_title)
-    data object IgdbStatus : Row("igdbStatus", "igdb", R.string.settings_metadata_igdb_status_title)
-    data object RaWebApiKey : Row("metadataRaWebApiKey", "ra", R.string.settings_metadata_ra_key_title)
-    data object Hasheous : Row("hasheous", "free", R.string.settings_metadata_hasheous_title)
-    data object LibretroThumbnails : Row("libretroThumbnails", "free", R.string.settings_metadata_thumbnails_title)
-    data object Refresh : Row("refreshMetadata", "library", R.string.settings_metadata_refresh_title)
-    data object ScanForGames : Row("scanForGames", "library", R.string.settings_metadata_scan_title)
-    data object MissingRoms : Row("missingRoms", "library", R.string.settings_metadata_missing_title)
-
-    companion object {
-        val ALL: List<MetadataProvidersItem>
-            get() = listOf(
-                Header("igdbHeader", "igdb", R.string.settings_metadata_section_igdb),
-                IgdbClientId, IgdbSecret, IgdbStatus,
-                Header("raHeader", "ra", R.string.settings_metadata_section_ra),
-                RaWebApiKey,
-                Header("freeHeader", "free", R.string.settings_metadata_section_free),
-                Hasheous, LibretroThumbnails,
-                Header("libraryHeader", "library", R.string.settings_metadata_section_library),
-                Refresh, ScanForGames, MissingRoms
+internal val metadataProvidersSettings = SettingsSectionList(
+    spacedGroups = true,
+    compactHeadings = true,
+    focusesOnTouch = true,
+    groups = listOf(
+        SettingsGroup(
+            key = "igdb",
+            titleRes = R.string.settings_metadata_section_igdb,
+            items = igdbRows()
+        ),
+        SettingsGroup(
+            key = "ra",
+            titleRes = R.string.settings_metadata_section_ra,
+            items = listOf(
+                SettingsRow.Action(
+                    key = "metadataRaWebApiKey",
+                    labelRes = R.string.settings_metadata_ra_key_title,
+                    icon = Icons.Default.Key,
+                    perform = { it.raDelegate.openWebApiKeyEditor() },
+                    subtitle = { stringResource(R.string.settings_metadata_ra_key_subtitle) },
+                    trailingText = { raWebApiKeyValue(it.retroAchievements) },
+                    focusesOnTap = true,
+                    confirmResult = InputResult.handled(SoundType.OPEN_MODAL)
+                )
             )
-    }
-}
-
-internal data class MetadataProvidersLayoutState(val missingCount: Int = 0) {
-    companion object {
-        fun from(state: SettingsUiState) = MetadataProvidersLayoutState(state.missingRoms.games.size)
-    }
-}
-
-internal val metadataProvidersLayout = SettingsLayout<MetadataProvidersItem, MetadataProvidersLayoutState>(
-    allItems = MetadataProvidersItem.ALL,
-    isFocusable = { it.isFocusable },
-    visibleWhen = { item, state -> item != MetadataProvidersItem.MissingRoms || state.missingCount > 0 },
-    sectionOf = { it.section },
-    sectionTitleRes = {
-        when (it) {
-            "igdb" -> R.string.settings_metadata_section_igdb
-            "ra" -> R.string.settings_metadata_section_ra
-            "free" -> R.string.settings_metadata_section_free
-            "library" -> R.string.settings_metadata_section_library
-            else -> null
-        }
-    }
+        ),
+        SettingsGroup(
+            key = "free",
+            titleRes = R.string.settings_metadata_section_free,
+            items = freeSourceRows()
+        ),
+        SettingsGroup(
+            key = "library",
+            titleRes = R.string.settings_metadata_section_library,
+            items = libraryRows()
+        )
+    )
 )
 
-internal fun metadataProvidersItemAtFocusIndex(index: Int, state: SettingsUiState): MetadataProvidersItem? =
-    metadataProvidersLayout.itemAtFocusIndex(index, MetadataProvidersLayoutState.from(state))
+private fun igdbRows(): List<SettingsRow> = listOf(
+    SettingsRow.Action(
+        key = "igdbClientId",
+        labelRes = R.string.settings_metadata_igdb_client_id_title,
+        icon = Icons.Default.Badge,
+        perform = { it.metadataProvidersDelegate.openEditor(IgdbCredentialField.CLIENT_ID) },
+        subtitle = { stringResource(R.string.settings_metadata_igdb_client_id_subtitle) },
+        trailingText = {
+            it.metadataProviders.igdbClientId.ifBlank { stringResource(R.string.settings_metadata_value_not_set) }
+        },
+        focusesOnTap = true,
+        confirmResult = InputResult.handled(SoundType.OPEN_MODAL)
+    ),
+    SettingsRow.Action(
+        key = "igdbSecret",
+        labelRes = R.string.settings_metadata_igdb_secret_title,
+        icon = Icons.Default.Key,
+        perform = { it.metadataProvidersDelegate.openEditor(IgdbCredentialField.SECRET) },
+        subtitle = { stringResource(R.string.settings_metadata_igdb_secret_subtitle) },
+        trailingText = { secretValue(it.metadataProviders) },
+        focusesOnTap = true,
+        confirmResult = InputResult.handled(SoundType.OPEN_MODAL)
+    ),
+    SettingsRow.StatusAction(
+        key = "igdbStatus",
+        labelRes = R.string.settings_metadata_igdb_status_title,
+        status = { state ->
+            val providers = state.metadataProviders
+            ActionStatus(
+                icon = Icons.Default.Wifi,
+                isEnabled = providers.igdbConfigured && providers.igdbStatus != IgdbConnectionStatus.CHECKING
+            )
+        },
+        perform = { vm, _ -> vm.metadataProvidersDelegate.verifyStored(vm.viewModelScope) },
+        subtitle = { stringResource(R.string.settings_metadata_igdb_status_subtitle) },
+        trailingText = { stringResource(it.metadataProviders.igdbStatus.labelRes()) }
+    )
+)
 
-internal fun metadataProvidersMaxFocusIndex(state: SettingsUiState): Int =
-    metadataProvidersLayout.maxFocusIndex(MetadataProvidersLayoutState.from(state))
+private fun freeSourceRows(): List<SettingsRow> = listOf(
+    SettingsRow.Toggle(
+        key = "hasheous",
+        labelRes = R.string.settings_metadata_hasheous_title,
+        isOn = { it.metadataProviders.hasheousEnabled },
+        change = { vm, on -> vm.metadataProvidersDelegate.setHasheousEnabled(vm.viewModelScope, on) },
+        subtitle = { stringResource(R.string.settings_metadata_hasheous_subtitle) },
+        confirmResult = { InputResult.toggled(it) }
+    ),
+    SettingsRow.Toggle(
+        key = "libretroThumbnails",
+        labelRes = R.string.settings_metadata_thumbnails_title,
+        isOn = { it.metadataProviders.libretroThumbnailsEnabled },
+        change = { vm, on -> vm.metadataProvidersDelegate.setLibretroThumbnailsEnabled(vm.viewModelScope, on) },
+        subtitle = { stringResource(R.string.settings_metadata_thumbnails_subtitle) },
+        confirmResult = { InputResult.toggled(it) }
+    )
+)
 
-internal fun metadataProvidersSections(state: SettingsUiState) =
-    metadataProvidersLayout.buildSections(MetadataProvidersLayoutState.from(state))
+private fun libraryRows(): List<SettingsRow> = listOf(
+    SettingsRow.StatusAction(
+        key = "refreshMetadata",
+        labelRes = R.string.settings_metadata_refresh_title,
+        status = { state ->
+            ActionStatus(
+                icon = Icons.Default.Refresh,
+                isEnabled = !state.metadataProviders.jobRunning,
+                isBusy = state.metadataProviders.refreshRunning
+            )
+        },
+        perform = { vm, _ -> vm.metadataProvidersDelegate.refresh() },
+        subtitle = { refreshSubtitle(it.metadataProviders) }
+    ),
+    SettingsRow.StatusAction(
+        key = "scanForGames",
+        labelRes = R.string.settings_metadata_scan_title,
+        status = { state ->
+            val providers = state.metadataProviders
+            ActionStatus(
+                icon = Icons.Default.FolderOpen,
+                isEnabled = providers.romFolderSet && !providers.jobRunning,
+                isBusy = providers.rescanRunning,
+                confirmResult = InputResult.handled(SoundType.OPEN_MODAL)
+            )
+        },
+        perform = { vm, _ -> vm.metadataProvidersDelegate.openScanChooser() },
+        subtitle = { scanSubtitle(it.metadataProviders) }
+    ),
+    SettingsRow.Action(
+        key = "missingRoms",
+        labelRes = R.string.settings_metadata_missing_title,
+        icon = Icons.Default.ErrorOutline,
+        perform = { it.navigateToSection(SettingsSection.MISSING_ROMS) },
+        subtitle = {
+            val missing = it.missingRoms.games.size
+            pluralStringResource(R.plurals.settings_metadata_missing_subtitle, missing, missing)
+        },
+        focusesOnTap = true,
+        visibleWhen = { it.missingRoms.games.isNotEmpty() }
+    )
+)
 
 @StringRes
 internal fun IgdbConnectionStatus.labelRes(): Int = when (this) {
@@ -114,121 +180,7 @@ internal fun IgdbConnectionStatus.labelRes(): Int = when (this) {
 @Composable
 fun MetadataProvidersSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val providers = uiState.metadataProviders
-    val missingCount = uiState.missingRoms.games.size
-    val context = LocalContext.current
-    val layoutState = remember(missingCount) { MetadataProvidersLayoutState(missingCount) }
-    val visibleItems = remember(layoutState) { metadataProvidersLayout.visibleItems(layoutState) }
-    val sections = remember(context, layoutState) { metadataProvidersLayout.buildSections(layoutState, context) }
-
-    fun isFocused(item: MetadataProvidersItem): Boolean =
-        uiState.focusedIndex == metadataProvidersLayout.focusIndexOf(item, layoutState)
-
-    fun focusThen(item: MetadataProvidersItem, action: () -> Unit) {
-        viewModel.setFocusIndex(metadataProvidersLayout.focusIndexOf(item, layoutState))
-        action()
-    }
-
-    SectionPaneLayout(
-        items = visibleItems,
-        sections = sections,
-        focusedIndex = uiState.focusedIndex,
-        focusToListIndex = { metadataProvidersLayout.focusToListIndex(it, layoutState) },
-        itemKey = { it.key },
-        isNavItem = { false },
-        isHeader = { it is MetadataProvidersItem.Header },
-        onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-        modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) { item ->
-        when (item) {
-            is MetadataProvidersItem.Header -> {
-                if (item.key != "igdbHeader") Spacer(modifier = Modifier.height(Dimens.spacingSm))
-                GroupHeader(stringResource(item.titleRes))
-            }
-            is MetadataProvidersItem.IgdbClientId -> ActionPreference(
-                icon = Icons.Default.Badge,
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_metadata_igdb_client_id_subtitle),
-                trailingText = providers.igdbClientId.ifBlank { stringResource(R.string.settings_metadata_value_not_set) },
-                isFocused = isFocused(item),
-                onClick = { focusThen(item) { viewModel.openIgdbEditor(IgdbCredentialField.CLIENT_ID) } }
-            )
-            is MetadataProvidersItem.IgdbSecret -> ActionPreference(
-                icon = Icons.Default.Key,
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_metadata_igdb_secret_subtitle),
-                trailingText = secretValue(providers),
-                isFocused = isFocused(item),
-                onClick = { focusThen(item) { viewModel.openIgdbEditor(IgdbCredentialField.SECRET) } }
-            )
-            is MetadataProvidersItem.IgdbStatus -> ActionPreference(
-                icon = Icons.Default.Wifi,
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_metadata_igdb_status_subtitle),
-                trailingText = stringResource(providers.igdbStatus.labelRes()),
-                isFocused = isFocused(item),
-                isEnabled = providers.igdbConfigured && providers.igdbStatus != IgdbConnectionStatus.CHECKING,
-                onClick = { focusThen(item) { viewModel.verifyIgdbCredentials() } }
-            )
-            is MetadataProvidersItem.RaWebApiKey -> ActionPreference(
-                icon = Icons.Default.Key,
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_metadata_ra_key_subtitle),
-                trailingText = raWebApiKeyValue(uiState.retroAchievements),
-                isFocused = isFocused(item),
-                onClick = { focusThen(item) { viewModel.openRAWebApiKeyEditor() } }
-            )
-            is MetadataProvidersItem.Hasheous -> SwitchPreference(
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_metadata_hasheous_subtitle),
-                isEnabled = providers.hasheousEnabled,
-                isFocused = isFocused(item),
-                onToggle = { enabled -> focusThen(item) { viewModel.setHasheousEnabled(enabled) } }
-            )
-            is MetadataProvidersItem.LibretroThumbnails -> SwitchPreference(
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_metadata_thumbnails_subtitle),
-                isEnabled = providers.libretroThumbnailsEnabled,
-                isFocused = isFocused(item),
-                onToggle = { enabled -> focusThen(item) { viewModel.setLibretroThumbnailsEnabled(enabled) } }
-            )
-            is MetadataProvidersItem.Refresh -> ActionPreference(
-                icon = Icons.Default.Refresh,
-                title = stringResource(item.labelRes),
-                subtitle = if (providers.refreshRunning) {
-                    pluralStringResource(
-                        R.plurals.settings_metadata_refresh_progress,
-                        providers.refreshTotal,
-                        providers.refreshEvaluated,
-                        providers.refreshTotal
-                    )
-                } else {
-                    stringResource(R.string.settings_metadata_refresh_subtitle)
-                },
-                isFocused = isFocused(item),
-                isEnabled = !providers.jobRunning,
-                spinIcon = providers.refreshRunning,
-                onClick = { focusThen(item) { viewModel.refreshLocalMetadata() } }
-            )
-            is MetadataProvidersItem.ScanForGames -> ActionPreference(
-                icon = Icons.Default.FolderOpen,
-                title = stringResource(item.labelRes),
-                subtitle = scanSubtitle(providers),
-                isFocused = isFocused(item),
-                isEnabled = providers.romFolderSet && !providers.jobRunning,
-                spinIcon = providers.rescanRunning,
-                onClick = { focusThen(item) { viewModel.openScanChooser() } }
-            )
-            is MetadataProvidersItem.MissingRoms -> ActionPreference(
-                icon = Icons.Default.ErrorOutline,
-                title = stringResource(item.labelRes),
-                subtitle = pluralStringResource(R.plurals.settings_metadata_missing_subtitle, missingCount, missingCount),
-                isFocused = isFocused(item),
-                onClick = { focusThen(item) { viewModel.navigateToSection(SettingsSection.MISSING_ROMS) } }
-            )
-        }
-    }
-
+    SettingsSectionPane(metadataProvidersSettings, uiState, viewModel)
     ScanForGamesModal(
         visible = providers.showScanChooser,
         focusIndex = providers.scanChooserFocus,
@@ -237,6 +189,18 @@ fun MetadataProvidersSection(uiState: SettingsUiState, viewModel: SettingsViewMo
         onChoose = { viewModel.chooseScanMode(it) },
         onDismiss = { viewModel.closeScanChooser() }
     )
+}
+
+@Composable
+private fun refreshSubtitle(providers: MetadataProvidersState): String = if (providers.refreshRunning) {
+    pluralStringResource(
+        R.plurals.settings_metadata_refresh_progress,
+        providers.refreshTotal,
+        providers.refreshEvaluated,
+        providers.refreshTotal
+    )
+} else {
+    stringResource(R.string.settings_metadata_refresh_subtitle)
 }
 
 @Composable

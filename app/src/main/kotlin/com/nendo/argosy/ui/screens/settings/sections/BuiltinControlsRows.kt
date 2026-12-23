@@ -4,14 +4,12 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -34,7 +32,6 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.inPlatformContext
 import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
-import com.nendo.argosy.ui.screens.settings.menu.SettingsItem
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRowText
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
@@ -62,7 +59,6 @@ import com.nendo.argosy.ui.screens.settings.routeShowInputMappingModal
 import com.nendo.argosy.ui.screens.settings.routeStepControllerType
 import com.nendo.argosy.ui.screens.settings.routeUpdatePlatformControlSetting
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 private const val PANEL_WIDTH_STEP = 5
 private const val PANEL_SIDE_LEFT = "Left"
@@ -97,17 +93,13 @@ private enum class PlatformControl(
 }
 
 internal val builtinControlsSettings = SettingsSectionList(
+    spacedGroups = true,
     groups = listOf(
-        controlsGroup(
-            key = "controllers",
-            titleRes = R.string.settings_builtin_controls_section_controllers,
-            rows = controllerRows(),
-            isFirst = true
-        ),
-        controlsGroup("sticks", R.string.settings_builtin_controls_section_sticks, stickRows()),
-        controlsGroup("hotkeys", R.string.settings_builtin_controls_section_hotkeys, hotkeyRows()),
-        controlsGroup("speedrun", R.string.settings_builtin_controls_section_speedrun, speedrunRows()),
-        controlsGroup("touchControls", R.string.settings_builtin_controls_section_touch, builtinTouchRows())
+        SettingsGroup("controllers", R.string.settings_builtin_controls_section_controllers, controllerRows()),
+        SettingsGroup("sticks", R.string.settings_builtin_controls_section_sticks, stickRows()),
+        SettingsGroup("hotkeys", R.string.settings_builtin_controls_section_hotkeys, hotkeyRows()),
+        SettingsGroup("speedrun", R.string.settings_builtin_controls_section_speedrun, speedrunRows()),
+        SettingsGroup("touchControls", R.string.settings_builtin_controls_section_touch, builtinTouchRows())
     )
 )
 
@@ -120,20 +112,6 @@ internal fun globalControlsState(state: SettingsUiState): SettingsUiState {
     val controls = state.builtinControls.inPlatformContext(platformSlug = null, hasControlOverrides = false)
     return state.copy(builtinControls = controls.copy(controllerPorts = emptyList()))
 }
-
-private fun controlsGroup(
-    key: String,
-    @StringRes titleRes: Int,
-    rows: List<SettingsRow>,
-    isFirst: Boolean = false
-) = SettingsGroup(
-    key = key,
-    titleRes = titleRes,
-    drawsHeading = false,
-    items = listOf<SettingsItem>(
-        SettingsItem.Display(key = "${key}Header", content = { ControlsHeading(titleRes, spaceAbove = !isFirst) })
-    ) + rows
-)
 
 private fun controllerRows(): List<SettingsRow> = listOf(
     SettingsRow.Link(
@@ -417,19 +395,4 @@ private fun controllerOrderSubtitle(assigned: Int): String? = if (assigned > 0) 
     pluralStringResource(R.plurals.settings_builtin_controls_order_assigned, assigned, assigned)
 } else {
     null
-}
-
-@Composable
-private fun ControlsHeading(@StringRes titleRes: Int, spaceAbove: Boolean) {
-    if (spaceAbove) Spacer(modifier = Modifier.height(Dimens.spacingMd))
-    Text(
-        text = stringResource(titleRes).uppercase(),
-        style = MaterialTheme.typography.titleSmall,
-        color = LocalArgosyTheme.current.accentInk,
-        modifier = Modifier.padding(
-            start = Dimens.spacingSm,
-            top = Dimens.spacingXs,
-            bottom = Dimens.spacingXs
-        )
-    )
 }

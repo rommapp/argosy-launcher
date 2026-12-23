@@ -1,11 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -13,117 +8,118 @@ import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.NotOnDeviceAction
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.subtitleRes
-import com.nendo.argosy.ui.components.ActionPreference
-import com.nendo.argosy.ui.components.NavigationPreference
-import com.nendo.argosy.ui.components.SegmentedPreference
 import com.nendo.argosy.ui.screens.settings.ConnectionStatus
+import com.nendo.argosy.ui.screens.settings.ServerState
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.RomMConfigForm
-import com.nendo.argosy.ui.primitives.GroupHeader
-import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
-import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
-import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
-import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
+import com.nendo.argosy.ui.screens.settings.menu.ActionStatus
+import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
+import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.screens.settings.routeSetNotOnDeviceAction
+import com.nendo.argosy.ui.screens.settings.routeStartRommConfig
+import com.nendo.argosy.ui.screens.settings.routeSyncRomm
 import com.nendo.argosy.util.formatClockDateTime
 
-internal data class RomMLayoutState(
-    val isConnected: Boolean,
-    val isSignedIntoRomM: Boolean,
-    val streamingAvailable: Boolean
-) {
-    companion object {
-        fun from(state: SettingsUiState) = RomMLayoutState(
-            isConnected = state.server.connectionStatus == ConnectionStatus.ONLINE ||
-                state.server.connectionStatus == ConnectionStatus.OFFLINE,
-            isSignedIntoRomM = state.server.rommUrl.isNotBlank(),
-            streamingAvailable = state.server.streamingAvailable
-        )
-    }
-}
-
-internal sealed class RomMItem(
-    val key: String,
-    val section: String,
-    val visibleWhen: (RomMLayoutState) -> Boolean = { true }
-) {
-    val isFocusable: Boolean get() = this is SearchableSetting
-
-    class Header(key: String, section: String, val titleRes: Int) : RomMItem(key, section)
-
-    sealed class Row(
-        key: String,
-        section: String,
-        @StringRes override val labelRes: Int,
-        visibleWhen: (RomMLayoutState) -> Boolean = { true }
-    ) : RomMItem(key, section, visibleWhen), SearchableSetting
-
-    data object RomManager : Row("romManager", "server", R.string.settings_romm_server_title)
-    data object Accounts : Row("rommAccounts", "server", R.string.settings_romm_accounts_title)
-    data object NotOnDevice : Row(
-        "rommNotOnDevice", "server", R.string.stream_setting_not_on_device_title,
-        visibleWhen = { it.streamingAvailable }
-    )
-    data object RomMSignOut : Row(
-        "rommSignOut", "server", R.string.settings_romm_sign_out_title,
-        visibleWhen = { it.isSignedIntoRomM }
-    )
-    data object SyncSettings : Row(
-        "syncSettings", "library", R.string.settings_romm_sync_settings_title,
-        visibleWhen = { it.isConnected }
-    )
-    data object SyncLibrary : Row(
-        "syncLibrary", "library", R.string.settings_romm_sync_library_title,
-        visibleWhen = { it.isConnected }
-    )
-
-    companion object {
-        val ALL: List<RomMItem>
-            get() = listOf(
-                Header("serverHeader", "server", R.string.settings_romm_section_server),
-                RomManager, Accounts, NotOnDevice, RomMSignOut,
-                Header("libraryHeader", "library", R.string.settings_romm_section_library),
-                SyncSettings, SyncLibrary
-            )
-    }
-}
-
-internal val rommLayout = SettingsLayout<RomMItem, RomMLayoutState>(
-    allItems = RomMItem.ALL,
-    isFocusable = { it.isFocusable },
-    visibleWhen = { item, state -> item.visibleWhen(state) },
-    sectionOf = { it.section },
-    sectionTitleRes = {
-        when (it) {
-            "server" -> R.string.settings_romm_section_server
-            "library" -> R.string.settings_romm_section_library
-            else -> null
-        }
-    }
+internal val rommSyncSettingsRow: SettingsRow = SettingsRow.Link(
+    key = "syncSettings",
+    labelRes = R.string.settings_romm_sync_settings_title,
+    icon = Icons.Default.Tune,
+    open = { it.navigateToSection(SettingsSection.SYNC_SETTINGS) },
+    subtitle = { stringResource(R.string.settings_romm_sync_settings_subtitle) },
+    visibleWhen = { hasRommConnection(it.server) }
 )
 
-internal fun rommItemAtFocusIndex(index: Int, state: RomMLayoutState): RomMItem? =
-    rommLayout.itemAtFocusIndex(index, state)
+internal val rommSyncLibraryRow: SettingsRow = SettingsRow.StatusAction(
+    key = "syncLibrary",
+    labelRes = R.string.settings_romm_sync_library_title,
+    status = {
+        ActionStatus(
+            icon = Icons.AutoMirrored.Filled.LibraryBooks,
+            isEnabled = it.server.connectionStatus == ConnectionStatus.ONLINE
+        )
+    },
+    perform = { vm, _ -> routeSyncRomm(vm) },
+    subtitle = { lastSyncText(it) },
+    visibleWhen = { hasRommConnection(it.server) }
+)
 
-internal fun rommSections(state: RomMLayoutState) =
-    rommLayout.buildSections(state)
+internal val rommSettings = SettingsSectionList(
+    spacedGroups = true,
+    compactHeadings = true,
+    groups = listOf(
+        SettingsGroup(
+            key = "server",
+            titleRes = R.string.settings_romm_section_server,
+            items = serverRows()
+        ),
+        SettingsGroup(
+            key = "library",
+            titleRes = R.string.settings_romm_section_library,
+            items = listOf(rommSyncSettingsRow, rommSyncLibraryRow)
+        )
+    )
+)
 
-internal fun rommMaxFocusIndex(state: RomMLayoutState): Int =
-    rommLayout.maxFocusIndex(state)
+private fun serverRows(): List<SettingsRow> = listOf(
+    SettingsRow.Link(
+        key = "romManager",
+        labelRes = R.string.settings_romm_server_title,
+        icon = Icons.Default.Dns,
+        open = ::routeStartRommConfig,
+        subtitle = { serverSubtitle(it.server) }
+    ),
+    SettingsRow.Link(
+        key = "rommAccounts",
+        labelRes = R.string.settings_romm_accounts_title,
+        icon = Icons.Default.ManageAccounts,
+        open = { it.navigateToSection(SettingsSection.ACCOUNTS) },
+        subtitle = { accountsSummary(LocalContext.current, it) }
+    ),
+    SettingsRow.Choice(
+        key = "rommNotOnDevice",
+        labelRes = R.string.stream_setting_not_on_device_title,
+        options = NotOnDeviceAction.entries,
+        optionLabelRes = { it.labelRes },
+        current = { it.server.notOnDeviceAction },
+        change = ::routeSetNotOnDeviceAction,
+        subtitle = { stringResource(it.server.notOnDeviceAction.subtitleRes) },
+        visibleWhen = { it.server.streamingAvailable }
+    ),
+    SettingsRow.StatusAction(
+        key = "rommSignOut",
+        labelRes = R.string.settings_romm_sign_out_title,
+        status = { state ->
+            val signingOut = state.server.rommSigningOut
+            ActionStatus(
+                titleRes = R.string.settings_romm_sign_out_title_busy.takeIf { signingOut },
+                icon = Icons.AutoMirrored.Filled.Logout,
+                isEnabled = !signingOut,
+                isDangerous = true
+            )
+        },
+        perform = { vm, _ -> vm.requestRommSignOut() },
+        subtitle = { state ->
+            state.server.rommUsername.takeIf { it.isNotBlank() }
+                ?.let { stringResource(R.string.settings_romm_sign_out_signed_in_as, it) }
+        },
+        visibleWhen = { it.server.rommUrl.isNotBlank() }
+    )
+)
 
-internal fun rommFocusIndexOf(item: RomMItem, state: RomMLayoutState): Int =
-    rommLayout.focusIndexOf(item, state)
+internal fun hasRommConnection(server: ServerState): Boolean =
+    server.connectionStatus == ConnectionStatus.ONLINE || server.connectionStatus == ConnectionStatus.OFFLINE
 
-internal fun accountsSummary(context: android.content.Context, state: SettingsUiState): String {
+private fun accountsSummary(context: Context, state: SettingsUiState): String {
     val accounts = state.accounts
     val active = accounts.activeAccount
     return when {
@@ -139,147 +135,34 @@ internal fun accountsSummary(context: android.content.Context, state: SettingsUi
 }
 
 @Composable
-fun RomMSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
-    if (uiState.server.rommConfiguring) {
-        RomMConfigForm(uiState, viewModel)
+private fun serverSubtitle(server: ServerState): String = when (server.connectionStatus) {
+    ConnectionStatus.CHECKING -> stringResource(R.string.settings_romm_server_checking)
+    ConnectionStatus.ONLINE -> server.rommUrl.ifBlank { stringResource(R.string.settings_romm_server_connected) }
+    ConnectionStatus.OFFLINE -> stringResource(R.string.settings_romm_server_offline, server.rommUrl)
+    ConnectionStatus.NOT_CONFIGURED -> stringResource(R.string.settings_romm_server_unconfigured)
+}
+
+@Composable
+private fun lastSyncText(state: SettingsUiState): String {
+    val total = state.syncSettings.totalPlatforms
+    val platforms = if (total > 0) {
+        stringResource(R.string.settings_romm_sync_platforms, state.syncSettings.enabledPlatformCount, total)
     } else {
-        RomMContent(uiState, viewModel)
+        ""
+    }
+    val synced = state.server.lastRommSync?.let { formatClockDateTime(LocalContext.current, it.toEpochMilli()) }
+    return when {
+        synced == null -> platforms.ifEmpty { stringResource(R.string.settings_romm_sync_never) }
+        platforms.isEmpty() -> stringResource(R.string.settings_romm_sync_last, synced)
+        else -> stringResource(R.string.settings_romm_sync_platforms_and_last, platforms, synced)
     }
 }
 
 @Composable
-private fun RomMContent(uiState: SettingsUiState, viewModel: SettingsViewModel) {
-    val isConnected = uiState.server.connectionStatus == ConnectionStatus.ONLINE ||
-        uiState.server.connectionStatus == ConnectionStatus.OFFLINE
-    val isOnline = uiState.server.connectionStatus == ConnectionStatus.ONLINE
-    val isSignedIntoRomM = uiState.server.rommUrl.isNotBlank()
-    val streamingAvailable = uiState.server.streamingAvailable
-
-    val layoutState = remember(isConnected, isSignedIntoRomM, streamingAvailable) {
-        RomMLayoutState(
-            isConnected = isConnected,
-            isSignedIntoRomM = isSignedIntoRomM,
-            streamingAvailable = streamingAvailable
-        )
-    }
-    val context = LocalContext.current
-    val visibleItems = remember(layoutState) { rommLayout.visibleItems(layoutState) }
-    val sections = remember(layoutState, context) { rommLayout.buildSections(layoutState, context) }
-
-    fun isFocused(item: RomMItem): Boolean =
-        uiState.focusedIndex == rommLayout.focusIndexOf(item, layoutState)
-
-    fun openFrom(item: RomMItem, enter: () -> Unit) {
-        viewModel.setFocusIndex(rommLayout.focusIndexOf(item, layoutState))
-        enter()
-    }
-
-    SectionPaneLayout(
-        items = visibleItems,
-        sections = sections,
-        focusedIndex = uiState.focusedIndex,
-        focusToListIndex = { rommLayout.focusToListIndex(it, layoutState) },
-        itemKey = { it.key },
-        isNavItem = { false },
-        isHeader = { it is RomMItem.Header },
-        onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-        modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) { item ->
-        when (item) {
-            is RomMItem.Header -> {
-                if (item.key != "serverHeader") {
-                    Spacer(modifier = Modifier.height(Dimens.spacingSm))
-                }
-                GroupHeader(stringResource(item.titleRes))
-            }
-
-            is RomMItem.RomManager -> NavigationPreference(
-                icon = Icons.Default.Dns,
-                title = stringResource(item.labelRes),
-                subtitle = when (uiState.server.connectionStatus) {
-                    ConnectionStatus.CHECKING ->
-                        stringResource(R.string.settings_romm_server_checking)
-                    ConnectionStatus.ONLINE -> uiState.server.rommUrl.ifBlank {
-                        stringResource(R.string.settings_romm_server_connected)
-                    }
-                    ConnectionStatus.OFFLINE ->
-                        stringResource(R.string.settings_romm_server_offline, uiState.server.rommUrl)
-                    ConnectionStatus.NOT_CONFIGURED ->
-                        stringResource(R.string.settings_romm_server_unconfigured)
-                },
-                isFocused = isFocused(item),
-                onClick = { viewModel.startRommConfig() }
-            )
-
-            is RomMItem.RomMSignOut -> ActionPreference(
-                icon = Icons.AutoMirrored.Filled.Logout,
-                title = if (uiState.server.rommSigningOut) {
-                    stringResource(R.string.settings_romm_sign_out_title_busy)
-                } else {
-                    stringResource(item.labelRes)
-                },
-                subtitle = uiState.server.rommUsername.takeIf { it.isNotBlank() }
-                    ?.let { stringResource(R.string.settings_romm_sign_out_signed_in_as, it) },
-                isFocused = isFocused(item),
-                isEnabled = !uiState.server.rommSigningOut,
-                isDangerous = true,
-                onClick = { viewModel.requestRommSignOut() }
-            )
-
-            is RomMItem.Accounts -> NavigationPreference(
-                icon = Icons.Default.ManageAccounts,
-                title = stringResource(item.labelRes),
-                subtitle = accountsSummary(context, uiState),
-                isFocused = isFocused(item),
-                onClick = { openFrom(item) { viewModel.navigateToSection(SettingsSection.ACCOUNTS) } }
-            )
-
-            is RomMItem.NotOnDevice -> {
-                val action = uiState.server.notOnDeviceAction
-                SegmentedPreference(
-                    title = stringResource(item.labelRes),
-                    subtitle = stringResource(action.subtitleRes),
-                    options = NotOnDeviceAction.entries.map { stringResource(it.labelRes) },
-                    selectedIndex = NotOnDeviceAction.entries.indexOf(action),
-                    isFocused = isFocused(item),
-                    onSelect = { viewModel.setNotOnDeviceAction(NotOnDeviceAction.entries[it]) }
-                )
-            }
-
-            is RomMItem.SyncSettings -> NavigationPreference(
-                icon = Icons.Default.Tune,
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_romm_sync_settings_subtitle),
-                isFocused = isFocused(item),
-                onClick = { openFrom(item) { viewModel.navigateToSection(SettingsSection.SYNC_SETTINGS) } }
-            )
-
-            is RomMItem.SyncLibrary -> {
-                val enabledCount = uiState.syncSettings.enabledPlatformCount
-                val totalCount = uiState.syncSettings.totalPlatforms
-                val platformText = if (totalCount > 0) {
-                    stringResource(R.string.settings_romm_sync_platforms, enabledCount, totalCount)
-                } else {
-                    ""
-                }
-                val lastSyncText = uiState.server.lastRommSync?.let { instant ->
-                    val synced = formatClockDateTime(context, instant.toEpochMilli())
-                    if (platformText.isNotEmpty()) {
-                        stringResource(R.string.settings_romm_sync_platforms_and_last, platformText, synced)
-                    } else {
-                        stringResource(R.string.settings_romm_sync_last, synced)
-                    }
-                } ?: platformText.ifEmpty { stringResource(R.string.settings_romm_sync_never) }
-                ActionPreference(
-                    icon = Icons.AutoMirrored.Filled.LibraryBooks,
-                    title = stringResource(item.labelRes),
-                    subtitle = lastSyncText,
-                    isFocused = isFocused(item),
-                    isEnabled = isOnline,
-                    onClick = { viewModel.syncRomm() }
-                )
-            }
-        }
+fun RomMSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
+    if (uiState.server.rommConfiguring) {
+        RomMConfigForm(uiState, viewModel)
+    } else {
+        SettingsSectionPane(rommSettings, uiState, viewModel)
     }
 }

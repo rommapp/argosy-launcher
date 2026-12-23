@@ -20,18 +20,27 @@ import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsSettings
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
+import com.nendo.argosy.ui.screens.settings.sections.jellyfinFormOpen
+import com.nendo.argosy.ui.screens.settings.sections.jellyfinSettings
 import com.nendo.argosy.ui.screens.settings.sections.librarySettings
+import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersSettings
+import com.nendo.argosy.ui.screens.settings.sections.navidromeFormOpen
+import com.nendo.argosy.ui.screens.settings.sections.navidromeSettings
 import com.nendo.argosy.ui.screens.settings.sections.navigationSettings
 import com.nendo.argosy.ui.screens.settings.sections.presentationPagesSettings
 import com.nendo.argosy.ui.screens.settings.sections.presentationSettings
+import com.nendo.argosy.ui.screens.settings.sections.raFormOpen
+import com.nendo.argosy.ui.screens.settings.sections.raSettings
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
+import com.nendo.argosy.ui.screens.settings.sections.socialSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
 import com.nendo.argosy.ui.screens.settings.sections.input.SectionListInput
 import com.nendo.argosy.ui.screens.settings.sections.input.BoxArtSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.PlatformContextSectionInput
+import com.nendo.argosy.ui.screens.settings.sections.input.RomMSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.SyncSettingsSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.BuiltinVideoSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.EmulatorsSectionInput
@@ -99,10 +108,20 @@ class SettingsInputHandler(
             SettingsSection.GAME_BUTTONS to gameButtonsSettings,
             SettingsSection.SAVES to savesSettings,
             SettingsSection.ABOUT to aboutSettings,
-            SettingsSection.BUILTIN_EMULATOR to builtinEmulatorSettings
+            SettingsSection.BUILTIN_EMULATOR to builtinEmulatorSettings,
+            SettingsSection.METADATA_PROVIDERS to metadataProvidersSettings,
+            SettingsSection.SOCIAL to socialSettings
         )) {
             put(section, SectionListInput(viewModel, list, pastLastGroup = InputResult.HANDLED))
         }
+        for ((section, list, formOpen) in listOf(
+            Triple(SettingsSection.JELLYFIN, jellyfinSettings, ::jellyfinFormOpen),
+            Triple(SettingsSection.NAVIDROME, navidromeSettings, ::navidromeFormOpen),
+            Triple(SettingsSection.RETRO_ACHIEVEMENTS, raSettings, ::raFormOpen)
+        )) {
+            put(section, SectionListInput(viewModel, list, InputResult.HANDLED, formOpen = formOpen))
+        }
+        put(SettingsSection.ROMM, RomMSectionInput(viewModel))
         put(
             SettingsSection.CUSTOMIZE_SOUNDS,
             SectionListInput(
@@ -138,11 +157,9 @@ class SettingsInputHandler(
         for (s in listOf(
             SettingsSection.MAIN,
             SettingsSection.ACCOUNTS,
-            SettingsSection.BIOS, SettingsSection.ROMM,
-            SettingsSection.STEAM_SETTINGS, SettingsSection.JELLYFIN,
-            SettingsSection.NAVIDROME, SettingsSection.METADATA_PROVIDERS,
+            SettingsSection.BIOS,
+            SettingsSection.STEAM_SETTINGS,
             SettingsSection.CORE_MANAGEMENT,
-            SettingsSection.SOCIAL,
             SettingsSection.EMULATOR_OPTIONS
         )) {
             put(s, lightHandler)

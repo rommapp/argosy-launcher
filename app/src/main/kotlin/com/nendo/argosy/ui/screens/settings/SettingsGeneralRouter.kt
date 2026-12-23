@@ -25,9 +25,8 @@ import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.ui.screens.settings.delegates.VolumeLevels
 import com.nendo.argosy.ui.screens.settings.delegates.levelIndexIn
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
-import com.nendo.argosy.ui.screens.settings.sections.RAItem
-import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
-import com.nendo.argosy.ui.screens.settings.sections.raFocusIndexOf
+import com.nendo.argosy.ui.screens.settings.sections.raProxyToggleRow
+import com.nendo.argosy.ui.screens.settings.sections.raSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioMusicToggleRow
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.biosItemAtFocusIndex
@@ -1151,7 +1150,7 @@ internal fun routeSetRAProxyEnabled(vm: SettingsViewModel, enabled: Boolean) {
     vm.raDelegate.setProxyEnabled(vm.viewModelScope, enabled)
     if (!enabled) {
         vm._uiState.update {
-            val proxyToggleIndex = raFocusIndexOf(RAItem.ProxyToggle, RALayoutState.from(it))
+            val proxyToggleIndex = raSettings.layout.focusIndexOf(raProxyToggleRow, it)
             if (it.focusedIndex > proxyToggleIndex) it.copy(focusedIndex = proxyToggleIndex) else it
         }
     }

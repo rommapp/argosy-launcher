@@ -77,8 +77,8 @@ intent strings parse to `RESUME`.
 in `BuiltinEmulatorPreferencesRepository.kt`) holds `"ask" | "casual" |
 "hardcore"`. Consumers:
 
-- **RASettingsSection** - "Play Mode Preference" cycle row
-  (Ask / Default to Casual / Default to Hardcore); rendered disabled with
+- **RASettingsRows** - "Play Mode Preference" choice row
+  (Ask / Default to Casual / Default to Hardcore); replaced by a disabled row with
   subtitle "Requires Secure Saves" when secure saves is off.
 - **GameLaunchDelegate.shouldDefaultToHardcore** - quick-launch resume
   defaults to `RESUME_HARDCORE` only when token == "hardcore" AND built-in
@@ -94,7 +94,7 @@ in `BuiltinEmulatorPreferencesRepository.kt`) holds `"ask" | "casual" |
 
 ```bash
 grep -n "BUILTIN_DEFAULT_TO_HARDCORE_MODE" app/src/main/kotlin/com/nendo/argosy/data/preferences/BuiltinEmulatorPreferencesRepository.kt
-grep -n "tokenOptions" app/src/main/kotlin/com/nendo/argosy/ui/screens/settings/sections/RASettingsSection.kt
+grep -n "playModes" app/src/main/kotlin/com/nendo/argosy/ui/screens/settings/sections/RASettingsRows.kt
 ```
 
 ---

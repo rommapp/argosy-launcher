@@ -799,14 +799,6 @@ class SettingsViewModel @Inject constructor(
     fun setBuiltinVSync(enabled: Boolean) = routeSetBuiltinVSync(this, enabled)
     fun setBuiltinFastForwardEnabled(enabled: Boolean) = routeSetBuiltinFastForwardEnabled(this, enabled)
     fun setBuiltinRewindEnabled(enabled: Boolean) = routeSetBuiltinRewindEnabled(this, enabled)
-    fun setBuiltinDefaultToHardcore(mode: String) = routeSetBuiltinDefaultToHardcore(this, mode)
-    fun cycleRADefaultMode(direction: Int) {
-        val options = listOf("ask", "casual", "hardcore")
-        val current = _uiState.value.retroAchievements.defaultToHardcore
-        val currentIndex = options.indexOf(current).coerceAtLeast(0)
-        val nextIndex = (currentIndex + direction + options.size) % options.size
-        setBuiltinDefaultToHardcore(options[nextIndex])
-    }
     fun setBuiltinSavePath(path: String) = routeSetBuiltinSavePath(this, path)
     fun resetBuiltinSavePath() = routeResetBuiltinSavePath(this)
     fun setBuiltinStatePath(path: String) = routeSetBuiltinStatePath(this, path)
@@ -1644,8 +1636,6 @@ class SettingsViewModel @Inject constructor(
     fun setDeleteOrphans(delete: Boolean) = syncDelegate.setDeleteOrphans(viewModelScope, delete)
 
     fun toggleSyncScreenshots() = routeToggleSyncScreenshots(this)
-    fun setNotOnDeviceAction(action: com.nendo.argosy.data.preferences.NotOnDeviceAction) =
-        routeSetNotOnDeviceAction(this, action)
     fun toggleBoxArtCache() = routeToggleBoxArtCache(this)
 
     fun openPlatformDownloadDefaults(platformSlug: String) {
@@ -1989,8 +1979,6 @@ class SettingsViewModel @Inject constructor(
 
     fun setRomStoragePath(path: String) = storageDelegate.setRomStoragePath(viewModelScope, path)
 
-    fun syncRomm() = routeSyncRomm(this)
-
     fun checkForUpdates() = routeCheckForUpdates(this)
 
     fun runSetupAgain() {
@@ -2139,7 +2127,6 @@ class SettingsViewModel @Inject constructor(
         serverDelegate.confirmRommSignOut(viewModelScope, discardUnflushed = true) { loadSettings() }
 
     fun connectToRomm() = routeConnectToRomm(this)
-    fun showRALoginForm() = routeShowRALoginForm(this)
     fun hideRALoginForm() = routeHideRALoginForm(this)
 
     fun setRALoginUsername(username: String) = raDelegate.setLoginUsername(username)
@@ -2147,7 +2134,6 @@ class SettingsViewModel @Inject constructor(
     fun clearRAFocusField() = raDelegate.clearFocusField()
 
     fun loginToRA() = routeLoginToRA(this)
-    fun logoutFromRA() = routeLogoutFromRA(this)
     fun pushRACredentialsToRetroArch() = raDelegate.pushToRetroArch(viewModelScope) { count ->
         when {
             count > 0 -> notificationManager.show(
@@ -2172,7 +2158,6 @@ class SettingsViewModel @Inject constructor(
             )
         }
     }
-    fun openRAWebApiKeyEditor() = raDelegate.openWebApiKeyEditor()
     fun closeRAWebApiKeyEditor() = raDelegate.closeWebApiKeyEditor()
     fun setRAWebApiKeyDraft(text: String) = raDelegate.setWebApiKeyDraft(text)
     fun moveRAWebApiKeyRow(row: TextEntryRow) = raDelegate.moveWebApiKeyRow(row)
@@ -2200,10 +2185,6 @@ class SettingsViewModel @Inject constructor(
         )
     }
 
-    fun setRAProxyEnabled(enabled: Boolean) = routeSetRAProxyEnabled(this, enabled)
-    fun setRAProxyAddress(address: String) = raDelegate.setProxyAddress(viewModelScope, address)
-
-    fun openIgdbEditor(field: IgdbCredentialField) = metadataProvidersDelegate.openEditor(field)
     fun closeIgdbEditor() = metadataProvidersDelegate.closeEditor()
     fun setIgdbDraft(text: String) = metadataProvidersDelegate.setDraft(text)
     fun moveIgdbEditorRow(row: TextEntryRow) = metadataProvidersDelegate.moveEditorRow(row)
@@ -2211,11 +2192,6 @@ class SettingsViewModel @Inject constructor(
     fun confirmIgdbEditor() = metadataProvidersDelegate.confirmEditor(viewModelScope)
     fun runIgdbEditorAction(action: IgdbEditorAction) = metadataProvidersDelegate.runEditorAction(viewModelScope, action)
     fun verifyIgdbCredentials() = metadataProvidersDelegate.verifyStored(viewModelScope)
-    fun setHasheousEnabled(enabled: Boolean) = metadataProvidersDelegate.setHasheousEnabled(viewModelScope, enabled)
-    fun setLibretroThumbnailsEnabled(enabled: Boolean) =
-        metadataProvidersDelegate.setLibretroThumbnailsEnabled(viewModelScope, enabled)
-    fun refreshLocalMetadata() = metadataProvidersDelegate.refresh()
-    fun openScanChooser() = metadataProvidersDelegate.openScanChooser()
     fun closeScanChooser() = metadataProvidersDelegate.closeScanChooser()
     fun moveScanChooser(delta: Int) = metadataProvidersDelegate.moveScanChooser(delta)
     fun confirmScanChooser() = metadataProvidersDelegate.confirmScanChooser()
@@ -2480,66 +2456,6 @@ class SettingsViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    internal fun handleSocialConfirm(state: SettingsUiState): InputResult {
-        return when (state.social.authStatus) {
-            SocialAuthStatus.NOT_LINKED -> {
-                startSocialAuth()
-                InputResult.HANDLED
-            }
-            SocialAuthStatus.AWAITING_AUTH -> {
-                cancelSocialAuth()
-                InputResult.HANDLED
-            }
-            SocialAuthStatus.CONNECTED -> {
-                val layoutState = com.nendo.argosy.ui.screens.settings.sections.SocialLayoutState(
-                    isConnected = true,
-                    hasAvatarDoodle = state.social.avatarDoodle != null
-                )
-                when (com.nendo.argosy.ui.screens.settings.sections.socialItemAtFocusIndex(state.focusedIndex, layoutState)) {
-                    is com.nendo.argosy.ui.screens.settings.sections.SocialItem.EditAvatar -> {
-                        openAvatarEditor()
-                        InputResult.HANDLED
-                    }
-                    is com.nendo.argosy.ui.screens.settings.sections.SocialItem.UseDoodleAvatar -> {
-                        setSocialAvatarUseDoodle(!state.social.avatarUseDoodle)
-                        InputResult.handled(SoundType.TOGGLE)
-                    }
-                    is com.nendo.argosy.ui.screens.settings.sections.SocialItem.OnlineStatus -> {
-                        setSocialOnlineStatus(!state.social.onlineStatusEnabled)
-                        InputResult.handled(SoundType.TOGGLE)
-                    }
-                    is com.nendo.argosy.ui.screens.settings.sections.SocialItem.ShowNowPlaying -> {
-                        if (state.social.onlineStatusEnabled) setSocialShowNowPlaying(!state.social.showNowPlaying)
-                        InputResult.handled(SoundType.TOGGLE)
-                    }
-                    is com.nendo.argosy.ui.screens.settings.sections.SocialItem.NotifyFriendOnline -> {
-                        if (state.social.onlineStatusEnabled) setSocialNotifyFriendOnline(!state.social.notifyFriendOnline)
-                        InputResult.handled(SoundType.TOGGLE)
-                    }
-                    is com.nendo.argosy.ui.screens.settings.sections.SocialItem.NotifyFriendPlaying -> {
-                        if (state.social.onlineStatusEnabled) setSocialNotifyFriendPlaying(!state.social.notifyFriendPlaying)
-                        InputResult.handled(SoundType.TOGGLE)
-                    }
-                    is com.nendo.argosy.ui.screens.settings.sections.SocialItem.SuppressInGame -> {
-                        if (state.social.onlineStatusEnabled) setSocialSuppressNotificationsInGame(!state.social.suppressNotificationsInGame)
-                        InputResult.handled(SoundType.TOGGLE)
-                    }
-                    is com.nendo.argosy.ui.screens.settings.sections.SocialItem.QuayPassEnabled -> {
-                        if (state.social.quayPassEnabled) setQuayPassEnabled(false)
-                        else requestEnableQuayPass()
-                        InputResult.handled(SoundType.TOGGLE)
-                    }
-                    is com.nendo.argosy.ui.screens.settings.sections.SocialItem.Unlink -> {
-                        logoutSocial()
-                        InputResult.HANDLED
-                    }
-                    else -> InputResult.HANDLED
-                }
-            }
-            else -> InputResult.UNHANDLED
-        }
-    }
-
     fun startSocialAuth() {
         viewModelScope.launch {
             _uiState.update { it.copy(social = it.social.copy(
@@ -2666,7 +2582,6 @@ class SettingsViewModel @Inject constructor(
     fun clearNavidromeLoginFocusField() = navidromeDelegate.clearLoginFocusField()
     fun submitNavidromeSignIn() = navidromeDelegate.submitSignIn(viewModelScope, ::resetFocusIndex)
     fun checkNavidromeConnection() = navidromeDelegate.checkConnection(viewModelScope)
-    fun requestNavidromeSignOut() = navidromeDelegate.requestSignOut()
     fun cancelNavidromeSignOut() = navidromeDelegate.cancelSignOut()
     fun confirmNavidromeSignOut() = navidromeDelegate.confirmSignOut(viewModelScope)
 
@@ -2679,7 +2594,6 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun requestJellyfinSignIn() = jellyfinDelegate.requestSignIn(viewModelScope, ::resetFocusIndex)
-    fun requestJellyfinSignOut() = jellyfinDelegate.requestSignOut()
     fun cancelJellyfinSignOut() = jellyfinDelegate.cancelSignOut()
     fun confirmJellyfinSignOut() {
         cancelJellyfinSignIn()
@@ -2732,35 +2646,6 @@ class SettingsViewModel @Inject constructor(
         onFailed = { reason -> jellyfinDelegate.onSignInFailed(reason, ::resetFocusIndex) }
     )
 
-    fun cycleJellyfinDownloadQuality(direction: Int) =
-        jellyfinDelegate.cycleDownloadQuality(viewModelScope, direction)
-    fun setJellyfinDownloadQuality(quality: com.nendo.argosy.data.preferences.MediaDownloadQuality) =
-        jellyfinDelegate.setDownloadQuality(viewModelScope, quality)
-    fun setJellyfinStreamingQuality(quality: com.nendo.argosy.data.preferences.MediaStreamingQuality) =
-        jellyfinDelegate.setStreamingQuality(viewModelScope, quality)
-    fun cycleJellyfinAudioLanguage(direction: Int) =
-        jellyfinDelegate.cycleAudioLanguage(viewModelScope, direction)
-    fun setJellyfinAudioLanguage(language: com.nendo.argosy.data.preferences.MediaAudioLanguage) =
-        jellyfinDelegate.setAudioLanguage(viewModelScope, language)
-    fun cycleJellyfinSubtitleMode(direction: Int) =
-        jellyfinDelegate.cycleSubtitleMode(viewModelScope, direction)
-    fun setJellyfinSubtitleMode(mode: com.nendo.argosy.data.preferences.MediaSubtitleMode) =
-        jellyfinDelegate.setSubtitleMode(viewModelScope, mode)
-    fun cycleJellyfinSubtitleLanguage(direction: Int) =
-        jellyfinDelegate.cycleSubtitleLanguage(viewModelScope, direction)
-    fun setJellyfinSubtitleLanguage(language: com.nendo.argosy.data.preferences.MediaSubtitleLanguage) =
-        jellyfinDelegate.setSubtitleLanguage(viewModelScope, language)
-    fun setJellyfinBurnInImageSubtitles(enabled: Boolean) =
-        jellyfinDelegate.setBurnInImageSubtitles(viewModelScope, enabled)
-    fun setJellyfinConfirmPlayerExit(enabled: Boolean) =
-        jellyfinDelegate.setConfirmPlayerExit(viewModelScope, enabled)
-    fun setJellyfinSharePresence(enabled: Boolean) =
-        jellyfinDelegate.setSharePresence(viewModelScope, enabled)
-
-    val mediaSyncProgress get() = jellyfinDelegate.librarySyncProgress
-    fun syncJellyfinLibrary() = jellyfinDelegate.syncLibrary(viewModelScope)
-
-    fun openMediaLocationPicker() = jellyfinDelegate.openMediaLocationPicker(viewModelScope)
     fun onMediaLocationSelected(path: String) =
         jellyfinDelegate.onMediaLocationSelected(viewModelScope, path)
     fun confirmMediaRelocation() = jellyfinDelegate.confirmMediaRelocation(viewModelScope)

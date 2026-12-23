@@ -37,9 +37,7 @@ import com.nendo.argosy.ui.screens.settings.sections.installersMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.AccountsItem
 import com.nendo.argosy.ui.screens.settings.sections.accountsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.accountsMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.MetadataProvidersItem
-import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersSettings
 import com.nendo.argosy.ui.screens.settings.sections.MissingRomItem
 import com.nendo.argosy.ui.screens.settings.sections.missingRomItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.missingRomsMaxFocusIndex
@@ -106,29 +104,21 @@ import com.nendo.argosy.ui.screens.settings.components.JELLYFIN_LOGIN_CANCEL_IND
 import com.nendo.argosy.ui.screens.settings.components.JELLYFIN_LOGIN_SUBMIT_INDEX
 import com.nendo.argosy.ui.screens.settings.components.rommConfigIndices
 import com.nendo.argosy.ui.screens.settings.components.rommConfigMaxIndex
-import com.nendo.argosy.ui.screens.settings.sections.JellyfinItem
-import com.nendo.argosy.ui.screens.settings.sections.JellyfinLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.jellyfinItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.jellyfinMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.jellyfinFormOpen
+import com.nendo.argosy.ui.screens.settings.sections.jellyfinSettings
 import com.nendo.argosy.ui.screens.settings.components.NAVIDROME_CONFIG_CANCEL_INDEX
 import com.nendo.argosy.ui.screens.settings.components.NAVIDROME_CONFIG_SAVE_INDEX
 import com.nendo.argosy.ui.screens.settings.components.NAVIDROME_LOGIN_CANCEL_INDEX
 import com.nendo.argosy.ui.screens.settings.components.NAVIDROME_LOGIN_SUBMIT_INDEX
-import com.nendo.argosy.ui.screens.settings.sections.NavidromeItem
-import com.nendo.argosy.ui.screens.settings.sections.NavidromeLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.navidromeItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.navidromeMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.RomMItem
+import com.nendo.argosy.ui.screens.settings.sections.navidromeFormOpen
+import com.nendo.argosy.ui.screens.settings.sections.navidromeSettings
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
 import com.nendo.argosy.ui.screens.settings.sections.coreManagementMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.RAItem
-import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
-import com.nendo.argosy.ui.screens.settings.sections.raItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.raMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.RomMLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.rommItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.rommMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.raFormOpen
+import com.nendo.argosy.ui.screens.settings.sections.raSettings
+import com.nendo.argosy.ui.screens.settings.sections.rommSettings
+import com.nendo.argosy.ui.screens.settings.sections.socialSettings
 import com.nendo.argosy.ui.screens.settings.sections.syncSettingsList
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -155,38 +145,35 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
             InputResult.HANDLED
         }
         SettingsSection.ACCOUNTS -> routeAccountsConfirm(vm, state)
-        SettingsSection.ROMM -> routeRomMConfirm(vm, state)
+        SettingsSection.ROMM -> if (state.server.rommConfiguring) {
+            routeRomMFormConfirm(vm, state)
+        } else {
+            rommSettings.confirm(vm, state)
+        }
         SettingsSection.SAVES -> savesSettings.confirm(vm, state)
         SettingsSection.STEAM_SETTINGS -> routeSteamConfirm(vm, state)
-        SettingsSection.JELLYFIN -> routeJellyfinConfirm(vm, state)
-        SettingsSection.NAVIDROME -> routeNavidromeConfirm(vm, state)
+        SettingsSection.JELLYFIN -> if (jellyfinFormOpen(state)) {
+            routeJellyfinFormConfirm(vm, state)
+        } else {
+            jellyfinSettings.confirm(vm, state)
+        }
+        SettingsSection.NAVIDROME -> if (navidromeFormOpen(state)) {
+            routeNavidromeFormConfirm(vm, state)
+        } else {
+            navidromeSettings.confirm(vm, state)
+        }
         SettingsSection.NETWORK_BLUETOOTH -> InputResult.HANDLED
-        SettingsSection.RETRO_ACHIEVEMENTS -> {
-            val ra = state.retroAchievements
-            if (ra.showLoginForm) {
-                when (state.focusedIndex) {
-                    0, 1 -> vm.raDelegate.setFocusField(state.focusedIndex)
-                    2 -> vm.loginToRA()
-                    3 -> vm.hideRALoginForm()
-                }
-            } else {
-                when (raItemAtFocusIndex(state.focusedIndex, RALayoutState.from(state))) {
-                    RAItem.Login -> vm.showRALoginForm()
-                    RAItem.Logout -> vm.logoutFromRA()
-                    RAItem.WebApiKey -> {
-                        vm.openRAWebApiKeyEditor()
-                        return InputResult.handled(SoundType.OPEN_MODAL)
-                    }
-                    RAItem.PlayMode -> return InputResult.handled(SoundType.SILENT)
-                    RAItem.ProxyToggle -> vm.setRAProxyEnabled(!ra.proxyEnabled)
-                    RAItem.ProxyField -> vm.raDelegate.setFocusField(state.focusedIndex)
-                    RAItem.PushToRetroArch -> vm.pushRACredentialsToRetroArch()
-                    null -> {}
-                }
+        SettingsSection.RETRO_ACHIEVEMENTS -> if (raFormOpen(state)) {
+            when (state.focusedIndex) {
+                0, 1 -> vm.raDelegate.setFocusField(state.focusedIndex)
+                2 -> vm.loginToRA()
+                3 -> vm.hideRALoginForm()
             }
             InputResult.HANDLED
+        } else {
+            raSettings.confirm(vm, state)
         }
-        SettingsSection.METADATA_PROVIDERS -> routeMetadataProvidersConfirm(vm, state)
+        SettingsSection.METADATA_PROVIDERS -> metadataProvidersSettings.confirm(vm, state)
         SettingsSection.MISSING_ROMS -> routeMissingRomsConfirm(vm, state)
         SettingsSection.SYNC_SETTINGS -> syncSettingsList.confirm(vm, state)
         SettingsSection.STORAGE -> routeStorageConfirm(vm, state)
@@ -245,7 +232,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
             InputResult.HANDLED
         }
         SettingsSection.CORE_OPTIONS -> InputResult.HANDLED
-        SettingsSection.SOCIAL -> vm.handleSocialConfirm(state)
+        SettingsSection.SOCIAL -> routeSocialConfirm(vm, state)
         SettingsSection.MANAGED_INSTALLERS -> routeInstallersConfirm(vm, state)
         SettingsSection.PERFORMANCE_PROFILES -> routePerformanceProfilesConfirm(vm, state)
         SettingsSection.PERFORMANCE_PROFILE_EDITOR -> routePerformanceEditorConfirm(vm, state)
@@ -297,53 +284,19 @@ private fun routePerformanceEditorConfirm(vm: SettingsViewModel, state: Settings
     }
 }
 
-private fun routeMetadataProvidersConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    val providers = state.metadataProviders
-    return when (metadataProvidersItemAtFocusIndex(state.focusedIndex, state)) {
-        MetadataProvidersItem.IgdbClientId -> {
-            vm.openIgdbEditor(IgdbCredentialField.CLIENT_ID)
-            InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        MetadataProvidersItem.IgdbSecret -> {
-            vm.openIgdbEditor(IgdbCredentialField.SECRET)
-            InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        MetadataProvidersItem.IgdbStatus -> {
-            if (!providers.igdbConfigured || providers.igdbStatus == IgdbConnectionStatus.CHECKING) {
-                return InputResult.handled(SoundType.SILENT)
-            }
-            vm.verifyIgdbCredentials()
+private fun routeSocialConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult =
+    when (state.social.authStatus) {
+        SocialAuthStatus.NOT_LINKED, SocialAuthStatus.ERROR -> {
+            vm.startSocialAuth()
             InputResult.HANDLED
         }
-        MetadataProvidersItem.RaWebApiKey -> {
-            vm.openRAWebApiKeyEditor()
-            InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        MetadataProvidersItem.Hasheous -> {
-            vm.setHasheousEnabled(!providers.hasheousEnabled)
-            InputResult.toggled(!providers.hasheousEnabled)
-        }
-        MetadataProvidersItem.LibretroThumbnails -> {
-            vm.setLibretroThumbnailsEnabled(!providers.libretroThumbnailsEnabled)
-            InputResult.toggled(!providers.libretroThumbnailsEnabled)
-        }
-        MetadataProvidersItem.Refresh -> {
-            if (providers.jobRunning) return InputResult.handled(SoundType.SILENT)
-            vm.refreshLocalMetadata()
+        SocialAuthStatus.AWAITING_AUTH -> {
+            vm.cancelSocialAuth()
             InputResult.HANDLED
         }
-        MetadataProvidersItem.ScanForGames -> {
-            if (providers.jobRunning || !providers.romFolderSet) return InputResult.handled(SoundType.SILENT)
-            vm.openScanChooser()
-            InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        MetadataProvidersItem.MissingRoms -> {
-            vm.navigateToSection(SettingsSection.MISSING_ROMS)
-            InputResult.HANDLED
-        }
-        is MetadataProvidersItem.Header, null -> InputResult.HANDLED
+        SocialAuthStatus.CONNECTED -> socialSettings.confirm(vm, state)
+        SocialAuthStatus.CONNECTING -> InputResult.UNHANDLED
     }
-}
 
 private fun routeMissingRomsConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val missing = state.missingRoms
@@ -446,52 +399,38 @@ private fun routeAccountsConfirm(vm: SettingsViewModel, state: SettingsUiState):
     return InputResult.HANDLED
 }
 
-private fun routeRomMConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    val isOnline = state.server.connectionStatus == ConnectionStatus.ONLINE
-    if (state.server.rommConfiguring) {
-        if (state.server.rommDevicePairing) {
-            vm.cancelRommConfig()
-            return InputResult.HANDLED
-        }
-        val indices = rommConfigIndices(state.server)
-        indices.addressRowAt(state.focusedIndex)?.let { row ->
-            vm.openRommAddressMenu(row)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        when (state.focusedIndex) {
-            indices.authMethodIndex -> {
-                vm.requestEnumPicker(ROMM_AUTH_METHOD_PICKER_KEY)
-                return InputResult.handled(SoundType.OPEN_MODAL)
-            }
-            indices.addAddressIndex -> {
-                vm.addRommAddress()
-                return InputResult.handled(SoundType.OPEN_MODAL)
-            }
-            indices.connectIndex -> vm.connectToRomm()
-            indices.certificateIndex -> vm.requestCertificatePicker()
-            indices.clientCertificateIndex -> {
-                vm.openClientCertManager(ClientCertTarget.ROMM)
-                return InputResult.handled(SoundType.OPEN_MODAL)
-            }
-            indices.cancelIndex -> vm.cancelRommConfig()
-            else -> vm._uiState.update { it.copy(server = it.server.copy(rommFocusField = state.focusedIndex)) }
-        }
+private fun routeRomMFormConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
+    if (state.server.rommDevicePairing) {
+        vm.cancelRommConfig()
         return InputResult.HANDLED
     }
-
-    when (rommItemAtFocusIndex(state.focusedIndex, RomMLayoutState.from(state))) {
-        RomMItem.RomManager -> vm.startRommConfig()
-        RomMItem.RomMSignOut -> vm.requestRommSignOut()
-        RomMItem.Accounts -> vm.navigateToSection(SettingsSection.ACCOUNTS)
-        RomMItem.SyncSettings -> vm.navigateToSection(SettingsSection.SYNC_SETTINGS)
-        RomMItem.SyncLibrary -> if (isOnline) vm.syncRomm()
-        RomMItem.NotOnDevice -> return InputResult.handled(SoundType.SILENT)
-        else -> {}
+    val indices = rommConfigIndices(state.server)
+    indices.addressRowAt(state.focusedIndex)?.let { row ->
+        vm.openRommAddressMenu(row)
+        return InputResult.handled(SoundType.OPEN_MODAL)
+    }
+    when (state.focusedIndex) {
+        indices.authMethodIndex -> {
+            vm.requestEnumPicker(ROMM_AUTH_METHOD_PICKER_KEY)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        indices.addAddressIndex -> {
+            vm.addRommAddress()
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        indices.connectIndex -> vm.connectToRomm()
+        indices.certificateIndex -> vm.requestCertificatePicker()
+        indices.clientCertificateIndex -> {
+            vm.openClientCertManager(ClientCertTarget.ROMM)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        indices.cancelIndex -> vm.cancelRommConfig()
+        else -> vm._uiState.update { it.copy(server = it.server.copy(rommFocusField = state.focusedIndex)) }
     }
     return InputResult.HANDLED
 }
 
-private fun routeJellyfinConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
+private fun routeJellyfinFormConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     if (state.jellyfin.configuring) {
         when (state.focusedIndex) {
             JELLYFIN_CONFIG_SAVE_INDEX -> vm.commitJellyfinConfig()
@@ -500,61 +439,16 @@ private fun routeJellyfinConfirm(vm: SettingsViewModel, state: SettingsUiState):
         }
         return InputResult.HANDLED
     }
-
-    if (state.jellyfin.showLoginForm) {
-        when (state.focusedIndex) {
-            JELLYFIN_LOGIN_SUBMIT_INDEX -> vm.submitJellyfinPasswordSignIn()
-            JELLYFIN_LOGIN_CANCEL_INDEX -> vm.hideJellyfinLoginForm()
-            else -> vm.setJellyfinLoginFocusField(state.focusedIndex)
-        }
-        return InputResult.HANDLED
-    }
-
-    val layoutState = JellyfinLayoutState.from(state)
-    val item = jellyfinItemAtFocusIndex(state.focusedIndex, layoutState) ?: return InputResult.HANDLED
-    when (item) {
-        JellyfinItem.MediaServer -> vm.startJellyfinConfig()
-        JellyfinItem.Account -> when {
-            state.jellyfin.isSignedIn -> {
-                vm.requestJellyfinSignOut()
-                return InputResult.handled(SoundType.OPEN_MODAL)
-            }
-            state.jellyfin.quickConnectRequested -> vm.cancelJellyfinSignIn()
-            else -> vm.requestJellyfinSignIn()
-        }
-        JellyfinItem.PasswordSignIn -> vm.showJellyfinLoginForm()
-        JellyfinItem.ClientCertificate -> {
-            vm.openClientCertManager(ClientCertTarget.JELLYFIN)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        JellyfinItem.SyncLibrary -> if (state.jellyfin.isSignedIn) vm.syncJellyfinLibrary()
-        JellyfinItem.StreamingQuality -> return InputResult.handled(SoundType.SILENT)
-        JellyfinItem.AudioLanguage, JellyfinItem.Subtitles,
-        JellyfinItem.SubtitleLanguage, JellyfinItem.DownloadQuality -> {
-            vm.requestEnumPicker(item.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        JellyfinItem.BurnInSubtitles -> {
-            vm.setJellyfinBurnInImageSubtitles(!state.jellyfin.burnInImageSubtitles)
-            return InputResult.handled(SoundType.TOGGLE)
-        }
-        JellyfinItem.ConfirmPlayerExit -> {
-            vm.setJellyfinConfirmPlayerExit(!state.jellyfin.confirmPlayerExit)
-            return InputResult.handled(SoundType.TOGGLE)
-        }
-        JellyfinItem.SharePresence -> {
-            vm.setJellyfinSharePresence(!state.jellyfin.sharePresence)
-            return InputResult.handled(SoundType.TOGGLE)
-        }
-        JellyfinItem.MediaLocation -> vm.openMediaLocationPicker()
-        else -> {}
+    when (state.focusedIndex) {
+        JELLYFIN_LOGIN_SUBMIT_INDEX -> vm.submitJellyfinPasswordSignIn()
+        JELLYFIN_LOGIN_CANCEL_INDEX -> vm.hideJellyfinLoginForm()
+        else -> vm.setJellyfinLoginFocusField(state.focusedIndex)
     }
     return InputResult.HANDLED
 }
 
-private fun routeNavidromeConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    val navidrome = state.navidrome
-    if (navidrome.configuring) {
+private fun routeNavidromeFormConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
+    if (state.navidrome.configuring) {
         when (state.focusedIndex) {
             NAVIDROME_CONFIG_SAVE_INDEX -> vm.commitNavidromeConfig()
             NAVIDROME_CONFIG_CANCEL_INDEX -> vm.cancelNavidromeConfig()
@@ -562,26 +456,10 @@ private fun routeNavidromeConfirm(vm: SettingsViewModel, state: SettingsUiState)
         }
         return InputResult.HANDLED
     }
-
-    if (navidrome.showLoginForm) {
-        when (state.focusedIndex) {
-            NAVIDROME_LOGIN_SUBMIT_INDEX -> vm.submitNavidromeSignIn()
-            NAVIDROME_LOGIN_CANCEL_INDEX -> vm.hideNavidromeLoginForm()
-            else -> vm.setNavidromeLoginFocusField(state.focusedIndex)
-        }
-        return InputResult.HANDLED
-    }
-
-    when (navidromeItemAtFocusIndex(state.focusedIndex, NavidromeLayoutState.from(state))) {
-        NavidromeItem.MusicServer -> vm.startNavidromeConfig()
-        NavidromeItem.Account -> if (navidrome.isSignedIn) {
-            vm.requestNavidromeSignOut()
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        } else {
-            vm.showNavidromeLoginForm()
-        }
-        NavidromeItem.Connection -> vm.checkNavidromeConnection()
-        else -> {}
+    when (state.focusedIndex) {
+        NAVIDROME_LOGIN_SUBMIT_INDEX -> vm.submitNavidromeSignIn()
+        NAVIDROME_LOGIN_CANCEL_INDEX -> vm.hideNavidromeLoginForm()
+        else -> vm.setNavidromeLoginFocusField(state.focusedIndex)
     }
     return InputResult.HANDLED
 }
@@ -1057,7 +935,7 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.ROMM -> if (state.server.rommConfiguring) {
         rommConfigMaxIndex(state.server)
     } else {
-        rommMaxFocusIndex(RomMLayoutState.from(state))
+        rommSettings.layout.maxFocusIndex(state)
     }
     SettingsSection.SAVES -> savesSettings.layout.maxFocusIndex(state)
     SettingsSection.SYNC_SETTINGS -> syncSettingsList.layout.maxFocusIndex(state)
@@ -1065,20 +943,16 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.JELLYFIN -> when {
         state.jellyfin.configuring -> JELLYFIN_CONFIG_CANCEL_INDEX
         state.jellyfin.showLoginForm -> JELLYFIN_LOGIN_CANCEL_INDEX
-        else -> jellyfinMaxFocusIndex(JellyfinLayoutState.from(state))
+        else -> jellyfinSettings.layout.maxFocusIndex(state)
     }
     SettingsSection.NAVIDROME -> when {
         state.navidrome.configuring -> NAVIDROME_CONFIG_CANCEL_INDEX
         state.navidrome.showLoginForm -> NAVIDROME_LOGIN_CANCEL_INDEX
-        else -> navidromeMaxFocusIndex(NavidromeLayoutState.from(state))
+        else -> navidromeSettings.layout.maxFocusIndex(state)
     }
     SettingsSection.NETWORK_BLUETOOTH -> 0
-    SettingsSection.RETRO_ACHIEVEMENTS -> if (state.retroAchievements.showLoginForm) {
-        3
-    } else {
-        raMaxFocusIndex(RALayoutState.from(state))
-    }
-    SettingsSection.METADATA_PROVIDERS -> metadataProvidersMaxFocusIndex(state)
+    SettingsSection.RETRO_ACHIEVEMENTS -> if (raFormOpen(state)) 3 else raSettings.layout.maxFocusIndex(state)
+    SettingsSection.METADATA_PROVIDERS -> metadataProvidersSettings.layout.maxFocusIndex(state)
     SettingsSection.MISSING_ROMS -> missingRomsMaxFocusIndex(state.missingRoms)
     SettingsSection.STORAGE -> createStorageLayoutInfo(state).let { it.layout.maxFocusIndex(it.state) }
     SettingsSection.STORAGE_GAMES -> storageGamesMaxFocusIndex(createStorageGamesLayoutInfo(state))
@@ -1131,7 +1005,7 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.PERMISSIONS -> permissionsMaxFocusIndex(state.permissions)
     SettingsSection.DRIVERS -> (state.drivers.groups.size - 1).coerceAtLeast(0)
     SettingsSection.ABOUT -> aboutSettings.layout.maxFocusIndex(state)
-    SettingsSection.SOCIAL -> com.nendo.argosy.ui.screens.settings.sections.socialMaxFocusIndex(state.social)
+    SettingsSection.SOCIAL -> socialSettings.layout.maxFocusIndex(state)
 }
 
 private fun routePlatformDetailConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {

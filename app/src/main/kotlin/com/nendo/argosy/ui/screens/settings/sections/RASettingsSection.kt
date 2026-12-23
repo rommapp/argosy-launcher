@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,19 +12,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Login
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,17 +27,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.nendo.argosy.R
-import com.nendo.argosy.data.remote.ra.RAHardcorePolicy
 import com.nendo.argosy.ui.components.ActionPreference
-import com.nendo.argosy.ui.components.CyclePreference
-import com.nendo.argosy.ui.components.FocusedScroll
-import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
@@ -54,12 +39,8 @@ import com.nendo.argosy.ui.components.keyboard.KeyboardFieldType
 import com.nendo.argosy.ui.screens.settings.RASettingsState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.primitives.ArgosyTextField
-import com.nendo.argosy.ui.primitives.GroupHeader
-import com.nendo.argosy.ui.screens.settings.components.settingsRowItem
-import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
-import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
+import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -68,407 +49,21 @@ import com.nendo.argosy.ui.theme.LocalArgosyType
 private const val RA_LOGIN_USERNAME_FIELD = 0
 private const val RA_LOGIN_PASSWORD_FIELD = 1
 
-@StringRes
-internal fun raPlayModeSubtitleRes(
-    modeToken: String,
-    hardcoreAccepted: Boolean = RAHardcorePolicy.ACCEPTS_ARGOSY_HARDCORE
-): Int = when (modeToken) {
-    "ask" -> R.string.settings_ra_play_mode_subtitle_ask
-    "casual" -> R.string.settings_ra_play_mode_subtitle_casual
-    "hardcore" -> if (hardcoreAccepted) {
-        R.string.settings_ra_play_mode_subtitle_hardcore
-    } else {
-        R.string.settings_ra_play_mode_subtitle_hardcore_softcore_unlocks
-    }
-    else -> R.string.settings_ra_play_mode_subtitle_default
-}
-
-internal data class RALayoutState(
-    val isLoggedIn: Boolean,
-    val proxyEnabled: Boolean,
-    val canPushToRetroArch: Boolean
-) {
-    companion object {
-        fun from(state: SettingsUiState): RALayoutState = from(state.retroAchievements)
-
-        fun from(ra: RASettingsState): RALayoutState = RALayoutState(
-            isLoggedIn = ra.isLoggedIn,
-            proxyEnabled = ra.proxyEnabled,
-            canPushToRetroArch = ra.canPushToRetroArch
-        )
-    }
-}
-
-internal sealed class RAItem(
-    val key: String,
-    @StringRes override val labelRes: Int,
-    val visibleWhen: (RALayoutState) -> Boolean
-) : SearchableSetting {
-    data object Login : RAItem("raLogin", R.string.settings_ra_login_row_title, { !it.isLoggedIn })
-    data object Logout : RAItem("raLogout", R.string.settings_ra_logout_title, { it.isLoggedIn })
-    data object WebApiKey : RAItem("raWebApiKey", R.string.settings_ra_web_api_key_title, { it.isLoggedIn })
-    data object PlayMode : RAItem("raPlayMode", R.string.settings_ra_play_mode_title, { it.isLoggedIn })
-    data object ProxyToggle : RAItem("raProxyToggle", R.string.settings_ra_proxy_title, { true })
-    data object ProxyField : RAItem("raProxyField", R.string.settings_ra_proxy_address_label, { it.proxyEnabled })
-    data object PushToRetroArch : RAItem(
-        "raPushToRetroArch", R.string.settings_ra_push_retroarch_title,
-        { it.isLoggedIn && it.canPushToRetroArch }
-    )
-
-    companion object {
-        val ALL: List<RAItem>
-            get() = listOf(Login, Logout, WebApiKey, PlayMode, ProxyToggle, ProxyField, PushToRetroArch)
-    }
-}
-
-internal val raLayout = SettingsLayout<RAItem, RALayoutState>(
-    allItems = RAItem.ALL,
-    isFocusable = { true },
-    visibleWhen = { item, state -> item.visibleWhen(state) }
-)
-
-internal fun raItemAtFocusIndex(index: Int, state: RALayoutState): RAItem? =
-    raLayout.itemAtFocusIndex(index, state)
-
-internal fun raMaxFocusIndex(state: RALayoutState): Int = raLayout.maxFocusIndex(state)
-
-internal fun raFocusIndexOf(item: RAItem, state: RALayoutState): Int = raLayout.focusIndexOf(item, state)
-
 @Composable
 fun RASettingsSection(
     uiState: SettingsUiState,
     viewModel: SettingsViewModel
 ) {
-    val raState = uiState.retroAchievements
-    val listState = rememberLazyListState()
-
-    FocusedScroll(
-        listState = listState,
-        focusedIndex = uiState.focusedIndex,
-        isTouchMode = LocalSettingsTouchFocus.current.isTouchMode
-    )
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        if (raState.showLoginForm) {
+    if (raFormOpen(uiState)) {
+        Box(modifier = Modifier.fillMaxSize()) {
             RALoginForm(
-                raState = raState,
+                raState = uiState.retroAchievements,
                 focusedIndex = uiState.focusedIndex,
                 viewModel = viewModel
             )
-        } else if (raState.isLoggedIn) {
-            RALoggedInContent(
-                raState = raState,
-                focusedIndex = uiState.focusedIndex,
-                viewModel = viewModel,
-                listState = listState,
-                secureSaves = uiState.syncSettings.secureSaves
-            )
-        } else {
-            RALoggedOutContent(
-                raState = raState,
-                focusedIndex = uiState.focusedIndex,
-                viewModel = viewModel,
-                listState = listState
-            )
         }
-    }
-}
-
-@Composable
-private fun RALoggedInContent(
-    raState: RASettingsState,
-    focusedIndex: Int,
-    viewModel: SettingsViewModel,
-    listState: androidx.compose.foundation.lazy.LazyListState,
-    secureSaves: Boolean
-) {
-    val layoutState = RALayoutState.from(raState)
-    val logoutIndex = raFocusIndexOf(RAItem.Logout, layoutState)
-    val webApiKeyIndex = raFocusIndexOf(RAItem.WebApiKey, layoutState)
-    val playModeIndex = raFocusIndexOf(RAItem.PlayMode, layoutState)
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    LazyColumn(
-        state = listState,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
-                    .padding(Dimens.spacingMd),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.EmojiEvents,
-                    contentDescription = null,
-                    tint = ColorTokens.Domain.ratingStar,
-                    modifier = Modifier.size(Dimens.iconLg)
-                )
-                Spacer(modifier = Modifier.width(Dimens.spacingMd))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.settings_ra_logged_in_label),
-                        style = type.caption,
-                        color = theme.textSecondary
-                    )
-                    Text(
-                        text = raState.username ?: stringResource(R.string.settings_ra_username_unknown),
-                        style = type.sectionTitle,
-                        color = ColorTokens.Domain.ratingStar
-                    )
-                }
-                Icon(
-                    imageVector = Icons.Default.CheckCircle,
-                    contentDescription = stringResource(R.string.settings_ra_connected_icon_description),
-                    tint = theme.statusGood,
-                    modifier = Modifier.size(Dimens.iconMd)
-                )
-            }
-        }
-
-        if (raState.pendingAchievementsCount > 0) {
-            item {
-                Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                GroupHeader(stringResource(R.string.settings_ra_section_pending_sync))
-            }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
-                        .padding(Dimens.spacingMd),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = pluralStringResource(
-                            R.plurals.settings_ra_pending_sync_count,
-                            raState.pendingAchievementsCount,
-                            raState.pendingAchievementsCount
-                        ),
-                        style = type.body,
-                        color = theme.textPrimary
-                    )
-                }
-            }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(Dimens.spacingMd))
-            GroupHeader(stringResource(R.string.settings_ra_section_account))
-        }
-        settingsRowItem(focusIndex = logoutIndex) {
-            ActionPreference(
-                icon = Icons.AutoMirrored.Filled.Logout,
-                title = if (raState.isLoggingOut) {
-                    stringResource(R.string.settings_ra_logout_title_busy)
-                } else {
-                    stringResource(RAItem.Logout.labelRes)
-                },
-                isFocused = focusedIndex == logoutIndex,
-                onClick = { viewModel.logoutFromRA() }
-            )
-        }
-        settingsRowItem(focusIndex = webApiKeyIndex) {
-            ActionPreference(
-                icon = Icons.Default.Key,
-                title = stringResource(RAItem.WebApiKey.labelRes),
-                subtitle = stringResource(R.string.settings_ra_web_api_key_subtitle),
-                trailingText = raWebApiKeyValue(raState),
-                isFocused = focusedIndex == webApiKeyIndex,
-                onClick = { viewModel.openRAWebApiKeyEditor() }
-            )
-        }
-
-        settingsRowItem(focusIndex = playModeIndex) {
-            if (!secureSaves) {
-                ActionPreference(
-                    title = stringResource(RAItem.PlayMode.labelRes),
-                    subtitle = stringResource(R.string.settings_ra_play_mode_subtitle_locked),
-                    isFocused = focusedIndex == playModeIndex,
-                    isEnabled = false,
-                    onClick = {}
-                )
-            } else {
-                val cycleOptions = listOf(
-                    stringResource(R.string.settings_ra_play_mode_ask),
-                    stringResource(R.string.settings_ra_play_mode_casual),
-                    stringResource(R.string.settings_ra_play_mode_hardcore)
-                )
-                val tokenOptions = listOf("ask", "casual", "hardcore")
-                val currentLabel = when (raState.defaultToHardcore) {
-                    "hardcore" -> cycleOptions[2]
-                    "casual" -> cycleOptions[1]
-                    else -> cycleOptions[0]
-                }
-                CyclePreference(
-                    title = stringResource(RAItem.PlayMode.labelRes),
-                    value = currentLabel,
-                    isFocused = focusedIndex == playModeIndex,
-                    options = cycleOptions,
-                    onSelect = { index ->
-                        val nextToken = tokenOptions.getOrNull(index) ?: "ask"
-                        viewModel.setBuiltinDefaultToHardcore(nextToken)
-                    },
-                    subtitle = stringResource(raPlayModeSubtitleRes(raState.defaultToHardcore))
-                )
-            }
-        }
-
-        raProxyItems(raState, focusedIndex, viewModel, layoutState)
-
-        if (raState.canPushToRetroArch) {
-            item {
-                Spacer(modifier = Modifier.height(Dimens.spacingMd))
-                GroupHeader(stringResource(R.string.settings_ra_section_retroarch))
-            }
-            val pushIndex = raFocusIndexOf(RAItem.PushToRetroArch, layoutState)
-            settingsRowItem(focusIndex = pushIndex) {
-                ActionPreference(
-                    icon = Icons.Default.Sync,
-                    title = stringResource(RAItem.PushToRetroArch.labelRes),
-                    subtitle = stringResource(R.string.settings_ra_push_retroarch_subtitle),
-                    isFocused = focusedIndex == pushIndex,
-                    onClick = { viewModel.pushRACredentialsToRetroArch() }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun raWebApiKeyValue(ra: RASettingsState): String {
-    val suffix = ra.webApiKeySuffix
-    return when {
-        !ra.hasWebApiKey -> stringResource(R.string.settings_ra_web_api_key_value_not_set)
-        ra.webApiKeyRejected -> stringResource(R.string.settings_ra_web_api_key_value_rejected)
-        suffix != null -> stringResource(R.string.settings_ra_web_api_key_value_saved, suffix)
-        else -> stringResource(R.string.settings_ra_web_api_key_value_saved_short)
-    }
-}
-
-@Composable
-private fun RALoggedOutContent(
-    raState: RASettingsState,
-    focusedIndex: Int,
-    viewModel: SettingsViewModel,
-    listState: androidx.compose.foundation.lazy.LazyListState
-) {
-    val layoutState = RALayoutState.from(raState)
-    val loginIndex = raFocusIndexOf(RAItem.Login, layoutState)
-    LazyColumn(
-        state = listState,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(rowRestFill(), RoundedCornerShape(Dimens.radiusControl))
-                    .padding(Dimens.spacingMd),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.EmojiEvents,
-                    contentDescription = null,
-                    tint = ColorTokens.Domain.ratingStar.copy(alpha = 0.6f),
-                    modifier = Modifier.size(Dimens.iconLg)
-                )
-                Spacer(modifier = Modifier.width(Dimens.spacingMd))
-                Column {
-                    Text(
-                        text = stringResource(R.string.settings_ra_intro_title),
-                        style = LocalArgosyType.current.sectionTitle,
-                        color = LocalArgosyTheme.current.textPrimary
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_ra_intro_subtitle),
-                        style = LocalArgosyType.current.caption,
-                        color = LocalArgosyTheme.current.textSecondary
-                    )
-                }
-            }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(Dimens.spacingMd))
-        }
-        settingsRowItem(focusIndex = loginIndex) {
-            ActionPreference(
-                icon = Icons.AutoMirrored.Filled.Login,
-                title = stringResource(RAItem.Login.labelRes),
-                isFocused = focusedIndex == loginIndex,
-                onClick = { viewModel.showRALoginForm() }
-            )
-        }
-
-        raProxyItems(raState, focusedIndex, viewModel, layoutState)
-    }
-}
-
-private fun LazyListScope.raProxyItems(
-    raState: RASettingsState,
-    focusedIndex: Int,
-    viewModel: SettingsViewModel,
-    layoutState: RALayoutState
-) {
-    val proxyToggleIndex = raFocusIndexOf(RAItem.ProxyToggle, layoutState)
-    val proxyFieldIndex = raFocusIndexOf(RAItem.ProxyField, layoutState)
-    item {
-        Spacer(modifier = Modifier.height(Dimens.spacingMd))
-        GroupHeader(stringResource(R.string.settings_ra_section_offline_proxy))
-    }
-    settingsRowItem(focusIndex = proxyToggleIndex) {
-        SwitchPreference(
-            title = stringResource(RAItem.ProxyToggle.labelRes),
-            subtitle = stringResource(R.string.settings_ra_proxy_subtitle),
-            isEnabled = raState.proxyEnabled,
-            isFocused = focusedIndex == proxyToggleIndex,
-            onToggle = { viewModel.setRAProxyEnabled(it) }
-        )
-    }
-    if (raState.proxyEnabled) {
-        settingsRowItem(focusIndex = proxyFieldIndex) {
-            var keyboardOpen by remember { mutableStateOf(false) }
-            LaunchedEffect(raState.focusField) {
-                if (raState.focusField == proxyFieldIndex) {
-                    keyboardOpen = true
-                    viewModel.clearRAFocusField()
-                }
-            }
-            ControllerKeyboardSession(
-                open = keyboardOpen,
-                label = stringResource(R.string.settings_ra_proxy_address_label),
-                text = raState.proxyAddress,
-                onTextChange = { viewModel.setRAProxyAddress(it) },
-                onSubmit = { keyboardOpen = false },
-                onClose = { keyboardOpen = false },
-                submitLabel = stringResource(R.string.settings_ra_proxy_address_keyboard_submit),
-                placeholder = "127.0.0.1:8080",
-                fieldType = KeyboardFieldType.URI
-            )
-            ControllerKeyboardTapTarget(
-                onTap = { viewModel.raDelegate.setFocusField(proxyFieldIndex) },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                ArgosyTextField(
-                    value = raState.proxyAddress,
-                    onValueChange = { viewModel.setRAProxyAddress(it) },
-                    focused = focusedIndex == proxyFieldIndex,
-                    label = stringResource(R.string.settings_ra_proxy_address_label),
-                    placeholder = "127.0.0.1:8080",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                    onFocusChanged = { if (it.isFocused) keyboardOpen = false }
-                )
-            }
-        }
+    } else {
+        SettingsSectionPane(raSettings, uiState, viewModel)
     }
 }
 

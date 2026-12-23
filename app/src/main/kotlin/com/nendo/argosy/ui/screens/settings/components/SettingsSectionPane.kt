@@ -27,6 +27,7 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
 import com.nendo.argosy.ui.screens.settings.menu.pickerTokenFor
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.colorIntToHue
 import com.nendo.argosy.ui.theme.hueToColorInt
 
@@ -148,8 +149,36 @@ private fun SettingsRowPreference(
                 row.perform(viewModel)
             }
         )
+        is SettingsRow.StatusAction -> StatusActionRow(row, title, uiState, viewModel, isFocused, focusIndex)
         is SettingsRow.Custom -> row.content(uiState, viewModel, isFocused, focusIndex)
     }
+}
+
+@Composable
+private fun StatusActionRow(
+    row: SettingsRow.StatusAction,
+    title: String,
+    uiState: SettingsUiState,
+    viewModel: SettingsViewModel,
+    isFocused: Boolean,
+    focusIndex: Int
+) {
+    val status = row.status(uiState)
+    ActionPreference(
+        icon = status.icon,
+        iconTint = if (status.hasFailed) LocalArgosyTheme.current.statusCritical else null,
+        title = status.titleRes?.let { stringResource(it) } ?: title,
+        subtitle = row.subtitle?.invoke(uiState),
+        trailingText = row.trailingText?.invoke(uiState),
+        isFocused = isFocused,
+        isDangerous = status.isDangerous,
+        isEnabled = status.isEnabled,
+        spinIcon = status.isBusy,
+        onClick = {
+            viewModel.setFocusIndex(focusIndex)
+            row.perform(viewModel, uiState)
+        }
+    )
 }
 
 @Composable

@@ -49,13 +49,16 @@ class BuiltinControlsSectionListTest {
 
     private val controllerKeys = listOf("controllerOrder", "inputMapping")
     private val motionKeys = listOf("motion", "gyroAimSensitivity", "gyroAimInvertX", "gyroAimInvertY")
+    private val stickHeading = listOf("sticksSpacer", "sticksHeader")
     private val hotkeyKeys = listOf(
-        "hotkeysHeader", "hotkeys", "limitHotkeys", "confirmReturnHome", "toggleFastForward", "preserveFastForwardPitch"
+        "hotkeysSpacer", "hotkeysHeader",
+        "hotkeys", "limitHotkeys", "confirmReturnHome", "toggleFastForward", "preserveFastForwardPitch"
     )
-    private val speedrunKeys =
-        listOf("speedrunHeader", "speedrunStartOnReset", "speedrunPanelSide", "speedrunPanelWidth")
+    private val speedrunKeys = listOf(
+        "speedrunSpacer", "speedrunHeader", "speedrunStartOnReset", "speedrunPanelSide", "speedrunPanelWidth"
+    )
     private val touchKeys = listOf(
-        "touchControlsHeader", "touchEnabled", "touchOpacityLandscape", "touchOpacityPortrait", "touchSizeScale",
+        "touchControlsSpacer", "touchControlsHeader", "touchEnabled", "touchOpacityLandscape", "touchOpacityPortrait", "touchSizeScale",
         "touchHaptic", "touchFadeOnIdle", "touchSwapHanded", "touchLockOrientation", "touchMirror180",
         "touchColouredFaceButtons", "touchGenesis6Button", "touchCustomizeLayouts"
     )
@@ -98,7 +101,7 @@ class BuiltinControlsSectionListTest {
     @Test
     fun `platform pages show what the platform supports`() {
         assertEquals(
-            listOf("controllersHeader") + controllerKeys + "selectAsBack" + "sticksHeader" + "analogAsDpad" +
+            listOf("controllersHeader") + controllerKeys + "selectAsBack" + stickHeading + "analogAsDpad" +
                 hotkeyKeys + speedrunKeys + touchKeys,
             builtinControlsSettings.visibleKeys(platform("snes"))
         )
@@ -106,7 +109,7 @@ class BuiltinControlsSectionListTest {
         val override = PlatformLibretroSettingsEntity(platformId = PLATFORM_ID, rumbleEnabled = false)
         assertEquals(
             listOf("controllersHeader") + controllerKeys + "controllerType0" + "controllerType3" + "rumble" +
-                "selectAsBack" + "sticksHeader" + "analogAsDpad" + "dpadAsAnalog" + hotkeyKeys + "resetAllToGlobal" +
+                "selectAsBack" + stickHeading + "analogAsDpad" + "dpadAsAnalog" + hotkeyKeys + "resetAllToGlobal" +
                 speedrunKeys + touchKeys,
             builtinControlsSettings.visibleKeys(platform("n64", override, ports))
         )

@@ -334,8 +334,8 @@ class SectionListInputTest {
                 when (row) {
                     is SettingsRow.Choice<*>, is SettingsRow.ListChoice<*>,
                     is SettingsRow.Slider, is SettingsRow.Hue -> assertTrue(row.key, adjusts)
-                    is SettingsRow.Toggle, is SettingsRow.CheckList<*>, is SettingsRow.Link, is SettingsRow.Action ->
-                        assertFalse(row.key, adjusts)
+                    is SettingsRow.Toggle, is SettingsRow.CheckList<*>, is SettingsRow.Link, is SettingsRow.Action,
+                    is SettingsRow.StatusAction -> assertFalse(row.key, adjusts)
                     is SettingsRow.Custom -> Unit
                 }
             }

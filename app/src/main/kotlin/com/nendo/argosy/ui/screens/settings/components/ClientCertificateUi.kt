@@ -25,17 +25,20 @@ fun ClientCertificatePreference(
     ActionPreference(
         icon = Icons.Default.VerifiedUser,
         title = stringResource(R.string.settings_client_cert_row_title),
-        subtitle = if (summary == null) {
-            stringResource(R.string.settings_client_cert_row_subtitle_none)
-        } else {
-            stringResource(
-                R.string.settings_client_cert_row_subtitle_active,
-                summary.displayName,
-                rememberCertificateDate(summary.expiresAtMillis)
-            )
-        },
+        subtitle = clientCertificateSubtitle(summary),
         isFocused = isFocused,
         onClick = onClick
+    )
+}
+
+@Composable
+internal fun clientCertificateSubtitle(summary: ClientCertSummary?): String = if (summary == null) {
+    stringResource(R.string.settings_client_cert_row_subtitle_none)
+} else {
+    stringResource(
+        R.string.settings_client_cert_row_subtitle_active,
+        summary.displayName,
+        rememberCertificateDate(summary.expiresAtMillis)
     )
 }
 

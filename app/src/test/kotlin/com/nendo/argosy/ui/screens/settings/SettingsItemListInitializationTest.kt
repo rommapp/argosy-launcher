@@ -3,7 +3,6 @@ package com.nendo.argosy.ui.screens.settings
 import com.nendo.argosy.libretro.ui.InGameControlsItem
 import com.nendo.argosy.ui.components.QuickSettingsItem
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
-import com.nendo.argosy.ui.screens.settings.sections.SocialItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageCachesItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageItem
 import com.nendo.argosy.ui.screens.settings.sections.aboutSettings
@@ -24,13 +23,23 @@ import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
 import com.nendo.argosy.ui.screens.settings.sections.interfaceOverlayEditorRow
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
+import com.nendo.argosy.ui.screens.settings.sections.jellyfinSettings
 import com.nendo.argosy.ui.screens.settings.sections.librarySettings
+import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersSettings
+import com.nendo.argosy.ui.screens.settings.sections.navidromeSettings
 import com.nendo.argosy.ui.screens.settings.sections.navigationControlsRow
 import com.nendo.argosy.ui.screens.settings.sections.navigationSettings
 import com.nendo.argosy.ui.screens.settings.sections.presentationBoxArtRow
 import com.nendo.argosy.ui.screens.settings.sections.presentationPagesSettings
+import com.nendo.argosy.ui.screens.settings.sections.raProxyToggleRow
+import com.nendo.argosy.ui.screens.settings.sections.raSettings
+import com.nendo.argosy.ui.screens.settings.sections.raWebApiKeyRow
+import com.nendo.argosy.ui.screens.settings.sections.rommSettings
+import com.nendo.argosy.ui.screens.settings.sections.rommSyncLibraryRow
+import com.nendo.argosy.ui.screens.settings.sections.rommSyncSettingsRow
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
+import com.nendo.argosy.ui.screens.settings.sections.socialSettings
 import com.nendo.argosy.ui.screens.settings.sections.syncSettingsList
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsRow
@@ -180,8 +189,36 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `social item list survives an item-first class init`() {
-        touchItemFirst(SocialItem.AccountInfo)
-        assertUsableList("SocialItem", SocialItem.ALL)
+        touchItemFirst(socialSettings)
+        assertUsableList("socialSettings", socialSettings.layout.allItems)
+    }
+
+    @Test
+    fun `romm item list survives an item-first class init`() {
+        val rows = listOf(rommSyncSettingsRow, rommSyncLibraryRow)
+        rows.forEach(::touchItemFirst)
+        assertUsableList("rommSettings", rommSettings.layout.allItems)
+        assertTrue(rommSettings.layout.allItems.containsAll(rows))
+    }
+
+    @Test
+    fun `retroachievements item list survives an item-first class init`() {
+        val rows = listOf(raWebApiKeyRow, raProxyToggleRow)
+        rows.forEach(::touchItemFirst)
+        assertUsableList("raSettings", raSettings.layout.allItems)
+        assertTrue(raSettings.layout.allItems.containsAll(rows))
+    }
+
+    @Test
+    fun `media, music and metadata item lists survive an item-first class init`() {
+        listOf(
+            "jellyfinSettings" to jellyfinSettings,
+            "navidromeSettings" to navidromeSettings,
+            "metadataProvidersSettings" to metadataProvidersSettings
+        ).forEach { (name, list) ->
+            touchItemFirst(list)
+            assertUsableList(name, list.layout.allItems)
+        }
     }
 
     @Test

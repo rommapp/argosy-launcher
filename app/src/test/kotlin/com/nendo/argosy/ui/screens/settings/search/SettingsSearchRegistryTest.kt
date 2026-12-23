@@ -23,14 +23,12 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.matchSettingsSearch
 import com.nendo.argosy.ui.screens.settings.ConnectionStatus
 import com.nendo.argosy.ui.screens.settings.ServerState
-import com.nendo.argosy.ui.screens.settings.sections.RAItem
-import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
+import com.nendo.argosy.ui.screens.settings.RASettingsState
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.focusIndexOfKey
 import com.nendo.argosy.ui.screens.settings.sections.presentationPagesSettings
-import com.nendo.argosy.ui.screens.settings.sections.raLayout
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -326,16 +324,18 @@ class SettingsSearchRegistryTest {
 
     @Test
     fun `retroachievements rows keep their focus order in both login states`() {
-        val loggedOut = RALayoutState(isLoggedIn = false, proxyEnabled = true, canPushToRetroArch = true)
-        val loggedIn = RALayoutState(isLoggedIn = true, proxyEnabled = false, canPushToRetroArch = true)
+        fun found(ra: RASettingsState) = buildSettingsSearchIndex(SettingsUiState(retroAchievements = ra))
+            .mapNotNull { it.target as? SettingsSearchTarget.Row }
+            .filter { it.section == SettingsSection.RETRO_ACHIEVEMENTS }
+            .map { it.key }
 
         assertEquals(
-            listOf(RAItem.Login, RAItem.ProxyToggle, RAItem.ProxyField),
-            raLayout.focusableItems(loggedOut)
+            listOf("raLogin", "raProxyToggle", "raProxyField"),
+            found(RASettingsState(isLoggedIn = false, proxyEnabled = true, canPushToRetroArch = true))
         )
         assertEquals(
-            listOf(RAItem.Logout, RAItem.WebApiKey, RAItem.PlayMode, RAItem.ProxyToggle, RAItem.PushToRetroArch),
-            raLayout.focusableItems(loggedIn)
+            listOf("raLogout", "raWebApiKey", "raPlayMode", "raProxyToggle", "raPushToRetroArch"),
+            found(RASettingsState(isLoggedIn = true, proxyEnabled = false, canPushToRetroArch = true))
         )
     }
 

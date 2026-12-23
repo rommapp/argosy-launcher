@@ -285,7 +285,7 @@ private val SetupActionId.icon: ImageVector
 
 @Composable
 internal fun setupShownOnCompanion(): Boolean =
-    DualScreenManagerHolder.instance?.presentationShowsHints?.collectAsState()?.value == true
+    DualScreenManagerHolder.instance?.presentationUp?.collectAsState()?.value == true
 
 private fun homeRoleRequest(context: Context): Intent? {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

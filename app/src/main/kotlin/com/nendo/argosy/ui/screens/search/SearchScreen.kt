@@ -314,7 +314,7 @@ private fun SearchOnPresentation(
     val manager = DualScreenManagerHolder.instance
     val owner = remember(viewModel) { SlotOwner.of(SEARCH_SLOT_OWNER, viewModel) }
     val presentationUp by (
-        manager?.presentationShowsHints ?: remember { MutableStateFlow(false) }
+        manager?.presentationUp ?: remember { MutableStateFlow(false) }
         ).collectAsState()
     val shownSlot by (
         manager?.presentationSlot ?: remember { MutableStateFlow<PresentationSlot>(PresentationSlot.Fallback) }

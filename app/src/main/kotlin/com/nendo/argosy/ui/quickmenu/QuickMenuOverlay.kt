@@ -93,7 +93,7 @@ fun QuickMenuOverlay(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val manager = DualScreenManagerHolder.instance
-    val presentationUp by (manager?.presentationShowsHints ?: remember { MutableStateFlow(false) }).collectAsState()
+    val presentationUp by (manager?.presentationUp ?: remember { MutableStateFlow(false) }).collectAsState()
     val shownSlot by (
         manager?.presentationSlot ?: remember { MutableStateFlow<PresentationSlot>(PresentationSlot.Fallback) }
         ).collectAsState()

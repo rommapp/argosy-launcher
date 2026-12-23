@@ -81,7 +81,7 @@ class AppScreenActivity : ComponentActivity(), DualScreenManager.AppScreenHost {
                 ) {
                     com.nendo.argosy.ui.components.ProvideStatusBarItems(dsm.preferencesRepository.userPreferences) {
                         com.nendo.argosy.ui.components.ProvideArtworkScraping(dsm.imageCacheManager.progress) {
-                            PresentationSlotContent(PresentationSlot.Fallback, showControlHints = false)
+                            PresentationSlotContent(PresentationSlot.Fallback)
                         }
                     }
                 }

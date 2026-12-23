@@ -392,7 +392,7 @@ fun ArgosyApp(
         )
     }
 
-    val presentationShowsHints by dsm?.presentationShowsHints?.collectAsState()
+    val presentationUp by dsm?.presentationUp?.collectAsState()
         ?: remember { mutableStateOf(false) }
 
     val footerHostController = remember { FooterHostController() }
@@ -1160,7 +1160,7 @@ fun ArgosyApp(
 
             val onRingDestination = navRingState.destinations.any { NavRing.routeMatches(it.route, currentRoute) }
             val homeAppBarOwnsBottom = currentRoute == Screen.Home.route &&
-                presentationShowsHints
+                presentationUp
             val appPromptShowing = saveConflictInfo != null ||
                 backgroundConflictInfo != null ||
                 coreCrashPrompt != null ||
@@ -1292,7 +1292,7 @@ fun ArgosyApp(
                     CompositionLocalProvider(
                         LocalTransientHomeStatusVisible provides (
                             currentRoute == Screen.Home.route && maxWidth <= maxHeight &&
-                                !presentationShowsHints && navBarAllowed && navRingState.isBarVisible
+                                !presentationUp && navBarAllowed && navRingState.isBarVisible
                             ),
                         LocalFrostedBackdrop provides screenFrostedBackdrop,
                         LocalNavBarClearance provides navBarClearance,
@@ -1314,7 +1314,7 @@ fun ArgosyApp(
                                     startDestination = startDestination,
                                     onDrawerToggle = { if (isDrawerOpen) closeDrawer() else openDrawer() },
                                     argosyViewModel = viewModel,
-                                    videoPreviewBlocked = presentationShowsHints || appPromptShowing ||
+                                    videoPreviewBlocked = presentationUp || appPromptShowing ||
                                         monthlyRecapShowing,
                                     videoPreviewMenuOpen = isDrawerOpen || isQuickSettingsOpen ||
                                         quickMenuState.isVisible,
@@ -1411,8 +1411,8 @@ fun ArgosyApp(
             )
             com.nendo.argosy.ui.common.OverlayCornerLayer(
                 requests = overlayRequests,
-                bottomReserve = if (footerHostController.showsClusters && !presentationShowsHints) {
-                    hintClusterReserve
+                bottomReserve = if (footerHostController.showsClusters) {
+                    hintClusterReserve + footerHostController.lift
                 } else {
                     0.dp
                 },
@@ -1634,24 +1634,14 @@ fun ArgosyApp(
                 )
             }
 
-            if (presentationShowsHints) {
-                val topEntry = footerHostController.top
-                val relayed = topEntry?.hints.orEmpty().map {
-                    com.nendo.argosy.ui.dualscreen.CompanionHint(it.button, it.action, forced = topEntry?.forced == true)
-                }
-                LaunchedEffect(relayed) {
-                    com.nendo.argosy.DualScreenManagerHolder.instance?.publishControlHints(relayed)
-                }
-            } else {
-                val keyboardOpen by com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.active.collectAsState()
-                AnimatedVisibility(
-                    visible = !navRingState.footerYieldsToBar && keyboardOpen == null,
-                    enter = slideInVertically(tween(Motion.durationSlide)) { it },
-                    exit = slideOutVertically(tween(Motion.durationSlide)) { it },
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                ) {
-                    FooterHost(controller = footerHostController)
-                }
+            val keyboardOpen by com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.active.collectAsState()
+            AnimatedVisibility(
+                visible = !navRingState.footerYieldsToBar && keyboardOpen == null,
+                enter = slideInVertically(tween(Motion.durationSlide)) { it },
+                exit = slideOutVertically(tween(Motion.durationSlide)) { it },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            ) {
+                FooterHost(controller = footerHostController)
             }
 
             com.nendo.argosy.ui.components.keyboard.ControllerKeyboardHost()

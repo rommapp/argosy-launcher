@@ -24,7 +24,7 @@ object RecapPlacement {
 @Composable
 fun rememberRecapFullCardSurface(): RecapSurface {
     val manager = DualScreenManagerHolder.instance ?: return RecapSurface.CONTROL
-    val presentationUp by manager.presentationShowsHints.collectAsState()
+    val presentationUp by manager.presentationUp.collectAsState()
     val slot by manager.presentationSlot.collectAsState()
     val swapped by manager.isRolesSwapped.collectAsState()
     val presentationHostsOverlay = presentationUp && slot !is PresentationSlot.InGame

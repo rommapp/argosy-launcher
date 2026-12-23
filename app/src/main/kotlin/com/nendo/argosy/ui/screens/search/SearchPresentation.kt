@@ -70,8 +70,8 @@ internal fun SearchUiState.toPresentationState(): SearchPresentationState = Sear
     focusOnTop = dualScreen && previewFocused
 )
 
-internal fun searchUsesPresentation(presentationShowsHints: Boolean, shownSlot: PresentationSlot): Boolean =
-    presentationShowsHints &&
+internal fun searchUsesPresentation(presentationUp: Boolean, shownSlot: PresentationSlot): Boolean =
+    presentationUp &&
         shownSlot !is PresentationSlot.InGame &&
         shownSlot !is PresentationSlot.MediaPlayback
 

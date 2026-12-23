@@ -44,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,8 +58,6 @@ import com.nendo.argosy.ui.common.OverlayKind
 import com.nendo.argosy.ui.common.OverlayRequest
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.toRunningGamesUi
-import com.nendo.argosy.ui.components.HintClusterRowWithState
-import com.nendo.argosy.ui.components.FooterHintItem
 import com.nendo.argosy.ui.components.LocalFrostedBackdrop
 import com.nendo.argosy.ui.components.rememberFrostedBackdrop
 import com.nendo.argosy.ui.components.frostedBackdropSource
@@ -84,7 +81,6 @@ private const val PLAY_SHARE_TOP_GAMES = 2
 @Composable
 fun PresentationSlotContent(
     slot: PresentationSlot,
-    showControlHints: Boolean = true,
     showsNotifications: Boolean = false
 ) {
     val manager = com.nendo.argosy.DualScreenManagerHolder.instance
@@ -120,7 +116,7 @@ fun PresentationSlotContent(
             onWake = { manager?.notifyUserActivity("presentationDimmerTap") }
         ) {
             PresentationRunningGames(slot) {
-                PresentationSlotBody(slot, showControlHints, showsNotifications)
+                PresentationSlotBody(slot, showsNotifications)
             }
         }
     }
@@ -146,24 +142,18 @@ private fun PresentationRunningGames(slot: PresentationSlot, content: @Composabl
 @Composable
 private fun PresentationSlotBody(
     slot: PresentationSlot,
-    showControlHints: Boolean,
     showsNotifications: Boolean
 ) {
-    val density = LocalDensity.current
     val manager = com.nendo.argosy.DualScreenManagerHolder.instance
-    val hints = manager?.controlHints?.collectAsState()?.value.orEmpty()
     val gameDisplayId = manager?.emulatorDisplay?.collectAsState()?.value
     val displayId = ContextCompat.getDisplayOrDefault(LocalContext.current).displayId
-    var measuredHintsHeight by remember { mutableStateOf(0.dp) }
-    val drawsHints = showControlHints && hints.isNotEmpty() && slot !is PresentationSlot.NowPlayingStage
-    val hintsHeight = if (drawsHints) measuredHintsHeight else 0.dp
     val dockPinnedHere = manager?.dockOnPresentation?.collectAsState()?.value == true
     val primaryOnHome = manager?.primaryOnHome?.collectAsState()?.value == true
     val drawsDock = dockPinnedHere && primaryOnHome &&
         slot !is PresentationSlot.InGame && slot !is PresentationSlot.NavigationMenu &&
         slot !is PresentationSlot.GridEditor
     var measuredDockHeight by remember { mutableStateOf(0.dp) }
-    val sceneInset = hintsHeight + (if (drawsDock) measuredDockHeight else 0.dp)
+    val dockInset = if (drawsDock) measuredDockHeight else 0.dp
     val recapBlur = maxOf(
         com.nendo.argosy.ui.components.launchRecapBackdropBlur(),
         com.nendo.argosy.ui.components.recap.monthlyRecapBackdropBlur()
@@ -185,7 +175,7 @@ private fun PresentationSlotBody(
             com.nendo.argosy.ui.components.OverlayGlassHost(glass = overlayGlass, modifier = sceneModifier) {
                 PresentationSlotScene(
                     slot = slot,
-                    hintsHeight = sceneInset,
+                    bottomInset = dockInset,
                     onVideoPlayingChange = { videoPlaying = it },
                     modifier = Modifier.fillMaxSize()
                 )
@@ -193,7 +183,7 @@ private fun PresentationSlotBody(
         } else {
             PresentationSlotScene(
                 slot = slot,
-                hintsHeight = sceneInset,
+                bottomInset = dockInset,
                 onVideoPlayingChange = { videoPlaying = it },
                 modifier = sceneModifier
             )
@@ -206,22 +196,10 @@ private fun PresentationSlotBody(
                     .graphicsLayer { alpha = chromeAlpha },
                 reservesCorners = setOf(NoticeCorner.TOP_END)
             )
-            if (drawsHints) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .graphicsLayer { alpha = chromeAlpha }
-                        .onSizeChanged { measuredHintsHeight = with(density) { it.height.toDp() } }
-                ) {
-                    PresentationControlHints(hints)
-                }
-            }
         }
         if (drawsDock) {
             HomeDockOverlay(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = hintsHeight),
+                modifier = Modifier.align(Alignment.BottomCenter),
                 onHeightChanged = { if (it != measuredDockHeight) measuredDockHeight = it }
             )
         }
@@ -237,8 +215,7 @@ private fun PresentationSlotBody(
             val mutedKeys by manager.mutedNotificationKeys.collectAsState()
             val noticePreferences by manager.notificationManager.preferences.collectAsState()
             OverlayCornerLayer(
-                requests = listOf(OverlayRequest(OverlayKind.NOTICES, noticePreferences.corner)),
-                modifier = Modifier.padding(bottom = hintsHeight)
+                requests = listOf(OverlayRequest(OverlayKind.NOTICES, noticePreferences.corner))
             ) { placements ->
                 placements[OverlayKind.NOTICES]?.let { placement ->
                     com.nendo.argosy.core.notification.NotificationHost(
@@ -255,7 +232,7 @@ private fun PresentationSlotBody(
 @Composable
 private fun PresentationSlotScene(
     slot: PresentationSlot,
-    hintsHeight: Dp,
+    bottomInset: Dp,
     onVideoPlayingChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -292,18 +269,18 @@ private fun PresentationSlotScene(
                     detail = slot.detail,
                     style = style,
                     backgroundBlur = backgroundBlur,
-                    bottomInset = hintsHeight,
+                    bottomInset = bottomInset,
                     onVideoPlayingChange = onVideoPlayingChange,
                     modifier = Modifier.fillMaxSize()
                 )
             }
             is PresentationSlot.PlatformShowcase -> PlatformShowcaseContent(slot)
-            is PresentationSlot.SaveGame -> SaveGameSlot(slot, bottomInset = hintsHeight)
+            is PresentationSlot.SaveGame -> SaveGameSlot(slot, bottomInset = bottomInset)
             is PresentationSlot.MediaPlayback ->
-                com.nendo.argosy.ui.dualscreen.media.CompanionMediaPanel(slot.itemId, bottomInset = hintsHeight)
+                com.nendo.argosy.ui.dualscreen.media.CompanionMediaPanel(slot.itemId, bottomInset = bottomInset)
             is PresentationSlot.Search -> com.nendo.argosy.ui.screens.search.SearchPresentation(
                 state = slot.state,
-                bottomInset = hintsHeight,
+                bottomInset = bottomInset,
                 onTap = { index ->
                     com.nendo.argosy.DualScreenManagerHolder.instance
                         ?.tapPresentation(PresentationTap(slot.owner, index))
@@ -316,7 +293,7 @@ private fun PresentationSlotScene(
             )
             is PresentationSlot.QuickMenu -> com.nendo.argosy.ui.quickmenu.QuickMenuPresentation(
                 state = slot.state,
-                bottomInset = hintsHeight,
+                bottomInset = bottomInset,
                 onTap = {
                     com.nendo.argosy.DualScreenManagerHolder.instance
                         ?.tapPresentation(PresentationTap(slot.owner, 0))
@@ -325,7 +302,7 @@ private fun PresentationSlotScene(
             is PresentationSlot.NowPlayingStage ->
                 com.nendo.argosy.ui.screens.nowplaying.NowPlayingStage(state = slot.state)
             is PresentationSlot.MusicShowcase ->
-                com.nendo.argosy.ui.screens.music.MusicShowcase(state = slot.state, bottomInset = hintsHeight)
+                com.nendo.argosy.ui.screens.music.MusicShowcase(state = slot.state, bottomInset = bottomInset)
             is PresentationSlot.NavigationMenu -> com.nendo.argosy.ui.components.MainDrawerPresentation(
                 slot = slot,
                 onTap = { index ->
@@ -335,7 +312,7 @@ private fun PresentationSlotScene(
             )
             is PresentationSlot.GridEditor -> GridEditorPresentation(
                 chrome = slot.chrome,
-                bottomInset = hintsHeight,
+                bottomInset = bottomInset,
                 onCommand = { command ->
                     com.nendo.argosy.DualScreenManagerHolder.instance?.gridEditorChannel?.send(command)
                 }
@@ -357,13 +334,6 @@ private fun PresentationSlotScene(
             }
         }
     }
-}
-
-@Composable
-internal fun PresentationControlHints(hints: List<CompanionHint>) {
-    val items = remember(hints) { hints.map { FooterHintItem(it.button, it.label) } }
-    val forced = remember(hints) { hints.any { it.forced } }
-    HintClusterRowWithState(hints = items, remapped = forced)
 }
 
 private fun dashboardActions(manager: com.nendo.argosy.DualScreenManager) =

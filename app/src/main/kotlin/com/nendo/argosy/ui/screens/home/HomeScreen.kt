@@ -172,15 +172,15 @@ fun HomeScreen(
         com.nendo.argosy.DualScreenManagerHolder.instance?.hasPresentationScreen
             ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
         ).collectAsState()
-    val presentationShowsHints by (
-        com.nendo.argosy.DualScreenManagerHolder.instance?.presentationShowsHints
+    val presentationUp by (
+        com.nendo.argosy.DualScreenManagerHolder.instance?.presentationUp
             ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
         ).collectAsState()
     val dockOnPresentation by (
         com.nendo.argosy.DualScreenManagerHolder.instance?.dockOnPresentation
             ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
         ).collectAsState()
-    val dockOnControl = presentationShowsHints && !dockOnPresentation
+    val dockOnControl = presentationUp && !dockOnPresentation
     val gridEditorRemote by (
         com.nendo.argosy.DualScreenManagerHolder.instance?.gridEditorChromeOnPresentation
             ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
@@ -766,7 +766,7 @@ fun HomeScreen(
 
             if (isCarousel && showArtLayer) {
                 CarouselScrim(
-                    showsData = !presentationShowsHints,
+                    showsData = !presentationUp,
                     shown = { 1f - columnsTakeover.push },
                     modifier = Modifier.fillMaxSize()
                 )
@@ -776,7 +776,7 @@ fun HomeScreen(
             .fillMaxSize()
             .then(swipeGestureModifier)
         ) {
-            val footerHeight = if (presentationShowsHints) {
+            val footerHeight = if (presentationUp) {
                 (if (dockOnControl) dockHeight else 0.dp) + chromeVerticalPadding
             } else {
                 withNavBarClearance(0.dp)
@@ -835,7 +835,7 @@ fun HomeScreen(
                                 grid = uiState.customGrid,
                                 viewModel = viewModel,
                                 remote = gridEditorRemote,
-                                modifier = Modifier.padding(top = if (presentationShowsHints) edge else 0.dp)
+                                modifier = Modifier.padding(top = if (presentationUp) edge else 0.dp)
                             ) {
                             com.nendo.argosy.ui.components.CustomGridSurface(
                                 state = uiState.customGrid,
@@ -968,7 +968,7 @@ fun HomeScreen(
                                 )
                             }
                             HomeCarouselSurface(
-                                state = rememberCarouselSurfaceState(uiState, showsData = !presentationShowsHints),
+                                state = rememberCarouselSurfaceState(uiState, showsData = !presentationUp),
                                 travel = carouselTravel,
                                 style = CarouselCoverStyle(
                                     showPlatformBadge = uiState.carouselConfig.showPlatformBadge &&
@@ -1108,7 +1108,7 @@ fun HomeScreen(
             ) {
             HomeHeader(
                 isStacked = isPortrait,
-                showStatus = !presentationShowsHints &&
+                showStatus = !presentationUp &&
                     (!isPortrait || com.nendo.argosy.ui.components.LocalTransientHomeStatusVisible.current),
                 statusCovered = com.nendo.argosy.ui.components.LocalStatusPillCovered.current ||
                     (gridPickerUi != null && !gridEditorRemote),

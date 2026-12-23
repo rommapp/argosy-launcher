@@ -178,20 +178,6 @@ class DualScreenManager(
                 displayAffinityHelper.hasLitExternalDisplay
         }.stateIn(activityIndependentScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
 
-    private val _controlHints =
-        MutableStateFlow<List<com.nendo.argosy.ui.dualscreen.CompanionHint>>(emptyList())
-
-    /**
-     * What the buttons do on the screen being driven, for the screen describing it. Published by
-     * whichever surface holds the guide bar, so a screen with no presentation slot of its own
-     * still has its hints rendered.
-     */
-    val controlHints: StateFlow<List<com.nendo.argosy.ui.dualscreen.CompanionHint>> = _controlHints
-
-    fun publishControlHints(hints: List<com.nendo.argosy.ui.dualscreen.CompanionHint>) {
-        if (_controlHints.value != hints) _controlHints.value = hints
-    }
-
     private val _mutedNotificationKeys = MutableStateFlow<Set<String>>(emptySet())
 
     /**
@@ -1142,7 +1128,7 @@ class DualScreenManager(
             dualScreen && companionActive && !swapped
         }.stateIn(activityIndependentScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
 
-    val presentationShowsHints: StateFlow<Boolean> =
+    val presentationUp: StateFlow<Boolean> =
         kotlinx.coroutines.flow.combine(_hasPresentationScreen, _isCompanionActive) { presentation, companion ->
             presentation && companion
         }.stateIn(activityIndependentScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
@@ -1654,7 +1640,7 @@ class DualScreenManager(
                 kotlinx.coroutines.flow.combine(
                     described,
                     gridEditorChannel.chrome,
-                    presentationShowsHints,
+                    presentationUp,
                     _isDualScreenDevice,
                     _swappedIsGameActive
                 ) { slot, chrome, presentationUp, dualScreen, gameActive ->
@@ -1687,7 +1673,7 @@ class DualScreenManager(
         kotlinx.coroutines.flow.combine(
             displayPreferencesRepository.preferences.map { it.screenLayouts }.distinctUntilChanged(),
             kotlinx.coroutines.flow.combine(_isRolesSwapped, appliedLayoutTick) { swapped, _ -> swapped },
-            presentationShowsHints,
+            presentationUp,
             _isDualScreenDevice,
             _swappedIsGameActive
         ) { layouts, swapped, presentationUp, dualScreen, gameActive ->
@@ -1704,7 +1690,7 @@ class DualScreenManager(
         kotlinx.coroutines.flow.combine(
             displayPreferencesRepository.preferences.map { it.screenLayouts }.distinctUntilChanged(),
             kotlinx.coroutines.flow.combine(_isRolesSwapped, appliedLayoutTick) { swapped, _ -> swapped },
-            presentationShowsHints,
+            presentationUp,
             _isDualScreenDevice
         ) { layouts, swapped, presentationUp, dualScreen ->
             val placement = presentationPlacement(layouts, swapped)

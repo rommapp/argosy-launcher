@@ -1035,11 +1035,11 @@ class HomeViewModel @Inject constructor(
 
     override fun appBarIsDrawn(): Boolean {
         val manager = DualScreenManagerHolder.instance ?: return false
-        return manager.presentationShowsHints.value && !manager.dockOnPresentation.value
+        return manager.presentationUp.value && !manager.dockOnPresentation.value
     }
 
     override fun rowsFollowTriggers(): Boolean =
-        DualScreenManagerHolder.instance?.presentationShowsHints?.value == true
+        DualScreenManagerHolder.instance?.presentationUp?.value == true
 
     override fun focusAppBar(): Boolean {
         if (!appBarIsDrawn()) return false

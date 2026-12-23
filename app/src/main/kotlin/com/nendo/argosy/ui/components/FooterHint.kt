@@ -22,6 +22,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -220,7 +222,8 @@ fun HintClusterRow(
 
 /**
  * [HintClusterRow] carrying per-hint enabled state, with [leadingContent] ahead of the left
- * cluster and [trailingContent] after the right one. [remapped] is [isNeverHinted]'s.
+ * cluster and [trailingContent] after the right one. [remapped] is [isNeverHinted]'s, and
+ * [onWidestCluster] reports the wider side.
  */
 @Composable
 fun HintClusterRowWithState(
@@ -229,8 +232,15 @@ fun HintClusterRowWithState(
     onHintClick: ((InputButton) -> Unit)? = null,
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
-    remapped: Boolean = false
+    remapped: Boolean = false,
+    onWidestCluster: (Dp) -> Unit = {}
 ) {
+    val density = LocalDensity.current
+    val sideWidths = remember { IntArray(2) }
+    val measured: (Int, Int) -> Unit = { side, width ->
+        sideWidths[side] = width
+        onWidestCluster(with(density) { sideWidths.max().toDp() })
+    }
     val swaps = LocalButtonGlyphs.current.swaps
     val clusters = remember(hints, swaps, remapped) { clusterHints(hints, swaps, remapped) { it.button } }
     if (clusters.isEmpty && leadingContent == null && trailingContent == null) return
@@ -245,6 +255,7 @@ fun HintClusterRowWithState(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
+            modifier = Modifier.onSizeChanged { measured(0, it.width) },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Cluster.hintGap.dp)
         ) {
@@ -253,6 +264,7 @@ fun HintClusterRowWithState(
         }
         Spacer(modifier = Modifier.weight(1f))
         Row(
+            modifier = Modifier.onSizeChanged { measured(1, it.width) },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Cluster.hintGap.dp)
         ) {

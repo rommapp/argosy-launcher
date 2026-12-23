@@ -146,7 +146,7 @@ fun BuildingLibraryScreen(
 
     val theme = LocalArgosyTheme.current
     val manager = DualScreenManagerHolder.instance
-    val presenting by (manager?.presentationShowsHints ?: remember { MutableStateFlow(false) }).collectAsState()
+    val presenting by (manager?.presentationUp ?: remember { MutableStateFlow(false) }).collectAsState()
     if (presenting) {
         PresentOnCompanion(LIBRARY_WALL_OWNER, PresentationSlot.LibraryWall(uiState.tiles))
     }

@@ -9,18 +9,18 @@ class PresentationTakesSlotsTest {
 
     @Test
     fun `an idle presentation screen takes the music slots`() {
-        assertTrue(presentationTakesSlots(presentationShowsHints = true, shownSlot = PresentationSlot.Fallback))
+        assertTrue(presentationTakesSlots(presentationUp = true, shownSlot = PresentationSlot.Fallback))
     }
 
     @Test
     fun `a menu drawn over the presentation screen keeps the split`() {
         val menu = mockk<PresentationSlot.NavigationMenu>()
-        assertTrue(presentationTakesSlots(presentationShowsHints = true, shownSlot = menu))
+        assertTrue(presentationTakesSlots(presentationUp = true, shownSlot = menu))
     }
 
     @Test
     fun `no presentation screen means single-screen layouts`() {
-        assertFalse(presentationTakesSlots(presentationShowsHints = false, shownSlot = PresentationSlot.Fallback))
+        assertFalse(presentationTakesSlots(presentationUp = false, shownSlot = PresentationSlot.Fallback))
     }
 
     @Test

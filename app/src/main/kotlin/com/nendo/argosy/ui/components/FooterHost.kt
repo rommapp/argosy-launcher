@@ -2,20 +2,30 @@ package com.nendo.argosy.ui.components
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+
+private val Cluster = ComponentDefaults.HintCluster
 
 data class FooterEntry(
     val hints: List<FooterHintItem>,
@@ -55,6 +65,21 @@ class FooterHostController {
                 entry.hints.any { !isNeverHinted(it.button, entry.forced) }
         } == true
 
+    /**
+     * The dock centred on the bottom edge the clusters share, or null where there is none. Its
+     * height counts from the edge.
+     */
+    var dock: DpSize? by mutableStateOf(null)
+        internal set
+
+    internal var rowWidth: Dp by mutableStateOf(0.dp)
+    internal var widestCluster: Dp by mutableStateOf(0.dp)
+
+    /**
+     * How far above the bottom edge the clusters sit.
+     */
+    val lift: Dp get() = hintClusterLift(rowWidth, widestCluster, dock)
+
     private val tappableHints = mutableMapOf<Any, LayoutCoordinates>()
 
     internal fun trackTappableHint(key: Any, coordinates: LayoutCoordinates) {
@@ -69,6 +94,13 @@ class FooterHostController {
         tappableHints.values.any { coordinates ->
             coordinates.isAttached && coordinates.boundsInWindow().contains(windowPosition)
         }
+}
+
+internal fun hintClusterLift(rowWidth: Dp, widestCluster: Dp, dock: DpSize?): Dp {
+    if (dock == null || rowWidth <= 0.dp || widestCluster <= 0.dp) return 0.dp
+    val besideDock = (rowWidth - dock.width) / 2
+    val needed = widestCluster + Cluster.edgeMargin.dp + Cluster.hintGap.dp
+    return if (needed > besideDock) dock.height else 0.dp
 }
 
 val LocalFooterHost = staticCompositionLocalOf { FooterHostController() }
@@ -134,14 +166,18 @@ fun FooterHost(
     modifier: Modifier = Modifier
 ) {
     val entry = controller.top ?: return
+    val density = LocalDensity.current
     CompositionLocalProvider(LocalFooterHintTracker provides controller) {
         HintClusterRowWithState(
             hints = entry.hints,
-            modifier = modifier,
+            modifier = modifier
+                .onSizeChanged { controller.rowWidth = with(density) { it.width.toDp() } }
+                .padding(bottom = controller.lift),
             onHintClick = entry.onHintClick,
             leadingContent = entry.leadingContent,
             trailingContent = entry.trailingContent,
-            remapped = entry.forced
+            remapped = entry.forced,
+            onWidestCluster = { controller.widestCluster = it }
         )
     }
 }

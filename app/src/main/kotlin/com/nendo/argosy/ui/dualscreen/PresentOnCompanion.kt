@@ -41,8 +41,8 @@ fun PresentOnCompanionLive(owner: SlotOwner, slot: PresentationSlot) {
  * Whether the presentation screen is up and free to describe the control screen: neither a live
  * game nor media playback holds it.
  */
-fun presentationTakesSlots(presentationShowsHints: Boolean, shownSlot: PresentationSlot): Boolean =
-    presentationShowsHints &&
+fun presentationTakesSlots(presentationUp: Boolean, shownSlot: PresentationSlot): Boolean =
+    presentationUp &&
         shownSlot !is PresentationSlot.InGame &&
         shownSlot !is PresentationSlot.MediaPlayback
 
@@ -52,7 +52,7 @@ fun presentationTakesSlots(presentationShowsHints: Boolean, shownSlot: Presentat
 @Composable
 fun presentationTakesSlotsState(): Boolean {
     val manager = DualScreenManagerHolder.instance ?: return false
-    val presentationUp by manager.presentationShowsHints.collectAsState()
+    val presentationUp by manager.presentationUp.collectAsState()
     val shownSlot by manager.presentationSlot.collectAsState()
     return presentationTakesSlots(presentationUp, shownSlot)
 }

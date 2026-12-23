@@ -2,10 +2,12 @@ package com.nendo.argosy.ui.components
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.ui.theme.Dimens
@@ -41,6 +43,11 @@ fun LauncherDock(
 ) {
     val manager = DualScreenManagerHolder.instance
     val density = LocalDensity.current
+    val footerHost = LocalFooterHost.current
+    val edgePadding = ComponentDefaults.Carousel.headerEdgePaddingDp.dp
+    DisposableEffect(footerHost) {
+        onDispose { footerHost.dock = null }
+    }
     CompanionAppBar(
         apps = apps,
         onAppClick = onAppClick,
@@ -76,8 +83,12 @@ fun LauncherDock(
                 start = Dimens.spacingMd,
                 top = topPadding,
                 end = Dimens.spacingMd,
-                bottom = ComponentDefaults.Carousel.headerEdgePaddingDp.dp
+                bottom = edgePadding
             )
-            .onSizeChanged { onHeightChanged(with(density) { it.height.toDp() }) }
+            .onSizeChanged {
+                val size = with(density) { DpSize(it.width.toDp(), it.height.toDp()) }
+                footerHost.dock = size.copy(height = size.height + edgePadding)
+                onHeightChanged(size.height)
+            }
     )
 }

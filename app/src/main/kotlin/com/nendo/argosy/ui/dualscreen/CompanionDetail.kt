@@ -55,12 +55,3 @@ data class CompanionFact(
     val label: String,
     val value: String
 )
-
-/**
- * What a button does on the screen being driven, spelled out on the screen describing it.
- */
-data class CompanionHint(
-    val button: com.nendo.argosy.ui.components.InputButton,
-    val label: String,
-    val forced: Boolean = false
-)

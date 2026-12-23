@@ -1,0 +1,182 @@
+package com.nendo.argosy.ui.screens.settings.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.nendo.argosy.ui.components.ActionPreference
+import com.nendo.argosy.ui.components.CyclePreference
+import com.nendo.argosy.ui.components.HueSliderPreference
+import com.nendo.argosy.ui.components.NavigationPreference
+import com.nendo.argosy.ui.components.SegmentedPreference
+import com.nendo.argosy.ui.components.SliderPreference
+import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.screens.settings.SettingsUiState
+import com.nendo.argosy.ui.screens.settings.SettingsViewModel
+import com.nendo.argosy.ui.screens.settings.menu.SettingsItem
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
+import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.colorIntToHue
+import com.nendo.argosy.ui.theme.hueToColorInt
+
+@Composable
+internal fun SettingsSectionPane(
+    section: SettingsSectionList,
+    uiState: SettingsUiState,
+    viewModel: SettingsViewModel
+) {
+    val context = LocalContext.current
+    val layout = section.layout
+    val shownRowsKey = section.shownRowsKey(uiState)
+    val items = remember(section, shownRowsKey) { layout.visibleItems(uiState) }
+    val groups = remember(section, shownRowsKey, context) { layout.buildSections(uiState, context) }
+
+    SectionPaneLayout(
+        items = items,
+        sections = groups,
+        focusedIndex = uiState.focusedIndex,
+        focusToListIndex = { layout.focusToListIndex(it, uiState) },
+        itemKey = { it.key },
+        isNavItem = { it is SettingsItem.GroupSpacer },
+        isHeader = { it is SettingsItem.Header },
+        onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
+        modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) { item ->
+        when (item) {
+            is SettingsItem.Header -> GroupHeader(
+                title = stringResource(item.titleRes),
+                modifier = Modifier.padding(vertical = Dimens.spacingXs),
+                inset = false
+            )
+            is SettingsItem.GroupSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
+            is SettingsItem.Display -> item.content(uiState)
+            is SettingsRow -> SettingsRowPreference(
+                row = item,
+                uiState = uiState,
+                viewModel = viewModel,
+                focusIndex = layout.focusIndexOf(item, uiState)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsRowPreference(
+    row: SettingsRow,
+    uiState: SettingsUiState,
+    viewModel: SettingsViewModel,
+    focusIndex: Int
+) {
+    val isFocused = uiState.focusedIndex == focusIndex
+    val title = stringResource(row.labelRes)
+    when (row) {
+        is SettingsRow.Toggle -> SwitchPreference(
+            title = title,
+            subtitle = row.subtitle?.invoke(uiState),
+            isEnabled = row.isOn(uiState),
+            isFocused = isFocused,
+            onToggle = { row.change(viewModel, it) }
+        )
+        is SettingsRow.Choice<*> -> ChoiceRow(row, title, uiState, viewModel, isFocused)
+        is SettingsRow.ListChoice<*> -> ListChoiceRow(row, title, uiState, viewModel, isFocused, focusIndex)
+        is SettingsRow.Slider -> SliderPreference(
+            title = title,
+            value = row.value(uiState),
+            minValue = row.range.first,
+            maxValue = row.range.last,
+            suffix = row.suffix,
+            isFocused = isFocused,
+            onAdjust = { direction -> row.step(viewModel, direction) }
+        )
+        is SettingsRow.Hue -> HueSliderPreference(
+            title = title,
+            currentHue = row.color(uiState)?.let { colorIntToHue(it) },
+            isFocused = isFocused,
+            readableOnTheme = row.readableOnTheme,
+            onHueChange = { hue ->
+                if (hue != null) row.change(viewModel, hueToColorInt(hue)) else row.reset(viewModel)
+            }
+        )
+        is SettingsRow.Link -> NavigationPreference(
+            icon = row.icon,
+            title = title,
+            subtitle = row.subtitle?.invoke(uiState),
+            isFocused = isFocused,
+            onClick = {
+                viewModel.setFocusIndex(focusIndex)
+                row.open(viewModel)
+            }
+        )
+        is SettingsRow.Action -> ActionPreference(
+            icon = row.icon,
+            title = title,
+            subtitle = row.subtitle?.invoke(uiState),
+            isFocused = isFocused,
+            onClick = {
+                if (row.focusesOnTap) viewModel.setFocusIndex(focusIndex)
+                row.perform(viewModel)
+            }
+        )
+        is SettingsRow.Custom -> row.content(uiState, viewModel, isFocused, focusIndex)
+    }
+}
+
+@Composable
+private fun <T> ChoiceRow(
+    row: SettingsRow.Choice<T>,
+    title: String,
+    uiState: SettingsUiState,
+    viewModel: SettingsViewModel,
+    isFocused: Boolean
+) {
+    SegmentedPreference(
+        title = title,
+        subtitle = row.subtitle?.invoke(uiState),
+        options = row.options.map { stringResource(row.optionLabelRes(it)) },
+        selectedIndex = row.options.indexOf(row.current(uiState)),
+        isFocused = isFocused,
+        onSelect = { index -> row.change(viewModel, row.options[index]) }
+    )
+}
+
+@Composable
+private fun <T> ListChoiceRow(
+    row: SettingsRow.ListChoice<T>,
+    title: String,
+    uiState: SettingsUiState,
+    viewModel: SettingsViewModel,
+    isFocused: Boolean,
+    focusIndex: Int
+) {
+    val context = LocalContext.current
+    val options = row.options(uiState)
+    val labels = remember(row, options, context) { options.map { row.optionLabel(context, it) } }
+    val tapWithoutOptions = row.tapWithoutOptions
+    val onClick: (() -> Unit)? = if (tapWithoutOptions == null) {
+        null
+    } else {
+        {
+            viewModel.setFocusIndex(focusIndex)
+            tapWithoutOptions(viewModel)
+        }
+    }
+    CyclePreference(
+        title = title,
+        subtitle = row.subtitle?.invoke(uiState),
+        value = row.optionLabel(context, row.current(uiState)),
+        isFocused = isFocused,
+        onClick = onClick,
+        options = labels.takeIf { it.size > 1 },
+        onSelect = { index -> row.selectAt(viewModel, uiState, index) },
+        pickerRequestToken = if (uiState.enumPickerKey == row.key) uiState.enumPickerToken else 0
+    )
+}

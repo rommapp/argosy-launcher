@@ -19,7 +19,7 @@ import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.builtinSavesLayout
 import com.nendo.argosy.ui.screens.settings.sections.builtinVideoLayout
 import com.nendo.argosy.ui.screens.settings.sections.createPlatformDetailLayout
-import com.nendo.argosy.ui.screens.settings.sections.homeScreenLayout
+import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
 import com.nendo.argosy.ui.screens.settings.sections.libraryLayout
 import com.nendo.argosy.ui.screens.settings.sections.navigationLayout
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
@@ -53,7 +53,7 @@ import com.nendo.argosy.ui.screens.settings.sections.ambientLedLayout
 import com.nendo.argosy.ui.screens.settings.sections.audioLayout
 import com.nendo.argosy.ui.screens.settings.sections.displaysFocusIndexOf
 import com.nendo.argosy.ui.screens.settings.sections.displaysLayout
-import com.nendo.argosy.ui.screens.settings.sections.themeLayout
+import com.nendo.argosy.ui.screens.settings.sections.themeSettings
 import com.nendo.argosy.ui.screens.settings.sections.AudioItem
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceItem
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceLayoutState
@@ -62,7 +62,6 @@ import com.nendo.argosy.ui.screens.settings.sections.StorageItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.ThemeItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.audioFocusIndexOf
@@ -76,7 +75,8 @@ import com.nendo.argosy.ui.screens.settings.sections.storageCachesLayout
 import com.nendo.argosy.ui.screens.settings.sections.storageFocusIndexOf
 import com.nendo.argosy.ui.screens.settings.sections.storageLayout
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropLayout
-import com.nendo.argosy.ui.screens.settings.sections.themeFocusIndexOf
+import com.nendo.argosy.ui.screens.settings.sections.themeBackdropRow
+import com.nendo.argosy.ui.screens.settings.sections.themeFontsRow
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsLayout
 import com.nendo.argosy.ui.screens.settings.sections.themeMusicLayout
 import com.nendo.argosy.ui.screens.settings.sections.themeSoundsLayout
@@ -239,8 +239,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.THEME -> SettingsSearchSource.Rows(
         section = SettingsSection.THEME,
         path = listOf(R.string.settings_search_crumb_theme),
-        layout = themeLayout,
-        stateOf = { },
+        layout = themeSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.THEME) }
     )
@@ -284,7 +284,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.THEME)
-            vm.setFocusIndex(themeFocusIndexOf(ThemeItem.Fonts))
+            vm.setFocusIndex(themeSettings.layout.focusIndexOf(themeFontsRow, vm.uiState.value))
             vm.navigateToThemeFonts()
         }
     )
@@ -296,7 +296,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.THEME)
-            vm.setFocusIndex(themeFocusIndexOf(ThemeItem.Backdrop))
+            vm.setFocusIndex(themeSettings.layout.focusIndexOf(themeBackdropRow, vm.uiState.value))
             vm.navigateToThemeBackdrop()
         }
     )
@@ -339,8 +339,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.HOME_SCREEN -> SettingsSearchSource.Rows(
         section = SettingsSection.HOME_SCREEN,
         path = listOf(R.string.settings_search_crumb_interface, R.string.settings_search_crumb_home_screen),
-        layout = homeScreenLayout,
-        stateOf = { it.display },
+        layout = homeScreenSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.INTERFACE)

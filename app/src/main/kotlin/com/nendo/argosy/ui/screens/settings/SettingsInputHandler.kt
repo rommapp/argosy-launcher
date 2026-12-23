@@ -6,6 +6,9 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ValueRowHorizontal
 import com.nendo.argosy.ui.primitives.valueEditAdjustResult
 import com.nendo.argosy.ui.primitives.valueEditResult
+import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
+import com.nendo.argosy.ui.screens.settings.sections.themeSettings
+import com.nendo.argosy.ui.screens.settings.sections.input.SectionListInput
 import com.nendo.argosy.ui.screens.settings.sections.input.BoxArtSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.BuiltinControlsSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.BuiltinSavesSectionInput
@@ -34,7 +37,6 @@ import com.nendo.argosy.ui.screens.settings.sections.input.StorageSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.ThemeBackdropSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.ThemeFontsSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.ThemeMusicSectionInput
-import com.nendo.argosy.ui.screens.settings.sections.input.ThemeSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.ThemeSoundsSectionInput
 
 class SettingsInputHandler(
@@ -60,7 +62,11 @@ class SettingsInputHandler(
         put(SettingsSection.BOX_ART, BoxArtSectionInput(viewModel))
         put(SettingsSection.INTERFACE, InterfaceSectionInput(viewModel))
         put(SettingsSection.DISPLAYS, DisplaysSectionInput(viewModel))
-        put(SettingsSection.THEME, ThemeSectionInput(viewModel))
+        put(SettingsSection.THEME, SectionListInput(viewModel, themeSettings, pastLastGroup = InputResult.UNHANDLED))
+        put(
+            SettingsSection.HOME_SCREEN,
+            SectionListInput(viewModel, homeScreenSettings, pastLastGroup = InputResult.HANDLED)
+        )
         put(SettingsSection.THEME_SOUNDS, ThemeSoundsSectionInput(viewModel))
         put(SettingsSection.THEME_MUSIC, ThemeMusicSectionInput(viewModel))
         put(SettingsSection.THEME_FONTS, ThemeFontsSectionInput(viewModel))
@@ -95,7 +101,7 @@ class SettingsInputHandler(
             SettingsSection.BIOS, SettingsSection.ROMM, SettingsSection.SAVES,
             SettingsSection.CONTROLLER_GRIP, SettingsSection.GAME_BUTTONS,
             SettingsSection.CONTROLS,
-            SettingsSection.HOME_SCREEN, SettingsSection.PRESENTATION, SettingsSection.LIBRARY_VIEW,
+            SettingsSection.PRESENTATION, SettingsSection.LIBRARY_VIEW,
             SettingsSection.NAVIGATION, SettingsSection.AUDIO, SettingsSection.SYNC_SETTINGS,
             SettingsSection.ABOUT, SettingsSection.STEAM_SETTINGS, SettingsSection.JELLYFIN,
             SettingsSection.NAVIDROME, SettingsSection.METADATA_PROVIDERS,

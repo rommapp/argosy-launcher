@@ -28,10 +28,6 @@ import android.net.Uri
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.preferences.FontSlot
 import com.nendo.argosy.data.preferences.GridDensity
-import com.nendo.argosy.data.preferences.HomeBackgroundMode
-import com.nendo.argosy.data.preferences.NewBadgePlacement
-import com.nendo.argosy.data.preferences.VideoWallpaperDim
-import com.nendo.argosy.data.preferences.VideoWallpaperStyle
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
@@ -1230,16 +1226,7 @@ class SettingsViewModel @Inject constructor(
     fun moveColorFocus(delta: Int) = routeMoveColorFocus(this, delta)
 
     fun selectFocusedColor() = displayDelegate.selectFocusedColor(viewModelScope)
-    fun setThemeMode(mode: com.nendo.argosy.data.preferences.ThemeMode) = displayDelegate.setThemeMode(viewModelScope, mode)
-
-    fun setPrimaryColor(color: Int?) = displayDelegate.setPrimaryColor(viewModelScope, color)
-    fun adjustHue(delta: Float) = displayDelegate.adjustHue(viewModelScope, delta)
-    fun resetToDefaultColor() = displayDelegate.resetToDefaultColor(viewModelScope)
-    fun adjustSurfaceTintBleed(delta: Int) = displayDelegate.adjustSurfaceTintBleed(viewModelScope, delta)
     fun cycleSurfaceTintBleed() = displayDelegate.cycleSurfaceTintBleed(viewModelScope)
-    fun setSurfaceMaterial(material: com.nendo.argosy.data.preferences.SurfaceMaterial) =
-        displayDelegate.setSurfaceMaterial(viewModelScope, material)
-    fun adjustSurfaceMaterialStrength(delta: Int) = displayDelegate.adjustSurfaceMaterialStrength(viewModelScope, delta)
     fun setBackdropEnabled(enabled: Boolean) = displayDelegate.setBackdropEnabled(viewModelScope, enabled)
     fun setBackdropPreset(preset: com.nendo.argosy.data.preferences.BackdropPreset) = displayDelegate.setBackdropPreset(viewModelScope, preset)
     fun cycleBackdropPreset(direction: Int = 1) = displayDelegate.cycleBackdropPreset(viewModelScope, direction)
@@ -1281,18 +1268,11 @@ class SettingsViewModel @Inject constructor(
 
     fun adjustGripReservePercent(delta: Int) = routeAdjustGripReservePercent(this, delta)
 
-    fun adjustHomeArtBlur(delta: Int) = routeAdjustHomeArtBlur(this, delta)
-    fun adjustBackgroundSaturation(delta: Int) = routeAdjustBackgroundSaturation(this, delta)
-    fun adjustBackgroundOpacity(delta: Int) = routeAdjustBackgroundOpacity(this, delta)
     fun cycleBackgroundSaturation() = routeCycleBackgroundSaturation(this)
     fun cycleBackgroundOpacity() = routeCycleBackgroundOpacity(this)
 
-    fun setUseGameBackground(use: Boolean) = displayDelegate.setUseGameBackground(viewModelScope, use)
-    fun setHomeBackgroundMode(mode: HomeBackgroundMode) = displayDelegate.setHomeBackgroundMode(viewModelScope, mode)
     fun setHomeLayout(settings: com.nendo.argosy.domain.model.HomeLayoutSettings) =
         displayDelegate.setHomeLayout(viewModelScope, settings)
-    fun adjustHomeLayoutField(field: com.nendo.argosy.ui.components.HomeLayoutSettingField, direction: Int) =
-        routeAdjustHomeLayoutField(this, field, direction)
     fun setPresentationStyle(style: com.nendo.argosy.domain.model.PresentationStyle) =
         displayDelegate.setPresentationStyle(viewModelScope, style)
     fun adjustPresentationBackgroundBlur(delta: Int) = routeAdjustPresentationBackgroundBlur(this, delta)
@@ -1356,8 +1336,6 @@ class SettingsViewModel @Inject constructor(
     ) = dsScreenLayoutDelegate.select(viewModelScope, orientation, layout)
     fun cycleDsScreenLayout(orientation: com.nendo.argosy.data.preferences.DsScreenOrientation, direction: Int) =
         dsScreenLayoutDelegate.cycle(viewModelScope, orientation, direction)
-    fun setIconPack(packageName: String?) = displayDelegate.setIconPack(viewModelScope, packageName)
-    fun cycleIconPack(direction: Int) = displayDelegate.cycleIconPack(viewModelScope, direction)
 
     fun showGripControllerModal() = displayDelegate.showGripControllerModal()
 
@@ -1372,7 +1350,6 @@ class SettingsViewModel @Inject constructor(
     fun removeGripAutoController(controllerId: String) =
         displayDelegate.removeGripAutoController(viewModelScope, controllerId)
     fun setCustomBackgroundPath(path: String?) = displayDelegate.setCustomBackgroundPath(viewModelScope, path)
-    fun openBackgroundPicker() = displayDelegate.openBackgroundPicker(viewModelScope)
 
     fun navigateToBoxArt() = routeNavigateToBoxArt(this)
     fun navigateToControllerGrip() = routeNavigateToControllerGrip(this)
@@ -1629,11 +1606,6 @@ class SettingsViewModel @Inject constructor(
     fun cycleLibraryDefaultPlayers(direction: Int) =
         displayDelegate.cycleLibraryDefaultPlayers(viewModelScope, direction)
     fun navigateToLibraryView() = routeNavigateToLibraryView(this)
-    fun setVideoWallpaperEnabled(enabled: Boolean) = displayDelegate.setVideoWallpaperEnabled(viewModelScope, enabled)
-    fun cycleVideoWallpaperDelay(direction: Int = 1) = displayDelegate.cycleVideoWallpaperDelay(viewModelScope, direction)
-    fun setVideoWallpaperMuted(muted: Boolean) = displayDelegate.setVideoWallpaperMuted(viewModelScope, muted)
-    fun setVideoWallpaperStyle(style: VideoWallpaperStyle) = displayDelegate.setVideoWallpaperStyle(viewModelScope, style)
-    fun setVideoWallpaperDim(dim: VideoWallpaperDim) = displayDelegate.setVideoWallpaperDim(viewModelScope, dim)
     fun setAmbientLedEnabled(enabled: Boolean) = displayDelegate.setAmbientLedEnabled(viewModelScope, enabled)
     fun setAmbientLedBrightness(brightness: Int) = displayDelegate.setAmbientLedBrightness(viewModelScope, brightness)
     fun stepAmbientLedBrightness(direction: Int) = displayDelegate.stepAmbientLedBrightness(viewModelScope, direction)
@@ -1649,9 +1621,6 @@ class SettingsViewModel @Inject constructor(
     fun setAmbientLedTransitionMs(ms: Int) = displayDelegate.setAmbientLedTransitionMs(viewModelScope, ms)
     fun setAmbientLedScreenEnabled(enabled: Boolean) = displayDelegate.setAmbientLedScreenEnabled(viewModelScope, enabled)
     fun setAmbientLedAchievementFlash(enabled: Boolean) = displayDelegate.setAmbientLedAchievementFlash(viewModelScope, enabled)
-    fun setInstalledOnlyHome(enabled: Boolean) = displayDelegate.setInstalledOnlyHome(viewModelScope, enabled)
-    fun cycleRecentNewGamesLimit(direction: Int = 1) = displayDelegate.cycleRecentNewGamesLimit(viewModelScope, direction)
-    fun setNewBadgePlacement(placement: NewBadgePlacement) = displayDelegate.setNewBadgePlacement(viewModelScope, placement)
 
     fun setShowStatusClock(show: Boolean) = displayDelegate.setShowStatusClock(viewModelScope, show)
 

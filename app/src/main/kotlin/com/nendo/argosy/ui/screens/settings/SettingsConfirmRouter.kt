@@ -21,7 +21,6 @@ import com.nendo.argosy.ui.screens.settings.sections.AmbientLedItem
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
-import com.nendo.argosy.ui.components.toggleHomeLayoutField
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorLayout
 import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorMaxFocusIndex
@@ -47,7 +46,6 @@ import com.nendo.argosy.ui.screens.settings.sections.installersMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysItem
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.ControllerGripItem
-import com.nendo.argosy.ui.screens.settings.sections.HomeScreenItem
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceItem
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.AccountsItem
@@ -65,7 +63,6 @@ import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.ThemeItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsItem
@@ -74,8 +71,7 @@ import com.nendo.argosy.ui.screens.settings.sections.themeBackdropItemAtFocusInd
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.themeItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.themeMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.themeSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeMusicItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.themeMusicMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.themeSoundsItemAtFocusIndex
@@ -89,7 +85,7 @@ import com.nendo.argosy.ui.screens.settings.sections.navigationItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.displaysItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.createStorageLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.homeScreenItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
 import com.nendo.argosy.ui.screens.settings.sections.interfaceItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.aboutMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.SteamItem
@@ -117,7 +113,6 @@ import com.nendo.argosy.ui.screens.settings.sections.controlsGuideMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsFocusedSlot
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.homeScreenMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.interfaceMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.permissionsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.permissionsItemAt
@@ -285,7 +280,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.PLAY_TIME_PLATFORMS,
         SettingsSection.PLAY_TIME_DEVICES,
         SettingsSection.PLAY_TIME_GAMES -> InputResult.HANDLED
-        SettingsSection.THEME -> routeThemeConfirm(vm, state)
+        SettingsSection.THEME -> themeSettings.confirm(vm, state)
         SettingsSection.AUDIO -> routeAudioConfirm(vm, state)
         SettingsSection.THEME_SOUNDS -> routeThemeSoundsConfirm(vm, state)
         SettingsSection.THEME_MUSIC -> routeThemeMusicConfirm(vm, state)
@@ -295,7 +290,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.CONTROLLER_GRIP -> routeControllerGripConfirm(vm, state)
         SettingsSection.GAME_BUTTONS -> routeGameButtonsConfirm(vm, state)
         SettingsSection.CONTROLS -> routeControlsGuideConfirm(vm, state)
-        SettingsSection.HOME_SCREEN -> routeHomeScreenConfirm(vm, state)
+        SettingsSection.HOME_SCREEN -> homeScreenSettings.confirm(vm, state)
         SettingsSection.PRESENTATION -> routePresentationConfirm(vm, state)
         SettingsSection.LIBRARY_VIEW -> routeLibraryViewConfirm(vm, state)
         SettingsSection.BOX_ART -> routeBoxArtConfirm(vm, state)
@@ -1035,22 +1030,6 @@ private fun routeAudioConfirm(vm: SettingsViewModel, state: SettingsUiState): In
     return InputResult.HANDLED
 }
 
-private fun routeThemeConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    when (themeItemAtFocusIndex(state.focusedIndex)) {
-        ThemeItem.Mode, ThemeItem.Material, ThemeItem.MaterialStrength, ThemeItem.TintBleed ->
-            return InputResult.handled(SoundType.SILENT)
-        ThemeItem.Backdrop -> vm.navigateToThemeBackdrop()
-        ThemeItem.Fonts -> vm.navigateToThemeFonts()
-        ThemeItem.IconPack -> {
-            if (state.display.iconPacks.isEmpty()) return InputResult.handled(SoundType.SILENT)
-            vm.requestEnumPicker(ThemeItem.IconPack.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        else -> {}
-    }
-    return InputResult.HANDLED
-}
-
 private fun routeThemeMusicConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val layoutState = ThemeMusicLayoutState.from(state)
     when (themeMusicItemAtFocusIndex(state.focusedIndex, layoutState)) {
@@ -1171,54 +1150,6 @@ private fun routeControlsGuideConfirm(vm: SettingsViewModel, state: SettingsUiSt
         }
         else -> InputResult.HANDLED
     }
-
-private fun routeHomeScreenConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    when (val focused = homeScreenItemAtFocusIndex(state.focusedIndex, state.display)) {
-        HomeScreenItem.Background -> return InputResult.handled(SoundType.SILENT)
-        HomeScreenItem.GameArtwork -> {
-            vm.setUseGameBackground(!state.display.useGameBackground)
-            return InputResult.handled(SoundType.TOGGLE)
-        }
-        HomeScreenItem.CustomImage -> vm.openBackgroundPicker()
-        HomeScreenItem.Blur, HomeScreenItem.Saturation, HomeScreenItem.Opacity ->
-            return InputResult.handled(SoundType.SILENT)
-        HomeScreenItem.VideoWallpaper -> {
-            vm.setVideoWallpaperEnabled(!state.display.videoWallpaperEnabled)
-            return InputResult.handled(SoundType.TOGGLE)
-        }
-        HomeScreenItem.VideoDelay -> {
-            vm.requestEnumPicker(HomeScreenItem.VideoDelay.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        HomeScreenItem.VideoMuted -> {
-            vm.setVideoWallpaperMuted(!state.display.videoWallpaperMuted)
-            return InputResult.handled(SoundType.TOGGLE)
-        }
-        HomeScreenItem.InstalledOnly -> {
-            vm.setInstalledOnlyHome(!state.display.installedOnlyHome)
-            return InputResult.handled(SoundType.TOGGLE)
-        }
-        HomeScreenItem.RecentNewGames -> {
-            vm.requestEnumPicker(HomeScreenItem.RecentNewGames.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        HomeScreenItem.NewBadge, HomeScreenItem.LayoutSelector, HomeScreenItem.BoxArt,
-        HomeScreenItem.VideoStyle, HomeScreenItem.VideoDim ->
-            return InputResult.handled(SoundType.SILENT)
-        HomeScreenItem.EditHome -> {
-            vm.openHomeEditor()
-            return InputResult.handled(SoundType.SELECT)
-        }
-        is HomeScreenItem.LayoutField -> {
-            val updated = toggleHomeLayoutField(state.display.homeLayout, focused.field)
-            if (updated == state.display.homeLayout) return InputResult.handled(SoundType.SILENT)
-            vm.setHomeLayout(updated)
-            return InputResult.handled(SoundType.TOGGLE)
-        }
-        else -> {}
-    }
-    return InputResult.HANDLED
-}
 
 private fun routeBoxArtConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val item = boxArtItemAtFocusIndex(state.focusedIndex, state.display)
@@ -1751,7 +1682,7 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.PLAY_TIME_PLATFORMS -> playTimeListMaxFocusIndex(createPlayTimeListLayoutInfo(state, PlayTimeListKind.PLATFORMS))
     SettingsSection.PLAY_TIME_DEVICES -> playTimeListMaxFocusIndex(createPlayTimeListLayoutInfo(state, PlayTimeListKind.DEVICES))
     SettingsSection.PLAY_TIME_GAMES -> playTimeListMaxFocusIndex(createPlayTimeListLayoutInfo(state, PlayTimeListKind.GAMES))
-    SettingsSection.THEME -> themeMaxFocusIndex()
+    SettingsSection.THEME -> themeSettings.layout.maxFocusIndex(state)
     SettingsSection.AUDIO -> audioMaxFocusIndex()
     SettingsSection.THEME_SOUNDS -> themeSoundsMaxFocusIndex(ThemeSoundsLayoutState.from(state))
     SettingsSection.THEME_MUSIC -> themeMusicMaxFocusIndex(ThemeMusicLayoutState.from(state))
@@ -1761,7 +1692,7 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.CONTROLLER_GRIP -> controllerGripMaxFocusIndex(state.display)
     SettingsSection.GAME_BUTTONS -> gameButtonsMaxFocusIndex(state.controls)
     SettingsSection.CONTROLS -> controlsGuideMaxFocusIndex(state.controls)
-    SettingsSection.HOME_SCREEN -> homeScreenMaxFocusIndex(state.display)
+    SettingsSection.HOME_SCREEN -> homeScreenSettings.layout.maxFocusIndex(state)
     SettingsSection.PRESENTATION -> presentationMaxFocusIndex(state.display.presentationStyle)
     SettingsSection.LIBRARY_VIEW -> libraryMaxFocusIndex(LibraryLayoutState.from(state))
     SettingsSection.BOX_ART -> boxArtMaxFocusIndex(state.display)

@@ -4,6 +4,8 @@ import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeLayoutSettings
 import com.nendo.argosy.ui.components.HomeLayoutSettingField
 import com.nendo.argosy.ui.screens.settings.DisplayState
+import com.nendo.argosy.ui.screens.settings.SettingsUiState
+import com.nendo.argosy.ui.screens.settings.menu.SettingsItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -12,9 +14,11 @@ import org.junit.Test
 class HomeScreenRowFieldsTest {
 
     private fun shownFields(kind: HomeLayoutKind): List<HomeLayoutSettingField> =
-        homeScreenLayout.visibleItems(DisplayState(homeLayout = HomeLayoutSettings(selected = kind)))
-            .filterIsInstance<HomeScreenItem.LayoutField>()
-            .map { it.field }
+        homeScreenSettings.layout
+            .visibleItems(SettingsUiState(display = DisplayState(homeLayout = HomeLayoutSettings(selected = kind))))
+            .mapNotNull { item -> HomeLayoutSettingField.entries.firstOrNull { item.key == rowKey(it) } }
+
+    private fun rowKey(field: HomeLayoutSettingField) = "layoutField_${field.name}"
 
     @Test
     fun `the picks switch shows for the carousel and the games layout only`() {
@@ -49,10 +53,10 @@ class HomeScreenRowFieldsTest {
 
     @Test
     fun `the picks switch sits in the content section beside the media switches`() {
-        val field = HomeScreenItem.LayoutField(HomeLayoutSettingField.RAIL_RECOMMENDATIONS)
-        val next = HomeScreenItem.LayoutField(HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES)
+        val items = homeScreenSettings.layout.allItems
+        val index = items.indexOfFirst { it.key == rowKey(HomeLayoutSettingField.RAIL_RECOMMENDATIONS) }
 
-        assertEquals("content", field.section)
-        assertEquals(HomeScreenItem.ALL.indexOf(next) - 1, HomeScreenItem.ALL.indexOf(field))
+        assertEquals("contentHeader", items.take(index).last { it is SettingsItem.Header }.key)
+        assertEquals(rowKey(HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES), items[index + 1].key)
     }
 }

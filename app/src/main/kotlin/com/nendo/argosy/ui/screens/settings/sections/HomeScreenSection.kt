@@ -1,566 +1,408 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
+import android.content.Context
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.HomeBackgroundMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
+import com.nendo.argosy.data.preferences.RecentNewGamesLimit
 import com.nendo.argosy.data.preferences.VideoWallpaperDim
 import com.nendo.argosy.data.preferences.VideoWallpaperStyle
-import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.domain.model.HomeLayoutKind
-import com.nendo.argosy.ui.components.ActionPreference
-import com.nendo.argosy.ui.components.CyclePreference
+import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.HomeLayoutPreview
 import com.nendo.argosy.ui.components.HomeLayoutSelectorRow
 import com.nendo.argosy.ui.components.HomeLayoutSettingField
 import com.nendo.argosy.ui.components.HomeLayoutSettingRow
 import com.nendo.argosy.ui.components.homeLayoutFieldsFor
-import com.nendo.argosy.ui.components.isHomeLayoutFieldShown
 import com.nendo.argosy.ui.components.homeRailFields
+import com.nendo.argosy.ui.components.isHomeLayoutFieldAtBound
+import com.nendo.argosy.ui.components.isHomeLayoutFieldShown
+import com.nendo.argosy.ui.components.isToggle
 import com.nendo.argosy.ui.components.titleRes
 import com.nendo.argosy.ui.components.toggleHomeLayoutField
-import com.nendo.argosy.ui.components.SegmentedPreference
-import com.nendo.argosy.ui.components.SliderPreference
-import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.dualscreen.PresentOnCompanion
+import com.nendo.argosy.ui.dualscreen.PresentationSlot
+import com.nendo.argosy.ui.dualscreen.SlotOwner
+import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.input.stepOption
+import com.nendo.argosy.ui.screens.home.playsHomeVideo
 import com.nendo.argosy.ui.screens.settings.DisplayState
-import com.nendo.argosy.data.preferences.RecentNewGamesLimit
 import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
+import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
 import com.nendo.argosy.ui.screens.settings.delegates.DisplaySettingsDelegate
-import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
-import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
-import com.nendo.argosy.ui.primitives.GroupHeader
-import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
+import com.nendo.argosy.ui.screens.settings.menu.SettingsItem
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
+import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.screens.settings.routeAdjustBackgroundOpacity
+import com.nendo.argosy.ui.screens.settings.routeAdjustBackgroundSaturation
+import com.nendo.argosy.ui.screens.settings.routeAdjustHomeArtBlur
+import com.nendo.argosy.ui.screens.settings.routeAdjustHomeLayoutField
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
-internal sealed class HomeScreenItem(
-    val key: String,
-    val section: String,
-    val visibleWhen: (DisplayState) -> Boolean = { true }
-) {
-    val isFocusable: Boolean get() = this is SearchableSetting
-
-    class Header(key: String, section: String, val titleRes: Int) : HomeScreenItem(key, section)
-
-    sealed class Row(
-        key: String,
-        section: String,
-        @StringRes override val labelRes: Int,
-        visibleWhen: (DisplayState) -> Boolean = { true }
-    ) : HomeScreenItem(key, section, visibleWhen), SearchableSetting
-
-    data object Background : Row(
-        key = "homeBackgroundMode",
-        section = "background",
-        labelRes = R.string.settings_home_screen_background_title,
-        visibleWhen = { it.surfaceBackdrop.enabled && drawsBackgroundArt(it) }
-    )
-    data object GameArtwork : Row(
-        key = "gameArtwork",
-        section = "background",
-        labelRes = R.string.settings_home_screen_game_artwork_title,
-        visibleWhen = { showsArtLayer(it) }
-    )
-    data object CustomImage : Row(
-        key = "customImage",
-        section = "background",
-        labelRes = R.string.settings_home_screen_custom_image_title,
-        visibleWhen = { showsArtLayer(it) && !it.useGameBackground }
-    )
-    data object Blur :
-        Row("blur", "background", R.string.settings_home_screen_blur_title, { showsArtLayer(it) })
-    data object Saturation :
-        Row("saturation", "background", R.string.settings_home_screen_saturation_title, { showsArtLayer(it) })
-    data object Opacity :
-        Row("opacity", "background", R.string.settings_home_screen_opacity_title, { showsArtLayer(it) })
-
-    data object VideoWallpaper : Row(
-        key = "videoWallpaper",
-        section = "video",
-        labelRes = R.string.settings_home_screen_video_wallpaper_title,
-        visibleWhen = { playsVideo(it) }
-    )
-    data object VideoDelay : Row(
-        key = "videoDelay",
-        section = "video",
-        labelRes = R.string.settings_home_screen_video_delay_title,
-        visibleWhen = { it.videoWallpaperEnabled && playsVideo(it) }
-    )
-    data object VideoMuted : Row(
-        key = "videoMuted",
-        section = "video",
-        labelRes = R.string.settings_home_screen_video_muted_title,
-        visibleWhen = { it.videoWallpaperEnabled && playsVideo(it) }
-    )
-    data object VideoStyle : Row(
-        key = "videoStyle",
-        section = "video",
-        labelRes = R.string.settings_home_screen_video_style_title,
-        visibleWhen = { it.videoWallpaperEnabled && playsHomeScreenVideo(it) }
-    )
-    data object VideoDim : Row(
-        key = "videoDim",
-        section = "video",
-        labelRes = R.string.settings_home_screen_video_dim_title,
-        visibleWhen = {
-            it.videoWallpaperEnabled && playsHomeScreenVideo(it) &&
-                it.videoWallpaperStyle == VideoWallpaperStyle.BEHIND_MENU
-        }
-    )
-
-    data object LayoutPreview : HomeScreenItem("layoutPreview", "layout")
-
-    data object LayoutSelector :
-        Row("layoutSelector", "layout", R.string.settings_search_label_home_layout_selector)
-
-    data object BoxArt : Row(
-        key = "homeBoxArt",
-        section = "layout",
-        labelRes = R.string.settings_home_screen_box_art_title,
-        visibleWhen = { it.box3dCapableGames > 0 || it.homeLayout.boxArt3d }
-    )
-
-    data object EditHome : Row(
-        key = "editHome",
-        section = "layout",
-        labelRes = R.string.settings_home_screen_edit_home_title,
-        visibleWhen = { it.homeLayout.selected == HomeLayoutKind.CUSTOM_GRID }
-    )
-
-    /**
-     * One home setting field on this pane, with its section and visibility taken from the field. A
-     * rail field shows when the selected layout shows that rail; every other field follows the
-     * selected layout.
-     */
-    data class LayoutField(val field: HomeLayoutSettingField) : Row(
-        key = "layoutField_${field.name}",
-        section = if (field in homeRailFields()) "content" else "layout",
-        labelRes = field.titleRes,
-        visibleWhen = {
-            if (field in homeRailFields()) {
-                showsRail(it.homeLayout.selected, field)
-            } else {
-                isHomeLayoutFieldShown(it.homeLayout, field)
+internal val homeScreenSettings = SettingsSectionList(
+    shownRowsKey = { shownHomeRowsKey(it.display) },
+    groups = listOf(
+        SettingsGroup(
+            key = "layout",
+            titleRes = R.string.settings_home_screen_section_layout,
+            items = listOf(
+                SettingsItem.Display(key = "layoutPreview") { uiState -> LayoutPreview(uiState.display) },
+                layoutSelectorRow(),
+                SettingsRow.Action(
+                    key = "editHome",
+                    labelRes = R.string.settings_home_screen_edit_home_title,
+                    icon = Icons.Outlined.Edit,
+                    perform = { it.openHomeEditor() },
+                    subtitle = { stringResource(R.string.settings_home_screen_edit_home_subtitle) },
+                    focusesOnTap = true,
+                    confirmResult = InputResult.handled(SoundType.SELECT),
+                    visibleWhen = { it.display.homeLayout.selected == HomeLayoutKind.CUSTOM_GRID }
+                ),
+                SettingsRow.Choice(
+                    key = "homeBoxArt",
+                    labelRes = R.string.settings_home_screen_box_art_title,
+                    options = listOf(false, true),
+                    optionLabelRes = ::boxArtLabelRes,
+                    current = { it.display.homeLayout.boxArt3d },
+                    change = { vm, enabled -> vm.setHomeBoxArt3d(enabled) },
+                    subtitle = { stringResource(R.string.settings_home_screen_box_art_subtitle) },
+                    visibleWhen = { it.display.box3dCapableGames > 0 || it.display.homeLayout.boxArt3d }
+                )
+            ) + HomeLayoutKind.entries
+                .flatMap { homeLayoutFieldsFor(it) }
+                .distinct()
+                .map { field -> layoutFieldRow(field) { isHomeLayoutFieldShown(it.display.homeLayout, field) } }
+        ),
+        SettingsGroup(
+            key = "content",
+            titleRes = R.string.settings_home_screen_section_content,
+            items = listOf(
+                SettingsRow.Toggle(
+                    key = "installedOnly",
+                    labelRes = R.string.settings_home_screen_installed_only_title,
+                    isOn = { it.display.installedOnlyHome },
+                    change = { vm, on -> vm.displayDelegate.setInstalledOnlyHome(vm.viewModelScope, on) },
+                    visibleWhen = { it.display.homeLayout.selected != HomeLayoutKind.CUSTOM_GRID }
+                ),
+                SettingsRow.ListChoice(
+                    key = "recentNewGames",
+                    labelRes = R.string.settings_home_screen_recent_new_games_title,
+                    options = { RecentNewGamesLimit.STEPS },
+                    optionLabel = ::recentNewGamesLabel,
+                    current = { it.display.recentNewGamesLimit },
+                    step = { vm, places -> vm.displayDelegate.cycleRecentNewGamesLimit(vm.viewModelScope, places) },
+                    subtitle = { stringResource(R.string.settings_home_screen_recent_new_games_subtitle) },
+                    visibleWhen = { offersRecentNewGames(it.display) }
+                ),
+                SettingsRow.Choice(
+                    key = "newBadge",
+                    labelRes = R.string.settings_home_screen_new_badge_title,
+                    options = NewBadgePlacement.entries,
+                    optionLabelRes = ::newBadgePlacementLabelRes,
+                    current = { it.display.newBadgePlacement },
+                    change = { vm, placement ->
+                        vm.displayDelegate.setNewBadgePlacement(vm.viewModelScope, placement)
+                    },
+                    visibleWhen = { it.display.homeLayout.selected == HomeLayoutKind.CAROUSEL }
+                )
+            ) + homeRailFields().map { field ->
+                layoutFieldRow(field) { showsRail(it.display.homeLayout.selected, field) }
             }
-        }
-    )
-
-    data object InstalledOnly : Row(
-        key = "installedOnly",
-        section = "content",
-        labelRes = R.string.settings_home_screen_installed_only_title,
-        visibleWhen = { it.homeLayout.selected != HomeLayoutKind.CUSTOM_GRID }
-    )
-
-    data object RecentNewGames : Row(
-        key = "recentNewGames",
-        section = "content",
-        labelRes = R.string.settings_home_screen_recent_new_games_title,
-        visibleWhen = {
-            when (it.homeLayout.selected) {
-                HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
-                HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
-            }
-        }
-    )
-
-    data object NewBadge : Row(
-        key = "newBadge",
-        section = "content",
-        labelRes = R.string.settings_home_screen_new_badge_title,
-        visibleWhen = { it.homeLayout.selected == HomeLayoutKind.CAROUSEL }
-    )
-
-    companion object {
-        /**
-         * Mirrors the home screen's own `showArtLayer`: with the theme backdrop off the art layer
-         * always draws, and with it on the background mode decides. Every row that only tunes that
-         * layer is hidden when it is not drawn.
-         */
-        private fun showsArtLayer(state: DisplayState): Boolean =
-            drawsBackgroundArt(state) &&
-                (!state.surfaceBackdrop.enabled ||
-                    state.homeBackgroundMode == HomeBackgroundMode.GAME_ART)
-
-        private fun drawsBackgroundArt(state: DisplayState): Boolean = when (state.homeLayout.selected) {
-            HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
-            HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
-        }
-
-        private fun showsRail(kind: HomeLayoutKind, field: HomeLayoutSettingField): Boolean = when (kind) {
-            HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
-            HomeLayoutKind.CUSTOM_GRID -> false
-            HomeLayoutKind.COLUMNS -> field != HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES &&
-                field != HomeLayoutSettingField.RAIL_RECOMMENDATIONS
-        }
-
-        private fun playsHomeScreenVideo(state: DisplayState): Boolean =
-            com.nendo.argosy.ui.screens.home.playsHomeVideo(state.homeLayout.selected)
-
-        private fun playsVideo(state: DisplayState): Boolean =
-            playsHomeScreenVideo(state) ||
-                (state.dualScreenEnabled && state.hasSecondaryDisplay && !state.secondaryDisplayUnsupported)
-
-        private val BackgroundHeader =
-            Header("backgroundHeader", "background", R.string.settings_home_screen_section_background)
-        private val VideoHeader = Header("videoHeader", "video", R.string.settings_home_screen_section_video)
-        private val LayoutHeader = Header("layoutHeader", "layout", R.string.settings_home_screen_section_layout)
-        private val ContentHeader =
-            Header("contentHeader", "content", R.string.settings_home_screen_section_content)
-
-        val ALL: List<HomeScreenItem>
-            get() = listOf(
-                LayoutHeader,
-                LayoutPreview,
-                LayoutSelector,
-                EditHome,
-                BoxArt,
-                *HomeLayoutKind.entries
-                    .flatMap { homeLayoutFieldsFor(it) }
-                    .distinct()
-                    .map { LayoutField(it) }
-                    .toTypedArray(),
-                ContentHeader,
-                InstalledOnly,
-                RecentNewGames,
-                NewBadge,
-                *homeRailFields().map { LayoutField(it) }.toTypedArray(),
-                BackgroundHeader,
-                Background, GameArtwork, CustomImage, Blur, Saturation, Opacity,
-                VideoHeader,
-                VideoWallpaper, VideoDelay, VideoMuted, VideoStyle, VideoDim
+        ),
+        SettingsGroup(
+            key = "background",
+            titleRes = R.string.settings_home_screen_section_background,
+            items = listOf(
+                SettingsRow.Choice(
+                    key = "homeBackgroundMode",
+                    labelRes = R.string.settings_home_screen_background_title,
+                    options = HomeBackgroundMode.entries,
+                    optionLabelRes = ::homeBackgroundModeLabelRes,
+                    current = { it.display.homeBackgroundMode },
+                    change = { vm, mode -> vm.displayDelegate.setHomeBackgroundMode(vm.viewModelScope, mode) },
+                    visibleWhen = { it.display.surfaceBackdrop.enabled && drawsBackgroundArt(it.display) }
+                ),
+                SettingsRow.Toggle(
+                    key = "gameArtwork",
+                    labelRes = R.string.settings_home_screen_game_artwork_title,
+                    isOn = { it.display.useGameBackground },
+                    change = { vm, on -> vm.displayDelegate.setUseGameBackground(vm.viewModelScope, on) },
+                    subtitle = { stringResource(R.string.settings_home_screen_game_artwork_subtitle) },
+                    visibleWhen = { showsArtLayer(it.display) }
+                ),
+                SettingsRow.Action(
+                    key = "customImage",
+                    labelRes = R.string.settings_home_screen_custom_image_title,
+                    icon = Icons.Outlined.PhotoLibrary,
+                    perform = { vm -> vm.displayDelegate.openBackgroundPicker(vm.viewModelScope) },
+                    subtitle = { uiState ->
+                        stringResource(
+                            if (uiState.display.customBackgroundPath != null) {
+                                R.string.settings_home_screen_custom_image_subtitle_set
+                            } else {
+                                R.string.settings_home_screen_custom_image_subtitle_empty
+                            }
+                        )
+                    },
+                    visibleWhen = { showsArtLayer(it.display) && !it.display.useGameBackground }
+                ),
+                artLayerSlider(
+                    key = "blur",
+                    labelRes = R.string.settings_home_screen_blur_title,
+                    percent = { it.homeArtBlur },
+                    change = ::routeAdjustHomeArtBlur
+                ),
+                artLayerSlider(
+                    key = "saturation",
+                    labelRes = R.string.settings_home_screen_saturation_title,
+                    percent = { it.backgroundSaturation },
+                    change = ::routeAdjustBackgroundSaturation
+                ),
+                artLayerSlider(
+                    key = "opacity",
+                    labelRes = R.string.settings_home_screen_opacity_title,
+                    percent = { it.backgroundOpacity },
+                    change = ::routeAdjustBackgroundOpacity
+                )
             )
+        ),
+        SettingsGroup(
+            key = "video",
+            titleRes = R.string.settings_home_screen_section_video,
+            items = listOf(
+                SettingsRow.Toggle(
+                    key = "videoWallpaper",
+                    labelRes = R.string.settings_home_screen_video_wallpaper_title,
+                    isOn = { it.display.videoWallpaperEnabled },
+                    change = { vm, on -> vm.displayDelegate.setVideoWallpaperEnabled(vm.viewModelScope, on) },
+                    visibleWhen = { playsVideo(it.display) }
+                ),
+                SettingsRow.ListChoice(
+                    key = "videoDelay",
+                    labelRes = R.string.settings_home_screen_video_delay_title,
+                    options = { DisplaySettingsDelegate.VIDEO_DELAY_SECONDS },
+                    optionLabel = ::videoDelayLabel,
+                    current = { it.display.videoWallpaperDelaySeconds },
+                    step = { vm, places -> vm.displayDelegate.cycleVideoWallpaperDelay(vm.viewModelScope, places) },
+                    visibleWhen = { it.display.videoWallpaperEnabled && playsVideo(it.display) }
+                ),
+                SettingsRow.Toggle(
+                    key = "videoMuted",
+                    labelRes = R.string.settings_home_screen_video_muted_title,
+                    isOn = { it.display.videoWallpaperMuted },
+                    change = { vm, on -> vm.displayDelegate.setVideoWallpaperMuted(vm.viewModelScope, on) },
+                    visibleWhen = { it.display.videoWallpaperEnabled && playsVideo(it.display) }
+                ),
+                SettingsRow.Choice(
+                    key = "videoStyle",
+                    labelRes = R.string.settings_home_screen_video_style_title,
+                    options = VideoWallpaperStyle.entries,
+                    optionLabelRes = { it.labelRes },
+                    current = { it.display.videoWallpaperStyle },
+                    change = { vm, style -> vm.displayDelegate.setVideoWallpaperStyle(vm.viewModelScope, style) },
+                    visibleWhen = { it.display.videoWallpaperEnabled && playsHomeScreenVideo(it.display) }
+                ),
+                SettingsRow.Choice(
+                    key = "videoDim",
+                    labelRes = R.string.settings_home_screen_video_dim_title,
+                    options = VideoWallpaperDim.entries,
+                    optionLabelRes = { it.labelRes },
+                    current = { it.display.videoWallpaperDim },
+                    change = { vm, dim -> vm.displayDelegate.setVideoWallpaperDim(vm.viewModelScope, dim) },
+                    visibleWhen = {
+                        it.display.videoWallpaperEnabled && playsHomeScreenVideo(it.display) &&
+                            it.display.videoWallpaperStyle == VideoWallpaperStyle.BEHIND_MENU
+                    }
+                )
+            )
+        )
+    )
+)
+
+@Composable
+fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
+    if (companionShowsPreview()) {
+        PresentOnCompanion(
+            owner = SlotOwner("settings.homeScreen"),
+            slot = PresentationSlot.HomeLayoutPreview(uiState.display.homeLayout)
+        )
+    }
+    SettingsSectionPane(homeScreenSettings, uiState, viewModel)
+}
+
+@Composable
+private fun companionShowsPreview(): Boolean =
+    DualScreenManagerHolder.instance?.isCompanionActive?.collectAsState()?.value == true
+
+@Composable
+private fun LayoutPreview(display: DisplayState) {
+    if (companionShowsPreview()) return
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        HomeLayoutPreview(
+            settings = display.homeLayout,
+            gridDensity = display.gridDensity,
+            modifier = Modifier.heightIn(max = ComponentDefaults.HomeLayoutPreview.maxHeightDp.dp)
+        )
     }
 }
 
-internal val homeScreenLayout = SettingsLayout<HomeScreenItem, DisplayState>(
-    allItems = HomeScreenItem.ALL,
-    isFocusable = { it.isFocusable },
-    visibleWhen = { item, state -> item.visibleWhen(state) },
-    sectionOf = { it.section },
-    sectionTitleRes = {
-        when (it) {
-            "layout" -> R.string.settings_home_screen_section_layout
-            "background" -> R.string.settings_home_screen_section_background
-            "video" -> R.string.settings_home_screen_section_video
-            "content" -> R.string.settings_home_screen_section_content
-            else -> null
-        }
+private fun layoutSelectorRow() = SettingsRow.Custom(
+    key = "layoutSelector",
+    labelRes = R.string.settings_search_label_home_layout_selector,
+    onConfirm = { _, _ -> InputResult.handled(SoundType.SILENT) },
+    onAdjust = { vm, state, direction ->
+        val layout = state.display.homeLayout
+        stepOption(HomeLayoutKind.entries, layout.selected, direction) { vm.setHomeLayout(layout.copy(selected = it)) }
+    },
+    content = { uiState, viewModel, isFocused, focusIndex ->
+        val layout = uiState.display.homeLayout
+        HomeLayoutSelectorRow(
+            selected = layout.selected,
+            isFocused = isFocused,
+            onSelect = { kind ->
+                viewModel.setFocusIndex(focusIndex)
+                viewModel.setHomeLayout(layout.copy(selected = kind))
+            }
+        )
     }
 )
 
+private fun layoutFieldRow(
+    field: HomeLayoutSettingField,
+    visibleWhen: (SettingsUiState) -> Boolean
+) = SettingsRow.Custom(
+    key = "layoutField_${field.name}",
+    labelRes = field.titleRes,
+    visibleWhen = visibleWhen,
+    onConfirm = { vm, state ->
+        val layout = state.display.homeLayout
+        val toggled = toggleHomeLayoutField(layout, field)
+        if (toggled == layout) {
+            InputResult.handled(SoundType.SILENT)
+        } else {
+            vm.setHomeLayout(toggled)
+            InputResult.handled(SoundType.TOGGLE)
+        }
+    },
+    onAdjust = { vm, state, direction ->
+        when {
+            field.isToggle -> InputResult.UNHANDLED
+            isHomeLayoutFieldAtBound(state.display.homeLayout, field, direction) ->
+                InputResult.handled(SoundType.BOUNDARY)
+            else -> {
+                routeAdjustHomeLayoutField(vm, field, direction)
+                InputResult.HANDLED
+            }
+        }
+    },
+    content = { uiState, viewModel, isFocused, focusIndex ->
+        val layout = uiState.display.homeLayout
+        HomeLayoutSettingRow(
+            settings = layout,
+            field = field,
+            isFocused = isFocused,
+            onAdjust = { direction ->
+                viewModel.setFocusIndex(focusIndex)
+                routeAdjustHomeLayoutField(viewModel, field, direction)
+            },
+            onToggle = {
+                viewModel.setFocusIndex(focusIndex)
+                viewModel.setHomeLayout(toggleHomeLayoutField(layout, field))
+            }
+        )
+    }
+)
+
+private fun artLayerSlider(
+    key: String,
+    @StringRes labelRes: Int,
+    percent: (DisplayState) -> Int,
+    change: (SettingsViewModel, Int) -> Unit
+) = SettingsRow.Slider(
+    key = key,
+    labelRes = labelRes,
+    value = { percent(it.display) / SettingsInputHandler.SLIDER_STEP },
+    range = 0..10,
+    stepSize = SettingsInputHandler.SLIDER_STEP,
+    change = change,
+    visibleWhen = { showsArtLayer(it.display) }
+)
+
+private fun shownHomeRowsKey(display: DisplayState): List<Any> = listOf(
+    display.useGameBackground,
+    display.videoWallpaperEnabled,
+    display.videoWallpaperStyle,
+    display.surfaceBackdrop.enabled,
+    display.homeBackgroundMode,
+    display.homeLayout.selected,
+    display.box3dCapableGames,
+    display.homeLayout.boxArt3d
+)
+
+private fun showsArtLayer(display: DisplayState): Boolean =
+    drawsBackgroundArt(display) &&
+        (!display.surfaceBackdrop.enabled || display.homeBackgroundMode == HomeBackgroundMode.GAME_ART)
+
+private fun drawsBackgroundArt(display: DisplayState): Boolean = when (display.homeLayout.selected) {
+    HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
+    HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
+}
+
+private fun offersRecentNewGames(display: DisplayState): Boolean = when (display.homeLayout.selected) {
+    HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
+    HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
+}
+
+private fun showsRail(kind: HomeLayoutKind, field: HomeLayoutSettingField): Boolean = when (kind) {
+    HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
+    HomeLayoutKind.CUSTOM_GRID -> false
+    HomeLayoutKind.COLUMNS -> field != HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES &&
+        field != HomeLayoutSettingField.RAIL_RECOMMENDATIONS
+}
+
+private fun playsHomeScreenVideo(display: DisplayState): Boolean = playsHomeVideo(display.homeLayout.selected)
+
+private fun playsVideo(display: DisplayState): Boolean =
+    playsHomeScreenVideo(display) ||
+        (display.dualScreenEnabled && display.hasSecondaryDisplay && !display.secondaryDisplayUnsupported)
+
+@StringRes
+private fun boxArtLabelRes(is3d: Boolean): Int =
+    if (is3d) R.string.settings_home_screen_box_art_option_3d else R.string.settings_home_screen_box_art_option_2d
+
+@StringRes
 private fun homeBackgroundModeLabelRes(mode: HomeBackgroundMode): Int = when (mode) {
     HomeBackgroundMode.GAME_ART -> R.string.settings_home_screen_background_mode_game_art
     HomeBackgroundMode.PATTERN -> R.string.settings_home_screen_background_mode_pattern
 }
 
+@StringRes
 private fun newBadgePlacementLabelRes(placement: NewBadgePlacement): Int = when (placement) {
     NewBadgePlacement.RIGHT -> R.string.settings_home_screen_new_badge_option_right
     NewBadgePlacement.LEFT -> R.string.settings_home_screen_new_badge_option_left
     NewBadgePlacement.HIDDEN -> R.string.settings_home_screen_new_badge_option_hidden
 }
 
-internal fun homeScreenMaxFocusIndex(display: DisplayState): Int = homeScreenLayout.maxFocusIndex(display)
-
-internal fun homeScreenSections(display: DisplayState) = homeScreenLayout.buildSections(display)
-
-internal fun homeScreenItemAtFocusIndex(index: Int, display: DisplayState): HomeScreenItem? =
-    homeScreenLayout.itemAtFocusIndex(index, display)
-
-internal fun homeScreenFocusIndexOf(item: HomeScreenItem, display: DisplayState): Int =
-    homeScreenLayout.focusIndexOf(item, display)
-
-@Composable
-fun HomeScreenSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
-    val display = uiState.display
-    val context = LocalContext.current
-    val presentsPreview = com.nendo.argosy.DualScreenManagerHolder.instance
-        ?.isCompanionActive?.collectAsState()?.value == true
-    if (presentsPreview) {
-        com.nendo.argosy.ui.dualscreen.PresentOnCompanion(
-            owner = com.nendo.argosy.ui.dualscreen.SlotOwner("settings.homeScreen"),
-            slot = com.nendo.argosy.ui.dualscreen.PresentationSlot.HomeLayoutPreview(display.homeLayout)
-        )
-    }
-
-    val visibleItems = remember(
-        display.useGameBackground,
-        display.videoWallpaperEnabled,
-        display.videoWallpaperStyle,
-        display.surfaceBackdrop.enabled,
-        display.homeBackgroundMode,
-        display.homeLayout.selected,
-        display.box3dCapableGames,
-        display.homeLayout.boxArt3d
-    ) {
-        homeScreenLayout.visibleItems(display)
-    }
-    val sections = remember(
-        display.useGameBackground,
-        display.videoWallpaperEnabled,
-        display.videoWallpaperStyle,
-        display.surfaceBackdrop.enabled,
-        display.homeBackgroundMode,
-        display.homeLayout.selected,
-        display.box3dCapableGames,
-        display.homeLayout.boxArt3d,
-        context
-    ) {
-        homeScreenLayout.buildSections(display, context)
-    }
-
-    fun isFocused(item: HomeScreenItem): Boolean =
-        uiState.focusedIndex == homeScreenLayout.focusIndexOf(item, display)
-
-    fun pickerToken(item: HomeScreenItem): Int =
-        if (uiState.enumPickerKey == item.key) uiState.enumPickerToken else 0
-
-    SectionPaneLayout(
-        items = visibleItems,
-        sections = sections,
-        focusedIndex = uiState.focusedIndex,
-        focusToListIndex = { homeScreenLayout.focusToListIndex(it, display) },
-        itemKey = { it.key },
-        isNavItem = { false },
-        isHeader = { it is HomeScreenItem.Header },
-        onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-        modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) { item ->
-            when (item) {
-                is HomeScreenItem.Header -> GroupHeader(
-                    title = stringResource(item.titleRes),
-                    modifier = Modifier.padding(vertical = Dimens.spacingXs),
-                    inset = false
-                )
-
-                is HomeScreenItem.Background -> SegmentedPreference(
-                    title = stringResource(item.labelRes),
-                    options = HomeBackgroundMode.entries.map { stringResource(homeBackgroundModeLabelRes(it)) },
-                    selectedIndex = HomeBackgroundMode.entries.indexOf(display.homeBackgroundMode),
-                    isFocused = isFocused(item),
-                    onSelect = { index -> viewModel.setHomeBackgroundMode(HomeBackgroundMode.entries[index]) }
-                )
-
-                is HomeScreenItem.GameArtwork -> SwitchPreference(
-                    title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_game_artwork_subtitle),
-                    isEnabled = display.useGameBackground,
-                    isFocused = isFocused(item),
-                    onToggle = { viewModel.setUseGameBackground(it) }
-                )
-
-                is HomeScreenItem.CustomImage -> {
-                    val subtitle = if (display.customBackgroundPath != null) {
-                        stringResource(R.string.settings_home_screen_custom_image_subtitle_set)
-                    } else {
-                        stringResource(R.string.settings_home_screen_custom_image_subtitle_empty)
-                    }
-                    ActionPreference(
-                        icon = Icons.Outlined.PhotoLibrary,
-                        title = stringResource(item.labelRes),
-                        subtitle = subtitle,
-                        isFocused = isFocused(item),
-                        onClick = { viewModel.openBackgroundPicker() }
-                    )
-                }
-
-                is HomeScreenItem.Blur -> SliderPreference(
-                    title = stringResource(item.labelRes),
-                    value = display.homeArtBlur / 10,
-                    minValue = 0,
-                    maxValue = 10,
-                    isFocused = isFocused(item),
-                    onAdjust = { viewModel.adjustHomeArtBlur(it * SettingsInputHandler.SLIDER_STEP) }
-                )
-
-                is HomeScreenItem.Saturation -> SliderPreference(
-                    title = stringResource(item.labelRes),
-                    value = display.backgroundSaturation / 10,
-                    minValue = 0,
-                    maxValue = 10,
-                    isFocused = isFocused(item),
-                    onAdjust = { viewModel.adjustBackgroundSaturation(it * SettingsInputHandler.SLIDER_STEP) }
-                )
-
-                is HomeScreenItem.Opacity -> SliderPreference(
-                    title = stringResource(item.labelRes),
-                    value = display.backgroundOpacity / 10,
-                    minValue = 0,
-                    maxValue = 10,
-                    isFocused = isFocused(item),
-                    onAdjust = { viewModel.adjustBackgroundOpacity(it * SettingsInputHandler.SLIDER_STEP) }
-                )
-
-                is HomeScreenItem.VideoWallpaper -> SwitchPreference(
-                    title = stringResource(item.labelRes),
-                    isEnabled = display.videoWallpaperEnabled,
-                    isFocused = isFocused(item),
-                    onToggle = { viewModel.setVideoWallpaperEnabled(!display.videoWallpaperEnabled) }
-                )
-
-                is HomeScreenItem.VideoDelay -> {
-                    val delayText = videoDelayLabel(context, display.videoWallpaperDelaySeconds)
-                    CyclePreference(
-                        title = stringResource(item.labelRes),
-                        value = delayText,
-                        isFocused = isFocused(item),
-                        options = remember(context) {
-                            DisplaySettingsDelegate.VIDEO_DELAY_SECONDS.map { videoDelayLabel(context, it) }
-                        },
-                        onSelect = { index ->
-                            val currentIndex = DisplaySettingsDelegate.VIDEO_DELAY_SECONDS
-                                .indexOf(display.videoWallpaperDelaySeconds).coerceAtLeast(0)
-                            viewModel.cycleVideoWallpaperDelay(index - currentIndex)
-                        },
-                        pickerRequestToken = pickerToken(item)
-                    )
-                }
-
-                is HomeScreenItem.VideoMuted -> {
-                    SwitchPreference(
-                        title = stringResource(item.labelRes),
-                        isEnabled = display.videoWallpaperMuted,
-                        isFocused = isFocused(item),
-                        onToggle = { viewModel.setVideoWallpaperMuted(it) }
-                    )
-                }
-
-                is HomeScreenItem.VideoStyle -> SegmentedPreference(
-                    title = stringResource(item.labelRes),
-                    options = VideoWallpaperStyle.entries.map { stringResource(it.labelRes) },
-                    selectedIndex = VideoWallpaperStyle.entries.indexOf(display.videoWallpaperStyle),
-                    isFocused = isFocused(item),
-                    onSelect = { index -> viewModel.setVideoWallpaperStyle(VideoWallpaperStyle.entries[index]) },
-                    pickerRequestToken = pickerToken(item)
-                )
-
-                is HomeScreenItem.VideoDim -> SegmentedPreference(
-                    title = stringResource(item.labelRes),
-                    options = VideoWallpaperDim.entries.map { stringResource(it.labelRes) },
-                    selectedIndex = VideoWallpaperDim.entries.indexOf(display.videoWallpaperDim),
-                    isFocused = isFocused(item),
-                    onSelect = { index -> viewModel.setVideoWallpaperDim(VideoWallpaperDim.entries[index]) },
-                    pickerRequestToken = pickerToken(item)
-                )
-
-                is HomeScreenItem.LayoutPreview -> if (presentsPreview) Unit else Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    HomeLayoutPreview(
-                        settings = display.homeLayout,
-                        gridDensity = display.gridDensity,
-                        modifier = Modifier.heightIn(
-                            max = ComponentDefaults.HomeLayoutPreview.maxHeightDp.dp
-                        )
-                    )
-                }
-
-                is HomeScreenItem.LayoutSelector -> HomeLayoutSelectorRow(
-                    selected = display.homeLayout.selected,
-                    isFocused = isFocused(item),
-                    onSelect = { kind ->
-                        viewModel.setFocusIndex(homeScreenFocusIndexOf(item, display))
-                        viewModel.setHomeLayout(display.homeLayout.copy(selected = kind))
-                    }
-                )
-
-                is HomeScreenItem.LayoutField -> HomeLayoutSettingRow(
-                    settings = display.homeLayout,
-                    field = item.field,
-                    isFocused = isFocused(item),
-                    onAdjust = { direction ->
-                        viewModel.setFocusIndex(homeScreenFocusIndexOf(item, display))
-                        viewModel.adjustHomeLayoutField(item.field, direction)
-                    },
-                    onToggle = {
-                        viewModel.setFocusIndex(homeScreenFocusIndexOf(item, display))
-                        viewModel.setHomeLayout(toggleHomeLayoutField(display.homeLayout, item.field))
-                    }
-                )
-
-                is HomeScreenItem.EditHome -> ActionPreference(
-                    icon = Icons.Outlined.Edit,
-                    title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_edit_home_subtitle),
-                    isFocused = isFocused(item),
-                    onClick = {
-                        viewModel.setFocusIndex(homeScreenFocusIndexOf(item, display))
-                        viewModel.openHomeEditor()
-                    }
-                )
-
-                is HomeScreenItem.BoxArt -> SegmentedPreference(
-                    title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_box_art_subtitle),
-                    options = listOf(
-                        stringResource(R.string.settings_home_screen_box_art_option_2d),
-                        stringResource(R.string.settings_home_screen_box_art_option_3d)
-                    ),
-                    selectedIndex = if (display.homeLayout.boxArt3d) 1 else 0,
-                    isFocused = isFocused(item),
-                    onSelect = { viewModel.setHomeBoxArt3d(it == 1) }
-                )
-
-                is HomeScreenItem.InstalledOnly -> SwitchPreference(
-                    title = stringResource(item.labelRes),
-                    isEnabled = display.installedOnlyHome,
-                    isFocused = isFocused(item),
-                    onToggle = { viewModel.setInstalledOnlyHome(it) }
-                )
-
-                is HomeScreenItem.RecentNewGames -> CyclePreference(
-                    title = stringResource(item.labelRes),
-                    subtitle = stringResource(R.string.settings_home_screen_recent_new_games_subtitle),
-                    value = recentNewGamesLabel(context, display.recentNewGamesLimit),
-                    isFocused = isFocused(item),
-                    options = remember(context) {
-                        RecentNewGamesLimit.STEPS.map { recentNewGamesLabel(context, it) }
-                    },
-                    onSelect = { index ->
-                        val currentIndex = RecentNewGamesLimit.STEPS
-                            .indexOf(display.recentNewGamesLimit).coerceAtLeast(0)
-                        viewModel.cycleRecentNewGamesLimit(index - currentIndex)
-                    },
-                    pickerRequestToken = pickerToken(item)
-                )
-
-                is HomeScreenItem.NewBadge -> SegmentedPreference(
-                    title = stringResource(item.labelRes),
-                    options = NewBadgePlacement.entries.map { stringResource(newBadgePlacementLabelRes(it)) },
-                    selectedIndex = NewBadgePlacement.entries.indexOf(display.newBadgePlacement),
-                    isFocused = isFocused(item),
-                    onSelect = { index -> viewModel.setNewBadgePlacement(NewBadgePlacement.entries[index]) }
-                )
-            }
-    }
-}
-
-private fun videoDelayLabel(context: android.content.Context, seconds: Int): String =
+private fun videoDelayLabel(context: Context, seconds: Int): String =
     if (seconds == 0) {
         context.getString(R.string.settings_home_screen_video_delay_instant)
     } else {
@@ -571,7 +413,7 @@ private fun videoDelayLabel(context: android.content.Context, seconds: Int): Str
         )
     }
 
-private fun recentNewGamesLabel(context: android.content.Context, limit: Int): String = when (limit) {
+private fun recentNewGamesLabel(context: Context, limit: Int): String = when (limit) {
     RecentNewGamesLimit.ALL -> context.getString(R.string.settings_home_screen_recent_new_games_all)
     0 -> context.getString(R.string.settings_home_screen_recent_new_games_none)
     else -> context.resources.getQuantityString(
@@ -580,4 +422,3 @@ private fun recentNewGamesLabel(context: android.content.Context, limit: Int): S
         limit
     )
 }
-

@@ -4,10 +4,6 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.GripReserveMode
-import com.nendo.argosy.data.preferences.HomeBackgroundMode
-import com.nendo.argosy.data.preferences.NewBadgePlacement
-import com.nendo.argosy.data.preferences.VideoWallpaperDim
-import com.nendo.argosy.data.preferences.VideoWallpaperStyle
 import com.nendo.argosy.data.preferences.MediaStreamingQuality
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.preferences.NotOnDeviceAction
@@ -15,9 +11,6 @@ import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.ui.screens.settings.delegates.ControlsSettingsDelegate
 import com.nendo.argosy.util.LogLevel
 import com.nendo.argosy.data.preferences.LibraryLayout
-import com.nendo.argosy.domain.model.HomeLayoutKind
-import com.nendo.argosy.ui.components.isHomeLayoutFieldAtBound
-import com.nendo.argosy.ui.components.isToggle
 import com.nendo.argosy.ui.screens.settings.ARCHITECTURE_OPTIONS
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -46,7 +39,6 @@ import com.nendo.argosy.ui.screens.settings.sections.controlsGuideSections
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsFocusedSlot
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsSections
-import com.nendo.argosy.ui.screens.settings.sections.HomeScreenItem
 import com.nendo.argosy.ui.screens.settings.sections.SavesItem
 import com.nendo.argosy.ui.screens.settings.sections.SavesLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.SyncSettingsItem
@@ -71,8 +63,6 @@ import com.nendo.argosy.ui.screens.settings.sections.rommItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.rommSections
 import com.nendo.argosy.ui.screens.settings.sections.savesItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.savesSections
-import com.nendo.argosy.ui.screens.settings.sections.homeScreenItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.homeScreenSections
 import com.nendo.argosy.ui.screens.settings.sections.socialSections
 import com.nendo.argosy.ui.screens.settings.sections.SteamItem
 import com.nendo.argosy.ui.screens.settings.sections.steamItemAtFocusIndex
@@ -137,7 +127,6 @@ internal class LightSectionsInput(
             SettingsSection.CONTROLLER_GRIP -> handleControllerGripLeftRight(direction)
             SettingsSection.GAME_BUTTONS -> handleGameButtonsLeftRight(direction)
             SettingsSection.CONTROLS -> handleControlsGuideLeftRight(direction)
-            SettingsSection.HOME_SCREEN -> handleHomeScreenLeftRight(direction)
             SettingsSection.PRESENTATION -> handlePresentationLeftRight(direction)
             SettingsSection.LIBRARY_VIEW -> handleLibraryViewLeftRight(direction)
             SettingsSection.NAVIGATION -> handleNavigationLeftRight(direction)
@@ -262,54 +251,6 @@ internal class LightSectionsInput(
         if (adjusted == style) return InputResult.handled(SoundType.BOUNDARY)
         viewModel.setPresentationStyle(adjusted)
         return InputResult.HANDLED
-    }
-
-    private fun handleHomeScreenLeftRight(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        val display = state.display
-        val step = SettingsInputHandler.SLIDER_STEP
-        when (val focused = homeScreenItemAtFocusIndex(state.focusedIndex, display)) {
-            HomeScreenItem.Background -> return stepOption(
-                HomeBackgroundMode.entries,
-                display.homeBackgroundMode,
-                direction,
-                viewModel::setHomeBackgroundMode
-            )
-            HomeScreenItem.Blur -> { viewModel.adjustHomeArtBlur(direction * step); return InputResult.HANDLED }
-            HomeScreenItem.Saturation -> { viewModel.adjustBackgroundSaturation(direction * step); return InputResult.HANDLED }
-            HomeScreenItem.Opacity -> { viewModel.adjustBackgroundOpacity(direction * step); return InputResult.HANDLED }
-            HomeScreenItem.VideoDelay -> { viewModel.cycleVideoWallpaperDelay(direction); return InputResult.HANDLED }
-            HomeScreenItem.VideoStyle ->
-                return stepOption(VideoWallpaperStyle.entries, display.videoWallpaperStyle, direction) {
-                    viewModel.setVideoWallpaperStyle(it)
-                }
-            HomeScreenItem.VideoDim ->
-                return stepOption(VideoWallpaperDim.entries, display.videoWallpaperDim, direction) {
-                    viewModel.setVideoWallpaperDim(it)
-                }
-            HomeScreenItem.RecentNewGames -> { viewModel.cycleRecentNewGamesLimit(direction); return InputResult.HANDLED }
-            HomeScreenItem.NewBadge ->
-                return stepOption(NewBadgePlacement.entries, display.newBadgePlacement, direction) {
-                    viewModel.setNewBadgePlacement(it)
-                }
-            HomeScreenItem.BoxArt ->
-                return stepOption(listOf(false, true), display.homeLayout.boxArt3d, direction, viewModel::setHomeBoxArt3d)
-            HomeScreenItem.LayoutSelector -> return stepOption(
-                HomeLayoutKind.entries,
-                display.homeLayout.selected,
-                direction
-            ) { viewModel.setHomeLayout(display.homeLayout.copy(selected = it)) }
-            is HomeScreenItem.LayoutField -> {
-                if (focused.field.isToggle) return InputResult.UNHANDLED
-                if (isHomeLayoutFieldAtBound(display.homeLayout, focused.field, direction)) {
-                    return InputResult.handled(SoundType.BOUNDARY)
-                }
-                viewModel.adjustHomeLayoutField(focused.field, direction)
-                return InputResult.HANDLED
-            }
-            else -> {}
-        }
-        return InputResult.UNHANDLED
     }
 
     private fun handleNavigationLeftRight(direction: Int): InputResult {
@@ -477,7 +418,6 @@ internal class LightSectionsInput(
             SettingsSection.CONTROLLER_GRIP -> controllerGripSections(state.display)
             SettingsSection.GAME_BUTTONS -> gameButtonsSections(state.controls)
             SettingsSection.CONTROLS -> controlsGuideSections(state.controls)
-            SettingsSection.HOME_SCREEN -> homeScreenSections(state.display)
             SettingsSection.PRESENTATION -> presentationSections(state.display.presentationStyle)
             SettingsSection.LIBRARY_VIEW -> librarySections(LibraryLayoutState.from(state))
             SettingsSection.BIOS -> biosSections(state.bios.platformGroups, state.bios.expandedPlatformIndex)

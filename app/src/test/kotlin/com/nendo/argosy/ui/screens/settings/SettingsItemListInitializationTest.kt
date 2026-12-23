@@ -8,7 +8,6 @@ import com.nendo.argosy.ui.screens.settings.sections.AudioItem
 import com.nendo.argosy.ui.screens.settings.sections.BoxArtItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinControlsItem
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysItem
-import com.nendo.argosy.ui.screens.settings.sections.HomeScreenItem
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceItem
 import com.nendo.argosy.ui.screens.settings.sections.LibraryItem
 import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
@@ -19,9 +18,11 @@ import com.nendo.argosy.ui.screens.settings.sections.StorageCachesItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsItem
-import com.nendo.argosy.ui.screens.settings.sections.ThemeItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicItem
 import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsItem
+import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
+import com.nendo.argosy.ui.screens.settings.sections.themeFontsRow
+import com.nendo.argosy.ui.screens.settings.sections.themeSettings
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -75,8 +76,8 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `home screen item list survives an item-first class init`() {
-        touchItemFirst(HomeScreenItem.LayoutPreview)
-        assertUsableList("HomeScreenItem", HomeScreenItem.ALL)
+        touchItemFirst(homeScreenSettings)
+        assertUsableList("homeScreenSettings", homeScreenSettings.layout.allItems)
     }
 
     @Test
@@ -141,8 +142,9 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `theme item list survives an item-first class init`() {
-        touchItemFirst(ThemeItem.Mode)
-        assertUsableList("ThemeItem", ThemeItem.ALL)
+        touchItemFirst(themeFontsRow)
+        assertUsableList("themeSettings", themeSettings.layout.allItems)
+        assertTrue(themeSettings.layout.allItems.contains(themeFontsRow))
     }
 
     @Test

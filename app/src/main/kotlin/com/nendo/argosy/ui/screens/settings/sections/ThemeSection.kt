@@ -1,112 +1,153 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
+import android.content.Context
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Texture
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
+import com.nendo.argosy.data.model.IconPack
 import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.data.preferences.ThemeMode
-import com.nendo.argosy.ui.components.CyclePreference
-import com.nendo.argosy.ui.components.HueSliderPreference
-import com.nendo.argosy.ui.components.NavigationPreference
-import com.nendo.argosy.ui.components.SegmentedPreference
-import com.nendo.argosy.ui.components.SliderPreference
-import com.nendo.argosy.ui.components.SwitchPreference
+import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
-import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
-import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
-import com.nendo.argosy.ui.primitives.GroupHeader
-import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.colorIntToHue
+import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
+import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
+import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.theme.hueToColorInt
 
-internal sealed class ThemeItem(val key: String, val section: String) {
-    val isFocusable: Boolean get() = this is SearchableSetting
-
-    class Header(key: String, section: String, val titleRes: Int) : ThemeItem(key, section)
-
-    class SectionSpacer(key: String, section: String) : ThemeItem(key, section)
-
-    sealed class Row(key: String, section: String, @StringRes override val labelRes: Int) :
-        ThemeItem(key, section), SearchableSetting
-
-    data object Mode : Row("theme", "appearance", R.string.settings_theme_mode_title)
-    data object AccentColor : Row("accentColor", "appearance", R.string.settings_theme_accent_color_title)
-    data object TintBleed : Row("tintBleed", "appearance", R.string.settings_theme_tint_bleed_title)
-
-    data object Material : Row("surfaceMaterial", "surfaces", R.string.settings_theme_material_title)
-    data object MaterialStrength :
-        Row("surfaceMaterialStrength", "surfaces", R.string.settings_theme_material_strength_title)
-
-    data object Backdrop : Row("backdrop", "identity", R.string.settings_theme_backdrop_title)
-    data object Fonts : Row("fonts", "identity", R.string.settings_theme_fonts_title)
-    data object IconPack : Row("iconPack", "identity", R.string.settings_theme_icon_pack_title)
-
-    companion object {
-        private val AppearanceHeader =
-            Header("appearanceHeader", "appearance", R.string.settings_theme_section_appearance)
-        private val SurfacesSpacer = SectionSpacer("surfacesSpacer", "surfaces")
-        private val SurfacesHeader =
-            Header("surfacesHeader", "surfaces", R.string.settings_theme_section_surfaces)
-        private val IdentitySpacer = SectionSpacer("identitySpacer", "identity")
-        private val IdentityHeader =
-            Header("identityHeader", "identity", R.string.settings_theme_section_identity)
-
-        val ALL: List<ThemeItem>
-            get() = listOf(
-                AppearanceHeader,
-                Mode, AccentColor, TintBleed,
-                SurfacesSpacer, SurfacesHeader,
-                Material, MaterialStrength,
-                IdentitySpacer, IdentityHeader,
-                Backdrop, Fonts, IconPack
-            )
-    }
-}
-
-internal val themeLayout =SettingsLayout<ThemeItem, Unit>(
-    allItems = ThemeItem.ALL,
-    isFocusable = { it.isFocusable },
-    visibleWhen = { _, _ -> true },
-    sectionOf = { it.section },
-    sectionTitleRes = {
-        when (it) {
-            "appearance" -> R.string.settings_theme_section_appearance
-            "surfaces" -> R.string.settings_theme_section_surfaces
-            "identity" -> R.string.settings_theme_section_identity
-            else -> null
-        }
+internal val themeBackdropRow = SettingsRow.Link(
+    key = "backdrop",
+    labelRes = R.string.settings_theme_backdrop_title,
+    icon = Icons.Outlined.Texture,
+    open = { it.navigateToThemeBackdrop() },
+    subtitle = { uiState ->
+        val backdrop = uiState.display.surfaceBackdrop
+        stringResource(
+            if (backdrop.enabled) {
+                backdropPresetLabelRes(backdrop.preset)
+            } else {
+                R.string.settings_theme_backdrop_subtitle_off
+            }
+        )
     }
 )
 
-internal fun themeMaxFocusIndex(): Int = themeLayout.maxFocusIndex(Unit)
+internal val themeFontsRow = SettingsRow.Link(
+    key = "fonts",
+    labelRes = R.string.settings_theme_fonts_title,
+    icon = Icons.Outlined.TextFields,
+    open = { it.navigateToThemeFonts() },
+    subtitle = { uiState ->
+        fontsSubtitle(LocalContext.current, uiState.display.displayFontName, uiState.display.bodyFontName)
+    }
+)
 
-internal fun themeItemAtFocusIndex(index: Int): ThemeItem? =
-    themeLayout.itemAtFocusIndex(index, Unit)
+internal val themeSettings = SettingsSectionList(
+    spacedGroups = true,
+    groups = listOf(
+        SettingsGroup(
+            key = "appearance",
+            titleRes = R.string.settings_theme_section_appearance,
+            items = listOf(
+                SettingsRow.Choice(
+                    key = "theme",
+                    labelRes = R.string.settings_theme_mode_title,
+                    options = ThemeMode.entries,
+                    optionLabelRes = ::themeModeLabelRes,
+                    current = { it.display.themeMode },
+                    change = { vm, mode -> vm.displayDelegate.setThemeMode(vm.viewModelScope, mode) }
+                ),
+                SettingsRow.Hue(
+                    key = "accentColor",
+                    labelRes = R.string.settings_theme_accent_color_title,
+                    color = { it.display.primaryColor },
+                    change = { vm, color -> vm.displayDelegate.setPrimaryColor(vm.viewModelScope, color) },
+                    reset = { vm -> vm.displayDelegate.resetToDefaultColor(vm.viewModelScope) },
+                    step = { vm, direction ->
+                        vm.displayDelegate.adjustHue(vm.viewModelScope, direction * SettingsInputHandler.HUE_STEP)
+                    },
+                    readableOnTheme = true
+                ),
+                SettingsRow.Slider(
+                    key = "tintBleed",
+                    labelRes = R.string.settings_theme_tint_bleed_title,
+                    value = { it.display.surfaceTintBleed },
+                    range = 0..100,
+                    stepSize = SettingsInputHandler.SLIDER_STEP,
+                    change = { vm, delta -> vm.displayDelegate.adjustSurfaceTintBleed(vm.viewModelScope, delta) },
+                    suffix = "%"
+                )
+            )
+        ),
+        SettingsGroup(
+            key = "surfaces",
+            titleRes = R.string.settings_theme_section_surfaces,
+            items = listOf(
+                SettingsRow.Choice(
+                    key = "surfaceMaterial",
+                    labelRes = R.string.settings_theme_material_title,
+                    options = SurfaceMaterial.entries,
+                    optionLabelRes = ::surfaceMaterialLabelRes,
+                    current = { it.display.surfaceMaterial },
+                    change = { vm, material -> vm.displayDelegate.setSurfaceMaterial(vm.viewModelScope, material) },
+                    subtitle = { stringResource(R.string.settings_theme_material_subtitle) }
+                ),
+                SettingsRow.Slider(
+                    key = "surfaceMaterialStrength",
+                    labelRes = R.string.settings_theme_material_strength_title,
+                    value = { it.display.surfaceMaterialStrength },
+                    range = ComponentDefaults.SurfaceMaterial.run { strengthMin..strengthMax },
+                    stepSize = ComponentDefaults.SurfaceMaterial.strengthStep,
+                    change = { vm, delta ->
+                        vm.displayDelegate.adjustSurfaceMaterialStrength(vm.viewModelScope, delta)
+                    },
+                    suffix = "%"
+                )
+            )
+        ),
+        SettingsGroup(
+            key = "identity",
+            titleRes = R.string.settings_theme_section_identity,
+            items = listOf(
+                themeBackdropRow,
+                themeFontsRow,
+                SettingsRow.ListChoice<IconPack?>(
+                    key = "iconPack",
+                    labelRes = R.string.settings_theme_icon_pack_title,
+                    options = ::iconPackChoices,
+                    optionLabel = { context, pack ->
+                        pack?.label ?: context.getString(R.string.settings_theme_icon_pack_system)
+                    },
+                    current = { iconPackChoices(it)[it.display.selectedIconPackIndex] },
+                    step = { vm, direction -> vm.displayDelegate.cycleIconPack(vm.viewModelScope, direction) },
+                    select = { vm, pack -> vm.displayDelegate.setIconPack(vm.viewModelScope, pack?.packageName) },
+                    tapWithoutOptions = { vm -> vm.displayDelegate.cycleIconPack(vm.viewModelScope, 1) },
+                    subtitle = { uiState ->
+                        if (uiState.display.iconPacks.isEmpty()) {
+                            stringResource(R.string.settings_theme_icon_pack_subtitle_none)
+                        } else {
+                            null
+                        }
+                    }
+                )
+            )
+        )
+    )
+)
 
-internal fun themeSections() = themeLayout.buildSections(Unit)
+@Composable
+fun ThemeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
+    SettingsSectionPane(themeSettings, uiState, viewModel)
+}
 
-internal fun themeFocusIndexOf(item: ThemeItem): Int =
-    themeLayout.focusIndexOf(item, Unit)
-
+@StringRes
 private fun themeModeLabelRes(mode: ThemeMode): Int = when (mode) {
     ThemeMode.LIGHT -> R.string.settings_theme_mode_light
     ThemeMode.DARK -> R.string.settings_theme_mode_dark
@@ -121,162 +162,11 @@ private fun surfaceMaterialLabelRes(material: SurfaceMaterial): Int = when (mate
     SurfaceMaterial.GLASS -> R.string.settings_theme_material_glass
 }
 
-@Composable
-fun ThemeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
-    val display = uiState.display
-    val context = LocalContext.current
-    val currentHue = display.primaryColor?.let { colorIntToHue(it) }
+private fun iconPackChoices(uiState: SettingsUiState): List<IconPack?> =
+    listOf<IconPack?>(null) + uiState.display.iconPacks
 
-    val visibleItems = remember { themeLayout.visibleItems(Unit) }
-    val sections = remember(context) { themeLayout.buildSections(Unit, context) }
-
-    fun isFocused(item: ThemeItem): Boolean =
-        uiState.focusedIndex == themeLayout.focusIndexOf(item, Unit)
-
-    fun openFrom(item: ThemeItem, enter: () -> Unit) {
-        viewModel.setFocusIndex(themeLayout.focusIndexOf(item, Unit))
-        enter()
-    }
-
-    SectionPaneLayout(
-        items = visibleItems,
-        sections = sections,
-        focusedIndex = uiState.focusedIndex,
-        focusToListIndex = { themeLayout.focusToListIndex(it, Unit) },
-        itemKey = { it.key },
-        isNavItem = { it is ThemeItem.SectionSpacer },
-        isHeader = { it is ThemeItem.Header },
-        onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-        modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) { item ->
-        when (item) {
-            is ThemeItem.Header -> GroupHeader(
-                title = stringResource(item.titleRes),
-                modifier = Modifier.padding(vertical = Dimens.spacingXs),
-                inset = false
-            )
-            is ThemeItem.SectionSpacer -> Spacer(modifier = Modifier.height(Dimens.spacingMd))
-
-            is ThemeItem.Mode -> SegmentedPreference(
-                title = stringResource(item.labelRes),
-                options = ThemeMode.entries.map { mode -> stringResource(themeModeLabelRes(mode)) },
-                selectedIndex = ThemeMode.entries.indexOf(display.themeMode),
-                isFocused = isFocused(item),
-                onSelect = { viewModel.setThemeMode(ThemeMode.entries[it]) }
-            )
-
-            is ThemeItem.AccentColor -> HueSliderPreference(
-                title = stringResource(item.labelRes),
-                currentHue = currentHue,
-                isFocused = isFocused(item),
-                readableOnTheme = true,
-                onHueChange = { hue ->
-                    if (hue != null) {
-                        viewModel.setPrimaryColor(hueToColorInt(hue))
-                    } else {
-                        viewModel.resetToDefaultColor()
-                    }
-                }
-            )
-
-            is ThemeItem.TintBleed -> SliderPreference(
-                title = stringResource(item.labelRes),
-                value = display.surfaceTintBleed,
-                minValue = 0,
-                maxValue = 100,
-                step = 10,
-                suffix = "%",
-                isFocused = isFocused(item),
-                onAdjust = { viewModel.adjustSurfaceTintBleed(it) }
-            )
-
-            is ThemeItem.Material -> SegmentedPreference(
-                title = stringResource(item.labelRes),
-                subtitle = stringResource(R.string.settings_theme_material_subtitle),
-                options = SurfaceMaterial.entries.map { stringResource(surfaceMaterialLabelRes(it)) },
-                selectedIndex = SurfaceMaterial.entries.indexOf(display.surfaceMaterial),
-                isFocused = isFocused(item),
-                onSelect = { viewModel.setSurfaceMaterial(SurfaceMaterial.entries[it]) }
-            )
-
-            is ThemeItem.MaterialStrength -> SliderPreference(
-                title = stringResource(item.labelRes),
-                value = display.surfaceMaterialStrength,
-                minValue = ComponentDefaults.SurfaceMaterial.strengthMin,
-                maxValue = ComponentDefaults.SurfaceMaterial.strengthMax,
-                step = ComponentDefaults.SurfaceMaterial.strengthStep,
-                suffix = "%",
-                isFocused = isFocused(item),
-                onAdjust = { viewModel.adjustSurfaceMaterialStrength(it) }
-            )
-
-            is ThemeItem.Backdrop -> NavigationPreference(
-                icon = Icons.Outlined.Texture,
-                title = stringResource(item.labelRes),
-                subtitle = if (display.surfaceBackdrop.enabled) {
-                    stringResource(backdropPresetLabelRes(display.surfaceBackdrop.preset))
-                } else {
-                    stringResource(R.string.settings_theme_backdrop_subtitle_off)
-                },
-                isFocused = isFocused(item),
-                onClick = { openFrom(item) { viewModel.navigateToThemeBackdrop() } }
-            )
-
-            is ThemeItem.Fonts -> NavigationPreference(
-                icon = Icons.Outlined.TextFields,
-                title = stringResource(item.labelRes),
-                subtitle = fontsSubtitle(context, display.displayFontName, display.bodyFontName),
-                isFocused = isFocused(item),
-                onClick = { openFrom(item) { viewModel.navigateToThemeFonts() } }
-            )
-
-            is ThemeItem.IconPack -> IconPackRow(
-                title = stringResource(item.labelRes),
-                uiState = uiState,
-                isFocused = isFocused(item),
-                onCycle = { direction -> openFrom(item) { viewModel.cycleIconPack(direction) } },
-                onSelect = { packageName -> viewModel.setIconPack(packageName) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun IconPackRow(
-    title: String,
-    uiState: SettingsUiState,
-    isFocused: Boolean,
-    onCycle: (Int) -> Unit,
-    onSelect: (String?) -> Unit
-) {
-    val display = uiState.display
-    val labels = listOf(stringResource(R.string.settings_theme_icon_pack_system)) +
-        display.iconPacks.map { it.label }
-    val subtitle = if (display.iconPacks.isEmpty()) {
-        stringResource(R.string.settings_theme_icon_pack_subtitle_none)
-    } else {
-        null
-    }
-    CyclePreference(
-        title = title,
-        subtitle = subtitle,
-        value = labels[display.selectedIconPackIndex],
-        isFocused = isFocused,
-        onClick = { onCycle(1) },
-        options = labels.takeIf { it.size > 1 },
-        onSelect = { index -> onSelect(display.iconPackOptions.getOrNull(index)) },
-        pickerRequestToken = if (uiState.enumPickerKey == ThemeItem.IconPack.key) uiState.enumPickerToken else 0
-    )
-}
-
-private fun fontsSubtitle(
-    context: android.content.Context,
-    displayFont: String?,
-    bodyFont: String?
-): String {
+private fun fontsSubtitle(context: Context, displayFont: String?, bodyFont: String?): String {
     val fallback = context.getString(R.string.settings_theme_fonts_subtitle_default)
     if (displayFont == null && bodyFont == null) return fallback
     return listOf(displayFont ?: fallback, bodyFont ?: fallback).distinct().joinToString(" / ")
 }
-

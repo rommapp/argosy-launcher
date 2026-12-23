@@ -154,7 +154,7 @@ class SyncPreferencesRepository @Inject constructor(
         val RA_SIGN_IN_NOTICE_SHOWN = booleanPreferencesKey("ra_sign_in_notice_shown")
         val SAVE_MIGRATION_NOTICES_SHOWN = stringPreferencesKey("save_migration_notices_shown")
         val SAVES_TOO_LARGE = stringPreferencesKey("saves_too_large")
-        val ZIPPED_SAVES_SETTLED = stringPreferencesKey("zipped_saves_settled")
+        val SAVE_NAMES_SETTLED = stringPreferencesKey("save_names_settled")
         val SIBLING_SPLIT_REPAIR_DONE = booleanPreferencesKey("sibling_split_repair_finished")
         val SIBLING_CONFIG_CARRY_OVER_DONE = booleanPreferencesKey("sibling_config_carry_over_done")
         val QUAYPASS_ENABLED = booleanPreferencesKey("quaypass_enabled")
@@ -313,16 +313,16 @@ class SyncPreferencesRepository @Inject constructor(
     }
 
     /**
-     * The zipped games whose saves already sit under the name the built-in player reads.
+     * The zipped and playlist games whose saves already sit under the name the built-in player reads.
      */
-    suspend fun zippedSavesSettled(): Set<Long> =
-        dataStore.data.map { it[Keys.ZIPPED_SAVES_SETTLED] }.first()
+    suspend fun saveNamesSettled(): Set<Long> =
+        dataStore.data.map { it[Keys.SAVE_NAMES_SETTLED] }.first()
             ?.split(",")?.mapNotNull { it.toLongOrNull() }?.toSet().orEmpty()
 
-    suspend fun markZippedSaveSettled(gameId: Long) {
+    suspend fun markSaveNameSettled(gameId: Long) {
         dataStore.edit { prefs ->
-            val settled = prefs[Keys.ZIPPED_SAVES_SETTLED]?.split(",").orEmpty().filter { it.isNotEmpty() }
-            prefs[Keys.ZIPPED_SAVES_SETTLED] = (settled + gameId.toString()).distinct().joinToString(",")
+            val settled = prefs[Keys.SAVE_NAMES_SETTLED]?.split(",").orEmpty().filter { it.isNotEmpty() }
+            prefs[Keys.SAVE_NAMES_SETTLED] = (settled + gameId.toString()).distinct().joinToString(",")
         }
     }
 

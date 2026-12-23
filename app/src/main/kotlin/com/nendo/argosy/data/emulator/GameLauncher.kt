@@ -58,8 +58,6 @@ import javax.inject.Singleton
 private const val TAG = "GameLauncher"
 private val PACKAGE_NAME = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+$")
 internal const val EXTRA_ALREADY_LAUNCHED = "argosy.already_launched"
-private val DISC_TAG_REGEX = Regex("\\(Disc \\d+\\)", RegexOption.IGNORE_CASE)
-private val DISC_NUMBER_REGEX = Regex("\\d+")
 
 data class DiscOption(
     val fileName: String,
@@ -531,7 +529,7 @@ class GameLauncher @Inject constructor(
 
         val discFiles = gameFileDao.getFilesForGame(game.id)
             .mapNotNull { file ->
-                val number = discNumberOf(file.fileName) ?: return@mapNotNull null
+                val number = M3uManager.discNumberOf(file.fileName) ?: return@mapNotNull null
                 number to file
             }
             .distinctBy { it.first }
@@ -562,9 +560,6 @@ class GameLauncher @Inject constructor(
         )
         return repaired
     }
-
-    private fun discNumberOf(fileName: String): Int? =
-        DISC_TAG_REGEX.find(fileName)?.let { DISC_NUMBER_REGEX.find(it.value)?.value?.toIntOrNull() }
 
     private suspend fun launchMultiDiscGame(game: GameEntity, requestedDiscId: Long?, forResume: Boolean): LaunchResult {
         Logger.debug(TAG, "launchMultiDiscGame(): discCount query for gameId=${game.id}, forResume=$forResume")

@@ -24,13 +24,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Settles built-in saves that sync kept under a zipped game's own name while the player wrote
- * them under the name of the file inside. A save only sync had is copied to the player's name.
- * Where both exist and differ, the player's becomes the active save and the game forgets what it
- * last synced, so the next sync asks which to keep. No save file is changed or removed.
+ * Settles built-in saves that sync kept under the name of a zip or playlist while the player
+ * wrote them under the file it opened from it. A save only sync had is copied to the player's
+ * name. Where both exist and differ, the player's becomes the active save and the game forgets
+ * what it last synced, so the next sync asks which to keep. No save file is changed or removed.
  */
 @Singleton
-class ZippedSaveRepair @Inject constructor(
+class SaveNameRepair @Inject constructor(
     private val gameDao: GameDao,
     private val emulatorResolver: EmulatorResolver,
     private val builtinSaveBase: BuiltinSaveBase,
@@ -51,7 +51,7 @@ class ZippedSaveRepair @Inject constructor(
     suspend fun repairOnce(): Unit = withContext(Dispatchers.IO) {
         mutex.withLock {
             if (hasRun) return@withLock
-            val settled = syncPreferencesRepository.zippedSavesSettled()
+            val settled = syncPreferencesRepository.saveNamesSettled()
             val listings = HashMap<String, List<String>>()
             gameDao.getByIdsChunked(gameDao.getDownloadedRommGameIds())
                 .filter { it.id !in settled }
@@ -62,34 +62,34 @@ class ZippedSaveRepair @Inject constructor(
 
     suspend fun repair(gameId: Long): Unit = withContext(Dispatchers.IO) {
         mutex.withLock {
-            if (gameId in syncPreferencesRepository.zippedSavesSettled()) return@withLock
+            if (gameId in syncPreferencesRepository.saveNamesSettled()) return@withLock
             gameDao.getById(gameId)?.let { repairSafely(it, HashMap()) }
         }
     }
 
     private suspend fun repairSafely(game: GameEntity, listings: MutableMap<String, List<String>>) {
         runCatchingCancellable { repair(game, listings) }
-            .onFailure { Logger.warn(TAG, "[SaveSync] MIGRATE | gameId=${game.id} zipped save not settled: ${it.message}") }
+            .onFailure { Logger.warn(TAG, "[SaveSync] MIGRATE | gameId=${game.id} save name not settled: ${it.message}") }
     }
 
     private suspend fun repair(game: GameEntity, listings: MutableMap<String, List<String>>) {
         val rom = game.localPath?.let(::File) ?: return
-        if (rom.extension.lowercase() !in ARCHIVE_EXTENSIONS) return
+        if (rom.extension.lowercase() !in CONTAINER_EXTENSIONS) return
         val root = builtinSaveBase.forGame(game)
         val names = listings.getOrPut(root) { fal.listFiles(root).orEmpty().filter { it.isFile }.map { it.name } }
-        val zipPrefix = "${rom.nameWithoutExtension}."
-        if (names.none { it.startsWith(zipPrefix) }) return
+        val syncedPrefix = "${rom.nameWithoutExtension}."
+        if (names.none { it.startsWith(syncedPrefix) }) return
         val content = saveUnitResolver.contentNameOf(game, EmulatorRegistry.BUILTIN_ID)?.takeIf { it != rom.name } ?: return
         val playerPrefix = "${File(content).nameWithoutExtension}."
-        if (playerPrefix == zipPrefix || !isBuiltinGame(game) || isNameOfAnotherGame(rom, game)) return
+        if (playerPrefix == syncedPrefix || !isBuiltinGame(game) || isNameOfAnotherGame(rom, game)) return
 
         val layout = saveUnitResolver.layoutFor(game, EmulatorRegistry.BUILTIN_ID, null) ?: return
         val synced = saveUnitResolver.resolve(root, layout, game.platformSlug, rom.name, game, hash = false)
-            ?.memberPaths.orEmpty().filter { File(it).name.startsWith(zipPrefix) }
+            ?.memberPaths.orEmpty().filter { File(it).name.startsWith(syncedPrefix) }
         if (synced.isEmpty()) return
         val played = saveUnitResolver.resolve(root, layout, game.platformSlug, content, game, hash = false)
             ?.memberPaths.orEmpty().filter { File(it).name.startsWith(playerPrefix) }
-        val targets = synced.associateWith { "${File(it).parent}/$playerPrefix${File(it).name.removePrefix(zipPrefix)}" }
+        val targets = synced.associateWith { "${File(it).parent}/$playerPrefix${File(it).name.removePrefix(syncedPrefix)}" }
 
         when {
             played.isEmpty() -> {
@@ -105,7 +105,7 @@ class ZippedSaveRepair @Inject constructor(
             }
         }
         saveSyncDao.clearLocalPathsForGame(game.id)
-        syncPreferencesRepository.markZippedSaveSettled(game.id)
+        syncPreferencesRepository.markSaveNameSettled(game.id)
     }
 
     private suspend fun activatePlayed(game: GameEntity, path: String) {
@@ -137,7 +137,7 @@ class ZippedSaveRepair @Inject constructor(
     }
 
     private companion object {
-        const val TAG = "ZippedSaveRepair"
-        val ARCHIVE_EXTENSIONS = setOf("zip", "7z")
+        const val TAG = "SaveNameRepair"
+        val CONTAINER_EXTENSIONS = setOf("zip", "7z", "m3u")
     }
 }

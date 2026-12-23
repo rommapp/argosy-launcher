@@ -38,8 +38,11 @@ class UnitSaveHandler @Inject constructor(
         if (context.emulatorId in PlatformSaveHandlerRegistry.RETROARCH_EMULATOR_IDS) retroArchSaveHandler
         else defaultSaveHandler
 
-    private fun contentNameOf(context: SaveContext): String? =
-        context.romPath?.let { ArchiveRomNaming.contentName(File(it), context.platformSlug, context.emulatorId) }
+    private suspend fun contentNameOf(context: SaveContext): String? {
+        val rom = context.romPath?.let(::File) ?: return null
+        val isMultiDisc = gameDao.getById(context.gameId)?.isMultiDisc == true
+        return ArchiveRomNaming.contentName(rom, context.platformSlug, context.emulatorId, isMultiDisc)
+    }
 
     private suspend fun resolveUnit(localPath: String, context: SaveContext): ResolvedSaveUnit? {
         val layout = context.coreName ?: return null

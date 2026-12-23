@@ -87,7 +87,7 @@ class RestoreStateUseCase @Inject constructor(
 
         val romFile = File(romPath)
         val romBaseName = if (emulatorId == EmulatorRegistry.BUILTIN_ID) {
-            ArchiveRomNaming.liveBaseName(romFile, platformId)
+            ArchiveRomNaming.liveBaseName(romFile, platformId, stateCacheManager.isMultiDisc(cache.gameId))
         } else {
             romFile.nameWithoutExtension
         }

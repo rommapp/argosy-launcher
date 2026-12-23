@@ -21,14 +21,14 @@ class SaveSyncDownloadObserver @Inject constructor(
     private val gameDao: GameDao,
     private val emulatorResolver: EmulatorResolver,
     private val heldSnapshots: HeldSnapshots,
-    private val zippedSaveRepair: ZippedSaveRepair,
+    private val saveNameRepair: SaveNameRepair,
     private val accountSwitchMarkerStore: com.nendo.argosy.data.preferences.AccountSwitchMarkerStore
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, "SaveSyncDownloadObserver")
 
     fun start() {
         heldSnapshots.removeExpired()
-        scope.launch { zippedSaveRepair.repairOnce() }
+        scope.launch { saveNameRepair.repairOnce() }
         scope.launch {
             downloadManager.completionEvents.collect { event ->
                 handleDownloadCompletion(event)
@@ -64,7 +64,7 @@ class SaveSyncDownloadObserver @Inject constructor(
 
         Logger.debug(TAG, "handleDownloadCompletion: triggering save sync for game ${event.gameId} with emulator $emulatorId")
         try {
-            zippedSaveRepair.repair(event.gameId)
+            saveNameRepair.repair(event.gameId)
             heldSnapshots.push(event.gameId)
             saveSyncRepository.get().syncSavesForNewDownload(event.gameId, event.rommId, emulatorId)
         } catch (e: Exception) {

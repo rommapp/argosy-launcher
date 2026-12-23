@@ -1209,7 +1209,9 @@ class SigilSaveHandler @Inject constructor(
 
     private fun contentName(route: SigilRoute, game: GameEntity, present: Collection<String>? = null): String {
         val rom = game.localPath?.let(::File) ?: return game.title
-        if (route.builtin) return ArchiveRomNaming.contentName(rom, game.platformSlug, EmulatorRegistry.BUILTIN_ID)
+        if (route.builtin) {
+            return ArchiveRomNaming.contentName(rom, game.platformSlug, EmulatorRegistry.BUILTIN_ID, game.isMultiDisc)
+        }
         val emulatorId = route.emulatorPackage?.let(emulatorResolver::resolveEmulatorId)
         if (emulatorId != PokeDaisySaveNames.EMULATOR_ID) return rom.name
         val names = present ?: runCatching { route.accessThrough(fileAccess.whole).list(route.sigilRoot, "") }.getOrNull()

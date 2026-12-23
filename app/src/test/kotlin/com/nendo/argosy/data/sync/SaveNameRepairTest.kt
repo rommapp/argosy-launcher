@@ -34,7 +34,7 @@ import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-class ZippedSaveRepairTest {
+class SaveNameRepairTest {
     @get:Rule
     val temp = TemporaryFolder()
 
@@ -50,7 +50,7 @@ class ZippedSaveRepairTest {
     private val settled = mutableSetOf<Long>()
     private lateinit var saves: File
     private lateinit var game: GameEntity
-    private lateinit var repair: ZippedSaveRepair
+    private lateinit var repair: SaveNameRepair
 
     @Before
     fun setUp() {
@@ -70,7 +70,8 @@ class ZippedSaveRepairTest {
         val base = mockk<BuiltinSaveBase>()
         coEvery { base.forGame(any(), any()) } returns saves.absolutePath
         every { units.contentNameOf(any(), any()) } answers {
-            ArchiveRomNaming.contentName(File(firstArg<GameEntity>().localPath!!), "snes", secondArg())
+            val asked = firstArg<GameEntity>()
+            ArchiveRomNaming.contentName(File(asked.localPath!!), asked.platformSlug, secondArg(), asked.isMultiDisc)
         }
         coEvery { units.layoutFor(any(), any(), any()) } returns "snes9x"
         coEvery { units.resolve(any(), any(), any(), any(), any(), any()) } answers { unitFor(File(arg<String>(3)).nameWithoutExtension) }
@@ -78,8 +79,8 @@ class ZippedSaveRepairTest {
             SaveCacheManager.CacheResult.Created(0, CACHED)
         coEvery { active.getActiveRow(GAME) } returns null
         coEvery { active.getActiveChannel(GAME) } returns null
-        coEvery { prefs.zippedSavesSettled() } answers { settled.toSet() }
-        coEvery { prefs.markZippedSaveSettled(any()) } answers { settled += firstArg<Long>() }
+        coEvery { prefs.saveNamesSettled() } answers { settled.toSet() }
+        coEvery { prefs.markSaveNameSettled(any()) } answers { settled += firstArg<Long>() }
         every { fal.listFiles(any()) } answers {
             File(firstArg<String>()).listFiles()?.map {
                 FileInfo(it.absolutePath, it.name, it.isDirectory, it.isFile, it.length(), it.lastModified())
@@ -90,7 +91,7 @@ class ZippedSaveRepairTest {
             File(firstArg<String>()).copyTo(File(secondArg<String>()), overwrite = true)
             true
         }
-        repair = ZippedSaveRepair(gameDao, emulators, base, units, { cache }, active, saveSyncDao, channelDao, prefs, fal)
+        repair = SaveNameRepair(gameDao, emulators, base, units, { cache }, active, saveSyncDao, channelDao, prefs, fal)
     }
 
     @Test
@@ -124,6 +125,38 @@ class ZippedSaveRepairTest {
             channelDao.deleteAllForGame(GAME)
         }
         assertEquals(setOf(GAME), settled)
+    }
+
+    @Test
+    fun `a playlist the player opens by its first disc settles the same way`() = runBlocking {
+        playlistGame("Chrono_Cross_CD1_[SLUS-01041].chd", "Chrono_Cross_CD2_[SLUS-01080].chd")
+        save("Chrono Cross.srm", 1)
+        save("Chrono_Cross_CD1_[SLUS-01041].srm", 2)
+
+        repair.repair(GAME)
+
+        coVerify { channelDao.deleteAllForGame(GAME) }
+        assertArrayEquals(byteArrayOf(1), File(saves, "Chrono Cross.srm").readBytes())
+        assertArrayEquals(byteArrayOf(2), File(saves, "Chrono_Cross_CD1_[SLUS-01041].srm").readBytes())
+    }
+
+    @Test
+    fun `a set the player opens by its playlist keeps the playlist's save`() = runBlocking {
+        playlistGame("Chrono Cross (Disc 1).chd", "Chrono Cross (Disc 2).chd")
+        save("Chrono Cross.srm", 1)
+        save("Chrono Cross (Disc 1).srm", 2)
+
+        repair.repair(GAME)
+
+        coVerify(exactly = 0) { channelDao.deleteAllForGame(any()) }
+        assertEquals(emptySet<Long>(), settled)
+    }
+
+    private fun playlistGame(vararg discs: String) {
+        val dir = temp.newFolder("psx")
+        discs.forEach { File(dir, it).writeBytes(byteArrayOf(1)) }
+        val playlist = File(dir, "Chrono Cross.m3u").apply { writeText(discs.joinToString("\n")) }
+        coEvery { gameDao.getById(GAME) } returns game.copy(platformSlug = "psx", localPath = playlist.absolutePath)
     }
 
     @Test

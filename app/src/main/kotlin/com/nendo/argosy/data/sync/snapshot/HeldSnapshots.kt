@@ -5,7 +5,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SigilSyncStateEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
-import com.nendo.argosy.data.sync.ZippedSaveRepair
+import com.nendo.argosy.data.sync.SaveNameRepair
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
 import com.nendo.argosy.util.runCatchingCancellable
@@ -26,7 +26,7 @@ class HeldSnapshots @Inject constructor(
     private val emulatorResolver: EmulatorResolver,
     private val activeSaveRepository: ActiveSaveRepository,
     private val syncPreferencesRepository: SyncPreferencesRepository,
-    private val zippedSaveRepair: ZippedSaveRepair
+    private val saveNameRepair: SaveNameRepair
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, "HeldSnapshots")
 
@@ -36,7 +36,7 @@ class HeldSnapshots @Inject constructor(
     suspend fun hold(game: GameEntity) {
         runCatchingCancellable {
             if (!syncPreferencesRepository.preferences.first().saveSyncEnabled) return
-            zippedSaveRepair.repairOnce()
+            saveNameRepair.repairOnce()
             val emulatorId = emulatorResolver.getEmulatorIdForGame(game.id, game.platformId, game.platformSlug) ?: return
             val held = engine.collectHeld(
                 game = game,

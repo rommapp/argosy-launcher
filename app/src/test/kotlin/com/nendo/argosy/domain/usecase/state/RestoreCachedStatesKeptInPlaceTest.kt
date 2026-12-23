@@ -44,7 +44,7 @@ class RestoreCachedStatesKeptInPlaceTest {
     fun `a live state that could not be moved aside is never overwritten by the restore`() = runTest {
         val liveDir = temp.newFolder("live")
         val romFile = File("/roms/snes/Game.sfc")
-        val stateName = LibretroStateSlots.fileName(ArchiveRomNaming.liveBaseName(romFile, "snes"), 1)
+        val stateName = LibretroStateSlots.fileName(ArchiveRomNaming.liveBaseName(romFile, "snes", false), 1)
         val live = File(liveDir, stateName).apply { writeText("live progress") }
         val cached = File(temp.newFolder("cache"), stateName).apply { writeText("older cache") }
 

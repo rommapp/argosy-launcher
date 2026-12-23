@@ -37,7 +37,20 @@ class M3uManager @Inject constructor(
             "adf", "adz", "dms", "fdi", "ipf"
         )
 
+        private val DISC_TAG = Regex("\\(Disc (\\d+)\\)", RegexOption.IGNORE_CASE)
+
         fun supportsM3u(platformSlug: String): Boolean = platformSlug in SUPPORTED_PLATFORMS
+
+        fun discNumberOf(fileName: String): Int? = DISC_TAG.find(fileName)?.groupValues?.get(1)?.toIntOrNull()
+
+        /**
+         * The first disc of [playlist], or null when it lists two discs numbered `(Disc N)`, the
+         * sets a launch registers as multi-disc.
+         */
+        fun discOpenedAlone(playlist: File): File? {
+            val discs = parseAllDiscs(playlist)
+            return discs.firstOrNull()?.takeIf { discs.mapNotNull { discNumberOf(it.name) }.distinct().size < 2 }
+        }
 
         fun parseFirstDisc(m3uFile: File): File? {
             return parseAllDiscs(m3uFile).firstOrNull()

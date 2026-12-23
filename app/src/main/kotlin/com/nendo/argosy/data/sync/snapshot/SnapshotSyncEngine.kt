@@ -979,7 +979,7 @@ class SnapshotSyncEngine @Inject constructor(
     }
 
     private fun liveBaseName(game: GameEntity): String? =
-        game.localPath?.let { ArchiveRomNaming.liveBaseName(File(it), game.platformSlug) }
+        game.localPath?.let { ArchiveRomNaming.liveBaseName(File(it), game.platformSlug, game.isMultiDisc) }
 
     private fun bankSlot(key: String): Int? =
         if (key == AUTO_SLOT) LibretroStateSlots.AUTO_SLOT else key.toIntOrNull()?.takeIf { it in 0..LibretroStateSlots.MAX_SLOT }

@@ -46,8 +46,8 @@ class ArchiveRomNamingTest {
     fun `live base name is the extracted entry on a platform that unpacks archives`() {
         val zip = zipWith("Game.zip", "Game (USA).gba")
 
-        assertEquals("Game (USA)", ArchiveRomNaming.liveBaseName(zip, "gba"))
-        assertEquals(listOf("Game (USA)", "Game"), ArchiveRomNaming.candidateBaseNames(zip, "gba"))
+        assertEquals("Game (USA)", ArchiveRomNaming.liveBaseName(zip, "gba", false))
+        assertEquals(listOf("Game (USA)", "Game"), ArchiveRomNaming.candidateBaseNames(zip, "gba", false))
     }
 
     @Test
@@ -55,27 +55,44 @@ class ArchiveRomNamingTest {
         val zip = zipWith("Game.zip", "Game (USA).gba")
         val arcade = zipWith("sf2.zip", "sf2.01")
 
-        assertEquals("Game (USA).gba", ArchiveRomNaming.contentName(zip, "gba", EmulatorRegistry.BUILTIN_ID))
-        assertEquals("Game.zip", ArchiveRomNaming.contentName(zip, "gba", "retroarch"))
-        assertEquals("sf2.zip", ArchiveRomNaming.contentName(arcade, "arcade", EmulatorRegistry.BUILTIN_ID))
+        assertEquals("Game (USA).gba", ArchiveRomNaming.contentName(zip, "gba", EmulatorRegistry.BUILTIN_ID, false))
+        assertEquals("Game.zip", ArchiveRomNaming.contentName(zip, "gba", "retroarch", false))
+        assertEquals("sf2.zip", ArchiveRomNaming.contentName(arcade, "arcade", EmulatorRegistry.BUILTIN_ID, false))
         val gone = File(temp.root, "Gone.zip")
-        assertEquals("Gone.zip", ArchiveRomNaming.contentName(gone, "gba", EmulatorRegistry.BUILTIN_ID))
+        assertEquals("Gone.zip", ArchiveRomNaming.contentName(gone, "gba", EmulatorRegistry.BUILTIN_ID, false))
+    }
+
+    @Test
+    fun `a playlist's saves go by its first disc unless the player opens the playlist`() {
+        val untagged = playlist("Chrono Cross.m3u", "Chrono_CD1_[SLUS-01041].chd", "Chrono_CD2_[SLUS-01080].chd")
+        val tagged = playlist("Xenogears.m3u", "Xenogears (Disc 1).chd", "Xenogears (Disc 2).chd")
+
+        assertEquals("Chrono_CD1_[SLUS-01041].chd", ArchiveRomNaming.contentName(untagged, "psx", EmulatorRegistry.BUILTIN_ID, false))
+        assertEquals("Chrono_CD1_[SLUS-01041]", ArchiveRomNaming.liveBaseName(untagged, "psx", false))
+        assertEquals("Chrono Cross.m3u", ArchiveRomNaming.contentName(untagged, "psx", EmulatorRegistry.BUILTIN_ID, true))
+        assertEquals("Chrono Cross.m3u", ArchiveRomNaming.contentName(untagged, "psx", "retroarch", false))
+        assertEquals("Xenogears.m3u", ArchiveRomNaming.contentName(tagged, "psx", EmulatorRegistry.BUILTIN_ID, false))
+    }
+
+    private fun playlist(name: String, vararg discs: String): File {
+        discs.forEach { temp.newFile(it) }
+        return temp.newFile(name).apply { writeText(discs.joinToString("\n")) }
     }
 
     @Test
     fun `live base name stays the archive where the zip is the rom`() {
         val zip = zipWith("sf2.zip", "sf2.01")
 
-        assertEquals("sf2", ArchiveRomNaming.liveBaseName(zip, "arcade"))
-        assertEquals(listOf("sf2"), ArchiveRomNaming.candidateBaseNames(zip, "arcade"))
+        assertEquals("sf2", ArchiveRomNaming.liveBaseName(zip, "arcade", false))
+        assertEquals(listOf("sf2"), ArchiveRomNaming.candidateBaseNames(zip, "arcade", false))
     }
 
     @Test
     fun `live base name of a bare rom is its own name`() {
         val rom = temp.newFile("Game (USA).gba").apply { writeBytes(byteArrayOf(1, 2, 3)) }
 
-        assertEquals("Game (USA)", ArchiveRomNaming.liveBaseName(rom, "gba"))
-        assertEquals(listOf("Game (USA)"), ArchiveRomNaming.candidateBaseNames(rom, "gba"))
+        assertEquals("Game (USA)", ArchiveRomNaming.liveBaseName(rom, "gba", false))
+        assertEquals(listOf("Game (USA)"), ArchiveRomNaming.candidateBaseNames(rom, "gba", false))
     }
 
     @Test

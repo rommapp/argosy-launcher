@@ -232,7 +232,7 @@ class SavePathResolver @Inject constructor(
     ): String? {
         if (layout == null) return null
         val game = gameId?.let { gameDao.getById(it) }
-        val contentName = ArchiveRomNaming.contentName(File(romPath), platformSlug, emulatorId)
+        val contentName = ArchiveRomNaming.contentName(File(romPath), platformSlug, emulatorId, game?.isMultiDisc == true)
         val resolved = saveUnitResolver.resolve(baseDir, layout, platformSlug, contentName, game, hash = false)
             ?: return null
         val primary = resolved.primaryPath ?: return null
@@ -296,7 +296,10 @@ class SavePathResolver @Inject constructor(
                     onDecision("perGame+unit", null, perGameDir)
                     return@withContext it
                 }
-                val savePath = findSaveByRomName(perGameDir, romPath, config.saveExtensions, saveIdNames + romBaseNames(romPath, platformSlug, config.emulatorId))
+                val savePath = findSaveByRomName(
+                    perGameDir, romPath, config.saveExtensions,
+                    saveIdNames + romBaseNames(romPath, platformSlug, config.emulatorId, gameId)
+                )
                 if (savePath != null) {
                     onDecision("perGame+romName", null, perGameDir)
                     return@withContext savePath
@@ -357,7 +360,10 @@ class SavePathResolver @Inject constructor(
                     onDecision("override+unit", selectedMemcardForLog, savePathOverrideForLog)
                     return@withContext it
                 }
-                val savePath = findSaveByRomName(overrideBaseDir, romPath, config.saveExtensions, saveIdNames + romBaseNames(romPath, platformSlug, config.emulatorId))
+                val savePath = findSaveByRomName(
+                    overrideBaseDir, romPath, config.saveExtensions,
+                    saveIdNames + romBaseNames(romPath, platformSlug, config.emulatorId, gameId)
+                )
                 if (savePath != null) {
                     onDecision("override+romName", selectedMemcardForLog, savePathOverrideForLog)
                     return@withContext savePath
@@ -428,7 +434,7 @@ class SavePathResolver @Inject constructor(
                     return@withContext it
                 }
             }
-            val baseNames = saveIdNames + romBaseNames(romPath, platformSlug, config.emulatorId)
+            val baseNames = saveIdNames + romBaseNames(romPath, platformSlug, config.emulatorId, gameId)
             for (basePath in paths) {
                 val savePath = findSaveByRomName(basePath, romPath, config.saveExtensions, baseNames)
                 if (savePath != null) {
@@ -791,9 +797,12 @@ class SavePathResolver @Inject constructor(
         return extracted.saveId
     }
 
-    private fun romBaseNames(romPath: String, platformSlug: String, emulatorId: String): List<String> {
+    private suspend fun romBaseNames(romPath: String, platformSlug: String, emulatorId: String, gameId: Long?): List<String> {
         val rom = File(romPath)
-        if (emulatorId == BUILTIN_ID) return listOf(ArchiveRomNaming.liveBaseName(rom, platformSlug))
+        if (emulatorId == BUILTIN_ID) {
+            val isMultiDisc = gameId?.let { gameDao.getById(it) }?.isMultiDisc == true
+            return listOf(ArchiveRomNaming.liveBaseName(rom, platformSlug, isMultiDisc))
+        }
         return listOfNotNull(rom.nameWithoutExtension, ArchiveRomNaming.launchBaseName(rom))
     }
 
@@ -1014,7 +1023,7 @@ class SavePathResolver @Inject constructor(
         if (perGameDir != null && (directoryExists(perGameDir) || saveArchiver.getFileForPath(perGameDir).mkdirs())) {
             val extension = config.saveExtensions.firstOrNull { it != "*" } ?: "sav"
             val baseName = saveIdNames.firstOrNull()
-                ?: romPath?.let { romBaseNames(it, platformSlug, config.emulatorId).first() }
+                ?: romPath?.let { romBaseNames(it, platformSlug, config.emulatorId, gameId).first() }
                 ?: sanitizeFileName(gameTitle)
             return "$perGameDir/$baseName.$extension"
         }
@@ -1061,7 +1070,7 @@ class SavePathResolver @Inject constructor(
 
         if (besideRomDir != null && romPath != null && !config.usesFolderBasedSaves) {
             val extension = config.saveExtensions.firstOrNull { it != "*" } ?: "sav"
-            val baseName = saveIdNames.firstOrNull() ?: romBaseNames(romPath, platformSlug, config.emulatorId).first()
+            val baseName = saveIdNames.firstOrNull() ?: romBaseNames(romPath, platformSlug, config.emulatorId, gameId).first()
             return "$baseDir/$baseName.$extension"
         }
 
@@ -1079,7 +1088,7 @@ class SavePathResolver @Inject constructor(
 
         val extension = config.saveExtensions.firstOrNull { it != "*" } ?: "sav"
         val baseName = saveIdNames.firstOrNull()
-            ?: romPath?.let { romBaseNames(it, platformSlug, config.emulatorId).first() }
+            ?: romPath?.let { romBaseNames(it, platformSlug, config.emulatorId, gameId).first() }
             ?: sanitizeFileName(gameTitle)
         val fileName = "$baseName.$extension"
 

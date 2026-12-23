@@ -79,7 +79,7 @@ class SaveUnitResolver @Inject constructor(
      * The name a layout matches [game]'s saves by under [emulatorId], or null without a file.
      */
     fun contentNameOf(game: GameEntity, emulatorId: String?): String? =
-        game.localPath?.let { ArchiveRomNaming.contentName(File(it), game.platformSlug, emulatorId) }
+        game.localPath?.let { ArchiveRomNaming.contentName(File(it), game.platformSlug, emulatorId, game.isMultiDisc) }
 
     suspend fun resolveForSavePath(
         savePath: String,

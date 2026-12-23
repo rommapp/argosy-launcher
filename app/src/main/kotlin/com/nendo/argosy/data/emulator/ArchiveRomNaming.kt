@@ -37,34 +37,29 @@ object ArchiveRomNaming {
     }
 
     /**
-     * The file name [emulatorId] names its saves for [rom] after: the archive's entry for the
-     * built-in player when it extracts one, else the file itself.
+     * The file name [emulatorId] names its saves for [rom] after. For the built-in player that is
+     * the entry of an archive it extracts, or the first disc of a playlist it opens by disc, which
+     * is every playlist but those of a game registered as [isMultiDisc]. Else the file itself.
      */
-    fun contentName(rom: File, platformSlug: String, emulatorId: String?): String {
-        val isExtracted = emulatorId == EmulatorRegistry.BUILTIN_ID &&
-            ZipExtractor.isArchiveFile(rom) && !ZipExtractor.usesZipAsRomFormat(platformSlug)
+    fun contentName(rom: File, platformSlug: String, emulatorId: String?, isMultiDisc: Boolean): String {
+        if (emulatorId != EmulatorRegistry.BUILTIN_ID) return rom.name
+        if (!isMultiDisc) M3uManager.discOpenedAlone(rom)?.let { return it.name }
+        val isExtracted = ZipExtractor.isArchiveFile(rom) && !ZipExtractor.usesZipAsRomFormat(platformSlug)
         return (if (isExtracted) launchedEntry(rom) else null) ?: rom.name
     }
 
     /**
-     * The base name the built-in core writes saves and states under: the entry it was launched
-     * with when the archive is extracted, the archive itself on platforms that play zips as they
-     * are. Mirrors the launcher's extraction decision so the cache side agrees with the engine.
+     * The base name the built-in core writes saves and states under, from [contentName].
      */
-    fun liveBaseName(rom: File, platformSlug: String): String {
-        val archiveBase = rom.nameWithoutExtension
-        if (!ZipExtractor.isArchiveFile(rom) || ZipExtractor.usesZipAsRomFormat(platformSlug)) {
-            return archiveBase
-        }
-        return launchBaseName(rom) ?: archiveBase
-    }
+    fun liveBaseName(rom: File, platformSlug: String, isMultiDisc: Boolean): String =
+        File(contentName(rom, platformSlug, EmulatorRegistry.BUILTIN_ID, isMultiDisc)).nameWithoutExtension
 
     /**
      * Every base name a state for [rom] may already sit under: the live name first, then the
-     * archive's own name for files written before the two were told apart.
+     * file's own name for states written before the two were told apart.
      */
-    fun candidateBaseNames(rom: File, platformSlug: String): List<String> =
-        listOf(liveBaseName(rom, platformSlug), rom.nameWithoutExtension).distinct()
+    fun candidateBaseNames(rom: File, platformSlug: String, isMultiDisc: Boolean): List<String> =
+        listOf(liveBaseName(rom, platformSlug, isMultiDisc), rom.nameWithoutExtension).distinct()
 
     private fun firstZipEntryName(archive: File): String? =
         try {

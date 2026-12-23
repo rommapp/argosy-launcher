@@ -145,7 +145,7 @@ class StateCacheManager @Inject constructor(
 
         val romFile = File(romPath)
         val romBaseNames = if (emulatorId == EmulatorRegistry.BUILTIN_ID) {
-            com.nendo.argosy.data.emulator.ArchiveRomNaming.candidateBaseNames(romFile, platformId)
+            com.nendo.argosy.data.emulator.ArchiveRomNaming.candidateBaseNames(romFile, platformId, isMultiDisc(gameId))
         } else {
             listOf(romFile.nameWithoutExtension)
         }
@@ -982,7 +982,9 @@ class StateCacheManager @Inject constructor(
 
         val romFile = File(romPath)
         val romBaseNames = if (emulatorId == EmulatorRegistry.BUILTIN_ID) {
-            com.nendo.argosy.data.emulator.ArchiveRomNaming.candidateBaseNames(romFile, platformSlug)
+            com.nendo.argosy.data.emulator.ArchiveRomNaming.candidateBaseNames(
+                romFile, platformSlug, gameId != null && isMultiDisc(gameId)
+            )
         } else {
             listOf(romFile.nameWithoutExtension)
         }
@@ -1503,6 +1505,8 @@ class StateCacheManager @Inject constructor(
     }
 
     private suspend fun isServerBacked(gameId: Long): Boolean = gameDao.isServerBacked(gameId)
+
+    suspend fun isMultiDisc(gameId: Long): Boolean = gameDao.getById(gameId)?.isMultiDisc == true
 
     private suspend fun historyOwner(gameId: Long): Long? =
         if (isServerBacked(gameId)) syncPreferencesRepository.getRommUserId() else null

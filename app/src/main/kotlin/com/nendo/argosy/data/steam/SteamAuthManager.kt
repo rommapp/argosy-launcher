@@ -7,6 +7,7 @@ import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
 import com.nendo.argosy.data.local.entity.SteamAccountEntity
+import com.nendo.argosy.data.security.StoredSecret
 import `in`.dragonbra.javasteam.enums.EOSType
 import `in`.dragonbra.javasteam.enums.EResult
 import `in`.dragonbra.javasteam.protobufs.steamclient.SteammessagesAuthSteamclient.CAuthentication_Token_Revoke_Request
@@ -123,7 +124,7 @@ class SteamAuthManager @Inject constructor(
                 return@launch
             }
             val savedAccount = steamAccountDao.getAnyAccount()
-            if (savedAccount != null) {
+            if (savedAccount != null && savedAccount.refreshToken.value.isNotBlank()) {
                 Log.d(TAG, "Found saved account: ${savedAccount.username}, attempting auto-login")
                 var attempts = 0
                 while (attempts < 5 && !client.isConnected) {
@@ -345,7 +346,7 @@ class SteamAuthManager @Inject constructor(
         }
 
         Log.d(TAG, "Auto-login with saved token for ${account.username} (loginID=$loginID)")
-        user.logOn(logOnDetails(account.username, account.refreshToken))
+        user.logOn(logOnDetails(account.username, account.refreshToken.value))
     }
 
     private suspend fun saveAccount(steamId: SteamID, result: AuthPollResult) {
@@ -357,8 +358,8 @@ class SteamAuthManager @Inject constructor(
             steamAccountDao.update(
                 existing.copy(
                     username = result.accountName,
-                    refreshToken = result.refreshToken,
-                    accessToken = result.accessToken,
+                    refreshToken = StoredSecret(result.refreshToken),
+                    accessToken = StoredSecret(result.accessToken),
                     clientId = clientId,
                     isActive = true,
                     lastLoginAt = Instant.now()
@@ -370,8 +371,8 @@ class SteamAuthManager @Inject constructor(
                 SteamAccountEntity(
                     steamId = steamId.convertToUInt64(),
                     username = result.accountName,
-                    refreshToken = result.refreshToken,
-                    accessToken = result.accessToken,
+                    refreshToken = StoredSecret(result.refreshToken),
+                    accessToken = StoredSecret(result.accessToken),
                     clientId = clientId,
                     isActive = true,
                     lastLoginAt = Instant.now()
@@ -410,7 +411,7 @@ class SteamAuthManager @Inject constructor(
     private suspend fun revokeSavedToken() {
         val client = steamClient ?: return
         try {
-            val token = steamAccountDao.getAnyAccount()?.refreshToken ?: return
+            val token = steamAccountDao.getAnyAccount()?.refreshToken?.value?.takeIf { it.isNotBlank() } ?: return
             val authService = client.getHandler(SteamUnifiedMessages::class.java)
                 ?.createService(Authentication::class.java)
                 ?: return

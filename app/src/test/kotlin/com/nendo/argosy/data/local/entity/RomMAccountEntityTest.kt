@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.local.entity
 
+import com.nendo.argosy.data.security.StoredSecret
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
@@ -11,7 +12,7 @@ class RomMAccountEntityTest {
         username = "player",
         baseUrl = baseUrl,
         lanBaseUrl = lanBaseUrl,
-        token = "token",
+        token = StoredSecret("token"),
         lastLoginAt = Instant.EPOCH,
         createdAt = Instant.EPOCH
     )

@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.entity.SocialSyncType
 import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.LocalMetadataState
+import com.nendo.argosy.data.security.StoredSecret
 import java.time.Instant
 
 class Converters {
@@ -21,6 +22,12 @@ class Converters {
 
     @TypeConverter
     fun toGameSource(value: String): GameSource = GameSource.valueOf(value)
+
+    @TypeConverter
+    fun fromStoredSecret(secret: StoredSecret): String = secret.toColumn()
+
+    @TypeConverter
+    fun toStoredSecret(value: String): StoredSecret = StoredSecret.fromColumn(value)
 
     @TypeConverter
     fun fromFileOrigin(origin: FileOrigin): String = origin.name

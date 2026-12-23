@@ -3,6 +3,7 @@ package com.nendo.argosy.data.local.entity
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.nendo.argosy.data.security.StoredSecret
 import java.time.Instant
 
 /**
@@ -30,7 +31,7 @@ data class RomMAccountEntity(
     val username: String,
     val baseUrl: String,
     val lanBaseUrl: String? = null,
-    val token: String,
+    val token: StoredSecret,
     val deviceId: String? = null,
     val deviceClientVersion: String? = null,
     val avatarPath: String? = null,

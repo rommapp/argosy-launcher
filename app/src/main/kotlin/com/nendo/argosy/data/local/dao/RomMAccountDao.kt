@@ -50,14 +50,11 @@ interface RomMAccountDao {
     @Query("UPDATE romm_accounts SET isActive = 1 WHERE id = :id")
     suspend fun markActive(id: Long)
 
-    @Query("UPDATE romm_accounts SET token = :token, deviceId = :deviceId, deviceClientVersion = :clientVersion, lastLoginAt = :lastLoginAt WHERE id = :id")
-    suspend fun updateCredentials(
-        id: Long,
-        token: String,
-        deviceId: String?,
-        clientVersion: String?,
-        lastLoginAt: java.time.Instant
-    )
+    @Query("SELECT id, token AS onDisk FROM romm_accounts WHERE token != ''")
+    suspend fun storedTokens(): List<StoredColumn>
+
+    @Query("UPDATE romm_accounts SET token = :replacement WHERE id = :id AND token = :stored")
+    suspend fun replaceStoredToken(id: Long, stored: String, replacement: String)
 
     @Query("UPDATE romm_accounts SET deviceId = :deviceId, deviceClientVersion = :clientVersion WHERE id = :id")
     suspend fun updateDevice(id: Long, deviceId: String?, clientVersion: String?)

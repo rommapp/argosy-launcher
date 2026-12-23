@@ -2,6 +2,7 @@ package com.nendo.argosy.data.remote.romm
 
 import com.nendo.argosy.data.local.dao.RomMAccountDao
 import com.nendo.argosy.data.local.entity.RomMAccountEntity
+import com.nendo.argosy.data.security.StoredSecret
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -29,7 +30,7 @@ class RomMApiProvider @Inject constructor(
     private val rommAccountDao: RomMAccountDao,
     private val apiFactory: RomMApiFactory
 ) {
-    private data class Entry(val baseUrl: String, val token: String, val value: AccountApi)
+    private data class Entry(val baseUrl: String, val token: StoredSecret, val value: AccountApi)
 
     private val cache = ConcurrentHashMap<Long, Entry>()
 
@@ -47,7 +48,7 @@ class RomMApiProvider @Inject constructor(
         val built = AccountApi(
             accountId = account.id,
             rommUserId = account.rommUserId,
-            api = apiFactory.create(account.baseUrl, account.token),
+            api = apiFactory.create(account.baseUrl, account.token.value),
             deviceId = account.deviceId,
             baseUrl = account.baseUrl
         )

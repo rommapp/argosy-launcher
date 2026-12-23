@@ -60,9 +60,11 @@ private object SettingsStore {
 
     fun get(context: Context): DataStore<Preferences> =
         instance ?: synchronized(this) {
-            instance ?: multiProcessPreferencesStore(
-                file = context.applicationContext.preferencesDataStoreFile(SETTINGS_FILE),
-                scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+            instance ?: SecretPreferencesStore(
+                multiProcessPreferencesStore(
+                    file = context.applicationContext.preferencesDataStoreFile(SETTINGS_FILE),
+                    scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+                )
             ).also { instance = it }
         }
 }

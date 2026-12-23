@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.entity.MusicDownloadEntity
 import com.nendo.argosy.data.local.entity.RomMAccountEntity
 import com.nendo.argosy.data.music.identity.MusicAccountReader
 import com.nendo.argosy.data.music.library.MusicDownloadOwnership.Disposal
+import com.nendo.argosy.data.security.StoredSecret
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -25,7 +26,7 @@ class MusicDownloadOwnershipTest {
         rommUserId = userId,
         username = "user$userId",
         baseUrl = baseUrl,
-        token = "token",
+        token = StoredSecret("token"),
         isActive = active,
         lastLoginAt = Instant.EPOCH,
         createdAt = Instant.EPOCH

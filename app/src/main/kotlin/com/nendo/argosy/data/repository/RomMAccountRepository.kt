@@ -14,6 +14,7 @@ import com.nendo.argosy.data.local.entity.RomMAccountEntity
 import com.nendo.argosy.data.local.entity.serverInstanceKey
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApiProvider
+import com.nendo.argosy.data.security.StoredSecret
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import java.time.Instant
@@ -104,7 +105,7 @@ class RomMAccountRepository @Inject constructor(
                 username = username,
                 baseUrl = baseUrl,
                 lanBaseUrl = inheritedLanBaseUrl(existing),
-                token = token,
+                token = StoredSecret(token),
                 deviceId = deviceId ?: existing?.deviceId,
                 deviceClientVersion = deviceClientVersion ?: existing?.deviceClientVersion,
                 avatarPath = existing?.avatarPath,
@@ -182,7 +183,7 @@ class RomMAccountRepository @Inject constructor(
                 username = username,
                 baseUrl = baseUrl,
                 lanBaseUrl = inheritedLanBaseUrl(existing),
-                token = token,
+                token = StoredSecret(token),
                 deviceId = deviceId ?: existing?.deviceId,
                 deviceClientVersion = deviceClientVersion ?: existing?.deviceClientVersion,
                 avatarPath = existing?.avatarPath,
@@ -210,7 +211,7 @@ class RomMAccountRepository @Inject constructor(
         rommAccountDao.setActive(id)
         syncPreferencesRepository.setRomMCredentials(
             baseUrl = account.baseUrl,
-            token = account.token,
+            token = account.token.value,
             username = account.username,
             userId = account.rommUserId
         )

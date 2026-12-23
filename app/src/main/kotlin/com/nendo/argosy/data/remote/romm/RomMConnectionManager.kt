@@ -415,7 +415,7 @@ class RomMConnectionManager @Inject constructor(
     }
 
     private suspend fun identifiesStoredUser(normalizedUrl: String, account: RomMAccountEntity): Boolean {
-        val user = fetchCurrentUser(createProbeApi(normalizedUrl, account.token)) ?: return false
+        val user = fetchCurrentUser(createProbeApi(normalizedUrl, account.token.value)) ?: return false
         return user.id == account.rommUserId
     }
 

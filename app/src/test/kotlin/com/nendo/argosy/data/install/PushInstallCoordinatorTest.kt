@@ -13,6 +13,7 @@ import com.nendo.argosy.data.remote.romm.RomMDeviceSocket
 import com.nendo.argosy.data.remote.romm.RomMInstallReport
 import com.nendo.argosy.data.remote.romm.RomMInstallRequest
 import com.nendo.argosy.data.repository.RomMAccountRepository
+import com.nendo.argosy.data.security.StoredSecret
 import com.nendo.argosy.data.setup.SetupStateRepository
 import com.nendo.argosy.domain.model.SetupItem
 import com.nendo.argosy.domain.model.SetupState
@@ -61,7 +62,7 @@ class PushInstallCoordinatorTest {
         rommUserId = 7,
         username = "player",
         baseUrl = "http://romm.local/",
-        token = "token",
+        token = StoredSecret("token"),
         lastLoginAt = Instant.EPOCH,
         createdAt = Instant.EPOCH
     )

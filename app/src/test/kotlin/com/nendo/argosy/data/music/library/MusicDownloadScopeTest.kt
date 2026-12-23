@@ -11,6 +11,7 @@ import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
 import com.nendo.argosy.data.preferences.NavidromePreferences
 import com.nendo.argosy.data.preferences.NavidromePreferencesRepository
 import com.nendo.argosy.data.repository.RomMAccountRepository
+import com.nendo.argosy.data.security.StoredSecret
 import com.nendo.argosy.domain.model.MusicSourceKind
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -165,7 +166,7 @@ class MusicDownloadScopeTest {
         rommUserId = userId,
         username = "user$userId",
         baseUrl = baseUrl,
-        token = "token",
+        token = StoredSecret("token"),
         isActive = active,
         lastLoginAt = Instant.EPOCH,
         createdAt = Instant.EPOCH

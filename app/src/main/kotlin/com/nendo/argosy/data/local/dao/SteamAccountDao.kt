@@ -38,8 +38,17 @@ interface SteamAccountDao {
     @Query("UPDATE steam_accounts SET isActive = 0")
     suspend fun deactivateAll()
 
-    @Query("UPDATE steam_accounts SET accessToken = :token, accessTokenExpiry = :expiry WHERE id = :id")
-    suspend fun updateAccessToken(id: Long, token: String, expiry: Long)
+    @Query("SELECT id, refreshToken AS onDisk FROM steam_accounts WHERE refreshToken != ''")
+    suspend fun storedRefreshTokens(): List<StoredColumn>
+
+    @Query("UPDATE steam_accounts SET refreshToken = :replacement WHERE id = :id AND refreshToken = :stored")
+    suspend fun replaceStoredRefreshToken(id: Long, stored: String, replacement: String)
+
+    @Query("SELECT id, accessToken AS onDisk FROM steam_accounts WHERE accessToken IS NOT NULL AND accessToken != ''")
+    suspend fun storedAccessTokens(): List<StoredColumn>
+
+    @Query("UPDATE steam_accounts SET accessToken = :replacement WHERE id = :id AND accessToken = :stored")
+    suspend fun replaceStoredAccessToken(id: Long, stored: String, replacement: String)
 
     @Query("DELETE FROM steam_accounts WHERE id = :id")
     suspend fun delete(id: Long)

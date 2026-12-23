@@ -29,7 +29,8 @@
 10. Store an enum by its name and read it back with a default. Never store or compare the text shown on
     screen.
 11. Every new key is listed in `SettingsBackupKeys`, or a test fails. A key that belongs to an account
-    also goes in `AccountScopedPreferenceKeys`.
+    also goes in `AccountScopedPreferenceKeys`. A password, token or key the player signs in with also
+    goes in `SecretPreferencesStore.KEYS`, which encrypts it. In a database column, use `StoredSecret`.
 12. The more specific setting wins: game, then platform, then the general one. Use the lookup that
     already exists for that setting.
 

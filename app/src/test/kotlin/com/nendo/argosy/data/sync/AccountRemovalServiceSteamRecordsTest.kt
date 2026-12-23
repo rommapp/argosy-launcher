@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.dao.RommSteamGameDao
 import com.nendo.argosy.data.local.entity.RomMAccountEntity
 import com.nendo.argosy.data.remote.romm.inlineTransactionDatabase
 import com.nendo.argosy.data.repository.RomMAccountRepository
+import com.nendo.argosy.data.security.StoredSecret
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -47,7 +48,7 @@ class AccountRemovalServiceSteamRecordsTest {
         rommUserId = userId,
         username = "user$userId",
         baseUrl = "https://romm.example",
-        token = "token",
+        token = StoredSecret("token"),
         isActive = id == 2L,
         lastLoginAt = Instant.EPOCH,
         createdAt = Instant.EPOCH

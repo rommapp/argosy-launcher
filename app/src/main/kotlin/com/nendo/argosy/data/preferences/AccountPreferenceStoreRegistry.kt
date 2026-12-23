@@ -36,9 +36,11 @@ class AccountPreferenceStoreRegistry(
         if (cached != null) {
             cached
         } else {
-            val store = multiProcessPreferencesStore(
-                file = context.preferencesDataStoreFile(fileNameFor(rommUserId)),
-                scope = scope
+            val store = SecretPreferencesStore(
+                multiProcessPreferencesStore(
+                    file = context.preferencesDataStoreFile(fileNameFor(rommUserId)),
+                    scope = scope
+                )
             )
             adoptLegacyValues(rommUserId, store)
             stores[rommUserId] = store

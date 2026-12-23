@@ -111,6 +111,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var localHistoryRepair: com.nendo.argosy.data.sync.LocalHistoryRepair
 
     @Inject
+    lateinit var storedLoginSealer: com.nendo.argosy.data.security.StoredLoginSealer
+
+    @Inject
     lateinit var libraryDefaultPlatformMigration: com.nendo.argosy.data.repository.LibraryDefaultPlatformMigration
 
     @Inject
@@ -400,6 +403,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         appScope.launch {
             customEmulatorsLoaded.join()
             accountSwitchCoordinator.resumeIfInterrupted()
+            storedLoginSealer.run()
             localHistoryRepair.run()
         }
         appScope.launch { activeSaveRepository.resetAllActiveSaveApplied() }

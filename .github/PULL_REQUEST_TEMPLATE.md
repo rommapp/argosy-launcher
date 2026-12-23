@@ -10,6 +10,9 @@
 ## Testing evidence
 <sup>Hardware used, the flow you drove, and what you observed. Screenshots welcome where UI is involved.</sup>
 
+## Emulator or save path
+<sup>Only for a change to `emulators.jsonc` or `save-rules.jsonc`. Delete this section otherwise. Give the emulator version, the package name, the game you tested, and the full path of its save file on the device. Run `python3 scripts/check-save-rules.py` first. The format is in docs/save-rules.md.</sup>
+
 ## Review summary
 <sup>Paste the summary from `scripts/review.sh --pr-body <this description>`. The Takt summary check fails without an APPROVE summary for the PR's head commit. See CONTRIBUTING.md (Review before opening a PR).</sup>
 

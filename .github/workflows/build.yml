@@ -80,6 +80,12 @@ jobs:
           python3 scripts/ci/agentic-smells.py --range "origin/${{ github.base_ref }}...HEAD" | tee -a "$GITHUB_STEP_SUMMARY"
           exit ${PIPESTATUS[0]}
 
+      - name: Emulator list and save rules (blocking)
+        if: always()
+        run: |
+          python3 scripts/check-save-rules.py | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+
       - name: Coupling sweep (advisory)
         if: always()
         run: |

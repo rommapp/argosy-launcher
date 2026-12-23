@@ -132,5 +132,8 @@ when reviewing. That's all it's for.
   smell check and coupling sweep both, for the rare legitimate exception.
 - Squash-merge is the house style; keep PR titles in lowercase-imperative
   scope-prefixed form (`sync: ...`, `ui: ...`, `libretro: ...`).
+- Emulators and their save paths are data: `emulators.jsonc` and `save-rules.jsonc`
+  in `app/src/main/assets`. docs/save-rules.md explains the format and
+  `python3 scripts/check-save-rules.py` checks both files without a build.
 - New emulator cores or platforms ship flagged as untested/unstable until
   verified on hardware.

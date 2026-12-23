@@ -1,0 +1,60 @@
+name: Emulator or Save Path
+description: Report a new emulator, or a save folder that Argosy has wrong
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If you want to make the change yourself, the format is in [docs/save-rules.md](https://github.com/rommapp/argosy-launcher/blob/main/docs/save-rules.md).
+  - type: input
+    id: emulator
+    attributes:
+      label: Emulator and version
+      placeholder: Example Emulator 1.2.3
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: Package name
+      description: Android shows it in the app's info screen or its Play Store link.
+      placeholder: org.example.emulator
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: Nintendo DS
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game you tested
+      description: Save inside the game first, then look for the file that changed.
+    validations:
+      required: true
+  - type: textarea
+    id: save-files
+    attributes:
+      label: Full path of each save file
+      placeholder: /storage/emulated/0/Android/data/org.example.emulator/files/saves/Game.sav
+    validations:
+      required: true
+  - type: textarea
+    id: state-files
+    attributes:
+      label: Full path of each save state file
+      description: Leave this empty if you did not test save states.
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Emulator settings you changed
+      description: For example a custom save folder or a memory card type.

@@ -256,7 +256,7 @@
     <string name="settings_installers_remove_title">Quitar repositorio</string>
     <string name="settings_installers_remove_subtitle">Dejar de seguir las versiones de este repositorio</string>
     <string name="settings_installers_remove_confirm_title">Quitar repositorio</string>
-    <string name="settings_installers_remove_confirm_message">%1$s deja de seguirse. La aplicación instalada permanece en el dispositivo.</string>
+    <string name="settings_installers_remove_confirm_message">Argosy dejará de buscar actualizaciones de %1$s. La aplicación seguirá instalada.</string>
     <string name="settings_installers_remove_confirm_action">Quitar</string>
     <string name="settings_installers_variant_title">Elegir un paquete</string>
     <string name="settings_installers_variant_subtitle">Esta versión incluye más de un paquete de Android</string>
@@ -405,7 +405,7 @@
     <string name="settings_displays_dual_screen_subtitle_unsupported">Este dispositivo no permite que Argosy funcione en las dos pantallas. Desactívalo y vuelve a activarlo para reintentarlo.</string>
 
     <string name="settings_displays_display_roles_title">Pantalla de control</string>
-    <string name="settings_displays_display_roles_subtitle">La pantalla donde se abren los menús; la otra muestra lo que estás mirando</string>
+    <string name="settings_displays_display_roles_subtitle">Los menús se abren en esta pantalla. La otra muestra los detalles</string>
     <string name="settings_displays_match_screen_size_title">Igualar el tamaño de las pantallas</string>
     <string name="settings_displays_match_screen_size_subtitle">Las pantallas de DS se ven al mismo tamaño y se unen en la bisagra</string>
     <string name="settings_displays_display_roles_auto">Auto</string>
@@ -492,7 +492,7 @@
     <string name="settings_presentation_stat_time_to_beat">Duración</string>
     <string name="settings_presentation_stat_achievements">Logros</string>
     <string name="settings_presentation_stat_friends">Amigos jugando</string>
-    <string name="settings_screens_intro">Cada pantalla se dibuja donde está en el dispositivo. Elige una para cambiar su función.</string>
+    <string name="settings_screens_intro">Elige una pantalla para cambiar su uso.</string>
     <string name="settings_screens_role_modal_title">Pantalla %1$d</string>
     <string name="settings_screens_role_current">Actual</string>
     <string name="settings_screens_role_primary">Control</string>
@@ -1572,7 +1572,7 @@
     <string name="settings_jellyfin_confirm_exit_title">Confirmar antes de salir del reproductor</string>
 
     <string name="settings_jellyfin_download_quality_title">Calidad de descarga</string>
-    <string name="settings_jellyfin_download_subtitle_original">Descarga el archivo tal como está en el servidor</string>
+    <string name="settings_jellyfin_download_subtitle_original">Descarga el archivo original</string>
     <string name="settings_jellyfin_download_subtitle_capped">Los títulos más pesados que este límite se transcodifican antes de que empiece la descarga. Lo que ya es más ligero se descarga tal cual</string>
 
     <string name="settings_jellyfin_media_location_title">Ubicación multimedia</string>
@@ -2735,7 +2735,7 @@
     <string name="settings_save_path_modal_note_missing">Esta carpeta no está en el dispositivo ahora mismo. No se encontrarán guardados hasta que lo esté.</string>
     <string name="settings_save_path_modal_note_fallback">Argosy no puede leer la carpeta de guardados propia de %1$s, así que usa esta. Restablece para comprobarlo de nuevo.</string>
     <string name="settings_save_path_modal_note_found_elsewhere">Los guardados de %1$s están aquí y no en su propia carpeta. Restablece para comprobarlo de nuevo.</string>
-    <string name="settings_save_path_modal_note_moved">Se movió a donde %1$s realmente guarda las partidas, dentro de la carpeta que elegiste.</string>
+    <string name="settings_save_path_modal_note_moved">Los guardados de %1$s están en esta carpeta, así que Argosy la usa en lugar de la que elegiste.</string>
     <string name="settings_save_path_modal_note_shape">El guardado de cada juego se encuentra en %1$s, dentro de esta carpeta.</string>
     <string name="settings_save_path_problem_not_a_folder">Eso es un archivo, no una carpeta.</string>
     <string name="settings_save_path_problem_wii">Esta no parece una carpeta NAND de Wii. Elige la carpeta Wii del emulador, la que contiene title.</string>

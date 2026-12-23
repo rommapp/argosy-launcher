@@ -32,6 +32,6 @@
     <string name="settings_navidrome_signin_error_rejected">服务器拒绝了登录</string>
     <string name="settings_navidrome_signin_error_unreachable">无法连接到服务器。请检查地址后重试。</string>
     <string name="settings_navidrome_signout_title">退出 Navidrome 登录？</string>
-    <string name="settings_navidrome_signout_message">此设备将忘记你的 Navidrome 登录信息。你的音乐和播放列表仍保留在服务器上。</string>
+    <string name="settings_navidrome_signout_message">你将在此设备上退出 Navidrome 登录。你的音乐和播放列表仍保留在服务器上。</string>
     <string name="settings_navidrome_signout_confirm">退出登录</string>
 </resources>

@@ -110,7 +110,7 @@
     <string name="sync_media_refusal_mixed_title">Rien de nouveau à télécharger</string>
     <string name="sync_media_refusal_mixed_subtitle">%1$s téléchargés, %2$s en file d\'attente</string>
     <string name="sync_media_refusal_unavailable_title">Rien à télécharger</string>
-    <string name="sync_media_refusal_unavailable_subtitle">Ce titre n\'a aucun fichier que le serveur puisse fournir</string>
+    <string name="sync_media_refusal_unavailable_subtitle">Le serveur n\'a pas de fichier pour ce titre</string>
 
     <string name="sync_media_unreachable_title">Stockage indisponible</string>
     <string name="sync_media_unreachable_subtitle">%1$s restent téléchargés jusqu\'au retour de leur stockage</string>
@@ -128,10 +128,10 @@
         <item quantity="many">%1$s téléchargé sans %2$d pistes de sous-titres</item>
         <item quantity="other">%1$s téléchargé sans %2$d pistes de sous-titres</item>
     </plurals>
-    <string name="sync_media_subtitle_shortfall_burned_in">%1$s est incrusté dans l\'image ; les autres n\'ont pas pu être transférés</string>
-    <string name="sync_media_subtitle_shortfall_refused">Le serveur n\'a pas voulu fournir toutes les pistes de sous-titres</string>
-    <string name="sync_media_subtitle_shortfall_transcoded">Les sous-titres image ne peuvent pas être transférés avec une taille réduite</string>
-    <string name="sync_media_subtitle_shortfall_external">Les sous-titres image sont séparés du fichier et ne peuvent pas être transférés avec lui</string>
+    <string name="sync_media_subtitle_shortfall_burned_in">%1$s fait partie de la vidéo. Les autres sous-titres n\'ont pas pu être inclus</string>
+    <string name="sync_media_subtitle_shortfall_refused">Certains sous-titres n\'ont pas pu être téléchargés</string>
+    <string name="sync_media_subtitle_shortfall_transcoded">Les sous-titres image ne peuvent pas être inclus dans un téléchargement plus léger</string>
+    <string name="sync_media_subtitle_shortfall_external">Les sous-titres image ne peuvent pas être inclus dans le téléchargement</string>
     <string name="sync_media_subtitle_label_fallback">Sous-titres</string>
 
     <string name="sync_steam_rate_limited_title">Steam temporairement indisponible</string>

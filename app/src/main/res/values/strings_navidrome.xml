@@ -81,7 +81,7 @@
     <!-- Title of the sign-out confirmation. Question. -->
     <string name="settings_navidrome_signout_title">Sign Out of Navidrome?</string>
     <!-- Body of the sign-out confirmation. -->
-    <string name="settings_navidrome_signout_message">This device forgets your Navidrome login. Your music and playlists stay on the server.</string>
+    <string name="settings_navidrome_signout_message">You\'ll be signed out of Navidrome on this device. Your music and playlists stay on the server.</string>
     <!-- Confirm button of the sign-out confirmation. Verb phrase. -->
     <string name="settings_navidrome_signout_confirm">Sign Out</string>
 </resources>

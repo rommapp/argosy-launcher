@@ -43,7 +43,7 @@
     <string name="error_download_unexpected">Download fehlgeschlagen</string>
     <string name="error_download_insufficient_unpack_space_internal">Zum Entpacken werden %1$d MB im internen Speicher benötigt, %2$d MB verfügbar</string>
     <string name="error_download_insufficient_unpack_space_rom">Zum Entpacken werden %1$d MB im ROM-Speicher benötigt, %2$d MB verfügbar</string>
-    <string name="error_download_unpack_escaped_staging">Entpacktes Spiel landete nicht im Zwischenordner</string>
+    <string name="error_download_unpack_escaped_staging">Das Spiel konnte nicht entpackt werden</string>
     <string name="error_download_staged_path_missing">Zwischengespeichertes Spiel hat keinen erfassten Pfad</string>
     <string name="error_download_insufficient_deploy_space">Benötigt %1$d MB im ROM-Speicher, %2$d MB verfügbar</string>
     <string name="error_download_move_to_storage_failed">Spiel konnte nicht in den ROM-Speicher verschoben werden</string>

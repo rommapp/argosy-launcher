@@ -244,7 +244,7 @@
     <string name="settings_installers_remove_title">रिपॉज़िटरी हटाएँ</string>
     <string name="settings_installers_remove_subtitle">इस रिपॉज़िटरी के रिलीज़ ट्रैक करना बंद करें</string>
     <string name="settings_installers_remove_confirm_title">रिपॉज़िटरी हटाएँ</string>
-    <string name="settings_installers_remove_confirm_message">%1$s को अब ट्रैक नहीं किया जाएगा। इंस्टॉल किया गया ऐप डिवाइस पर बना रहेगा।</string>
+    <string name="settings_installers_remove_confirm_message">Argosy अब %1$s के अपडेट नहीं देखेगा। ऐप इंस्टॉल रहेगा।</string>
     <string name="settings_installers_remove_confirm_action">हटाएँ</string>
     <string name="settings_installers_variant_title">पैकेज चुनें</string>
     <string name="settings_installers_variant_subtitle">इस रिलीज़ में एक से अधिक Android पैकेज हैं</string>
@@ -392,7 +392,7 @@
     <string name="settings_displays_dual_screen_subtitle_unsupported">यह डिवाइस Argosy को दोनों स्क्रीन पर चलने नहीं देता। फिर से कोशिश करने के लिए इसे बंद करके चालू करें।</string>
 
     <string name="settings_displays_display_roles_title">कंट्रोल स्क्रीन</string>
-    <string name="settings_displays_display_roles_subtitle">वह स्क्रीन जिस पर मेन्यू खुलते हैं; दूसरी वह दिखाती है जो आप देख रहे हैं</string>
+    <string name="settings_displays_display_roles_subtitle">मेन्यू इस स्क्रीन पर खुलते हैं। दूसरी स्क्रीन पर जानकारी दिखती है</string>
     <string name="settings_displays_match_screen_size_title">गेम स्क्रीन का आकार मिलाएँ</string>
     <string name="settings_displays_match_screen_size_subtitle">DS की स्क्रीनें एक ही आकार में दिखती हैं और कब्ज़े पर मिलती हैं</string>
     <string name="settings_displays_display_roles_auto">ऑटो</string>
@@ -477,7 +477,7 @@
     <string name="settings_presentation_stat_time_to_beat">पूरा करने का समय</string>
     <string name="settings_presentation_stat_achievements">उपलब्धियाँ</string>
     <string name="settings_presentation_stat_friends">खेल रहे दोस्त</string>
-    <string name="settings_screens_intro">हर स्क्रीन वहीं दिखाई गई है जहाँ वह डिवाइस पर है। उसका काम बदलने के लिए एक चुनें।</string>
+    <string name="settings_screens_intro">कोई स्क्रीन चुनें और बदलें कि वह किस काम आएगी।</string>
     <string name="settings_screens_role_modal_title">स्क्रीन %1$d</string>
     <string name="settings_screens_role_current">मौजूदा</string>
     <string name="settings_screens_role_primary">कंट्रोल</string>
@@ -1516,7 +1516,7 @@
     <string name="settings_jellyfin_confirm_exit_title">प्लेयर बंद करने से पहले पूछें</string>
 
     <string name="settings_jellyfin_download_quality_title">डाउनलोड क्वालिटी</string>
-    <string name="settings_jellyfin_download_subtitle_original">फ़ाइल सर्वर पर जैसी है वैसी ही डाउनलोड करता है</string>
+    <string name="settings_jellyfin_download_subtitle_original">मूल फ़ाइल डाउनलोड करता है</string>
     <string name="settings_jellyfin_download_subtitle_capped">इससे बड़े टाइटल डाउनलोड शुरू होने से पहले ट्रांसकोड किए जाते हैं। पहले से छोटे टाइटल जैसे हैं वैसे ही डाउनलोड होते हैं</string>
 
     <string name="settings_jellyfin_media_location_title">मीडिया लोकेशन</string>
@@ -2651,8 +2651,8 @@
     <string name="settings_save_path_modal_note_missing">यह फ़ोल्डर अभी डिवाइस पर नहीं है। जब तक यह नहीं होगा, सेव नहीं मिलेंगे।</string>
     <string name="settings_save_path_modal_note_fallback">Argosy %1$s का अपना सेव फ़ोल्डर नहीं पढ़ सकता, इसलिए यह फ़ोल्डर इस्तेमाल हो रहा है। दोबारा जाँचने के लिए रीसेट करें।</string>
     <string name="settings_save_path_modal_note_found_elsewhere">%1$s के सेव इसके अपने फ़ोल्डर के बजाय यहाँ हैं। दोबारा जाँचने के लिए रीसेट करें।</string>
-    <string name="settings_save_path_modal_note_moved">%1$s वाकई जहाँ सेव रखता है वहाँ ले जाया गया, आपके चुने गए फ़ोल्डर के नीचे।</string>
-    <string name="settings_save_path_modal_note_shape">हर गेम का सेव इस फ़ोल्डर के नीचे %1$s में रहता है।</string>
+    <string name="settings_save_path_modal_note_moved">%1$s के सेव इस फ़ोल्डर में हैं, इसलिए Argosy आपके चुने गए फ़ोल्डर की जगह इसे इस्तेमाल कर रहा है।</string>
+    <string name="settings_save_path_modal_note_shape">हर गेम का सेव इस फ़ोल्डर के अंदर %1$s में जाता है।</string>
     <string name="settings_save_path_problem_not_a_folder">यह एक फ़ाइल है, फ़ोल्डर नहीं।</string>
     <string name="settings_save_path_problem_wii">यह Wii NAND फ़ोल्डर नहीं लगता। एमुलेटर का Wii फ़ोल्डर चुनें, जिसमें title है।</string>
     <string name="settings_save_path_problem_gc_region">यह एक क्षेत्र का फ़ोल्डर है। इसके ऊपर वाला चुनें, जिसमें USA, EUR, JAP या KOR है।</string>

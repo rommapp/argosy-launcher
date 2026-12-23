@@ -117,7 +117,7 @@
     <string name="media_tile_notice_confirm_download_all">Tout télécharger</string>
     <string name="media_tile_notice_decline_use_downloaded">Utiliser les téléchargés</string>
     <string name="media_tile_notice_decline_cancel">Annuler</string>
-    <string name="media_tile_notice_derived_message_none">Aucun épisode de cette série n\'est encore sur cet appareil. Cette tuile lit les épisodes téléchargés, donc elle reste vide tant qu\'aucun n\'arrive.</string>
+    <string name="media_tile_notice_derived_message_none">Aucun épisode de cette série n\'est encore sur cet appareil. Cette tuile lit les épisodes téléchargés, donc elle reste vide tant que vous n\'en avez pas téléchargé.</string>
     <!-- Zero never reaches this plural: media_tile_notice_derived_message_none covers that case,
          so the singular here really does mean exactly one and needs no count in the text. -->
     <plurals name="media_tile_notice_derived_message_some" tools:ignore="ImpliedQuantity">
@@ -126,7 +126,7 @@
         <item quantity="other">Cette tuile lit les %1$d épisodes présents sur cet appareil, dans l\'ordre, et revient au premier une fois arrivée à la fin.</item>
     </plurals>
     <string name="media_tile_notice_warning_unknown_size">Il s\'agit d\'un gros lot, et sa taille n\'est connue qu\'une fois chaque téléchargement lancé.</string>
-    <string name="media_tile_notice_warning_approximate_size">Environ %1$s au total, à peu près - chaque téléchargement détermine sa propre taille au démarrage.</string>
+    <string name="media_tile_notice_warning_approximate_size">Environ %1$s au total. La taille exacte s\'affiche au début de chaque téléchargement.</string>
     <plurals name="media_tile_notice_missing_episodes">
         <item quantity="one">%1$d épisode n\'est pas encore sur cet appareil. Ajouter cette tuile lance son téléchargement.</item>
         <item quantity="many">%1$d épisodes ne sont pas encore sur cet appareil. Ajouter cette tuile lance leurs téléchargements.</item>

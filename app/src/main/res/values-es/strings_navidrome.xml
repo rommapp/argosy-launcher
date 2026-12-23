@@ -32,6 +32,6 @@
     <string name="settings_navidrome_signin_error_rejected">El servidor rechazó el inicio de sesión</string>
     <string name="settings_navidrome_signin_error_unreachable">No se pudo contactar con el servidor. Comprueba la dirección e inténtalo de nuevo.</string>
     <string name="settings_navidrome_signout_title">¿Cerrar sesión en Navidrome?</string>
-    <string name="settings_navidrome_signout_message">Este dispositivo olvidará tu inicio de sesión de Navidrome. Tu música y tus listas de reproducción se quedan en el servidor.</string>
+    <string name="settings_navidrome_signout_message">Se cerrará tu sesión de Navidrome en este dispositivo. Tu música y tus listas de reproducción se quedan en el servidor.</string>
     <string name="settings_navidrome_signout_confirm">Cerrar sesión</string>
 </resources>

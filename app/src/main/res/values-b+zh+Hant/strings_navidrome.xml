@@ -32,6 +32,6 @@
     <string name="settings_navidrome_signin_error_rejected">伺服器拒絕了登入</string>
     <string name="settings_navidrome_signin_error_unreachable">無法連線到伺服器。請檢查位址後再試一次。</string>
     <string name="settings_navidrome_signout_title">要登出 Navidrome 嗎？</string>
-    <string name="settings_navidrome_signout_message">此裝置會忘記你的 Navidrome 登入資訊。你的音樂和播放清單仍會保留在伺服器上。</string>
+    <string name="settings_navidrome_signout_message">你將在此裝置上登出 Navidrome。你的音樂和播放清單仍會保留在伺服器上。</string>
     <string name="settings_navidrome_signout_confirm">登出</string>
 </resources>

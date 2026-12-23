@@ -195,7 +195,7 @@
     <string name="settings_shell_modal_media_relocation_leave">保留原處</string>
 
     <string name="settings_shell_modal_jellyfin_signout_title">要登出Jellyfin嗎？</string>
-    <string name="settings_shell_modal_jellyfin_signout_message">這台裝置會忘記您的Jellyfin登入資訊。已下載的媒體會保留在裝置上，觀看紀錄則保留在伺服器上。</string>
+    <string name="settings_shell_modal_jellyfin_signout_message">您將在這台裝置上登出Jellyfin。已下載的內容會保留在這裡，觀看紀錄則保留在伺服器上。</string>
     <string name="settings_shell_modal_jellyfin_signout_confirm">登出</string>
 
     <string name="settings_shell_modal_import_settings_title">要匯入設定嗎？</string>

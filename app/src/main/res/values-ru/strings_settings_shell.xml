@@ -201,7 +201,7 @@
     <string name="settings_shell_modal_media_relocation_leave">Оставить</string>
 
     <string name="settings_shell_modal_jellyfin_signout_title">Выйти из Jellyfin?</string>
-    <string name="settings_shell_modal_jellyfin_signout_message">Это устройство забудет вход в Jellyfin. Скачанные медиа останутся на диске, а история просмотра - на сервере.</string>
+    <string name="settings_shell_modal_jellyfin_signout_message">Вы выйдете из Jellyfin на этом устройстве. Загрузки останутся здесь, а история просмотра останется на сервере.</string>
     <string name="settings_shell_modal_jellyfin_signout_confirm">Выйти</string>
 
     <string name="settings_shell_modal_import_settings_title">Импортировать настройки?</string>

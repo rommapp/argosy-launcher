@@ -82,7 +82,7 @@
     <!-- Title of the modal asking to confirm the removal. -->
     <string name="settings_installers_remove_confirm_title">Remove Repository</string>
     <!-- Body of that modal. %1$s is the name shown on the row being removed. -->
-    <string name="settings_installers_remove_confirm_message">%1$s stops being tracked. The installed app stays on the device.</string>
+    <string name="settings_installers_remove_confirm_message">Argosy will stop checking %1$s for updates. The app stays installed.</string>
     <!-- Confirm button of that modal. Verb. -->
     <string name="settings_installers_remove_confirm_action">Remove</string>
     <!-- Title of the modal listing the packages in a release when there is more than one. -->
@@ -872,8 +872,8 @@
 
     <!-- Row title. Noun phrase: the screen the controller drives. -->
     <string name="settings_displays_display_roles_title">Control Screen</string>
-    <!-- Second line of that row. Names what the other screen becomes. -->
-    <string name="settings_displays_display_roles_subtitle">The screen menus open on; the other one shows what you are looking at</string>
+    <!-- Second line of that row. Says what each screen shows. -->
+    <string name="settings_displays_display_roles_subtitle">Menus open on this screen. The other one shows details</string>
     <!-- Value of that row: let Argosy decide, which puts control on the built-in screen when a
          television is attached. Adjective, short for "automatic". -->
     <string name="settings_displays_display_roles_auto">Auto</string>
@@ -1042,7 +1042,7 @@
     <string name="settings_presentation_stat_friends">Friends Playing</string>
 
     <!-- Line above the map of screens, telling the player how to change one. -->
-    <string name="settings_screens_intro">Each screen is drawn where it sits on the device. Pick one to change what it does.</string>
+    <string name="settings_screens_intro">Pick a screen to change what it\'s used for.</string>
     <!-- Title of the modal that assigns a role. %1$d is the number drawn on the chosen screen. -->
     <string name="settings_screens_role_modal_title">Screen %1$d</string>
     <!-- Badge marking the role a screen already holds. -->
@@ -2935,7 +2935,7 @@
     <!-- Row title. Noun phrase: the picture ceiling for titles fetched to the device. -->
     <string name="settings_jellyfin_download_quality_title">Download Quality</string>
     <!-- Second line of that row with no ceiling set. -->
-    <string name="settings_jellyfin_download_subtitle_original">Downloads the file as it sits on the server</string>
+    <string name="settings_jellyfin_download_subtitle_original">Downloads the original file</string>
     <!-- Second line of that row with a ceiling set. -->
     <string name="settings_jellyfin_download_subtitle_capped">Titles larger than this are transcoded before the download starts. Anything already smaller downloads as it is</string>
 
@@ -5130,10 +5130,10 @@
     <string name="settings_save_path_modal_note_found_elsewhere">%1$s\'s saves are here rather than in its own folder. Reset to check again.</string>
     <!-- Note explaining that Argosy adjusted a picked folder to the actual save location.
          %1$s is the platform name. -->
-    <string name="settings_save_path_modal_note_moved">Moved to where %1$s saves actually live, below the folder you picked.</string>
+    <string name="settings_save_path_modal_note_moved">%1$s saves are in this folder, so Argosy is using it instead of the one you picked.</string>
     <!-- Note explaining the subfolder structure under a chosen save folder. %1$s is the
          subfolder pattern name. -->
-    <string name="settings_save_path_modal_note_shape">Each game\'s save sits under %1$s below this folder.</string>
+    <string name="settings_save_path_modal_note_shape">Each game\'s save goes in %1$s inside this folder.</string>
     <!-- Warnings under a save folder the player picked that does not look right. Folder names such
          as title, USA, SAVEDATA, PSP, sdmc and Nintendo 3DS are real names on disk and stay as
          they are. -->

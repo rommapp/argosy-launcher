@@ -247,7 +247,7 @@
     <string name="settings_installers_remove_title">Удалить репозиторий</string>
     <string name="settings_installers_remove_subtitle">Перестать отслеживать выпуски этого репозитория</string>
     <string name="settings_installers_remove_confirm_title">Удалить репозиторий</string>
-    <string name="settings_installers_remove_confirm_message">%1$s больше не отслеживается. Установленное приложение останется на устройстве.</string>
+    <string name="settings_installers_remove_confirm_message">Argosy больше не будет проверять обновления для %1$s. Приложение останется установленным.</string>
     <string name="settings_installers_remove_confirm_action">Удалить</string>
     <string name="settings_installers_variant_title">Выберите пакет</string>
     <string name="settings_installers_variant_subtitle">В этом выпуске несколько пакетов Android</string>
@@ -397,7 +397,7 @@
     <string name="settings_displays_dual_screen_subtitle_unsupported">Это устройство не позволяет Argosy работать на обоих экранах. Выключите и включите ещё раз, чтобы повторить попытку.</string>
 
     <string name="settings_displays_display_roles_title">Экран управления</string>
-    <string name="settings_displays_display_roles_subtitle">Экран, на котором открываются меню; второй показывает то, что вы смотрите</string>
+    <string name="settings_displays_display_roles_subtitle">Меню открываются на этом экране. На другом видны подробности</string>
     <string name="settings_displays_match_screen_size_title">Одинаковый размер игровых экранов</string>
     <string name="settings_displays_match_screen_size_subtitle">Экраны DS показываются одного размера и сходятся у шарнира</string>
     <string name="settings_displays_display_roles_auto">Авто</string>
@@ -486,7 +486,7 @@
     <string name="settings_presentation_stat_time_to_beat">Время прохождения</string>
     <string name="settings_presentation_stat_achievements">Достижения</string>
     <string name="settings_presentation_stat_friends">Друзья в игре</string>
-    <string name="settings_screens_intro">Каждый экран нарисован там, где он стоит на устройстве. Выберите один, чтобы изменить его задачу.</string>
+    <string name="settings_screens_intro">Выберите экран, чтобы изменить, для чего он используется.</string>
     <string name="settings_screens_role_modal_title">Экран %1$d</string>
     <string name="settings_screens_role_current">Сейчас</string>
     <string name="settings_screens_role_primary">Управление</string>
@@ -1605,7 +1605,7 @@
     <string name="settings_jellyfin_confirm_exit_title">Спрашивать перед выходом из плеера</string>
 
     <string name="settings_jellyfin_download_quality_title">Качество загрузки</string>
-    <string name="settings_jellyfin_download_subtitle_original">Скачивает файл в исходном виде с сервера</string>
+    <string name="settings_jellyfin_download_subtitle_original">Скачивает оригинальный файл</string>
     <string name="settings_jellyfin_download_subtitle_capped">Файлы крупнее этого перекодируются перед началом загрузки. Более мелкие скачиваются как есть</string>
 
     <string name="settings_jellyfin_media_location_title">Расположение медиа</string>
@@ -2795,7 +2795,7 @@
     <string name="settings_save_path_modal_note_missing">Этой папки сейчас нет на устройстве. Сохранения не будут найдены, пока она не появится.</string>
     <string name="settings_save_path_modal_note_fallback">Argosy не может прочитать собственную папку сохранений %1$s, поэтому используется эта. Сбросьте, чтобы проверить снова.</string>
     <string name="settings_save_path_modal_note_found_elsewhere">Сохранения %1$s находятся здесь, а не в его собственной папке. Сбросьте, чтобы проверить снова.</string>
-    <string name="settings_save_path_modal_note_moved">Перемещено туда, где реально находятся сохранения %1$s, внутри выбранной вами папки.</string>
+    <string name="settings_save_path_modal_note_moved">Сохранения %1$s находятся в этой папке, поэтому Argosy использует её вместо выбранной вами.</string>
     <string name="settings_save_path_modal_note_shape">Сохранение каждой игры находится в %1$s внутри этой папки.</string>
     <string name="settings_save_path_problem_not_a_folder">Это файл, а не папка.</string>
     <string name="settings_save_path_problem_wii">Это не похоже на папку NAND Wii. Выберите папку Wii эмулятора, в которой находится title.</string>

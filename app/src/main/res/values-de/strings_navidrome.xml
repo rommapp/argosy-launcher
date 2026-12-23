@@ -32,6 +32,6 @@
     <string name="settings_navidrome_signin_error_rejected">Der Server hat die Anmeldung abgelehnt</string>
     <string name="settings_navidrome_signin_error_unreachable">Server nicht erreichbar. Prüfe die Adresse und versuche es erneut.</string>
     <string name="settings_navidrome_signout_title">Von Navidrome abmelden?</string>
-    <string name="settings_navidrome_signout_message">Dieses Gerät vergisst deine Navidrome-Anmeldung. Deine Musik und Playlists bleiben auf dem Server.</string>
+    <string name="settings_navidrome_signout_message">Du wirst auf diesem Gerät von Navidrome abgemeldet. Deine Musik und Playlists bleiben auf dem Server.</string>
     <string name="settings_navidrome_signout_confirm">Abmelden</string>
 </resources>

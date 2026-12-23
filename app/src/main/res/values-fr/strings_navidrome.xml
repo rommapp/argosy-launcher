@@ -32,6 +32,6 @@
     <string name="settings_navidrome_signin_error_rejected">Le serveur a refusé la connexion</string>
     <string name="settings_navidrome_signin_error_unreachable">Impossible de joindre le serveur. Vérifiez l\'adresse et réessayez.</string>
     <string name="settings_navidrome_signout_title">Se déconnecter de Navidrome ?</string>
-    <string name="settings_navidrome_signout_message">Cet appareil oublie votre connexion Navidrome. Votre musique et vos playlists restent sur le serveur.</string>
+    <string name="settings_navidrome_signout_message">Vous serez déconnecté de Navidrome sur cet appareil. Votre musique et vos playlists restent sur le serveur.</string>
     <string name="settings_navidrome_signout_confirm">Se déconnecter</string>
 </resources>

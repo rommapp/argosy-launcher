@@ -197,7 +197,7 @@
     <string name="settings_shell_modal_media_relocation_leave">Belassen</string>
 
     <string name="settings_shell_modal_jellyfin_signout_title">Von Jellyfin abmelden?</string>
-    <string name="settings_shell_modal_jellyfin_signout_message">Dieses Gerät vergisst Ihre Jellyfin-Anmeldung. Heruntergeladene Medien bleiben auf dem Gerät, und Ihr Verlauf bleibt auf dem Server.</string>
+    <string name="settings_shell_modal_jellyfin_signout_message">Sie werden auf diesem Gerät von Jellyfin abgemeldet. Ihre Downloads bleiben hier, und Ihr Wiedergabeverlauf bleibt auf dem Server.</string>
     <string name="settings_shell_modal_jellyfin_signout_confirm">Abmelden</string>
 
     <string name="settings_shell_modal_import_settings_title">Einstellungen importieren?</string>

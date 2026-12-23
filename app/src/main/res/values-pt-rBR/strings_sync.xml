@@ -109,7 +109,7 @@
     <string name="sync_media_refusal_mixed_title">Nada novo para baixar</string>
     <string name="sync_media_refusal_mixed_subtitle">%1$s baixados, %2$s na fila</string>
     <string name="sync_media_refusal_unavailable_title">Nada para baixar</string>
-    <string name="sync_media_refusal_unavailable_subtitle">Este título não tem arquivo para o servidor fornecer</string>
+    <string name="sync_media_refusal_unavailable_subtitle">O servidor não tem um arquivo para este título</string>
 
     <string name="sync_media_unreachable_title">Armazenamento indisponível</string>
     <string name="sync_media_unreachable_subtitle">%1$s permanecem baixados até que o armazenamento esteja disponível novamente</string>
@@ -138,10 +138,10 @@
         <item quantity="many">%1$s baixado sem %2$d trilhas de legenda</item>
         <item quantity="other">%1$s baixado sem %2$d trilhas de legenda</item>
     </plurals>
-    <string name="sync_media_subtitle_shortfall_burned_in">%1$s está na imagem; as demais não puderam viajar</string>
-    <string name="sync_media_subtitle_shortfall_refused">O servidor não forneceu todas as trilhas de legenda</string>
-    <string name="sync_media_subtitle_shortfall_transcoded">Legendas na imagem não acompanham um tamanho menor</string>
-    <string name="sync_media_subtitle_shortfall_external">As legendas na imagem ficam separadas do arquivo e não podem acompanhá-lo</string>
+    <string name="sync_media_subtitle_shortfall_burned_in">%1$s faz parte do vídeo. Não foi possível incluir as outras legendas</string>
+    <string name="sync_media_subtitle_shortfall_refused">Não foi possível baixar algumas legendas</string>
+    <string name="sync_media_subtitle_shortfall_transcoded">Legendas em imagem não podem ser incluídas em um download menor</string>
+    <string name="sync_media_subtitle_shortfall_external">Legendas em imagem não podem ser incluídas no download</string>
     <string name="sync_media_subtitle_label_fallback">Legendas</string>
 
     <string name="sync_steam_rate_limited_title">Steam temporariamente indisponível</string>

@@ -32,6 +32,6 @@
     <string name="settings_navidrome_signin_error_rejected">सर्वर ने साइन इन अस्वीकार कर दिया</string>
     <string name="settings_navidrome_signin_error_unreachable">सर्वर तक नहीं पहुँच सके। पता जाँचें और फिर से कोशिश करें।</string>
     <string name="settings_navidrome_signout_title">Navidrome से साइन आउट करें?</string>
-    <string name="settings_navidrome_signout_message">यह डिवाइस आपका Navidrome लॉगिन भूल जाएगा। आपका म्यूज़िक और प्लेलिस्ट सर्वर पर ही रहेंगे।</string>
+    <string name="settings_navidrome_signout_message">आप इस डिवाइस पर Navidrome से साइन आउट हो जाएँगे। आपका म्यूज़िक और प्लेलिस्ट सर्वर पर ही रहेंगे।</string>
     <string name="settings_navidrome_signout_confirm">साइन आउट करें</string>
 </resources>

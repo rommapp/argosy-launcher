@@ -311,7 +311,7 @@
     <!-- Notice when the server offers no file for what was asked for. -->
     <string name="sync_media_refusal_unavailable_title">Nothing to download</string>
     <!-- Second line of that notice. -->
-    <string name="sync_media_refusal_unavailable_subtitle">This title has no file the server will hand over</string>
+    <string name="sync_media_refusal_unavailable_subtitle">The server doesn\'t have a file for this title</string>
 
     <!-- Notice when downloaded titles could not be deleted because the card or drive
          holding them is not attached. Adjective phrase describing the storage. -->
@@ -343,16 +343,16 @@
         <item quantity="other">%1$s downloaded without %2$d subtitle tracks</item>
     </plurals>
     <!-- Second line of that notice, when one picture subtitle was drawn into the video
-         and the others could not travel. %1$s names the track that was drawn in. -->
-    <string name="sync_media_subtitle_shortfall_burned_in">%1$s is in the picture; the rest could not travel</string>
-    <!-- Second line of that notice, when the server refused to give up some tracks. -->
-    <string name="sync_media_subtitle_shortfall_refused">The server would not hand over every subtitle track</string>
+         and the others could not be included. %1$s names the track that was drawn in. -->
+    <string name="sync_media_subtitle_shortfall_burned_in">%1$s is part of the video. The other subtitles couldn\'t be included</string>
+    <!-- Second line of that notice, when some subtitle tracks failed to download. -->
+    <string name="sync_media_subtitle_shortfall_refused">Some subtitles couldn\'t be downloaded</string>
     <!-- Second line of that notice, when the title was converted to a smaller size and
-         picture subtitles cannot survive that. -->
-    <string name="sync_media_subtitle_shortfall_transcoded">Picture subtitles cannot travel with a smaller size</string>
-    <!-- Second line of that notice, when the picture subtitles are separate files on
-         the server that the download cannot carry. -->
-    <string name="sync_media_subtitle_shortfall_external">Picture subtitles are kept apart from the file and cannot travel with it</string>
+         image subtitles cannot be included in it. -->
+    <string name="sync_media_subtitle_shortfall_transcoded">Image subtitles can\'t be included in a smaller download</string>
+    <!-- Second line of that notice, when the image subtitles are separate files on
+         the server that the download cannot include. -->
+    <string name="sync_media_subtitle_shortfall_external">Image subtitles can\'t be included in the download</string>
     <!-- Stands in for a subtitle track's name when the server gave it none. Noun,
          plural. -->
     <string name="sync_media_subtitle_label_fallback">Subtitles</string>

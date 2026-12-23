@@ -32,6 +32,6 @@
     <string name="settings_navidrome_signin_error_rejected">Сервер отклонил вход</string>
     <string name="settings_navidrome_signin_error_unreachable">Не удалось связаться с сервером. Проверьте адрес и попробуйте снова.</string>
     <string name="settings_navidrome_signout_title">Выйти из Navidrome?</string>
-    <string name="settings_navidrome_signout_message">Это устройство забудет ваш вход в Navidrome. Ваша музыка и плейлисты останутся на сервере.</string>
+    <string name="settings_navidrome_signout_message">Вы выйдете из Navidrome на этом устройстве. Ваша музыка и плейлисты останутся на сервере.</string>
     <string name="settings_navidrome_signout_confirm">Выйти</string>
 </resources>

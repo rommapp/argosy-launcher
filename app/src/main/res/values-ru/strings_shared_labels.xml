@@ -117,7 +117,7 @@
     <string name="media_tile_notice_confirm_download_all">Скачать всё</string>
     <string name="media_tile_notice_decline_use_downloaded">Использовать скачанное</string>
     <string name="media_tile_notice_decline_cancel">Отмена</string>
-    <string name="media_tile_notice_derived_message_none">На этом устройстве пока нет ни одного эпизода этого сериала. Плитка воспроизводит скачанные эпизоды, поэтому останется пустой, пока они не появятся.</string>
+    <string name="media_tile_notice_derived_message_none">На этом устройстве пока нет ни одного эпизода этого сериала. Плитка воспроизводит скачанные эпизоды, поэтому останется пустой, пока вы их не скачаете.</string>
     <plurals name="media_tile_notice_derived_message_some">
         <item quantity="one">Плитка воспроизводит %1$d эпизод, доступный на устройстве, и запускает его заново по завершении.</item>
         <item quantity="few">Плитка воспроизводит %1$d эпизода, доступных на устройстве, по порядку, возвращаясь к первому по завершении последнего.</item>
@@ -125,7 +125,7 @@
         <item quantity="other">Плитка воспроизводит %1$d эпизода, доступных на устройстве, по порядку, возвращаясь к первому по завершении последнего.</item>
     </plurals>
     <string name="media_tile_notice_warning_unknown_size">Это большой пакет, и его размер станет известен только после начала каждой загрузки.</string>
-    <string name="media_tile_notice_warning_approximate_size">Примерно %1$s в сумме - точный размер каждой загрузки определяется при её начале.</string>
+    <string name="media_tile_notice_warning_approximate_size">Всего примерно %1$s. Точный размер будет виден, когда начнётся каждая загрузка.</string>
     <plurals name="media_tile_notice_missing_episodes">
         <item quantity="one">%1$d эпизод ещё не на этом устройстве. Добавление плитки запускает его загрузку.</item>
         <item quantity="few">%1$d эпизода ещё не на этом устройстве. Добавление плитки запускает их загрузку.</item>

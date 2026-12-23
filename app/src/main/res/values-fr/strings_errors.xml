@@ -43,7 +43,7 @@
     <string name="error_download_unexpected">Échec du téléchargement</string>
     <string name="error_download_insufficient_unpack_space_internal">L\'extraction nécessite %1$d MB dans le stockage interne, %2$d MB disponibles</string>
     <string name="error_download_insufficient_unpack_space_rom">L\'extraction nécessite %1$d MB dans le stockage ROM, %2$d MB disponibles</string>
-    <string name="error_download_unpack_escaped_staging">Le jeu extrait n\'a pas atterri dans le dossier de préparation</string>
+    <string name="error_download_unpack_escaped_staging">Le jeu n\'a pas pu être extrait</string>
     <string name="error_download_staged_path_missing">Le jeu préparé n\'a pas de chemin enregistré</string>
     <string name="error_download_insufficient_deploy_space">Nécessite %1$d MB dans le stockage ROM, %2$d MB disponibles</string>
     <string name="error_download_move_to_storage_failed">Impossible de déplacer le jeu vers le stockage ROM</string>

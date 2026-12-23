@@ -108,7 +108,7 @@
     <string name="sync_media_refusal_mixed_title">Nichts Neues zum Herunterladen</string>
     <string name="sync_media_refusal_mixed_subtitle">%1$s heruntergeladen, %2$s in Warteschlange</string>
     <string name="sync_media_refusal_unavailable_title">Nichts zum Herunterladen</string>
-    <string name="sync_media_refusal_unavailable_subtitle">Dieser Titel hat keine Datei, die der Server bereitstellen kann</string>
+    <string name="sync_media_refusal_unavailable_subtitle">Der Server hat keine Datei für diesen Titel</string>
 
     <string name="sync_media_unreachable_title">Speicher nicht verfügbar</string>
     <string name="sync_media_unreachable_subtitle">%1$s bleiben heruntergeladen, bis der Speicher wieder verfügbar ist</string>
@@ -125,10 +125,10 @@
         <item quantity="one">%1$s ohne %2$d Untertitelspur heruntergeladen</item>
         <item quantity="other">%1$s ohne %2$d Untertitelspuren heruntergeladen</item>
     </plurals>
-    <string name="sync_media_subtitle_shortfall_burned_in">%1$s ist ins Bild eingebrannt; die übrigen konnten nicht übertragen werden</string>
-    <string name="sync_media_subtitle_shortfall_refused">Der Server wollte nicht alle Untertitelspuren herausgeben</string>
-    <string name="sync_media_subtitle_shortfall_transcoded">Bilduntertitel können bei einer kleineren Größe nicht übertragen werden</string>
-    <string name="sync_media_subtitle_shortfall_external">Bilduntertitel sind von der Datei getrennt und können nicht mit ihr übertragen werden</string>
+    <string name="sync_media_subtitle_shortfall_burned_in">%1$s ist Teil des Videos. Die anderen Untertitel konnten nicht übernommen werden</string>
+    <string name="sync_media_subtitle_shortfall_refused">Einige Untertitel konnten nicht heruntergeladen werden</string>
+    <string name="sync_media_subtitle_shortfall_transcoded">Bei einem kleineren Download können Bilduntertitel nicht übernommen werden</string>
+    <string name="sync_media_subtitle_shortfall_external">Bilduntertitel können nicht mit heruntergeladen werden</string>
     <string name="sync_media_subtitle_label_fallback">Untertitel</string>
 
     <string name="sync_steam_rate_limited_title">Steam vorübergehend nicht verfügbar</string>

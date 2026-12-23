@@ -112,7 +112,7 @@
     <string name="sync_media_refusal_mixed_title">Нечего скачивать</string>
     <string name="sync_media_refusal_mixed_subtitle">%1$s загружено, %2$s в очереди</string>
     <string name="sync_media_refusal_unavailable_title">Нечего скачивать</string>
-    <string name="sync_media_refusal_unavailable_subtitle">У этого тайтла нет файла, который сервер может предоставить</string>
+    <string name="sync_media_refusal_unavailable_subtitle">На сервере нет файла для этого тайтла</string>
 
     <string name="sync_media_unreachable_title">Хранилище недоступно</string>
     <string name="sync_media_unreachable_subtitle">%1$s останутся загруженными до возврата хранилища</string>
@@ -131,10 +131,10 @@
         <item quantity="many">%1$s загружен без %2$d дорожек субтитров</item>
         <item quantity="other">%1$s загружен без %2$d дорожки субтитров</item>
     </plurals>
-    <string name="sync_media_subtitle_shortfall_burned_in">%1$s вшита в изображение; остальные не удалось перенести</string>
-    <string name="sync_media_subtitle_shortfall_refused">Сервер не предоставил все дорожки субтитров</string>
-    <string name="sync_media_subtitle_shortfall_transcoded">Субтитры-изображения не могут быть перенесены при уменьшенном размере</string>
-    <string name="sync_media_subtitle_shortfall_external">Субтитры-изображения хранятся отдельно от файла и не могут быть перенесены вместе с ним</string>
+    <string name="sync_media_subtitle_shortfall_burned_in">%1$s: эти субтитры уже в самом видео. Остальные добавить не удалось</string>
+    <string name="sync_media_subtitle_shortfall_refused">Некоторые субтитры не удалось скачать</string>
+    <string name="sync_media_subtitle_shortfall_transcoded">Субтитры-изображения нельзя добавить в загрузку меньшего размера</string>
+    <string name="sync_media_subtitle_shortfall_external">Субтитры-изображения нельзя скачать вместе с видео</string>
     <string name="sync_media_subtitle_label_fallback">Субтитры</string>
 
     <string name="sync_steam_rate_limited_title">Steam временно недоступен</string>

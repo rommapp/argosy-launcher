@@ -117,13 +117,13 @@
     <string name="media_tile_notice_confirm_download_all">सभी डाउनलोड करें</string>
     <string name="media_tile_notice_decline_use_downloaded">डाउनलोड किया गया उपयोग करें</string>
     <string name="media_tile_notice_decline_cancel">रद्द करें</string>
-    <string name="media_tile_notice_derived_message_none">इस शो का कोई भी एपिसोड अभी इस डिवाइस पर नहीं है। यह टाइल डाउनलोड किए गए एपिसोड चलाती है, इसलिए जब तक कुछ नहीं आता यह खाली रहेगी।</string>
+    <string name="media_tile_notice_derived_message_none">इस शो का कोई भी एपिसोड अभी इस डिवाइस पर नहीं है। यह टाइल डाउनलोड किए गए एपिसोड चलाती है, इसलिए जब तक आप कोई एपिसोड डाउनलोड नहीं करते, यह खाली रहेगी।</string>
     <plurals name="media_tile_notice_derived_message_some">
         <item quantity="one">यह टाइल इस डिवाइस पर मौजूद %1$d एपिसोड चलाती है, और खत्म होने पर उसे फिर से शुरू करती है।</item>
         <item quantity="other">यह टाइल इस डिवाइस पर मौजूद %1$d एपिसोड क्रम से चलाती है, और आखिरी तक पहुँचने पर पहले पर लौट आती है।</item>
     </plurals>
     <string name="media_tile_notice_warning_unknown_size">यह एक बड़ा बैच है, और इसका आकार हर डाउनलोड शुरू होने पर ही पता चलता है।</string>
-    <string name="media_tile_notice_warning_approximate_size">कुल मिलाकर लगभग %1$s, घटत-बढ़त संभव - हर डाउनलोड शुरू होने पर अपना आकार खुद तय करता है।</string>
+    <string name="media_tile_notice_warning_approximate_size">कुल मिलाकर लगभग %1$s। सही आकार हर डाउनलोड शुरू होने पर दिखेगा।</string>
     <plurals name="media_tile_notice_missing_episodes">
         <item quantity="one">%1$d एपिसोड अभी इस डिवाइस पर नहीं है। यह टाइल जोड़ने से उसका डाउनलोड शुरू हो जाता है।</item>
         <item quantity="other">%1$d एपिसोड अभी इस डिवाइस पर नहीं हैं। यह टाइल जोड़ने से उनका डाउनलोड शुरू हो जाता है।</item>

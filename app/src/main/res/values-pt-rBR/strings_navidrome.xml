@@ -32,6 +32,6 @@
     <string name="settings_navidrome_signin_error_rejected">O servidor recusou o login</string>
     <string name="settings_navidrome_signin_error_unreachable">Não foi possível acessar o servidor. Verifique o endereço e tente novamente.</string>
     <string name="settings_navidrome_signout_title">Sair do Navidrome?</string>
-    <string name="settings_navidrome_signout_message">Este dispositivo vai esquecer seu login do Navidrome. Suas músicas e playlists continuam no servidor.</string>
+    <string name="settings_navidrome_signout_message">Você vai sair do Navidrome neste dispositivo. Suas músicas e playlists continuam no servidor.</string>
     <string name="settings_navidrome_signout_confirm">Sair</string>
 </resources>

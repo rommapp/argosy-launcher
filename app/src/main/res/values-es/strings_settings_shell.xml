@@ -199,7 +199,7 @@
     <string name="settings_shell_modal_media_relocation_leave">Dejar</string>
 
     <string name="settings_shell_modal_jellyfin_signout_title">¿Cerrar sesión en Jellyfin?</string>
-    <string name="settings_shell_modal_jellyfin_signout_message">Este dispositivo olvida tu inicio de sesión de Jellyfin. El contenido multimedia descargado permanece en el disco y tu historial de visualización permanece en el servidor.</string>
+    <string name="settings_shell_modal_jellyfin_signout_message">Se cerrará tu sesión de Jellyfin en este dispositivo. Las descargas se quedan aquí y tu historial de visualización se queda en el servidor.</string>
     <string name="settings_shell_modal_jellyfin_signout_confirm">Cerrar sesión</string>
 
     <string name="settings_shell_modal_import_settings_title">¿Importar ajustes?</string>

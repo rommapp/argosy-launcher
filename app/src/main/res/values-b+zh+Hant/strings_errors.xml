@@ -43,7 +43,7 @@
     <string name="error_download_unexpected">下載失敗</string>
     <string name="error_download_insufficient_unpack_space_internal">解壓縮需要內部儲存空間%1$d MB，目前剩餘%2$d MB</string>
     <string name="error_download_insufficient_unpack_space_rom">解壓縮需要ROM儲存空間%1$d MB，目前剩餘%2$d MB</string>
-    <string name="error_download_unpack_escaped_staging">解壓縮後的遊戲未落在暫存資料夾中</string>
+    <string name="error_download_unpack_escaped_staging">遊戲解壓縮失敗</string>
     <string name="error_download_staged_path_missing">暫存的遊戲沒有記錄路徑</string>
     <string name="error_download_insufficient_deploy_space">需要ROM儲存空間%1$d MB，目前剩餘%2$d MB</string>
     <string name="error_download_move_to_storage_failed">無法將遊戲移至ROM儲存空間</string>

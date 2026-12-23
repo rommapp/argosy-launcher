@@ -294,7 +294,7 @@
 
     <!-- "Jellyfin" is the media server's proper name; keep it as-is when translating. -->
     <string name="settings_shell_modal_jellyfin_signout_title">Sign Out of Jellyfin?</string>
-    <string name="settings_shell_modal_jellyfin_signout_message">This device forgets your Jellyfin login. Downloaded media stays on disk and your watch history stays on the server.</string>
+    <string name="settings_shell_modal_jellyfin_signout_message">You\'ll be signed out of Jellyfin on this device. Downloads stay here, and your watch history stays on the server.</string>
     <string name="settings_shell_modal_jellyfin_signout_confirm">Sign Out</string>
 
     <string name="settings_shell_modal_import_settings_title">Import Settings?</string>

@@ -131,13 +131,13 @@
     <string name="media_tile_notice_confirm_download_all">Download all</string>
     <string name="media_tile_notice_decline_use_downloaded">Use downloaded</string>
     <string name="media_tile_notice_decline_cancel">Cancel</string>
-    <string name="media_tile_notice_derived_message_none">No episodes of this show are on this device yet. This tile plays downloaded episodes, so it stays empty until some arrive.</string>
+    <string name="media_tile_notice_derived_message_none">No episodes of this show are on this device yet. This tile plays downloaded episodes, so it stays empty until you download some.</string>
     <plurals name="media_tile_notice_derived_message_some">
         <item quantity="one">This tile plays the 1 episode on this device, and starts it again when it ends.</item>
         <item quantity="other">This tile plays the %1$d episodes on this device, in order, looping back to the first when it reaches the end.</item>
     </plurals>
     <string name="media_tile_notice_warning_unknown_size">That is a large batch, and its size is only known once each download starts.</string>
-    <string name="media_tile_notice_warning_approximate_size">Roughly %1$s in total, give or take - each download settles its own size when it starts.</string>
+    <string name="media_tile_notice_warning_approximate_size">About %1$s in total. The exact size shows once each download starts.</string>
     <plurals name="media_tile_notice_missing_episodes">
         <item quantity="one">1 episode is not on this device yet. Adding this tile starts its download.</item>
         <item quantity="other">%1$d episodes are not on this device yet. Adding this tile starts their downloads.</item>

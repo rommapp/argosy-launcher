@@ -110,7 +110,7 @@
     <string name="sync_media_refusal_mixed_title">Nada nuevo para descargar</string>
     <string name="sync_media_refusal_mixed_subtitle">%1$s descargados, %2$s en cola</string>
     <string name="sync_media_refusal_unavailable_title">Nada para descargar</string>
-    <string name="sync_media_refusal_unavailable_subtitle">Este título no tiene ningún archivo que el servidor pueda entregar</string>
+    <string name="sync_media_refusal_unavailable_subtitle">El servidor no tiene ningún archivo para este título</string>
 
     <string name="sync_media_unreachable_title">Almacenamiento no disponible</string>
     <string name="sync_media_unreachable_subtitle">%1$s permanecen descargados hasta que su almacenamiento vuelva</string>
@@ -128,10 +128,10 @@
         <item quantity="many">%1$s se descargó sin %2$d pistas de subtítulos</item>
         <item quantity="other">%1$s se descargó sin %2$d pistas de subtítulos</item>
     </plurals>
-    <string name="sync_media_subtitle_shortfall_burned_in">%1$s está incrustado en la imagen; el resto no se pudo transferir</string>
-    <string name="sync_media_subtitle_shortfall_refused">El servidor no quiso entregar todas las pistas de subtítulos</string>
-    <string name="sync_media_subtitle_shortfall_transcoded">Los subtítulos de imagen no se pueden transferir con un tamaño reducido</string>
-    <string name="sync_media_subtitle_shortfall_external">Los subtítulos de imagen están separados del archivo y no se pueden transferir con él</string>
+    <string name="sync_media_subtitle_shortfall_burned_in">%1$s forma parte del video. No se pudieron incluir los demás subtítulos</string>
+    <string name="sync_media_subtitle_shortfall_refused">No se pudieron descargar algunos subtítulos</string>
+    <string name="sync_media_subtitle_shortfall_transcoded">Los subtítulos de imagen no se pueden incluir en una descarga más pequeña</string>
+    <string name="sync_media_subtitle_shortfall_external">Los subtítulos de imagen no se pueden incluir en la descarga</string>
     <string name="sync_media_subtitle_label_fallback">Subtítulos</string>
 
     <string name="sync_steam_rate_limited_title">Steam no disponible temporalmente</string>

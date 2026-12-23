@@ -43,7 +43,7 @@
     <string name="error_download_unexpected">Error al descargar</string>
     <string name="error_download_insufficient_unpack_space_internal">La extracción necesita %1$d MB en el almacenamiento interno, %2$d MB disponibles</string>
     <string name="error_download_insufficient_unpack_space_rom">La extracción necesita %1$d MB en el almacenamiento de ROM, %2$d MB disponibles</string>
-    <string name="error_download_unpack_escaped_staging">El juego extraído no llegó a la carpeta temporal</string>
+    <string name="error_download_unpack_escaped_staging">No se pudo extraer el juego</string>
     <string name="error_download_staged_path_missing">El juego en preparación no tiene una ruta registrada</string>
     <string name="error_download_insufficient_deploy_space">Necesita %1$d MB en el almacenamiento de ROM, %2$d MB disponibles</string>
     <string name="error_download_move_to_storage_failed">No se pudo mover el juego al almacenamiento de ROM</string>

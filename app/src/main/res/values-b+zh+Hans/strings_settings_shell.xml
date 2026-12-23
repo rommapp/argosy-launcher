@@ -188,7 +188,7 @@
     <string name="settings_shell_modal_media_relocation_leave">保留</string>
 
     <string name="settings_shell_modal_jellyfin_signout_title">退出Jellyfin登录？</string>
-    <string name="settings_shell_modal_jellyfin_signout_message">此设备将忘记你的Jellyfin登录信息。已下载的媒体会保留在磁盘上，观看记录会保留在服务器上。</string>
+    <string name="settings_shell_modal_jellyfin_signout_message">你将在此设备上退出Jellyfin登录。已下载的内容会保留在这里，观看记录会保留在服务器上。</string>
     <string name="settings_shell_modal_jellyfin_signout_confirm">退出登录</string>
 
     <string name="settings_shell_modal_import_settings_title">导入设置？</string>

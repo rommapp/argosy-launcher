@@ -79,7 +79,7 @@
     <!-- Title of the modal asking to confirm the removal. -->
     <string name="settings_installers_remove_confirm_title">Remover Repositório</string>
     <!-- Body of that modal. %1$s is the name shown on the row being removed. -->
-    <string name="settings_installers_remove_confirm_message">%1$s deixa de ser acompanhado. O aplicativo instalado permanece no dispositivo.</string>
+    <string name="settings_installers_remove_confirm_message">O Argosy não vai mais buscar atualizações de %1$s. O aplicativo continua instalado.</string>
     <!-- Confirm button of that modal. Verb. -->
     <string name="settings_installers_remove_confirm_action">Remover</string>
     <!-- Title of the modal listing the packages in a release when there is more than one. -->
@@ -672,8 +672,8 @@
 
     <!-- Row title. Noun phrase: the screen the controller drives. -->
     <string name="settings_displays_display_roles_title">Tela de Controle</string>
-    <!-- Second line of that row. Names what the other screen becomes. -->
-    <string name="settings_displays_display_roles_subtitle">A tela onde os menus abrem; a outra mostra o que você está vendo</string>
+    <!-- Second line of that row. Says what each screen shows. -->
+    <string name="settings_displays_display_roles_subtitle">Os menus abrem nesta tela. A outra mostra os detalhes</string>
     <!-- Value of that row: let Argosy decide, which puts control on the built-in screen when a
          television is attached. Adjective, short for "automatic". -->
     <string name="settings_displays_display_roles_auto">Automático</string>
@@ -828,7 +828,7 @@
     <string name="settings_presentation_stat_friends">Amigos Jogando</string>
 
     <!-- Line above the map of screens, telling the player how to change one. -->
-    <string name="settings_screens_intro">Cada tela é desenhada onde está no dispositivo. Selecione uma para alterar o que ela faz.</string>
+    <string name="settings_screens_intro">Escolha uma tela para mudar como ela é usada.</string>
     <!-- Title of the modal that assigns a role. %1$d is the number drawn on the chosen screen. -->
     <string name="settings_screens_role_modal_title">Tela %1$d</string>
     <!-- Badge marking the role a screen already holds. -->
@@ -2648,7 +2648,7 @@
     <!-- Row title. Noun phrase: the picture ceiling for titles fetched to the device. -->
     <string name="settings_jellyfin_download_quality_title">Qualidade do Download</string>
     <!-- Second line of that row with no ceiling set. -->
-    <string name="settings_jellyfin_download_subtitle_original">Download do arquivo como está no servidor</string>
+    <string name="settings_jellyfin_download_subtitle_original">Baixa o arquivo original</string>
     <!-- Second line of that row with a ceiling set. -->
     <string name="settings_jellyfin_download_subtitle_capped">Títulos maiores que isso são transcodificados antes do download. O que já é menor baixa como está</string>
 
@@ -3871,8 +3871,8 @@
     <string name="settings_save_path_modal_note_missing">Esta pasta não está no dispositivo neste momento. Os saves não serão encontrados até que ela esteja.</string>
     <string name="settings_save_path_modal_note_fallback">O Argosy não consegue ler a pasta de saves própria do %1$s, então está usando esta. Resetar para verificar novamente.</string>
     <string name="settings_save_path_modal_note_found_elsewhere">Os saves do %1$s estão aqui em vez de na pasta própria. Resetar para verificar novamente.</string>
-    <string name="settings_save_path_modal_note_moved">Movido para onde os saves de %1$s realmente ficam, abaixo da pasta escolhida.</string>
-    <string name="settings_save_path_modal_note_shape">O save de cada jogo fica em %1$s abaixo desta pasta.</string>
+    <string name="settings_save_path_modal_note_moved">Os saves de %1$s estão nesta pasta, então o Argosy está usando ela em vez da que você escolheu.</string>
+    <string name="settings_save_path_modal_note_shape">O save de cada jogo fica em %1$s, dentro desta pasta.</string>
     <string name="settings_save_path_problem_not_a_folder">Isso é um arquivo, não uma pasta.</string>
     <string name="settings_save_path_problem_wii">Esta não parece ser uma pasta NAND do Wii. Escolha a pasta Wii do emulador, a que contém title.</string>
     <string name="settings_save_path_problem_gc_region">Esta é uma pasta de região. Escolha a que fica acima dela, contendo USA, EUR, JAP ou KOR.</string>

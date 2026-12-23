@@ -130,7 +130,7 @@
         <item quantity="other">這個方塊會依序播放此裝置上的%1$d集，播完後會回到第一集重新開始。</item>
     </plurals>
     <string name="media_tile_notice_warning_unknown_size">這是一個大型批次，其大小要等到每個下載開始後才會知道。</string>
-    <string name="media_tile_notice_warning_approximate_size">總計約%1$s，實際大小依各下載開始後才會確定。</string>
+    <string name="media_tile_notice_warning_approximate_size">總共約%1$s。每個下載開始後會顯示確切大小。</string>
     <plurals name="media_tile_notice_missing_episodes">
         <item quantity="other">尚有%1$d集不在此裝置上，加入這個方塊即會開始下載。</item>
     </plurals>

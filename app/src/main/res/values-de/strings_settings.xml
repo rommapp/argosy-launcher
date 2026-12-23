@@ -254,7 +254,7 @@
     <string name="settings_installers_remove_title">Repository entfernen</string>
     <string name="settings_installers_remove_subtitle">Versionen aus diesem Repository nicht mehr verfolgen</string>
     <string name="settings_installers_remove_confirm_title">Repository entfernen</string>
-    <string name="settings_installers_remove_confirm_message">%1$s wird nicht mehr verfolgt. Die installierte App bleibt auf dem Gerät.</string>
+    <string name="settings_installers_remove_confirm_message">Argosy sucht dann nicht mehr nach Updates für %1$s. Die App bleibt installiert.</string>
     <string name="settings_installers_remove_confirm_action">Entfernen</string>
     <string name="settings_installers_variant_title">Paket auswählen</string>
     <string name="settings_installers_variant_subtitle">Diese Version enthält mehrere Android-Pakete</string>
@@ -402,7 +402,7 @@
     <string name="settings_displays_dual_screen_subtitle_unsupported">Auf diesem Gerät kann Argosy nicht auf beiden Bildschirmen laufen. Zum erneuten Versuch aus- und wieder einschalten.</string>
 
     <string name="settings_displays_display_roles_title">Steuerbildschirm</string>
-    <string name="settings_displays_display_roles_subtitle">Der Bildschirm, auf dem Menüs erscheinen; der andere zeigt, was du gerade ansiehst</string>
+    <string name="settings_displays_display_roles_subtitle">Menüs öffnen sich auf diesem Bildschirm. Der andere zeigt Details</string>
     <string name="settings_displays_match_screen_size_title">Spielbildschirme gleich groß</string>
     <string name="settings_displays_match_screen_size_subtitle">DS-Bildschirme erscheinen gleich groß und treffen sich am Scharnier</string>
     <string name="settings_displays_display_roles_auto">Auto</string>
@@ -487,7 +487,7 @@
     <string name="settings_presentation_stat_time_to_beat">Dauer zum Durchspielen</string>
     <string name="settings_presentation_stat_achievements">Erfolge</string>
     <string name="settings_presentation_stat_friends">Freunde, die spielen</string>
-    <string name="settings_screens_intro">Jeder Bildschirm wird dort gezeichnet, wo er am Gerät sitzt. Wähle einen aus, um seine Aufgabe zu ändern.</string>
+    <string name="settings_screens_intro">Wähle einen Bildschirm aus, um zu ändern, wofür er genutzt wird.</string>
     <string name="settings_screens_role_modal_title">Bildschirm %1$d</string>
     <string name="settings_screens_role_current">Aktuell</string>
     <string name="settings_screens_role_primary">Steuerung</string>
@@ -1526,7 +1526,7 @@
     <string name="settings_jellyfin_confirm_exit_title">Vor Verlassen des Players nachfragen</string>
 
     <string name="settings_jellyfin_download_quality_title">Download-Qualität</string>
-    <string name="settings_jellyfin_download_subtitle_original">Lädt die Datei so herunter, wie sie auf dem Server liegt</string>
+    <string name="settings_jellyfin_download_subtitle_original">Lädt die Originaldatei herunter</string>
     <string name="settings_jellyfin_download_subtitle_capped">Titel, die größer sind als dies, werden vor dem Download transkodiert. Bereits kleinere werden unverändert heruntergeladen</string>
 
     <string name="settings_jellyfin_media_location_title">Medienspeicherort</string>
@@ -2661,8 +2661,8 @@
     <string name="settings_save_path_modal_note_missing">Dieser Ordner ist gerade nicht auf dem Gerät. Spielstände werden erst gefunden, wenn er es ist.</string>
     <string name="settings_save_path_modal_note_fallback">Argosy kann den eigenen Spielstand-Ordner von %1$s nicht lesen und nutzt daher diesen. Zurücksetzen, um es erneut zu prüfen.</string>
     <string name="settings_save_path_modal_note_found_elsewhere">Die Spielstände von %1$s liegen hier statt im eigenen Ordner. Zurücksetzen, um es erneut zu prüfen.</string>
-    <string name="settings_save_path_modal_note_moved">Verschoben dorthin, wo %1$s Spielstände tatsächlich ablegt, unterhalb des gewählten Ordners.</string>
-    <string name="settings_save_path_modal_note_shape">Der Spielstand jedes Spiels liegt unter %1$s innerhalb dieses Ordners.</string>
+    <string name="settings_save_path_modal_note_moved">Die Spielstände für %1$s sind in diesem Ordner. Argosy nutzt daher diesen statt des ausgewählten.</string>
+    <string name="settings_save_path_modal_note_shape">Der Spielstand jedes Spiels wird in diesem Ordner unter %1$s gespeichert.</string>
     <string name="settings_save_path_problem_not_a_folder">Das ist eine Datei, kein Ordner.</string>
     <string name="settings_save_path_problem_wii">Das sieht nicht nach einem Wii-NAND-Ordner aus. Wähle den Wii-Ordner des Emulators, der title enthält.</string>
     <string name="settings_save_path_problem_gc_region">Das ist ein Regionsordner. Wähle den Ordner darüber, der USA, EUR, JAP oder KOR enthält.</string>

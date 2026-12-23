@@ -199,7 +199,7 @@
     <string name="settings_shell_modal_media_relocation_leave">Laisser</string>
 
     <string name="settings_shell_modal_jellyfin_signout_title">Se déconnecter de Jellyfin ?</string>
-    <string name="settings_shell_modal_jellyfin_signout_message">Cet appareil oublie votre connexion Jellyfin. Les médias téléchargés restent sur le disque et votre historique de visionnage reste sur le serveur.</string>
+    <string name="settings_shell_modal_jellyfin_signout_message">Vous serez déconnecté de Jellyfin sur cet appareil. Vos téléchargements restent ici et votre historique de visionnage reste sur le serveur.</string>
     <string name="settings_shell_modal_jellyfin_signout_confirm">Se déconnecter</string>
 
     <string name="settings_shell_modal_import_settings_title">Importer les réglages ?</string>

@@ -123,7 +123,7 @@
         <item quantity="other">Diese Kachel spielt die %1$d Folgen auf diesem Gerät der Reihe nach ab und beginnt am Ende wieder von vorn.</item>
     </plurals>
     <string name="media_tile_notice_warning_unknown_size">Das ist ein großes Paket, dessen Größe erst beim Start jedes Downloads bekannt ist.</string>
-    <string name="media_tile_notice_warning_approximate_size">Insgesamt etwa %1$s, je nachdem - jeder Download ermittelt seine eigene Größe erst beim Start.</string>
+    <string name="media_tile_notice_warning_approximate_size">Insgesamt etwa %1$s. Die genaue Größe wird angezeigt, sobald der jeweilige Download startet.</string>
     <plurals name="media_tile_notice_missing_episodes">
         <item quantity="one">%1$d Folge ist noch nicht auf diesem Gerät. Das Hinzufügen dieser Kachel startet den Download.</item>
         <item quantity="other">%1$d Folgen sind noch nicht auf diesem Gerät. Das Hinzufügen dieser Kachel startet deren Download.</item>

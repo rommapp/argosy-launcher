@@ -246,7 +246,7 @@
     <string name="settings_installers_remove_title">Retirer le dépôt</string>
     <string name="settings_installers_remove_subtitle">Ne plus suivre les versions de ce dépôt</string>
     <string name="settings_installers_remove_confirm_title">Retirer le dépôt</string>
-    <string name="settings_installers_remove_confirm_message">%1$s n\'est plus suivi. L\'application installée reste sur l\'appareil.</string>
+    <string name="settings_installers_remove_confirm_message">Argosy ne cherchera plus de mises à jour pour %1$s. L\'application reste installée.</string>
     <string name="settings_installers_remove_confirm_action">Retirer</string>
     <string name="settings_installers_variant_title">Choisir un paquet</string>
     <string name="settings_installers_variant_subtitle">Cette version contient plusieurs paquets Android</string>
@@ -395,7 +395,7 @@
     <string name="settings_displays_dual_screen_subtitle_unsupported">Cet appareil ne permet pas à Argosy de fonctionner sur les deux écrans. Désactivez puis réactivez pour réessayer.</string>
 
     <string name="settings_displays_display_roles_title">Écran de contrôle</string>
-    <string name="settings_displays_display_roles_subtitle">L\'écran où s\'ouvrent les menus ; l\'autre montre ce que vous regardez</string>
+    <string name="settings_displays_display_roles_subtitle">Les menus s\'ouvrent sur cet écran. L\'autre affiche les détails</string>
     <string name="settings_displays_match_screen_size_title">Écrans de jeu à la même taille</string>
     <string name="settings_displays_match_screen_size_subtitle">Les écrans DS s\'affichent à la même taille et se rejoignent à la charnière</string>
     <string name="settings_displays_display_roles_auto">Auto</string>
@@ -482,7 +482,7 @@
     <string name="settings_presentation_stat_time_to_beat">Durée de vie</string>
     <string name="settings_presentation_stat_achievements">Succès</string>
     <string name="settings_presentation_stat_friends">Amis qui y jouent</string>
-    <string name="settings_screens_intro">Chaque écran est dessiné à sa place sur l\'appareil. Choisissez-en un pour changer son rôle.</string>
+    <string name="settings_screens_intro">Choisissez un écran pour changer ce à quoi il sert.</string>
     <string name="settings_screens_role_modal_title">Écran %1$d</string>
     <string name="settings_screens_role_current">Actuel</string>
     <string name="settings_screens_role_primary">Contrôle</string>
@@ -1562,7 +1562,7 @@
     <string name="settings_jellyfin_confirm_exit_title">Confirmer avant de quitter le lecteur</string>
 
     <string name="settings_jellyfin_download_quality_title">Qualité de téléchargement</string>
-    <string name="settings_jellyfin_download_subtitle_original">Télécharge le fichier tel qu\'il est sur le serveur</string>
+    <string name="settings_jellyfin_download_subtitle_original">Télécharge le fichier original</string>
     <string name="settings_jellyfin_download_subtitle_capped">Les titres plus lourds que cette limite sont transcodés avant le début du téléchargement. Tout ce qui est déjà plus léger se télécharge tel quel</string>
 
     <string name="settings_jellyfin_media_location_title">Emplacement des médias</string>
@@ -2724,8 +2724,8 @@
     <string name="settings_save_path_modal_note_missing">Ce dossier n\'est pas présent sur l\'appareil pour le moment. Les sauvegardes ne seront pas trouvées tant qu\'il ne l\'est pas.</string>
     <string name="settings_save_path_modal_note_fallback">Argosy ne peut pas lire le dossier de sauvegardes de %1$s, il utilise donc celui-ci. Réinitialisez pour vérifier à nouveau.</string>
     <string name="settings_save_path_modal_note_found_elsewhere">Les sauvegardes de %1$s se trouvent ici plutôt que dans son propre dossier. Réinitialisez pour vérifier à nouveau.</string>
-    <string name="settings_save_path_modal_note_moved">Déplacé vers l\'endroit où %1$s stocke réellement ses sauvegardes, sous le dossier que vous avez choisi.</string>
-    <string name="settings_save_path_modal_note_shape">La sauvegarde de chaque jeu se trouve sous %1$s dans ce dossier.</string>
+    <string name="settings_save_path_modal_note_moved">Les sauvegardes de %1$s sont dans ce dossier, Argosy l\'utilise donc à la place de celui que vous avez choisi.</string>
+    <string name="settings_save_path_modal_note_shape">La sauvegarde de chaque jeu va dans %1$s, à l\'intérieur de ce dossier.</string>
     <string name="settings_save_path_problem_not_a_folder">C\'est un fichier, pas un dossier.</string>
     <string name="settings_save_path_problem_wii">Ce dossier ne ressemble pas à une NAND Wii. Choisissez le dossier Wii de l\'émulateur, celui qui contient title.</string>
     <string name="settings_save_path_problem_gc_region">C\'est un dossier de région. Choisissez celui du dessus, qui contient USA, EUR, JAP ou KOR.</string>

@@ -51,7 +51,7 @@
     <string name="error_download_unexpected">डाउनलोड विफल</string>
     <string name="error_download_insufficient_unpack_space_internal">अनपैक करने के लिए इंटरनल स्टोरेज में %1$d MB चाहिए, %2$d MB खाली है</string>
     <string name="error_download_insufficient_unpack_space_rom">अनपैक करने के लिए ROM स्टोरेज में %1$d MB चाहिए, %2$d MB खाली है</string>
-    <string name="error_download_unpack_escaped_staging">अनपैक किया गया गेम स्टेजिंग फ़ोल्डर में नहीं पहुंचा</string>
+    <string name="error_download_unpack_escaped_staging">गेम अनपैक नहीं हो सका</string>
     <string name="error_download_staged_path_missing">स्टेज किए गए गेम का कोई दर्ज पाथ नहीं है</string>
     <string name="error_download_insufficient_deploy_space">ROM स्टोरेज में %1$d MB चाहिए, %2$d MB खाली है</string>
     <string name="error_download_move_to_storage_failed">गेम को ROM स्टोरेज में ले जाया नहीं जा सका</string>

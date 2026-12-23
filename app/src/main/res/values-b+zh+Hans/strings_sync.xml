@@ -106,7 +106,7 @@
     <string name="sync_media_refusal_mixed_title">没有新内容需要下载</string>
     <string name="sync_media_refusal_mixed_subtitle">%1$s已下载，%2$s排队中</string>
     <string name="sync_media_refusal_unavailable_title">没有可下载的内容</string>
-    <string name="sync_media_refusal_unavailable_subtitle">服务器没有可提供的此内容文件</string>
+    <string name="sync_media_refusal_unavailable_subtitle">服务器上没有这个内容的文件</string>
 
     <string name="sync_media_unreachable_title">存储不可用</string>
     <string name="sync_media_unreachable_subtitle">%1$s会保持已下载状态，直到其存储设备恢复连接</string>
@@ -122,10 +122,10 @@
     <plurals name="sync_media_subtitle_shortfall_title">
         <item quantity="other">%1$s下载完成，但缺少%2$d条字幕轨</item>
     </plurals>
-    <string name="sync_media_subtitle_shortfall_burned_in">%1$s已压制进画面；其余字幕无法传输</string>
-    <string name="sync_media_subtitle_shortfall_refused">服务器未能提供全部字幕轨</string>
-    <string name="sync_media_subtitle_shortfall_transcoded">转码为较小尺寸后，图形字幕无法传输</string>
-    <string name="sync_media_subtitle_shortfall_external">图形字幕与文件分开存放，无法随其一起传输</string>
+    <string name="sync_media_subtitle_shortfall_burned_in">%1$s已经在视频画面里。其他字幕无法一起下载</string>
+    <string name="sync_media_subtitle_shortfall_refused">部分字幕下载失败</string>
+    <string name="sync_media_subtitle_shortfall_transcoded">下载较小的版本时，无法包含图形字幕</string>
+    <string name="sync_media_subtitle_shortfall_external">图形字幕无法一起下载</string>
     <string name="sync_media_subtitle_label_fallback">字幕</string>
 
     <string name="sync_steam_rate_limited_title">Steam暂时不可用</string>

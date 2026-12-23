@@ -231,7 +231,7 @@
     <string name="settings_installers_remove_title">移除儲存庫</string>
     <string name="settings_installers_remove_subtitle">不再追蹤此儲存庫的發行版本</string>
     <string name="settings_installers_remove_confirm_title">移除儲存庫</string>
-    <string name="settings_installers_remove_confirm_message">將不再追蹤 %1$s。已安裝的應用程式會留在裝置上。</string>
+    <string name="settings_installers_remove_confirm_message">Argosy 將不再檢查 %1$s 的更新。應用程式不會被解除安裝。</string>
     <string name="settings_installers_remove_confirm_action">移除</string>
     <string name="settings_installers_variant_title">選擇安裝套件</string>
     <string name="settings_installers_variant_subtitle">此發行版本包含多個 Android 安裝套件</string>
@@ -376,7 +376,7 @@
     <string name="settings_displays_dual_screen_subtitle_unsupported">此裝置不允許 Argosy 在兩個螢幕上同時執行。請關閉再重新開啟以重試。</string>
 
     <string name="settings_displays_display_roles_title">操作螢幕</string>
-    <string name="settings_displays_display_roles_subtitle">選單開啟的那個螢幕；另一個顯示你正在看的內容</string>
+    <string name="settings_displays_display_roles_subtitle">選單會在這個螢幕上開啟。另一個顯示詳細資訊</string>
     <string name="settings_displays_match_screen_size_title">遊戲螢幕同尺寸</string>
     <string name="settings_displays_match_screen_size_subtitle">DS 的兩個螢幕以相同尺寸顯示，並在轉軸處相接</string>
     <string name="settings_displays_display_roles_auto">自動</string>
@@ -459,7 +459,7 @@
     <string name="settings_presentation_stat_time_to_beat">通關時長</string>
     <string name="settings_presentation_stat_achievements">成就</string>
     <string name="settings_presentation_stat_friends">正在玩的好友</string>
-    <string name="settings_screens_intro">每片螢幕依其在裝置上的位置繪製。選一片以變更其用途。</string>
+    <string name="settings_screens_intro">選一個螢幕，變更它的用途。</string>
     <string name="settings_screens_role_modal_title">螢幕 %1$d</string>
     <string name="settings_screens_role_current">目前</string>
     <string name="settings_screens_role_primary">操作</string>
@@ -1414,7 +1414,7 @@
     <string name="settings_jellyfin_confirm_exit_title">離開播放器前提示</string>
 
     <string name="settings_jellyfin_download_quality_title">下載畫質</string>
-    <string name="settings_jellyfin_download_subtitle_original">依伺服器上的原始檔案下載</string>
+    <string name="settings_jellyfin_download_subtitle_original">下載原始檔案</string>
     <string name="settings_jellyfin_download_subtitle_capped">超過此大小的作品會在下載前轉碼；小於此大小的作品則以原始檔案下載</string>
 
     <string name="settings_jellyfin_media_location_title">媒體位置</string>
@@ -2454,7 +2454,7 @@
     <string name="settings_save_path_modal_note_missing">此資料夾目前不在裝置上，在它出現之前無法找到存檔。</string>
     <string name="settings_save_path_modal_note_fallback">Argosy 無法讀取 %1$s 自己的存檔資料夾，因此改用此資料夾。重設以重新檢查。</string>
     <string name="settings_save_path_modal_note_found_elsewhere">%1$s 的存檔在此處，而不在它自己的資料夾中。重設以重新檢查。</string>
-    <string name="settings_save_path_modal_note_moved">已移至%1$s實際存放存檔的位置，位於您選擇的資料夾之下。</string>
+    <string name="settings_save_path_modal_note_moved">%1$s的存檔在此資料夾中，因此Argosy使用它，而不是您選擇的資料夾。</string>
     <string name="settings_save_path_modal_note_shape">每款遊戲的存檔位於此資料夾下的%1$s之中。</string>
     <string name="settings_save_path_problem_not_a_folder">這是檔案，不是資料夾。</string>
     <string name="settings_save_path_problem_wii">這不像是 Wii NAND 資料夾。請選擇模擬器的 Wii 資料夾，也就是包含 title 的那個。</string>

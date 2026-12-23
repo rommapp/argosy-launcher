@@ -122,7 +122,7 @@
         <item quantity="other">此图块按顺序播放此设备上的%1$d集，播放到最后一集后会从头循环。</item>
     </plurals>
     <string name="media_tile_notice_warning_unknown_size">这是一个较大的批次，其大小只有在每个下载开始后才能确定。</string>
-    <string name="media_tile_notice_warning_approximate_size">总计约%1$s，仅供参考，具体大小以每个下载开始时为准。</string>
+    <string name="media_tile_notice_warning_approximate_size">总共约%1$s。每个下载开始后会显示准确大小。</string>
     <plurals name="media_tile_notice_missing_episodes">
         <item quantity="other">还有%1$d集不在此设备上。添加此图块会开始下载它们。</item>
     </plurals>

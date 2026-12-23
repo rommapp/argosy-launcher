@@ -43,7 +43,7 @@
     <string name="error_download_unexpected">下载失败</string>
     <string name="error_download_insufficient_unpack_space_internal">解压需要%1$d MB内部存储空间，剩余%2$d MB</string>
     <string name="error_download_insufficient_unpack_space_rom">解压需要%1$d MB ROM存储空间，剩余%2$d MB</string>
-    <string name="error_download_unpack_escaped_staging">解压后的游戏未存放在暂存文件夹中</string>
+    <string name="error_download_unpack_escaped_staging">游戏解压失败</string>
     <string name="error_download_staged_path_missing">暂存的游戏没有记录路径</string>
     <string name="error_download_insufficient_deploy_space">需要%1$d MB ROM存储空间，剩余%2$d MB</string>
     <string name="error_download_move_to_storage_failed">无法将游戏移动到ROM存储</string>

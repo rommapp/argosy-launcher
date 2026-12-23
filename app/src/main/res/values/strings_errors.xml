@@ -71,7 +71,7 @@
     <string name="error_download_unexpected">Download failed</string>
     <string name="error_download_insufficient_unpack_space_internal">Unpacking needs %1$d MB in internal storage, %2$d MB free</string>
     <string name="error_download_insufficient_unpack_space_rom">Unpacking needs %1$d MB in ROM storage, %2$d MB free</string>
-    <string name="error_download_unpack_escaped_staging">Unpacked game did not land in the staging folder</string>
+    <string name="error_download_unpack_escaped_staging">The game couldn\'t be unpacked</string>
     <string name="error_download_staged_path_missing">Staged game has no recorded path</string>
     <string name="error_download_insufficient_deploy_space">Needs %1$d MB in ROM storage, %2$d MB free</string>
     <string name="error_download_move_to_storage_failed">Could not move the game into ROM storage</string>

@@ -127,7 +127,7 @@
     <string name="sync_media_refusal_mixed_title">डाउनलोड करने के लिए कुछ नया नहीं</string>
     <string name="sync_media_refusal_mixed_subtitle">%1$s डाउनलोड हुए, %2$s कतार में</string>
     <string name="sync_media_refusal_unavailable_title">डाउनलोड करने के लिए कुछ नहीं</string>
-    <string name="sync_media_refusal_unavailable_subtitle">इस टाइटल की कोई फ़ाइल सर्वर नहीं देगा</string>
+    <string name="sync_media_refusal_unavailable_subtitle">सर्वर पर इस टाइटल की कोई फ़ाइल नहीं है</string>
 
     <string name="sync_media_unreachable_title">स्टोरेज उपलब्ध नहीं</string>
     <string name="sync_media_unreachable_subtitle">%1$s उनकी स्टोरेज वापस आने तक डाउनलोड ही बने रहेंगे</string>
@@ -144,10 +144,10 @@
         <item quantity="one">%1$s बिना %2$d सबटाइटल ट्रैक के डाउनलोड हुआ</item>
         <item quantity="other">%1$s बिना %2$d सबटाइटल ट्रैक के डाउनलोड हुआ</item>
     </plurals>
-    <string name="sync_media_subtitle_shortfall_burned_in">%1$s तस्वीर में है; बाकी नहीं भेजे जा सके</string>
-    <string name="sync_media_subtitle_shortfall_refused">सर्वर ने हर सबटाइटल ट्रैक नहीं दिया</string>
-    <string name="sync_media_subtitle_shortfall_transcoded">छोटे आकार के साथ पिक्चर सबटाइटल नहीं भेजे जा सकते</string>
-    <string name="sync_media_subtitle_shortfall_external">पिक्चर सबटाइटल फ़ाइल से अलग रखे जाते हैं और इसके साथ नहीं भेजे जा सकते</string>
+    <string name="sync_media_subtitle_shortfall_burned_in">%1$s वीडियो में ही शामिल है। बाकी सबटाइटल शामिल नहीं किए जा सके</string>
+    <string name="sync_media_subtitle_shortfall_refused">कुछ सबटाइटल डाउनलोड नहीं हो सके</string>
+    <string name="sync_media_subtitle_shortfall_transcoded">छोटे आकार के डाउनलोड में पिक्चर सबटाइटल शामिल नहीं किए जा सकते</string>
+    <string name="sync_media_subtitle_shortfall_external">पिक्चर सबटाइटल डाउनलोड में शामिल नहीं किए जा सकते</string>
     <string name="sync_media_subtitle_label_fallback">सबटाइटल</string>
 
     <!-- Steam notices. -->

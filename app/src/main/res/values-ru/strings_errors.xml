@@ -43,7 +43,7 @@
     <string name="error_download_unexpected">Ошибка загрузки</string>
     <string name="error_download_insufficient_unpack_space_internal">Для распаковки нужно %1$d MB во внутреннем хранилище, доступно %2$d MB</string>
     <string name="error_download_insufficient_unpack_space_rom">Для распаковки нужно %1$d MB в хранилище ROM, доступно %2$d MB</string>
-    <string name="error_download_unpack_escaped_staging">Распакованная игра не попала в промежуточную папку</string>
+    <string name="error_download_unpack_escaped_staging">Не удалось распаковать игру</string>
     <string name="error_download_staged_path_missing">У подготовленной игры нет записанного пути</string>
     <string name="error_download_insufficient_deploy_space">Нужно %1$d MB в хранилище ROM, доступно %2$d MB</string>
     <string name="error_download_move_to_storage_failed">Не удалось переместить игру в хранилище ROM</string>

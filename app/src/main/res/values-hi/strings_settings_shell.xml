@@ -190,7 +190,7 @@
     <string name="settings_shell_modal_media_relocation_leave">छोड़ दें</string>
 
     <string name="settings_shell_modal_jellyfin_signout_title">Jellyfin से साइन आउट करें?</string>
-    <string name="settings_shell_modal_jellyfin_signout_message">यह डिवाइस आपका Jellyfin लॉगिन भूल जाएगा। डाउनलोड किया गया मीडिया डिस्क पर रहेगा और आपकी वॉच हिस्ट्री सर्वर पर बनी रहेगी।</string>
+    <string name="settings_shell_modal_jellyfin_signout_message">आप इस डिवाइस पर Jellyfin से साइन आउट हो जाएँगे। डाउनलोड यहीं रहेंगे और आपकी वॉच हिस्ट्री सर्वर पर रहेगी।</string>
     <string name="settings_shell_modal_jellyfin_signout_confirm">साइन आउट करें</string>
 
     <string name="settings_shell_modal_import_settings_title">सेटिंग्स इम्पोर्ट करें?</string>

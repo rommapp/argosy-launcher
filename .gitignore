@@ -56,7 +56,9 @@ __pycache__/
 .ref/
 .refs/
 .research/
-design-handoff/DESIGN-BIBLE.md
+.local-notes/
+design-handoff/
+CLAUDE.local.md
 
 # Development tools
 tools/

@@ -3,7 +3,7 @@
 Select for changes to save sync, archiving, restore, save or state caches, save path resolution,
 save channels or platform save handlers. This is a fragile zone: code reading never proves it
 correct, so the evidence policy's live proof applies. Read `docs/save-id-to-path.md` before judging
-any handler or path change; it holds the per-platform rules. Sources: AGENTS.md fragile zones,
+any handler or path change; it holds the per-platform rules. Sources: `docs/rules/saves.md`,
 `docs/save-id-to-path.md`. All rules are blocking.
 
 ## Archive shapes and paths

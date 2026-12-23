@@ -1,7 +1,7 @@
 # Argosy data and threading policy
 
 Select for changes to entities, DAOs, migrations, repositories, network calls, or code on launch,
-session, sync or frame paths. Sources: AGENTS.md, CONTRIBUTING.md AS-4, code-quality skill.
+session, sync or frame paths. Sources: `docs/rules/app-wide.md`, `CONTRIBUTING.md` AS-4.
 All rules are blocking.
 
 ## Database
@@ -16,7 +16,9 @@ All rules are blocking.
 ## Main thread
 
 - File, network, database and blocking native work (`GLRetroView` serialize and destroy calls) runs
-  on `Dispatchers.IO`. Such work reachable from the main thread is REJECT.
+  on `Dispatchers.IO`. Such work reachable from the main thread is REJECT. Two exceptions exist and no
+  others: `LibretroActivity` destroying its core as it closes, and `Application.onCreate` loading the
+  two built-in emulator files.
 - A progress overlay or spinner shown over work that blocks the main thread is REJECT.
 
 ## Hot paths

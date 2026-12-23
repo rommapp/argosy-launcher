@@ -1,7 +1,7 @@
 # Argosy UI and input policy
 
 Select for changes to composables, screens, modals, input handlers or footer hints.
-Sources: code-quality, menu-patterns and dual-screen skills. All rules are blocking.
+Source: `docs/rules/screens.md`. All rules are blocking.
 
 ## Input routing
 
@@ -22,21 +22,23 @@ Sources: code-quality, menu-patterns and dual-screen skills. All rules are block
 
 ## Face buttons and adjustment
 
-- A is primary/confirm, B is back/cancel, X is secondary (edit, filter, preview), Y is tertiary
-  (favorite, delete, clear).
-- A never adjusts a value. Left and Right adjust sliders, steppers, counters and enums. A flips a
-  toggle and opens an enum's picker. This holds inside modals too.
+- A confirms and B goes back. On a game, X is favorite and Y is details unless the player changed them.
+  Elsewhere X is the screen's main extra action and Y a second one.
+- A value row uses edit mode through `ValueEditState` and `LocalValueEdit`: A starts editing, Left and
+  Right change the value only then, and A, B, Up and Down stop editing. A flips a toggle and opens a
+  list. A never changes a value by itself. The quick panel changes values directly, and so does a popup
+  that only sets one value, such as the rating picker.
 - A stepper, counter or track slider clamps at its bounds and fires `HapticPattern.BOUNDARY_HIT`;
   it does not wrap or silently ignore the press.
 
-## Footer hints
+## Button hints
 
-- Hints follow control-is-the-guide: a bar never exists only for A, B, the d-pad or Back. Keep
-  non-obvious hints (X, Y, triggers, LB/RB paging, screen-global verbs); drop obvious ones.
-- An adjustable row never hints A.
-- Footers render through `FooterBar` with `onHintClick` wired, so hints are tappable.
-- A modal renders its own footer only with `inlineFooterHints = true` and only when it sits above
-  an overlay covering the root footer bar.
+- Hints show only what is not obvious, such as X, Y, Select or a stick click. `isNeverHinted` drops
+  shoulders and triggers always, and A, B and the d-pad unless the screen gives them another meaning.
+  Drawing one of those another way is REJECT.
+- Hints go through `FooterHints`, which draws them in the corner capsules, with `onHintClick` wired so
+  they can be tapped. A new full-width footer bar is REJECT.
+- A modal passes its hints to `Modal` as `footerHints`.
 
 ## Focus visuals and sound
 

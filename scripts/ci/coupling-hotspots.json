@@ -1,7 +1,7 @@
 {
   "version": 1,
   "skip_token": "ARGOSY_SKIP_COUPLING_CHECK",
-  "note": "Machine mirror of Argosy's coupling axes for the git-commit hook and the release sweep; the axis names match AGENTS.md. Each rule carries its own checklist and proof obligations, so a report is actionable without further reading. Heuristics key on ADDED diff content in production sources only (src/test and src/androidTest are exempt), not file co-presence, to stay precise enough to block on.",
+  "note": "Machine mirror of Argosy's coupling axes for the git-commit hook and the release sweep. Each rule carries its own checklist and proof obligations, so a report is actionable without further reading. Heuristics key on ADDED diff content in production sources only (src/test and src/androidTest are exempt), not file co-presence, to stay precise enough to block on.",
   "axes": [
     {
       "id": "ui-dual-modality",
@@ -40,14 +40,17 @@
             {
               "path_glob": "**/EmulatorRegistry.kt",
               "added_regex": "."
+            },
+            {
+              "path_glob": "**/emulators.jsonc",
+              "added_regex": "."
             }
           ],
           "checklist": [
             "LibretroCoreRegistry CoreInfo.platforms (and default core)",
-            "EmulatorRegistry EmulatorDef.supportedPlatforms",
-            "BOTH resolvers agree: EmulatorResolver.getEmulatorPackageForGame and GameLauncher.resolveEmulator",
-            "SavePathRegistry config",
-            "BiosPathRegistry + GameLauncher.mandatoryBios (if BIOS gated)",
+            "emulators.jsonc: an emulator that supports the platform",
+            "save-rules.jsonc: where that emulator keeps its saves",
+            "BiosPathRegistry + GameLauncher.biosGate (if BIOS gated)",
             "PlatformSaveHandlerRegistry (if folder-based saves)",
             "M3uManager.SUPPORTED_PLATFORMS (if multi-disc)",
             "slugAliases canonical mapping"
@@ -69,17 +72,15 @@
             "added_regex": "(string|boolean|int|long|float|double)PreferencesKey\\s*\\("
           },
           "checklist": [
-            "read path (Flow mapping) + write setter",
-            "UserPreferencesRepository aggregation",
-            "SettingsModels UI state + SettingsInitRouter hydrate",
-            "SettingsConfirmRouter.routeConfirm branch for the gamepad A-press + the SettingsViewModel method it calls",
-            "SettingsGeneralRouter route for section navigation (routeNavigateTo*) and Left/Right adjust (routeCycle*/routeAdjust*)",
-            "section render (CyclePreference/SwitchPreference/...)",
-            "CONSUMPTION SITE -- where behavior actually changes (the ghost-setting trap)",
-            "SessionStateStore (if dual-screen/in-game) / RetroArch propagation (if it must reach the emulator)",
-            "label + subtitle"
+            "key, default, read and setter in the area repository",
+            "SettingsBackupKeys, and AccountScopedPreferenceKeys if it belongs to an account",
+            "SettingsModels state + the load in SettingsInitRouter",
+            "delegate function",
+            "row in the section's SettingsSectionList + its text",
+            "the code that acts on the setting",
+            "SessionStateStore (if dual-screen/in-game) / RetroArch config (if it must reach the emulator)"
           ],
-          "message": "New preference key added. Trace the 15-link chain; the silent failure is a ghost setting that persists and displays but is never read."
+          "message": "New preference key added. Go through each step; the one that's easy to miss is a setting that is stored and shown but never read. See docs/rules/settings.md."
         }
       ]
     },

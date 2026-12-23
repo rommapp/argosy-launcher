@@ -2,9 +2,8 @@
 """Argosy takt PR gate. A pull request passes only when it carries an APPROVE review summary from
 `scripts/review.sh --pr-body` for its exact head commit.
 
-Shared by the Claude Code PreToolUse hook (`.claude/hooks/takt-guard.py`, which imports `decide` to
-refuse `gh pr create`) and the `takt-summary` GitHub workflow (run as `takt_gate.py pr-check`), which
-reads the summary pasted into the PR description. The workflow only reads text; it runs no review.
+The `takt-summary` GitHub workflow runs `takt_gate.py pr-check`, which reads the summary pasted into the
+PR description. A local hook can import `decide` to refuse `gh pr create`. The workflow only reads text; it runs no review.
 
 A bypass needs a `Takt-ack:` trailer on the head commit stating what was checked instead, so every
 skipped review leaves a reason in history. Locally it also needs ARGOSY_SKIP_TAKT=1.

@@ -2,7 +2,7 @@
 
 Select for changes under `ui/dualscreen/`, `SecondaryHomeActivity`, `DualScreenManager`,
 `CompanionHost`, `PresentationSlot`, screen layouts or display handling.
-Source: dual-screen skill, AGENTS.md. All rules are blocking.
+Source: `docs/rules/screens.md` (Second screen). All rules are blocking.
 
 ## Single source of truth
 
@@ -40,5 +40,5 @@ Source: dual-screen skill, AGENTS.md. All rules are blocking.
 - A new `CompanionHost` method has a real implementation. `= Unit` or `{}` is REJECT; a method with
   no companion job leaves the interface.
 - References to deleted classes (DualHomeViewModel, DualHomeLowerScreen, DualHomeUpperScreen,
-  ShowcaseViewModel, CarouselNavContext, SecondaryHomeInputHandler, ActiveModal, ForwardingMode and
-  the rest of the dual-screen skill's deleted list) are REJECT.
+  ShowcaseViewModel, CarouselNavContext, SecondaryHomeInputHandler, ActiveModal, ForwardingMode) are
+  REJECT.

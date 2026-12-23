@@ -67,6 +67,14 @@ jobs:
           name: test-results
           path: app/build/reports/tests/
 
+  guidance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Public agent files and guidance links
+        run: python3 scripts/ci/public_guidance.py
+
   rules:
     if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'rules-exempt')
     runs-on: ubuntu-latest
@@ -78,6 +86,23 @@ jobs:
       - name: Agentic smell check (blocking)
         run: |
           python3 scripts/ci/agentic-smells.py --range "origin/${{ github.base_ref }}...HEAD" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+
+      - name: File and argument sizes (blocking)
+        if: always()
+        run: |
+          python3 scripts/ci/size_checks.py --range "origin/${{ github.base_ref }}...HEAD" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit ${PIPESTATUS[0]}
+
+      - name: Pull request size (blocking)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABELS_URL: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels
+        run: |
+          approved=""
+          if gh api "$LABELS_URL" --jq '.[].name' | grep -qx large-change; then approved="--large-change-approved"; fi
+          python3 scripts/ci/change_size.py --range "origin/${{ github.base_ref }}...HEAD" $approved | tee -a "$GITHUB_STEP_SUMMARY"
           exit ${PIPESTATUS[0]}
 
       - name: Emulator list and save rules (blocking)

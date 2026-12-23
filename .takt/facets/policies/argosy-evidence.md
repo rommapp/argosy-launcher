@@ -16,7 +16,11 @@ Check that the PR description carries the proof the diff requires. Missing proof
 | RomM API calls or Moshi models | A live response compared against the model, with no field nulled by drift |
 | Hardcore, cheats, rewind, save states in RA sessions | The ra-compliance manual checklist results |
 | HW-rendered cores, GL context loss, `/Android/data` paths | A physical device run, not an emulator |
-| A new core or platform | The core or platform flagged untested or unstable |
+| A new built-in core | The core flagged unstable |
+| Root, Android/data or home app features | Which kind of device it was tested on, from `docs/rules/devices.md` |
+
+The maintainer can accept a small save change without the server proof and check it before the release.
+The author says so with a `Takt-ack:` trailer after agreeing it with the maintainer.
 
 Also check the template sections exist and are filled: Summary, Behavior changes (with "None"
 as an explicit claim), Hot paths, Testing evidence, AI assistance. Missing sections are blocking.

@@ -1,7 +1,7 @@
 # Argosy platform and emulator policy
 
 Select for changes to platform, emulator, core, BIOS or launch registries and resolvers.
-Sources: platform-support skill, AGENTS.md upstream mandate. All rules are blocking.
+Source: `docs/rules/emulators.md`. All rules are blocking.
 
 ## Upstream identifiers
 
@@ -15,21 +15,23 @@ Sources: platform-support skill, AGENTS.md upstream mandate. All rules are block
 
 ## Registries move together
 
-- A new platform or core moves its lockstep set: `PlatformDefinitions`, `EmulatorRegistry`
-  `supportedPlatforms` backed by a `LibretroCoreRegistry` core, `SavePathRegistry`,
-  `BiosPathRegistry` with `GameLauncher.mandatoryBios`, `PlatformSaveHandlerRegistry`,
+- A new or changed emulator is data in `emulators.jsonc`, with its saves in `save-rules.jsonc`. Both
+  golden files are recorded again, and `scripts/check-save-rules.py` passes.
+- A new platform or core moves its lockstep set: `PlatformDefinitions`, an emulator in
+  `emulators.jsonc` or a `LibretroCoreRegistry` core that supports it, `save-rules.jsonc`,
+  `BiosPathRegistry` with `GameLauncher.biosGate`, `PlatformSaveHandlerRegistry`,
   `M3uManager.SUPPORTED_PLATFORMS`, and slug aliases. The author also checks the state path, core
   option, core control, touch layout, shader, frame and platform weight registries. A missing entry
   is REJECT.
 - A `LocalPlatformIds` constant has a `localPlatformIdMap` entry and a `PlatformDef`.
-- New cores and platforms ship flagged untested or unstable.
+- New built-in cores ship flagged unstable.
 
-## Resolvers agree
+## One resolver
 
-- `EmulatorResolver.getEmulatorPackageForGame` and `GameLauncher.resolveEmulator` change precedence
-  and built-in gating together. A change to one without the other is REJECT.
-- The variant asymmetry stays: EmulatorResolver returns base package strings and GameLauncher
-  returns variant definitions. "Unifying" it is REJECT.
+- `EmulatorResolver.resolveEmulatorForGame` is the only answer to which emulator runs a game. A second
+  order of precedence anywhere else is REJECT.
+- Save paths use the family's base id (`resolveEmulatorId`), while the launcher starts the fork or
+  nightly itself. Making the two the same is REJECT.
 - A fork or nightly package joins its family's `packagePatterns` with an id starting
   `<baseId>_`, never a separate hand-written entry.
 - An emulator's `activityClass` is load-bearing and has no launch fallback.

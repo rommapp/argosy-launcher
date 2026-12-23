@@ -34,7 +34,7 @@
     {
       "id": "plain-clickable",
       "summary": "Plain clickable or combinedClickable used instead of clickableNoFocus",
-      "message": "Interactive UI must use clickableNoFocus (ui/util/Modifiers.kt; the onLongClick overloads replace combinedClickable) so touch input does not steal gamepad focus. See CONTRIBUTING.md (dual-modality).",
+      "message": "Interactive UI must use clickableNoFocus (ui/util/Modifiers.kt; the onLongClick overloads replace combinedClickable) so touch input does not steal gamepad focus. See docs/rules/screens.md (Input).",
       "path_include": [
         "app/src/main/**/*.kt"
       ],
@@ -46,7 +46,7 @@
     {
       "id": "raw-dp-literal",
       "summary": "Hardcoded dp literal added in UI code",
-      "message": "Dimensions route through Dimens / tokens.json, not literals (0.dp excepted). See CONTRIBUTING.md (design tokens).",
+      "message": "Dimensions route through Dimens / tokens.json, not literals (0.dp excepted). See docs/rules/screens.md (Look).",
       "path_include": [
         "app/src/main/**/ui/**/*.kt"
       ],
@@ -59,7 +59,7 @@
     {
       "id": "raw-save-channel-primitive",
       "summary": "Save-channel primitive called outside domain/usecase/savechannel",
-      "message": "A save channel and its states move together. These primitives each move one half, so calling one directly leaves the other half behind - the states of a renamed channel keep the old name, the states of a deleted channel come back on the next sync. Route through domain/usecase/savechannel (ActivateSaveChannelUseCase and siblings), which owns both halves. States remain an independent peer elsewhere: their own sync paths, gates and UI do not go through here. See .claude/skills/investigate/coupling-map.md (SAVE-SYNC axis).",
+      "message": "A save channel and its states move together. These primitives each move one half, so calling one directly leaves the other half behind - the states of a renamed channel keep the old name, the states of a deleted channel come back on the next sync. Route through domain/usecase/savechannel (ActivateSaveChannelUseCase and siblings), which owns both halves. States remain an independent peer elsewhere: their own sync paths, gates and UI do not go through here. See docs/rules/saves.md.",
       "path_include": [
         "app/src/main/**/*.kt"
       ],
@@ -88,7 +88,7 @@
     {
       "id": "domain-imports-compose",
       "summary": "Compose imported into domain/",
-      "message": "domain/ is Compose-free, and unlike the Android-framework debt this one has no exceptions. A use case that needs to describe state returns a plain type; the UI layer decides how to hold it. See AGENTS.md (Architecture).",
+      "message": "domain/ is Compose-free, and unlike the Android-framework debt this one has no exceptions. A use case that needs to describe state returns a plain type; the UI layer decides how to hold it. See docs/rules/app-wide.md (Layers and state).",
       "path_include": [
         "app/src/main/**/domain/**/*.kt"
       ],
@@ -98,7 +98,7 @@
     {
       "id": "ui-reaches-dao",
       "summary": "ui/ importing a game, platform or collection DAO",
-      "message": "ui/ reaches game, platform and collection data through repositories, never the DAO. The existing violators are a known list that is not being extended. See AGENTS.md (Architecture) and the code-quality skill.",
+      "message": "ui/ reaches game, platform and collection data through repositories, never the DAO. The existing violators are a known list that is not being extended. See docs/rules/app-wide.md (Layers and state).",
       "path_include": [
         "app/src/main/**/ui/**/*.kt"
       ],
@@ -120,7 +120,7 @@
     {
       "id": "boxart-frame-outside-owner",
       "summary": "Box-art focus treatment written outside BoxArtFrame.kt",
-      "message": "How cover art reacts to focus has one owner: ui/components/BoxArtFrame.kt (Modifier.boxArtFrame). GameCard kept a byte-identical copy of the glow-mode block that nothing read, which is the shape that drifts the moment either side is edited. Pass artworkGradient to boxArtFrame instead. See AGENTS.md (Architecture).",
+      "message": "How cover art reacts to focus has one owner: ui/components/BoxArtFrame.kt (Modifier.boxArtFrame). GameCard kept a byte-identical copy of the glow-mode block that nothing read, which is the shape that drifts the moment either side is edited. Pass artworkGradient to boxArtFrame instead.",
       "path_include": [
         "app/src/main/**/ui/**/*.kt"
       ],
@@ -157,7 +157,7 @@
     {
       "id": "raw-user-string",
       "summary": "English prose written straight into a rendering argument",
-      "message": "The app ships in several languages and the string catalogue only stays complete if nothing bypasses it. Put the text in the res/values/strings_<area>.xml that owns this screen and render stringResource(R.string.<area>_<component>_<role>), or pluralStringResource for anything that counts. Two usage sites with identical English get two keys: never share one, because display strings in this repo are byte-identical to save-tree folder names in places and fusing them breaks path resolution. A label that is also a stored value, a map key, an options.indexOf entry, a route or a path component is a separate defect (AS-8) - give the value a token and the label a resource id. Identifiers are not prose: core ids, option tokens, emulator and platform names, paths and package names stay literals, and upstream ones must stay byte-exact. See CONTRIBUTING.md (AS-7) and AGENTS.md (label vs token).",
+      "message": "The app ships in several languages and the string catalogue only stays complete if nothing bypasses it. Put the text in the res/values/strings_<area>.xml that owns this screen and render stringResource(R.string.<area>_<component>_<role>), or pluralStringResource for anything that counts. Two usage sites with identical English get two keys: never share one, because display strings in this repo are byte-identical to save-tree folder names in places and fusing them breaks path resolution. A label that is also a stored value, a map key, an options.indexOf entry, a route or a path component is a separate defect (AS-8) - give the value a token and the label a resource id. Identifiers are not prose: core ids, option tokens, emulator and platform names, paths and package names stay literals, and upstream ones must stay byte-exact. See CONTRIBUTING.md (AS-7) and docs/rules/app-wide.md (Text).",
       "path_include": [
         "app/src/main/**/ui/**/*.kt",
         "app/src/main/**/libretro/ui/**/*.kt",
@@ -173,7 +173,7 @@
     {
       "id": "raw-color-or-sp-literal",
       "summary": "Hardcoded Color(0x...) or sp literal added in UI code",
-      "message": "Colors and text sizes route through the design tokens, not literals. Use ColorTokens (ui/theme/generated) or MaterialTheme.colorScheme for color, and MaterialTheme.typography or TypographyTokens for text size. A value the tokens lack goes into design-system-docs/tokens.json and is regenerated with node scripts/gen-tokens.mjs. See CONTRIBUTING.md (design tokens).",
+      "message": "Colors and text sizes route through the design tokens, not literals. Use ColorTokens (ui/theme/generated) or MaterialTheme.colorScheme for color, and MaterialTheme.typography or TypographyTokens for text size. A value the tokens lack goes into design-system-docs/tokens.json and is regenerated with node scripts/gen-tokens.mjs. See docs/rules/screens.md (Look).",
       "path_include": [
         "app/src/main/**/ui/**/*.kt",
         "app/src/main/**/libretro/ui/**/*.kt"
@@ -187,7 +187,7 @@
     {
       "id": "index-wrap-percent",
       "summary": "Focus index wrapped with % instead of .mod()",
-      "message": "`(index - 1) % size` goes negative when the index is 0, so the wrap lands on -1 instead of the last item. Wrap with `(index - 1).mod(size)`. See AGENTS.md (Input) and the code-quality skill.",
+      "message": "`(index - 1) % size` goes negative when the index is 0, so the wrap lands on -1 instead of the last item. Wrap with `(index - 1).mod(size)`. See docs/rules/screens.md (Input).",
       "path_include": [
         "app/src/main/**/*.kt"
       ],
@@ -197,7 +197,7 @@
     {
       "id": "compose-focusable",
       "summary": "Compose focus added for navigation or selection",
-      "message": "Gamepad navigation is index-driven through InputHandler with a focus index the ViewModel owns. Compose focus decides nothing about selection. The only focusable() calls are root key sinks, one per rendered surface: ArgosyApp for the control surface, the presentation branch of ArgosyActivity and SecondaryHomeActivity, and AppScreenActivity. A surface with no sink leaves its window unfocusable and Android ANRs the activity with 'does not have a focused window'. See AGENTS.md (Input) and CONTRIBUTING.md (dual-modality).",
+      "message": "Gamepad navigation is index-driven through InputHandler with a focus index the ViewModel owns. Compose focus decides nothing about selection. The only focusable() calls are root key sinks, one per rendered surface: ArgosyApp for the control surface, the presentation branch of ArgosyActivity and SecondaryHomeActivity, and AppScreenActivity. A surface with no sink leaves its window unfocusable and Android ANRs the activity with 'does not have a focused window'. See docs/rules/screens.md (Input).",
       "path_include": [
         "app/src/main/**/*.kt"
       ],
@@ -212,7 +212,7 @@
     {
       "id": "non-atomic-state-write",
       "summary": "StateFlow written as value = value.copy(...)",
-      "message": "Reading and writing `.value` in two steps drops any update that lands between them. Use `_state.update { it.copy(...) }`. See the code-quality skill (atomic StateFlow writes).",
+      "message": "Reading and writing `.value` in two steps drops any update that lands between them. Use `_state.update { it.copy(...) }`. See docs/rules/app-wide.md (Layers and state).",
       "path_include": [
         "app/src/main/**/*.kt"
       ],

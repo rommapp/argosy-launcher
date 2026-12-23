@@ -1,7 +1,7 @@
 # Argosy tokens and design policy
 
 Select for changes to composables, theme, tokens or visual styling.
-Sources: design-tokens, code-quality and ui-design-direction skills. Blocking unless marked.
+Source: `docs/rules/screens.md`. Blocking unless marked.
 
 ## Tokens
 
@@ -33,13 +33,16 @@ Sources: design-tokens, code-quality and ui-design-direction skills. Blocking un
 - A change to an existing screen conforms to its siblings: no new palette, type pairing or visual
   language.
 - Colors work in both light and dark themes.
-- Menu rows are 40dp (52dp for two lines) through tokens; enums use filled triangles, not text
-  chevrons; toggles use the boxy track, not a Material `Switch`.
+- Menu rows take their height from tokens. An enum is a sliding pill, or a value with a chevron that
+  opens a list when its options do not fit. Toggles use the boxy track, not a Material `Switch`.
+- A focused row or button gets a fill. Only covers lift.
 - Inline affordances are visible on every row, not only the focused one.
 
 ## Copy
 
-- New copy is sentence case, uses plain verbs and user-facing nouns, never system internals.
+- New copy is something a person would say out loud, with no system internals. Figures of speech
+  ("subtitles cannot travel", "the server would not hand over") are REJECT; say what happened.
+- Copy avoids "you" unless leaving it out sounds strange.
 - The action name stays the same through its flow ("Sync" then "Synced").
 - Errors say what went wrong and how to fix it, without apology or vagueness.
 - Counted text uses `<plurals>` with `pluralStringResource`, never "item(s)" or a singular/plural

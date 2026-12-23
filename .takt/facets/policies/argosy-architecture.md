@@ -1,7 +1,7 @@
 # Argosy architecture policy
 
 Select for changes to ViewModels, delegates, repositories, use cases, models or Compose state.
-Sources: AGENTS.md architecture, code-quality skill. All rules are blocking.
+Sources: `AGENTS.md`, `docs/rules/app-wide.md`. All rules are blocking.
 
 ## Layers
 
@@ -16,9 +16,8 @@ Sources: AGENTS.md architecture, code-quality skill. All rules are blocking.
 ## Compose stability
 
 - `app/compose_stability_config.conf` declares `data.model.**`, `data.local.entity.**`,
-  `domain.model.**`, `ui.screens.**`, `ui.components.**`, `ui.dualscreen.**`,
-  `core.game.AchievementUi` and `hardware.CompanionInGameState` stable. A `var`, or a collection
-  mutated in place, in a state or model class there is REJECT.
+  `domain.model.**`, the whole of `ui.**` and a few classes by name stable. A `var`, or a collection
+  mutated in place, in a state or model class there is REJECT. New UI state goes under `ui/`.
 - A composable reading a plain `var` of a ViewModel or delegate is REJECT.
 
 ## State updates
@@ -33,7 +32,7 @@ Sources: AGENTS.md architecture, code-quality skill. All rules are blocking.
 
 ## Recovery and guards
 
-Source: AGENTS.md "Handling user data that looks wrong".
+Source: `docs/rules/app-wide.md` (The player's data).
 
 - Code that meets malformed, unexpected or mis-keyed user data repairs it, then ignores it, and
   discards only with a stated reason repair is impossible. A discard branch without that reason is
@@ -52,5 +51,16 @@ Source: AGENTS.md "Handling user data that looks wrong".
 
 ## Play sessions
 
-- Argosy UI in the foreground ends the play session; changes keep the single-screen grace period
-  and the dual-screen no-grace rule.
+- Coming back to Argosy ends another emulator's session after 5 seconds and syncs its save. A game
+  behind another app is kept for 5 minutes. A change keeps both.
+
+## Device access
+
+Source: `docs/rules/devices.md`.
+
+- A feature that needs root or Android/data access reads what Argosy already found (`RootShell`,
+  `PrivilegedAccess`). Looking for `su` or a vendor service itself, or deciding from the brand or model,
+  is REJECT.
+- A permission prompt for something root can do, shown on a device with root, is REJECT.
+- A feature that takes over part of the device checks `SecondaryHomeComponent.isDefaultHome` and undoes
+  what it did when Argosy stops being the home app.

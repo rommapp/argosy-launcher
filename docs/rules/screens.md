@@ -85,7 +85,8 @@ Each screen has a role, and the roles have standard names. Use these everywhere,
 - **Presentation screen:** the one that shows the selected game (`ScreenRole.PRESENTATION`)
 - **App screen:** where games and apps open (`ScreenRole.APP_TARGET`)
 
-Don't call them main, companion, primary or second screen in anything the player reads.
+When it's about the actual screen and not its role, use its number: Screen 1, Screen 2. Don't say main,
+companion, primary or second screen in anything the player reads.
 
 19. `DualScreenManager` holds the shared state, and no activity keeps its own copy. Reach it through
     `DualScreenManagerHolder`, never by casting to an activity.

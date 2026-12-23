@@ -1138,6 +1138,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
         val refreshRate = display?.supportedModes?.maxOfOrNull { it.refreshRate } ?: 60f
         vm._uiState.update {
             it.copy(
+                autoUpdateCheckEnabled = prefs.app.autoUpdateCheckEnabled,
                 betaUpdatesEnabled = prefs.app.betaUpdatesEnabled,
                 debugUpdateChecksEnabled = prefs.app.debugUpdateChecksEnabled,
                 appLanguage = prefs.app.appLanguage,

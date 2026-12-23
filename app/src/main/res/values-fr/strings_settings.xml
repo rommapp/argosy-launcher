@@ -868,6 +868,7 @@
     <string name="settings_about_update_action_changelog">Journal des modifications</string>
     <string name="settings_about_changelog_preview_title">Nouveautés - %1$s</string>
 
+    <string name="settings_about_auto_update_check_title">Vérifier automatiquement les mises à jour</string>
     <string name="settings_about_beta_updates_title">Mises à jour bêta</string>
 
     <string name="settings_about_export_title">Exporter les paramètres</string>

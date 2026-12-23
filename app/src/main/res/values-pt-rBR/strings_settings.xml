@@ -1441,6 +1441,7 @@
     <string name="settings_about_changelog_preview_title">O que há de novo - %1$s</string>
 
     <!-- Row title. Noun phrase: whether test builds are offered. -->
+    <string name="settings_about_auto_update_check_title">Verificar Atualizações Automaticamente</string>
     <string name="settings_about_beta_updates_title">Atualizações Beta</string>
 
     <!-- Row that writes the settings out to a file. Verb phrase. -->

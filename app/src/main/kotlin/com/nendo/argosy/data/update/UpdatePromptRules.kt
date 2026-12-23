@@ -8,6 +8,12 @@ object UpdatePromptRules {
     fun checksAllowed(isDebugBuild: Boolean, debugChecksEnabled: Boolean): Boolean =
         !isDebugBuild || debugChecksEnabled
 
+    /**
+     * Whether Argosy may check, and offer what it finds, without the player asking.
+     */
+    fun autoChecksAllowed(isDebugBuild: Boolean, debugChecksEnabled: Boolean, autoCheckEnabled: Boolean): Boolean =
+        autoCheckEnabled && checksAllowed(isDebugBuild, debugChecksEnabled)
+
     fun isNewer(tag: String, installedVersion: String): Boolean {
         val candidate = VersionInfo.parse(tag) ?: return false
         val installed = VersionInfo.parse(installedVersion) ?: return false

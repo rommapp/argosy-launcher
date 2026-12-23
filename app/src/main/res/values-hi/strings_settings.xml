@@ -851,6 +851,7 @@
     <string name="settings_about_update_action_changelog">चेंजलॉग</string>
     <string name="settings_about_changelog_preview_title">नया क्या है - %1$s</string>
 
+    <string name="settings_about_auto_update_check_title">अपडेट अपने आप जाँचें</string>
     <string name="settings_about_beta_updates_title">बीटा अपडेट</string>
 
     <string name="settings_about_export_title">सेटिंग्स एक्सपोर्ट करें</string>

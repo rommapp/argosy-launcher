@@ -32,6 +32,7 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
 import com.nendo.argosy.ui.screens.settings.routeExportSettings
 import com.nendo.argosy.ui.screens.settings.routeRequestImportSettings
+import com.nendo.argosy.ui.screens.settings.routeSetAutoUpdateCheckEnabled
 import com.nendo.argosy.ui.screens.settings.routeSetBetaUpdatesEnabled
 import com.nendo.argosy.ui.screens.settings.routeSetDebugUpdateChecksEnabled
 import com.nendo.argosy.ui.screens.settings.routeSetFileLogLevel
@@ -49,6 +50,13 @@ internal val aboutSettings = SettingsSectionList(
                 licensesRow(),
                 checkUpdatesRow(),
                 changelogPreviewRow(),
+                SettingsRow.Toggle(
+                    key = "autoUpdateCheck",
+                    labelRes = R.string.settings_about_auto_update_check_title,
+                    isOn = { it.autoUpdateCheckEnabled },
+                    change = ::routeSetAutoUpdateCheckEnabled,
+                    visibleWhen = { BuildChannel.selfUpdates }
+                ),
                 SettingsRow.Toggle(
                     key = "betaUpdates",
                     labelRes = R.string.settings_about_beta_updates_title,

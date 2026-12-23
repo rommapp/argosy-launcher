@@ -803,6 +803,7 @@
     <string name="settings_about_update_action_changelog">更新日誌</string>
     <string name="settings_about_changelog_preview_title">新功能 - %1$s</string>
 
+    <string name="settings_about_auto_update_check_title">自動檢查更新</string>
     <string name="settings_about_beta_updates_title">搶先版更新</string>
 
     <string name="settings_about_export_title">匯出設定</string>

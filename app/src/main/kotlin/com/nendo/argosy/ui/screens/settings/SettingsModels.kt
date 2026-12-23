@@ -2449,6 +2449,7 @@ data class SettingsUiState(
     val updateCheck: UpdateCheckState = UpdateCheckState(),
     val changelog: ChangelogState = ChangelogState(),
     val aboutUpdateActionIndex: Int = 0,
+    val autoUpdateCheckEnabled: Boolean = true,
     val betaUpdatesEnabled: Boolean = false,
     val debugUpdateChecksEnabled: Boolean = false,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,

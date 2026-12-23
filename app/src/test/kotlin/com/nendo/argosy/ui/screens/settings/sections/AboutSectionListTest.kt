@@ -18,6 +18,7 @@ import com.nendo.argosy.ui.screens.settings.routeMoveUpdateActionFocus
 import com.nendo.argosy.ui.screens.settings.routeNavigateToSection
 import com.nendo.argosy.ui.screens.settings.routeOpenChangelog
 import com.nendo.argosy.ui.screens.settings.routeRequestImportSettings
+import com.nendo.argosy.ui.screens.settings.routeSetAutoUpdateCheckEnabled
 import com.nendo.argosy.ui.screens.settings.routeSetBetaUpdatesEnabled
 import com.nendo.argosy.ui.screens.settings.routeSetDebugUpdateChecksEnabled
 import com.nendo.argosy.ui.screens.settings.routeSetFileLogLevel
@@ -63,7 +64,7 @@ class AboutSectionListTest {
         fileLoggingPath = "/storage/emulated/0/logs"
     )
 
-    private val updateRows = listOf("checkUpdates", "betaUpdates")
+    private val updateRows = listOf("checkUpdates", "autoUpdateCheck", "betaUpdates")
     private val prereleaseRows = listOf("runSetupAgain", "showUpdatePrompt", "resetNotices")
     private val alwaysShown = listOf(
         "licenses", "exportSettings", "importSettings", "systemizeHelper", "restartApp",
@@ -88,7 +89,7 @@ class AboutSectionListTest {
     fun `every item is declared in order`() {
         assertEquals(
             listOf(
-                "versionHeader", "licenses", "checkUpdates", "changelogPreview", "betaUpdates",
+                "versionHeader", "licenses", "checkUpdates", "changelogPreview", "autoUpdateCheck", "betaUpdates",
                 "backupSpacer", "backupHeader", "exportSettings", "importSettings",
                 "systemSpacer", "systemHeader", "systemizeHelper", "restartApp",
                 "debugSpacer", "debugHeader", "controllerTest", "displayInfo", "exportDiagnostics", "runSetupAgain",
@@ -171,12 +172,17 @@ class AboutSectionListTest {
     @Test
     fun `switches flip on A and ignore Right`() {
         withStaticMock(ABOUT_ROUTER_KT) {
+            every { routeSetAutoUpdateCheckEnabled(any(), any()) } returns Unit
             every { routeSetBetaUpdatesEnabled(any(), any()) } returns Unit
             every { routeSetDebugUpdateChecksEnabled(any(), any()) } returns Unit
             every { routeSetSaveDebugLoggingEnabled(any(), any()) } returns Unit
             every { routeToggleFileLogging(any(), any()) } returns Unit
 
             if (BuildChannel.selfUpdates) {
+                row("autoUpdateCheck", everything.copy(autoUpdateCheckEnabled = false)).confirms(toggleResult) {
+                    verify(exactly = 1) { routeSetAutoUpdateCheckEnabled(vm, true) }
+                }
+                ignoresRight("autoUpdateCheck")
                 row("betaUpdates").confirms(toggleResult) {
                     verify(exactly = 1) { routeSetBetaUpdatesEnabled(vm, true) }
                 }

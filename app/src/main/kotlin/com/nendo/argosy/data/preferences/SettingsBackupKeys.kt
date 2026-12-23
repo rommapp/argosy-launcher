@@ -326,6 +326,7 @@ object SettingsBackupKeys {
     )
 
     private val UPDATES = listOf(
+        SettingsBackupKey("auto_update_check_enabled", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("beta_updates_enabled", SettingsBackupType.BOOLEAN)
     )
 

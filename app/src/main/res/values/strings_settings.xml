@@ -1698,6 +1698,8 @@
     <!-- Heading of the short preview of what changed. %1$s is the version number. -->
     <string name="settings_about_changelog_preview_title">What\'s New - %1$s</string>
 
+    <!-- Switch: Argosy looks for new versions by itself and offers them. Off, it only looks when asked. -->
+    <string name="settings_about_auto_update_check_title">Auto-Check for Updates</string>
     <!-- Row title. Noun phrase: whether test builds are offered. -->
     <string name="settings_about_beta_updates_title">Beta Updates</string>
 

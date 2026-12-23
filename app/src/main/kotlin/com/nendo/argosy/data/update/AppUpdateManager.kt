@@ -7,6 +7,7 @@ import android.net.NetworkCapabilities
 import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.model.AppUpdateDownload
 import com.nendo.argosy.data.model.AppUpdateRelease
+import com.nendo.argosy.data.preferences.AppPreferences
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.remote.github.UpdateRepository
 import com.nendo.argosy.data.remote.github.UpdateState
@@ -78,7 +79,7 @@ class AppUpdateManager @Inject constructor(
         store.state,
         deferredTags,
         appPreferences.preferences
-            .map { UpdatePromptRules.checksAllowed(BuildConfig.DEBUG, it.debugUpdateChecksEnabled) }
+            .map(::autoChecksAllowed)
             .distinctUntilChanged(),
         forcedPrompt
     ) { state, deferred, allowed, forced ->
@@ -98,6 +99,18 @@ class AppUpdateManager @Inject constructor(
 
     suspend fun isStored(release: AppUpdateRelease): Boolean =
         withContext(Dispatchers.IO) { files.isStored(release) }
+
+    /**
+     * [check] when Argosy may check by itself, else null.
+     */
+    suspend fun autoCheck(): UpdateState? {
+        if (autoChecksAllowed(appPreferences.preferences.first())) return check()
+        Logger.debug(TAG, "Automatic update check skipped: turned off")
+        return null
+    }
+
+    private fun autoChecksAllowed(prefs: AppPreferences): Boolean =
+        UpdatePromptRules.autoChecksAllowed(BuildConfig.DEBUG, prefs.debugUpdateChecksEnabled, prefs.autoUpdateCheckEnabled)
 
     /**
      * Runs one check with the About page's rules and persists what it finds. Null when this build
@@ -126,7 +139,7 @@ class AppUpdateManager @Inject constructor(
                 Logger.info(TAG, "Removed ${removed.size} stale update file(s): ${removed.joinToString { it.name }}")
             }
             awaitNetwork()
-            when (val result = check()) {
+            when (val result = autoCheck()) {
                 is UpdateState.UpdateAvailable -> Logger.info(TAG, "Startup check found ${result.release.tagName}")
                 is UpdateState.Error -> Logger.info(TAG, "Startup check failed: ${result.message}")
                 else -> Unit

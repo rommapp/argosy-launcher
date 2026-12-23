@@ -80,6 +80,19 @@ class UpdatePromptRulesTest {
     }
 
     @Test
+    fun `turning automatic checks off stops them in every build, and on follows the build's rule`() {
+        listOf(true, false).forEach { debug ->
+            listOf(true, false).forEach { option ->
+                assertFalse(UpdatePromptRules.autoChecksAllowed(debug, option, autoCheckEnabled = false))
+                assertEquals(
+                    UpdatePromptRules.checksAllowed(debug, option),
+                    UpdatePromptRules.autoChecksAllowed(debug, option, autoCheckEnabled = true)
+                )
+            }
+        }
+    }
+
+    @Test
     fun `release builds always check and debug builds only with the developer option`() {
         assertTrue(UpdatePromptRules.checksAllowed(isDebugBuild = false, debugChecksEnabled = false))
         assertTrue(UpdatePromptRules.checksAllowed(isDebugBuild = false, debugChecksEnabled = true))

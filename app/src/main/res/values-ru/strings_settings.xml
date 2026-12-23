@@ -884,6 +884,7 @@
     <string name="settings_about_update_action_changelog">Список изменений</string>
     <string name="settings_about_changelog_preview_title">Что нового - %1$s</string>
 
+    <string name="settings_about_auto_update_check_title">Автоматически проверять обновления</string>
     <string name="settings_about_beta_updates_title">Бета-обновления</string>
 
     <string name="settings_about_export_title">Экспорт настроек</string>

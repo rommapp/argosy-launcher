@@ -59,8 +59,8 @@ class UpdateCheckWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         Log.d(TAG, "Running periodic update check")
         return try {
-            when (val state = appUpdateManager.check()) {
-                null -> Log.d(TAG, "Update checks are off in this debug build")
+            when (val state = appUpdateManager.autoCheck()) {
+                null -> Log.d(TAG, "Automatic update checks are off")
                 is UpdateState.UpdateAvailable -> Log.d(TAG, "Update available: ${state.release.tagName}")
                 is UpdateState.UpToDate -> Log.d(TAG, "App is up to date")
                 is UpdateState.Error -> Log.d(TAG, "Update check failed: ${state.message}")

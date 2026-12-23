@@ -861,6 +861,7 @@
     <string name="settings_about_update_action_changelog">Änderungsprotokoll</string>
     <string name="settings_about_changelog_preview_title">Neu in %1$s</string>
 
+    <string name="settings_about_auto_update_check_title">Automatisch nach Updates suchen</string>
     <string name="settings_about_beta_updates_title">Beta-Updates</string>
 
     <string name="settings_about_export_title">Einstellungen exportieren</string>

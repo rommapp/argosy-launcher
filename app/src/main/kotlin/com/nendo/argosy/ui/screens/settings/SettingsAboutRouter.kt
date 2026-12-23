@@ -18,6 +18,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+internal fun routeSetAutoUpdateCheckEnabled(vm: SettingsViewModel, enabled: Boolean) {
+    vm.viewModelScope.launch {
+        vm.appPreferences.setAutoUpdateCheckEnabled(enabled)
+        vm._uiState.update { it.copy(autoUpdateCheckEnabled = enabled) }
+    }
+}
+
 internal fun routeSetBetaUpdatesEnabled(vm: SettingsViewModel, enabled: Boolean) {
     vm.viewModelScope.launch {
         vm.appPreferences.setBetaUpdatesEnabled(enabled)

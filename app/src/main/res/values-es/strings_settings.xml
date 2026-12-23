@@ -878,6 +878,7 @@
     <string name="settings_about_update_action_changelog">Registro de cambios</string>
     <string name="settings_about_changelog_preview_title">Novedades - %1$s</string>
 
+    <string name="settings_about_auto_update_check_title">Buscar actualizaciones automáticamente</string>
     <string name="settings_about_beta_updates_title">Actualizaciones beta</string>
 
     <string name="settings_about_export_title">Exportar ajustes</string>

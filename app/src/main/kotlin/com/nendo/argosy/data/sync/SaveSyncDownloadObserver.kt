@@ -5,6 +5,7 @@ import com.nendo.argosy.util.Logger
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.snapshot.HeldSnapshots
 import com.nendo.argosy.util.SafeCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -19,11 +20,13 @@ class SaveSyncDownloadObserver @Inject constructor(
     private val saveSyncRepository: dagger.Lazy<SaveSyncRepository>,
     private val gameDao: GameDao,
     private val emulatorResolver: EmulatorResolver,
+    private val heldSnapshots: HeldSnapshots,
     private val accountSwitchMarkerStore: com.nendo.argosy.data.preferences.AccountSwitchMarkerStore
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, "SaveSyncDownloadObserver")
 
     fun start() {
+        heldSnapshots.removeExpired()
         scope.launch {
             downloadManager.completionEvents.collect { event ->
                 handleDownloadCompletion(event)
@@ -59,6 +62,7 @@ class SaveSyncDownloadObserver @Inject constructor(
 
         Logger.debug(TAG, "handleDownloadCompletion: triggering save sync for game ${event.gameId} with emulator $emulatorId")
         try {
+            heldSnapshots.push(event.gameId)
             saveSyncRepository.get().syncSavesForNewDownload(event.gameId, event.rommId, emulatorId)
         } catch (e: Exception) {
             Logger.error(TAG, "handleDownloadCompletion: save sync failed", e)

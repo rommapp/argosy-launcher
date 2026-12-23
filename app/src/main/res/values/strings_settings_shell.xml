@@ -352,18 +352,15 @@
         <item quantity="other">Also deletes %1$d cached saves and states for games that are not on a server. They have no other copy.</item>
     </plurals>
 
-    <!-- Appended to the delete-game confirm message when unsynced saves would be lost. The
-         separating space is added by the code, so do not begin this string with one. "Save"
-         here is the noun (a save file), not the verb. -->
-    <plurals name="settings_shell_unsynced_saves_warning">
-        <item quantity="one">%d unsynced save will be lost.</item>
-        <item quantity="other">%d unsynced saves will be lost.</item>
-    </plurals>
+    <!-- Appended to the delete-game confirm message when some progress has not reached the server
+         yet. The separating space is added by the code, so do not begin this string with one.
+         "Progress" covers save files and save states together. -->
+    <string name="settings_shell_unsynced_progress_note">Progress that hasn\'t synced yet uploads later. If it\'s over 100 MB, it\'s only kept for 72 hours.</string>
 
     <!-- %1$s is the game's title. -->
     <string name="settings_shell_modal_delete_game_soundtrack_title">Delete %1$s?</string>
-    <!-- %1$s is the unsynced-saves warning above (or empty). -->
-    <string name="settings_shell_modal_delete_game_soundtrack_message">Removes all downloaded files for this game.%1$s Choose whether to also delete its soundtrack.</string>
+    <!-- %1$s is the unsynced-progress note above (or empty). "Saves" is a noun: save files. -->
+    <string name="settings_shell_modal_delete_game_soundtrack_message">Deletes the game\'s files from this device. Saves and save states are kept.%1$s Choose whether to also delete its soundtrack.</string>
     <!-- Shown instead of the message above for a game from the local library: its file is deleted and the game leaves the library. %1$s is the unsynced-saves warning (or empty). -->
     <string name="settings_shell_modal_delete_game_soundtrack_message_local">Deletes this game\'s file from your device and removes the game from your library.%1$s Choose whether to also delete its soundtrack.</string>
     <string name="settings_shell_modal_delete_game_cancel">Cancel</string>
@@ -372,7 +369,7 @@
 
     <!-- %1$s is the game's title. Separate usage site from the soundtrack variant above. -->
     <string name="settings_shell_modal_delete_game_plain_title">Delete %1$s?</string>
-    <string name="settings_shell_modal_delete_game_plain_message">Removes all downloaded files for this game.%1$s This cannot be undone.</string>
+    <string name="settings_shell_modal_delete_game_plain_message">Deletes the game\'s files from this device. Saves and save states are kept.%1$s</string>
     <!-- Shown instead of the message above for a game from the local library: its file is deleted and the game leaves the library. %1$s is the unsynced-saves warning (or empty). -->
     <string name="settings_shell_modal_delete_game_plain_message_local">Deletes this game\'s file from your device and removes the game from your library.%1$s This cannot be undone.</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">Delete Game</string>

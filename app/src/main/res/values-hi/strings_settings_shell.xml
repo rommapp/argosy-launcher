@@ -239,20 +239,17 @@
         <item quantity="other">उन गेम्स के %1$d कैश किए गए सेव और स्टेट भी हट जाएँगे जो किसी सर्वर पर नहीं हैं। इनकी कोई दूसरी कॉपी नहीं है।</item>
     </plurals>
 
-    <plurals name="settings_shell_unsynced_saves_warning">
-        <item quantity="one">%d सिंक न हुआ सेव खो जाएगा।</item>
-        <item quantity="other">%d सिंक न हुए सेव खो जाएँगे।</item>
-    </plurals>
+    <string name="settings_shell_unsynced_progress_note">जो प्रोग्रेस अभी सिंक नहीं हुई है, वह बाद में अपलोड होगी। 100 MB से ज़्यादा होने पर वह सिर्फ़ 72 घंटे रखी जाती है।</string>
 
     <string name="settings_shell_modal_delete_game_soundtrack_title">%1$s हटाएँ?</string>
-    <string name="settings_shell_modal_delete_game_soundtrack_message">यह गेम के लिए डाउनलोड की गई सभी फ़ाइलें हटा देगा।%1$s इसका साउंडट्रैक भी हटाना है या नहीं, चुनें।</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message">इस डिवाइस से गेम की फ़ाइलें हट जाएँगी। सेव और स्टेट बने रहेंगे।%1$s इसका साउंडट्रैक भी हटाना है या नहीं, चुनें।</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message_local">यह गेम की फ़ाइल को आपके डिवाइस से हटा देगा और गेम को आपकी लाइब्रेरी से निकाल देगा।%1$s इसका साउंडट्रैक भी हटाना है या नहीं, चुनें।</string>
     <string name="settings_shell_modal_delete_game_cancel">रद्द करें</string>
     <string name="settings_shell_modal_delete_game_only">गेम हटाएँ</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">हटाएँ + साउंडट्रैक</string>
 
     <string name="settings_shell_modal_delete_game_plain_title">%1$s हटाएँ?</string>
-    <string name="settings_shell_modal_delete_game_plain_message">यह गेम के लिए डाउनलोड की गई सभी फ़ाइलें हटा देगा।%1$s यह पूर्ववत नहीं किया जा सकता।</string>
+    <string name="settings_shell_modal_delete_game_plain_message">इस डिवाइस से गेम की फ़ाइलें हट जाएँगी। सेव और स्टेट बने रहेंगे।%1$s</string>
     <string name="settings_shell_modal_delete_game_plain_message_local">यह गेम की फ़ाइल को आपके डिवाइस से हटा देगा और गेम को आपकी लाइब्रेरी से निकाल देगा।%1$s यह पूर्ववत नहीं किया जा सकता।</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">गेम हटाएँ</string>
 

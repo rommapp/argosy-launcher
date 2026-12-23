@@ -6,6 +6,7 @@ import io.mockk.mockk
 
 fun legacySnapshotRouter(): dagger.Lazy<SnapshotSyncRouter> {
     val router = mockk<SnapshotSyncRouter>()
+    coEvery { router.pushHeld() } returns Unit
     coEvery { router.handles(any()) } returns false
     coEvery { router.sessionChannel(any(), any(), any()) } answers { if (secondArg<Boolean>()) null else thirdArg() }
     coEvery { router.launchChannel(any(), any()) } answers { secondArg() }

@@ -236,19 +236,17 @@
         <item quantity="other">还会删除不在服务器上的游戏的 %1$d 个缓存存档和即时存档。它们没有其他副本。</item>
     </plurals>
 
-    <plurals name="settings_shell_unsynced_saves_warning">
-        <item quantity="other">%d个未同步的存档将丢失。</item>
-    </plurals>
+    <string name="settings_shell_unsynced_progress_note">尚未同步的进度会稍后上传。如果超过 100 MB，则只保留 72 小时。</string>
 
     <string name="settings_shell_modal_delete_game_soundtrack_title">删除%1$s？</string>
-    <string name="settings_shell_modal_delete_game_soundtrack_message">将删除此游戏的所有已下载文件。%1$s请选择是否同时删除其原声带。</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message">将从此设备删除该游戏的文件。存档和即时存档会保留。%1$s请选择是否同时删除其原声带。</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message_local">将从设备中删除此游戏的文件，并将游戏移出你的库。%1$s请选择是否同时删除其原声带。</string>
     <string name="settings_shell_modal_delete_game_cancel">取消</string>
     <string name="settings_shell_modal_delete_game_only">删除游戏</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">删除+原声带</string>
 
     <string name="settings_shell_modal_delete_game_plain_title">删除%1$s？</string>
-    <string name="settings_shell_modal_delete_game_plain_message">将删除此游戏的所有已下载文件。%1$s此操作无法撤销。</string>
+    <string name="settings_shell_modal_delete_game_plain_message">将从此设备删除该游戏的文件。存档和即时存档会保留。%1$s</string>
     <string name="settings_shell_modal_delete_game_plain_message_local">将从设备中删除此游戏的文件，并将游戏移出你的库。%1$s此操作无法撤销。</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">删除游戏</string>
 

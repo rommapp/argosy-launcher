@@ -252,22 +252,17 @@
         <item quantity="other">Также удаляет %1$d кэшированного сохранения и состояния игр, которых нет на сервере. Другой копии нет.</item>
     </plurals>
 
-    <plurals name="settings_shell_unsynced_saves_warning">
-        <item quantity="one">%d несинхронизированное сохранение будет потеряно.</item>
-        <item quantity="few">%d несинхронизированных сохранения будут потеряны.</item>
-        <item quantity="many">%d несинхронизированных сохранений будет потеряно.</item>
-        <item quantity="other">%d несинхронизированного сохранения будет потеряно.</item>
-    </plurals>
+    <string name="settings_shell_unsynced_progress_note">Ещё не синхронизированный прогресс загрузится позже. Если он больше 100 МБ, то хранится только 72 часа.</string>
 
     <string name="settings_shell_modal_delete_game_soundtrack_title">Удалить %1$s?</string>
-    <string name="settings_shell_modal_delete_game_soundtrack_message">Удаляет все скачанные файлы этой игры.%1$s Выберите, удалять ли также её саундтрек.</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message">Удаляет файлы игры с этого устройства. Сохранения и состояния остаются.%1$s Выберите, удалять ли также её саундтрек.</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message_local">Удаляет файл этой игры с устройства и убирает игру из библиотеки.%1$s Выберите, удалять ли также её саундтрек.</string>
     <string name="settings_shell_modal_delete_game_cancel">Отмена</string>
     <string name="settings_shell_modal_delete_game_only">Удалить игру</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">Удалить + саундтрек</string>
 
     <string name="settings_shell_modal_delete_game_plain_title">Удалить %1$s?</string>
-    <string name="settings_shell_modal_delete_game_plain_message">Удаляет все скачанные файлы этой игры.%1$s Действие необратимо.</string>
+    <string name="settings_shell_modal_delete_game_plain_message">Удаляет файлы игры с этого устройства. Сохранения и состояния остаются.%1$s</string>
     <string name="settings_shell_modal_delete_game_plain_message_local">Удаляет файл этой игры с устройства и убирает игру из библиотеки.%1$s Действие необратимо.</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">Удалить игру</string>
 

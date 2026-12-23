@@ -249,21 +249,17 @@
         <item quantity="other">También elimina %1$d guardados y estados en caché de juegos que no están en un servidor. No existe otra copia.</item>
     </plurals>
 
-    <plurals name="settings_shell_unsynced_saves_warning">
-        <item quantity="one">%d partida guardada sin sincronizar se perderá.</item>
-        <item quantity="many">%d partidas guardadas sin sincronizar se perderán.</item>
-        <item quantity="other">%d partidas guardadas sin sincronizar se perderán.</item>
-    </plurals>
+    <string name="settings_shell_unsynced_progress_note">El progreso sin sincronizar se subirá más tarde. Si ocupa más de 100 MB, solo se conserva 72 horas.</string>
 
     <string name="settings_shell_modal_delete_game_soundtrack_title">¿Eliminar %1$s?</string>
-    <string name="settings_shell_modal_delete_game_soundtrack_message">Elimina todos los archivos descargados para este juego.%1$s Elige si también quieres eliminar su banda sonora.</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message">Elimina los archivos del juego de este dispositivo. Los guardados y los estados se conservan.%1$s Elige si también quieres eliminar su banda sonora.</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message_local">Elimina el archivo de este juego de tu dispositivo y quita el juego de tu biblioteca.%1$s Elige si también quieres eliminar su banda sonora.</string>
     <string name="settings_shell_modal_delete_game_cancel">Cancelar</string>
     <string name="settings_shell_modal_delete_game_only">Eliminar juego</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">Eliminar + banda sonora</string>
 
     <string name="settings_shell_modal_delete_game_plain_title">¿Eliminar %1$s?</string>
-    <string name="settings_shell_modal_delete_game_plain_message">Elimina todos los archivos descargados para este juego.%1$s Esta acción no se puede deshacer.</string>
+    <string name="settings_shell_modal_delete_game_plain_message">Elimina los archivos del juego de este dispositivo. Los guardados y los estados se conservan.%1$s</string>
     <string name="settings_shell_modal_delete_game_plain_message_local">Elimina el archivo de este juego de tu dispositivo y quita el juego de tu biblioteca.%1$s Esta acción no se puede deshacer.</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">Eliminar juego</string>
 

@@ -249,21 +249,17 @@
         <item quantity="other">Supprime aussi %1$d sauvegardes et états en cache de jeux absents du serveur. Il n\'en existe aucune autre copie.</item>
     </plurals>
 
-    <plurals name="settings_shell_unsynced_saves_warning">
-        <item quantity="one">%d sauvegarde non synchronisée sera perdue.</item>
-        <item quantity="many">%d sauvegardes non synchronisées seront perdues.</item>
-        <item quantity="other">%d sauvegardes non synchronisées seront perdues.</item>
-    </plurals>
+    <string name="settings_shell_unsynced_progress_note">La progression pas encore synchronisée sera envoyée plus tard. Au-delà de 100 Mo, elle n\'est gardée que 72 heures.</string>
 
     <string name="settings_shell_modal_delete_game_soundtrack_title">Supprimer %1$s ?</string>
-    <string name="settings_shell_modal_delete_game_soundtrack_message">Supprime tous les fichiers téléchargés pour ce jeu.%1$s Choisissez si vous voulez aussi supprimer sa bande originale.</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message">Supprime les fichiers du jeu de cet appareil. Les sauvegardes et les états sont conservés.%1$s Choisissez si vous voulez aussi supprimer sa bande originale.</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message_local">Supprime le fichier de ce jeu de votre appareil et retire le jeu de votre bibliothèque.%1$s Choisissez si vous voulez aussi supprimer sa bande originale.</string>
     <string name="settings_shell_modal_delete_game_cancel">Annuler</string>
     <string name="settings_shell_modal_delete_game_only">Supprimer le jeu</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">Supprimer + bande originale</string>
 
     <string name="settings_shell_modal_delete_game_plain_title">Supprimer %1$s ?</string>
-    <string name="settings_shell_modal_delete_game_plain_message">Supprime tous les fichiers téléchargés pour ce jeu.%1$s Cette action est irréversible.</string>
+    <string name="settings_shell_modal_delete_game_plain_message">Supprime les fichiers du jeu de cet appareil. Les sauvegardes et les états sont conservés.%1$s</string>
     <string name="settings_shell_modal_delete_game_plain_message_local">Supprime le fichier de ce jeu de votre appareil et retire le jeu de votre bibliothèque.%1$s Cette action est irréversible.</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">Supprimer le jeu</string>
 

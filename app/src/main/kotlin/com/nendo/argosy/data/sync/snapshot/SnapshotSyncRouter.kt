@@ -18,8 +18,11 @@ import javax.inject.Singleton
 @Singleton
 class SnapshotSyncRouter @Inject constructor(
     private val engine: SnapshotSyncEngine,
-    private val activeSaveRepository: ActiveSaveRepository
+    private val activeSaveRepository: ActiveSaveRepository,
+    private val heldSnapshots: HeldSnapshots
 ) {
+    suspend fun pushHeld() = heldSnapshots.pushAll()
+
     suspend fun handles(gameId: Long): Boolean = engine.isEligible(gameId)
 
     /**

@@ -271,13 +271,13 @@
         <item quantity="other">Também exclui %1$d saves e states em cache de jogos que não estão em um servidor. Não existe outra cópia.</item>
     </plurals>
     <string name="settings_shell_modal_delete_game_soundtrack_title">Excluir %1$s?</string>
-    <string name="settings_shell_modal_delete_game_soundtrack_message">Remove todos os arquivos baixados deste jogo.%1$s Escolha se deseja excluir também sua trilha sonora.</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message">Exclui os arquivos do jogo deste dispositivo. Os saves e os states são mantidos.%1$s Escolha se deseja excluir também sua trilha sonora.</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message_local">Exclui o arquivo deste jogo do seu dispositivo e remove o jogo da sua biblioteca.%1$s Escolha se deseja excluir também sua trilha sonora.</string>
     <string name="settings_shell_modal_delete_game_cancel">Cancelar</string>
     <string name="settings_shell_modal_delete_game_only">Excluir jogo</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">Excluir + Trilha sonora</string>
     <string name="settings_shell_modal_delete_game_plain_title">Excluir %1$s?</string>
-    <string name="settings_shell_modal_delete_game_plain_message">Remove todos os arquivos baixados deste jogo.%1$s Isso não pode ser desfeito.</string>
+    <string name="settings_shell_modal_delete_game_plain_message">Exclui os arquivos do jogo deste dispositivo. Os saves e os states são mantidos.%1$s</string>
     <string name="settings_shell_modal_delete_game_plain_message_local">Exclui o arquivo deste jogo do seu dispositivo e remove o jogo da sua biblioteca.%1$s Isso não pode ser desfeito.</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">Excluir jogo</string>
     <string name="settings_shell_modal_romm_signout_title">Sair do RomM?</string>
@@ -430,11 +430,7 @@
         <item quantity="many">%d cores falharam ao atualizar</item>
         <item quantity="other">%d cores falharam ao atualizar</item>
     </plurals>
-    <plurals name="settings_shell_unsynced_saves_warning">
-        <item quantity="one">%d save não sincronizado será perdido.</item>
-        <item quantity="many">%d saves não sincronizados serão perdidos.</item>
-        <item quantity="other">%d saves não sincronizados serão perdidos.</item>
-    </plurals>
+    <string name="settings_shell_unsynced_progress_note">O progresso ainda não sincronizado será enviado depois. Se passar de 100 MB, ele só é mantido por 72 horas.</string>
     <plurals name="settings_shell_romm_signout_pending_message">
         <item quantity="one">%1$d save será carregado primeiro. Depois que tudo estiver no seu servidor, os saves, os states e as configurações em cache desta conta serão removidos deste dispositivo. Seus jogos baixados permanecerão.</item>
         <item quantity="many">%1$d saves serão carregados primeiro. Depois que tudo estiver no seu servidor, os saves, os states e as configurações em cache desta conta serão removidos deste dispositivo. Seus jogos baixados permanecerão.</item>

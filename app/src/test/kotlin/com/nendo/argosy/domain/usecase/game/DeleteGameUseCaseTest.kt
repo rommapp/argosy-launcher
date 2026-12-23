@@ -36,6 +36,7 @@ class DeleteGameUseCaseTest {
     private val stateCacheManager = mockk<StateCacheManager>(relaxed = true)
     private val localGameRemover = mockk<LocalGameRemover>(relaxed = true)
     private val peanutsBuilds = mockk<PeanutsBuilds>(relaxed = true)
+    private val heldSnapshots = mockk<com.nendo.argosy.data.sync.snapshot.HeldSnapshots>(relaxed = true)
     private lateinit var platformFolder: File
     private lateinit var useCase: DeleteGameUseCase
 
@@ -61,11 +62,28 @@ class DeleteGameUseCaseTest {
             musicDirectoryManager = musicDirectoryManager,
             attributionRepository = mockk(relaxed = true),
             localGameRemover = localGameRemover,
-            peanutsBuilds = peanutsBuilds
+            peanutsBuilds = peanutsBuilds,
+            heldSnapshots = heldSnapshots
         )
         coEvery { localGameRemover.removeLocalOnly(any()) } returns true
         coEvery { peanutsBuilds.keepsBuildsOnDelete(any()) } returns false
         coEvery { peanutsBuilds.buildFilesFor(any()) } returns emptyList()
+    }
+
+    @Test
+    fun `progress is held while the game still has its path, and sent once the files are gone`() = runTest {
+        val file = rom("Zelda.nes")
+        val held = game(1L, file, FileOrigin.ROMM_DOWNLOAD)
+        coEvery { gameDao.getById(1L) } returns held
+        io.mockk.every { heldSnapshots.pushInBackground(1L) } answers { assertFalse(file.exists()) }
+
+        assertTrue(useCase(1L))
+
+        io.mockk.coVerifyOrder {
+            heldSnapshots.hold(held)
+            gameRepository.clearLocalPath(1L)
+            heldSnapshots.pushInBackground(1L)
+        }
     }
 
     @Test

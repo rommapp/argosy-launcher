@@ -3,7 +3,6 @@ package com.nendo.argosy.ui.common
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
@@ -134,12 +133,8 @@ fun GameConfirmModal(
             onDismiss = onDismiss
         )
         is GameConfirm.DeleteDownload -> {
-            val unsyncedWarning = if (confirm.unsyncedSaves > 0) {
-                " " + pluralStringResource(
-                    R.plurals.settings_shell_unsynced_saves_warning,
-                    confirm.unsyncedSaves,
-                    confirm.unsyncedSaves
-                )
+            val unsyncedNote = if (confirm.unsyncedSaves > 0 && !confirm.leavesLibrary) {
+                " " + stringResource(R.string.settings_shell_unsynced_progress_note)
             } else {
                 ""
             }
@@ -150,7 +145,7 @@ fun GameConfirmModal(
                 else ->
                     " " + stringResource(R.string.common_game_confirm_delete_native_keeps_playing, confirm.nativeAppName)
             }
-            val saveWarning = unsyncedWarning + nativeNote
+            val saveWarning = unsyncedNote + nativeNote
             if (confirm.hasSoundtrack) {
                 ArgosyConfirmModalHost(
                     visible = true,

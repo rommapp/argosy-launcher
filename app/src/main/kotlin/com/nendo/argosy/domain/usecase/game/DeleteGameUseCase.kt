@@ -24,6 +24,7 @@ import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.RomPathOwners
 import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.data.sync.SyncPayloadCodec
+import com.nendo.argosy.data.sync.snapshot.HeldSnapshots
 import com.nendo.argosy.util.DiscSheets
 import com.nendo.argosy.util.FileNames
 import com.nendo.argosy.util.Logger
@@ -52,7 +53,8 @@ class DeleteGameUseCase @Inject constructor(
     private val musicDirectoryManager: MusicDirectoryManager,
     private val attributionRepository: StorageAttributionRepository,
     private val localGameRemover: LocalGameRemover,
-    private val peanutsBuilds: PeanutsBuilds
+    private val peanutsBuilds: PeanutsBuilds,
+    private val heldSnapshots: HeldSnapshots
 ) {
     suspend operator fun invoke(gameId: Long): Boolean {
         val game = gameDao.getById(gameId) ?: return false
@@ -73,6 +75,7 @@ class DeleteGameUseCase @Inject constructor(
         val keepBuilds = !deletesBuilds && peanutsBuilds.keepsBuildsOnDelete(game)
         val ownBuilds = if (deletesBuilds) peanutsBuilds.buildFilesFor(game) else emptyList()
 
+        heldSnapshots.hold(game)
         gameRepository.clearLocalPath(gameId)
         downloadManager.get().discardForGame(gameId)
         val musicDirPrefix = musicDirectoryManager.resolveMusicDir().absolutePath + File.separator
@@ -119,6 +122,7 @@ class DeleteGameUseCase @Inject constructor(
         attributionRepository.markDirty(StorageCategory.GAMES)
         attributionRepository.markDirty(StorageCategory.SAVE_STATE_CACHE)
         Logger.debug(TAG, "Deleted game $gameId")
+        heldSnapshots.pushInBackground(gameId)
         return true
     }
 

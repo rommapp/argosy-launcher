@@ -297,6 +297,8 @@ class SyncCoordinator @Inject constructor(
                 if (settled > 0) {
                     Logger.info(TAG, "processQueue: Settled $settled save_sync rows whose save is already on the server")
                 }
+
+                snapshotRouter.get().pushHeld()
             }
 
             val priorities = if (saveSyncEnabled) {

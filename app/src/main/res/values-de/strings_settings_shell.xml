@@ -246,20 +246,17 @@
         <item quantity="other">Löscht außerdem %1$d zwischengespeicherte Spielstände und Savestates von Spielen, die nicht auf einem Server liegen. Es gibt keine andere Kopie.</item>
     </plurals>
 
-    <plurals name="settings_shell_unsynced_saves_warning">
-        <item quantity="one">%d nicht synchronisierter Spielstand geht verloren.</item>
-        <item quantity="other">%d nicht synchronisierte Spielstände gehen verloren.</item>
-    </plurals>
+    <string name="settings_shell_unsynced_progress_note">Noch nicht synchronisierter Fortschritt wird später hochgeladen. Über 100 MB bleibt er nur 72 Stunden erhalten.</string>
 
     <string name="settings_shell_modal_delete_game_soundtrack_title">%1$s löschen?</string>
-    <string name="settings_shell_modal_delete_game_soundtrack_message">Entfernt alle heruntergeladenen Dateien für dieses Spiel.%1$s Wählen Sie, ob auch der Soundtrack gelöscht werden soll.</string>
+    <string name="settings_shell_modal_delete_game_soundtrack_message">Löscht die Dateien des Spiels von diesem Gerät. Spielstände und Savestates bleiben erhalten.%1$s Wählen Sie, ob auch der Soundtrack gelöscht werden soll.</string>
     <string name="settings_shell_modal_delete_game_soundtrack_message_local">Löscht die Datei dieses Spiels von Ihrem Gerät und entfernt das Spiel aus Ihrer Bibliothek.%1$s Wählen Sie, ob auch der Soundtrack gelöscht werden soll.</string>
     <string name="settings_shell_modal_delete_game_cancel">Abbrechen</string>
     <string name="settings_shell_modal_delete_game_only">Spiel löschen</string>
     <string name="settings_shell_modal_delete_game_with_soundtrack">Löschen + Soundtrack</string>
 
     <string name="settings_shell_modal_delete_game_plain_title">%1$s löschen?</string>
-    <string name="settings_shell_modal_delete_game_plain_message">Entfernt alle heruntergeladenen Dateien für dieses Spiel.%1$s Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="settings_shell_modal_delete_game_plain_message">Löscht die Dateien des Spiels von diesem Gerät. Spielstände und Savestates bleiben erhalten.%1$s</string>
     <string name="settings_shell_modal_delete_game_plain_message_local">Löscht die Datei dieses Spiels von Ihrem Gerät und entfernt das Spiel aus Ihrer Bibliothek.%1$s Dies kann nicht rückgängig gemacht werden.</string>
     <string name="settings_shell_modal_delete_game_plain_confirm">Spiel löschen</string>
 

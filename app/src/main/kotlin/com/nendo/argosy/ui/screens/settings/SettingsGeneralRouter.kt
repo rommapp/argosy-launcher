@@ -469,18 +469,6 @@ internal fun routeAdjustHomeLayoutField(vm: SettingsViewModel, field: HomeLayout
     vm.setHomeLayout(adjustHomeLayoutField(settings, field, direction))
 }
 
-internal fun routeCycleBackgroundSaturation(vm: SettingsViewModel) {
-    val current = vm._uiState.value.display.backgroundSaturation
-    val next = if (current >= 100) 0 else current + 10
-    vm.displayDelegate.adjustBackgroundSaturation(vm.viewModelScope, next - current)
-}
-
-internal fun routeCycleBackgroundOpacity(vm: SettingsViewModel) {
-    val current = vm._uiState.value.display.backgroundOpacity
-    val next = if (current >= 100) 0 else current + 10
-    vm.displayDelegate.adjustBackgroundOpacity(vm.viewModelScope, next - current)
-}
-
 internal fun routeMoveColorFocus(vm: SettingsViewModel, delta: Int) {
     vm.displayDelegate.moveColorFocus(delta)
     vm._uiState.update { it.copy(colorFocusIndex = vm.displayDelegate.colorFocusIndex) }
@@ -629,14 +617,6 @@ internal fun routeAdjustSoundVolume(vm: SettingsViewModel, delta: Int) {
     vm.soundsDelegate.adjustSoundVolume(vm.viewModelScope, delta)
 }
 
-internal fun routeCycleSoundVolume(vm: SettingsViewModel) {
-    val volumeLevels = listOf(50, 70, 85, 95, 100)
-    val current = vm.uiState.value.sounds.volume
-    val currentIndex = volumeLevels.indexOfFirst { it >= current }.takeIf { it >= 0 } ?: 0
-    val nextIndex = (currentIndex + 1) % volumeLevels.size
-    vm.soundsDelegate.setSoundVolume(vm.viewModelScope, volumeLevels[nextIndex])
-}
-
 internal fun routeAdjustAmbientAudioVolume(vm: SettingsViewModel, delta: Int) {
     val volumeLevels = VolumeLevels.AMBIENT_AUDIO
     val currentIndex = levelIndexIn(vm.uiState.value.ambientAudio.volume, volumeLevels)
@@ -655,13 +635,6 @@ internal fun routeAdjustAmbientAudioGameVolume(vm: SettingsViewModel, delta: Int
         vm.hapticManager.vibrate(HapticPattern.BOUNDARY_HIT)
     }
     vm.ambientAudioDelegate.adjustGameVolume(vm.viewModelScope, delta)
-}
-
-internal fun routeCycleAmbientAudioVolume(vm: SettingsViewModel) {
-    val volumeLevels = VolumeLevels.AMBIENT_AUDIO
-    val currentIndex = levelIndexIn(vm.uiState.value.ambientAudio.volume, volumeLevels)
-    val nextIndex = (currentIndex + 1).mod(volumeLevels.size)
-    vm.ambientAudioDelegate.setVolume(vm.viewModelScope, volumeLevels[nextIndex])
 }
 
 // --- Sync modal methods ---

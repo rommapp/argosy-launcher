@@ -50,7 +50,9 @@ internal fun SettingsSectionPane(
         isHeader = { section.pinnedHeadings && it is SettingsItem.Header },
         onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
         modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+        verticalArrangement = Arrangement.spacedBy(
+            if (section.wideRowGaps) Dimens.spacingMd else Dimens.spacingSm
+        )
     ) { item ->
         when (item) {
             is SettingsItem.Header -> if (section.compactHeadings) {

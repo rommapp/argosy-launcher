@@ -12,6 +12,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.delegates.AmbientAudioSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.delegates.ArgosyKeyboardSettingsDelegate
+import com.nendo.argosy.ui.screens.settings.delegates.ControlsSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.delegates.DisplaySettingsDelegate
 import com.nendo.argosy.ui.screens.settings.delegates.SoundSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.delegates.StorageSettingsDelegate
@@ -70,6 +71,7 @@ internal class SectionListHarness(
     val sounds = mockk<SoundSettingsDelegate>(relaxed = true)
     val music = mockk<AmbientAudioSettingsDelegate>(relaxed = true)
     val storage = mockk<StorageSettingsDelegate>(relaxed = true)
+    val controls = mockk<ControlsSettingsDelegate>(relaxed = true)
     val edit = ValueEditState()
     val state: MutableStateFlow<SettingsUiState>
     val vm = mockk<SettingsViewModel>(relaxed = true)
@@ -94,6 +96,7 @@ internal class SectionListHarness(
         every { vm.soundsDelegate } returns sounds
         every { vm.ambientAudioDelegate } returns music
         every { vm.storageDelegate } returns storage
+        every { vm.controlsDelegate } returns controls
         every { vm.viewModelScope } returns settingsTestScope
         every { vm.handleConfirm() } answers { routeConfirm(vm) }
         handler = SettingsInputHandler(vm) {}

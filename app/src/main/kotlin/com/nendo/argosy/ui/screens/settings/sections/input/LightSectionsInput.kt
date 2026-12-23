@@ -1,14 +1,8 @@
 package com.nendo.argosy.ui.screens.settings.sections.input
 
 import com.nendo.argosy.core.input.SoundType
-import com.nendo.argosy.data.model.GameButtonView
-import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.MediaStreamingQuality
-import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.data.preferences.NotOnDeviceAction
-import com.nendo.argosy.data.preferences.SelectSwapMode
-import com.nendo.argosy.ui.screens.settings.delegates.ControlsSettingsDelegate
-import com.nendo.argosy.util.LogLevel
 import com.nendo.argosy.ui.screens.settings.ARCHITECTURE_OPTIONS
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -16,21 +10,9 @@ import com.nendo.argosy.ui.input.stepOption
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.rommConfigIndices
-import com.nendo.argosy.ui.screens.settings.sections.AboutItem
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
-import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
-import com.nendo.argosy.ui.screens.settings.sections.ControlsGuideItem
-import com.nendo.argosy.ui.screens.settings.sections.controlsGuideItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.controlsGuideSections
-import com.nendo.argosy.ui.screens.settings.sections.gameButtonsFocusedSlot
-import com.nendo.argosy.ui.screens.settings.sections.gameButtonsItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.gameButtonsSections
-import com.nendo.argosy.ui.screens.settings.sections.SavesItem
-import com.nendo.argosy.ui.screens.settings.sections.SavesLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.SyncSettingsItem
-import com.nendo.argosy.ui.screens.settings.sections.aboutItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.aboutSections
 import com.nendo.argosy.ui.screens.settings.sections.biosItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.biosSections
 import com.nendo.argosy.ui.screens.settings.delegates.EmulatorOptionAdjust
@@ -42,13 +24,9 @@ import com.nendo.argosy.ui.screens.settings.sections.JellyfinItem
 import com.nendo.argosy.ui.screens.settings.sections.JellyfinLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.jellyfinItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.jellyfinSections
-import com.nendo.argosy.ui.screens.settings.sections.navigationItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.navigationSections
 import com.nendo.argosy.ui.screens.settings.sections.RomMItem
 import com.nendo.argosy.ui.screens.settings.sections.rommItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.rommSections
-import com.nendo.argosy.ui.screens.settings.sections.savesItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.savesSections
 import com.nendo.argosy.ui.screens.settings.sections.socialSections
 import com.nendo.argosy.ui.screens.settings.sections.SteamItem
 import com.nendo.argosy.ui.screens.settings.sections.steamItemAtFocusIndex
@@ -80,20 +58,6 @@ internal class LightSectionsInput(
         return InputResult.UNHANDLED
     }
 
-    override fun onSecondaryAction(): InputResult {
-        val state = viewModel.uiState.value
-        if (state.currentSection != SettingsSection.NAVIGATION) return InputResult.UNHANDLED
-        val item = navigationItemAtFocusIndex(state.focusedIndex, state.controls)
-        item?.systemHotkeyAction?.let { action ->
-            if (!state.controls.isSystemComboCustom(action)) return InputResult.UNHANDLED
-            viewModel.resetSystemCombo(action)
-            return InputResult.HANDLED
-        }
-        val shortcut = item?.shortcut ?: return InputResult.UNHANDLED
-        viewModel.clearShortcutKey(shortcut)
-        return InputResult.HANDLED
-    }
-
     override fun onPrevSection(): InputResult = handleSectionJump(-1)
 
     override fun onNextSection(): InputResult = handleSectionJump(1)
@@ -104,14 +68,9 @@ internal class LightSectionsInput(
             SettingsSection.ACCOUNTS -> handleAccountsLeftRight(direction)
             SettingsSection.BIOS -> handleBiosLeftRight(direction)
             SettingsSection.ROMM -> handleRomMLeftRight(direction)
-            SettingsSection.SAVES -> handleSavesLeftRight(direction)
-            SettingsSection.GAME_BUTTONS -> handleGameButtonsLeftRight(direction)
-            SettingsSection.CONTROLS -> handleControlsGuideLeftRight(direction)
-            SettingsSection.NAVIGATION -> handleNavigationLeftRight(direction)
             SettingsSection.SYNC_SETTINGS -> handleSyncSettingsLeftRight(direction)
             SettingsSection.STEAM_SETTINGS -> handleSteamLeftRight(direction)
             SettingsSection.JELLYFIN -> handleJellyfinLeftRight(direction)
-            SettingsSection.ABOUT -> handleAboutLeftRight(direction)
             SettingsSection.BUILTIN_EMULATOR -> handleBuiltinEmulatorLeftRight(direction)
             SettingsSection.CORE_MANAGEMENT -> handleCoreManagementLeftRight(direction)
             SettingsSection.EMULATOR_OPTIONS -> handleEmulatorOptionsLeftRight(direction)
@@ -189,78 +148,6 @@ internal class LightSectionsInput(
         return InputResult.UNHANDLED
     }
 
-    private fun handleSavesLeftRight(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        if (savesItemAtFocusIndex(state.focusedIndex, SavesLayoutState.from(state)) ==
-            SavesItem.SaveCacheLimit
-        ) {
-            viewModel.cycleSaveCacheLimit(direction)
-            return InputResult.HANDLED
-        }
-        return InputResult.UNHANDLED
-    }
-
-    private fun handleNavigationLeftRight(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        val controls = state.controls
-        when (navigationItemAtFocusIndex(state.focusedIndex, controls)) {
-            NavigationItem.VibrationStrength -> if (controls.hapticEnabled) {
-                viewModel.adjustVibrationStrength(direction * ControlsPreferences.HAPTIC_STRENGTH_STEP)
-                return InputResult.HANDLED
-            }
-            NavigationItem.ControllerLayout -> return stepOption(
-                ControlsSettingsDelegate.LAYOUT_OPTIONS,
-                controls.controllerLayout,
-                direction,
-                viewModel::setControllerLayout
-            )
-            NavigationItem.ButtonIcons -> return stepOption(
-                ControlsSettingsDelegate.ICON_OPTIONS,
-                controls.buttonIcons,
-                direction,
-                viewModel::setButtonIcons
-            )
-            NavigationItem.SelectLCombo -> return stepOption(
-                ControlsSettingsDelegate.COMBO_OPTIONS,
-                controls.selectLCombo,
-                direction,
-                viewModel::setSelectLCombo
-            )
-            NavigationItem.SelectRCombo -> return stepOption(
-                ControlsSettingsDelegate.COMBO_OPTIONS,
-                controls.selectRCombo,
-                direction,
-                viewModel::setSelectRCombo
-            )
-            NavigationItem.MenuWrap ->
-                return stepOption(MenuWrapMode.entries, controls.menuWrapMode, direction, viewModel::setMenuWrapMode)
-            NavigationItem.SelectSwap ->
-                return stepOption(SelectSwapMode.entries, controls.selectSwapMode, direction, viewModel::setSelectSwapMode)
-            else -> {}
-        }
-        return InputResult.UNHANDLED
-    }
-
-    private fun handleGameButtonsLeftRight(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        val item = gameButtonsItemAtFocusIndex(state.focusedIndex, state.controls) ?: return InputResult.UNHANDLED
-        val current = gameButtonsFocusedSlot(item, state.controls.gameButtonsGesture)
-        return stepOption(item.slots, current, direction) { viewModel.setGameButtonsGesture(it.gesture) }
-    }
-
-    private fun handleControlsGuideLeftRight(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        if (controlsGuideItemAtFocusIndex(state.focusedIndex, state.controls) != ControlsGuideItem.View) {
-            return InputResult.UNHANDLED
-        }
-        return stepOption(
-            GameButtonView.entries,
-            state.controls.controlsGuideView,
-            direction,
-            viewModel::setControlsGuideView
-        )
-    }
-
     private fun handleSyncSettingsLeftRight(direction: Int): InputResult {
         val state = viewModel.uiState.value
         when (syncSettingsItemAtFocusIndex(state.focusedIndex)) {
@@ -303,17 +190,6 @@ internal class LightSectionsInput(
         return InputResult.HANDLED
     }
 
-    private fun handleAboutLeftRight(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        when (aboutItemAtFocusIndex(state.focusedIndex, state)) {
-            AboutItem.CheckUpdates -> { viewModel.moveUpdateActionFocus(direction); return InputResult.HANDLED }
-            AboutItem.LogLevel ->
-                return stepOption(LogLevel.entries, state.fileLogLevel, direction, viewModel::setFileLogLevel)
-            else -> {}
-        }
-        return InputResult.UNHANDLED
-    }
-
     private fun handleBuiltinEmulatorLeftRight(direction: Int): InputResult {
         val state = viewModel.uiState.value
         if (!state.emulators.builtinLibretroEnabled) return InputResult.UNHANDLED
@@ -336,11 +212,8 @@ internal class LightSectionsInput(
     private fun handleSectionJump(direction: Int): InputResult {
         val state = viewModel.uiState.value
         val sections = when (state.currentSection) {
-            SettingsSection.GAME_BUTTONS -> gameButtonsSections(state.controls)
-            SettingsSection.CONTROLS -> controlsGuideSections(state.controls)
             SettingsSection.BIOS -> biosSections(state.bios.platformGroups, state.bios.expandedPlatformIndex)
             SettingsSection.ROMM -> rommSections(RomMLayoutState.from(state))
-            SettingsSection.SAVES -> savesSections(SavesLayoutState.from(state))
             SettingsSection.STEAM_SETTINGS -> steamSections(state.steam)
             SettingsSection.JELLYFIN -> if (state.jellyfin.configuring || state.jellyfin.showLoginForm) {
                 return InputResult.HANDLED
@@ -349,8 +222,6 @@ internal class LightSectionsInput(
             }
             SettingsSection.SOCIAL -> socialSections(hasAvatarDoodle = state.social.avatarDoodle != null)
             SettingsSection.METADATA_PROVIDERS -> metadataProvidersSections(state)
-            SettingsSection.NAVIGATION -> navigationSections(state.controls)
-            SettingsSection.ABOUT -> aboutSections(state)
             SettingsSection.EMULATOR_OPTIONS -> emulatorOptionsSections(state.emulatorOptions)
             else -> return InputResult.HANDLED
         }

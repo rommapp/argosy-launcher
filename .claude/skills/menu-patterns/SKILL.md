@@ -398,7 +398,12 @@ fun MySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 - Every lambda reads the `SettingsUiState` it is given. Live options (platforms, icon packs)
   come from there too, never from a value captured when the list was built.
 - Call the owning delegate from the row. Do not add a one-line forward to `SettingsViewModel`.
-- A group with a null `titleRes` draws no heading.
+- A group with a null `titleRes` draws no heading. With `spacedGroups`, a group below one that can
+  empty out sets `spacerWhen`, so its spacer does not open the list.
+- `wideRowGaps` is for a section whose rows surround a drawing (`ControlsGuideSection`).
+- A row named after a controller button passes `glyphLabelRes`, so search lists the name the pad
+  prints.
+- `Action` without an `icon` draws none. `Link` always has one.
 - `Toggle`, `Slider`, `Link` and `Action` take a `confirmResult` when A needs another sound.
 - X and Y on a row are the `onContextMenu` and `onSecondaryAction` of a `Custom` row. Return null
   when the button does nothing in that state. The footer finds the row with `focusedRow(state)`.

@@ -113,7 +113,8 @@ import com.nendo.argosy.ui.screens.settings.sections.ScreensSection
 import com.nendo.argosy.ui.screens.settings.sections.LaunchTargetsSection
 import com.nendo.argosy.ui.screens.settings.sections.ManagedInstallersSection
 import com.nendo.argosy.ui.screens.settings.sections.NavigationSection
-import com.nendo.argosy.ui.screens.settings.sections.navigationItemAtFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.focusedShortcut
+import com.nendo.argosy.ui.screens.settings.sections.focusedSystemCombo
 import com.nendo.argosy.ui.input.UiShortcutKeys
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorSection
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorsSection
@@ -1837,15 +1838,12 @@ private fun SettingsFooter(
             add(InputButton.X to networkForgetHint)
         }
         if (uiState.currentSection == SettingsSection.NAVIGATION) {
-            val focusedNavigationItem = navigationItemAtFocusIndex(uiState.focusedIndex, uiState.controls)
-            val focusedShortcut = focusedNavigationItem?.shortcut
-            val focusedSystemCombo = focusedNavigationItem?.systemHotkeyAction
-            if (focusedShortcut != null &&
-                UiShortcutKeys.isBindable(uiState.controls.shortcutKey(focusedShortcut))
-            ) {
+            val shortcut = focusedShortcut(uiState)
+            val systemCombo = focusedSystemCombo(uiState)
+            if (shortcut != null && UiShortcutKeys.isBindable(uiState.controls.shortcutKey(shortcut))) {
                 add(InputButton.Y to unassignShortcutHint)
             }
-            if (focusedSystemCombo != null && uiState.controls.isSystemComboCustom(focusedSystemCombo)) {
+            if (systemCombo != null && uiState.controls.isSystemComboCustom(systemCombo)) {
                 add(InputButton.Y to resetSystemComboHint)
             }
         }

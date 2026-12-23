@@ -20,20 +20,19 @@ import com.nendo.argosy.ui.screens.settings.sections.builtinVideoLayout
 import com.nendo.argosy.ui.screens.settings.sections.createPlatformDetailLayout
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
 import com.nendo.argosy.ui.screens.settings.sections.librarySettings
-import com.nendo.argosy.ui.screens.settings.sections.navigationLayout
-import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
-import com.nendo.argosy.ui.screens.settings.sections.controlsGuideLayout
-import com.nendo.argosy.ui.screens.settings.sections.gameButtonsLayout
+import com.nendo.argosy.ui.screens.settings.sections.navigationControlsRow
+import com.nendo.argosy.ui.screens.settings.sections.navigationGameButtonsRow
+import com.nendo.argosy.ui.screens.settings.sections.navigationSettings
+import com.nendo.argosy.ui.screens.settings.sections.controlsGuideSettings
+import com.nendo.argosy.ui.screens.settings.sections.gameButtonsSettings
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailVisibilityOf
 import com.nendo.argosy.ui.screens.settings.sections.presentationSettings
-import com.nendo.argosy.ui.screens.settings.sections.AboutLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.JellyfinLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
 import com.nendo.argosy.ui.screens.settings.sections.RomMItem
 import com.nendo.argosy.ui.screens.settings.sections.RomMLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.SavesLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.SocialLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.aboutLayout
+import com.nendo.argosy.ui.screens.settings.sections.aboutSettings
 import com.nendo.argosy.ui.screens.settings.sections.jellyfinLayout
 import com.nendo.argosy.ui.screens.settings.sections.NavidromeLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.navidromeLayout
@@ -43,7 +42,7 @@ import com.nendo.argosy.ui.screens.settings.sections.permissionsLayout
 import com.nendo.argosy.ui.screens.settings.sections.raLayout
 import com.nendo.argosy.ui.screens.settings.sections.rommFocusIndexOf
 import com.nendo.argosy.ui.screens.settings.sections.rommLayout
-import com.nendo.argosy.ui.screens.settings.sections.savesLayout
+import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.socialLayout
 import com.nendo.argosy.ui.screens.settings.sections.syncSettingsLayout
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
@@ -138,8 +137,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.SAVES -> SettingsSearchSource.Rows(
         section = SettingsSection.SAVES,
         path = listOf(R.string.settings_search_crumb_saves),
-        layout = savesLayout,
-        stateOf = { SavesLayoutState.from(it) },
+        layout = savesSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.SAVES) }
     )
@@ -390,32 +389,32 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.NAVIGATION -> SettingsSearchSource.Rows(
         section = SettingsSection.NAVIGATION,
         path = listOf(R.string.settings_search_crumb_navigation),
-        layout = navigationLayout,
-        stateOf = { it.controls },
+        layout = navigationSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.NAVIGATION) }
     )
     SettingsSection.GAME_BUTTONS -> SettingsSearchSource.Rows(
         section = SettingsSection.GAME_BUTTONS,
         path = listOf(R.string.settings_search_crumb_navigation, R.string.settings_search_crumb_game_buttons),
-        layout = gameButtonsLayout,
-        stateOf = { it.controls },
+        layout = gameButtonsSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.NAVIGATION)
-            vm.setFocusIndex(navigationLayout.focusIndexOf(NavigationItem.GameButtons, vm.uiState.value.controls))
+            vm.setFocusIndex(navigationSettings.layout.focusIndexOf(navigationGameButtonsRow, vm.uiState.value))
             vm.navigateToGameButtons()
         }
     )
     SettingsSection.CONTROLS -> SettingsSearchSource.Rows(
         section = SettingsSection.CONTROLS,
         path = listOf(R.string.settings_search_crumb_navigation, R.string.settings_search_crumb_controls),
-        layout = controlsGuideLayout,
-        stateOf = { it.controls },
+        layout = controlsGuideSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.NAVIGATION)
-            vm.setFocusIndex(navigationLayout.focusIndexOf(NavigationItem.Controls, vm.uiState.value.controls))
+            vm.setFocusIndex(navigationSettings.layout.focusIndexOf(navigationControlsRow, vm.uiState.value))
             vm.navigateToControls()
         }
     )
@@ -492,8 +491,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.ABOUT -> SettingsSearchSource.Rows(
         section = SettingsSection.ABOUT,
         path = listOf(R.string.settings_search_crumb_about),
-        layout = aboutLayout,
-        stateOf = { AboutLayoutState.from(it) },
+        layout = aboutSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.ABOUT) }
     )

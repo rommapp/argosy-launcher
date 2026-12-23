@@ -201,11 +201,6 @@ class DisplaySettingsDelegate @Inject constructor(
         }
     }
 
-    fun cycleSurfaceTintBleed(scope: CoroutineScope) {
-        val next = (_state.value.surfaceTintBleed + 10) % 110
-        setSurfaceTintBleed(scope, next)
-    }
-
     fun setSurfaceMaterial(scope: CoroutineScope, material: SurfaceMaterial) {
         scope.launch {
             displayPreferences.setSurfaceMaterial(material)
@@ -258,11 +253,6 @@ class DisplaySettingsDelegate @Inject constructor(
         if (newValue != current) setBackdropCellSize(scope, newValue)
     }
 
-    fun cycleBackdropCellSize(scope: CoroutineScope) {
-        val current = _state.value.surfaceBackdrop.cellSize
-        setBackdropCellSize(scope, if (current >= CELL_SIZE_MAX) CELL_SIZE_MIN else current + CELL_SIZE_STEP)
-    }
-
     fun setBackdropScatter(scope: CoroutineScope, scatter: Int) {
         val clamped = scatter.coerceIn(0, 200)
         updateBackdrop(scope, { displayPreferences.setBackdropScatter(clamped) }) { it.copy(scatter = clamped) }
@@ -272,11 +262,6 @@ class DisplaySettingsDelegate @Inject constructor(
         val current = _state.value.surfaceBackdrop.scatter
         val newValue = (current + delta).coerceIn(0, 200)
         if (newValue != current) setBackdropScatter(scope, newValue)
-    }
-
-    fun cycleBackdropScatter(scope: CoroutineScope) {
-        val current = _state.value.surfaceBackdrop.scatter
-        setBackdropScatter(scope, if (current >= 200) 0 else current + 10)
     }
 
     fun setBackdropScaleJitter(scope: CoroutineScope, jitter: Int) {
@@ -290,11 +275,6 @@ class DisplaySettingsDelegate @Inject constructor(
         if (newValue != current) setBackdropScaleJitter(scope, newValue)
     }
 
-    fun cycleBackdropScaleJitter(scope: CoroutineScope) {
-        val current = _state.value.surfaceBackdrop.scaleJitter
-        setBackdropScaleJitter(scope, if (current >= 200) 0 else current + 10)
-    }
-
     fun setBackdropStrength(scope: CoroutineScope, strength: Int) {
         val clamped = strength.coerceIn(10, 100)
         updateBackdrop(scope, { displayPreferences.setBackdropStrength(clamped) }) { it.copy(strength = clamped) }
@@ -304,11 +284,6 @@ class DisplaySettingsDelegate @Inject constructor(
         val current = _state.value.surfaceBackdrop.strength
         val newValue = (current + delta).coerceIn(10, 100)
         if (newValue != current) setBackdropStrength(scope, newValue)
-    }
-
-    fun cycleBackdropStrength(scope: CoroutineScope) {
-        val current = _state.value.surfaceBackdrop.strength
-        setBackdropStrength(scope, if (current >= 100) 10 else current + 10)
     }
 
     fun setBackdropEdgeStyle(scope: CoroutineScope, style: BackdropEdgeStyle) =
@@ -332,14 +307,6 @@ class DisplaySettingsDelegate @Inject constructor(
         val current = _state.value.surfaceBackdrop.motionSpeed
         val newValue = (current + delta).coerceIn(MOTION_SPEED_MIN, MOTION_SPEED_MAX)
         if (newValue != current) setBackdropMotionSpeed(scope, newValue)
-    }
-
-    fun cycleBackdropMotionSpeed(scope: CoroutineScope) {
-        val current = _state.value.surfaceBackdrop.motionSpeed
-        setBackdropMotionSpeed(
-            scope,
-            if (current >= MOTION_SPEED_MAX) MOTION_SPEED_MIN else current + MOTION_SPEED_STEP
-        )
     }
 
     fun setBackdropDriftAngle(scope: CoroutineScope, angle: Float) {
@@ -379,11 +346,6 @@ class DisplaySettingsDelegate @Inject constructor(
         if (newValue != current) {
             setFontScale(scope, slot, newValue)
         }
-    }
-
-    fun cycleFontScale(scope: CoroutineScope, slot: FontSlot) {
-        val next = (fontScaleOf(slot) - 50 + 5).mod(105) + 50
-        setFontScale(scope, slot, next)
     }
 
     fun setGridDensity(scope: CoroutineScope, density: GridDensity) {
@@ -1062,13 +1024,6 @@ class DisplaySettingsDelegate @Inject constructor(
         val current = _state.value.ambientLedTransitionMs
         val currentIndex = transitionSteps.indexOf(current).coerceAtLeast(0)
         val nextIndex = (currentIndex + direction).coerceIn(0, transitionSteps.lastIndex)
-        setAmbientLedTransitionMs(scope, transitionSteps[nextIndex])
-    }
-
-    fun cycleAmbientLedTransitionMsWrap(scope: CoroutineScope) {
-        val current = _state.value.ambientLedTransitionMs
-        val currentIndex = transitionSteps.indexOf(current).coerceAtLeast(0)
-        val nextIndex = (currentIndex + 1) % transitionSteps.size
         setAmbientLedTransitionMs(scope, transitionSteps[nextIndex])
     }
 

@@ -11,7 +11,6 @@ import com.nendo.argosy.ui.input.buttonGlyphs
 import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.ui.screens.home.toCompanionDetail
 import com.nendo.argosy.data.cache.ImageCacheManager
-import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.cache.ImageCacheProgress
 import com.nendo.argosy.data.emulator.BuiltinCoreResolver
 import com.nendo.argosy.data.emulator.EmulatorDetector
@@ -82,7 +81,6 @@ import com.nendo.argosy.ui.components.TextEntryRow
 import com.nendo.argosy.ui.components.connections.QuickConnectionsController
 import com.nendo.argosy.ui.components.connections.QuickConnectionsInputHandler
 import com.nendo.argosy.core.emulator.LibretroSettingDef
-import com.nendo.argosy.util.LogLevel
 import com.nendo.argosy.util.PlatformFilterLogic
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -1225,7 +1223,6 @@ class SettingsViewModel @Inject constructor(
     fun moveColorFocus(delta: Int) = routeMoveColorFocus(this, delta)
 
     fun selectFocusedColor() = displayDelegate.selectFocusedColor(viewModelScope)
-    fun cycleFontScale(slot: FontSlot) = displayDelegate.cycleFontScale(viewModelScope, slot)
 
     fun setHomeBoxArt3d(enabled: Boolean) =
         setHomeLayout(uiState.value.display.homeLayout.copy(boxArt3d = enabled))
@@ -1267,8 +1264,6 @@ class SettingsViewModel @Inject constructor(
     fun navigateToControllerGrip() = routeNavigateToControllerGrip(this)
     fun navigateToGameButtons() = routeNavigateToGameButtons(this)
     fun navigateToControls() = routeNavigateToControls(this)
-    fun setControlsGuideView(view: com.nendo.argosy.data.model.GameButtonView) =
-        controlsDelegate.setControlsGuideView(view)
 
     fun navigateToHomeScreen() = routeNavigateToHomeScreen(this)
     fun navigateToAmbientLed() = routeNavigateToAmbientLed(this)
@@ -1502,7 +1497,6 @@ class SettingsViewModel @Inject constructor(
     fun setBoxArtInnerEffectThickness(thickness: com.nendo.argosy.data.preferences.BoxArtInnerEffectThickness) =
         displayDelegate.setBoxArtInnerEffectThickness(viewModelScope, thickness)
     fun navigateToLibraryView() = routeNavigateToLibraryView(this)
-    fun cycleAmbientLedTransitionMsWrap() = displayDelegate.cycleAmbientLedTransitionMsWrap(viewModelScope)
 
     fun loadPreviewGames() = routeLoadPreviewGames(this)
     fun cyclePrevPreviewGame() = routeCyclePrevPreviewGame(this)
@@ -1516,16 +1510,6 @@ class SettingsViewModel @Inject constructor(
     fun cycleGradientHueDistance(direction: Int) = routeCycleGradientHueDistance(this, direction)
     fun cycleGradientSaturationBump(direction: Int) = routeCycleGradientSaturationBump(this, direction)
     fun cycleGradientValueClamp(direction: Int) = routeCycleGradientValueClamp(this, direction)
-
-    fun setHapticEnabled(enabled: Boolean) = controlsDelegate.setHapticEnabled(viewModelScope, enabled)
-
-    fun cycleVibrationStrength() =
-        controlsDelegate.adjustVibrationStrength(viewModelScope, ControlsPreferences.HAPTIC_STRENGTH_STEP)
-
-    fun adjustVibrationStrength(delta: Float) = routeAdjustVibrationStrength(this, delta)
-
-    fun setBetaUpdatesEnabled(enabled: Boolean) = routeSetBetaUpdatesEnabled(this, enabled)
-    fun setDebugUpdateChecksEnabled(enabled: Boolean) = routeSetDebugUpdateChecksEnabled(this, enabled)
 
     fun navigateToLaunchTargets() = routeNavigateToLaunchTargets(this)
 
@@ -1544,19 +1528,12 @@ class SettingsViewModel @Inject constructor(
 
     fun resetLaunchTarget(key: String) = routeResetLaunchTarget(this, key)
 
-    fun setSoundVolume(volume: Int) = soundsDelegate.setSoundVolume(viewModelScope, volume)
-
-    fun cycleSoundVolume() = routeCycleSoundVolume(this)
-
     fun dismissSoundPicker() = soundsDelegate.dismissSoundPicker()
     fun moveSoundPickerFocus(delta: Int) = soundsDelegate.moveSoundPickerFocus(delta)
     fun confirmSoundPickerSelection() = soundsDelegate.confirmSoundPickerSelection(viewModelScope)
     fun confirmSoundPickerSelectionAt(index: Int) = soundsDelegate.confirmSoundPickerSelectionAt(viewModelScope, index)
     fun setCustomSoundFile(type: SoundType, filePath: String, fromRomm: Boolean = false) =
         soundsDelegate.setCustomSoundFile(viewModelScope, type, filePath, fromRomm)
-    fun setAmbientAudioVolume(volume: Int) = ambientAudioDelegate.setVolume(viewModelScope, volume)
-
-    fun cycleAmbientAudioVolume() = routeCycleAmbientAudioVolume(this)
 
     fun addBgmPlaylistEntry(path: String) = ambientAudioDelegate.addPlaylistEntry(viewModelScope, path)
     fun openMusicLocationPicker() = ambientAudioDelegate.openMusicLocationPicker(viewModelScope)
@@ -1565,31 +1542,12 @@ class SettingsViewModel @Inject constructor(
     fun confirmMusicRelocation() = ambientAudioDelegate.confirmMusicRelocation(viewModelScope)
     fun skipMusicRelocation() = ambientAudioDelegate.skipMusicRelocation(viewModelScope)
     fun cancelMusicRelocation() = ambientAudioDelegate.cancelMusicRelocation()
-    fun setSwapAB(enabled: Boolean) = controlsDelegate.setSwapAB(viewModelScope, enabled)
-    fun setSwapXY(enabled: Boolean) = controlsDelegate.setSwapXY(viewModelScope, enabled)
-    fun setControllerLayout(layout: String) = controlsDelegate.setControllerLayout(viewModelScope, layout)
-    fun setButtonIcons(icons: String) = controlsDelegate.setButtonIcons(viewModelScope, icons)
     fun refreshDetectedLayout() = controlsDelegate.refreshDetectedLayout()
-    fun setSwapStartSelect(enabled: Boolean) = controlsDelegate.setSwapStartSelect(viewModelScope, enabled)
-    fun forgetActiveController() = controlsDelegate.forgetActiveController(viewModelScope)
-    fun setQuickNavigation(enabled: Boolean) = controlsDelegate.setQuickNavigation(viewModelScope, enabled)
-    fun setNavBarAutoHide(enabled: Boolean) = controlsDelegate.setNavBarAutoHide(viewModelScope, enabled)
-    fun setIgnoreControllerTouchpad(enabled: Boolean) =
-        controlsDelegate.setIgnoreControllerTouchpad(viewModelScope, enabled)
-    fun setSelectLCombo(value: String) = controlsDelegate.setSelectLCombo(viewModelScope, value)
-    fun setSelectRCombo(value: String) = controlsDelegate.setSelectRCombo(viewModelScope, value)
-    fun setMenuWrapMode(mode: com.nendo.argosy.data.preferences.MenuWrapMode) = controlsDelegate.setMenuWrapMode(viewModelScope, mode)
-    fun setSelectSwapMode(mode: com.nendo.argosy.data.preferences.SelectSwapMode) = controlsDelegate.setSelectSwapMode(viewModelScope, mode)
-    fun setGameButtonsGesture(gesture: com.nendo.argosy.data.model.GameButtonGesture) =
-        controlsDelegate.setGameButtonsGesture(gesture)
-    fun openGameButtonsPicker(slot: com.nendo.argosy.data.model.GameButtonSlot) =
-        controlsDelegate.openGameButtonsPicker(slot)
     fun closeGameButtonsPicker() = controlsDelegate.closeGameButtonsPicker()
     fun moveGameButtonsPickerFocus(delta: Int) = controlsDelegate.moveGameButtonsPickerFocus(delta)
     fun pickGameButtonAction(action: com.nendo.argosy.data.model.GameButtonAction): Boolean =
         controlsDelegate.pickGameButtonAction(viewModelScope, action)
     fun confirmGameButtonsPicker(): Boolean = controlsDelegate.confirmGameButtonsPicker(viewModelScope)
-    fun startShortcutCapture(shortcut: com.nendo.argosy.ui.input.UiShortcut) = controlsDelegate.startShortcutCapture(shortcut)
     fun cancelShortcutCapture() = controlsDelegate.cancelShortcutCapture()
     fun openButtonCheck() {
         buttonCheck.reset()
@@ -1598,7 +1556,6 @@ class SettingsViewModel @Inject constructor(
 
     fun closeButtonCheck() = controlsDelegate.setButtonCheckOpen(false)
 
-    fun showNavRingModal() = controlsDelegate.showNavRingModal()
     fun backNavRing() = controlsDelegate.backNavRing()
     fun focusNavRing(index: Int) = controlsDelegate.focusNavRing(index)
     fun moveNavRingFocus(delta: Int) = controlsDelegate.moveNavRingFocus(delta)
@@ -1609,7 +1566,6 @@ class SettingsViewModel @Inject constructor(
     fun liftNavRingAt(token: String) = controlsDelegate.liftNavRingAt(token)
     fun moveNavRingTo(token: String, index: Int) = controlsDelegate.moveNavRingTo(token, index)
     fun dropNavRing() = controlsDelegate.dropNavRing(viewModelScope)
-    fun showDrawerPagesModal() = controlsDelegate.showDrawerPagesModal()
     fun dismissDrawerPagesModal() = controlsDelegate.dismissDrawerPagesModal()
     fun focusDrawerPage(index: Int) = controlsDelegate.focusDrawerPage(index)
     fun moveDrawerPagesFocus(delta: Int) = controlsDelegate.moveDrawerPagesFocus(delta)
@@ -1617,19 +1573,9 @@ class SettingsViewModel @Inject constructor(
     fun toggleDrawerPage(pageToken: String): Boolean? = controlsDelegate.toggleDrawerPage(viewModelScope, pageToken)
     fun assignShortcutKey(shortcut: com.nendo.argosy.ui.input.UiShortcut, keyCode: Int) =
         controlsDelegate.assignShortcutKey(viewModelScope, shortcut, keyCode)
-    fun clearShortcutKey(shortcut: com.nendo.argosy.ui.input.UiShortcut) =
-        controlsDelegate.clearShortcutKey(viewModelScope, shortcut)
-    fun setSystemHotkeysEnabled(enabled: Boolean) =
-        controlsDelegate.setSystemHotkeysEnabled(viewModelScope, enabled)
-    fun setHomeButtonInGames(enabled: Boolean) =
-        controlsDelegate.setHomeButtonInGames(viewModelScope, enabled)
-    fun startSystemComboCapture(action: com.nendo.argosy.hardware.SystemHotkeyAction) =
-        controlsDelegate.startSystemComboCapture(action)
     fun cancelSystemComboCapture() = controlsDelegate.cancelSystemComboCapture()
     fun assignSystemCombo(action: com.nendo.argosy.hardware.SystemHotkeyAction, keyCodes: List<Int>) =
         controlsDelegate.assignSystemCombo(viewModelScope, action, keyCodes)
-    fun resetSystemCombo(action: com.nendo.argosy.hardware.SystemHotkeyAction) =
-        controlsDelegate.resetSystemCombo(viewModelScope, action)
     fun refreshUsageStatsPermission() = controlsDelegate.refreshUsageStatsPermission()
     fun openUsageStatsSettings() = controlsDelegate.openUsageStatsSettings()
     fun openManagedInstallers() = installerDelegate.openScreen(viewModelScope)
@@ -1719,7 +1665,6 @@ class SettingsViewModel @Inject constructor(
         }
         routePushSection(this, SettingsSection.PERFORMANCE_PROFILE_EDITOR)
     }
-    fun openAccessibilitySettings() = permissionsDelegate.openAccessibilitySettings()
 
     fun actOnPermission(permission: ArgosyPermission) = permissionsDelegate.act(permission)
 
@@ -1947,10 +1892,6 @@ class SettingsViewModel @Inject constructor(
     fun confirmPlatformFolderNames() = storageDelegate.confirmPlatformFolderNames(viewModelScope)
     fun cancelPlatformFolderNames() = storageDelegate.cancelPlatformFolderNames()
 
-    fun cycleScreenDimmerTimeout() = storageDelegate.cycleScreenDimmerTimeout(viewModelScope)
-
-    fun cycleScreenDimmerLevel() = storageDelegate.cycleScreenDimmerLevel(viewModelScope)
-
     fun openFolderPicker() = storageDelegate.openFolderPicker()
     fun clearFolderPickerFlag() = storageDelegate.clearFolderPickerFlag()
     fun setStoragePath(uriString: String) = storageDelegate.setStoragePath(viewModelScope, uriString)
@@ -2137,8 +2078,6 @@ class SettingsViewModel @Inject constructor(
 
     fun openLogFolderPicker() = routeOpenLogFolderPicker(this)
     fun setFileLoggingPath(path: String) = routeSetFileLoggingPath(this, path)
-    fun toggleFileLogging(enabled: Boolean) = routeToggleFileLogging(this, enabled)
-    fun setFileLogLevel(level: LogLevel) = routeSetFileLogLevel(this, level)    fun setSaveDebugLoggingEnabled(enabled: Boolean) = routeSetSaveDebugLoggingEnabled(this, enabled)
 
     fun setPlatformEmulator(platformId: Long, platformSlug: String, emulator: InstalledEmulator?) =
         routeSetPlatformEmulator(this, platformId, platformSlug, emulator)
@@ -2153,14 +2092,9 @@ class SettingsViewModel @Inject constructor(
         aboutTools.prepareSetupRerun()
         _navigationEvents.tryEmit(NavigationEvent(com.nendo.argosy.ui.navigation.Screen.FirstRun.route))
     }
-    fun runUpdateAction(action: AboutUpdateAction) = routeUpdateAction(this, action)
-    fun moveUpdateActionFocus(delta: Int) = routeMoveUpdateActionFocus(this, delta)
-    fun openChangelog() = routeOpenChangelog(this)
     fun closeChangelog() = routeCloseChangelog(this)
     fun loadChangelogPage() = routeLoadChangelogPage(this)
 
-    fun exportSettings() = routeExportSettings(this)
-    fun requestImportSettings() = routeRequestImportSettings(this)
     fun confirmImportSettings() = routeConfirmImportSettings(this)
     fun cancelImportSettings() = routeCancelImportSettings(this)
     fun importSettingsFrom(path: String) = routeImportSettingsFrom(this, path)

@@ -2,15 +2,13 @@ package com.nendo.argosy.ui.screens.settings
 
 import com.nendo.argosy.libretro.ui.InGameControlsItem
 import com.nendo.argosy.ui.components.QuickSettingsItem
-import com.nendo.argosy.ui.screens.settings.sections.AboutItem
 import com.nendo.argosy.ui.screens.settings.sections.BoxArtItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinControlsItem
-import com.nendo.argosy.ui.screens.settings.sections.NavigationItem
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
-import com.nendo.argosy.ui.screens.settings.sections.SavesItem
 import com.nendo.argosy.ui.screens.settings.sections.SocialItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageCachesItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageItem
+import com.nendo.argosy.ui.screens.settings.sections.aboutSettings
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioSoundsRow
@@ -20,6 +18,9 @@ import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
 import com.nendo.argosy.ui.screens.settings.sections.interfaceBoxArtRow
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
 import com.nendo.argosy.ui.screens.settings.sections.librarySettings
+import com.nendo.argosy.ui.screens.settings.sections.navigationControlsRow
+import com.nendo.argosy.ui.screens.settings.sections.navigationSettings
+import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsRow
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
@@ -44,8 +45,8 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `about item list survives an item-first class init`() {
-        touchItemFirst(AboutItem.VersionInfo)
-        assertUsableList("AboutItem", AboutItem.ALL)
+        touchItemFirst(aboutSettings)
+        assertUsableList("aboutSettings", aboutSettings.layout.allItems)
     }
 
     @Test
@@ -107,8 +108,9 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `navigation item list survives an item-first class init`() {
-        touchItemFirst(NavigationItem.ControllerLayout)
-        assertUsableList("NavigationItem", NavigationItem.ALL)
+        touchItemFirst(navigationControlsRow)
+        assertUsableList("navigationSettings", navigationSettings.layout.allItems)
+        assertTrue(navigationSettings.layout.allItems.contains(navigationControlsRow))
     }
 
     @Test
@@ -125,8 +127,8 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `saves item list survives an item-first class init`() {
-        touchItemFirst(SavesItem.SaveSync)
-        assertUsableList("SavesItem", SavesItem.ALL)
+        touchItemFirst(savesSettings)
+        assertUsableList("savesSettings", savesSettings.layout.allItems)
     }
 
     @Test

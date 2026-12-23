@@ -6,14 +6,19 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ValueRowHorizontal
 import com.nendo.argosy.ui.primitives.valueEditAdjustResult
 import com.nendo.argosy.ui.primitives.valueEditResult
+import com.nendo.argosy.ui.screens.settings.sections.aboutSettings
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
+import com.nendo.argosy.ui.screens.settings.sections.controlsGuideSettings
 import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
+import com.nendo.argosy.ui.screens.settings.sections.gameButtonsSettings
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
 import com.nendo.argosy.ui.screens.settings.sections.librarySettings
+import com.nendo.argosy.ui.screens.settings.sections.navigationSettings
 import com.nendo.argosy.ui.screens.settings.sections.presentationSettings
+import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeMusicSettings
@@ -80,7 +85,12 @@ class SettingsInputHandler(
             SettingsSection.AUDIO to audioSettings,
             SettingsSection.CONTROLLER_GRIP to controllerGripSettings,
             SettingsSection.PRESENTATION to presentationSettings,
-            SettingsSection.LIBRARY_VIEW to librarySettings
+            SettingsSection.LIBRARY_VIEW to librarySettings,
+            SettingsSection.NAVIGATION to navigationSettings,
+            SettingsSection.CONTROLS to controlsGuideSettings,
+            SettingsSection.GAME_BUTTONS to gameButtonsSettings,
+            SettingsSection.SAVES to savesSettings,
+            SettingsSection.ABOUT to aboutSettings
         )) {
             put(section, SectionListInput(viewModel, list, pastLastGroup = InputResult.HANDLED))
         }
@@ -119,10 +129,8 @@ class SettingsInputHandler(
         for (s in listOf(
             SettingsSection.MAIN,
             SettingsSection.ACCOUNTS,
-            SettingsSection.BIOS, SettingsSection.ROMM, SettingsSection.SAVES,
-            SettingsSection.GAME_BUTTONS, SettingsSection.CONTROLS,
-            SettingsSection.NAVIGATION, SettingsSection.SYNC_SETTINGS,
-            SettingsSection.ABOUT, SettingsSection.STEAM_SETTINGS, SettingsSection.JELLYFIN,
+            SettingsSection.BIOS, SettingsSection.ROMM, SettingsSection.SYNC_SETTINGS,
+            SettingsSection.STEAM_SETTINGS, SettingsSection.JELLYFIN,
             SettingsSection.NAVIDROME, SettingsSection.METADATA_PROVIDERS,
             SettingsSection.CORE_MANAGEMENT,
             SettingsSection.SOCIAL, SettingsSection.BUILTIN_EMULATOR,

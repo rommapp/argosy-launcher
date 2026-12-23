@@ -1000,24 +1000,6 @@ class StorageSettingsDelegate @Inject constructor(
         }
     }
 
-    fun cycleScreenDimmerTimeout(scope: CoroutineScope) {
-        scope.launch {
-            val current = _state.value.screenDimmerTimeoutMinutes
-            val next = if (current >= 5) 1 else current + 1
-            displayPreferences.setScreenDimmerTimeoutMinutes(next)
-            _state.update { it.copy(screenDimmerTimeoutMinutes = next) }
-        }
-    }
-
-    fun cycleScreenDimmerLevel(scope: CoroutineScope) {
-        scope.launch {
-            val levels = listOf(40, 50, 60, 70)
-            val next = cycleInList(_state.value.screenDimmerLevel, levels)
-            displayPreferences.setScreenDimmerLevel(next)
-            _state.update { it.copy(screenDimmerLevel = next) }
-        }
-    }
-
     fun adjustScreenDimmerTimeout(scope: CoroutineScope, delta: Int) {
         scope.launch {
             val current = _state.value.screenDimmerTimeoutMinutes

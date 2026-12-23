@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.stepOption
@@ -43,7 +44,10 @@ internal sealed class SettingsItem(
 ) {
     class Header(key: String, @StringRes val titleRes: Int) : SettingsItem(key, { true })
 
-    class GroupSpacer(key: String) : SettingsItem(key, { true })
+    class GroupSpacer(
+        key: String,
+        visibleWhen: (SettingsUiState) -> Boolean = { true }
+    ) : SettingsItem(key, visibleWhen)
 
     /**
      * Something drawn among the rows that takes no focus and no input.
@@ -253,8 +257,8 @@ internal sealed class SettingsRow(
     class Action(
         key: String,
         @StringRes labelRes: Int,
-        val icon: ImageVector,
         val perform: (SettingsViewModel) -> Unit,
+        val icon: ImageVector? = null,
         val subtitle: SettingsRowText? = null,
         val trailingText: SettingsRowText? = null,
         val focusesOnTap: Boolean = false,
@@ -269,7 +273,8 @@ internal sealed class SettingsRow(
 
     /**
      * A row that supplies its own drawing, touch handling and gamepad behaviour. [onContextMenu] is
-     * X and [onSecondaryAction] is Y; either answers null when it has nothing to do.
+     * X and [onSecondaryAction] is Y; either answers null when it has nothing to do. [glyphLabelRes]
+     * names a row after the controller button it shows.
      */
     class Custom(
         key: String,
@@ -278,9 +283,12 @@ internal sealed class SettingsRow(
         private val onAdjust: (SettingsViewModel, SettingsUiState, Int) -> InputResult,
         private val onContextMenu: (SettingsViewModel, SettingsUiState) -> InputResult? = { _, _ -> null },
         private val onSecondaryAction: (SettingsViewModel, SettingsUiState) -> InputResult? = { _, _ -> null },
+        private val glyphLabelRes: ((ButtonGlyphs) -> Int)? = null,
         visibleWhen: (SettingsUiState) -> Boolean = { true },
         val content: SettingsRowContent
     ) : SettingsRow(key, labelRes, visibleWhen) {
+        override fun shownLabelRes(glyphs: ButtonGlyphs): Int = glyphLabelRes?.invoke(glyphs) ?: labelRes
+
         override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult =
             onConfirm(viewModel, state)
 

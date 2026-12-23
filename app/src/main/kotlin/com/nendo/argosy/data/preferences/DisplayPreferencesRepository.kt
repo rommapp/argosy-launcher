@@ -915,8 +915,8 @@ class DisplayPreferencesRepository @Inject constructor(
         dataStore.edit { it[Keys.LID_SLEEP_ENABLED] = enabled }
     }
 
-    suspend fun setDualScreenEnabled(enabled: Boolean) {
-        dataStore.edit { it[Keys.DUAL_SCREEN_ENABLED] = enabled }
+    suspend fun setDualScreenEnabled(enabled: Boolean, onlyIfUnset: Boolean = false) {
+        dataStore.edit { if (!onlyIfUnset || Keys.DUAL_SCREEN_ENABLED !in it) it[Keys.DUAL_SCREEN_ENABLED] = enabled }
     }
 
     suspend fun setDisplayRoleOverride(override: DisplayRoleOverride) {

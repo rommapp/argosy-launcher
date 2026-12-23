@@ -19,13 +19,29 @@ class ScreenLayoutTest {
     private fun external(key: String, width: Int = 2560, height: Int = 1440) =
         ScreenSpec(key = key, widthPx = width, heightPx = height, builtIn = false)
 
+    private fun primaryOf(vararg screens: ScreenSpec) = ScreenLayout.defaultFor(screens.toList()).primaryKey
+
     @Test
-    fun `the smaller internal panel takes primary`() {
-        val layout = ScreenLayout.defaultFor(
-            listOf(internal(BUILT_IN, 1920, 1080), internal(SECOND, 1240, 1080))
-        )
-        assertEquals(SECOND, layout.primaryKey)
-        assertEquals(BUILT_IN, layout.presentationKey)
+    fun `the internal panel closest to square takes primary in either order`() {
+        val wide = internal(BUILT_IN, 1920, 1080)
+        val squarer = internal(SECOND, 1240, 1080)
+        assertEquals(SECOND, primaryOf(wide, squarer))
+        assertEquals(SECOND, primaryOf(squarer, wide))
+        assertEquals(BUILT_IN, ScreenLayout.defaultFor(listOf(wide, squarer)).presentationKey)
+    }
+
+    @Test
+    fun `shape outranks size, and a turned panel keeps its shape`() {
+        val smallWide = internal(BUILT_IN, 1280, 720)
+        assertEquals(SECOND, primaryOf(smallWide, internal(SECOND, 1600, 1200)))
+        assertEquals(SECOND, primaryOf(smallWide, internal(SECOND, 1200, 1600)))
+        assertEquals(SECOND, primaryOf(internal(BUILT_IN, 720, 1280), internal(SECOND, 1600, 1200)))
+    }
+
+    @Test
+    fun `panels of one shape leave the smaller as primary`() {
+        assertEquals(SECOND, primaryOf(internal(BUILT_IN, 1920, 1080), internal(SECOND, 1334, 750)))
+        assertEquals(SECOND, primaryOf(internal(SECOND, 1334, 750), internal(BUILT_IN, 1920, 1080)))
     }
 
     @Test

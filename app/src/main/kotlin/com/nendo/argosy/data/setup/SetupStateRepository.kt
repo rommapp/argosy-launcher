@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -50,6 +51,7 @@ class SetupStateRepository @Inject constructor(
     private val appPreferences: AppPreferencesRepository,
     private val legacyMigration: LegacySetupMigration,
     private val homeLayoutSeed: NewInstallHomeLayoutSeed,
+    private val dualScreenSeed: DualScreenModeSeed,
     private val permissionRegistry: PermissionRegistry,
     private val saveSyncGate: SaveSyncGate,
     private val displayAffinityHelper: DisplayAffinityHelper
@@ -112,9 +114,10 @@ class SetupStateRepository @Inject constructor(
 
     suspend fun finishFlow() = appPreferences.finishSetupFlow()
 
-    suspend fun seedNewInstallHomeLayout() {
+    suspend fun seedDefaults() {
         migration.await()
         homeLayoutSeed.run()
+        withContext(Dispatchers.IO) { dualScreenSeed.run() }
     }
 
     /**

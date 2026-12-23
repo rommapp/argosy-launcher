@@ -1,6 +1,7 @@
 package com.nendo.argosy.domain.model
 
 import org.json.JSONObject
+import kotlin.math.roundToInt
 
 enum class ScreenRole {
     PRIMARY,
@@ -20,6 +21,16 @@ data class ScreenSpec(
     val builtIn: Boolean
 ) {
     val areaPx: Long get() = widthPx.toLong() * heightPx.toLong()
+
+    /**
+     * The long side over the short side in whole percent, the same whichever way the panel is
+     * turned: 100 for a square, 178 for 16:9.
+     */
+    val elongation: Int
+        get() {
+            val short = minOf(widthPx, heightPx).coerceAtLeast(1)
+            return (maxOf(widthPx, heightPx) * 100f / short).roundToInt()
+        }
 }
 
 private const val PIN_CONTROL_TOKEN = "control"
@@ -154,8 +165,9 @@ data class ScreenLayout(
         }
 
         /**
-         * The layout a screen set holds before anyone assigns a role. The smallest internal panel
-         * takes PRIMARY, remaining internals then externals take [FILL_ORDER] in turn, and
+         * The layout a screen set holds before anyone assigns a role. The internal panel closest to
+         * square is taken as the lower one and gets PRIMARY, the smaller one when their shapes
+         * match. Remaining internals then externals take [FILL_ORDER] in turn, and
          * [invertInternalOrder] reverses the internal ordering for a model that needs it.
          * Externals keep the order they arrive in.
          */
@@ -165,7 +177,11 @@ data class ScreenLayout(
         ): ScreenLayout {
             if (screens.isEmpty()) return ScreenLayout()
             val internals = screens.filter { it.builtIn }
-                .sortedWith(compareByDescending<ScreenSpec> { it.areaPx }.thenBy { screens.indexOf(it) })
+                .sortedWith(
+                    compareByDescending<ScreenSpec> { it.elongation }
+                        .thenByDescending { it.areaPx }
+                        .thenBy { screens.indexOf(it) }
+                )
                 .let { if (invertInternalOrder) it.asReversed() else it }
             val externals = screens.filterNot { it.builtIn }
             val primary = internals.lastOrNull() ?: externals.firstOrNull() ?: return ScreenLayout()

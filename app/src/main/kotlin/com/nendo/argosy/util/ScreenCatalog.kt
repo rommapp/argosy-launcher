@@ -45,11 +45,11 @@ class ScreenCatalog @Inject constructor(
      * The lit screen a console's second screen belongs on while the game runs on [gameDisplayId],
      * or null when the game has the only one.
      */
-    fun secondScreenFor(gameDisplayId: Int): Display? {
-        val lit = attachedScreens().filter {
-            displayManager.getDisplay(it.displayId)?.state?.let { state -> state != Display.STATE_OFF } == true
-        }
-        return chooseSecondScreen(lit, gameDisplayId)?.let { displayManager.getDisplay(it.displayId) }
+    fun secondScreenFor(gameDisplayId: Int): Display? =
+        chooseSecondScreen(litScreens(), gameDisplayId)?.let { displayManager.getDisplay(it.displayId) }
+
+    fun litScreens(): List<AttachedScreen> = attachedScreens().filter {
+        displayManager.getDisplay(it.displayId)?.state?.let { state -> state != Display.STATE_OFF } == true
     }
 
     companion object {

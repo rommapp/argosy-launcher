@@ -178,7 +178,7 @@ class SetupViewModel @Inject constructor(
     )
 
     private suspend fun openAtFirstMissingItem() {
-        setupStateRepository.seedNewInstallHomeLayout()
+        setupStateRepository.seedDefaults()
         val facts = setupStateRepository.facts.first()
         val prefs = syncPreferencesRepository.preferences.first()
         signIn.prefill(prefs.rommBaseUrl, facts.librarySignedIn)
